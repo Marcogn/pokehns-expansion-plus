@@ -19,7 +19,9 @@ feature; [`README.md`](README.md) is the short tour for players.
   counts as unseen. The quest appears in the quest book once accepted.
 - **Critical captures with the Catching Charm**: with the charm in the bag a
   Ball can now land a critical capture, in battle and when thrown on the
-  map: a single shake decides the catch. Without the charm nothing changes.
+  map: a single shake decides the catch. The more Pokémon species you have
+  caught, out of all those Heart & Soul has, the more often it happens.
+  Without the charm nothing changes.
   EASY CATCH and the Master Ball skip it, as their catch is already certain.
 
 ### Changed

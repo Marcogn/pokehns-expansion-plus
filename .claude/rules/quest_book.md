@@ -63,7 +63,10 @@ Le 13 missioni secondarie in arrivo hanno il loro piano: `docs/plans/side-quests
 - **Critica** (D3): `CriticalCapture` (`battle_script_commands.c`) è
   pubblica e la chiama anche `RollShakes` del lancio; in HnS tira solo con
   `ITEM_CATCHING_CHARM` in borsa. `CAPTURE_GUARANTEED` (Master, **EASY
-  CATCH**) esce prima: niente critica, come in lotta. Nel lancio una scossa
+  CATCH**) esce prima: niente critica, come in lotta. Fasce sulle catture
+  di `GetNationalPokedexCount` (lista ottenibile di HnS, 482 voci) **contro
+  lo stesso totale** 482 (soglie 22/111/222/333/444); expansion usava
+  Johto (283) contro quel conteggio. Nel lancio una scossa
   e il clic, o subito fuori.
 
 `src/quest_book.c` è il port della schermata di PSF `complex_quests`

@@ -260,6 +260,11 @@ fallisce prima della condizione.
   non lo ridà e segna la missione finita (decisione dell'utente). Il "¡"
   segnalato nel messaggio delle Quick Ball era la "i" di "in the POKé
   BALLS POCKET" fotografata a metà scrittura.
+- **Revisione di #89**: Camper spostato in fondo agli oggetti del Percorso 36
+  (gli script dei salvataggi fatti lì vanno per indice, `field.md`); fasce
+  della critica sul totale della lista ottenibile di HnS (482) invece che su
+  Johto (283), su indicazione dell'utente: la fascia massima arriva a 445
+  catturati, non a 262. Con 120 catturati la fascia non cambia (la 2).
 - ROM: 95,14%.
 
 **Handoff per la fase 3 (Sonnet 5.5)**

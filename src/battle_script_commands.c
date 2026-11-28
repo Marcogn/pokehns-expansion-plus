@@ -11143,10 +11143,19 @@ bool32 CriticalCapture(u32 odds)
         return FALSE;
 #endif
 
+#if IS_HNS
+    // The same list GetNationalPokedexCount counts over: HnS's obtainable
+    // dex (Gen 1-3, their later evolutions, regional forms, the added
+    // legendaries), without its NONE entry. The Johto dex (283) against that
+    // count put the top tier at 262 caught, half of what can be caught (user,
+    // review of #89).
+    totalDexCount = OBTAINABLE_DEX_COUNT - 1;
+#else
     if (B_CRITICAL_CAPTURE_LOCAL_DEX == TRUE)
         totalDexCount = REGIONAL_DEX_COUNT;
     else
         totalDexCount = OBTAINABLE_DEX_COUNT;
+#endif
 
     if (CheckBagHasItem(ITEM_CATCHING_CHARM, 1))
         charmBoost = (100 + B_CATCHING_CHARM_BOOST) / 100;
