@@ -1,6 +1,6 @@
 # Piano: missioni secondarie (13 missioni del quest book)
 
-**Stato (28/11): fasi 1-2 fatte (fase 2: testi del Camper da scrivere con l'utente); prossima: fase 3 (Sonnet 5.5).**
+**Stato (28/11): fasi 1-2 fatte; prossima: fase 3 (Sonnet 5.5).**
 
 Missioni scelte dall'utente il 27/11 da una proposta di 15 (numeri della
 proposta tra parentesi, tenuti per riferimento). Il "giardino di Bill"
@@ -224,8 +224,14 @@ fallisce prima della condizione.
   accesa / 1 spenta / 2 premio), Camper e script in `Route36_hns`.
   Critica: `CriticalCapture` pubblica, tira solo con l'amuleto in HnS;
   `RollShakes` del lancio la usa. Trappole in `quest_book.md` (sezione A).
-- **Testi**: script e quest book con testi provvisori (`TODO` negli
-  script, bozze inglesi nel libro) finché l'utente non li scrive (D1).
+- **Testi** (D1): dialoghi dell'utente in italiano, tradotti e impaginati
+  (pagine controllate in emulatore). Scelte dell'utente sui testi: numeri
+  del piano (il suo promemoria li aveva scambiati); promemoria come domanda
+  sì/no che, al sì, ripete i requisiti con i conteggi; a cattura OW spenta
+  il Camper cambia solo la presentazione della prima prova ("al primo
+  turno"), l'avviso sulle altre due resta al quest book; una riga dopo il
+  Cromamuleto che spiega la critica. Testi del quest book: bozze di
+  Claude, non ancora riviste dall'utente.
 - **Verificato** (ROM strumentata: contatori della critica, ultimo record di
   `SideQuests_OnCatch`, trucchi per amuleto, Ball, var, OWE congelati e
   "notato" forzato; `.sav` dell'utente, EASY CATCH spento in RAM):
@@ -254,9 +260,8 @@ fallisce prima della condizione.
 
 **Handoff per la fase 3 (Sonnet 5.5)**
 
-- Se i testi del Camper non sono arrivati in questa sessione, vanno messi
-  prima di tutto (`Route36_Text_ThrowMaster*`, `sText_ThrowMaster*`):
-  cercare `TODO(texts)`.
+- Chi ha già un Cromamuleto Cattura (solo da debug) riceve "borsa piena"
+  dal Camper e la missione resta al premio: strumento chiave, quantità 1.
 - Il cacciatore di OWE per le prove (OWE congelati al volo, "notato" forzato,
   passo lento che non fa rumore) è descritto in `docs/claude/emulator.md`,
   ultima sezione. Il `.sav` dell'utente ha **EASY CATCH acceso** (SB3 +0x2F

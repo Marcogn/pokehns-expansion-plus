@@ -468,7 +468,6 @@ static bool32 IsRedsPathChallengeDone(u32 subquest)
 // Hidden until the Camper on Route 36 is told yes. The counts and the prizes
 // live in VAR_SQ_THROW_MASTER (constants/side_quests.h). Step 1 is the same
 // quest with OVERWORLD CATCH off: only the first task can be done then (D2).
-// TODO(texts): placeholders until the user writes them (D1).
 
 static const u8 sText_ThrowMasterName[] = _("Throw Master");
 static const u8 sText_Route36[] = _("Route 36");

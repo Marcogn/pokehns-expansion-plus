@@ -373,8 +373,7 @@ Route36_Text_AlanNoRoom:
 
 @ Side quest A, Throw Master (docs/plans/side-quests.md). The counts and the
 @ prizes are in VAR_SQ_THROW_MASTER, read and written by the ThrowMaster_*
-@ specials (src/side_quests.c).
-@ TODO(texts): placeholder texts until the user writes them (D1).
+@ specials (src/side_quests.c). Texts by the user (plan D1, 28/11).
 Route36_EventScript_ThrowMaster::
 	lock
 	faceplayer
@@ -387,14 +386,28 @@ Route36_EventScript_ThrowMasterNext::
 	case THROW_MASTER_STATE_DONE, Route36_EventScript_ThrowMasterAfter
 	goto Route36_EventScript_ThrowMasterReminder
 
+@ With OVERWORLD CATCH off the first task is a catch on a battle's first
+@ turn (plan D2): the intro says so. VAR_RESULT from ThrowMaster_BufferCounts.
 Route36_EventScript_ThrowMasterIntro::
-	msgbox Route36_Text_ThrowMasterIntro, MSGBOX_YESNO
+	msgbox Route36_Text_ThrowMasterIntro, MSGBOX_DEFAULT
+	special ThrowMaster_BufferCounts
+	call_if_eq VAR_RESULT, TRUE, Route36_EventScript_ThrowMasterTasksCatchOn
+	call_if_eq VAR_RESULT, FALSE, Route36_EventScript_ThrowMasterTasksCatchOff
+	msgbox Route36_Text_ThrowMasterAreYouIn, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, Route36_EventScript_ThrowMasterDeclined
 	special ThrowMaster_Accept
 	msgbox Route36_Text_ThrowMasterAccepted, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
+
+Route36_EventScript_ThrowMasterTasksCatchOn::
+	msgbox Route36_Text_ThrowMasterTasksCatchOn, MSGBOX_DEFAULT
+	return
+
+Route36_EventScript_ThrowMasterTasksCatchOff::
+	msgbox Route36_Text_ThrowMasterTasksCatchOff, MSGBOX_DEFAULT
+	return
 
 Route36_EventScript_ThrowMasterDeclined::
 	msgbox Route36_Text_ThrowMasterDeclined, MSGBOX_DEFAULT
@@ -403,15 +416,16 @@ Route36_EventScript_ThrowMasterDeclined::
 	end
 
 Route36_EventScript_ThrowMasterReminder::
+	msgbox Route36_Text_ThrowMasterRepeat, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Route36_EventScript_ThrowMasterGoodLuck
 	special ThrowMaster_BufferCounts
-	goto_if_eq VAR_RESULT, FALSE, Route36_EventScript_ThrowMasterReminderCatchOff
 	msgbox Route36_Text_ThrowMasterReminder, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
 
-Route36_EventScript_ThrowMasterReminderCatchOff::
-	msgbox Route36_Text_ThrowMasterReminderCatchOff, MSGBOX_DEFAULT
+Route36_EventScript_ThrowMasterGoodLuck::
+	msgbox Route36_Text_ThrowMasterGoodLuck, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
@@ -425,7 +439,12 @@ Route36_EventScript_ThrowMasterTaskPrize::
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	special ThrowMaster_MarkRewardGiven
 	@ Another task may be done too, or all three.
-	goto Route36_EventScript_ThrowMasterNext
+	special ThrowMaster_GetScriptState
+	goto_if_eq VAR_RESULT, THROW_MASTER_STATE_REWARD, Route36_EventScript_ThrowMasterTaskPrize
+	goto_if_eq VAR_RESULT, THROW_MASTER_STATE_CHARM, Route36_EventScript_ThrowMasterCharm
+	closemessage
+	release
+	end
 
 Route36_EventScript_ThrowMasterCharm::
 	msgbox Route36_Text_ThrowMasterCharm, MSGBOX_DEFAULT
@@ -445,29 +464,65 @@ Route36_EventScript_ThrowMasterAfter::
 	end
 
 Route36_Text_ThrowMasterIntro:
-	.string "TODO intro. Want to try?$"
+	.string "Hi! Want to take part in a\n"
+	.string "challenge set by the POKéMON LEAGUE?\p"
+	.string "There are lots of prizes, and the\n"
+	.string "last one is a CATCHING CHARM!\l"
+	.string "It makes critical captures likelier.\p"
+	.string "It's a challenge on your honor,\n"
+	.string "so no cheating!$"
+
+Route36_Text_ThrowMasterTasksCatchOn:
+	.string "Catch POKéMON before they notice\n"
+	.string "you, from far away, say 5 steps,\l"
+	.string "and while you're out SURFING.$"
+
+Route36_Text_ThrowMasterTasksCatchOff:
+	.string "Catch POKéMON on the first turn\n"
+	.string "of a battle, from far away, say\l"
+	.string "5 steps, and while you're out\l"
+	.string "SURFING.$"
+
+Route36_Text_ThrowMasterAreYouIn:
+	.string "So? Are you in?$"
 
 Route36_Text_ThrowMasterAccepted:
-	.string "TODO accepted.$"
+	.string "Perfect! I'll be right here.\n"
+	.string "When you've done one, come back\l"
+	.string "for your prize!$"
 
 Route36_Text_ThrowMasterDeclined:
-	.string "TODO declined.$"
+	.string "That's fine. If you change your\n"
+	.string "mind, I'll be right here!$"
+
+Route36_Text_ThrowMasterRepeat:
+	.string "Need me to go over the rules\n"
+	.string "again?$"
 
 Route36_Text_ThrowMasterReminder:
-	.string "TODO reminder: {STR_VAR_1}/10,\n"
-	.string "{STR_VAR_2}/5, {STR_VAR_3}/3.$"
+	.string "10 POKéMON caught before they\n"
+	.string "notice you, 5 from 5 steps away,\l"
+	.string "and 3 on the water while SURFING.\p"
+	.string "So far: {STR_VAR_1}/10, {STR_VAR_2}/5\n"
+	.string "and {STR_VAR_3}/3.$"
 
-Route36_Text_ThrowMasterReminderCatchOff:
-	.string "TODO reminder, catch off: {STR_VAR_1}/10.$"
+Route36_Text_ThrowMasterGoodLuck:
+	.string "Good luck out there!$"
 
 Route36_Text_ThrowMasterTaskDone:
-	.string "TODO task done.$"
+	.string "Oh, you've finished a challenge!\n"
+	.string "Great! Here's your prize!$"
 
 Route36_Text_ThrowMasterCharm:
-	.string "TODO charm.$"
+	.string "Oh, you've finished the whole\n"
+	.string "challenge! Warmest congratulations\l"
+	.string "from the POKéMON LEAGUE!\p"
+	.string "Here's your final prize!$"
 
 Route36_Text_ThrowMasterCharmExplained:
-	.string "TODO charm explained.$"
+	.string "Keep it in your BAG: now and then\n"
+	.string "a BALL will hold on the very\l"
+	.string "first shake!$"
 
 Route36_Text_ThrowMasterAfter:
-	.string "TODO after.$"
+	.string "See you at the next challenge!$"
