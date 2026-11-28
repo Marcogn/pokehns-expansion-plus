@@ -448,8 +448,14 @@ Route36_EventScript_ThrowMasterTaskPrize::
 
 Route36_EventScript_ThrowMasterCharm::
 	msgbox Route36_Text_ThrowMasterCharm, MSGBOX_DEFAULT
+	@ A key item, one at most: one already in the bag (debug menu) would
+	@ make giveitem fail as a full bag and the quest could never end. The
+	@ quest is done all the same (user, 28/11).
+	checkitem ITEM_CATCHING_CHARM
+	goto_if_eq VAR_RESULT, TRUE, Route36_EventScript_ThrowMasterCharmGiven
 	giveitem ITEM_CATCHING_CHARM
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+Route36_EventScript_ThrowMasterCharmGiven::
 	setvar VAR_0x8004, THROW_MASTER_CHARM
 	special ThrowMaster_MarkRewardGiven
 	msgbox Route36_Text_ThrowMasterCharmExplained, MSGBOX_DEFAULT

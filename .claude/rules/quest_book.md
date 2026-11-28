@@ -58,7 +58,8 @@ Le 13 missioni secondarie in arrivo hanno il loro piano: `docs/plans/side-quests
 - Premi: tabella `sThrowMasterTasks` (10 Quick/Ultra/Dive Ball) e quella
   delle sottomissioni in `src/data/quests.h`: **allineate a mano**.
   `giveitem` passa dal randomizer: le Ball possono cambiare, l'amuleto no
-  (strumento chiave).
+  (strumento chiave). Amuleto già in borsa (debug): `giveitem` fallirebbe
+  come borsa piena, lo script lo salta e chiude la missione.
 - **Critica** (D3): `CriticalCapture` (`battle_script_commands.c`) è
   pubblica e la chiama anche `RollShakes` del lancio; in HnS tira solo con
   `ITEM_CATCHING_CHARM` in borsa. `CAPTURE_GUARANTEED` (Master, **EASY

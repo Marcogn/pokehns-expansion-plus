@@ -231,7 +231,7 @@ fallisce prima della condizione.
   il Camper cambia solo la presentazione della prima prova ("al primo
   turno"), l'avviso sulle altre due resta al quest book; una riga dopo il
   Cromamuleto che spiega la critica. Testi del quest book: bozze di
-  Claude, non ancora riviste dall'utente.
+  Claude, approvate dall'utente.
 - **Verificato** (ROM strumentata: contatori della critica, ultimo record di
   `SideQuests_OnCatch`, trucchi per amuleto, Ball, var, OWE congelati e
   "notato" forzato; `.sav` dell'utente, EASY CATCH spento in RAM):
@@ -253,15 +253,17 @@ fallisce prima della condizione.
     battuta finale;
   - quest book: bloccata, attiva (accesa e spenta), premio (NEW), completata
     con le tre sottomissioni, tema scuro e chiaro.
-- **Non provato**: borsa piena (messaggio standard di
-  `Common_EventScript_ShowBagIsFull`, la var non cambia); critica in lotta
-  vista a schermo (il dado in lotta si tira: `critCalls` è salito).
+- Provati dopo i testi: **borsa piena** (tasca delle Ball piena con un
+  trucco, prova 3: "Too bad! The BAG is full...", var invariata, premio
+  riproposto); **critica in lotta** su un Bellsprout (lampo bianco al
+  lancio, una oscillazione, "Gotcha!"); **amuleto già in borsa**: il Camper
+  non lo ridà e segna la missione finita (decisione dell'utente). Il "¡"
+  segnalato nel messaggio delle Quick Ball era la "i" di "in the POKé
+  BALLS POCKET" fotografata a metà scrittura.
 - ROM: 95,14%.
 
 **Handoff per la fase 3 (Sonnet 5.5)**
 
-- Chi ha già un Cromamuleto Cattura (solo da debug) riceve "borsa piena"
-  dal Camper e la missione resta al premio: strumento chiave, quantità 1.
 - Il cacciatore di OWE per le prove (OWE congelati al volo, "notato" forzato,
   passo lento che non fa rumore) è descritto in `docs/claude/emulator.md`,
   ultima sezione. Il `.sav` dell'utente ha **EASY CATCH acceso** (SB3 +0x2F
