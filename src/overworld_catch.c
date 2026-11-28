@@ -1112,22 +1112,33 @@ static u32 ComputeOverworldCaptureOdds(struct Pokemon *mon, const struct ObjectE
     return odds;
 }
 
-// The same roll as Cmd_handleballthrow, critical captures aside
-// (B_CRITICAL_CAPTURE is off). Returns the number of shakes: BALL_3_SHAKES_SUCCESS
-// is a catch, anything less is where the Pokémon breaks out (phase 4 animates it).
-static u32 RollShakes(u32 odds)
+// The same roll as Cmd_handleballthrow. Returns the number of shakes:
+// BALL_3_SHAKES_SUCCESS is a catch, anything less is where the Pokémon breaks
+// out (phase 4 animates it). A critical capture (only with the Catching Charm
+// in HnS, CriticalCapture) has a single shake to hold, as in a battle.
+static u32 RollShakes(u32 odds, bool32 *critical)
 {
-    u32 shakes;
+    u32 shakes, maxShakes;
 
-    if (odds == (u32)CAPTURE_GUARANTEED || odds > 254)
+    *critical = FALSE;
+    if (odds == (u32)CAPTURE_GUARANTEED)
+        return BALL_3_SHAKES_SUCCESS;
+
+    // Rolled before the odds > 254 check, as Cmd_handleballthrow does: a sure
+    // catch can still be a critical one.
+    *critical = CriticalCapture(odds);
+    maxShakes = *critical ? BALL_1_SHAKE : BALL_3_SHAKES_SUCCESS;
+    if (odds > 254)
         return BALL_3_SHAKES_SUCCESS;
 
     odds = ComputeBallShakeOdds(odds);
-    for (shakes = 0; shakes < BALL_3_SHAKES_SUCCESS; shakes++)
+    for (shakes = 0; shakes < maxShakes; shakes++)
     {
         if (Random() >= odds)
             break;
     }
+    if (shakes == maxShakes)
+        return BALL_3_SHAKES_SUCCESS;
     return shakes;
 }
 
@@ -1236,6 +1247,7 @@ static void ResolveImpact(struct PendingThrow *throw, struct ObjectEvent *owe)
     struct Pokemon mon;
     bool32 aware = IsOWEAwareOfPlayer(owe);
     u32 shakes;
+    bool32 critical;
 
     // The Ball is still in the bag until it catches: one used up meanwhile
     // (thrown in a battle that started while this one flew) is gone, and
@@ -1255,10 +1267,14 @@ static void ResolveImpact(struct PendingThrow *throw, struct ObjectEvent *owe)
     }
 
     CreateMonFromOWE(&mon, owe);
-    shakes = RollShakes(ComputeOverworldCaptureOdds(&mon, owe, throw->ball, aware, throw->direction));
+    shakes = RollShakes(ComputeOverworldCaptureOdds(&mon, owe, throw->ball, aware, throw->direction), &critical);
     throw->caught = (shakes == BALL_3_SHAKES_SUCCESS && GiveCaughtMon(throw, &mon, owe, aware));
-    // BALL_3_SHAKES_FAIL breaks out after the third.
-    throw->shakes = min(shakes, BALL_3_SHAKES_FAIL);
+    // BALL_3_SHAKES_FAIL breaks out after the third. A critical capture shows
+    // its one shake and clicks, or breaks out at once.
+    if (critical)
+        throw->shakes = (shakes == BALL_3_SHAKES_SUCCESS) ? BALL_1_SHAKE : BALL_NO_SHAKES;
+    else
+        throw->shakes = min(shakes, BALL_3_SHAKES_FAIL);
 
     // The Pokémon stops where it is, and goes into the Ball on the beam.
     throw->holdsOWE = TRUE;

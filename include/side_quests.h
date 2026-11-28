@@ -27,6 +27,13 @@ bool32 SideQuests_IsUnownLetterCaught(u32 letter);
 u32 SideQuests_CountUnownLetters(void);
 void SideQuests_SeedUnownLetters(void);
 
+// A: Throw Master (constants/side_quests.h). The quest book reads these.
+u32 ThrowMaster_GetState(void);
+u32 ThrowMaster_GetCount(u32 task);
+bool32 ThrowMaster_IsTaskDone(u32 task);
+bool32 ThrowMaster_IsAccepted(void);
+bool32 ThrowMaster_IsCharmGiven(void);
+
 // The SAVE_VERSION 16 migration: the vars and flags the quests took.
 void SideQuests_ClearVarsAndFlags(void);
 

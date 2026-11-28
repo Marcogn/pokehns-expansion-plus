@@ -370,3 +370,104 @@ Route36_Text_AlanGaveItem:
 Route36_Text_AlanNoRoom:
 	.string "Hmm, your BAG is full.\p"
 	.string "Come back when you have room.$"
+
+@ Side quest A, Throw Master (docs/plans/side-quests.md). The counts and the
+@ prizes are in VAR_SQ_THROW_MASTER, read and written by the ThrowMaster_*
+@ specials (src/side_quests.c).
+@ TODO(texts): placeholder texts until the user writes them (D1).
+Route36_EventScript_ThrowMaster::
+	lock
+	faceplayer
+Route36_EventScript_ThrowMasterNext::
+	special ThrowMaster_GetScriptState
+	switch VAR_RESULT
+	case THROW_MASTER_STATE_NEW, Route36_EventScript_ThrowMasterIntro
+	case THROW_MASTER_STATE_REWARD, Route36_EventScript_ThrowMasterTaskPrize
+	case THROW_MASTER_STATE_CHARM, Route36_EventScript_ThrowMasterCharm
+	case THROW_MASTER_STATE_DONE, Route36_EventScript_ThrowMasterAfter
+	goto Route36_EventScript_ThrowMasterReminder
+
+Route36_EventScript_ThrowMasterIntro::
+	msgbox Route36_Text_ThrowMasterIntro, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Route36_EventScript_ThrowMasterDeclined
+	special ThrowMaster_Accept
+	msgbox Route36_Text_ThrowMasterAccepted, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+Route36_EventScript_ThrowMasterDeclined::
+	msgbox Route36_Text_ThrowMasterDeclined, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+Route36_EventScript_ThrowMasterReminder::
+	special ThrowMaster_BufferCounts
+	goto_if_eq VAR_RESULT, FALSE, Route36_EventScript_ThrowMasterReminderCatchOff
+	msgbox Route36_Text_ThrowMasterReminder, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+Route36_EventScript_ThrowMasterReminderCatchOff::
+	msgbox Route36_Text_ThrowMasterReminderCatchOff, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+@ VAR_0x8004 = task, VAR_0x8005 = item, VAR_0x8006 = how many. giveitem
+@ keeps VAR_0x8004 for ThrowMaster_MarkRewardGiven: obtain_item.inc only
+@ writes 0x8000, 0x8001, 0x8006 and 0x8007.
+Route36_EventScript_ThrowMasterTaskPrize::
+	msgbox Route36_Text_ThrowMasterTaskDone, MSGBOX_DEFAULT
+	giveitem VAR_0x8005, VAR_0x8006
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	special ThrowMaster_MarkRewardGiven
+	@ Another task may be done too, or all three.
+	goto Route36_EventScript_ThrowMasterNext
+
+Route36_EventScript_ThrowMasterCharm::
+	msgbox Route36_Text_ThrowMasterCharm, MSGBOX_DEFAULT
+	giveitem ITEM_CATCHING_CHARM
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	setvar VAR_0x8004, THROW_MASTER_CHARM
+	special ThrowMaster_MarkRewardGiven
+	msgbox Route36_Text_ThrowMasterCharmExplained, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+Route36_EventScript_ThrowMasterAfter::
+	msgbox Route36_Text_ThrowMasterAfter, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+Route36_Text_ThrowMasterIntro:
+	.string "TODO intro. Want to try?$"
+
+Route36_Text_ThrowMasterAccepted:
+	.string "TODO accepted.$"
+
+Route36_Text_ThrowMasterDeclined:
+	.string "TODO declined.$"
+
+Route36_Text_ThrowMasterReminder:
+	.string "TODO reminder: {STR_VAR_1}/10,\n"
+	.string "{STR_VAR_2}/5, {STR_VAR_3}/3.$"
+
+Route36_Text_ThrowMasterReminderCatchOff:
+	.string "TODO reminder, catch off: {STR_VAR_1}/10.$"
+
+Route36_Text_ThrowMasterTaskDone:
+	.string "TODO task done.$"
+
+Route36_Text_ThrowMasterCharm:
+	.string "TODO charm.$"
+
+Route36_Text_ThrowMasterCharmExplained:
+	.string "TODO charm explained.$"
+
+Route36_Text_ThrowMasterAfter:
+	.string "TODO after.$"

@@ -11,10 +11,13 @@
 
 
 #include "battle_partner.h"
+#include "option_menu.h"
+#include "side_quests.h"
 #include "tcloner.h"
 #include "constants/event_objects.h"
 #include "constants/flags.h"
 #include "constants/items.h"
+#include "constants/side_quests.h"
 #include "constants/species.h"
 #include "constants/vars.h"
 #include "string_util.h"
@@ -460,6 +463,95 @@ static bool32 IsRedsPathChallengeDone(u32 subquest)
     return RedsPath_IsChallengeWon(subquest);
 }
 
+// ---- A: Throw Master (side quest, docs/plans/side-quests.md) ----
+//
+// Hidden until the Camper on Route 36 is told yes. The counts and the prizes
+// live in VAR_SQ_THROW_MASTER (constants/side_quests.h). Step 1 is the same
+// quest with OVERWORLD CATCH off: only the first task can be done then (D2).
+// TODO(texts): placeholders until the user writes them (D1).
+
+static const u8 sText_ThrowMasterName[] = _("Throw Master");
+static const u8 sText_Route36[] = _("Route 36");
+static const u8 sText_ThrowMasterStep0[] = _("Unseen, far, water so far:\n{STR_VAR_1}.");
+static const u8 sText_ThrowMasterStep1[] = _("Unseen so far: {STR_VAR_1}. The rest\nneeds OVERWORLD CATCH on.");
+static const u8 sText_ThrowMasterDone[] = _("The Camper's three tests are\nbehind you. The Charm is yours.");
+
+#define THROW_MASTER_STEP_CATCH_ON  0
+#define THROW_MASTER_STEP_CATCH_OFF 1
+#define THROW_MASTER_STEP_REWARD    2
+
+static const struct QuestStep sThrowMasterSteps[] =
+{
+    [THROW_MASTER_STEP_CATCH_ON]  = { sText_ThrowMasterStep0, sText_Route36, OBJ_EVENT_GFX_CAMPER_HNS, QUEST_SPRITE_OBJECT },
+    [THROW_MASTER_STEP_CATCH_OFF] = { sText_ThrowMasterStep1, sText_Route36, OBJ_EVENT_GFX_CAMPER_HNS, QUEST_SPRITE_OBJECT },
+    // desc NULL: the book's own "your reward is waiting" text.
+    [THROW_MASTER_STEP_REWARD]    = { NULL,                   sText_Route36, OBJ_EVENT_GFX_CAMPER_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sThrowMasterDone = { sText_ThrowMasterDone, sText_Route36, ITEM_CATCHING_CHARM, QUEST_SPRITE_ITEM };
+
+static const u8 sText_Done[] = _("Done");
+static const u8 sText_ThrowMasterTask0[] = _("Unseen");
+static const u8 sText_ThrowMasterTask1[] = _("Long Shot");
+static const u8 sText_ThrowMasterTask2[] = _("On the Water");
+static const u8 sText_ThrowMasterTaskDesc0[] = _("10 Pokémon caught before\nthey noticed you.");
+static const u8 sText_ThrowMasterTaskDesc1[] = _("5 Pokémon caught with a\nBall thrown from 5 tiles.");
+static const u8 sText_ThrowMasterTaskDesc2[] = _("3 Pokémon caught while\nthey were on the water.");
+
+static const struct QuestSubquestInfo sThrowMasterSubquests[THROW_MASTER_TASK_COUNT] =
+{
+    [THROW_MASTER_TASK_UNNOTICED] = { sText_ThrowMasterTask0, sText_ThrowMasterTaskDesc0, sText_Route36, ITEM_QUICK_BALL, QUEST_SPRITE_ITEM, sText_Done },
+    [THROW_MASTER_TASK_FAR]       = { sText_ThrowMasterTask1, sText_ThrowMasterTaskDesc1, sText_Route36, ITEM_ULTRA_BALL, QUEST_SPRITE_ITEM, sText_Done },
+    [THROW_MASTER_TASK_WATER]     = { sText_ThrowMasterTask2, sText_ThrowMasterTaskDesc2, sText_Route36, ITEM_DIVE_BALL,  QUEST_SPRITE_ITEM, sText_Done },
+};
+
+static void GetThrowMasterProgress(struct QuestProgress *progress)
+{
+    progress->step = IsOverworldCatchEnabled() ? THROW_MASTER_STEP_CATCH_ON : THROW_MASTER_STEP_CATCH_OFF;
+    switch (ThrowMaster_GetState())
+    {
+    case THROW_MASTER_STATE_NEW:
+        progress->state = QUEST_STATE_LOCKED;
+        break;
+    case THROW_MASTER_STATE_REWARD:
+    case THROW_MASTER_STATE_CHARM:
+        progress->state = QUEST_STATE_REWARD;
+        progress->step = THROW_MASTER_STEP_REWARD;
+        break;
+    case THROW_MASTER_STATE_DONE:
+        progress->state = QUEST_STATE_COMPLETED;
+        break;
+    default:
+        progress->state = QUEST_STATE_ACTIVE;
+        break;
+    }
+}
+
+static bool32 IsThrowMasterTaskDone(u32 subquest)
+{
+    return ThrowMaster_IsTaskDone(subquest);
+}
+
+// {STR_VAR_1}: the three counts against their goals, "3/10, 1/5, 0/3"; with
+// OVERWORLD CATCH off only the first.
+static void BufferThrowMasterText(void)
+{
+    u8 *str = ConvertIntToDecimalStringN(gStringVar1, ThrowMaster_GetCount(THROW_MASTER_TASK_UNNOTICED), STR_CONV_MODE_LEFT_ALIGN, 2);
+
+    str = StringCopy(str, COMPOUND_STRING("/"));
+    str = ConvertIntToDecimalStringN(str, THROW_MASTER_UNNOTICED_GOAL, STR_CONV_MODE_LEFT_ALIGN, 2);
+    if (!IsOverworldCatchEnabled())
+        return;
+    str = StringCopy(str, COMPOUND_STRING(", "));
+    str = ConvertIntToDecimalStringN(str, ThrowMaster_GetCount(THROW_MASTER_TASK_FAR), STR_CONV_MODE_LEFT_ALIGN, 1);
+    str = StringCopy(str, COMPOUND_STRING("/"));
+    str = ConvertIntToDecimalStringN(str, THROW_MASTER_FAR_GOAL, STR_CONV_MODE_LEFT_ALIGN, 1);
+    str = StringCopy(str, COMPOUND_STRING(", "));
+    str = ConvertIntToDecimalStringN(str, ThrowMaster_GetCount(THROW_MASTER_TASK_WATER), STR_CONV_MODE_LEFT_ALIGN, 1);
+    str = StringCopy(str, COMPOUND_STRING("/"));
+    ConvertIntToDecimalStringN(str, THROW_MASTER_WATER_GOAL, STR_CONV_MODE_LEFT_ALIGN, 1);
+}
+
 // Throwaway quests for looking at the screen; see QUEST_BOOK_TEST_QUESTS.
 // Their data comes first because the table points at it.
 #if QUEST_BOOK_TEST_QUESTS
@@ -599,6 +691,20 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .steps = sRedsSteps,
         .done = &sRedsDone,
         .subquestInfo = sRedsSubquests,
+    },
+    [QUEST_THROW_MASTER] =
+    {
+        .name = sText_ThrowMasterName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = NELEMS(sThrowMasterSteps),
+        .getProgress = GetThrowMasterProgress,
+        .numSubquests = NELEMS(sThrowMasterSubquests),
+        .subquestSource = QUEST_SOURCE_FUNC,
+        .isSubquestDone = IsThrowMasterTaskDone,
+        .steps = sThrowMasterSteps,
+        .done = &sThrowMasterDone,
+        .subquestInfo = sThrowMasterSubquests,
+        .bufferText = BufferThrowMasterText,
     },
 #if QUEST_BOOK_TEST_QUESTS
     [QUEST_TEST_STEPS] =

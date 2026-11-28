@@ -1,10 +1,16 @@
 #include "global.h"
 #include "event_data.h"
+#include "item.h"
+#include "option_menu.h"
+#include "string_util.h"
 #include "pokemon.h"
 #include "pokemon_icon.h"
 #include "pokemon_storage_system.h"
 #include "side_quests.h"
 #include "constants/flags.h"
+#include "constants/items.h"
+#include "constants/quests.h"
+#include "constants/side_quests.h"
 #include "constants/species.h"
 #include "constants/vars.h"
 
@@ -109,7 +115,187 @@ void SideQuests_SeedUnownLetters(void)
     }
 }
 
+// ---- A: Throw Master (layout in constants/side_quests.h) ----
+
+#define TM_UNNOTICED_SHIFT 0
+#define TM_UNNOTICED_MASK  0xF
+#define TM_FAR_SHIFT       4
+#define TM_FAR_MASK        0x7
+#define TM_WATER_SHIFT     7
+#define TM_WATER_MASK      0x3
+#define TM_ACCEPTED        (1 << 9)
+#define TM_REWARD_SHIFT    10 // one bit per task
+#define TM_CHARM_GIVEN     (1 << 13)
+
+STATIC_ASSERT(THROW_MASTER_UNNOTICED_GOAL <= TM_UNNOTICED_MASK, ThrowMasterUnnoticedFits);
+STATIC_ASSERT(THROW_MASTER_FAR_GOAL <= TM_FAR_MASK, ThrowMasterFarFits);
+STATIC_ASSERT(THROW_MASTER_WATER_GOAL <= TM_WATER_MASK, ThrowMasterWaterFits);
+STATIC_ASSERT(TM_REWARD_SHIFT + THROW_MASTER_TASK_COUNT <= 13, ThrowMasterRewardBitsFit);
+
+static const struct {
+    u8 shift;
+    u8 mask;
+    u8 goal;
+    u16 reward;
+} sThrowMasterTasks[THROW_MASTER_TASK_COUNT] =
+{
+    [THROW_MASTER_TASK_UNNOTICED] = { TM_UNNOTICED_SHIFT, TM_UNNOTICED_MASK, THROW_MASTER_UNNOTICED_GOAL, ITEM_QUICK_BALL },
+    [THROW_MASTER_TASK_FAR]       = { TM_FAR_SHIFT,       TM_FAR_MASK,       THROW_MASTER_FAR_GOAL,       ITEM_ULTRA_BALL },
+    [THROW_MASTER_TASK_WATER]     = { TM_WATER_SHIFT,     TM_WATER_MASK,     THROW_MASTER_WATER_GOAL,     ITEM_DIVE_BALL },
+};
+
+#define THROW_MASTER_REWARD_COUNT 10
+
+u32 ThrowMaster_GetCount(u32 task)
+{
+    if (task >= THROW_MASTER_TASK_COUNT)
+        return 0;
+    return (VarGet(VAR_SQ_THROW_MASTER) >> sThrowMasterTasks[task].shift) & sThrowMasterTasks[task].mask;
+}
+
+bool32 ThrowMaster_IsTaskDone(u32 task)
+{
+    return task < THROW_MASTER_TASK_COUNT && ThrowMaster_GetCount(task) >= sThrowMasterTasks[task].goal;
+}
+
+bool32 ThrowMaster_IsAccepted(void)
+{
+    return (VarGet(VAR_SQ_THROW_MASTER) & TM_ACCEPTED) != 0;
+}
+
+bool32 ThrowMaster_IsCharmGiven(void)
+{
+    return (VarGet(VAR_SQ_THROW_MASTER) & TM_CHARM_GIVEN) != 0;
+}
+
+static bool32 IsTaskRewardGiven(u32 task)
+{
+    return (VarGet(VAR_SQ_THROW_MASTER) >> (TM_REWARD_SHIFT + task)) & 1;
+}
+
+// The first task done whose prize is still to hand over, THROW_MASTER_TASK_COUNT if none.
+static u32 GetTaskRewardDue(void)
+{
+    u32 task;
+
+    for (task = 0; task < THROW_MASTER_TASK_COUNT; task++)
+    {
+        if (ThrowMaster_IsTaskDone(task) && !IsTaskRewardGiven(task))
+            break;
+    }
+    return task;
+}
+
+static bool32 AreAllTasksDone(void)
+{
+    for (u32 task = 0; task < THROW_MASTER_TASK_COUNT; task++)
+    {
+        if (!ThrowMaster_IsTaskDone(task))
+            return FALSE;
+    }
+    return TRUE;
+}
+
+u32 ThrowMaster_GetState(void)
+{
+    if (!ThrowMaster_IsAccepted())
+        return THROW_MASTER_STATE_NEW;
+    if (ThrowMaster_IsCharmGiven())
+        return THROW_MASTER_STATE_DONE;
+    if (GetTaskRewardDue() < THROW_MASTER_TASK_COUNT)
+        return THROW_MASTER_STATE_REWARD;
+    if (AreAllTasksDone())
+        return THROW_MASTER_STATE_CHARM;
+    return THROW_MASTER_STATE_ACTIVE;
+}
+
+static void AddToTask(u32 task)
+{
+    u32 value = VarGet(VAR_SQ_THROW_MASTER);
+    u32 shift = sThrowMasterTasks[task].shift;
+    u32 count = (value >> shift) & sThrowMasterTasks[task].mask;
+
+    if (count >= sThrowMasterTasks[task].goal)
+        return;
+    value &= ~(sThrowMasterTasks[task].mask << shift);
+    value |= (count + 1) << shift;
+    VarSet(VAR_SQ_THROW_MASTER, value);
+}
+
+// D2: with OVERWORLD CATCH on, "unnoticed" is a Ball thrown in the field at a
+// Pokémon that had not noticed the player. Off, there is no such throw: a
+// battle catch on the first turn with a Poké, Great or Ultra Ball stands in
+// for it (no Quick Ball, whose first turn bonus would make it free).
+static bool32 IsUnnoticedCatch(const struct SideQuestCatch *caught)
+{
+    if (caught->overworld)
+        return caught->unnoticed;
+    if (IsOverworldCatchEnabled() || caught->trainerMon || !caught->firstTurn)
+        return FALSE;
+    return caught->ball == ITEM_POKE_BALL || caught->ball == ITEM_GREAT_BALL || caught->ball == ITEM_ULTRA_BALL;
+}
+
+static void ThrowMaster_OnCatch(const struct SideQuestCatch *caught)
+{
+    // From the Camper's yes on: the catches before it were never saved.
+    if (!ThrowMaster_IsAccepted() || ThrowMaster_IsCharmGiven())
+        return;
+    if (IsUnnoticedCatch(caught))
+        AddToTask(THROW_MASTER_TASK_UNNOTICED);
+    if (caught->overworld && caught->distance >= THROW_MASTER_FAR_DISTANCE)
+        AddToTask(THROW_MASTER_TASK_FAR);
+    // On the water, from the shore or from Surf: water Pokémon only appear
+    // while the player surfs (ShouldSpawnWaterOWE, wild_encounter_ow.c), and
+    // are swapped for land ones soon after the player lands, so "from the
+    // shore" alone was a trick, not a test (user, 28/11).
+    if (caught->overworld && caught->targetOnWater)
+        AddToTask(THROW_MASTER_TASK_WATER);
+}
+
+// Specials for the Camper (data/maps/Route36_hns/scripts.inc).
+
+// VAR_RESULT = THROW_MASTER_STATE_*; for a task's prize VAR_0x8004 = task,
+// VAR_0x8005 = item, VAR_0x8006 = how many.
+void ThrowMaster_GetScriptState(void)
+{
+    gSpecialVar_Result = ThrowMaster_GetState();
+    if (gSpecialVar_Result == THROW_MASTER_STATE_REWARD)
+    {
+        gSpecialVar_0x8004 = GetTaskRewardDue();
+        gSpecialVar_0x8005 = sThrowMasterTasks[gSpecialVar_0x8004].reward;
+        gSpecialVar_0x8006 = THROW_MASTER_REWARD_COUNT;
+    }
+}
+
+void ThrowMaster_Accept(void)
+{
+    VarSet(VAR_SQ_THROW_MASTER, TM_ACCEPTED);
+}
+
+// VAR_0x8004: a task, or THROW_MASTER_CHARM.
+void ThrowMaster_MarkRewardGiven(void)
+{
+    u32 value = VarGet(VAR_SQ_THROW_MASTER);
+
+    if (gSpecialVar_0x8004 == THROW_MASTER_CHARM)
+        value |= TM_CHARM_GIVEN;
+    else if (gSpecialVar_0x8004 < THROW_MASTER_TASK_COUNT)
+        value |= 1 << (TM_REWARD_SHIFT + gSpecialVar_0x8004);
+    VarSet(VAR_SQ_THROW_MASTER, value);
+}
+
+// gStringVar1/2/3 = the three counts. VAR_RESULT = TRUE if OVERWORLD CATCH is
+// on, which the last two tasks need.
+void ThrowMaster_BufferCounts(void)
+{
+    ConvertIntToDecimalStringN(gStringVar1, ThrowMaster_GetCount(THROW_MASTER_TASK_UNNOTICED), STR_CONV_MODE_LEFT_ALIGN, 2);
+    ConvertIntToDecimalStringN(gStringVar2, ThrowMaster_GetCount(THROW_MASTER_TASK_FAR), STR_CONV_MODE_LEFT_ALIGN, 1);
+    ConvertIntToDecimalStringN(gStringVar3, ThrowMaster_GetCount(THROW_MASTER_TASK_WATER), STR_CONV_MODE_LEFT_ALIGN, 1);
+    gSpecialVar_Result = IsOverworldCatchEnabled();
+}
+
 void SideQuests_OnCatch(const struct SideQuestCatch *caught)
 {
     RecordUnownLetter(caught->species, caught->personality);
+    ThrowMaster_OnCatch(caught);
 }

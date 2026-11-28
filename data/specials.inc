@@ -723,3 +723,7 @@ gSpecials::
 	def_special RedsPath_ExitScene
 	def_special RedsPath_BuildAideApproach
 	def_special RedsPath_GivePrize
+	def_special ThrowMaster_GetScriptState
+	def_special ThrowMaster_Accept
+	def_special ThrowMaster_MarkRewardGiven
+	def_special ThrowMaster_BufferCounts
