@@ -41,7 +41,7 @@ Risposte dell'utente (27/11).
 | D3 | **Cattura critica solo col Cromamuleto Cattura.** Oggi `B_CRITICAL_CAPTURE` è `FALSE` (`include/config/battle.h:365`): senza amuleto il gioco resta com'è. Con l'amuleto in borsa la critica è attiva con la formula di expansion (`CriticalCapture`, `src/battle_script_commands.c:11126`, ×2 di `B_CATCHING_CHARM_BOOST` 100) **in lotta e nel lancio OW** (una sola scossa, esito deciso in `ResolveImpact`). |
 | D4 | **Unown: step a numero** 7/14/21/28 forme diverse catturate. Gli incontri non si toccano (i puzzle non sbloccano lettere, §3). Le lettere prese stanno in una maschera di 28 bit in SaveBlock3. |
 | D5 | **Tappi Bottiglia**: premio di alcuni step. ~~In vendita dall'NPC della J~~: l'NPC **non vende tappi** (utente, 28/11). **Aperto**: chi li dà, come si ottengono e se/dove si vendono, da decidere con l'utente nelle prossime fasi (vedi handoff della fase 4). |
-| D6 | **Eevee**: Lv 5 con amicizia vicina alla soglia di `FRIENDSHIP_EVO_THRESHOLD`, così basta un livello di giorno per Espeon. Niente Pietra Splendore: in questo repo Espeon si ottiene solo con l'amicizia di giorno (`src/data/pokemon/species_info/gen_1_families.h:18871`). Valore esatto di amicizia da proporre nella fase. |
+| D6 | **Eevee**: Lv 5 con **amicizia 200** (utente, 28/11: non basta un livello per Espeon, soglia 220; era "vicina alla soglia"). Niente Pietra Splendore: in questo repo Espeon si ottiene solo con l'amicizia di giorno (`src/data/pokemon/species_info/gen_1_families.h:18871`). Valore esatto di amicizia da proporre nella fase. |
 | D7 | **ID allenatore**: Oak **15196** (era 151096, 15/10/96, la data di Blu in Giappone secondo i siti ufficiali giapponesi; Bulbapedia la indica come data dell'annuncio su CoroCoro), Red **28998** (era 280998, 28/09/98, uscita di Rosso e Blu in Nord America). Il riassunto stampa `(u16)OTID` su 5 cifre (`src/pokemon_summary_screen.c:3985`): i numeri a 6 cifre sarebbero apparsi come 20024 e 18854. Fonti: [Bulbapedia, Red and Blue](https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_Red_and_Blue_Versions), [Bulbapedia, Blue (Japanese)](https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_Blue_Version_(Japanese)). |
 | D8 | **Allenamento Hyper solo con PLAYER IVs normali** (`tx_Challenges_MaxPartyIVs == 0`, `include/global.h:316`; 1 = tutti 31, 2 = 30-31, `src/pokemon.c:3277`). L'opzione è `LOCK_FREE` (`src/challenge_menu.c:218`): la condizione si legge **ogni volta** (missione bloccata e NPC che rifiuta se l'opzione è diversa da 0), non una volta sola. |
 | D9 | **Censimento DexNav (L): tutti i percorsi di Johto**, 29-46, 18 step in ordine di numero. |
@@ -339,6 +339,17 @@ fallisce prima della condizione.
 - ROM: 95,16% (text+data dell'ELF su 32 MB; 95,14% a fine fase 2).
 - Il menu delle statistiche stava sopra il testo: spostato a destra
   (`multichoice 20, 0`).
+
+- **Revisione di #90** (`/pr-review`, 28/11): un OWE che cammina addosso al
+  giocatore fermo apriva lo stesso script di contatto e contava come "non
+  notato": ora `TryTriggerOverworldWildEncounter` dice chi si è mosso
+  (`SideQuests_NoteOWEMovedIntoPlayer`) e conta solo il giocatore (o il
+  follower) che tocca. Provato: camminare addosso a un OWE non allertato
+  conta (var 8 → 9); il caso dell'OWE che urta il giocatore fermo non l'ho
+  riprodotto (letto nel codice). L'Eevee passa dal randomizer come gli altri
+  regali e usa `Common_EventScript_GiftMon` (soprannome; con la squadra piena
+  "transferred to SOMEONE'S PC", provato). Larghezze dei testi misurate sulla
+  tabella dei glifi: la riga più lunga è 189 px, una da 188 si vede intera.
 
 **Handoff per la fase 4 (Sonnet 5.5)**
 

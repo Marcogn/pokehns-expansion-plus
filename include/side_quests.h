@@ -39,6 +39,7 @@ bool32 ThrowMaster_IsCharmGiven(void);
 u32 Ninja_GetState(void);
 u32 Ninja_GetCount(void);
 void SideQuests_OnWildBattleStart(void);
+void SideQuests_NoteOWEMovedIntoPlayer(bool32 movedIntoPlayer);
 
 // C: Eevee in the Sun, J: Hyper Training. The quest book reads these.
 u32 Eevee_GetState(void);

@@ -61,12 +61,12 @@ Le 13 missioni secondarie hanno il loro piano: `docs/plans/side-quests.md`.
   `VAR_SQ_NINJA` = conto (bit 0-2), accettata (3), premio dato (4).
   `SideQuests_OnWildBattleStart` sta in `StartWildBattleWithOWE` prima dei
   rami. **"Non notato" si legge a inizio dello script di contatto**
-  (`SideQuests_NoteWildContact`): dopo l'approccio ogni OWE è allertato. Il
-  Pokémon mandato contro un selvatico azzera il dato (non è un tocco).
-- **C**: la vecchia del 1F della Villa di Azzurropoli (prima di Red's Path
-  completo dice il vecchio testo). Flag
-  `FLAG_SQ_EEVEE_*` (0x498-9). Amicizia 200: **un livello non basta per
-  Espeon** (soglia 220, +2 per livello da 200).
+  (`SideQuests_NoteWildContact`): poi ogni OWE è allertato. Non contano
+  l'OWE che urta il giocatore (`TryTrigger...` dice chi si è mosso) né il
+  Pokémon mandato contro un selvatico.
+- **C**: vecchia del 1F della Villa di Azzurropoli (vecchio testo prima di
+  Red's Path completo). `FLAG_SQ_EEVEE_*` (0x498-9). Amicizia 200: **un
+  livello non basta per Espeon** (soglia 220).
 - **J**: cintura nera fuori dal Dojo (47,13), flag `FLAG_SQ_HYPER_*`
   (0x49A-C). **PLAYER IVs ≠ 0 riletto a ogni dialogo** (rifiuta; se non
   finita, `??????`). Servizio solo Lv 100: prima volta gratis su tutte

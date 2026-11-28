@@ -33,9 +33,8 @@ CeladonCity_Apartments_1F_EventScript_EeveeReminder::
 	msgbox CeladonMansion_Text_EeveeThanks, MSGBOX_DEFAULT
 	special Eevee_Give
 	goto_if_eq VAR_RESULT, MON_CANT_GIVE, CeladonCity_Apartments_1F_EventScript_EeveeNoRoom
-	playfanfare MUS_OBTAIN_ITEM
-	msgbox CeladonMansion_Text_EeveeReceived, MSGBOX_DEFAULT
-	waitfanfare
+	@ The usual gift: nickname, or "transferred to the PC" with a full party.
+	call Common_EventScript_GiftMon
 	closemessage
 	release
 	end
@@ -96,9 +95,6 @@ CeladonMansion_Text_EeveeThanks:
 	.string "I want it to live and see the\n"
 	.string "world with you, too.\p"
 	.string "Thank you again!$"
-
-CeladonMansion_Text_EeveeReceived:
-	.string "{PLAYER} received an EEVEE!$"
 
 CeladonMansion_Text_EeveeNoRoom:
 	.string "Oh dear, you have no room for it.\p"

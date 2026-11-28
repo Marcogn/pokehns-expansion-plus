@@ -1387,6 +1387,9 @@ void TryTriggerOverworldWildEncounter(struct ObjectEvent *obstacle, struct Objec
 
     gSpecialVar_LastTalked = wildMon->localId;
     gSelectedObjectEvent = GetObjectEventIdByLocalId(wildMon->localId);
+    // Side quest B: the first argument is the one that moved. A wild
+    // Pokémon walking into the player is not a sneak attack.
+    SideQuests_NoteOWEMovedIntoPlayer(!playerFollowerIsObstacleOWE);
 
     // Stop the bobbing animation.
     if (wildMon->movementActionId >= MOVEMENT_ACTION_WALK_IN_PLACE_NORMAL_DOWN && wildMon->movementActionId <= MOVEMENT_ACTION_WALK_IN_PLACE_NORMAL_RIGHT)

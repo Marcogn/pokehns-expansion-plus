@@ -9,6 +9,8 @@
 #include "pokemon.h"
 #include "pokemon_icon.h"
 #include "pokemon_storage_system.h"
+#include "random.h"
+#include "randomizer.h"
 #include "side_quests.h"
 #include "constants/flags.h"
 #include "constants/items.h"
@@ -329,19 +331,32 @@ u32 Ninja_GetState(void)
 // when the contact script starts (data/scripts/wild_encounter.inc), before
 // the Pokémon walks up and "!" shows: after that every one is aware.
 static bool8 sContactWasUnnoticed;
+// The contact script also runs when a wild Pokémon walks into the player or
+// the follower (TryTriggerOverworldWildEncounter): that is no sneaking, even
+// if it had not noticed them. Reset by every contact script.
+static bool8 sOWEMovedIntoPlayer;
+
+void SideQuests_NoteOWEMovedIntoPlayer(bool32 movedIntoPlayer)
+{
+    sOWEMovedIntoPlayer = movedIntoPlayer;
+}
 
 // VAR_LAST_TALKED is the wild Pokémon.
 void SideQuests_NoteWildContact(void)
 {
     u32 objEventId = GetObjectEventIdByLocalId(VarGet(VAR_LAST_TALKED));
 
-    sContactWasUnnoticed = objEventId < OBJECT_EVENTS_COUNT && !IsOWEAwareOfPlayer(&gObjectEvents[objEventId]);
+    sContactWasUnnoticed = !sOWEMovedIntoPlayer
+                        && objEventId < OBJECT_EVENTS_COUNT
+                        && !IsOWEAwareOfPlayer(&gObjectEvents[objEventId]);
+    sOWEMovedIntoPlayer = FALSE;
 }
 
 // A Pokémon sent at a wild one is not a touch.
 void SideQuests_ClearWildContact(void)
 {
     sContactWasUnnoticed = FALSE;
+    sOWEMovedIntoPlayer = FALSE;
 }
 
 // StartWildBattleWithOWE: a wild battle with an overworld Pokémon starts.
@@ -357,7 +372,7 @@ void SideQuests_OnWildBattleStart(void)
     VarSet(VAR_SQ_NINJA, (value & ~NINJA_COUNT_MASK) | (count + 1));
 }
 
-// Specials for the student (data/maps/FuchsiaCity_Gym_hns/scripts.inc).
+// Specials for the student (data/maps/FuchsiaCity_hns/scripts.inc).
 void Ninja_GetScriptState(void)
 {
     gSpecialVar_Result = Ninja_GetState();
@@ -415,13 +430,22 @@ void Eevee_IsUmbreonChosen(void)
 
 // Gives the Eevee (the player is its Original Trainer) and ends the quest.
 // VAR_RESULT = MON_GIVEN_TO_PARTY, _TO_PC or MON_CANT_GIVE; on the last the
-// quest stays open and she offers it again.
+// quest stays open and she offers it again. Randomized like every gift
+// Pokémon (ScriptGiveMon); STR_VAR_1 and VAR_TEMP_TRANSFERRED_SPECIES carry
+// the species for Common_EventScript_GiftMon.
 void Eevee_Give(void)
 {
     struct Pokemon mon;
     u32 friendship = EEVEE_GIFT_FRIENDSHIP;
+    u16 species = SPECIES_EEVEE;
 
-    CreateRandomMon(&mon, SPECIES_EEVEE, 5);
+#if RANDOMIZER_AVAILABLE
+    if (RandomizerFeatureEnabled(RANDOMIZE_FIXED_MON))
+        species = RandomizeMon(RANDOMIZER_REASON_FIXED_ENCOUNTER, GetRandomizerOption(RANDOMIZER_OPTION_SPECIES_MODE), Random32(), species);
+#endif
+    VarSet(VAR_TEMP_TRANSFERRED_SPECIES, species);
+    StringCopy(gStringVar1, GetSpeciesName(species));
+    CreateRandomMon(&mon, species, 5);
     SetMonData(&mon, MON_DATA_FRIENDSHIP, &friendship);
     gSpecialVar_Result = GiveScriptedMonToPlayer(&mon, PARTY_SIZE);
     if (gSpecialVar_Result != MON_CANT_GIVE)
