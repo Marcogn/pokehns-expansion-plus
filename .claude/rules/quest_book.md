@@ -57,8 +57,8 @@ Le 13 missioni secondarie hanno il loro piano: `docs/plans/side-quests.md`.
 
 ### B, C, J (fase 3; testi e prove nel piano §5.3)
 
-- **B**: studentessa fuori dalla palestra di Fucsiapoli (7,33);
-  `VAR_SQ_NINJA` = conto (bit 0-2), accettata (3), premio dato (4).
+- **B**: studentessa fuori dalla palestra (7,33); `VAR_SQ_NINJA` = conto
+  (bit 0-2), accettata (3), premio dato (4).
   `SideQuests_OnWildBattleStart` sta in `StartWildBattleWithOWE` prima dei
   rami. **"Non notato" si legge a inizio dello script di contatto**
   (`SideQuests_NoteWildContact`): poi ogni OWE è allertato. Non contano
@@ -75,26 +75,31 @@ Le 13 missioni secondarie hanno il loro piano: `docs/plans/side-quests.md`.
   (`Hyper_CanTrainAny`). `MULTI_STATS_HNS` è **nell'ordine di `STAT_*`**:
   `hypertrain` vuole un letterale (sei `HyperStatCase`).
 
-`src/quest_book.c` è il port della schermata di PSF `complex_quests`
-(`src/quests.c`). Lo stato lo legge da `quest_log.c`, mai da bit propri.
-**Le verifiche per fase (25/10), le ricette GDB e i flag usati stanno
-nell'appendice del piano.** Ricetta per aggiungere una missione: skill
-`add-quest` e `quest-log.md` §6.
+### D, Gli starter di Oak (fase 4)
+
+- Oak (`PalletTown_Lab_EventScript_Oak`, **mappa gruppo 11 num 4**: in
+  `map_groups.h` `MAP_x = num | group << 8`), a **`call`** all'inizio, così
+  il discorso di prima continua anche dopo un no. `VAR_SQ_OAK_STARTERS`: bit
+  0-2 starter dato, 3-5 storia raccontata (la prima rende visibile il libro).
+- Soglie 3/5/7 = conteggio di `RedsPath_IsChallengeWon` (`Oak_GetChallengesWon`).
+  Libro: attesa (`{STR_VAR_1}` sfide mancanti), poi `REWARD` con lo starter.
+- **`special Oak_GiveStarter` va DOPO i `msgbox`**: `msgbox` lascia un suo
+  valore in `VAR_RESULT` e `Common_EventScript_GiftMon` lo legge. OT "OAK",
+  ID 15196 (`OTID_STRUCT_PRESET`), Ball Poké; squadra piena = PC (come C).
+
+`src/quest_book.c` è il port di `complex_quests` (PSF); lo stato lo legge da
+`quest_log.c`. Ricetta per una missione: skill `add-quest`, `quest-log.md` §6;
+verifiche e ricette GDB nell'appendice del piano.
 
 ## Comandi e stato
 
-- A apre le sottomissioni, B torna (cursore ripristinato), R cambia filtro, Start
+- A apre le sottomissioni, B torna, R cambia filtro, Start
   ordina A-Z (le bloccate in fondo, per non rivelare i nomi), Select preferita.
-  La lista è circolare (Su dalla prima voce va su "Close", come tutte le liste).
+  Lista circolare (Su dalla prima voce: "Close").
 - **"NEW"** rosso finché il cursore non è passato sulla missione **al suo
-  livello attuale** (mai vista / attiva / premio / completata, 2 bit: `seen` +
-  `seenHigh`, `SAVE_VERSION 13`). `QuestLog_SyncSeen` all'apertura abbassa il
-  salvato senza NEW quando il livello scende (TcloneR: premio ritirato). Limite:
-  premio ritirato e successivo già maturato senza aprire il libro restano
-  allo stesso livello, niente NEW.
-- **Stato in cache**: `RebuildListOn` legge ogni missione una volta
-  (`ReadQuestStates` → `sBook->states`). Se il libro un giorno cambierà lo
-  stato (premio dal libro), va riletto.
+  livello attuale** (2 bit: `seen` + `seenHigh`, `SAVE_VERSION 13`);
+  `QuestLog_SyncSeen` all'apertura abbassa il salvato quando il livello scende.
+- **Stato in cache** (`RebuildListOn`): se il libro cambierà lo stato, va riletto.
 - Entrate: icona Missioni della striscia (`strip_menu.md`); `questlog
   QUEST_LOG_OPEN` da script, seguito da `waitstate` (chiede `SCREFF_HARDWARE`).
 - **Missioni di prova**: `QUEST_BOOK_TEST_QUESTS` in `constants/quests.h`: a 0 prima del commit.
@@ -112,9 +117,8 @@ nell'appendice del piano.** Ricetta per aggiungere una missione: skill
   (~38 caratteri; la terza esce dal riquadro).
 - Stato `REWARD`: con `desc` NULL il libro stampa "Your reward is waiting.
   Return to {mappa}!" (Red's Path); con un `desc` stampa quello (TcloneR).
-- **Kanto** si sblocca con `FLAG_IS_CHAMPION`, non con l'ottava medaglia.
-- **TcloneR**: 12 sottomissioni, una per premio di `sRewards`: **le due liste
-  vanno tenute allineate a mano**.
+- **Kanto** si sblocca con `FLAG_IS_CHAMPION`. **TcloneR**: 12 sottomissioni,
+  una per premio di `sRewards`: le due liste vanno allineate a mano.
 
 ## Immagini e grafica
 
@@ -124,25 +128,20 @@ nell'appendice del piano.** Ricetta per aggiungere una missione: skill
   palette non si creano "nuovo prima, vecchio dopo" (magenta): `ShowPicture`
   distrugge prima il vecchio. Gli oggetti si distruggono con quella funzione
   (con `OW_GFX_COMPRESS` il foglio resterebbe in VRAM).
-- Tile e tilemap sono di PSF; cambiano le palette. Indici contati sul `.png`
-  (= `.4bpp`): 1 e 6 = riquadro dell'immagine (**solo lì**), 2 carta, 3 righe
-  tratteggiate, 4/5 cornice oro, 7/8 margine, 9-12 pannello blu. `menu_dark.pal`
-  ridefinisce 1-12. Senza immagine `SetPictureBoxVisible(FALSE)` mette 1 e 6 al
-  colore 10 (pannello).
+- Palette (indici contati sul `.png`): 1 e 6 = riquadro dell'immagine (**solo
+  lì**), 2 carta, 3 righe, 4/5 cornice, 7/8 margine, 9-12 pannello blu;
+  `menu_dark.pal` ridefinisce 1-12. Senza immagine 1 e 6 vanno al colore 10.
 - **Testo scuro**: pal 15 è `sDarkTextPalette`; il testo chiaro sta sulla entry
-  10 e **non** sulla 2 (i glifi A e R sono una pillola bianca con la lettera
-  sulla 2). Intestazione e lista usano `GetHeaderColors()`.
+  10, **non** sulla 2 (glifi A e R). Intestazione e lista: `GetHeaderColors()`.
 - La palette 15 si carica da `gStandardMenuPalette` (PSF ereditava quella del
   campo). Righe limitate a un buffer da 48 byte con `StringAppendN`.
 
 ## GDB e mGBA
 
-- Offset in SaveBlock1: `flags` 6540, `vars` 6844; **`gSaveBlock1Ptr` cambia a
-  ogni ritorno al campo (ASLR)**: rileggilo subito prima di scrivere, o la
-  scrittura va nella copia vecchia. Il libro legge lo stato all'apertura:
-  chiudilo e riaprilo dopo ogni scrittura. `interrupt` è asincrono: aspetta
-  "SIGINT" prima dei comandi.
-- **Tema via GDB**: `IsDarkUiEnabled` legge `challengeSettings.darkUi` (bit 2 del
-  byte a `gSaveblock3 + 47`); azzerarlo dà il tema chiaro.
-- `xdotool search --class mgba` restituisce **due** finestre: i tasti arrivano
-  solo all'ultima (`tail -1`).
+- SaveBlock1: `flags` 6540, `vars` 6844; **`gSaveBlock1Ptr` cambia a ogni
+  ritorno al campo (ASLR)**: rileggilo prima di scrivere. Il libro legge lo
+  stato all'apertura: chiudilo e riaprilo. Guida: `docs/claude/emulator.md`.
+- **Tema via GDB**: `challengeSettings.darkUi` (bit 2 del byte a
+  `gSaveblock3 + 47`); azzerarlo dà il tema chiaro.
+- In una ROM di prova a mano: `NewGameInitData` lascia `OneTypeChallenge` a 0
+  (= tipo Normale: i Pokémon di altro tipo finiscono nel PC), il valore "off" è 31.

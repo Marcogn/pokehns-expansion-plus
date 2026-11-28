@@ -663,6 +663,60 @@ static void GetHyperProgress(struct QuestProgress *progress)
         progress->state = QUEST_STATE_LOCKED;
 }
 
+// ---- D: Oak's Starters ----
+//
+// Hidden until Oak has told the first story (side_quests.c). One step pair per
+// part: win more of Red's Path challenges, then go back to Oak. {STR_VAR_1} is
+// the challenges still to win.
+
+static const u8 sText_OakName[] = _("Oak's Starters");
+static const u8 sText_OakWait[] = _("Red's Path challenges left to\nwin: {STR_VAR_1}. Then go back to Oak.");
+static const u8 sText_OakDone[] = _("Oak found a trainer for the three\nstarters Red left in his care.");
+
+#define OAK_STEP_WAIT   0 // + the part, 0-2
+#define OAK_STEP_REWARD 3 // + the part, 0-2
+
+static const struct QuestStep sOakSteps[] =
+{
+    [OAK_STEP_WAIT + 0]   = { sText_OakWait, sText_PalletTown, OBJ_EVENT_GFX_PROF_OAK_HNS, QUEST_SPRITE_OBJECT },
+    [OAK_STEP_WAIT + 1]   = { sText_OakWait, sText_PalletTown, OBJ_EVENT_GFX_PROF_OAK_HNS, QUEST_SPRITE_OBJECT },
+    [OAK_STEP_WAIT + 2]   = { sText_OakWait, sText_PalletTown, OBJ_EVENT_GFX_PROF_OAK_HNS, QUEST_SPRITE_OBJECT },
+    [OAK_STEP_REWARD + 0] = { NULL,          sText_PalletTown, SPECIES_BULBASAUR,          QUEST_SPRITE_MON },
+    [OAK_STEP_REWARD + 1] = { NULL,          sText_PalletTown, SPECIES_SQUIRTLE,           QUEST_SPRITE_MON },
+    [OAK_STEP_REWARD + 2] = { NULL,          sText_PalletTown, SPECIES_CHARMANDER,         QUEST_SPRITE_MON },
+};
+
+static const struct QuestStep sOakDone = { sText_OakDone, sText_PalletTown, OBJ_EVENT_GFX_PROF_OAK_HNS, QUEST_SPRITE_OBJECT };
+
+static void GetOakProgress(struct QuestProgress *progress)
+{
+    switch (Oak_GetState())
+    {
+    case OAK_STATE_WAITING:
+        progress->state = QUEST_STATE_ACTIVE;
+        progress->step = OAK_STEP_WAIT + Oak_GetPart();
+        break;
+    case OAK_STATE_READY:
+        progress->state = QUEST_STATE_REWARD;
+        progress->step = OAK_STEP_REWARD + Oak_GetPart();
+        break;
+    case OAK_STATE_DONE:
+        progress->state = QUEST_STATE_COMPLETED;
+        break;
+    default:
+        progress->state = QUEST_STATE_LOCKED;
+        break;
+    }
+}
+
+static void BufferOakText(void)
+{
+    u32 won = Oak_GetChallengesWon();
+    u32 needed = Oak_GetChallengesNeeded(Oak_GetPart());
+
+    ConvertIntToDecimalStringN(gStringVar1, won < needed ? needed - won : 0, STR_CONV_MODE_LEFT_ALIGN, 1);
+}
+
 // Throwaway quests for looking at the screen; see QUEST_BOOK_TEST_QUESTS.
 // Their data comes first because the table points at it.
 #if QUEST_BOOK_TEST_QUESTS
@@ -835,6 +889,16 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .getProgress = GetEeveeProgress,
         .steps = sEeveeSteps,
         .done = &sEeveeDone,
+    },
+    [QUEST_OAK_STARTERS] =
+    {
+        .name = sText_OakName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = NELEMS(sOakSteps),
+        .getProgress = GetOakProgress,
+        .steps = sOakSteps,
+        .done = &sOakDone,
+        .bufferText = BufferOakText,
     },
     [QUEST_HYPER] =
     {

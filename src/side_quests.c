@@ -12,9 +12,13 @@
 #include "random.h"
 #include "randomizer.h"
 #include "side_quests.h"
+#include "battle_partner.h"
+#include "constants/battle_partner.h"
+#include "constants/characters.h"
 #include "constants/flags.h"
 #include "constants/items.h"
 #include "constants/party_menu.h"
+#include "constants/pokeball.h"
 #include "constants/pokemon.h"
 #include "constants/quests.h"
 #include "constants/side_quests.h"
@@ -450,6 +454,126 @@ void Eevee_Give(void)
     gSpecialVar_Result = GiveScriptedMonToPlayer(&mon, PARTY_SIZE);
     if (gSpecialVar_Result != MON_CANT_GIVE)
         FlagSet(FLAG_SQ_EEVEE_DONE);
+}
+
+// ---- D: Oak's Starters (VAR_SQ_OAK_STARTERS, layout in constants/side_quests.h) ----
+
+#define OAK_GIVEN_BIT(part) (1 << (part))
+#define OAK_TOLD_BIT(part)  (1 << (OAK_PART_COUNT + (part)))
+
+static const u8 sOakChallenges[OAK_PART_COUNT] =
+{
+    OAK_PART_0_CHALLENGES, OAK_PART_1_CHALLENGES, OAK_PART_2_CHALLENGES,
+};
+static const u16 sOakSpecies[OAK_PART_COUNT] = { SPECIES_BULBASAUR, SPECIES_SQUIRTLE, SPECIES_CHARMANDER };
+static const u8 sOakLevels[OAK_PART_COUNT] = { 5, 10, 5 };
+static const u8 sOakName[] = _("OAK");
+
+u32 Oak_GetChallengesWon(void)
+{
+    u32 i, won = 0;
+
+    for (i = 0; i < REDS_PATH_CHALLENGE_COUNT; i++)
+    {
+        if (RedsPath_IsChallengeWon(i))
+            won++;
+    }
+    return won;
+}
+
+u32 Oak_GetChallengesNeeded(u32 part)
+{
+    return part < OAK_PART_COUNT ? sOakChallenges[part] : 0;
+}
+
+// The first part whose starter is not handed over, OAK_PART_COUNT if none.
+u32 Oak_GetPart(void)
+{
+    u32 part, vars = VarGet(VAR_SQ_OAK_STARTERS);
+
+    for (part = 0; part < OAK_PART_COUNT; part++)
+    {
+        if (!(vars & OAK_GIVEN_BIT(part)))
+            break;
+    }
+    return part;
+}
+
+u32 Oak_GetState(void)
+{
+    u32 part = Oak_GetPart();
+    bool32 ready;
+
+    if (part >= OAK_PART_COUNT)
+        return OAK_STATE_DONE;
+    ready = Oak_GetChallengesWon() >= sOakChallenges[part];
+    // The quest shows up in the book once Oak has told the first story.
+    if (!(VarGet(VAR_SQ_OAK_STARTERS) & OAK_TOLD_BIT(OAK_PART_BULBASAUR)))
+        return ready ? OAK_STATE_NEW : OAK_STATE_NOT_READY;
+    return ready ? OAK_STATE_READY : OAK_STATE_WAITING;
+}
+
+// VAR_RESULT = OAK_STATE_*, VAR_0x8004 = the part, VAR_0x8005 = its story
+// has been told already.
+void Oak_GetScriptState(void)
+{
+    u32 part = Oak_GetPart();
+
+    gSpecialVar_Result = Oak_GetState();
+    gSpecialVar_0x8004 = part;
+    gSpecialVar_0x8005 = part < OAK_PART_COUNT && (VarGet(VAR_SQ_OAK_STARTERS) & OAK_TOLD_BIT(part));
+}
+
+void Oak_IsStoryTold(void)
+{
+    gSpecialVar_Result = (VarGet(VAR_SQ_OAK_STARTERS) & OAK_TOLD_BIT(Oak_GetPart())) != 0;
+}
+
+void Oak_MarkStoryTold(void)
+{
+    u32 part = Oak_GetPart();
+
+    if (part < OAK_PART_COUNT)
+        VarSet(VAR_SQ_OAK_STARTERS, VarGet(VAR_SQ_OAK_STARTERS) | OAK_TOLD_BIT(part));
+}
+
+// Gives the starter of the current part: Original Trainer OAK, ID 15196 (plan
+// D7), the Pokémon Center Ball. Randomized like every gift Pokémon. VAR_RESULT
+// = MON_GIVEN_TO_PARTY / _TO_PC (a full party sends it to the PC, like the
+// Eevee); STR_VAR_1 and VAR_TEMP_TRANSFERRED_SPECIES for Common_EventScript_GiftMon.
+void Oak_GiveStarter(void)
+{
+    u32 part = Oak_GetPart();
+    u16 species;
+    u32 value;
+    struct Pokemon mon;
+    u8 otName[PLAYER_NAME_LENGTH + 1];
+
+    gSpecialVar_Result = MON_CANT_GIVE;
+    if (part >= OAK_PART_COUNT)
+        return;
+    species = sOakSpecies[part];
+#if RANDOMIZER_AVAILABLE
+    if (RandomizerFeatureEnabled(RANDOMIZE_FIXED_MON))
+        species = RandomizeMon(RANDOMIZER_REASON_FIXED_ENCOUNTER, GetRandomizerOption(RANDOMIZER_OPTION_SPECIES_MODE), Random32(), species);
+#endif
+    VarSet(VAR_TEMP_TRANSFERRED_SPECIES, species);
+    StringCopy(gStringVar1, GetSpeciesName(species));
+    CreateMon(&mon, species, sOakLevels[part],
+              GetMonPersonality(species, MON_GENDER_RANDOM, NATURE_RANDOM, RANDOM_UNOWN_LETTER),
+              OTID_STRUCT_PRESET(OAK_STARTER_ID));
+    GiveMonInitialMoveset(&mon);
+    value = BALL_POKE;
+    SetMonData(&mon, MON_DATA_POKEBALL, &value);
+    memset(otName, EOS, sizeof(otName));
+    StringCopyN(otName, sOakName, PLAYER_NAME_LENGTH);
+    SetMonData(&mon, MON_DATA_OT_NAME, otName);
+    value = MALE;
+    SetMonData(&mon, MON_DATA_OT_GENDER, &value);
+    CalculateMonStats(&mon);
+    gSpecialVar_Result = GiveScriptedMonToPlayer(&mon, PARTY_SIZE);
+    if (gSpecialVar_Result != MON_CANT_GIVE)
+        VarSet(VAR_SQ_OAK_STARTERS, VarGet(VAR_SQ_OAK_STARTERS) | OAK_GIVEN_BIT(part));
 }
 
 // ---- J: Hyper Training (flags in flags_hns.h) ----
