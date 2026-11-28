@@ -259,3 +259,30 @@ Fatti da una nuova partita con il debug, senza `.srm`: nove PNG a 2x (`convert
 - Erba con OWE vicina a un warp: Route 30, warp 0 (gruppo 0, mappa 12), due passi a
   destra. Il nord della Route 29 (warp 0) è solo alberi.
 - PRESS START lampeggia: più scatti a 0,4 s e si tiene quello con la scritta.
+
+## Lanci mirati e lotte di prova (side-quests fase 2, 28/11)
+
+- **Coordinate degli oggetti = mappa + 7** (`MAP_OFFSET`): il giocatore sul
+  warp (56,25) del Percorso 36 sta a `currentCoords` (63,32).
+- **Mirare a un OWE che si muove non funziona**: la Ball va dove stava. ROM
+  strumentata con un byte di trucchi letto da `OverworldCatch_Update`:
+  `FreezeObjectEvent` su tutti gli OWE (`trainerType` 0xFF), poi
+  `Unfreeze`; "notato" forzato con `warpArrowSpriteId |= 0x80`. Il ciclo che
+  funziona: OWE liberi, a ogni lettura si cerca uno allineato entro 5
+  caselle, **lo si congela subito**, ci si gira e si lancia (R). Una cattura
+  (banner) li scongela tutti.
+- **Girarsi senza muoversi**: con AUTORUN acceso anche un tocco di 0,03 s fa
+  un passo; con B tenuto (passo lento) un tocco di 0,05 s gira e basta, e il
+  passo lento non si sente. **Il polling della RAM ferma il gioco**: aspettare
+  0,3 s fra una lettura e l'altra, se no un passo non finisce mai.
+- **Stub GDB**: la risposta a una scrittura `M` è `OK`; un client che salta
+  i pacchetti che cominciano per `O` (output della console) aspetta per
+  sempre.
+- **EASY CATCH** (SB3 +0x2F bit 3) rende ogni cattura `CAPTURE_GUARANTEED`:
+  niente dadi, niente critica. Il `.sav` dell'utente ce l'ha acceso.
+- Lotta selvatica a OVERWORLD CATCH spenta: correre su e giù nell'erba del
+  Percorso 35 nord (mappa (30,9)); i selvatici inseguono e toccano. Nella
+  borsa il cursore ricorda la tasca e la Ball; dalla prima voce Su va su
+  CLOSE BAG.
+- Gli OWE in acqua nascono **solo in Surf**: lo stagno del Percorso 35 si
+  raggiunge dal warp 0 (cancello di Fiordoropoli), riva est a (25,31).
