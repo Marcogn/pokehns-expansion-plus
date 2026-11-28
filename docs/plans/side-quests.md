@@ -345,8 +345,13 @@ fallisce prima della condizione.
   notato": ora `TryTriggerOverworldWildEncounter` dice chi si è mosso
   (`SideQuests_NoteOWEMovedIntoPlayer`) e conta solo il giocatore (o il
   follower) che tocca. Provato: camminare addosso a un OWE non allertato
-  conta (var 8 → 9); il caso dell'OWE che urta il giocatore fermo non l'ho
-  riprodotto (letto nel codice). L'Eevee passa dal randomizer come gli altri
+  conta (var 8 → 9). **OWE che urta il giocatore fermo** (ROM strumentata
+  usa e getta: un byte di trucchi in `OverworldCatch_Update` mette un OWE
+  accanto al giocatore, gli toglie "allertato" e chiama
+  `GetCollisionInDirection` verso di lui, la stessa strada del vagare):
+  lotta che parte, var resta 8; con il comportamento di prima (stesso
+  trucco, controllo tolto) 8 → 9. Sorgenti ripristinati, ROM identica a
+  quella consegnata. L'Eevee passa dal randomizer come gli altri
   regali e usa `Common_EventScript_GiftMon` (soprannome; con la squadra piena
   "transferred to SOMEONE'S PC", provato). Larghezze dei testi misurate sulla
   tabella dei glifi: la riga più lunga è 189 px, una da 188 si vede intera.
