@@ -30,7 +30,7 @@ Pokémon with their later evolutions, following Pokémon, day and night, HGSS
 music, the challenge modes. On top of it, the **+** brings over features from
 [**Soulgold**](https://eemeliri.github.io/soulgold/), switches on a few that
 were already in the code, and adds its own: wild Pokémon you can see and catch
-on the map, a quest book, two side quests and a darker interface.
+on the map, a quest book, three side quests and a darker interface.
 
 Nothing of Heart & Soul was removed, and **a save from Heart & Soul 2.0.6
 keeps working**: new data is only ever added at the end of the save.
@@ -136,6 +136,13 @@ shows it too: quote it when you report a bug.
   offers a VR replay of Red's journey: you play as Red, with his team of the
   time, against the Leader as he met them, in the order Red did. No running,
   no Exp., nothing to lose; each win gives that Leader's ace at Lv70.
+
+- **Throw Master.** A Camper on Route 36, just outside Violet City, sets
+  three tests of Ball throwing: catch 10 Pokémon before they notice you, 5
+  from 5 steps away and 3 on the water. Each test gives 10 Balls; all three,
+  the **Catching Charm**, which lets a Ball land a critical capture (a single
+  shake decides the catch). With OVERWORLD CATCH off, a catch on the first
+  turn of a battle counts as unseen.
 
 ### Items and shops
 

@@ -21,6 +21,12 @@ paths:
   MN controlla quale dei due file è compilato (`nm pokehns.elf | grep
   EventScript_CutTree` e confronta con le etichette).
 
+- **Un oggetto nuovo in una mappa va in fondo a `object_events`**: con un
+  salvataggio fatto su quella mappa i template vengono dal salvataggio e
+  `LoadSaveblockObjEventScripts` (`overworld.c`) rimette gli script **per
+  indice**; inserito in mezzo, tutti quelli dopo prendono lo script del
+  vicino e i `LOCALID_*` scalano (Camper del Percorso 36, revisione di #89).
+
 - **Negozi**: tutti i Poké Mart normali usano `pokemart 0`, cioè un inventario unico
   scalato sui medaglieri (`sShopInventories` in `src/shop.c`). Per vendere qualcosa
   in una sola città si **appendono** extra a quella lista (`sMartExtras`), non si dà
