@@ -40,7 +40,7 @@ Risposte dell'utente (27/11).
 | D2 | **Missioni che usano la cattura OW** (A, sottomissione "non visto"): a OVERWORLD CATCH accesa conta il lancio su un Pokémon che non ti ha notato; **spenta**, conta una cattura in lotta **al primo turno** con Poké, Mega o Ultra Ball (nessun'altra Ball). Le sottomissioni "lancio lungo" e "in acqua da terra" esistono solo a cattura accesa: spenta, il quest book le mostra con "richiede OVERWORLD CATCH". In futuro le lotte normali spariranno: allora l'alternativa si toglie. |
 | D3 | **Cattura critica solo col Cromamuleto Cattura.** Oggi `B_CRITICAL_CAPTURE` è `FALSE` (`include/config/battle.h:365`): senza amuleto il gioco resta com'è. Con l'amuleto in borsa la critica è attiva con la formula di expansion (`CriticalCapture`, `src/battle_script_commands.c:11126`, ×2 di `B_CATCHING_CHARM_BOOST` 100) **in lotta e nel lancio OW** (una sola scossa, esito deciso in `ResolveImpact`). |
 | D4 | **Unown: step a numero** 7/14/21/28 forme diverse catturate. Gli incontri non si toccano (i puzzle non sbloccano lettere, §3). Le lettere prese stanno in una maschera di 28 bit in SaveBlock3. |
-| D5 | **Tappi Bottiglia**: premio di alcuni step **e** in vendita dall'NPC della J dopo la missione. Prezzo da confermare nella fase della J (proposta 20.000). |
+| D5 | **Tappi Bottiglia**: premio di alcuni step. ~~In vendita dall'NPC della J~~: l'NPC **non vende tappi** (utente, 28/11). **Aperto**: chi li dà, come si ottengono e se/dove si vendono, da decidere con l'utente nelle prossime fasi (vedi handoff della fase 4). |
 | D6 | **Eevee**: Lv 5 con amicizia vicina alla soglia di `FRIENDSHIP_EVO_THRESHOLD`, così basta un livello di giorno per Espeon. Niente Pietra Splendore: in questo repo Espeon si ottiene solo con l'amicizia di giorno (`src/data/pokemon/species_info/gen_1_families.h:18871`). Valore esatto di amicizia da proporre nella fase. |
 | D7 | **ID allenatore**: Oak **15196** (era 151096, 15/10/96, la data di Blu in Giappone secondo i siti ufficiali giapponesi; Bulbapedia la indica come data dell'annuncio su CoroCoro), Red **28998** (era 280998, 28/09/98, uscita di Rosso e Blu in Nord America). Il riassunto stampa `(u16)OTID` su 5 cifre (`src/pokemon_summary_screen.c:3985`): i numeri a 6 cifre sarebbero apparsi come 20024 e 18854. Fonti: [Bulbapedia, Red and Blue](https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_Red_and_Blue_Versions), [Bulbapedia, Blue (Japanese)](https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_Blue_Version_(Japanese)). |
 | D8 | **Allenamento Hyper solo con PLAYER IVs normali** (`tx_Challenges_MaxPartyIVs == 0`, `include/global.h:316`; 1 = tutti 31, 2 = 30-31, `src/pokemon.c:3277`). L'opzione è `LOCK_FREE` (`src/challenge_menu.c:218`): la condizione si legge **ogni volta** (missione bloccata e NPC che rifiuta se l'opzione è diversa da 0), non una volta sola. |
@@ -341,6 +341,13 @@ fallisce prima della condizione.
   (`multichoice 20, 0`).
 
 **Handoff per la fase 4 (Sonnet 5.5)**
+
+- **Punto aperto (utente, 28/11)**: le fonti dei Tappi Bottiglia e dei Tappi
+  d'Oro (chi, come, se e dove venderli). D10 li vuole già come premio di
+  almeno uno step di E, F, G, H, K, L, M: proporre all'utente la
+  distribuzione (e se un negozio, quale e a che prezzo) all'inizio della
+  prima fase che ne dà uno. L'Hyper Training a tappi è approvato così
+  com'è, Tappo d'Oro di premio compreso.
 
 - D (starter di Oak) legge le sfide vinte di Red's Path: `RedsPath_IsChallengeWon`
   (`src/reds_path.c:161`); `QUEST_OAK_STARTERS` sarà l'id 8 (i test del libro
