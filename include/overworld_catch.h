@@ -34,6 +34,9 @@ struct CaptureParams
 u32 ComputeCaptureOddsFromParams(const struct CaptureParams *p);
 u32 ComputeArceusCaptureOddsFromParams(const struct CaptureParams *p, bool32 noticed, bool32 backstrike);
 u32 ComputeBallShakeOdds(u32 odds);
+// The battle's critical capture roll (battle_script_commands.c): TRUE gives a
+// single shake that decides the catch.
+bool32 CriticalCapture(u32 odds);
 
 // Party slot that leads the next wild battle, PARTY_SIZE for none. Set by a
 // thrown Pokémon, read and cleared by SetBattlePartyIds.

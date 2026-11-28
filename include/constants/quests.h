@@ -21,13 +21,14 @@
 #define QUEST_KANTO_BADGES 1
 #define QUEST_TCLONER      2
 #define QUEST_REDS_PATH    3
+#define QUEST_THROW_MASTER 4 // side quest A (docs/plans/side-quests.md)
 
 #if QUEST_BOOK_TEST_QUESTS
-#define QUEST_TEST_STEPS  4
-#define QUEST_TEST_BADGES 5
-#define QUEST_COUNT       6
+#define QUEST_TEST_STEPS  5
+#define QUEST_TEST_BADGES 6
+#define QUEST_COUNT       7
 #else
-#define QUEST_COUNT       4
+#define QUEST_COUNT       5
 #endif
 
 // Quests that keep their state in the quest book because the game has it

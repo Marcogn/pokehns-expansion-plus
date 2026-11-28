@@ -8,6 +8,22 @@ feature; [`README.md`](README.md) is the short tour for players.
 
 ## 2.0.6.PLUS.13
 
+### Added
+- **Side quest "Throw Master"**: a Camper on Route 36, just outside Violet
+  City, sets three tests of Ball throwing, counted from the moment you
+  accept: catch 10 Pokémon before they notice you, 5 with a Ball thrown from
+  5 tiles away, and 3 while they are on the water (from the shore or from
+  Surf). Each test done earns 10 Quick, Ultra or Dive Balls; all three, the
+  **Catching Charm**. With OVERWORLD CATCH off only the first test can be
+  done: a catch in battle on the first turn with a Poké, Great or Ultra Ball
+  counts as unseen. The quest appears in the quest book once accepted.
+- **Critical captures with the Catching Charm**: with the charm in the bag a
+  Ball can now land a critical capture, in battle and when thrown on the
+  map: a single shake decides the catch. The more Pokémon species you have
+  caught, out of all those Heart & Soul has, the more often it happens.
+  Without the charm nothing changes.
+  EASY CATCH and the Master Ball skip it, as their catch is already certain.
+
 ### Changed
 - **TcloneR: the Ball always holds on a Trainer's Pokémon**: whenever the
   TcloneR lets you throw (it is in the bag, an ordinary Trainer battle), the

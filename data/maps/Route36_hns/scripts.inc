@@ -370,3 +370,165 @@ Route36_Text_AlanGaveItem:
 Route36_Text_AlanNoRoom:
 	.string "Hmm, your BAG is full.\p"
 	.string "Come back when you have room.$"
+
+@ Side quest A, Throw Master (docs/plans/side-quests.md). The counts and the
+@ prizes are in VAR_SQ_THROW_MASTER, read and written by the ThrowMaster_*
+@ specials (src/side_quests.c). Texts by the user (plan D1, 28/11).
+Route36_EventScript_ThrowMaster::
+	lock
+	faceplayer
+Route36_EventScript_ThrowMasterNext::
+	special ThrowMaster_GetScriptState
+	switch VAR_RESULT
+	case THROW_MASTER_STATE_NEW, Route36_EventScript_ThrowMasterIntro
+	case THROW_MASTER_STATE_REWARD, Route36_EventScript_ThrowMasterTaskPrize
+	case THROW_MASTER_STATE_CHARM, Route36_EventScript_ThrowMasterCharm
+	case THROW_MASTER_STATE_DONE, Route36_EventScript_ThrowMasterAfter
+	goto Route36_EventScript_ThrowMasterReminder
+
+@ With OVERWORLD CATCH off the first task is a catch on a battle's first
+@ turn (plan D2): the intro says so. VAR_RESULT from ThrowMaster_BufferCounts.
+Route36_EventScript_ThrowMasterIntro::
+	msgbox Route36_Text_ThrowMasterIntro, MSGBOX_DEFAULT
+	special ThrowMaster_BufferCounts
+	call_if_eq VAR_RESULT, TRUE, Route36_EventScript_ThrowMasterTasksCatchOn
+	call_if_eq VAR_RESULT, FALSE, Route36_EventScript_ThrowMasterTasksCatchOff
+	msgbox Route36_Text_ThrowMasterAreYouIn, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Route36_EventScript_ThrowMasterDeclined
+	special ThrowMaster_Accept
+	msgbox Route36_Text_ThrowMasterAccepted, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+Route36_EventScript_ThrowMasterTasksCatchOn::
+	msgbox Route36_Text_ThrowMasterTasksCatchOn, MSGBOX_DEFAULT
+	return
+
+Route36_EventScript_ThrowMasterTasksCatchOff::
+	msgbox Route36_Text_ThrowMasterTasksCatchOff, MSGBOX_DEFAULT
+	return
+
+Route36_EventScript_ThrowMasterDeclined::
+	msgbox Route36_Text_ThrowMasterDeclined, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+Route36_EventScript_ThrowMasterReminder::
+	msgbox Route36_Text_ThrowMasterRepeat, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Route36_EventScript_ThrowMasterGoodLuck
+	special ThrowMaster_BufferCounts
+	msgbox Route36_Text_ThrowMasterReminder, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+Route36_EventScript_ThrowMasterGoodLuck::
+	msgbox Route36_Text_ThrowMasterGoodLuck, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+@ VAR_0x8004 = task, VAR_0x8005 = item, VAR_0x8006 = how many. giveitem
+@ keeps VAR_0x8004 for ThrowMaster_MarkRewardGiven: obtain_item.inc only
+@ writes 0x8000, 0x8001, 0x8006 and 0x8007.
+Route36_EventScript_ThrowMasterTaskPrize::
+	msgbox Route36_Text_ThrowMasterTaskDone, MSGBOX_DEFAULT
+	giveitem VAR_0x8005, VAR_0x8006
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	special ThrowMaster_MarkRewardGiven
+	@ Another task may be done too, or all three.
+	special ThrowMaster_GetScriptState
+	goto_if_eq VAR_RESULT, THROW_MASTER_STATE_REWARD, Route36_EventScript_ThrowMasterTaskPrize
+	goto_if_eq VAR_RESULT, THROW_MASTER_STATE_CHARM, Route36_EventScript_ThrowMasterCharm
+	closemessage
+	release
+	end
+
+Route36_EventScript_ThrowMasterCharm::
+	msgbox Route36_Text_ThrowMasterCharm, MSGBOX_DEFAULT
+	@ A key item, one at most: one already in the bag (debug menu) would
+	@ make giveitem fail as a full bag and the quest could never end. The
+	@ quest is done all the same (user, 28/11).
+	checkitem ITEM_CATCHING_CHARM
+	goto_if_eq VAR_RESULT, TRUE, Route36_EventScript_ThrowMasterCharmGiven
+	giveitem ITEM_CATCHING_CHARM
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+Route36_EventScript_ThrowMasterCharmGiven::
+	setvar VAR_0x8004, THROW_MASTER_CHARM
+	special ThrowMaster_MarkRewardGiven
+	msgbox Route36_Text_ThrowMasterCharmExplained, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+Route36_EventScript_ThrowMasterAfter::
+	msgbox Route36_Text_ThrowMasterAfter, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+Route36_Text_ThrowMasterIntro:
+	.string "Hi! Want to take part in a\n"
+	.string "challenge set by the POKéMON LEAGUE?\p"
+	.string "There are lots of prizes, and the\n"
+	.string "last one is a CATCHING CHARM!\l"
+	.string "It makes critical captures likelier.\p"
+	.string "It's a challenge on your honor,\n"
+	.string "so no cheating!$"
+
+Route36_Text_ThrowMasterTasksCatchOn:
+	.string "Catch POKéMON before they notice\n"
+	.string "you, from far away, say 5 steps,\l"
+	.string "and while you're out SURFING.$"
+
+Route36_Text_ThrowMasterTasksCatchOff:
+	.string "Catch POKéMON on the first turn\n"
+	.string "of a battle, from far away, say\l"
+	.string "5 steps, and while you're out\l"
+	.string "SURFING.$"
+
+Route36_Text_ThrowMasterAreYouIn:
+	.string "So? Are you in?$"
+
+Route36_Text_ThrowMasterAccepted:
+	.string "Perfect! I'll be right here.\n"
+	.string "When you've done one, come back\l"
+	.string "for your prize!$"
+
+Route36_Text_ThrowMasterDeclined:
+	.string "That's fine. If you change your\n"
+	.string "mind, I'll be right here!$"
+
+Route36_Text_ThrowMasterRepeat:
+	.string "Need me to go over the rules\n"
+	.string "again?$"
+
+Route36_Text_ThrowMasterReminder:
+	.string "10 POKéMON caught before they\n"
+	.string "notice you, 5 from 5 steps away,\l"
+	.string "and 3 on the water while SURFING.\p"
+	.string "So far: {STR_VAR_1}/10, {STR_VAR_2}/5\n"
+	.string "and {STR_VAR_3}/3.$"
+
+Route36_Text_ThrowMasterGoodLuck:
+	.string "Good luck out there!$"
+
+Route36_Text_ThrowMasterTaskDone:
+	.string "Oh, you've finished a challenge!\n"
+	.string "Great! Here's your prize!$"
+
+Route36_Text_ThrowMasterCharm:
+	.string "Oh, you've finished the whole\n"
+	.string "challenge! Warmest congratulations\l"
+	.string "from the POKéMON LEAGUE!\p"
+	.string "Here's your final prize!$"
+
+Route36_Text_ThrowMasterCharmExplained:
+	.string "Keep it in your BAG: now and then\n"
+	.string "a BALL will hold on the very\l"
+	.string "first shake!$"
+
+Route36_Text_ThrowMasterAfter:
+	.string "See you at the next challenge!$"

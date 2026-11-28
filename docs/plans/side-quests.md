@@ -1,6 +1,6 @@
 # Piano: missioni secondarie (13 missioni del quest book)
 
-**Stato (28/11): fase 1 fatta; prossima: fase 2 (Opus 5.5).**
+**Stato (28/11): fasi 1-2 fatte; prossima: fase 3 (Sonnet 5.5).**
 
 Missioni scelte dall'utente il 27/11 da una proposta di 15 (numeri della
 proposta tra parentesi, tenuti per riferimento). Il "giardino di Bill"
@@ -14,7 +14,7 @@ Prima di toccare il codice leggere `.claude/rules/quest_book.md`, la ricetta
 
 | Id | Missione (proposta) | Chi / dove | Obiettivo (a step dove indicato) | Premio finale |
 | --- | --- | --- | --- | --- |
-| A | **Maestro del lancio** (4) | Ranger, Percorso 36 | 3 sottomissioni: 10 catture senza essere notato, 5 lanci a segno da 5 caselle, 3 catture in acqua da terra | **Cromamuleto Cattura** (`ITEM_CATCHING_CHARM`) |
+| A | **Maestro del lancio** (4) | Camper, Percorso 36 | 3 sottomissioni: 10 catture senza essere notato, 5 catture da 5 caselle, 3 catture in acqua (da riva o dal Surf, fase 2) | **Cromamuleto Cattura** (`ITEM_CATCHING_CHARM`) |
 | B | **La scuola ninja** (5) | allieva di Janine, Fucsiapoli | iniziare 5 lotte toccando un selvatico che non ti ha notato | **Focus Sash** |
 | C | **Eevee al sole** (3) | signora della Villa, Azzurropoli | dopo Red's Path: mostrarle un Umbreon (`new_quests.md` §3) | Eevee Lv 5 con amicizia vicina alla soglia |
 | D | **Gli starter di Oak** (2) | Oak, Biancavilla | 3 step a 3, 5 e 7 sfide vinte di Red's Path (`new_quests.md` §2) | Bulbasaur Lv 5, Squirtle Lv 10, Charmander Lv 5, OT OAK, ID **15196** |
@@ -209,6 +209,77 @@ fallisce prima della condizione.
   `docs/claude/save-history.md`, sezione `SAVE_VERSION 16`.
 - Indirizzi della ROM pulita di questa fase: `gSaveBlock1Ptr` 0x030041C8,
   `gSaveblock3` 0x02009244 (cambiano a ogni build: rileggerli con `nm`).
+
+### 5.2 Fase 2, com'è stata fatta (28/11)
+
+- **Decisioni dell'utente** (28/11): NPC = Camper (non c'è uno sprite da
+  Ranger), sul Percorso 36 a (52,17); "a segno da 5 caselle" = **catture**;
+  premi delle prove 10 Quick, 10 Ultra, 10 Dive Ball, poi il Cromamuleto;
+  si conta **dall'accettazione**. Prova 3 cambiata in "in acqua, da riva o
+  dal Surf": gli OWE d'acqua nascono solo in Surf e a riva spariscono in
+  pochi secondi (trovato in emulatore).
+- **Codice**: `ThrowMaster_*` in `src/side_quests.c` (contatori, stato,
+  special), layout della var in `include/constants/side_quests.h`, voce
+  `QUEST_THROW_MASTER` (4) nel libro (`QUEST_SOURCE_FUNC`, step 0 cattura
+  accesa / 1 spenta / 2 premio), Camper e script in `Route36_hns`.
+  Critica: `CriticalCapture` pubblica, tira solo con l'amuleto in HnS;
+  `RollShakes` del lancio la usa. Trappole in `quest_book.md` (sezione A).
+- **Testi** (D1): dialoghi dell'utente in italiano, tradotti e impaginati
+  (pagine controllate in emulatore). Scelte dell'utente sui testi: numeri
+  del piano (il suo promemoria li aveva scambiati); promemoria come domanda
+  sì/no che, al sì, ripete i requisiti con i conteggi; a cattura OW spenta
+  il Camper cambia solo la presentazione della prima prova ("al primo
+  turno"), l'avviso sulle altre due resta al quest book; una riga dopo il
+  Cromamuleto che spiega la critica. Testi del quest book: bozze di
+  Claude, approvate dall'utente.
+- **Verificato** (ROM strumentata: contatori della critica, ultimo record di
+  `SideQuests_OnCatch`, trucchi per amuleto, Ball, var, OWE congelati e
+  "notato" forzato; `.sav` dell'utente, EASY CATCH spento in RAM):
+  - critica: senza amuleto 0 su 100 (la funzione esce prima del dado); con
+    l'amuleto 2/5/11/8 su 50 a odds 30/100/200/254 (120 catturati: tetto
+    42/256, attesi ~8). Nel lancio il dado si tira; una critica uscita su un
+    Abra: Ball a terra 4 fotogrammi contro 7 di una cattura normale
+    (88 contro 152 frame calcolati). **Con EASY CATCH** (acceso nel `.sav`
+    dell'utente) mai critica, come la Master Ball;
+  - lancio: non notato a 5 caselle → prove 1 e 2; a 1-2 caselle → solo la
+    1; notato (flag forzato) → nessuna; dal Surf su un Psyduck in acqua →
+    prova 3;
+  - lotta: cattura accesa, Poké Ball al turno 1 → non conta; cattura spenta,
+    Quick Ball al turno 1 → no, Poké Ball al turno 2 → no, Ultra Ball al
+    turno 1 → sì;
+  - Camper: NO lascia la var a 0, SÌ la accetta; promemoria con i numeri;
+    una prova fatta → 10 Quick Ball una volta sola, poi promemoria; tre
+    fatte → Ultra, Dive, Cromamuleto in una conversazione, poi solo la
+    battuta finale;
+  - quest book: bloccata, attiva (accesa e spenta), premio (NEW), completata
+    con le tre sottomissioni, tema scuro e chiaro.
+- Provati dopo i testi: **borsa piena** (tasca delle Ball piena con un
+  trucco, prova 3: "Too bad! The BAG is full...", var invariata, premio
+  riproposto); **critica in lotta** su un Bellsprout (lampo bianco al
+  lancio, una oscillazione, "Gotcha!"); **amuleto già in borsa**: il Camper
+  non lo ridà e segna la missione finita (decisione dell'utente). Il "¡"
+  segnalato nel messaggio delle Quick Ball era la "i" di "in the POKé
+  BALLS POCKET" fotografata a metà scrittura.
+- **Revisione di #89**: Camper spostato in fondo agli oggetti del Percorso 36
+  (gli script dei salvataggi fatti lì vanno per indice, `field.md`); fasce
+  della critica sul totale della lista ottenibile di HnS (482) invece che su
+  Johto (283), su indicazione dell'utente: la fascia massima arriva a 445
+  catturati, non a 262. Con 120 catturati la fascia non cambia (la 2).
+- ROM: 95,14%.
+
+**Handoff per la fase 3 (Sonnet 5.5)**
+
+- Il cacciatore di OWE per le prove (OWE congelati al volo, "notato" forzato,
+  passo lento che non fa rumore) è descritto in `docs/claude/emulator.md`,
+  ultima sezione. Il `.sav` dell'utente ha **EASY CATCH acceso** (SB3 +0x2F
+  bit 3): ogni prova che dipende dalle probabilità di cattura va fatta
+  spegnendolo in RAM.
+- B (ninja) conta lotte iniziate toccando un selvatico che non ti ha
+  notato: l'aggancio non è `SideQuests_OnCatch` (non è una cattura), va
+  trovato dove la lotta con un OWE parte (`StartWildBattleWithOWE*`,
+  `wild_encounter_ow.c`) leggendo `IsOWEAwareOfPlayer` prima che cambi.
+- Telefonate del Pokégear a metà prova: rallentano gli script di prova
+  (opzione `disableMatchCall` in `ChallengeSettings`).
 
 ## 6. Scartato, e perché
 

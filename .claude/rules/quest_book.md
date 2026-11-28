@@ -38,6 +38,37 @@ Le 13 missioni secondarie in arrivo hanno il loro piano: `docs/plans/side-quests
   Sette var sono `VAR_GIFT_UNUSED_1..7`: con `FREE_MYSTERY_GIFT` FALSE la build
   si ferma (`#error` in `side_quests.c`).
 
+### A, Maestro del lancio (fase 2)
+
+- Camper `OBJ_EVENT_GFX_CAMPER_HNS` sul Percorso 36 a (52,17); script
+  `Route36_EventScript_ThrowMaster`, special `ThrowMaster_*`. Tutto in
+  `VAR_SQ_THROW_MASTER` (layout in `include/constants/side_quests.h`):
+  contatori 4+3+2 bit, accettata, premi delle prove, amuleto. Libro:
+  `QUEST_SOURCE_FUNC`, nessuno slot proprio.
+- Conta **solo da accettata e fino all'amuleto** (`ThrowMaster_OnCatch`,
+  `side_quests.c`). "Non notato" (D2): lancio con `unnoticed`; a OVERWORLD
+  CATCH **spenta** una lotta al primo turno con Poké/Great/Ultra, mai il
+  TcloneR; a cattura accesa le lotte non contano. "Da 5 caselle":
+  `distance` è il Pokémon **colpito**, non quello mirato (uno che si mette
+  in mezzo accorcia il lancio).
+- **"In acqua" vale anche dal Surf**: gli OWE d'acqua nascono solo in Surf
+  (`ShouldSpawnWaterOWE`, `wild_encounter_ow.c:167`) e a riva sono
+  sostituiti in pochi secondi (`IsAnyOWEFromOtherArea`). "Da riva" era solo
+  un trucco (utente, 28/11).
+- Premi: tabella `sThrowMasterTasks` (10 Quick/Ultra/Dive Ball) e quella
+  delle sottomissioni in `src/data/quests.h`: **allineate a mano**.
+  `giveitem` passa dal randomizer: le Ball possono cambiare, l'amuleto no
+  (strumento chiave). Amuleto già in borsa (debug): `giveitem` fallirebbe
+  come borsa piena, lo script lo salta e chiude la missione.
+- **Critica** (D3): `CriticalCapture` (`battle_script_commands.c`) è
+  pubblica e la chiama anche `RollShakes` del lancio; in HnS tira solo con
+  `ITEM_CATCHING_CHARM` in borsa. `CAPTURE_GUARANTEED` (Master, **EASY
+  CATCH**) esce prima: niente critica, come in lotta. Fasce sulle catture
+  di `GetNationalPokedexCount` (lista ottenibile di HnS, 482 voci) **contro
+  lo stesso totale** 482 (soglie 22/111/222/333/444); expansion usava
+  Johto (283) contro quel conteggio. Nel lancio una scossa
+  e il clic, o subito fuori.
+
 `src/quest_book.c` è il port della schermata di PSF `complex_quests`
 (`src/quests.c`). Lo stato lo legge da `quest_log.c`, mai da bit propri.
 **Le verifiche per fase (25/10), le ricette GDB e i flag usati stanno
