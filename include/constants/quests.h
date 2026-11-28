@@ -22,13 +22,16 @@
 #define QUEST_TCLONER      2
 #define QUEST_REDS_PATH    3
 #define QUEST_THROW_MASTER 4 // side quest A (docs/plans/side-quests.md)
+#define QUEST_NINJA        5 // side quest B
+#define QUEST_EEVEE        6 // side quest C
+#define QUEST_HYPER        7 // side quest J
 
 #if QUEST_BOOK_TEST_QUESTS
-#define QUEST_TEST_STEPS  5
-#define QUEST_TEST_BADGES 6
-#define QUEST_COUNT       7
+#define QUEST_TEST_STEPS  8
+#define QUEST_TEST_BADGES 9
+#define QUEST_COUNT       10
 #else
-#define QUEST_COUNT       5
+#define QUEST_COUNT       8
 #endif
 
 // Quests that keep their state in the quest book because the game has it

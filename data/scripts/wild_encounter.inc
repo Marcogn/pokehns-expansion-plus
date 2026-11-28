@@ -1,5 +1,6 @@
 InteractWithOverworldWildEncounter::
     lock
+    special SideQuests_NoteWildContact
     overworldwildencounterapproach
     applymovement VAR_LAST_TALKED, Common_Movement_ExclamationMark
     facetogether

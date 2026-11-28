@@ -34,6 +34,17 @@ bool32 ThrowMaster_IsTaskDone(u32 task);
 bool32 ThrowMaster_IsAccepted(void);
 bool32 ThrowMaster_IsCharmGiven(void);
 
+// B: Ninja School. Counted when a battle starts with a wild Pokémon the
+// player touched, and the Pokémon had not noticed the player (wild_encounter_ow.c).
+u32 Ninja_GetState(void);
+u32 Ninja_GetCount(void);
+void SideQuests_OnWildBattleStart(void);
+void SideQuests_NoteOWEMovedIntoPlayer(bool32 movedIntoPlayer);
+
+// C: Eevee in the Sun, J: Hyper Training. The quest book reads these.
+u32 Eevee_GetState(void);
+u32 Hyper_GetState(void);
+
 // The SAVE_VERSION 16 migration: the vars and flags the quests took.
 void SideQuests_ClearVarsAndFlags(void);
 

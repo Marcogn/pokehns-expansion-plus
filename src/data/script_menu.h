@@ -626,6 +626,25 @@ static const struct MenuAction MultichoiceList_Fossil[] =
     {gText_Exit},
 };
 
+// Same order as the STAT_* enum, so the choice is the stat.
+static const struct MenuAction MultichoiceList_StatsHns[] =
+{
+    {COMPOUND_STRING("HP")},
+    {COMPOUND_STRING("ATTACK")},
+    {COMPOUND_STRING("DEFENSE")},
+    {COMPOUND_STRING("SPEED")},
+    {COMPOUND_STRING("SP. ATK")},
+    {COMPOUND_STRING("SP. DEF")},
+    {gText_Cancel2},
+};
+
+static const struct MenuAction MultichoiceList_HyperCapsHns[] =
+{
+    {COMPOUND_STRING("BOTTLE CAP")},
+    {COMPOUND_STRING("GOLD BOTTLE CAP")},
+    {gText_Cancel2},
+};
+
 static const struct MenuAction MultichoiceList_FossilHns[] =
 {
     {COMPOUND_STRING("CLAW FOSSIL")},
@@ -1443,6 +1462,8 @@ static const struct MultichoiceListStruct sMultichoiceLists[] =
     [MULTI_BATTLE_MODE_HNS]            = MULTICHOICE(MultichoiceList_BattleModeHns),
     [MULTI_FOSSIL_HNS]                = MULTICHOICE(MultichoiceList_FossilHns),
     [MULTI_GAME_CORNER_DOLLS2]         = MULTICHOICE(MultichoiceList_GameCornerDolls2),
+    [MULTI_STATS_HNS]                  = MULTICHOICE(MultichoiceList_StatsHns),
+    [MULTI_HYPER_CAPS_HNS]             = MULTICHOICE(MultichoiceList_HyperCapsHns),
 };
 
 const u8 *const gStdStrings[] =

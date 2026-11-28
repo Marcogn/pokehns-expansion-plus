@@ -16,6 +16,7 @@ OverworldCatch_EventScript_Blocked::
 @ spawn in between would zero gEnemyParty).
 OverworldCatch_EventScript_Battle::
 	lock
+	special SideQuests_ClearWildContact
 	applymovement VAR_LAST_TALKED, Common_Movement_ExclamationMark
 	facetogether
 	getoverworldwildencounterspecies VAR_0x8005

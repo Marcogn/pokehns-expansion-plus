@@ -186,6 +186,8 @@
 #define MULTI_BATTLE_MODE_HNS              175
 #define MULTI_FOSSIL_HNS                   176
 #define MULTI_GAME_CORNER_DOLLS2           177
+#define MULTI_STATS_HNS                    178 // side quest J
+#define MULTI_HYPER_CAPS_HNS               179 // side quest J
 
 #define MULTI_NONE 255
 

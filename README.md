@@ -30,7 +30,7 @@ Pokémon with their later evolutions, following Pokémon, day and night, HGSS
 music, the challenge modes. On top of it, the **+** brings over features from
 [**Soulgold**](https://eemeliri.github.io/soulgold/), switches on a few that
 were already in the code, and adds its own: wild Pokémon you can see and catch
-on the map, a quest book, three side quests and a darker interface.
+on the map, a quest book, six side quests and a darker interface.
 
 Nothing of Heart & Soul was removed, and **a save from Heart & Soul 2.0.6
 keeps working**: new data is only ever added at the end of the save.
@@ -143,6 +143,15 @@ shows it too: quote it when you report a bug.
   the **Catching Charm**, which lets a Ball land a critical capture (a single
   shake decides the catch). With OVERWORLD CATCH off, a catch on the first
   turn of a battle counts as unseen.
+- **Ninja School.** A student of Janine's outside the Fuchsia Gym: start 5
+  battles by touching a wild Pokémon that has not noticed you. Prize: a
+  Focus Sash.
+- **Eevee in the Sun.** After Red's Path, the old lady of the Celadon Mansion
+  asks to see an Umbreon and gives you her last Eevee.
+- **Hyper Training.** A black belt outside the Saffron Dojo asks for a Lv. 100
+  Pokémon and gives you a Gold Bottle Cap. Then he does Hyper Training: free
+  the first time on every stat, then a Bottle Cap for one stat, a Gold one
+  for all (only with PLAYER IVs normal).
 
 ### Items and shops
 

@@ -1,6 +1,6 @@
 # Piano: missioni secondarie (13 missioni del quest book)
 
-**Stato (28/11): fasi 1-2 fatte; prossima: fase 3 (Sonnet 5.5).**
+**Stato (28/11): fasi 1-3 fatte; prossima: fase 4 (Sonnet 5.5).**
 
 Missioni scelte dall'utente il 27/11 da una proposta di 15 (numeri della
 proposta tra parentesi, tenuti per riferimento). Il "giardino di Bill"
@@ -40,8 +40,8 @@ Risposte dell'utente (27/11).
 | D2 | **Missioni che usano la cattura OW** (A, sottomissione "non visto"): a OVERWORLD CATCH accesa conta il lancio su un Pokémon che non ti ha notato; **spenta**, conta una cattura in lotta **al primo turno** con Poké, Mega o Ultra Ball (nessun'altra Ball). Le sottomissioni "lancio lungo" e "in acqua da terra" esistono solo a cattura accesa: spenta, il quest book le mostra con "richiede OVERWORLD CATCH". In futuro le lotte normali spariranno: allora l'alternativa si toglie. |
 | D3 | **Cattura critica solo col Cromamuleto Cattura.** Oggi `B_CRITICAL_CAPTURE` è `FALSE` (`include/config/battle.h:365`): senza amuleto il gioco resta com'è. Con l'amuleto in borsa la critica è attiva con la formula di expansion (`CriticalCapture`, `src/battle_script_commands.c:11126`, ×2 di `B_CATCHING_CHARM_BOOST` 100) **in lotta e nel lancio OW** (una sola scossa, esito deciso in `ResolveImpact`). |
 | D4 | **Unown: step a numero** 7/14/21/28 forme diverse catturate. Gli incontri non si toccano (i puzzle non sbloccano lettere, §3). Le lettere prese stanno in una maschera di 28 bit in SaveBlock3. |
-| D5 | **Tappi Bottiglia**: premio di alcuni step **e** in vendita dall'NPC della J dopo la missione. Prezzo da confermare nella fase della J (proposta 20.000). |
-| D6 | **Eevee**: Lv 5 con amicizia vicina alla soglia di `FRIENDSHIP_EVO_THRESHOLD`, così basta un livello di giorno per Espeon. Niente Pietra Splendore: in questo repo Espeon si ottiene solo con l'amicizia di giorno (`src/data/pokemon/species_info/gen_1_families.h:18871`). Valore esatto di amicizia da proporre nella fase. |
+| D5 | **Tappi Bottiglia**: premio di alcuni step. ~~In vendita dall'NPC della J~~: l'NPC **non vende tappi** (utente, 28/11). **Aperto**: chi li dà, come si ottengono e se/dove si vendono, da decidere con l'utente nelle prossime fasi (vedi handoff della fase 4). |
+| D6 | **Eevee**: Lv 5 con **amicizia 200** (utente, 28/11: non basta un livello per Espeon, soglia 220; era "vicina alla soglia"). Niente Pietra Splendore: in questo repo Espeon si ottiene solo con l'amicizia di giorno (`src/data/pokemon/species_info/gen_1_families.h:18871`). Valore esatto di amicizia da proporre nella fase. |
 | D7 | **ID allenatore**: Oak **15196** (era 151096, 15/10/96, la data di Blu in Giappone secondo i siti ufficiali giapponesi; Bulbapedia la indica come data dell'annuncio su CoroCoro), Red **28998** (era 280998, 28/09/98, uscita di Rosso e Blu in Nord America). Il riassunto stampa `(u16)OTID` su 5 cifre (`src/pokemon_summary_screen.c:3985`): i numeri a 6 cifre sarebbero apparsi come 20024 e 18854. Fonti: [Bulbapedia, Red and Blue](https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_Red_and_Blue_Versions), [Bulbapedia, Blue (Japanese)](https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_Blue_Version_(Japanese)). |
 | D8 | **Allenamento Hyper solo con PLAYER IVs normali** (`tx_Challenges_MaxPartyIVs == 0`, `include/global.h:316`; 1 = tutti 31, 2 = 30-31, `src/pokemon.c:3277`). L'opzione è `LOCK_FREE` (`src/challenge_menu.c:218`): la condizione si legge **ogni volta** (missione bloccata e NPC che rifiuta se l'opzione è diversa da 0), non una volta sola. |
 | D9 | **Censimento DexNav (L): tutti i percorsi di Johto**, 29-46, 18 step in ordine di numero. |
@@ -280,6 +280,108 @@ fallisce prima della condizione.
   `wild_encounter_ow.c`) leggendo `IsOWEAwareOfPlayer` prima che cambi.
 - Telefonate del Pokégear a metà prova: rallentano gli script di prova
   (opzione `disableMatchCall` in `ChallengeSettings`).
+
+### 5.3 Fase 3, com'è stata fatta (28/11)
+
+- **Decisioni dell'utente** (28/11): testi di B, C, J scritti da lui in
+  italiano, tradotti e impaginati qui; premio di B la Focus Sash; **C**: la
+  vecchia della Villa di Azzurropoli = la "manager" dell'appartamento 1F
+  (prima di Red's Path completo dice il vecchio testo), parte da sola dopo la
+  storia (nessun sì/no), Eevee Lv5 con **amicizia 200**; **J**: cintura nera
+  appena fuori dal Dojo di Zafferanopoli a (47,13), Tappi a 20000, nessun
+  premio intermedio. B: studentessa con lo sprite di Janine, **fuori** dalla
+  palestra di Fucsiapoli a (7,33) (prima stava dentro a (10,17): spostata su
+  richiesta dell'utente).
+- **Revisione dell'utente (28/11, dopo il primo giro)**: amicizia 200 e testi
+  approvati. **Hyper Training**: la prima volta gratis su tutte le
+  statistiche, poi un Tappo Bottiglia per una statistica e un Tappo d'Oro per
+  tutte; **l'NPC non vende tappi** ("sembrerebbe un racket"): i tappi
+  arriveranno da altre missioni. Il Tappo d'Oro resta il premio della
+  missione (piano §1). Il prezzo di D5 non serve più.
+- **Scelte mie, da approvare**: testi che l'utente non aveva scritto (no
+  alla proposta di B e J, promemoria di J con scelta del Pokémon, "non è un
+  Umbreon", "non è Lv. 100", "statistica al massimo", menu Hyper/Tappo,
+  "nessuno spazio" di C) e i testi del libro (approvati il 28/11); servizio
+  solo su Lv 100; testi nuovi del servizio a tappi (prima volta gratis,
+  quale tappo, non ce l'hai, niente da allenare, portami un tappo); il rifiuto di J dice "tutti a 31" anche con PLAYER IVs a
+  30-31 (testo dell'utente); la domanda sì/no di B arriva dopo "Il premio?".
+- **Amicizia 200**: `FRIENDSHIP_EVO_THRESHOLD` è 220 (`P_FRIENDSHIP_EVO_THRESHOLD`
+  GEN_3) e `sFriendshipEventDeltas` dà +2 a livello da 200 in su
+  (`pokemon.c:3043`): servono ~9 livelli, non uno come voleva D6. Una riga
+  per cambiarlo (`EEVEE_GIFT_FRIENDSHIP`, 218 basta per un livello).
+- Codice e trappole: `.claude/rules/quest_book.md` (sezione B, C, J). Nuovo:
+  `Ninja_*`, `Eevee_*`, `Hyper_*` in `side_quests.c`, specials in
+  `data/specials.inc`, flag `FLAG_SQ_EEVEE_*` e `FLAG_SQ_HYPER_*` (0x498-0x49B),
+  `QUEST_NINJA` 5, `QUEST_EEVEE` 6, `QUEST_HYPER` 7 (7 missioni su 48: nessuna
+  migrazione, nessuno slot proprio).
+- **Verificato** (mGBA, nuova partita, senza `.srm`; var/flag e Pokémon via
+  debug e RAM): **B**: studentessa sì/no, promemoria con "5 more to go",
+  premio (Focus Sash) e battuta finale; contatto con un OWE **allertato** (due
+  lotte, Hoothoot e Spinarak) → var invariata a 8; contatto con un OWE
+  **non allertato** (Pokémon fermo sopra di me, A) → var 9. Libro: attivo
+  ("3 left"), premio, completato, chiaro e scuro. **C**: prima di Red's Path
+  il vecchio testo; dopo (flag di intro, 8 allenatori e 8 premi), racconto e
+  flag accettata; promemoria + scelta del Pokémon; un Eevee al posto
+  dell'Umbreon → "that isn't an UMBREON", flag a 0; con l'Umbreon: Eevee Lv5,
+  amicizia 200, stesso ID del giocatore (letto dalla squadra decifrata); libro
+  attivo e completato, scuro. **J**: proposta, sì, promemoria, scelta di un
+  Umbreon Lv100, Tappo d'Oro; con PLAYER IVs = 1 (SB3 +16+11) rifiuta e il
+  libro lo nasconde (`??????`). **Servizio a tappi** (ROM ricompilata):
+  prima volta gratis sull'Umbreon → poi "already at its peak in every stat";
+  un Bulbasaur Lv100 con un Tappo e un Tappo d'Oro: menu dei tappi, Tappo →
+  velocità → "Done", Tappo di nuovo → "You don't have that one!" (consumato),
+  Tappo d'Oro → "Done" e poi "already at its peak". B fuori dalla palestra:
+  promemoria con il conto giusto.
+- **Non provato**: squadra e PC pieni per l'Eevee, borsa piena nei premi di
+  B e J (stesso `Common_EventScript_ShowBagIsFull` della A), lotta con un
+  Pokémon mandato (il contatto azzera il dato: letto, non misurato), un
+  ramo "portami un tappo" (nessun tappo in borsa e un Lv100 allenabile).
+- ROM: 95,16% (text+data dell'ELF su 32 MB; 95,14% a fine fase 2).
+- Il menu delle statistiche stava sopra il testo: spostato a destra
+  (`multichoice 20, 0`).
+
+- **Revisione di #90** (`/pr-review`, 28/11): un OWE che cammina addosso al
+  giocatore fermo apriva lo stesso script di contatto e contava come "non
+  notato": ora `TryTriggerOverworldWildEncounter` dice chi si è mosso
+  (`SideQuests_NoteOWEMovedIntoPlayer`) e conta solo il giocatore (o il
+  follower) che tocca. Provato: camminare addosso a un OWE non allertato
+  conta (var 8 → 9). **OWE che urta il giocatore fermo** (ROM strumentata
+  usa e getta: un byte di trucchi in `OverworldCatch_Update` mette un OWE
+  accanto al giocatore, gli toglie "allertato" e chiama
+  `GetCollisionInDirection` verso di lui, la stessa strada del vagare):
+  lotta che parte, var resta 8; con il comportamento di prima (stesso
+  trucco, controllo tolto) 8 → 9. Sorgenti ripristinati, ROM identica a
+  quella consegnata. L'Eevee passa dal randomizer come gli altri
+  regali e usa `Common_EventScript_GiftMon` (soprannome; con la squadra piena
+  "transferred to SOMEONE'S PC", provato). Larghezze dei testi misurate sulla
+  tabella dei glifi: la riga più lunga è 189 px, una da 188 si vede intera.
+
+**Handoff per la fase 4 (Sonnet 5.5)**
+
+- **Punto aperto (utente, 28/11)**: le fonti dei Tappi Bottiglia e dei Tappi
+  d'Oro (chi, come, se e dove venderli). D10 li vuole già come premio di
+  almeno uno step di E, F, G, H, K, L, M: proporre all'utente la
+  distribuzione (e se un negozio, quale e a che prezzo) all'inizio della
+  prima fase che ne dà uno. L'Hyper Training a tappi è approvato così
+  com'è, Tappo d'Oro di premio compreso.
+
+- D (starter di Oak) legge le sfide vinte di Red's Path: `RedsPath_IsChallengeWon`
+  (`src/reds_path.c:161`); `QUEST_OAK_STARTERS` sarà l'id 8 (i test del libro
+  slittano da soli). Flag liberi da 0x49D; `VAR_SQ_OAK_STARTERS` esiste.
+- **Il cursore della striscia del menu Start si ricorda l'ultima icona**:
+  apri sempre con una foto per vedere dov'è prima del tasto Destra; Start dentro
+  la striscia **salva** (non è un bug).
+- **Prove senza `.srm`**: `Cheat start` non serve; i flag di Red's Path sono
+  `HNS_EXTENDED_CONTENT_START` (0x36A)+87 (intro) e +88..95 (premi); i flag
+  degli allenatori `TRAINER_FLAGS_START` (0x500) + id di
+  `TRAINER_REDS_PATH_BROCK_HNS` (653) + 0..7. Ricalcolali con un `.c` che
+  include `global.h` e `constants/flags.h`.
+- Warp di debug a Zafferanopoli: gruppo 0, mappa 38, warp 7 = porta del Dojo;
+  Villa di Azzurropoli 1F = gruppo 17 mappa 3. Il campo numerico del menu
+  parte da 0: Destra per il passo ×10/×100, Su per salire.
+- Un OWE "non allertato" lo si ottiene camminando con B tenuto (passo lento) da
+  fuori del cono di vista; il flag è `warpArrowSpriteId` bit 7 (offset 0x1b
+  nel `struct ObjectEvent` da 0x24): `gObjectEvents` 0x02001800 in questa ROM.
 
 ## 6. Scartato, e perché
 

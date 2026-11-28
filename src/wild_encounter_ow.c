@@ -1,4 +1,5 @@
 #include "global.h"
+#include "side_quests.h"
 #include "wild_encounter_ow.h"
 #include "overworld_catch.h"
 #include "option_menu.h"
@@ -724,6 +725,9 @@ void StartWildBattleWithOWE(struct ScriptContext *ctx)
         return;
     }
 
+    // Side quest B: every branch below starts a battle.
+    SideQuests_OnWildBattleStart();
+
     if (category < ROAMER_COUNT && StartWildBattleWithOWE_CheckRoamer(category))
         return;
 
@@ -1383,6 +1387,9 @@ void TryTriggerOverworldWildEncounter(struct ObjectEvent *obstacle, struct Objec
 
     gSpecialVar_LastTalked = wildMon->localId;
     gSelectedObjectEvent = GetObjectEventIdByLocalId(wildMon->localId);
+    // Side quest B: the first argument is the one that moved. A wild
+    // Pokémon walking into the player is not a sneak attack.
+    SideQuests_NoteOWEMovedIntoPlayer(!playerFollowerIsObstacleOWE);
 
     // Stop the bobbing animation.
     if (wildMon->movementActionId >= MOVEMENT_ACTION_WALK_IN_PLACE_NORMAL_DOWN && wildMon->movementActionId <= MOVEMENT_ACTION_WALK_IN_PLACE_NORMAL_RIGHT)

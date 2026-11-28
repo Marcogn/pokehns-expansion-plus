@@ -184,3 +184,221 @@ SaffronCity_Text_MrPsychicHouseSign:
 SaffronCity_Text_MagnetTrainStationSign:
 	.string "SAFFRON CITY\n"
 	.string "MAGNET TRAIN STATION$"
+
+@ Side quest J, Hyper Training (docs/plans/side-quests.md). Flags
+@ FLAG_SQ_HYPER_*; only with PLAYER IVs normal (plan D8, read on every talk).
+@ Texts: the user's (plan D1, 28/11).
+SaffronCity_EventScript_HyperTrainer::
+	lock
+	faceplayer
+	special Hyper_GetScriptState
+	switch VAR_RESULT
+	case HYPER_STATE_NEW, SaffronCity_EventScript_HyperIntro
+	case HYPER_STATE_ACTIVE, SaffronCity_EventScript_HyperReminder
+	case HYPER_STATE_DONE, SaffronCity_EventScript_HyperService
+	msgbox SaffronCity_Text_HyperRefused, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+SaffronCity_EventScript_HyperIntro::
+	msgbox SaffronCity_Text_HyperIntro, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, SaffronCity_EventScript_HyperDeclined
+	special Hyper_Accept
+	msgbox SaffronCity_Text_HyperAccepted, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+SaffronCity_EventScript_HyperDeclined::
+	msgbox SaffronCity_Text_HyperDeclined, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+SaffronCity_EventScript_HyperReminder::
+	msgbox SaffronCity_Text_HyperReminder, MSGBOX_DEFAULT
+	special ChoosePartyMon
+	waitstate
+	goto_if_eq VAR_0x8004, PARTY_NOTHING_CHOSEN, SaffronCity_EventScript_HyperLeave
+	special Hyper_IsLevel100Chosen
+	goto_if_eq VAR_RESULT, FALSE, SaffronCity_EventScript_HyperNotLevel100
+	msgbox SaffronCity_Text_HyperPrize, MSGBOX_DEFAULT
+	giveitem ITEM_GOLD_BOTTLE_CAP
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	special Hyper_MarkDone
+	closemessage
+	release
+	end
+
+SaffronCity_EventScript_HyperNotLevel100::
+	msgbox SaffronCity_Text_HyperNotLevel100, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+SaffronCity_EventScript_HyperLeave::
+	closemessage
+	release
+	end
+
+@ The service (user, 28/11): the first time is free and trains every stat;
+@ after that a BOTTLE CAP trains one stat and a GOLD BOTTLE CAP all of them.
+@ He sells no caps. Lv. 100 only, and a cap is never taken for nothing.
+SaffronCity_EventScript_HyperService::
+	msgbox SaffronCity_Text_HyperWho, MSGBOX_DEFAULT
+	special ChoosePartyMon
+	waitstate
+	goto_if_eq VAR_0x8004, PARTY_NOTHING_CHOSEN, SaffronCity_EventScript_HyperLeave
+	special Hyper_IsLevel100Chosen
+	goto_if_eq VAR_RESULT, FALSE, SaffronCity_EventScript_HyperNotLevel100
+	special Hyper_CanTrainAny
+	goto_if_eq VAR_RESULT, FALSE, SaffronCity_EventScript_HyperAllMaxed
+	goto_if_unset FLAG_SQ_HYPER_FREE_USED, SaffronCity_EventScript_HyperFree
+	checkitem ITEM_BOTTLE_CAP
+	goto_if_eq VAR_RESULT, TRUE, SaffronCity_EventScript_HyperWhichCap
+	checkitem ITEM_GOLD_BOTTLE_CAP
+	goto_if_eq VAR_RESULT, TRUE, SaffronCity_EventScript_HyperWhichCap
+	msgbox SaffronCity_Text_HyperNoCaps, MSGBOX_DEFAULT
+	goto SaffronCity_EventScript_HyperLeave
+
+SaffronCity_EventScript_HyperFree::
+	msgbox SaffronCity_Text_HyperFree, MSGBOX_DEFAULT
+	special Hyper_TrainAll
+	setflag FLAG_SQ_HYPER_FREE_USED
+	goto SaffronCity_EventScript_HyperDone
+
+SaffronCity_EventScript_HyperWhichCap::
+	msgbox SaffronCity_Text_HyperWhichCap, MSGBOX_DEFAULT
+	multichoice 13, 0, MULTI_HYPER_CAPS_HNS, FALSE
+	switch VAR_RESULT
+	case 0, SaffronCity_EventScript_HyperSilverCap
+	case 1, SaffronCity_EventScript_HyperGoldCap
+	goto SaffronCity_EventScript_HyperLeave
+
+SaffronCity_EventScript_HyperGoldCap::
+	checkitem ITEM_GOLD_BOTTLE_CAP
+	goto_if_eq VAR_RESULT, FALSE, SaffronCity_EventScript_HyperNoSuchCap
+	special Hyper_TrainAll
+	removeitem ITEM_GOLD_BOTTLE_CAP
+	goto SaffronCity_EventScript_HyperDone
+
+SaffronCity_EventScript_HyperSilverCap::
+	checkitem ITEM_BOTTLE_CAP
+	goto_if_eq VAR_RESULT, FALSE, SaffronCity_EventScript_HyperNoSuchCap
+	msgbox SaffronCity_Text_HyperWhichStat, MSGBOX_DEFAULT
+	multichoice 20, 0, MULTI_STATS_HNS, FALSE
+	@ The multichoice is in STAT_* order (HP, ATK, DEF, SPEED, SPATK, SPDEF).
+	switch VAR_RESULT
+	case 0, SaffronCity_EventScript_HyperStat0
+	case 1, SaffronCity_EventScript_HyperStat1
+	case 2, SaffronCity_EventScript_HyperStat2
+	case 3, SaffronCity_EventScript_HyperStat3
+	case 4, SaffronCity_EventScript_HyperStat4
+	case 5, SaffronCity_EventScript_HyperStat5
+	goto SaffronCity_EventScript_HyperLeave
+
+	.macro HyperStatCase stat:req
+	canhypertrain \stat, VAR_0x8004
+	goto_if_eq VAR_RESULT, FALSE, SaffronCity_EventScript_HyperStatMaxed
+	hypertrain \stat, VAR_0x8004
+	removeitem ITEM_BOTTLE_CAP
+	goto SaffronCity_EventScript_HyperDone
+	.endm
+
+SaffronCity_EventScript_HyperStat0::
+	HyperStatCase 0
+SaffronCity_EventScript_HyperStat1::
+	HyperStatCase 1
+SaffronCity_EventScript_HyperStat2::
+	HyperStatCase 2
+SaffronCity_EventScript_HyperStat3::
+	HyperStatCase 3
+SaffronCity_EventScript_HyperStat4::
+	HyperStatCase 4
+SaffronCity_EventScript_HyperStat5::
+	HyperStatCase 5
+
+SaffronCity_EventScript_HyperNoSuchCap::
+	msgbox SaffronCity_Text_HyperNoSuchCap, MSGBOX_DEFAULT
+	goto SaffronCity_EventScript_HyperLeave
+
+SaffronCity_EventScript_HyperAllMaxed::
+	msgbox SaffronCity_Text_HyperAllMaxed, MSGBOX_DEFAULT
+	goto SaffronCity_EventScript_HyperLeave
+
+SaffronCity_EventScript_HyperStatMaxed::
+	msgbox SaffronCity_Text_HyperStatMaxed, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+SaffronCity_EventScript_HyperDone::
+	msgbox SaffronCity_Text_HyperDone, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+SaffronCity_Text_HyperIntro:
+	.string "Hu-ah! TRAINER!\n"
+	.string "I can lend you my services for\l"
+	.string "HYPER TRAINING! Hu-ah!\p"
+	.string "In return I want to see a POKéMON\n"
+	.string "at full strength! Hu-ah!\p"
+	.string "At LV. 100! So?$"
+
+SaffronCity_Text_HyperAccepted:
+	.string "Hu-ah! I'll be waiting!$"
+
+SaffronCity_Text_HyperDeclined:
+	.string "Hu-ah! Come back when you're ready!$"
+
+SaffronCity_Text_HyperRefused:
+	.string "Hu-ah! I can't help you!\n"
+	.string "Your IVs are all at 31!$"
+
+SaffronCity_Text_HyperReminder:
+	.string "Hu-ah! Where is the POKéMON at\n"
+	.string "full strength?\p"
+	.string "If you want my HYPER TRAINING,\n"
+	.string "I have to see it!$"
+
+SaffronCity_Text_HyperNotLevel100:
+	.string "Hu-ah! That one isn't at LV. 100!$"
+
+SaffronCity_Text_HyperPrize:
+	.string "Hu-ah! There it is!\n"
+	.string "Here, a little prize!$"
+
+SaffronCity_Text_HyperWho:
+	.string "Hu-ah! Here I am, TRAINER.\n"
+	.string "Who do you want to train?$"
+
+SaffronCity_Text_HyperWhichStat:
+	.string "Which stat?$"
+
+SaffronCity_Text_HyperStatMaxed:
+	.string "Hu-ah! That stat can't be pushed\n"
+	.string "any further!$"
+
+SaffronCity_Text_HyperDone:
+	.string "Huuuuuu-ah! Done!$"
+
+SaffronCity_Text_HyperFree:
+	.string "Hu-ah! The first time is on me!\n"
+	.string "All the stats at once!$"
+
+SaffronCity_Text_HyperWhichCap:
+	.string "Hu-ah! Which cap will you give me?\n"
+	.string "SILVER for one stat, GOLD for all!$"
+
+SaffronCity_Text_HyperNoCaps:
+	.string "Hu-ah! Bring me a BOTTLE CAP for one\n"
+	.string "stat, or a GOLD one for all of them!$"
+
+SaffronCity_Text_HyperNoSuchCap:
+	.string "Hu-ah! You don't have that one!$"
+
+SaffronCity_Text_HyperAllMaxed:
+	.string "Hu-ah! This one is already at its\n"
+	.string "peak in every stat!$"

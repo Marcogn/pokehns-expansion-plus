@@ -1,14 +1,21 @@
 #include "global.h"
 #include "event_data.h"
+#include "event_object_movement.h"
+#include "wild_encounter_ow.h"
+#include "quest_log.h"
 #include "item.h"
 #include "option_menu.h"
 #include "string_util.h"
 #include "pokemon.h"
 #include "pokemon_icon.h"
 #include "pokemon_storage_system.h"
+#include "random.h"
+#include "randomizer.h"
 #include "side_quests.h"
 #include "constants/flags.h"
 #include "constants/items.h"
+#include "constants/party_menu.h"
+#include "constants/pokemon.h"
 #include "constants/quests.h"
 #include "constants/side_quests.h"
 #include "constants/species.h"
@@ -292,6 +299,233 @@ void ThrowMaster_BufferCounts(void)
     ConvertIntToDecimalStringN(gStringVar2, ThrowMaster_GetCount(THROW_MASTER_TASK_FAR), STR_CONV_MODE_LEFT_ALIGN, 1);
     ConvertIntToDecimalStringN(gStringVar3, ThrowMaster_GetCount(THROW_MASTER_TASK_WATER), STR_CONV_MODE_LEFT_ALIGN, 1);
     gSpecialVar_Result = IsOverworldCatchEnabled();
+}
+
+// ---- B: Ninja School (layout in constants/side_quests.h) ----
+
+#define NINJA_COUNT_MASK 0x7
+#define NINJA_ACCEPTED   (1 << 3)
+#define NINJA_REWARD     (1 << 4)
+
+STATIC_ASSERT(NINJA_GOAL <= NINJA_COUNT_MASK, NinjaCountFits);
+
+u32 Ninja_GetCount(void)
+{
+    return VarGet(VAR_SQ_NINJA) & NINJA_COUNT_MASK;
+}
+
+u32 Ninja_GetState(void)
+{
+    u32 value = VarGet(VAR_SQ_NINJA);
+
+    if (!(value & NINJA_ACCEPTED))
+        return NINJA_STATE_NEW;
+    if (value & NINJA_REWARD)
+        return NINJA_STATE_DONE;
+    if (Ninja_GetCount() >= NINJA_GOAL)
+        return NINJA_STATE_REWARD;
+    return NINJA_STATE_ACTIVE;
+}
+
+// Whether the Pokémon the player is about to touch had noticed them. Read
+// when the contact script starts (data/scripts/wild_encounter.inc), before
+// the Pokémon walks up and "!" shows: after that every one is aware.
+static bool8 sContactWasUnnoticed;
+// The contact script also runs when a wild Pokémon walks into the player or
+// the follower (TryTriggerOverworldWildEncounter): that is no sneaking, even
+// if it had not noticed them. Reset by every contact script.
+static bool8 sOWEMovedIntoPlayer;
+
+void SideQuests_NoteOWEMovedIntoPlayer(bool32 movedIntoPlayer)
+{
+    sOWEMovedIntoPlayer = movedIntoPlayer;
+}
+
+// VAR_LAST_TALKED is the wild Pokémon.
+void SideQuests_NoteWildContact(void)
+{
+    u32 objEventId = GetObjectEventIdByLocalId(VarGet(VAR_LAST_TALKED));
+
+    sContactWasUnnoticed = !sOWEMovedIntoPlayer
+                        && objEventId < OBJECT_EVENTS_COUNT
+                        && !IsOWEAwareOfPlayer(&gObjectEvents[objEventId]);
+    sOWEMovedIntoPlayer = FALSE;
+}
+
+// A Pokémon sent at a wild one is not a touch.
+void SideQuests_ClearWildContact(void)
+{
+    sContactWasUnnoticed = FALSE;
+    sOWEMovedIntoPlayer = FALSE;
+}
+
+// StartWildBattleWithOWE: a wild battle with an overworld Pokémon starts.
+void SideQuests_OnWildBattleStart(void)
+{
+    u32 value = VarGet(VAR_SQ_NINJA);
+    u32 count = value & NINJA_COUNT_MASK;
+    bool8 unnoticed = sContactWasUnnoticed;
+
+    sContactWasUnnoticed = FALSE;
+    if (!unnoticed || !(value & NINJA_ACCEPTED) || (value & NINJA_REWARD) || count >= NINJA_GOAL)
+        return;
+    VarSet(VAR_SQ_NINJA, (value & ~NINJA_COUNT_MASK) | (count + 1));
+}
+
+// Specials for the student (data/maps/FuchsiaCity_hns/scripts.inc).
+void Ninja_GetScriptState(void)
+{
+    gSpecialVar_Result = Ninja_GetState();
+}
+
+void Ninja_Accept(void)
+{
+    VarSet(VAR_SQ_NINJA, NINJA_ACCEPTED);
+}
+
+void Ninja_MarkRewardGiven(void)
+{
+    VarSet(VAR_SQ_NINJA, VarGet(VAR_SQ_NINJA) | NINJA_REWARD);
+}
+
+// gStringVar1 = battles left to start.
+void Ninja_BufferCount(void)
+{
+    u32 count = Ninja_GetCount();
+
+    ConvertIntToDecimalStringN(gStringVar1, count < NINJA_GOAL ? NINJA_GOAL - count : 0, STR_CONV_MODE_LEFT_ALIGN, 1);
+}
+
+// ---- C: Eevee in the Sun (flags in flags_hns.h) ----
+
+u32 Eevee_GetState(void)
+{
+    if (FlagGet(FLAG_SQ_EEVEE_DONE))
+        return EEVEE_STATE_DONE;
+    if (FlagGet(FLAG_SQ_EEVEE_ACCEPTED))
+        return EEVEE_STATE_ACTIVE;
+    // She tells the story once the player has been all the way down Red's Path.
+    if (QuestLog_GetState(QUEST_REDS_PATH) != QUEST_STATE_COMPLETED)
+        return EEVEE_STATE_NOT_READY;
+    return EEVEE_STATE_NEW;
+}
+
+void Eevee_GetScriptState(void)
+{
+    gSpecialVar_Result = Eevee_GetState();
+}
+
+void Eevee_Accept(void)
+{
+    FlagSet(FLAG_SQ_EEVEE_ACCEPTED);
+}
+
+// After ChoosePartyMon: VAR_0x8004 is the slot.
+void Eevee_IsUmbreonChosen(void)
+{
+    gSpecialVar_Result = gSpecialVar_0x8004 < PARTY_SIZE
+                      && !GetMonData(&gPlayerParty[gSpecialVar_0x8004], MON_DATA_IS_EGG)
+                      && GetMonData(&gPlayerParty[gSpecialVar_0x8004], MON_DATA_SPECIES) == SPECIES_UMBREON;
+}
+
+// Gives the Eevee (the player is its Original Trainer) and ends the quest.
+// VAR_RESULT = MON_GIVEN_TO_PARTY, _TO_PC or MON_CANT_GIVE; on the last the
+// quest stays open and she offers it again. Randomized like every gift
+// Pokémon (ScriptGiveMon); STR_VAR_1 and VAR_TEMP_TRANSFERRED_SPECIES carry
+// the species for Common_EventScript_GiftMon.
+void Eevee_Give(void)
+{
+    struct Pokemon mon;
+    u32 friendship = EEVEE_GIFT_FRIENDSHIP;
+    u16 species = SPECIES_EEVEE;
+
+#if RANDOMIZER_AVAILABLE
+    if (RandomizerFeatureEnabled(RANDOMIZE_FIXED_MON))
+        species = RandomizeMon(RANDOMIZER_REASON_FIXED_ENCOUNTER, GetRandomizerOption(RANDOMIZER_OPTION_SPECIES_MODE), Random32(), species);
+#endif
+    VarSet(VAR_TEMP_TRANSFERRED_SPECIES, species);
+    StringCopy(gStringVar1, GetSpeciesName(species));
+    CreateRandomMon(&mon, species, 5);
+    SetMonData(&mon, MON_DATA_FRIENDSHIP, &friendship);
+    gSpecialVar_Result = GiveScriptedMonToPlayer(&mon, PARTY_SIZE);
+    if (gSpecialVar_Result != MON_CANT_GIVE)
+        FlagSet(FLAG_SQ_EEVEE_DONE);
+}
+
+// ---- J: Hyper Training (flags in flags_hns.h) ----
+
+// Plan D8: read every time, the option can change at any moment.
+u32 Hyper_GetState(void)
+{
+    if (gSaveBlock3Ptr->challengeSettings.tx_Challenges_MaxPartyIVs != 0)
+        return HYPER_STATE_REFUSED;
+    if (FlagGet(FLAG_SQ_HYPER_DONE))
+        return HYPER_STATE_DONE;
+    if (FlagGet(FLAG_SQ_HYPER_ACCEPTED))
+        return HYPER_STATE_ACTIVE;
+    return HYPER_STATE_NEW;
+}
+
+void Hyper_GetScriptState(void)
+{
+    gSpecialVar_Result = Hyper_GetState();
+}
+
+void Hyper_Accept(void)
+{
+    FlagSet(FLAG_SQ_HYPER_ACCEPTED);
+}
+
+// After ChoosePartyMon: VAR_0x8004 is the slot. Hyper Training is for
+// Pokémon at the top level, as in the games.
+void Hyper_IsLevel100Chosen(void)
+{
+    gSpecialVar_Result = gSpecialVar_0x8004 < PARTY_SIZE
+                      && !GetMonData(&gPlayerParty[gSpecialVar_0x8004], MON_DATA_IS_EGG)
+                      && GetMonData(&gPlayerParty[gSpecialVar_0x8004], MON_DATA_LEVEL) == MAX_LEVEL;
+}
+
+void Hyper_MarkDone(void)
+{
+    FlagSet(FLAG_SQ_HYPER_DONE);
+}
+
+static bool32 CanHyperTrainStat(struct Pokemon *mon, u32 stat)
+{
+    return !GetMonData(mon, MON_DATA_HYPER_TRAINED_HP + stat)
+        && GetMonData(mon, MON_DATA_HP_IV + stat) < MAX_PER_STAT_IVS;
+}
+
+// After ChoosePartyMon: VAR_RESULT = whether any stat of VAR_0x8004 can
+// still be Hyper Trained, so a cap is never taken for nothing.
+void Hyper_CanTrainAny(void)
+{
+    gSpecialVar_Result = FALSE;
+    if (gSpecialVar_0x8004 >= PARTY_SIZE)
+        return;
+    for (u32 stat = 0; stat < NUM_STATS; stat++)
+    {
+        if (CanHyperTrainStat(&gPlayerParty[gSpecialVar_0x8004], stat))
+            gSpecialVar_Result = TRUE;
+    }
+}
+
+// Hyper Trains every stat of VAR_0x8004 that can be: the free first time and
+// the Gold Bottle Cap.
+void Hyper_TrainAll(void)
+{
+    struct Pokemon *mon;
+    bool32 trained = TRUE;
+
+    if (gSpecialVar_0x8004 >= PARTY_SIZE)
+        return;
+    mon = &gPlayerParty[gSpecialVar_0x8004];
+    for (u32 stat = 0; stat < NUM_STATS; stat++)
+    {
+        if (CanHyperTrainStat(mon, stat))
+            SetMonData(mon, MON_DATA_HYPER_TRAINED_HP + stat, &trained);
+    }
+    CalculateMonStats(mon);
 }
 
 void SideQuests_OnCatch(const struct SideQuestCatch *caught)

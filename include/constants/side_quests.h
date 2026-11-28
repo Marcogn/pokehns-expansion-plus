@@ -31,4 +31,37 @@
 #define THROW_MASTER_STATE_CHARM  3 // every task done: the Catching Charm
 #define THROW_MASTER_STATE_DONE   4
 
+// ---- B: Ninja School (Janine's student, Fuchsia Gym) ----
+//
+// VAR_SQ_NINJA, from bit 0:
+//   0-2 battles started by touching a Pokémon that had not noticed the player (0-5)
+//   3   accepted: the count runs from here
+//   4   the Focus Sash handed over: the quest is done
+#define NINJA_GOAL 5
+
+// What the student's script does next (Ninja_GetScriptState, VAR_RESULT).
+#define NINJA_STATE_NEW    0
+#define NINJA_STATE_ACTIVE 1
+#define NINJA_STATE_REWARD 2 // the count is reached, the Focus Sash is due
+#define NINJA_STATE_DONE   3
+
+// ---- C: Eevee in the Sun (old lady, Celadon Mansion) ----
+// Flags FLAG_SQ_EEVEE_ACCEPTED / _DONE. The quest starts once Red's Path is complete.
+#define EEVEE_STATE_NOT_READY 0 // Red's Path is not complete: she is just the manager
+#define EEVEE_STATE_NEW       1
+#define EEVEE_STATE_ACTIVE    2
+#define EEVEE_STATE_DONE      3
+
+// Friendship of the Eevee she gives. FRIENDSHIP_EVO_THRESHOLD is 220 here and a
+// level-up adds 2 from 200 on (sFriendshipEventDeltas), so this is not "one level
+// from Espeon": it is what the user asked for (28/11).
+#define EEVEE_GIFT_FRIENDSHIP 200
+
+// ---- J: Hyper Training (black belt outside the Saffron Dojo) ----
+// Flags FLAG_SQ_HYPER_ACCEPTED / _DONE. Only with PLAYER IVs normal (plan D8).
+#define HYPER_STATE_REFUSED 0 // PLAYER IVs is not "normal"
+#define HYPER_STATE_NEW     1
+#define HYPER_STATE_ACTIVE  2
+#define HYPER_STATE_DONE    3
+
 #endif // GUARD_CONSTANTS_SIDE_QUESTS_H

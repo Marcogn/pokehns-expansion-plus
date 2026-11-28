@@ -17,6 +17,21 @@ feature; [`README.md`](README.md) is the short tour for players.
   **Catching Charm**. With OVERWORLD CATCH off only the first test can be
   done: a catch in battle on the first turn with a Poké, Great or Ultra Ball
   counts as unseen. The quest appears in the quest book once accepted.
+- **Side quest "Ninja School"**: a student of Janine's, outside the Fuchsia
+  Gym, challenges you to start 5 battles by touching a wild Pokémon that has
+  not noticed you. Wild Pokémon that saw you first, or that you sent a
+  Pokémon at, do not count. The prize is a **Focus Sash**. It appears in the
+  quest book once accepted.
+- **Side quest "Eevee in the Sun"**: once you have been all the way down Red's
+  Path, the old lady of the Celadon Mansion tells of the Eevee she once gave
+  to a Trainer and asks to see an Umbreon. Show her one (from your party) and
+  she gives you her last Eevee, Lv5, already very fond of you.
+- **Side quest "Hyper Training"**: a black belt outside the Saffron Dojo wants
+  to see a Lv. 100 Pokémon and gives you a **Gold Bottle Cap** for it. After
+  that he does Hyper Training on Lv. 100 Pokémon: the first time free, on
+  every stat; then a **Bottle Cap** for one stat, a **Gold Bottle Cap** for
+  all of them. He sells no caps. Only with PLAYER IVs at the normal setting:
+  with any other he turns you away and the quest stays out of the book.
 - **Critical captures with the Catching Charm**: with the charm in the bag a
   Ball can now land a critical capture, in battle and when thrown on the
   map: a single shake decides the catch. The more Pokémon species you have
