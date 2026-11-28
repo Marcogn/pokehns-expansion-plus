@@ -138,3 +138,83 @@ FuchsiaCity_Text_NoLitteringSign:
 	.string "No littering.\p"
 	.string "Please take your waste with you.$"
 
+
+@ Side quest B, Ninja School (docs/plans/side-quests.md). The count is in
+@ VAR_SQ_NINJA, kept by the Ninja_* specials (src/side_quests.c); a battle
+@ counts when it starts from touching a wild Pokémon that had not noticed the
+@ player (StartWildBattleWithOWE). Texts: the user's (plan D1, 28/11).
+FuchsiaCity_EventScript_NinjaStudent::
+	lock
+	faceplayer
+	special Ninja_GetScriptState
+	switch VAR_RESULT
+	case NINJA_STATE_NEW, FuchsiaCity_EventScript_NinjaIntro
+	case NINJA_STATE_REWARD, FuchsiaCity_EventScript_NinjaPrize
+	case NINJA_STATE_DONE, FuchsiaCity_EventScript_NinjaAfter
+	special Ninja_BufferCount
+	msgbox FuchsiaCity_Text_NinjaReminder, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+FuchsiaCity_EventScript_NinjaIntro::
+	msgbox FuchsiaCity_Text_NinjaIntro, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, FuchsiaCity_EventScript_NinjaDeclined
+	special Ninja_Accept
+	msgbox FuchsiaCity_Text_NinjaAccepted, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+FuchsiaCity_EventScript_NinjaDeclined::
+	msgbox FuchsiaCity_Text_NinjaDeclined, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+FuchsiaCity_EventScript_NinjaPrize::
+	msgbox FuchsiaCity_Text_NinjaDone, MSGBOX_DEFAULT
+	giveitem ITEM_FOCUS_SASH
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	special Ninja_MarkRewardGiven
+	closemessage
+	release
+	end
+
+FuchsiaCity_EventScript_NinjaAfter::
+	msgbox FuchsiaCity_Text_NinjaAfter, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+FuchsiaCity_Text_NinjaIntro:
+	.string "Hey, TRAINER! Want to take part in\n"
+	.string "a POKéMON LEAGUE challenge?\p"
+	.string "The rules are simple: start 5\n"
+	.string "battles by sneaking up on a POKéMON\l"
+	.string "without being noticed.\p"
+	.string "It's a challenge on your honor,\n"
+	.string "so no cheating! Well? Are you in?\p"
+	.string "What? The prize?\n"
+	.string "It's a FOCUS SASH!$"
+
+FuchsiaCity_Text_NinjaAccepted:
+	.string "Perfect! Come back when you've\n"
+	.string "done it.$"
+
+FuchsiaCity_Text_NinjaDeclined:
+	.string "Suit yourself. Come back whenever\n"
+	.string "you like.$"
+
+FuchsiaCity_Text_NinjaReminder:
+	.string "So? {STR_VAR_1} more to go!\n"
+	.string "Come on, you can do it!$"
+
+FuchsiaCity_Text_NinjaDone:
+	.string "Finished? Well done! Here's your\n"
+	.string "prize!\p"
+	.string "From the POKéMON LEAGUE,\n"
+	.string "congratulations!$"
+
+FuchsiaCity_Text_NinjaAfter:
+	.string "Until the next challenge!$"

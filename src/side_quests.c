@@ -466,6 +466,44 @@ void Hyper_MarkDone(void)
     FlagSet(FLAG_SQ_HYPER_DONE);
 }
 
+static bool32 CanHyperTrainStat(struct Pokemon *mon, u32 stat)
+{
+    return !GetMonData(mon, MON_DATA_HYPER_TRAINED_HP + stat)
+        && GetMonData(mon, MON_DATA_HP_IV + stat) < MAX_PER_STAT_IVS;
+}
+
+// After ChoosePartyMon: VAR_RESULT = whether any stat of VAR_0x8004 can
+// still be Hyper Trained, so a cap is never taken for nothing.
+void Hyper_CanTrainAny(void)
+{
+    gSpecialVar_Result = FALSE;
+    if (gSpecialVar_0x8004 >= PARTY_SIZE)
+        return;
+    for (u32 stat = 0; stat < NUM_STATS; stat++)
+    {
+        if (CanHyperTrainStat(&gPlayerParty[gSpecialVar_0x8004], stat))
+            gSpecialVar_Result = TRUE;
+    }
+}
+
+// Hyper Trains every stat of VAR_0x8004 that can be: the free first time and
+// the Gold Bottle Cap.
+void Hyper_TrainAll(void)
+{
+    struct Pokemon *mon;
+    bool32 trained = TRUE;
+
+    if (gSpecialVar_0x8004 >= PARTY_SIZE)
+        return;
+    mon = &gPlayerParty[gSpecialVar_0x8004];
+    for (u32 stat = 0; stat < NUM_STATS; stat++)
+    {
+        if (CanHyperTrainStat(mon, stat))
+            SetMonData(mon, MON_DATA_HYPER_TRAINED_HP + stat, &trained);
+    }
+    CalculateMonStats(mon);
+}
+
 void SideQuests_OnCatch(const struct SideQuestCatch *caught)
 {
     RecordUnownLetter(caught->species, caught->personality);

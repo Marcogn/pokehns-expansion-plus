@@ -553,11 +553,11 @@ static void BufferThrowMasterText(void)
 
 // ---- B: Ninja School (side quest, docs/plans/side-quests.md) ----
 //
-// Hidden until Janine's student in the Fuchsia Gym is told yes. The count is
+// Hidden until Janine's student outside the Fuchsia Gym is told yes. The count is
 // in VAR_SQ_NINJA (constants/side_quests.h). No subquests.
 
 static const u8 sText_NinjaName[] = _("Ninja School");
-static const u8 sText_FuchsiaGym[] = _("Fuchsia Gym");
+static const u8 sText_FuchsiaCity[] = _("Fuchsia City");
 static const u8 sText_NinjaStep0[] = _("Touch a Pokémon that has not seen\nyou to start a battle: {STR_VAR_1} left.");
 static const u8 sText_NinjaDone[] = _("Janine's student is pleased.\nThe Focus Sash is yours.");
 
@@ -566,11 +566,11 @@ static const u8 sText_NinjaDone[] = _("Janine's student is pleased.\nThe Focus S
 
 static const struct QuestStep sNinjaSteps[] =
 {
-    [NINJA_STEP_ACTIVE] = { sText_NinjaStep0, sText_FuchsiaGym, OBJ_EVENT_GFX_JANINE_HNS, QUEST_SPRITE_OBJECT },
-    [NINJA_STEP_REWARD] = { NULL,             sText_FuchsiaGym, OBJ_EVENT_GFX_JANINE_HNS, QUEST_SPRITE_OBJECT },
+    [NINJA_STEP_ACTIVE] = { sText_NinjaStep0, sText_FuchsiaCity, OBJ_EVENT_GFX_JANINE_HNS, QUEST_SPRITE_OBJECT },
+    [NINJA_STEP_REWARD] = { NULL,             sText_FuchsiaCity, OBJ_EVENT_GFX_JANINE_HNS, QUEST_SPRITE_OBJECT },
 };
 
-static const struct QuestStep sNinjaDone = { sText_NinjaDone, sText_FuchsiaGym, ITEM_FOCUS_SASH, QUEST_SPRITE_ITEM };
+static const struct QuestStep sNinjaDone = { sText_NinjaDone, sText_FuchsiaCity, ITEM_FOCUS_SASH, QUEST_SPRITE_ITEM };
 
 static void GetNinjaProgress(struct QuestProgress *progress)
 {
@@ -642,7 +642,7 @@ static void GetEeveeProgress(struct QuestProgress *progress)
 static const u8 sText_HyperName[] = _("Hyper Training");
 static const u8 sText_SaffronCity[] = _("Saffron City");
 static const u8 sText_HyperStep0[] = _("Show a Level 100 Pokémon to the\nblack belt outside the Dojo.");
-static const u8 sText_HyperDone[] = _("The black belt trains your\nPokémon. BOTTLE CAPs are on sale.");
+static const u8 sText_HyperDone[] = _("The black belt does Hyper\nTraining for BOTTLE CAPs.");
 
 static const struct QuestStep sHyperSteps[] =
 {

@@ -1203,6 +1203,7 @@
 #define FLAG_SQ_EEVEE_DONE                          (SIDE_QUEST_FLAGS_START + 1) // C: Umbreon shown, Eevee given
 #define FLAG_SQ_HYPER_ACCEPTED                      (SIDE_QUEST_FLAGS_START + 2) // J: the black belt asked for a Lv. 100 Pokémon
 #define FLAG_SQ_HYPER_DONE                          (SIDE_QUEST_FLAGS_START + 3) // J: Gold Bottle Cap given, training open
+#define FLAG_SQ_HYPER_FREE_USED                     (SIDE_QUEST_FLAGS_START + 4) // J: the free all-stats training is used
 
 // 0x4A8–0x4FF remaining reserved for future expansion
 

@@ -289,13 +289,21 @@ fallisce prima della condizione.
   (prima di Red's Path completo dice il vecchio testo), parte da sola dopo la
   storia (nessun sì/no), Eevee Lv5 con **amicizia 200**; **J**: cintura nera
   appena fuori dal Dojo di Zafferanopoli a (47,13), Tappi a 20000, nessun
-  premio intermedio. B: studentessa con lo sprite di Janine a (10,17) nella
-  palestra di Fucsiapoli.
+  premio intermedio. B: studentessa con lo sprite di Janine, **fuori** dalla
+  palestra di Fucsiapoli a (7,33) (prima stava dentro a (10,17): spostata su
+  richiesta dell'utente).
+- **Revisione dell'utente (28/11, dopo il primo giro)**: amicizia 200 e testi
+  approvati. **Hyper Training**: la prima volta gratis su tutte le
+  statistiche, poi un Tappo Bottiglia per una statistica e un Tappo d'Oro per
+  tutte; **l'NPC non vende tappi** ("sembrerebbe un racket"): i tappi
+  arriveranno da altre missioni. Il Tappo d'Oro resta il premio della
+  missione (piano §1). Il prezzo di D5 non serve più.
 - **Scelte mie, da approvare**: testi che l'utente non aveva scritto (no
   alla proposta di B e J, promemoria di J con scelta del Pokémon, "non è un
   Umbreon", "non è Lv. 100", "statistica al massimo", menu Hyper/Tappo,
-  "nessuno spazio" di C) e i testi del libro; il servizio Hyper è **gratis e
-  solo su Lv 100**; il rifiuto di J dice "tutti a 31" anche con PLAYER IVs a
+  "nessuno spazio" di C) e i testi del libro (approvati il 28/11); servizio
+  solo su Lv 100; testi nuovi del servizio a tappi (prima volta gratis,
+  quale tappo, non ce l'hai, niente da allenare, portami un tappo); il rifiuto di J dice "tutti a 31" anche con PLAYER IVs a
   30-31 (testo dell'utente); la domanda sì/no di B arriva dopo "Il premio?".
 - **Amicizia 200**: `FRIENDSHIP_EVO_THRESHOLD` è 220 (`P_FRIENDSHIP_EVO_THRESHOLD`
   GEN_3) e `sFriendshipEventDeltas` dà +2 a livello da 200 in su
@@ -317,13 +325,17 @@ fallisce prima della condizione.
   dell'Umbreon → "that isn't an UMBREON", flag a 0; con l'Umbreon: Eevee Lv5,
   amicizia 200, stesso ID del giocatore (letto dalla squadra decifrata); libro
   attivo e completato, scuro. **J**: proposta, sì, promemoria, scelta di un
-  Umbreon Lv100, Tappo d'Oro, menu Training/Bottle Cap/Cancel, negozio a
-  ₽20000, Hyper Training (velocità: poi "can't be pushed any further"); con
-  PLAYER IVs = 1 (SB3 +16+11) rifiuta e il libro lo nasconde (`??????`).
+  Umbreon Lv100, Tappo d'Oro; con PLAYER IVs = 1 (SB3 +16+11) rifiuta e il
+  libro lo nasconde (`??????`). **Servizio a tappi** (ROM ricompilata):
+  prima volta gratis sull'Umbreon → poi "already at its peak in every stat";
+  un Bulbasaur Lv100 con un Tappo e un Tappo d'Oro: menu dei tappi, Tappo →
+  velocità → "Done", Tappo di nuovo → "You don't have that one!" (consumato),
+  Tappo d'Oro → "Done" e poi "already at its peak". B fuori dalla palestra:
+  promemoria con il conto giusto.
 - **Non provato**: squadra e PC pieni per l'Eevee, borsa piena nei premi di
   B e J (stesso `Common_EventScript_ShowBagIsFull` della A), lotta con un
   Pokémon mandato (il contatto azzera il dato: letto, non misurato), un
-  Hyper Training su tutte e sei le statistiche (solo velocità e HP).
+  ramo "portami un tappo" (nessun tappo in borsa e un Lv100 allenabile).
 - ROM: 95,16% (text+data dell'ELF su 32 MB; 95,14% a fine fase 2).
 - Il menu delle statistiche stava sopra il testo: spostato a destra
   (`multichoice 20, 0`).
@@ -332,7 +344,7 @@ fallisce prima della condizione.
 
 - D (starter di Oak) legge le sfide vinte di Red's Path: `RedsPath_IsChallengeWon`
   (`src/reds_path.c:161`); `QUEST_OAK_STARTERS` sarà l'id 8 (i test del libro
-  slittano da soli). Flag liberi da 0x49C; `VAR_SQ_OAK_STARTERS` esiste.
+  slittano da soli). Flag liberi da 0x49D; `VAR_SQ_OAK_STARTERS` esiste.
 - **Il cursore della striscia del menu Start si ricorda l'ultima icona**:
   apri sempre con una foto per vedere dov'è prima del tasto Destra; Start dentro
   la striscia **salva** (non è un bug).

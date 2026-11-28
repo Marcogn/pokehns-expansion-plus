@@ -638,10 +638,10 @@ static const struct MenuAction MultichoiceList_StatsHns[] =
     {gText_Cancel2},
 };
 
-static const struct MenuAction MultichoiceList_HyperMenuHns[] =
+static const struct MenuAction MultichoiceList_HyperCapsHns[] =
 {
-    {COMPOUND_STRING("TRAINING")},
     {COMPOUND_STRING("BOTTLE CAP")},
+    {COMPOUND_STRING("GOLD BOTTLE CAP")},
     {gText_Cancel2},
 };
 
@@ -1463,7 +1463,7 @@ static const struct MultichoiceListStruct sMultichoiceLists[] =
     [MULTI_FOSSIL_HNS]                = MULTICHOICE(MultichoiceList_FossilHns),
     [MULTI_GAME_CORNER_DOLLS2]         = MULTICHOICE(MultichoiceList_GameCornerDolls2),
     [MULTI_STATS_HNS]                  = MULTICHOICE(MultichoiceList_StatsHns),
-    [MULTI_HYPER_MENU_HNS]             = MULTICHOICE(MultichoiceList_HyperMenuHns),
+    [MULTI_HYPER_CAPS_HNS]             = MULTICHOICE(MultichoiceList_HyperCapsHns),
 };
 
 const u8 *const gStdStrings[] =

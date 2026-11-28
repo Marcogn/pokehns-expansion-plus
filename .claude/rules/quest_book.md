@@ -57,21 +57,23 @@ Le 13 missioni secondarie hanno il loro piano: `docs/plans/side-quests.md`.
 
 ### B, C, J (fase 3; testi e prove nel piano §5.3)
 
-- **B**: studentessa (`FuchsiaCity_Gym_EventScript_NinjaStudent`);
+- **B**: studentessa fuori dalla palestra di Fucsiapoli (7,33);
   `VAR_SQ_NINJA` = conto (bit 0-2), accettata (3), premio dato (4).
   `SideQuests_OnWildBattleStart` sta in `StartWildBattleWithOWE` prima dei
   rami. **"Non notato" si legge a inizio dello script di contatto**
   (`SideQuests_NoteWildContact`): dopo l'approccio ogni OWE è allertato. Il
   Pokémon mandato contro un selvatico azzera il dato (non è un tocco).
-- **C**: la vecchia del primo piano della Villa di Azzurropoli (era la
-  "manager", prima di Red's Path completo dice il vecchio testo). Flag
+- **C**: la vecchia del 1F della Villa di Azzurropoli (prima di Red's Path
+  completo dice il vecchio testo). Flag
   `FLAG_SQ_EEVEE_*` (0x498-9). Amicizia 200: **un livello non basta per
   Espeon** (soglia 220, +2 per livello da 200).
 - **J**: cintura nera fuori dal Dojo (47,13), flag `FLAG_SQ_HYPER_*`
-  (0x49A-B). **PLAYER IVs ≠ 0 si rilegge a ogni dialogo** (rifiuta; la
-  missione, se non finita, torna `??????`). `MULTI_STATS_HNS` è **nell'ordine
-  di `STAT_*`**: `hypertrain` vuole un letterale (sei `HyperStatCase`).
-  Tappo Bottiglia a 20000 = prezzo dell'oggetto, `pokemart` suo.
+  (0x49A-C). **PLAYER IVs ≠ 0 riletto a ogni dialogo** (rifiuta; se non
+  finita, `??????`). Servizio solo Lv 100: prima volta gratis su tutte
+  (`Hyper_TrainAll`), poi Tappo = una, Tappo d'Oro = tutte; **non vende
+  tappi** (utente). Nessun tappo preso se niente è allenabile
+  (`Hyper_CanTrainAny`). `MULTI_STATS_HNS` è **nell'ordine di `STAT_*`**:
+  `hypertrain` vuole un letterale (sei `HyperStatCase`).
 
 `src/quest_book.c` è il port della schermata di PSF `complex_quests`
 (`src/quests.c`). Lo stato lo legge da `quest_log.c`, mai da bit propri.

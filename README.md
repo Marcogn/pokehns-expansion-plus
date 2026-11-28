@@ -143,14 +143,15 @@ shows it too: quote it when you report a bug.
   the **Catching Charm**, which lets a Ball land a critical capture (a single
   shake decides the catch). With OVERWORLD CATCH off, a catch on the first
   turn of a battle counts as unseen.
-- **Ninja School.** A student of Janine's in the Fuchsia Gym: start 5
+- **Ninja School.** A student of Janine's outside the Fuchsia Gym: start 5
   battles by touching a wild Pokémon that has not noticed you. Prize: a
   Focus Sash.
 - **Eevee in the Sun.** After Red's Path, the old lady of the Celadon Mansion
   asks to see an Umbreon and gives you her last Eevee.
 - **Hyper Training.** A black belt outside the Saffron Dojo asks for a Lv. 100
-  Pokémon, gives you a Gold Bottle Cap, then trains one stat at a time and
-  sells Bottle Caps (only with PLAYER IVs normal).
+  Pokémon and gives you a Gold Bottle Cap. Then he does Hyper Training: free
+  the first time on every stat, then a Bottle Cap for one stat, a Gold one
+  for all (only with PLAYER IVs normal).
 
 ### Items and shops
 

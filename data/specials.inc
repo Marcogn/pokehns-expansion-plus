@@ -739,5 +739,7 @@ gSpecials::
 	def_special Hyper_Accept
 	def_special Hyper_IsLevel100Chosen
 	def_special Hyper_MarkDone
+	def_special Hyper_CanTrainAny
+	def_special Hyper_TrainAll
 	def_special ThrowMaster_MarkRewardGiven
 	def_special ThrowMaster_BufferCounts
