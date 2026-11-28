@@ -725,5 +725,19 @@ gSpecials::
 	def_special RedsPath_GivePrize
 	def_special ThrowMaster_GetScriptState
 	def_special ThrowMaster_Accept
+	def_special SideQuests_NoteWildContact
+	def_special SideQuests_ClearWildContact
+	def_special Ninja_GetScriptState
+	def_special Ninja_Accept
+	def_special Ninja_MarkRewardGiven
+	def_special Ninja_BufferCount
+	def_special Eevee_GetScriptState
+	def_special Eevee_Accept
+	def_special Eevee_IsUmbreonChosen
+	def_special Eevee_Give
+	def_special Hyper_GetScriptState
+	def_special Hyper_Accept
+	def_special Hyper_IsLevel100Chosen
+	def_special Hyper_MarkDone
 	def_special ThrowMaster_MarkRewardGiven
 	def_special ThrowMaster_BufferCounts

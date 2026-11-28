@@ -1,4 +1,5 @@
 #include "global.h"
+#include "side_quests.h"
 #include "wild_encounter_ow.h"
 #include "overworld_catch.h"
 #include "option_menu.h"
@@ -723,6 +724,9 @@ void StartWildBattleWithOWE(struct ScriptContext *ctx)
         UnfreezeObjectEvents();
         return;
     }
+
+    // Side quest B: every branch below starts a battle.
+    SideQuests_OnWildBattleStart();
 
     if (category < ROAMER_COUNT && StartWildBattleWithOWE_CheckRoamer(category))
         return;

@@ -1,6 +1,6 @@
 # Piano: missioni secondarie (13 missioni del quest book)
 
-**Stato (28/11): fasi 1-2 fatte; prossima: fase 3 (Sonnet 5.5).**
+**Stato (28/11): fasi 1-3 fatte; prossima: fase 4 (Sonnet 5.5).**
 
 Missioni scelte dall'utente il 27/11 da una proposta di 15 (numeri della
 proposta tra parentesi, tenuti per riferimento). Il "giardino di Bill"
@@ -280,6 +280,73 @@ fallisce prima della condizione.
   `wild_encounter_ow.c`) leggendo `IsOWEAwareOfPlayer` prima che cambi.
 - Telefonate del Pokégear a metà prova: rallentano gli script di prova
   (opzione `disableMatchCall` in `ChallengeSettings`).
+
+### 5.3 Fase 3, com'è stata fatta (28/11)
+
+- **Decisioni dell'utente** (28/11): testi di B, C, J scritti da lui in
+  italiano, tradotti e impaginati qui; premio di B la Focus Sash; **C**: la
+  vecchia della Villa di Azzurropoli = la "manager" dell'appartamento 1F
+  (prima di Red's Path completo dice il vecchio testo), parte da sola dopo la
+  storia (nessun sì/no), Eevee Lv5 con **amicizia 200**; **J**: cintura nera
+  appena fuori dal Dojo di Zafferanopoli a (47,13), Tappi a 20000, nessun
+  premio intermedio. B: studentessa con lo sprite di Janine a (10,17) nella
+  palestra di Fucsiapoli.
+- **Scelte mie, da approvare**: testi che l'utente non aveva scritto (no
+  alla proposta di B e J, promemoria di J con scelta del Pokémon, "non è un
+  Umbreon", "non è Lv. 100", "statistica al massimo", menu Hyper/Tappo,
+  "nessuno spazio" di C) e i testi del libro; il servizio Hyper è **gratis e
+  solo su Lv 100**; il rifiuto di J dice "tutti a 31" anche con PLAYER IVs a
+  30-31 (testo dell'utente); la domanda sì/no di B arriva dopo "Il premio?".
+- **Amicizia 200**: `FRIENDSHIP_EVO_THRESHOLD` è 220 (`P_FRIENDSHIP_EVO_THRESHOLD`
+  GEN_3) e `sFriendshipEventDeltas` dà +2 a livello da 200 in su
+  (`pokemon.c:3043`): servono ~9 livelli, non uno come voleva D6. Una riga
+  per cambiarlo (`EEVEE_GIFT_FRIENDSHIP`, 218 basta per un livello).
+- Codice e trappole: `.claude/rules/quest_book.md` (sezione B, C, J). Nuovo:
+  `Ninja_*`, `Eevee_*`, `Hyper_*` in `side_quests.c`, specials in
+  `data/specials.inc`, flag `FLAG_SQ_EEVEE_*` e `FLAG_SQ_HYPER_*` (0x498-0x49B),
+  `QUEST_NINJA` 5, `QUEST_EEVEE` 6, `QUEST_HYPER` 7 (7 missioni su 48: nessuna
+  migrazione, nessuno slot proprio).
+- **Verificato** (mGBA, nuova partita, senza `.srm`; var/flag e Pokémon via
+  debug e RAM): **B**: studentessa sì/no, promemoria con "5 more to go",
+  premio (Focus Sash) e battuta finale; contatto con un OWE **allertato** (due
+  lotte, Hoothoot e Spinarak) → var invariata a 8; contatto con un OWE
+  **non allertato** (Pokémon fermo sopra di me, A) → var 9. Libro: attivo
+  ("3 left"), premio, completato, chiaro e scuro. **C**: prima di Red's Path
+  il vecchio testo; dopo (flag di intro, 8 allenatori e 8 premi), racconto e
+  flag accettata; promemoria + scelta del Pokémon; un Eevee al posto
+  dell'Umbreon → "that isn't an UMBREON", flag a 0; con l'Umbreon: Eevee Lv5,
+  amicizia 200, stesso ID del giocatore (letto dalla squadra decifrata); libro
+  attivo e completato, scuro. **J**: proposta, sì, promemoria, scelta di un
+  Umbreon Lv100, Tappo d'Oro, menu Training/Bottle Cap/Cancel, negozio a
+  ₽20000, Hyper Training (velocità: poi "can't be pushed any further"); con
+  PLAYER IVs = 1 (SB3 +16+11) rifiuta e il libro lo nasconde (`??????`).
+- **Non provato**: squadra e PC pieni per l'Eevee, borsa piena nei premi di
+  B e J (stesso `Common_EventScript_ShowBagIsFull` della A), lotta con un
+  Pokémon mandato (il contatto azzera il dato: letto, non misurato), un
+  Hyper Training su tutte e sei le statistiche (solo velocità e HP).
+- ROM: 95,16% (text+data dell'ELF su 32 MB; 95,14% a fine fase 2).
+- Il menu delle statistiche stava sopra il testo: spostato a destra
+  (`multichoice 20, 0`).
+
+**Handoff per la fase 4 (Sonnet 5.5)**
+
+- D (starter di Oak) legge le sfide vinte di Red's Path: `RedsPath_IsChallengeWon`
+  (`src/reds_path.c:161`); `QUEST_OAK_STARTERS` sarà l'id 8 (i test del libro
+  slittano da soli). Flag liberi da 0x49C; `VAR_SQ_OAK_STARTERS` esiste.
+- **Il cursore della striscia del menu Start si ricorda l'ultima icona**:
+  apri sempre con una foto per vedere dov'è prima del tasto Destra; Start dentro
+  la striscia **salva** (non è un bug).
+- **Prove senza `.srm`**: `Cheat start` non serve; i flag di Red's Path sono
+  `HNS_EXTENDED_CONTENT_START` (0x36A)+87 (intro) e +88..95 (premi); i flag
+  degli allenatori `TRAINER_FLAGS_START` (0x500) + id di
+  `TRAINER_REDS_PATH_BROCK_HNS` (653) + 0..7. Ricalcolali con un `.c` che
+  include `global.h` e `constants/flags.h`.
+- Warp di debug a Zafferanopoli: gruppo 0, mappa 38, warp 7 = porta del Dojo;
+  Villa di Azzurropoli 1F = gruppo 17 mappa 3. Il campo numerico del menu
+  parte da 0: Destra per il passo ×10/×100, Su per salire.
+- Un OWE "non allertato" lo si ottiene camminando con B tenuto (passo lento) da
+  fuori del cono di vista; il flag è `warpArrowSpriteId` bit 7 (offset 0x1b
+  nel `struct ObjectEvent` da 0x24): `gObjectEvents` 0x02001800 in questa ROM.
 
 ## 6. Scartato, e perché
 

@@ -551,6 +551,118 @@ static void BufferThrowMasterText(void)
     ConvertIntToDecimalStringN(str, THROW_MASTER_WATER_GOAL, STR_CONV_MODE_LEFT_ALIGN, 1);
 }
 
+// ---- B: Ninja School (side quest, docs/plans/side-quests.md) ----
+//
+// Hidden until Janine's student in the Fuchsia Gym is told yes. The count is
+// in VAR_SQ_NINJA (constants/side_quests.h). No subquests.
+
+static const u8 sText_NinjaName[] = _("Ninja School");
+static const u8 sText_FuchsiaGym[] = _("Fuchsia Gym");
+static const u8 sText_NinjaStep0[] = _("Touch a Pokémon that has not seen\nyou to start a battle: {STR_VAR_1} left.");
+static const u8 sText_NinjaDone[] = _("Janine's student is pleased.\nThe Focus Sash is yours.");
+
+#define NINJA_STEP_ACTIVE 0
+#define NINJA_STEP_REWARD 1
+
+static const struct QuestStep sNinjaSteps[] =
+{
+    [NINJA_STEP_ACTIVE] = { sText_NinjaStep0, sText_FuchsiaGym, OBJ_EVENT_GFX_JANINE_HNS, QUEST_SPRITE_OBJECT },
+    [NINJA_STEP_REWARD] = { NULL,             sText_FuchsiaGym, OBJ_EVENT_GFX_JANINE_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sNinjaDone = { sText_NinjaDone, sText_FuchsiaGym, ITEM_FOCUS_SASH, QUEST_SPRITE_ITEM };
+
+static void GetNinjaProgress(struct QuestProgress *progress)
+{
+    switch (Ninja_GetState())
+    {
+    case NINJA_STATE_NEW:
+        progress->state = QUEST_STATE_LOCKED;
+        break;
+    case NINJA_STATE_REWARD:
+        progress->state = QUEST_STATE_REWARD;
+        progress->step = NINJA_STEP_REWARD;
+        break;
+    case NINJA_STATE_DONE:
+        progress->state = QUEST_STATE_COMPLETED;
+        break;
+    default:
+        progress->state = QUEST_STATE_ACTIVE;
+        progress->step = NINJA_STEP_ACTIVE;
+        break;
+    }
+}
+
+// {STR_VAR_1}: battles still to start.
+static void BufferNinjaText(void)
+{
+    u32 count = Ninja_GetCount();
+
+    ConvertIntToDecimalStringN(gStringVar1, count < NINJA_GOAL ? NINJA_GOAL - count : 0, STR_CONV_MODE_LEFT_ALIGN, 1);
+}
+
+// ---- C: Eevee in the Sun ----
+//
+// Hidden until the old lady of the Celadon Mansion tells her story, which she
+// does once Red's Path is complete. State in two flags (side_quests.c).
+
+static const u8 sText_EeveeName[] = _("Eevee in the Sun");
+static const u8 sText_CeladonMansion[] = _("Celadon Mansion");
+static const u8 sText_EeveeStep0[] = _("Show an Umbreon to the old lady\nof the Celadon Mansion.");
+static const u8 sText_EeveeDone[] = _("She saw an Umbreon at last.\nYou have her last Eevee.");
+
+static const struct QuestStep sEeveeSteps[] =
+{
+    { sText_EeveeStep0, sText_CeladonMansion, OBJ_EVENT_GFX_OLD_WOMAN_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sEeveeDone = { sText_EeveeDone, sText_CeladonMansion, SPECIES_EEVEE, QUEST_SPRITE_MON };
+
+static void GetEeveeProgress(struct QuestProgress *progress)
+{
+    switch (Eevee_GetState())
+    {
+    case EEVEE_STATE_ACTIVE:
+        progress->state = QUEST_STATE_ACTIVE;
+        break;
+    case EEVEE_STATE_DONE:
+        progress->state = QUEST_STATE_COMPLETED;
+        break;
+    default:
+        progress->state = QUEST_STATE_LOCKED;
+        break;
+    }
+}
+
+// ---- J: Hyper Training ----
+//
+// Hidden until the black belt outside the Saffron Dojo is told yes, and
+// hidden again while PLAYER IVs is not normal (plan D8) unless it is done.
+
+static const u8 sText_HyperName[] = _("Hyper Training");
+static const u8 sText_SaffronCity[] = _("Saffron City");
+static const u8 sText_HyperStep0[] = _("Show a Level 100 Pokémon to the\nblack belt outside the Dojo.");
+static const u8 sText_HyperDone[] = _("The black belt trains your\nPokémon. BOTTLE CAPs are on sale.");
+
+static const struct QuestStep sHyperSteps[] =
+{
+    { sText_HyperStep0, sText_SaffronCity, OBJ_EVENT_GFX_BLACK_BELT_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sHyperDone = { sText_HyperDone, sText_SaffronCity, ITEM_GOLD_BOTTLE_CAP, QUEST_SPRITE_ITEM };
+
+static void GetHyperProgress(struct QuestProgress *progress)
+{
+    // The trainer refuses while PLAYER IVs is not normal, but a quest already
+    // finished stays finished.
+    if (FlagGet(FLAG_SQ_HYPER_DONE))
+        progress->state = QUEST_STATE_COMPLETED;
+    else if (Hyper_GetState() == HYPER_STATE_ACTIVE)
+        progress->state = QUEST_STATE_ACTIVE;
+    else
+        progress->state = QUEST_STATE_LOCKED;
+}
+
 // Throwaway quests for looking at the screen; see QUEST_BOOK_TEST_QUESTS.
 // Their data comes first because the table points at it.
 #if QUEST_BOOK_TEST_QUESTS
@@ -704,6 +816,34 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .done = &sThrowMasterDone,
         .subquestInfo = sThrowMasterSubquests,
         .bufferText = BufferThrowMasterText,
+    },
+    [QUEST_NINJA] =
+    {
+        .name = sText_NinjaName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = NELEMS(sNinjaSteps),
+        .getProgress = GetNinjaProgress,
+        .steps = sNinjaSteps,
+        .done = &sNinjaDone,
+        .bufferText = BufferNinjaText,
+    },
+    [QUEST_EEVEE] =
+    {
+        .name = sText_EeveeName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = NELEMS(sEeveeSteps),
+        .getProgress = GetEeveeProgress,
+        .steps = sEeveeSteps,
+        .done = &sEeveeDone,
+    },
+    [QUEST_HYPER] =
+    {
+        .name = sText_HyperName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = NELEMS(sHyperSteps),
+        .getProgress = GetHyperProgress,
+        .steps = sHyperSteps,
+        .done = &sHyperDone,
     },
 #if QUEST_BOOK_TEST_QUESTS
     [QUEST_TEST_STEPS] =

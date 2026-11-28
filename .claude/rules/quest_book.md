@@ -13,7 +13,7 @@ paths:
 
 # Quest book (piano in `docs/plans/quest-log.md`)
 
-Le 13 missioni secondarie in arrivo hanno il loro piano: `docs/plans/side-quests.md`.
+Le 13 missioni secondarie hanno il loro piano: `docs/plans/side-quests.md`.
 
 ## Missioni secondarie: fondamenta (`src/side_quests.c`)
 
@@ -40,34 +40,38 @@ Le 13 missioni secondarie in arrivo hanno il loro piano: `docs/plans/side-quests
 
 ### A, Maestro del lancio (fase 2)
 
-- Camper `OBJ_EVENT_GFX_CAMPER_HNS` sul Percorso 36 a (52,17); script
-  `Route36_EventScript_ThrowMaster`, special `ThrowMaster_*`. Tutto in
-  `VAR_SQ_THROW_MASTER` (layout in `include/constants/side_quests.h`):
-  contatori 4+3+2 bit, accettata, premi delle prove, amuleto. Libro:
-  `QUEST_SOURCE_FUNC`, nessuno slot proprio.
-- Conta **solo da accettata e fino all'amuleto** (`ThrowMaster_OnCatch`,
-  `side_quests.c`). "Non notato" (D2): lancio con `unnoticed`; a OVERWORLD
-  CATCH **spenta** una lotta al primo turno con Poké/Great/Ultra, mai il
-  TcloneR; a cattura accesa le lotte non contano. "Da 5 caselle":
-  `distance` è il Pokémon **colpito**, non quello mirato (uno che si mette
-  in mezzo accorcia il lancio).
-- **"In acqua" vale anche dal Surf**: gli OWE d'acqua nascono solo in Surf
-  (`ShouldSpawnWaterOWE`, `wild_encounter_ow.c:167`) e a riva sono
-  sostituiti in pochi secondi (`IsAnyOWEFromOtherArea`). "Da riva" era solo
-  un trucco (utente, 28/11).
-- Premi: tabella `sThrowMasterTasks` (10 Quick/Ultra/Dive Ball) e quella
-  delle sottomissioni in `src/data/quests.h`: **allineate a mano**.
-  `giveitem` passa dal randomizer: le Ball possono cambiare, l'amuleto no
-  (strumento chiave). Amuleto già in borsa (debug): `giveitem` fallirebbe
-  come borsa piena, lo script lo salta e chiude la missione.
-- **Critica** (D3): `CriticalCapture` (`battle_script_commands.c`) è
-  pubblica e la chiama anche `RollShakes` del lancio; in HnS tira solo con
-  `ITEM_CATCHING_CHARM` in borsa. `CAPTURE_GUARANTEED` (Master, **EASY
-  CATCH**) esce prima: niente critica, come in lotta. Fasce sulle catture
-  di `GetNationalPokedexCount` (lista ottenibile di HnS, 482 voci) **contro
-  lo stesso totale** 482 (soglie 22/111/222/333/444); expansion usava
-  Johto (283) contro quel conteggio. Nel lancio una scossa
-  e il clic, o subito fuori.
+- Camper sul Percorso 36 a (52,17), `Route36_EventScript_ThrowMaster`;
+  tutto in `VAR_SQ_THROW_MASTER` (layout in `constants/side_quests.h`).
+  Libro `QUEST_SOURCE_FUNC`, nessuno slot proprio.
+- Conta **solo da accettata e fino all'amuleto** (`ThrowMaster_OnCatch`).
+  "Non notato" (D2): lancio con `unnoticed`; a OVERWORLD CATCH **spenta** una
+  lotta al primo turno con Poké/Great/Ultra, mai il TcloneR. "Da 5 caselle":
+  `distance` è il Pokémon **colpito**. "In acqua" vale anche dal Surf (gli
+  OWE d'acqua nascono solo in Surf, `ShouldSpawnWaterOWE`).
+- Premi: `sThrowMasterTasks` e le sottomissioni in `src/data/quests.h`
+  **allineate a mano**. `giveitem` passa dal randomizer (le Ball cambiano,
+  l'amuleto no). Amuleto già in borsa: lo script lo salta e chiude.
+- **Critica** (D3): `CriticalCapture` è pubblica, la chiama anche `RollShakes`;
+  tira solo con `ITEM_CATCHING_CHARM`. `CAPTURE_GUARANTEED` (Master, **EASY
+  CATCH**) esce prima. Fasce sulle catture contro il totale 482 di HnS.
+
+### B, C, J (fase 3; testi e prove nel piano §5.3)
+
+- **B**: studentessa (`FuchsiaCity_Gym_EventScript_NinjaStudent`);
+  `VAR_SQ_NINJA` = conto (bit 0-2), accettata (3), premio dato (4).
+  `SideQuests_OnWildBattleStart` sta in `StartWildBattleWithOWE` prima dei
+  rami. **"Non notato" si legge a inizio dello script di contatto**
+  (`SideQuests_NoteWildContact`): dopo l'approccio ogni OWE è allertato. Il
+  Pokémon mandato contro un selvatico azzera il dato (non è un tocco).
+- **C**: la vecchia del primo piano della Villa di Azzurropoli (era la
+  "manager", prima di Red's Path completo dice il vecchio testo). Flag
+  `FLAG_SQ_EEVEE_*` (0x498-9). Amicizia 200: **un livello non basta per
+  Espeon** (soglia 220, +2 per livello da 200).
+- **J**: cintura nera fuori dal Dojo (47,13), flag `FLAG_SQ_HYPER_*`
+  (0x49A-B). **PLAYER IVs ≠ 0 si rilegge a ogni dialogo** (rifiuta; la
+  missione, se non finita, torna `??????`). `MULTI_STATS_HNS` è **nell'ordine
+  di `STAT_*`**: `hypertrain` vuole un letterale (sei `HyperStatCase`).
+  Tappo Bottiglia a 20000 = prezzo dell'oggetto, `pokemart` suo.
 
 `src/quest_book.c` è il port della schermata di PSF `complex_quests`
 (`src/quests.c`). Lo stato lo legge da `quest_log.c`, mai da bit propri.
@@ -91,8 +95,7 @@ nell'appendice del piano.** Ricetta per aggiungere una missione: skill
   stato (premio dal libro), va riletto.
 - Entrate: icona Missioni della striscia (`strip_menu.md`); `questlog
   QUEST_LOG_OPEN` da script, seguito da `waitstate` (chiede `SCREFF_HARDWARE`).
-- **Missioni di prova**: `#define QUEST_BOOK_TEST_QUESTS` in
-  `include/constants/quests.h` (non c'è nel Makefile). **Rimetterlo a 0 prima del commit.**
+- **Missioni di prova**: `QUEST_BOOK_TEST_QUESTS` in `constants/quests.h`: a 0 prima del commit.
 
 ## Testi
 
