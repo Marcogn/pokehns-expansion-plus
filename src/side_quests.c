@@ -4,6 +4,7 @@
 #include "wild_encounter_ow.h"
 #include "quest_log.h"
 #include "item.h"
+#include "main.h"
 #include "option_menu.h"
 #include "string_util.h"
 #include "pokemon.h"
@@ -727,6 +728,8 @@ void JohtoDex_MarkStepGiven(void)
 
 // ---- G: Type Collector (layout in constants/side_quests.h) ----
 
+static void CountCaughtPerType(u8 *counts);
+
 // The order of the prize bits, and of the quest book's subquests.
 static const u8 sTypeCollectorTypes[TYPE_COLLECTOR_TYPE_COUNT] =
 {
@@ -750,7 +753,26 @@ u32 TypeCollector_GetType(u32 index)
 // Caught species per type, in sTypeCollectorTypes order. Every national entry
 // counts once for each of its types; with P_SEPARATE_REGIONAL_FORMS a regional
 // form has its own entry, so an Alolan Marowak is Fire and Ghost.
+// The quest book asks once per subquest row, 18 times a redraw, and each
+// count is a scan of more than 1000 Pokédex entries: the last scan is kept
+// for the frame it was made in (caught flags never change mid-frame).
+static u8 sTypeCollectorCounts[TYPE_COLLECTOR_TYPE_COUNT];
+static u32 sTypeCollectorCountFrame;
+static bool8 sTypeCollectorCountValid;
+
 void TypeCollector_CountCaught(u8 *counts)
+{
+    if (!sTypeCollectorCountValid || sTypeCollectorCountFrame != gMain.vblankCounter1)
+    {
+        CountCaughtPerType(sTypeCollectorCounts);
+        sTypeCollectorCountFrame = gMain.vblankCounter1;
+        sTypeCollectorCountValid = TRUE;
+    }
+    for (u32 i = 0; i < TYPE_COLLECTOR_TYPE_COUNT; i++)
+        counts[i] = sTypeCollectorCounts[i];
+}
+
+static void CountCaughtPerType(u8 *counts)
 {
     for (u32 i = 0; i < TYPE_COLLECTOR_TYPE_COUNT; i++)
         counts[i] = 0;

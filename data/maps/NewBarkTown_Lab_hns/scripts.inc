@@ -67,14 +67,16 @@ NewBarkTown_EventScript_Aide2Testimony::
 NewBarkTown_Lab_EventScript_Elm::
 	lock
 	faceplayer
+	@ Side quest F first, as a call: whatever Elm says next is what he said
+	@ before the quest existed. Not after the story branches below: they end
+	@ the script, and states 8 and 9 last for hours, while the quest book
+	@ already sends the player here for a prize (PR #92 review).
+	call NewBarkTown_Lab_EventScript_ElmJohtoDex
 	goto_if_set FLAG_HIDE_NEWBARKTOWN_LAB_AIDE, NewBarkTown_Lab_EventScript_ElmAideIsWaiting
 	goto_if_eq VAR_NEWBARKTOWN_LABSTATE, 7, NewBarkTown_Lab_EventScript_ElmMasterBall
 	goto_if_eq VAR_NEWBARKTOWN_LABSTATE, 8, NewBarkTown_Lab_EventScript_ElmKimono
 	goto_if_eq VAR_NEWBARKTOWN_LABSTATE, 9, NewBarkTown_Lab_EventScript_ElmLeague
 	goto_if_eq VAR_NEWBARKTOWN_LABSTATE, 10, NewBarkTown_Lab_EventScript_ElmSSTicket
-	@ Side quest F after the story's own errands, as a call: whatever Elm
-	@ says next is what he said before the quest existed.
-	call NewBarkTown_Lab_EventScript_ElmJohtoDex
 
 	goto_if_unset FLAG_RECEIVED_TOGEPI_EGG, NewBarkTown_Lab_EventScript_Elm_AfterEggCheck
 	goto_if_set FLAG_SHOWN_ELM_TOGEPI, NewBarkTown_Lab_EventScript_Elm_CallMe

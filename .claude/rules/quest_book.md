@@ -84,8 +84,8 @@ Le 13 missioni secondarie hanno il loro piano: `docs/plans/side-quests.md`.
 
 ### F, G e il venditore di Tappi (fase 5)
 
-- **F**: `call` in `NewBarkTown_Lab_EventScript_Elm` **dopo** i rami di storia
-  (stati 7-10, aiutante a Violapoli); aperta da `FLAG_SYS_POKEDEX_GET` e
+- **F**: `call` in testa a `NewBarkTown_Lab_EventScript_Elm`, **prima** dei
+  rami di storia (gli stati 8-9 durano ore e chiudono lo script); aperta da `FLAG_SYS_POKEDEX_GET` e
   `VAR_NEWBARKTOWN_LABSTATE` ≥ 6. `VAR_SQ_JOHTO_DEX` = step dati (0-6),
   `sJohtoDexSteps` e `sJohtoDexBookSteps` **allineate a mano** (STATIC_ASSERT
   sul numero). Conto = `GetJohtoPokedexCount` (282, Celebi compreso).
@@ -93,10 +93,9 @@ Le 13 missioni secondarie hanno il loro piano: `docs/plans/side-quests.md`.
   `sTypeCollectorTypes`, stesso ordine delle sottomissioni in `quests.h`. Premio
   dato: bit 0-15 della var, poi `FLAG_SQ_TYPES_PRIZE_16/17`. Con
   `P_SEPARATE_REGIONAL_FORMS` una forma regionale ha la sua voce nel Pokédex e
-  conta per i suoi tipi.
-- **Tappi**: montanaro a Via Vittoria 1F (29,4), `pokemart` ai prezzi degli
-  oggetti. `giveitem` passa dal randomizer: a oggetti casuali i Tappi dei
-  premi cambiano, quelli comprati no.
+  conta per i suoi tipi. I conteggi (un giro del Pokédex) sono in cache per frame.
+- **Tappi**: montanaro a Via Vittoria 1F (29,4), `pokemart`. I Tappi dati
+  con `giveitem` passano dal randomizer, quelli comprati no.
 
 `src/quest_book.c` (port di `complex_quests`, PSF) legge lo stato da
 `quest_log.c`. Ricetta: skill `add-quest`.

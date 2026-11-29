@@ -473,6 +473,13 @@ fallisce prima della condizione.
 - Il nome "Digging Duo" è quello dato dall'utente: Bulbapedia ha risposto 403,
   non verificato su una fonte.
 - ROM: 95,19% (era 95,16%).
+- **Review della PR #92** (`/pr-review`, livello medio): (1) la `call` di F
+  stava dopo i rami di storia di Elm, e negli stati 8-9 il libro mandava a
+  ritirare un premio che Elm non dava: spostata in testa, provato con lo
+  stato 9 e 50 catturati (Ultra Ball, poi la battuta della Lega); (2) G
+  rifaceva il giro del Pokédex per ogni riga del libro: conteggi in cache per
+  frame, premio di G riprovato; (3) l'aiutante chiede il Pokédex anche prima
+  di averlo: lasciato, è la scelta "aperta dall'inizio" dell'utente.
 
 **Handoff per la fase 6 (Sonnet 5.5)**
 
