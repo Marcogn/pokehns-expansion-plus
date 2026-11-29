@@ -141,10 +141,14 @@ fuori**. Verifiche e trappole: `docs/claude/side-quests-history.md`.
   la cattura (in `SideQuests_OnCatch`) segna "percorso appena completato" in
   una var, e la chiamata parte **al passo successivo in campo**, nello stesso
   punto di `ShouldEggHatch` in `field_control_avatar.c` (vale anche per il
-  lancio OW). Il nome del percorso in `{STR_VAR_1}`. La chiamata è solo un
-  avviso: il premio dipende dal Pokédex, quindi una chiamata persa (due
-  percorsi completati dalla stessa cattura) non toglie niente; il secondo può
-  chiamare al passo dopo se la var tiene una piccola coda.
+  lancio OW). **Una chiamata elenca tutti i percorsi completati da quella
+  cattura** (utente 29/11): basta salvare la **specie** catturata (una var);
+  al passo i percorsi appena completati sono quelli che contengono quella
+  specie e ora sono completi (prima non potevano esserlo, la specie mancava),
+  messi in fila nel testo ("Percorso 30 e Percorso 31"). Due specie nuove
+  catturate col lancio senza fare un passo: la prima chiamata si perde, ma il
+  premio no (dipende dal Pokédex) e il libro mostra "Done" e "premio in
+  attesa"; la chiamata è solo un avviso.
 - **Specie per percorso**: lette a runtime da `gWildMonHeaders` (tutte le fasce
   orarie, `landMonsInfo` e `waterMonsInfo`, come `src/dexnav.c` ~1969-2030),
   non scritte a mano; nel cancello il confronto col DexNav su 3 percorsi.
