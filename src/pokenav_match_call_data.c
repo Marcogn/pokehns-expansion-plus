@@ -613,7 +613,7 @@ static const struct MatchCallStructTrainer sWallaceMatchCallHeader =
 // without. FLAG_SQ_CENSUS_DUE is refreshed from the Pokédex just before.
 static const match_call_text_data_t sCensusAideTextScripts[] = {
     { COMPOUND_STRING("AL: Hi, {PLAYER}!\n"
-                      "You haven't caught enough\n"
+                      "You haven't caught enough\l"
                       "POKéMON yet! Keep at it!\p"
                       "I'll be waiting right here!"), ALWAYS_AVAILABLE, NO_FLAG_TO_SET },
     { COMPOUND_STRING("AL: Hi, {PLAYER}!\n"

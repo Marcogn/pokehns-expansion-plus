@@ -50,7 +50,7 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 
 ### D, Starter di Oak (fase 4)
 
-- `PalletTown_Lab_EventScript_Oak` (**gruppo 11 num 4**), a **`call`** in testa.
+- `PalletTown_Lab_EventScript_Oak` (gruppo 11 num 4), a `call` in testa.
   `VAR_SQ_OAK_STARTERS`: bit 0-2 starter dato, 3-5 storia raccontata (la prima
   mostra il libro). Soglie 3/5/7 = `Oak_GetChallengesWon`.
 - **`special Oak_GiveStarter` DOPO i `msgbox`** (riscrivono `VAR_RESULT`).
@@ -73,8 +73,7 @@ Missioni secondarie: `docs/plans/side-quests.md`.
   Ball usate **dall'accettazione** (`KurtBalls_OnCatch`), 7 accettata, 8-10
   premi dati. Il premio N scatta a N Ball; `sKurtBallPrizes`, `sKurtBalls` e
   `quests.h` allineate a mano. La Poké Ball non conta.
-- **H**: `Scientist1` del laboratorio (`switch` in testa; senza medaglia
-  `FLAG_BADGE01_GET` dice il vecchio testo). `VAR_SQ_UNOWN_REPORT`: bit 0-2
+- **H**: `Scientist1` del laboratorio. `VAR_SQ_UNOWN_REPORT`: bit 0-2
   premi dati, 3 raccontata. Conto = `SideQuests_CountUnownLetters` (retroattivo).
   Passo finale: il Tappo si segna appena dato (bit 4); **niente
   `checkitemspace`** (non vede il randomizzato né due oggetti per tasca).
@@ -82,7 +81,7 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 
 ### I, Egg Survey e M, Safari Challenge (fase 7)
 
-- **I**: ragazzo nuovo in `Route34_DayCare_hns` (4,3). `VAR_SQ_EGG_SURVEY`: bit
+- **I**: `Route34_DayCare_hns` (4,3). `VAR_SQ_EGG_SURVEY`: bit
   0-3 uova **contate da noi** (`SideQuests_OnEggHatched`, accanto allo stat in
   `field_control_avatar.c`; niente base da `GAME_STAT_HATCHED_EGGS`), 4-6 premi,
   7 accettata. Soglie 1/3/5/7/10 in `sEggSurveyPrizes` (allineata a `quests.h`).
@@ -98,12 +97,14 @@ Missioni secondarie: `docs/plans/side-quests.md`.
   (bit 0-15; 16-17 = flag); `VAR_SQ_DEXNAV_CALL` (0x40C9) = specie da chiamare.
 - **Specie da `gWildMonHeaders`** (`sCensusMaps`; erba+acqua, unione di tutte
   le fasce): mai a mano. Candy `XS + indice/4`, Tappo a ogni percorso, d'Oro
-  ogni 6; `PrepareClaim` prova `AddBagItem` e toglie (tutto o niente).
+  ogni 6; `PrepareClaim` prova `AddBagItem` e toglie, sugli id **già
+  randomizzati** (`RandomizeFoundItem`, come `giveitem`): tutto o niente.
 - **Chiamata solo da cattura nuova** (`SideQuestCatch.newDexEntry`: lotta
   `sCaughtSpeciesIsNew`, lancio letto prima del flag); al passo
   `Census_BufferCalledRoutes` (**`*dest = EOS` prima**: StringVar1 ha il
-  conteggio). Evoluzioni e scambi non chiamano. Pokégear: `FLAG_SQ_CENSUS_DUE`
-  ricalcolata in `MatchCall_GetMessage_NPC`.
+  conteggio); `ShouldCall` azzera la var se non c'è niente da dire. Evoluzioni
+  e scambi non chiamano. **Randomizer dei selvatici: aperto** (#96).
+  Pokégear: `FLAG_SQ_CENSUS_DUE` ricalcolata in `MatchCall_GetMessage_NPC`.
 - Finale: starter `(VAR_STARTER_MON + 2) % 3`, poi `FLAG_HIDE_*BALL`.
 
 `src/quest_book.c` (port di `complex_quests`, PSF) legge lo stato da

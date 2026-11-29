@@ -335,11 +335,17 @@ NewBarkTown_EventScript_CensusAideNo::
 	msgbox NewBarkTown_Text_CensusAideNo, MSGBOX_DEFAULT
 	goto NewBarkTown_EventScript_CensusAideEnd
 
+@ The room is checked before the reward line, so a full bag does not hear
+@ "here's your reward" first.
 NewBarkTown_EventScript_CensusAideReward::
+	special Census_PrepareClaim
+	goto_if_eq VAR_RESULT, CENSUS_CLAIM_NO_ROOM, Common_EventScript_ShowBagIsFull
 	msgbox NewBarkTown_Text_CensusAideReward, MSGBOX_DEFAULT
 	goto NewBarkTown_EventScript_CensusAideClaim
 
 NewBarkTown_EventScript_CensusAideRewards::
+	special Census_PrepareClaim
+	goto_if_eq VAR_RESULT, CENSUS_CLAIM_NO_ROOM, Common_EventScript_ShowBagIsFull
 	msgbox NewBarkTown_Text_CensusAideRewards, MSGBOX_DEFAULT
 @ One route at a time, lowest first: Census_PrepareClaim checks the bag takes
 @ the whole route's prize before anything is given (so the claim never stops

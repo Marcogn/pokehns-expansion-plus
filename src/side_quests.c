@@ -1372,7 +1372,9 @@ static bool32 CensusScanRoute(u32 index, u32 species, bool32 *outAllCaught)
                     if (mon == SPECIES_NONE)
                         continue;
                     any = TRUE;
-                    if (species != SPECIES_NONE && mon == species)
+                    // Dex numbers, as completion counts them: a first catch
+                    // of another form of a listed species still finishes it.
+                    if (species != SPECIES_NONE && SpeciesToNationalPokedexNum(mon) == SpeciesToNationalPokedexNum(species))
                     {
                         if (outAllCaught != NULL)
                             *outAllCaught = TRUE;
@@ -1517,16 +1519,28 @@ void Census_Accept(void)
 // Whether the bag takes every item at once: they are added for real and taken
 // out again, so two items that need a slot each in a pocket with one left
 // are seen (CheckBagHasSpace checks one item at a time).
+// giveitem turns a prize into another item with the field item randomizer
+// (Std_ObtainItem), keyed on the map and on Al's local id: deterministic, so
+// the room is checked for the item the script will really give.
+static u16 GetCensusGivenItem(u16 item)
+{
+#if RANDOMIZER_AVAILABLE
+    if (RandomizerFeatureEnabled(RANDOMIZE_FIELD_ITEMS))
+        return RandomizeFoundItem(item, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, gSpecialVar_LastTalked);
+#endif
+    return item;
+}
+
 static bool32 DoesBagTakeAll(const u16 *items, u32 count)
 {
     u32 added = 0;
     bool32 ok = TRUE;
 
-    while (added < count && AddBagItem(items[added], 1))
+    while (added < count && AddBagItem(GetCensusGivenItem(items[added]), 1))
         added++;
     ok = added == count;
     while (added > 0)
-        RemoveBagItem(items[--added], 1);
+        RemoveBagItem(GetCensusGivenItem(items[--added]), 1);
     return ok;
 }
 
@@ -1645,9 +1659,17 @@ static u32 GetCensusCalledMask(void)
     return called;
 }
 
+// The step stops only for a call that has routes to tell: a species caught
+// on a route still incomplete is forgotten here, so it does not take the
+// step's Safari count, contest timer or match call.
 bool32 Census_ShouldCall(void)
 {
-    return VarGet(VAR_SQ_DEXNAV_CALL) != SPECIES_NONE && FlagGet(FLAG_SQ_CENSUS_ACCEPTED);
+    if (VarGet(VAR_SQ_DEXNAV_CALL) == SPECIES_NONE)
+        return FALSE;
+    if (FlagGet(FLAG_SQ_CENSUS_ACCEPTED) && GetCensusCalledMask() != 0)
+        return TRUE;
+    VarSet(VAR_SQ_DEXNAV_CALL, SPECIES_NONE);
+    return FALSE;
 }
 
 static void BufferCensusRoute(u8 *dest, u32 index)
