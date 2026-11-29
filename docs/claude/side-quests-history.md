@@ -438,3 +438,41 @@ in `.claude/rules/quest_book.md`. Non serve per implementare.
   `emulator.md`; il `make hns` con `| head` si interrompe (SIGPIPE): lasciare
   correre e filtrare dopo.
 
+## Fase 7: I (Egg Survey) e M (Safari Challenge) (29/11)
+
+- **Scelte dell'utente (29/11)**: I con ragazzo nuovo (youngster) nella
+  pensione, apribile appena si entra, step 1/3/5/7 = Tappo e 10 = Ovalcromamuleto;
+  M con NPC nuovo nell'ingresso del Safari, dopo la medaglia di Fucsiapoli, specie
+  Beldum/Castform/Bagon/Absol (spiaggia/boscaglia/caverna/montagna), un Tappo
+  d'Oro; Exp Charm resta fuori; **K spostata dopo la finale** e ricostruita (piano §5.8).
+- **Deviazioni dal piano**: I conta le uova da sé (4 bit in
+  `VAR_SQ_EGG_SURVEY`) invece di salvare una base di `GAME_STAT_HATCHED_EGGS`;
+  `VAR_SQ_REMATCHES` (di K, che non usa più le rivincite) è diventata
+  `VAR_SQ_SAFARI_WARDEN` (M). Nessun flag nuovo, nessuna migrazione (le var
+  erano già azzerate dal passo 16); id libro 13 (I) e 14 (M): 15 missioni su 48.
+- **Verificato** (mGBA, ROM di prova usa-e-getta senza `.srm`: avvio nella
+  pensione, L = uovo pronto a schiudersi con `daycare.stepCounter` a 256, L+B =
+  conto a 9, L+A = medaglia, R/R+B/R+A/R+Su = lotta Safari con Beldum/Castform/
+  Bagon/Absol, L+R = giro di warp pensione/ingresso/4 aree; sorgenti ripristinati):
+  - **I**: intro (pagine a due righe, sì), "10 more to go", **schiusa vera**
+    (uovo a zero cicli) → "1 Tappo" a 1 uovo; con il conto a 9 il Tappo del
+    7° e dopo la 10ª schiusa vera testo finale e Ovalcromamuleto, poi la battuta
+    "dopo"; libro: completata con l'immagine del Charm, e a missione attiva
+    "Eggs still to hatch: 10" con la foto del ragazzo.
+  - **M**: senza medaglia la battuta "serve la SOUL BADGE"; con la medaglia
+    intro, sì e i quattro nomi; Beldum alla spiaggia, Castform alla boscaglia e
+    Bagon alla caverna (Safari Ball, EASY CATCH) contano (libro 3/4, "Done" sulle
+    prime tre); **Absol preso nella boscaglia non conta** (resta 3/4); Absol alla
+    montagna → il custode dà il Tappo d'Oro una volta e poi dice la battuta "dopo".
+- **Trappole trovate**: a (6,6) il custode sta sulla casella di arrivo di un warp
+  cheat e l'addetto del Safari è vicino (parla con quello se ci si sposta di
+  una casella); nel Safari Start chiede di uscire e non apre il libro;
+  una pressione di A insieme a un trucco su L apre il dialogo e il trucco non
+  parte; sulla tastiera dei soprannomi il primo Start porta il cursore su OK,
+  serve poi A.
+- **Trucchi per le ROM di prova** (spostati dalla regola): tema scuro via GDB =
+  `challengeSettings.darkUi` (bit 2 del byte a `gSaveblock3 + 47`), azzerarlo dà
+  il tema chiaro; in una ROM di prova a mano `NewGameInitData` lascia
+  `OneTypeChallenge` a 0 (= tipo Normale: i Pokémon di altro tipo finiscono nel
+  PC), il valore "off" è 31 (campo `tx_Challenges_OneTypeChallenge`).
+- ROM: 95,21%.

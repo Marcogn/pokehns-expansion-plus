@@ -115,8 +115,8 @@
 #define VAR_UNUSED_HNS_0x40C9                            0x40C9 // Emerald VAR_SCOTT_PETALBURG_ENCOUNTER - PetalburgCity only (Emerald-gated map)
 #define VAR_UNUSED_HNS_0x40CA                            0x40CA // Emerald VAR_SKY_PILLAR_STATE - overworld.c reads only, both behind MAP_GROUP(MAP_SOOTOPOLIS_CITY)
 
-#define VAR_SQ_DAY_CARE_BASE                            0x40D8 // Side quest I (docs/plans/side-quests.md). Emerald VAR_SOOTOPOLIS_WALLACE_STATE - SootopolisCity/scripts.inc, linked for labels, map not in HnS build
-#define VAR_SQ_REMATCHES                                0x40D9 // Side quest K. Emerald VAR_HAS_TALKED_TO_SEAFLOOR_CAVERN_ENTRANCE_GRUNT - SeafloorCavern_Entrance only
+#define VAR_SQ_EGG_SURVEY                               0x40D8 // Side quest I (docs/plans/side-quests.md). Emerald VAR_SOOTOPOLIS_WALLACE_STATE - SootopolisCity/scripts.inc, linked for labels, map not in HnS build
+#define VAR_SQ_SAFARI_WARDEN                            0x40D9 // Side quest M (was reserved for K's rematches, dropped 29/11). Emerald VAR_HAS_TALKED_TO_SEAFLOOR_CAVERN_ENTRANCE_GRUNT - SeafloorCavern_Entrance only
 #define VAR_SQ_DEXNAV_CENSUS                            0x40DA // Side quest L. Emerald VAR_REGISTER_BIRCH_STATE - ProfBirchsLab / Route110, linked for labels, unreachable
 #define VAR_VERMILION_CITY_SAMSON                           0x40DB // Emerald VAR_UNUSED_0x40DB - no references in any build
 #define VAR_ROUTE28_SCIENTIST                           0x40DC // Emerald VAR_UNUSED_0x40DC - no references in any build

@@ -70,6 +70,16 @@ u32 UnownReport_GetState(void);
 u32 UnownReport_GetStepsGiven(void);
 u32 UnownReport_GetGoal(void);
 
+// I: Egg Survey, M: Safari Challenge. The quest book reads these.
+void SideQuests_OnEggHatched(void);
+u32 EggSurvey_GetState(void);
+u32 EggSurvey_GetCount(void);
+u32 EggSurvey_GetStepsGiven(void);
+u32 SafariWarden_GetState(void);
+bool32 SafariWarden_IsTargetDone(u32 index);
+u32 SafariWarden_CountDone(void);
+u16 SafariWarden_GetTargetSpecies(u32 index);
+
 // The SAVE_VERSION 16 migration: the vars and flags the quests took.
 void SideQuests_ClearVarsAndFlags(void);
 

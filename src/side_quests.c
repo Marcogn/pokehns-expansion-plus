@@ -20,6 +20,7 @@
 #include "constants/characters.h"
 #include "constants/flags.h"
 #include "constants/items.h"
+#include "constants/maps.h"
 #include "constants/party_menu.h"
 #include "constants/pokeball.h"
 #include "constants/pokemon.h"
@@ -56,8 +57,8 @@ static const u16 sSideQuestVars[] =
     VAR_SQ_JOHTO_DEX,
     VAR_SQ_TYPE_COLLECTOR,
     VAR_SQ_UNOWN_REPORT,
-    VAR_SQ_DAY_CARE_BASE,
-    VAR_SQ_REMATCHES,
+    VAR_SQ_EGG_SURVEY,
+    VAR_SQ_SAFARI_WARDEN,
     VAR_SQ_DEXNAV_CENSUS,
 };
 #endif
@@ -1132,9 +1133,178 @@ void UnownReport_MarkStepGiven(void)
         VarSet(VAR_SQ_UNOWN_REPORT, (VarGet(VAR_SQ_UNOWN_REPORT) & ~UR_STEPS_MASK) | (steps + 1));
 }
 
+// ---- I: Egg Survey (layout in constants/side_quests.h) ----
+
+#define ES_COUNT_MASK   0xF
+#define ES_STEPS_SHIFT  4
+#define ES_STEPS_MASK   0x7
+#define ES_ACCEPTED     (1 << 7)
+
+static const struct {
+    u8 eggs;
+    u16 item;
+    u8 count;
+} sEggSurveyPrizes[EGG_SURVEY_STEP_COUNT] =
+{
+    {  1, ITEM_BOTTLE_CAP, 1 },
+    {  3, ITEM_BOTTLE_CAP, 1 },
+    {  5, ITEM_BOTTLE_CAP, 1 },
+    {  7, ITEM_BOTTLE_CAP, 1 },
+    { 10, ITEM_OVAL_CHARM, 1 }, // the last: the final prize
+};
+
+STATIC_ASSERT(EGG_SURVEY_STEP_COUNT <= ES_STEPS_MASK, EggSurveyStepsFit);
+STATIC_ASSERT(10 <= ES_COUNT_MASK, EggSurveyCountFits);
+
+u32 EggSurvey_GetCount(void)
+{
+    return VarGet(VAR_SQ_EGG_SURVEY) & ES_COUNT_MASK;
+}
+
+u32 EggSurvey_GetStepsGiven(void)
+{
+    return (VarGet(VAR_SQ_EGG_SURVEY) >> ES_STEPS_SHIFT) & ES_STEPS_MASK;
+}
+
+// The ShouldEggHatch site of field_control_avatar.c, next to the game stat.
+void SideQuests_OnEggHatched(void)
+{
+    u32 var = VarGet(VAR_SQ_EGG_SURVEY);
+    u32 count = var & ES_COUNT_MASK;
+
+    if (!(var & ES_ACCEPTED) || count >= sEggSurveyPrizes[EGG_SURVEY_STEP_COUNT - 1].eggs)
+        return;
+    VarSet(VAR_SQ_EGG_SURVEY, (var & ~ES_COUNT_MASK) | (count + 1));
+}
+
+u32 EggSurvey_GetState(void)
+{
+    u32 steps = EggSurvey_GetStepsGiven();
+
+    if (!(VarGet(VAR_SQ_EGG_SURVEY) & ES_ACCEPTED))
+        return EGG_SURVEY_STATE_NEW;
+    if (steps >= EGG_SURVEY_STEP_COUNT)
+        return EGG_SURVEY_STATE_DONE;
+    if (EggSurvey_GetCount() < sEggSurveyPrizes[steps].eggs)
+        return EGG_SURVEY_STATE_ACTIVE;
+    return steps == EGG_SURVEY_STEP_COUNT - 1 ? EGG_SURVEY_STATE_FINAL : EGG_SURVEY_STATE_REWARD;
+}
+
+// Specials for the grandson (data/maps/Route34_DayCare_hns/scripts.inc).
+void EggSurvey_GetScriptState(void)
+{
+    u32 steps = EggSurvey_GetStepsGiven();
+
+    gSpecialVar_Result = EggSurvey_GetState();
+    if (steps < EGG_SURVEY_STEP_COUNT)
+    {
+        gSpecialVar_0x8004 = steps;
+        gSpecialVar_0x8005 = sEggSurveyPrizes[steps].item;
+        gSpecialVar_0x8006 = sEggSurveyPrizes[steps].count;
+    }
+    ConvertIntToDecimalStringN(gStringVar1, sEggSurveyPrizes[EGG_SURVEY_STEP_COUNT - 1].eggs - EggSurvey_GetCount(), STR_CONV_MODE_LEFT_ALIGN, 2);
+}
+
+void EggSurvey_Accept(void)
+{
+    VarSet(VAR_SQ_EGG_SURVEY, VarGet(VAR_SQ_EGG_SURVEY) | ES_ACCEPTED);
+}
+
+// VAR_0x8004: the step just handed over (a check, as in KurtBalls_MarkStepGiven).
+void EggSurvey_MarkStepGiven(void)
+{
+    u32 steps = EggSurvey_GetStepsGiven();
+
+    if (gSpecialVar_0x8004 == steps && steps < EGG_SURVEY_STEP_COUNT)
+        VarSet(VAR_SQ_EGG_SURVEY, (VarGet(VAR_SQ_EGG_SURVEY) & ~(ES_STEPS_MASK << ES_STEPS_SHIFT)) | ((steps + 1) << ES_STEPS_SHIFT));
+}
+
+// ---- M: Safari Challenge (layout in constants/side_quests.h) ----
+
+#define SW_TARGETS_MASK 0xF
+#define SW_ACCEPTED     (1 << 4)
+#define SW_PRIZE_GIVEN  (1 << 5)
+
+// One Pokémon per area, the user's pick (29/11) from the area's land slots.
+static const struct {
+    u16 species;
+    u16 map;
+} sSafariTargets[SAFARI_TARGET_COUNT] =
+{
+    { SPECIES_BELDUM,   MAP_FUCHSIA_CITY_SAFARI_ZONE_BEACH_HNS },
+    { SPECIES_CASTFORM, MAP_FUCHSIA_CITY_SAFARI_ZONE_BRUSH_HNS },
+    { SPECIES_BAGON,    MAP_FUCHSIA_CITY_SAFARI_ZONE_CAVE_HNS },
+    { SPECIES_ABSOL,    MAP_FUCHSIA_CITY_SAFARI_ZONE_MOUNTAIN_HNS },
+};
+
+u16 SafariWarden_GetTargetSpecies(u32 index)
+{
+    return index < SAFARI_TARGET_COUNT ? sSafariTargets[index].species : SPECIES_NONE;
+}
+
+bool32 SafariWarden_IsTargetDone(u32 index)
+{
+    return index < SAFARI_TARGET_COUNT && (VarGet(VAR_SQ_SAFARI_WARDEN) >> index) & 1;
+}
+
+u32 SafariWarden_CountDone(void)
+{
+    u32 count = 0;
+
+    for (u32 i = 0; i < SAFARI_TARGET_COUNT; i++)
+        count += SafariWarden_IsTargetDone(i);
+    return count;
+}
+
+u32 SafariWarden_GetState(void)
+{
+    u32 var = VarGet(VAR_SQ_SAFARI_WARDEN);
+
+    if (!FlagGet(FLAG_DEFEATED_FUCHSIA_GYM))
+        return SAFARI_STATE_NOT_READY;
+    if (!(var & SW_ACCEPTED))
+        return SAFARI_STATE_NEW;
+    if (var & SW_PRIZE_GIVEN)
+        return SAFARI_STATE_DONE;
+    return SafariWarden_CountDone() >= SAFARI_TARGET_COUNT ? SAFARI_STATE_FINAL : SAFARI_STATE_ACTIVE;
+}
+
+// From the warden's yes on; the area is where the player stands when the Ball
+// closes (a Safari battle starts and ends on the map it began on).
+static void SafariWarden_OnCatch(const struct SideQuestCatch *caught)
+{
+    if (!(VarGet(VAR_SQ_SAFARI_WARDEN) & SW_ACCEPTED))
+        return;
+    for (u32 i = 0; i < SAFARI_TARGET_COUNT; i++)
+    {
+        if (caught->species == sSafariTargets[i].species
+         && gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(sSafariTargets[i].map)
+         && gSaveBlock1Ptr->location.mapNum == MAP_NUM(sSafariTargets[i].map))
+            VarSet(VAR_SQ_SAFARI_WARDEN, VarGet(VAR_SQ_SAFARI_WARDEN) | (1 << i));
+    }
+}
+
+// Specials for the warden (data/maps/FuchsiaCity_SafariZoneEntrance_hns/scripts.inc).
+void SafariWarden_GetScriptState(void)
+{
+    gSpecialVar_Result = SafariWarden_GetState();
+    ConvertIntToDecimalStringN(gStringVar1, SafariWarden_CountDone(), STR_CONV_MODE_LEFT_ALIGN, 1);
+}
+
+void SafariWarden_Accept(void)
+{
+    VarSet(VAR_SQ_SAFARI_WARDEN, VarGet(VAR_SQ_SAFARI_WARDEN) | SW_ACCEPTED);
+}
+
+void SafariWarden_MarkPrizeGiven(void)
+{
+    VarSet(VAR_SQ_SAFARI_WARDEN, VarGet(VAR_SQ_SAFARI_WARDEN) | SW_PRIZE_GIVEN);
+}
+
 void SideQuests_OnCatch(const struct SideQuestCatch *caught)
 {
     RecordUnownLetter(caught->species, caught->personality);
     ThrowMaster_OnCatch(caught);
     KurtBalls_OnCatch(caught);
+    SafariWarden_OnCatch(caught);
 }

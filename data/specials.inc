@@ -761,3 +761,9 @@ gSpecials::
 	def_special UnownReport_MarkStepGiven
 	def_special UnownReport_IsFinalCapGiven
 	def_special UnownReport_MarkFinalCapGiven
+	def_special EggSurvey_GetScriptState
+	def_special EggSurvey_Accept
+	def_special EggSurvey_MarkStepGiven
+	def_special SafariWarden_GetScriptState
+	def_special SafariWarden_Accept
+	def_special SafariWarden_MarkPrizeGiven

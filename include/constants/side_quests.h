@@ -167,4 +167,41 @@
 #define UNOWN_REPORT_STATE_FINAL     4 // 28 letters: Gold Bottle Cap and Choice Scarf
 #define UNOWN_REPORT_STATE_DONE      5
 
+// ---- I: Egg Survey (the Day Care grandson, Route 34 Day Care) ----
+//
+// VAR_SQ_EGG_SURVEY, from bit 0:
+//   0-3 Eggs hatched since the yes (stops at the last goal)
+//   4-6 steps handed over (0-5): the N-th prize is due at sEggSurveyGoals[N] Eggs
+//   7   accepted: the hatches count from here (SideQuests_OnEggHatched)
+// A counter of its own and not GAME_STAT_HATCHED_EGGS minus a saved base: the
+// var has room for both and there is no base to overflow. Open from the first
+// time the player walks into the Day Care (user, 29/11).
+#define EGG_SURVEY_STEP_COUNT 5
+
+// EggSurvey_GetScriptState (VAR_RESULT); for a prize VAR_0x8004 = step,
+// VAR_0x8005 = item, VAR_0x8006 = how many; gStringVar1 = Eggs still to hatch.
+#define EGG_SURVEY_STATE_NEW    0
+#define EGG_SURVEY_STATE_ACTIVE 1
+#define EGG_SURVEY_STATE_REWARD 2 // a prize before the last is due
+#define EGG_SURVEY_STATE_FINAL  3 // ten Eggs: the Oval Charm
+#define EGG_SURVEY_STATE_DONE   4
+
+// ---- M: Safari Challenge (a warden in the Safari Zone entrance, Fuchsia City) ----
+//
+// VAR_SQ_SAFARI_WARDEN, from bit 0:
+//   0-3 one bit per area, in sSafariTargets order: its Pokémon caught there since the yes
+//   4   accepted: the catches run from here
+//   5   Gold Bottle Cap handed over
+// Opens with the Soul Badge (FLAG_DEFEATED_FUCHSIA_GYM). The Pokémon are caught
+// in the Safari's battles (the Safari Zone turns the throw into a Ball thrown
+// in battle; the field throw is off there, plan D2).
+#define SAFARI_TARGET_COUNT 4
+
+// SafariWarden_GetScriptState (VAR_RESULT); gStringVar1/2/3 hold nothing.
+#define SAFARI_STATE_NOT_READY 0 // no Soul Badge yet
+#define SAFARI_STATE_NEW       1
+#define SAFARI_STATE_ACTIVE    2
+#define SAFARI_STATE_FINAL     3 // all four: the Gold Bottle Cap
+#define SAFARI_STATE_DONE      4
+
 #endif // GUARD_CONSTANTS_SIDE_QUESTS_H

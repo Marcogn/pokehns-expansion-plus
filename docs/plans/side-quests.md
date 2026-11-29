@@ -1,6 +1,6 @@
 # Piano: missioni secondarie (13 missioni del quest book)
 
-**Stato (29/11): fasi 1-6 fatte; prossima: fase 7 (Sonnet 5.5).**
+**Stato (29/11): fasi 1-7 fatte; prossima: fase 8, L (Sonnet 5.5). K (fantallenatori) è nella fase 11, dopo la finale (§5.8).**
 
 Missioni scelte dall'utente il 27/11 da una proposta di 15 (numeri della
 proposta tra parentesi, tenuti per riferimento). Il "giardino di Bill"
@@ -24,7 +24,7 @@ Prima di toccare il codice leggere `.claude/rules/quest_book.md`, la ricetta
 | H | **Rapporto Unown** (9) | laboratorio delle Rovine d'Alfa | a step: 7/14/21/28 forme diverse catturate | **Choice Scarf** |
 | I | **La pensione** (11) | pensione, Percorso 34 | 10 uova schiuse | **Ovalcromamuleto** (`ITEM_OVAL_CHARM`) |
 | J | **Allenamento Hyper** (12) | NPC nuovo (luogo da scegliere in fase) | portargli un Pokémon al Lv 100; **solo con PLAYER IVs normali** | **Tappo d'Oro**; poi l'NPC fa l'Hyper Training e vende Tappi |
-| K | **Rivincite al telefono** (13) | Pokégear / NPC da scegliere | vincere 10 rivincite | **Choice Band** |
+| K | ~~Rivincite al telefono~~ → **Fantallenatori** (29/11, §5.8, fase 11) | un fantallenatore per percorso con allenatori | battere tutti gli allenatori del percorso | un oggetto competitivo per percorso |
 | L | **Censimento DexNav** (14) | aiutante di Oak | 18 step, uno per percorso di Johto (29-46): catturare tutte le specie della mappa | Exp Candy per percorso, alla fine **Eviolite** |
 | M | **Il custode del Safari** (15) | Zona Safari, Fucsiapoli | una specie rara per ognuna delle 4 aree | **Assault Vest** |
 
@@ -74,10 +74,10 @@ OWN; id in coda, mai in mezzo (`include/constants/quests.h`).
 
 ## 4. Spazio (29/11, fine fase 6)
 
-- ROM 95,20% (avviso al 98%).
-- Quest book: 13 missioni su 48; slot propri 0 su 16; sottomissioni proprie 0
+- ROM 95,21% (avviso al 98%; fine fase 7).
+- Quest book: 15 missioni su 48; slot propri 0 su 16; sottomissioni proprie 0
   su 32 (E usa sottomissioni FUNC; M ne avrà 4).
-- SaveBlock3: 104 byte su 116. Var `VAR_SQ_*` riservate per I, K, L; flag
+- SaveBlock3: 104 byte su 116. Var `VAR_SQ_*`: riservata solo L; flag
   liberi 0x4A2-0x4A7.
 
 ## 5. Fasi
@@ -96,10 +96,11 @@ fallisce prima della condizione.
 | 4 | **D Gli starter di Oak** (D7) | **Sonnet 5.5** | build verde; con 2, 3, 5, 7 sfide vinte via debug lo step giusto e un solo starter per step; riassunto con OT OAK e ID 15196; squadra piena gestita (PC o attesa, da decidere con l'utente) |
 | 5 | **F Pokédex di Johto, G Collezionista di tipi** | **Sonnet 5.5** | build verde; contatori portati a soglia e oltre via debug: stato, "NEW" e premi giusti, nessun premio doppio; G conta i tipi delle specie catturate (forme regionali comprese: da decidere in fase) |
 | 6 | **E Le Ball di Kurt, H Rapporto Unown** | **Sonnet 5.5** | build verde; E: Ball giusta contata in lotta e nel lancio, Ball ghicocca comprata non basta senza cattura; H: due Unown della stessa lettera contano uno; step 7/14/21/28 |
-| 7 | **I pensione, K rivincite, M Safari** | **Sonnet 5.5** | build verde; I conta dall'accettazione; K: verificato che la rivincita alza il flag della colonna giusta, 10 vittorie; M: una specie per area, Safari Ball |
+| 7 | **I pensione, M Safari** (K spostata: §5.8) | **Sonnet 5.5** | build verde; I conta dall'accettazione, step 1/3/5/7 = Tappo e 10 = Ovalcromamuleto; M: una specie per area, Absol nella boscaglia non conta, Tappo d'Oro una volta |
 | 8 | **L Censimento DexNav** (D9) | **Sonnet 5.5** | build verde; lista delle specie per percorso generata dai dati degli incontri (non scritta a mano) e confrontata con il DexNav in emulatore su 3 percorsi; step che avanza solo a percorso completo |
 | 9 | **Documentazione**: CHANGELOG, `quest_book.md` (missioni e id), `README`, `SOULGOLD_PORT_REPORT.md` se serve, CLAUDE.md §7 solo se nasce una regola nuova | **Haiku 5.5** | ogni affermazione della regola controllata sul codice; `/doc-sync` pulito |
 | 10 | **Revisione finale**: `/code-review` medio sul diff delle fasi 1-9, punti aperti provati in emulatore, ROM consegnata, **punti esclamativi sugli NPC (§5.7)** | **Opus 5.5** | build e CI verdi, ROM sotto il 98%; tutte le 13 missioni aperte nel quest book in tutti e due i temi. **Serve il `.srm`** |
+| 11 | **K Fantallenatori** (§5.8): ricostruzione da zero | da decidere nella fase (Opus 5.5 per la parte di dati, Sonnet 5.5 per gli script) | da scrivere con la fase: vedi §5.8 |
 
 ### 5.1-5.6 Fasi fatte (riassunto; diario in `docs/claude/side-quests-history.md`)
 
@@ -111,40 +112,29 @@ fallisce prima della condizione.
 | 4 (28/11) | D starter di Oak (3/5/7 sfide di Red's Path, OT OAK, ID 15196) | `quest_book.md` §D |
 | 5 (29/11) | F Pokédex di Johto (Elm), G Collezionista di tipi (aiutante nuovo), montanaro dei Tappi a Via Vittoria | `quest_book.md` §F, G |
 | 6 (29/11) | E Ball di Kurt (dopo il pozzo), H Rapporto Unown (scienziato del laboratorio, dopo la medaglia di Violapoli); review di #93: premio finale di H con la borsa piena | `quest_book.md` §E, H |
+| 7 (29/11) | I Egg Survey (ragazzo nuovo nella pensione), M Safari Challenge (custode nuovo nell'ingresso del Safari); K tolta | `quest_book.md` §I, M |
 
-**Scelte della fase 6 approvate dall'utente (29/11)**: la 3ª Ball di Kurt dà un
-Tappo; a 28 forme H dà Tappo d'Oro **e** Choice Scarf.
+**Scelte della fase 7 (utente, 29/11)**: I con un ragazzo nuovo (youngster)
+apribile appena si entra nella pensione, **Tappo a 1, 3, 5, 7 uova** e
+Ovalcromamuleto a 10; M con un custode nuovo nell'ingresso del Safari dopo la
+medaglia di Fucsiapoli, **Beldum** (spiaggia), **Castform** (boscaglia),
+**Bagon** (caverna) e **Absol** (montagna), un Tappo d'Oro; l'**Exp Charm resta
+fuori**. Verifiche e trappole: `docs/claude/side-quests-history.md`.
 
-**Handoff per la fase 7 (Sonnet 5.5): I pensione, K rivincite, M Safari** (approvato dall'utente, 29/11)
+**Handoff per la fase 8 (Sonnet 5.5): L Censimento DexNav**
 
-- **Prima del codice, i dialoghi (D1)**: per ogni NPC situazione completa,
-  condizione, sì/no. L'utente scrive solo le battute: step del libro, righe
-  "non ancora" e "dopo" chiederle comunque, poi le scrive la sessione. Premi
-  degli step da proporre (D10: almeno un Tappo in K e M; l'**Exp Charm** non ha
-  fonte: chiedere se va in una di queste).
-- **I**: `GAME_STAT_HATCHED_EGGS` (`include/constants/game_stat.h`, alzata in
-  `src/field_control_avatar.c`) conta dall'inizio: alla risposta sì salvare la
-  base in `VAR_SQ_DAY_CARE_BASE` e contare la differenza.
-- **K**: rivincite in `gRematchTable` (`src/battle_setup.c`, sotto `#if IS_HNS`),
-  id propri per ogni rivincita (`TRAINER_JOEY_2_HNS`...), script con
-  `trainerbattle_rematch`. **Da verificare per primo** che la vittoria in
-  rivincita alzi il flag dell'id della rivincita; contatore in `VAR_SQ_REMATCHES`.
-- **M**: 4 aree `MAP_FUCHSIA_CITY_SAFARI_ZONE_{BEACH,BRUSH,CAVE,MOUNTAIN}_HNS`;
-  lancio OW spento nel Safari, quindi lotta con le Safari Ball. Specie rare
-  per area da scegliere dai dati degli incontri (non a mano). Da verificare
-  che una cattura del Safari passi da `Cmd_givecaughtmon` (e quindi da
-  `SideQuests_OnCatch`); la mappa si legge da `gSaveBlock1Ptr->location`.
-  M è senza var: 4 sottomissioni (una per area), stato in flag.
-- **Spazio**: flag liberi 0x4A2-0x4A7 (6 su 16); var di I e K già riservate e
-  azzerate (passo 16); 13 missioni su 48; ROM 95,20%.
-- **Prove senza `.srm`**: ricetta della ROM di prova (avvio in mappa,
-  tasti con Select, lotte selvatiche, OWE davanti, borsa piena) in
-  `docs/claude/emulator.md`, ultime due sezioni. Toolchain: in un container
-  nuovo `apt-get update` e i pacchetti di `emulator.md`.
-- **Lezione della review di #93**: un premio di due oggetti va dato con
-  `giveitem` controllati uno per uno e il primo segnato appena dato;
-  `checkitemspace` non vede l'oggetto randomizzato né due oggetti nella stessa
-  tasca.
+- Stessa struttura di E/H/I: `call` o `switch` in testa allo script dell'NPC,
+  stato in `VAR_SQ_DEXNAV_CENSUS` (ultima var riservata), id libro **15**
+  (`QUEST_COUNT` 15 → 16, seguono le due missioni di prova `QUEST_TEST_*`).
+- Prima del codice i dialoghi (D1) e la proposta dei premi di step (Exp Candy
+  per percorso, Tappo in almeno uno, alla fine l'Eviolite).
+- **Spazio**: ROM 95,21%; quest book 15 missioni su 48; SaveBlock3 104 su 116
+  byte; flag liberi 0x4A2-0x4A7 (nessuno usato da I e M).
+- Ricetta della ROM di prova (a mano, `emulator.md` e il diario): in
+  `StartNewGameSceneHns()` salta al `CB2_NewGame`, in `CB2_NewGame` imposta
+  `challengeSettings.tx_Challenges_OneTypeChallenge = 31`, flag e `SetWarpDestination`
+  + `WarpIntoMap()`, e in `OverworldBasic` i trucchi su L/R (non con A: apre il
+  dialogo). `DoWarp()` serve per spostarsi a gioco avviato.
 
 ### 5.7 Aggiunta dell'utente (29/11): punti esclamativi sugli NPC
 
@@ -156,6 +146,31 @@ che avvia una missione di questo piano (Camper, studentessa, vecchia della
 Villa, cintura nera, Oak, Elm, aiutante, Kurt, scienziato, ecc.). Da decidere
 in fase: sprite nuovo o riuso del `Common_Movement_ExclamationMark`, dove si
 disegna sopra un OWE, e il costo in VRAM (10 tile libere nel Safari).
+
+### 5.8 K ricostruita: fantallenatori (29/11, utente), fase 11 dopo la finale
+
+**Solo a piano**: le rivincite al telefono restano **inutilizzate** (`VAR_SQ_REMATCHES`
+è passata a M). La missione si rifà da zero:
+
+- **Idea**: in ogni percorso con allenatori c'è un **fantallenatore** (mai in
+  grotta, anche in acqua; **maschio** se il numero del percorso è pari,
+  **femmina** se dispari) che dà un **oggetto competitivo** solo se si sono
+  battuti **tutti** gli allenatori di quel percorso. Ogni percorso è una
+  **fase della sfida** nel libro. Si apre al **primo percorso con allenatori**
+  (l'utente aveva detto anche "dopo la medaglia di Surge": da scegliere). Non
+  serve aprire il percorso a mano: a percorso completo il fantallenatore ha il
+  **punto esclamativo blu** (§5.7) e, parlandogli, si complimenta e dà l'oggetto.
+- **Numeri (29/11)**: 39 percorsi con allenatori (da 1 a 10 ciascuno, contati
+  dai `map.json` delle mappe `Route*_hns`; da ricontrollare in fase, alcuni
+  allenatori possono essere spenti da flag). Premi non ottenibili oggi: Choice
+  Band, Assault Vest, Eviolite, Rocky Helmet, Weakness Policy, Heavy-Duty Boots
+  (Exp Charm fuori): non bastano per 39 percorsi, quindi premi ripetuti o altri
+  oggetti competitivi (Air Balloon, Avanzi, Tappi d'Oro e d'Argento...): lo
+  specchietto dei premi si prepara con l'utente.
+- **Da decidere in fase**: dove salvare 39 "premio ritirato" (SaveBlock3 ha 12
+  byte liberi: una bitmask da 39 bit non ci sta senza un nuovo blocco), come
+  si mostrano 39 fasi nel libro, chi è l'NPC se un percorso non ha un posto
+  libero, e se un fantallenatore è anche un OWE (VRAM nel Safari).
 
 ## 6. Scartato, e perché
 

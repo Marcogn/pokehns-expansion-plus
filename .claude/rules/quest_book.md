@@ -20,17 +20,13 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 - **Ogni cattura passa da `SideQuests_OnCatch`**: in lotta da
   `Cmd_givecaughtmon` (se non `MON_CANT_GIVE`), nel lancio da `GiveCaughtMon`.
   Mai per un lancio a vuoto. Una missione che conta catture si aggancia lì.
-- `species` è quella salvata, e **per un Unown la specie vince sulla
-  personality**: in lotta normale è `SPECIES_UNOWN` con la lettera nella
-  personality; da un OWE (lancio o lotta toccandolo) è la specie forma
-  (`SPECIES_UNOWN_B`...) con una personality qualsiasi, e la A è
-  `SPECIES_UNOWN` con lettera A (`CreateMonFromOWE`). Leggere sempre con
-  `SideQuests_GetUnownLetter`.
+- **Unown: la specie vince sulla personality** (lotta: `SPECIES_UNOWN` con la
+  lettera nella personality; da un OWE: la specie forma `SPECIES_UNOWN_B`...,
+  la A è `SPECIES_UNOWN`). Leggere sempre con `SideQuests_GetUnownLetter`.
 - `firstTurn` = `battleTurnCounter == 0`; `trainerMon` = TcloneR; `unnoticed`
   = `!IsOWEAwareOfPlayer` all'impatto; `distance` in caselle.
-- Var `VAR_SQ_<MISSIONE>` per A, B, D-I, K, L; 16 flag da 0x498 (usati
-  0x498-0x4A1). Sette var sono `VAR_GIFT_UNUSED_1..7`: Mystery Gift acceso
-  le azzererebbe (`#error` in `side_quests.c`).
+- Var `VAR_SQ_<MISSIONE>`; 16 flag da 0x498 (usati 0x498-0x4A1). Sette var
+  sono `VAR_GIFT_UNUSED_1..7`: Mystery Gift acceso le azzererebbe (`#error`).
 
 ### A, Maestro del lancio (fase 2)
 
@@ -62,8 +58,8 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 - `PalletTown_Lab_EventScript_Oak` (**gruppo 11 num 4**), a **`call`** in testa.
   `VAR_SQ_OAK_STARTERS`: bit 0-2 starter dato, 3-5 storia raccontata (la prima
   mostra il libro). Soglie 3/5/7 = `Oak_GetChallengesWon`.
-- **`special Oak_GiveStarter` DOPO i `msgbox`** (`msgbox` riscrive `VAR_RESULT`).
-  OT "OAK", ID 15196; squadra piena = PC; PC pieno = ramo `OakStarterNoRoom`.
+- **`special Oak_GiveStarter` DOPO i `msgbox`** (riscrivono `VAR_RESULT`).
+  OT "OAK", ID 15196; squadra piena = PC; PC pieno = `OakStarterNoRoom`.
 
 ### F, G e il venditore di Tappi (fase 5)
 
@@ -92,6 +88,19 @@ Missioni secondarie: `docs/plans/side-quests.md`.
   né due oggetti sulla stessa tasca; si controlla ogni `giveitem`.
 - `giveitem` sovrascrive `gStringVar1` e 0x8006/0x8007: richiamare lo special
   prima del testo successivo.
+
+### I, Egg Survey e M, Safari Challenge (fase 7)
+
+- **I**: ragazzo nuovo in `Route34_DayCare_hns` (4,3). `VAR_SQ_EGG_SURVEY`: bit
+  0-3 uova **contate da noi** (`SideQuests_OnEggHatched`, accanto allo stat in
+  `field_control_avatar.c`; niente base da `GAME_STAT_HATCHED_EGGS`), 4-6 premi,
+  7 accettata. Soglie 1/3/5/7/10 in `sEggSurveyPrizes` (allineata a `quests.h`).
+- **M**: `Warden` nell'ingresso del Safari (`FuchsiaCity_SafariZoneEntrance_hns`,
+  (6,6): **vicino all'addetto del Safari, che fa pagare**). `VAR_SQ_SAFARI_WARDEN`
+  (era di K): bit 0-3 area, 4 accettata, 5 premio. L'area è la **mappa** del
+  giocatore (`sSafariTargets`: Beldum spiaggia, Castform boscaglia, Bagon
+  caverna, Absol montagna; **Absol compare anche nella boscaglia e non conta**).
+  Il Safari non apre il libro: Start chiede di uscire.
 
 `src/quest_book.c` (port di `complex_quests`, PSF) legge lo stato da
 `quest_log.c`. Ricetta: skill `add-quest`.
@@ -140,7 +149,3 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 - SaveBlock1: `flags` 6540, `vars` 6844; **`gSaveBlock1Ptr` cambia a ogni
   ritorno al campo (ASLR)**: rileggilo prima di scrivere. Il libro legge lo
   stato all'apertura: chiudilo e riaprilo. Guida: `docs/claude/emulator.md`.
-- **Tema via GDB**: `challengeSettings.darkUi` (bit 2 del byte a
-  `gSaveblock3 + 47`); azzerarlo dà il tema chiaro.
-- In una ROM di prova a mano: `NewGameInitData` lascia `OneTypeChallenge` a 0
-  (= tipo Normale: i Pokémon di altro tipo finiscono nel PC), il valore "off" è 31.

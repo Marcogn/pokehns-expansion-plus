@@ -166,6 +166,11 @@ shows it too: quote it when you report a bug.
 - **Unown Report.** After the Zephyr Badge, a scientist in the Ruins of Alph
   lab rewards every 7 Unown forms caught with a Bottle Cap; all 28 earn a
   Gold Bottle Cap and a Choice Scarf.
+- **Egg Survey.** The Day Care couple's grandson asks for 10 hatched Eggs:
+  a Bottle Cap at 1, 3, 5 and 7, the Oval Charm at 10.
+- **Safari Challenge.** After the Soul Badge, a warden at the Safari Zone
+  entrance wants a Beldum (beach), a Castform (brush), a Bagon (cave) and an
+  Absol (mountain), one per area, for a Gold Bottle Cap.
 
 ### Items and shops
 
