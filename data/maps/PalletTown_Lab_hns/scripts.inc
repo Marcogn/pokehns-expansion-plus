@@ -70,10 +70,18 @@ PalletTown_Lab_EventScript_OakCharmanderAsk::
 
 @ With a full party the starter goes to the PC, like the Eevee of side quest C.
 PalletTown_Lab_EventScript_OakGiveStarter::
-	msgbox PalletTown_Lab_Text_OakStarterThanks, MSGBOX_DEFAULT
-	@ After the message: msgbox leaves its own value in VAR_RESULT.
 	special Oak_GiveStarter
+	goto_if_eq VAR_RESULT, MON_CANT_GIVE, PalletTown_Lab_EventScript_OakStarterNoRoom
+	@ msgbox leaves its own value in VAR_RESULT, which GiftMon reads.
+	copyvar VAR_0x8006, VAR_RESULT
+	msgbox PalletTown_Lab_Text_OakStarterThanks, MSGBOX_DEFAULT
+	copyvar VAR_RESULT, VAR_0x8006
 	call Common_EventScript_GiftMon
+	return
+
+@ Party and every PC box full: nothing given, he offers it again next time.
+PalletTown_Lab_EventScript_OakStarterNoRoom::
+	msgbox PalletTown_Lab_Text_OakStarterNoRoom, MSGBOX_DEFAULT
 	return
 
 PalletTown_Lab_EventScript_OakGiveNatDex_ForPlaytesters::
@@ -203,6 +211,11 @@ PalletTown_Lab_Text_OakCharmanderAsk:
 PalletTown_Lab_Text_OakStarterNo:
 	.string "OAK: I see. Come back whenever\n"
 	.string "you change your mind.$"
+
+PalletTown_Lab_Text_OakStarterNoRoom:
+	.string "OAK: Oh! Your party and your PC\n"
+	.string "are full. Make some room and come\l"
+	.string "back to see me.$"
 
 PalletTown_Lab_Text_OakStarterThanks:
 	.string "OAK: Thank you, {PLAYER}!\n"

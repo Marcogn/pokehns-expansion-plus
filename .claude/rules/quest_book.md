@@ -77,15 +77,16 @@ Le 13 missioni secondarie hanno il loro piano: `docs/plans/side-quests.md`.
 
 ### D, Gli starter di Oak (fase 4)
 
-- Oak (`PalletTown_Lab_EventScript_Oak`, **mappa gruppo 11 num 4**: in
+- Oak (`PalletTown_Lab_EventScript_Oak`, **gruppo 11 num 4**: in
   `map_groups.h` `MAP_x = num | group << 8`), a **`call`** all'inizio, così
   il discorso di prima continua anche dopo un no. `VAR_SQ_OAK_STARTERS`: bit
-  0-2 starter dato, 3-5 storia raccontata (la prima rende visibile il libro).
+  0-2 starter dato, 3-5 storia raccontata (la prima mostra il libro).
 - Soglie 3/5/7 = conteggio di `RedsPath_IsChallengeWon` (`Oak_GetChallengesWon`).
   Libro: attesa (`{STR_VAR_1}` sfide mancanti), poi `REWARD` con lo starter.
 - **`special Oak_GiveStarter` va DOPO i `msgbox`**: `msgbox` lascia un suo
   valore in `VAR_RESULT` e `Common_EventScript_GiftMon` lo legge. OT "OAK",
-  ID 15196 (`OTID_STRUCT_PRESET`), Ball Poké; squadra piena = PC (come C).
+  ID 15196 (`OTID_STRUCT_PRESET`), Ball Poké; squadra piena = PC (come C);
+  PC pieno = `MON_CANT_GIVE`, ramo `OakStarterNoRoom`.
 
 `src/quest_book.c` è il port di `complex_quests` (PSF); lo stato lo legge da
 `quest_log.c`. Ricetta per una missione: skill `add-quest`, `quest-log.md` §6;

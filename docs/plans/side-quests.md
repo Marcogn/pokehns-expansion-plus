@@ -387,14 +387,12 @@ fallisce prima della condizione.
 
 - **Decisioni dell'utente** (28/11): il libro compare **dopo il primo
   racconto di Oak** (prima `??????`); con la squadra piena lo starter va al PC
-  come l'Eevee. Testi di Oak: dal racconto dell'utente in `new_quests.md` §2,
-  traduzione inglese e impaginazione **mie, da approvare** (righe misurate sulla
-  tabella dei glifi: nessuna oltre 185 px). Testi del libro (nome "Oak's
-  Starters", "Red's Path challenges left to win: N. Then go back to Oak.",
-  testo di fine) **da approvare**. Scelte mie: la storia di una parte si
-  racconta **una volta**, poi Oak ripete solo la domanda; "no" = "I see. Come
-  back whenever you change your mind."; il discorso normale di Oak continua dopo
-  l'offerta (è una `call`).
+  come l'Eevee. Testi di Oak dal racconto dell'utente in `new_quests.md` §2,
+  tradotti e impaginati qui (righe misurate sulla tabella dei glifi: nessuna
+  oltre 185 px). **Testi di Oak e del libro approvati dall'utente (29/11).**
+  Scelte mie: la storia di una parte si racconta **una volta**, poi Oak
+  ripete solo la domanda; "no" = "I see. Come back whenever you change your
+  mind."; il discorso normale di Oak continua dopo l'offerta (è una `call`).
 - Codice e trappole: `.claude/rules/quest_book.md` (sezione D). Nuovo: `Oak_*`
   in `side_quests.c`, specials in `data/specials.inc`, `QUEST_OAK_STARTERS` 8
   (9 missioni su 48, nessuna migrazione), nessun flag (tutto in
@@ -407,10 +405,18 @@ fallisce prima della condizione.
   in squadra, libro completato; tema chiaro e **scuro**; "no" → rifiuto e poi
   la domanda si ripresenta. Bug trovato e corretto: `special` prima di un
   `msgbox` faceva finire lo starter nel PC (VAR_RESULT riscritto).
-- **Non provato**: squadra piena (PC; stessa funzione dell'Eevee, provata in
-  C); le pagine della storia di Charmander e le prime di Squirtle non sono
-  state guardate una per una in emulatore (righe misurate sulla tabella dei
-  glifi, non viste).
+- **Squadra piena** (utente, 29/11): stessa strada dell'Eevee provata in C
+  (`GiveScriptedMonToPlayer(&mon, PARTY_SIZE)` + `Common_EventScript_GiftMon`),
+  considerata provata. **Squadra e PC pieni** invece mancavano: Oak diceva
+  "Thank you" e non dava niente. Aggiunto il ramo `OakStarterNoRoom` (testo
+  nuovo, "Oh! Your party and your PC are full. Make some room and come back
+  to see me."), e il ringraziamento ora viene dopo l'esito (VAR_RESULT
+  salvato in `VAR_0x8006` attorno al `msgbox`). Provato con una ROM di prova
+  che riempie squadra e box: messaggio giusto, niente dato, la volta dopo
+  Oak ripete solo la domanda; e il caso normale (grazie, "received", in
+  squadra) rifatto dopo la modifica.
+- **Non guardate una per una**: le pagine della storia di Charmander e le
+  prime di Squirtle (righe misurate, non viste).
 - ROM: 95,16% (text+data dell'ELF su 32 MB).
 
 **Handoff per la fase 5 (Sonnet 5.5)**
