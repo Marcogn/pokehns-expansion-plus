@@ -71,6 +71,19 @@ feature; [`README.md`](README.md) is the short tour for players.
   the cave and **Absol** on the mountain (a catch in another area does not
   count). All four earn a **Gold Bottle Cap**. It appears in the quest book
   once accepted, with one line per Pokémon.
+- **Side quest "DexNav Census"**: once you have the Pokédex and Elm's lab is
+  done, Elm's aide Al wanders outside in New Bark Town and asks you to help
+  him survey the wild Pokémon of Johto's routes (29 to 46). Say yes and his
+  number goes into the POKéGEAR. A route is done once every wild Pokémon the
+  DexNav lists there (grass and water, day and night) is caught in your
+  Pokédex; ones you caught before count. When a catch finishes a route Al
+  calls you at your next step (one call lists every route it finished), and
+  you can call him from the POKéGEAR to ask whether prizes are waiting. Each
+  route gives an **Exp. Candy** (XS for the first four routes up to XL for
+  the last two) and a **Bottle Cap**, and every sixth prize a **Gold Bottle
+  Cap** besides. Once all 18 prizes are collected he gives you the third
+  starter of Elm's lab (Lv. 5, it can be shiny; its Poké Ball leaves the lab)
+  and one more **Gold Bottle Cap**. The quest book lists the 18 routes.
 - **Bottle Cap seller**: a Hiker in Victory Road, just before the way out to
   the Indigo Plateau, sells Bottle Caps (₽20,000) and Gold Bottle Caps
   (₽60,000) to pay for his trip to Galar.

@@ -112,7 +112,7 @@
 #define VAR_UNUSED_HNS_0x40B4                            0x40B4 // Emerald VAR_SS_TIDAL_STATE - reads gated on FLAG_SYS_CRUISE_MODE / MAP_SS_TIDAL_CORRIDOR
 #define VAR_TCLONER_STAGE                                0x40C2 // TcloneR: last scientist met, 0-5. Emerald VAR_PACIFIDLOG_TM_RECEIVED_DAY - PacifidlogTown_House2 only (Emerald-gated map)
 #define VAR_UNUSED_HNS_0x40C6                            0x40C6 // Emerald VAR_STEVENS_HOUSE_STATE - written in hall_of_fame.inc, reached only from EverGrandeCity_HallOfFame
-#define VAR_UNUSED_HNS_0x40C9                            0x40C9 // Emerald VAR_SCOTT_PETALBURG_ENCOUNTER - PetalburgCity only (Emerald-gated map)
+#define VAR_SQ_DEXNAV_CALL                               0x40C9 // Side quest L: species just caught that may have completed a route, until Al calls. Emerald VAR_SCOTT_PETALBURG_ENCOUNTER - PetalburgCity only (Emerald-gated map)
 #define VAR_UNUSED_HNS_0x40CA                            0x40CA // Emerald VAR_SKY_PILLAR_STATE - overworld.c reads only, both behind MAP_GROUP(MAP_SOOTOPOLIS_CITY)
 
 #define VAR_SQ_EGG_SURVEY                               0x40D8 // Side quest I (docs/plans/side-quests.md). Emerald VAR_SOOTOPOLIS_WALLACE_STATE - SootopolisCity/scripts.inc, linked for labels, map not in HnS build

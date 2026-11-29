@@ -25,16 +25,15 @@ Missioni secondarie: `docs/plans/side-quests.md`.
   la A è `SPECIES_UNOWN`). Leggere sempre con `SideQuests_GetUnownLetter`.
 - `firstTurn` = `battleTurnCounter == 0`; `trainerMon` = TcloneR; `unnoticed`
   = `!IsOWEAwareOfPlayer` all'impatto; `distance` in caselle.
-- Var `VAR_SQ_<MISSIONE>`; 16 flag da 0x498 (usati 0x498-0x4A1). Sette var
+- Var `VAR_SQ_<MISSIONE>`; 16 flag da 0x498 (usati 0x498-0x4A6). Sette var
   sono `VAR_GIFT_UNUSED_1..7`: Mystery Gift acceso le azzererebbe (`#error`).
 
 ### A, Maestro del lancio (fase 2)
 
-- Camper Percorso 36 (52,17); `VAR_SQ_THROW_MASTER` (layout di ogni var in
-  `constants/side_quests.h`). Conta **da accettata
-  all'amuleto**. "Non notato" (D2): lancio con `unnoticed`; a OVERWORLD CATCH
-  **spenta** lotta al primo turno con Poké/Great/Ultra, mai il TcloneR. "Da 5
-  caselle": `distance` del Pokémon **colpito**; "in acqua" vale anche dal Surf.
+- Camper Percorso 36; `VAR_SQ_THROW_MASTER` (layout di ogni var in
+  `constants/side_quests.h`), conta da accettata. "Non notato" (D2): `unnoticed`;
+  a OVERWORLD CATCH **spenta** lotta al primo turno con Poké/Great/Ultra, mai il
+  TcloneR. "Da 5 caselle": `distance` del Pokémon **colpito**.
 - `sThrowMasterTasks` e `quests.h` **allineate a mano**; `giveitem` passa dal
   randomizer (l'amuleto no). Amuleto già in borsa: lo script chiude.
 - **Critica** (D3): `CriticalCapture` pubblica (la chiama `RollShakes`), tira
@@ -42,15 +41,11 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 
 ### B, C, J (fase 3; prove in `docs/claude/side-quests-history.md`)
 
-- **B**: studentessa (7,33); `VAR_SQ_NINJA` conto 0-2, accettata 3, premio 4.
-  `SideQuests_OnWildBattleStart` in `StartWildBattleWithOWE`. **"Non notato" si
-  legge a inizio contatto** (`SideQuests_NoteWildContact`). Non contano l'OWE che
-  urta il giocatore né il Pokémon mandato.
-- **C**: vecchia della Villa 1F (vecchio testo prima di Red's Path completo);
-  `FLAG_SQ_EEVEE_*`. Amicizia 200: **un livello non basta per Espeon** (220).
-- **J**: cintura nera (47,13), `FLAG_SQ_HYPER_*`. **PLAYER IVs ≠ 0 riletto a ogni
-  dialogo** (rifiuta; libro `??????`). Solo Lv 100: prima volta gratis
-  (`Hyper_TrainAll`), poi Tappo = una stat, Tappo d'Oro = tutte; non vende tappi.
+- **B**: `SideQuests_OnWildBattleStart` in `StartWildBattleWithOWE`. **"Non
+  notato" si legge a inizio contatto** (`SideQuests_NoteWildContact`). Non
+  contano l'OWE che urta il giocatore né il Pokémon mandato.
+- **C**: `FLAG_SQ_EEVEE_*`. Amicizia 200: **un livello non basta per Espeon** (220).
+- **J**: **PLAYER IVs ≠ 0 riletto a ogni dialogo** (rifiuta; libro `??????`).
   `MULTI_STATS_HNS` è nell'ordine di `STAT_*`; `hypertrain` vuole un letterale.
 
 ### D, Starter di Oak (fase 4)
@@ -66,9 +61,8 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 - **F**: `call` in testa a `NewBarkTown_Lab_EventScript_Elm`, **prima** dei rami
   di storia; aperta da `FLAG_SYS_POKEDEX_GET` e `VAR_NEWBARKTOWN_LABSTATE` ≥ 6.
   `sJohtoDexSteps` e `sJohtoDexBookSteps` **allineate a mano**.
-- **G**: aiutante (`LOCALID_TYPE_AIDE`, 10,6); 18 tipi in `sTypeCollectorTypes`
-  (ordine = `quests.h`); premio dato: bit 0-15, poi `FLAG_SQ_TYPES_PRIZE_16/17`.
-  Le forme regionali hanno la loro voce di Pokédex. Conteggi in cache per frame.
+- **G**: 18 tipi in `sTypeCollectorTypes` (ordine = `quests.h`); premio dato:
+  bit 0-15, poi `FLAG_SQ_TYPES_PRIZE_16/17`. Conteggi in cache per frame.
 - **Tappi**: montanaro a Via Vittoria 1F (29,4), `pokemart`; i Tappi dati con
   `giveitem` passano dal randomizer, quelli comprati no.
 
@@ -77,15 +71,13 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 - **E**: `call` in testa a `AzaleaTown_KurtsHouse_EventScript_Kurt`, prima dei
   rami 8-9; aperta da `VAR_AZALEA_TOWN_STATE` ≥ 3. `VAR_SQ_KURT_BALLS`: bit 0-6
   Ball usate **dall'accettazione** (`KurtBalls_OnCatch`), 7 accettata, 8-10
-  premi dati. Il premio N scatta a N Ball (non a una Ball precisa);
-  `sKurtBallPrizes`, `sKurtBalls` e `quests.h` allineate a mano. La Poké Ball
-  non conta. Lista mancanti: `KurtBalls_BufferMissing` mette `\n`/`\p` da sé.
+  premi dati. Il premio N scatta a N Ball; `sKurtBallPrizes`, `sKurtBalls` e
+  `quests.h` allineate a mano. La Poké Ball non conta.
 - **H**: `Scientist1` del laboratorio (`switch` in testa; senza medaglia
   `FLAG_BADGE01_GET` dice il vecchio testo). `VAR_SQ_UNOWN_REPORT`: bit 0-2
   premi dati, 3 raccontata. Conto = `SideQuests_CountUnownLetters` (retroattivo).
-  Passo finale: Tappo d'Oro + Choice Scarf; il Tappo si segna appena dato
-  (bit 4): **niente `checkitemspace`**, che non vede l'oggetto randomizzato
-  né due oggetti sulla stessa tasca; si controlla ogni `giveitem`.
+  Passo finale: il Tappo si segna appena dato (bit 4); **niente
+  `checkitemspace`** (non vede il randomizzato né due oggetti per tasca).
 - `giveitem` sovrascrive `gStringVar1` e 0x8006/0x8007: richiamare lo special.
 
 ### I, Egg Survey e M, Safari Challenge (fase 7)
@@ -94,12 +86,25 @@ Missioni secondarie: `docs/plans/side-quests.md`.
   0-3 uova **contate da noi** (`SideQuests_OnEggHatched`, accanto allo stat in
   `field_control_avatar.c`; niente base da `GAME_STAT_HATCHED_EGGS`), 4-6 premi,
   7 accettata. Soglie 1/3/5/7/10 in `sEggSurveyPrizes` (allineata a `quests.h`).
-- **M**: custode nell'ingresso del Safari (6,6), sotto la fila di trigger
-  del bancone (y=5). `VAR_SQ_SAFARI_WARDEN`
-  (era di K): bit 0-3 area, 4 accettata, 5 premio. L'area è la **mappa** del
-  giocatore (`sSafariTargets`: Beldum spiaggia, Castform boscaglia, Bagon
-  caverna, Absol montagna: **Absol della boscaglia non conta**). Nel Safari
-  Start chiede di uscire.
+- **M**: custode (6,6), sotto la fila di trigger del bancone (y=5).
+  `VAR_SQ_SAFARI_WARDEN`: bit 0-3 area, 4 accettata, 5 premio. L'area è la
+  **mappa** del giocatore (`sSafariTargets`; **Absol della boscaglia non
+  conta**).
+
+### L, Censimento DexNav (fase 8)
+
+- **Al** (`NewBarkTown_hns` (6,12), vaga): visibile con Pokédex e `LABSTATE` ≥ 6
+  (`FLAG_TEMP_2` da `OnTransition`). `VAR_SQ_DEXNAV_CENSUS` = premio ritirato
+  (bit 0-15; 16-17 = flag); `VAR_SQ_DEXNAV_CALL` (0x40C9) = specie da chiamare.
+- **Specie da `gWildMonHeaders`** (`sCensusMaps`; erba+acqua, unione di tutte
+  le fasce): mai a mano. Candy `XS + indice/4`, Tappo a ogni percorso, d'Oro
+  ogni 6; `PrepareClaim` prova `AddBagItem` e toglie (tutto o niente).
+- **Chiamata solo da cattura nuova** (`SideQuestCatch.newDexEntry`: lotta
+  `sCaughtSpeciesIsNew`, lancio letto prima del flag); al passo
+  `Census_BufferCalledRoutes` (**`*dest = EOS` prima**: StringVar1 ha il
+  conteggio). Evoluzioni e scambi non chiamano. Pokégear: `FLAG_SQ_CENSUS_DUE`
+  ricalcolata in `MatchCall_GetMessage_NPC`.
+- Finale: starter `(VAR_STARTER_MON + 2) % 3`, poi `FLAG_HIDE_*BALL`.
 
 `src/quest_book.c` (port di `complex_quests`, PSF) legge lo stato da
 `quest_log.c`. Ricetta: skill `add-quest`.

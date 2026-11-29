@@ -1,6 +1,6 @@
 # Piano: missioni secondarie (13 missioni del quest book)
 
-**Stato (29/11): fasi 1-7 fatte; prossima: fase 8, L (Sonnet 5.5). K (fantallenatori) è la fase 9, prima di documentazione (10) e revisione finale (11) (§5.8; utente 29/11).**
+**Stato (29/11): fasi 1-8 fatte; prossima: fase 9, K fantallenatori (Opus 5.5), poi documentazione (10) e revisione finale (11) (§5.8, §5.9).**
 
 Missioni scelte dall'utente il 27/11 da una proposta di 15 (numeri della
 proposta tra parentesi, tenuti per riferimento). Il "giardino di Bill"
@@ -75,7 +75,7 @@ OWN; id in coda, mai in mezzo (`include/constants/quests.h`).
 
 ## 4. Spazio (29/11, fine fase 6)
 
-- ROM 95,21% (avviso al 98%; fine fase 7).
+- ROM 95,21% (avviso al 98%; fine fase 7), 95,23% a fine fase 8.
 - Quest book: 15 missioni su 48; slot propri 0 su 16; sottomissioni proprie 0
   su 32 (E e M usano sottomissioni FUNC).
 - SaveBlock3: 104 byte su 116. Var `VAR_SQ_*`: riservata solo L; flag
@@ -114,6 +114,7 @@ fallisce prima della condizione.
 | 5 (29/11) | F Pokédex di Johto (Elm), G Collezionista di tipi (aiutante nuovo), montanaro dei Tappi a Via Vittoria | `quest_book.md` §F, G |
 | 6 (29/11) | E Ball di Kurt (dopo il pozzo), H Rapporto Unown (scienziato del laboratorio, dopo la medaglia di Violapoli); review di #93: premio finale di H con la borsa piena | `quest_book.md` §E, H |
 | 7 (29/11) | I Egg Survey (ragazzo nuovo nella pensione), M Safari Challenge (custode nuovo nell'ingresso del Safari); K tolta | `quest_book.md` §I, M |
+| 8 (29/11) | L Censimento DexNav (Al, a Borgo Foglianova): 18 percorsi, chiamate, Pokégear, starter finale | `quest_book.md` §L, §5.9 |
 
 **Scelte della fase 7 (utente, 29/11)**: I con un ragazzo nuovo (youngster)
 apribile appena si entra nella pensione, **Tappo a 1, 3, 5, 7 uova** e
@@ -235,6 +236,83 @@ a M). **Deciso con l'utente (29/11)**:
   Band, Assault Vest, Eviolite, Rocky Helmet, Weakness Policy, Heavy-Duty
   Boots; poi ripetizioni o altri oggetti competitivi: Air Balloon, Avanzi,
   Tappi).
+
+### 5.9 Fase 8, com'è stata fatta (29/11)
+
+**Decisioni dell'utente (29/11)**, che sostituiscono la bozza di D10 per L:
+
+- **Premi di step**: per ogni percorso (indice 0-17 = percorso − 29) un
+  **Exp Candy** di taglia `indice / 4` (XS, S, M, L, XL: 4+4+4+4+2 percorsi) e
+  un **Tappo Bottiglia**; ogni 6 premi ritirati anche un **Tappo d'Oro**.
+- **Premio finale**: **non più l'Eviolite**: il **terzo starter di Elm** (quello
+  che Silver non ha preso, Lv 5, IV e natura casuali, può essere cromatico), la
+  sua Ball sparisce dal laboratorio, più un **Tappo d'Oro** (in tutto 4).
+  L'Eviolite resta tra gli oggetti non ottenibili.
+- Si apre con il Pokédex (e `LABSTATE` ≥ 6, come F). Conta la specie catturata
+  come il DexNav; nessun caso speciale. Testi del libro scritti dalla sessione.
+- **Al** = "Elm's aide Al", nel Pokégear come `ELM'S AIDE / AL`. Dialoghi
+  dell'utente (tradotti qui); mie le righe "dopo", "borsa piena finale", "niente
+  posto" e i testi delle chiamate.
+
+**Cosa è stato fatto** (dettagli e trappole in `quest_book.md` §L):
+
+- `src/side_quests.c`: blocco "L: DexNav Census"; costanti in
+  `constants/side_quests.h`; `QUEST_DEXNAV_CENSUS` = 15 (`QUEST_COUNT` 16, le
+  due `QUEST_TEST_*` slittano a 16-17).
+- Specie lette a runtime da `gWildMonHeaders` (tutte le fasce, erba e acqua).
+- **Chiamata** al passo successivo a una cattura che è una **nuova voce di
+  Pokédex** (`SideQuestCatch.newDexEntry`), con l'elenco dei percorsi finiti
+  ("Route 30, Route 31 and Route 44"; oltre tre, "4 routes"). Nessuna chiamata
+  per evoluzioni/scambi (il premio e il libro però sì).
+- Pokégear: voce `MC_HEADER_CENSUS_AIDE` con due messaggi (premi in attesa o no).
+- Ritiro "tutto o niente" (`AddBagItem` + `RemoveBagItem` di prova).
+- Flag 0x4A2-0x4A6 (accettata, premio 16, premio 17, finale, "premi in attesa");
+  var `VAR_SQ_DEXNAV_CENSUS` e `VAR_SQ_DEXNAV_CALL` (0x40C9). **Nessuna
+  migrazione**: una chiamata con una var sporca esce muta (nessun percorso).
+
+**Verifica (ROM di prova usa-e-getta, nuova partita senza `.srm`)**:
+
+- Elenco delle specie del runtime = `wild_encounters.json` (erba+acqua, tutte le
+  fasce) su **tutti i 18 percorsi** (da 3 a 12 specie, 0 differenze).
+- DexNav in emulatore sul **Percorso 29**: di notte 2/2 (Hoothoot, Rattata), di
+  giorno (ora finta) 5/5 (Pidgey, Sentret, Hoppip, Rattata, Hoothoot): l'unione
+  è la lista del censimento. Gli altri due percorsi previsti **non** si sono
+  potuti controllare a schermo (il teletrasporto della prova finiva in mappe
+  sbagliate); per loro vale il confronto con i dati.
+- Casi che falliscono senza la modifica: cattura **non** nuova → nessuna
+  chiamata; cattura di una specie di un percorso ancora incompleto → nessuna
+  chiamata; borsa piena → "bag is full", **nulla** dato e niente segnato
+  (la prova con la borsa "piena" di oggetti già presenti li impilava: serve la
+  tasca piena senza l'oggetto).
+- Ritiro di 17 percorsi insieme: Tappo ×18 e d'Oro ×4 (3 + finale), candy
+  4/4/4/4/2; libro 18/18 e "Done"; starter Totodile (con Chikorita scelto),
+  poi la battuta "dopo". Pokégear: voce in lista, entrambi i messaggi.
+- **Nome del giocatore vuoto** nella prova: i `{PLAYER}` mostrano glifi
+  spazzatura, è la prova, non il gioco.
+
+**Handoff per la fase 9 (Opus 5.5): K Fantallenatori**
+
+- **Riuso**: la macchina delle chiamate di L è la stessa che serve a K. Una
+  cattura/battaglia segna un dato in una var; al passo (`field_control_avatar.c`,
+  accanto a `Census_ShouldCall`) parte una chiamata con elenco di percorsi;
+  voce Pokégear = una riga in `sMatchCallHeaders` (enum in `pokenav.h`) con il
+  flag di "premi in attesa" ricalcolato in `MatchCall_GetMessage_NPC`.
+  Il "ritira tutto o niente" è `DoesBagTakeAll` (in `side_quests.c`).
+- **Visibilità dell'NPC**: oggetto con `FLAG_TEMP_n` impostato da
+  `OnTransition` (come Al); nessun flag salvato.
+- **Flag liberi**: 0x4A7, poi 0x4A8-0x4FF (§5.8: ne servono 38 + accettata);
+  vars libere verificate: 0x40CA, 0x40C6, 0x40B4 (`vars_hns.h`). Per K il
+  piano chiede una migrazione `saveVersion < N` sui flag 0x4A8+ (**serve il
+  `.srm`**): L non ne ha avuto bisogno.
+- **ROM** 95,23%; quest book 16 missioni su 48 (K sarà la 17ª: id 16, prima
+  delle `QUEST_TEST_*`); righe del libro = massimo delle sottomissioni (38).
+- **Trappola dei test**: nella prova senza `.srm` `challengeSettings` va a
+  `OneTypeChallenge = 31`; un NPC che vaga non si aggancia (per i testi, build
+  con `MOVEMENT_TYPE_FACE_DOWN`); Select nel campo mostra il messaggio "registra
+  un oggetto" (chiuderlo con B prima di camminare); `DisableWildEncounters`
+  non basta dopo un `DoWarp`.
+- Punto aperto per la fase 11: vedi sopra (battuta "non ancora" di I); in più,
+  **evoluzioni e scambi non fanno partire la chiamata di L** (solo catture).
 
 ## 6. Scartato, e perché
 

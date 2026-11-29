@@ -32,13 +32,14 @@
 #define QUEST_UNOWN_REPORT   12 // side quest H
 #define QUEST_EGG_SURVEY     13 // side quest I
 #define QUEST_SAFARI         14 // side quest M
+#define QUEST_DEXNAV_CENSUS  15 // side quest L
 
 #if QUEST_BOOK_TEST_QUESTS
-#define QUEST_TEST_STEPS  15
-#define QUEST_TEST_BADGES 16
-#define QUEST_COUNT       17
+#define QUEST_TEST_STEPS  16
+#define QUEST_TEST_BADGES 17
+#define QUEST_COUNT       18
 #else
-#define QUEST_COUNT       15
+#define QUEST_COUNT       16
 #endif
 
 // Quests that keep their state in the quest book because the game has it

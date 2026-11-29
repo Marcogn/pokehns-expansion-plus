@@ -767,3 +767,11 @@ gSpecials::
 	def_special SafariWarden_GetScriptState
 	def_special SafariWarden_Accept
 	def_special SafariWarden_MarkPrizeGiven
+	def_special Census_GetScriptState
+	def_special Census_Accept
+	def_special Census_PrepareClaim
+	def_special Census_GetClaimGold
+	def_special Census_MarkClaimed
+	def_special Census_CanGiveFinal
+	def_special Census_GiveFinal
+	def_special Census_BufferCalledRoutes

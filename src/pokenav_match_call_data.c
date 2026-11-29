@@ -7,6 +7,7 @@
 #include "gym_leader_rematch.h"
 #include "match_call.h"
 #include "pokenav.h"
+#include "side_quests.h"
 #include "strings.h"
 #include "constants/region_map_sections.h"
 #include "constants/trainers.h"
@@ -607,6 +608,31 @@ static const struct MatchCallStructTrainer sWallaceMatchCallHeader =
     .textData = sWallaceTextScripts
 };
 
+// Al, Elm's aide (side quest L, plan D9): one message with prizes waiting
+// (the last available entry wins, MatchCall_BufferCallMessageText), another
+// without. FLAG_SQ_CENSUS_DUE is refreshed from the Pokédex just before.
+static const match_call_text_data_t sCensusAideTextScripts[] = {
+    { COMPOUND_STRING("AL: Hi, {PLAYER}!\n"
+                      "You haven't caught enough\n"
+                      "POKéMON yet! Keep at it!\p"
+                      "I'll be waiting right here!"), ALWAYS_AVAILABLE, NO_FLAG_TO_SET },
+    { COMPOUND_STRING("AL: Hi, {PLAYER}!\n"
+                      "You have prizes to collect!\p"
+                      "Come to NEW BARK TOWN.\n"
+                      "I'll be waiting for you!"), FLAG_SQ_CENSUS_DUE, NO_FLAG_TO_SET },
+    MATCH_CALL_TEXT_END
+};
+
+static const struct MatchCallStructNPC sCensusAideMatchCallHeader =
+{
+    .type = MC_TYPE_NPC,
+    .mapSec = MAPSEC_NEW_BARK_TOWN,
+    .flag = FLAG_SQ_CENSUS_ACCEPTED,
+    .desc = COMPOUND_STRING("ELM'S AIDE"),
+    .name = COMPOUND_STRING("AL"),
+    .textData = sCensusAideTextScripts
+};
+
 static const match_call_t sMatchCallHeaders[] = {
     [MC_HEADER_MR_STONE]   = {.npc    = &sMrStoneMatchCallHeader},
     [MC_HEADER_PROF_BIRCH] = {.birch  = &sProfBirchMatchCallHeader},
@@ -629,7 +655,8 @@ static const match_call_t sMatchCallHeaders[] = {
     [MC_HEADER_PHOEBE]     = {.leader = &sPhoebeMatchCallHeader},
     [MC_HEADER_GLACIA]     = {.leader = &sGlaciaMatchCallHeader},
     [MC_HEADER_DRAKE]      = {.leader = &sDrakeMatchCallHeader},
-    [MC_HEADER_WALLACE]    = {.leader = &sWallaceMatchCallHeader}
+    [MC_HEADER_WALLACE]    = {.leader = &sWallaceMatchCallHeader},
+    [MC_HEADER_CENSUS_AIDE] = {.npc   = &sCensusAideMatchCallHeader}
 };
 
 #else // Emerald
@@ -1503,6 +1530,10 @@ void MatchCall_GetMessage(u32 idx, u8 *dest)
 
 static void MatchCall_GetMessage_NPC(match_call_t matchCall, u8 *dest)
 {
+#if IS_HNS
+    if (matchCall.npc->textData == sCensusAideTextScripts)
+        Census_RefreshDueFlag();
+#endif
     MatchCall_BufferCallMessageText(matchCall.npc->textData, dest);
 }
 

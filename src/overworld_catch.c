@@ -1150,6 +1150,7 @@ static u32 RollShakes(u32 odds, bool32 *critical)
 static bool32 GiveCaughtMon(struct PendingThrow *throw, struct Pokemon *mon, struct ObjectEvent *owe, bool32 aware)
 {
     struct SideQuestCatch questCatch = {0};
+    bool32 newDexEntry;
     u32 ball = throw->ball;
     u32 species = GetMonData(mon, MON_DATA_SPECIES);
     u32 personality = GetMonData(mon, MON_DATA_PERSONALITY);
@@ -1177,6 +1178,7 @@ static bool32 GiveCaughtMon(struct PendingThrow *throw, struct Pokemon *mon, str
     if (givenTo == MON_CANT_GIVE)
         return FALSE;
 
+    newDexEntry = !GetSetPokedexFlag(dexNum, FLAG_GET_CAUGHT);
     HandleSetPokedexFlag(dexNum, FLAG_SET_SEEN, personality);
     HandleSetPokedexFlag(dexNum, FLAG_SET_CAUGHT, personality);
     IncrementGameStat(GAME_STAT_POKEMON_CAPTURES);
@@ -1196,6 +1198,7 @@ static bool32 GiveCaughtMon(struct PendingThrow *throw, struct Pokemon *mon, str
     questCatch.thrownFromLand = throw->thrownFromLand;
     questCatch.targetOnWater = MetatileBehavior_IsSurfableWaterOrUnderwater(owe->currentMetatileBehavior);
     questCatch.distance = throw->distance;
+    questCatch.newDexEntry = newDexEntry;
     SideQuests_OnCatch(&questCatch);
 
     throw->caughtSpecies = species;
