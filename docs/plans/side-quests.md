@@ -25,7 +25,7 @@ Prima di toccare il codice leggere `.claude/rules/quest_book.md`, la ricetta
 | I | **La pensione** (11) | pensione, Percorso 34 | 10 uova schiuse | **Ovalcromamuleto** (`ITEM_OVAL_CHARM`) |
 | J | **Allenamento Hyper** (12) | NPC nuovo (luogo da scegliere in fase) | portargli un Pokémon al Lv 100; **solo con PLAYER IVs normali** | **Tappo d'Oro**; poi l'NPC fa l'Hyper Training e vende Tappi |
 | K | ~~Rivincite al telefono~~ → **Fantallenatori** (29/11, §5.8, fasi 9-10) | un fantallenatore per percorso con allenatori | battere tutti gli allenatori del percorso | un oggetto competitivo per percorso |
-| L | **Censimento DexNav** (14) | aiutante di Oak | 18 step, uno per percorso di Johto (29-46): catturare tutte le specie della mappa | Exp Candy per percorso, alla fine **Eviolite** |
+| L | **Censimento DexNav** (14) | "uomo sul campo" di Elm, nuovo, all'aperto a Borgo Foglianova vicino al Percorso 29 | 18 percorsi di Johto (29-46) **senza ordine**: tutte le specie del DexNav del percorso catturate (D9) | Exp Candy per percorso, alla fine **Eviolite** |
 | M | **Il custode del Safari** (15) | Zona Safari, Fucsiapoli | una specie per area: Beldum, Castform, Bagon, Absol (fase 7) | **Tappo d'Oro** (29/11; l'Assault Vest passa ai premi di K) |
 
 Premi intermedi (step) e Tappi Bottiglia: tabella in §2, D9.
@@ -44,7 +44,7 @@ Risposte dell'utente (27/11).
 | D6 | **Eevee**: Lv 5 con **amicizia 200** (utente, 28/11: non basta un livello per Espeon, soglia 220; era "vicina alla soglia"). Niente Pietra Splendore: in questo repo Espeon si ottiene solo con l'amicizia di giorno (`src/data/pokemon/species_info/gen_1_families.h:18871`). Valore esatto di amicizia da proporre nella fase. |
 | D7 | **ID allenatore**: Oak **15196** (era 151096, 15/10/96, la data di Blu in Giappone secondo i siti ufficiali giapponesi; Bulbapedia la indica come data dell'annuncio su CoroCoro), Red **28998** (era 280998, 28/09/98, uscita di Rosso e Blu in Nord America). Il riassunto stampa `(u16)OTID` su 5 cifre (`src/pokemon_summary_screen.c:3985`): i numeri a 6 cifre sarebbero apparsi come 20024 e 18854. Fonti: [Bulbapedia, Red and Blue](https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_Red_and_Blue_Versions), [Bulbapedia, Blue (Japanese)](https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_Blue_Version_(Japanese)). |
 | D8 | **Allenamento Hyper solo con PLAYER IVs normali** (`tx_Challenges_MaxPartyIVs == 0`, `include/global.h:316`; 1 = tutti 31, 2 = 30-31, `src/pokemon.c:3277`). L'opzione è `LOCK_FREE` (`src/challenge_menu.c:218`): la condizione si legge **ogni volta** (missione bloccata e NPC che rifiuta se l'opzione è diversa da 0), non una volta sola. |
-| D9 | **Censimento DexNav (L): tutti i percorsi di Johto**, 29-46, 18 step in ordine di numero. |
+| D9 | **Censimento DexNav (L): tutti i percorsi di Johto**, 29-46, **senza ordine** (utente 29/11, era "in ordine di numero"): una sottomissione per percorso. Un percorso è completo quando ogni specie selvatica che il DexNav mostra lì (erba e acqua, **giorno e notte**) è **catturata nel Pokédex**: valgono anche le catture di prima. Alla cattura dell'ultima specie l'NPC **chiama il giocatore** ("hai catturato tutti i Pokémon del Percorso X? Vieni a ritirare la ricompensa!"). |
 | D10 | Premi finali come in §1 (proposta accettata). **Premi degli step**: proposta da confermare nella fase di ogni missione, con questi vincoli: solo oggetti che oggi non si ottengono (§3) o consumabili (Exp Candy, Ball), almeno un Tappo Bottiglia negli step di E, F, G, H, K, L, M. |
 
 ## 3. Fatti verificati (27/11; quelli delle fasi fatte sono nel diario)
@@ -67,7 +67,8 @@ nati dalla TV, `SetUpMassOutbreakEncounter`).
 
 **Percorsi di Johto 29-46** (fase 8): tutti hanno incontri in
 `src/data/wild_encounters.json` (quasi tutti giorno e notte). "Tutte le specie
-della mappa" va definito in fase (erba, acqua, pesca, Spaccaroccia; fasce orarie).
+della mappa" = D9: erba e acqua del DexNav, tutte le fasce orarie (non pesca né
+Spaccaroccia; le specie "nascoste" del DexNav solo se l'utente le vuole).
 
 **Quest book**: `struct QuestInfo` in `include/quest_log.h`. Fonti VAR, FUNC,
 OWN; id in coda, mai in mezzo (`include/constants/quests.h`).
@@ -128,8 +129,27 @@ fuori**. Verifiche e trappole: `docs/claude/side-quests-history.md`.
   comincia con "Let me see... Hmm, good!" anche a 0 uova; non piace, per ora
   resta così. Da rivedere nella revisione finale (thread sulla PR #94).
 
-- Stessa struttura di E/H/I: `call` o `switch` in testa allo script dell'NPC,
-  stato in `VAR_SQ_DEXNAV_CENSUS` (ultima var riservata), id libro **15**
+- **Scelte dell'utente (29/11)**: NPC nuovo, l'"uomo sul campo" di Elm,
+  **all'aperto a Borgo Foglianova vicino al Percorso 29** (non nel laboratorio);
+  18 percorsi senza ordine (sottomissioni FUNC, come M); completo = tutte le
+  specie di erba e acqua di giorno e di notte **catturate nel Pokédex**
+  (retroattivo); premio da ritirare dall'NPC.
+- **La chiamata** (fattibile, verificato sul codice 29/11): il gioco ha già le
+  chiamate scriptate (`setspeaker` + `pokenavcall`, es.
+  `GoldenrodCity_Elm_Togepi_Call`), e il Pokégear c'è da inizio partita
+  (`FLAG_HAS_MATCH_CALL`, casa del giocatore). In lotta non si può chiamare:
+  la cattura (in `SideQuests_OnCatch`) segna "percorso appena completato" in
+  una var, e la chiamata parte **al passo successivo in campo**, nello stesso
+  punto di `ShouldEggHatch` in `field_control_avatar.c` (vale anche per il
+  lancio OW). Il nome del percorso in `{STR_VAR_1}`. La chiamata è solo un
+  avviso: il premio dipende dal Pokédex, quindi una chiamata persa (due
+  percorsi completati dalla stessa cattura) non toglie niente; il secondo può
+  chiamare al passo dopo se la var tiene una piccola coda.
+- **Specie per percorso**: lette a runtime da `gWildMonHeaders` (tutte le fasce
+  orarie, `landMonsInfo` e `waterMonsInfo`, come `src/dexnav.c` ~1969-2030),
+  non scritte a mano; nel cancello il confronto col DexNav su 3 percorsi.
+- **Stato**: 18 bit "premio ritirato" non stanno in una var da 16:
+  `VAR_SQ_DEXNAV_CENSUS` (16) + 2 flag di 0x4A2-0x4A7 (come G); id libro **15**
   (`QUEST_COUNT` 15 → 16, seguono le due missioni di prova `QUEST_TEST_*`).
 - Prima del codice i dialoghi (D1) e la proposta dei premi di step (Exp Candy
   per percorso, Tappo in almeno uno, alla fine l'Eviolite).
@@ -201,6 +221,15 @@ numero di mappe.
   molti OWE (41) da controllare; lo specchietto dei 38 premi con l'utente (oggi
   non ottenibili: Choice Band, Assault Vest, Eviolite, Rocky Helmet, Weakness
   Policy, Heavy-Duty Boots; poi ripetizioni o altri oggetti competitivi).
+
+**Alternativa proposta dall'utente (29/11), da decidere a inizio fase 9**:
+nessun NPC per percorso; **la stessa chiamata di L** ("hai battuto tutti gli
+allenatori del Percorso X, vieni a ritirare la ricompensa") e **un solo NPC**
+che consegna i premi. Toglie il costo vero di K (38 mappe, caselle libere,
+VRAM): restano il generatore della tabella, i 38 flag "premio ritirato" con la
+migrazione e il libro, cioè una fase sola. La chiamata parte alla fine della
+lotta che batte l'ultimo allenatore del percorso, al passo successivo in campo.
+Il punto esclamativo blu (§5.7) va allora sull'NPC unico.
 
 **Divisione** (decisa dall'utente il 29/11: prima della documentazione e della revisione finale, che diventano 11 e 12):
 
