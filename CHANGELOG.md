@@ -32,6 +32,13 @@ feature; [`README.md`](README.md) is the short tour for players.
   every stat; then a **Bottle Cap** for one stat, a **Gold Bottle Cap** for
   all of them. He sells no caps. Only with PLAYER IVs at the normal setting:
   with any other he turns you away and the quest stays out of the book.
+- **Side quest "Oak's Starters"**: in his lab in Pallet Town, Professor Oak
+  tells you what became of the starters Red left in his care. Once you have
+  won 3, 5 and 7 challenges of Red's Path he offers you, one at a time, a
+  Bulbasaur (Lv. 5), a Squirtle (Lv. 10) and a Charmander (Lv. 5), all with
+  OAK as the Original Trainer (ID No. 15196). If you say no he asks again next
+  time; with a full party the starter goes to the PC. The quest shows up in the
+  quest book once he has told the first story.
 - **Critical captures with the Catching Charm**: with the charm in the bag a
   Ball can now land a critical capture, in battle and when thrown on the
   map: a single shake decides the catch. The more Pokémon species you have

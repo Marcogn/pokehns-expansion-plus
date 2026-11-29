@@ -45,6 +45,12 @@ void SideQuests_NoteOWEMovedIntoPlayer(bool32 movedIntoPlayer);
 u32 Eevee_GetState(void);
 u32 Hyper_GetState(void);
 
+// D: Oak's Starters. The quest book reads these.
+u32 Oak_GetState(void);
+u32 Oak_GetPart(void);
+u32 Oak_GetChallengesWon(void);
+u32 Oak_GetChallengesNeeded(u32 part);
+
 // The SAVE_VERSION 16 migration: the vars and flags the quests took.
 void SideQuests_ClearVarsAndFlags(void);
 

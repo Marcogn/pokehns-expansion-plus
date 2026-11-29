@@ -64,4 +64,29 @@
 #define HYPER_STATE_ACTIVE  2
 #define HYPER_STATE_DONE    3
 
+// ---- D: Oak's Starters (Professor Oak, Pallet Town lab) ----
+//
+// VAR_SQ_OAK_STARTERS, from bit 0:
+//   0-2 the part's starter handed over (Bulbasaur, Squirtle, Charmander)
+//   3-5 the part's story told (the first one makes the quest visible)
+// Part N is offered once N-th threshold of Red's Path challenges are won.
+#define OAK_PART_COUNT 3
+#define OAK_PART_BULBASAUR  0
+#define OAK_PART_SQUIRTLE   1
+#define OAK_PART_CHARMANDER 2
+
+// Challenges won that unlock each part (plan D, new_quests.md section 2).
+#define OAK_PART_0_CHALLENGES 3
+#define OAK_PART_1_CHALLENGES 5
+#define OAK_PART_2_CHALLENGES 7
+
+#define OAK_STARTER_ID 15196 // shown as the 5-digit ID in the summary (plan D7)
+
+// Oak_GetScriptState (VAR_RESULT); VAR_0x8004 = the part in question.
+#define OAK_STATE_NOT_READY 0 // too few challenges won, nothing told yet
+#define OAK_STATE_NEW       1 // first part ready, story never told
+#define OAK_STATE_WAITING   2 // quest open, next part not reached yet
+#define OAK_STATE_READY     3 // a part is waiting for the player
+#define OAK_STATE_DONE      4
+
 #endif // GUARD_CONSTANTS_SIDE_QUESTS_H

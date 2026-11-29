@@ -1,6 +1,6 @@
 # Piano: missioni secondarie (13 missioni del quest book)
 
-**Stato (28/11): fasi 1-3 fatte; prossima: fase 4 (Sonnet 5.5).**
+**Stato (28/11): fasi 1-4 fatte; prossima: fase 5 (Sonnet 5.5).**
 
 Missioni scelte dall'utente il 27/11 da una proposta di 15 (numeri della
 proposta tra parentesi, tenuti per riferimento). Il "giardino di Bill"
@@ -382,6 +382,60 @@ fallisce prima della condizione.
 - Un OWE "non allertato" lo si ottiene camminando con B tenuto (passo lento) da
   fuori del cono di vista; il flag è `warpArrowSpriteId` bit 7 (offset 0x1b
   nel `struct ObjectEvent` da 0x24): `gObjectEvents` 0x02001800 in questa ROM.
+
+### 5.4 Fase 4, com'è stata fatta (28/11)
+
+- **Decisioni dell'utente** (28/11): il libro compare **dopo il primo
+  racconto di Oak** (prima `??????`); con la squadra piena lo starter va al PC
+  come l'Eevee. Testi di Oak dal racconto dell'utente in `new_quests.md` §2,
+  tradotti e impaginati qui (righe misurate sulla tabella dei glifi: nessuna
+  oltre 185 px). **Testi di Oak e del libro approvati dall'utente (29/11).**
+  Scelte mie: la storia di una parte si racconta **una volta**, poi Oak
+  ripete solo la domanda; "no" = "I see. Come back whenever you change your
+  mind."; il discorso normale di Oak continua dopo l'offerta (è una `call`).
+- Codice e trappole: `.claude/rules/quest_book.md` (sezione D). Nuovo: `Oak_*`
+  in `side_quests.c`, specials in `data/specials.inc`, `QUEST_OAK_STARTERS` 8
+  (9 missioni su 48, nessuna migrazione), nessun flag (tutto in
+  `VAR_SQ_OAK_STARTERS`). OT "OAK", ID 15196, Ball Poké, IV casuali.
+- **Verificato** (mGBA, ROM di prova usa-e-getta che parte nel laboratorio, con
+  L/R/Select = 3/5/7 sfide vinte; sorgenti ripristinati): con 0 sfide Oak parla
+  come prima; a 3, storia + sì → Bulbasaur Lv5 in squadra, libro attivo
+  ("left to win: 2"); a 5, libro in `REWARD` con lo Squirtle, storia, sì,
+  riassunto con **OT OAK, IDNo 15196, Lv10**; a 7, Charmander Lv5, tre Pokémon
+  in squadra, libro completato; tema chiaro e **scuro**; "no" → rifiuto e poi
+  la domanda si ripresenta. Bug trovato e corretto: `special` prima di un
+  `msgbox` faceva finire lo starter nel PC (VAR_RESULT riscritto).
+- **Squadra piena** (utente, 29/11): stessa strada dell'Eevee provata in C
+  (`GiveScriptedMonToPlayer(&mon, PARTY_SIZE)` + `Common_EventScript_GiftMon`),
+  considerata provata. **Squadra e PC pieni** invece mancavano: Oak diceva
+  "Thank you" e non dava niente. Aggiunto il ramo `OakStarterNoRoom` (testo
+  nuovo, "Oh! Your party and your PC are full. Make some room and come back
+  to see me."), e il ringraziamento ora viene dopo l'esito (VAR_RESULT
+  salvato in `VAR_0x8006` attorno al `msgbox`). Provato con una ROM di prova
+  che riempie squadra e box: messaggio giusto, niente dato, la volta dopo
+  Oak ripete solo la domanda; e il caso normale (grazie, "received", in
+  squadra) rifatto dopo la modifica.
+- **Non guardate una per una**: le pagine della storia di Charmander e le
+  prime di Squirtle (righe misurate, non viste).
+- ROM: 95,16% (text+data dell'ELF su 32 MB).
+
+**Handoff per la fase 5 (Sonnet 5.5)**
+
+- **Punto aperto da fase 3, ancora aperto**: fonti dei Tappi Bottiglia
+  (D10 li vuole come premio di step di E, F, G, H, K, L, M). Proporre
+  all'utente la distribuzione all'inizio della fase 5 (F e G sono le prime che
+  li danno). D non ne dà.
+- **Prove senza `.srm` e senza intro**: ROM usa-e-getta che in `CB2_NewGame`
+  (`overworld.c`) fa `SetWarpDestination(gruppo, mappa, WARP_ID_NONE, x, y)` +
+  `WarpIntoMap()` e in `main_menu.c` sostituisce `StartNewGameSceneHns()` con
+  `SetMainCallback2(CB2_NewGame)`; poi Start, A al titolo. **`MAP_X = num | gruppo << 8`**.
+  Una funzione `OverworldBasic` che legge i tasti serve per portare
+  flag e var a soglia. `NewGameInitData` lascia `challengeSettings` a zero: serve
+  `OneTypeChallenge = 31` (altrimenti ogni Pokémon dato va al PC).
+  Cerca `error:` e non ` error ` nell'output della build: il secondo non
+  trova niente.
+- Premi di F (Cromamuleto) e G (Exp Charm): oggetti dati da script come in A
+  (`giveitem` passa dal randomizer).
 
 ## 6. Scartato, e perché
 

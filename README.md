@@ -152,6 +152,9 @@ shows it too: quote it when you report a bug.
   Pokémon and gives you a Gold Bottle Cap. Then he does Hyper Training: free
   the first time on every stat, then a Bottle Cap for one stat, a Gold one
   for all (only with PLAYER IVs normal).
+- **Oak's Starters.** After Red's Path challenges 3, 5 and 7, Professor Oak
+  tells you what became of the starters Red left with him and offers a
+  Bulbasaur, a Squirtle and a Charmander, all with OAK as the Original Trainer.
 
 ### Items and shops
 
