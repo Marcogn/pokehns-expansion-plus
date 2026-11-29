@@ -124,6 +124,10 @@ fuori**. Verifiche e trappole: `docs/claude/side-quests-history.md`.
 
 **Handoff per la fase 8 (Sonnet 5.5): L Censimento DexNav**
 
+- **Punto aperto per la fase 12** (utente, 29/11): la battuta "non ancora" di I
+  comincia con "Let me see... Hmm, good!" anche a 0 uova; non piace, per ora
+  resta così. Da rivedere nella revisione finale (thread sulla PR #94).
+
 - Stessa struttura di E/H/I: `call` o `switch` in testa allo script dell'NPC,
   stato in `VAR_SQ_DEXNAV_CENSUS` (ultima var riservata), id libro **15**
   (`QUEST_COUNT` 15 → 16, seguono le due missioni di prova `QUEST_TEST_*`).
