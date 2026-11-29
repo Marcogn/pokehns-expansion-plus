@@ -153,11 +153,17 @@ fuori**. Verifiche e trappole: `docs/claude/side-quests-history.md`.
 - **Registrare il numero**: il gioco ha la lista dei contatti del Pokégear
   (`src/pokenav_match_call_data.c`, blocco `#if IS_HNS`: voci con un flag
   `FLAG_ENABLE_*_MATCH_CALL` e i testi da chiamata). Il minimo è un flag e il
-  messaggio "Registered ... in the POKéGEAR"; metterlo **anche nella lista**
-  (per chiamarlo da lì) è una voce in più in quella tabella: da decidere con
-  l'utente in fase. Lo stesso vale per il fantallenatore di K (fase 9).
+  messaggio "Registered ... in the POKéGEAR"; **deciso (utente 29/11): anche
+  nella lista**, per chiamarlo da lì (una voce in più in quella tabella). Lo
+  stesso per il fantallenatore di K (fase 9).
+- **Quando lo chiami tu** (utente 29/11), due risposte secondo lo stato: premi
+  da ritirare → "Hai dei premi da ritirare! Vieni qua a <luogo>. Ti aspetto!";
+  nessun premio → "Non hai ancora catturato abbastanza Pokémon! Dacci dentro!
+  Io ti aspetto qua!" (K: "sconfitto abbastanza allenatori"). Testi da
+  rifinire nei dialoghi della fase (D1).
 - **Specie per percorso**: lette a runtime da `gWildMonHeaders` (tutte le fasce
-  orarie, `landMonsInfo` e `waterMonsInfo`, come `src/dexnav.c` ~1969-2030),
+  orarie, `landMonsInfo` e `waterMonsInfo`, come `src/dexnav.c` ~1969-2030;
+  le specie **nascoste** del DexNav **escluse**, utente 29/11),
   non scritte a mano; nel cancello il confronto col DexNav su 3 percorsi.
 - **Stato**: 18 bit "premio ritirato" non stanno in una var da 16:
   `VAR_SQ_DEXNAV_CENSUS` (16) + 2 flag di 0x4A2-0x4A7 (come G); id libro **15**
