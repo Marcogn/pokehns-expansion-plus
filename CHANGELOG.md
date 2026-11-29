@@ -51,6 +51,16 @@ feature; [`README.md`](README.md) is the short tour for players.
   species caught in your Pokédex (a dual type counts for both, a regional
   form for its own types) the aide gives you a **Bottle Cap**; with all 18 types,
   4 **Gold Bottle Caps**. One line per type in the quest book.
+- **Side quest "Kurt's Balls"**: once the Slowpoke Well is done, Kurt in
+  Azalea Town challenges you to catch a Pokémon with each of his seven Balls
+  (Love, Lure, Friend, Heavy, Moon, Fast, Level), counted from the moment you
+  accept, in battle or with a Ball thrown on the map. Each new Ball earns a
+  prize: Bottle Caps, 5 Quick Balls, 5 Premier Balls and, with all seven,
+  5 **Dream Balls**. One line per Ball in the quest book.
+- **Side quest "Unown Report"**: after the Zephyr Badge, a scientist in the
+  Ruins of Alph lab asks for help cataloguing Unown forms. At 7, 14, 21 and
+  28 different forms caught he gives a **Bottle Cap**; with all 28, a
+  **Gold Bottle Cap** and a **Choice Scarf**. Forms you already caught count.
 - **Bottle Cap seller**: a Hiker in Victory Road, just before the way out to
   the Indigo Plateau, sells Bottle Caps (₽20,000) and Gold Bottle Caps
   (₽60,000) to pay for his trip to Galar.

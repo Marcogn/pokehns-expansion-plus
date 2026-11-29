@@ -893,8 +893,235 @@ void TypeCollector_MarkDone(void)
     FlagSet(FLAG_SQ_TYPES_DONE);
 }
 
+// ---- E: Kurt's Balls (layout in constants/side_quests.h) ----
+
+#define KB_ACCEPTED    (1 << 7)
+#define KB_STEPS_SHIFT 8
+#define KB_STEPS_MASK  0x7
+
+STATIC_ASSERT(KURT_BALL_COUNT <= KB_STEPS_MASK, KurtBallStepsFit);
+
+// The seven Balls of Kurt's shop (sKurtBallShopItems, shop.c), in the order of
+// the quest book's subquests (quests.h): kept in step by hand.
+static const u16 sKurtBalls[KURT_BALL_COUNT] =
+{
+    ITEM_LOVE_BALL, ITEM_LURE_BALL, ITEM_FRIEND_BALL, ITEM_HEAVY_BALL,
+    ITEM_MOON_BALL, ITEM_FAST_BALL, ITEM_LEVEL_BALL,
+};
+
+// The N-th prize is due at N Balls caught (user, 29/11).
+static const struct {
+    u16 item;
+    u8 count;
+} sKurtBallPrizes[KURT_BALL_COUNT] =
+{
+    { ITEM_BOTTLE_CAP,   1 },
+    { ITEM_QUICK_BALL,   5 },
+    { ITEM_BOTTLE_CAP,   1 },
+    { ITEM_BOTTLE_CAP,   1 },
+    { ITEM_PREMIER_BALL, 5 },
+    { ITEM_BOTTLE_CAP,   1 },
+    { ITEM_DREAM_BALL,   5 }, // the last: Kurt's final prize
+};
+
+static bool32 KurtBalls_IsAccepted(void)
+{
+    return (VarGet(VAR_SQ_KURT_BALLS) & KB_ACCEPTED) != 0;
+}
+
+bool32 KurtBalls_IsBallDone(u32 index)
+{
+    return index < KURT_BALL_COUNT && (VarGet(VAR_SQ_KURT_BALLS) >> index) & 1;
+}
+
+u32 KurtBalls_CountDone(void)
+{
+    u32 count = 0;
+
+    for (u32 i = 0; i < KURT_BALL_COUNT; i++)
+        count += KurtBalls_IsBallDone(i);
+    return count;
+}
+
+u32 KurtBalls_GetStepsGiven(void)
+{
+    return (VarGet(VAR_SQ_KURT_BALLS) >> KB_STEPS_SHIFT) & KB_STEPS_MASK;
+}
+
+u32 KurtBalls_GetState(void)
+{
+    u32 steps = KurtBalls_GetStepsGiven();
+    u32 done = KurtBalls_CountDone();
+
+    if (VarGet(VAR_AZALEA_TOWN_STATE) < KURT_AZALEA_STATE_OPEN)
+        return KURT_BALLS_STATE_NOT_READY;
+    if (!KurtBalls_IsAccepted())
+        return KURT_BALLS_STATE_NEW;
+    if (steps >= KURT_BALL_COUNT)
+        return KURT_BALLS_STATE_DONE;
+    if (done <= steps)
+        return KURT_BALLS_STATE_ACTIVE;
+    return steps == KURT_BALL_COUNT - 1 ? KURT_BALLS_STATE_FINAL : KURT_BALLS_STATE_REWARD;
+}
+
+// From Kurt's yes on: the catches before it were never saved.
+static void KurtBalls_OnCatch(const struct SideQuestCatch *caught)
+{
+    if (!KurtBalls_IsAccepted() || KurtBalls_GetStepsGiven() >= KURT_BALL_COUNT)
+        return;
+    for (u32 i = 0; i < KURT_BALL_COUNT; i++)
+    {
+        if (caught->ball == sKurtBalls[i])
+            VarSet(VAR_SQ_KURT_BALLS, VarGet(VAR_SQ_KURT_BALLS) | (1 << i));
+    }
+}
+
+// Specials for Kurt (data/maps/AzaleaTown_KurtsHouse_hns/scripts.inc).
+void KurtBalls_GetScriptState(void)
+{
+    u32 steps = KurtBalls_GetStepsGiven();
+
+    gSpecialVar_Result = KurtBalls_GetState();
+    if (steps < KURT_BALL_COUNT)
+    {
+        gSpecialVar_0x8004 = steps;
+        gSpecialVar_0x8005 = sKurtBallPrizes[steps].item;
+        gSpecialVar_0x8006 = sKurtBallPrizes[steps].count;
+    }
+}
+
+void KurtBalls_Accept(void)
+{
+    VarSet(VAR_SQ_KURT_BALLS, VarGet(VAR_SQ_KURT_BALLS) | KB_ACCEPTED);
+}
+
+// VAR_0x8004: the step just handed over. Steps go in order, so this is a
+// check, not a choice: a stale 0x8004 can never skip or repeat one.
+void KurtBalls_MarkStepGiven(void)
+{
+    u32 steps = KurtBalls_GetStepsGiven();
+
+    if (gSpecialVar_0x8004 == steps && steps < KURT_BALL_COUNT)
+        VarSet(VAR_SQ_KURT_BALLS, (VarGet(VAR_SQ_KURT_BALLS) & ~(KB_STEPS_MASK << KB_STEPS_SHIFT)) | ((steps + 1) << KB_STEPS_SHIFT));
+}
+
+// gStringVar1 = the Balls still to use, two to a line and two lines to a page
+// ("LOVE BALL, LURE BALL,\nFRIEND BALL, ..."); VAR_RESULT = how many are done.
+void KurtBalls_BufferMissing(void)
+{
+    u8 *str = gStringVar1;
+    u32 missing = 0;
+
+    *str = EOS;
+    for (u32 i = 0; i < KURT_BALL_COUNT; i++)
+    {
+        if (KurtBalls_IsBallDone(i))
+            continue;
+        if (missing > 0)
+        {
+            *str++ = CHAR_COMMA;
+            if (missing % 4 == 0)
+            {
+                *str++ = CHAR_PROMPT_CLEAR;
+            }
+            else if (missing % 2 == 0)
+            {
+                *str++ = CHAR_NEWLINE;
+            }
+            else
+            {
+                *str++ = CHAR_SPACE;
+            }
+        }
+        str = StringCopy(str, GetItemName(sKurtBalls[i]));
+        missing++;
+    }
+    *str++ = CHAR_PERIOD;
+    *str = EOS;
+    gSpecialVar_Result = KurtBalls_CountDone();
+}
+
+// ---- H: Unown Report (layout in constants/side_quests.h) ----
+
+#define UR_STEPS_MASK 0x7
+#define UR_TOLD       (1 << 3)
+
+STATIC_ASSERT(UNOWN_REPORT_STEP_COUNT <= UR_STEPS_MASK, UnownReportStepsFit);
+STATIC_ASSERT(UNOWN_REPORT_STEP_COUNT * UNOWN_REPORT_STEP_LETTERS == NUM_UNOWN_FORMS, UnownReportStepsCoverAllLetters);
+
+static const struct {
+    u16 item;
+    u8 count;
+} sUnownReportPrizes[UNOWN_REPORT_STEP_COUNT] =
+{
+    { ITEM_BOTTLE_CAP,      1 },
+    { ITEM_BOTTLE_CAP,      1 },
+    { ITEM_BOTTLE_CAP,      1 },
+    { ITEM_GOLD_BOTTLE_CAP, 1 }, // and the Choice Scarf, in the script
+};
+
+u32 UnownReport_GetStepsGiven(void)
+{
+    return VarGet(VAR_SQ_UNOWN_REPORT) & UR_STEPS_MASK;
+}
+
+// The letters the next prize needs; the last step's once every prize is given.
+u32 UnownReport_GetGoal(void)
+{
+    u32 steps = UnownReport_GetStepsGiven();
+
+    if (steps >= UNOWN_REPORT_STEP_COUNT)
+        steps = UNOWN_REPORT_STEP_COUNT - 1;
+    return (steps + 1) * UNOWN_REPORT_STEP_LETTERS;
+}
+
+u32 UnownReport_GetState(void)
+{
+    u32 steps = UnownReport_GetStepsGiven();
+
+    if (!FlagGet(FLAG_BADGE01_GET))
+        return UNOWN_REPORT_STATE_NOT_READY;
+    if (!(VarGet(VAR_SQ_UNOWN_REPORT) & UR_TOLD))
+        return UNOWN_REPORT_STATE_NEW;
+    if (steps >= UNOWN_REPORT_STEP_COUNT)
+        return UNOWN_REPORT_STATE_DONE;
+    if (SideQuests_CountUnownLetters() < UnownReport_GetGoal())
+        return UNOWN_REPORT_STATE_ACTIVE;
+    return steps == UNOWN_REPORT_STEP_COUNT - 1 ? UNOWN_REPORT_STATE_FINAL : UNOWN_REPORT_STATE_REWARD;
+}
+
+// Specials for the scientist (data/maps/RuinsOfAlph_Lab_hns/scripts.inc).
+void UnownReport_GetScriptState(void)
+{
+    u32 steps = UnownReport_GetStepsGiven();
+
+    gSpecialVar_Result = UnownReport_GetState();
+    if (steps < UNOWN_REPORT_STEP_COUNT)
+    {
+        gSpecialVar_0x8004 = steps;
+        gSpecialVar_0x8005 = sUnownReportPrizes[steps].item;
+        gSpecialVar_0x8006 = sUnownReportPrizes[steps].count;
+    }
+    ConvertIntToDecimalStringN(gStringVar1, SideQuests_CountUnownLetters(), STR_CONV_MODE_LEFT_ALIGN, 2);
+}
+
+void UnownReport_MarkTold(void)
+{
+    VarSet(VAR_SQ_UNOWN_REPORT, VarGet(VAR_SQ_UNOWN_REPORT) | UR_TOLD);
+}
+
+// VAR_0x8004: the step just handed over (a check, as in KurtBalls_MarkStepGiven).
+void UnownReport_MarkStepGiven(void)
+{
+    u32 steps = UnownReport_GetStepsGiven();
+
+    if (gSpecialVar_0x8004 == steps && steps < UNOWN_REPORT_STEP_COUNT)
+        VarSet(VAR_SQ_UNOWN_REPORT, (VarGet(VAR_SQ_UNOWN_REPORT) & ~UR_STEPS_MASK) | (steps + 1));
+}
+
 void SideQuests_OnCatch(const struct SideQuestCatch *caught)
 {
     RecordUnownLetter(caught->species, caught->personality);
     ThrowMaster_OnCatch(caught);
+    KurtBalls_OnCatch(caught);
 }

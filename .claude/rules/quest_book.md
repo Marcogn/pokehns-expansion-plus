@@ -13,7 +13,7 @@ paths:
 
 # Quest book (piano in `docs/plans/quest-log.md`)
 
-Le 13 missioni secondarie hanno il loro piano: `docs/plans/side-quests.md`.
+Missioni secondarie: `docs/plans/side-quests.md`.
 
 ## Missioni secondarie: fondamenta (`src/side_quests.c`)
 
@@ -34,68 +34,63 @@ Le 13 missioni secondarie hanno il loro piano: `docs/plans/side-quests.md`.
 
 ### A, Maestro del lancio (fase 2)
 
-- Camper sul Percorso 36 a (52,17), `Route36_EventScript_ThrowMaster`;
-  tutto in `VAR_SQ_THROW_MASTER` (layout in `constants/side_quests.h`).
-  Libro `QUEST_SOURCE_FUNC`, nessuno slot proprio.
-- Conta **solo da accettata e fino all'amuleto** (`ThrowMaster_OnCatch`).
-  "Non notato" (D2): lancio con `unnoticed`; a OVERWORLD CATCH **spenta** una
-  lotta al primo turno con Poké/Great/Ultra, mai il TcloneR. "Da 5 caselle":
-  `distance` è il Pokémon **colpito**. "In acqua" vale anche dal Surf (gli
-  OWE d'acqua nascono solo in Surf, `ShouldSpawnWaterOWE`).
-- Premi: `sThrowMasterTasks` e le sottomissioni in `src/data/quests.h`
-  **allineate a mano**. `giveitem` passa dal randomizer (le Ball cambiano,
-  l'amuleto no). Amuleto già in borsa: lo script lo salta e chiude.
-- **Critica** (D3): `CriticalCapture` è pubblica, la chiama anche `RollShakes`;
-  tira solo con `ITEM_CATCHING_CHARM`. `CAPTURE_GUARANTEED` (Master, **EASY
-  CATCH**) esce prima. Fasce sulle catture contro il totale 482 di HnS.
+- Camper Percorso 36 (52,17); tutto in `VAR_SQ_THROW_MASTER` (layout in
+  `constants/side_quests.h`); libro `QUEST_SOURCE_FUNC`. Conta **da accettata
+  all'amuleto**. "Non notato" (D2): lancio con `unnoticed`; a OVERWORLD CATCH
+  **spenta** lotta al primo turno con Poké/Great/Ultra, mai il TcloneR. "Da 5
+  caselle": `distance` del Pokémon **colpito**; "in acqua" vale anche dal Surf.
+- `sThrowMasterTasks` e `quests.h` **allineate a mano**; `giveitem` passa dal
+  randomizer (l'amuleto no). Amuleto già in borsa: lo script chiude.
+- **Critica** (D3): `CriticalCapture` pubblica (la chiama `RollShakes`), tira
+  solo con `ITEM_CATCHING_CHARM`; Master/**EASY CATCH** escono prima.
 
-### B, C, J (fase 3; testi e prove nel piano §5.3)
+### B, C, J (fase 3; piano §5.3)
 
-- **B**: studentessa fuori dalla palestra (7,33); `VAR_SQ_NINJA` = conto
-  (bit 0-2), accettata (3), premio dato (4).
-  `SideQuests_OnWildBattleStart` sta in `StartWildBattleWithOWE` prima dei
-  rami. **"Non notato" si legge a inizio dello script di contatto**
-  (`SideQuests_NoteWildContact`): poi ogni OWE è allertato. Non contano
-  l'OWE che urta il giocatore (`TryTrigger...` dice chi si è mosso) né il
-  Pokémon mandato contro un selvatico.
-- **C**: vecchia del 1F della Villa di Azzurropoli (vecchio testo prima di
-  Red's Path completo). `FLAG_SQ_EEVEE_*` (0x498-9). Amicizia 200: **un
-  livello non basta per Espeon** (soglia 220).
-- **J**: cintura nera fuori dal Dojo (47,13), flag `FLAG_SQ_HYPER_*`
-  (0x49A-C). **PLAYER IVs ≠ 0 riletto a ogni dialogo** (rifiuta; se non
-  finita, `??????`). Servizio solo Lv 100: prima volta gratis su tutte
-  (`Hyper_TrainAll`), poi Tappo = una, Tappo d'Oro = tutte; **non vende
-  tappi** (utente). Nessun tappo preso se niente è allenabile
-  (`Hyper_CanTrainAny`). `MULTI_STATS_HNS` è **nell'ordine di `STAT_*`**:
-  `hypertrain` vuole un letterale (sei `HyperStatCase`).
+- **B**: studentessa (7,33); `VAR_SQ_NINJA` conto 0-2, accettata 3, premio 4.
+  `SideQuests_OnWildBattleStart` in `StartWildBattleWithOWE`. **"Non notato" si
+  legge a inizio contatto** (`SideQuests_NoteWildContact`). Non contano l'OWE che
+  urta il giocatore né il Pokémon mandato.
+- **C**: vecchia della Villa 1F (vecchio testo prima di Red's Path completo);
+  `FLAG_SQ_EEVEE_*`. Amicizia 200: **un livello non basta per Espeon** (220).
+- **J**: cintura nera (47,13), `FLAG_SQ_HYPER_*`. **PLAYER IVs ≠ 0 riletto a ogni
+  dialogo** (rifiuta; libro `??????`). Solo Lv 100: prima volta gratis
+  (`Hyper_TrainAll`), poi Tappo = una stat, Tappo d'Oro = tutte; non vende tappi.
+  `MULTI_STATS_HNS` è nell'ordine di `STAT_*`; `hypertrain` vuole un letterale.
 
-### D, Gli starter di Oak (fase 4)
+### D, Starter di Oak (fase 4)
 
-- Oak (`PalletTown_Lab_EventScript_Oak`, **gruppo 11 num 4**: in
-  `map_groups.h` `MAP_x = num | group << 8`), a **`call`** all'inizio, così
-  il discorso di prima continua anche dopo un no. `VAR_SQ_OAK_STARTERS`: bit
-  0-2 starter dato, 3-5 storia raccontata (la prima mostra il libro).
-- Soglie 3/5/7 = conteggio di `RedsPath_IsChallengeWon` (`Oak_GetChallengesWon`).
-  Libro: attesa (`{STR_VAR_1}` sfide mancanti), poi `REWARD` con lo starter.
-- **`special Oak_GiveStarter` va DOPO i `msgbox`**: `msgbox` lascia un suo
-  valore in `VAR_RESULT` e `Common_EventScript_GiftMon` lo legge. OT "OAK",
-  ID 15196 (`OTID_STRUCT_PRESET`), Ball Poké; squadra piena = PC (come C);
-  PC pieno = `MON_CANT_GIVE`, ramo `OakStarterNoRoom`.
+- `PalletTown_Lab_EventScript_Oak` (**gruppo 11 num 4**), a **`call`** in testa.
+  `VAR_SQ_OAK_STARTERS`: bit 0-2 starter dato, 3-5 storia raccontata (la prima
+  mostra il libro). Soglie 3/5/7 = `Oak_GetChallengesWon`.
+- **`special Oak_GiveStarter` DOPO i `msgbox`** (`msgbox` riscrive `VAR_RESULT`).
+  OT "OAK", ID 15196; squadra piena = PC; PC pieno = ramo `OakStarterNoRoom`.
 
 ### F, G e il venditore di Tappi (fase 5)
 
-- **F**: `call` in testa a `NewBarkTown_Lab_EventScript_Elm`, **prima** dei
-  rami di storia (gli stati 8-9 durano ore e chiudono lo script); aperta da `FLAG_SYS_POKEDEX_GET` e
-  `VAR_NEWBARKTOWN_LABSTATE` ≥ 6. `VAR_SQ_JOHTO_DEX` = step dati (0-6),
-  `sJohtoDexSteps` e `sJohtoDexBookSteps` **allineate a mano** (STATIC_ASSERT
-  sul numero). Conto = `GetJohtoPokedexCount` (282, Celebi compreso).
-- **G**: aiutante nuovo (`LOCALID_TYPE_AIDE`, 10,6), aperta da `FLAG_SYS_POKEDEX_GET`. 18 tipi in
-  `sTypeCollectorTypes`, stesso ordine delle sottomissioni in `quests.h`. Premio
-  dato: bit 0-15 della var, poi `FLAG_SQ_TYPES_PRIZE_16/17`. Con
-  `P_SEPARATE_REGIONAL_FORMS` una forma regionale ha la sua voce nel Pokédex e
-  conta per i suoi tipi. I conteggi (un giro del Pokédex) sono in cache per frame.
-- **Tappi**: montanaro a Via Vittoria 1F (29,4), `pokemart`. I Tappi dati
-  con `giveitem` passano dal randomizer, quelli comprati no.
+- **F**: `call` in testa a `NewBarkTown_Lab_EventScript_Elm`, **prima** dei rami
+  di storia; aperta da `FLAG_SYS_POKEDEX_GET` e `VAR_NEWBARKTOWN_LABSTATE` ≥ 6.
+  `sJohtoDexSteps` e `sJohtoDexBookSteps` **allineate a mano**.
+- **G**: aiutante (`LOCALID_TYPE_AIDE`, 10,6); 18 tipi in `sTypeCollectorTypes`
+  (ordine = `quests.h`); premio dato: bit 0-15, poi `FLAG_SQ_TYPES_PRIZE_16/17`.
+  Le forme regionali hanno la loro voce di Pokédex. Conteggi in cache per frame.
+- **Tappi**: montanaro a Via Vittoria 1F (29,4), `pokemart`; i Tappi dati con
+  `giveitem` passano dal randomizer, quelli comprati no.
+
+### E, Ball di Kurt e H, Rapporto Unown (fase 6)
+
+- **E**: `call` in testa a `AzaleaTown_KurtsHouse_EventScript_Kurt`, prima dei
+  rami 8-9; aperta da `VAR_AZALEA_TOWN_STATE` ≥ 3. `VAR_SQ_KURT_BALLS`: bit 0-6
+  Ball usate **dall'accettazione** (`KurtBalls_OnCatch`), 7 accettata, 8-10
+  premi dati. Il premio N scatta a N Ball (non a una Ball precisa);
+  `sKurtBallPrizes`, `sKurtBalls` e `quests.h` allineate a mano. La Poké Ball
+  non conta. Lista mancanti: `KurtBalls_BufferMissing` mette `\n`/`\p` da sé.
+- **H**: `Scientist1` del laboratorio (`switch` in testa; senza medaglia
+  `FLAG_BADGE01_GET` dice il vecchio testo). `VAR_SQ_UNOWN_REPORT`: bit 0-2
+  premi dati, 3 raccontata. Conto = `SideQuests_CountUnownLetters` (retroattivo).
+  Passo finale: Tappo d'Oro + Choice Scarf, spazio per entrambi con
+  `checkitemspace` **prima** (borsa piena dopo il primo = premio doppio).
+- `giveitem` sovrascrive `gStringVar1` e 0x8006/0x8007: richiamare lo special
+  prima del testo successivo.
 
 `src/quest_book.c` (port di `complex_quests`, PSF) legge lo stato da
 `quest_log.c`. Ricetta: skill `add-quest`.
@@ -137,8 +132,7 @@ Le 13 missioni secondarie hanno il loro piano: `docs/plans/side-quests.md`.
   `menu_dark.pal` ridefinisce 1-12. Senza immagine 1 e 6 vanno al colore 10.
 - **Testo scuro**: pal 15 è `sDarkTextPalette`; il testo chiaro sta sulla entry
   10, **non** sulla 2 (glifi A e R). Intestazione e lista: `GetHeaderColors()`.
-- La palette 15 si carica da `gStandardMenuPalette` (PSF ereditava quella del
-  campo). Righe limitate a un buffer da 48 byte con `StringAppendN`.
+- Palette 15 da `gStandardMenuPalette`. Righe: buffer da 48 byte, `StringAppendN`.
 
 ## GDB e mGBA
 

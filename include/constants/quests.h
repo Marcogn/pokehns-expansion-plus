@@ -28,13 +28,15 @@
 #define QUEST_OAK_STARTERS 8 // side quest D
 #define QUEST_JOHTO_DEX       9  // side quest F
 #define QUEST_TYPE_COLLECTOR 10 // side quest G
+#define QUEST_KURT_BALLS     11 // side quest E
+#define QUEST_UNOWN_REPORT   12 // side quest H
 
 #if QUEST_BOOK_TEST_QUESTS
-#define QUEST_TEST_STEPS  11
-#define QUEST_TEST_BADGES 12
-#define QUEST_COUNT       13
+#define QUEST_TEST_STEPS  13
+#define QUEST_TEST_BADGES 14
+#define QUEST_COUNT       15
 #else
-#define QUEST_COUNT       11
+#define QUEST_COUNT       13
 #endif
 
 // Quests that keep their state in the quest book because the game has it

@@ -1,6 +1,6 @@
 # Piano: missioni secondarie (13 missioni del quest book)
 
-**Stato (29/11): fasi 1-5 fatte; prossima: fase 6 (Sonnet 5.5).**
+**Stato (29/11): fasi 1-6 fatte; prossima: fase 7 (Sonnet 5.5).**
 
 Missioni scelte dall'utente il 27/11 da una proposta di 15 (numeri della
 proposta tra parentesi, tenuti per riferimento). Il "giardino di Bill"
@@ -153,7 +153,7 @@ fallisce prima della condizione.
 | 7 | **I pensione, K rivincite, M Safari** | **Sonnet 5.5** | build verde; I conta dall'accettazione; K: verificato che la rivincita alza il flag della colonna giusta, 10 vittorie; M: una specie per area, Safari Ball |
 | 8 | **L Censimento DexNav** (D9) | **Sonnet 5.5** | build verde; lista delle specie per percorso generata dai dati degli incontri (non scritta a mano) e confrontata con il DexNav in emulatore su 3 percorsi; step che avanza solo a percorso completo |
 | 9 | **Documentazione**: CHANGELOG, `quest_book.md` (missioni e id), `README`, `SOULGOLD_PORT_REPORT.md` se serve, CLAUDE.md §7 solo se nasce una regola nuova | **Haiku 5.5** | ogni affermazione della regola controllata sul codice; `/doc-sync` pulito |
-| 10 | **Revisione finale**: `/code-review` medio sul diff delle fasi 1-9, punti aperti provati in emulatore, ROM consegnata | **Opus 5.5** | build e CI verdi, ROM sotto il 98%; tutte le 13 missioni aperte nel quest book in tutti e due i temi. **Serve il `.srm`** |
+| 10 | **Revisione finale**: `/code-review` medio sul diff delle fasi 1-9, punti aperti provati in emulatore, ROM consegnata, **punti esclamativi sugli NPC (§5.7)** | **Opus 5.5** | build e CI verdi, ROM sotto il 98%; tutte le 13 missioni aperte nel quest book in tutti e due i temi. **Serve il `.srm`** |
 
 ### 5.1 Fase 1, com'è stata fatta (28/11)
 
@@ -497,6 +497,68 @@ fallisce prima della condizione.
 - I dialoghi: l'utente scrive solo le battute e lascia alla sessione gli
   step del libro e le righe di contorno ("non ancora", "dopo"): chiederle
   comunque nell'elenco.
+
+### 5.6 Fase 6, com'è stata fatta (29/11)
+
+- **Decisioni dell'utente (29/11)**: E si apre dopo il pozzo Slowpoke
+  (`VAR_AZALEA_TOWN_STATE` ≥ 3), conta dall'accettazione; premi: 1 Ball Tappo,
+  2 Quick x5, 3 Tappo (dalla mia proposta, "anche questi"), 4 Tappo, 5 Premier
+  x5, 6 Tappo, 7 Dream x5. H: scienziato esistente (`Scientist1`), si apre
+  con la medaglia di Violapoli, un Tappo a ogni step e un Tappo d'Oro alla fine.
+  Testi di Kurt e dello scienziato dell'utente (tradotti qui); righe mie: "non
+  ancora" di H, step del libro, descrizioni delle Ball.
+- **Scelte mie, da approvare**: la 3ª Ball dà un Tappo (lettura di "anche
+  questi"); a 28 forme H dà **Tappo d'Oro + Choice Scarf** (il Choice Scarf
+  è il premio del piano §1, l'utente ha nominato solo il Tappo d'Oro); Kurt
+  dice la battuta "dopo" a ogni visita finita, e il promemoria solo dopo la
+  prima Ball; lo scienziato dice la sua battuta "dopo" al posto del vecchio
+  testo; E con sottomissioni FUNC (nessuno slot proprio, come A).
+- Codice e trappole: `quest_book.md`. Nuovi: `KurtBalls_*`, `UnownReport_*`
+  in `side_quests.c`, `QUEST_KURT_BALLS` 11, `QUEST_UNOWN_REPORT` 12 (13
+  missioni su 48), nessun flag nuovo (tutto in `VAR_SQ_KURT_BALLS` e
+  `VAR_SQ_UNOWN_REPORT`), nessuna migrazione.
+- **Verificato** (mGBA, ROM di prova usa-e-getta senza `.srm` che parte nella
+  casa di Kurt o nel laboratorio; L cattura la Ball successiva, Select+L una
+  Poké Ball, R una lettera Unown, Select+R sette; sorgenti ripristinati):
+  **E**: intro, sì, lista a due righe per pagina (7 Ball), Poké Ball non
+  conta, Love Ball → Tappo, le altre sei → Quick x5, Tappo, Tappo, Premier
+  x5, Tappo, testo finale e Dream x5, poi il negozio di Kurt; dopo, la
+  battuta "dopo"; libro: completata, "Kurt's Balls" 7/7 Done. **H**: intro,
+  sì, "non ancora" con 0 forme; a 7 → "7 forms" e un Tappo; a 28 (da 7)
+  → due Tappi, testo finale, Tappo d'Oro e Choice Scarf, poi la battuta
+  "dopo". **Senza medaglia** lo scienziato dice il vecchio testo.
+- **Non provato**: libro di E attivo con un po' di Ball (solo completato) e
+  di H; borsa piena (E e H); la cattura con la Ball giusta in lotta e nel
+  lancio (provata con la chiamata diretta a `SideQuests_OnCatch`, che è
+  l'aggancio di entrambe); Kurt prima del pozzo; tema scuro del libro.
+- ROM: 95,20% (95,19% a fine fase 5).
+
+**Handoff per la fase 7 (Sonnet 5.5)**
+
+- Tappi: E e H li danno; mancano K, L, M (D10: almeno uno ciascuno).
+  **Exp Charm** senza fonte: L (Eviolite) e M non lo dànno; dirlo all'utente.
+- Prove senza `.srm`: `/tmp` non si conserva. Ricetta: in `main_menu.c`
+  `StartNewGameSceneHns()` → `SetMainCallback2(CB2_NewGame)`; in
+  `CB2_NewGame` dopo `NewGameInitData` un setup (`OneTypeChallenge = 31`,
+  flag, `SetWarpDestination(gruppo, mappa, WARP_ID_NONE, x, y)` +
+  `WarpIntoMap()`, gruppo di `MAP_X` = parte alta, mappa = parte bassa);
+  in `OverworldBasic` i tasti L/R/Select. `git checkout` dei due file a fine
+  prova. Gli NPC del laboratorio **vagano**: avvicinarsi con uno screenshot
+  prima di A. Con il nome giocatore vuoto i testi mostrano glifi spazzatura.
+- Toolchain: in un container nuovo `apt-get update` e i pacchetti di
+  `emulator.md`; il `make hns` con `| head` si interrompe (SIGPIPE): lasciare
+  correre e filtrare dopo.
+
+### 5.7 Aggiunta dell'utente (29/11): punti esclamativi sugli NPC
+
+Da fare nell'**ultima fase**, a missioni implementate. Ogni NPC che fa partire
+una missione ha un **punto esclamativo rosso fisso** sopra la testa, che sparisce
+quando la missione è accettata; a missione completata (premio da ritirare) ne
+resta uno **blu fisso**, che sparisce a missione chiusa del tutto. Per ogni NPC
+che avvia una missione di questo piano (Camper, studentessa, vecchia della
+Villa, cintura nera, Oak, Elm, aiutante, Kurt, scienziato, ecc.). Da decidere
+in fase: sprite nuovo o riuso del `Common_Movement_ExclamationMark`, dove si
+disegna sopra un OWE, e il costo in VRAM (10 tile libere nel Safari).
 
 ## 6. Scartato, e perché
 

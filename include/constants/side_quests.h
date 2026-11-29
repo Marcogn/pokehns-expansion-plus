@@ -127,4 +127,43 @@
 #define TYPE_COLLECTOR_STATE_DONE   4
 #define TYPE_COLLECTOR_STATE_NO_DEX 5 // no Pokédex yet: the research waits for it (user, 29/11)
 
+// ---- E: Kurt's Balls (Kurt, Azalea Town) ----
+//
+// VAR_SQ_KURT_BALLS, from bit 0:
+//   0-6  one bit per Kurt Ball caught with since the yes (sKurtBalls order)
+//   7    accepted: the catches run from here
+//   8-10 prizes handed over (0-7): the N-th prize is due at N Balls caught
+// Opens once the Slowpoke Well is done (Kurt is back home, VAR_AZALEA_TOWN_STATE >= 3).
+#define KURT_BALL_COUNT        7
+#define KURT_AZALEA_STATE_OPEN 3
+
+// Kurt_GetScriptState (VAR_RESULT); for a prize VAR_0x8004 = step, VAR_0x8005 =
+// item, VAR_0x8006 = how many.
+#define KURT_BALLS_STATE_NOT_READY 0 // the well is not done
+#define KURT_BALLS_STATE_NEW       1
+#define KURT_BALLS_STATE_ACTIVE    2 // no prize due
+#define KURT_BALLS_STATE_REWARD    3 // a prize before the last is due
+#define KURT_BALLS_STATE_FINAL     4 // all seven Balls: the Dream Balls
+#define KURT_BALLS_STATE_DONE      5
+
+// ---- H: Unown Report (scientist, Ruins of Alph lab) ----
+//
+// VAR_SQ_UNOWN_REPORT, from bit 0:
+//   0-2 steps handed over (0-4): the N-th prize is due at 7 x N letters caught
+//   3   told: the scientist has explained the survey (the quest shows in the book)
+// The letters are the mask of SideQuests_CountUnownLetters, which only grows,
+// so the count is retroactive. Opens with the Zephyr Badge (Violet City, user 29/11).
+#define UNOWN_REPORT_STEP_COUNT   4
+#define UNOWN_REPORT_STEP_LETTERS 7
+
+// UnownReport_GetScriptState (VAR_RESULT); for a prize VAR_0x8004 = step,
+// VAR_0x8005 = item, VAR_0x8006 = how many; gStringVar1 = letters caught (giveitem
+// overwrites 0x8006 and 0x8007, so the Choice Scarf is a literal in the script).
+#define UNOWN_REPORT_STATE_NOT_READY 0 // no Zephyr Badge yet
+#define UNOWN_REPORT_STATE_NEW       1
+#define UNOWN_REPORT_STATE_ACTIVE    2
+#define UNOWN_REPORT_STATE_REWARD    3
+#define UNOWN_REPORT_STATE_FINAL     4 // 28 letters: Gold Bottle Cap and Choice Scarf
+#define UNOWN_REPORT_STATE_DONE      5
+
 #endif // GUARD_CONSTANTS_SIDE_QUESTS_H
