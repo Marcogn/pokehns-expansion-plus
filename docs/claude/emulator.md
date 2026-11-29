@@ -286,3 +286,26 @@ Fatti da una nuova partita con il debug, senza `.srm`: nove PNG a 2x (`convert
   CLOSE BAG.
 - Gli OWE in acqua nascono **solo in Surf**: lo stagno del Percorso 35 si
   raggiunge dal warp 0 (cancello di Fiordoropoli), riva est a (25,31).
+
+## Trucchi su Select e lanci di prova (side-quests fase 6, 29/11)
+
+- **Select da solo in campo apre lo script "An item in the BAG can be
+  registered"**: blocca i controlli e il suo `releaseall` **scongela tutti gli
+  oggetti**. Un trucco su "Select + tasto" va premuto con i due tasti nello
+  stesso `keydown`, e un OWE congelato va ricongelato a ogni frame finché non
+  si lancia.
+- **Il lancio vuole `FLAG_SYS_POKEMON_GET`** (`OverworldCatch_TryThrow`):
+  `ScriptGiveMon` non lo alza. La Ball lanciata è `gLastThrownBall` se è in
+  borsa; in lotta R lancia la stessa (`gBallToDisplay`).
+- Un OWE da piazzare davanti al giocatore: farlo **qualche decina di frame
+  dopo** il tasto (il giocatore si sta ancora girando o fa un passo), con
+  `MoveObjectEventToMapCoords` (sposta anche lo sprite).
+- Lotta selvatica di prova: `CreateScriptedWildMon` + `BattleSetup_StartScriptedWildBattle`.
+  Un Unown in lotta ha lo sprite della A qualunque sia la lettera (la lettera
+  sta nella personality).
+- Una `static` inizializzata a un valore diverso da zero in `overworld.c` va
+  in `.data`, che il linker scarta: errore di link. Usare 0 come "nessuno".
+- Gli NPC del laboratorio delle Rovine vagano: nella ROM di prova
+  `FreezeObjectEvent` su tutti a ogni frame (a controlli liberi).
+- Un salvataggio in gioco seguito subito da `pkill mgba` può non arrivare sul
+  `.sav`: aspettare qualche secondo dopo "SAVING..." e controllare l'ora del file.

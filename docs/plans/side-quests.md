@@ -527,10 +527,25 @@ fallisce prima della condizione.
   sì, "non ancora" con 0 forme; a 7 → "7 forms" e un Tappo; a 28 (da 7)
   → due Tappi, testo finale, Tappo d'Oro e Choice Scarf, poi la battuta
   "dopo". **Senza medaglia** lo scienziato dice il vecchio testo.
-- **Non provato**: libro di E attivo con un po' di Ball (solo completato) e
-  di H; borsa piena (E e H); la cattura con la Ball giusta in lotta e nel
-  lancio (provata con la chiamata diretta a `SideQuests_OnCatch`, che è
-  l'aggancio di entrambe); Kurt prima del pozzo; tema scuro del libro.
+- **Prove aggiunte (29/11, su richiesta dell'utente)**, con una seconda ROM
+  di prova (tema scuro, EASY CATCH, Typhlosion in squadra, trucchi su
+  Select + tasto) e un salvataggio fra una build e l'altra:
+  - **Kurt prima del pozzo** (stato 2, Kurt visibile a forza): solo il suo
+    discorso, nessuna proposta;
+  - **catture vere**: Love Ball lanciata in una lotta selvatica (Pidgey) e
+    **Moon Ball lanciata nel campo** (Percorso 30, Caterpie) contano; libro
+    2/7 con Love e Moon;
+  - **libro attivo e "premio in attesa"**, tema scuro: E "1/7 so far" con la
+    foto di Kurt, premio con la foto del Tappo, sottomissioni 1/7; H "8/14";
+  - **borsa piena** (tasche Strumenti e Ball piene): Kurt dice "The BAG is
+    full", niente premio; svuotata, il Tappo arriva una volta. H al passo
+    finale con la borsa piena: testo finale, "BAG is full", niente dato,
+    si ripresenta; svuotata, Tappo d'Oro e Choice Scarf, poi la battuta "dopo";
+  - **H con lotte vere**: accettata con 7 lettere già prese (Tappo subito);
+    Unown lettera A già presa → resta 7; Unown a lettera casuale → 8 (un
+    primo casuale era rimasto a 7: lettera già presa, o cattura non vista).
+  Sorgenti ripristinati, ROM ricompilata **identica** (SHA-1) a quella
+  consegnata.
 - ROM: 95,20% (95,19% a fine fase 5).
 
 **Handoff per la fase 7 (Sonnet 5.5)**
