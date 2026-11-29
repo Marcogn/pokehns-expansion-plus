@@ -444,7 +444,7 @@ in `.claude/rules/quest_book.md`. Non serve per implementare.
   pensione, apribile appena si entra, step 1/3/5/7 = Tappo e 10 = Ovalcromamuleto;
   M con NPC nuovo nell'ingresso del Safari, dopo la medaglia di Fucsiapoli, specie
   Beldum/Castform/Bagon/Absol (spiaggia/boscaglia/caverna/montagna), un Tappo
-  d'Oro; Exp Charm resta fuori; **K spostata dopo la finale** e ricostruita (piano §5.8).
+  d'Oro; Exp Charm resta fuori; **K ricostruita** (piano §5.8; prima messa dopo la finale, poi anticipata alle fasi 9-10 dopo la review di #94).
 - **Deviazioni dal piano**: I conta le uova da sé (4 bit in
   `VAR_SQ_EGG_SURVEY`) invece di salvare una base di `GAME_STAT_HATCHED_EGGS`;
   `VAR_SQ_REMATCHES` (di K, che non usa più le rivincite) è diventata

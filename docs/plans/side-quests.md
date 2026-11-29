@@ -1,6 +1,6 @@
 # Piano: missioni secondarie (13 missioni del quest book)
 
-**Stato (29/11): fasi 1-7 fatte; prossima: fase 8, L (Sonnet 5.5). K (fantallenatori) è nelle fasi 11-12, dopo la finale (§5.8).**
+**Stato (29/11): fasi 1-7 fatte; prossima: fase 8, L (Sonnet 5.5). K (fantallenatori) è nelle fasi 9-10, prima di documentazione e revisione finale (§5.8; utente 29/11).**
 
 Missioni scelte dall'utente il 27/11 da una proposta di 15 (numeri della
 proposta tra parentesi, tenuti per riferimento). Il "giardino di Bill"
@@ -24,7 +24,7 @@ Prima di toccare il codice leggere `.claude/rules/quest_book.md`, la ricetta
 | H | **Rapporto Unown** (9) | laboratorio delle Rovine d'Alfa | a step: 7/14/21/28 forme diverse catturate | **Choice Scarf** |
 | I | **La pensione** (11) | pensione, Percorso 34 | 10 uova schiuse | **Ovalcromamuleto** (`ITEM_OVAL_CHARM`) |
 | J | **Allenamento Hyper** (12) | NPC nuovo (luogo da scegliere in fase) | portargli un Pokémon al Lv 100; **solo con PLAYER IVs normali** | **Tappo d'Oro**; poi l'NPC fa l'Hyper Training e vende Tappi |
-| K | ~~Rivincite al telefono~~ → **Fantallenatori** (29/11, §5.8, fasi 11-12) | un fantallenatore per percorso con allenatori | battere tutti gli allenatori del percorso | un oggetto competitivo per percorso |
+| K | ~~Rivincite al telefono~~ → **Fantallenatori** (29/11, §5.8, fasi 9-10) | un fantallenatore per percorso con allenatori | battere tutti gli allenatori del percorso | un oggetto competitivo per percorso |
 | L | **Censimento DexNav** (14) | aiutante di Oak | 18 step, uno per percorso di Johto (29-46): catturare tutte le specie della mappa | Exp Candy per percorso, alla fine **Eviolite** |
 | M | **Il custode del Safari** (15) | Zona Safari, Fucsiapoli | una specie per area: Beldum, Castform, Bagon, Absol (fase 7) | **Tappo d'Oro** (29/11; l'Assault Vest passa ai premi di K) |
 
@@ -98,10 +98,10 @@ fallisce prima della condizione.
 | 6 | **E Le Ball di Kurt, H Rapporto Unown** | **Sonnet 5.5** | build verde; E: Ball giusta contata in lotta e nel lancio, Ball ghicocca comprata non basta senza cattura; H: due Unown della stessa lettera contano uno; step 7/14/21/28 |
 | 7 | **I pensione, M Safari** (K spostata: §5.8) | **Sonnet 5.5** | build verde; I conta dall'accettazione, step 1/3/5/7 = Tappo e 10 = Ovalcromamuleto; M: una specie per area, Absol nella boscaglia non conta, Tappo d'Oro una volta |
 | 8 | **L Censimento DexNav** (D9) | **Sonnet 5.5** | build verde; lista delle specie per percorso generata dai dati degli incontri (non scritta a mano) e confrontata con il DexNav in emulatore su 3 percorsi; step che avanza solo a percorso completo |
-| 9 | **Documentazione**: CHANGELOG, `quest_book.md` (missioni e id), `README`, `SOULGOLD_PORT_REPORT.md` se serve, CLAUDE.md §7 solo se nasce una regola nuova | **Haiku 5.5** | ogni affermazione della regola controllata sul codice; `/doc-sync` pulito |
-| 10 | **Revisione finale**: `/code-review` medio sul diff delle fasi 1-9, punti aperti provati in emulatore, ROM consegnata, **punti esclamativi sugli NPC (§5.7)** | **Opus 5.5** | build e CI verdi, ROM sotto il 98%; tutte le 13 missioni aperte nel quest book in tutti e due i temi. **Serve il `.srm`** |
-| 11 | **K Fantallenatori, motore e 3 percorsi pilota** (§5.8) | **Opus 5.5** | §5.8; **serve il `.srm`** (migrazione dei flag) |
-| 12 | **K Fantallenatori, gli altri 35 percorsi e i premi** (§5.8) | **Sonnet 5.5** | §5.8 |
+| 9 | **K Fantallenatori, motore e 3 percorsi pilota** (§5.8) | **Opus 5.5** | §5.8; **serve il `.srm`** (migrazione dei flag) |
+| 10 | **K Fantallenatori, gli altri 35 percorsi e i premi** (§5.8) | **Sonnet 5.5** | §5.8 |
+| 11 | **Documentazione**: CHANGELOG, `quest_book.md` (missioni e id), `README`, `SOULGOLD_PORT_REPORT.md` se serve, CLAUDE.md §7 solo se nasce una regola nuova | **Haiku 5.5** | ogni affermazione della regola controllata sul codice; `/doc-sync` pulito |
+| 12 | **Revisione finale**: `/code-review` medio sul diff delle fasi 1-11, punti aperti provati in emulatore, ROM consegnata, **punti esclamativi sugli NPC (§5.7)** | **Opus 5.5** | build e CI verdi, ROM sotto il 98%; tutte le 13 missioni (K compresa) aperte nel quest book in tutti e due i temi. **Serve il `.srm`** |
 
 ### 5.1-5.6 Fasi fatte (riassunto; diario in `docs/claude/side-quests-history.md`)
 
@@ -148,7 +148,7 @@ Villa, cintura nera, Oak, Elm, aiutante, Kurt, scienziato, ecc.). Da decidere
 in fase: sprite nuovo o riuso del `Common_Movement_ExclamationMark`, dove si
 disegna sopra un OWE, e il costo in VRAM (10 tile libere nel Safari).
 
-### 5.8 K ricostruita: fantallenatori (29/11, utente), fasi 11-12 dopo la finale
+### 5.8 K ricostruita: fantallenatori (29/11, utente), fasi 9-10
 
 **Solo a piano**: le rivincite al telefono restano **inutilizzate** (`VAR_SQ_REMATCHES`
 è passata a M). La missione si rifà da zero:
@@ -198,15 +198,12 @@ numero di mappe.
   non ottenibili: Choice Band, Assault Vest, Eviolite, Rocky Helmet, Weakness
   Policy, Heavy-Duty Boots; poi ripetizioni o altri oggetti competitivi).
 
-**Divisione proposta** (al posto della sola fase 11):
+**Divisione** (decisa dall'utente il 29/11: prima della documentazione e della revisione finale, che diventano 11 e 12):
 
 | # | Fase | Modello | Cancello |
 | --- | --- | --- | --- |
-| 11 | **K, motore**: generatore della tabella percorso → allenatori, 38 flag da 0x4A8 con passo di migrazione, special e script unico, voce del libro con 38 sottomissioni, fantallenatori su **3 percorsi pilota** (30, 32, 41) | **Opus 5.5** | build verde; il `.srm` dell'utente carica e i 38 flag leggono 0; sul 30: un allenatore non battuto → niente premio, tutti battuti → premio una volta; libro coerente. **Serve il `.srm`** |
-| 12 | **K, gli altri 35 percorsi** e i premi definitivi | **Sonnet 5.5** | build verde; ogni fantallenatore visto in emulatore (screenshot), nessun passaggio bloccato, VRAM ok sul 41; ROM sotto il 98% |
-
-Si possono anche anticipare prima della revisione finale (fase 10): decisione
-dell'utente.
+| 9 | **K, motore**: generatore della tabella percorso → allenatori, 38 flag da 0x4A8 con passo di migrazione, special e script unico, voce del libro con 38 sottomissioni, fantallenatori su **3 percorsi pilota** (30, 32, 41) | **Opus 5.5** | build verde; il `.srm` dell'utente carica e i 38 flag leggono 0; sul 30: un allenatore non battuto → niente premio, tutti battuti → premio una volta; libro coerente. **Serve il `.srm`** |
+| 10 | **K, gli altri 35 percorsi** e i premi definitivi | **Sonnet 5.5** | build verde; ogni fantallenatore visto in emulatore (screenshot), nessun passaggio bloccato, VRAM ok sul 41; ROM sotto il 98% |
 
 ## 6. Scartato, e perché
 
