@@ -736,7 +736,6 @@ gSpecials::
 	def_special Eevee_IsUmbreonChosen
 	def_special Eevee_Give
 	def_special Oak_GetScriptState
-	def_special Oak_IsStoryTold
 	def_special Oak_MarkStoryTold
 	def_special Oak_GiveStarter
 	def_special Hyper_GetScriptState

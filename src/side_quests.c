@@ -524,11 +524,6 @@ void Oak_GetScriptState(void)
     gSpecialVar_0x8005 = part < OAK_PART_COUNT && (VarGet(VAR_SQ_OAK_STARTERS) & OAK_TOLD_BIT(part));
 }
 
-void Oak_IsStoryTold(void)
-{
-    gSpecialVar_Result = (VarGet(VAR_SQ_OAK_STARTERS) & OAK_TOLD_BIT(Oak_GetPart())) != 0;
-}
-
 void Oak_MarkStoryTold(void)
 {
     u32 part = Oak_GetPart();
