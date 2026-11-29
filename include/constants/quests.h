@@ -30,13 +30,15 @@
 #define QUEST_TYPE_COLLECTOR 10 // side quest G
 #define QUEST_KURT_BALLS     11 // side quest E
 #define QUEST_UNOWN_REPORT   12 // side quest H
+#define QUEST_EGG_SURVEY     13 // side quest I
+#define QUEST_SAFARI         14 // side quest M
 
 #if QUEST_BOOK_TEST_QUESTS
-#define QUEST_TEST_STEPS  13
-#define QUEST_TEST_BADGES 14
-#define QUEST_COUNT       15
+#define QUEST_TEST_STEPS  15
+#define QUEST_TEST_BADGES 16
+#define QUEST_COUNT       17
 #else
-#define QUEST_COUNT       13
+#define QUEST_COUNT       15
 #endif
 
 // Quests that keep their state in the quest book because the game has it

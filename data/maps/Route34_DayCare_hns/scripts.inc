@@ -608,3 +608,110 @@ Route34_DayCare_Text_YoullBeLeftWithJustOne:
 	.string "me, you'll be left with just one.\p"
 	.string "You will be better off if you catch\n"
 	.string "some more, I dare say.$"
+
+@ ---- Side quest I: Egg Survey (docs/plans/side-quests.md) ----
+@ The Day Care couple's grandson. Open from the first visit. Prizes in
+@ sEggSurveyPrizes, state in VAR_SQ_EGG_SURVEY, read and written by the
+@ EggSurvey_* specials (src/side_quests.c). Texts by the user (plan D1,
+@ 29/11), translated by the session; the "declined" line is the user's. giveitem
+@ writes gStringVar1, so the special is asked again after it.
+Route34_DayCare_EventScript_Grandson::
+	lock
+	faceplayer
+	special EggSurvey_GetScriptState
+	switch VAR_RESULT
+	case EGG_SURVEY_STATE_NEW, Route34_DayCare_EventScript_EggSurveyIntro
+	case EGG_SURVEY_STATE_ACTIVE, Route34_DayCare_EventScript_EggSurveyNotYet
+	case EGG_SURVEY_STATE_REWARD, Route34_DayCare_EventScript_EggSurveyPrize
+	case EGG_SURVEY_STATE_FINAL, Route34_DayCare_EventScript_EggSurveyFinal
+	case EGG_SURVEY_STATE_DONE, Route34_DayCare_EventScript_EggSurveyAfter
+Route34_DayCare_EventScript_EggSurveyEnd::
+	release
+	end
+
+Route34_DayCare_EventScript_EggSurveyIntro::
+	msgbox Route34_DayCare_Text_EggSurveyIntro, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Route34_DayCare_EventScript_EggSurveyDeclined
+	special EggSurvey_Accept
+	msgbox Route34_DayCare_Text_EggSurveyAccepted, MSGBOX_DEFAULT
+	goto Route34_DayCare_EventScript_EggSurveyEnd
+
+Route34_DayCare_EventScript_EggSurveyDeclined::
+	msgbox Route34_DayCare_Text_EggSurveyDeclined, MSGBOX_DEFAULT
+	goto Route34_DayCare_EventScript_EggSurveyEnd
+
+Route34_DayCare_EventScript_EggSurveyNotYet::
+	msgbox Route34_DayCare_Text_EggSurveyNotYet, MSGBOX_DEFAULT
+	goto Route34_DayCare_EventScript_EggSurveyEnd
+
+Route34_DayCare_EventScript_EggSurveyPrize::
+	msgbox Route34_DayCare_Text_EggSurveyPrize, MSGBOX_DEFAULT
+	special EggSurvey_GetScriptState
+	giveitem VAR_0x8005, VAR_0x8006
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	special EggSurvey_MarkStepGiven
+	special EggSurvey_GetScriptState
+	goto_if_eq VAR_RESULT, EGG_SURVEY_STATE_REWARD, Route34_DayCare_EventScript_EggSurveyPrize
+	goto_if_eq VAR_RESULT, EGG_SURVEY_STATE_FINAL, Route34_DayCare_EventScript_EggSurveyFinal
+	goto Route34_DayCare_EventScript_EggSurveyEnd
+
+Route34_DayCare_EventScript_EggSurveyFinal::
+	msgbox Route34_DayCare_Text_EggSurveyFinal, MSGBOX_DEFAULT
+	special EggSurvey_GetScriptState
+	giveitem VAR_0x8005, VAR_0x8006
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	special EggSurvey_MarkStepGiven
+	goto Route34_DayCare_EventScript_EggSurveyEnd
+
+Route34_DayCare_EventScript_EggSurveyAfter::
+	msgbox Route34_DayCare_Text_EggSurveyAfter, MSGBOX_DEFAULT
+	goto Route34_DayCare_EventScript_EggSurveyEnd
+
+Route34_DayCare_Text_EggSurveyIntro:
+	.string "Hi, TRAINER! I'm the grandson of\n"
+	.string "the DAY CARE couple.\p"
+	.string "Want to join an initiative of the\n"
+	.string "POKéMON LEAGUE, run together with\l"
+	.string "PROF. ELM?\p"
+	.string "We're collecting data on how EGGS\n"
+	.string "hatch, and we need as much as we\l"
+	.string "can get from anyone who ends up\l"
+	.string "with EGGS!\p"
+	.string "An EGG can't stay an EGG forever!\n"
+	.string "It has to hatch!\p"
+	.string "We need the data of 10 hatched\n"
+	.string "EGGS. It gets logged in your\l"
+	.string "POKéDEX automatically, don't worry!\p"
+	.string "The reward is an OVAL CHARM.\n"
+	.string "Handy, huh?\p"
+	.string "So? Are you in?$"
+
+Route34_DayCare_Text_EggSurveyAccepted:
+	.string "Great! When you've hatched enough,\n"
+	.string "come back and show me your\l"
+	.string "POKéDEX!$"
+
+Route34_DayCare_Text_EggSurveyDeclined:
+	.string "Okay! Don't worry, I think the\n"
+	.string "research will go on for a long\l"
+	.string "time yet...$"
+
+Route34_DayCare_Text_EggSurveyNotYet:
+	.string "Let me see... Hmm, good!\p"
+	.string "{STR_VAR_1} more to go! Come on!\n"
+	.string "Hatch them all!$"
+
+Route34_DayCare_Text_EggSurveyPrize:
+	.string "Let me see... Hmm, good!\p"
+	.string "Here's a little reward for you!$"
+
+Route34_DayCare_Text_EggSurveyFinal:
+	.string "You say you're done? Let's see!\p"
+	.string "Yes! 10 EGGS hatched! Great!\n"
+	.string "This data is priceless!\p"
+	.string "Here's your reward! See you soon!$"
+
+Route34_DayCare_Text_EggSurveyAfter:
+	.string "PROF. ELM himself is studying the\n"
+	.string "data you collected!\p"
+	.string "Don't you feel important? I do!$"

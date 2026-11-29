@@ -1018,6 +1018,128 @@ static void BufferUnownReportText(void)
     ConvertIntToDecimalStringN(gStringVar3, UnownReport_GetGoal(), STR_CONV_MODE_LEFT_ALIGN, 2);
 }
 
+// ---- I: Egg Survey ----
+//
+// Open once the grandson has explained the survey (side_quests.c). One waiting
+// step ({STR_VAR_1} Eggs to go), then a reward step per prize.
+
+static const u8 sText_EggSurveyName[] = _("Egg Survey");
+static const u8 sText_EggSurveyWait[] = _("Eggs still to hatch: {STR_VAR_1}.\nShow the Day Care your data.");
+static const u8 sText_EggSurveyDone[] = _("The Egg data is with Prof. Elm.\nThe League thanks you!");
+static const u8 sText_DayCare[] = _("Day Care");
+
+#define EGG_SURVEY_BOOK_WAIT   0
+#define EGG_SURVEY_BOOK_REWARD 1 // + the prize, 0-4
+
+static const struct QuestStep sEggSurveySteps[] =
+{
+    [EGG_SURVEY_BOOK_WAIT]       = { sText_EggSurveyWait, sText_DayCare, OBJ_EVENT_GFX_YOUNGSTER_HNS, QUEST_SPRITE_OBJECT },
+    [EGG_SURVEY_BOOK_REWARD + 0] = { NULL, sText_DayCare, ITEM_BOTTLE_CAP, QUEST_SPRITE_ITEM },
+    [EGG_SURVEY_BOOK_REWARD + 1] = { NULL, sText_DayCare, ITEM_BOTTLE_CAP, QUEST_SPRITE_ITEM },
+    [EGG_SURVEY_BOOK_REWARD + 2] = { NULL, sText_DayCare, ITEM_BOTTLE_CAP, QUEST_SPRITE_ITEM },
+    [EGG_SURVEY_BOOK_REWARD + 3] = { NULL, sText_DayCare, ITEM_BOTTLE_CAP, QUEST_SPRITE_ITEM },
+    [EGG_SURVEY_BOOK_REWARD + 4] = { NULL, sText_DayCare, ITEM_OVAL_CHARM, QUEST_SPRITE_ITEM },
+};
+STATIC_ASSERT(NELEMS(sEggSurveySteps) == EGG_SURVEY_BOOK_REWARD + EGG_SURVEY_STEP_COUNT, EggSurveyStepsMatchPrizes);
+
+static const struct QuestStep sEggSurveyDoneStep = { sText_EggSurveyDone, sText_DayCare, ITEM_OVAL_CHARM, QUEST_SPRITE_ITEM };
+
+static void GetEggSurveyProgress(struct QuestProgress *progress)
+{
+    switch (EggSurvey_GetState())
+    {
+    case EGG_SURVEY_STATE_ACTIVE:
+        progress->state = QUEST_STATE_ACTIVE;
+        progress->step = EGG_SURVEY_BOOK_WAIT;
+        break;
+    case EGG_SURVEY_STATE_REWARD:
+    case EGG_SURVEY_STATE_FINAL:
+        progress->state = QUEST_STATE_REWARD;
+        progress->step = EGG_SURVEY_BOOK_REWARD + EggSurvey_GetStepsGiven();
+        break;
+    case EGG_SURVEY_STATE_DONE:
+        progress->state = QUEST_STATE_COMPLETED;
+        break;
+    default:
+        progress->state = QUEST_STATE_LOCKED;
+        break;
+    }
+}
+
+static void BufferEggSurveyText(void)
+{
+    ConvertIntToDecimalStringN(gStringVar1, EGG_SURVEY_GOAL - EggSurvey_GetCount(), STR_CONV_MODE_LEFT_ALIGN, 2);
+}
+
+// ---- M: Safari Challenge ----
+//
+// Open once the warden has set the challenge. One waiting step ({STR_VAR_1}
+// Pokémon caught), one reward step, and a subquest per Pokémon.
+
+static const u8 sText_SafariName[] = _("Safari Challenge");
+static const u8 sText_SafariWait[] = _("Pokémon caught: {STR_VAR_1}/4.\nFind them all in the Safari Zone.");
+static const u8 sText_SafariDone[] = _("All four Pokémon caught.\nUntil the next challenge!");
+static const u8 sText_SafariZone[] = _("Safari Zone");
+static const u8 sText_SafariBeldum[] = _("Beldum");
+static const u8 sText_SafariCastform[] = _("Castform");
+static const u8 sText_SafariBagon[] = _("Bagon");
+static const u8 sText_SafariAbsol[] = _("Absol");
+static const u8 sText_SafariBeldumDesc[] = _("Catch it on the Safari's beach.");
+static const u8 sText_SafariCastformDesc[] = _("Catch it in the Safari's brush.");
+static const u8 sText_SafariBagonDesc[] = _("Catch it in the Safari's cave.");
+static const u8 sText_SafariAbsolDesc[] = _("Catch it on the Safari's mountain.");
+
+#define SAFARI_BOOK_WAIT   0
+#define SAFARI_BOOK_REWARD 1
+
+static const struct QuestStep sSafariSteps[] =
+{
+    [SAFARI_BOOK_WAIT]   = { sText_SafariWait, sText_SafariZone, OBJ_EVENT_GFX_WORKER_M_HNS, QUEST_SPRITE_OBJECT },
+    [SAFARI_BOOK_REWARD] = { NULL, sText_SafariZone, ITEM_GOLD_BOTTLE_CAP, QUEST_SPRITE_ITEM },
+};
+
+static const struct QuestStep sSafariDoneStep = { sText_SafariDone, sText_SafariZone, ITEM_GOLD_BOTTLE_CAP, QUEST_SPRITE_ITEM };
+
+// In the order of sSafariTargets (side_quests.c).
+static const struct QuestSubquestInfo sSafariSubquests[SAFARI_TARGET_COUNT] =
+{
+    { sText_SafariBeldum,   sText_SafariBeldumDesc,   sText_SafariZone, SPECIES_BELDUM,   QUEST_SPRITE_MON, sText_Done },
+    { sText_SafariCastform, sText_SafariCastformDesc, sText_SafariZone, SPECIES_CASTFORM, QUEST_SPRITE_MON, sText_Done },
+    { sText_SafariBagon,    sText_SafariBagonDesc,    sText_SafariZone, SPECIES_BAGON,    QUEST_SPRITE_MON, sText_Done },
+    { sText_SafariAbsol,    sText_SafariAbsolDesc,    sText_SafariZone, SPECIES_ABSOL,    QUEST_SPRITE_MON, sText_Done },
+};
+
+static void GetSafariProgress(struct QuestProgress *progress)
+{
+    switch (SafariWarden_GetState())
+    {
+    case SAFARI_STATE_ACTIVE:
+        progress->state = QUEST_STATE_ACTIVE;
+        progress->step = SAFARI_BOOK_WAIT;
+        break;
+    case SAFARI_STATE_FINAL:
+        progress->state = QUEST_STATE_REWARD;
+        progress->step = SAFARI_BOOK_REWARD;
+        break;
+    case SAFARI_STATE_DONE:
+        progress->state = QUEST_STATE_COMPLETED;
+        break;
+    default:
+        progress->state = QUEST_STATE_LOCKED;
+        break;
+    }
+}
+
+static bool32 IsSafariTargetDone(u32 subquest)
+{
+    return SafariWarden_IsTargetDone(subquest);
+}
+
+static void BufferSafariText(void)
+{
+    ConvertIntToDecimalStringN(gStringVar1, SafariWarden_CountDone(), STR_CONV_MODE_LEFT_ALIGN, 1);
+}
+
 // Throwaway quests for looking at the screen; see QUEST_BOOK_TEST_QUESTS.
 // Their data comes first because the table points at it.
 #if QUEST_BOOK_TEST_QUESTS
@@ -1257,6 +1379,30 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .steps = sUnownReportSteps,
         .done = &sUnownReportDoneStep,
         .bufferText = BufferUnownReportText,
+    },
+    [QUEST_EGG_SURVEY] =
+    {
+        .name = sText_EggSurveyName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = NELEMS(sEggSurveySteps),
+        .getProgress = GetEggSurveyProgress,
+        .steps = sEggSurveySteps,
+        .done = &sEggSurveyDoneStep,
+        .bufferText = BufferEggSurveyText,
+    },
+    [QUEST_SAFARI] =
+    {
+        .name = sText_SafariName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = NELEMS(sSafariSteps),
+        .getProgress = GetSafariProgress,
+        .numSubquests = NELEMS(sSafariSubquests),
+        .subquestSource = QUEST_SOURCE_FUNC,
+        .isSubquestDone = IsSafariTargetDone,
+        .steps = sSafariSteps,
+        .done = &sSafariDoneStep,
+        .subquestInfo = sSafariSubquests,
+        .bufferText = BufferSafariText,
     },
 #if QUEST_BOOK_TEST_QUESTS
     [QUEST_TEST_STEPS] =

@@ -379,3 +379,90 @@ FuchsiaCity_SafariZoneEntrance_Text_MaxLevel:
 	.string "Hello {PLAYER}, thank you for\n"
 	.string "continuing to be a premium member\l"
 	.string "at the FUCHSIA SAFARI ZONE.$"
+
+@ ---- Side quest M: Safari Challenge (docs/plans/side-quests.md) ----
+@ A warden in the entrance building. Opens with the Soul Badge; before it he
+@ says the not-ready line (the session's). State in VAR_SQ_SAFARI_WARDEN,
+@ targets in sSafariTargets (src/side_quests.c); texts by the user (plan D1,
+@ 29/11), translated by the session. The declined line and the area hints in
+@ the accepted text are the session's.
+FuchsiaCity_SafariZoneEntrance_EventScript_Warden::
+	lock
+	faceplayer
+	special SafariWarden_GetScriptState
+	switch VAR_RESULT
+	case SAFARI_STATE_NOT_READY, FuchsiaCity_SafariZoneEntrance_EventScript_WardenNotReady
+	case SAFARI_STATE_NEW, FuchsiaCity_SafariZoneEntrance_EventScript_WardenIntro
+	case SAFARI_STATE_ACTIVE, FuchsiaCity_SafariZoneEntrance_EventScript_WardenNotYet
+	case SAFARI_STATE_FINAL, FuchsiaCity_SafariZoneEntrance_EventScript_WardenFinal
+	case SAFARI_STATE_DONE, FuchsiaCity_SafariZoneEntrance_EventScript_WardenAfter
+FuchsiaCity_SafariZoneEntrance_EventScript_WardenEnd::
+	release
+	end
+
+FuchsiaCity_SafariZoneEntrance_EventScript_WardenNotReady::
+	msgbox FuchsiaCity_SafariZoneEntrance_Text_WardenNotReady, MSGBOX_DEFAULT
+	goto FuchsiaCity_SafariZoneEntrance_EventScript_WardenEnd
+
+FuchsiaCity_SafariZoneEntrance_EventScript_WardenIntro::
+	msgbox FuchsiaCity_SafariZoneEntrance_Text_WardenIntro, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, FuchsiaCity_SafariZoneEntrance_EventScript_WardenDeclined
+	special SafariWarden_Accept
+	msgbox FuchsiaCity_SafariZoneEntrance_Text_WardenAccepted, MSGBOX_DEFAULT
+	goto FuchsiaCity_SafariZoneEntrance_EventScript_WardenEnd
+
+FuchsiaCity_SafariZoneEntrance_EventScript_WardenDeclined::
+	msgbox FuchsiaCity_SafariZoneEntrance_Text_WardenDeclined, MSGBOX_DEFAULT
+	goto FuchsiaCity_SafariZoneEntrance_EventScript_WardenEnd
+
+FuchsiaCity_SafariZoneEntrance_EventScript_WardenNotYet::
+	msgbox FuchsiaCity_SafariZoneEntrance_Text_WardenNotYet, MSGBOX_DEFAULT
+	goto FuchsiaCity_SafariZoneEntrance_EventScript_WardenEnd
+
+@ The prize is marked only once it is in the bag: a full bag keeps the quest
+@ at FINAL and he asks again next time.
+FuchsiaCity_SafariZoneEntrance_EventScript_WardenFinal::
+	msgbox FuchsiaCity_SafariZoneEntrance_Text_WardenFinal, MSGBOX_DEFAULT
+	giveitem ITEM_GOLD_BOTTLE_CAP
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	special SafariWarden_MarkPrizeGiven
+	goto FuchsiaCity_SafariZoneEntrance_EventScript_WardenEnd
+
+FuchsiaCity_SafariZoneEntrance_EventScript_WardenAfter::
+	msgbox FuchsiaCity_SafariZoneEntrance_Text_WardenAfter, MSGBOX_DEFAULT
+	goto FuchsiaCity_SafariZoneEntrance_EventScript_WardenEnd
+
+FuchsiaCity_SafariZoneEntrance_Text_WardenNotReady:
+	.string "The SAFARI ZONE hides plenty of\n"
+	.string "rare POKéMON.\p"
+	.string "I only set challenges for TRAINERS\n"
+	.string "who have the SOUL BADGE.$"
+
+FuchsiaCity_SafariZoneEntrance_Text_WardenIntro:
+	.string "TRAINER, ready for a challenge?\p"
+	.string "Catch 4 specific POKéMON and I'll\n"
+	.string "give you a GOLD BOTTLE CAP.\p"
+	.string "Are you up for it?$"
+
+FuchsiaCity_SafariZoneEntrance_Text_WardenAccepted:
+	.string "Good! The 4 POKéMON are BELDUM,\n"
+	.string "CASTFORM, BAGON and ABSOL.\p"
+	.string "They're all somewhere in the\n"
+	.string "SAFARI ZONE, one in each area:\l"
+	.string "the beach, the brush, the cave\l"
+	.string "and the mountain, in that order.\p"
+	.string "Good luck!$"
+
+FuchsiaCity_SafariZoneEntrance_Text_WardenDeclined:
+	.string "Not now? Fine. Come back when\n"
+	.string "you're ready!$"
+
+FuchsiaCity_SafariZoneEntrance_Text_WardenNotYet:
+	.string "You still have some left!\n"
+	.string "Come on, come on, come on!$"
+
+FuchsiaCity_SafariZoneEntrance_Text_WardenFinal:
+	.string "Well done! Here's your reward.$"
+
+FuchsiaCity_SafariZoneEntrance_Text_WardenAfter:
+	.string "Until the next challenge!$"

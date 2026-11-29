@@ -61,6 +61,16 @@ feature; [`README.md`](README.md) is the short tour for players.
   Ruins of Alph lab asks for help cataloguing Unown forms. At 7, 14, 21 and
   28 different forms caught he gives a **Bottle Cap**; with all 28, a
   **Gold Bottle Cap** and a **Choice Scarf**. Forms you already caught count.
+- **Side quest "Egg Survey"**: the grandson of the Day Care couple (Route 34)
+  asks for the data of 10 hatched Eggs, counted from the moment you accept.
+  At 1, 3, 5 and 7 Eggs he gives a **Bottle Cap**; at 10, the **Oval Charm**.
+  It appears in the quest book once accepted.
+- **Side quest "Safari Challenge"**: after the Soul Badge, a warden in the
+  Safari Zone entrance (Fuchsia City) asks you to catch four Pokémon, one in
+  each area: **Beldum** on the beach, **Castform** in the brush, **Bagon** in
+  the cave and **Absol** on the mountain (a catch in another area does not
+  count). All four earn a **Gold Bottle Cap**. It appears in the quest book
+  once accepted, with one line per Pokémon.
 - **Bottle Cap seller**: a Hiker in Victory Road, just before the way out to
   the Indigo Plateau, sells Bottle Caps (₽20,000) and Gold Bottle Caps
   (₽60,000) to pay for his trip to Galar.
