@@ -112,11 +112,10 @@ fallisce prima della condizione.
 | 5 (29/11) | F Pokédex di Johto (Elm), G Collezionista di tipi (aiutante nuovo), montanaro dei Tappi a Via Vittoria | `quest_book.md` §F, G |
 | 6 (29/11) | E Ball di Kurt (dopo il pozzo), H Rapporto Unown (scienziato del laboratorio, dopo la medaglia di Violapoli); review di #93: premio finale di H con la borsa piena | `quest_book.md` §E, H |
 
-**Scelte della fase 6 ancora da approvare dall'utente**: la 3ª Ball di Kurt dà un
-Tappo (lettura di "anche questi"); a 28 forme H dà Tappo d'Oro **e** Choice
-Scarf (il Choice Scarf è il premio del piano §1).
+**Scelte della fase 6 approvate dall'utente (29/11)**: la 3ª Ball di Kurt dà un
+Tappo; a 28 forme H dà Tappo d'Oro **e** Choice Scarf.
 
-**Handoff per la fase 7 (Sonnet 5.5): I pensione, K rivincite, M Safari**
+**Handoff per la fase 7 (Sonnet 5.5): I pensione, K rivincite, M Safari** (approvato dall'utente, 29/11)
 
 - **Prima del codice, i dialoghi (D1)**: per ogni NPC situazione completa,
   condizione, sì/no. L'utente scrive solo le battute: step del libro, righe

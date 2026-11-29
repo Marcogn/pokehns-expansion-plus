@@ -371,7 +371,7 @@ in `.claude/rules/quest_book.md`. Non serve per implementare.
   con la medaglia di Violapoli, un Tappo a ogni step e un Tappo d'Oro alla fine.
   Testi di Kurt e dello scienziato dell'utente (tradotti qui); righe mie: "non
   ancora" di H, step del libro, descrizioni delle Ball.
-- **Scelte mie, da approvare**: la 3ª Ball dà un Tappo (lettura di "anche
+- **Scelte mie, approvate dall'utente il 29/11**: la 3ª Ball dà un Tappo (lettura di "anche
   questi"); a 28 forme H dà **Tappo d'Oro + Choice Scarf** (il Choice Scarf
   è il premio del piano §1, l'utente ha nominato solo il Tappo d'Oro); Kurt
   dice la battuta "dopo" a ogni visita finita, e il promemoria solo dopo la
