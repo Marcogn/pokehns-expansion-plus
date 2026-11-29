@@ -84,6 +84,9 @@ feature; [`README.md`](README.md) is the short tour for players.
   Cap** besides. Once all 18 prizes are collected he gives you the third
   starter of Elm's lab (Lv. 5, it can be shiny; its Poké Ball leaves the lab)
   and one more **Gold Bottle Cap**. The quest book lists the 18 routes.
+  With the wild Pokémon randomizer and MAP BASED on, the routes list the
+  randomized Pokémon you really meet there; with the randomizer fully random
+  there is nothing fixed to survey and Al says so.
 - **Bottle Cap seller**: a Hiker in Victory Road, just before the way out to
   the Indigo Plateau, sells Bottle Caps (₽20,000) and Gold Bottle Caps
   (₽60,000) to pay for his trip to Galar.

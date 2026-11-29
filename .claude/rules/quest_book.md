@@ -23,8 +23,8 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 - **Unown: la specie vince sulla personality** (lotta: `SPECIES_UNOWN` con la
   lettera nella personality; da un OWE: la specie forma `SPECIES_UNOWN_B`...,
   la A è `SPECIES_UNOWN`). Leggere sempre con `SideQuests_GetUnownLetter`.
-- `firstTurn` = `battleTurnCounter == 0`; `trainerMon` = TcloneR; `unnoticed`
-  = `!IsOWEAwareOfPlayer` all'impatto; `distance` in caselle.
+- `firstTurn` = `battleTurnCounter == 0`; `unnoticed` = `!IsOWEAwareOfPlayer`
+  all'impatto; `distance` in caselle.
 - Var `VAR_SQ_<MISSIONE>`; 16 flag da 0x498 (usati 0x498-0x4A6). Sette var
   sono `VAR_GIFT_UNUSED_1..7`: Mystery Gift acceso le azzererebbe (`#error`).
 
@@ -63,8 +63,8 @@ Missioni secondarie: `docs/plans/side-quests.md`.
   `sJohtoDexSteps` e `sJohtoDexBookSteps` **allineate a mano**.
 - **G**: 18 tipi in `sTypeCollectorTypes` (ordine = `quests.h`); premio dato:
   bit 0-15, poi `FLAG_SQ_TYPES_PRIZE_16/17`. Conteggi in cache per frame.
-- **Tappi**: montanaro a Via Vittoria 1F (29,4), `pokemart`; i Tappi dati con
-  `giveitem` passano dal randomizer, quelli comprati no.
+- **Tappi**: montanaro a Via Vittoria 1F, `pokemart`; i Tappi di `giveitem`
+  passano dal randomizer, quelli comprati no.
 
 ### E, Ball di Kurt e H, Rapporto Unown (fase 6)
 
@@ -92,8 +92,7 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 
 ### L, Censimento DexNav (fase 8)
 
-- **Al** (`NewBarkTown_hns` (6,12), vaga): visibile con Pokédex e `LABSTATE` ≥ 6
-  (`FLAG_TEMP_2` da `OnTransition`). `VAR_SQ_DEXNAV_CENSUS` = premio ritirato
+- **Al** (`NewBarkTown_hns`, vaga): con Pokédex e `LABSTATE` ≥ 6 (`FLAG_TEMP_2`). `VAR_SQ_DEXNAV_CENSUS` = premio ritirato
   (bit 0-15; 16-17 = flag); `VAR_SQ_DEXNAV_CALL` (0x40C9) = specie da chiamare.
 - **Specie da `gWildMonHeaders`** (`sCensusMaps`; erba+acqua, unione di tutte
   le fasce): mai a mano. Candy `XS + indice/4`, Tappo a ogni percorso, d'Oro
@@ -103,7 +102,9 @@ Missioni secondarie: `docs/plans/side-quests.md`.
   `sCaughtSpeciesIsNew`, lancio letto prima del flag); al passo
   `Census_BufferCalledRoutes` (**`*dest = EOS` prima**: StringVar1 ha il
   conteggio); `ShouldCall` azzera la var se non c'è niente da dire. Evoluzioni
-  e scambi non chiamano. **Randomizer dei selvatici: aperto** (#96).
+  e scambi non chiamano. **Randomizer dei
+  selvatici**: MAP BASED = `RandomizeWildEncounter` per slot (provato sugli
+  incontri veri); senza, `CENSUS_STATE_RANDOM`.
   Pokégear: `FLAG_SQ_CENSUS_DUE` ricalcolata in `MatchCall_GetMessage_NPC`.
 - Finale: starter `(VAR_STARTER_MON + 2) % 3`, poi `FLAG_HIDE_*BALL`.
 
@@ -133,12 +134,11 @@ Missioni secondarie: `docs/plans/side-quests.md`.
   (~38 caratteri; la terza esce dal riquadro).
 - Stato `REWARD`: con `desc` NULL il libro stampa "Your reward is waiting.
   Return to {mappa}!" (Red's Path); con un `desc` stampa quello (TcloneR).
-- **Kanto** si sblocca con `FLAG_IS_CHAMPION`. **TcloneR**: 12 sottomissioni
-  allineate a mano a `sRewards`.
+- **Kanto** si sblocca con `FLAG_IS_CHAMPION`. TcloneR: 12 sottomissioni = `sRewards`.
 
 ## Immagini e grafica
 
-- Immagini in due slot alternati; **la stessa immagine non si ricrea**
+- Immagini in due slot; **la stessa immagine non si ricrea**
   (`DestroySpriteAndFreeResources` libera foglio e palette condivisi); due
   oggetti con la stessa palette: `ShowPicture` distrugge prima il vecchio
   (se no magenta).

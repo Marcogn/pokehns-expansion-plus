@@ -226,6 +226,7 @@
 #define CENSUS_STATE_REWARDS   4 // more than one
 #define CENSUS_STATE_FINAL     5 // every prize collected: the last starter
 #define CENSUS_STATE_DONE      6
+#define CENSUS_STATE_RANDOM    7 // wild randomizer on without MAP BASED: no fixed list, Al cannot work
 
 // Census_PrepareClaim (VAR_RESULT)
 #define CENSUS_CLAIM_NONE    0

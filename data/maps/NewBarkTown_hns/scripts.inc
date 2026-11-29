@@ -313,6 +313,7 @@ NewBarkTown_EventScript_CensusAide::
 	case CENSUS_STATE_REWARDS, NewBarkTown_EventScript_CensusAideRewards
 	case CENSUS_STATE_FINAL, NewBarkTown_EventScript_CensusAideFinal
 	case CENSUS_STATE_DONE, NewBarkTown_EventScript_CensusAideAfter
+	case CENSUS_STATE_RANDOM, NewBarkTown_EventScript_CensusAideRandom
 	msgbox NewBarkTown_Text_CensusAideActive, MSGBOX_DEFAULT
 NewBarkTown_EventScript_CensusAideEnd::
 	closemessage
@@ -391,6 +392,12 @@ NewBarkTown_EventScript_CensusAideFinalNoBag::
 
 NewBarkTown_EventScript_CensusAideNoRoom::
 	msgbox NewBarkTown_Text_CensusAideNoRoom, MSGBOX_DEFAULT
+	goto NewBarkTown_EventScript_CensusAideEnd
+
+@ Wild randomizer on without MAP BASED (user 29/11, option A): no fixed
+@ species per route, so nothing to survey. Line by the session.
+NewBarkTown_EventScript_CensusAideRandom::
+	msgbox NewBarkTown_Text_CensusAideRandom, MSGBOX_DEFAULT
 	goto NewBarkTown_EventScript_CensusAideEnd
 
 NewBarkTown_EventScript_CensusAideAfter::
@@ -487,6 +494,13 @@ NewBarkTown_Text_CensusAideNoRoom:
 	.string "Oh, there's no room for another\n"
 	.string "POKéMON! Make some room in your\l"
 	.string "PC and come see me again!$"
+
+NewBarkTown_Text_CensusAideRandom:
+	.string "My DEXNAV readings make no sense!\n"
+	.string "The POKéMON around here change\l"
+	.string "every time I look.\p"
+	.string "I can't take a census like this...\n"
+	.string "Sorry, {PLAYER}!$"
 
 NewBarkTown_Text_CensusAideAfter:
 	.string "Thanks to you, the census is\n"

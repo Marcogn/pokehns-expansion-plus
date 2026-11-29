@@ -290,6 +290,14 @@ a M). **Deciso con l'utente (29/11)**:
 - **Nome del giocatore vuoto** nella prova: i `{PLAYER}` mostrano glifi
   spazzatura, è la prova, non il gioco.
 
+**Review di #96 (29/11, Opus 5.5)**: corretti testo del Pokégear a tre righe,
+controllo dello spazio sugli oggetti **randomizzati** (`RandomizeFoundItem`,
+deterministico), chiamata a vuoto che rubava il passo, confronto per numero di
+Pokédex, "ecco il premio" prima di "borsa piena". **Randomizer dei selvatici,
+opzione A dell'utente**: con MAP BASED la lista usa `RandomizeWildEncounter`
+per slot (ROM di prova: 4 incontri veri sul Percorso 29 = la lista); senza MAP
+BASED `CENSUS_STATE_RANDOM`, Al spiega e la missione non parte (riga mia).
+
 **Handoff per la fase 9 (Opus 5.5): K Fantallenatori**
 
 - **Riuso**: la macchina delle chiamate di L è la stessa che serve a K. Una

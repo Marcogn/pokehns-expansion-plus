@@ -1204,6 +1204,11 @@ static void GetCensusProgress(struct QuestProgress *progress)
     case CENSUS_STATE_DONE:
         progress->state = QUEST_STATE_COMPLETED;
         break;
+    case CENSUS_STATE_RANDOM:
+        // Wild randomizer without MAP BASED: open only if taken on before.
+        progress->state = FlagGet(FLAG_SQ_CENSUS_ACCEPTED) ? QUEST_STATE_ACTIVE : QUEST_STATE_LOCKED;
+        progress->step = CENSUS_BOOK_WAIT;
+        break;
     default:
         progress->state = QUEST_STATE_LOCKED;
         break;

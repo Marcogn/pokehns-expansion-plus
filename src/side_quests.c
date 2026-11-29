@@ -1345,6 +1345,28 @@ static const struct WildPokemonHeader *GetCensusHeader(u32 index)
     return sCensusHeaderIds[index] == CENSUS_NO_HEADER ? NULL : &gWildMonHeaders[sCensusHeaderIds[index]];
 }
 
+// The wild randomizer (an option) changes what each slot gives. MAP BASED
+// keeps it fixed per map, area and slot (RandomizeWildEncounter's seed), so
+// the census lists what the player really meets there, as wild_encounter.c
+// makes it; without MAP BASED every encounter is drawn anew and there is no
+// list to complete (Census_IsBlockedByRandomizer, user 29/11, option A).
+static u32 GetCensusWildSpecies(u32 species, u32 index, enum WildPokemonArea area, u32 slot)
+{
+#if RANDOMIZER_AVAILABLE
+    species = RandomizeWildEncounter(species, MAP_NUM(sCensusMaps[index]), MAP_GROUP(sCensusMaps[index]), area, slot);
+#endif
+    return species;
+}
+
+static bool32 Census_IsBlockedByRandomizer(void)
+{
+#if RANDOMIZER_AVAILABLE
+    return RandomizerFeatureEnabled(RANDOMIZE_WILD_MON) && !gSaveBlock3Ptr->challengeSettings.tx_Random_MapBased;
+#else
+    return FALSE;
+#endif
+}
+
 // Every wild species of the route that the DexNav lists (grass and water, all
 // times of day; fishing, Rock Smash and the hidden ones left out). With
 // `species` set it only asks whether that one is there; otherwise it asks
@@ -1367,7 +1389,7 @@ static bool32 CensusScanRoute(u32 index, u32 species, bool32 *outAllCaught)
                     continue;
                 for (u32 i = 0; i < count; i++)
                 {
-                    u32 mon = info->wildPokemon[i].species;
+                    u32 mon = GetCensusWildSpecies(info->wildPokemon[i].species, index, area == 0 ? WILD_AREA_LAND : WILD_AREA_WATER, i);
 
                     if (mon == SPECIES_NONE)
                         continue;
@@ -1488,10 +1510,13 @@ u32 Census_GetState(void)
 {
     if (!FlagGet(FLAG_SYS_POKEDEX_GET) || VarGet(VAR_NEWBARKTOWN_LABSTATE) < JOHTO_DEX_LAB_STATE)
         return CENSUS_STATE_NOT_READY;
-    if (!FlagGet(FLAG_SQ_CENSUS_ACCEPTED))
-        return CENSUS_STATE_NEW;
     if (FlagGet(FLAG_SQ_CENSUS_DONE))
         return CENSUS_STATE_DONE;
+    // Before the offer too: Al explains instead of giving a task that cannot end.
+    if (Census_IsBlockedByRandomizer())
+        return CENSUS_STATE_RANDOM;
+    if (!FlagGet(FLAG_SQ_CENSUS_ACCEPTED))
+        return CENSUS_STATE_NEW;
     switch (Census_CountPending())
     {
     case 0:
@@ -1666,7 +1691,7 @@ bool32 Census_ShouldCall(void)
 {
     if (VarGet(VAR_SQ_DEXNAV_CALL) == SPECIES_NONE)
         return FALSE;
-    if (FlagGet(FLAG_SQ_CENSUS_ACCEPTED) && GetCensusCalledMask() != 0)
+    if (FlagGet(FLAG_SQ_CENSUS_ACCEPTED) && !Census_IsBlockedByRandomizer() && GetCensusCalledMask() != 0)
         return TRUE;
     VarSet(VAR_SQ_DEXNAV_CALL, SPECIES_NONE);
     return FALSE;
@@ -1715,7 +1740,7 @@ void Census_BufferCalledRoutes(void)
 // flag is made to say whether prizes are waiting right before it reads it.
 void Census_RefreshDueFlag(void)
 {
-    if (Census_CountPending() > 0)
+    if (!Census_IsBlockedByRandomizer() && Census_CountPending() > 0)
         FlagSet(FLAG_SQ_CENSUS_DUE);
     else
         FlagClear(FLAG_SQ_CENSUS_DUE);
