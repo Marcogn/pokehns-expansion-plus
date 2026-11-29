@@ -6,12 +6,129 @@ RuinsOfAlph_Lab_OnTransition:
 	call_if_eq VAR_FOSSIL_RESURRECTION_STATE, 1, RustboroCity_DevonCorp_2F_EventScript_SetFossilReady
 	end
 
+@ ---- Side quest H: Unown Report (docs/plans/side-quests.md) ----
+@ Opens with the Zephyr Badge; before it he says his old line. Prizes in
+@ sUnownReportPrizes, state in VAR_SQ_UNOWN_REPORT, read and written by the
+@ UnownReport_* specials (src/side_quests.c). Texts by the user (plan D1,
+@ 29/11); the "not yet" line is the session's. giveitem writes gStringVar1,
+@ so the special is asked again after it, before the next text.
 RuinsOfAlph_Lab_EventScript_Scientist1::
 	lock
 	faceplayer
+	special UnownReport_GetScriptState
+	switch VAR_RESULT
+	case UNOWN_REPORT_STATE_NEW, RuinsOfAlph_Lab_EventScript_UnownReportIntro
+	case UNOWN_REPORT_STATE_ACTIVE, RuinsOfAlph_Lab_EventScript_UnownReportNotYet
+	case UNOWN_REPORT_STATE_REWARD, RuinsOfAlph_Lab_EventScript_UnownReportPrize
+	case UNOWN_REPORT_STATE_FINAL, RuinsOfAlph_Lab_EventScript_UnownReportFinal
+	case UNOWN_REPORT_STATE_DONE, RuinsOfAlph_Lab_EventScript_UnownReportAfter
 	msgbox RuinsOfAlph_Lab_Text_Scientist1, MSGBOX_DEFAULT
+RuinsOfAlph_Lab_EventScript_UnownReportEnd::
 	release
 	end
+
+RuinsOfAlph_Lab_EventScript_UnownReportIntro::
+	msgbox RuinsOfAlph_Lab_Text_UnownReportIntro, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, RuinsOfAlph_Lab_EventScript_UnownReportDeclined
+	special UnownReport_MarkTold
+	msgbox RuinsOfAlph_Lab_Text_UnownReportAccepted, MSGBOX_DEFAULT
+	@ The letters caught before the yes count: a prize may be due at once.
+	special UnownReport_GetScriptState
+	goto_if_eq VAR_RESULT, UNOWN_REPORT_STATE_REWARD, RuinsOfAlph_Lab_EventScript_UnownReportPrize
+	goto_if_eq VAR_RESULT, UNOWN_REPORT_STATE_FINAL, RuinsOfAlph_Lab_EventScript_UnownReportFinal
+	goto RuinsOfAlph_Lab_EventScript_UnownReportEnd
+
+RuinsOfAlph_Lab_EventScript_UnownReportDeclined::
+	msgbox RuinsOfAlph_Lab_Text_UnownReportDeclined, MSGBOX_DEFAULT
+	goto RuinsOfAlph_Lab_EventScript_UnownReportEnd
+
+RuinsOfAlph_Lab_EventScript_UnownReportNotYet::
+	msgbox RuinsOfAlph_Lab_Text_UnownReportNotYet, MSGBOX_DEFAULT
+	goto RuinsOfAlph_Lab_EventScript_UnownReportEnd
+
+RuinsOfAlph_Lab_EventScript_UnownReportPrize::
+	msgbox RuinsOfAlph_Lab_Text_UnownReportPrize, MSGBOX_DEFAULT
+	special UnownReport_GetScriptState
+	giveitem VAR_0x8005, VAR_0x8006
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	special UnownReport_MarkStepGiven
+	special UnownReport_GetScriptState
+	goto_if_eq VAR_RESULT, UNOWN_REPORT_STATE_REWARD, RuinsOfAlph_Lab_EventScript_UnownReportPrize
+	goto_if_eq VAR_RESULT, UNOWN_REPORT_STATE_FINAL, RuinsOfAlph_Lab_EventScript_UnownReportFinal
+	goto RuinsOfAlph_Lab_EventScript_UnownReportEnd
+
+@ The last step: a Gold Bottle Cap and a Choice Scarf (the plan's final prize;
+@ a literal because giveitem overwrites 0x8007). Each giveitem is checked
+@ (with the randomizer on, the item given is not the one asked for, so a
+@ space check beforehand proves nothing), and the cap is marked as soon as it
+@ is in the bag: a bag full at the Scarf hands over only the Scarf next time.
+RuinsOfAlph_Lab_EventScript_UnownReportFinal::
+	msgbox RuinsOfAlph_Lab_Text_UnownReportFinal, MSGBOX_DEFAULT
+	special UnownReport_IsFinalCapGiven
+	goto_if_eq VAR_RESULT, TRUE, RuinsOfAlph_Lab_EventScript_UnownReportScarf
+	special UnownReport_GetScriptState
+	giveitem VAR_0x8005, VAR_0x8006
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	special UnownReport_MarkFinalCapGiven
+RuinsOfAlph_Lab_EventScript_UnownReportScarf::
+	giveitem ITEM_CHOICE_SCARF
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	special UnownReport_GetScriptState
+	special UnownReport_MarkStepGiven
+	goto RuinsOfAlph_Lab_EventScript_UnownReportEnd
+
+RuinsOfAlph_Lab_EventScript_UnownReportAfter::
+	msgbox RuinsOfAlph_Lab_Text_UnownReportAfter, MSGBOX_DEFAULT
+	goto RuinsOfAlph_Lab_EventScript_UnownReportEnd
+
+RuinsOfAlph_Lab_Text_UnownReportIntro:
+	.string "Greetings, TRAINER. I hear you\n"
+	.string "beat the VIOLET CITY GYM.\l"
+	.string "Congratulations!\p"
+	.string "Perhaps you can lend us a hand.\p"
+	.string "We keep getting reports of UNOWN\n"
+	.string "in strange forms, but we can't\l"
+	.string "catalogue them all.\p"
+	.string "If you help us, you'll surely get\n"
+	.string "a reward. Maybe more than one!\p"
+	.string "So? Are you in?$"
+
+RuinsOfAlph_Lab_Text_UnownReportAccepted:
+	.string "Perfect! We think we need to\n"
+	.string "catch as many different forms as\l"
+	.string "possible to catalogue them.\p"
+	.string "Come back as you catch them, to\n"
+	.string "check how many match the reports\l"
+	.string "and to collect your rewards!\p"
+	.string "See you soon!$"
+
+RuinsOfAlph_Lab_Text_UnownReportDeclined:
+	.string "Okay, no problem, we'll try on\n"
+	.string "our own!\p"
+	.string "If you change your mind, we're\n"
+	.string "always here!$"
+
+RuinsOfAlph_Lab_Text_UnownReportNotYet:
+	.string "Forms caught so far: {STR_VAR_1}.\n"
+	.string "Keep it up!$"
+
+RuinsOfAlph_Lab_Text_UnownReportPrize:
+	.string "Perfect, you've already caught\n"
+	.string "{STR_VAR_1} forms.\p"
+	.string "Here's your reward. Keep it up!$"
+
+RuinsOfAlph_Lab_Text_UnownReportFinal:
+	.string "It seems every form has been\n"
+	.string "tracked! Wonderful!\p"
+	.string "Thank you so much! You've made\n"
+	.string "a fundamental contribution to\l"
+	.string "science!\p"
+	.string "Here's your reward!$"
+
+RuinsOfAlph_Lab_Text_UnownReportAfter:
+	.string "There are so many different\n"
+	.string "forms. Why do they seem to want\l"
+	.string "to tell us something?$"
 RuinsOfAlph_Lab_EventScript_Scientist2::
 	lock
 	faceplayer

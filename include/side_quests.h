@@ -61,6 +61,15 @@ u32 TypeCollector_GetType(u32 index);
 u32 TypeCollector_CountTypesDone(void);
 void TypeCollector_CountCaught(u8 *counts); // TYPE_COLLECTOR_TYPE_COUNT entries
 
+// E: Kurt's Balls, H: Unown Report. The quest book reads these.
+u32 KurtBalls_GetState(void);
+bool32 KurtBalls_IsBallDone(u32 index);
+u32 KurtBalls_CountDone(void);
+u32 KurtBalls_GetStepsGiven(void);
+u32 UnownReport_GetState(void);
+u32 UnownReport_GetStepsGiven(void);
+u32 UnownReport_GetGoal(void);
+
 // The SAVE_VERSION 16 migration: the vars and flags the quests took.
 void SideQuests_ClearVarsAndFlags(void);
 

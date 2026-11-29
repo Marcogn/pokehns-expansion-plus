@@ -880,6 +880,144 @@ static void BufferTypeCollectorText(void)
     ConvertIntToDecimalStringN(gStringVar1, TypeCollector_CountTypesDone(), STR_CONV_MODE_LEFT_ALIGN, 2);
 }
 
+// ---- E: Kurt's Balls ----
+//
+// Open once the player says yes to Kurt (side_quests.c). A waiting step
+// ({STR_VAR_1} Balls done), then one reward step per prize, its picture the
+// item Kurt hands over (before the randomizer: giveitem randomizes it, as for
+// every quest prize). A subquest per Ball, in sKurtBalls' order.
+
+static const u8 sText_KurtBallsName[] = _("Kurt's Balls");
+static const u8 sText_KurtBallsWait[] = _("Catch a Pokémon with each of Kurt's\nBalls: {STR_VAR_1}/7 so far.");
+static const u8 sText_KurtBallsDone[] = _("Every one of Kurt's Balls has\nproved itself in the field.");
+static const u8 sText_KurtBallsBallDesc[] = _("A Pokémon caught with this\nBall of Kurt's.");
+static const u8 sText_AzaleaTown[] = _("Azalea Town");
+
+#define KURT_BALLS_BOOK_WAIT   0
+#define KURT_BALLS_BOOK_REWARD 1 // + the prize, 0-6
+
+static const struct QuestStep sKurtBallsSteps[] =
+{
+    [KURT_BALLS_BOOK_WAIT]       = { sText_KurtBallsWait, sText_AzaleaTown, OBJ_EVENT_GFX_KURT_HNS, QUEST_SPRITE_OBJECT },
+    [KURT_BALLS_BOOK_REWARD + 0] = { NULL, sText_AzaleaTown, ITEM_BOTTLE_CAP,   QUEST_SPRITE_ITEM },
+    [KURT_BALLS_BOOK_REWARD + 1] = { NULL, sText_AzaleaTown, ITEM_QUICK_BALL,   QUEST_SPRITE_ITEM },
+    [KURT_BALLS_BOOK_REWARD + 2] = { NULL, sText_AzaleaTown, ITEM_BOTTLE_CAP,   QUEST_SPRITE_ITEM },
+    [KURT_BALLS_BOOK_REWARD + 3] = { NULL, sText_AzaleaTown, ITEM_BOTTLE_CAP,   QUEST_SPRITE_ITEM },
+    [KURT_BALLS_BOOK_REWARD + 4] = { NULL, sText_AzaleaTown, ITEM_PREMIER_BALL, QUEST_SPRITE_ITEM },
+    [KURT_BALLS_BOOK_REWARD + 5] = { NULL, sText_AzaleaTown, ITEM_BOTTLE_CAP,   QUEST_SPRITE_ITEM },
+    [KURT_BALLS_BOOK_REWARD + 6] = { NULL, sText_AzaleaTown, ITEM_DREAM_BALL,   QUEST_SPRITE_ITEM },
+};
+STATIC_ASSERT(NELEMS(sKurtBallsSteps) == KURT_BALLS_BOOK_REWARD + KURT_BALL_COUNT, KurtBallsStepsMatchPrizes);
+
+static const struct QuestStep sKurtBallsDoneStep = { sText_KurtBallsDone, sText_AzaleaTown, ITEM_DREAM_BALL, QUEST_SPRITE_ITEM };
+
+static const u8 sText_KurtBallLove[]   = _("Love Ball");
+static const u8 sText_KurtBallLure[]   = _("Lure Ball");
+static const u8 sText_KurtBallFriend[] = _("Friend Ball");
+static const u8 sText_KurtBallHeavy[]  = _("Heavy Ball");
+static const u8 sText_KurtBallMoon[]   = _("Moon Ball");
+static const u8 sText_KurtBallFast[]   = _("Fast Ball");
+static const u8 sText_KurtBallLevel[]  = _("Level Ball");
+
+#define KURT_BALL_SUBQUEST(name, item) { sText_KurtBall##name, sText_KurtBallsBallDesc, sText_AzaleaTown, item, QUEST_SPRITE_ITEM, sText_Done }
+// Same order as sKurtBalls (side_quests.c): kept in step by hand.
+static const struct QuestSubquestInfo sKurtBallsSubquests[KURT_BALL_COUNT] =
+{
+    KURT_BALL_SUBQUEST(Love,   ITEM_LOVE_BALL),
+    KURT_BALL_SUBQUEST(Lure,   ITEM_LURE_BALL),
+    KURT_BALL_SUBQUEST(Friend, ITEM_FRIEND_BALL),
+    KURT_BALL_SUBQUEST(Heavy,  ITEM_HEAVY_BALL),
+    KURT_BALL_SUBQUEST(Moon,   ITEM_MOON_BALL),
+    KURT_BALL_SUBQUEST(Fast,   ITEM_FAST_BALL),
+    KURT_BALL_SUBQUEST(Level,  ITEM_LEVEL_BALL),
+};
+
+static void GetKurtBallsProgress(struct QuestProgress *progress)
+{
+    switch (KurtBalls_GetState())
+    {
+    case KURT_BALLS_STATE_ACTIVE:
+        progress->state = QUEST_STATE_ACTIVE;
+        progress->step = KURT_BALLS_BOOK_WAIT;
+        break;
+    case KURT_BALLS_STATE_REWARD:
+    case KURT_BALLS_STATE_FINAL:
+        progress->state = QUEST_STATE_REWARD;
+        progress->step = KURT_BALLS_BOOK_REWARD + KurtBalls_GetStepsGiven();
+        break;
+    case KURT_BALLS_STATE_DONE:
+        progress->state = QUEST_STATE_COMPLETED;
+        break;
+    default:
+        progress->state = QUEST_STATE_LOCKED;
+        break;
+    }
+}
+
+static bool32 IsKurtBallDone(u32 subquest)
+{
+    return KurtBalls_IsBallDone(subquest);
+}
+
+static void BufferKurtBallsText(void)
+{
+    ConvertIntToDecimalStringN(gStringVar1, KurtBalls_CountDone(), STR_CONV_MODE_LEFT_ALIGN, 1);
+}
+
+// ---- H: Unown Report ----
+//
+// Open once the scientist has explained the survey (side_quests.c). One
+// waiting step ({STR_VAR_1} letters caught, {STR_VAR_3} the next goal), then a
+// reward step per prize (its picture the item before the randomizer).
+
+static const u8 sText_UnownReportName[] = _("Unown Report");
+static const u8 sText_UnownReportWait[] = _("Unown forms caught: {STR_VAR_1}/{STR_VAR_3}.\nReport to the lab in the Ruins.");
+static const u8 sText_UnownReportDone[] = _("Every Unown form is catalogued.\nThe lab thanks you!");
+static const u8 sText_RuinsOfAlph[] = _("Ruins of Alph");
+
+#define UNOWN_REPORT_BOOK_WAIT   0
+#define UNOWN_REPORT_BOOK_REWARD 1 // + the prize, 0-3
+
+static const struct QuestStep sUnownReportSteps[] =
+{
+    [UNOWN_REPORT_BOOK_WAIT]       = { sText_UnownReportWait, sText_RuinsOfAlph, OBJ_EVENT_GFX_SCIENTIST_M_HNS, QUEST_SPRITE_OBJECT },
+    [UNOWN_REPORT_BOOK_REWARD + 0] = { NULL, sText_RuinsOfAlph, ITEM_BOTTLE_CAP,      QUEST_SPRITE_ITEM },
+    [UNOWN_REPORT_BOOK_REWARD + 1] = { NULL, sText_RuinsOfAlph, ITEM_BOTTLE_CAP,      QUEST_SPRITE_ITEM },
+    [UNOWN_REPORT_BOOK_REWARD + 2] = { NULL, sText_RuinsOfAlph, ITEM_BOTTLE_CAP,      QUEST_SPRITE_ITEM },
+    [UNOWN_REPORT_BOOK_REWARD + 3] = { NULL, sText_RuinsOfAlph, ITEM_GOLD_BOTTLE_CAP, QUEST_SPRITE_ITEM },
+};
+STATIC_ASSERT(NELEMS(sUnownReportSteps) == UNOWN_REPORT_BOOK_REWARD + UNOWN_REPORT_STEP_COUNT, UnownReportStepsMatchPrizes);
+
+static const struct QuestStep sUnownReportDoneStep = { sText_UnownReportDone, sText_RuinsOfAlph, ITEM_CHOICE_SCARF, QUEST_SPRITE_ITEM };
+
+static void GetUnownReportProgress(struct QuestProgress *progress)
+{
+    switch (UnownReport_GetState())
+    {
+    case UNOWN_REPORT_STATE_ACTIVE:
+        progress->state = QUEST_STATE_ACTIVE;
+        progress->step = UNOWN_REPORT_BOOK_WAIT;
+        break;
+    case UNOWN_REPORT_STATE_REWARD:
+    case UNOWN_REPORT_STATE_FINAL:
+        progress->state = QUEST_STATE_REWARD;
+        progress->step = UNOWN_REPORT_BOOK_REWARD + UnownReport_GetStepsGiven();
+        break;
+    case UNOWN_REPORT_STATE_DONE:
+        progress->state = QUEST_STATE_COMPLETED;
+        break;
+    default:
+        progress->state = QUEST_STATE_LOCKED;
+        break;
+    }
+}
+
+static void BufferUnownReportText(void)
+{
+    ConvertIntToDecimalStringN(gStringVar1, SideQuests_CountUnownLetters(), STR_CONV_MODE_LEFT_ALIGN, 2);
+    ConvertIntToDecimalStringN(gStringVar3, UnownReport_GetGoal(), STR_CONV_MODE_LEFT_ALIGN, 2);
+}
+
 // Throwaway quests for looking at the screen; see QUEST_BOOK_TEST_QUESTS.
 // Their data comes first because the table points at it.
 #if QUEST_BOOK_TEST_QUESTS
@@ -1095,6 +1233,30 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .done = &sTypeCollectorDone,
         .subquestInfo = sTypeCollectorSubquests,
         .bufferText = BufferTypeCollectorText,
+    },
+    [QUEST_KURT_BALLS] =
+    {
+        .name = sText_KurtBallsName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = NELEMS(sKurtBallsSteps),
+        .getProgress = GetKurtBallsProgress,
+        .numSubquests = NELEMS(sKurtBallsSubquests),
+        .subquestSource = QUEST_SOURCE_FUNC,
+        .isSubquestDone = IsKurtBallDone,
+        .steps = sKurtBallsSteps,
+        .done = &sKurtBallsDoneStep,
+        .subquestInfo = sKurtBallsSubquests,
+        .bufferText = BufferKurtBallsText,
+    },
+    [QUEST_UNOWN_REPORT] =
+    {
+        .name = sText_UnownReportName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = NELEMS(sUnownReportSteps),
+        .getProgress = GetUnownReportProgress,
+        .steps = sUnownReportSteps,
+        .done = &sUnownReportDoneStep,
+        .bufferText = BufferUnownReportText,
     },
 #if QUEST_BOOK_TEST_QUESTS
     [QUEST_TEST_STEPS] =

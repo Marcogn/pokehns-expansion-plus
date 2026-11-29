@@ -752,3 +752,12 @@ gSpecials::
 	def_special TypeCollector_MarkTold
 	def_special TypeCollector_MarkTypeGiven
 	def_special TypeCollector_MarkDone
+	def_special KurtBalls_GetScriptState
+	def_special KurtBalls_Accept
+	def_special KurtBalls_MarkStepGiven
+	def_special KurtBalls_BufferMissing
+	def_special UnownReport_GetScriptState
+	def_special UnownReport_MarkTold
+	def_special UnownReport_MarkStepGiven
+	def_special UnownReport_IsFinalCapGiven
+	def_special UnownReport_MarkFinalCapGiven

@@ -160,6 +160,12 @@ shows it too: quote it when you report a bug.
 - **Type Collector.** A new aide in Elm's lab gives a Bottle Cap for every
   type with five species caught (dual types count twice), and 4 Gold Bottle
   Caps for all 18.
+- **Kurt's Balls.** After the Slowpoke Well, Kurt asks you to catch a Pokémon
+  with each of his seven Balls; every new Ball earns a prize (Bottle Caps,
+  Quick and Premier Balls), all seven earn 5 Dream Balls.
+- **Unown Report.** After the Zephyr Badge, a scientist in the Ruins of Alph
+  lab rewards every 7 Unown forms caught with a Bottle Cap; all 28 earn a
+  Gold Bottle Cap and a Choice Scarf.
 
 ### Items and shops
 

@@ -104,6 +104,7 @@ AzaleaTown_KurtsHouse_EventScript_KurtCheckGSBall::
 AzaleaTown_KurtsHouse_EventScript_Kurt::
 	lock
 	faceplayer
+	call AzaleaTown_KurtsHouse_EventScript_KurtBalls
 	goto_if_eq VAR_AZALEA_TOWN_STATE, 8, AzaleaTown_KurtsHouse_EventScript_KurtGsBall2
 	goto_if_eq VAR_AZALEA_TOWN_STATE, 9, AzaleaTown_KurtsHouse_EventScript_KurtGsBall3
 	msgbox KurtsHouse_Text_KurtAskYouHaveAnApricorn, MSGBOX_DEFAULT
@@ -390,3 +391,102 @@ KurtsHouse_Text_OakPhoto:
 KurtsHouse_Text_CelebiStatue:
 	.string "It's a statue of the forest's\n"
 	.string "protector.$"
+
+@ ---- Side quest E: Kurt's Balls (docs/plans/side-quests.md) ----
+@ Prizes in sKurtBallPrizes, state in VAR_SQ_KURT_BALLS, read and written by the
+@ KurtBalls_* specials (src/side_quests.c). A call at the head of Kurt's talk,
+@ before the GS Ball branches (states 8-9 close the script). Texts by the
+@ user (plan D1, 29/11); the "after" line is said on every visit once done.
+@ giveitem writes gStringVar1 and 0x8006/0x8007, so the specials are asked
+@ again after it, before the next text.
+AzaleaTown_KurtsHouse_EventScript_KurtBalls::
+	special KurtBalls_GetScriptState
+	switch VAR_RESULT
+	case KURT_BALLS_STATE_NEW, AzaleaTown_KurtsHouse_EventScript_KurtBallsIntro
+	case KURT_BALLS_STATE_ACTIVE, AzaleaTown_KurtsHouse_EventScript_KurtBallsReminder
+	case KURT_BALLS_STATE_REWARD, AzaleaTown_KurtsHouse_EventScript_KurtBallsPrize
+	case KURT_BALLS_STATE_FINAL, AzaleaTown_KurtsHouse_EventScript_KurtBallsFinal
+	case KURT_BALLS_STATE_DONE, AzaleaTown_KurtsHouse_EventScript_KurtBallsAfter
+	return
+
+AzaleaTown_KurtsHouse_EventScript_KurtBallsIntro::
+	msgbox KurtsHouse_Text_KurtBallsIntro, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, AzaleaTown_KurtsHouse_EventScript_KurtBallsDeclined
+	special KurtBalls_Accept
+	special KurtBalls_BufferMissing
+	msgbox KurtsHouse_Text_KurtBallsAccepted, MSGBOX_DEFAULT
+	return
+
+AzaleaTown_KurtsHouse_EventScript_KurtBallsDeclined::
+	msgbox KurtsHouse_Text_KurtBallsDeclined, MSGBOX_DEFAULT
+	return
+
+@ Nothing to say before the first Ball is done: the book has the list.
+AzaleaTown_KurtsHouse_EventScript_KurtBallsReminder::
+	special KurtBalls_BufferMissing
+	goto_if_eq VAR_RESULT, 0, AzaleaTown_KurtsHouse_EventScript_KurtBallsEnd
+	msgbox KurtsHouse_Text_KurtBallsReminder, MSGBOX_DEFAULT
+AzaleaTown_KurtsHouse_EventScript_KurtBallsEnd::
+	return
+
+AzaleaTown_KurtsHouse_EventScript_KurtBallsPrize::
+	msgbox KurtsHouse_Text_KurtBallsPrize, MSGBOX_DEFAULT
+	special KurtBalls_GetScriptState
+	giveitem VAR_0x8005, VAR_0x8006
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	special KurtBalls_MarkStepGiven
+	special KurtBalls_GetScriptState
+	goto_if_eq VAR_RESULT, KURT_BALLS_STATE_REWARD, AzaleaTown_KurtsHouse_EventScript_KurtBallsPrize
+	goto_if_eq VAR_RESULT, KURT_BALLS_STATE_FINAL, AzaleaTown_KurtsHouse_EventScript_KurtBallsFinal
+	return
+
+AzaleaTown_KurtsHouse_EventScript_KurtBallsFinal::
+	msgbox KurtsHouse_Text_KurtBallsFinal, MSGBOX_DEFAULT
+	special KurtBalls_GetScriptState
+	giveitem VAR_0x8005, VAR_0x8006
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	special KurtBalls_MarkStepGiven
+	return
+
+AzaleaTown_KurtsHouse_EventScript_KurtBallsAfter::
+	msgbox KurtsHouse_Text_KurtBallsAfter, MSGBOX_DEFAULT
+	return
+
+KurtsHouse_Text_KurtBallsIntro:
+	.string "I see you're interested in my\n"
+	.string "work.\p"
+	.string "But I want to see whether my\n"
+	.string "creations really work in the field,\l"
+	.string "so I have a challenge for you.\p"
+	.string "Catch at least one POKéMON with\n"
+	.string "each of my BALLS. For every one\l"
+	.string "that does, you get a prize.\p"
+	.string "Are you in?$"
+
+KurtsHouse_Text_KurtBallsAccepted:
+	.string "Perfect! The BALLS to use are:\p"
+	.string "{STR_VAR_1}$"
+
+KurtsHouse_Text_KurtBallsDeclined:
+	.string "Never mind. Whenever you like,\n"
+	.string "I'd be glad of your help!$"
+
+KurtsHouse_Text_KurtBallsReminder:
+	.string "I see you've already put some of\n"
+	.string "my creations to use.\p"
+	.string "You still need:\p"
+	.string "{STR_VAR_1}$"
+
+KurtsHouse_Text_KurtBallsPrize:
+	.string "Well done! Here's your prize for\n"
+	.string "using my creations.$"
+
+KurtsHouse_Text_KurtBallsFinal:
+	.string "Excellent! Every one of my BALLS\n"
+	.string "has proved itself.\p"
+	.string "Here's your final prize.\n"
+	.string "See you soon!$"
+
+KurtsHouse_Text_KurtBallsAfter:
+	.string "You helped me with my creations.\n"
+	.string "Thank you!$"
