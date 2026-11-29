@@ -68,7 +68,7 @@ nati dalla TV, `SetUpMassOutbreakEncounter`).
 **Percorsi di Johto 29-46** (fase 8): tutti hanno incontri in
 `src/data/wild_encounters.json` (quasi tutti giorno e notte). "Tutte le specie
 della mappa" = D9: erba e acqua del DexNav, tutte le fasce orarie (non pesca né
-Spaccaroccia; le specie "nascoste" del DexNav solo se l'utente le vuole).
+Spaccaroccia; le specie "nascoste" del DexNav escluse, utente 29/11).
 
 **Quest book**: `struct QuestInfo` in `include/quest_log.h`. Fonti VAR, FUNC,
 OWN; id in coda, mai in mezzo (`include/constants/quests.h`).
