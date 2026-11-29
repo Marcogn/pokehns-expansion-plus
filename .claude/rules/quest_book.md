@@ -87,8 +87,9 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 - **H**: `Scientist1` del laboratorio (`switch` in testa; senza medaglia
   `FLAG_BADGE01_GET` dice il vecchio testo). `VAR_SQ_UNOWN_REPORT`: bit 0-2
   premi dati, 3 raccontata. Conto = `SideQuests_CountUnownLetters` (retroattivo).
-  Passo finale: Tappo d'Oro + Choice Scarf, spazio per entrambi con
-  `checkitemspace` **prima** (borsa piena dopo il primo = premio doppio).
+  Passo finale: Tappo d'Oro + Choice Scarf; il Tappo si segna appena dato
+  (bit 4): **niente `checkitemspace`**, che non vede l'oggetto randomizzato
+  né due oggetti sulla stessa tasca; si controlla ogni `giveitem`.
 - `giveitem` sovrascrive `gStringVar1` e 0x8006/0x8007: richiamare lo special
   prima del testo successivo.
 

@@ -884,7 +884,8 @@ static void BufferTypeCollectorText(void)
 //
 // Open once the player says yes to Kurt (side_quests.c). A waiting step
 // ({STR_VAR_1} Balls done), then one reward step per prize, its picture the
-// item Kurt hands over. A subquest per Ball, in sKurtBalls' order.
+// item Kurt hands over (before the randomizer: giveitem randomizes it, as for
+// every quest prize). A subquest per Ball, in sKurtBalls' order.
 
 static const u8 sText_KurtBallsName[] = _("Kurt's Balls");
 static const u8 sText_KurtBallsWait[] = _("Catch a Pokémon with each of Kurt's\nBalls: {STR_VAR_1}/7 so far.");
@@ -967,7 +968,7 @@ static void BufferKurtBallsText(void)
 //
 // Open once the scientist has explained the survey (side_quests.c). One
 // waiting step ({STR_VAR_1} letters caught, {STR_VAR_3} the next goal), then a
-// reward step per prize.
+// reward step per prize (its picture the item before the randomizer).
 
 static const u8 sText_UnownReportName[] = _("Unown Report");
 static const u8 sText_UnownReportWait[] = _("Unown forms caught: {STR_VAR_1}/{STR_VAR_3}.\nReport to the lab in the Ruins.");

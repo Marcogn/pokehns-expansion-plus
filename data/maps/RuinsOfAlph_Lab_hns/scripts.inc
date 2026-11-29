@@ -58,17 +58,21 @@ RuinsOfAlph_Lab_EventScript_UnownReportPrize::
 	goto RuinsOfAlph_Lab_EventScript_UnownReportEnd
 
 @ The last step: a Gold Bottle Cap and a Choice Scarf (the plan's final prize;
-@ a literal because giveitem overwrites 0x8007). Room for both is checked
-@ first: a bag full after the cap would hand the cap over again next time.
+@ a literal because giveitem overwrites 0x8007). Each giveitem is checked
+@ (with the randomizer on, the item given is not the one asked for, so a
+@ space check beforehand proves nothing), and the cap is marked as soon as it
+@ is in the bag: a bag full at the Scarf hands over only the Scarf next time.
 RuinsOfAlph_Lab_EventScript_UnownReportFinal::
 	msgbox RuinsOfAlph_Lab_Text_UnownReportFinal, MSGBOX_DEFAULT
-	checkitemspace ITEM_CHOICE_SCARF
-	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
-	checkitemspace ITEM_GOLD_BOTTLE_CAP
-	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	special UnownReport_IsFinalCapGiven
+	goto_if_eq VAR_RESULT, TRUE, RuinsOfAlph_Lab_EventScript_UnownReportScarf
 	special UnownReport_GetScriptState
 	giveitem VAR_0x8005, VAR_0x8006
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	special UnownReport_MarkFinalCapGiven
+RuinsOfAlph_Lab_EventScript_UnownReportScarf::
 	giveitem ITEM_CHOICE_SCARF
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	special UnownReport_GetScriptState
 	special UnownReport_MarkStepGiven
 	goto RuinsOfAlph_Lab_EventScript_UnownReportEnd

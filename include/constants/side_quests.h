@@ -137,7 +137,7 @@
 #define KURT_BALL_COUNT        7
 #define KURT_AZALEA_STATE_OPEN 3
 
-// Kurt_GetScriptState (VAR_RESULT); for a prize VAR_0x8004 = step, VAR_0x8005 =
+// KurtBalls_GetScriptState (VAR_RESULT); for a prize VAR_0x8004 = step, VAR_0x8005 =
 // item, VAR_0x8006 = how many.
 #define KURT_BALLS_STATE_NOT_READY 0 // the well is not done
 #define KURT_BALLS_STATE_NEW       1
@@ -151,6 +151,7 @@
 // VAR_SQ_UNOWN_REPORT, from bit 0:
 //   0-2 steps handed over (0-4): the N-th prize is due at 7 x N letters caught
 //   3   told: the scientist has explained the survey (the quest shows in the book)
+//   4   the last step's Gold Bottle Cap is in the bag (the Choice Scarf may not be yet)
 // The letters are the mask of SideQuests_CountUnownLetters, which only grows,
 // so the count is retroactive. Opens with the Zephyr Badge (Violet City, user 29/11).
 #define UNOWN_REPORT_STEP_COUNT   4

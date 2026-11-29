@@ -1045,6 +1045,7 @@ void KurtBalls_BufferMissing(void)
 
 #define UR_STEPS_MASK 0x7
 #define UR_TOLD       (1 << 3)
+#define UR_FINAL_CAP  (1 << 4)
 
 STATIC_ASSERT(UNOWN_REPORT_STEP_COUNT <= UR_STEPS_MASK, UnownReportStepsFit);
 STATIC_ASSERT(UNOWN_REPORT_STEP_COUNT * UNOWN_REPORT_STEP_LETTERS == NUM_UNOWN_FORMS, UnownReportStepsCoverAllLetters);
@@ -1103,6 +1104,18 @@ void UnownReport_GetScriptState(void)
         gSpecialVar_0x8006 = sUnownReportPrizes[steps].count;
     }
     ConvertIntToDecimalStringN(gStringVar1, SideQuests_CountUnownLetters(), STR_CONV_MODE_LEFT_ALIGN, 2);
+}
+
+// The last step hands over two items; the first is marked here so that a
+// bag full at the second does not give the first twice.
+void UnownReport_IsFinalCapGiven(void)
+{
+    gSpecialVar_Result = (VarGet(VAR_SQ_UNOWN_REPORT) & UR_FINAL_CAP) != 0;
+}
+
+void UnownReport_MarkFinalCapGiven(void)
+{
+    VarSet(VAR_SQ_UNOWN_REPORT, VarGet(VAR_SQ_UNOWN_REPORT) | UR_FINAL_CAP);
 }
 
 void UnownReport_MarkTold(void)

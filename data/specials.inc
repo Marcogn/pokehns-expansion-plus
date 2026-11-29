@@ -759,3 +759,5 @@ gSpecials::
 	def_special UnownReport_GetScriptState
 	def_special UnownReport_MarkTold
 	def_special UnownReport_MarkStepGiven
+	def_special UnownReport_IsFinalCapGiven
+	def_special UnownReport_MarkFinalCapGiven

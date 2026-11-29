@@ -546,6 +546,16 @@ fallisce prima della condizione.
     primo casuale era rimasto a 7: lettera già presa, o cattura non vista).
   Sorgenti ripristinati, ROM ricompilata **identica** (SHA-1) a quella
   consegnata.
+- **Revisione di #93** (`/pr-review`, livello medio, 29/11): il passo finale
+  di H controllava lo spazio con due `checkitemspace` separati (passano
+  entrambi con **una** casella libera, Tappo d'Oro e Choice Scarf vanno nella
+  stessa tasca) e non guardava l'esito dei `giveitem` (col randomizer l'oggetto
+  dato non è quello controllato). Provato in mGBA con una casella libera:
+  prima, Tappo dato, Scarf persa in silenzio, missione chiusa; dopo, Tappo
+  dato e segnato (bit 4), "BAG is full", la volta dopo solo la Scarf,
+  liberata una casella arriva e poi la battuta "dopo". README: E e H
+  aggiunte. Nit: commento con il nome dello special, immagini del libro
+  "prima del randomizer".
 - ROM: 95,20% (95,19% a fine fase 5).
 
 **Handoff per la fase 7 (Sonnet 5.5)**
