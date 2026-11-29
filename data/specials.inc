@@ -746,3 +746,9 @@ gSpecials::
 	def_special Hyper_TrainAll
 	def_special ThrowMaster_MarkRewardGiven
 	def_special ThrowMaster_BufferCounts
+	def_special JohtoDex_GetScriptState
+	def_special JohtoDex_MarkStepGiven
+	def_special TypeCollector_GetScriptState
+	def_special TypeCollector_MarkTold
+	def_special TypeCollector_MarkTypeGiven
+	def_special TypeCollector_MarkDone

@@ -1,6 +1,6 @@
 # Piano: missioni secondarie (13 missioni del quest book)
 
-**Stato (28/11): fasi 1-4 fatte; prossima: fase 5 (Sonnet 5.5).**
+**Stato (29/11): fasi 1-5 fatte; prossima: fase 6 (Sonnet 5.5).**
 
 Missioni scelte dall'utente il 27/11 da una proposta di 15 (numeri della
 proposta tra parentesi, tenuti per riferimento). Il "giardino di Bill"
@@ -20,7 +20,7 @@ Prima di toccare il codice leggere `.claude/rules/quest_book.md`, la ricetta
 | D | **Gli starter di Oak** (2) | Oak, Biancavilla | 3 step a 3, 5 e 7 sfide vinte di Red's Path (`new_quests.md` §2) | Bulbasaur Lv 5, Squirtle Lv 10, Charmander Lv 5, OT OAK, ID **15196** |
 | E | **Le Ball di Kurt** (6) | Kurt, Azalina | a step: una cattura con ognuna delle 7 Ball ghicocca | **Dream Ball ×5** |
 | F | **Il Pokédex di Johto** (7) | Elm | a step: 50/100/150/200/250/282 catturati | **Cromamuleto** (`ITEM_SHINY_CHARM`) |
-| G | **Collezionista di tipi** (8) | aiutante di Elm | a step: 6/12/18 tipi diversi catturati | **Exp Charm** |
+| G | **Collezionista di tipi** (8) | aiutante **nuovo** nel laboratorio di Elm | per ogni tipo 5 specie catturate (doppio tipo conta per entrambi; utente 29/11, era "6/12/18 tipi") | 18 Tappi Bottiglia, alla fine **4 Tappi d'Oro** (era l'Exp Charm) |
 | H | **Rapporto Unown** (9) | laboratorio delle Rovine d'Alfa | a step: 7/14/21/28 forme diverse catturate | **Choice Scarf** |
 | I | **La pensione** (11) | pensione, Percorso 34 | 10 uova schiuse | **Ovalcromamuleto** (`ITEM_OVAL_CHARM`) |
 | J | **Allenamento Hyper** (12) | NPC nuovo (luogo da scegliere in fase) | portargli un Pokémon al Lv 100; **solo con PLAYER IVs normali** | **Tappo d'Oro**; poi l'NPC fa l'Hyper Training e vende Tappi |
@@ -40,7 +40,7 @@ Risposte dell'utente (27/11).
 | D2 | **Missioni che usano la cattura OW** (A, sottomissione "non visto"): a OVERWORLD CATCH accesa conta il lancio su un Pokémon che non ti ha notato; **spenta**, conta una cattura in lotta **al primo turno** con Poké, Mega o Ultra Ball (nessun'altra Ball). Le sottomissioni "lancio lungo" e "in acqua da terra" esistono solo a cattura accesa: spenta, il quest book le mostra con "richiede OVERWORLD CATCH". In futuro le lotte normali spariranno: allora l'alternativa si toglie. |
 | D3 | **Cattura critica solo col Cromamuleto Cattura.** Oggi `B_CRITICAL_CAPTURE` è `FALSE` (`include/config/battle.h:365`): senza amuleto il gioco resta com'è. Con l'amuleto in borsa la critica è attiva con la formula di expansion (`CriticalCapture`, `src/battle_script_commands.c:11126`, ×2 di `B_CATCHING_CHARM_BOOST` 100) **in lotta e nel lancio OW** (una sola scossa, esito deciso in `ResolveImpact`). |
 | D4 | **Unown: step a numero** 7/14/21/28 forme diverse catturate. Gli incontri non si toccano (i puzzle non sbloccano lettere, §3). Le lettere prese stanno in una maschera di 28 bit in SaveBlock3. |
-| D5 | **Tappi Bottiglia**: premio di alcuni step. ~~In vendita dall'NPC della J~~: l'NPC **non vende tappi** (utente, 28/11). **Aperto**: chi li dà, come si ottengono e se/dove si vendono, da decidere con l'utente nelle prossime fasi (vedi handoff della fase 4). |
+| D5 | **Tappi Bottiglia**: premio di alcuni step. L'NPC della J **non vende tappi** (utente, 28/11). **Deciso (29/11)**: si vendono da un montanaro a Via Vittoria (1F, prima dell'uscita verso l'Altopiano), Tappo 20.000 e Tappo d'Oro 60.000 (i prezzi degli oggetti), che li raccoglie per il mondo e vuole andare a Galar dal Digging Duo; oltre a essere premi di step. |
 | D6 | **Eevee**: Lv 5 con **amicizia 200** (utente, 28/11: non basta un livello per Espeon, soglia 220; era "vicina alla soglia"). Niente Pietra Splendore: in questo repo Espeon si ottiene solo con l'amicizia di giorno (`src/data/pokemon/species_info/gen_1_families.h:18871`). Valore esatto di amicizia da proporre nella fase. |
 | D7 | **ID allenatore**: Oak **15196** (era 151096, 15/10/96, la data di Blu in Giappone secondo i siti ufficiali giapponesi; Bulbapedia la indica come data dell'annuncio su CoroCoro), Red **28998** (era 280998, 28/09/98, uscita di Rosso e Blu in Nord America). Il riassunto stampa `(u16)OTID` su 5 cifre (`src/pokemon_summary_screen.c:3985`): i numeri a 6 cifre sarebbero apparsi come 20024 e 18854. Fonti: [Bulbapedia, Red and Blue](https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_Red_and_Blue_Versions), [Bulbapedia, Blue (Japanese)](https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_Blue_Version_(Japanese)). |
 | D8 | **Allenamento Hyper solo con PLAYER IVs normali** (`tx_Challenges_MaxPartyIVs == 0`, `include/global.h:316`; 1 = tutti 31, 2 = 30-31, `src/pokemon.c:3277`). L'opzione è `LOCK_FREE` (`src/challenge_menu.c:218`): la condizione si legge **ogni volta** (missione bloccata e NPC che rifiuta se l'opzione è diversa da 0), non una volta sola. |
@@ -436,6 +436,56 @@ fallisce prima della condizione.
   trova niente.
 - Premi di F (Cromamuleto) e G (Exp Charm): oggetti dati da script come in A
   (`giveitem` passa dal randomizer).
+
+### 5.5 Fase 5, com'è stata fatta (29/11)
+
+- **Decisioni dell'utente (29/11)**: Tappi da un montanaro a Via Vittoria
+  (D5); G cambiata (5 specie per tipo, Tappo per tipo, 4 Tappi d'Oro alla
+  fine: l'**Exp Charm resta senza fonte**); F e G **senza sì/no**; G con un
+  aiutante nuovo, aperta dall'inizio del gioco; testi di F e G dell'utente
+  (tradotti dalla sessione), quelli del montanaro scritti dalla sessione con
+  i "ya know?" chiesti. Righe "non ancora" e "dopo" di G e gli step del libro:
+  della sessione. Premi di step di F come proposti (10 Ultra Ball, Tappo, 2
+  Exp Candy XL, 2 Tappi, 3 Caramelle Rare, Cromamuleto).
+- **Correzione**: avevo detto all'utente che il Pokédex ha una voce per
+  specie; con `P_SEPARATE_REGIONAL_FORMS` TRUE le forme regionali hanno la
+  loro, quindi contano per i loro tipi senza lavoro in più.
+- Codice e trappole: `quest_book.md`, sezione "F, G e il venditore di
+  Tappi". Nuovi: `QUEST_JOHTO_DEX` 9, `QUEST_TYPE_COLLECTOR` 10; flag
+  0x49D-0x4A1; nessuna migrazione (var e flag già azzerati dal passo 16).
+  Sprite dell'aiutante: `OBJ_EVENT_GFX_SUPER_NERD_HNS` a (10,6); montanaro
+  `OBJ_EVENT_GFX_HIKER_HNS` a (29,4), corridoio libero su x 27-28.
+- **Verificato** (mGBA, ROM di prova usa-e-getta che parte nel laboratorio o
+  a Via Vittoria con Pokédex e 500.000 ₽; L porta il Pokédex di Johto a
+  49/50/120/281/282, R cattura 4 Fuoco, poi il quinto, poi tutto; sorgenti
+  ripristinati): G, racconto e poi "non ancora"; a 4 Fuoco niente, al quinto
+  un Tappo "FIRE-type"; con tutto, 17 Tappi nell'ordine dei tipi (Fuoco non
+  ripetuto) e 4 Tappi d'Oro, poi la riga "dopo"; libro 18/18 "Done". F: a 49
+  "non ancora" e libro "49/50" Active (Pokédex: OWN 49); a 50 libro `REWARD`
+  con l'Ultra Ball e "NEW", un premio solo; a 281 quattro premi e niente
+  amuleto; a 282 solo il Cromamuleto e la spiegazione; poi Elm torna al suo
+  discorso e non chiede più. Con il Pokédex già pieno la catena dei 6 premi
+  in una volta. Montanaro: racconto la prima volta, 20.000 e 60.000,
+  acquisto (503.000 → 483.000), saluto all'uscita, poi saluto breve.
+- **Non provati**: borsa piena a metà catena; Cromamuleto già in borsa; tema
+  scuro sul libro (nessuna grafica nuova). Nella ROM di prova il nome del
+  giocatore è spazzatura (intro saltata): non è un bug.
+- Il nome "Digging Duo" è quello dato dall'utente: Bulbapedia ha risposto 403,
+  non verificato su una fonte.
+- ROM: 95,19% (era 95,16%).
+
+**Handoff per la fase 6 (Sonnet 5.5)**
+
+- **Tappi negli step** (D10): E e H ne danno almeno uno; ora si comprano
+  anche, quindi bastano pochi.
+- **Exp Charm** senza fonte dopo il cambio di G: dirlo all'utente se una delle
+  missioni rimaste può darlo.
+- Le prove della fase 5 sono ripetibili: `CB2_NewGame` con `SqTest_Setup`
+  (warp + flag) e `OverworldBasic` con `SqTest_Keys`; con il nome giocatore
+  vuoto contare le pressioni di A è inaffidabile: chiudere i dialoghi con B.
+- I dialoghi: l'utente scrive solo le battute e lascia alla sessione gli
+  step del libro e le righe di contorno ("non ancora", "dopo"): chiederle
+  comunque nell'elenco.
 
 ## 6. Scartato, e perché
 

@@ -717,6 +717,169 @@ static void BufferOakText(void)
     ConvertIntToDecimalStringN(gStringVar1, won < needed ? needed - won : 0, STR_CONV_MODE_LEFT_ALIGN, 1);
 }
 
+// ---- F: The Johto Pokédex ----
+//
+// Open once the player has the Pokédex and is back at the lab (side_quests.c).
+// One waiting step ({STR_VAR_1} caught, {STR_VAR_3} the next goal), then a
+// reward step per prize, its picture the item Elm hands over.
+
+static const u8 sText_JohtoDexName[] = _("The Johto Pokédex");
+static const u8 sText_JohtoDexWait[] = _("Caught in the Johto Pokédex:\n{STR_VAR_1}/{STR_VAR_3}. Then go see Prof. Elm.");
+static const u8 sText_JohtoDexDone[] = _("Every species that lives in Johto\nis in your Pokédex.");
+static const u8 sText_NewBarkTown[] = _("New Bark Town");
+
+#define JOHTO_DEX_BOOK_WAIT   0
+#define JOHTO_DEX_BOOK_REWARD 1 // + the step, 0-5
+
+static const struct QuestStep sJohtoDexBookSteps[] =
+{
+    [JOHTO_DEX_BOOK_WAIT]       = { sText_JohtoDexWait, sText_NewBarkTown, OBJ_EVENT_GFX_ELM_HNS, QUEST_SPRITE_OBJECT },
+    [JOHTO_DEX_BOOK_REWARD + 0] = { NULL, sText_NewBarkTown, ITEM_ULTRA_BALL,   QUEST_SPRITE_ITEM },
+    [JOHTO_DEX_BOOK_REWARD + 1] = { NULL, sText_NewBarkTown, ITEM_BOTTLE_CAP,   QUEST_SPRITE_ITEM },
+    [JOHTO_DEX_BOOK_REWARD + 2] = { NULL, sText_NewBarkTown, ITEM_EXP_CANDY_XL, QUEST_SPRITE_ITEM },
+    [JOHTO_DEX_BOOK_REWARD + 3] = { NULL, sText_NewBarkTown, ITEM_BOTTLE_CAP,   QUEST_SPRITE_ITEM },
+    [JOHTO_DEX_BOOK_REWARD + 4] = { NULL, sText_NewBarkTown, ITEM_RARE_CANDY,   QUEST_SPRITE_ITEM },
+    [JOHTO_DEX_BOOK_REWARD + 5] = { NULL, sText_NewBarkTown, ITEM_SHINY_CHARM,  QUEST_SPRITE_ITEM },
+};
+STATIC_ASSERT(NELEMS(sJohtoDexBookSteps) == JOHTO_DEX_BOOK_REWARD + JOHTO_DEX_STEP_COUNT, JohtoDexBookStepsMatchPrizes);
+
+static const struct QuestStep sJohtoDexBookDone = { sText_JohtoDexDone, sText_NewBarkTown, ITEM_SHINY_CHARM, QUEST_SPRITE_ITEM };
+
+static void GetJohtoDexProgress(struct QuestProgress *progress)
+{
+    switch (JohtoDex_GetState())
+    {
+    case JOHTO_DEX_STATE_ACTIVE:
+        progress->state = QUEST_STATE_ACTIVE;
+        progress->step = JOHTO_DEX_BOOK_WAIT;
+        break;
+    case JOHTO_DEX_STATE_REWARD:
+    case JOHTO_DEX_STATE_CHARM:
+        progress->state = QUEST_STATE_REWARD;
+        progress->step = JOHTO_DEX_BOOK_REWARD + JohtoDex_GetStepsGiven();
+        break;
+    case JOHTO_DEX_STATE_DONE:
+        progress->state = QUEST_STATE_COMPLETED;
+        break;
+    default:
+        progress->state = QUEST_STATE_LOCKED;
+        break;
+    }
+}
+
+static void BufferJohtoDexText(void)
+{
+    ConvertIntToDecimalStringN(gStringVar1, JohtoDex_GetCaught(), STR_CONV_MODE_LEFT_ALIGN, 3);
+    ConvertIntToDecimalStringN(gStringVar3, JohtoDex_GetGoal(), STR_CONV_MODE_LEFT_ALIGN, 3);
+}
+
+// ---- G: Type Collector ----
+//
+// Open once the aide has explained the research. A subquest per type, done
+// at five caught species (the prize may still be waiting): the order is
+// sTypeCollectorTypes' (side_quests.c), the picture the type's held item.
+
+static const u8 sText_TypeCollectorName[] = _("Type Collector");
+static const u8 sText_TypeCollectorWait[] = _("Types with five caught: {STR_VAR_1}\nof 18. Show the aide your Pokédex.");
+static const u8 sText_TypeCollectorDone[] = _("Five Pokémon of every type are in\nyour Pokédex. Research complete!");
+static const u8 sText_TypeCollectorTypeDesc[] = _("Five Pokémon of this type are\nin your Pokédex.");
+
+#define TYPE_COLLECTOR_BOOK_WAIT  0
+#define TYPE_COLLECTOR_BOOK_TYPE  1 // a type's Bottle Cap
+#define TYPE_COLLECTOR_BOOK_FINAL 2 // the Gold Bottle Caps
+
+static const struct QuestStep sTypeCollectorSteps[] =
+{
+    [TYPE_COLLECTOR_BOOK_WAIT]  = { sText_TypeCollectorWait, sText_NewBarkTown, OBJ_EVENT_GFX_SUPER_NERD_HNS, QUEST_SPRITE_OBJECT },
+    [TYPE_COLLECTOR_BOOK_TYPE]  = { NULL, sText_NewBarkTown, ITEM_BOTTLE_CAP,      QUEST_SPRITE_ITEM },
+    [TYPE_COLLECTOR_BOOK_FINAL] = { NULL, sText_NewBarkTown, ITEM_GOLD_BOTTLE_CAP, QUEST_SPRITE_ITEM },
+};
+
+static const struct QuestStep sTypeCollectorDone = { sText_TypeCollectorDone, sText_NewBarkTown, ITEM_GOLD_BOTTLE_CAP, QUEST_SPRITE_ITEM };
+
+static const u8 sText_TypeNormal[]   = _("Normal");
+static const u8 sText_TypeFighting[] = _("Fighting");
+static const u8 sText_TypeFlying[]   = _("Flying");
+static const u8 sText_TypePoison[]   = _("Poison");
+static const u8 sText_TypeGround[]   = _("Ground");
+static const u8 sText_TypeRock[]     = _("Rock");
+static const u8 sText_TypeBug[]      = _("Bug");
+static const u8 sText_TypeGhost[]    = _("Ghost");
+static const u8 sText_TypeSteel[]    = _("Steel");
+static const u8 sText_TypeFire[]     = _("Fire");
+static const u8 sText_TypeWater[]    = _("Water");
+static const u8 sText_TypeGrass[]    = _("Grass");
+static const u8 sText_TypeElectric[] = _("Electric");
+static const u8 sText_TypePsychic[]  = _("Psychic");
+static const u8 sText_TypeIce[]      = _("Ice");
+static const u8 sText_TypeDragon[]   = _("Dragon");
+static const u8 sText_TypeDark[]     = _("Dark");
+static const u8 sText_TypeFairy[]    = _("Fairy");
+
+#define TYPE_SUBQUEST(name, item) { sText_Type##name, sText_TypeCollectorTypeDesc, sText_NewBarkTown, item, QUEST_SPRITE_ITEM, sText_Done }
+// Same order as sTypeCollectorTypes (side_quests.c): kept in step by hand.
+static const struct QuestSubquestInfo sTypeCollectorSubquests[TYPE_COLLECTOR_TYPE_COUNT] =
+{
+    TYPE_SUBQUEST(Normal,   ITEM_SILK_SCARF),
+    TYPE_SUBQUEST(Fighting, ITEM_BLACK_BELT),
+    TYPE_SUBQUEST(Flying,   ITEM_SHARP_BEAK),
+    TYPE_SUBQUEST(Poison,   ITEM_POISON_BARB),
+    TYPE_SUBQUEST(Ground,   ITEM_SOFT_SAND),
+    TYPE_SUBQUEST(Rock,     ITEM_HARD_STONE),
+    TYPE_SUBQUEST(Bug,      ITEM_SILVER_POWDER),
+    TYPE_SUBQUEST(Ghost,    ITEM_SPELL_TAG),
+    TYPE_SUBQUEST(Steel,    ITEM_METAL_COAT),
+    TYPE_SUBQUEST(Fire,     ITEM_CHARCOAL),
+    TYPE_SUBQUEST(Water,    ITEM_MYSTIC_WATER),
+    TYPE_SUBQUEST(Grass,    ITEM_MIRACLE_SEED),
+    TYPE_SUBQUEST(Electric, ITEM_MAGNET),
+    TYPE_SUBQUEST(Psychic,  ITEM_TWISTED_SPOON),
+    TYPE_SUBQUEST(Ice,      ITEM_NEVER_MELT_ICE),
+    TYPE_SUBQUEST(Dragon,   ITEM_DRAGON_FANG),
+    TYPE_SUBQUEST(Dark,     ITEM_BLACK_GLASSES),
+    TYPE_SUBQUEST(Fairy,    ITEM_FAIRY_FEATHER),
+};
+
+static void GetTypeCollectorProgress(struct QuestProgress *progress)
+{
+    switch (TypeCollector_GetState())
+    {
+    case TYPE_COLLECTOR_STATE_ACTIVE:
+        progress->state = QUEST_STATE_ACTIVE;
+        progress->step = TYPE_COLLECTOR_BOOK_WAIT;
+        break;
+    case TYPE_COLLECTOR_STATE_REWARD:
+        progress->state = QUEST_STATE_REWARD;
+        progress->step = TYPE_COLLECTOR_BOOK_TYPE;
+        break;
+    case TYPE_COLLECTOR_STATE_FINAL:
+        progress->state = QUEST_STATE_REWARD;
+        progress->step = TYPE_COLLECTOR_BOOK_FINAL;
+        break;
+    case TYPE_COLLECTOR_STATE_DONE:
+        progress->state = QUEST_STATE_COMPLETED;
+        break;
+    default:
+        progress->state = QUEST_STATE_LOCKED;
+        break;
+    }
+}
+
+static bool32 IsTypeCollectorTypeDone(u32 subquest)
+{
+    u8 counts[TYPE_COLLECTOR_TYPE_COUNT];
+
+    if (subquest >= TYPE_COLLECTOR_TYPE_COUNT)
+        return FALSE;
+    TypeCollector_CountCaught(counts);
+    return counts[subquest] >= TYPE_COLLECTOR_GOAL;
+}
+
+static void BufferTypeCollectorText(void)
+{
+    ConvertIntToDecimalStringN(gStringVar1, TypeCollector_CountTypesDone(), STR_CONV_MODE_LEFT_ALIGN, 2);
+}
+
 // Throwaway quests for looking at the screen; see QUEST_BOOK_TEST_QUESTS.
 // Their data comes first because the table points at it.
 #if QUEST_BOOK_TEST_QUESTS
@@ -908,6 +1071,30 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .getProgress = GetHyperProgress,
         .steps = sHyperSteps,
         .done = &sHyperDone,
+    },
+    [QUEST_JOHTO_DEX] =
+    {
+        .name = sText_JohtoDexName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = NELEMS(sJohtoDexBookSteps),
+        .getProgress = GetJohtoDexProgress,
+        .steps = sJohtoDexBookSteps,
+        .done = &sJohtoDexBookDone,
+        .bufferText = BufferJohtoDexText,
+    },
+    [QUEST_TYPE_COLLECTOR] =
+    {
+        .name = sText_TypeCollectorName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = NELEMS(sTypeCollectorSteps),
+        .getProgress = GetTypeCollectorProgress,
+        .numSubquests = NELEMS(sTypeCollectorSubquests),
+        .subquestSource = QUEST_SOURCE_FUNC,
+        .isSubquestDone = IsTypeCollectorTypeDone,
+        .steps = sTypeCollectorSteps,
+        .done = &sTypeCollectorDone,
+        .subquestInfo = sTypeCollectorSubquests,
+        .bufferText = BufferTypeCollectorText,
     },
 #if QUEST_BOOK_TEST_QUESTS
     [QUEST_TEST_STEPS] =

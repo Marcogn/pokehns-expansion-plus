@@ -1204,6 +1204,11 @@
 #define FLAG_SQ_HYPER_ACCEPTED                      (SIDE_QUEST_FLAGS_START + 2) // J: the black belt asked for a Lv. 100 Pokémon
 #define FLAG_SQ_HYPER_DONE                          (SIDE_QUEST_FLAGS_START + 3) // J: Gold Bottle Cap given, training open
 #define FLAG_SQ_HYPER_FREE_USED                     (SIDE_QUEST_FLAGS_START + 4) // J: the free all-stats training is used
+#define FLAG_SQ_TYPES_PRIZE_16                      (SIDE_QUEST_FLAGS_START + 5) // G: prize given for the 17th type (VAR_SQ_TYPE_COLLECTOR has the first 16)
+#define FLAG_SQ_TYPES_PRIZE_17                      (SIDE_QUEST_FLAGS_START + 6) // G: prize given for the 18th type
+#define FLAG_SQ_TYPES_TOLD                          (SIDE_QUEST_FLAGS_START + 7) // G: the aide has explained the research
+#define FLAG_SQ_TYPES_DONE                          (SIDE_QUEST_FLAGS_START + 8) // G: the Gold Bottle Caps given
+#define FLAG_SQ_CAP_SELLER_MET                      (SIDE_QUEST_FLAGS_START + 9) // the Victory Road hiker has told his story
 
 // 0x4A8–0x4FF remaining reserved for future expansion
 

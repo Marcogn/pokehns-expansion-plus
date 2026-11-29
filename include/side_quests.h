@@ -51,6 +51,16 @@ u32 Oak_GetPart(void);
 u32 Oak_GetChallengesWon(void);
 u32 Oak_GetChallengesNeeded(u32 part);
 
+// F: The Johto Pokédex, G: Type Collector. The quest book reads these.
+u32 JohtoDex_GetState(void);
+u32 JohtoDex_GetCaught(void);
+u32 JohtoDex_GetGoal(void);
+u32 JohtoDex_GetStepsGiven(void);
+u32 TypeCollector_GetState(void);
+u32 TypeCollector_GetType(u32 index);
+u32 TypeCollector_CountTypesDone(void);
+void TypeCollector_CountCaught(u8 *counts); // TYPE_COLLECTOR_TYPE_COUNT entries
+
 // The SAVE_VERSION 16 migration: the vars and flags the quests took.
 void SideQuests_ClearVarsAndFlags(void);
 

@@ -30,7 +30,7 @@ Pokémon with their later evolutions, following Pokémon, day and night, HGSS
 music, the challenge modes. On top of it, the **+** brings over features from
 [**Soulgold**](https://eemeliri.github.io/soulgold/), switches on a few that
 were already in the code, and adds its own: wild Pokémon you can see and catch
-on the map, a quest book, six side quests and a darker interface.
+on the map, a quest book, nine side quests and a darker interface.
 
 Nothing of Heart & Soul was removed, and **a save from Heart & Soul 2.0.6
 keeps working**: new data is only ever added at the end of the save.
@@ -155,12 +155,19 @@ shows it too: quote it when you report a bug.
 - **Oak's Starters.** After Red's Path challenges 3, 5 and 7, Professor Oak
   tells you what became of the starters Red left with him and offers a
   Bulbasaur, a Squirtle and a Charmander, all with OAK as the Original Trainer.
+- **The Johto Pokédex.** Professor Elm rewards every 50 Pokémon caught in the
+  Johto Pokédex; the whole of it (282) earns the **Shiny Charm**.
+- **Type Collector.** A new aide in Elm's lab gives a Bottle Cap for every
+  type with five species caught (dual types count twice), and 4 Gold Bottle
+  Caps for all 18.
 
 ### Items and shops
 
 - **Candy Jar**: a Key Item that turns 90% of the Exp. from every battle into
   Exp. Candies. Elm's Aide hands it over in Violet City with the Togepi Egg.
 - **Shiny Genome** (Viridian City Mart, 1000): makes a Pokémon shiny.
+- **Bottle Caps** (20000) and **Gold Bottle Caps** (60000): sold by a Hiker
+  in Victory Road, near the way out to the Indigo Plateau.
 - **Shiny parents**: a Day-Care Egg is 4x as likely to be shiny with one shiny
   parent, 8x with two.
 - **Cheaper Balls and special Balls in every Mart.** <details><summary>Prices</summary>

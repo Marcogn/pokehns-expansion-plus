@@ -17,26 +17,20 @@ Le 13 missioni secondarie hanno il loro piano: `docs/plans/side-quests.md`.
 
 ## Missioni secondarie: fondamenta (`src/side_quests.c`)
 
-- **Ogni cattura passa da `SideQuests_OnCatch`** (`struct SideQuestCatch`):
-  in lotta da `RecordSideQuestCatch` in `Cmd_givecaughtmon`
-  (`battle_script_commands.c`), solo se `GiveCapturedMonToPlayer` non dà
-  `MON_CANT_GIVE`; nel lancio da `GiveCaughtMon` (`overworld_catch.c`). Mai
-  per un lancio a vuoto o una Ball che si rompe. Una missione che conta
-  catture si aggancia **lì**, non in uno dei due posti.
+- **Ogni cattura passa da `SideQuests_OnCatch`**: in lotta da
+  `Cmd_givecaughtmon` (se non `MON_CANT_GIVE`), nel lancio da `GiveCaughtMon`.
+  Mai per un lancio a vuoto. Una missione che conta catture si aggancia lì.
 - `species` è quella salvata, e **per un Unown la specie vince sulla
   personality**: in lotta normale è `SPECIES_UNOWN` con la lettera nella
   personality; da un OWE (lancio o lotta toccandolo) è la specie forma
   (`SPECIES_UNOWN_B`...) con una personality qualsiasi, e la A è
   `SPECIES_UNOWN` con lettera A (`CreateMonFromOWE`). Leggere sempre con
   `SideQuests_GetUnownLetter`.
-- `firstTurn` = `gBattleResults.battleTurnCounter == 0` (sale a fine turno);
-  `trainerMon` = TcloneR. Campi del lancio: `unnoticed` (`!IsOWEAwareOfPlayer`
-  all'impatto), `thrownFromLand`, `targetOnWater`, `distance` (caselle, dal
-  record del lancio).
-- Var `VAR_SQ_<MISSIONE>` già nominate per A, B, D, E, F, G, H, I, K, L; 16
-  flag da `SIDE_QUEST_FLAGS_START` (0x498) da nominare nella fase che li usa.
-  Sette var sono `VAR_GIFT_UNUSED_1..7`: con `FREE_MYSTERY_GIFT` FALSE la build
-  si ferma (`#error` in `side_quests.c`).
+- `firstTurn` = `battleTurnCounter == 0`; `trainerMon` = TcloneR; `unnoticed`
+  = `!IsOWEAwareOfPlayer` all'impatto; `distance` in caselle.
+- Var `VAR_SQ_<MISSIONE>` per A, B, D-I, K, L; 16 flag da 0x498 (usati
+  0x498-0x4A1). Sette var sono `VAR_GIFT_UNUSED_1..7`: Mystery Gift acceso
+  le azzererebbe (`#error` in `side_quests.c`).
 
 ### A, Maestro del lancio (fase 2)
 
@@ -88,9 +82,24 @@ Le 13 missioni secondarie hanno il loro piano: `docs/plans/side-quests.md`.
   ID 15196 (`OTID_STRUCT_PRESET`), Ball Poké; squadra piena = PC (come C);
   PC pieno = `MON_CANT_GIVE`, ramo `OakStarterNoRoom`.
 
-`src/quest_book.c` è il port di `complex_quests` (PSF); lo stato lo legge da
-`quest_log.c`. Ricetta per una missione: skill `add-quest`, `quest-log.md` §6;
-verifiche e ricette GDB nell'appendice del piano.
+### F, G e il venditore di Tappi (fase 5)
+
+- **F**: `call` in `NewBarkTown_Lab_EventScript_Elm` **dopo** i rami di storia
+  (stati 7-10, aiutante a Violapoli); aperta da `FLAG_SYS_POKEDEX_GET` e
+  `VAR_NEWBARKTOWN_LABSTATE` ≥ 6. `VAR_SQ_JOHTO_DEX` = step dati (0-6),
+  `sJohtoDexSteps` e `sJohtoDexBookSteps` **allineate a mano** (STATIC_ASSERT
+  sul numero). Conto = `GetJohtoPokedexCount` (282, Celebi compreso).
+- **G**: aiutante nuovo (`LOCALID_TYPE_AIDE`, 10,6). 18 tipi in
+  `sTypeCollectorTypes`, stesso ordine delle sottomissioni in `quests.h`. Premio
+  dato: bit 0-15 della var, poi `FLAG_SQ_TYPES_PRIZE_16/17`. Con
+  `P_SEPARATE_REGIONAL_FORMS` una forma regionale ha la sua voce nel Pokédex e
+  conta per i suoi tipi.
+- **Tappi**: montanaro a Via Vittoria 1F (29,4), `pokemart` ai prezzi degli
+  oggetti. `giveitem` passa dal randomizer: a oggetti casuali i Tappi dei
+  premi cambiano, quelli comprati no.
+
+`src/quest_book.c` (port di `complex_quests`, PSF) legge lo stato da
+`quest_log.c`. Ricetta: skill `add-quest`.
 
 ## Comandi e stato
 
@@ -103,32 +112,27 @@ verifiche e ricette GDB nell'appendice del piano.
 - **Stato in cache** (`RebuildListOn`): se il libro cambierà lo stato, va riletto.
 - Entrate: icona Missioni della striscia (`strip_menu.md`); `questlog
   QUEST_LOG_OPEN` da script, seguito da `waitstate` (chiede `SCREFF_HARDWARE`).
-- **Missioni di prova**: `QUEST_BOOK_TEST_QUESTS` in `constants/quests.h`: a 0 prima del commit.
+- `QUEST_BOOK_TEST_QUESTS` (`constants/quests.h`): a 0 prima del commit.
 
 ## Testi
 
-- `struct QuestStep` (`desc`, `map`, `sprite`, `spriteType`) da
-  `QuestLog_GetStep`; `done` = step della missione completata (spesso lo 0);
-  `struct QuestSubquestInfo` (nome, testo, mappa, immagine, etichetta; prima
-  di averla fatta si vede `??????`). `{STR_VAR_2}` = mappa dello step;
-  `{STR_VAR_1}`/`{STR_VAR_3}` li riempie `bufferText` (TcloneR: cloni fatti e del
-  prossimo premio). `map` NULL non stampa "Location".
+- `done` = testo della missione completata (lo step lì è spesso lo 0);
+  sottomissione non fatta = `??????`. `{STR_VAR_2}` = mappa dello step,
+  `{STR_VAR_1}`/`{STR_VAR_3}` da `bufferText`. `map` NULL: niente "Location".
 - **Nomi di missione: non oltre ~20 caratteri** (a fianco il glifo A e
   "NEW"; l'etichetta di stato parte a x=200). **Footer: massimo due righe**
   (~38 caratteri; la terza esce dal riquadro).
 - Stato `REWARD`: con `desc` NULL il libro stampa "Your reward is waiting.
   Return to {mappa}!" (Red's Path); con un `desc` stampa quello (TcloneR).
-- **Kanto** si sblocca con `FLAG_IS_CHAMPION`. **TcloneR**: 12 sottomissioni,
-  una per premio di `sRewards`: le due liste vanno allineate a mano.
+- **Kanto** si sblocca con `FLAG_IS_CHAMPION`. **TcloneR**: 12 sottomissioni
+  allineate a mano a `sRewards`.
 
 ## Immagini e grafica
 
-- `QUEST_SPRITE_OBJECT/ITEM/MON`, due slot alternati, vecchio distrutto dopo il
-  nuovo; **la stessa immagine non si ricrea** (`DestroySpriteAndFreeResources`
-  libera foglio e palette condivisi). Due immagini oggetto con la stessa
-  palette non si creano "nuovo prima, vecchio dopo" (magenta): `ShowPicture`
-  distrugge prima il vecchio. Gli oggetti si distruggono con quella funzione
-  (con `OW_GFX_COMPRESS` il foglio resterebbe in VRAM).
+- Immagini in due slot alternati; **la stessa immagine non si ricrea**
+  (`DestroySpriteAndFreeResources` libera foglio e palette condivisi); due
+  oggetti con la stessa palette: `ShowPicture` distrugge prima il vecchio
+  (se no magenta).
 - Palette (indici contati sul `.png`): 1 e 6 = riquadro dell'immagine (**solo
   lì**), 2 carta, 3 righe, 4/5 cornice, 7/8 margine, 9-12 pannello blu;
   `menu_dark.pal` ridefinisce 1-12. Senza immagine 1 e 6 vanno al colore 10.
