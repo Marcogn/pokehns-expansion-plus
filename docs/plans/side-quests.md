@@ -442,7 +442,7 @@ fallisce prima della condizione.
 - **Decisioni dell'utente (29/11)**: Tappi da un montanaro a Via Vittoria
   (D5); G cambiata (5 specie per tipo, Tappo per tipo, 4 Tappi d'Oro alla
   fine: l'**Exp Charm resta senza fonte**); F e G **senza sì/no**; G con un
-  aiutante nuovo, aperta dall'inizio del gioco; testi di F e G dell'utente
+  aiutante nuovo (aperta dal Pokédex, dopo la review); testi di F e G dell'utente
   (tradotti dalla sessione), quelli del montanaro scritti dalla sessione con
   i "ya know?" chiesti. Righe "non ancora" e "dopo" di G e gli step del libro:
   della sessione. Premi di step di F come proposti (10 Ultra Ball, Tappo, 2
@@ -480,6 +480,10 @@ fallisce prima della condizione.
   rifaceva il giro del Pokédex per ogni riga del libro: conteggi in cache per
   frame, premio di G riprovato; (3) l'aiutante chiede il Pokédex anche prima
   di averlo: lasciato, è la scelta "aperta dall'inizio" dell'utente.
+- **Dopo la review (utente, 29/11)**: testi approvati così; G parte solo con
+  `FLAG_SYS_POKEDEX_GET` (prima l'aiutante dice una riga sua, della
+  sessione), provato in mGBA prima e dopo il flag. Il "cinque" nella
+  presentazione non è stato aggiunto.
 
 **Handoff per la fase 6 (Sonnet 5.5)**
 

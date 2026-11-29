@@ -1174,12 +1174,13 @@ NewBarkTown_Lab_Text_ElmJohtoDexCharmExplained:
 @ ---- Side quest G: Type Collector (docs/plans/side-quests.md) ----
 @ Elm's new aide. A prize per type with five caught species, the Gold Bottle
 @ Caps once every type is in: TypeCollector_* specials (src/side_quests.c).
-@ Texts by the user (plan D1, 29/11), no yes/no; the "not yet" and "after"
-@ lines are the session's.
+@ Texts by the user (plan D1, 29/11), no yes/no; the "no Pokédex", "not yet"
+@ and "after" lines are the session's. Opens with the Pokédex.
 NewBarkTown_Lab_EventScript_TypeAide::
 	lock
 	faceplayer
 	special TypeCollector_GetScriptState
+	goto_if_eq VAR_RESULT, TYPE_COLLECTOR_STATE_NO_DEX, NewBarkTown_Lab_EventScript_TypeAideNoDex
 	goto_if_ne VAR_RESULT, TYPE_COLLECTOR_STATE_NEW, NewBarkTown_Lab_EventScript_TypeAideNext
 	msgbox NewBarkTown_Lab_Text_TypeAideIntro, MSGBOX_DEFAULT
 	special TypeCollector_MarkTold
@@ -1211,6 +1212,11 @@ NewBarkTown_Lab_EventScript_TypeAideFinal::
 	giveitem VAR_0x8005, VAR_0x8006
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	special TypeCollector_MarkDone
+	goto NewBarkTown_Lab_EventScript_TypeAideEnd
+
+@ The quest opens with the Pokédex (user, 29/11): before it, a line of his own.
+NewBarkTown_Lab_EventScript_TypeAideNoDex::
+	msgbox NewBarkTown_Lab_Text_TypeAideNoDex, MSGBOX_DEFAULT
 	goto NewBarkTown_Lab_EventScript_TypeAideEnd
 
 NewBarkTown_Lab_EventScript_TypeAideAfter::
@@ -1253,6 +1259,12 @@ NewBarkTown_Lab_Text_TypeAideFinal:
 	.string "Anyway, thank you so much! Here's\n"
 	.string "your final prize, with the\l"
 	.string "compliments of the lab!$"
+
+NewBarkTown_Lab_Text_TypeAideNoDex:
+	.string "I'm studying how POKéMON are\n"
+	.string "spread across the types.\p"
+	.string "Once you have a POKéDEX, come and\n"
+	.string "talk to me. I could use your help!$"
 
 NewBarkTown_Lab_Text_TypeAideAfter:
 	.string "Thanks to you, my research on\n"

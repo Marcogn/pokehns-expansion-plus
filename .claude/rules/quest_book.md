@@ -89,7 +89,7 @@ Le 13 missioni secondarie hanno il loro piano: `docs/plans/side-quests.md`.
   `VAR_NEWBARKTOWN_LABSTATE` ≥ 6. `VAR_SQ_JOHTO_DEX` = step dati (0-6),
   `sJohtoDexSteps` e `sJohtoDexBookSteps` **allineate a mano** (STATIC_ASSERT
   sul numero). Conto = `GetJohtoPokedexCount` (282, Celebi compreso).
-- **G**: aiutante nuovo (`LOCALID_TYPE_AIDE`, 10,6). 18 tipi in
+- **G**: aiutante nuovo (`LOCALID_TYPE_AIDE`, 10,6), aperta da `FLAG_SYS_POKEDEX_GET`. 18 tipi in
   `sTypeCollectorTypes`, stesso ordine delle sottomissioni in `quests.h`. Premio
   dato: bit 0-15 della var, poi `FLAG_SQ_TYPES_PRIZE_16/17`. Con
   `P_SEPARATE_REGIONAL_FORMS` una forma regionale ha la sua voce nel Pokédex e
@@ -104,14 +104,14 @@ Le 13 missioni secondarie hanno il loro piano: `docs/plans/side-quests.md`.
 
 - A apre le sottomissioni, B torna, R cambia filtro, Start
   ordina A-Z (le bloccate in fondo, per non rivelare i nomi), Select preferita.
-  Lista circolare (Su dalla prima voce: "Close").
+  Lista circolare.
 - **"NEW"** rosso finché il cursore non è passato sulla missione **al suo
   livello attuale** (2 bit: `seen` + `seenHigh`, `SAVE_VERSION 13`);
   `QuestLog_SyncSeen` all'apertura abbassa il salvato quando il livello scende.
 - **Stato in cache** (`RebuildListOn`): se il libro cambierà lo stato, va riletto.
 - Entrate: icona Missioni della striscia (`strip_menu.md`); `questlog
   QUEST_LOG_OPEN` da script, seguito da `waitstate` (chiede `SCREFF_HARDWARE`).
-- `QUEST_BOOK_TEST_QUESTS` (`constants/quests.h`): a 0 prima del commit.
+- `QUEST_BOOK_TEST_QUESTS`: a 0 prima del commit.
 
 ## Testi
 

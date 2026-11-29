@@ -46,7 +46,8 @@ feature; [`README.md`](README.md) is the short tour for players.
   for the whole Johto Pokédex (282), the **Shiny Charm**. Past more than one
   step at once, the prizes come one after the other.
 - **Side quest "Type Collector"**: a new aide in Elm's lab studies how
-  Pokémon are spread across the types. For every type with at least five
+  Pokémon are spread across the types, and asks for your help once you have
+  the Pokédex. For every type with at least five
   species caught in your Pokédex (a dual type counts for both, a regional
   form for its own types) the aide gives you a **Bottle Cap**; with all 18 types,
   4 **Gold Bottle Caps**. One line per type in the quest book.

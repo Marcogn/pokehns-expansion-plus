@@ -839,6 +839,8 @@ static bool32 AreAllTypePrizesGiven(void)
 
 u32 TypeCollector_GetState(void)
 {
+    if (!FlagGet(FLAG_SYS_POKEDEX_GET))
+        return TYPE_COLLECTOR_STATE_NO_DEX;
     if (!FlagGet(FLAG_SQ_TYPES_TOLD))
         return TYPE_COLLECTOR_STATE_NEW;
     if (FlagGet(FLAG_SQ_TYPES_DONE))

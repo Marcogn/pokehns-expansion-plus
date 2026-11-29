@@ -125,5 +125,6 @@
 #define TYPE_COLLECTOR_STATE_REWARD 2 // a type has reached the goal
 #define TYPE_COLLECTOR_STATE_FINAL  3 // every type rewarded: the Gold Bottle Caps
 #define TYPE_COLLECTOR_STATE_DONE   4
+#define TYPE_COLLECTOR_STATE_NO_DEX 5 // no Pokédex yet: the research waits for it (user, 29/11)
 
 #endif // GUARD_CONSTANTS_SIDE_QUESTS_H
