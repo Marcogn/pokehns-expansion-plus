@@ -1,6 +1,6 @@
 # Piano: missioni secondarie (13 missioni del quest book)
 
-**Stato (29/11): fasi 1-7 fatte; prossima: fase 8, L (Sonnet 5.5). K (fantallenatori) è nella fase 11, dopo la finale (§5.8).**
+**Stato (29/11): fasi 1-7 fatte; prossima: fase 8, L (Sonnet 5.5). K (fantallenatori) è nelle fasi 11-12, dopo la finale (§5.8).**
 
 Missioni scelte dall'utente il 27/11 da una proposta di 15 (numeri della
 proposta tra parentesi, tenuti per riferimento). Il "giardino di Bill"
@@ -24,9 +24,9 @@ Prima di toccare il codice leggere `.claude/rules/quest_book.md`, la ricetta
 | H | **Rapporto Unown** (9) | laboratorio delle Rovine d'Alfa | a step: 7/14/21/28 forme diverse catturate | **Choice Scarf** |
 | I | **La pensione** (11) | pensione, Percorso 34 | 10 uova schiuse | **Ovalcromamuleto** (`ITEM_OVAL_CHARM`) |
 | J | **Allenamento Hyper** (12) | NPC nuovo (luogo da scegliere in fase) | portargli un Pokémon al Lv 100; **solo con PLAYER IVs normali** | **Tappo d'Oro**; poi l'NPC fa l'Hyper Training e vende Tappi |
-| K | ~~Rivincite al telefono~~ → **Fantallenatori** (29/11, §5.8, fase 11) | un fantallenatore per percorso con allenatori | battere tutti gli allenatori del percorso | un oggetto competitivo per percorso |
+| K | ~~Rivincite al telefono~~ → **Fantallenatori** (29/11, §5.8, fasi 11-12) | un fantallenatore per percorso con allenatori | battere tutti gli allenatori del percorso | un oggetto competitivo per percorso |
 | L | **Censimento DexNav** (14) | aiutante di Oak | 18 step, uno per percorso di Johto (29-46): catturare tutte le specie della mappa | Exp Candy per percorso, alla fine **Eviolite** |
-| M | **Il custode del Safari** (15) | Zona Safari, Fucsiapoli | una specie rara per ognuna delle 4 aree | **Assault Vest** |
+| M | **Il custode del Safari** (15) | Zona Safari, Fucsiapoli | una specie per area: Beldum, Castform, Bagon, Absol (fase 7) | **Tappo d'Oro** (29/11; l'Assault Vest passa ai premi di K) |
 
 Premi intermedi (step) e Tappi Bottiglia: tabella in §2, D9.
 
@@ -76,7 +76,7 @@ OWN; id in coda, mai in mezzo (`include/constants/quests.h`).
 
 - ROM 95,21% (avviso al 98%; fine fase 7).
 - Quest book: 15 missioni su 48; slot propri 0 su 16; sottomissioni proprie 0
-  su 32 (E usa sottomissioni FUNC; M ne avrà 4).
+  su 32 (E e M usano sottomissioni FUNC).
 - SaveBlock3: 104 byte su 116. Var `VAR_SQ_*`: riservata solo L; flag
   liberi 0x4A2-0x4A7.
 
@@ -100,7 +100,8 @@ fallisce prima della condizione.
 | 8 | **L Censimento DexNav** (D9) | **Sonnet 5.5** | build verde; lista delle specie per percorso generata dai dati degli incontri (non scritta a mano) e confrontata con il DexNav in emulatore su 3 percorsi; step che avanza solo a percorso completo |
 | 9 | **Documentazione**: CHANGELOG, `quest_book.md` (missioni e id), `README`, `SOULGOLD_PORT_REPORT.md` se serve, CLAUDE.md §7 solo se nasce una regola nuova | **Haiku 5.5** | ogni affermazione della regola controllata sul codice; `/doc-sync` pulito |
 | 10 | **Revisione finale**: `/code-review` medio sul diff delle fasi 1-9, punti aperti provati in emulatore, ROM consegnata, **punti esclamativi sugli NPC (§5.7)** | **Opus 5.5** | build e CI verdi, ROM sotto il 98%; tutte le 13 missioni aperte nel quest book in tutti e due i temi. **Serve il `.srm`** |
-| 11 | **K Fantallenatori** (§5.8): ricostruzione da zero | da decidere nella fase (Opus 5.5 per la parte di dati, Sonnet 5.5 per gli script) | da scrivere con la fase: vedi §5.8 |
+| 11 | **K Fantallenatori, motore e 3 percorsi pilota** (§5.8) | **Opus 5.5** | §5.8; **serve il `.srm`** (migrazione dei flag) |
+| 12 | **K Fantallenatori, gli altri 35 percorsi e i premi** (§5.8) | **Sonnet 5.5** | §5.8 |
 
 ### 5.1-5.6 Fasi fatte (riassunto; diario in `docs/claude/side-quests-history.md`)
 
@@ -147,7 +148,7 @@ Villa, cintura nera, Oak, Elm, aiutante, Kurt, scienziato, ecc.). Da decidere
 in fase: sprite nuovo o riuso del `Common_Movement_ExclamationMark`, dove si
 disegna sopra un OWE, e il costo in VRAM (10 tile libere nel Safari).
 
-### 5.8 K ricostruita: fantallenatori (29/11, utente), fase 11 dopo la finale
+### 5.8 K ricostruita: fantallenatori (29/11, utente), fasi 11-12 dopo la finale
 
 **Solo a piano**: le rivincite al telefono restano **inutilizzate** (`VAR_SQ_REMATCHES`
 è passata a M). La missione si rifà da zero:
@@ -157,20 +158,55 @@ disegna sopra un OWE, e il costo in VRAM (10 tile libere nel Safari).
   **femmina** se dispari) che dà un **oggetto competitivo** solo se si sono
   battuti **tutti** gli allenatori di quel percorso. Ogni percorso è una
   **fase della sfida** nel libro. Si apre al **primo percorso con allenatori**
-  (l'utente aveva detto anche "dopo la medaglia di Surge": da scegliere). Non
-  serve aprire il percorso a mano: a percorso completo il fantallenatore ha il
-  **punto esclamativo blu** (§5.7) e, parlandogli, si complimenta e dà l'oggetto.
-- **Numeri (29/11)**: 39 percorsi con allenatori (da 1 a 10 ciascuno, contati
-  dai `map.json` delle mappe `Route*_hns`; da ricontrollare in fase, alcuni
-  allenatori possono essere spenti da flag). Premi non ottenibili oggi: Choice
-  Band, Assault Vest, Eviolite, Rocky Helmet, Weakness Policy, Heavy-Duty Boots
-  (Exp Charm fuori): non bastano per 39 percorsi, quindi premi ripetuti o altri
-  oggetti competitivi (Air Balloon, Avanzi, Tappi d'Oro e d'Argento...): lo
-  specchietto dei premi si prepara con l'utente.
-- **Da decidere in fase**: dove salvare 39 "premio ritirato" (SaveBlock3 ha 12
-  byte liberi: una bitmask da 39 bit non ci sta senza un nuovo blocco), come
-  si mostrano 39 fasi nel libro, chi è l'NPC se un percorso non ha un posto
-  libero, e se un fantallenatore è anche un OWE (VRAM nel Safari).
+  (l'utente aveva detto anche "dopo la medaglia di Surge": da scegliere). A
+  percorso completo il fantallenatore ha il **punto esclamativo blu** (§5.7) e,
+  parlandogli, si complimenta e dà l'oggetto.
+
+**Quanto è complessa davvero (verificato sul codice, 29/11, review di #94)**:
+meno di quanto scritto in fase 7. Nessuna parte è difficile; il costo è il
+numero di mappe.
+
+- **Percorsi e allenatori** (contati dagli oggetti con `trainer_type` nei
+  `map.json` `Route*_hns` e dal `trainerbattle` del loro script): **39 mappe,
+  176 allenatori**, ma `Route26North_hns` usa gli script del Percorso 26, quindi
+  **38 percorsi** (1, 3, 4, 6, 8-15, 17-21, 25-27, 30-47; da 1 a 10
+  allenatori ciascuno). Casi da sapere: tre allenatori solo di notte
+  (`FLAG_NIGHT_POKEMON`: Keith al 34, Dirk al 35, Jamie al 39), Joey al 30
+  nascosto finché `FLAG_HIDE_ROUTE_30_NPCS`; percorsi solo d'acqua o quasi
+  (19: 4/4 nuotatori, 20: 3/3, 21: 2/3, 40: 4/4, 41: 10/10).
+- **"Battuto"** = `HasTrainerBeenFought(id)` (`src/battle_setup.c`, flag
+  `TRAINER_FLAGS_START + id`): nessun contatore nuovo. Serve solo la tabella
+  percorso → id degli allenatori, **generata** da uno script Python che legge
+  `map.json` + `scripts.inc` (non scritta a mano), con il controllo che ogni
+  allenatore abbia un id. Le rivincite non contano (il flag è dell'id base).
+- **Stato salvato**: solo "premio ritirato", un bit per percorso. **Ci sta nei
+  flag**: 0x4A8-0x4FF sono 88 flag liberi (`flags_hns.h`, "reserved for future
+  expansion"); 38 servono. Come per 0x498, non sono garantiti a zero nei
+  salvataggi vecchi: **passo di migrazione** (`saveVersion < N`) che li azzera e
+  prova col `.srm` dell'utente. Era sbagliata la nota di fase 7 su SaveBlock3:
+  non serve.
+- **Libro**: una missione con **38 sottomissioni FUNC** (una per percorso);
+  `numSubquests` è `u8` e le righe del libro si allocano sul massimo
+  (`GetMaxRows`, `src/quest_book.c`), già oltre le 18 di G. Nessuno slot proprio.
+- **Script**: **uno solo** per tutti i fantallenatori, con uno special che
+  ricava il percorso dalla mappa corrente: ogni mappa riceve solo un oggetto con
+  quello script (sprite `COOLTRAINER_M/F_HNS` per pari/dispari; sui percorsi
+  d'acqua da decidere: un nuotatore o un isolotto).
+- **Il vero costo**: 38 `map.json` da toccare, ognuno con una casella libera
+  che non blocchi un passaggio, guardata in emulatore; la VRAM dei percorsi con
+  molti OWE (41) da controllare; lo specchietto dei 38 premi con l'utente (oggi
+  non ottenibili: Choice Band, Assault Vest, Eviolite, Rocky Helmet, Weakness
+  Policy, Heavy-Duty Boots; poi ripetizioni o altri oggetti competitivi).
+
+**Divisione proposta** (al posto della sola fase 11):
+
+| # | Fase | Modello | Cancello |
+| --- | --- | --- | --- |
+| 11 | **K, motore**: generatore della tabella percorso → allenatori, 38 flag da 0x4A8 con passo di migrazione, special e script unico, voce del libro con 38 sottomissioni, fantallenatori su **3 percorsi pilota** (30, 32, 41) | **Opus 5.5** | build verde; il `.srm` dell'utente carica e i 38 flag leggono 0; sul 30: un allenatore non battuto → niente premio, tutti battuti → premio una volta; libro coerente. **Serve il `.srm`** |
+| 12 | **K, gli altri 35 percorsi** e i premi definitivi | **Sonnet 5.5** | build verde; ogni fantallenatore visto in emulatore (screenshot), nessun passaggio bloccato, VRAM ok sul 41; ROM sotto il 98% |
+
+Si possono anche anticipare prima della revisione finale (fase 10): decisione
+dell'utente.
 
 ## 6. Scartato, e perché
 

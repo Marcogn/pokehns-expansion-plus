@@ -177,6 +177,7 @@
 // var has room for both and there is no base to overflow. Open from the first
 // time the player walks into the Day Care (user, 29/11).
 #define EGG_SURVEY_STEP_COUNT 5
+#define EGG_SURVEY_GOAL       10 // Eggs for the last prize (sEggSurveyPrizes' last entry)
 
 // EggSurvey_GetScriptState (VAR_RESULT); for a prize VAR_0x8004 = step,
 // VAR_0x8005 = item, VAR_0x8006 = how many; gStringVar1 = Eggs still to hatch.

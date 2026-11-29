@@ -30,8 +30,8 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 
 ### A, Maestro del lancio (fase 2)
 
-- Camper Percorso 36 (52,17); tutto in `VAR_SQ_THROW_MASTER` (layout in
-  `constants/side_quests.h`); libro `QUEST_SOURCE_FUNC`. Conta **da accettata
+- Camper Percorso 36 (52,17); `VAR_SQ_THROW_MASTER` (layout di ogni var in
+  `constants/side_quests.h`). Conta **da accettata
   all'amuleto**. "Non notato" (D2): lancio con `unnoticed`; a OVERWORLD CATCH
   **spenta** lotta al primo turno con Poké/Great/Ultra, mai il TcloneR. "Da 5
   caselle": `distance` del Pokémon **colpito**; "in acqua" vale anche dal Surf.
@@ -86,8 +86,7 @@ Missioni secondarie: `docs/plans/side-quests.md`.
   Passo finale: Tappo d'Oro + Choice Scarf; il Tappo si segna appena dato
   (bit 4): **niente `checkitemspace`**, che non vede l'oggetto randomizzato
   né due oggetti sulla stessa tasca; si controlla ogni `giveitem`.
-- `giveitem` sovrascrive `gStringVar1` e 0x8006/0x8007: richiamare lo special
-  prima del testo successivo.
+- `giveitem` sovrascrive `gStringVar1` e 0x8006/0x8007: richiamare lo special.
 
 ### I, Egg Survey e M, Safari Challenge (fase 7)
 
@@ -95,12 +94,12 @@ Missioni secondarie: `docs/plans/side-quests.md`.
   0-3 uova **contate da noi** (`SideQuests_OnEggHatched`, accanto allo stat in
   `field_control_avatar.c`; niente base da `GAME_STAT_HATCHED_EGGS`), 4-6 premi,
   7 accettata. Soglie 1/3/5/7/10 in `sEggSurveyPrizes` (allineata a `quests.h`).
-- **M**: `Warden` nell'ingresso del Safari (`FuchsiaCity_SafariZoneEntrance_hns`,
-  (6,6): **vicino all'addetto del Safari, che fa pagare**). `VAR_SQ_SAFARI_WARDEN`
+- **M**: custode nell'ingresso del Safari (6,6), sotto la fila di trigger
+  del bancone (y=5). `VAR_SQ_SAFARI_WARDEN`
   (era di K): bit 0-3 area, 4 accettata, 5 premio. L'area è la **mappa** del
   giocatore (`sSafariTargets`: Beldum spiaggia, Castform boscaglia, Bagon
-  caverna, Absol montagna; **Absol compare anche nella boscaglia e non conta**).
-  Il Safari non apre il libro: Start chiede di uscire.
+  caverna, Absol montagna: **Absol della boscaglia non conta**). Nel Safari
+  Start chiede di uscire.
 
 `src/quest_book.c` (port di `complex_quests`, PSF) legge lo stato da
 `quest_log.c`. Ricetta: skill `add-quest`.

@@ -1068,7 +1068,7 @@ static void GetEggSurveyProgress(struct QuestProgress *progress)
 
 static void BufferEggSurveyText(void)
 {
-    ConvertIntToDecimalStringN(gStringVar1, 10 - EggSurvey_GetCount(), STR_CONV_MODE_LEFT_ALIGN, 2);
+    ConvertIntToDecimalStringN(gStringVar1, EGG_SURVEY_GOAL - EggSurvey_GetCount(), STR_CONV_MODE_LEFT_ALIGN, 2);
 }
 
 // ---- M: Safari Challenge ----

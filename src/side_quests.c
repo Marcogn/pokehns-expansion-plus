@@ -1150,11 +1150,11 @@ static const struct {
     {  3, ITEM_BOTTLE_CAP, 1 },
     {  5, ITEM_BOTTLE_CAP, 1 },
     {  7, ITEM_BOTTLE_CAP, 1 },
-    { 10, ITEM_OVAL_CHARM, 1 }, // the last: the final prize
+    { EGG_SURVEY_GOAL, ITEM_OVAL_CHARM, 1 }, // the last: the final prize
 };
 
 STATIC_ASSERT(EGG_SURVEY_STEP_COUNT <= ES_STEPS_MASK, EggSurveyStepsFit);
-STATIC_ASSERT(10 <= ES_COUNT_MASK, EggSurveyCountFits);
+STATIC_ASSERT(EGG_SURVEY_GOAL <= ES_COUNT_MASK, EggSurveyCountFits);
 
 u32 EggSurvey_GetCount(void)
 {
@@ -1172,7 +1172,7 @@ void SideQuests_OnEggHatched(void)
     u32 var = VarGet(VAR_SQ_EGG_SURVEY);
     u32 count = var & ES_COUNT_MASK;
 
-    if (!(var & ES_ACCEPTED) || count >= sEggSurveyPrizes[EGG_SURVEY_STEP_COUNT - 1].eggs)
+    if (!(var & ES_ACCEPTED) || count >= EGG_SURVEY_GOAL)
         return;
     VarSet(VAR_SQ_EGG_SURVEY, (var & ~ES_COUNT_MASK) | (count + 1));
 }
@@ -1202,7 +1202,7 @@ void EggSurvey_GetScriptState(void)
         gSpecialVar_0x8005 = sEggSurveyPrizes[steps].item;
         gSpecialVar_0x8006 = sEggSurveyPrizes[steps].count;
     }
-    ConvertIntToDecimalStringN(gStringVar1, sEggSurveyPrizes[EGG_SURVEY_STEP_COUNT - 1].eggs - EggSurvey_GetCount(), STR_CONV_MODE_LEFT_ALIGN, 2);
+    ConvertIntToDecimalStringN(gStringVar1, EGG_SURVEY_GOAL - EggSurvey_GetCount(), STR_CONV_MODE_LEFT_ALIGN, 2);
 }
 
 void EggSurvey_Accept(void)
