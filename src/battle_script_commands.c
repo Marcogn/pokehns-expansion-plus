@@ -11288,6 +11288,10 @@ static void Cmd_handleballthrow(void)
 
 // The side quests' catch entry point (side_quests.h), once the Pokémon is
 // the player's: the field throw calls it from GiveCaughtMon.
+// Set by trysetcaughtmondexflags, which comes before givecaughtmon in the
+// ball's script: whether this catch is a new Pokédex entry (side quest L).
+static bool8 sCaughtSpeciesIsNew;
+
 static void RecordSideQuestCatch(struct Pokemon *caughtMon)
 {
     struct SideQuestCatch caught = {0};
@@ -11298,6 +11302,8 @@ static void RecordSideQuestCatch(struct Pokemon *caughtMon)
     // battleTurnCounter goes up at the end of each turn (battle_main.c).
     caught.firstTurn = (gBattleResults.battleTurnCounter == 0);
     caught.trainerMon = ((gBattleTypeFlags & BATTLE_TYPE_TRAINER) != 0);
+    caught.newDexEntry = sCaughtSpeciesIsNew;
+    sCaughtSpeciesIsNew = FALSE;
     SideQuests_OnCatch(&caught);
 }
 
@@ -11480,10 +11486,12 @@ static void Cmd_trysetcaughtmondexflags(void)
 
     if (GetSetPokedexFlag(SpeciesToNationalPokedexNum(species), FLAG_GET_CAUGHT))
     {
+        sCaughtSpeciesIsNew = FALSE;
         gBattlescriptCurrInstr = cmd->failInstr;
     }
     else
     {
+        sCaughtSpeciesIsNew = TRUE;
         HandleSetPokedexFlag(SpeciesToNationalPokedexNum(species), FLAG_SET_CAUGHT, personality);
         gBattlescriptCurrInstr = cmd->nextInstr;
     }

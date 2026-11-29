@@ -23,6 +23,7 @@ NewBarkTown_Text_ElmName:
 	.string "PROF.ELM$"
 
 NewBarkTown_OnTransition::
+	call NewBarkTown_EventScript_CensusAideVisibility
 	goto_if_eq VAR_NEWBARK_TOWN_STATE, 2, NewBarkTown_Set_TalkToElm
 	goto_if_eq VAR_NEWBARK_TOWN_STATE, 4, NewBarkTown_Set_TalkToMom
 	end
@@ -289,3 +290,219 @@ NewBarkTown_Text_PlayersHouse:
 NewBarkTown_Text_ElmsHouse:
 	.string "PROF.ELM'S HOUSE$"
 
+
+@ Al, Elm's aide (side quest L, plan D9, Census_* in src/side_quests.c). He is
+@ outside and wanders; he only appears with the Pokédex (FLAG_TEMP_2 is the
+@ object's flag and is cleared on every map load). Texts by the user (plan D1,
+@ 29/11), translated; the "after" line, the no-room line and the calls (the
+@ completion one and the Pokégear ones, in pokenav_match_call_data.c) are the
+@ session's.
+NewBarkTown_EventScript_CensusAideVisibility::
+	special Census_GetScriptState
+	goto_if_ne VAR_RESULT, CENSUS_STATE_NOT_READY, Common_EventScript_NopReturn
+	setflag FLAG_TEMP_2
+	return
+
+NewBarkTown_EventScript_CensusAide::
+	lock
+	faceplayer
+	special Census_GetScriptState
+	switch VAR_RESULT
+	case CENSUS_STATE_NEW, NewBarkTown_EventScript_CensusAideIntro
+	case CENSUS_STATE_REWARD, NewBarkTown_EventScript_CensusAideReward
+	case CENSUS_STATE_REWARDS, NewBarkTown_EventScript_CensusAideRewards
+	case CENSUS_STATE_FINAL, NewBarkTown_EventScript_CensusAideFinal
+	case CENSUS_STATE_DONE, NewBarkTown_EventScript_CensusAideAfter
+	case CENSUS_STATE_RANDOM, NewBarkTown_EventScript_CensusAideRandom
+	msgbox NewBarkTown_Text_CensusAideActive, MSGBOX_DEFAULT
+NewBarkTown_EventScript_CensusAideEnd::
+	closemessage
+	release
+	end
+
+NewBarkTown_EventScript_CensusAideIntro::
+	msgbox NewBarkTown_Text_CensusAideIntro, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, NewBarkTown_EventScript_CensusAideNo
+	special Census_Accept
+	msgbox NewBarkTown_Text_CensusAideYes, MSGBOX_DEFAULT
+	closemessage
+	delay 30
+	playfanfare MUS_REGISTER_MATCH_CALL
+	msgbox NewBarkTown_Text_CensusAideRegistered, MSGBOX_DEFAULT
+	waitfanfare
+	goto NewBarkTown_EventScript_CensusAideEnd
+
+NewBarkTown_EventScript_CensusAideNo::
+	msgbox NewBarkTown_Text_CensusAideNo, MSGBOX_DEFAULT
+	goto NewBarkTown_EventScript_CensusAideEnd
+
+@ The room is checked before the reward line, so a full bag does not hear
+@ "here's your reward" first.
+NewBarkTown_EventScript_CensusAideReward::
+	special Census_PrepareClaim
+	goto_if_eq VAR_RESULT, CENSUS_CLAIM_NO_ROOM, Common_EventScript_ShowBagIsFull
+	msgbox NewBarkTown_Text_CensusAideReward, MSGBOX_DEFAULT
+	goto NewBarkTown_EventScript_CensusAideClaim
+
+NewBarkTown_EventScript_CensusAideRewards::
+	special Census_PrepareClaim
+	goto_if_eq VAR_RESULT, CENSUS_CLAIM_NO_ROOM, Common_EventScript_ShowBagIsFull
+	msgbox NewBarkTown_Text_CensusAideRewards, MSGBOX_DEFAULT
+@ One route at a time, lowest first: Census_PrepareClaim checks the bag takes
+@ the whole route's prize before anything is given (so the claim never stops
+@ half way), every giveitem is checked anyway (the randomizer can change one).
+NewBarkTown_EventScript_CensusAideClaim::
+	special Census_PrepareClaim
+	goto_if_eq VAR_RESULT, CENSUS_CLAIM_NONE, NewBarkTown_EventScript_CensusAideClaimed
+	goto_if_eq VAR_RESULT, CENSUS_CLAIM_NO_ROOM, Common_EventScript_ShowBagIsFull
+	giveitem VAR_0x8005
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	giveitem ITEM_BOTTLE_CAP
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	special Census_GetClaimGold
+	goto_if_eq VAR_RESULT, FALSE, NewBarkTown_EventScript_CensusAideMarkClaimed
+	giveitem ITEM_GOLD_BOTTLE_CAP
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+NewBarkTown_EventScript_CensusAideMarkClaimed::
+	special Census_MarkClaimed
+	goto NewBarkTown_EventScript_CensusAideClaim
+
+@ Every prize collected: the last starter comes next, in the same visit.
+NewBarkTown_EventScript_CensusAideClaimed::
+	special Census_GetScriptState
+	goto_if_eq VAR_RESULT, CENSUS_STATE_FINAL, NewBarkTown_EventScript_CensusAideFinal
+	goto NewBarkTown_EventScript_CensusAideEnd
+
+@ Elm's third starter (the ball he kept) and a Gold Bottle Cap. The room for
+@ the cap is checked first, the Pokémon goes to the PC with a full party.
+NewBarkTown_EventScript_CensusAideFinal::
+	special Census_CanGiveFinal
+	goto_if_eq VAR_RESULT, FALSE, NewBarkTown_EventScript_CensusAideFinalNoBag
+	msgbox NewBarkTown_Text_CensusAideFinal, MSGBOX_DEFAULT
+	special Census_GiveFinal
+	goto_if_eq VAR_RESULT, MON_CANT_GIVE, NewBarkTown_EventScript_CensusAideNoRoom
+	call Common_EventScript_GiftMon
+	giveitem ITEM_GOLD_BOTTLE_CAP
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	goto NewBarkTown_EventScript_CensusAideEnd
+
+NewBarkTown_EventScript_CensusAideFinalNoBag::
+	msgbox NewBarkTown_Text_CensusAideFinalNoBag, MSGBOX_DEFAULT
+	goto NewBarkTown_EventScript_CensusAideEnd
+
+NewBarkTown_EventScript_CensusAideNoRoom::
+	msgbox NewBarkTown_Text_CensusAideNoRoom, MSGBOX_DEFAULT
+	goto NewBarkTown_EventScript_CensusAideEnd
+
+@ Wild randomizer on without MAP BASED (user 29/11, option A): no fixed
+@ species per route, so nothing to survey. Line by the session.
+NewBarkTown_EventScript_CensusAideRandom::
+	msgbox NewBarkTown_Text_CensusAideRandom, MSGBOX_DEFAULT
+	goto NewBarkTown_EventScript_CensusAideEnd
+
+NewBarkTown_EventScript_CensusAideAfter::
+	msgbox NewBarkTown_Text_CensusAideAfter, MSGBOX_DEFAULT
+	goto NewBarkTown_EventScript_CensusAideEnd
+
+@ Run from the step script (CheckForCensusCall in field_control_avatar.c)
+@ after a catch that was a new Pokédex entry: the routes it completed.
+NewBarkTown_EventScript_CensusCall::
+	lock
+	special Census_BufferCalledRoutes
+	goto_if_eq VAR_RESULT, 0, NewBarkTown_EventScript_CensusAideEnd
+	setspeaker NewBarkTown_Text_CensusAideName
+	pokenavcall NewBarkTown_Text_CensusCall
+	waitmessage
+	delay 30
+	release
+	end
+
+NewBarkTown_Text_CensusAideName:
+	.string "AL$"
+
+NewBarkTown_Text_CensusCall:
+	.string "AL: Hello, {PLAYER}!\n"
+	.string "You've caught every POKéMON of\l"
+	.string "{STR_VAR_1}!\p"
+	.string "Come to NEW BARK TOWN to collect\n"
+	.string "your reward!$"
+
+NewBarkTown_Text_CensusAideIntro:
+	.string "Hi, {PLAYER}! I'm AL, an aide of\n"
+	.string "PROF. ELM.\p"
+	.string "How is your mission going?\p"
+	.string "ELM asked me to take a census of\n"
+	.string "every POKéMON species on every\l"
+	.string "route, but I got stuck right at\l"
+	.string "the start... Would you help me?\p"
+	.string "All you have to do is come show me\n"
+	.string "your DEXNAV once you've caught\l"
+	.string "every POKéMON of an area, and I'll\l"
+	.string "reward you!\p"
+	.string "I have EXP. CANDY, and some spare\n"
+	.string "BOTTLE CAPS a strange HIKER gave\l"
+	.string "me.\p"
+	.string "So, are you in?$"
+
+NewBarkTown_Text_CensusAideYes:
+	.string "Thanks! Then register my number in\n"
+	.string "your POKéGEAR.\p"
+	.string "When your DEXNAV shows you've\n"
+	.string "caught them all, I'll get a\l"
+	.string "notification and call you to say\l"
+	.string "if your prize is ready!\p"
+	.string "Good luck!$"
+
+NewBarkTown_Text_CensusAideRegistered:
+	.string "Registered ELM'S AIDE AL\n"
+	.string "in the POKéGEAR.$"
+
+NewBarkTown_Text_CensusAideNo:
+	.string "Okay, then I'll keep going on my\n"
+	.string "own... I hope you change your\l"
+	.string "mind... See you soon!$"
+
+NewBarkTown_Text_CensusAideActive:
+	.string "There sure are a lot of POKéMON,\n"
+	.string "aren't there? Keep it up!$"
+
+NewBarkTown_Text_CensusAideReward:
+	.string "Great job! Here's your reward!\n"
+	.string "See you soon!$"
+
+NewBarkTown_Text_CensusAideRewards:
+	.string "Here's your total reward for all\n"
+	.string "the routes you've completed so\l"
+	.string "far. Great!$"
+
+NewBarkTown_Text_CensusAideFinal:
+	.string "Congratulations, we've surveyed\n"
+	.string "every POKéMON on every route!\l"
+	.string "Great!\p"
+	.string "I talked to ELM and he agreed to\n"
+	.string "give you this POKéMON as a reward\l"
+	.string "for all your efforts. Here it is!\p"
+	.string "Thanks again!$"
+
+NewBarkTown_Text_CensusAideFinalNoBag:
+	.string "I've got your last reward, but\n"
+	.string "your BAG is full!\p"
+	.string "Make some room and come see me\n"
+	.string "again!$"
+
+NewBarkTown_Text_CensusAideNoRoom:
+	.string "Oh, there's no room for another\n"
+	.string "POKéMON! Make some room in your\l"
+	.string "PC and come see me again!$"
+
+NewBarkTown_Text_CensusAideRandom:
+	.string "My DEXNAV readings make no sense!\n"
+	.string "The POKéMON around here change\l"
+	.string "every time I look.\p"
+	.string "I can't take a census like this...\n"
+	.string "Sorry, {PLAYER}!$"
+
+NewBarkTown_Text_CensusAideAfter:
+	.string "Thanks to you, the census is\n"
+	.string "complete! Say hi to PROF. ELM for\l"
+	.string "me!$"

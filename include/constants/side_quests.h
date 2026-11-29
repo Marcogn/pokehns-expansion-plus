@@ -205,4 +205,32 @@
 #define SAFARI_STATE_FINAL     3 // all four: the Gold Bottle Cap
 #define SAFARI_STATE_DONE      4
 
+// ---- L: DexNav Census (Elm's aide Al, New Bark Town) ----
+//
+// One prize per Johto route 29-46 (index 0-17 = route - 29): every species the
+// DexNav lists there, grass and water, any time of day, caught in the Pokédex
+// (retroactive). Prize collected: VAR_SQ_DEXNAV_CENSUS bits 0-15, then
+// FLAG_SQ_CENSUS_PRIZE_16/17. The last starter and a Gold Bottle Cap close it.
+#define CENSUS_ROUTE_COUNT 18
+#define CENSUS_VAR_BITS    16
+
+// CENSUS_ROUTE_COUNT / 4 + 1 sizes of Exp. Candy, XS to XL, by route index / 4.
+#define CENSUS_CANDY_GROUP     4
+#define CENSUS_GOLD_EVERY      6 // a Gold Bottle Cap with every sixth prize collected
+
+// Census_GetScriptState (VAR_RESULT); VAR_0x8004 = prizes waiting.
+#define CENSUS_STATE_NOT_READY 0 // no Pokédex yet, or Elm has not given it out
+#define CENSUS_STATE_NEW       1
+#define CENSUS_STATE_ACTIVE    2 // nothing to collect
+#define CENSUS_STATE_REWARD    3 // one route's prize waiting
+#define CENSUS_STATE_REWARDS   4 // more than one
+#define CENSUS_STATE_FINAL     5 // every prize collected: the last starter
+#define CENSUS_STATE_DONE      6
+#define CENSUS_STATE_RANDOM    7 // wild randomizer on without MAP BASED: no fixed list, Al cannot work
+
+// Census_PrepareClaim (VAR_RESULT)
+#define CENSUS_CLAIM_NONE    0
+#define CENSUS_CLAIM_OK      1 // VAR_0x8005 = the Exp. Candy; Census_GetClaimGold says if a Gold Cap follows
+#define CENSUS_CLAIM_NO_ROOM 2
+
 #endif // GUARD_CONSTANTS_SIDE_QUESTS_H

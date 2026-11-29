@@ -16,6 +16,7 @@ struct SideQuestCatch
     u8 trainerMon:1;      // battle: a Trainer's Pokémon taken with the TcloneR
     u8 thrownFromLand:1;  // field: the player was not surfing
     u8 targetOnWater:1;   // field: the Pokémon was on a water tile
+    u8 newDexEntry:1;     // the species was not caught in the Pokédex before this catch
     u8 distance;          // field: tiles from the player to the Pokémon (1-5); battle: 0
 };
 
@@ -76,6 +77,17 @@ u32 EggSurvey_GetState(void);
 u32 EggSurvey_GetCount(void);
 u32 EggSurvey_GetStepsGiven(void);
 u32 SafariWarden_GetState(void);
+
+// L: DexNav Census. The quest book reads these, the field calls Census_ShouldCall.
+u32 Census_GetState(void);
+bool32 Census_IsRouteDone(u32 index);
+bool32 Census_IsRouteCollected(u32 index);
+u32 Census_CountComplete(void);
+u32 Census_CountPending(void);
+u32 Census_CountCollected(void);
+u16 Census_GetCandy(u32 index);
+bool32 Census_ShouldCall(void);
+void Census_RefreshDueFlag(void); // before the Pokégear reads FLAG_SQ_CENSUS_DUE
 bool32 SafariWarden_IsTargetDone(u32 index);
 u32 SafariWarden_CountDone(void);
 u16 SafariWarden_GetTargetSpecies(u32 index);

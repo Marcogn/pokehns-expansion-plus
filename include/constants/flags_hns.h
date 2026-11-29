@@ -1209,6 +1209,11 @@
 #define FLAG_SQ_TYPES_TOLD                          (SIDE_QUEST_FLAGS_START + 7) // G: the aide has explained the research
 #define FLAG_SQ_TYPES_DONE                          (SIDE_QUEST_FLAGS_START + 8) // G: the Gold Bottle Caps given
 #define FLAG_SQ_CAP_SELLER_MET                      (SIDE_QUEST_FLAGS_START + 9) // the Victory Road hiker has told his story
+#define FLAG_SQ_CENSUS_ACCEPTED                     (SIDE_QUEST_FLAGS_START + 10) // L: Al's census taken on, his number registered
+#define FLAG_SQ_CENSUS_PRIZE_16                     (SIDE_QUEST_FLAGS_START + 11) // L: prize collected for the 17th route (VAR_SQ_DEXNAV_CENSUS has the first 16)
+#define FLAG_SQ_CENSUS_PRIZE_17                     (SIDE_QUEST_FLAGS_START + 12) // L: prize collected for the 18th route
+#define FLAG_SQ_CENSUS_DUE                          (SIDE_QUEST_FLAGS_START + 14) // L: prizes waiting, kept for the Pokégear call (Census_RefreshDueFlag); never read elsewhere
+#define FLAG_SQ_CENSUS_DONE                         (SIDE_QUEST_FLAGS_START + 13) // L: the last starter and the Gold Bottle Cap given
 
 // 0x4A8–0x4FF remaining reserved for future expansion
 

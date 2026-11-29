@@ -476,3 +476,25 @@ in `.claude/rules/quest_book.md`. Non serve per implementare.
   `OneTypeChallenge` a 0 (= tipo Normale: i Pokémon di altro tipo finiscono nel
   PC), il valore "off" è 31 (campo `tx_Challenges_OneTypeChallenge`).
 - ROM: 95,21%.
+
+## 8 Fase 8, diario delle prove (29/11)
+
+- Container nuovo: toolchain ARM e emulatore da installare (`apt-get update` e
+  i pacchetti di `emulator.md`; `faketime` per il giorno). `make hns` senza
+  toolchain fallisce sulle mappe, il messaggio sembra un errore dei JSON.
+- ROM di prova: `StartNewGameSceneHns()` → `CB2_NewGame`, setup in
+  `CB2_NewGame` (flag, Pokédex, `LABSTATE` 6, flag Pokégear, warp), tasti in
+  `OverworldBasic`: L = marca tutte le specie di un percorso meno l'ultima,
+  R = la cattura finale (chiama `Census_OnCatch`), Select+L/R/Su = specie in
+  più percorsi (Caterpie 30-31, Poliwag 30/31/44, Rattata = 4 percorsi),
+  Select+B = riempie la borsa. I log escono con `DebugPrintfLevel(4, ...)` e
+  `mgba -l 31 ... > log`.
+- **Bug trovato guardando il prodotto**: la chiamata diceva "0Route 29":
+  `gStringVar1` teneva ancora il conteggio dei premi scritto da
+  `Census_GetScriptState`. Ora `*dest = EOS` prima di comporre l'elenco.
+- Il teletrasporto `SetWarpDestination` + `DoWarp` dal gioco avviato è finito
+  in mappe diverse dalle volute (Percorso 30/40 → altre mappe): per il DexNav
+  si è usato solo il Percorso 29 di partenza (giorno e notte).
+- Una cattura sul Percorso 29 durante un'andata e ritorno ha fatto partire una
+  lotta subito dopo il warp anche con `DisableWildEncounters(TRUE)`.
+

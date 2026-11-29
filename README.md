@@ -171,6 +171,10 @@ shows it too: quote it when you report a bug.
 - **Safari Challenge.** After the Soul Badge, a warden at the Safari Zone
   entrance wants a Beldum (beach), a Castform (brush), a Bagon (cave) and an
   Absol (mountain), one per area, for a Gold Bottle Cap.
+- **DexNav Census.** Elm's aide Al, wandering outside in New Bark Town, wants
+  every wild Pokémon of Johto's routes 29-46 caught. Each finished route earns
+  an Exp. Candy and a Bottle Cap (a Gold one with every sixth), Al calls you
+  when a catch finishes one, and all 18 earn the last starter of Elm's lab.
 
 ### Items and shops
 
