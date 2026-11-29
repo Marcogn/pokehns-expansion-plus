@@ -44,7 +44,7 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 - **Critica** (D3): `CriticalCapture` pubblica (la chiama `RollShakes`), tira
   solo con `ITEM_CATCHING_CHARM`; Master/**EASY CATCH** escono prima.
 
-### B, C, J (fase 3; piano §5.3)
+### B, C, J (fase 3; prove in `docs/claude/side-quests-history.md`)
 
 - **B**: studentessa (7,33); `VAR_SQ_NINJA` conto 0-2, accettata 3, premio 4.
   `SideQuests_OnWildBattleStart` in `StartWildBattleWithOWE`. **"Non notato" si
