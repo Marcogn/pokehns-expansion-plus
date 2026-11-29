@@ -1,6 +1,6 @@
 # Piano: missioni secondarie (13 missioni del quest book)
 
-**Stato (29/11): fasi 1-7 fatte; prossima: fase 8, L (Sonnet 5.5). K (fantallenatori) è nelle fasi 9-10, prima di documentazione e revisione finale (§5.8; utente 29/11).**
+**Stato (29/11): fasi 1-7 fatte; prossima: fase 8, L (Sonnet 5.5). K (fantallenatori) è la fase 9, prima di documentazione (10) e revisione finale (11) (§5.8; utente 29/11).**
 
 Missioni scelte dall'utente il 27/11 da una proposta di 15 (numeri della
 proposta tra parentesi, tenuti per riferimento). Il "giardino di Bill"
@@ -24,8 +24,8 @@ Prima di toccare il codice leggere `.claude/rules/quest_book.md`, la ricetta
 | H | **Rapporto Unown** (9) | laboratorio delle Rovine d'Alfa | a step: 7/14/21/28 forme diverse catturate | **Choice Scarf** |
 | I | **La pensione** (11) | pensione, Percorso 34 | 10 uova schiuse | **Ovalcromamuleto** (`ITEM_OVAL_CHARM`) |
 | J | **Allenamento Hyper** (12) | NPC nuovo (luogo da scegliere in fase) | portargli un Pokémon al Lv 100; **solo con PLAYER IVs normali** | **Tappo d'Oro**; poi l'NPC fa l'Hyper Training e vende Tappi |
-| K | ~~Rivincite al telefono~~ → **Fantallenatori** (29/11, §5.8, fasi 9-10) | un fantallenatore per percorso con allenatori | battere tutti gli allenatori del percorso | un oggetto competitivo per percorso |
-| L | **Censimento DexNav** (14) | aiutante di Oak | 18 step, uno per percorso di Johto (29-46): catturare tutte le specie della mappa | Exp Candy per percorso, alla fine **Eviolite** |
+| K | ~~Rivincite al telefono~~ → **Fantallenatori** (29/11, §5.8, fase 9) | un fantallenatore a Fiordipruno che ti chiama | battere tutti gli allenatori di un percorso (38) | un oggetto competitivo per percorso |
+| L | **Censimento DexNav** (14) | "uomo sul campo" di Elm, nuovo, all'aperto a Borgo Foglianova vicino al Percorso 29 | 18 percorsi di Johto (29-46) **senza ordine**: tutte le specie del DexNav del percorso catturate (D9) | Exp Candy per percorso, alla fine **Eviolite** |
 | M | **Il custode del Safari** (15) | Zona Safari, Fucsiapoli | una specie per area: Beldum, Castform, Bagon, Absol (fase 7) | **Tappo d'Oro** (29/11; l'Assault Vest passa ai premi di K) |
 
 Premi intermedi (step) e Tappi Bottiglia: tabella in §2, D9.
@@ -44,7 +44,7 @@ Risposte dell'utente (27/11).
 | D6 | **Eevee**: Lv 5 con **amicizia 200** (utente, 28/11: non basta un livello per Espeon, soglia 220; era "vicina alla soglia"). Niente Pietra Splendore: in questo repo Espeon si ottiene solo con l'amicizia di giorno (`src/data/pokemon/species_info/gen_1_families.h:18871`). Valore esatto di amicizia da proporre nella fase. |
 | D7 | **ID allenatore**: Oak **15196** (era 151096, 15/10/96, la data di Blu in Giappone secondo i siti ufficiali giapponesi; Bulbapedia la indica come data dell'annuncio su CoroCoro), Red **28998** (era 280998, 28/09/98, uscita di Rosso e Blu in Nord America). Il riassunto stampa `(u16)OTID` su 5 cifre (`src/pokemon_summary_screen.c:3985`): i numeri a 6 cifre sarebbero apparsi come 20024 e 18854. Fonti: [Bulbapedia, Red and Blue](https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_Red_and_Blue_Versions), [Bulbapedia, Blue (Japanese)](https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_Blue_Version_(Japanese)). |
 | D8 | **Allenamento Hyper solo con PLAYER IVs normali** (`tx_Challenges_MaxPartyIVs == 0`, `include/global.h:316`; 1 = tutti 31, 2 = 30-31, `src/pokemon.c:3277`). L'opzione è `LOCK_FREE` (`src/challenge_menu.c:218`): la condizione si legge **ogni volta** (missione bloccata e NPC che rifiuta se l'opzione è diversa da 0), non una volta sola. |
-| D9 | **Censimento DexNav (L): tutti i percorsi di Johto**, 29-46, 18 step in ordine di numero. |
+| D9 | **Censimento DexNav (L): tutti i percorsi di Johto**, 29-46, **senza ordine** (utente 29/11, era "in ordine di numero"): una sottomissione per percorso. Un percorso è completo quando ogni specie selvatica che il DexNav mostra lì (erba e acqua, **giorno e notte**) è **catturata nel Pokédex**: valgono anche le catture di prima. Alla cattura dell'ultima specie l'NPC **chiama il giocatore** ("hai catturato tutti i Pokémon del Percorso X? Vieni a ritirare la ricompensa!"). |
 | D10 | Premi finali come in §1 (proposta accettata). **Premi degli step**: proposta da confermare nella fase di ogni missione, con questi vincoli: solo oggetti che oggi non si ottengono (§3) o consumabili (Exp Candy, Ball), almeno un Tappo Bottiglia negli step di E, F, G, H, K, L, M. |
 
 ## 3. Fatti verificati (27/11; quelli delle fasi fatte sono nel diario)
@@ -67,7 +67,8 @@ nati dalla TV, `SetUpMassOutbreakEncounter`).
 
 **Percorsi di Johto 29-46** (fase 8): tutti hanno incontri in
 `src/data/wild_encounters.json` (quasi tutti giorno e notte). "Tutte le specie
-della mappa" va definito in fase (erba, acqua, pesca, Spaccaroccia; fasce orarie).
+della mappa" = D9: erba e acqua del DexNav, tutte le fasce orarie (non pesca né
+Spaccaroccia; le specie "nascoste" del DexNav escluse, utente 29/11).
 
 **Quest book**: `struct QuestInfo` in `include/quest_log.h`. Fonti VAR, FUNC,
 OWN; id in coda, mai in mezzo (`include/constants/quests.h`).
@@ -98,10 +99,9 @@ fallisce prima della condizione.
 | 6 | **E Le Ball di Kurt, H Rapporto Unown** | **Sonnet 5.5** | build verde; E: Ball giusta contata in lotta e nel lancio, Ball ghicocca comprata non basta senza cattura; H: due Unown della stessa lettera contano uno; step 7/14/21/28 |
 | 7 | **I pensione, M Safari** (K spostata: §5.8) | **Sonnet 5.5** | build verde; I conta dall'accettazione, step 1/3/5/7 = Tappo e 10 = Ovalcromamuleto; M: una specie per area, Absol nella boscaglia non conta, Tappo d'Oro una volta |
 | 8 | **L Censimento DexNav** (D9) | **Sonnet 5.5** | build verde; lista delle specie per percorso generata dai dati degli incontri (non scritta a mano) e confrontata con il DexNav in emulatore su 3 percorsi; step che avanza solo a percorso completo |
-| 9 | **K Fantallenatori, motore e 3 percorsi pilota** (§5.8) | **Opus 5.5** | §5.8; **serve il `.srm`** (migrazione dei flag) |
-| 10 | **K Fantallenatori, gli altri 35 percorsi e i premi** (§5.8) | **Sonnet 5.5** | §5.8 |
-| 11 | **Documentazione**: CHANGELOG, `quest_book.md` (missioni e id), `README`, `SOULGOLD_PORT_REPORT.md` se serve, CLAUDE.md §7 solo se nasce una regola nuova | **Haiku 5.5** | ogni affermazione della regola controllata sul codice; `/doc-sync` pulito |
-| 12 | **Revisione finale**: `/code-review` medio sul diff delle fasi 1-11, punti aperti provati in emulatore, ROM consegnata, **punti esclamativi sugli NPC (§5.7)** | **Opus 5.5** | build e CI verdi, ROM sotto il 98%; tutte le 13 missioni (K compresa) aperte nel quest book in tutti e due i temi. **Serve il `.srm`** |
+| 9 | **K Fantallenatori**: fantallenatore a Fiordipruno, chiamata, 38 percorsi, flag con migrazione, premi (§5.8) | **Opus 5.5** | build verde; il `.srm` dell'utente carica e i flag nuovi leggono 0; tabella percorso → allenatori generata e controllata; battuto l'ultimo allenatore di un percorso → chiamata con quel percorso, libro aggiornato, premio una volta; un percorso con un allenatore non battuto non chiama. **Serve il `.srm`** |
+| 10 | **Documentazione**: CHANGELOG, `quest_book.md` (missioni e id), `README`, `SOULGOLD_PORT_REPORT.md` se serve, CLAUDE.md §7 solo se nasce una regola nuova | **Haiku 5.5** | ogni affermazione della regola controllata sul codice; `/doc-sync` pulito |
+| 11 | **Revisione finale**: `/code-review` medio sul diff delle fasi 1-10, punti aperti provati in emulatore, ROM consegnata, **punti esclamativi sugli NPC (§5.7)** | **Opus 5.5** | build e CI verdi, ROM sotto il 98%; tutte le 13 missioni (K compresa) aperte nel quest book in tutti e due i temi. **Serve il `.srm`** |
 
 ### 5.1-5.6 Fasi fatte (riassunto; diario in `docs/claude/side-quests-history.md`)
 
@@ -124,12 +124,49 @@ fuori**. Verifiche e trappole: `docs/claude/side-quests-history.md`.
 
 **Handoff per la fase 8 (Sonnet 5.5): L Censimento DexNav**
 
-- **Punto aperto per la fase 12** (utente, 29/11): la battuta "non ancora" di I
+- **Punto aperto per la fase 11** (utente, 29/11): la battuta "non ancora" di I
   comincia con "Let me see... Hmm, good!" anche a 0 uova; non piace, per ora
   resta così. Da rivedere nella revisione finale (thread sulla PR #94).
 
-- Stessa struttura di E/H/I: `call` o `switch` in testa allo script dell'NPC,
-  stato in `VAR_SQ_DEXNAV_CENSUS` (ultima var riservata), id libro **15**
+- **Scelte dell'utente (29/11)**: NPC nuovo, l'"uomo sul campo" di Elm,
+  **all'aperto a Borgo Foglianova vicino al Percorso 29** (non nel laboratorio),
+  che **cammina liberamente** (`MOVEMENT_TYPE_WANDER_AROUND`); ci parli,
+  accetti e **registri il suo numero**: solo da lì chiama;
+  18 percorsi senza ordine (sottomissioni FUNC, come M); completo = tutte le
+  specie di erba e acqua di giorno e di notte **catturate nel Pokédex**
+  (retroattivo); premio da ritirare dall'NPC.
+- **La chiamata** (fattibile, verificato sul codice 29/11): il gioco ha già le
+  chiamate scriptate (`setspeaker` + `pokenavcall`, es.
+  `GoldenrodCity_Elm_Togepi_Call`), e il Pokégear c'è da inizio partita
+  (`FLAG_HAS_MATCH_CALL`, casa del giocatore). In lotta non si può chiamare:
+  la cattura (in `SideQuests_OnCatch`) segna "percorso appena completato" in
+  una var, e la chiamata parte **al passo successivo in campo**, nello stesso
+  punto di `ShouldEggHatch` in `field_control_avatar.c` (vale anche per il
+  lancio OW). **Una chiamata elenca tutti i percorsi completati da quella
+  cattura** (utente 29/11): basta salvare la **specie** catturata (una var);
+  al passo i percorsi appena completati sono quelli che contengono quella
+  specie e ora sono completi (prima non potevano esserlo, la specie mancava),
+  messi in fila nel testo ("Percorso 30 e Percorso 31"). Due specie nuove
+  catturate col lancio senza fare un passo: la prima chiamata si perde, ma il
+  premio no (dipende dal Pokédex) e il libro mostra "Done" e "premio in
+  attesa"; la chiamata è solo un avviso.
+- **Registrare il numero**: il gioco ha la lista dei contatti del Pokégear
+  (`src/pokenav_match_call_data.c`, blocco `#if IS_HNS`: voci con un flag
+  `FLAG_ENABLE_*_MATCH_CALL` e i testi da chiamata). Il minimo è un flag e il
+  messaggio "Registered ... in the POKéGEAR"; **deciso (utente 29/11): anche
+  nella lista**, per chiamarlo da lì (una voce in più in quella tabella). Lo
+  stesso per il fantallenatore di K (fase 9).
+- **Quando lo chiami tu** (utente 29/11), due risposte secondo lo stato: premi
+  da ritirare → "Hai dei premi da ritirare! Vieni qua a <luogo>. Ti aspetto!";
+  nessun premio → "Non hai ancora catturato abbastanza Pokémon! Dacci dentro!
+  Io ti aspetto qua!" (K: "sconfitto abbastanza allenatori"). Testi da
+  rifinire nei dialoghi della fase (D1).
+- **Specie per percorso**: lette a runtime da `gWildMonHeaders` (tutte le fasce
+  orarie, `landMonsInfo` e `waterMonsInfo`, come `src/dexnav.c` ~1969-2030;
+  le specie **nascoste** del DexNav **escluse**, utente 29/11),
+  non scritte a mano; nel cancello il confronto col DexNav su 3 percorsi.
+- **Stato**: 18 bit "premio ritirato" non stanno in una var da 16:
+  `VAR_SQ_DEXNAV_CENSUS` (16) + 2 flag di 0x4A2-0x4A7 (come G); id libro **15**
   (`QUEST_COUNT` 15 → 16, seguono le due missioni di prova `QUEST_TEST_*`).
 - Prima del codice i dialoghi (D1) e la proposta dei premi di step (Exp Candy
   per percorso, Tappo in almeno uno, alla fine l'Eviolite).
@@ -152,23 +189,24 @@ Villa, cintura nera, Oak, Elm, aiutante, Kurt, scienziato, ecc.). Da decidere
 in fase: sprite nuovo o riuso del `Common_Movement_ExclamationMark`, dove si
 disegna sopra un OWE, e il costo in VRAM (10 tile libere nel Safari).
 
-### 5.8 K ricostruita: fantallenatori (29/11, utente), fasi 9-10
+### 5.8 K ricostruita: fantallenatori (29/11, utente), fase 9
 
-**Solo a piano**: le rivincite al telefono restano **inutilizzate** (`VAR_SQ_REMATCHES`
-è passata a M). La missione si rifà da zero:
+Le rivincite al telefono restano **inutilizzate** (`VAR_SQ_REMATCHES` è passata
+a M). **Deciso con l'utente (29/11)**:
 
-- **Idea**: in ogni percorso con allenatori c'è un **fantallenatore** (mai in
-  grotta, anche in acqua; **maschio** se il numero del percorso è pari,
-  **femmina** se dispari) che dà un **oggetto competitivo** solo se si sono
-  battuti **tutti** gli allenatori di quel percorso. Ogni percorso è una
-  **fase della sfida** nel libro. Si apre al **primo percorso con allenatori**
-  (l'utente aveva detto anche "dopo la medaglia di Surge": da scegliere). A
-  percorso completo il fantallenatore ha il **punto esclamativo blu** (§5.7) e,
-  parlandogli, si complimenta e dà l'oggetto.
+- **Un solo NPC fisso**, un **fantallenatore a Fiordipruno** (Cherrygrove, non
+  Aranciopoli), che **cammina liberamente** nella mappa
+  (`MOVEMENT_TYPE_WANDER_AROUND`). Ci parli, accetti la sfida e **registri il
+  suo numero**. Da lì, quando batti **l'ultimo allenatore di un percorso**, ti
+  **chiama** con l'elenco dei percorsi completati da quella lotta (di solito
+  uno) e il libro si aggiorna; il premio, un **oggetto competitivo** per
+  percorso, si ritira da lui (più premi insieme). Punto esclamativo blu (§5.7)
+  su di lui quando c'è un premio da ritirare.
+- Niente NPC per percorso: era il costo vero (38 mappe, caselle libere, VRAM).
+- Sblocco: da decidere nei dialoghi della fase (il Percorso 30, il primo con
+  allenatori, parte proprio da Fiordipruno).
 
-**Quanto è complessa davvero (verificato sul codice, 29/11, review di #94)**:
-meno di quanto scritto in fase 7. Nessuna parte è difficile; il costo è il
-numero di mappe.
+**Fatti verificati sul codice (29/11, review di #94)**:
 
 - **Percorsi e allenatori** (contati dagli oggetti con `trainer_type` nei
   `map.json` `Route*_hns` e dal `trainerbattle` del loro script): **39 mappe,
@@ -177,37 +215,26 @@ numero di mappe.
   allenatori ciascuno). Casi da sapere: tre allenatori solo di notte
   (`FLAG_NIGHT_POKEMON`: Keith al 34, Dirk al 35, Jamie al 39), Joey al 30
   nascosto finché `FLAG_HIDE_ROUTE_30_NPCS`; percorsi solo d'acqua o quasi
-  (19: 4/4 nuotatori, 20: 3/3, 21: 2/3, 40: 4/4, 41: 10/10).
+  (19, 20, 21, 40, 41: nuotatori).
 - **"Battuto"** = `HasTrainerBeenFought(id)` (`src/battle_setup.c`, flag
-  `TRAINER_FLAGS_START + id`): nessun contatore nuovo. Serve solo la tabella
+  `TRAINER_FLAGS_START + id`): nessun contatore nuovo. Serve la tabella
   percorso → id degli allenatori, **generata** da uno script Python che legge
   `map.json` + `scripts.inc` (non scritta a mano), con il controllo che ogni
   allenatore abbia un id. Le rivincite non contano (il flag è dell'id base).
-- **Stato salvato**: solo "premio ritirato", un bit per percorso. **Ci sta nei
-  flag**: 0x4A8-0x4FF sono 88 flag liberi (`flags_hns.h`, "reserved for future
-  expansion"); 38 servono. Come per 0x498, non sono garantiti a zero nei
-  salvataggi vecchi: **passo di migrazione** (`saveVersion < N`) che li azzera e
-  prova col `.srm` dell'utente. Era sbagliata la nota di fase 7 su SaveBlock3:
-  non serve.
+- **La chiamata**: come L (handoff della fase 8, §5): la lotta che batte un
+  allenatore segna il suo id; al passo successivo in campo i percorsi appena
+  completati sono quelli che contengono quell'id e ora sono tutti battuti.
+- **Stato salvato**: "premio ritirato", un bit per percorso, **nei flag
+  0x4A8-0x4FF** (88 liberi, `flags_hns.h`; ne servono 38) più accettata e
+  numero registrato. Non garantiti a zero nei salvataggi vecchi: **passo di
+  migrazione** (`saveVersion < N`) che li azzera, provato col `.srm`.
 - **Libro**: una missione con **38 sottomissioni FUNC** (una per percorso);
   `numSubquests` è `u8` e le righe del libro si allocano sul massimo
-  (`GetMaxRows`, `src/quest_book.c`), già oltre le 18 di G. Nessuno slot proprio.
-- **Script**: **uno solo** per tutti i fantallenatori, con uno special che
-  ricava il percorso dalla mappa corrente: ogni mappa riceve solo un oggetto con
-  quello script (sprite `COOLTRAINER_M/F_HNS` per pari/dispari; sui percorsi
-  d'acqua da decidere: un nuotatore o un isolotto).
-- **Il vero costo**: 38 `map.json` da toccare, ognuno con una casella libera
-  che non blocchi un passaggio, guardata in emulatore; la VRAM dei percorsi con
-  molti OWE (41) da controllare; lo specchietto dei 38 premi con l'utente (oggi
-  non ottenibili: Choice Band, Assault Vest, Eviolite, Rocky Helmet, Weakness
-  Policy, Heavy-Duty Boots; poi ripetizioni o altri oggetti competitivi).
-
-**Divisione** (decisa dall'utente il 29/11: prima della documentazione e della revisione finale, che diventano 11 e 12):
-
-| # | Fase | Modello | Cancello |
-| --- | --- | --- | --- |
-| 9 | **K, motore**: generatore della tabella percorso → allenatori, 38 flag da 0x4A8 con passo di migrazione, special e script unico, voce del libro con 38 sottomissioni, fantallenatori su **3 percorsi pilota** (30, 32, 41) | **Opus 5.5** | build verde; il `.srm` dell'utente carica e i 38 flag leggono 0; sul 30: un allenatore non battuto → niente premio, tutti battuti → premio una volta; libro coerente. **Serve il `.srm`** |
-| 10 | **K, gli altri 35 percorsi** e i premi definitivi | **Sonnet 5.5** | build verde; ogni fantallenatore visto in emulatore (screenshot), nessun passaggio bloccato, VRAM ok sul 41; ROM sotto il 98% |
+  (`GetMaxRows`, `src/quest_book.c`).
+- **Premi**: specchietto da fare con l'utente (oggi non ottenibili: Choice
+  Band, Assault Vest, Eviolite, Rocky Helmet, Weakness Policy, Heavy-Duty
+  Boots; poi ripetizioni o altri oggetti competitivi: Air Balloon, Avanzi,
+  Tappi).
 
 ## 6. Scartato, e perché
 
