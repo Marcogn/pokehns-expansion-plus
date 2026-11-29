@@ -4,14 +4,17 @@
 #include "wild_encounter_ow.h"
 #include "quest_log.h"
 #include "item.h"
+#include "main.h"
 #include "option_menu.h"
 #include "string_util.h"
 #include "pokemon.h"
 #include "pokemon_icon.h"
+#include "pokedex.h"
 #include "pokemon_storage_system.h"
 #include "random.h"
 #include "randomizer.h"
 #include "side_quests.h"
+#include "battle_main.h"
 #include "battle_partner.h"
 #include "constants/battle_partner.h"
 #include "constants/characters.h"
@@ -645,6 +648,249 @@ void Hyper_TrainAll(void)
             SetMonData(mon, MON_DATA_HYPER_TRAINED_HP + stat, &trained);
     }
     CalculateMonStats(mon);
+}
+
+// ---- F: The Johto Pokédex (layout in constants/side_quests.h) ----
+
+#define JD_STEPS_GIVEN_MASK 0x7
+
+STATIC_ASSERT(JOHTO_DEX_STEP_COUNT <= JD_STEPS_GIVEN_MASK, JohtoDexStepsFit);
+
+static const struct {
+    u16 caught;
+    u16 item;
+    u8 count;
+} sJohtoDexSteps[JOHTO_DEX_STEP_COUNT] =
+{
+    {  50, ITEM_ULTRA_BALL,    10 },
+    { 100, ITEM_BOTTLE_CAP,     1 },
+    { 150, ITEM_EXP_CANDY_XL,   2 },
+    { 200, ITEM_BOTTLE_CAP,     2 },
+    { 250, ITEM_RARE_CANDY,     3 },
+    // The whole Johto Pokédex, Celebi included (JOHTO_DEX_COUNT - 1 entries).
+    { JOHTO_DEX_COUNT - 1, ITEM_SHINY_CHARM, 1 },
+};
+
+u32 JohtoDex_GetCaught(void)
+{
+    return GetJohtoPokedexCount(FLAG_GET_CAUGHT);
+}
+
+u32 JohtoDex_GetStepsGiven(void)
+{
+    return VarGet(VAR_SQ_JOHTO_DEX) & JD_STEPS_GIVEN_MASK;
+}
+
+// The caught count the next prize needs; the last step's once every prize is given.
+u32 JohtoDex_GetGoal(void)
+{
+    u32 step = JohtoDex_GetStepsGiven();
+
+    return sJohtoDexSteps[step < JOHTO_DEX_STEP_COUNT ? step : JOHTO_DEX_STEP_COUNT - 1].caught;
+}
+
+u32 JohtoDex_GetState(void)
+{
+    u32 step = JohtoDex_GetStepsGiven();
+
+    if (!FlagGet(FLAG_SYS_POKEDEX_GET) || VarGet(VAR_NEWBARKTOWN_LABSTATE) < JOHTO_DEX_LAB_STATE)
+        return JOHTO_DEX_STATE_NOT_READY;
+    if (step >= JOHTO_DEX_STEP_COUNT)
+        return JOHTO_DEX_STATE_DONE;
+    if (JohtoDex_GetCaught() < sJohtoDexSteps[step].caught)
+        return JOHTO_DEX_STATE_ACTIVE;
+    return step == JOHTO_DEX_STEP_COUNT - 1 ? JOHTO_DEX_STATE_CHARM : JOHTO_DEX_STATE_REWARD;
+}
+
+// Specials for Elm (data/maps/NewBarkTown_Lab_hns/scripts.inc).
+void JohtoDex_GetScriptState(void)
+{
+    u32 step = JohtoDex_GetStepsGiven();
+
+    gSpecialVar_Result = JohtoDex_GetState();
+    if (step < JOHTO_DEX_STEP_COUNT)
+    {
+        gSpecialVar_0x8004 = step;
+        gSpecialVar_0x8005 = sJohtoDexSteps[step].item;
+        gSpecialVar_0x8006 = sJohtoDexSteps[step].count;
+    }
+}
+
+// VAR_0x8004: the step just handed over. Steps are given in order, so this
+// is a check, not a choice: a stale 0x8004 can never skip or repeat one.
+void JohtoDex_MarkStepGiven(void)
+{
+    u32 step = JohtoDex_GetStepsGiven();
+
+    if (gSpecialVar_0x8004 == step && step < JOHTO_DEX_STEP_COUNT)
+        VarSet(VAR_SQ_JOHTO_DEX, (VarGet(VAR_SQ_JOHTO_DEX) & ~JD_STEPS_GIVEN_MASK) | (step + 1));
+}
+
+// ---- G: Type Collector (layout in constants/side_quests.h) ----
+
+static void CountCaughtPerType(u8 *counts);
+
+// The order of the prize bits, and of the quest book's subquests.
+static const u8 sTypeCollectorTypes[TYPE_COLLECTOR_TYPE_COUNT] =
+{
+    TYPE_NORMAL, TYPE_FIGHTING, TYPE_FLYING, TYPE_POISON, TYPE_GROUND, TYPE_ROCK,
+    TYPE_BUG, TYPE_GHOST, TYPE_STEEL, TYPE_FIRE, TYPE_WATER, TYPE_GRASS,
+    TYPE_ELECTRIC, TYPE_PSYCHIC, TYPE_ICE, TYPE_DRAGON, TYPE_DARK, TYPE_FAIRY,
+};
+
+#define TYPE_COLLECTOR_VAR_BITS 16
+STATIC_ASSERT(TYPE_COLLECTOR_TYPE_COUNT == TYPE_COLLECTOR_VAR_BITS + 2, TypeCollectorPrizeBitsFit);
+
+#define TYPE_COLLECTOR_PRIZE       ITEM_BOTTLE_CAP
+#define TYPE_COLLECTOR_FINAL_PRIZE ITEM_GOLD_BOTTLE_CAP
+#define TYPE_COLLECTOR_FINAL_COUNT 4
+
+u32 TypeCollector_GetType(u32 index)
+{
+    return index < TYPE_COLLECTOR_TYPE_COUNT ? sTypeCollectorTypes[index] : TYPE_NONE;
+}
+
+// Caught species per type, in sTypeCollectorTypes order. Every national entry
+// counts once for each of its types; with P_SEPARATE_REGIONAL_FORMS a regional
+// form has its own entry, so an Alolan Marowak is Fire and Ghost.
+// The quest book asks once per subquest row, 18 times a redraw, and each
+// count is a scan of more than 1000 Pokédex entries: the last scan is kept
+// for the frame it was made in (caught flags never change mid-frame).
+static u8 sTypeCollectorCounts[TYPE_COLLECTOR_TYPE_COUNT];
+static u32 sTypeCollectorCountFrame;
+static bool8 sTypeCollectorCountValid;
+
+void TypeCollector_CountCaught(u8 *counts)
+{
+    if (!sTypeCollectorCountValid || sTypeCollectorCountFrame != gMain.vblankCounter1)
+    {
+        CountCaughtPerType(sTypeCollectorCounts);
+        sTypeCollectorCountFrame = gMain.vblankCounter1;
+        sTypeCollectorCountValid = TRUE;
+    }
+    for (u32 i = 0; i < TYPE_COLLECTOR_TYPE_COUNT; i++)
+        counts[i] = sTypeCollectorCounts[i];
+}
+
+static void CountCaughtPerType(u8 *counts)
+{
+    for (u32 i = 0; i < TYPE_COLLECTOR_TYPE_COUNT; i++)
+        counts[i] = 0;
+    for (u32 dexNum = 1; dexNum <= NATIONAL_DEX_COUNT; dexNum++)
+    {
+        u32 species, type1, type2;
+
+        if (!GetSetPokedexFlag(dexNum, FLAG_GET_CAUGHT))
+            continue;
+        species = NationalPokedexNumToSpecies(dexNum);
+        type1 = gSpeciesInfo[species].types[0];
+        type2 = gSpeciesInfo[species].types[1];
+        for (u32 i = 0; i < TYPE_COLLECTOR_TYPE_COUNT; i++)
+        {
+            if ((sTypeCollectorTypes[i] == type1 || sTypeCollectorTypes[i] == type2) && counts[i] < 0xFF)
+                counts[i]++;
+        }
+    }
+}
+
+static bool32 IsTypePrizeGiven(u32 index)
+{
+    if (index < TYPE_COLLECTOR_VAR_BITS)
+        return (VarGet(VAR_SQ_TYPE_COLLECTOR) >> index) & 1;
+    return FlagGet(index == TYPE_COLLECTOR_VAR_BITS ? FLAG_SQ_TYPES_PRIZE_16 : FLAG_SQ_TYPES_PRIZE_17);
+}
+
+u32 TypeCollector_CountTypesDone(void)
+{
+    u8 counts[TYPE_COLLECTOR_TYPE_COUNT];
+    u32 done = 0;
+
+    TypeCollector_CountCaught(counts);
+    for (u32 i = 0; i < TYPE_COLLECTOR_TYPE_COUNT; i++)
+        done += counts[i] >= TYPE_COLLECTOR_GOAL;
+    return done;
+}
+
+// The first type at the goal whose prize is still to hand over,
+// TYPE_COLLECTOR_TYPE_COUNT if none.
+static u32 GetTypePrizeDue(void)
+{
+    u8 counts[TYPE_COLLECTOR_TYPE_COUNT];
+    u32 i;
+
+    TypeCollector_CountCaught(counts);
+    for (i = 0; i < TYPE_COLLECTOR_TYPE_COUNT; i++)
+    {
+        if (counts[i] >= TYPE_COLLECTOR_GOAL && !IsTypePrizeGiven(i))
+            break;
+    }
+    return i;
+}
+
+static bool32 AreAllTypePrizesGiven(void)
+{
+    for (u32 i = 0; i < TYPE_COLLECTOR_TYPE_COUNT; i++)
+    {
+        if (!IsTypePrizeGiven(i))
+            return FALSE;
+    }
+    return TRUE;
+}
+
+u32 TypeCollector_GetState(void)
+{
+    if (!FlagGet(FLAG_SYS_POKEDEX_GET))
+        return TYPE_COLLECTOR_STATE_NO_DEX;
+    if (!FlagGet(FLAG_SQ_TYPES_TOLD))
+        return TYPE_COLLECTOR_STATE_NEW;
+    if (FlagGet(FLAG_SQ_TYPES_DONE))
+        return TYPE_COLLECTOR_STATE_DONE;
+    if (GetTypePrizeDue() < TYPE_COLLECTOR_TYPE_COUNT)
+        return TYPE_COLLECTOR_STATE_REWARD;
+    if (AreAllTypePrizesGiven())
+        return TYPE_COLLECTOR_STATE_FINAL;
+    return TYPE_COLLECTOR_STATE_ACTIVE;
+}
+
+// Specials for the aide (data/maps/NewBarkTown_Lab_hns/scripts.inc).
+void TypeCollector_GetScriptState(void)
+{
+    gSpecialVar_Result = TypeCollector_GetState();
+    if (gSpecialVar_Result == TYPE_COLLECTOR_STATE_REWARD)
+    {
+        gSpecialVar_0x8004 = GetTypePrizeDue();
+        gSpecialVar_0x8005 = TYPE_COLLECTOR_PRIZE;
+        gSpecialVar_0x8006 = 1;
+        StringCopy(gStringVar1, gTypesInfo[sTypeCollectorTypes[gSpecialVar_0x8004]].name);
+    }
+    else if (gSpecialVar_Result == TYPE_COLLECTOR_STATE_FINAL)
+    {
+        gSpecialVar_0x8005 = TYPE_COLLECTOR_FINAL_PRIZE;
+        gSpecialVar_0x8006 = TYPE_COLLECTOR_FINAL_COUNT;
+    }
+}
+
+void TypeCollector_MarkTold(void)
+{
+    FlagSet(FLAG_SQ_TYPES_TOLD);
+}
+
+// VAR_0x8004: the type's index just rewarded.
+void TypeCollector_MarkTypeGiven(void)
+{
+    u32 index = gSpecialVar_0x8004;
+
+    if (index < TYPE_COLLECTOR_VAR_BITS)
+        VarSet(VAR_SQ_TYPE_COLLECTOR, VarGet(VAR_SQ_TYPE_COLLECTOR) | (1u << index));
+    else if (index == TYPE_COLLECTOR_VAR_BITS)
+        FlagSet(FLAG_SQ_TYPES_PRIZE_16);
+    else if (index == TYPE_COLLECTOR_VAR_BITS + 1)
+        FlagSet(FLAG_SQ_TYPES_PRIZE_17);
+}
+
+void TypeCollector_MarkDone(void)
+{
+    FlagSet(FLAG_SQ_TYPES_DONE);
 }
 
 void SideQuests_OnCatch(const struct SideQuestCatch *caught)

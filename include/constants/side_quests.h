@@ -89,4 +89,42 @@
 #define OAK_STATE_READY     3 // a part is waiting for the player
 #define OAK_STATE_DONE      4
 
+// ---- F: The Johto Pokédex (Professor Elm, New Bark Town lab) ----
+//
+// VAR_SQ_JOHTO_DEX, bits 0-2: the steps whose prize Elm has handed over (0-6).
+// The count is the Johto Pokédex's caught entries (GetJohtoPokedexCount), which
+// only grows, so nothing else needs saving. The quest opens once the player has
+// the Pokédex and is back at the lab with the egg (VAR_NEWBARKTOWN_LABSTATE 6).
+#define JOHTO_DEX_STEP_COUNT  6 // 50, 100, 150, 200, 250, 282 (sJohtoDexSteps)
+#define JOHTO_DEX_LAB_STATE   6
+
+// JohtoDex_GetScriptState (VAR_RESULT); for a prize VAR_0x8004 = step,
+// VAR_0x8005 = item, VAR_0x8006 = how many.
+#define JOHTO_DEX_STATE_NOT_READY 0 // no Pokédex yet, or the lab's story is not there
+#define JOHTO_DEX_STATE_ACTIVE    1 // next step not reached
+#define JOHTO_DEX_STATE_REWARD    2 // a step before the last is reached
+#define JOHTO_DEX_STATE_CHARM     3 // the whole Johto Pokédex: the Shiny Charm
+#define JOHTO_DEX_STATE_DONE      4
+
+// ---- G: Type Collector (Elm's new aide, New Bark Town lab) ----
+//
+// One prize per type with at least TYPE_COLLECTOR_GOAL caught species in the
+// Pokédex (a dual type counts for both; the species' base types, plan 5.5).
+// Prize given per type: VAR_SQ_TYPE_COLLECTOR bits 0-15 for the first 16
+// types of sTypeCollectorTypes, FLAG_SQ_TYPES_PRIZE_16/17 for the last two.
+// FLAG_SQ_TYPES_TOLD: the aide has explained the research (the quest shows in
+// the book). FLAG_SQ_TYPES_DONE: the final prize is handed over.
+#define TYPE_COLLECTOR_TYPE_COUNT 18
+#define TYPE_COLLECTOR_GOAL       5
+
+// TypeCollector_GetScriptState (VAR_RESULT); VAR_0x8005 = item, VAR_0x8006 =
+// how many; for a type's prize VAR_0x8004 = its index in sTypeCollectorTypes
+// and gStringVar1 = its name.
+#define TYPE_COLLECTOR_STATE_NEW    0 // never talked about the research
+#define TYPE_COLLECTOR_STATE_ACTIVE 1 // no type to reward
+#define TYPE_COLLECTOR_STATE_REWARD 2 // a type has reached the goal
+#define TYPE_COLLECTOR_STATE_FINAL  3 // every type rewarded: the Gold Bottle Caps
+#define TYPE_COLLECTOR_STATE_DONE   4
+#define TYPE_COLLECTOR_STATE_NO_DEX 5 // no Pokédex yet: the research waits for it (user, 29/11)
+
 #endif // GUARD_CONSTANTS_SIDE_QUESTS_H

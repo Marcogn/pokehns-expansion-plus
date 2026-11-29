@@ -155,3 +155,52 @@ VictoryRoad_Text_RivalAfter:
     .string "And I'll beat you down with all my\n"
     .string "power.\p"
     .string "…Humph! You keep at it until then.$"
+
+@ Bottle Cap seller (docs/plans/side-quests.md, phase 5): the one shop for
+@ the caps the side quests and the Hyper Training (Saffron City) use, at
+@ their own prices (src/data/items.h). His story only the first time
+@ (FLAG_SQ_CAP_SELLER_MET); the texts are the session's, from the user's
+@ brief (29/11).
+VictoryRoadKanto_1F_EventScript_CapSeller::
+	lock
+	faceplayer
+	goto_if_set FLAG_SQ_CAP_SELLER_MET, VictoryRoadKanto_1F_EventScript_CapSellerAgain
+	msgbox VictoryRoadKanto_1F_Text_CapSellerStory, MSGBOX_DEFAULT
+	setflag FLAG_SQ_CAP_SELLER_MET
+	goto VictoryRoadKanto_1F_EventScript_CapSellerShop
+VictoryRoadKanto_1F_EventScript_CapSellerAgain::
+	message VictoryRoadKanto_1F_Text_CapSellerAgain
+	waitmessage
+VictoryRoadKanto_1F_EventScript_CapSellerShop::
+	pokemart VictoryRoadKanto_1F_Pokemart_Caps
+	msgbox VictoryRoadKanto_1F_Text_CapSellerBye, MSGBOX_DEFAULT
+	release
+	end
+
+	.align 2
+VictoryRoadKanto_1F_Pokemart_Caps:
+	.2byte ITEM_BOTTLE_CAP
+	.2byte ITEM_GOLD_BOTTLE_CAP
+	pokemartlistend
+
+VictoryRoadKanto_1F_Text_CapSellerStory:
+	.string "Hey there! Headed up to the\n"
+	.string "POKéMON LEAGUE, ya know?\p"
+	.string "Me, I collect BOTTLE CAPS. Picked\n"
+	.string "'em up all around the world,\l"
+	.string "ya know?\p"
+	.string "Thing is, I'm saving up for a trip\n"
+	.string "to GALAR.\p"
+	.string "I wanna go study with the DIGGING\n"
+	.string "DUO. Best diggers there are,\l"
+	.string "ya know?\p"
+	.string "So I'm selling a few of my caps.\n"
+	.string "Wanna take a look?$"
+
+VictoryRoadKanto_1F_Text_CapSellerAgain:
+	.string "Hey, it's you! Need some more\n"
+	.string "BOTTLE CAPS, ya know?$"
+
+VictoryRoadKanto_1F_Text_CapSellerBye:
+	.string "Every cap gets me closer to GALAR,\n"
+	.string "ya know? Come back anytime!$"

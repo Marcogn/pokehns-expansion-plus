@@ -67,6 +67,11 @@ NewBarkTown_EventScript_Aide2Testimony::
 NewBarkTown_Lab_EventScript_Elm::
 	lock
 	faceplayer
+	@ Side quest F first, as a call: whatever Elm says next is what he said
+	@ before the quest existed. Not after the story branches below: they end
+	@ the script, and states 8 and 9 last for hours, while the quest book
+	@ already sends the player here for a prize (PR #92 review).
+	call NewBarkTown_Lab_EventScript_ElmJohtoDex
 	goto_if_set FLAG_HIDE_NEWBARKTOWN_LAB_AIDE, NewBarkTown_Lab_EventScript_ElmAideIsWaiting
 	goto_if_eq VAR_NEWBARKTOWN_LABSTATE, 7, NewBarkTown_Lab_EventScript_ElmMasterBall
 	goto_if_eq VAR_NEWBARKTOWN_LABSTATE, 8, NewBarkTown_Lab_EventScript_ElmKimono
@@ -1049,3 +1054,218 @@ NewBarkTown_Lab_Text_Elm_CallMe:
 	.string "How's your POKéDEX coming along?\n"
 	.string "I'm busy now, but call me sometime\l"
 	.string "and I can check your progress!$"
+
+@ ---- Side quest F: The Johto Pokédex (docs/plans/side-quests.md) ----
+@ Steps and prizes in sJohtoDexSteps, given ones in VAR_SQ_JOHTO_DEX, read and
+@ written by the JohtoDex_* specials (src/side_quests.c). Texts by the user
+@ (plan D1, 29/11): no yes/no, Elm asks every time once the quest is open.
+@ Prizes are handed over in order, several in a row if the player is past
+@ more than one step; the line said is drawn at random each time.
+NewBarkTown_Lab_EventScript_ElmJohtoDex::
+	special JohtoDex_GetScriptState
+	goto_if_eq VAR_RESULT, JOHTO_DEX_STATE_NOT_READY, NewBarkTown_Lab_EventScript_ElmJohtoDexEnd
+	goto_if_eq VAR_RESULT, JOHTO_DEX_STATE_DONE, NewBarkTown_Lab_EventScript_ElmJohtoDexEnd
+	msgbox NewBarkTown_Lab_Text_ElmJohtoDexHowMany, MSGBOX_DEFAULT
+	special JohtoDex_GetScriptState
+	goto_if_eq VAR_RESULT, JOHTO_DEX_STATE_REWARD, NewBarkTown_Lab_EventScript_ElmJohtoDexPrize
+	goto_if_eq VAR_RESULT, JOHTO_DEX_STATE_CHARM, NewBarkTown_Lab_EventScript_ElmJohtoDexCharm
+	msgbox NewBarkTown_Lab_Text_ElmJohtoDexNotYet, MSGBOX_DEFAULT
+NewBarkTown_Lab_EventScript_ElmJohtoDexEnd::
+	return
+
+@ random writes VAR_RESULT and leaves 0x8004-0x8006 alone; giveitem keeps
+@ 0x8004 too (obtain_item.inc writes 0x8000, 0x8001, 0x8006, 0x8007), so the
+@ special is asked again after the line, not before.
+NewBarkTown_Lab_EventScript_ElmJohtoDexPrize::
+	random 5
+	switch VAR_RESULT
+	case 0, NewBarkTown_Lab_EventScript_ElmJohtoDexLine0
+	case 1, NewBarkTown_Lab_EventScript_ElmJohtoDexLine1
+	case 2, NewBarkTown_Lab_EventScript_ElmJohtoDexLine2
+	case 3, NewBarkTown_Lab_EventScript_ElmJohtoDexLine3
+	msgbox NewBarkTown_Lab_Text_ElmJohtoDexPrize4, MSGBOX_DEFAULT
+	goto NewBarkTown_Lab_EventScript_ElmJohtoDexGive
+NewBarkTown_Lab_EventScript_ElmJohtoDexLine0::
+	msgbox NewBarkTown_Lab_Text_ElmJohtoDexPrize0, MSGBOX_DEFAULT
+	goto NewBarkTown_Lab_EventScript_ElmJohtoDexGive
+NewBarkTown_Lab_EventScript_ElmJohtoDexLine1::
+	msgbox NewBarkTown_Lab_Text_ElmJohtoDexPrize1, MSGBOX_DEFAULT
+	goto NewBarkTown_Lab_EventScript_ElmJohtoDexGive
+NewBarkTown_Lab_EventScript_ElmJohtoDexLine2::
+	msgbox NewBarkTown_Lab_Text_ElmJohtoDexPrize2, MSGBOX_DEFAULT
+	goto NewBarkTown_Lab_EventScript_ElmJohtoDexGive
+NewBarkTown_Lab_EventScript_ElmJohtoDexLine3::
+	msgbox NewBarkTown_Lab_Text_ElmJohtoDexPrize3, MSGBOX_DEFAULT
+NewBarkTown_Lab_EventScript_ElmJohtoDexGive::
+	special JohtoDex_GetScriptState
+	giveitem VAR_0x8005, VAR_0x8006
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	special JohtoDex_MarkStepGiven
+	special JohtoDex_GetScriptState
+	goto_if_eq VAR_RESULT, JOHTO_DEX_STATE_REWARD, NewBarkTown_Lab_EventScript_ElmJohtoDexPrize
+	goto_if_eq VAR_RESULT, JOHTO_DEX_STATE_CHARM, NewBarkTown_Lab_EventScript_ElmJohtoDexCharm
+	return
+
+@ A key item, one at most: one already in the bag (debug menu) would make
+@ giveitem fail as a full bag and the quest could never end (as in quest A).
+NewBarkTown_Lab_EventScript_ElmJohtoDexCharm::
+	msgbox NewBarkTown_Lab_Text_ElmJohtoDexComplete, MSGBOX_DEFAULT
+	checkitem ITEM_SHINY_CHARM
+	goto_if_eq VAR_RESULT, TRUE, NewBarkTown_Lab_EventScript_ElmJohtoDexCharmGiven
+	giveitem ITEM_SHINY_CHARM
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+NewBarkTown_Lab_EventScript_ElmJohtoDexCharmGiven::
+	special JohtoDex_GetScriptState
+	special JohtoDex_MarkStepGiven
+	msgbox NewBarkTown_Lab_Text_ElmJohtoDexCharmExplained, MSGBOX_DEFAULT
+	return
+
+NewBarkTown_Lab_Text_ElmJohtoDexHowMany:
+	.string "Hi, {PLAYER}! So, how many have\n"
+	.string "you caught?$"
+
+NewBarkTown_Lab_Text_ElmJohtoDexNotYet:
+	.string "Oh, just a little more effort and\n"
+	.string "I'll have a nice reward for you!$"
+
+NewBarkTown_Lab_Text_ElmJohtoDexPrize0:
+	.string "Oh, I see you've caught quite a\n"
+	.string "few. Well done!\p"
+	.string "Here's your reward, with the\n"
+	.string "compliments of my lab!$"
+
+NewBarkTown_Lab_Text_ElmJohtoDexPrize1:
+	.string "Well now, that's a lot of them,\n"
+	.string "isn't it? Well done!\p"
+	.string "Here's the prize my aides\n"
+	.string "prepared for you!$"
+
+NewBarkTown_Lab_Text_ElmJohtoDexPrize2:
+	.string "So, you've registered even more?\n"
+	.string "Well done!\p"
+	.string "Here's a prize from all of us!$"
+
+NewBarkTown_Lab_Text_ElmJohtoDexPrize3:
+	.string "Hm? A few are still missing.\n"
+	.string "It takes passion, passion!\p"
+	.string "In the meantime, here's a prize!$"
+
+NewBarkTown_Lab_Text_ElmJohtoDexPrize4:
+	.string "You pick them up like BERRIES off\n"
+	.string "a tree! Well done!\p"
+	.string "Here's a prize!$"
+
+NewBarkTown_Lab_Text_ElmJohtoDexComplete:
+	.string "I can't believe it!\p"
+	.string "By my calculations and PROF. OAK's,\n"
+	.string "you've caught every species that\l"
+	.string "lives in JOHTO!\p"
+	.string "Well done indeed! Here's a special\n"
+	.string "prize for you!$"
+
+NewBarkTown_Lab_Text_ElmJohtoDexCharmExplained:
+	.string "You know about shiny POKéMON?\n"
+	.string "That charm could help you find\l"
+	.string "them more easily!\p"
+	.string "Keep it up! I know there are still\n"
+	.string "many regions and many POKéMON\l"
+	.string "out there to discover!$"
+
+@ ---- Side quest G: Type Collector (docs/plans/side-quests.md) ----
+@ Elm's new aide. A prize per type with five caught species, the Gold Bottle
+@ Caps once every type is in: TypeCollector_* specials (src/side_quests.c).
+@ Texts by the user (plan D1, 29/11), no yes/no; the "no Pokédex", "not yet"
+@ and "after" lines are the session's. Opens with the Pokédex.
+NewBarkTown_Lab_EventScript_TypeAide::
+	lock
+	faceplayer
+	special TypeCollector_GetScriptState
+	goto_if_eq VAR_RESULT, TYPE_COLLECTOR_STATE_NO_DEX, NewBarkTown_Lab_EventScript_TypeAideNoDex
+	goto_if_ne VAR_RESULT, TYPE_COLLECTOR_STATE_NEW, NewBarkTown_Lab_EventScript_TypeAideNext
+	msgbox NewBarkTown_Lab_Text_TypeAideIntro, MSGBOX_DEFAULT
+	special TypeCollector_MarkTold
+	special TypeCollector_GetScriptState
+	goto_if_eq VAR_RESULT, TYPE_COLLECTOR_STATE_ACTIVE, NewBarkTown_Lab_EventScript_TypeAideEnd
+NewBarkTown_Lab_EventScript_TypeAideNext::
+	switch VAR_RESULT
+	case TYPE_COLLECTOR_STATE_REWARD, NewBarkTown_Lab_EventScript_TypeAidePrize
+	case TYPE_COLLECTOR_STATE_FINAL, NewBarkTown_Lab_EventScript_TypeAideFinal
+	case TYPE_COLLECTOR_STATE_DONE, NewBarkTown_Lab_EventScript_TypeAideAfter
+	msgbox NewBarkTown_Lab_Text_TypeAideNotYet, MSGBOX_DEFAULT
+NewBarkTown_Lab_EventScript_TypeAideEnd::
+	closemessage
+	release
+	end
+
+@ gStringVar1 (the type's name) and 0x8004-0x8006 come from the special; the
+@ message is printed before giveitem, which reuses STR_VAR_2 only.
+NewBarkTown_Lab_EventScript_TypeAidePrize::
+	msgbox NewBarkTown_Lab_Text_TypeAidePrize, MSGBOX_DEFAULT
+	giveitem VAR_0x8005, VAR_0x8006
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	special TypeCollector_MarkTypeGiven
+	special TypeCollector_GetScriptState
+	goto NewBarkTown_Lab_EventScript_TypeAideNext
+
+NewBarkTown_Lab_EventScript_TypeAideFinal::
+	msgbox NewBarkTown_Lab_Text_TypeAideFinal, MSGBOX_DEFAULT
+	giveitem VAR_0x8005, VAR_0x8006
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	special TypeCollector_MarkDone
+	goto NewBarkTown_Lab_EventScript_TypeAideEnd
+
+@ The quest opens with the Pokédex (user, 29/11): before it, a line of his own.
+NewBarkTown_Lab_EventScript_TypeAideNoDex::
+	msgbox NewBarkTown_Lab_Text_TypeAideNoDex, MSGBOX_DEFAULT
+	goto NewBarkTown_Lab_EventScript_TypeAideEnd
+
+NewBarkTown_Lab_EventScript_TypeAideAfter::
+	msgbox NewBarkTown_Lab_Text_TypeAideAfter, MSGBOX_DEFAULT
+	goto NewBarkTown_Lab_EventScript_TypeAideEnd
+
+NewBarkTown_Lab_Text_TypeAideIntro:
+	.string "Hi, trainer! You're on an errand\n"
+	.string "for PROF. ELM, aren't you?\p"
+	.string "Well, I'm doing research on how\n"
+	.string "POKéMON are spread across the\l"
+	.string "types.\p"
+	.string "I'd like you to show me your\n"
+	.string "POKéDEX now and then, to check my\l"
+	.string "findings and see how many POKéMON\l"
+	.string "you've caught of each type.\p"
+	.string "POKéMON with two types count for\n"
+	.string "both of them.\p"
+	.string "Well? What are you waiting for?\n"
+	.string "There are rewards for you, of\l"
+	.string "course!\p"
+	.string "Some BOTTLE CAPS a HIKER brought\n"
+	.string "me. Have you met him yet?$"
+
+NewBarkTown_Lab_Text_TypeAidePrize:
+	.string "I see you've caught at least five\n"
+	.string "{STR_VAR_1}-type POKéMON. Well done!\p"
+	.string "Here's your reward.$"
+
+NewBarkTown_Lab_Text_TypeAideNotYet:
+	.string "No new type in your POKéDEX yet.\n"
+	.string "Catch five POKéMON of another\l"
+	.string "type and come show me!$"
+
+NewBarkTown_Lab_Text_TypeAideFinal:
+	.string "Good, with this I should have all\n"
+	.string "the data I need.\p"
+	.string "There sure are a lot of them,\n"
+	.string "aren't there?\p"
+	.string "Anyway, thank you so much! Here's\n"
+	.string "your final prize, with the\l"
+	.string "compliments of the lab!$"
+
+NewBarkTown_Lab_Text_TypeAideNoDex:
+	.string "I'm studying how POKéMON are\n"
+	.string "spread across the types.\p"
+	.string "Once you have a POKéDEX, come and\n"
+	.string "talk to me. I could use your help!$"
+
+NewBarkTown_Lab_Text_TypeAideAfter:
+	.string "Thanks to you, my research on\n"
+	.string "POKéMON types is complete!$"

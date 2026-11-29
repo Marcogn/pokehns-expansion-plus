@@ -39,6 +39,21 @@ feature; [`README.md`](README.md) is the short tour for players.
   OAK as the Original Trainer (ID No. 15196). If you say no he asks again next
   time; with a full party the starter goes to the PC. The quest shows up in the
   quest book once he has told the first story.
+- **Side quest "The Johto Pokédex"**: once you are back at the lab with the
+  Pokédex, Professor Elm asks how many Pokémon you have caught. At 50, 100,
+  150, 200 and 250 Pokémon caught in the Johto Pokédex he hands over 10 Ultra
+  Balls, a Bottle Cap, 2 Exp. Candies XL, 2 Bottle Caps and 3 Rare Candies;
+  for the whole Johto Pokédex (282), the **Shiny Charm**. Past more than one
+  step at once, the prizes come one after the other.
+- **Side quest "Type Collector"**: a new aide in Elm's lab studies how
+  Pokémon are spread across the types, and asks for your help once you have
+  the Pokédex. For every type with at least five
+  species caught in your Pokédex (a dual type counts for both, a regional
+  form for its own types) the aide gives you a **Bottle Cap**; with all 18 types,
+  4 **Gold Bottle Caps**. One line per type in the quest book.
+- **Bottle Cap seller**: a Hiker in Victory Road, just before the way out to
+  the Indigo Plateau, sells Bottle Caps (₽20,000) and Gold Bottle Caps
+  (₽60,000) to pay for his trip to Galar.
 - **Critical captures with the Catching Charm**: with the charm in the bag a
   Ball can now land a critical capture, in battle and when thrown on the
   map: a single shake decides the catch. The more Pokémon species you have
