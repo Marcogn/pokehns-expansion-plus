@@ -697,7 +697,7 @@ Route34_DayCare_Text_EggSurveyDeclined:
 	.string "time yet...$"
 
 Route34_DayCare_Text_EggSurveyNotYet:
-	.string "Let me see... Hmm, good!\p"
+	.string "Let me see...\p"
 	.string "{STR_VAR_1} more to go! Come on!\n"
 	.string "Hatch them all!$"
 

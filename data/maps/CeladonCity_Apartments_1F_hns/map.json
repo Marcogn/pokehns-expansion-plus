@@ -15,6 +15,7 @@
   "connections": null,
   "object_events": [
     {
+      "local_id": "LOCALID_CELADON_APARTMENTS_MANAGER",
       "graphics_id": "OBJ_EVENT_GFX_OLD_WOMAN_HNS",
       "x": 2,
       "y": 9,

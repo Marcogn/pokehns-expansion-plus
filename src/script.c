@@ -1,6 +1,7 @@
 #include "global.h"
 #include "hasep_symbols.h"
 #include "script.h"
+#include "side_quests.h"
 #include "event_data.h"
 #include "field_screen_effect.h"
 #include "mystery_gift.h"
@@ -272,6 +273,8 @@ bool8 ScriptContext_RunScript(void)
     {
         sGlobalScriptContextStatus = CONTEXT_SHUTDOWN;
         UnlockPlayerFieldControls();
+        // Hasep: a script can change any quest's state (side_quest_marks.c).
+        SideQuestMarks_SetDirty();
         return FALSE;
     }
 
