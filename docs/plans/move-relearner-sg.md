@@ -1,0 +1,114 @@
+# Piano: ricorda mosse come Soulgold (categorie nella schermata, liste limitate)
+
+**Stato (30/11): scritto, nessuna fase fatta. Prossima: fase 1 (Sonnet 5.5).**
+
+Prima di toccare il codice leggere `.claude/rules/relearner.md` (flag di
+uovo e tutor, ordine del ciclo, learnset gen 7) e, per la verifica,
+`docs/claude/emulator.md`.
+
+## 1. Cosa si fa
+
+La schermata del ricorda mosse di Hasep (`src/move_relearner.c`) è quella di
+expansion 1.15.2: la categoria (LIVELLO, TUTOR, UOVO, MT) si sceglie **solo**
+nel riassunto, con L/R sul tag della pagina mosse; dentro la schermata ←/→
+alternano la scheda lotta e la **scheda gare con i cuori**, che in Hasep non
+serve. Soulgold (`Marcogn/soulgold` `310bf6a9`, uguale a `Eemeliri/soulgold`
+`3f4d90aa8` su questi file) l'ha già sistemata:
+
+- **dentro la schermata** L/R e ←/→ cambiano categoria, saltando quelle vuote o
+  chiuse; le frecce laterali compaiono solo se c'è un'altra categoria;
+- la scheda gare non si apre più;
+- le **mosse uovo** sono l'unione di tutti gli stadi della linea, da quello
+  attuale in giù (oggi: solo la forma base);
+- ogni lista è **limitata** a `MAX_RELEARNER_MOVES`, con `STATIC_ASSERT` sulle
+  dimensioni. Da noi no, ed è un **bug di memoria raggiungibile** (§3.4).
+
+## 2. Decisioni prese (utente, 30/11)
+
+- **Categorie: come SG.** Si cambia categoria dentro la schermata, la scheda
+  gare sparisce; il ciclo L/R nel riassunto resta com'è.
+- **Mosse uovo: come SG**, unione su tutta la linea evolutiva, senza doppioni.
+- **Cosa è "janky" oggi** (la misura dei cancelli): dover uscire nel
+  riassunto per cambiare categoria; i cuori delle gare su ←/→.
+- Il tema scuro della schermata **non** fa parte di questo piano: oggi è
+  chiara come il resto della schermata (`dark_ui.md`), e in SG l'opzione non
+  la copre.
+
+## 3. Fatti verificati (30/11, Hasep `559f3b03`, SG `310bf6a9`)
+
+### 3.1 Le differenze, file per file
+
+`diff` di `src/move_relearner.c` (SG 1573 righe, Hasep 1444):
+
+| Cosa | Hasep | SG |
+| --- | --- | --- |
+| ←/→ nella lista | `HandleInput(bool8 showContest)` (`move_relearner.c:916`) passa a `MENU_STATE_SETUP_CONTEST_MODE` / `_BATTLE_MODE` | `HandleInput(void)` → `GetRelearnerPageCycleDirection` → `TryCycleRelearnerPage`, che ricostruisce la lista (`RebuildMoveRelearnerMoveList`) |
+| Categoria di partenza | nessuna memoria | `sMoveRelearnerMenuState.primaryState`, rimessa da `RestorePrimaryRelearnerPage()` dopo aver insegnato o rinunciato |
+| Ciclo | — | `sExtraRelearnerPages[] = { TUTOR, EGG, TM }` dopo la primaria, saltando dove `CanBoxMonRelearnMoves` è falso |
+| Frecce laterali | sempre (`AddScrollArrows`, `:1015`) | solo se `CanCycleRelearnerPage(1) \|\| CanCycleRelearnerPage(-1)` |
+| Apertura | `InitMoveRelearnerWindows(gRelearnMode == RELEARN_MODE_PSS_PAGE_CONTEST_MOVES)` (`:430`) | sempre `FALSE`; `showContestInfo = FALSE` |
+| Testo della categoria (`gStringVar3`) | `switch` dentro `CB2_InitLearnMove` (`:434-461`) | `BufferCurrentRelearnerMoveType()`, chiamata anche al cambio |
+| Mosse uovo | `GetRelearnerEggMoves` (`:1215`) e `HasRelearnerEggMoves` (`:1364`): risalgono alla base e leggono solo le sue. In `src/data/pokemon/egg_moves.h` hanno mosse uovo proprie anche stadi non base: Snorlax (base Munchlax), Chansey (Happiny), Marill (Azurill), Sudowoodo (Bonsly), Roselia (Budew) | `GetBoxMonRelearnableEggMoves` (esportata): `do { ... } while (pre-evoluzione)`, senza doppioni |
+| Limiti | nessun controllo in livello (`:1203`), uovo (`:1237`), MT (`:1273`), tutor (`:1302`) | `&& numMoves < MAX_RELEARNER_MOVES` in tutti e quattro |
+| `MAX_RELEARNER_MOVES` | **60** (`include/constants/move_relearner.h:7`) | 160, più `STATIC_ASSERT(NUM_ALL_MACHINES <= ...)` e `STATIC_ASSERT(ARRAY_COUNT(gTutorMoves) - 1 <= ...)` |
+| Flag | `FlagGet(P_FLAG_EGG_MOVES)` / `P_FLAG_TUTOR_MOVES` | `AreEggMovesUnlocked()` / `AreTutorMovesUnlocked()` sui `FLAG_*_UNLOCKED`: **stessi flag** da noi (`relearner.md`), da non portare |
+
+Da **non** portare: il commento in `move_relearner.c:534-539` e
+`!GetItemImportance(item)` sono un fix di Hasep (MT infinite), SG non ce l'ha.
+`data/scripts/move_relearner.inc` cambia solo nei nomi dei flag e nell'ordine
+dei `call_if_set`: niente da fare. `graphics/interface/ui_learn_move.png` è
+identico (`cmp`).
+
+### 3.2 Riassunto (`src/pokemon_summary_screen.c`)
+
+Il ciclo L/R del tag (`TryUpdateRelearnType`, `:2329`) e l'apertura
+(`OpenMoveRelearnerFromSummary`, `:2147`, da START a `:2090`) restano. SG
+scrive i tag come `{START} RELEARN LEVEL`, noi `{L}{R} LEVEL {START}`
+(`:795-798`): non si cambia (stessa finestra, il nostro dice già che L/R
+servono). Il riassunto di SG ha altre differenze (pagine, `gRelearnMode =
+currPageIndex - 1`): **non si porta il riassunto**, solo la schermata.
+
+### 3.3 Chi apre la schermata
+
+`RELEARN_MODE_PSS_PAGE_BATTLE_MOVES` / `_BOX_...` (riassunto, squadra e PC),
+`RELEARN_MODE_SCRIPT` (il ricorda mosse di Blackthorn, che spinge gli stati
+da `move_relearner.inc`), `RELEARN_MODE_PARTY_MENU`. La categoria primaria è
+quella con cui si entra: dal NPC di Blackthorn è LIVELLO. In SG il ciclo
+**non guarda `gRelearnMode`**: `TryGetNextRelearnerPage` chiede solo
+`CanBoxMonRelearnMoves(boxMon, state)` (`310bf6a9`,
+`move_relearner.c:1460`), che controlla i flag pagati. Quindi anche dal NPC
+si vedono MT (libere) e, se pagati, uovo e tutor: nulla che il riassunto non
+dia già. Raccomandazione: tenerlo così; la fase 2 lo fa confermare
+all'utente con uno screenshot.
+
+## 4. Spazio misurato (30/11, `make hns` su `559f3b03`)
+
+- **ROM**: 31 961 252 byte usati su 33 554 432 (**95,25 %**), 1 593 180
+  liberi, contati come `build.yml`. Il piano aggiunge solo codice (qualche
+  centinaio di byte) e ne toglie un po' (scheda gare).
+- **Salvataggio**: nessun campo nuovo.
+- **Heap**: la struttura passa da ~0,65 KB (60) a ~1,6 KB con 160 (`u16` +
+  `ListMenuItem` da 8 byte per voce) su `HEAP_SIZE` 0x1C500. Il valore va
+  scelto sul massimo vero (100 MT), non copiato: SG ha 160 perché ha più MT.
+- **VRAM**: nessuna grafica nuova; i cuori delle gare (sprite) smettono di
+  servire, `numMenuChoices` è `u8` (basta fino a 255).
+
+## 5. Fasi
+
+| # | Fase | Modello | Cancello per passare oltre |
+| --- | --- | --- | --- |
+| 1 | **Liste limitate e mosse uovo sulla linea.** Prima la prova del bug: con il menu debug, Mew (o Mewtwo) e più di 60 MT compatibili in borsa, pagina MT; screenshot o lettura GDB oltre la struttura. Poi `MAX_RELEARNER_MOVES` dal massimo misurato (MT 100), i due `STATIC_ASSERT` di SG, `numMoves < MAX_RELEARNER_MOVES` nelle quattro liste, uovo come SG in lista **e** in `HasRelearnerEggMoves` (stessa risposta, o il tag del riassunto mente). `relearner.md` aggiornata | **Sonnet 5.5** | build verde, ROM ≤ 95,3 %. In emulatore (nuova partita + debug, il `.srm` **non serve**): **prima** della modifica il caso di Mew si rompe in modo visibile o misurabile, **dopo** la lista MT di Mew ha 100 voci, scorre fino in fondo e si esce senza danni; uno Snorlax mostra nella pagina UOVO le sue mosse uovo **e** quelle di Munchlax (oggi solo quelle di Munchlax), senza doppioni; idem un Marill con Azurill; un Pokémon senza mosse uovo non mostra UOVO nel ciclo del riassunto |
+| 2 | **Categorie nella schermata, via le gare.** Port di `HandleInput`, `primaryState`, `TryCycleRelearnerPage`, `RebuildMoveRelearnerMoveList`, `RestorePrimaryRelearnerPage`, `BufferCurrentRelearnerMoveType`, frecce condizionate; apertura sempre in modalità lotta. Firme confrontate con quelle di Hasep (CLAUDE.md §6). Decidere con l'utente il caso del NPC di Blackthorn (§3.3) | **Sonnet 5.5** | build verde. Screenshot dopo ogni tasto: dal riassunto START su LIVELLO, R → MT → (dopo aver pagato) TUTOR e UOVO, L all'indietro; categorie vuote saltate; con una sola categoria nessuna freccia laterale; titolo della schermata giusto in ogni categoria; nessun cuore su ←/→; insegnata una mossa da MT e una da UOVO, rinuncia con B, ritorno al riassunto sulla categoria di partenza; dal PC e dal NPC di Blackthorn funziona ancora. Il `.srm` **serve**: la squadra vera, con egg e tutor già pagati |
+| 3 | **Documentazione e revisione finale.** `/code-review` medio su tutto il diff del piano; CHANGELOG (prossima versione), `relearner.md`, `SOULGOLD_PORT_REPORT.md` (la riga "Relearner solo dalla pagina mosse" diventa il port della schermata), README (una riga in *Menus*), indice `docs/plans/README.md`; ROM consegnata zippata | **Opus 5.5** | review senza blocchi aperti, build e CI verdi, `/doc-sync` pulito, punti aperti provati in emulatore, ROM `pokemonHnS_relearner_<sha>.zip` in chat. Il `.srm` **serve** |
+
+## 6. Scartato, e perché
+
+- **Il riassunto di SG**: ha pagine diverse (niente pagina gare,
+  `gRelearnMode = currPageIndex - 1`) e testi del tag diversi; il nostro
+  funziona e l'utente non lo trova "janky".
+- **`MAX_RELEARNER_MOVES` 160 copiato da SG**: §2 di CLAUDE.md, si deriva dal
+  massimo di questo repo.
+- **Rimuovere il codice delle gare da `move_relearner.c`**: resta raggiungibile
+  solo con `RELEARN_MODE_PSS_PAGE_CONTEST_MOVES`, che dopo la fase 2 nessuno
+  usa; toglierlo allarga il diff con expansion (sync futuri) per pochi byte.
+  Se la fase 2 lo lascia morto, la review lo segnala e si decide lì.
