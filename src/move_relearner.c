@@ -33,6 +33,13 @@
 #include "data/pokemon/egg_moves.h"
 #include "data/tutor_moves.h"
 
+// Every list is capped at MAX_RELEARNER_MOVES, but the caps must never actually bite
+// for TMs, tutors and level-up moves: dropping a move silently would be worse than a
+// build error.
+STATIC_ASSERT(NUM_ALL_MACHINES <= MAX_RELEARNER_MOVES, RelearnerTooSmallForTMs);
+STATIC_ASSERT(ARRAY_COUNT(gTutorMoves) - 1 <= MAX_RELEARNER_MOVES, RelearnerTooSmallForTutors);
+STATIC_ASSERT(MAX_LEVEL_UP_MOVES <= MAX_RELEARNER_MOVES, RelearnerTooSmallForLevelUp);
+
 /*
  * Move relearner state machine
  * ------------------------
@@ -1185,7 +1192,7 @@ static u32 GetRelearnerLevelUpMoves(struct BoxPokemon *mon, u16 *moves)
     {
         const struct LevelUpMove *learnset = GetSpeciesLevelUpLearnset(species);
 
-        for (u32 i = 0; i < MAX_LEVEL_UP_MOVES && learnset[i].move != LEVEL_UP_MOVE_END; i++)
+        for (u32 i = 0; i < MAX_LEVEL_UP_MOVES && learnset[i].move != LEVEL_UP_MOVE_END && numMoves < MAX_RELEARNER_MOVES; i++)
         {
             if (learnset[i].level > level)
                 break;
@@ -1223,19 +1230,34 @@ static u32 GetRelearnerEggMoves(struct BoxPokemon *mon, u16 *moves)
         return 0;
 
     u32 numMoves = 0;
-    while (GetSpeciesPreEvolution(species) != SPECIES_NONE)
-        species = GetSpeciesPreEvolution(species);
 
-    const u16 *eggMoves = GetSpeciesEggMoves(species);
-
-    if (eggMoves == sNoneEggMoveLearnset)
-        return 0;
-
-    for (u32 i = 0; eggMoves[i] != MOVE_UNAVAILABLE; i++)
+    // Egg moves of every stage from the current one down to the base form: some
+    // middle stages have their own (Snorlax, Chansey, Marill, Sudowoodo, Roselia in
+    // egg_moves.h), which looking only at the base form used to hide.
+    do
     {
-        if (!BoxMonKnowsMove(mon, eggMoves[i]))
-            moves[numMoves++] = eggMoves[i];
-    }
+        const u16 *eggMoves = GetSpeciesEggMoves(species);
+
+        if (eggMoves != sNoneEggMoveLearnset)
+        {
+            for (u32 i = 0; eggMoves[i] != MOVE_UNAVAILABLE && numMoves < MAX_RELEARNER_MOVES; i++)
+            {
+                if (BoxMonKnowsMove(mon, eggMoves[i]))
+                    continue;
+
+                bool32 alreadyInList = FALSE;
+                for (u32 j = 0; j < numMoves; j++)
+                {
+                    if (eggMoves[i] == moves[j])
+                        alreadyInList = TRUE;
+                }
+                if (!alreadyInList)
+                    moves[numMoves++] = eggMoves[i];
+            }
+        }
+
+        species = GetSpeciesPreEvolution(species);
+    } while (species != SPECIES_NONE);
 
     if (P_SORT_MOVES)
         SortMovesAlphabetically(moves, numMoves);
@@ -1269,7 +1291,7 @@ static u32 GetRelearnerTMMoves(struct BoxPokemon *mon, u16 *moves)
         if (!CanLearnTeachableMove(species, move))
             continue;
 
-        if (!BoxMonKnowsMove(mon, move))
+        if (!BoxMonKnowsMove(mon, move) && numMoves < MAX_RELEARNER_MOVES)
             moves[numMoves++] = move;
     }
 
@@ -1298,7 +1320,7 @@ static u32 GetRelearnerTutorMoves(struct BoxPokemon *mon, u16 *moves)
         if (!CanLearnTeachableMove(species, move))
             continue;
 
-        if (!BoxMonKnowsMove(mon, move))
+        if (!BoxMonKnowsMove(mon, move) && numMoves < MAX_RELEARNER_MOVES)
             moves[numMoves++] = move;
     }
 
@@ -1371,19 +1393,22 @@ static bool32 HasRelearnerEggMoves(struct BoxPokemon *boxMon)
     if (species == SPECIES_EGG)
         return FALSE;
 
-    while (GetSpeciesPreEvolution(species) != SPECIES_NONE)
-        species = GetSpeciesPreEvolution(species);
-
-    const u16 *eggMoves = GetSpeciesEggMoves(species);
-
-    if (eggMoves == sNoneEggMoveLearnset)
-        return FALSE;
-
-    for (u32 i = 0; eggMoves[i] != MOVE_UNAVAILABLE; i++)
+    // Same stages as GetRelearnerEggMoves, or the summary tag would disagree with the list.
+    do
     {
-        if (!BoxMonKnowsMove(boxMon, eggMoves[i]))
-            return TRUE;
-    }
+        const u16 *eggMoves = GetSpeciesEggMoves(species);
+
+        if (eggMoves != sNoneEggMoveLearnset)
+        {
+            for (u32 i = 0; eggMoves[i] != MOVE_UNAVAILABLE; i++)
+            {
+                if (!BoxMonKnowsMove(boxMon, eggMoves[i]))
+                    return TRUE;
+            }
+        }
+
+        species = GetSpeciesPreEvolution(species);
+    } while (species != SPECIES_NONE);
 
     return FALSE;
 }
