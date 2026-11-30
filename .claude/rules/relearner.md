@@ -11,6 +11,18 @@ paths:
 Port della schermata di Soulgold (categorie nella schermata, liste limitate,
 bug delle liste oltre 60 MT): `docs/plans/move-relearner-sg.md`.
 
+- **Categorie nella schermata (fase 2, 30/11)**: ←/→ e L/R (solo con tasti in
+  modalità L/R: `GetLRKeysPressed`) cambiano categoria dentro `move_relearner.c`
+  (`TryCycleRelearnerPage`, `RebuildMoveRelearnerMoveList`). La categoria di
+  apertura è `primaryState` e **va rimessa all'uscita** (`RestorePrimaryRelearnerPage`
+  in `RETURN_TO_FIELD` e `RETURN_TO_PARTY_MENU`): `gMoveRelearnerState` è
+  letto dal tag del riassunto e da `party_menu.c`. Il ciclo non guarda
+  `gRelearnMode`, solo `CanBoxMonRelearnMoves` (flag pagati inclusi). Frecce
+  laterali solo se c'è un'altra categoria. **Differenza voluta da SG**:
+  `sExtraRelearnerPages` ha anche LEVEL (in SG manca: da UOVO o MT, scelti
+  dallo script o con START su un Pokémon senza LEVEL, le mosse di livello
+  erano irraggiungibili). Gli stati `CONTEST_MODE` sono rimasti ma morti.
+
 - **Liste limitate (fase 1, 30/11)**: `MAX_RELEARNER_MOVES` è **100** (le MT
   del ramo `IS_HNS` di `tms_hms.h`; tutor 60, livello 40), con tre `STATIC_ASSERT`
   in `move_relearner.c` e `numMoves < MAX_RELEARNER_MOVES` nelle quattro liste.

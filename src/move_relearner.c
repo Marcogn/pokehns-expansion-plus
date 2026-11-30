@@ -65,15 +65,13 @@ STATIC_ASSERT(MAX_LEVEL_UP_MOVES <= MAX_RELEARNER_MOVES, RelearnerTooSmallForLev
  * DoMoveRelearnerMain: MENU_STATE_IDLE_BATTLE_MODE
  *   - If the player selected a move (pressed A), go to MENU_STATE_PRINT_TEACH_MOVE_PROMPT.
  *   - If the player cancelled (pressed B), go to MENU_STATE_PRINT_GIVE_UP_PROMPT.
- *   - If the player pressed left or right, swap the move display window to contest mode,
- *     and go to MENU_STATE_SETUP_CONTEST_MODE.
+ *   - If the player pressed left or right (or L/R), switch to the next move category
+ *     (TryCycleRelearnerPage) and rebuild the list. Hasep: the contest page is no longer
+ *     reachable from here, the CONTEST_MODE states below are dead code kept for syncs.
  *
  * DoMoveRelearnerMain: MENU_STATE_SETUP_CONTEST_MODE
  * DoMoveRelearnerMain: MENU_STATE_IDLE_CONTEST_MODE
- *   - If the player selected a move, go to MENU_STATE_PRINT_TEACH_MOVE_PROMPT.
- *   - If the player cancelled, go to MENU_STATE_PRINT_GIVE_UP_PROMPT
- *   - If the player pressed left or right, swap the move display window to battle mode,
- *     and go to MENU_STATE_SETUP_BATTLE_MODE.
+ *   - Unreachable: nothing sets showContestInfo any more.
  *
  * DoMoveRelearnerMain: MENU_STATE_PRINT_TEACH_MOVE_PROMPT
  * DoMoveRelearnerMain: MENU_STATE_TEACH_MOVE_CONFIRM
@@ -199,6 +197,8 @@ static EWRAM_DATA struct {
     u16 listOffset;
     u16 listRow;
     bool8 showContestInfo;
+    // Category the screen was opened on; restored on exit so the summary tag still shows it.
+    enum MoveRelearnerStates primaryState;
 } sMoveRelearnerMenuState = {0};
 
 EWRAM_DATA enum MoveRelearnerStates gMoveRelearnerState = MOVE_RELEARNER_LEVEL_UP_MOVES;
@@ -374,7 +374,14 @@ static void Task_WaitForFadeOut(u8 taskId);
 static void CB2_InitLearnMoveReturnFromSelectMove(void);
 static void InitMoveRelearnerBackgroundLayers(void);
 static void AddScrollArrows(void);
-static void HandleInput(u8);
+static void HandleInput(void);
+static void BufferCurrentRelearnerMoveType(void);
+static s8 GetRelearnerPageCycleDirection(void);
+static bool32 TryCycleRelearnerPage(s8 direction);
+static bool32 CanCycleRelearnerPage(s8 direction);
+static bool32 TryGetNextRelearnerPage(s8 direction, enum MoveRelearnerStates *nextState);
+static void RebuildMoveRelearnerMoveList(void);
+static void RestorePrimaryRelearnerPage(void);
 static void ShowTeachMoveText(u8);
 static s32 GetCurrentSelectedMove(void);
 static void FreeMoveRelearnerResources(void);
@@ -395,6 +402,18 @@ static const struct RelearnType sRelearnTypes[MOVE_RELEARNER_COUNT] =
     [MOVE_RELEARNER_EGG_MOVES] = {HasRelearnerEggMoves},
     [MOVE_RELEARNER_TM_MOVES] = {HasRelearnerTMMoves},
     [MOVE_RELEARNER_TUTOR_MOVES] = {HasRelearnerTutorMoves},
+};
+
+// Cycle order, as in the summary tag: LEVEL, TUTOR, EGG, TM. The category the screen was
+// opened on goes first and is skipped here. Soulgold's table has no LEVEL entry, so from
+// EGG or TM (a script choice, or START on a mon with nothing at LEVEL) level-up moves
+// could never be reached.
+static const enum MoveRelearnerStates sExtraRelearnerPages[] =
+{
+    MOVE_RELEARNER_LEVEL_UP_MOVES,
+    MOVE_RELEARNER_TUTOR_MOVES,
+    MOVE_RELEARNER_EGG_MOVES,
+    MOVE_RELEARNER_TM_MOVES,
 };
 
 static void VBlankCB_MoveRelearner(void)
@@ -434,38 +453,14 @@ void CB2_InitLearnMove(void)
     SetVBlankCallback(VBlankCB_MoveRelearner);
 
     InitMoveRelearnerBackgroundLayers();
-    InitMoveRelearnerWindows(gRelearnMode == RELEARN_MODE_PSS_PAGE_CONTEST_MOVES);
+    // The contest page (hearts) is gone: left/right now change category, as in Soulgold.
+    InitMoveRelearnerWindows(FALSE);
 
     sMoveRelearnerMenuState.listOffset = 0;
     sMoveRelearnerMenuState.listRow = 0;
-    sMoveRelearnerMenuState.showContestInfo = gRelearnMode == RELEARN_MODE_PSS_PAGE_CONTEST_MOVES;
-
-    if ((!P_ENABLE_MOVE_RELEARNERS
-    && !P_TM_MOVES_RELEARNER
-    && !FlagGet(P_FLAG_EGG_MOVES)
-    && !FlagGet(P_FLAG_TUTOR_MOVES)))
-    {
-        StringCopy(gStringVar3, MoveRelearner_Text_MoveLWR);
-    }
-    else
-    {
-        switch (gMoveRelearnerState)
-        {
-        case MOVE_RELEARNER_EGG_MOVES:
-            StringCopy(gStringVar3, MoveRelearner_Text_EggMoveLWR);
-            break;
-        case MOVE_RELEARNER_TM_MOVES:
-            StringCopy(gStringVar3, MoveRelearner_Text_TMMoveLWR);
-            break;
-        case MOVE_RELEARNER_TUTOR_MOVES:
-            StringCopy(gStringVar3, MoveRelearner_Text_TutorMoveLWR);
-            break;
-        case MOVE_RELEARNER_LEVEL_UP_MOVES:
-        default:
-            StringCopy(gStringVar3, MoveRelearner_Text_LevelUpMoveLWR);
-            break;
-        }
-    }
+    sMoveRelearnerMenuState.showContestInfo = FALSE;
+    sMoveRelearnerMenuState.primaryState = gMoveRelearnerState;
+    BufferCurrentRelearnerMoveType();
 
     CreateLearnableMovesList();
 
@@ -558,17 +553,12 @@ static void DoMoveRelearnerMain(void)
     case MENU_STATE_FADE_TO_BLACK:
         sMoveRelearnerStruct->state++;
         HideHeartSpritesAndShowTeachMoveText(FALSE);
-        if (gRelearnMode == RELEARN_MODE_PSS_PAGE_CONTEST_MOVES)
-            MoveRelearnerShowHideHearts(GetCurrentSelectedMove());
         BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);
         break;
     case MENU_STATE_WAIT_FOR_FADE:
         if (!gPaletteFade.active)
         {
-            if (gRelearnMode == RELEARN_MODE_PSS_PAGE_CONTEST_MOVES)
-                sMoveRelearnerStruct->state = MENU_STATE_IDLE_CONTEST_MODE;
-            else
-                sMoveRelearnerStruct->state = MENU_STATE_IDLE_BATTLE_MODE;
+            sMoveRelearnerStruct->state = MENU_STATE_IDLE_BATTLE_MODE;
         }
         break;
     case MENU_STATE_UNREACHABLE:
@@ -580,7 +570,7 @@ static void DoMoveRelearnerMain(void)
         AddScrollArrows();
         break;
     case MENU_STATE_IDLE_BATTLE_MODE:
-        HandleInput(FALSE);
+        HandleInput();
         break;
     case MENU_STATE_SETUP_CONTEST_MODE:
         ShowTeachMoveText(FALSE);
@@ -588,7 +578,7 @@ static void DoMoveRelearnerMain(void)
         AddScrollArrows();
         break;
     case MENU_STATE_IDLE_CONTEST_MODE:
-        HandleInput(TRUE);
+        HandleInput();
         break;
     case MENU_STATE_PRINT_TEACH_MOVE_PROMPT:
         if (!MoveRelearnerRunTextPrinters())
@@ -767,6 +757,7 @@ static void DoMoveRelearnerMain(void)
     case MENU_STATE_RETURN_TO_PARTY_MENU:
         if (!gPaletteFade.active)
         {
+            RestorePrimaryRelearnerPage();
             FreeMoveRelearnerResources();
             SetMainCallback2(CB2_ReturnToPartyMenuFromSummaryScreen);
         }
@@ -784,6 +775,7 @@ static void DoMoveRelearnerMain(void)
     case MENU_STATE_RETURN_TO_FIELD:
         if (!gPaletteFade.active)
         {
+            RestorePrimaryRelearnerPage();
             if (gInitialSummaryScreenCallback != NULL)
             {
                 switch (gRelearnMode)
@@ -920,7 +912,7 @@ static void HideHeartSpritesAndShowTeachMoveText(bool8 onlyHideSprites)
     }
 }
 
-static void HandleInput(bool8 showContest)
+static void HandleInput(void)
 {
     s32 itemId = ListMenu_ProcessInput(sMoveRelearnerStruct->moveListMenuTask);
     ListMenuGetScrollAndRow(sMoveRelearnerStruct->moveListMenuTask, &sMoveRelearnerMenuState.listOffset, &sMoveRelearnerMenuState.listRow);
@@ -928,29 +920,17 @@ static void HandleInput(bool8 showContest)
     switch (itemId)
     {
     case LIST_NOTHING_CHOSEN:
-        if (!(JOY_NEW(DPAD_LEFT | DPAD_RIGHT)) && !GetLRKeysPressed())
-            break;
-
-        PlaySE(SE_SELECT);
-
-        if (showContest == FALSE)
         {
-            PutWindowTilemap(RELEARNERWIN_DESC_CONTEST);
-            sMoveRelearnerStruct->state = MENU_STATE_SETUP_CONTEST_MODE;
-            sMoveRelearnerMenuState.showContestInfo = TRUE;
-        }
-        else
-        {
-            PutWindowTilemap(RELEARNERWIN_DESC_BATTLE);
-            sMoveRelearnerStruct->state = MENU_STATE_SETUP_BATTLE_MODE;
-            sMoveRelearnerMenuState.showContestInfo = FALSE;
-        }
+            s8 direction = GetRelearnerPageCycleDirection();
 
-        ScheduleBgCopyTilemapToVram(1);
-        MoveRelearnerShowHideHearts(GetCurrentSelectedMove());
-        if (B_SHOW_CATEGORY_ICON == TRUE)
-            MoveRelearnerShowHideCategoryIcon(GetCurrentSelectedMove());
+            if (direction == 0)
+                break;
 
+            if (!TryCycleRelearnerPage(direction))
+                break;
+
+            PlaySE(SE_SELECT);
+        }
         break;
     case LIST_CANCEL:
         PlaySE(SE_SELECT);
@@ -991,6 +971,141 @@ static void ShowTeachMoveText(bool8 shouldDoNothingInstead)
     }
 }
 
+static void BufferCurrentRelearnerMoveType(void)
+{
+    if ((!P_ENABLE_MOVE_RELEARNERS
+    && !P_TM_MOVES_RELEARNER
+    && !FlagGet(P_FLAG_EGG_MOVES)
+    && !FlagGet(P_FLAG_TUTOR_MOVES)))
+    {
+        StringCopy(gStringVar3, MoveRelearner_Text_MoveLWR);
+        return;
+    }
+
+    switch (gMoveRelearnerState)
+    {
+    case MOVE_RELEARNER_EGG_MOVES:
+        StringCopy(gStringVar3, MoveRelearner_Text_EggMoveLWR);
+        break;
+    case MOVE_RELEARNER_TM_MOVES:
+        StringCopy(gStringVar3, MoveRelearner_Text_TMMoveLWR);
+        break;
+    case MOVE_RELEARNER_TUTOR_MOVES:
+        StringCopy(gStringVar3, MoveRelearner_Text_TutorMoveLWR);
+        break;
+    case MOVE_RELEARNER_LEVEL_UP_MOVES:
+    default:
+        StringCopy(gStringVar3, MoveRelearner_Text_LevelUpMoveLWR);
+        break;
+    }
+}
+
+static s8 GetRelearnerPageCycleDirection(void)
+{
+    u8 lrInput = GetLRKeysPressed();
+
+    if (JOY_NEW(DPAD_LEFT) || lrInput == MENU_L_PRESSED)
+        return -1;
+    if (JOY_NEW(DPAD_RIGHT) || lrInput == MENU_R_PRESSED)
+        return 1;
+
+    return 0;
+}
+
+static bool32 TryCycleRelearnerPage(s8 direction)
+{
+    enum MoveRelearnerStates newState;
+
+    if (!TryGetNextRelearnerPage(direction, &newState))
+        return FALSE;
+
+    gMoveRelearnerState = newState;
+    BufferCurrentRelearnerMoveType();
+    RebuildMoveRelearnerMoveList();
+    return TRUE;
+}
+
+static bool32 CanCycleRelearnerPage(s8 direction)
+{
+    enum MoveRelearnerStates newState;
+
+    return TryGetNextRelearnerPage(direction, &newState);
+}
+
+// Next category in the cycle (primary first, then sExtraRelearnerPages) that has moves;
+// closed or empty ones are skipped. Only CanBoxMonRelearnMoves decides, not gRelearnMode,
+// so the Blackthorn NPC also reaches the TM page and the paid ones.
+static bool32 TryGetNextRelearnerPage(s8 direction, enum MoveRelearnerStates *nextState)
+{
+    enum MoveRelearnerStates pages[ARRAY_COUNT(sExtraRelearnerPages) + 1];
+    struct BoxPokemon *boxMon = GetSelectedBoxMonFromPcOrParty();
+    u32 count = 0;
+    u32 currentIndex = 0;
+    u32 i;
+
+    pages[count++] = sMoveRelearnerMenuState.primaryState;
+
+    for (i = 0; i < ARRAY_COUNT(sExtraRelearnerPages); i++)
+    {
+        if (sExtraRelearnerPages[i] != sMoveRelearnerMenuState.primaryState)
+            pages[count++] = sExtraRelearnerPages[i];
+    }
+
+    for (i = 0; i < count; i++)
+    {
+        if (pages[i] == gMoveRelearnerState)
+        {
+            currentIndex = i;
+            break;
+        }
+    }
+
+    for (i = 1; i < count; i++)
+    {
+        s32 nextIndex = (s32)currentIndex + (direction * (s32)i);
+        enum MoveRelearnerStates state;
+
+        while (nextIndex < 0)
+            nextIndex += (s32)count;
+        nextIndex %= (s32)count;
+
+        state = pages[nextIndex];
+        if (CanBoxMonRelearnMoves(boxMon, state))
+        {
+            *nextState = state;
+            return TRUE;
+        }
+    }
+
+    return FALSE;
+}
+
+static void RebuildMoveRelearnerMoveList(void)
+{
+    RemoveScrollArrows();
+    DestroyListMenuTask(sMoveRelearnerStruct->moveListMenuTask, NULL, NULL);
+    FillWindowPixelBuffer(RELEARNERWIN_MOVE_LIST, PIXEL_FILL(1));
+    sMoveRelearnerMenuState.listOffset = 0;
+    sMoveRelearnerMenuState.listRow = 0;
+    sMoveRelearnerMenuState.showContestInfo = FALSE;
+
+    CreateLearnableMovesList();
+    sMoveRelearnerStruct->moveListMenuTask = ListMenuInit(&gMultiuseListMenuTemplate, 0, 0);
+
+    PutWindowTilemap(RELEARNERWIN_DESC_BATTLE);
+    HideHeartSpritesAndShowTeachMoveText(FALSE);
+    AddScrollArrows();
+    ScheduleBgCopyTilemapToVram(1);
+    CopyWindowToVram(RELEARNERWIN_MOVE_LIST, COPYWIN_FULL);
+    CopyWindowToVram(RELEARNERWIN_MSG, COPYWIN_GFX);
+}
+
+static void RestorePrimaryRelearnerPage(void)
+{
+    gMoveRelearnerState = sMoveRelearnerMenuState.primaryState;
+    BufferCurrentRelearnerMoveType();
+}
+
 static void CreateUISprites(void)
 {
     int i;
@@ -1021,8 +1136,12 @@ static void CreateUISprites(void)
 
 static void AddScrollArrows(void)
 {
-    if (sMoveRelearnerStruct->moveDisplayArrowTask == TASK_NONE)
+    // Side arrows only when there is another category to go to.
+    if (sMoveRelearnerStruct->moveDisplayArrowTask == TASK_NONE
+     && (CanCycleRelearnerPage(1) || CanCycleRelearnerPage(-1)))
+    {
         sMoveRelearnerStruct->moveDisplayArrowTask = AddScrollIndicatorArrowPair(&sDisplayModeArrowsTemplate, &sMoveRelearnerStruct->scrollOffset);
+    }
 
     if (sMoveRelearnerStruct->moveListScrollArrowTask == TASK_NONE)
     {

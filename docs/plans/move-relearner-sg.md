@@ -1,6 +1,6 @@
 # Piano: ricorda mosse come Soulgold (categorie nella schermata, liste limitate)
 
-**Stato (30/11): fase 1 fatta. Prossima: fase 2 (Sonnet 5.5), serve il `.srm`.**
+**Stato (30/11): fasi 1 e 2 fatte. Prossima: fase 3 (Opus 5.5), serve il `.srm`.**
 
 Prima di toccare il codice leggere `.claude/rules/relearner.md` (flag di
 uovo e tutor, ordine del ciclo, learnset gen 7) e, per la verifica,
@@ -132,6 +132,52 @@ aggiornata: `relearner.md`.
 tutor pagati). In emulatore: attese di 2-3 s per tasto; il debug è R+START,
 `Fill → Pocket TMHM` per le MT; il tag del riassunto dà la categoria di
 partenza. Lo START del riassunto di un Pokémon senza LIVELLO parte da TM.
+
+### 5.2 Fase 2, com'è stata fatta (30/11)
+
+Salvataggio dell'utente (`.sav`, v2.0.6.plus.11) in mGBA; i flag 0x304 e
+0x305 (uovo, tutor) sono chiusi in quel file e si alzano/abbassano dal debug
+(`Flags & Vars → Set Flag XYZ`, 772 e 773). Regola: `relearner.md`.
+
+- **Codice** (`src/move_relearner.c`): `HandleInput(void)`, `primaryState`,
+  `TryCycleRelearnerPage`, `RebuildMoveRelearnerMoveList`,
+  `RestorePrimaryRelearnerPage`, `BufferCurrentRelearnerMoveType`, frecce
+  laterali condizionate, apertura sempre in modalità lotta. Flag di Hasep
+  (`P_FLAG_*`), non quelli di SG. Firme confrontate con SG `310bf6a9`:
+  `CanBoxMonRelearnMoves(boxMon, state)` e `GetSelectedBoxMonFromPcOrParty()`
+  sono già uguali. ROM 31 961 492 byte (**95,25 %**, +112 sulla base).
+- **Differenza voluta da SG**: `sExtraRelearnerPages` ha anche LEVEL. In SG
+  da UOVO o MT non si arriva mai a LIVELLO (la tabella è `{TUTOR, EGG, TM}`).
+  Letto sul codice; la prova in emulatore è solo "dopo": Slugma Lv15, primaria
+  MT, ciclo MT → LIVELLO (Yawn, Smog) → TUTOR → UOVO → MT. Il "prima" non è
+  stato mostrato (il Natu usato per provarlo non ha mosse di livello, quindi
+  non prova niente).
+- **Verificato** (Togetic Lv38 dalla squadra, Slugma Lv15 e Natu Lv6 dal PC,
+  screenshot dopo ogni tasto): dal riassunto START su LEVEL, →: TUTOR → UOVO →
+  MT → LEVEL; ←: MT → UOVO → TUTOR; titolo giusto in ogni categoria; nessun
+  cuore; frecce laterali presenti con più categorie; con flag chiusi e Natu
+  c'è solo MT: nessuna freccia laterale, → non fa niente. Insegnata una mossa
+  da MT (Focus Punch) e una da UOVO (Present): ritorno al riassunto con il tag
+  su LEVEL. Rinuncia con B da TUTOR: stesso ritorno. Annullo del "Teach X?"
+  con B: lista intatta e ciclo ancora vivo. Da script (`Common_EventScript_MoveRelearner`
+  dal debug, selettore del PC): categorie, rinuncia e ritorno al menu del
+  NPC ok.
+- **Non verificato**: la casa vera di Blackthorn (Squama Cuore: ha uno script
+  suo, ma stessa `TeachMoveRelearnerMove`); la ROM di base (prima) in
+  emulatore: i cuori su ←/→ sono dedotti dal codice tolto; L/R fisici (con il
+  `.sav` dell'utente R non cambiava categoria; `GetLRKeysPressed` risponde solo
+  in modalità tasti L/R, ma non ho letto l'opzione dal salvataggio); il ciclo L/R del tag del
+  riassunto non è stato toccato.
+- **Caso NPC di Blackthorn** (§3.3): il ciclo non guarda `gRelearnMode`, come
+  SG; da scelta script "Egg Moves" si arriva anche a MT/tutor/livello. Da
+  confermare con l'utente.
+
+**Handoff per la fase 3 (Opus 5.5)**: serve il `.srm`. Debug: R+START con il
+menu a strisce **chiuso** (aperto, R apre il Pokégear); `Party… → Move
+Relearner` dà lo script con selettore del PC. `/code-review` medio sul diff
+del piano; il codice delle gare (`CONTEST_MODE`, cuori, `RELEARN_MODE_*_CONTEST_MOVES`)
+è morto ma resta (§6): la review decide. CHANGELOG già scritto (2.0.6.PLUS.13,
+Added); restano `SOULGOLD_PORT_REPORT.md`, README (*Menus*) e `docs/plans/README.md`.
 
 ## 6. Scartato, e perché
 

@@ -15,7 +15,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 
 | Piano | Cosa resta | Fermo dal |
 | --- | --- | --- |
-| [`move-relearner-sg.md`](move-relearner-sg.md) | fasi 2-3: categorie nella schermata e revisione (la 1, liste limitate e uova, è fatta) | 30/11 |
+| [`move-relearner-sg.md`](move-relearner-sg.md) | fase 3: revisione e documentazione finale (fatte: 1 liste limitate e uova, 2 categorie nella schermata) | 30/11 |
 | [`side-quests.md`](side-quests.md) | punti aperti di §5.11 (prove di K: borsa piena, Cara, Cody senza Pokégear) | 30/11 |
 | [`overworld-catch.md`](overworld-catch.md) | fase 12: Pokémon alfa (P9-P12) | 21/11 |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
