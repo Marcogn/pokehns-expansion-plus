@@ -2023,13 +2023,19 @@ void AceTrainers_BufferCalledRoutes(void)
     gSpecialVar_Result = count;
 }
 
-// The Pokégear picks the message by flag (pokenav_match_call_data.c).
+// The Pokégear picks the message by flag (pokenav_match_call_data.c); its
+// last line, where to collect, is STR_VAR_3: Cara's Vermilion is named only
+// once the player has been there (user 30/11).
 void AceTrainers_RefreshDueFlag(void)
 {
     if (AceTrainers_CountPending() > 0)
         FlagSet(FLAG_SQ_ACE_DUE);
     else
         FlagClear(FLAG_SQ_ACE_DUE);
+    if (FlagGet(FLAG_VISITED_VERMILION_CITY))
+        StringCopy(gStringVar3, COMPOUND_STRING("Come to CHERRYGROVE or\nVERMILION to pick them up!"));
+    else
+        StringCopy(gStringVar3, COMPOUND_STRING("Come to CHERRYGROVE\nto pick them up!"));
 }
 
 // The SAVE_VERSION 17 step: K's flags and its call var, never written before.

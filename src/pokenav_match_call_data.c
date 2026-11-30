@@ -635,8 +635,9 @@ static const struct MatchCallStructNPC sCensusAideMatchCallHeader =
 
 // The Ace Trainers (side quest K, plan 5.8): Cody in Cherrygrove, Cara in
 // Vermilion, one number. Same two messages as Al; FLAG_SQ_ACE_DUE is
-// refreshed from the trainer flags just before. Texts by the session (user
-// 30/11: "falli tu").
+// refreshed from the trainer flags just before, and STR_VAR_3 with where to
+// go (Vermilion only once the player has been there, user 30/11). Texts by
+// the session (user 30/11: "falli tu").
 static const match_call_text_data_t sAceTrainerTextScripts[] = {
     { COMPOUND_STRING("CODY: Hey, {PLAYER}!\n"
                       "There are still TRAINERS out\l"
@@ -644,8 +645,7 @@ static const match_call_text_data_t sAceTrainerTextScripts[] = {
                       "Go get them all!"), ALWAYS_AVAILABLE, NO_FLAG_TO_SET },
     { COMPOUND_STRING("CODY: Hey, {PLAYER}!\n"
                       "You have prizes to collect!\p"
-                      "Come to CHERRYGROVE or\n"
-                      "VERMILION to pick them up!"), FLAG_SQ_ACE_DUE, NO_FLAG_TO_SET },
+                      "{STR_VAR_3}"), FLAG_SQ_ACE_DUE, NO_FLAG_TO_SET },
     MATCH_CALL_TEXT_END
 };
 

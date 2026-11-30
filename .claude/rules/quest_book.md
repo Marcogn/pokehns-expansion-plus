@@ -104,12 +104,14 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 - Cody (Cherrygrove, `FLAG_TEMP_1` senza Pokégear) e Cara (Vermilion):
   **stesso script**, un numero.
   Flag: accettata 0x4A7, premio ritirato `FLAG_SQ_ACE_PRIZE_START` + indice.
-- **Tabella generata** (`tools/gen_ace_trainer_routes.py`, `--check` in CI):
-  38 percorsi, 171 id. Ordine Johto poi Kanto = `sAcePrizes` = `sAceSubquests`,
-  **allineate a mano**. "Battuto" = `HasTrainerBeenFought` (retroattivo).
+- **Tabella generata** (`tools/gen_ace_trainer_routes.py`, `--check` in CI);
+  ordine = `sAcePrizes` = `sAceSubquests`, **a mano**. Battuto =
+  `HasTrainerBeenFought` (retroattivo).
 - Aggancio in `SetBattledTrainersFlags` **dopo** i `FlagSet`; `VAR_SQ_ACE_CALL`
   = 2 slot da 6 bit (indice + 1) **accodati**: un allenatore può attaccare
   prima del passo della chiamata. Caps in `VAR_0x8008`, premio segnato prima.
+- Vermilion nei testi solo con `FLAG_VISITED_VERMILION_CITY` (chiamata,
+  Pokégear via `STR_VAR_3`, passo `REWARD_KANTO`).
 - **Try Battle del debug** accende 0x4FF (opponentB 0xFFFF, overflow u16).
 
 `src/quest_book.c` (port di `complex_quests`, PSF) legge lo stato da
@@ -153,7 +155,6 @@ Missioni secondarie: `docs/plans/side-quests.md`.
   10, **non** sulla 2 (glifi A e R). Intestazione e lista: `GetHeaderColors()`.
 - Palette 15 da `gStandardMenuPalette`. Righe: buffer da 48 byte, `StringAppendN`.
 
-## GDB e mGBA
+## mGBA
 
-SaveBlock1: `flags` 6540, `vars` 6844; `gSaveBlock1Ptr` cambia (ASLR). Il libro
-legge lo stato all'apertura: chiudilo e riaprilo. Guida: `docs/claude/emulator.md`.
+SB1: `flags` +6540, `vars` +6844. Il libro legge lo stato all'apertura.

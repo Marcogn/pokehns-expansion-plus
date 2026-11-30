@@ -677,7 +677,13 @@ CherrygroveCity_EventScript_AceTrainerCall::
 	special AceTrainers_BufferCalledRoutes
 	goto_if_eq VAR_RESULT, 0, CherrygroveCity_EventScript_AceTrainerEnd
 	setspeaker CherrygroveCity_Text_AceTrainerName
+@ Cara's Vermilion is named only once the player has been there (user 30/11).
+	goto_if_set FLAG_VISITED_VERMILION_CITY, CherrygroveCity_EventScript_AceTrainerCallKanto
 	pokenavcall CherrygroveCity_Text_AceTrainerCall
+	goto CherrygroveCity_EventScript_AceTrainerCallEnd
+CherrygroveCity_EventScript_AceTrainerCallKanto::
+	pokenavcall CherrygroveCity_Text_AceTrainerCallKanto
+CherrygroveCity_EventScript_AceTrainerCallEnd::
 	waitmessage
 	delay 30
 	release
@@ -687,6 +693,13 @@ CherrygroveCity_Text_AceTrainerName:
 	.string "CODY$"
 
 CherrygroveCity_Text_AceTrainerCall:
+	.string "CODY: Hello, {PLAYER}!\n"
+	.string "You've beaten every TRAINER on\l"
+	.string "{STR_VAR_1}!\p"
+	.string "Come to CHERRYGROVE\n"
+	.string "to collect your prize!$"
+
+CherrygroveCity_Text_AceTrainerCallKanto:
 	.string "CODY: Hello, {PLAYER}!\n"
 	.string "You've beaten every TRAINER on\l"
 	.string "{STR_VAR_1}!\p"

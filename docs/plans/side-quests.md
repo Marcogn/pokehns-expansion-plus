@@ -374,6 +374,14 @@ Tappi), visibilità di Cody col solo flag del Pokégear (lo special sporcava le
 var all'ingresso in città), commenti dei flag liberi (0x4CF-0x4FF). Lasciata:
 le tre liste di percorsi e premi allineate a mano.
 
+**Vermilion nominata solo dopo la visita (utente, 30/11)**: chiamata, messaggio
+del Pokégear (riga del luogo in `STR_VAR_3`, scritta da
+`AceTrainers_RefreshDueFlag`) e passo "Reward" del libro (passo
+`ACE_BOOK_REWARD_KANTO`, con Cara) leggono `FLAG_VISITED_VERMILION_CITY`.
+Provato sul `.sav` dell'utente (Vermilion mai visitata): Brent → "Come to
+CHERRYGROVE", Pokégear e libro uguali; teletrasporto a Vermilion, Jamie →
+"CHERRYGROVE or VERMILION" in tutti e tre.
+
 **Handoff per la fase 10 (Haiku 5.5): documentazione**
 
 - CHANGELOG e README hanno già K (questa fase). Da fare: `quest_book.md`

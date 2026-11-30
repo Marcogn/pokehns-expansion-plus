@@ -1234,18 +1234,21 @@ static void BufferCensusText(void)
 
 static const u8 sText_AceName[] = _("The strongest of all");
 static const u8 sText_AceWait[] = _("Prizes: {STR_VAR_3}/38. TRAINERS left: {STR_VAR_1}.\nBeat every TRAINER on every route.");
-static const u8 sText_AceReward[] = _("A prize is waiting for you in\nCherrygrove or Vermilion City!");
+static const u8 sText_AceReward[] = _("A prize is waiting for you\nin Cherrygrove City!");
+static const u8 sText_AceRewardKanto[] = _("A prize is waiting for you in\nCherrygrove or Vermilion City!");
 static const u8 sText_AceDone[] = _("Every TRAINER is beaten.\nYou are the strongest of all!");
 static const u8 sText_AceCherrygrove[] = _("Cherrygrove City");
 static const u8 sText_AceRouteDesc[] = _("Beat every TRAINER\non this route.");
 
-#define ACE_BOOK_WAIT   0
-#define ACE_BOOK_REWARD 1
+#define ACE_BOOK_WAIT         0
+#define ACE_BOOK_REWARD       1
+#define ACE_BOOK_REWARD_KANTO 2 // Vermilion named only once visited (user 30/11)
 
 static const struct QuestStep sAceSteps[] =
 {
-    [ACE_BOOK_WAIT]   = { sText_AceWait, sText_AceCherrygrove, OBJ_EVENT_GFX_COOLTRAINER_M_HNS, QUEST_SPRITE_OBJECT },
-    [ACE_BOOK_REWARD] = { sText_AceReward, sText_AceCherrygrove, OBJ_EVENT_GFX_COOLTRAINER_F_HNS, QUEST_SPRITE_OBJECT },
+    [ACE_BOOK_WAIT]         = { sText_AceWait, sText_AceCherrygrove, OBJ_EVENT_GFX_COOLTRAINER_M_HNS, QUEST_SPRITE_OBJECT },
+    [ACE_BOOK_REWARD]       = { sText_AceReward, sText_AceCherrygrove, OBJ_EVENT_GFX_COOLTRAINER_M_HNS, QUEST_SPRITE_OBJECT },
+    [ACE_BOOK_REWARD_KANTO] = { sText_AceRewardKanto, sText_AceCherrygrove, OBJ_EVENT_GFX_COOLTRAINER_F_HNS, QUEST_SPRITE_OBJECT },
 };
 
 static const struct QuestStep sAceDoneStep = { sText_AceDone, sText_AceCherrygrove, ITEM_GOLD_BOTTLE_CAP, QUEST_SPRITE_ITEM };
@@ -1295,7 +1298,7 @@ static void GetAceProgress(struct QuestProgress *progress)
         break;
     case ACE_STATE_REWARD:
         progress->state = QUEST_STATE_REWARD;
-        progress->step = ACE_BOOK_REWARD;
+        progress->step = FlagGet(FLAG_VISITED_VERMILION_CITY) ? ACE_BOOK_REWARD_KANTO : ACE_BOOK_REWARD;
         break;
     case ACE_STATE_DONE:
         progress->state = QUEST_STATE_COMPLETED;
