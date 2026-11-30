@@ -276,8 +276,9 @@ the usual formula. The full rules are in the
 
 ## Bugs and feedback
 
-Open an [issue](https://github.com/Marcogn/pokehns-expansion-plus/issues) with
-the version shown on the title screen, what you did and what you expected. A
+Open an [issue](https://github.com/Marcogn/pokehns-expansion-plus/issues/new/choose)
+with the bug report form: the version shown on the title screen, what you did
+and what you expected. A
 save file helps a lot. Bugs that are also in Heart & Soul 2.0.6 are worth
 reporting here too: this fork fixes them where it can.
 

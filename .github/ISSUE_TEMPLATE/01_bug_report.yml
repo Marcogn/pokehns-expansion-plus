@@ -1,0 +1,87 @@
+name: 🐞 Bug report
+description: Something in the game does not work as it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. One bug per issue, please, and have a quick look at the [open issues](https://github.com/Marcogn/pokehns-expansion-plus/issues) first.
+        Bugs that are also in Heart & Soul 2.0.6 are welcome here too: this fork fixes them where it can.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown under PRESS START on the title screen and in the save window.
+      placeholder: v2.0.6.PLUS.13
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where does it happen?
+      options:
+        - Overworld (map, wild Pokémon, throwing Balls, items)
+        - Battle
+        - Menus (party, bag, summary, PC, options, Pokédex, DexNav)
+        - Side quest or quest book
+        - Saving or loading
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen again
+      description: The steps from the last save, as precisely as you can. "It happens sometimes" is fine too, if that is the case.
+      placeholder: |
+        1. Save in front of ...
+        2. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: emulator
+    attributes:
+      label: Emulator or device
+      options:
+        - mGBA
+        - RetroArch (mGBA core)
+        - RetroArch (another core)
+        - Delta
+        - My Boy!
+        - Pizza Boy
+        - Real hardware (flash cart)
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: upstream
+    attributes:
+      label: Is it also in Heart & Soul 2.0.6?
+      options:
+        - I don't know
+        - "Yes"
+        - "No"
+  - type: textarea
+    id: options
+    attributes:
+      label: Options that might matter
+      description: For example DARK UI, OVERWORLD CATCH, LEVEL SCALING, ARCEUS FORMULAS, battle or overworld speed, challenge settings.
+  - type: textarea
+    id: files
+    attributes:
+      label: Screenshots, video, save file
+      description: A save file (.sav or .srm, zipped) helps a lot. Drag the files here.
+  - type: checkboxes
+    id: rom
+    attributes:
+      label: The ROM
+      options:
+        - label: I patched a clean Pokémon Emerald (USA) ROM with the BPS patch from this repository's Releases page.
+          required: true
