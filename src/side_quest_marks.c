@@ -420,12 +420,14 @@ void SideQuestMarks_Update(void)
     // already tells a sprite that was reset.
     bool32 wasAway = gMain.vblankCounter1 - sLastFieldFrame > 1;
 
-    sLastFieldFrame = gMain.vblankCounter1;
     if (wasAway || sMarksDirty || sMarksMap != GetCurrentMap())
     {
         sMarksDirty = FALSE;
         ReadMarks();
     }
+    // After the read: a read longer than a frame (L, G) must not look like
+    // the field being away, or it would run again every frame.
+    sLastFieldFrame = gMain.vblankCounter1;
 
     for (i = 0; i < sNpcCount; i++)
     {

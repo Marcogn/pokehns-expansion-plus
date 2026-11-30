@@ -866,15 +866,20 @@ static bool8 TryStartStepCountScript(u16 metatileBehavior)
             ScriptContext_SetupScript(EventScript_EggHatch);
             return TRUE;
         }
-        if (Census_ShouldCall())
+        // The calls wait for the end of the Safari or the Bug Contest: the
+        // return below would skip that step's counter or timer.
+        if (!GetSafariZoneFlag() && !GetBugContestFlag())
         {
-            ScriptContext_SetupScript(NewBarkTown_EventScript_CensusCall);
-            return TRUE;
-        }
-        if (AceTrainers_ShouldCall())
-        {
-            ScriptContext_SetupScript(CherrygroveCity_EventScript_AceTrainerCall);
-            return TRUE;
+            if (Census_ShouldCall())
+            {
+                ScriptContext_SetupScript(NewBarkTown_EventScript_CensusCall);
+                return TRUE;
+            }
+            if (AceTrainers_ShouldCall())
+            {
+                ScriptContext_SetupScript(CherrygroveCity_EventScript_AceTrainerCall);
+                return TRUE;
+            }
         }
         if (AbnormalWeatherHasExpired() == TRUE)
         {

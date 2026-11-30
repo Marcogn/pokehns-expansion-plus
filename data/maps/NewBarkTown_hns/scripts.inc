@@ -297,9 +297,12 @@ NewBarkTown_Text_ElmsHouse:
 @ 29/11), translated; the "after" line, the no-room line and the calls (the
 @ completion one and the Pokégear ones, in pokenav_match_call_data.c) are the
 @ session's.
+@ The two conditions of CENSUS_STATE_NOT_READY, read here: the special would
+@ scan every route at each arrival and overwrite VAR_RESULT and STR_VAR_1.
 NewBarkTown_EventScript_CensusAideVisibility::
-	special Census_GetScriptState
-	goto_if_ne VAR_RESULT, CENSUS_STATE_NOT_READY, Common_EventScript_NopReturn
+	goto_if_unset FLAG_SYS_POKEDEX_GET, NewBarkTown_EventScript_CensusAideHide
+	goto_if_ge VAR_NEWBARKTOWN_LABSTATE, JOHTO_DEX_LAB_STATE, Common_EventScript_NopReturn
+NewBarkTown_EventScript_CensusAideHide:
 	setflag FLAG_TEMP_2
 	return
 
