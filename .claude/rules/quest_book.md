@@ -108,7 +108,8 @@ Missioni secondarie: `docs/plans/side-quests.md`.
   38 percorsi, 171 id. Ordine Johto poi Kanto = `sAcePrizes` = `sAceSubquests`,
   **allineate a mano**. "Battuto" = `HasTrainerBeenFought` (retroattivo).
 - Aggancio in `SetBattledTrainersFlags` **dopo** i `FlagSet`; `VAR_SQ_ACE_CALL`
-  = indici + 1 su 6 bit (due avversari). Caps in `VAR_0x8008`.
+  = 2 slot da 6 bit (indice + 1) **accodati**: un allenatore può attaccare
+  prima del passo della chiamata. Caps in `VAR_0x8008`, premio segnato prima.
 - **Try Battle del debug**: opponentB 0xFFFF, `GetTrainerBFlag` va in overflow
   u16 e **accende 0x4FF**: non usarlo per provare stati del blocco 0x4A7+.
 

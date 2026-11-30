@@ -1936,27 +1936,46 @@ void AceTrainers_MarkClaimed(void)
         FlagSet(FLAG_SQ_ACE_PRIZE_START + sAceClaimRoute);
 }
 
+#define ACE_CALL_SLOTS 2 // 6-bit slots in the 16-bit var
+
+// Adds a route to the pending call, lowest slot first, once. A call still
+// waiting is kept: a trainer can spot the player on the step that would have
+// made it (CheckForTrainersWantingBattle runs before the step scripts), and
+// that second battle must not erase the first route. Past two routes the
+// extra one gets no call (its prize stays in the book and the Pokégear).
+static void AddAceCallRoute(u32 index)
+{
+    u32 packed = VarGet(VAR_SQ_ACE_CALL);
+
+    for (u32 slot = 0; slot < ACE_CALL_SLOTS; slot++)
+    {
+        u32 shift = slot * ACE_CALL_BITS, value = (packed >> shift) & ACE_CALL_MASK;
+
+        if (value == index + 1)
+            return;
+        if (value == 0)
+        {
+            VarSet(VAR_SQ_ACE_CALL, packed | ((index + 1) << shift));
+            return;
+        }
+    }
+}
+
 // From SetBattledTrainersFlags (battle_setup.c), after a won trainer battle:
 // the routes of the two opponents are kept for the call at the next step
-// (a battle cannot be interrupted). A double battle against two trainers can
-// finish two routes; the same route is kept once.
+// (a battle cannot be interrupted).
 void SideQuests_OnTrainerDefeated(u16 trainerA, u16 trainerB)
 {
-    u32 routeA, routeB, packed;
+    u32 route;
 
     if (!FlagGet(FLAG_SQ_ACE_ACCEPTED))
         return;
-    routeA = GetAceRouteOfTrainer(trainerA);
-    routeB = trainerB != TRAINER_NONE ? GetAceRouteOfTrainer(trainerB) : ACE_ROUTE_COUNT;
-    if (routeB == routeA)
-        routeB = ACE_ROUTE_COUNT;
-    packed = 0;
-    if (routeA < ACE_ROUTE_COUNT && IsAceRoutePending(routeA))
-        packed = routeA + 1;
-    if (routeB < ACE_ROUTE_COUNT && IsAceRoutePending(routeB))
-        packed = (packed << ACE_CALL_BITS) | (routeB + 1);
-    if (packed != 0)
-        VarSet(VAR_SQ_ACE_CALL, packed);
+    route = GetAceRouteOfTrainer(trainerA);
+    if (route < ACE_ROUTE_COUNT && IsAceRoutePending(route))
+        AddAceCallRoute(route);
+    route = trainerB != TRAINER_NONE ? GetAceRouteOfTrainer(trainerB) : ACE_ROUTE_COUNT;
+    if (route < ACE_ROUTE_COUNT && IsAceRoutePending(route))
+        AddAceCallRoute(route);
 }
 
 // The step stops only when there is a route to tell (the battle already
@@ -1981,8 +2000,8 @@ bool32 AceTrainers_ShouldCall(void)
     return FALSE;
 }
 
-// For the call: STR_VAR_1 = "Route 30" or "Route 30 and Route 31" (the two
-// opponents of a double battle). VAR_RESULT = how many; the var is cleared.
+// For the call: STR_VAR_1 = "Route 30" or "Route 30 and Route 31", in the
+// order they were finished. VAR_RESULT = how many; the var is cleared.
 void AceTrainers_BufferCalledRoutes(void)
 {
     u32 packed = VarGet(VAR_SQ_ACE_CALL), count = 0;
@@ -1990,9 +2009,6 @@ void AceTrainers_BufferCalledRoutes(void)
 
     VarSet(VAR_SQ_ACE_CALL, 0);
     *dest = EOS;
-    // The first opponent is in the high bits: read them first.
-    if (packed > ACE_CALL_MASK)
-        packed = ((packed & ACE_CALL_MASK) << ACE_CALL_BITS) | (packed >> ACE_CALL_BITS);
     for (; packed != 0; packed >>= ACE_CALL_BITS)
     {
         u32 index = (packed & ACE_CALL_MASK) - 1;

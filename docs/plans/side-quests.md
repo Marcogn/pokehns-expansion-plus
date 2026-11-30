@@ -366,6 +366,14 @@ chiamata e Pokégear (CODY).
   Cody; la vedo a Vermilion), NPC nascosto senza Pokégear, l'ultimo premio col
   Tappo d'Oro.
 
+**Review di #97 (30/11, `/pr-review`)**: una bloccante e quattro
+opzionali. Corrette: la chiamata si **accoda** (una lotta col primo passo
+dopo l'altra la cancellava; provato: Brent e Jamie di fila senza passi →
+"Route 43 and Route 39"), premio segnato appena dato l'oggetto (prima dei
+Tappi), visibilità di Cody col solo flag del Pokégear (lo special sporcava le
+var all'ingresso in città), commenti dei flag liberi (0x4CF-0x4FF). Lasciata:
+le tre liste di percorsi e premi allineate a mano.
+
 **Handoff per la fase 10 (Haiku 5.5): documentazione**
 
 - CHANGELOG e README hanno già K (questa fase). Da fare: `quest_book.md`

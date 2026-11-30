@@ -577,9 +577,10 @@ CherryGroveCity_Movement_Silver_Leave2:
 @ number. Cody only appears with the Pokégear (FLAG_TEMP_1 is his object's
 @ flag, cleared on every map load). Texts by the user (plan D1, 30/11),
 @ translated; the "1 trainer", "after" and call lines are the session's.
+@ Only the Pokégear flag: no special here, so entering the city leaves
+@ VAR_RESULT, VAR_0x8004/5 and STR_VAR_1 as they were.
 CherrygroveCity_EventScript_AceTrainerVisibility::
-	special AceTrainers_GetScriptState
-	goto_if_ne VAR_RESULT, ACE_STATE_NOT_READY, Common_EventScript_NopReturn
+	goto_if_set FLAG_SYS_POKENAV_GET, Common_EventScript_NopReturn
 	setflag FLAG_TEMP_1
 	return
 
@@ -639,16 +640,17 @@ CherrygroveCity_EventScript_AceTrainerClaim::
 	msgbox CherrygroveCity_Text_AceTrainerRoutePrize, MSGBOX_DEFAULT
 	giveitem VAR_0x8005
 	goto_if_eq VAR_RESULT, FALSE, CherrygroveCity_EventScript_AceTrainerBagFull
+@ Marked as soon as the route's item is in the bag: a cap that then fails
+@ must not let the same item be claimed twice.
+	special AceTrainers_MarkClaimed
 	goto_if_eq VAR_0x8008, ACE_CAPS_GOLD, CherrygroveCity_EventScript_AceTrainerGoldCap
-	goto_if_eq VAR_0x8008, ACE_CAPS_NONE, CherrygroveCity_EventScript_AceTrainerMarkClaimed
+	goto_if_eq VAR_0x8008, ACE_CAPS_NONE, CherrygroveCity_EventScript_AceTrainerClaim
 	giveitem ITEM_BOTTLE_CAP
 	goto_if_eq VAR_RESULT, FALSE, CherrygroveCity_EventScript_AceTrainerBagFull
-	goto_if_eq VAR_0x8008, ACE_CAPS_BOTTLE, CherrygroveCity_EventScript_AceTrainerMarkClaimed
+	goto_if_eq VAR_0x8008, ACE_CAPS_BOTTLE, CherrygroveCity_EventScript_AceTrainerClaim
 CherrygroveCity_EventScript_AceTrainerGoldCap::
 	giveitem ITEM_GOLD_BOTTLE_CAP
 	goto_if_eq VAR_RESULT, FALSE, CherrygroveCity_EventScript_AceTrainerBagFull
-CherrygroveCity_EventScript_AceTrainerMarkClaimed::
-	special AceTrainers_MarkClaimed
 	goto CherrygroveCity_EventScript_AceTrainerClaim
 
 CherrygroveCity_EventScript_AceTrainerClaimed::
