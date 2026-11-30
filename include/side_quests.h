@@ -109,4 +109,8 @@ void SideQuests_ClearVarsAndFlags(void);
 // The SAVE_VERSION 17 migration: K's flags (0x4A7-0x4FF) and VAR_SQ_ACE_CALL.
 void SideQuests_ClearAceTrainerState(void);
 
+// Quest marks over the NPCs (src/side_quest_marks.c).
+void SideQuestMarks_Update(void);
+void SideQuestMarks_SetDirty(void);
+
 #endif // GUARD_SIDE_QUESTS_H

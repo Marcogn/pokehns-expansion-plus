@@ -30,7 +30,7 @@ Pokémon with their later evolutions, following Pokémon, day and night, HGSS
 music, the challenge modes. On top of it, the **+** brings over features from
 [**Soulgold**](https://eemeliri.github.io/soulgold/), switches on a few that
 were already in the code, and adds its own: wild Pokémon you can see and catch
-on the map, a quest book, nine side quests and a darker interface.
+on the map, a quest book, fifteen side quests and a darker interface.
 
 Nothing of Heart & Soul was removed, and **a save from Heart & Soul 2.0.6
 keeps working**: new data is only ever added at the end of the save.
@@ -113,6 +113,9 @@ shows it too: quote it when you report a bug.
   **Pokédex from the party menu**.
 
 ### Side quests
+
+A red **!** bubble over a character means a side quest to take on; a blue
+one, a prize waiting for you.
 
 - **The TcloneR**, an original story of this fork. One of Prof. Elm's former
   assistants went over to Team Rocket and built a device that clones a

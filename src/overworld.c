@@ -1,5 +1,6 @@
 #include "global.h"
 #include "overworld_catch.h"
+#include "side_quests.h"
 #include "battle_partner.h"
 #include "overworld.h"
 #include "constants/heal_locations.h"
@@ -1971,6 +1972,7 @@ static void OverworldBasic(void)
     }
     UpdateOverworldWildEncounter();
     OverworldCatch_Update();
+    SideQuestMarks_Update();
 }
 
 // This CB2 is used when starting
@@ -2776,6 +2778,7 @@ static void ResumeMap(bool32 a1)
     FreeAllSpritePalettes();
 
     FieldEffectActiveListClear();
+    SideQuestMarks_SetDirty(); // the state may have changed away from the field
     StartWeather();
     ResumePausedWeather();
     if (!a1)

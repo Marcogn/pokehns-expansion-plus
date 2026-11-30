@@ -1,6 +1,6 @@
 # Piano: missioni secondarie (13 missioni del quest book)
 
-**Stato (30/11): fasi 1-9 fatte; prossima: fase 10, documentazione (Haiku 5.5), poi revisione finale (11) (§5.10).**
+**Stato (30/11): tutte le fasi fatte (10 e 11 insieme, §5.11). Restano i punti aperti di §5.11.**
 
 Missioni scelte dall'utente il 27/11 da una proposta di 15 (numeri della
 proposta tra parentesi, tenuti per riferimento). Il "giardino di Bill"
@@ -76,7 +76,7 @@ OWN; id in coda, mai in mezzo (`include/constants/quests.h`).
 ## 4. Spazio (29/11, fine fase 6)
 
 - ROM 95,21% (avviso al 98%; fine fase 7), 95,23% a fine fase 8, 95,25% a
-  fine fase 9.
+  fine fase 9 e 11.
 - Quest book: 17 missioni su 48; slot propri 0 su 16; sottomissioni proprie 0
   su 32 (E, M, L e K usano sottomissioni FUNC; K ne ha 38, il massimo).
 - SaveBlock3: 104 byte su 116. Flag 0x498-0x4CE usati, 0x4CF-0x4FF liberi e
@@ -117,6 +117,7 @@ fallisce prima della condizione.
 | 7 (29/11) | I Egg Survey (ragazzo nuovo nella pensione), M Safari Challenge (custode nuovo nell'ingresso del Safari); K tolta | `quest_book.md` §I, M |
 | 8 (29/11) | L Censimento DexNav (Al, a Borgo Foglianova): 18 percorsi, chiamate, Pokégear, starter finale | `quest_book.md` §L, §5.9 |
 | 9 (30/11) | K The strongest of all (Cody a Cherrygrove, Cara a Vermilion): 38 percorsi, tabella generata, chiamata dopo la lotta, `SAVE_VERSION 17` | `quest_book.md` §K, §5.10 |
+| 10-11 (30/11) | Documentazione; punti esclamativi sugli NPC; revisione finale e punti aperti | `quest_book.md` "Punti esclamativi", §5.11 |
 
 **Scelte della fase 7 (utente, 29/11)**: I con un ragazzo nuovo (youngster)
 apribile appena si entra nella pensione, **Tappo a 1, 3, 5, 7 uova** e
@@ -390,6 +391,56 @@ CHERRYGROVE", Pokégear e libro uguali; teletrasporto a Vermilion, Jamie →
 - Punti aperti per la fase 11: i "non provati" qui sopra (l'ultimo premio si
   prova con i flag 0x4A9-0x4CD scritti sul `.sav` e un percorso completo);
   evoluzioni e scambi non chiamano per L; battuta "non ancora" di I.
+
+### 5.11 Fasi 10 e 11, com'è stata fatta (30/11)
+
+Fatte insieme su richiesta dell'utente, in una sessione Opus 5.5 (la 10 era
+assegnata a Haiku).
+
+**Punti esclamativi (§5.7)**, dettagli e trappole in `quest_book.md`:
+
+- `src/side_quest_marks.c`: tabella NPC (mappa, `localId`) → segno, letto
+  dallo stesso `*_GetState` dello script. Rosso = da accettare, blu = premio.
+  C è blu con un Umbreon in squadra, J con un Lv 100 (è il premio pronto); F
+  non ha nulla da accettare, Elm è solo blu.
+- **Grafica (utente, 30/11)**: il fumetto "!" degli allenatori, fisso,
+  **riempito di rosso o blu con il "!" bianco** (scelto fra due prove; la
+  prima versione della sessione era un "!" senza fumetto, scartata).
+  `quest_mark.png` ha la forma di `emotion_exclamation.png` e nero e bianco
+  di `may.pal` 15 e 14; ~5 px sopra la testa.
+- Stato riletto solo quando può cambiare (mappa nuova, ritorno da lotta o
+  menu, fine di uno script, cattura, schiusa). VRAM: 4 tile per NPC.
+- `localId` nominati in sei `map.json`.
+
+**Revisione finale** (`/code-review` medio su `6d56acd3^..HEAD`): cinque
+punti. Corretti: lettura dei segni che poteva ripetersi a ogni frame (il
+frame si segna dopo la lettura), visibilità di Al senza lo special (18
+percorsi a ogni ingresso, var sporcate), chiamate di L e K rimandate a fine
+Safari/Gara (saltavano il passo del contatore). Lasciati: chiamata di L persa
+con due catture senza passi (già accettato in §5, handoff fase 8), ritiro di L
+segnato dopo i Tappi (`DoesBagTakeAll` controlla prima).
+
+**Punti aperti delle fasi prima**:
+
+- Battuta "non ancora" di I: tolto "Hmm, good!" ("Let me see..." e il
+  conteggio). Confermato dall'utente (30/11).
+- K: provato l'ultimo premio col Tappo d'Oro. Non provati ancora: borsa piena
+  di K (stessa `DoesBagTakeAll` di L, provata in fase 8), dialogo con Cara
+  (stesso script di Cody), Cody nascosto senza Pokégear.
+- Evoluzioni e scambi non fanno chiamare Al (il premio e il libro sì):
+  lasciato così, scritto in `quest_book.md` §L.
+
+**Documentazione (fase 10)**: CHANGELOG (punti esclamativi), README ("fifteen
+side quests", erano "nine", e il segno), `quest_book.md` ricontrollata sul
+codice (simboli citati tutti presenti, flag e var confrontati con
+`flags_hns.h`) e riportata sotto gli 8 KB (8,1 → 7,99), diario in
+`docs/claude/side-quests-history.md` §10-11. Port report: niente (non è un
+port). CLAUDE.md §7: nessuna regola nuova.
+
+**Verifica** (diario §10-11): segni su tutti i 14 NPC con il `.sav`
+dell'utente, prima e dopo aver accettato tutto; rosso che sparisce
+all'accettazione, blu che compare e sparisce col ritiro; quest book con le 13
+missioni nei due temi; ultimo premio di K. ROM 95,25%.
 
 ## 6. Scartato, e perché
 

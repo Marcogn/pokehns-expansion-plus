@@ -1,0 +1,441 @@
+#include "global.h"
+#include "event_object_movement.h"
+#include "field_effect.h"
+#include "field_weather.h"
+#include "main.h"
+#include "palette.h"
+#include "pokemon.h"
+#include "side_quests.h"
+#include "sprite.h"
+#include "constants/map_event_ids.h"
+#include "constants/maps.h"
+#include "constants/side_quests.h"
+#include "constants/species.h"
+
+// Quest marks (docs/plans/side-quests.md 5.7): a red "!" above an NPC who has a
+// side quest to offer, a blue one above an NPC with a prize to hand over. Both
+// go away once the quest is accepted or closed. The mark is read from the
+// quest's own state, the one its script reads, so it cannot disagree with
+// what the NPC says.
+//
+// The state is read again only when it can have changed: on a new map, when
+// the field comes back from a battle or a menu, and when a script ends (a
+// dialogue, an Egg hatching, a call). Some states are costly (G scans the
+// whole Pokédex, L every Johto route), so never every frame.
+
+enum
+{
+    MARK_NONE,
+    MARK_NEW,    // red: a quest to accept
+    MARK_REWARD, // blue: something to collect
+};
+
+struct QuestMarkNpc
+{
+    u16 map;
+    u8 localId;
+    u8 (*getMark)(void);
+};
+
+#define MAX_MARKS_ON_MAP 4 // the lab in New Bark Town has two
+#define TAG_QUEST_MARK   0x5E51
+#define MARK_Y_OFFSET    (-16) // from the object's centre: just above a 32 px tall NPC's head
+
+// The trainers' "!" bubble (emotion_exclamation.png, same shape, its black and
+// white from may.pal 15 and 14), filled red (frame 0) or blue (frame 1) with
+// a white "!": owner's choice, 30/11. One palette for both frames.
+static const u8 sQuestMarkGfx[] = INCBIN_U8("graphics/field_effects/pics/quest_mark.4bpp");
+static const u16 sQuestMarkPal[] = INCBIN_U16("graphics/field_effects/pics/quest_mark.gbapal");
+
+static void SpriteCB_QuestMark(struct Sprite *sprite);
+
+static const struct OamData sOamData_QuestMark =
+{
+    .affineMode = ST_OAM_AFFINE_OFF,
+    .objMode = ST_OAM_OBJ_NORMAL,
+    .bpp = ST_OAM_4BPP,
+    .shape = SPRITE_SHAPE(16x16),
+    .size = SPRITE_SIZE(16x16),
+    .priority = 1,
+};
+
+static const struct SpriteFrameImage sPicTable_QuestMark[] =
+{
+    {sQuestMarkGfx, 16 * 16 / 2},
+    {sQuestMarkGfx + 16 * 16 / 2, 16 * 16 / 2},
+};
+
+static const union AnimCmd sAnim_QuestMarkNew[] = {ANIMCMD_FRAME(0, 1), ANIMCMD_END};
+static const union AnimCmd sAnim_QuestMarkReward[] = {ANIMCMD_FRAME(1, 1), ANIMCMD_END};
+static const union AnimCmd *const sAnims_QuestMark[] =
+{
+    [MARK_NEW - 1] = sAnim_QuestMarkNew,
+    [MARK_REWARD - 1] = sAnim_QuestMarkReward,
+};
+
+static const struct SpriteTemplate sSpriteTemplate_QuestMark =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_QUEST_MARK,
+    .oam = &sOamData_QuestMark,
+    .anims = sAnims_QuestMark,
+    .images = sPicTable_QuestMark,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCB_QuestMark,
+};
+
+static const struct SpritePalette sSpritePalette_QuestMark = {sQuestMarkPal, TAG_QUEST_MARK};
+
+// ---- Each NPC's mark, from the state its script reads ----
+
+static bool32 IsSpeciesInParty(u32 species)
+{
+    u32 i;
+
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        if (!GetMonData(&gPlayerParty[i], MON_DATA_IS_EGG)
+         && GetMonData(&gPlayerParty[i], MON_DATA_SPECIES) == species)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+static bool32 IsLevel100InParty(void)
+{
+    u32 i;
+
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        if (GetMonData(&gPlayerParty[i], MON_DATA_SPECIES) != SPECIES_NONE
+         && !GetMonData(&gPlayerParty[i], MON_DATA_IS_EGG)
+         && GetMonData(&gPlayerParty[i], MON_DATA_LEVEL) == MAX_LEVEL)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+static u8 GetMark_ThrowMaster(void)
+{
+    switch (ThrowMaster_GetState())
+    {
+    case THROW_MASTER_STATE_NEW:    return MARK_NEW;
+    case THROW_MASTER_STATE_REWARD:
+    case THROW_MASTER_STATE_CHARM:  return MARK_REWARD;
+    }
+    return MARK_NONE;
+}
+
+static u8 GetMark_Ninja(void)
+{
+    switch (Ninja_GetState())
+    {
+    case NINJA_STATE_NEW:    return MARK_NEW;
+    case NINJA_STATE_REWARD: return MARK_REWARD;
+    }
+    return MARK_NONE;
+}
+
+// The quest ends when she sees an Umbreon: one in the party is the prize waiting.
+static u8 GetMark_Eevee(void)
+{
+    switch (Eevee_GetState())
+    {
+    case EEVEE_STATE_NEW:    return MARK_NEW;
+    case EEVEE_STATE_ACTIVE: return IsSpeciesInParty(SPECIES_UMBREON) ? MARK_REWARD : MARK_NONE;
+    }
+    return MARK_NONE;
+}
+
+static u8 GetMark_Hyper(void)
+{
+    switch (Hyper_GetState())
+    {
+    case HYPER_STATE_NEW:    return MARK_NEW;
+    case HYPER_STATE_ACTIVE: return IsLevel100InParty() ? MARK_REWARD : MARK_NONE;
+    }
+    return MARK_NONE;
+}
+
+static u8 GetMark_Oak(void)
+{
+    switch (Oak_GetState())
+    {
+    case OAK_STATE_NEW:   return MARK_NEW;
+    case OAK_STATE_READY: return MARK_REWARD;
+    }
+    return MARK_NONE;
+}
+
+static u8 GetMark_KurtBalls(void)
+{
+    switch (KurtBalls_GetState())
+    {
+    case KURT_BALLS_STATE_NEW:    return MARK_NEW;
+    case KURT_BALLS_STATE_REWARD:
+    case KURT_BALLS_STATE_FINAL:  return MARK_REWARD;
+    }
+    return MARK_NONE;
+}
+
+// F has nothing to accept: Elm only ever has prizes.
+static u8 GetMark_JohtoDex(void)
+{
+    switch (JohtoDex_GetState())
+    {
+    case JOHTO_DEX_STATE_REWARD:
+    case JOHTO_DEX_STATE_CHARM: return MARK_REWARD;
+    }
+    return MARK_NONE;
+}
+
+static u8 GetMark_TypeCollector(void)
+{
+    switch (TypeCollector_GetState())
+    {
+    case TYPE_COLLECTOR_STATE_NEW:    return MARK_NEW;
+    case TYPE_COLLECTOR_STATE_REWARD:
+    case TYPE_COLLECTOR_STATE_FINAL:  return MARK_REWARD;
+    }
+    return MARK_NONE;
+}
+
+static u8 GetMark_UnownReport(void)
+{
+    switch (UnownReport_GetState())
+    {
+    case UNOWN_REPORT_STATE_NEW:    return MARK_NEW;
+    case UNOWN_REPORT_STATE_REWARD:
+    case UNOWN_REPORT_STATE_FINAL:  return MARK_REWARD;
+    }
+    return MARK_NONE;
+}
+
+static u8 GetMark_EggSurvey(void)
+{
+    switch (EggSurvey_GetState())
+    {
+    case EGG_SURVEY_STATE_NEW:    return MARK_NEW;
+    case EGG_SURVEY_STATE_REWARD:
+    case EGG_SURVEY_STATE_FINAL:  return MARK_REWARD;
+    }
+    return MARK_NONE;
+}
+
+static u8 GetMark_SafariWarden(void)
+{
+    switch (SafariWarden_GetState())
+    {
+    case SAFARI_STATE_NEW:   return MARK_NEW;
+    case SAFARI_STATE_FINAL: return MARK_REWARD;
+    }
+    return MARK_NONE;
+}
+
+// CENSUS_STATE_RANDOM: Al only explains why he cannot start, no mark.
+static u8 GetMark_Census(void)
+{
+    switch (Census_GetState())
+    {
+    case CENSUS_STATE_NEW:     return MARK_NEW;
+    case CENSUS_STATE_REWARD:
+    case CENSUS_STATE_REWARDS:
+    case CENSUS_STATE_FINAL:   return MARK_REWARD;
+    }
+    return MARK_NONE;
+}
+
+static u8 GetMark_AceTrainers(void)
+{
+    switch (AceTrainers_GetState())
+    {
+    case ACE_STATE_NEW:    return MARK_NEW;
+    case ACE_STATE_REWARD: return MARK_REWARD;
+    }
+    return MARK_NONE;
+}
+
+// Every NPC who starts a quest of the plan. An NPC hidden by its flag has no
+// object, so no mark either.
+static const struct QuestMarkNpc sQuestMarkNpcs[] =
+{
+    {MAP_ROUTE36_HNS,                           LOCALID_ROUTE36_THROW_MASTER,       GetMark_ThrowMaster},   // A
+    {MAP_FUCHSIA_CITY_HNS,                      LOCALID_FUCHSIA_NINJA_STUDENT,      GetMark_Ninja},         // B
+    {MAP_CELADON_CITY_APARTMENTS_1F_HNS,        LOCALID_CELADON_APARTMENTS_MANAGER, GetMark_Eevee},         // C
+    {MAP_PALLET_TOWN_LAB_HNS,                   LOCALID_PALLET_LAB_OAK,             GetMark_Oak},           // D
+    {MAP_AZALEA_TOWN_KURTS_HOUSE_HNS,           LOCALID_AZALEA_TOWN_KURT,           GetMark_KurtBalls},     // E
+    {MAP_NEW_BARK_TOWN_LAB_HNS,                 LOCALID_ELM,                        GetMark_JohtoDex},      // F
+    {MAP_NEW_BARK_TOWN_LAB_HNS,                 LOCALID_TYPE_AIDE,                  GetMark_TypeCollector}, // G
+    {MAP_RUINS_OF_ALPH_LAB_HNS,                 LOCALID_RUINS_LAB_UNOWN_SCIENTIST,  GetMark_UnownReport},   // H
+    {MAP_ROUTE34_DAY_CARE_HNS,                  LOCALID_DAYCARE_GRANDSON,           GetMark_EggSurvey},     // I
+    {MAP_SAFFRON_CITY_HNS,                      LOCALID_SAFFRON_HYPER_TRAINER,      GetMark_Hyper},         // J
+    {MAP_CHERRYGROVE_CITY_HNS,                  LOCALID_CHERRYGROVE_ACE_TRAINER,    GetMark_AceTrainers},   // K
+    {MAP_VERMILION_CITY_HNS,                    LOCALID_VERMILION_ACE_TRAINER,      GetMark_AceTrainers},   // K
+    {MAP_NEW_BARK_TOWN_HNS,                     LOCALID_CENSUS_AIDE,                GetMark_Census},        // L
+    {MAP_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE_HNS, LOCALID_SAFARI_WARDEN,              GetMark_SafariWarden},  // M
+};
+
+// ---- The sprites ----
+
+#define sNpc     data[0] // index in sQuestMarkNpcs
+#define sMapNum  data[1]
+#define sMapGrp  data[2]
+
+static EWRAM_DATA u8 sMarkSpriteIds[MAX_MARKS_ON_MAP] = {0};
+static EWRAM_DATA u8 sMarks[MAX_MARKS_ON_MAP] = {0};
+static EWRAM_DATA u8 sNpcIds[MAX_MARKS_ON_MAP] = {0};
+static EWRAM_DATA u8 sNpcCount = 0;
+static EWRAM_DATA u16 sMarksMap = 0;
+static EWRAM_DATA bool8 sMarksDirty = FALSE;
+
+static u16 GetCurrentMap(void)
+{
+    return (gSaveBlock1Ptr->location.mapGroup << 8) | gSaveBlock1Ptr->location.mapNum;
+}
+
+static bool32 IsMarkSprite(u32 slot)
+{
+    struct Sprite *sprite = &gSprites[sMarkSpriteIds[slot]];
+
+    return sMarkSpriteIds[slot] < MAX_SPRITES
+        && sprite->inUse
+        && sprite->callback == SpriteCB_QuestMark
+        && sprite->sNpc == sNpcIds[slot];
+}
+
+static void DestroyMark(u32 slot)
+{
+    if (IsMarkSprite(slot))
+        DestroySprite(&gSprites[sMarkSpriteIds[slot]]);
+    sMarkSpriteIds[slot] = MAX_SPRITES;
+}
+
+static void FreeMarkPaletteIfUnused(void)
+{
+    u32 paletteNum = IndexOfSpritePaletteTag(TAG_QUEST_MARK);
+
+    if (paletteNum != 0xFF)
+        FieldEffectFreePaletteIfUnused(paletteNum);
+}
+
+// A full sprite table or no free palette (the Safari leaves few tiles,
+// CLAUDE.md 6) only means no mark: never an assert.
+static void CreateMark(u32 slot)
+{
+    u32 paletteNum = IndexOfSpritePaletteTag(TAG_QUEST_MARK);
+    u32 spriteId;
+
+    if (paletteNum == 0xFF)
+    {
+        paletteNum = LoadSpritePalette(&sSpritePalette_QuestMark);
+        if (paletteNum == 0xFF)
+            return;
+        // Tinted like the NPCs' own palettes, and black during a fade in.
+        UpdateSpritePaletteWithWeather(paletteNum, FALSE);
+    }
+    // From the end of the table, like the trainers' icons: sprites run their
+    // callbacks in order, and the NPC's must move it before the mark reads it,
+    // or the mark trails a frame behind a walking NPC.
+    spriteId = CreateSpriteAtEnd(&sSpriteTemplate_QuestMark, 0, 0, 0x52);
+    if (spriteId == MAX_SPRITES)
+        return;
+    gSprites[spriteId].oam.paletteNum = paletteNum;
+    gSprites[spriteId].coordOffsetEnabled = TRUE;
+    gSprites[spriteId].sNpc = sNpcIds[slot];
+    gSprites[spriteId].sMapNum = gSaveBlock1Ptr->location.mapNum;
+    gSprites[spriteId].sMapGrp = gSaveBlock1Ptr->location.mapGroup;
+    StartSpriteAnim(&gSprites[spriteId], sMarks[slot] - 1);
+    sMarkSpriteIds[slot] = spriteId;
+    SpriteCB_QuestMark(&gSprites[spriteId]); // placed before its first frame
+}
+
+static void SpriteCB_QuestMark(struct Sprite *sprite)
+{
+    u8 objEventId;
+    struct Sprite *npc;
+
+    // TRUE = not found: the NPC walked off screen (its object is removed).
+    if (TryGetObjectEventIdByLocalIdAndMap(sQuestMarkNpcs[sprite->sNpc].localId, sprite->sMapNum, sprite->sMapGrp, &objEventId))
+    {
+        sprite->invisible = TRUE;
+        return;
+    }
+    npc = &gSprites[gObjectEvents[objEventId].spriteId];
+    sprite->x = npc->x;
+    sprite->y = npc->y + MARK_Y_OFFSET;
+    sprite->x2 = npc->x2;
+    sprite->y2 = npc->y2;
+    sprite->invisible = gObjectEvents[objEventId].invisible || npc->invisible;
+}
+
+// A mark that has not changed keeps its sprite: destroying and creating it
+// again would blink it for a frame after every dialogue.
+static void ReadMarks(void)
+{
+    u32 i, slot = 0;
+    u16 map = GetCurrentMap();
+
+    if (map != sMarksMap)
+    {
+        for (i = 0; i < sNpcCount; i++)
+            DestroyMark(i);
+        sNpcCount = 0;
+        sMarksMap = map;
+    }
+    for (i = 0; i < ARRAY_COUNT(sQuestMarkNpcs) && slot < MAX_MARKS_ON_MAP; i++)
+    {
+        u8 mark;
+
+        if (sQuestMarkNpcs[i].map != map)
+            continue;
+        mark = sQuestMarkNpcs[i].getMark();
+        if (slot < sNpcCount && sNpcIds[slot] == i && sMarks[slot] == mark)
+        {
+            slot++;
+            continue;
+        }
+        if (slot < sNpcCount)
+            DestroyMark(slot);
+        sNpcIds[slot] = i;
+        sMarks[slot] = mark;
+        sMarkSpriteIds[slot] = MAX_SPRITES;
+        slot++;
+    }
+    for (i = slot; i < sNpcCount; i++)
+        DestroyMark(i);
+    sNpcCount = slot;
+    FreeMarkPaletteIfUnused();
+}
+
+// Every map load and return to the field (ResumeMap: after a battle or a
+// menu), every script that ends (ScriptContext_RunScript: a dialogue, an Egg
+// hatching, a call), every catch and every hatch.
+void SideQuestMarks_SetDirty(void)
+{
+    sMarksDirty = TRUE;
+}
+
+// OverworldBasic, every frame in the field.
+void SideQuestMarks_Update(void)
+{
+    u32 i;
+
+    if (sMarksDirty || sMarksMap != GetCurrentMap())
+    {
+        sMarksDirty = FALSE;
+        ReadMarks();
+    }
+    // Not during a fade: a palette loaded then would show at full colour on a
+    // dark screen (gPaletteFade only blends the palettes it started with).
+    // The mark appears once the screen is back.
+    if (gPaletteFade.active
+     || gWeatherPtr->palProcessingState == WEATHER_PAL_STATE_SCREEN_FADING_IN
+     || gWeatherPtr->palProcessingState == WEATHER_PAL_STATE_SCREEN_FADING_OUT)
+        return;
+
+    for (i = 0; i < sNpcCount; i++)
+    {
+        if (sMarks[i] != MARK_NONE && !IsMarkSprite(i))
+            CreateMark(i);
+    }
+}

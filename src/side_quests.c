@@ -1176,6 +1176,7 @@ void SideQuests_OnEggHatched(void)
     u32 var = VarGet(VAR_SQ_EGG_SURVEY);
     u32 count = var & ES_COUNT_MASK;
 
+    SideQuestMarks_SetDirty();
     if (!(var & ES_ACCEPTED) || count >= EGG_SURVEY_GOAL)
         return;
     VarSet(VAR_SQ_EGG_SURVEY, (var & ~ES_COUNT_MASK) | (count + 1));
@@ -2050,6 +2051,7 @@ void SideQuests_ClearAceTrainerState(void)
 
 void SideQuests_OnCatch(const struct SideQuestCatch *caught)
 {
+    SideQuestMarks_SetDirty();
     RecordUnownLetter(caught->species, caught->personality);
     ThrowMaster_OnCatch(caught);
     KurtBalls_OnCatch(caught);
