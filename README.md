@@ -175,6 +175,11 @@ shows it too: quote it when you report a bug.
   every wild Pokémon of Johto's routes 29-46 caught. Each finished route earns
   an Exp. Candy and a Bottle Cap (a Gold one with every sixth), Al calls you
   when a catch finishes one, and all 18 earn the last starter of Elm's lab.
+- **The strongest of all.** An Ace Trainer in Cherrygrove (and a colleague in
+  Vermilion) wants every Trainer of the 38 routes of Johto and Kanto beaten.
+  Each cleared route earns a held item, most of them found nowhere else (a
+  Bottle Cap every fifth, a Gold one with the last); he calls you when a
+  battle clears one.
 
 ### Items and shops
 

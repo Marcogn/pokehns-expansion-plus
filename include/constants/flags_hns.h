@@ -1215,7 +1215,16 @@
 #define FLAG_SQ_CENSUS_DUE                          (SIDE_QUEST_FLAGS_START + 14) // L: prizes waiting, kept for the Pokégear call (Census_RefreshDueFlag); never read elsewhere
 #define FLAG_SQ_CENSUS_DONE                         (SIDE_QUEST_FLAGS_START + 13) // L: the last starter and the Gold Bottle Cap given
 
-// 0x4A8–0x4FF remaining reserved for future expansion
+#define FLAG_SQ_ACE_ACCEPTED                        (SIDE_QUEST_FLAGS_START + 15) // K: the Ace Trainers' challenge taken on, their number registered
+
+// Side quest K (Ace Trainers) past the 16 above: not provably clear in every
+// save, so the SAVE_VERSION 17 step clears 0x4A7-0x4FF.
+#define ACE_TRAINER_FLAGS_START                     0x4A8
+#define FLAG_SQ_ACE_DUE                             (ACE_TRAINER_FLAGS_START + 0) // K: prizes waiting, kept for the Pokégear call (AceTrainers_RefreshDueFlag); never read elsewhere
+#define FLAG_SQ_ACE_PRIZE_START                     (ACE_TRAINER_FLAGS_START + 1) // K: prize collected for route index i (ACE_ROUTE_COUNT flags, 0x4A9-0x4CE)
+#define ACE_TRAINER_FLAGS_END                       0x4FF // last flag the step 17 clears
+
+// 0x4CF–0x4FF remaining reserved for future expansion
 
 // Trainer registered (match call) flags — one per rematchable trainer
 #define TRAINER_REGISTERED_FLAGS_START               0x310

@@ -20,13 +20,12 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 - **Ogni cattura passa da `SideQuests_OnCatch`**: in lotta da
   `Cmd_givecaughtmon` (se non `MON_CANT_GIVE`), nel lancio da `GiveCaughtMon`.
   Mai per un lancio a vuoto. Una missione che conta catture si aggancia lì.
-- **Unown: la specie vince sulla personality** (lotta: `SPECIES_UNOWN` con la
-  lettera nella personality; da un OWE: la specie forma `SPECIES_UNOWN_B`...,
-  la A è `SPECIES_UNOWN`). Leggere sempre con `SideQuests_GetUnownLetter`.
+- **Unown: la specie vince sulla personality** (da un OWE la forma è la
+  specie): leggere sempre con `SideQuests_GetUnownLetter`.
 - `firstTurn` = `battleTurnCounter == 0`; `unnoticed` = `!IsOWEAwareOfPlayer`
   all'impatto; `distance` in caselle.
-- Var `VAR_SQ_<MISSIONE>`; 16 flag da 0x498 (usati 0x498-0x4A6). Sette var
-  sono `VAR_GIFT_UNUSED_1..7`: Mystery Gift acceso le azzererebbe (`#error`).
+- Var `VAR_SQ_<MISSIONE>`; flag 0x498-0x4CE (liberi 0x4CF-0x4FF, `save.md`).
+  Sette var sono `VAR_GIFT_UNUSED_1..7`: Mystery Gift le azzera (`#error`).
 
 ### A, Maestro del lancio (fase 2)
 
@@ -39,7 +38,7 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 - **Critica** (D3): `CriticalCapture` pubblica (la chiama `RollShakes`), tira
   solo con `ITEM_CATCHING_CHARM`; Master/**EASY CATCH** escono prima.
 
-### B, C, J (fase 3; prove in `docs/claude/side-quests-history.md`)
+### B, C, J (fase 3)
 
 - **B**: `SideQuests_OnWildBattleStart` in `StartWildBattleWithOWE`. **"Non
   notato" si legge a inizio contatto** (`SideQuests_NoteWildContact`). Non
@@ -92,21 +91,26 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 
 ### L, Censimento DexNav (fase 8)
 
-- **Al** (`NewBarkTown_hns`, vaga): con Pokédex e `LABSTATE` ≥ 6 (`FLAG_TEMP_2`). `VAR_SQ_DEXNAV_CENSUS` = premio ritirato
-  (bit 0-15; 16-17 = flag); `VAR_SQ_DEXNAV_CALL` (0x40C9) = specie da chiamare.
-- **Specie da `gWildMonHeaders`** (`sCensusMaps`; erba+acqua, unione di tutte
-  le fasce): mai a mano. Candy `XS + indice/4`, Tappo a ogni percorso, d'Oro
-  ogni 6; `PrepareClaim` prova `AddBagItem` e toglie, sugli id **già
-  randomizzati** (`RandomizeFoundItem`, come `giveitem`): tutto o niente.
-- **Chiamata solo da cattura nuova** (`SideQuestCatch.newDexEntry`: lotta
-  `sCaughtSpeciesIsNew`, lancio letto prima del flag); al passo
-  `Census_BufferCalledRoutes` (**`*dest = EOS` prima**: StringVar1 ha il
-  conteggio); `ShouldCall` azzera la var se non c'è niente da dire. Evoluzioni
-  e scambi non chiamano. **Randomizer dei
-  selvatici**: MAP BASED = `RandomizeWildEncounter` per slot (provato sugli
-  incontri veri); senza, `CENSUS_STATE_RANDOM`.
-  Pokégear: `FLAG_SQ_CENSUS_DUE` ricalcolata in `MatchCall_GetMessage_NPC`.
-- Finale: starter `(VAR_STARTER_MON + 2) % 3`, poi `FLAG_HIDE_*BALL`.
+- **Al** (`NewBarkTown_hns`, vaga, `FLAG_TEMP_2`). `VAR_SQ_DEXNAV_CENSUS` =
+  premio ritirato (bit 0-15; 16-17 flag); `VAR_SQ_DEXNAV_CALL` = specie.
+- **Specie da `gWildMonHeaders`** (`sCensusMaps`, erba+acqua, tutte le fasce),
+  mai a mano; randomizer: MAP BASED = per slot, senza `CENSUS_STATE_RANDOM`.
+- Ritiro tutto o niente: `DoesBagTakeAll` sugli id **già randomizzati**.
+- **Chiamata solo da cattura nuova** (`newDexEntry`); `*dest = EOS` prima di
+  comporre (StringVar1 ha il conteggio). Evoluzioni e scambi non chiamano.
+
+### K, The strongest of all (fase 9)
+
+- Cody (Cherrygrove, `FLAG_TEMP_1` senza Pokégear) e Cara (Vermilion):
+  **stesso script** `CherrygroveCity_EventScript_AceTrainer`, un numero.
+  Flag: accettata 0x4A7, premio ritirato `FLAG_SQ_ACE_PRIZE_START` + indice.
+- **Tabella generata** (`tools/gen_ace_trainer_routes.py`, `--check` in CI):
+  38 percorsi, 171 id. Ordine Johto poi Kanto = `sAcePrizes` = `sAceSubquests`,
+  **allineate a mano**. "Battuto" = `HasTrainerBeenFought` (retroattivo).
+- Aggancio in `SetBattledTrainersFlags` **dopo** i `FlagSet`; `VAR_SQ_ACE_CALL`
+  = indici + 1 su 6 bit (due avversari). Caps in `VAR_0x8008`.
+- **Try Battle del debug**: opponentB 0xFFFF, `GetTrainerBFlag` va in overflow
+  u16 e **accende 0x4FF**: non usarlo per provare stati del blocco 0x4A7+.
 
 `src/quest_book.c` (port di `complex_quests`, PSF) legge lo stato da
 `quest_log.c`. Ricetta: skill `add-quest`.
@@ -151,6 +155,5 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 
 ## GDB e mGBA
 
-- SaveBlock1: `flags` 6540, `vars` 6844; **`gSaveBlock1Ptr` cambia a ogni
-  ritorno al campo (ASLR)**: rileggilo prima di scrivere. Il libro legge lo
-  stato all'apertura: chiudilo e riaprilo. Guida: `docs/claude/emulator.md`.
+SaveBlock1: `flags` 6540, `vars` 6844; `gSaveBlock1Ptr` cambia (ASLR). Il libro
+legge lo stato all'apertura: chiudilo e riaprilo. Guida: `docs/claude/emulator.md`.

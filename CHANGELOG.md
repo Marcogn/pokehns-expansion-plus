@@ -87,6 +87,19 @@ feature; [`README.md`](README.md) is the short tour for players.
   With the wild Pokémon randomizer and MAP BASED on, the routes list the
   randomized Pokémon you really meet there; with the randomizer fully random
   there is nothing fixed to survey and Al says so.
+- **Side quest "The strongest of all"**: once you have the POKéGEAR, an Ace
+  Trainer wandering in Cherrygrove City (and his colleague in Vermilion City)
+  invites you to a POKéMON LEAGUE challenge: beat every Trainer on every route
+  of Johto and Kanto (38 routes, 171 Trainers). Say yes and their number goes
+  into the POKéGEAR. Trainers you beat before count. When a battle beats the
+  last Trainer of a route he calls you at your next step, and you can call him
+  to ask whether prizes are waiting. Each route gives a held item, collected
+  from either of the two: 29 that the game gives nowhere else (Air Balloon,
+  Assault Vest, Booster Energy, Choice Band, Eviolite, Heavy-Duty Boots,
+  Rocky Helmet, Weakness Policy and more) and second copies of Leftovers,
+  Life Orb, Choice Specs, Choice Scarf, Focus Sash, Expert Belt, Light Clay,
+  Black Sludge and Loaded Dice; a **Bottle Cap** every fifth prize and a
+  **Gold Bottle Cap** with the last. The quest book lists the 38 routes.
 - **Bottle Cap seller**: a Hiker in Victory Road, just before the way out to
   the Indigo Plateau, sells Bottle Caps (₽20,000) and Gold Bottle Caps
   (₽60,000) to pay for his trip to Galar.

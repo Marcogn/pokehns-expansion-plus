@@ -1225,6 +1225,98 @@ static void BufferCensusText(void)
     ConvertIntToDecimalStringN(gStringVar1, Census_CountCollected(), STR_CONV_MODE_LEFT_ALIGN, 2);
 }
 
+// ---- K: Ace Trainers ----
+//
+// Open once Cody or Cara has been talked to and the challenge taken on. A
+// subquest per route with trainers (38, AceTrainers_* order: Johto, then
+// Kanto), done when every trainer there is beaten; the picture is the
+// route's prize. One waiting step and one reward step.
+
+static const u8 sText_AceName[] = _("The strongest of all");
+static const u8 sText_AceWait[] = _("Prizes: {STR_VAR_3}/38. TRAINERS left: {STR_VAR_1}.\nBeat every TRAINER on every route.");
+static const u8 sText_AceReward[] = _("A prize is waiting for you in\nCherrygrove or Vermilion City!");
+static const u8 sText_AceDone[] = _("Every TRAINER is beaten.\nYou are the strongest of all!");
+static const u8 sText_AceCherrygrove[] = _("Cherrygrove City");
+static const u8 sText_AceRouteDesc[] = _("Beat every TRAINER\non this route.");
+
+#define ACE_BOOK_WAIT   0
+#define ACE_BOOK_REWARD 1
+
+static const struct QuestStep sAceSteps[] =
+{
+    [ACE_BOOK_WAIT]   = { sText_AceWait, sText_AceCherrygrove, OBJ_EVENT_GFX_COOLTRAINER_M_HNS, QUEST_SPRITE_OBJECT },
+    [ACE_BOOK_REWARD] = { sText_AceReward, sText_AceCherrygrove, OBJ_EVENT_GFX_COOLTRAINER_F_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sAceDoneStep = { sText_AceDone, sText_AceCherrygrove, ITEM_GOLD_BOTTLE_CAP, QUEST_SPRITE_ITEM };
+
+// In AceTrainers_* route order (tools/gen_ace_trainer_routes.py); the item is
+// that route's prize: kept in step with sAcePrizes (side_quests.c) by hand.
+#define ACE_ROUTE(n, item) { sText_AceRoute##n, sText_AceRouteDesc, sText_AceRoute##n, item, QUEST_SPRITE_ITEM, sText_Done }
+#define ACE_ROUTE_TEXT(n) static const u8 sText_AceRoute##n[] = _("Route " #n)
+ACE_ROUTE_TEXT(26); ACE_ROUTE_TEXT(27); ACE_ROUTE_TEXT(30); ACE_ROUTE_TEXT(31); ACE_ROUTE_TEXT(32); ACE_ROUTE_TEXT(33);
+ACE_ROUTE_TEXT(34); ACE_ROUTE_TEXT(35); ACE_ROUTE_TEXT(36); ACE_ROUTE_TEXT(37); ACE_ROUTE_TEXT(38); ACE_ROUTE_TEXT(39);
+ACE_ROUTE_TEXT(40); ACE_ROUTE_TEXT(41); ACE_ROUTE_TEXT(42); ACE_ROUTE_TEXT(43); ACE_ROUTE_TEXT(44); ACE_ROUTE_TEXT(45);
+ACE_ROUTE_TEXT(46); ACE_ROUTE_TEXT(47); ACE_ROUTE_TEXT(1); ACE_ROUTE_TEXT(3); ACE_ROUTE_TEXT(4); ACE_ROUTE_TEXT(6);
+ACE_ROUTE_TEXT(8); ACE_ROUTE_TEXT(9); ACE_ROUTE_TEXT(10); ACE_ROUTE_TEXT(11); ACE_ROUTE_TEXT(12); ACE_ROUTE_TEXT(13);
+ACE_ROUTE_TEXT(14); ACE_ROUTE_TEXT(15); ACE_ROUTE_TEXT(17); ACE_ROUTE_TEXT(18); ACE_ROUTE_TEXT(19); ACE_ROUTE_TEXT(20);
+ACE_ROUTE_TEXT(21); ACE_ROUTE_TEXT(25);
+
+static const struct QuestSubquestInfo sAceSubquests[ACE_ROUTE_COUNT] =
+{
+    ACE_ROUTE(26, ITEM_TERRAIN_EXTENDER), ACE_ROUTE(27, ITEM_PUNCHING_GLOVE),
+    ACE_ROUTE(30, ITEM_MUSCLE_BAND), ACE_ROUTE(31, ITEM_WIDE_LENS),
+    ACE_ROUTE(32, ITEM_METRONOME), ACE_ROUTE(33, ITEM_BINDING_BAND),
+    ACE_ROUTE(34, ITEM_SHED_SHELL), ACE_ROUTE(35, ITEM_POWER_HERB),
+    ACE_ROUTE(36, ITEM_FLAME_ORB), ACE_ROUTE(37, ITEM_TOXIC_ORB),
+    ACE_ROUTE(38, ITEM_AIR_BALLOON), ACE_ROUTE(39, ITEM_RED_CARD),
+    ACE_ROUTE(40, ITEM_EJECT_BUTTON), ACE_ROUTE(41, ITEM_EJECT_PACK),
+    ACE_ROUTE(42, ITEM_SAFETY_GOGGLES), ACE_ROUTE(43, ITEM_PROTECTIVE_PADS),
+    ACE_ROUTE(44, ITEM_UTILITY_UMBRELLA), ACE_ROUTE(45, ITEM_THROAT_SPRAY),
+    ACE_ROUTE(46, ITEM_BLUNDER_POLICY), ACE_ROUTE(47, ITEM_ROOM_SERVICE),
+    ACE_ROUTE(1, ITEM_COVERT_CLOAK), ACE_ROUTE(3, ITEM_ABILITY_SHIELD),
+    ACE_ROUTE(4, ITEM_BOOSTER_ENERGY), ACE_ROUTE(6, ITEM_HEAVY_DUTY_BOOTS),
+    ACE_ROUTE(8, ITEM_ROCKY_HELMET), ACE_ROUTE(9, ITEM_WEAKNESS_POLICY),
+    ACE_ROUTE(10, ITEM_LEFTOVERS), ACE_ROUTE(11, ITEM_LIFE_ORB),
+    ACE_ROUTE(12, ITEM_CHOICE_SPECS), ACE_ROUTE(13, ITEM_CHOICE_SCARF),
+    ACE_ROUTE(14, ITEM_FOCUS_SASH), ACE_ROUTE(15, ITEM_EXPERT_BELT),
+    ACE_ROUTE(17, ITEM_LIGHT_CLAY), ACE_ROUTE(18, ITEM_BLACK_SLUDGE),
+    ACE_ROUTE(19, ITEM_ASSAULT_VEST), ACE_ROUTE(20, ITEM_EVIOLITE),
+    ACE_ROUTE(21, ITEM_CHOICE_BAND), ACE_ROUTE(25, ITEM_LOADED_DICE),
+};
+
+static void GetAceProgress(struct QuestProgress *progress)
+{
+    switch (AceTrainers_GetState())
+    {
+    case ACE_STATE_ACTIVE:
+        progress->state = QUEST_STATE_ACTIVE;
+        progress->step = ACE_BOOK_WAIT;
+        break;
+    case ACE_STATE_REWARD:
+        progress->state = QUEST_STATE_REWARD;
+        progress->step = ACE_BOOK_REWARD;
+        break;
+    case ACE_STATE_DONE:
+        progress->state = QUEST_STATE_COMPLETED;
+        break;
+    default:
+        progress->state = QUEST_STATE_LOCKED;
+        break;
+    }
+}
+
+static bool32 IsAceRouteDone(u32 subquest)
+{
+    return AceTrainers_IsRouteDone(subquest);
+}
+
+static void BufferAceText(void)
+{
+    ConvertIntToDecimalStringN(gStringVar1, AceTrainers_CountTrainersLeft(), STR_CONV_MODE_LEFT_ALIGN, 3);
+    ConvertIntToDecimalStringN(gStringVar3, AceTrainers_CountCollected(), STR_CONV_MODE_LEFT_ALIGN, 2);
+}
+
 // Throwaway quests for looking at the screen; see QUEST_BOOK_TEST_QUESTS.
 // Their data comes first because the table points at it.
 #if QUEST_BOOK_TEST_QUESTS
@@ -1502,6 +1594,20 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .done = &sCensusDoneStep,
         .subquestInfo = sCensusSubquests,
         .bufferText = BufferCensusText,
+    },
+    [QUEST_ACE_TRAINERS] =
+    {
+        .name = sText_AceName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = NELEMS(sAceSteps),
+        .getProgress = GetAceProgress,
+        .numSubquests = NELEMS(sAceSubquests),
+        .subquestSource = QUEST_SOURCE_FUNC,
+        .isSubquestDone = IsAceRouteDone,
+        .steps = sAceSteps,
+        .done = &sAceDoneStep,
+        .subquestInfo = sAceSubquests,
+        .bufferText = BufferAceText,
     },
 #if QUEST_BOOK_TEST_QUESTS
     [QUEST_TEST_STEPS] =

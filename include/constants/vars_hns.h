@@ -113,7 +113,7 @@
 #define VAR_TCLONER_STAGE                                0x40C2 // TcloneR: last scientist met, 0-5. Emerald VAR_PACIFIDLOG_TM_RECEIVED_DAY - PacifidlogTown_House2 only (Emerald-gated map)
 #define VAR_UNUSED_HNS_0x40C6                            0x40C6 // Emerald VAR_STEVENS_HOUSE_STATE - written in hall_of_fame.inc, reached only from EverGrandeCity_HallOfFame
 #define VAR_SQ_DEXNAV_CALL                               0x40C9 // Side quest L: species just caught that may have completed a route, until Al calls. Emerald VAR_SCOTT_PETALBURG_ENCOUNTER - PetalburgCity only (Emerald-gated map)
-#define VAR_UNUSED_HNS_0x40CA                            0x40CA // Emerald VAR_SKY_PILLAR_STATE - overworld.c reads only, both behind MAP_GROUP(MAP_SOOTOPOLIS_CITY)
+#define VAR_SQ_ACE_CALL                                  0x40CA // Side quest K: routes (index + 1, 6 bits each) of the trainers just beaten, until the Ace Trainer calls. Emerald VAR_SKY_PILLAR_STATE - overworld.c reads only, both behind MAP_GROUP(MAP_SOOTOPOLIS_CITY)
 
 #define VAR_SQ_EGG_SURVEY                               0x40D8 // Side quest I (docs/plans/side-quests.md). Emerald VAR_SOOTOPOLIS_WALLACE_STATE - SootopolisCity/scripts.inc, linked for labels, map not in HnS build
 #define VAR_SQ_SAFARI_WARDEN                            0x40D9 // Side quest M (was reserved for K's rematches, dropped 29/11). Emerald VAR_HAS_TALKED_TO_SEAFLOOR_CAVERN_ENTRANCE_GRUNT - SeafloorCavern_Entrance only

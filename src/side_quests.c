@@ -17,11 +17,13 @@
 #include "side_quests.h"
 #include "battle_main.h"
 #include "battle_partner.h"
+#include "battle_setup.h"
 #include "constants/battle_partner.h"
 #include "constants/characters.h"
 #include "constants/flags.h"
 #include "constants/items.h"
 #include "constants/maps.h"
+#include "constants/opponents.h"
 #include "constants/party_menu.h"
 #include "constants/pokeball.h"
 #include "constants/pokemon.h"
@@ -1760,6 +1762,268 @@ static void Census_OnCatch(const struct SideQuestCatch *caught)
             return;
         }
     }
+}
+
+// ---- K: Ace Trainers (layout in constants/side_quests.h) ----
+
+#include "data/ace_trainer_routes.h"
+
+STATIC_ASSERT(ARRAY_COUNT(sAceRouteTrainers) < 256, AceRouteFirstFitsU8);
+STATIC_ASSERT(FLAG_SQ_ACE_PRIZE_START + ACE_ROUTE_COUNT - 1 <= ACE_TRAINER_FLAGS_END, AcePrizeFlagsFit);
+STATIC_ASSERT(ACE_ROUTE_COUNT < 63, AceCallRouteFitsSixBits);
+
+#define ACE_CALL_BITS 6
+#define ACE_CALL_MASK ((1 << ACE_CALL_BITS) - 1)
+
+// One prize per route, in sAceRouteNumbers order (user 30/11): the items the
+// game does not give anywhere else, then second copies of useful ones.
+static const u16 sAcePrizes[ACE_ROUTE_COUNT] =
+{
+    // Johto: 26, 27, 30-47
+    ITEM_TERRAIN_EXTENDER, ITEM_PUNCHING_GLOVE, ITEM_MUSCLE_BAND, ITEM_WIDE_LENS,
+    ITEM_METRONOME, ITEM_BINDING_BAND, ITEM_SHED_SHELL, ITEM_POWER_HERB,
+    ITEM_FLAME_ORB, ITEM_TOXIC_ORB, ITEM_AIR_BALLOON, ITEM_RED_CARD,
+    ITEM_EJECT_BUTTON, ITEM_EJECT_PACK, ITEM_SAFETY_GOGGLES, ITEM_PROTECTIVE_PADS,
+    ITEM_UTILITY_UMBRELLA, ITEM_THROAT_SPRAY, ITEM_BLUNDER_POLICY, ITEM_ROOM_SERVICE,
+    // Kanto: 1, 3, 4, 6, 8-15, 17-21, 25
+    ITEM_COVERT_CLOAK, ITEM_ABILITY_SHIELD, ITEM_BOOSTER_ENERGY, ITEM_HEAVY_DUTY_BOOTS,
+    ITEM_ROCKY_HELMET, ITEM_WEAKNESS_POLICY, ITEM_LEFTOVERS, ITEM_LIFE_ORB,
+    ITEM_CHOICE_SPECS, ITEM_CHOICE_SCARF, ITEM_FOCUS_SASH, ITEM_EXPERT_BELT,
+    ITEM_LIGHT_CLAY, ITEM_BLACK_SLUDGE, ITEM_ASSAULT_VEST, ITEM_EVIOLITE,
+    ITEM_CHOICE_BAND, ITEM_LOADED_DICE,
+};
+
+// The route a trainer stands on, or ACE_ROUTE_COUNT. Rematch ids are not in
+// the table: only the first win against a trainer counts (its base flag).
+static u32 GetAceRouteOfTrainer(u32 trainerId)
+{
+    for (u32 i = 0; i < ACE_ROUTE_COUNT; i++)
+    {
+        for (u32 t = sAceRouteFirst[i]; t < sAceRouteFirst[i + 1]; t++)
+        {
+            if (sAceRouteTrainers[t] == trainerId)
+                return i;
+        }
+    }
+    return ACE_ROUTE_COUNT;
+}
+
+static u32 CountAceRouteLeft(u32 index)
+{
+    u32 left = 0;
+
+    for (u32 t = sAceRouteFirst[index]; t < sAceRouteFirst[index + 1]; t++)
+        left += !HasTrainerBeenFought(sAceRouteTrainers[t]);
+    return left;
+}
+
+bool32 AceTrainers_IsRouteDone(u32 index)
+{
+    return index < ACE_ROUTE_COUNT && CountAceRouteLeft(index) == 0;
+}
+
+bool32 AceTrainers_IsRouteCollected(u32 index)
+{
+    return index < ACE_ROUTE_COUNT && FlagGet(FLAG_SQ_ACE_PRIZE_START + index);
+}
+
+static bool32 IsAceRoutePending(u32 index)
+{
+    return AceTrainers_IsRouteDone(index) && !AceTrainers_IsRouteCollected(index);
+}
+
+u32 AceTrainers_CountTrainersLeft(void)
+{
+    u32 left = 0;
+
+    for (u32 i = 0; i < ACE_ROUTE_COUNT; i++)
+        left += CountAceRouteLeft(i);
+    return left;
+}
+
+u32 AceTrainers_CountCollected(void)
+{
+    u32 count = 0;
+
+    for (u32 i = 0; i < ACE_ROUTE_COUNT; i++)
+        count += AceTrainers_IsRouteCollected(i);
+    return count;
+}
+
+u32 AceTrainers_CountPending(void)
+{
+    u32 count = 0;
+
+    for (u32 i = 0; i < ACE_ROUTE_COUNT; i++)
+        count += IsAceRoutePending(i);
+    return count;
+}
+
+u32 AceTrainers_GetState(void)
+{
+    if (!FlagGet(FLAG_SYS_POKENAV_GET))
+        return ACE_STATE_NOT_READY;
+    if (!FlagGet(FLAG_SQ_ACE_ACCEPTED))
+        return ACE_STATE_NEW;
+    if (AceTrainers_CountCollected() >= ACE_ROUTE_COUNT)
+        return ACE_STATE_DONE;
+    return AceTrainers_CountPending() > 0 ? ACE_STATE_REWARD : ACE_STATE_ACTIVE;
+}
+
+void AceTrainers_GetScriptState(void)
+{
+    u32 left = AceTrainers_CountTrainersLeft();
+
+    gSpecialVar_Result = AceTrainers_GetState();
+    gSpecialVar_0x8004 = AceTrainers_CountPending();
+    gSpecialVar_0x8005 = left; // "1 TRAINER" has its own line
+    ConvertIntToDecimalStringN(gStringVar1, left, STR_CONV_MODE_LEFT_ALIGN, 3);
+}
+
+void AceTrainers_Accept(void)
+{
+    FlagSet(FLAG_SQ_ACE_ACCEPTED);
+    // Trainers beaten before do count (retroactive), but the call is only for
+    // a route finished from now on.
+    VarSet(VAR_SQ_ACE_CALL, 0);
+}
+
+static void BufferAceRoute(u8 *dest, u32 index)
+{
+    dest = StringCopy(dest, COMPOUND_STRING("Route "));
+    ConvertIntToDecimalStringN(dest, sAceRouteNumbers[index], STR_CONV_MODE_LEFT_ALIGN, 2);
+}
+
+static u32 sAceClaimRoute;
+
+// One route at a time, Johto first: VAR_0x8005 = the item, VAR_0x8008 = the
+// caps that go with it, STR_VAR_1 = the route. The bag must take all of it
+// (DoesBagTakeAll, the same randomizer-aware probe as the census) or nothing
+// is given; the script gives the items, then AceTrainers_MarkClaimed.
+void AceTrainers_PrepareClaim(void)
+{
+    u16 items[3];
+    u32 count = 0, collected = AceTrainers_CountCollected(), caps = ACE_CAPS_NONE;
+
+    gSpecialVar_Result = ACE_CLAIM_NONE;
+    for (sAceClaimRoute = 0; sAceClaimRoute < ACE_ROUTE_COUNT; sAceClaimRoute++)
+    {
+        if (IsAceRoutePending(sAceClaimRoute))
+            break;
+    }
+    if (sAceClaimRoute >= ACE_ROUTE_COUNT)
+        return;
+    items[count++] = sAcePrizes[sAceClaimRoute];
+    if ((collected + 1) % ACE_CAP_EVERY == 0)
+    {
+        items[count++] = ITEM_BOTTLE_CAP;
+        caps |= ACE_CAPS_BOTTLE;
+    }
+    if (collected + 1 == ACE_ROUTE_COUNT)
+    {
+        items[count++] = ITEM_GOLD_BOTTLE_CAP;
+        caps |= ACE_CAPS_GOLD;
+    }
+    gSpecialVar_0x8005 = items[0];
+    gSpecialVar_0x8008 = caps;
+    BufferAceRoute(gStringVar1, sAceClaimRoute);
+    gSpecialVar_Result = DoesBagTakeAll(items, count) ? ACE_CLAIM_OK : ACE_CLAIM_NO_ROOM;
+}
+
+void AceTrainers_MarkClaimed(void)
+{
+    if (sAceClaimRoute < ACE_ROUTE_COUNT)
+        FlagSet(FLAG_SQ_ACE_PRIZE_START + sAceClaimRoute);
+}
+
+// From SetBattledTrainersFlags (battle_setup.c), after a won trainer battle:
+// the routes of the two opponents are kept for the call at the next step
+// (a battle cannot be interrupted). A double battle against two trainers can
+// finish two routes; the same route is kept once.
+void SideQuests_OnTrainerDefeated(u16 trainerA, u16 trainerB)
+{
+    u32 routeA, routeB, packed;
+
+    if (!FlagGet(FLAG_SQ_ACE_ACCEPTED))
+        return;
+    routeA = GetAceRouteOfTrainer(trainerA);
+    routeB = trainerB != TRAINER_NONE ? GetAceRouteOfTrainer(trainerB) : ACE_ROUTE_COUNT;
+    if (routeB == routeA)
+        routeB = ACE_ROUTE_COUNT;
+    packed = 0;
+    if (routeA < ACE_ROUTE_COUNT && IsAceRoutePending(routeA))
+        packed = routeA + 1;
+    if (routeB < ACE_ROUTE_COUNT && IsAceRoutePending(routeB))
+        packed = (packed << ACE_CALL_BITS) | (routeB + 1);
+    if (packed != 0)
+        VarSet(VAR_SQ_ACE_CALL, packed);
+}
+
+// The step stops only when there is a route to tell (the battle already
+// checked it, a stale value from a reload is checked again).
+bool32 AceTrainers_ShouldCall(void)
+{
+    u32 packed = VarGet(VAR_SQ_ACE_CALL);
+
+    if (packed == 0)
+        return FALSE;
+    if (FlagGet(FLAG_SQ_ACE_ACCEPTED))
+    {
+        for (; packed != 0; packed >>= ACE_CALL_BITS)
+        {
+            u32 index = (packed & ACE_CALL_MASK) - 1;
+
+            if (index < ACE_ROUTE_COUNT && IsAceRoutePending(index))
+                return TRUE;
+        }
+    }
+    VarSet(VAR_SQ_ACE_CALL, 0);
+    return FALSE;
+}
+
+// For the call: STR_VAR_1 = "Route 30" or "Route 30 and Route 31" (the two
+// opponents of a double battle). VAR_RESULT = how many; the var is cleared.
+void AceTrainers_BufferCalledRoutes(void)
+{
+    u32 packed = VarGet(VAR_SQ_ACE_CALL), count = 0;
+    u8 *dest = gStringVar1;
+
+    VarSet(VAR_SQ_ACE_CALL, 0);
+    *dest = EOS;
+    // The first opponent is in the high bits: read them first.
+    if (packed > ACE_CALL_MASK)
+        packed = ((packed & ACE_CALL_MASK) << ACE_CALL_BITS) | (packed >> ACE_CALL_BITS);
+    for (; packed != 0; packed >>= ACE_CALL_BITS)
+    {
+        u32 index = (packed & ACE_CALL_MASK) - 1;
+
+        if (index >= ACE_ROUTE_COUNT || !IsAceRoutePending(index))
+            continue;
+        if (count++ > 0)
+            StringAppend(dest, COMPOUND_STRING(" and "));
+        BufferAceRoute(gStringVar2, index);
+        StringAppend(dest, gStringVar2);
+    }
+    gSpecialVar_Result = count;
+}
+
+// The Pokégear picks the message by flag (pokenav_match_call_data.c).
+void AceTrainers_RefreshDueFlag(void)
+{
+    if (AceTrainers_CountPending() > 0)
+        FlagSet(FLAG_SQ_ACE_DUE);
+    else
+        FlagClear(FLAG_SQ_ACE_DUE);
+}
+
+// The SAVE_VERSION 17 step: K's flags and its call var, never written before.
+void SideQuests_ClearAceTrainerState(void)
+{
+#if IS_HNS
+    for (u32 flag = FLAG_SQ_ACE_ACCEPTED; flag <= ACE_TRAINER_FLAGS_END; flag++)
+        FlagClear(flag);
+    VarSet(VAR_SQ_ACE_CALL, 0);
+#endif
 }
 
 void SideQuests_OnCatch(const struct SideQuestCatch *caught)

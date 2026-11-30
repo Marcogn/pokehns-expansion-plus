@@ -1178,6 +1178,14 @@ u8 LoadGameSave(u8 saveType)
         SideQuests_ClearVarsAndFlags();
         gSaveBlock1Ptr->saveVersion = 16;
     }
+    if (gSaveBlock1Ptr->saveVersion < 17)
+    {
+        // Side quest K took flags past the 16 above (0x4A8-0x4CE) and a var:
+        // old Emerald ones no HnS build writes, not provably zero. The whole
+        // window up to 0x4FF is cleared, so the next quest finds it clean too.
+        SideQuests_ClearAceTrainerState();
+        gSaveBlock1Ptr->saveVersion = 17;
+    }
 
     // Add version migration steps here:
     // if (gSaveBlock1Ptr->saveVersion < 1)

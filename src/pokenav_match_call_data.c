@@ -633,6 +633,32 @@ static const struct MatchCallStructNPC sCensusAideMatchCallHeader =
     .textData = sCensusAideTextScripts
 };
 
+// The Ace Trainers (side quest K, plan 5.8): Cody in Cherrygrove, Cara in
+// Vermilion, one number. Same two messages as Al; FLAG_SQ_ACE_DUE is
+// refreshed from the trainer flags just before. Texts by the session (user
+// 30/11: "falli tu").
+static const match_call_text_data_t sAceTrainerTextScripts[] = {
+    { COMPOUND_STRING("CODY: Hey, {PLAYER}!\n"
+                      "There are still TRAINERS out\l"
+                      "there waiting to be beaten!\p"
+                      "Go get them all!"), ALWAYS_AVAILABLE, NO_FLAG_TO_SET },
+    { COMPOUND_STRING("CODY: Hey, {PLAYER}!\n"
+                      "You have prizes to collect!\p"
+                      "Come to CHERRYGROVE or\n"
+                      "VERMILION to pick them up!"), FLAG_SQ_ACE_DUE, NO_FLAG_TO_SET },
+    MATCH_CALL_TEXT_END
+};
+
+static const struct MatchCallStructNPC sAceTrainerMatchCallHeader =
+{
+    .type = MC_TYPE_NPC,
+    .mapSec = MAPSEC_CHERRYGROVE_CITY,
+    .flag = FLAG_SQ_ACE_ACCEPTED,
+    .desc = COMPOUND_STRING("ACE TRAINER"),
+    .name = COMPOUND_STRING("CODY"),
+    .textData = sAceTrainerTextScripts
+};
+
 static const match_call_t sMatchCallHeaders[] = {
     [MC_HEADER_MR_STONE]   = {.npc    = &sMrStoneMatchCallHeader},
     [MC_HEADER_PROF_BIRCH] = {.birch  = &sProfBirchMatchCallHeader},
@@ -656,7 +682,8 @@ static const match_call_t sMatchCallHeaders[] = {
     [MC_HEADER_GLACIA]     = {.leader = &sGlaciaMatchCallHeader},
     [MC_HEADER_DRAKE]      = {.leader = &sDrakeMatchCallHeader},
     [MC_HEADER_WALLACE]    = {.leader = &sWallaceMatchCallHeader},
-    [MC_HEADER_CENSUS_AIDE] = {.npc   = &sCensusAideMatchCallHeader}
+    [MC_HEADER_CENSUS_AIDE] = {.npc   = &sCensusAideMatchCallHeader},
+    [MC_HEADER_ACE_TRAINER] = {.npc   = &sAceTrainerMatchCallHeader},
 };
 
 #else // Emerald
@@ -1533,6 +1560,8 @@ static void MatchCall_GetMessage_NPC(match_call_t matchCall, u8 *dest)
 #if IS_HNS
     if (matchCall.npc->textData == sCensusAideTextScripts)
         Census_RefreshDueFlag();
+    else if (matchCall.npc->textData == sAceTrainerTextScripts)
+        AceTrainers_RefreshDueFlag();
 #endif
     MatchCall_BufferCallMessageText(matchCall.npc->textData, dest);
 }

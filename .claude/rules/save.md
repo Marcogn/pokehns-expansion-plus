@@ -13,7 +13,7 @@ paths:
 
 Cronaca di ogni `SAVE_VERSION` (come fu provata, checksum, byte): `docs/claude/save-history.md`.
 
-## Mappa dei blocchi (stato a `SAVE_VERSION 16`)
+## Mappa dei blocchi (stato a `SAVE_VERSION 17`)
 
 | Dove | Cosa | Versione |
 | --- | --- | --- |
@@ -28,6 +28,7 @@ Cronaca di ogni `SAVE_VERSION` (come fu provata, checksum, byte): `docs/claude/s
 | flag | `FLAG_REDS_PATH_BATTLE` (ex `EXTENDED_86`), `INTRO_SEEN` e `PRIZE_*` (ex `87..95`); liberi `96..99` ma **non dimostrabilmente a zero** | 10, 11 |
 | engine flag | `FLAG_FAST_HMS` (`ENGINE_FLAGS_START + 13`); liberi da `+14` | 8 |
 | var / flag | missioni secondarie: `VAR_SQ_*` (0x40D8-0x40DA, 0x40DE-0x40E4) e `SIDE_QUEST_FLAGS_START` 0x498-0x4A7, azzerati dal passo 16 (`SideQuests_ClearVarsAndFlags`) | 16 |
+| var / flag | missione K: flag **0x4A7-0x4FF** e `VAR_SQ_ACE_CALL` (0x40CA) azzerati dal passo 17 (`SideQuests_ClearAceTrainerState`); usati 0x4A7-0x4CE, **0x4CF-0x4FF liberi e già a zero** | 17 |
 
 `soundAndFieldOptions`: `fastHms` 1 bit, `battleMusicTheme` 3 (0 = regionale),
 `noNightCenterMusic` 1 (**invertito**), `levelScaling` 1, più due bit ignorati
