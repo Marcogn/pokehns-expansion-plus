@@ -102,7 +102,7 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 ### K, The strongest of all (fase 9)
 
 - Cody (Cherrygrove, `FLAG_TEMP_1` senza Pokégear) e Cara (Vermilion):
-  **stesso script** `CherrygroveCity_EventScript_AceTrainer`, un numero.
+  **stesso script**, un numero.
   Flag: accettata 0x4A7, premio ritirato `FLAG_SQ_ACE_PRIZE_START` + indice.
 - **Tabella generata** (`tools/gen_ace_trainer_routes.py`, `--check` in CI):
   38 percorsi, 171 id. Ordine Johto poi Kanto = `sAcePrizes` = `sAceSubquests`,
@@ -110,8 +110,7 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 - Aggancio in `SetBattledTrainersFlags` **dopo** i `FlagSet`; `VAR_SQ_ACE_CALL`
   = 2 slot da 6 bit (indice + 1) **accodati**: un allenatore può attaccare
   prima del passo della chiamata. Caps in `VAR_0x8008`, premio segnato prima.
-- **Try Battle del debug**: opponentB 0xFFFF, `GetTrainerBFlag` va in overflow
-  u16 e **accende 0x4FF**: non usarlo per provare stati del blocco 0x4A7+.
+- **Try Battle del debug** accende 0x4FF (opponentB 0xFFFF, overflow u16).
 
 `src/quest_book.c` (port di `complex_quests`, PSF) legge lo stato da
 `quest_log.c`. Ricetta: skill `add-quest`.
