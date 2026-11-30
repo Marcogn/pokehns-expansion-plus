@@ -1,0 +1,21 @@
+name: 💡 Idea or request
+description: A feature, a change, or something from Soulgold or another game you would like to see.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What you would like, and how it would work in the game.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: What it would make better, or what is missing today.
+  - type: input
+    id: source
+    attributes:
+      label: Seen somewhere else?
+      description: If it comes from Soulgold, another ROM hack or an official game, which one (a link helps).

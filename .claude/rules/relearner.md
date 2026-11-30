@@ -8,6 +8,9 @@ paths:
 
 # Ricorda mosse e learnset
 
+Port della schermata di Soulgold (categorie nella schermata, liste limitate,
+bug delle liste oltre 60 MT): `docs/plans/move-relearner-sg.md`.
+
 - **Ricorda mosse dal riassunto**: è una feature di expansion 1.15.2
   (`P_ENABLE_MOVE_RELEARNERS`), non di Soulgold. Hasep ne aveva però solo metà:
   `ShowRelearnPrompt()` disegnava il prompt e **nessuno gestiva START**.

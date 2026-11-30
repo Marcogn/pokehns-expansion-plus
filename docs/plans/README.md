@@ -1,0 +1,43 @@
+# Piani: indice e stato
+
+Un piano è la memoria fra le sessioni: decisioni dell'utente, fatti
+verificati, fasi con modello e cancello (`/new-plan` per scriverne uno,
+`/next-phase` per eseguirlo). Questo indice dice **quali sono ancora aperti**:
+`/next-phase` parte da qui, `/doc-sync` e `/new-plan` lo tengono in pari.
+
+I piani chiusi restano dove sono: codice e strumenti ne citano il percorso
+(`src/tcloner.c`, `include/config/level_scaling.h`,
+`tools/owe_temperaments.py` legge `overworld-encounters/temperaments.json`).
+Valgono come archivio delle decisioni: le trappole vive stanno nelle regole
+di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
+
+## Aperti
+
+| Piano | Cosa resta | Fermo dal |
+| --- | --- | --- |
+| [`move-relearner-sg.md`](move-relearner-sg.md) | tutte le fasi: ricorda mosse come Soulgold | 30/11 |
+| [`side-quests.md`](side-quests.md) | punti aperti di §5.11 (prove di K: borsa piena, Cara, Cody senza Pokégear) | 30/11 |
+| [`overworld-catch.md`](overworld-catch.md) | fase 12: Pokémon alfa (P9-P12) | 21/11 |
+| [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
+| [`test-suite.md`](test-suite.md) | tutto: far girare i test che servono a Hasep (`make check` oggi fallisce) | 23/11 |
+
+La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
+gioco: `/next-phase` non la propone da sola.
+
+## Backlog (idee, non piani)
+
+| File | Cosa |
+| --- | --- |
+| [`new_quests.md`](new_quests.md) | §1 **Il giardino segreto di Bill** (mappa nuova); §2 e §3 sono diventate D e C di `side-quests.md` |
+| [`quest-log.md`](quest-log.md) §7 | contenuto del quest book ancora da valutare con l'utente |
+
+## Chiusi (archivio)
+
+| Piano | Chiuso | Regola dell'area |
+| --- | --- | --- |
+| [`quest-log.md`](quest-log.md) | 25/10, 8 fasi; resta la **ricetta** di §6 usata da `/add-quest` | `quest_book.md`, `strip_menu.md` |
+| [`small-features-1.md`](small-features-1.md) | 30/11, 4 fasi (descrizione oggetti, Frostbite, AI di Red's Path) | `field.md`, `reds_path.md` |
+| [`level-scaling.md`](level-scaling.md) | 22/10 | `level_scaling.md` |
+| [`tcloner.md`](tcloner.md) | 23/10, PR #22 | `trainer_catch.md` |
+| [`sg-1.2-options.md`](sg-1.2-options.md) | uscito in 2.0.6.PLUS.2 (Fast HMs, tema musica di lotta, musica notturna nei Centri) | `music.md`, `field.md` |
+| [`overworld-encounters.md`](overworld-encounters.md) | 21/10, 7 fasi; la cartella omonima tiene la pagina delle indoli e il JSON letto da `tools/owe_temperaments.py` | `overworld_encounters.md` |

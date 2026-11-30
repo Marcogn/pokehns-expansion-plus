@@ -32,6 +32,12 @@ dal debug (`Red's Path… → N`, senza scena).
 | premio ritirato, introduzione | `FLAG_REDS_PATH_PRIZE_*`, `FLAG_REDS_PATH_INTRO_SEEN` (ex `EXTENDED_87..95`, migrazione 11) |
 | aiutante, scena, premi | `src/reds_path.c` (tabella `sGyms`), `reds_path.inc`, `constants/reds_path.h` |
 
+- **I capi quasi non cambiano Pokémon, ed è giusto così.** Lo Smart Switching gira
+  (`ShouldSwitch` chiamata a ogni turno, provato con GDB su Misty e Sabrina il
+  30/11), ma `mostSuitableMonId` resta `PARTY_SIZE`: contro le squadre di Red
+  `GetBestMonIntegrated` non trova un cambio migliore in panchina. Non è un bug da
+  cercare (`small-features-1.md` §5.4).
+
 ## Agganci di lotta, tutti dietro `IsRedsPathBattle()`
 
 Dorso di Red FRLG (`PlayerGetTrainerBackPicId`), mugshot (`Mugshot_SetGfx` e lo

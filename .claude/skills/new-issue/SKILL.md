@@ -6,8 +6,9 @@ description: Open a GitHub issue on Marcogn/pokehns-expansion-plus for a bug, fe
 # New issue
 
 Issues are written in **English** (the user's choice); talk to the user in
-Italian. The repo has no labels of its own and the templates in
-`.github/ISSUE_TEMPLATE/` are inherited from expansion: ignore them.
+Italian. The forms in `.github/ISSUE_TEMPLATE/` (bug report, idea) are for
+players; an issue filed from here follows the body below, with the `bug` or
+`enhancement` label.
 
 ## 1. Before writing
 

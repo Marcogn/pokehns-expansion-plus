@@ -114,32 +114,45 @@ shows it too: quote it when you report a bug.
 
 ### Side quests
 
-A red **!** bubble over a character means a side quest to take on; a blue
-one, a prize waiting for you.
+Fifteen side quests, written for this fork. A red **!** bubble over a
+character means a quest to take on; a blue one, a prize waiting for you. The
+quest book keeps track of where each one stands. What follows says what kind
+of quest each is, not who gives it, where or what it pays.
 
-- **The TcloneR**, an original story of this fork. One of Prof. Elm's former
-  assistants went over to Team Rocket and built a device that clones a
-  Trainer's Pokémon in battle. Meet him five times along Team Rocket's story,
-  starting in Azalea Town, and learn why he did it. With the TcloneR in the
-  bag a Ball always catches a Trainer's Pokémon; every 10 clones he has a
-  prize for you. <details><summary>Rules and prizes</summary>
+- **The TcloneR**: an original story, told in five meetings along Team
+  Rocket's plot, about a device that clones a Trainer's Pokémon in battle.
+- **Red's Path**: once a Kanto Gym is beaten, replay that battle as Red did,
+  with his team of the time.
+- **Throw Master** and **Ninja School**: tests of catching and battling wild
+  Pokémon before they notice you.
+- **Eevee in the Sun**, **Oak's Starters**: two small stories that follow
+  Red's Path.
+- **Hyper Training**: for a Pokémon that reached Lv. 100.
+- **The Johto Pokédex**, **Type Collector**, **Kurt's Balls**, **Unown
+  Report**, **Egg Survey**, **Safari Challenge**, **DexNav Census**:
+  collections, each with prizes along the way.
+- **The strongest of all**: every Trainer of every route of Johto and Kanto.
 
-  The Trainer does not count as beaten (no badge, no story step), stops
-  noticing you until you leave the map, and has the full team back every
-  battle. Facility, link and partner battles, Mirror Mode and battles that
-  are part of a story scene (Silver, the Rocket admins, the hideout alarm
-  grunts, the Kimono Girls, Red…) are left out; Gym Leaders, the Elite Four
-  and the Champion can be cloned. Each Trainer counts once. Every 10 clones:
-  20 Quick Balls, 10 Nuggets, 20 Ultra Balls, 15 Max Repels, 10 Rare Candies,
-  10 Big Nuggets, then a Totodile, a Chikorita and a Cyndaquil at Lv5, and at
-  100 clones a Weezing, an Arbok and a Meowth at Lv50. The six Pokémon are
-  shiny and go to the PC.
-  </details>
-- **Red's Path.** Once you beat a Kanto Gym Leader, the guide at the entrance
-  offers a VR replay of Red's journey: you play as Red, with his team of the
-  time, against the Leader as he met them, in the order Red did. No running,
-  no Exp., nothing to lose; each win gives that Leader's ace at Lv70.
+<details><summary><b>Spoilers:</b> where each quest starts, how it works and what it gives</summary>
 
+- **The TcloneR.** One of Prof. Elm's former assistants went over to Team
+  Rocket and built the device. Meet him five times, starting in Azalea Town,
+  and learn why he did it. With the TcloneR in the bag a Ball always catches
+  a Trainer's Pokémon; every 10 clones he has a prize for you. The Trainer
+  does not count as beaten (no badge, no story step), stops noticing you until
+  you leave the map, and has the full team back every battle. Facility, link
+  and partner battles, Mirror Mode and battles that are part of a story scene
+  (Silver, the Rocket admins, the hideout alarm grunts, the Kimono Girls,
+  Red…) are left out; Gym Leaders, the Elite Four and the Champion can be
+  cloned. Each Trainer counts once. Every 10 clones: 20 Quick Balls, 10
+  Nuggets, 20 Ultra Balls, 15 Max Repels, 10 Rare Candies, 10 Big Nuggets,
+  then a Totodile, a Chikorita and a Cyndaquil at Lv5, and at 100 clones a
+  Weezing, an Arbok and a Meowth at Lv50. The six Pokémon are shiny and go to
+  the PC.
+- **Red's Path.** The guide at the entrance of each beaten Kanto Gym offers a
+  VR replay of Red's journey: you play as Red, with his team of the time,
+  against the Leader as he met them, in the order Red did. No running, no
+  Exp., nothing to lose; each win gives that Leader's ace at Lv70.
 - **Throw Master.** A Camper on Route 36, just outside Violet City, sets
   three tests of Ball throwing: catch 10 Pokémon before they notice you, 5
   from 5 steps away and 3 on the water. Each test gives 10 Balls; all three,
@@ -183,14 +196,20 @@ one, a prize waiting for you.
   Each cleared route earns a held item, most of them found nowhere else (a
   Bottle Cap every fifth, a Gold one with the last); he calls you when a
   battle clears one.
+- **Where to get the new items.** The Candy Jar comes from Elm's Aide in
+  Violet City, with the Togepi Egg. The Shiny Genome is sold at the Viridian
+  City Mart (1000). A Hiker in Victory Road, near the way out to the Indigo
+  Plateau, sells Bottle Caps (20000) and Gold Bottle Caps (60000).
+
+</details>
 
 ### Items and shops
 
 - **Candy Jar**: a Key Item that turns 90% of the Exp. from every battle into
-  Exp. Candies. Elm's Aide hands it over in Violet City with the Togepi Egg.
-- **Shiny Genome** (Viridian City Mart, 1000): makes a Pokémon shiny.
-- **Bottle Caps** (20000) and **Gold Bottle Caps** (60000): sold by a Hiker
-  in Victory Road, near the way out to the Indigo Plateau.
+  Exp. Candies. You get it early in Johto.
+- **Shiny Genome**: makes a Pokémon shiny. Sold in a Kanto Mart.
+- **Bottle Caps** and **Gold Bottle Caps** for Hyper Training, on sale late
+  in the game.
 - **Shiny parents**: a Day-Care Egg is 4x as likely to be shiny with one shiny
   parent, 8x with two.
 - **Cheaper Balls and special Balls in every Mart.** <details><summary>Prices</summary>
@@ -257,8 +276,9 @@ the usual formula. The full rules are in the
 
 ## Bugs and feedback
 
-Open an [issue](https://github.com/Marcogn/pokehns-expansion-plus/issues) with
-the version shown on the title screen, what you did and what you expected. A
+Open an [issue](https://github.com/Marcogn/pokehns-expansion-plus/issues/new/choose)
+with the bug report form: the version shown on the title screen, what you did
+and what you expected. A
 save file helps a lot. Bugs that are also in Heart & Soul 2.0.6 are worth
 reporting here too: this fork fixes them where it can.
 
@@ -278,7 +298,7 @@ upstream: the target of this fork is `make hns`, not `make modern`).
 | --- | --- |
 | [`CHANGELOG.md`](CHANGELOG.md) | every release of the fork, with the details of each feature |
 | [`docs/SOULGOLD_PORT_REPORT.md`](docs/SOULGOLD_PORT_REPORT.md) | what came over from Soulgold, where it lives, what did not and why (Italian) |
-| [`docs/plans/`](docs/plans/) | the plan of each feature, with the decisions and how each phase was verified (Italian) |
+| [`docs/plans/`](docs/plans/README.md) | the plan of each feature, with the decisions and how each phase was verified; the index says which are still open (Italian) |
 | [`CLAUDE.md`](CLAUDE.md), [`.claude/rules/`](.claude/rules/) | working notes for the AI that writes the code: traps and facts by area (Italian) |
 | [`FEATURES.md`](FEATURES.md), [`AVAILABLE_FEATURES.md`](AVAILABLE_FEATURES.md) | the features of Heart & Soul and of pokeemerald-expansion, from upstream |
 | [`docs/HNS_README.md`](docs/HNS_README.md) | the original README of Heart & Soul |

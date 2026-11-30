@@ -13,10 +13,10 @@ code comments and commits in English (CLAUDE.md §9).
 
 ## 1. Find the plan and the phase (before touching code)
 
-1. Which plan: the one the user named; otherwise the plans whose status line
-   (first lines of the file) is not "tutte le fasi fatte", newest by
-   `git log -1 --format=%cs -- docs/plans/<file>`. If more than one is open,
-   **ask** which one, listing them with their next phase.
+1. Which plan: the one the user named; otherwise the "Aperti" table of
+   `docs/plans/README.md` (check each against its status line: the first
+   lines of the file). If more than one is open, **ask** which one, listing
+   them with their next phase.
 2. Which phase: the first row of the phase table without a matching
    "com'è stata fatta" section. Read the **handoff of the previous phase**
    and any "punti aperti" list: they override the table when they disagree.

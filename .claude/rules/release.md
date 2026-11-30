@@ -13,8 +13,16 @@ changelog del fork; quelli di pokeemerald-expansion sono in
 `docs/changelogs/`, con un rimando in fondo al file). Il workflow pubblica la sezione `## <versione>` (senza la `v` del tag)
 estratta da `tools/changelog_section.py`, seguita da come applicare la patch e
 dall'elenco delle PR di GitHub. **Senza quella sezione la release si ferma
-subito**, prima della build: va scritta nel commit che si rilascia. Un port o
-una feature nuova si annotano lì sotto la prossima versione, a titoletti.
+subito**, prima della build: va scritta nel commit che si rilascia. Se una
+sezione cambia dopo la release (es. spoiler chiusi in un `<details>`), le note
+pubblicate si riscrivono con Actions → **Release notes** (`release_notes.yml`,
+tag separati da spazi): sostituisce solo la parte presa dal CHANGELOG, fino a
+`## How to apply`. Le sessioni di Claude non possono modificare le release.
+
+Un port o una feature nuova si annotano nel CHANGELOG sotto la prossima
+versione, a titoletti. **Niente spoiler fuori da un `<details>`**: chi dà una
+missione, dove, quando si apre, i premi e i colpi di scena della storia vanno
+nel blocco *Spoilers* della sezione (modello: 2.0.6.PLUS.13).
 
 La base è **Emerald USA pulito**, e non la deve fornire nessuno: lo script lo
 ricompila da pret/pokeemerald (commit fissati nello script, ~1 min, in cache in
