@@ -122,9 +122,11 @@ aggiornata: `relearner.md`.
   + 7 di Azurill, Copycat ultima). Mew con il flag acceso: il tag resta TM,
   R non aggiunge UOVO. Rinuncia con B/Sì: ritorno al riassunto intatto.
 - Non verificato: Sudowoodo, Chansey, Roselia (stessa logica di Marill).
-  Soulgold non era raggiungibile dalla sessione (accesso GitHub limitato a
-  questo repo): `GetBoxMonRelearnableEggMoves` di SG non è stato riletto, la
-  funzione segue la descrizione del §3.1.
+  Confronto con SG `310bf6a9` (clone letto a fase chiusa): stessa logica
+  (do/while sugli stadi, doppioni, tetto, `HasRelearnerEggMoves` allineata).
+  Differenze volute: limite 100 invece di 160, un terzo `STATIC_ASSERT` (livello),
+  controllo `sNoneEggMoveLearnset` ridondante, funzione `static` (in SG è
+  esportata ma nessun altro file la usa).
 
 **Handoff per la fase 2 (Sonnet 5.5)**: serve il `.srm` (squadra vera, egg e
 tutor pagati). In emulatore: attese di 2-3 s per tasto; il debug è R+START,
