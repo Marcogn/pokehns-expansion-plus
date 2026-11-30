@@ -162,6 +162,14 @@ feature; [`README.md`](README.md) is the short tour for players.
   than the night until you went through a door.
 - **Unown A caught on the map**: an Unown A met on the map (thrown at or
   walked into) became another letter once caught. It stays an A now.
+- **Move relearner with many TMs**: a Pokémon that can learn more than 60 of
+  the TMs in your bag (Mew with all 100) made the TM page overflow its list
+  and crash the game. The lists now hold up to 100 moves, and the build
+  checks that TMs, tutor moves and level-up moves always fit.
+- **Egg moves on every stage of the line**: the EGG page of the move
+  relearner now lists the egg moves of the Pokémon's own form and of every
+  form below it, without repeats. Before, only the baby form's were shown
+  (Snorlax missed Fissure and Power-Up Punch, Marill the ones of its own).
 
 ### Notes
 - **Save format 16**: the game now remembers which Unown letters you have

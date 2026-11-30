@@ -11,6 +11,15 @@ paths:
 Port della schermata di Soulgold (categorie nella schermata, liste limitate,
 bug delle liste oltre 60 MT): `docs/plans/move-relearner-sg.md`.
 
+- **Liste limitate (fase 1, 30/11)**: `MAX_RELEARNER_MOVES` è **100** (le MT
+  del ramo `IS_HNS` di `tms_hms.h`; tutor 60, livello 40), con tre `STATIC_ASSERT`
+  in `move_relearner.c` e `numMoves < MAX_RELEARNER_MOVES` nelle quattro liste.
+  Con 60, Mew con 100 MT scriveva oltre `movesToLearn`: `assertf` "INVALID
+  MOVE" (schermata blu) in `CreateLearnableMovesList`. Le mosse uovo sono
+  l'unione degli stadi dalla forma attuale alla base (`GetRelearnerEggMoves`) e
+  `HasRelearnerEggMoves` fa lo stesso giro: devono restare **allineate**, o il
+  tag del riassunto mente. Il valore di SG (160) non si copia (CLAUDE.md §2).
+
 - **Ricorda mosse dal riassunto**: è una feature di expansion 1.15.2
   (`P_ENABLE_MOVE_RELEARNERS`), non di Soulgold. Hasep ne aveva però solo metà:
   `ShowRelearnPrompt()` disegnava il prompt e **nessuno gestiva START**.

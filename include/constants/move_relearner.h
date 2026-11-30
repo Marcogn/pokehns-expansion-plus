@@ -1,10 +1,12 @@
 #ifndef GUARD_CONSTANTS_MOVE_RELEARNER_H
 #define GUARD_CONSTANTS_MOVE_RELEARNER_H
 
-// Max number of moves shown by the move relearner.
-// Increased from 25 to 60 so Mew can display all TMs/HMs.
-// If you plan on adding more TMs, increase this number too.
-#define MAX_RELEARNER_MOVES 60
+// Max number of moves shown by the move relearner (one category at a time).
+// The biggest list in this repo is the TM page: NUM_ALL_MACHINES is 100 (tms_hms.h,
+// IS_HNS branch), which Mew can fill completely. Tutor moves are 60 and a level-up
+// learnset has at most MAX_LEVEL_UP_MOVES (40) entries. STATIC_ASSERTs in
+// move_relearner.c break the build if a list can outgrow this.
+#define MAX_RELEARNER_MOVES 100
 
 // Move Relearner menu change constants
 enum MoveRelearnerStates

@@ -1,6 +1,6 @@
 # Piano: ricorda mosse come Soulgold (categorie nella schermata, liste limitate)
 
-**Stato (30/11): scritto, nessuna fase fatta. Prossima: fase 1 (Sonnet 5.5).**
+**Stato (30/11): fase 1 fatta. Prossima: fase 2 (Sonnet 5.5), serve il `.srm`.**
 
 Prima di toccare il codice leggere `.claude/rules/relearner.md` (flag di
 uovo e tutor, ordine del ciclo, learnset gen 7) e, per la verifica,
@@ -100,6 +100,38 @@ all'utente con uno screenshot.
 | 1 | **Liste limitate e mosse uovo sulla linea.** Prima la prova del bug: con il menu debug, Mew (o Mewtwo) e più di 60 MT compatibili in borsa, pagina MT; screenshot o lettura GDB oltre la struttura. Poi `MAX_RELEARNER_MOVES` dal massimo misurato (MT 100), i due `STATIC_ASSERT` di SG, `numMoves < MAX_RELEARNER_MOVES` nelle quattro liste, uovo come SG in lista **e** in `HasRelearnerEggMoves` (stessa risposta, o il tag del riassunto mente). `relearner.md` aggiornata | **Sonnet 5.5** | build verde, ROM ≤ 95,3 %. In emulatore (nuova partita + debug, il `.srm` **non serve**): **prima** della modifica il caso di Mew si rompe in modo visibile o misurabile, **dopo** la lista MT di Mew ha 100 voci, scorre fino in fondo e si esce senza danni; uno Snorlax mostra nella pagina UOVO le sue mosse uovo **e** quelle di Munchlax (oggi solo quelle di Munchlax), senza doppioni; idem un Marill con Azurill; un Pokémon senza mosse uovo non mostra UOVO nel ciclo del riassunto |
 | 2 | **Categorie nella schermata, via le gare.** Port di `HandleInput`, `primaryState`, `TryCycleRelearnerPage`, `RebuildMoveRelearnerMoveList`, `RestorePrimaryRelearnerPage`, `BufferCurrentRelearnerMoveType`, frecce condizionate; apertura sempre in modalità lotta. Firme confrontate con quelle di Hasep (CLAUDE.md §6). Decidere con l'utente il caso del NPC di Blackthorn (§3.3) | **Sonnet 5.5** | build verde. Screenshot dopo ogni tasto: dal riassunto START su LIVELLO, R → MT → (dopo aver pagato) TUTOR e UOVO, L all'indietro; categorie vuote saltate; con una sola categoria nessuna freccia laterale; titolo della schermata giusto in ogni categoria; nessun cuore su ←/→; insegnata una mossa da MT e una da UOVO, rinuncia con B, ritorno al riassunto sulla categoria di partenza; dal PC e dal NPC di Blackthorn funziona ancora. Il `.srm` **serve**: la squadra vera, con egg e tutor già pagati |
 | 3 | **Documentazione e revisione finale.** `/code-review` medio su tutto il diff del piano; CHANGELOG (prossima versione), `relearner.md`, `SOULGOLD_PORT_REPORT.md` (la riga "Relearner solo dalla pagina mosse" diventa il port della schermata), README (una riga in *Menus*), indice `docs/plans/README.md`; ROM consegnata zippata | **Opus 5.5** | review senza blocchi aperti, build e CI verdi, `/doc-sync` pulito, punti aperti provati in emulatore, ROM `pokemonHnS_relearner_<sha>.zip` in chat. Il `.srm` **serve** |
+
+### 5.1 Fase 1, com'è stata fatta (30/11)
+
+Nuova partita (gioco Gen 7 "Recommended") e menu debug, senza `.srm`. Regola
+aggiornata: `relearner.md`.
+
+- **Prova del bug, ROM di `bbea0053`**: Mew Lv1 (debug `Give X → Pokémon`,
+  `Fill → Pocket TMHM`), riassunto, START: **schermata blu `INCLUDE/MOVE.H:213:
+  INVALID MOVE: 63872`**, chiamata da `CreateLearnableMovesList`. Oltre la 60ª
+  voce la lista scrive su `partyMon`, `moveSlot` e `menuItems`.
+- **Modifica**: `MAX_RELEARNER_MOVES` 100 (massimo misurato: `NUM_ALL_MACHINES`
+  100, `gTutorMoves` 60+1 da `nm -S`, `MAX_LEVEL_UP_MOVES` 40), tre
+  `STATIC_ASSERT`, tetto nelle quattro liste, uovo sulla linea in lista e in
+  `HasRelearnerEggMoves`. ROM 31 961 380 byte (**95,25 %**, +128).
+- **Dopo**: stesso salvataggio, Mew non si rompe e la lista MT ha **100 voci**
+  (da Whirlpool, ultima, 98 Su arrivano a Dragon Claw, la 99ª a Focus Punch).
+  Snorlax Lv1, flag uova (0x304): **14 voci**, con Fissure e Power-Up Punch
+  (solo suoi) e Zen Headbutt e Self-Destruct (solo di Munchlax); con la ROM
+  vecchia, stesso salvataggio, **12** (solo Munchlax). Marill: **20** (13 sue
+  + 7 di Azurill, Copycat ultima). Mew con il flag acceso: il tag resta TM,
+  R non aggiunge UOVO. Rinuncia con B/Sì: ritorno al riassunto intatto.
+- Non verificato: Sudowoodo, Chansey, Roselia (stessa logica di Marill).
+  Confronto con SG `310bf6a9` (clone letto a fase chiusa): stessa logica
+  (do/while sugli stadi, doppioni, tetto, `HasRelearnerEggMoves` allineata).
+  Differenze volute: limite 100 invece di 160, un terzo `STATIC_ASSERT` (livello),
+  controllo `sNoneEggMoveLearnset` ridondante, funzione `static` (in SG è
+  esportata ma nessun altro file la usa).
+
+**Handoff per la fase 2 (Sonnet 5.5)**: serve il `.srm` (squadra vera, egg e
+tutor pagati). In emulatore: attese di 2-3 s per tasto; il debug è R+START,
+`Fill → Pocket TMHM` per le MT; il tag del riassunto dà la categoria di
+partenza. Lo START del riassunto di un Pokémon senza LIVELLO parte da TM.
 
 ## 6. Scartato, e perché
 
