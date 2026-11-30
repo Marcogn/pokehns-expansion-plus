@@ -1,6 +1,6 @@
 # Piano: descrizione degli oggetti, Frostbite, AI di Red's Path, documentazione per gli agenti
 
-**Stato (30/10): fasi 1, 2 e 3 fatte. Prossima: fase 4.**
+**Stato (30/11): tutte le fasi fatte (§5.4).**
 
 ## 1. Cosa si fa
 
@@ -383,6 +383,47 @@ Serve il `.srm`. Se una regola nuova sfora gli 8 KB, sfoltirla come qui.
 
 Le fasi 1, 2 e 3 sono indipendenti: l'ordine è dal più economico da
 verificare al meno, ma si possono scambiare.
+
+### 5.4 Fase 4, com'è stata fatta (30/11)
+
+Revisione finale e punti aperti, sul `.srm` dell'utente (`v2.0.6.plus.11`, 6
+medaglie, Pokédex 120), che si carica con la ROM di `master` (`592ce1cf`).
+
+- **Revisione del diff** (`6f1e2bf5^1..6f1e2bf5^2`, 9 file di codice): nessun
+  blocco. Controllato in particolare l'a capo in pixel della descrizione
+  (`ReformatItemDescription`: 196 px, al massimo 2 righe, `FONT_SMALL`):
+  larghezze calcolate con `gFontSmallLatinGlyphWidths` e `charmap.txt` su
+  tutte le descrizioni di `src/data/items.h` (785 dirette + 35 condivise):
+  **tutte in 2 righe**, le più larghe a 196 px esatti (TM17, TM48, PUNCHING
+  GLOVE, SHINY CHARM, `sGarchompiteDesc`). Il testo della bacca va in
+  `gStringVar3` dopo che `message` ha già espanso `STR_VAR_1/2`: nessuna
+  collisione.
+- **Cambio di Pokémon dei capi di Red's Path: lo Smart Switching gira, il
+  cambio non avviene.** ROM pulita, sfide dal debug (`Red's Path… → 2 Misty`,
+  `6 Sabrina`), breakpoint GDB su `ShouldSwitch` (`0x08018478`): chiamata a
+  ogni turno per il capo. Misty: Staryu (Natural Cure) addormentato da
+  Sleep Powder per due turni, nessun cambio; Sabrina: Alakazam contro
+  Charizard Lv45. In tutti e due i casi `gAiLogicData->mostSuitableMonId[1]`
+  = **6** (`PARTY_SIZE`): `GetBestMonIntegrated` di expansion non trova in
+  panchina un Pokémon migliore, e senza quello nessuna condizione di
+  `ShouldSwitch` scatta. Con le squadre di Red molto più forti dei capi è
+  il comportamento atteso del motore, non un difetto di Hasep: chiuso così.
+  Offset usati: `struct BattlePokemon` 136 byte, `hp` +42, `status1` +80;
+  `mostSuitableMonId` +888 in `struct AiLogicData`.
+- **Frostbite con Ice Beam vero e metà dei danni speciali**, ROM strumentata
+  (Ice Beam con effetto al 100%, Script 3 = Lapras Lv50 con Ice Beam,
+  Script 4 = Snorlax selvatico Lv60; ripristinata prima del commit):
+  Ice Beam dà **Frostbite**, non Freeze (`status1` 0x1000, "was hurt by its
+  frostbite!", 35 PS = 280/8 a fine turno). Danno di Ice Beam letto con un
+  watchpoint GDB sui PS dello Snorlax (`0x020004ce`): Lapras sano **40, 37,
+  39**; Lapras in Frostbite (debug `Inflict Status1 → Frostbite`) **21, 21,
+  21**. Circa la metà, come in Leggende Arceus.
+- **Ghicocche**: nessun albero di Ghicocche in nessuna mappa (grep di
+  `apricorn` in tutti i `map.json`): niente da provare. **Flash usato**: lascia
+  `flashLevel` a 1 (`SetDefaultFlashLevel`, `overworld.c:1158`), quindi
+  `GetFlashLevel() > 0` e il riquadro passa per lo stesso ramo `handleFlash`
+  già provato al buio (§5.2).
+- ROM consegnata in chat: `pokemonHnS_small-features_<sha>.zip`.
 
 ## 6. Scartato, e perché
 

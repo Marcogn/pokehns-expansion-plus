@@ -18,13 +18,11 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | [`move-relearner-sg.md`](move-relearner-sg.md) | tutte le fasi: ricorda mosse come Soulgold | 30/11 |
 | [`side-quests.md`](side-quests.md) | punti aperti di §5.11 (prove di K: borsa piena, Cara, Cody senza Pokégear) | 30/11 |
 | [`overworld-catch.md`](overworld-catch.md) | fase 12: Pokémon alfa (P9-P12) | 21/11 |
-| [`small-features-1.md`](small-features-1.md) | fase 4: revisione finale e tre punti aperti (cambio dei capi di Red's Path, Frostbite con un Ice Beam vero, Ghicocche e Flash) | 30/10 |
-| [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte con le prove dell'utente | 25/10 |
+| [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 | [`test-suite.md`](test-suite.md) | tutto: far girare i test che servono a Hasep (`make check` oggi fallisce) | 23/11 |
 
-Le code ferme da più di un mese (fase 4 di `small-features-1`, sessione C di
-`reds-path`) vanno fatte o chiuse dall'utente: finché la riga di stato le
-dice aperte, `/next-phase` le propone.
+La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
+gioco: `/next-phase` non la propone da sola.
 
 ## Backlog (idee, non piani)
 
@@ -38,6 +36,7 @@ dice aperte, `/next-phase` le propone.
 | Piano | Chiuso | Regola dell'area |
 | --- | --- | --- |
 | [`quest-log.md`](quest-log.md) | 25/10, 8 fasi; resta la **ricetta** di §6 usata da `/add-quest` | `quest_book.md`, `strip_menu.md` |
+| [`small-features-1.md`](small-features-1.md) | 30/11, 4 fasi (descrizione oggetti, Frostbite, AI di Red's Path) | `field.md`, `reds_path.md` |
 | [`level-scaling.md`](level-scaling.md) | 22/10 | `level_scaling.md` |
 | [`tcloner.md`](tcloner.md) | 23/10, PR #22 | `trainer_catch.md` |
 | [`sg-1.2-options.md`](sg-1.2-options.md) | uscito in 2.0.6.PLUS.2 (Fast HMs, tema musica di lotta, musica notturna nei Centri) | `music.md`, `field.md` |
