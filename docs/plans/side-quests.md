@@ -423,7 +423,7 @@ segnato dopo i Tappi (`DoesBagTakeAll` controlla prima).
 **Punti aperti delle fasi prima**:
 
 - Battuta "non ancora" di I: tolto "Hmm, good!" ("Let me see..." e il
-  conteggio). **Da confermare con l'utente** (D1: i testi sono suoi).
+  conteggio). Confermato dall'utente (30/11).
 - K: provato l'ultimo premio col Tappo d'Oro. Non provati ancora: borsa piena
   di K (stessa `DoesBagTakeAll` di L, provata in fase 8), dialogo con Cara
   (stesso script di Cody), Cody nascosto senza Pokégear.
