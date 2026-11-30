@@ -498,3 +498,24 @@ in `.claude/rules/quest_book.md`. Non serve per implementare.
 - Una cattura sul Percorso 29 durante un'andata e ritorno ha fatto partire una
   lotta subito dopo il warp anche con `DisableWildEncounters(TRUE)`.
 
+
+## 9 Fase 9, diario delle prove (30/11)
+
+- `.sav` dell'utente: nome "plus.11" ma **`saveVersion` 8**; giocatore sul
+  Percorso 43, 6 medaglie, 62 allenatori dei percorsi battuti, 11 percorsi
+  completi (30, 31, 32, 33, 35, 36, 37, 38, 40, 42, 47).
+- Lettore del `.sav` in Python (slot attivo = `counter` più alto, SB1 = settori
+  1-4 da 0xF80 byte, flag a +6540, var a +6844): basta salvare in gioco e
+  rileggere il file, niente GDB. Per un `.sav` "sporco": riscrivere SB1 nei
+  quattro settori e ricalcolare il checksum di ognuno (dimensione dati 3968).
+- ROM di prova: `Debug_EventScript_Script_7` = `goto
+  CherrygroveCity_EventScript_AceTrainer`, `Script_8` = `checktrainerflag` Jenn,
+  poi `trainerbattle_no_intro` (Jenn la prima volta, Brent la seconda). Lotte
+  vinte premendo A; `debug.inc` ripristinato prima del commit.
+- `checktrainerflag` scrive il risultato del confronto, non `VAR_RESULT`:
+  `goto_if FALSE, ...`.
+- Strip menu: Pokédex, DexNav, Party, Bag, **Quests**, Options; R = Pokégear,
+  Start = Salva. Nel Pokégear la voce CALL è la terza.
+- Cara vaga e col passo lento (B tenuto) il giocatore la insegue senza
+  agganciarla: per i testi basta lo script di debug.
+- ROM 95,25%.

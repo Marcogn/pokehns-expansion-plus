@@ -1,6 +1,6 @@
 # Piano: missioni secondarie (13 missioni del quest book)
 
-**Stato (29/11): fasi 1-8 fatte; prossima: fase 9, K fantallenatori (Opus 5.5), poi documentazione (10) e revisione finale (11) (§5.8, §5.9).**
+**Stato (30/11): fasi 1-9 fatte; prossima: fase 10, documentazione (Haiku 5.5), poi revisione finale (11) (§5.10).**
 
 Missioni scelte dall'utente il 27/11 da una proposta di 15 (numeri della
 proposta tra parentesi, tenuti per riferimento). Il "giardino di Bill"
@@ -24,7 +24,7 @@ Prima di toccare il codice leggere `.claude/rules/quest_book.md`, la ricetta
 | H | **Rapporto Unown** (9) | laboratorio delle Rovine d'Alfa | a step: 7/14/21/28 forme diverse catturate | **Choice Scarf** |
 | I | **La pensione** (11) | pensione, Percorso 34 | 10 uova schiuse | **Ovalcromamuleto** (`ITEM_OVAL_CHARM`) |
 | J | **Allenamento Hyper** (12) | NPC nuovo (luogo da scegliere in fase) | portargli un Pokémon al Lv 100; **solo con PLAYER IVs normali** | **Tappo d'Oro**; poi l'NPC fa l'Hyper Training e vende Tappi |
-| K | ~~Rivincite al telefono~~ → **Fantallenatori** (29/11, §5.8, fase 9) | un fantallenatore a Fiordipruno che ti chiama | battere tutti gli allenatori di un percorso (38) | un oggetto competitivo per percorso |
+| K | ~~Rivincite al telefono~~ → **The strongest of all** (Ace Trainers, §5.8, §5.10) | Ace Trainer Cody a Cherrygrove e la collega Cara a Vermilion, che ti chiamano | battere tutti gli allenatori di un percorso (38) | un oggetto competitivo per percorso |
 | L | **Censimento DexNav** (14) | "uomo sul campo" di Elm, nuovo, all'aperto a Borgo Foglianova vicino al Percorso 29 | 18 percorsi di Johto (29-46) **senza ordine**: tutte le specie del DexNav del percorso catturate (D9) | Exp Candy per percorso, alla fine **Eviolite** |
 | M | **Il custode del Safari** (15) | Zona Safari, Fucsiapoli | una specie per area: Beldum, Castform, Bagon, Absol (fase 7) | **Tappo d'Oro** (29/11; l'Assault Vest passa ai premi di K) |
 
@@ -75,11 +75,12 @@ OWN; id in coda, mai in mezzo (`include/constants/quests.h`).
 
 ## 4. Spazio (29/11, fine fase 6)
 
-- ROM 95,21% (avviso al 98%; fine fase 7), 95,23% a fine fase 8.
-- Quest book: 15 missioni su 48; slot propri 0 su 16; sottomissioni proprie 0
-  su 32 (E e M usano sottomissioni FUNC).
-- SaveBlock3: 104 byte su 116. Var `VAR_SQ_*`: riservata solo L; flag
-  liberi 0x4A2-0x4A7.
+- ROM 95,21% (avviso al 98%; fine fase 7), 95,23% a fine fase 8, 95,25% a
+  fine fase 9.
+- Quest book: 17 missioni su 48; slot propri 0 su 16; sottomissioni proprie 0
+  su 32 (E, M, L e K usano sottomissioni FUNC; K ne ha 38, il massimo).
+- SaveBlock3: 104 byte su 116. Flag 0x498-0x4CE usati, 0x4CF-0x4FF liberi e
+  azzerati dal passo 17; var libere 0x40C6, 0x40B4.
 
 ## 5. Fasi
 
@@ -99,7 +100,7 @@ fallisce prima della condizione.
 | 6 | **E Le Ball di Kurt, H Rapporto Unown** | **Sonnet 5.5** | build verde; E: Ball giusta contata in lotta e nel lancio, Ball ghicocca comprata non basta senza cattura; H: due Unown della stessa lettera contano uno; step 7/14/21/28 |
 | 7 | **I pensione, M Safari** (K spostata: §5.8) | **Sonnet 5.5** | build verde; I conta dall'accettazione, step 1/3/5/7 = Tappo e 10 = Ovalcromamuleto; M: una specie per area, Absol nella boscaglia non conta, Tappo d'Oro una volta |
 | 8 | **L Censimento DexNav** (D9) | **Sonnet 5.5** | build verde; lista delle specie per percorso generata dai dati degli incontri (non scritta a mano) e confrontata con il DexNav in emulatore su 3 percorsi; step che avanza solo a percorso completo |
-| 9 | **K Fantallenatori**: fantallenatore a Fiordipruno, chiamata, 38 percorsi, flag con migrazione, premi (§5.8) | **Opus 5.5** | build verde; il `.srm` dell'utente carica e i flag nuovi leggono 0; tabella percorso → allenatori generata e controllata; battuto l'ultimo allenatore di un percorso → chiamata con quel percorso, libro aggiornato, premio una volta; un percorso con un allenatore non battuto non chiama. **Serve il `.srm`** |
+| 9 | **K Fantallenatori**: Ace Trainer a Cherrygrove, chiamata, 38 percorsi, flag con migrazione, premi (§5.8) | **Opus 5.5** | build verde; il `.srm` dell'utente carica e i flag nuovi leggono 0; tabella percorso → allenatori generata e controllata; battuto l'ultimo allenatore di un percorso → chiamata con quel percorso, libro aggiornato, premio una volta; un percorso con un allenatore non battuto non chiama. **Serve il `.srm`** |
 | 10 | **Documentazione**: CHANGELOG, `quest_book.md` (missioni e id), `README`, `SOULGOLD_PORT_REPORT.md` se serve, CLAUDE.md §7 solo se nasce una regola nuova | **Haiku 5.5** | ogni affermazione della regola controllata sul codice; `/doc-sync` pulito |
 | 11 | **Revisione finale**: `/code-review` medio sul diff delle fasi 1-10, punti aperti provati in emulatore, ROM consegnata, **punti esclamativi sugli NPC (§5.7)** | **Opus 5.5** | build e CI verdi, ROM sotto il 98%; tutte le 13 missioni (K compresa) aperte nel quest book in tutti e due i temi. **Serve il `.srm`** |
 
@@ -115,6 +116,7 @@ fallisce prima della condizione.
 | 6 (29/11) | E Ball di Kurt (dopo il pozzo), H Rapporto Unown (scienziato del laboratorio, dopo la medaglia di Violapoli); review di #93: premio finale di H con la borsa piena | `quest_book.md` §E, H |
 | 7 (29/11) | I Egg Survey (ragazzo nuovo nella pensione), M Safari Challenge (custode nuovo nell'ingresso del Safari); K tolta | `quest_book.md` §I, M |
 | 8 (29/11) | L Censimento DexNav (Al, a Borgo Foglianova): 18 percorsi, chiamate, Pokégear, starter finale | `quest_book.md` §L, §5.9 |
+| 9 (30/11) | K The strongest of all (Cody a Cherrygrove, Cara a Vermilion): 38 percorsi, tabella generata, chiamata dopo la lotta, `SAVE_VERSION 17` | `quest_book.md` §K, §5.10 |
 
 **Scelte della fase 7 (utente, 29/11)**: I con un ragazzo nuovo (youngster)
 apribile appena si entra nella pensione, **Tappo a 1, 3, 5, 7 uova** e
@@ -195,8 +197,8 @@ disegna sopra un OWE, e il costo in VRAM (10 tile libere nel Safari).
 Le rivincite al telefono restano **inutilizzate** (`VAR_SQ_REMATCHES` è passata
 a M). **Deciso con l'utente (29/11)**:
 
-- **Un solo NPC fisso**, un **fantallenatore a Fiordipruno** (Cherrygrove, non
-  Aranciopoli), che **cammina liberamente** nella mappa
+- **Un solo NPC fisso**, un **fantallenatore a Cherrygrove** (poi due Ace
+  Trainer, §5.10), che **cammina liberamente** nella mappa
   (`MOVEMENT_TYPE_WANDER_AROUND`). Ci parli, accetti la sfida e **registri il
   suo numero**. Da lì, quando batti **l'ultimo allenatore di un percorso**, ti
   **chiama** con l'elenco dei percorsi completati da quella lotta (di solito
@@ -205,7 +207,7 @@ a M). **Deciso con l'utente (29/11)**:
   su di lui quando c'è un premio da ritirare.
 - Niente NPC per percorso: era il costo vero (38 mappe, caselle libere, VRAM).
 - Sblocco: da decidere nei dialoghi della fase (il Percorso 30, il primo con
-  allenatori, parte proprio da Fiordipruno).
+  allenatori, parte proprio da Cherrygrove).
 
 **Fatti verificati sul codice (29/11, review di #94)**:
 
@@ -321,6 +323,73 @@ BASED `CENSUS_STATE_RANDOM`, Al spiega e la missione non parte (riga mia).
   non basta dopo un `DoWarp`.
 - Punto aperto per la fase 11: vedi sopra (battuta "non ancora" di I); in più,
   **evoluzioni e scambi non fanno partire la chiamata di L** (solo catture).
+
+### 5.10 Fase 9, com'è stata fatta (30/11)
+
+**Decisioni dell'utente (30/11)**: Ace Trainer, nome della missione **"The
+strongest of all"**; **due NPC** (dialogo 1: "da me o dalla mia collega"), lui a
+Cherrygrove, lei a **Vermilion**, stessa missione e stessi premi; visibile col
+Pokégear; **retroattiva**; ritiro un percorso alla volta; premi come proposti
+(29 oggetti non ottenibili + 9 doppioni, Tappo ogni 5 premi, Tappo d'Oro con
+l'ultimo). Dialoghi dell'utente tradotti; miei "1 allenatore", "dopo",
+chiamata e Pokégear (CODY).
+
+**Cosa è stato fatto** (trappole in `quest_book.md` §K):
+
+- Tabella percorso → allenatori **generata** (`tools/gen_ace_trainer_routes.py`
+  → `src/data/ace_trainer_routes.h`, controllo `--check` in CI): 38 percorsi,
+  176 oggetti, **171 id** (Jake e Joyce del 26 Nord contati nel 26; Ann & Anne,
+  Thom & Kae, Duff & Eda un id per coppia). Lo script si ferma se un oggetto
+  allenatore non ha id.
+- `src/side_quests.c` blocco "K: Ace Trainers"; `QUEST_ACE_TRAINERS` = 16
+  (`QUEST_COUNT` 17); voce Pokégear `MC_HEADER_ACE_TRAINER`; script condiviso in
+  `CherrygroveCity_hns/scripts.inc`; Cody (52,10) e Cara (34,18) vagano.
+- Flag 0x4A7 accettata, 0x4A8 "premi in attesa", 0x4A9-0x4CE premi; var
+  0x40CA chiamata. **`SAVE_VERSION 17`**: azzera 0x4A7-0x4FF e la var.
+
+**Verifica** (diario in `docs/claude/side-quests-history.md` §9):
+
+- `.srm` dell'utente (era a versione 8): carica, salvato è a **17**, flag e
+  var a 0. Caso che fallisce senza il passo: stesso file portato a 16 con
+  0x4A7-0x4FF e la var a 1 → dopo carica e salva tutto a 0.
+- ROM di prova (Script 7 = parlare all'Ace Trainer, Script 8 = lotte vere
+  `trainerbattle_no_intro` con Jenn e Brent): accettata, ritirati gli 11
+  percorsi già completi nell'ordine giusto (30...47), Tappo al 5° e al 10°;
+  "109 TRAINERS left" (171 − 62 battuti, conto a mano dal `.sav`).
+- **Jenn** (Percorso 34, ne restano altri due): nessuna chiamata ai passi
+  dopo. **Brent** (ultimo del 43): chiamata al primo passo, "Route 43"; libro
+  12/38, missione "Reward" con il testo giusto; Pokégear: CODY in rubrica,
+  messaggio "prizes to collect"; ritiro della Protective Pads **una volta**,
+  poi "107 TRAINERS left". Flag sul `.sav` = indici attesi.
+- Non provati: borsa piena (stessa `DoesBagTakeAll` di L, provata in fase 8),
+  dialogo con Cara sull'oggetto (vaga, non si aggancia: lo script è quello di
+  Cody; la vedo a Vermilion), NPC nascosto senza Pokégear, l'ultimo premio col
+  Tappo d'Oro.
+
+**Review di #97 (30/11, `/pr-review`)**: una bloccante e quattro
+opzionali. Corrette: la chiamata si **accoda** (una lotta col primo passo
+dopo l'altra la cancellava; provato: Brent e Jamie di fila senza passi →
+"Route 43 and Route 39"), premio segnato appena dato l'oggetto (prima dei
+Tappi), visibilità di Cody col solo flag del Pokégear (lo special sporcava le
+var all'ingresso in città), commenti dei flag liberi (0x4CF-0x4FF). Lasciata:
+le tre liste di percorsi e premi allineate a mano.
+
+**Vermilion nominata solo dopo la visita (utente, 30/11)**: chiamata, messaggio
+del Pokégear (riga del luogo in `STR_VAR_3`, scritta da
+`AceTrainers_RefreshDueFlag`) e passo "Reward" del libro (passo
+`ACE_BOOK_REWARD_KANTO`, con Cara) leggono `FLAG_VISITED_VERMILION_CITY`.
+Provato sul `.sav` dell'utente (Vermilion mai visitata): Brent → "Come to
+CHERRYGROVE", Pokégear e libro uguali; teletrasporto a Vermilion, Jamie →
+"CHERRYGROVE or VERMILION" in tutti e tre.
+
+**Handoff per la fase 10 (Haiku 5.5): documentazione**
+
+- CHANGELOG e README hanno già K (questa fase). Da fare: `quest_book.md`
+  ricontrollata sul codice (è a 8,1 KB: sfoltire, non allungare), il port
+  report se serve (K non è un port), `/doc-sync`.
+- Punti aperti per la fase 11: i "non provati" qui sopra (l'ultimo premio si
+  prova con i flag 0x4A9-0x4CD scritti sul `.sav` e un percorso completo);
+  evoluzioni e scambi non chiamano per L; battuta "non ancora" di I.
 
 ## 6. Scartato, e perché
 

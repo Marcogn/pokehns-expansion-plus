@@ -775,3 +775,8 @@ gSpecials::
 	def_special Census_CanGiveFinal
 	def_special Census_GiveFinal
 	def_special Census_BufferCalledRoutes
+	def_special AceTrainers_GetScriptState
+	def_special AceTrainers_Accept
+	def_special AceTrainers_PrepareClaim
+	def_special AceTrainers_MarkClaimed
+	def_special AceTrainers_BufferCalledRoutes

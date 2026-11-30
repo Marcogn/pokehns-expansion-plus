@@ -92,7 +92,21 @@ bool32 SafariWarden_IsTargetDone(u32 index);
 u32 SafariWarden_CountDone(void);
 u16 SafariWarden_GetTargetSpecies(u32 index);
 
+// K: Ace Trainers. The quest book reads these, the field calls
+// AceTrainers_ShouldCall, a won trainer battle SideQuests_OnTrainerDefeated.
+u32 AceTrainers_GetState(void);
+bool32 AceTrainers_IsRouteDone(u32 index);
+bool32 AceTrainers_IsRouteCollected(u32 index);
+u32 AceTrainers_CountTrainersLeft(void);
+u32 AceTrainers_CountCollected(void);
+u32 AceTrainers_CountPending(void);
+bool32 AceTrainers_ShouldCall(void);
+void AceTrainers_RefreshDueFlag(void); // before the Pokégear reads FLAG_SQ_ACE_DUE
+void SideQuests_OnTrainerDefeated(u16 trainerA, u16 trainerB);
+
 // The SAVE_VERSION 16 migration: the vars and flags the quests took.
 void SideQuests_ClearVarsAndFlags(void);
+// The SAVE_VERSION 17 migration: K's flags (0x4A7-0x4FF) and VAR_SQ_ACE_CALL.
+void SideQuests_ClearAceTrainerState(void);
 
 #endif // GUARD_SIDE_QUESTS_H

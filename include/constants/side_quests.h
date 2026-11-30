@@ -233,4 +233,30 @@
 #define CENSUS_CLAIM_OK      1 // VAR_0x8005 = the Exp. Candy; Census_GetClaimGold says if a Gold Cap follows
 #define CENSUS_CLAIM_NO_ROOM 2
 
+// ---- K: Ace Trainers (Cherrygrove City and Vermilion City) ----
+//
+// One prize per route with trainers (38: Johto then Kanto, the order of
+// tools/gen_ace_trainer_routes.py): every trainer of the route beaten
+// (retroactive). Prize collected: FLAG_SQ_ACE_PRIZE_START + route index.
+#define ACE_ROUTE_COUNT 38
+#define ACE_CAP_EVERY   5 // a Bottle Cap with every fifth prize collected; the last adds a Gold Bottle Cap
+
+// AceTrainers_GetScriptState (VAR_RESULT); VAR_0x8004 = prizes waiting, VAR_0x8005 and
+// STR_VAR_1 = trainers left to beat.
+#define ACE_STATE_NOT_READY 0 // no Pokégear yet
+#define ACE_STATE_NEW       1
+#define ACE_STATE_ACTIVE    2 // nothing to collect
+#define ACE_STATE_REWARD    3 // one route's prize waiting or more
+#define ACE_STATE_DONE      4 // every prize collected
+
+// AceTrainers_PrepareClaim (VAR_RESULT)
+#define ACE_CLAIM_NONE    0
+#define ACE_CLAIM_OK      1 // VAR_0x8005 = the item, VAR_0x8008 = the caps (ACE_CAPS_*; giveitem takes 0x8006/7), STR_VAR_1 = the route
+#define ACE_CLAIM_NO_ROOM 2
+
+#define ACE_CAPS_NONE   0
+#define ACE_CAPS_BOTTLE 1
+#define ACE_CAPS_GOLD   2 // the last prize: a Gold Bottle Cap (and a Bottle Cap if it is also a fifth)
+#define ACE_CAPS_BOTH   3
+
 #endif // GUARD_CONSTANTS_SIDE_QUESTS_H

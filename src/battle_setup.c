@@ -38,6 +38,7 @@
 #include "battle_frontier.h"
 #include "battle_pike.h"
 #include "battle_pyramid.h"
+#include "side_quests.h"
 #include "fldeff.h"
 #include "fldeff_misc.h"
 #include "field_control_avatar.h"
@@ -1610,6 +1611,8 @@ static void SetBattledTrainersFlags(void)
     if (TRAINER_BATTLE_PARAM.opponentB != 0)
         FlagSet(GetTrainerBFlag());
     FlagSet(GetTrainerAFlag());
+    // Side quest K: after the flags, so a route's last trainer reads as beaten.
+    SideQuests_OnTrainerDefeated(TRAINER_BATTLE_PARAM.opponentA, TRAINER_BATTLE_PARAM.opponentB);
 }
 
 static void UNUSED SetBattledTrainerFlag(void)

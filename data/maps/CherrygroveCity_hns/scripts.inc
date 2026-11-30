@@ -4,6 +4,7 @@ CherrygroveCity_hns_MapScripts::
 	.byte 0
 
 CherryGroveCity_OnTransition::
+	call CherrygroveCity_EventScript_AceTrainerVisibility
 	callnative SetTimeBasedEncounters
 	end
 
@@ -570,3 +571,195 @@ CherryGroveCity_Movement_Silver_Leave2:
 	walk_fast_left
 	walk_fast_left
 	step_end
+
+@ The Ace Trainers (side quest K, plan 5.8, AceTrainers_* in src/side_quests.c):
+@ Cody here and Cara in Vermilion City share this script and one Pokégear
+@ number. Cody only appears with the Pokégear (FLAG_TEMP_1 is his object's
+@ flag, cleared on every map load). Texts by the user (plan D1, 30/11),
+@ translated; the "1 trainer", "after" and call lines are the session's.
+@ Only the Pokégear flag: no special here, so entering the city leaves
+@ VAR_RESULT, VAR_0x8004/5 and STR_VAR_1 as they were.
+CherrygroveCity_EventScript_AceTrainerVisibility::
+	goto_if_set FLAG_SYS_POKENAV_GET, Common_EventScript_NopReturn
+	setflag FLAG_TEMP_1
+	return
+
+CherrygroveCity_EventScript_AceTrainer::
+	lock
+	faceplayer
+	special AceTrainers_GetScriptState
+	switch VAR_RESULT
+	case ACE_STATE_NOT_READY, CherrygroveCity_EventScript_AceTrainerEnd
+	case ACE_STATE_NEW, CherrygroveCity_EventScript_AceTrainerIntro
+	case ACE_STATE_REWARD, CherrygroveCity_EventScript_AceTrainerReward
+	case ACE_STATE_DONE, CherrygroveCity_EventScript_AceTrainerAfter
+	goto_if_eq VAR_0x8005, 1, CherrygroveCity_EventScript_AceTrainerActiveOne
+	msgbox CherrygroveCity_Text_AceTrainerActive, MSGBOX_DEFAULT
+CherrygroveCity_EventScript_AceTrainerEnd::
+	closemessage
+	release
+	end
+
+CherrygroveCity_EventScript_AceTrainerActiveOne::
+	msgbox CherrygroveCity_Text_AceTrainerActiveOne, MSGBOX_DEFAULT
+	goto CherrygroveCity_EventScript_AceTrainerEnd
+
+@ Trainers beaten before count: a player who already cleared routes collects
+@ right after registering.
+CherrygroveCity_EventScript_AceTrainerIntro::
+	msgbox CherrygroveCity_Text_AceTrainerIntro, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, CherrygroveCity_EventScript_AceTrainerNo
+	special AceTrainers_Accept
+	msgbox CherrygroveCity_Text_AceTrainerYes, MSGBOX_DEFAULT
+	closemessage
+	delay 30
+	playfanfare MUS_REGISTER_MATCH_CALL
+	msgbox CherrygroveCity_Text_AceTrainerRegistered, MSGBOX_DEFAULT
+	waitfanfare
+	special AceTrainers_GetScriptState
+	goto_if_eq VAR_RESULT, ACE_STATE_REWARD, CherrygroveCity_EventScript_AceTrainerReward
+	goto CherrygroveCity_EventScript_AceTrainerEnd
+
+CherrygroveCity_EventScript_AceTrainerNo::
+	msgbox CherrygroveCity_Text_AceTrainerNo, MSGBOX_DEFAULT
+	goto CherrygroveCity_EventScript_AceTrainerEnd
+
+@ The room is checked before the reward line, so a full bag does not hear
+@ "here's your prize" first.
+CherrygroveCity_EventScript_AceTrainerReward::
+	special AceTrainers_PrepareClaim
+	goto_if_eq VAR_RESULT, ACE_CLAIM_NO_ROOM, CherrygroveCity_EventScript_AceTrainerBagFull
+	msgbox CherrygroveCity_Text_AceTrainerReward, MSGBOX_DEFAULT
+@ One route at a time, Johto first: AceTrainers_PrepareClaim checks the bag
+@ takes the route's item and its caps before anything is given; every
+@ giveitem is checked anyway (the randomizer can change one).
+CherrygroveCity_EventScript_AceTrainerClaim::
+	special AceTrainers_PrepareClaim
+	goto_if_eq VAR_RESULT, ACE_CLAIM_NONE, CherrygroveCity_EventScript_AceTrainerClaimed
+	goto_if_eq VAR_RESULT, ACE_CLAIM_NO_ROOM, CherrygroveCity_EventScript_AceTrainerBagFull
+	msgbox CherrygroveCity_Text_AceTrainerRoutePrize, MSGBOX_DEFAULT
+	giveitem VAR_0x8005
+	goto_if_eq VAR_RESULT, FALSE, CherrygroveCity_EventScript_AceTrainerBagFull
+@ Marked as soon as the route's item is in the bag: a cap that then fails
+@ must not let the same item be claimed twice.
+	special AceTrainers_MarkClaimed
+	goto_if_eq VAR_0x8008, ACE_CAPS_GOLD, CherrygroveCity_EventScript_AceTrainerGoldCap
+	goto_if_eq VAR_0x8008, ACE_CAPS_NONE, CherrygroveCity_EventScript_AceTrainerClaim
+	giveitem ITEM_BOTTLE_CAP
+	goto_if_eq VAR_RESULT, FALSE, CherrygroveCity_EventScript_AceTrainerBagFull
+	goto_if_eq VAR_0x8008, ACE_CAPS_BOTTLE, CherrygroveCity_EventScript_AceTrainerClaim
+CherrygroveCity_EventScript_AceTrainerGoldCap::
+	giveitem ITEM_GOLD_BOTTLE_CAP
+	goto_if_eq VAR_RESULT, FALSE, CherrygroveCity_EventScript_AceTrainerBagFull
+	goto CherrygroveCity_EventScript_AceTrainerClaim
+
+CherrygroveCity_EventScript_AceTrainerClaimed::
+	special AceTrainers_GetScriptState
+	goto_if_eq VAR_RESULT, ACE_STATE_DONE, CherrygroveCity_EventScript_AceTrainerFinal
+	goto CherrygroveCity_EventScript_AceTrainerEnd
+
+CherrygroveCity_EventScript_AceTrainerBagFull::
+	msgbox CherrygroveCity_Text_AceTrainerBagFull, MSGBOX_DEFAULT
+	goto CherrygroveCity_EventScript_AceTrainerEnd
+
+CherrygroveCity_EventScript_AceTrainerFinal::
+	msgbox CherrygroveCity_Text_AceTrainerFinal, MSGBOX_DEFAULT
+	goto CherrygroveCity_EventScript_AceTrainerEnd
+
+CherrygroveCity_EventScript_AceTrainerAfter::
+	msgbox CherrygroveCity_Text_AceTrainerAfter, MSGBOX_DEFAULT
+	goto CherrygroveCity_EventScript_AceTrainerEnd
+
+@ Run from the step script (field_control_avatar.c) after a won battle that
+@ beat the last trainer of a route.
+CherrygroveCity_EventScript_AceTrainerCall::
+	lock
+	special AceTrainers_BufferCalledRoutes
+	goto_if_eq VAR_RESULT, 0, CherrygroveCity_EventScript_AceTrainerEnd
+	setspeaker CherrygroveCity_Text_AceTrainerName
+@ Cara's Vermilion is named only once the player has been there (user 30/11).
+	goto_if_set FLAG_VISITED_VERMILION_CITY, CherrygroveCity_EventScript_AceTrainerCallKanto
+	pokenavcall CherrygroveCity_Text_AceTrainerCall
+	goto CherrygroveCity_EventScript_AceTrainerCallEnd
+CherrygroveCity_EventScript_AceTrainerCallKanto::
+	pokenavcall CherrygroveCity_Text_AceTrainerCallKanto
+CherrygroveCity_EventScript_AceTrainerCallEnd::
+	waitmessage
+	delay 30
+	release
+	end
+
+CherrygroveCity_Text_AceTrainerName:
+	.string "CODY$"
+
+CherrygroveCity_Text_AceTrainerCall:
+	.string "CODY: Hello, {PLAYER}!\n"
+	.string "You've beaten every TRAINER on\l"
+	.string "{STR_VAR_1}!\p"
+	.string "Come to CHERRYGROVE\n"
+	.string "to collect your prize!$"
+
+CherrygroveCity_Text_AceTrainerCallKanto:
+	.string "CODY: Hello, {PLAYER}!\n"
+	.string "You've beaten every TRAINER on\l"
+	.string "{STR_VAR_1}!\p"
+	.string "Come to CHERRYGROVE or VERMILION\n"
+	.string "to collect your prize!$"
+
+CherrygroveCity_Text_AceTrainerIntro:
+	.string "Greetings, TRAINER!\p"
+	.string "Would you like to take part in a\n"
+	.string "challenge organized by the\l"
+	.string "POKéMON LEAGUE?\p"
+	.string "The goal is to defeat every other\n"
+	.string "TRAINER on the routes.\p"
+	.string "Once you've beaten them all, I'll\n"
+	.string "call you so you can come to me or\l"
+	.string "my colleague to collect a prize!\p"
+	.string "So? Are you in?$"
+
+CherrygroveCity_Text_AceTrainerYes:
+	.string "Perfect, let's swap numbers!\n"
+	.string "Talk to you soon!$"
+
+CherrygroveCity_Text_AceTrainerRegistered:
+	.string "Registered the ACE TRAINER's number\n"
+	.string "in the POKéGEAR.$"
+
+CherrygroveCity_Text_AceTrainerNo:
+	.string "No? Are you sure?\n"
+	.string "The prizes are really nice, you\l"
+	.string "know! Think it over!$"
+
+CherrygroveCity_Text_AceTrainerActive:
+	.string "You still have {STR_VAR_1} TRAINERS\n"
+	.string "left to beat. Come on, go, go, go!$"
+
+CherrygroveCity_Text_AceTrainerActiveOne:
+	.string "Only one TRAINER left to beat!\n"
+	.string "Come on, go, go, go!$"
+
+CherrygroveCity_Text_AceTrainerReward:
+	.string "Well, I see you've cleared a lot\n"
+	.string "of challenges.$"
+
+CherrygroveCity_Text_AceTrainerRoutePrize:
+	.string "Here's the prize for {STR_VAR_1}.\n"
+	.string "Congratulations!$"
+
+CherrygroveCity_Text_AceTrainerBagFull:
+	.string "Oh, looks like your BAG is full.\p"
+	.string "Come back later, I'll be waiting\n"
+	.string "right here!$"
+
+CherrygroveCity_Text_AceTrainerFinal:
+	.string "Congratulations! You really did\n"
+	.string "beat them all!\p"
+	.string "On behalf of myself and the whole\n"
+	.string "POKéMON LEAGUE, our warmest\l"
+	.string "congratulations!$"
+
+CherrygroveCity_Text_AceTrainerAfter:
+	.string "Every TRAINER on every route...\n"
+	.string "You really are the strongest of\l"
+	.string "all, {PLAYER}!$"
