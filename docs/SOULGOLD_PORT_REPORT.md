@@ -1,7 +1,7 @@
 # Report: cosa è arrivato da Soulgold, dove sta, cosa no e perché
 
-Documento vivo (l'inventario fatto prima del port, superato da questo, è
-nella storia git: `docs/INVENTORY_SOULGOLD_VS_HNS_EXPANDED.md`).
+Documento vivo. L'inventario fatto prima del port, superato da questo, è stato
+tolto il 23/11/2026: `git log --all -- docs/INVENTORY_SOULGOLD_VS_HNS_EXPANDED.md`.
 
 I dettagli tecnici, le trappole e le misure stanno in `.claude/rules/` (un file per area, indice in `CLAUDE.md` §7);
 qui c'è l'elenco, con il rimando al punto giusto.

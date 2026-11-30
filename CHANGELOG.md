@@ -158,7 +158,7 @@ feature; [`README.md`](README.md) is the short tour for players.
   showed through (the frame's bottom edge ends in transparent pixels). The
   notes now join with no gap, with every frame.
 - **Night after the TcloneR scientist leaves**: at night, once he walked off
-  (Goldenrod and every other place he appears) the whole town stayed darker
+  (wherever he appears) the whole town stayed darker
   than the night until you went through a door.
 - **Unown A caught on the map**: an Unown A met on the map (thrown at or
   walked into) became another letter once caught. It stays an A now.
@@ -476,25 +476,25 @@ feature; [`README.md`](README.md) is the short tour for players.
   against the Leaders as he met them (FireRed's). Three years after Red saved
   the region from Team Rocket, the Pokémon League lets trainers relive his
   Gym battles in first person with an interactive VR headset.
-  - **Where**: the guide at the entrance of each Kanto Gym, once you have
-    beaten that Gym's own Leader. Erika's Gym now has a guide too. The first
-    time you walk out of a Kanto Gym after beating its Leader, the guide
-    calls you over and explains.
-  - **In order**, like Red: Brock, Misty, Lt. Surge, Erika, Koga (in
-    Fuchsia), Sabrina, Blaine (on the Seafoam Islands), Giovanni (in
-    Viridian). A guide whose challenge is not next tells you which one is,
-    and whether you still have to beat that Gym's Leader first.
-  - **The scene**: you put on the headset, and in the Gym you are Red, in
-    front of the Leader as he met them (Koga instead of Janine, Giovanni
-    instead of Blue), then the battle. In it you play as Red (his FireRed
-    sprite and mugshot), you cannot run, Red's Pokémon gain no experience
-    and do not evolve, winning pays no prize money, and losing costs no
-    money and does not send you to a Pokémon Center: your own team is back
-    either way, and you can try again. The battle texts call you RED.
-  - **Prizes**: one for each challenge won, in the spoilers below.
+  - **Where, in which order, the scene and the prizes**: in the spoilers below.
 
-<details><summary><b>Spoilers:</b> Red's Path prizes</summary>
+<details><summary><b>Spoilers:</b> Red's Path: where, in which order, the scene, the prizes</summary>
 
+- **Red's Path, where**: the guide at the entrance of each Kanto Gym, once you have
+  beaten that Gym's own Leader. Erika's Gym now has a guide too. The first
+  time you walk out of a Kanto Gym after beating its Leader, the guide
+  calls you over and explains.
+- **In order**, like Red: Brock, Misty, Lt. Surge, Erika, Koga (in
+  Fuchsia), Sabrina, Blaine (on the Seafoam Islands), Giovanni (in
+  Viridian). A guide whose challenge is not next tells you which one is,
+  and whether you still have to beat that Gym's Leader first.
+- **The scene**: you put on the headset, and in the Gym you are Red, in
+  front of the Leader as he met them (Koga instead of Janine, Giovanni
+  instead of Blue), then the battle. In it you play as Red (his FireRed
+  sprite and mugshot), you cannot run, Red's Pokémon gain no experience
+  and do not evolve, winning pays no prize money, and losing costs no
+  money and does not send you to a Pokémon Center: your own team is back
+  either way, and you can try again. The battle texts call you RED.
 - **Red's Path prizes**: each Leader's ace (Onix, Starmie, Raichu, Vileplume,
   Weezing, Alakazam, Arcanine, Rhydon) at Lv70 with its level-up moves,
   all IVs 31, a random nature, the Leader as its Original Trainer and a

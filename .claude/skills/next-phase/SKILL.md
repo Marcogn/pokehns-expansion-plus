@@ -80,7 +80,9 @@ claim the gate passed. The save is used as `pokehns.sav` next to the ROM
    plan's style (Italian, short bullets): what was done, where the details
    live (which rule), what was verified and how, then
    **"Handoff per la fase N+1 (<model>)"** with what the next session must
-   know and not rediscover. Update the status line at the top.
+   know and not rediscover. Update the status line at the top, and the
+   plan's row in `docs/plans/README.md` ("Aperti": what is left and the
+   date; moved to "Chiusi" when the last phase is done).
 2. Area rule in `.claude/rules/`: only traps, invariants and facts with
    file:line (the rule stays under 8 KB and loads on every matching file).
    The diary of the verification (when, which ROM, which pixels) goes in
