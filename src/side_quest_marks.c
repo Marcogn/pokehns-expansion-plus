@@ -3,6 +3,7 @@
 #include "field_effect.h"
 #include "field_weather.h"
 #include "main.h"
+#include "palette.h"
 #include "pokemon.h"
 #include "side_quests.h"
 #include "sprite.h"
@@ -285,7 +286,6 @@ static EWRAM_DATA u8 sMarks[MAX_MARKS_ON_MAP] = {0};
 static EWRAM_DATA u8 sNpcIds[MAX_MARKS_ON_MAP] = {0};
 static EWRAM_DATA u8 sNpcCount = 0;
 static EWRAM_DATA u16 sMarksMap = 0;
-static EWRAM_DATA u32 sLastFieldFrame = 0;
 static EWRAM_DATA bool8 sMarksDirty = FALSE;
 
 static u16 GetCurrentMap(void)
@@ -333,7 +333,10 @@ static void CreateMark(u32 slot)
         // Tinted like the NPCs' own palettes, and black during a fade in.
         UpdateSpritePaletteWithWeather(paletteNum, FALSE);
     }
-    spriteId = CreateSprite(&sSpriteTemplate_QuestMark, 0, 0, 0x52);
+    // From the end of the table, like the trainers' icons: sprites run their
+    // callbacks in order, and the NPC's must move it before the mark reads it,
+    // or the mark trails a frame behind a walking NPC.
+    spriteId = CreateSpriteAtEnd(&sSpriteTemplate_QuestMark, 0, 0, 0x52);
     if (spriteId == MAX_SPRITES)
         return;
     gSprites[spriteId].oam.paletteNum = paletteNum;
@@ -404,9 +407,9 @@ static void ReadMarks(void)
     FreeMarkPaletteIfUnused();
 }
 
-// Every script that ends (ScriptContext_RunScript: a dialogue, an Egg
-// hatching, a call), every catch and every hatch: anything that may change a
-// mark while the player stays on the map.
+// Every map load and return to the field (ResumeMap: after a battle or a
+// menu), every script that ends (ScriptContext_RunScript: a dialogue, an Egg
+// hatching, a call), every catch and every hatch.
 void SideQuestMarks_SetDirty(void)
 {
     sMarksDirty = TRUE;
@@ -416,20 +419,19 @@ void SideQuestMarks_SetDirty(void)
 void SideQuestMarks_Update(void)
 {
     u32 i;
-    // More than a frame since the last call: the field was away (battle,
-    // menu, map load) and the state may have changed there. The sprites are
-    // not forgotten here: a slow frame looks the same, and IsMarkSprite
-    // already tells a sprite that was reset.
-    bool32 wasAway = gMain.vblankCounter1 - sLastFieldFrame > 1;
 
-    if (wasAway || sMarksDirty || sMarksMap != GetCurrentMap())
+    if (sMarksDirty || sMarksMap != GetCurrentMap())
     {
         sMarksDirty = FALSE;
         ReadMarks();
     }
-    // After the read: a read longer than a frame (L, G) must not look like
-    // the field being away, or it would run again every frame.
-    sLastFieldFrame = gMain.vblankCounter1;
+    // Not during a fade: a palette loaded then would show at full colour on a
+    // dark screen (gPaletteFade only blends the palettes it started with).
+    // The mark appears once the screen is back.
+    if (gPaletteFade.active
+     || gWeatherPtr->palProcessingState == WEATHER_PAL_STATE_SCREEN_FADING_IN
+     || gWeatherPtr->palProcessingState == WEATHER_PAL_STATE_SCREEN_FADING_OUT)
+        return;
 
     for (i = 0; i < sNpcCount; i++)
     {

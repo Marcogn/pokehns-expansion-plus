@@ -2778,6 +2778,7 @@ static void ResumeMap(bool32 a1)
     FreeAllSpritePalettes();
 
     FieldEffectActiveListClear();
+    SideQuestMarks_SetDirty(); // the state may have changed away from the field
     StartWeather();
     ResumePausedWeather();
     if (!a1)

@@ -557,3 +557,17 @@ in `.claude/rules/quest_book.md`. Non serve per implementare.
 - Automazione: dopo il Continue il menu della striscia riparte dalla prima
   icona (Pokédex), non dall'ultima usata; nella schermata del titolo un `x`
   troppo presto apre le opzioni.
+- Fatto spostato dalla regola (spazio): **Try Battle del debug accende il
+  flag 0x4FF** (opponentB 0xFFFF, `TRAINER_FLAGS_START + 0xFFFF` in u16):
+  un salvataggio passato da lì non ha 0x4FF a zero.
+
+## 11b Review di #98 (30/11, `/pr-review`)
+
+- Palette OBJ misurate con GDB (`sSpritePaletteTags`, 16 u16, `x/16hx` dopo
+  `interrupt` e 3 s di attesa: `dump binary memory` non scriveva nulla): Percorso
+  43 7 libere; Vermilion col fumetto di Cara (tag 0x5E51) **8-9 libere** in sei
+  punti. Il fumetto non toglie palette agli NPC: punto scartato.
+- Corretti: rilettura dei segni su ogni frame lento (ora solo da `ResumeMap`),
+  creazione durante una dissolvenza (palette accesa su schermo scuro),
+  `CreateSpriteAtEnd` (aggiornato dopo l'NPC). Provato: fumetto all'ingresso a
+  Borgo Foglianova e di ritorno dal Pokédex.

@@ -108,26 +108,25 @@ Missioni secondarie: `docs/plans/side-quests.md`.
   prima del passo della chiamata. Caps in `VAR_0x8008`, premio segnato prima.
 - Vermilion nei testi solo con `FLAG_VISITED_VERMILION_CITY` (chiamata,
   Pokégear via `STR_VAR_3`, passo `REWARD_KANTO`).
-- Try Battle del debug accende 0x4FF.
 
 ### Punti esclamativi (fase 11, `src/side_quest_marks.c`)
 
 - Rosso = da accettare, blu = premio (piano §5.7). Tabella NPC (mappa,
   `localId`) → `GetMark_*` sullo **stesso `*_GetState` dello script**: una
   missione nuova con un NPC è una riga lì.
-- Stato riletto **solo** a mappa nuova, ritorno da lotta/menu (salto di
-  frame, **segnato dopo la lettura**), fine di uno script (in
-  `ScriptContext_RunScript`: uno script di un frame `ScriptContext_IsEnabled`
-  non lo vede), cattura, schiusa. Mai a ogni frame: G e L costano.
+- Stato riletto **solo** da `ResumeMap` (mappa nuova, ritorno da lotta o
+  menu), fine di uno script (`ScriptContext_RunScript`: uno script di un
+  frame `ScriptContext_IsEnabled` non lo vede), cattura, schiusa. Mai a ogni
+  frame né su un frame lento: G e L costano. Niente creazione in dissolvenza.
+- `CreateSpriteAtEnd` (dopo l'NPC, se no un frame indietro). Oltre un
+  confine di mappa il fumetto sparisce.
 - Fumetto dei trainer, rosso/blu (utente). Palette `0x5E51` come quelle
   degli NPC (tinta di notte); senza sprite o palette niente segno, no assert.
 
-`src/quest_book.c` (port di `complex_quests`, PSF) legge lo stato da
-`quest_log.c`. Ricetta: skill `add-quest`.
+`quest_book.c` (port di PSF) legge da `quest_log.c`. Ricetta: `add-quest`.
 
 ## Comandi e stato
 
-- A sottomissioni, R filtro, Start A-Z (bloccate in fondo), Select preferita.
 - **"NEW"** rosso finché il cursore non è passato sulla missione **al suo
   livello attuale** (2 bit: `seen` + `seenHigh`, `SAVE_VERSION 13`);
   `QuestLog_SyncSeen` all'apertura abbassa il salvato quando il livello scende.
