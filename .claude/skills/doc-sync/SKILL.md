@@ -25,7 +25,7 @@ answer is about that one.
 
 | Doc | Needed when | Check |
 | --- | --- | --- |
-| `CHANGELOG.md` | anything a player can see or that changes a save | section `## <next version>` exists (the release stops without it), the change is there under `Added`/`Changed`/`Fixed`, written for players, every sentence true in the code |
+| `CHANGELOG.md` | anything a player can see or that changes a save | section `## <next version>` exists (the release stops without it), the change is there under `Added`/`Changed`/`Fixed`, written for players, every sentence true in the code, quest givers/places/prizes/story twists only inside a `<details>` *Spoilers* block (it becomes the release notes) |
 | `.claude/rules/<area>.md` | code touched in an area with a rule | find it: `grep -l "<path>" .claude/rules/*.md` against each touched file's `paths:`; traps and facts found this session are written (the **diary** of how it was verified goes to the plan's section or `docs/claude/*-history.md`, not into the rule); the rule stays under 8 KB and its `paths:` list only files where the traps bite; nothing stale left ("provvisorio", old offsets, old counts) |
 | new rule + CLAUDE.md §7 | a new area with no rule | rule with `paths:` front matter, row in the §7 table (rules are grouped by area there) |
 | `docs/plans/<plan>.md` | the session did a phase of a plan | "Fase N, com'è stata fatta" + handoff, status line at the top |

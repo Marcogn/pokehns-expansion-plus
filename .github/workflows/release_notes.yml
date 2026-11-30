@@ -1,0 +1,46 @@
+name: Release notes
+
+# Rewrites the notes of releases that are already published from the current
+# CHANGELOG.md, for when a section changes after the release (e.g. spoilers
+# moved into a collapsed block). Only the part that came from CHANGELOG.md is
+# replaced: what release.yml appended after it ("## How to apply", the build
+# commit, GitHub's list of merged PRs) is kept as it is.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: 'Release tags, separated by spaces (e.g. "v2.0.6.PLUS.13 v2.0.6.PLUS.7")'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rewrite the notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAGS: ${{ inputs.tags }}
+        run: |
+          for tag in $TAGS; do
+            [[ $tag =~ ^v[0-9A-Za-z._-]+$ ]] || { echo "invalid tag: $tag"; exit 1; }
+            python3 tools/changelog_section.py "$tag" CHANGELOG.md > section.md
+            gh release view "$tag" --json body --jq .body > body.md
+            python3 - <<'PY'
+          body = open('body.md').read()
+          section = open('section.md').read().rstrip('\n')
+          marker = '\n## How to apply'
+          i = body.find(marker)
+          if i < 0:
+              raise SystemExit('no "## How to apply" in the notes: not written by release.yml, left alone')
+          open('notes.md', 'w').write(section + '\n' + body[i:])
+          PY
+            gh release edit "$tag" --notes-file notes.md
+            echo "$tag: notes rewritten"
+          done

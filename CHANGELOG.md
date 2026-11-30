@@ -9,6 +9,20 @@ feature; [`README.md`](README.md) is the short tour for players.
 ## 2.0.6.PLUS.13
 
 ### Added
+- **Thirteen new side quests**, written for this fork: Throw Master, Ninja
+  School, Eevee in the Sun, Hyper Training, Oak's Starters, The Johto Pokédex,
+  Type Collector, Kurt's Balls, Unown Report, Egg Survey, Safari Challenge,
+  DexNav Census and The strongest of all. Each one goes into the quest book
+  once you find it; who gives it, where and what it pays are in the spoilers
+  below.
+- **Quest marks**: the "!" bubble Trainers show when they spot you, in red,
+  stays over every character who has one of the side quests above to offer,
+  until you accept it; a blue one while a prize waits to be collected from
+  them.
+- **Bottle Cap seller**, for Hyper Training, late in the game.
+
+<details><summary><b>Spoilers:</b> the thirteen side quests, the prizes and the Bottle Cap seller</summary>
+
 - **Side quest "Throw Master"**: a Camper on Route 36, just outside Violet
   City, sets three tests of Ball throwing, counted from the moment you
   accept: catch 10 Pokémon before they notice you, 5 with a Ball thrown from
@@ -100,14 +114,13 @@ feature; [`README.md`](README.md) is the short tour for players.
   Life Orb, Choice Specs, Choice Scarf, Focus Sash, Expert Belt, Light Clay,
   Black Sludge and Loaded Dice; a **Bottle Cap** every fifth prize and a
   **Gold Bottle Cap** with the last. The quest book lists the 38 routes.
-- **Quest marks**: the "!" bubble Trainers show when they spot you, in red,
-  stays over every character who has one of the side quests above to offer,
-  until you accept it; a blue one while a prize waits to be collected from
-  them. Eevee in the Sun and Hyper Training turn
-  blue when an Umbreon or a Lv. 100 Pokémon is in your party.
 - **Bottle Cap seller**: a Hiker in Victory Road, just before the way out to
   the Indigo Plateau, sells Bottle Caps (₽20,000) and Gold Bottle Caps
   (₽60,000) to pay for his trip to Galar.
+- **Blue marks early**: Eevee in the Sun and Hyper Training turn blue when an Umbreon or a Lv. 100 Pokémon is in your party.
+
+</details>
+
 - **Critical captures with the Catching Charm**: with the charm in the bag a
   Ball can now land a critical capture, in battle and when thrown on the
   map: a single shake decides the catch. The more Pokémon species you have
@@ -478,13 +491,20 @@ feature; [`README.md`](README.md) is the short tour for players.
     and do not evolve, winning pays no prize money, and losing costs no
     money and does not send you to a Pokémon Center: your own team is back
     either way, and you can try again. The battle texts call you RED.
-  - **Prizes**: each Leader's ace (Onix, Starmie, Raichu, Vileplume,
-    Weezing, Alakazam, Arcanine, Rhydon) at Lv70 with its level-up moves,
-    all IVs 31, a random nature, the Leader as its Original Trainer and a
-    Poké Ball. It always goes to your party: with a full party the guide
-    keeps it until you come back with room. Shininess is rolled when you
-    collect it, at the normal odds: save in front of the guide and you can
-    reset for a shiny.
+  - **Prizes**: one for each challenge won, in the spoilers below.
+
+<details><summary><b>Spoilers:</b> Red's Path prizes</summary>
+
+- **Red's Path prizes**: each Leader's ace (Onix, Starmie, Raichu, Vileplume,
+  Weezing, Alakazam, Arcanine, Rhydon) at Lv70 with its level-up moves,
+  all IVs 31, a random nature, the Leader as its Original Trainer and a
+  Poké Ball. It always goes to your party: with a full party the guide
+  keeps it until you come back with room. Shininess is rolled when you
+  collect it, at the normal odds: save in front of the guide and you can
+  reset for a shiny.
+
+</details>
+
 
 ## 2.0.6.PLUS.6
 
@@ -506,6 +526,11 @@ feature; [`README.md`](README.md) is the short tour for players.
   the same Trainer again still works, it just scores nothing (a rematch with a
   new team counts as a new Trainer). In a battle against two Trainers the
   clone counts for the one it belonged to.
+- **Rewards every 10 clones, up to 100**, handed out by a character you meet
+  along Team Rocket's story; details in the spoilers below.
+
+<details><summary><b>Spoilers:</b> the TcloneR rewards and the scientist</summary>
+
 - **Rewards every 10 clones, up to 100**: 20 Quick Balls, 10 Nuggets, 20 Ultra
   Balls, 15 Max Repels, 10 Rare Candies, 10 Big Nuggets, then a shiny
   Totodile, Chikorita and Cyndaquil at Lv5 and, at 100, a shiny Weezing,
@@ -521,6 +546,8 @@ feature; [`README.md`](README.md) is the short tour for players.
   gone. Whichever meeting comes first gives you the TcloneR, and his lines
   adjust so nothing is said twice or answers something never said, so a save
   already past Azalea is not stuck.
+
+</details>
 
 ### Fixed
 - **Overworld Pokémon in towns no longer vanish at every step.** In towns
