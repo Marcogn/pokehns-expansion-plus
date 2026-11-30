@@ -32,15 +32,21 @@ jobs:
             [[ $tag =~ ^v[0-9A-Za-z._-]+$ ]] || { echo "invalid tag: $tag"; exit 1; }
             python3 tools/changelog_section.py "$tag" CHANGELOG.md > section.md
             gh release view "$tag" --json body --jq .body > body.md
-            python3 - <<'PY'
+            status=0
+            python3 - <<'PY' || status=$?
           body = open('body.md').read()
           section = open('section.md').read().rstrip('\n')
           marker = '\n## How to apply'
           i = body.find(marker)
           if i < 0:
-              raise SystemExit('no "## How to apply" in the notes: not written by release.yml, left alone')
+              raise SystemExit(3)  # not written by release.yml: skip it
           open('notes.md', 'w').write(section + '\n' + body[i:])
           PY
+            if [[ $status == 3 ]]; then
+              echo "$tag: no \"## How to apply\" in the notes (not written by release.yml), left alone"
+              continue
+            fi
+            [[ $status == 0 ]] || exit $status
             gh release edit "$tag" --notes-file notes.md
             echo "$tag: notes rewritten"
           done
