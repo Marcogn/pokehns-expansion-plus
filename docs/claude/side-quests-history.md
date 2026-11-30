@@ -519,3 +519,41 @@ in `.claude/rules/quest_book.md`. Non serve per implementare.
 - Cara vaga e col passo lento (B tenuto) il giocatore la insegue senza
   agganciarla: per i testi basta lo script di debug.
 - ROM 95,25%.
+
+## 10-11 Fasi 10 e 11, diario delle prove (30/11)
+
+- Container nuovo: toolchain ARM ed emulatore da `apt-get update` (la prima
+  `make` falliva con "Errors occurred while generating map-related sources":
+  era `arm-none-eabi-cpp` mancante, non le mappe).
+- `.sav` dell'utente (nuovo upload "plus.11"): Percorso 43, 6 medaglie,
+  Pokédex 120, tema scuro, PLAYER IVs ≠ 0 (J bloccata), niente medaglia di
+  Fucsiapoli (M bloccata). Quest book: 2/17 missioni.
+- ROM di prova (ripristinata prima del commit): `Script_7` = giro di `warp`
+  davanti ai 14 NPC (var 0x40C6 come contatore), `Script_8` = stati (uova 1,
+  ninja 5, tutte le missioni accettate, medaglia di Fucsiapoli,
+  `DebugTest_ClearMaxIVs` in `debug.c`), poi l'ultimo premio di K (flag
+  0x4A9-0x4CE tranne il Percorso 30, **indice 2**: il primo tentativo con
+  l'indice 20 lasciava il Percorso 1, non completo, e Cody restava senza
+  segno); Cody con `MOVEMENT_TYPE_FACE_DOWN`.
+- **Il primo aggancio "fine script" non vedeva uno script di un frame**:
+  `ScriptContext_IsEnabled` è vero solo fra due frame; lo Script 8 (solo
+  `setvar`) finiva dentro lo stesso `ScriptContext_RunScript`. Ora
+  `SideQuestMarks_SetDirty` è chiamato lì.
+- Altezza del segno misurata: con −22 dal centro dell'NPC 11 px fra "!" e
+  testa, con −16 circa 5.
+- Giro con il `.sav` dell'utente: rosso su scienziato delle Rovine, nipote
+  della pensione, aiutante G, Kurt, Camper, Al, Cara, Cody; blu su Elm (F);
+  niente su Oak, Villa, cintura nera, custode (bloccate). H accettata → rosso
+  sparito a fine dialogo; I con un uovo → blu → ritiro → sparito, poi "Let
+  me see..." / "9 more to go!". Con tutte accettate: blu su Elm, aiutante,
+  nipote, studentessa, Al, Cara, Cody = le voci "Reward" del libro; niente
+  dove il libro dice "Active".
+- Dopo il Pokédex (schermo intero) il segno torna; di notte (faketime 23:30)
+  è tinto come gli NPC.
+- Quest book con tutte accettate: 14/17 (le 13 più Johto Badges) nel tema
+  scuro e nel chiaro (DARK UI → LIGHT dalle opzioni), testi dentro i riquadri.
+- K, ultimo premio: "Here's the prize for Route 30" → Muscle Band → Gold
+  Bottle Cap → congratulazioni finali; segno blu sparito.
+- Automazione: dopo il Continue il menu della striscia riparte dalla prima
+  icona (Pokédex), non dall'ultima usata; nella schermata del titolo un `x`
+  troppo presto apre le opzioni.
