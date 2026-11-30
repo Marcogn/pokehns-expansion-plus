@@ -403,9 +403,11 @@ assegnata a Haiku).
   dallo stesso `*_GetState` dello script. Rosso = da accettare, blu = premio.
   C è blu con un Umbreon in squadra, J con un Lv 100 (è il premio pronto); F
   non ha nulla da accettare, Elm è solo blu.
-- **Scelta di sessione, da confermare con l'utente**: sprite nuovo
-  (`graphics/field_effects/pics/quest_mark.png`, 16x16, due frame, una
-  palette), fisso, non quello animato dei trainer; ~5 px sopra la testa.
+- **Grafica (utente, 30/11)**: il fumetto "!" degli allenatori, fisso,
+  **riempito di rosso o blu con il "!" bianco** (scelto fra due prove; la
+  prima versione della sessione era un "!" senza fumetto, scartata).
+  `quest_mark.png` ha la forma di `emotion_exclamation.png` e nero e bianco
+  di `may.pal` 15 e 14; ~5 px sopra la testa.
 - Stato riletto solo quando può cambiare (mappa nuova, ritorno da lotta o
   menu, fine di uno script, cattura, schiusa). VRAM: 4 tile per NPC.
 - `localId` nominati in sei `map.json`.

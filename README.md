@@ -114,8 +114,8 @@ shows it too: quote it when you report a bug.
 
 ### Side quests
 
-A red **!** over a character means a side quest to take on; a blue one, a
-prize waiting for you.
+A red **!** bubble over a character means a side quest to take on; a blue
+one, a prize waiting for you.
 
 - **The TcloneR**, an original story of this fork. One of Prof. Elm's former
   assistants went over to Team Rocket and built a device that clones a

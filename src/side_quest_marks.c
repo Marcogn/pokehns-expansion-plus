@@ -40,7 +40,9 @@ struct QuestMarkNpc
 #define TAG_QUEST_MARK   0x5E51
 #define MARK_Y_OFFSET    (-16) // from the object's centre: just above a 32 px tall NPC's head
 
-// Frame 0 red, frame 1 blue: one palette for both (graphics/field_effects/pics/quest_mark.png).
+// The trainers' "!" bubble (emotion_exclamation.png, same shape, its black and
+// white from may.pal 15 and 14), filled red (frame 0) or blue (frame 1) with
+// a white "!": owner's choice, 30/11. One palette for both frames.
 static const u8 sQuestMarkGfx[] = INCBIN_U8("graphics/field_effects/pics/quest_mark.4bpp");
 static const u16 sQuestMarkPal[] = INCBIN_U16("graphics/field_effects/pics/quest_mark.gbapal");
 

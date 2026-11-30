@@ -108,7 +108,7 @@ Missioni secondarie: `docs/plans/side-quests.md`.
   prima del passo della chiamata. Caps in `VAR_0x8008`, premio segnato prima.
 - Vermilion nei testi solo con `FLAG_VISITED_VERMILION_CITY` (chiamata,
   Pokégear via `STR_VAR_3`, passo `REWARD_KANTO`).
-- **Try Battle del debug** accende 0x4FF (opponentB 0xFFFF).
+- Try Battle del debug accende 0x4FF.
 
 ### Punti esclamativi (fase 11, `src/side_quest_marks.c`)
 
@@ -119,8 +119,8 @@ Missioni secondarie: `docs/plans/side-quests.md`.
   frame, **segnato dopo la lettura**), fine di uno script (in
   `ScriptContext_RunScript`: uno script di un frame `ScriptContext_IsEnabled`
   non lo vede), cattura, schiusa. Mai a ogni frame: G e L costano.
-- Palette `0x5E51` caricata come quelle degli NPC (tinta di notte); senza
-  sprite o palette niente segno, mai un assert.
+- Fumetto dei trainer, rosso/blu (utente). Palette `0x5E51` come quelle
+  degli NPC (tinta di notte); senza sprite o palette niente segno, no assert.
 
 `src/quest_book.c` (port di `complex_quests`, PSF) legge lo stato da
 `quest_log.c`. Ricetta: skill `add-quest`.

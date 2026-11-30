@@ -100,9 +100,10 @@ feature; [`README.md`](README.md) is the short tour for players.
   Life Orb, Choice Specs, Choice Scarf, Focus Sash, Expert Belt, Light Clay,
   Black Sludge and Loaded Dice; a **Bottle Cap** every fifth prize and a
   **Gold Bottle Cap** with the last. The quest book lists the 38 routes.
-- **Quest marks**: a red **!** stays over every character who has one of the
-  side quests above to offer, until you accept it; a blue one while a prize
-  waits to be collected from them. Eevee in the Sun and Hyper Training turn
+- **Quest marks**: the "!" bubble Trainers show when they spot you, in red,
+  stays over every character who has one of the side quests above to offer,
+  until you accept it; a blue one while a prize waits to be collected from
+  them. Eevee in the Sun and Hyper Training turn
   blue when an Umbreon or a Lv. 100 Pokémon is in your party.
 - **Bottle Cap seller**: a Hiker in Victory Road, just before the way out to
   the Indigo Plateau, sells Bottle Caps (₽20,000) and Gold Bottle Caps
