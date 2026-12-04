@@ -35,7 +35,9 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **Summary: Start just opens the move relearner.** The tag on the moves page
   is "START RELEARN" again: L/R no longer pick the category there, the
   relearner opens on the first one with moves and changes it itself. The tag
-  no longer shows while choosing a move to forget, where Start did nothing.
+  no longer shows while choosing a move to forget, where Start did nothing,
+  and it is readable the first time the summary opens with the dark theme
+  (it used to borrow the colours of the previous screen).
 
 <details><summary><b>Spoilers:</b> the thirteen side quests, the prizes and the Bottle Cap seller</summary>
 

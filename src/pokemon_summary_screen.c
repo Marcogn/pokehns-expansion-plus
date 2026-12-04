@@ -598,7 +598,11 @@ static const struct WindowTemplate sSummaryTemplate[] =
         .tilemapTop = 2,
         .width = 11,
         .height = 2,
-        .paletteNum = 15,
+        // was 15, which the summary never loads: the tag took whatever the
+        // previous screen left there (the dark message box from the menu, the
+        // standard menu palette from the relearner). 7 is the other prompts';
+        // ShowRelearnPrompt prints with its theme-proof white/grey pair.
+        .paletteNum = 7,
         .baseBlock = 800,
     },
     [PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER] = {
@@ -5241,7 +5245,9 @@ static void ShowRelearnPrompt(void)
 
     FillWindowPixelBuffer(PSS_LABEL_WINDOW_PROMPT_RELEARN, PIXEL_FILL(0));
     PutWindowTilemap(PSS_LABEL_WINDOW_PROMPT_RELEARN);
-    PrintTextOnWindowWithFont(PSS_LABEL_WINDOW_PROMPT_RELEARN, relearnText, relearnTextXPos, 4, 0, 0, FONT_SMALL);
+    // Colour 1 = palette 7 entries 3/4, white on dark grey, which the dark
+    // theme leaves alone: the tag sits on the purple bar in both themes.
+    PrintTextOnWindowWithFont(PSS_LABEL_WINDOW_PROMPT_RELEARN, relearnText, relearnTextXPos, 4, 0, 1, FONT_SMALL);
 }
 
 static inline bool32 ShouldShowRename(void)
