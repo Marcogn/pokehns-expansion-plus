@@ -137,9 +137,11 @@ static const struct WindowTemplate sMoveRelearnerWindowTemplates[] =
         .paletteNum = 15,
         .baseBlock = 0x18A
     },
+    // Hasep: tilemapLeft 7 (was 4), flush with the move list above, to free the
+    // bottom-left corner for RELEARNERWIN_LEGEND. Same width, so no message wraps differently.
     [RELEARNERWIN_MSG] = {
         .bg = 1,
-        .tilemapLeft = 4,
+        .tilemapLeft = 7,
         .tilemapTop = 15,
         .width = 22,
         .height = 4,
@@ -155,6 +157,17 @@ static const struct WindowTemplate sMoveRelearnerWindowTemplates[] =
         .height = 4,
         .paletteNum = 15,
         .baseBlock = 0x25A
+    },
+    // Framed like the boxes above; its frame (columns 0-5) touches the message box frame
+    // the way the description and list boxes touch. Tiles after the yes/no menu (0x26E).
+    [RELEARNERWIN_LEGEND] = {
+        .bg = 1,
+        .tilemapLeft = 1,
+        .tilemapTop = 15,
+        .width = 4,
+        .height = 4,
+        .paletteNum = 15,
+        .baseBlock = 0x26E
     },
     DUMMY_WIN_TEMPLATE
 };
@@ -728,8 +741,11 @@ void InitMoveRelearnerWindows(bool8 useContestWindow)
     }
     PutWindowTilemap(RELEARNERWIN_MOVE_LIST);
     PutWindowTilemap(RELEARNERWIN_MSG);
+    PutWindowTilemap(RELEARNERWIN_LEGEND);
     DrawStdFrameWithCustomTileAndPalette(RELEARNERWIN_MOVE_LIST, FALSE, 1, 0xE);
     DrawStdFrameWithCustomTileAndPalette(RELEARNERWIN_MSG, FALSE, 1, 0xE);
+    DrawStdFrameWithCustomTileAndPalette(RELEARNERWIN_LEGEND, FALSE, 1, 0xE);
+    MoveRelearnerPrintLegend(useContestWindow);
     MoveRelearnerDummy();
     ScheduleBgCopyTilemapToVram(1);
 }
@@ -737,6 +753,24 @@ void InitMoveRelearnerWindows(bool8 useContestWindow)
 static void MoveRelearnerDummy(void)
 {
 
+}
+
+static const u8 sText_RelearnerLegendSelect[] = _("{SELECT_BUTTON}");
+static const u8 sText_RelearnerLegendContest[] = _("Contest");
+static const u8 sText_RelearnerLegendBattle[] = _("Battle");
+
+// What SELECT switches to: the other description page.
+void MoveRelearnerPrintLegend(bool8 contestShown)
+{
+    const u8 *str = contestShown ? sText_RelearnerLegendBattle : sText_RelearnerLegendContest;
+    s32 x;
+
+    FillWindowPixelBuffer(RELEARNERWIN_LEGEND, PIXEL_FILL(1));
+    x = GetStringCenterAlignXOffset(FONT_NORMAL, sText_RelearnerLegendSelect, 32);
+    AddTextPrinterParameterized(RELEARNERWIN_LEGEND, FONT_NORMAL, sText_RelearnerLegendSelect, x, 1, TEXT_SKIP_DRAW, NULL);
+    x = GetStringCenterAlignXOffset(FONT_NARROWER, str, 32);
+    AddTextPrinterParameterized(RELEARNERWIN_LEGEND, FONT_NARROWER, str, x, 16, TEXT_SKIP_DRAW, NULL);
+    CopyWindowToVram(RELEARNERWIN_LEGEND, COPYWIN_GFX);
 }
 
 u8 LoadMoveRelearnerMovesList(const struct ListMenuItem *items, u16 numChoices)

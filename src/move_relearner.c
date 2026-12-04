@@ -38,7 +38,8 @@
 // build error.
 STATIC_ASSERT(NUM_ALL_MACHINES <= MAX_RELEARNER_MOVES, RelearnerTooSmallForTMs);
 STATIC_ASSERT(ARRAY_COUNT(gTutorMoves) - 1 <= MAX_RELEARNER_MOVES, RelearnerTooSmallForTutors);
-STATIC_ASSERT(MAX_LEVEL_UP_MOVES <= MAX_RELEARNER_MOVES, RelearnerTooSmallForLevelUp);
+// With P_PRE_EVO_MOVES the level-up page joins up to three stages (current, middle, base).
+STATIC_ASSERT(MAX_LEVEL_UP_MOVES * (P_PRE_EVO_MOVES ? 3 : 1) <= MAX_RELEARNER_MOVES, RelearnerTooSmallForLevelUp);
 
 /*
  * Move relearner state machine
@@ -66,12 +67,14 @@ STATIC_ASSERT(MAX_LEVEL_UP_MOVES <= MAX_RELEARNER_MOVES, RelearnerTooSmallForLev
  *   - If the player selected a move (pressed A), go to MENU_STATE_PRINT_TEACH_MOVE_PROMPT.
  *   - If the player cancelled (pressed B), go to MENU_STATE_PRINT_GIVE_UP_PROMPT.
  *   - If the player pressed left or right (or L/R), switch to the next move category
- *     (TryCycleRelearnerPage) and rebuild the list. Hasep: the contest page is no longer
- *     reachable from here, the CONTEST_MODE states below are dead code kept for syncs.
+ *     (TryCycleRelearnerPage) and rebuild the list; not when a script opened the screen.
+ *     Hasep: left/right no longer open the contest page, SELECT toggles it
+ *     (ToggleRelearnerContestView).
  *
  * DoMoveRelearnerMain: MENU_STATE_SETUP_CONTEST_MODE
  * DoMoveRelearnerMain: MENU_STATE_IDLE_CONTEST_MODE
- *   - Unreachable: nothing sets showContestInfo any more.
+ *   - Reached with SELECT (ToggleRelearnerContestView): same as battle mode, with the
+ *     contest description and hearts. SELECT again goes back to battle mode.
  *
  * DoMoveRelearnerMain: MENU_STATE_PRINT_TEACH_MOVE_PROMPT
  * DoMoveRelearnerMain: MENU_STATE_TEACH_MOVE_CONFIRM
@@ -381,6 +384,7 @@ static bool32 TryCycleRelearnerPage(s8 direction);
 static bool32 CanCycleRelearnerPage(s8 direction);
 static bool32 TryGetNextRelearnerPage(s8 direction, enum MoveRelearnerStates *nextState);
 static void RebuildMoveRelearnerMoveList(void);
+static void ToggleRelearnerContestView(void);
 static void RestorePrimaryRelearnerPage(void);
 static void ShowTeachMoveText(u8);
 static s32 GetCurrentSelectedMove(void);
@@ -487,6 +491,9 @@ static void CB2_InitLearnMoveReturnFromSelectMove(void)
 
     InitMoveRelearnerBackgroundLayers();
     InitMoveRelearnerWindows(sMoveRelearnerMenuState.showContestInfo);
+    // MENU_STATE_TRY_OVERWRITE_MOVE reuses gStringVar3 for a move name: put the category
+    // back, or "Teach which ... ?" shows that name after backing out of the summary.
+    BufferCurrentRelearnerMoveType();
     CreateLearnableMovesList();
 
     LoadSpriteSheet(&sMoveRelearnerSpriteSheet);
@@ -759,6 +766,9 @@ static void DoMoveRelearnerMain(void)
         {
             RestorePrimaryRelearnerPage();
             FreeMoveRelearnerResources();
+            // Left as PARTY_MENU, the next NPC opened with a PC mon would inherit it:
+            // category cycling and a return to the party menu instead of the script.
+            gRelearnMode = RELEARN_MODE_NONE;
             SetMainCallback2(CB2_ReturnToPartyMenuFromSummaryScreen);
         }
         break;
@@ -920,6 +930,12 @@ static void HandleInput(void)
     switch (itemId)
     {
     case LIST_NOTHING_CHOSEN:
+        if (JOY_NEW(SELECT_BUTTON))
+        {
+            PlaySE(SE_SELECT);
+            ToggleRelearnerContestView();
+            break;
+        }
         {
             s8 direction = GetRelearnerPageCycleDirection();
 
@@ -1000,13 +1016,14 @@ static void BufferCurrentRelearnerMoveType(void)
     }
 }
 
+// L/R read raw, like the summary tag that picks the same category (pokemon_summary_screen.c).
+// Soulgold uses GetLRKeysPressed, which answers only in the L/R button mode, so with the
+// default mode L/R did nothing here. In L=A mode the list takes L as A before we get here.
 static s8 GetRelearnerPageCycleDirection(void)
 {
-    u8 lrInput = GetLRKeysPressed();
-
-    if (JOY_NEW(DPAD_LEFT) || lrInput == MENU_L_PRESSED)
+    if (JOY_NEW(DPAD_LEFT | L_BUTTON))
         return -1;
-    if (JOY_NEW(DPAD_RIGHT) || lrInput == MENU_R_PRESSED)
+    if (JOY_NEW(DPAD_RIGHT | R_BUTTON))
         return 1;
 
     return 0;
@@ -1033,15 +1050,25 @@ static bool32 CanCycleRelearnerPage(s8 direction)
 }
 
 // Next category in the cycle (primary first, then sExtraRelearnerPages) that has moves;
-// closed or empty ones are skipped. Only CanBoxMonRelearnMoves decides, not gRelearnMode,
-// so the Blackthorn NPC also reaches the TM page and the paid ones.
+// closed or empty ones are skipped. CanBoxMonRelearnMoves decides (paid flags included),
+// except that a script (NPC) keeps its own category.
 static bool32 TryGetNextRelearnerPage(s8 direction, enum MoveRelearnerStates *nextState)
 {
     enum MoveRelearnerStates pages[ARRAY_COUNT(sExtraRelearnerPages) + 1];
-    struct BoxPokemon *boxMon = GetSelectedBoxMonFromPcOrParty();
+    struct BoxPokemon *boxMon;
     u32 count = 0;
     u32 currentIndex = 0;
     u32 i;
+
+    // An NPC teaches only the category its script chose: the Heart Scale relearners
+    // (Blackthorn, Fallarbor) set LEVEL and take the scale for whatever move is taught,
+    // so cycling there would sell TM or paid egg/tutor moves for a Heart Scale.
+    // A script leaves RELEARN_MODE_SCRIPT when the mon comes from the party
+    // (ChooseMonForMoveRelearner) and RELEARN_MODE_NONE when it comes from the PC.
+    if (gRelearnMode == RELEARN_MODE_SCRIPT || gRelearnMode == RELEARN_MODE_NONE)
+        return FALSE;
+
+    boxMon = GetSelectedBoxMonFromPcOrParty();
 
     pages[count++] = sMoveRelearnerMenuState.primaryState;
 
@@ -1080,6 +1107,31 @@ static bool32 TryGetNextRelearnerPage(s8 direction, enum MoveRelearnerStates *ne
     return FALSE;
 }
 
+// SELECT swaps the description box between battle data and contest data (the old
+// left/right page, now that left/right change category). The view survives a category
+// change and a trip to the summary; the screen always opens on battle data.
+static void ToggleRelearnerContestView(void)
+{
+    s32 move = GetCurrentSelectedMove();
+
+    sMoveRelearnerMenuState.showContestInfo = !sMoveRelearnerMenuState.showContestInfo;
+    if (sMoveRelearnerMenuState.showContestInfo)
+    {
+        PutWindowTilemap(RELEARNERWIN_DESC_CONTEST);
+        sMoveRelearnerStruct->state = MENU_STATE_SETUP_CONTEST_MODE;
+    }
+    else
+    {
+        PutWindowTilemap(RELEARNERWIN_DESC_BATTLE);
+        sMoveRelearnerStruct->state = MENU_STATE_SETUP_BATTLE_MODE;
+    }
+    ScheduleBgCopyTilemapToVram(1);
+    MoveRelearnerPrintLegend(sMoveRelearnerMenuState.showContestInfo);
+    MoveRelearnerShowHideHearts(move);
+    if (B_SHOW_CATEGORY_ICON == TRUE)
+        MoveRelearnerShowHideCategoryIcon(move);
+}
+
 static void RebuildMoveRelearnerMoveList(void)
 {
     RemoveScrollArrows();
@@ -1087,13 +1139,13 @@ static void RebuildMoveRelearnerMoveList(void)
     FillWindowPixelBuffer(RELEARNERWIN_MOVE_LIST, PIXEL_FILL(1));
     sMoveRelearnerMenuState.listOffset = 0;
     sMoveRelearnerMenuState.listRow = 0;
-    sMoveRelearnerMenuState.showContestInfo = FALSE;
 
     CreateLearnableMovesList();
+    // Runs the cursor callback, which redraws both description boxes and the hearts.
     sMoveRelearnerStruct->moveListMenuTask = ListMenuInit(&gMultiuseListMenuTemplate, 0, 0);
 
-    PutWindowTilemap(RELEARNERWIN_DESC_BATTLE);
-    HideHeartSpritesAndShowTeachMoveText(FALSE);
+    PutWindowTilemap(sMoveRelearnerMenuState.showContestInfo ? RELEARNERWIN_DESC_CONTEST : RELEARNERWIN_DESC_BATTLE);
+    ShowTeachMoveText(FALSE);
     AddScrollArrows();
     ScheduleBgCopyTilemapToVram(1);
     CopyWindowToVram(RELEARNERWIN_MOVE_LIST, COPYWIN_FULL);
@@ -1138,7 +1190,7 @@ static void AddScrollArrows(void)
 {
     // Side arrows only when there is another category to go to.
     if (sMoveRelearnerStruct->moveDisplayArrowTask == TASK_NONE
-     && (CanCycleRelearnerPage(1) || CanCycleRelearnerPage(-1)))
+     && CanCycleRelearnerPage(1)) // the cycle wraps: if one way works, both do
     {
         sMoveRelearnerStruct->moveDisplayArrowTask = AddScrollIndicatorArrowPair(&sDisplayModeArrowsTemplate, &sMoveRelearnerStruct->scrollOffset);
     }
@@ -1338,6 +1390,20 @@ static u32 GetRelearnerLevelUpMoves(struct BoxPokemon *mon, u16 *moves)
     return numMoves;
 }
 
+// Egg moves of one stage of the line. With classic (Gen 3) moves GetSpeciesEggMoves falls
+// back to the modern list when a species has no Gen 3 entry; for a middle stage that would
+// add modern moves to a Gen 3 list (Galarian Mr. Mime on top of Mime Jr.), so only the
+// base form, whose fallback the old base-only lookup already had, keeps it.
+static const u16 *GetRelearnerStageEggMoves(u32 species)
+{
+    if (gSaveBlock3Ptr->challengeSettings.tx_Mode_Modern_Moves == 0
+     && gEggMoves_Gen3[SanitizeSpeciesId(species)] == NULL
+     && GetSpeciesPreEvolution(species) != SPECIES_NONE)
+        return sNoneEggMoveLearnset;
+
+    return GetSpeciesEggMoves(species);
+}
+
 static u32 GetRelearnerEggMoves(struct BoxPokemon *mon, u16 *moves)
 {
     if (!FlagGet(P_FLAG_EGG_MOVES))
@@ -1355,7 +1421,7 @@ static u32 GetRelearnerEggMoves(struct BoxPokemon *mon, u16 *moves)
     // egg_moves.h), which looking only at the base form used to hide.
     do
     {
-        const u16 *eggMoves = GetSpeciesEggMoves(species);
+        const u16 *eggMoves = GetRelearnerStageEggMoves(species);
 
         if (eggMoves != sNoneEggMoveLearnset)
         {
@@ -1515,7 +1581,7 @@ static bool32 HasRelearnerEggMoves(struct BoxPokemon *boxMon)
     // Same stages as GetRelearnerEggMoves, or the summary tag would disagree with the list.
     do
     {
-        const u16 *eggMoves = GetSpeciesEggMoves(species);
+        const u16 *eggMoves = GetRelearnerStageEggMoves(species);
 
         if (eggMoves != sNoneEggMoveLearnset)
         {

@@ -20,13 +20,16 @@ feature; [`README.md`](README.md) is the short tour for players.
   until you accept it; a blue one while a prize waits to be collected from
   them.
 - **Bottle Cap seller**, for Hyper Training, late in the game.
-- **Move relearner: change category inside the screen.** Left/right (and
-  L/R with the L/R button mode) now cycle through Level up, Tutor, Egg and TM
-  moves without going back to the summary screen; categories with nothing to
-  teach, or not paid for yet, are skipped. The side arrows only show when
-  there is another category to go to, and the contest page with the hearts
-  is gone from left/right. Backing out or teaching a move returns the
-  summary tag to the category you started from.
+- **Move relearner: change category inside the screen.** Left/right and L/R
+  now cycle through Level up, Tutor, Egg and TM moves without going back to
+  the summary screen; categories with nothing to teach, or not paid for yet,
+  are skipped. The side arrows only show when there is another category to go
+  to. Backing out or teaching a move returns the summary tag to the category
+  you started from. A move relearner you talk to (the Heart Scale one in
+  Blackthorn) still teaches only what you asked for.
+- **Move relearner: SELECT shows the contest data** (category, appeal and jam
+  hearts) and back; a box in the bottom-left corner says what SELECT switches
+  to. The message box moved right to make room for it.
 
 <details><summary><b>Spoilers:</b> the thirteen side quests, the prizes and the Bottle Cap seller</summary>
 

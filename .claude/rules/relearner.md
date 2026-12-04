@@ -11,17 +11,30 @@ paths:
 Port della schermata di Soulgold (categorie nella schermata, liste limitate,
 bug delle liste oltre 60 MT): `docs/plans/move-relearner-sg.md`.
 
-- **Categorie nella schermata (fase 2, 30/11)**: ←/→ e L/R (solo con tasti in
-  modalità L/R: `GetLRKeysPressed`) cambiano categoria dentro `move_relearner.c`
-  (`TryCycleRelearnerPage`, `RebuildMoveRelearnerMoveList`). La categoria di
-  apertura è `primaryState` e **va rimessa all'uscita** (`RestorePrimaryRelearnerPage`
-  in `RETURN_TO_FIELD` e `RETURN_TO_PARTY_MENU`): `gMoveRelearnerState` è
-  letto dal tag del riassunto e da `party_menu.c`. Il ciclo non guarda
-  `gRelearnMode`, solo `CanBoxMonRelearnMoves` (flag pagati inclusi). Frecce
-  laterali solo se c'è un'altra categoria. **Differenza voluta da SG**:
-  `sExtraRelearnerPages` ha anche LEVEL (in SG manca: da UOVO o MT, scelti
-  dallo script o con START su un Pokémon senza LEVEL, le mosse di livello
-  erano irraggiungibili). Gli stati `CONTEST_MODE` sono rimasti ma morti.
+- **Categorie nella schermata (fasi 2-3)**: ←/→ e L/R (letti grezzi come nel
+  riassunto, non con `GetLRKeysPressed` che risponde solo in modalità tasti
+  L/R) cambiano categoria (`TryCycleRelearnerPage`, `RebuildMoveRelearnerMoveList`).
+  La categoria di apertura è `primaryState` e **va rimessa all'uscita**
+  (`RestorePrimaryRelearnerPage`): `gMoveRelearnerState` è letto dal tag del
+  riassunto e da `party_menu.c`. Decide `CanBoxMonRelearnMoves` (flag pagati
+  inclusi), **tranne se apre uno script**: `gRelearnMode` `SCRIPT` (Pokémon
+  dalla squadra, `ChooseMonForMoveRelearner`) **o `NONE`** (dal PC di
+  `chooseboxmon`, che non lo tocca): niente ciclo, perché i NPC a Scaglia
+  Cuore (Blackthorn, Fallarbor) fissano LEVEL e tolgono la scaglia per
+  qualunque mossa. Per questo l'uscita verso il menu squadra rimette `NONE`:
+  restava `PARTY_MENU` e il NPC successivo lo ereditava. Frecce laterali solo
+  se c'è un'altra categoria (il ciclo gira in tondo: basta una direzione).
+  **Differenza voluta da SG**: `sExtraRelearnerPages` ha anche LEVEL.
+- **Scheda gare su SELECT (fase 3, 04/12)**: `ToggleRelearnerContestView`
+  rianima gli stati `CONTEST_MODE` di expansion; la vista resta cambiando
+  categoria e tornando dal riassunto, si apre sempre in lotta.
+  `RELEARNERWIN_LEGEND` (`menu_specialized.c`, colonne 0-5, tile 0x26E dopo il
+  sì/no) dice dove porta SELECT; per farle posto `RELEARNERWIN_MSG` è a
+  `tilemapLeft` 7 (era 4), **stessa larghezza**: i messaggi lunghi
+  ("X is trying to learn") stavano già al limite dei 176 px. In alto non c'è
+  spazio: le due finestre partono dalla riga 0.
+- `STR_VAR_3` (categoria) va riscritto in `CB2_InitLearnMoveReturnFromSelectMove`:
+  `MENU_STATE_TRY_OVERWRITE_MOVE` lo usa per il nome della mossa dimenticata.
 
 - **Liste limitate (fase 1, 30/11)**: `MAX_RELEARNER_MOVES` è **100** (le MT
   del ramo `IS_HNS` di `tms_hms.h`; tutor 60, livello 40), con tre `STATIC_ASSERT`
@@ -30,7 +43,10 @@ bug delle liste oltre 60 MT): `docs/plans/move-relearner-sg.md`.
   MOVE" (schermata blu) in `CreateLearnableMovesList`. Le mosse uovo sono
   l'unione degli stadi dalla forma attuale alla base (`GetRelearnerEggMoves`) e
   `HasRelearnerEggMoves` fa lo stesso giro: devono restare **allineate**, o il
-  tag del riassunto mente. Il valore di SG (160) non si copia (CLAUDE.md §2).
+  tag del riassunto mente. Con le mosse classiche (Gen 3) uno stadio
+  intermedio senza voce in `gEggMoves_Gen3` non dà niente
+  (`GetRelearnerStageEggMoves`): `GetSpeciesEggMoves` ripiegherebbe sulla
+  lista moderna (Mr. Mime di Galar sopra Mime Jr.). Il valore di SG (160) non si copia (CLAUDE.md §2).
 
 - **Ricorda mosse dal riassunto**: è una feature di expansion 1.15.2
   (`P_ENABLE_MOVE_RELEARNERS`), non di Soulgold. Hasep ne aveva però solo metà:
@@ -58,8 +74,6 @@ bug delle liste oltre 60 MT): `docs/plans/move-relearner-sg.md`.
   Prova (guarda anche il tag intero, non solo "LEVEL"): pagina mosse, L/R sul tag "LEVEL": prima del pagamento il ciclo è
   LEVEL↔TM, dopo EGG si aggiunge, dopo TUTOR pure. Confronto fatto con SG
   `310bf6a9` (`Marcogn/soulgold`, lettura pubblica).
-  Soulgold apre il relearner **solo dalla pagina Battle Moves** e forza
-  `showContestInfo` a FALSE.
   Attenzione prima di gridare al bug sulla categoria LEVEL: `P_LVL_UP_LEARNSETS`
   qui è **GEN_7**, e con "modern moves" attivo il gioco usa quel learnset, non
   il gen 3 di `gLevelUpLearnsets_Gen3`. Le due tabelle non coincidono: Cyndaquil

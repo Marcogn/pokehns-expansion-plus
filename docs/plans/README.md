@@ -15,7 +15,6 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 
 | Piano | Cosa resta | Fermo dal |
 | --- | --- | --- |
-| [`move-relearner-sg.md`](move-relearner-sg.md) | fase 3: revisione e documentazione finale (fatte: 1 liste limitate e uova, 2 categorie nella schermata) | 30/11 |
 | [`side-quests.md`](side-quests.md) | punti aperti di §5.11 (prove di K: borsa piena, Cara, Cody senza Pokégear) | 30/11 |
 | [`overworld-catch.md`](overworld-catch.md) | fase 12: Pokémon alfa (P9-P12) | 21/11 |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
@@ -35,6 +34,7 @@ gioco: `/next-phase` non la propone da sola.
 
 | Piano | Chiuso | Regola dell'area |
 | --- | --- | --- |
+| [`move-relearner-sg.md`](move-relearner-sg.md) | 04/12, 3 fasi (liste limitate e uova, categorie nella schermata, revisione con gare su SELECT) | `relearner.md` |
 | [`quest-log.md`](quest-log.md) | 25/10, 8 fasi; resta la **ricetta** di §6 usata da `/add-quest` | `quest_book.md`, `strip_menu.md` |
 | [`small-features-1.md`](small-features-1.md) | 30/11, 4 fasi (descrizione oggetti, Frostbite, AI di Red's Path) | `field.md`, `reds_path.md` |
 | [`level-scaling.md`](level-scaling.md) | 22/10 | `level_scaling.md` |
