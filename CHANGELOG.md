@@ -24,8 +24,7 @@ feature; [`README.md`](README.md) is the short tour for players.
   now cycle through Level up, Tutor, Egg and TM moves without going back to
   the summary screen; categories with nothing to teach, or not paid for yet,
   are skipped. The side arrows only show when there is another category to go
-  to. Backing out or teaching a move returns the summary tag to the category
-  you started from.
+  to.
 - **Move relearner: SELECT shows the contest data** (category, appeal and jam
   hearts) and back; a box in the bottom-left corner says what SELECT switches
   to. The message box moved right to make room for it.
