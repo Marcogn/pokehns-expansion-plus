@@ -6,9 +6,11 @@
 #include "contest_effect.h"
 #include "data.h"
 #include "decompress.h"
+#include "contest.h"
 #include "event_data.h"
 #include "field_screen_effect.h"
 #include "gpu_regs.h"
+#include "graphics.h"
 #include "item.h"
 #include "move_relearner.h"
 #include "list_menu.h"
@@ -194,13 +196,14 @@ static EWRAM_DATA struct
     u8 moveDisplayArrowTask;                                 /*0x114*/
     u16 scrollOffset;                                        /*0x116*/
     u8 categoryIconSpriteId;                                 /*0x117*/
+    u8 typeIconSpriteId;
 } *sMoveRelearnerStruct = {0};
 
 static EWRAM_DATA struct {
     u16 listOffset;
     u16 listRow;
     bool8 showContestInfo;
-    // Category the screen was opened on; restored on exit so the summary tag still shows it.
+    // Category the screen was opened on; restored on exit (party_menu.c reads it).
     enum MoveRelearnerStates primaryState;
 } sMoveRelearnerMenuState = {0};
 
@@ -408,7 +411,7 @@ static const struct RelearnType sRelearnTypes[MOVE_RELEARNER_COUNT] =
     [MOVE_RELEARNER_TUTOR_MOVES] = {HasRelearnerTutorMoves},
 };
 
-// Cycle order, as in the summary tag: LEVEL, TUTOR, EGG, TM. The category the screen was
+// Cycle order, as in the summary: LEVEL, TUTOR, EGG, TM. The category the screen was
 // opened on goes first and is skipped here. Soulgold's table has no LEVEL entry, so from
 // EGG or TM (a script choice, or START on a mon with nothing at LEVEL) level-up moves
 // could never be reached.
@@ -457,7 +460,8 @@ void CB2_InitLearnMove(void)
     SetVBlankCallback(VBlankCB_MoveRelearner);
 
     InitMoveRelearnerBackgroundLayers();
-    // The contest page (hearts) is gone: left/right now change category, as in Soulgold.
+    // Opens on battle data: left/right change category, as in Soulgold, and SELECT
+    // swaps to contest data (ToggleRelearnerContestView).
     InitMoveRelearnerWindows(FALSE);
 
     sMoveRelearnerMenuState.listOffset = 0;
@@ -1013,7 +1017,7 @@ static void BufferCurrentRelearnerMoveType(void)
     }
 }
 
-// L/R read raw, like the summary tag that picks the same category (pokemon_summary_screen.c).
+// L/R read raw, as the summary reads them on its skills page (pokemon_summary_screen.c).
 // Soulgold uses GetLRKeysPressed, which answers only in the L/R button mode, so with the
 // default mode L/R did nothing here. In L=A mode the list takes L as A before we get here.
 static s8 GetRelearnerPageCycleDirection(void)
@@ -1125,6 +1129,7 @@ static void ToggleRelearnerContestView(void)
     ScheduleBgCopyTilemapToVram(1);
     MoveRelearnerPrintLegend(sMoveRelearnerMenuState.showContestInfo);
     MoveRelearnerShowHideHearts(move);
+    MoveRelearnerShowHideTypeIcon(move);
     if (B_SHOW_CATEGORY_ICON == TRUE)
         MoveRelearnerShowHideCategoryIcon(move);
 }
@@ -1166,6 +1171,15 @@ static void CreateUISprites(void)
     sMoveRelearnerStruct->categoryIconSpriteId = 0xFF;
     LoadCompressedSpriteSheet(&gSpriteSheet_CategoryIcons);
     LoadSpritePalette(&gSpritePal_CategoryIcons);
+
+    // The summary's type and contest-category icons, in place of the type and
+    // category names. Their palettes are fixed slots (gTypesInfo[].palette and
+    // gContestCategoryInfo[].palette are 13-15), loaded the way the summary
+    // does; the tagged palettes of this screen take the lowest free slots.
+    LoadCompressedSpriteSheet(&gSpriteSheet_MoveTypes);
+    LoadPalette(gMoveTypes_Pal, OBJ_PLTT_ID(13), 3 * PLTT_SIZE_4BPP);
+    sMoveRelearnerStruct->typeIconSpriteId = CreateSprite(&gSpriteTemplate_MoveTypes, 0, 0, 0);
+    gSprites[sMoveRelearnerStruct->typeIconSpriteId].invisible = TRUE;
 
     // These are the appeal hearts.
     for (i = 0; i < 8; i++)
@@ -1310,6 +1324,43 @@ void MoveRelearnerShowHideCategoryIcon(s32 moveId)
         gSprites[sMoveRelearnerStruct->categoryIconSpriteId].invisible = FALSE;
         StartSpriteAnim(&gSprites[sMoveRelearnerStruct->categoryIconSpriteId], GetBattleMoveCategory(moveId));
     }
+}
+
+// Where the type (battle view) or the contest category (contest view) name
+// used to be printed: (4,25) in a description window that starts at tile (1,1).
+#define RELEARNER_TYPE_ICON_X (8 + 4)
+#define RELEARNER_TYPE_ICON_Y (8 + 25)
+
+void MoveRelearnerShowHideTypeIcon(s32 moveId)
+{
+    struct Sprite *sprite;
+    u32 anim;
+
+    if (sMoveRelearnerStruct->typeIconSpriteId == MAX_SPRITES)
+        return;
+
+    sprite = &gSprites[sMoveRelearnerStruct->typeIconSpriteId];
+    if (moveId == LIST_CANCEL)
+    {
+        sprite->invisible = TRUE;
+        return;
+    }
+
+    if (sMoveRelearnerMenuState.showContestInfo)
+    {
+        anim = NUMBER_OF_MON_TYPES + GetMoveContestCategory(moveId);
+        sprite->oam.paletteNum = gContestCategoryInfo[GetMoveContestCategory(moveId)].palette;
+    }
+    else
+    {
+        anim = GetMoveType(moveId);
+        sprite->oam.paletteNum = gTypesInfo[anim].palette;
+    }
+    StartSpriteAnim(sprite, anim);
+    // 32x16, centred: same offsets as SetTypeSpritePosAndPal.
+    sprite->x = RELEARNER_TYPE_ICON_X + 16;
+    sprite->y = RELEARNER_TYPE_ICON_Y + 8;
+    sprite->invisible = FALSE;
 }
 
 static void QuickSortMoves(u16 *moves, s32 left, s32 right)

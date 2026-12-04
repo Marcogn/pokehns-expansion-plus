@@ -110,8 +110,8 @@ shows it too: quote it when you report a bug.
 - **PC boxes**: sort a box or all of them by Pokédex number or name, and
   search for a species across every box.
 - **Move relearner from the summary** (Start on the moves page), with every
-  category (level up, TM, paid egg and tutor moves) one left/right away and
-  the contest data on SELECT, and the
+  category (level up, TM, paid egg and tutor moves) one left/right away,
+  type and contest icons and the contest data on SELECT, and the
   **Pokédex from the party menu**.
 
 ### Side quests

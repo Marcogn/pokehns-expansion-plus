@@ -787,6 +787,30 @@ u8 LoadMoveRelearnerMovesList(const struct ListMenuItem *items, u16 numChoices)
     return gMultiuseListMenuTemplate.maxShowed;
 }
 
+static const u8 sText_RelearnerTitleLevelUp[] = _("LEVEL-UP MOVES");
+static const u8 sText_RelearnerTitleEgg[] = _("EGG MOVES");
+static const u8 sText_RelearnerTitleTM[] = _("TM MOVES");
+static const u8 sText_RelearnerTitleTutor[] = _("TUTOR MOVES");
+
+// The side arrows around the title change the category, so the title names it
+// (it used to say BATTLE/CONTEST MOVES, which the legend and the data already
+// tell apart).
+static const u8 *GetRelearnerCategoryTitle(void)
+{
+    switch (gMoveRelearnerState)
+    {
+    case MOVE_RELEARNER_EGG_MOVES:
+        return sText_RelearnerTitleEgg;
+    case MOVE_RELEARNER_TM_MOVES:
+        return sText_RelearnerTitleTM;
+    case MOVE_RELEARNER_TUTOR_MOVES:
+        return sText_RelearnerTitleTutor;
+    case MOVE_RELEARNER_LEVEL_UP_MOVES:
+    default:
+        return sText_RelearnerTitleLevelUp;
+    }
+}
+
 static void MoveRelearnerLoadBattleMoveDescription(u32 chosenMove)
 {
     s32 x;
@@ -797,7 +821,7 @@ static void MoveRelearnerLoadBattleMoveDescription(u32 chosenMove)
         MoveRelearnerShowHideCategoryIcon(chosenMove);
 
     FillWindowPixelBuffer(RELEARNERWIN_DESC_BATTLE, PIXEL_FILL(1));
-    str = gText_MoveRelearnerBattleMoves;
+    str = GetRelearnerCategoryTitle();
     x = GetStringCenterAlignXOffset(FONT_NORMAL, str, 128);
     AddTextPrinterParameterized(RELEARNERWIN_DESC_BATTLE, FONT_NORMAL, str, x, 1, TEXT_SKIP_DRAW, NULL);
 
@@ -817,8 +841,7 @@ static void MoveRelearnerLoadBattleMoveDescription(u32 chosenMove)
         CopyWindowToVram(RELEARNERWIN_DESC_BATTLE, COPYWIN_GFX);
         return;
     }
-    str = gTypesInfo[GetMoveType(chosenMove)].name;
-    AddTextPrinterParameterized(RELEARNERWIN_DESC_BATTLE, FONT_NORMAL, str, 4, 25, TEXT_SKIP_DRAW, NULL);
+    // The type is the summary's icon sprite now (MoveRelearnerShowHideTypeIcon).
 
     x = 4 + GetStringWidth(FONT_NORMAL, gText_MoveRelearnerPP, 0);
     ConvertIntToDecimalStringN(buffer, GetMovePP(chosenMove), STR_CONV_MODE_LEFT_ALIGN, 2);
@@ -855,7 +878,7 @@ static void MoveRelearnerMenuLoadContestMoveDescription(u32 chosenMove)
 
     MoveRelearnerShowHideHearts(chosenMove);
     FillWindowPixelBuffer(RELEARNERWIN_DESC_CONTEST, PIXEL_FILL(1));
-    str = gText_MoveRelearnerContestMovesTitle;
+    str = GetRelearnerCategoryTitle();
     x = GetStringCenterAlignXOffset(FONT_NORMAL, str, 128);
     AddTextPrinterParameterized(RELEARNERWIN_DESC_CONTEST, FONT_NORMAL, str, x, 1, TEXT_SKIP_DRAW, NULL);
 
@@ -873,8 +896,7 @@ static void MoveRelearnerMenuLoadContestMoveDescription(u32 chosenMove)
         return;
     }
 
-    str = gContestCategoryInfo[GetMoveContestCategory(chosenMove)].name;
-    AddTextPrinterParameterized(RELEARNERWIN_DESC_CONTEST, FONT_NORMAL, str, 4, 25, TEXT_SKIP_DRAW, NULL);
+    // The category is the summary's icon sprite now (MoveRelearnerShowHideTypeIcon).
 
     str = gContestEffects[GetMoveContestEffect(chosenMove)].description;
     AddTextPrinterParameterized(RELEARNERWIN_DESC_CONTEST, FONT_NARROW, str, 0, 65, TEXT_SKIP_DRAW, NULL);
@@ -888,6 +910,7 @@ static void MoveRelearnerCursorCallback(s32 itemIndex, bool8 onInit, struct List
         PlaySE(SE_SELECT);
     MoveRelearnerLoadBattleMoveDescription(itemIndex);
     MoveRelearnerMenuLoadContestMoveDescription(itemIndex);
+    MoveRelearnerShowHideTypeIcon(itemIndex);
 }
 
 void MoveRelearnerPrintMessage(u8 *str)

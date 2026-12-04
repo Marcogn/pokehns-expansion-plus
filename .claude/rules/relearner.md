@@ -16,8 +16,11 @@ bug delle liste oltre 60 MT): `docs/plans/move-relearner-sg.md`.
   riassunto, non con `GetLRKeysPressed` che risponde solo in modalità tasti
   L/R) cambiano categoria (`TryCycleRelearnerPage`, `RebuildMoveRelearnerMoveList`).
   La categoria di apertura è `primaryState` e **va rimessa all'uscita**
-  (`RestorePrimaryRelearnerPage`): `gMoveRelearnerState` è letto dal tag del
-  riassunto e da `party_menu.c`. Decide `CanBoxMonRelearnMoves` (flag pagati
+  (`RestorePrimaryRelearnerPage`): `gMoveRelearnerState` è letto da
+  `party_menu.c`. **Dal riassunto START apre e basta** (04/12, utente): niente
+  L/R sul tag, `OpenMoveRelearnerFromSummary` riparte da LEVEL e prende la
+  prima categoria con mosse; il tag segue `IsOnRelearnerMovesPage` (prima
+  compariva anche in "dimentica mossa", dove START non fa niente). Decide `CanBoxMonRelearnMoves` (flag pagati
   inclusi), **tranne se apre uno script**: `gRelearnMode` `SCRIPT` (Pokémon
   dalla squadra, `ChooseMonForMoveRelearner`) **o `NONE`** (dal PC di
   `chooseboxmon`, che non lo tocca): niente ciclo, perché un NPC insegna la
@@ -34,6 +37,15 @@ bug delle liste oltre 60 MT): `docs/plans/move-relearner-sg.md`.
   `tilemapLeft` 7 (era 4), **stessa larghezza**: i messaggi lunghi
   ("X is trying to learn") stavano già al limite dei 176 px. In alto non c'è
   spazio: le due finestre partono dalla riga 0.
+- **Titolo = categoria, icone del riassunto** (04/12): il titolo fra le frecce
+  è `GetRelearnerCategoryTitle` (`menu_specialized.c`); tipo e categoria gare
+  sono uno sprite `gSpriteTemplate_MoveTypes` (`MoveRelearnerShowHideTypeIcon`,
+  dalla callback del cursore **e** da `ToggleRelearnerContestView`, che non la
+  richiama). Le palette sono slot **fissi** 13-15 (`gTypesInfo[].palette`,
+  `gContestCategoryInfo[].palette`), caricate con `LoadPalette` come nel
+  riassunto: le palette a tag di questa schermata (cuori, frecce, icona
+  fisico/speciale) prendono gli slot bassi, quindi non si toccano finché
+  restano meno di 13.
 - `STR_VAR_3` (categoria) dopo il giro nel riassunto (dimentica mossa → B)
   resta giusto: la review lo dava sovrascritto, in emulatore non lo è (04/12).
 
@@ -74,7 +86,7 @@ bug delle liste oltre 60 MT): `docs/plans/move-relearner-sg.md`.
   a Scaglia Cuore di Blackthorn (stessa casa, (7,4)) non insegna più** (utente,
   04/12): le mosse di livello sono gratis dal riassunto, quindi venderle per
   una scaglia non aveva senso; ora spiega solo dove trovarle.
-  Prova (guarda anche il tag intero, non solo "LEVEL"): pagina mosse, L/R sul tag "LEVEL": prima del pagamento il ciclo è
+  Prova: frecce nella schermata da LEVEL: prima del pagamento il ciclo è
   LEVEL↔TM, dopo EGG si aggiunge, dopo TUTOR pure. Confronto fatto con SG
   `310bf6a9` (`Marcogn/soulgold`, lettura pubblica).
   Attenzione prima di gridare al bug sulla categoria LEVEL: `P_LVL_UP_LEARNSETS`

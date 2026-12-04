@@ -29,6 +29,13 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **Move relearner: SELECT shows the contest data** (category, appeal and jam
   hearts) and back; a box in the bottom-left corner says what SELECT switches
   to. The message box moved right to make room for it.
+- **Move relearner: the title names the category** (LEVEL-UP, EGG, TM or
+  TUTOR MOVES), and the move type and contest category are the summary's
+  coloured icons instead of words.
+- **Summary: Start just opens the move relearner.** The tag on the moves page
+  is "START RELEARN" again: L/R no longer pick the category there, the
+  relearner opens on the first one with moves and changes it itself. The tag
+  no longer shows while choosing a move to forget, where Start did nothing.
 
 <details><summary><b>Spoilers:</b> the thirteen side quests, the prizes and the Bottle Cap seller</summary>
 

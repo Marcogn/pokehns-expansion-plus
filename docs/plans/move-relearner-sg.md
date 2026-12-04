@@ -250,6 +250,16 @@ Regola aggiornata: `relearner.md`. ROM 31 961 908 byte (**95,25 %**).
   pagine di dialogo, nessuna riga tagliata, controllo restituito. Il blocco
   del ciclo da script resta (script generico del debug, Fallarbor, Two Island).
 
+- **Ritocchi dopo la chiusura** (utente, 04/12): nel riassunto via la scelta
+  della categoria con L/R (START apre sulla prima categoria con mosse, nell'ordine
+  del ciclo); titolo della schermata = categoria ("LEVEL-UP MOVES" ecc.) invece di
+  BATTLE/CONTEST MOVES; tipo e categoria gare come icone del riassunto. Visto in
+  emulatore: tag "START RELEARN" intero, R senza effetto, titolo e icone su
+  LEVEL e TM in lotta e gare, CANCEL senza icona, icona ricreata dopo il giro
+  "dimentica mossa", da script titolo giusto e niente frecce. Trovato di
+  passaggio: il tag compariva anche nel riassunto "dimentica mossa", dove START
+  non fa niente; ora segue `IsOnRelearnerMovesPage`.
+
 Piano chiuso: niente handoff. Se un giorno servisse il ciclo anche dai NPC
 gratuiti, va distinto lo script che lo vuole (oggi lo script generico
 `Common_EventScript_MoveRelearner` è usato solo dal debug).
