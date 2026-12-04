@@ -1,6 +1,6 @@
 # Piano: ricorda mosse come Soulgold (categorie nella schermata, liste limitate)
 
-**Stato (30/11): fasi 1 e 2 fatte. Prossima: fase 3 (Opus 5.5), serve il `.srm`.**
+**Stato (04/12): chiuso, fasi 1-3 fatte (la 3 con in più la scheda gare su SELECT, richiesta dall'utente).**
 
 Prima di toccare il codice leggere `.claude/rules/relearner.md` (flag di
 uovo e tutor, ordine del ciclo, learnset gen 7) e, per la verifica,
@@ -179,6 +179,91 @@ del piano; il codice delle gare (`CONTEST_MODE`, cuori, `RELEARN_MODE_*_CONTEST_
 è morto ma resta (§6): la review decide. CHANGELOG già scritto (2.0.6.PLUS.13,
 Added); restano `SOULGOLD_PORT_REPORT.md`, README (*Menus*) e `docs/plans/README.md`.
 
+### 5.3 Fase 3, com'è stata fatta (04/12)
+
+Salvataggio dell'utente (v2.0.6.plus.11) in mGBA, squadra al Lv38 e PC.
+Regola aggiornata: `relearner.md`. ROM 31 961 908 byte (**95,25 %**).
+
+- **`/code-review` medio** su `bbea0053..45f1ed72`, cinque rilievi, tutti
+  controllati sul codice e corretti:
+  1. **Scaglia Cuore spesa per mosse che il NPC non insegna** (importante):
+     Blackthorn e Fallarbor fissano LEVEL e tolgono la scaglia per qualunque
+     mossa; con il ciclo si arrivava a MT, uovo e tutor. Ora niente ciclo se
+     apre uno script. **La prima correzione (solo `RELEARN_MODE_SCRIPT`) in
+     emulatore non bastava**: scegliendo dal PC `chooseboxmon` lascia
+     `RELEARN_MODE_NONE`, e → portava ancora a MT. Ora `SCRIPT || NONE`, e
+     l'uscita verso il menu squadra rimette `NONE` (restava `PARTY_MENU`).
+     Questo chiude anche il "caso NPC di Blackthorn" lasciato aperto in §5.2:
+     un NPC insegna solo la categoria che ha offerto.
+  2. **Uova in modalità Gen 3** (importante secondo la review, nei dati di
+     Hasep è un caso solo): uno stadio intermedio senza voce in
+     `gEggMoves_Gen3` ripiegava sulla lista moderna. Cercato su tutte le specie:
+     l'unico è **Mr. Mime di Galar** (Mime Jr. ha la voce Gen 3, lui no), che
+     avrebbe aggiunto 4 mosse moderne. Gli altri risultati dello script
+     (Karrablast, Shelmet, Pangoro, Talonflame) hanno la base senza voce Gen 3,
+     come prima. Corretto con `GetRelearnerStageEggMoves`.
+  3. `STATIC_ASSERT` del livello: ora vale anche con `P_PRE_EVO_MOVES` (tre stadi).
+  4. Frecce laterali: una sola chiamata a `CanCycleRelearnerPage` (il ciclo è
+     circolare).
+  5. `STR_VAR_3` dopo il riassunto: **non riprodotto** (vedi sotto), la riga
+     aggiunta è stata tolta.
+- **L/R fisici** (punto aperto di §5.2): non andavano perché
+  `GetLRKeysPressed` risponde solo con l'opzione tasti L/R (come in SG). Ora
+  letti grezzi, come il tag del riassunto. Visto: R e L alternano LIVELLO/MT.
+- **Scheda gare su SELECT** (richiesta dell'utente in questa sessione, decide
+  anche il "codice gare morto" di §6): SELECT alterna lotta e gare, la vista
+  resta cambiando categoria, dopo "Teach?" → No e dopo il giro nel riassunto
+  (dimentica mossa → B → "Stop trying" → Sì). Legenda "SELECT / Contest" o
+  "Battle" in un riquadro in basso a sinistra: l'utente la chiedeva in alto,
+  ma lì non c'è spazio (le due finestre partono dalla riga 0); la finestra
+  dei messaggi è stata spostata a destra di 3 caselle, allineata alla lista,
+  senza cambiarne la larghezza.
+- **Verificato in emulatore** (screenshot dopo ogni tasto): dal riassunto ←/→
+  e L/R su LIVELLO ↔ MT (flag uovo/tutor chiusi nel salvataggio); SELECT con
+  cuori aggiornati scorrendo; dal debug (`Party… → Move Relearner`, stesso
+  `special TeachMoveRelearnerMove` del NPC di Blackthorn) con Tentacool dal PC
+  e Vileplume dalla squadra del PC: nessuna freccia laterale, ←/→ fermi,
+  SELECT funziona. **Caso che fallisce senza la correzione**: stessa prova
+  con la build intermedia, → passava a MT.
+- **Verifiche aggiunte su richiesta dell'utente (04/12)**, con due ROM
+  strumentate usa-e-getta che forzano `tx_Mode_Modern_Moves = 0` all'apertura
+  (A con le correzioni, B senza), Mr. Mime di Galar Lv1 dal debug e flag 772:
+  - **Mr. Mime di Galar, pagina UOVO**: B **11 mosse**, con Power Split e
+    Tickle (lista moderna di Galar) in mezzo a quelle Gen 3 di Mime Jr.; A
+    **9**, Charm → Trick, esattamente `sMimeJrEggMoveLearnset_Gen3`.
+  - **`STR_VAR_3`** in B (senza la riga): MT → Bullet Seed → dimentica →
+    riassunto → B → "Stop trying" → Sì: il messaggio resta "Teach which TM
+    move to VILEPLUME?". Il rilievo non si riproduce, riga tolta.
+  - **Casa vera di Blackthorn** (warp di debug 10/5/0, Scaglia Cuore dal
+    debug), ROM definitiva: niente frecce laterali, → e R fermi, SELECT va;
+    insegnata Moonblast al posto di Venoshock, "Mark handed over one HEART
+    SCALE", lo script prosegue.
+  - CI della PR #103 verde.
+  - Visto di passaggio: nel salvataggio dell'utente la modalità tasti è
+    NORMAL, quindi prima di questa fase L/R nella schermata non facevano nulla.
+
+- **NPC a Scaglia Cuore di Blackthorn** (decisione dell'utente, 04/12, dopo
+  questa fase): "a pagamento uovo e tutor, livello gratis, più il tizio di
+  Blackthorn non ha senso". Le mosse di livello restano gratis; il NPC non
+  insegna più e spiega che si ricordano dal riassunto (START sulla pagina
+  mosse) e che per le uova c'è l'Egg Move Master. Visto in emulatore: cinque
+  pagine di dialogo, nessuna riga tagliata, controllo restituito. Il blocco
+  del ciclo da script resta (script generico del debug, Fallarbor, Two Island).
+
+- **Ritocchi dopo la chiusura** (utente, 04/12): nel riassunto via la scelta
+  della categoria con L/R (START apre sulla prima categoria con mosse, nell'ordine
+  del ciclo); titolo della schermata = categoria ("LEVEL-UP MOVES" ecc.) invece di
+  BATTLE/CONTEST MOVES; tipo e categoria gare come icone del riassunto. Visto in
+  emulatore: tag "START RELEARN" intero, R senza effetto, titolo e icone su
+  LEVEL e TM in lotta e gare, CANCEL senza icona, icona ricreata dopo il giro
+  "dimentica mossa", da script titolo giusto e niente frecce. Trovato di
+  passaggio: il tag compariva anche nel riassunto "dimentica mossa", dove START
+  non fa niente; ora segue `IsOnRelearnerMovesPage`.
+
+Piano chiuso: niente handoff. Se un giorno servisse il ciclo anche dai NPC
+gratuiti, va distinto lo script che lo vuole (oggi lo script generico
+`Common_EventScript_MoveRelearner` è usato solo dal debug).
+
 ## 6. Scartato, e perché
 
 - **Il riassunto di SG**: ha pagine diverse (niente pagina gare,
@@ -189,4 +274,4 @@ Added); restano `SOULGOLD_PORT_REPORT.md`, README (*Menus*) e `docs/plans/README
 - **Rimuovere il codice delle gare da `move_relearner.c`**: resta raggiungibile
   solo con `RELEARN_MODE_PSS_PAGE_CONTEST_MOVES`, che dopo la fase 2 nessuno
   usa; toglierlo allarga il diff con expansion (sync futuri) per pochi byte.
-  Se la fase 2 lo lascia morto, la review lo segnala e si decide lì.
+  Se la fase 2 lo lascia morto, la review lo segnala e si decide lì. Deciso in fase 3: resta, e torna vivo con SELECT.

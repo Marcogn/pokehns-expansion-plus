@@ -598,7 +598,11 @@ static const struct WindowTemplate sSummaryTemplate[] =
         .tilemapTop = 2,
         .width = 11,
         .height = 2,
-        .paletteNum = 15,
+        // was 15, which the summary never loads: the tag took whatever the
+        // previous screen left there (the dark message box from the menu, the
+        // standard menu palette from the relearner). 7 is the other prompts';
+        // ShowRelearnPrompt prints with its theme-proof white/grey pair.
+        .paletteNum = 7,
         .baseBlock = 800,
     },
     [PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER] = {
@@ -785,17 +789,10 @@ static const TaskFunc sTextPrinterTasks[] =
     [PSS_PAGE_CONTEST_MOVES] = Task_PrintContestMoves
 };
 
-// The L and R glyphs are here because nothing else tells you the category can
-// be changed. Soulgold leaves the prompt as START only and has an NPC explain
-// the two buttons instead; there is no such NPC here.
-// "RELEARN" is dropped to make room: the window is 11 tiles and the old
-// "{START} RELEARN TUTOR" already filled most of it. The relearner screen
-// still spells it out ("Teach which tutor move to ...?").
+// The category is no longer picked here: START opens the relearner on the
+// first category with moves (LEVEL, TUTOR, EGG, TM) and the relearner screen
+// cycles them itself with the side arrows, so L/R on this page do nothing.
 static const u8 sText_Relearn[] = _("{START_BUTTON} RELEARN"); // future note: don't decap this, because it mimics the summary screen BG graphics which will not get decapped
-static const u8 sText_Relearn_LevelUp[] = _("{L_BUTTON}{R_BUTTON} LEVEL {START_BUTTON}");
-static const u8 sText_Relearn_Egg[] = _("{L_BUTTON}{R_BUTTON} EGG {START_BUTTON}");
-static const u8 sText_Relearn_TM[] = _("{L_BUTTON}{R_BUTTON} TM {START_BUTTON}");
-static const u8 sText_Relearn_Tutor[] = _("{L_BUTTON}{R_BUTTON} TUTOR {START_BUTTON}");
 
 static const u8 sMemoNatureTextColor[] = _("{COLOR LIGHT_RED}{SHADOW GREEN}");
 static const u8 sMemoHiddenNatureTextColor[] = _(" ({COLOR BLUE}{SHADOW DARK_GRAY}");
@@ -2100,13 +2097,6 @@ static void Task_HandleInput(u8 taskId)
                 sMonSummaryScreen->skillsPageMode = SUMMARY_SKILLS_MODE_IVS;
                 PlaySE(SE_SELECT);
             }
-            else if (IsOnRelearnerMovesPage())
-            {
-                // R means increase. Level -> Tutor -> Egg -> TM
-                TryUpdateRelearnType(TRY_INCREMENT);
-                PlaySE(SE_SELECT);
-                ShowRelearnPrompt();
-            }
         }
         else if (JOY_NEW(L_BUTTON))
         {
@@ -2115,13 +2105,6 @@ static void Task_HandleInput(u8 taskId)
                 ShowMonSkillsInfo(taskId, SUMMARY_SKILLS_MODE_EVS);
                 sMonSummaryScreen->skillsPageMode = SUMMARY_SKILLS_MODE_EVS;
                 PlaySE(SE_SELECT);
-            }
-            else if (IsOnRelearnerMovesPage())
-            {
-                // L means decrease. Level <- Egg <- TM <- Tutor
-                TryUpdateRelearnType(TRY_DECREMENT);
-                PlaySE(SE_SELECT);
-                ShowRelearnPrompt();
             }
         }
     }
@@ -2147,6 +2130,10 @@ static bool32 IsOnRelearnerMovesPage(void)
 static void OpenMoveRelearnerFromSummary(u8 taskId)
 {
     sMonSummaryScreen->callback = CB2_InitLearnMove;
+
+    // Always open on the first category with moves, in cycle order.
+    gMoveRelearnerState = MOVE_RELEARNER_LEVEL_UP_MOVES;
+    TryUpdateRelearnType(TRY_SET_UPDATE);
 
     if (sMonSummaryScreen->isBoxMon)
     {
@@ -2271,7 +2258,7 @@ static bool32 HasCachedRelearnableMoves(enum MoveRelearnerStates state)
     return sMonSummaryScreen->hasRelearnableMovesByState[state];
 }
 
-// The order L and R walk through on the moves page.
+// The order START tries the categories in (first one with moves wins).
 static const enum MoveRelearnerStates sRelearnerStateCycle[] =
 {
     MOVE_RELEARNER_LEVEL_UP_MOVES,
@@ -5236,11 +5223,10 @@ static inline void ShowUtilityPrompt(s16 mode)
 
 static void ShowRelearnPrompt(void)
 {
-    u32 currPage = sMonSummaryScreen->currPageIndex;
-
-    // Battle moves page only: START does nothing on the contest page now, so
-    // the prompt must not appear there either. Soulgold is the same.
-    if (!ShouldShowMoveRelearner() || currPage != PSS_PAGE_BATTLE_MOVES)
+    // Only where START opens the relearner (IsOnRelearnerMovesPage): battle
+    // moves page, not in battle and not while picking a move to forget, where
+    // the prompt used to show although START did nothing.
+    if (!ShouldShowMoveRelearner() || !IsOnRelearnerMovesPage())
     {
         ClearWindowTilemap(PSS_LABEL_WINDOW_PROMPT_RELEARN);
         return;
@@ -5254,41 +5240,14 @@ static void ShowRelearnPrompt(void)
         return;
     }
 
-    const u8 *relearnText;
-    int relearnTextXPos;
-
-    if ((!P_ENABLE_MOVE_RELEARNERS
-    && !P_TM_MOVES_RELEARNER
-    && !FlagGet(P_FLAG_EGG_MOVES)
-    && !FlagGet(P_FLAG_TUTOR_MOVES)))
-    {
-        relearnText = sText_Relearn;
-        relearnTextXPos = 0;
-    }
-    else
-    {
-        switch (gMoveRelearnerState)
-        {
-        case MOVE_RELEARNER_EGG_MOVES:
-            relearnText = sText_Relearn_Egg;
-            break;
-        case MOVE_RELEARNER_TM_MOVES:
-            relearnText = sText_Relearn_TM;
-            break;
-        case MOVE_RELEARNER_TUTOR_MOVES:
-            relearnText = sText_Relearn_Tutor;
-            break;
-        default:
-        case MOVE_RELEARNER_LEVEL_UP_MOVES:
-            relearnText = sText_Relearn_LevelUp;
-            break;
-        }
-        relearnTextXPos = GetStringRightAlignXOffset(FONT_NORMAL, relearnText, 0);
-    }
+    const u8 *relearnText = sText_Relearn;
+    int relearnTextXPos = GetStringRightAlignXOffset(FONT_SMALL, relearnText, 11 * 8 - 2); // window is 11 tiles
 
     FillWindowPixelBuffer(PSS_LABEL_WINDOW_PROMPT_RELEARN, PIXEL_FILL(0));
     PutWindowTilemap(PSS_LABEL_WINDOW_PROMPT_RELEARN);
-    PrintTextOnWindowWithFont(PSS_LABEL_WINDOW_PROMPT_RELEARN, relearnText, relearnTextXPos, 4, 0, 0, FONT_SMALL);
+    // Colour 1 = palette 7 entries 3/4, white on dark grey, which the dark
+    // theme leaves alone: the tag sits on the purple bar in both themes.
+    PrintTextOnWindowWithFont(PSS_LABEL_WINDOW_PROMPT_RELEARN, relearnText, relearnTextXPos, 4, 0, 1, FONT_SMALL);
 }
 
 static inline bool32 ShouldShowRename(void)

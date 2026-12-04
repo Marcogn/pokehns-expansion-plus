@@ -45,6 +45,10 @@ dice "in SG è scuro", controlla prima quale opzione e quale schermata.
   Trainer Card carica le due metà senza scurirle. Idioma già in `pokedex.c` e
   `mail.c`: `LoadPalette(GetOverworldTextboxPalettePtr(), BG_PLTT_ID(15), ...)`.
   Candidati non visti: `daycare.c`, `field_specials.c`.
+  Lo stesso vale per una **finestra** su pal 15 in una schermata che non la
+  carica: il tag "START RELEARN" del summary la ereditava (lettere vuote col
+  tema scuro aprendo dal menu, giuste tornando dal relearner, che carica
+  `gStandardMenuPalette`). Ora è su pal 7, coppia 3/4 che il tema non tocca.
 - Nel summary la entry 8 della pal 6 è **sia** un colore del testo (`{COLOR}{08}`)
   **sia** l'ombra del glifo 7 (♂): resta il valore originale, che va per entrambi.
 - Restano chiari, coerenti come prima: PC dei box (pal 15 sua), Pokédex,

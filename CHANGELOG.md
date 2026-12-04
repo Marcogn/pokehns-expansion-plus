@@ -20,13 +20,24 @@ feature; [`README.md`](README.md) is the short tour for players.
   until you accept it; a blue one while a prize waits to be collected from
   them.
 - **Bottle Cap seller**, for Hyper Training, late in the game.
-- **Move relearner: change category inside the screen.** Left/right (and
-  L/R with the L/R button mode) now cycle through Level up, Tutor, Egg and TM
-  moves without going back to the summary screen; categories with nothing to
-  teach, or not paid for yet, are skipped. The side arrows only show when
-  there is another category to go to, and the contest page with the hearts
-  is gone from left/right. Backing out or teaching a move returns the
-  summary tag to the category you started from.
+- **Move relearner: change category inside the screen.** Left/right and L/R
+  now cycle through Level up, Tutor, Egg and TM moves without going back to
+  the summary screen; categories with nothing to teach, or not paid for yet,
+  are skipped. The side arrows only show when there is another category to go
+  to. Backing out or teaching a move returns the summary tag to the category
+  you started from.
+- **Move relearner: SELECT shows the contest data** (category, appeal and jam
+  hearts) and back; a box in the bottom-left corner says what SELECT switches
+  to. The message box moved right to make room for it.
+- **Move relearner: the title names the category** (LEVEL-UP, EGG, TM or
+  TUTOR MOVES), and the move type and contest category are the summary's
+  coloured icons instead of words.
+- **Summary: Start just opens the move relearner.** The tag on the moves page
+  is "START RELEARN" again: L/R no longer pick the category there, the
+  relearner opens on the first one with moves and changes it itself. The tag
+  no longer shows while choosing a move to forget, where Start did nothing,
+  and it is readable the first time the summary opens with the dark theme
+  (it used to borrow the colours of the previous screen).
 
 <details><summary><b>Spoilers:</b> the thirteen side quests, the prizes and the Bottle Cap seller</summary>
 
@@ -136,6 +147,10 @@ feature; [`README.md`](README.md) is the short tour for players.
   EASY CATCH and the Master Ball skip it, as their catch is already certain.
 
 ### Changed
+- **Blackthorn's Move Tutor no longer takes Heart Scales**: level-up moves
+  are relearned for free from the summary (Start on the moves page), so
+  paying a Heart Scale for them made no sense. He now explains where to find
+  them, and points to the Egg Move Master for egg moves.
 - **TcloneR: the Ball always holds on a Trainer's Pokémon**: whenever the
   TcloneR lets you throw (it is in the bag, an ordinary Trainer battle), the
   catch is certain, like a Master Ball: three shakes and it is yours. Wild
