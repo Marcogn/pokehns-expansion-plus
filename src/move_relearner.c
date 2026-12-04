@@ -491,9 +491,6 @@ static void CB2_InitLearnMoveReturnFromSelectMove(void)
 
     InitMoveRelearnerBackgroundLayers();
     InitMoveRelearnerWindows(sMoveRelearnerMenuState.showContestInfo);
-    // MENU_STATE_TRY_OVERWRITE_MOVE reuses gStringVar3 for a move name: put the category
-    // back, or "Teach which ... ?" shows that name after backing out of the summary.
-    BufferCurrentRelearnerMoveType();
     CreateLearnableMovesList();
 
     LoadSpriteSheet(&sMoveRelearnerSpriteSheet);

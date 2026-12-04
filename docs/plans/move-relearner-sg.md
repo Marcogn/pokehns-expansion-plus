@@ -205,7 +205,8 @@ Regola aggiornata: `relearner.md`. ROM 31 961 908 byte (**95,25 %**).
   3. `STATIC_ASSERT` del livello: ora vale anche con `P_PRE_EVO_MOVES` (tre stadi).
   4. Frecce laterali: una sola chiamata a `CanCycleRelearnerPage` (il ciclo è
      circolare).
-  5. `STR_VAR_3` dopo il riassunto: riscritto in `CB2_InitLearnMoveReturnFromSelectMove`.
+  5. `STR_VAR_3` dopo il riassunto: **non riprodotto** (vedi sotto), la riga
+     aggiunta è stata tolta.
 - **L/R fisici** (punto aperto di §5.2): non andavano perché
   `GetLRKeysPressed` risponde solo con l'opzione tasti L/R (come in SG). Ora
   letti grezzi, come il tag del riassunto. Visto: R e L alternano LIVELLO/MT.
@@ -224,10 +225,22 @@ Regola aggiornata: `relearner.md`. ROM 31 961 908 byte (**95,25 %**).
   e Vileplume dalla squadra del PC: nessuna freccia laterale, ←/→ fermi,
   SELECT funziona. **Caso che fallisce senza la correzione**: stessa prova
   con la build intermedia, → passava a MT.
-- **Non verificato**: la casa vera di Blackthorn (stesso percorso di codice);
-  il caso Mr. Mime di Galar in modalità Gen 3 (solo sui dati); il
-  `STR_VAR_3` sbagliato **prima** della correzione (rilievo teorico della
-  review, la correzione costa una riga); la CI (si vede sulla PR).
+- **Verifiche aggiunte su richiesta dell'utente (04/12)**, con due ROM
+  strumentate usa-e-getta che forzano `tx_Mode_Modern_Moves = 0` all'apertura
+  (A con le correzioni, B senza), Mr. Mime di Galar Lv1 dal debug e flag 772:
+  - **Mr. Mime di Galar, pagina UOVO**: B **11 mosse**, con Power Split e
+    Tickle (lista moderna di Galar) in mezzo a quelle Gen 3 di Mime Jr.; A
+    **9**, Charm → Trick, esattamente `sMimeJrEggMoveLearnset_Gen3`.
+  - **`STR_VAR_3`** in B (senza la riga): MT → Bullet Seed → dimentica →
+    riassunto → B → "Stop trying" → Sì: il messaggio resta "Teach which TM
+    move to VILEPLUME?". Il rilievo non si riproduce, riga tolta.
+  - **Casa vera di Blackthorn** (warp di debug 10/5/0, Scaglia Cuore dal
+    debug), ROM definitiva: niente frecce laterali, → e R fermi, SELECT va;
+    insegnata Moonblast al posto di Venoshock, "Mark handed over one HEART
+    SCALE", lo script prosegue.
+  - CI della PR #103 verde.
+  - Visto di passaggio: nel salvataggio dell'utente la modalità tasti è
+    NORMAL, quindi prima di questa fase L/R nella schermata non facevano nulla.
 
 Piano chiuso: niente handoff. Se un giorno servisse il ciclo anche dai NPC
 gratuiti, va distinto lo script che lo vuole (oggi lo script generico

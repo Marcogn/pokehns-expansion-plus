@@ -34,8 +34,8 @@ bug delle liste oltre 60 MT): `docs/plans/move-relearner-sg.md`.
   `tilemapLeft` 7 (era 4), **stessa larghezza**: i messaggi lunghi
   ("X is trying to learn") stavano già al limite dei 176 px. In alto non c'è
   spazio: le due finestre partono dalla riga 0.
-- `STR_VAR_3` (categoria) va riscritto in `CB2_InitLearnMoveReturnFromSelectMove`:
-  `MENU_STATE_TRY_OVERWRITE_MOVE` lo usa per il nome della mossa dimenticata.
+- `STR_VAR_3` (categoria) dopo il giro nel riassunto (dimentica mossa → B)
+  resta giusto: la review lo dava sovrascritto, in emulatore non lo è (04/12).
 
 - **Liste limitate (fase 1, 30/11)**: `MAX_RELEARNER_MOVES` è **100** (le MT
   del ramo `IS_HNS` di `tms_hms.h`; tutor 60, livello 40), con tre `STATIC_ASSERT`
