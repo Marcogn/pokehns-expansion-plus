@@ -1,6 +1,7 @@
 ---
 paths:
   - "src/move_relearner.c"
+  - "src/menu_specialized.c"
   - "src/pokemon_summary_screen*.c"
   - "include/config/pokemon.h"
   - "src/data/pokemon/level_up_learnsets/**"
