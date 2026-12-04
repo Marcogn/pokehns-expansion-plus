@@ -104,112 +104,27 @@ BlackthornCity_MoveDeletersHouse_Text_CantForgetSurf:
 	.string "Your {STR_VAR_1} doesn't seem willing\n"
 	.string "to forget SURF.$"
 
+@ Hasep: the old Heart Scale move tutor. Level-up moves are relearned for free from the
+@ summary (START on the moves page), so selling them for a Heart Scale made no sense;
+@ he now only explains where the moves are (user's decision, 04/12).
 BlackthornCity_MoveRelearnersHouse_EventScript_MoveRelearner::
 	lockall
 	faceplayer
-	specialvar VAR_RESULT, IsRandomMovesActivated
-	goto_if_eq VAR_RESULT, TRUE, BlackthornCity_MoveRelearnersHouse_EventScript_Randomizer
-	goto_if_set FLAG_TEMP_1, BlackthornCity_MoveRelearnersHouse_EventScript_AskTeachMove
-	msgbox BlackthornCity_MoveRelearnersHouse_Text_ImTheMoveTutor, MSGBOX_DEFAULT
-	setflag FLAG_TEMP_1
-	goto BlackthornCity_MoveRelearnersHouse_EventScript_AskTeachMove
-	end
-
-BlackthornCity_MoveRelearnersHouse_EventScript_AskTeachMove::
-	checkitem ITEM_HEART_SCALE
-	goto_if_eq VAR_RESULT, FALSE, BlackthornCity_MoveRelearnersHouse_EventScript_ComeBackWithHeartScale
-	msgbox BlackthornCity_MoveRelearnersHouse_Text_ThatsAHeartScaleWantMeToTeachMove, MSGBOX_YESNO
-	switch VAR_RESULT
-	case NO, BlackthornCity_MoveRelearnersHouse_EventScript_ComeBackWithHeartScale
-	goto BlackthornCity_MoveRelearnersHouse_EventScript_ChooseMon
-	end
-
-BlackthornCity_MoveRelearnersHouse_EventScript_ChooseMon::
-	msgbox BlackthornCity_MoveRelearnersHouse_Text_TutorWhichMon, MSGBOX_DEFAULT
-	setmoverelearnerstate MOVE_RELEARNER_LEVEL_UP_MOVES
-	chooseboxmon SELECT_PC_MON_MOVE_RELEARNER
-	waitstate
-	goto_if_eq VAR_0x8004, PARTY_NOTHING_CHOSEN, BlackthornCity_MoveRelearnersHouse_EventScript_ComeBackWithHeartScale
-	special IsSelectedMonEgg
-	goto_if_eq VAR_RESULT, TRUE, BlackthornCity_MoveRelearnersHouse_EventScript_CantTeachEgg
-	special HasMovesToRelearn
-	goto_if_eq VAR_RESULT, FALSE, BlackthornCity_MoveRelearnersHouse_EventScript_NoMoveToTeachMon
-	goto BlackthornCity_MoveRelearnersHouse_EventScript_ChooseMove
-	end
-
-BlackthornCity_MoveRelearnersHouse_EventScript_ChooseMove::
-	msgbox BlackthornCity_MoveRelearnersHouse_Text_TeachWhichMove, MSGBOX_DEFAULT
-	special TeachMoveRelearnerMove
-	waitstate
-	goto_if_eq VAR_0x8004, 0, BlackthornCity_MoveRelearnersHouse_EventScript_ChooseMon
-	msgbox BlackthornCity_MoveRelearnersHouse_Text_HandedOverHeartScale, MSGBOX_DEFAULT
-	removeitem ITEM_HEART_SCALE
-	goto BlackthornCity_MoveRelearnersHouse_EventScript_ComeBackWithHeartScale
-	end
-
-BlackthornCity_MoveRelearnersHouse_EventScript_NoMoveToTeachMon::
-	msgbox BlackthornCity_MoveRelearnersHouse_Text_DontHaveMoveToTeachPokemon, MSGBOX_DEFAULT
-	goto BlackthornCity_MoveRelearnersHouse_EventScript_ChooseMon
-	end
-
-BlackthornCity_MoveRelearnersHouse_EventScript_CantTeachEgg::
-	msgbox BlackthornCity_MoveRelearnersHouse_Text_CantTeachEgg, MSGBOX_DEFAULT
-	goto BlackthornCity_MoveRelearnersHouse_EventScript_ChooseMon
-	end
-
-BlackthornCity_MoveRelearnersHouse_EventScript_ComeBackWithHeartScale::
-	msgbox BlackthornCity_MoveRelearnersHouse_Text_ComeBackWithHeartScale, MSGBOX_DEFAULT
-	closemessage
+	msgbox BlackthornCity_MoveRelearnersHouse_Text_RelearnFromSummary, MSGBOX_DEFAULT
 	releaseall
 	end
 
-BlackthornCity_MoveRelearnersHouse_EventScript_Randomizer::
-	msgbox BlackthornCity_MoveRelearnersHouse_Text_SorryCantHelp, MSGBOX_DEFAULT
-	closemessage
-	releaseall
-	end
-
-BlackthornCity_MoveRelearnersHouse_Text_SorryCantHelp:
-	.string "Sorry, I can't help you.$"
-
-BlackthornCity_MoveRelearnersHouse_Text_ImTheMoveTutor:
-	.string "I'm the MOVE TUTOR.\p"
-	.string "I know all the moves that POKéMON\n"
-	.string "learn--every one of them--and I can\l"
-	.string "teach POKéMON those moves.\p"
-	.string "I can teach a move to a POKéMON\n"
-	.string "of yours if you'd like.\p"
-	.string "I'll do it for a HEART SCALE.\n"
-	.string "I'm collecting those now.$"
-
-BlackthornCity_MoveRelearnersHouse_Text_ThatsAHeartScaleWantMeToTeachMove:
-	.string "Oh! That's it! That's an honest to\n"
-	.string "goodness HEART SCALE!\p"
-	.string "Let me guess, you want me to teach\n"
-	.string "a move?$"
-
-BlackthornCity_MoveRelearnersHouse_Text_TutorWhichMon:
-	.string "Which POKéMON needs tutoring?$"
-
-BlackthornCity_MoveRelearnersHouse_Text_TeachWhichMove:
-	.string "Which move should I teach?$"
-
-BlackthornCity_MoveRelearnersHouse_Text_DontHaveMoveToTeachPokemon:
-	.string "Sorry…\p"
-	.string "It doesn't appear as if I have any move\n"
-	.string "I can teach that POKéMON.$"
-
-BlackthornCity_MoveRelearnersHouse_Text_HandedOverHeartScale:
-	.string "{PLAYER} handed over one HEART SCALE\n"
-	.string "in exchange.$"
-
-BlackthornCity_MoveRelearnersHouse_Text_ComeBackWithHeartScale:
-	.string "If your POKéMON need to learn a move,\n"
-	.string "come back with a HEART SCALE.$"
-
-BlackthornCity_MoveRelearnersHouse_Text_CantTeachEgg:
-	.string "Hunh? There isn't a single move that\n"
-	.string "I can teach an EGG.$"
+BlackthornCity_MoveRelearnersHouse_Text_RelearnFromSummary:
+	.string "I used to tutor POKéMON moves for\n"
+	.string "a HEART SCALE. Not anymore!\p"
+	.string "Your POKéMON can remember them\n"
+	.string "on their own, free of charge.\p"
+	.string "Open a POKéMON's SUMMARY, go to\n"
+	.string "its moves and press START.\p"
+	.string "Moves it learned by leveling up\n"
+	.string "and the TMs in your BAG are there.\p"
+	.string "EGG moves are another story: ask\n"
+	.string "the EGG MOVE MASTER over there.$"
 
 
 

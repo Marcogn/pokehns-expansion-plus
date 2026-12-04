@@ -20,9 +20,9 @@ bug delle liste oltre 60 MT): `docs/plans/move-relearner-sg.md`.
   riassunto e da `party_menu.c`. Decide `CanBoxMonRelearnMoves` (flag pagati
   inclusi), **tranne se apre uno script**: `gRelearnMode` `SCRIPT` (Pokémon
   dalla squadra, `ChooseMonForMoveRelearner`) **o `NONE`** (dal PC di
-  `chooseboxmon`, che non lo tocca): niente ciclo, perché i NPC a Scaglia
-  Cuore (Blackthorn, Fallarbor) fissano LEVEL e tolgono la scaglia per
-  qualunque mossa. Per questo l'uscita verso il menu squadra rimette `NONE`:
+  `chooseboxmon`, che non lo tocca): niente ciclo, perché un NPC insegna la
+  categoria che offre (quelli a Scaglia Cuore la tolgono per qualunque mossa:
+  oggi solo Fallarbor e Two Island, mappe non di HnS). Per questo l'uscita verso il menu squadra rimette `NONE`:
   restava `PARTY_MENU` e il NPC successivo lo ereditava. Frecce laterali solo
   se c'è un'altra categoria (il ciclo gira in tondo: basta una direzione).
   **Differenza voluta da SG**: `sExtraRelearnerPages` ha anche LEVEL.
@@ -70,8 +70,10 @@ bug delle liste oltre 60 MT): `docs/plans/move-relearner-sg.md`.
   esiste). Prezzi (utente, 20/11): metà di SG, 44.444 / 22.222, metà ancora con
   `FLAG_IS_CHAMPION` (Lance battuto), 22.222 / 11.111. `checkmoney` vuole una
   costante: due rami, prezzo nel testo con `bufferstring`. Pagano e
-  alzano il flag; la scelta della mossa resta nel riassunto. Il ricorda mosse a
-  Squama Cuore di Blackthorn non c'entra (solo mosse di livello).
+  alzano il flag; la scelta della mossa resta nel riassunto. **Il "Move Tutor"
+  a Scaglia Cuore di Blackthorn (stessa casa, (7,4)) non insegna più** (utente,
+  04/12): le mosse di livello sono gratis dal riassunto, quindi venderle per
+  una scaglia non aveva senso; ora spiega solo dove trovarle.
   Prova (guarda anche il tag intero, non solo "LEVEL"): pagina mosse, L/R sul tag "LEVEL": prima del pagamento il ciclo è
   LEVEL↔TM, dopo EGG si aggiunge, dopo TUTOR pure. Confronto fatto con SG
   `310bf6a9` (`Marcogn/soulgold`, lettura pubblica).

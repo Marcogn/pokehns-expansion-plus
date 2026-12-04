@@ -25,8 +25,7 @@ feature; [`README.md`](README.md) is the short tour for players.
   the summary screen; categories with nothing to teach, or not paid for yet,
   are skipped. The side arrows only show when there is another category to go
   to. Backing out or teaching a move returns the summary tag to the category
-  you started from. A move relearner you talk to (the Heart Scale one in
-  Blackthorn) still teaches only what you asked for.
+  you started from.
 - **Move relearner: SELECT shows the contest data** (category, appeal and jam
   hearts) and back; a box in the bottom-left corner says what SELECT switches
   to. The message box moved right to make room for it.
@@ -139,6 +138,10 @@ feature; [`README.md`](README.md) is the short tour for players.
   EASY CATCH and the Master Ball skip it, as their catch is already certain.
 
 ### Changed
+- **Blackthorn's Move Tutor no longer takes Heart Scales**: level-up moves
+  are relearned for free from the summary (Start on the moves page), so
+  paying a Heart Scale for them made no sense. He now explains where to find
+  them, and points to the Egg Move Master for egg moves.
 - **TcloneR: the Ball always holds on a Trainer's Pokémon**: whenever the
   TcloneR lets you throw (it is in the bag, an ordinary Trainer battle), the
   catch is certain, like a Master Ball: three shakes and it is yours. Wild

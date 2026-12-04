@@ -242,6 +242,14 @@ Regola aggiornata: `relearner.md`. ROM 31 961 908 byte (**95,25 %**).
   - Visto di passaggio: nel salvataggio dell'utente la modalità tasti è
     NORMAL, quindi prima di questa fase L/R nella schermata non facevano nulla.
 
+- **NPC a Scaglia Cuore di Blackthorn** (decisione dell'utente, 04/12, dopo
+  questa fase): "a pagamento uovo e tutor, livello gratis, più il tizio di
+  Blackthorn non ha senso". Le mosse di livello restano gratis; il NPC non
+  insegna più e spiega che si ricordano dal riassunto (START sulla pagina
+  mosse) e che per le uova c'è l'Egg Move Master. Visto in emulatore: cinque
+  pagine di dialogo, nessuna riga tagliata, controllo restituito. Il blocco
+  del ciclo da script resta (script generico del debug, Fallarbor, Two Island).
+
 Piano chiuso: niente handoff. Se un giorno servisse il ciclo anche dai NPC
 gratuiti, va distinto lo script che lo vuole (oggi lo script generico
 `Common_EventScript_MoveRelearner` è usato solo dal debug).
