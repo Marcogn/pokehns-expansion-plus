@@ -260,6 +260,12 @@ Regola aggiornata: `relearner.md`. ROM 31 961 908 byte (**95,25 %**).
   passaggio: il tag compariva anche nel riassunto "dimentica mossa", dove START
   non fa niente; ora segue `IsOnRelearnerMovesPage`.
 
+- **CHANGELOG spostato nella 2.0.6.PLUS.14** (04/12, l'utente se n'è
+  accorto): la 2.0.6.PLUS.13 era uscita il 30/11 su `559f3b03`, prima della
+  fase 1, e le voci di questo piano erano finite nella sua sezione. Le note
+  pubblicate della .13 non le contenevano (`release_notes.yml` è manuale e
+  l'ultimo giro è del 30/11).
+
 Piano chiuso: niente handoff. Se un giorno servisse il ciclo anche dai NPC
 gratuiti, va distinto lo script che lo vuole (oggi lo script generico
 `Common_EventScript_MoveRelearner` è usato solo dal debug).

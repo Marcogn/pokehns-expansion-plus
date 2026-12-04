@@ -20,7 +20,11 @@ tag separati da spazi): sostituisce solo la parte presa dal CHANGELOG, fino a
 `## How to apply`. Le sessioni di Claude non possono modificare le release.
 
 Un port o una feature nuova si annotano nel CHANGELOG sotto la prossima
-versione, a titoletti. **Niente spoiler fuori da un `<details>`**: chi dà una
+versione, a titoletti. **La prossima è quella dopo l'ultimo tag `v*`**
+(`git fetch --tags; git tag -l 'v*' --sort=-v:refname | head -1`), non la
+sezione più in alto: se la sezione in cima ha già il suo tag, se ne apre una
+nuova. Il ricorda mosse (30/11-04/12) era finito per errore nella 2.0.6.PLUS.13,
+uscita il 30/11 alle 12:19, perché un handoff lo dava "già scritto" lì. **Niente spoiler fuori da un `<details>`**: chi dà una
 missione, dove, quando si apre, i premi e i colpi di scena della storia vanno
 nel blocco *Spoilers* della sezione (modello: 2.0.6.PLUS.13).
 

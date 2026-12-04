@@ -6,20 +6,9 @@ tag `v2.0.6.PLUS.3`) as the release notes, and refuses to run without one:
 add the section before releasing. This file has the full detail of every
 feature; [`README.md`](README.md) is the short tour for players.
 
-## 2.0.6.PLUS.13
+## 2.0.6.PLUS.14
 
 ### Added
-- **Thirteen new side quests**, written for this fork: Throw Master, Ninja
-  School, Eevee in the Sun, Hyper Training, Oak's Starters, The Johto Pokédex,
-  Type Collector, Kurt's Balls, Unown Report, Egg Survey, Safari Challenge,
-  DexNav Census and The strongest of all. Each one goes into the quest book
-  once you find it; who gives it, where and what it pays are in the spoilers
-  below.
-- **Quest marks**: the "!" bubble Trainers show when they spot you, in red,
-  stays over every character who has one of the side quests above to offer,
-  until you accept it; a blue one while a prize waits to be collected from
-  them.
-- **Bottle Cap seller**, for Hyper Training, late in the game.
 - **Move relearner: change category inside the screen.** Left/right and L/R
   now cycle through Level up, Tutor, Egg and TM moves without going back to
   the summary screen; categories with nothing to teach, or not paid for yet,
@@ -37,6 +26,37 @@ feature; [`README.md`](README.md) is the short tour for players.
   no longer shows while choosing a move to forget, where Start did nothing,
   and it is readable the first time the summary opens with the dark theme
   (it used to borrow the colours of the previous screen).
+
+### Changed
+- **Blackthorn's Move Tutor no longer takes Heart Scales**: level-up moves
+  are relearned for free from the summary (Start on the moves page), so
+  paying a Heart Scale for them made no sense. He now explains where to find
+  them, and points to the Egg Move Master for egg moves.
+
+### Fixed
+- **Move relearner with many TMs**: a Pokémon that can learn more than 60 of
+  the TMs in your bag (Mew with all 100) made the TM page overflow its list
+  and crash the game. The lists now hold up to 100 moves, and the build
+  checks that TMs, tutor moves and level-up moves always fit.
+- **Egg moves on every stage of the line**: the EGG page of the move
+  relearner now lists the egg moves of the Pokémon's own form and of every
+  form below it, without repeats. Before, only the baby form's were shown
+  (Snorlax missed Fissure and Power-Up Punch, Marill the ones of its own).
+
+## 2.0.6.PLUS.13
+
+### Added
+- **Thirteen new side quests**, written for this fork: Throw Master, Ninja
+  School, Eevee in the Sun, Hyper Training, Oak's Starters, The Johto Pokédex,
+  Type Collector, Kurt's Balls, Unown Report, Egg Survey, Safari Challenge,
+  DexNav Census and The strongest of all. Each one goes into the quest book
+  once you find it; who gives it, where and what it pays are in the spoilers
+  below.
+- **Quest marks**: the "!" bubble Trainers show when they spot you, in red,
+  stays over every character who has one of the side quests above to offer,
+  until you accept it; a blue one while a prize waits to be collected from
+  them.
+- **Bottle Cap seller**, for Hyper Training, late in the game.
 
 <details><summary><b>Spoilers:</b> the thirteen side quests, the prizes and the Bottle Cap seller</summary>
 
@@ -146,10 +166,6 @@ feature; [`README.md`](README.md) is the short tour for players.
   EASY CATCH and the Master Ball skip it, as their catch is already certain.
 
 ### Changed
-- **Blackthorn's Move Tutor no longer takes Heart Scales**: level-up moves
-  are relearned for free from the summary (Start on the moves page), so
-  paying a Heart Scale for them made no sense. He now explains where to find
-  them, and points to the Egg Move Master for egg moves.
 - **TcloneR: the Ball always holds on a Trainer's Pokémon**: whenever the
   TcloneR lets you throw (it is in the bag, an ordinary Trainer battle), the
   catch is certain, like a Master Ball: three shakes and it is yours. Wild
@@ -183,14 +199,6 @@ feature; [`README.md`](README.md) is the short tour for players.
   than the night until you went through a door.
 - **Unown A caught on the map**: an Unown A met on the map (thrown at or
   walked into) became another letter once caught. It stays an A now.
-- **Move relearner with many TMs**: a Pokémon that can learn more than 60 of
-  the TMs in your bag (Mew with all 100) made the TM page overflow its list
-  and crash the game. The lists now hold up to 100 moves, and the build
-  checks that TMs, tutor moves and level-up moves always fit.
-- **Egg moves on every stage of the line**: the EGG page of the move
-  relearner now lists the egg moves of the Pokémon's own form and of every
-  form below it, without repeats. Before, only the baby form's were shown
-  (Snorlax missed Fissure and Power-Up Punch, Marill the ones of its own).
 
 ### Notes
 - **Save format 16**: the game now remembers which Unown letters you have
