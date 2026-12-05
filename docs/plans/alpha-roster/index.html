@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roster degli alfa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working survey sheet, terse and practical.
+   IDEA: the field-research log of a region survey: one card per map, the alpha marked in red.
+   PICTURE: the selected map's card itself: encounter table with slot bars and the roster of up to three.
+   COLOUR and TYPE: white / deep ink, alpha red as the one accent, slate teal for "decided"; Barlow Condensed titles, Barlow text.
+   LAYOUT: map index on the left (sticky above 900px), the card on the right; stacked on a phone. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12161c);--panel:light-dark(#f3f5f7,#1a2029);--ink:light-dark(#141a22,#e8edf2);--mute:light-dark(#5b6673,#9aa6b2);--line:light-dark(#dde2e8,#2a323d);--red:light-dark(#c8102e,#ff4d63);--redbg:light-dark(#fde8eb,#3a1820);--teal:light-dark(#1f6f73,#5cc2c7);--tealbg:light-dark(#e3f2f2,#16302f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4vw,44px)}h2{font-size:clamp(28px,3.4vw,40px)}h3{font-size:20px}
+header{padding:20px max(4vw,16px) 14px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end}
+header p{margin:4px 0 0;color:var(--mute);max-width:70ch}
+.prog{flex:1 1 260px;max-width:420px}
+.bar{height:10px;background:var(--panel);border-radius:5px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mute);margin-top:6px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:baseline}
+.s-chosen{background:var(--teal)}.s-none{background:var(--mute)}.s-todo{background:transparent;border:2px solid var(--red)}.s-excl{background:var(--line)}
+main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0}
+nav{border-right:1px solid var(--line);padding:14px 14px 40px;background:var(--panel)}
+@media(min-width:901px){nav{position:sticky;top:0;height:100vh;overflow:auto}}
+nav input{width:100%;font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.area{margin-top:14px}
+.area summary{font:600 15px Barlow;cursor:pointer;padding:6px 2px;list-style:none;display:flex;justify-content:space-between}
+.area summary span{color:var(--mute);font-weight:500}
+.mlink{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;padding:7px 8px;border-radius:7px;cursor:pointer;min-height:38px}
+.mlink:hover{background:var(--bg)}.mlink[aria-current=true]{background:var(--ink);color:var(--bg)}
+.mlink small{margin-left:auto;color:inherit;opacity:.7;font-size:13px;white-space:nowrap}
+section.card{padding:22px max(4vw,16px) 60px;max-width:1080px}
+.top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:baseline;justify-content:space-between}
+.meta{color:var(--mute);font-size:15px;margin:6px 0 18px}
+.roster{border:2px solid var(--red);background:var(--redbg);border-radius:12px;padding:14px 16px;margin-bottom:22px}
+.roster h3{color:var(--red);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:6px 6px 6px 14px;font-weight:600}
+.chip small{font-weight:500;color:var(--mute)}
+.x{border:0;background:var(--panel);color:var(--ink);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px}
+.ghost{color:var(--mute);font-style:italic}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button.b{font:600 15px Barlow;padding:0 14px;min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.b.pri{background:var(--red);border-color:var(--red);color:#fff}
+button.b:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font:600 13px Barlow;color:var(--mute);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.slot{display:flex;align-items:center;gap:6px}.slot b{display:block;height:8px;border-radius:4px;background:var(--teal)}.slot b.nt{background:var(--mute)}
+tr.in td:first-child{box-shadow:inset 4px 0 var(--red)}
+.add{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
+tr.in .add{background:var(--red);border-color:var(--red);color:#fff}
+.types{color:var(--mute);font-size:13px}
+.extra{margin-top:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.extra label{display:block;font-weight:600;margin-bottom:6px}
+.extra input,.extra textarea{width:100%;font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.extra textarea{min-height:92px;resize:vertical}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sugg button{font:500 14px Barlow;border:1px dashed var(--line);background:none;color:var(--ink);border-radius:16px;padding:6px 11px;cursor:pointer;min-height:36px}
+.rules{margin-top:34px;border-top:1px solid var(--line);padding-top:18px}
+.q{margin:14px 0}.q p{margin:0 0 6px;font-weight:600}
+.q label{display:block;padding:5px 0;cursor:pointer}.q input{margin-right:8px;accent-color:var(--red)}
+.q em{color:var(--teal);font-style:normal;font-size:14px}
+.status{font-size:14px;color:var(--mute)}.status.err{color:var(--red)}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}nav{border-right:0;border-bottom:1px solid var(--line);max-height:46vh;overflow:auto}}
+@media(max-width:600px){.extra{grid-template-columns:minmax(0,1fr)}.hide-s{display:none}table{font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Roster degli alfa</h1>
+    <p>Per ogni mappa con erba o grotta: fino a <b>3 specie</b> candidate, e sulla mappa ne compare <b>al massimo un alfa</b>. Le mappe senza scelta mostrano una proposta automatica (le tre famiglie con statistiche base più alte, leggendari esclusi): è un punto di partenza, non un giudizio.</p>
+  </div>
+  <div class="prog">
+    <div class="bar" id="bar"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+</header>
+<main>
+  <nav>
+    <input id="filter" type="search" placeholder="Cerca mappa o specie" aria-label="Cerca mappa o specie">
+    <button class="b" id="nextTodo" style="width:100%;margin-top:10px">Prossima da decidere</button>
+    <div id="list"></div>
+  </nav>
+  <section class="card" id="card"><p class="status">Carico le tabelle degli incontri…</p></section>
+</main>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const QUESTIONS = [
+  {id:'spawn', q:'Come nasce un alfa?', opts:[
+    ['roster','Tiro 1 su 20 a ogni Pokémon generato; se riesce, la specie viene presa dal roster della mappa','consigliato: frequenza uguale su ogni mappa'],
+    ['species','Tiro 1 su 20, ma solo se la specie generata è nel roster','un alfa di una specie rara diventa rarissimo']]},
+  {id:'offtable', q:'Il roster può contenere specie che non sono nella tabella della mappa (es. l\'evoluzione, come in Leggende Arceus)?', opts:[
+    ['no','No, solo specie della tabella',''],['yes','Sì, anche evoluzioni o altre specie','vale solo con la prima risposta sopra']]},
+  {id:'time', q:'Specie che nella tabella compaiono solo di giorno o solo di notte:', opts:[
+    ['respect','L\'alfa segue l\'orario della tabella','consigliato'],['ignore','L\'alfa compare a qualsiasi ora','']]},
+  {id:'floors', q:'Grotte e torri a più piani (Monte Scodella, Via Gelata, Torre Latta…):', opts:[
+    ['map','Un alfa al massimo per piano (ogni piano è una mappa)',''],['dungeon','Un alfa al massimo per tutto il dungeon','serve un flag in più nel salvataggio']]},
+];
+let D = null, S = {}, rules = {}, db = null, cur = null, filt = '', canWrite = true;
+const saving = {};
+
+function state(m){
+  if (m.excl) return 'excl';
+  const d = S[m.id];
+  if (!d) return 'todo';
+  return d.roster && d.roster.length ? 'chosen' : 'none';
+}
+const LABEL = {chosen:'Scelto', none:'Nessun alfa', todo:'Da decidere', excl:'Escluso'};
+const sp = id => D.species[id] || {n:id.replace(/_/g,' '), bst:0, t:[], e:[]};
+const roster = m => S[m.id] ? (S[m.id].roster || []) : m.prop;
+
+function renderHeader(){
+  const c = {chosen:0, none:0, todo:0, excl:0};
+  D.maps.forEach(m => c[state(m)]++);
+  const tot = D.maps.length;
+  $('#bar').innerHTML = ['chosen','none','todo','excl'].map(k =>
+    `<i class="s-${k}" style="width:${c[k]/tot*100}%;${k==='todo'?'background:var(--redbg);border:0':''}"></i>`).join('');
+  $('#legend').innerHTML = ['chosen','none','todo','excl'].map(k =>
+    `<span><span class="dot s-${k}"></span>${LABEL[k]} ${c[k]}</span>`).join('');
+}
+
+function renderList(){
+  const f = filt.toLowerCase();
+  const areas = {};
+  D.maps.forEach(m => {
+    if (f && !m.name.toLowerCase().includes(f) && !m.mons.some(x => sp(x.id).n.toLowerCase().includes(f))) return;
+    (areas[m.area] = areas[m.area] || []).push(m);
+  });
+  $('#list').innerHTML = Object.entries(areas).map(([a, ms]) => {
+    const todo = ms.filter(m => state(m) === 'todo').length;
+    return `<details class="area" open><summary>${esc(a)} <span>${todo ? todo + ' da fare' : 'fatto'}</span></summary>` +
+      ms.map(m => `<button class="mlink" data-id="${esc(m.id)}" aria-current="${cur && cur.id === m.id}">
+        <span class="dot s-${state(m)}"></span>${esc(m.name)}<small>${esc(roster(m).map(x => sp(x).n).join(', ') || (m.excl ? '' : '—'))}</small></button>`).join('') +
+      `</details>`;
+  }).join('') || '<p class="status">Nessuna mappa trovata.</p>';
+}
+
+function slotBar(v, cls){ return v ? `<span class="slot"><b class="${cls}" style="width:${v*0.6}px"></b>${v}%</span>` : '<span class="types">—</span>'; }
+
+function renderCard(){
+  const m = cur, st = state(m), r = roster(m), d = S[m.id] || {};
+  const times = m.times;
+  const maxLv = Math.max(...m.mons.map(x => x.lv[1]));
+  const inTable = new Set(m.mons.map(x => x.id));
+  const sugg = [...new Set(m.mons.flatMap(x => sp(x.id).e))].filter(x => !inTable.has(x) && D.species[x] && !r.includes(x));
+  const head = times.map(t => `<th>${esc(t)}</th>`).join('');
+  $('#card').innerHTML = `
+    <div class="top"><h2>${esc(m.name)}</h2><span class="status"><span class="dot s-${st}"></span>${LABEL[st]}${d.reviewed ? ' · rivista' : ''}</span></div>
+    <p class="meta">${esc(m.area)} · livelli in tabella ${Math.min(...m.mons.map(x => x.lv[0]))}–${maxLv} · un alfa sarebbe al livello ${maxLv + 10} prima del level scaling (P10)</p>
+    ${m.excl ? `<div class="roster" style="border-color:var(--line);background:var(--panel)"><h3 style="color:var(--mute)">Niente alfa qui</h3><p style="margin:0">${esc(m.excl)}.</p></div>` : `
+    <div class="roster">
+      <h3>Roster (${r.length}/3)${S[m.id] ? '' : ' — proposta, non ancora scelta'}</h3>
+      <div class="chips">${r.length ? r.map(x => `<span class="chip">${esc(sp(x).n)} <small>${sp(x).bst}</small>${S[m.id] ? `<button class="x" data-rm="${esc(x)}" aria-label="Togli ${esc(sp(x).n)}">×</button>` : ''}</span>`).join('') : '<span class="ghost">Nessun alfa su questa mappa.</span>'}</div>
+      <div class="btns">
+        ${S[m.id] ? '' : '<button class="b pri" data-act="accept">Usa la proposta</button>'}
+        <button class="b" data-act="none">Nessun alfa qui</button>
+        ${S[m.id] ? `<button class="b" data-act="reset">Torna alla proposta</button><button class="b" data-act="rev">${d.reviewed ? 'Togli "rivista"' : 'Segna come rivista'}</button>` : ''}
+        <button class="b" data-act="next">Prossima da decidere →</button>
+      </div>
+    </div>`}
+    <div class="scroll"><table>
+      <thead><tr><th></th><th>Specie</th>${head}<th class="n">Livelli</th><th class="n hide-s">BST</th><th class="hide-s">Tipi</th></tr></thead>
+      <tbody>${m.mons.map(x => { const s = sp(x.id), on = r.includes(x.id);
+        return `<tr class="${on ? 'in' : ''}"><td>${m.excl || s.l ? '' : `<button class="add" data-tg="${esc(x.id)}" aria-label="${on ? 'Togli' : 'Aggiungi'} ${esc(s.n)}">${on ? '✓' : '+'}</button>`}</td>
+        <td><b>${esc(s.n)}</b>${s.l ? ' <span class="types">leggendario</span>' : ''}</td>
+        ${times.map(t => `<td>${slotBar(x.rate[t], t === 'notte' ? 'nt' : '')}</td>`).join('')}
+        <td class="n">${x.lv[0] === x.lv[1] ? x.lv[0] : x.lv[0] + '–' + x.lv[1]}</td><td class="n hide-s">${s.bst}</td><td class="types hide-s">${esc(s.t.join(' / '))}</td></tr>`; }).join('')}
+      </tbody></table></div>
+    ${m.excl ? '' : `<div class="extra">
+      <div><label for="other">Specie fuori tabella</label>
+        <input id="other" list="allsp" placeholder="Scrivi un nome, es. Ursaring" autocomplete="off">
+        <div class="sugg">${sugg.slice(0, 8).map(x => `<button data-tg="${esc(x)}">+ ${esc(sp(x).n)}</button>`).join('')}</div>
+        <p class="hint">Evoluzioni delle specie della mappa come suggerimento. Vale solo se la risposta alla seconda domanda in fondo è "sì".</p></div>
+      <div><label for="note">Nota per questa mappa</label>
+        <textarea id="note" placeholder="Es. alfa solo di notte, oppure: Pinsir e Scyther insieme no">${esc(d.note || '')}</textarea>
+        <p class="hint" id="saveNote">${db ? (canWrite ? 'Salvata da sola quando smetti di scrivere.' : 'Sola lettura.') : 'Database non raggiungibile: le scelte restano solo in questa scheda.'}</p></div>
+    </div>`}
+    <div class="rules"><h3>Regole generali</h3><p class="hint">Valgono per tutte le mappe; le leggo prima di scrivere il codice.</p>
+      ${QUESTIONS.map(q => `<div class="q"><p>${esc(q.q)}</p>${q.opts.map(([v, l, h]) => `<label><input type="radio" name="${q.id}" value="${v}" ${rules[q.id] === v ? 'checked' : ''}>${esc(l)} ${h ? `<em>${esc(h)}</em>` : ''}</label>`).join('')}</div>`).join('')}
+    </div>`;
+}
+
+function renderAll(){ renderHeader(); renderList(); if (cur) renderCard(); }
+
+async function save(m, data){
+  if (data) S[m.id] = data; else delete S[m.id];
+  renderAll();
+  if (!db || !canWrite) return;
+  while (saving[m.id]) await saving[m.id];
+  const ref = db.collection('maps').doc(m.id);
+  saving[m.id] = (data ? ref.set({...data, at: new Date().toISOString()}) : ref.delete())
+    .catch(e => { if (e && e.code === 'invalid_argument') canWrite = false; flash('Non salvato: ' + (e && e.code || 'errore')); })
+    .finally(() => { saving[m.id] = null; });
+}
+function flash(t){ const n = $('#saveNote'); if (n){ n.textContent = t; n.classList.add('err'); } }
+const base = m => ({roster:[...roster(m)], note:(S[m.id] || {}).note || '', reviewed:!!(S[m.id] || {}).reviewed});
+
+function toggle(id){
+  const m = cur, b = base(m);
+  if (b.roster.includes(id)) b.roster = b.roster.filter(x => x !== id);
+  else if (b.roster.length >= 3) { flash('Il roster ha già 3 specie: togline una prima.'); return; }
+  else b.roster.push(id);
+  save(m, b);
+}
+function select(id){ cur = D.maps.find(m => m.id === id); if (!cur) return; history.replaceState(null, '', '#' + id.toLowerCase().replace(/_/g, '-')); renderList(); renderCard(); $('#card').scrollIntoView({block:'start'}); }
+function nextTodo(){
+  const i = cur ? D.maps.indexOf(cur) : -1;
+  const n = [...D.maps.slice(i + 1), ...D.maps.slice(0, i + 1)].find(m => state(m) === 'todo');
+  if (n) select(n.id); else flash('Tutte le mappe sono decise.');
+}
+
+$('#list').addEventListener('click', e => { const b = e.target.closest('.mlink'); if (b) select(b.dataset.id); });
+$('#filter').addEventListener('input', e => { filt = e.target.value; renderList(); });
+$('#nextTodo').addEventListener('click', nextTodo);
+$('#card').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t || !cur) return;
+  if (t.dataset.tg) return toggle(t.dataset.tg);
+  if (t.dataset.rm) return toggle(t.dataset.rm);
+  const a = t.dataset.act, b = base(cur);
+  if (a === 'accept') save(cur, b);
+  else if (a === 'none') save(cur, {...b, roster: []});
+  else if (a === 'reset') save(cur, null);
+  else if (a === 'rev') save(cur, {...b, reviewed: !b.reviewed});
+  else if (a === 'next') nextTodo();
+});
+$('#card').addEventListener('change', e => {
+  if (e.target.id === 'other') {
+    const v = e.target.value.trim().toLowerCase();
+    const id = Object.keys(D.species).find(k => D.species[k].n.toLowerCase() === v);
+    if (id) toggle(id); else flash('Specie non trovata: scegli un nome dalla lista.');
+  } else if (e.target.type === 'radio') {
+    rules[e.target.name] = e.target.value;
+    if (db && canWrite) db.doc('config/rules').set({...rules}).catch(() => flash('Regola non salvata.'));
+  }
+});
+let noteT = null;
+$('#card').addEventListener('input', e => {
+  if (e.target.id !== 'note') return;
+  const m = cur, v = e.target.value;
+  clearTimeout(noteT);
+  noteT = setTimeout(() => { const b = base(m); if (b.note !== v) { S[m.id] = {...b, note: v}; save(m, {...b, note: v}).then(() => { const n = $('#saveNote'); if (n && !n.classList.contains('err')) n.textContent = 'Nota salvata.'; }); } }, 900);
+});
+
+fetch('data.json').then(r => r.json()).then(async data => {
+  D = data;
+  $('#list').insertAdjacentHTML('afterend', '<datalist id="allsp">' + Object.values(D.species).filter(s => !s.l).map(s => `<option value="${esc(s.n)}">`).join('') + '</datalist>');
+  const h = location.hash.slice(1).toUpperCase().replace(/-/g, '_');
+  cur = D.maps.find(m => m.id === h) || D.maps.find(m => !m.excl);
+  renderAll();
+  db = window.claude ? await claude.use('db') : null;
+  if (!db) { renderCard(); return; }
+  const timer = setTimeout(() => flash('Le scelte salvate non arrivano ancora: potrebbero non essere aggiornate.'), 10000);
+  db.collection('maps').onSnapshot(snap => {
+    if (!snap.metadata.fromCache) clearTimeout(timer);
+    const next = {};
+    snap.docs.forEach(d => { if (d.exists) next[d.id] = d.data(); });
+    const typing = document.activeElement && document.activeElement.id === 'note';
+    S = next;
+    renderHeader(); renderList(); if (!typing) renderCard();
+  }, e => { clearTimeout(timer); flash('Database non disponibile (' + e.code + ').'); });
+  db.doc('config/rules').get().then(s => { if (s.exists) { rules = {...s.data()}; renderCard(); } }).catch(() => {});
+}).catch(() => { $('#card').innerHTML = '<p class="status err">Non riesco a leggere data.json.</p>'; });
+}
+</script>
+</body>
+</html>
