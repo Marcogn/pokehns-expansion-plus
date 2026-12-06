@@ -91,11 +91,20 @@ che tiene la destinazione di ogni voce; le fasi lo rileggono, non lo copiano):
 | D21 | **ARCEUS FORMULAS** (Impostazioni · LOTTA, OFF/ON, default OFF): **una voce sola** per le statistiche di Leggende Arceus (ogni Pokémon, ricalcolate al cambio) e la sua formula di cattura **solo nell'overworld** (in lotta resta quella di oggi); viaggiano insieme (utente, 20/11). Con loro la **formula del danno** di Arceus, se no le prime lotte durano 3-4 volte di più. Livelli d'impegno **derivati** da IV ed EV (niente dati nuovi nel Pokémon); le sfide su IV/EV restano e agiscono tramite i livelli. Il 20/11: **un tasso di cattura unico, 135, per tutte le specie** (la differenza la fanno la Ball del tipo, il livello e il comportamento); **leggendari e misteriosi tengono il loro tasso del gioco**; i **roamer restano come oggi** (R avvia la lotta, dove provano a fuggire), **rango del giocatore = 8 medaglie di Johto + Campione di Johto (0-9)**, colpo alle spalle come in Arceus (colpito da dietro). Ball: Poké/Great/Ultra coi valori di Arceus, le altre col loro effetto × 0,75 (il ×4 per tipo delle Ball di Kurt prende il posto dei tassi per specie); stadi delle statistiche del gioco (§3, documento [Formule di Arceus: scelte](https://claude.ai/artifact/3AR9iBxCBwF5N6RMHweHot), chiuso). Il 21/11: stadi, abilità e strumenti agiscono sul **danno finale** (come AtkMod/DefMod di Arceus), Adattabilità 1,5. |
 | D22 | **Salvataggio**: 2 bit, con il passo `saveVersion < 15` che li azzera. **`unusedTrainerCatchBit` non è libero**: vale 1 nel `.sav` dell'utente (slot 0 e 1, letto il 20/11); nessun codice di oggi lo scrive. (Fase 8: quel `.sav` è a `saveVersion` 8, scritto da PLUS.2-5, e il bit a 1 è TRAINER CATCH acceso; il passo 9 non ci era mai passato.) Il secondo bit in coda a SaveBlock3 (20 byte liberi; `autoRun` ha 7 bit a zero nello stesso `.sav`, alternativa). OVERWORLD CATCH salvata invertita (0 = accesa). |
 
+Quarta parte, roster degli alfa (utente, 05/12, prima della fase 12):
+
+| # | Decisione |
+| --- | --- |
+| D23 | **Roster per mappa** (05-06/12): ogni mappa ha un roster di **0-3 specie** scelte insieme, e **al massimo un alfa** presente (sostituisce "fino a 2" di D12 e il "qualsiasi specie" di P9). Regole scelte dall'utente: **(1)** il tiro di P9 resta su ogni Pokémon generato e, se riesce, **la specie viene presa dal roster** (non serve che sia quella generata); **(2)** il roster **può avere specie fuori tabella** (evoluzioni: Tyranitar, Rhyperior, Gengar…); **(3)** l'alfa **rispetta l'orario** della tabella; **(4)** **un alfa per piano**: ogni mappa conta da sola. Le scelte, rifinite con l'utente per la varietà (199 specie in 127 famiglie, nessuna oltre 5 mappe), sono congelate in [`alpha-roster/roster.json`](alpha-roster/roster.json): **123 mappe, 107 con un alfa**, 17 specie fuori tabella. **La fase 12 legge quel file**, non la pagina ([Roster degli alfa](https://claude.ai/artifact/XstwiYjQqVnynkhwHGhZ83)); se l'utente cambia la pagina, si riesporta con `export_roster.py` ([README](alpha-roster/README.md)). |
+
 Default della seconda parte, cambiabili prima della fase:
 
 | # | Scelta | Default | Fase |
 | --- | --- | --- | --- |
-| P9 | Quanti alfa | **1 su 20** Pokémon generati, **al massimo 2 per mappa** (D12); mai shiny e alfa insieme (lo shiny vince); niente alfa in Safari, Gara, Azienda Lotta, acqua (lo sprite da nuoto non scala). Conto: a tetto pieno nasce un Pokémon ogni 480 frame (8 s, D3), cioè 7,5 al minuto: con 1 su 20 un alfa ogni ~2,7 minuti d'erba, con 1 su 50 ogni ~6,7. La fase 12 lo misura in frame e lo ritocca | 12 |
+| P9 | Quanti alfa | **1 su 20** Pokémon generati, **al massimo 1 per mappa e solo dal roster** (D23, era 2 per D12); mai shiny e alfa insieme (lo shiny vince); niente alfa in Safari, Gara, Azienda Lotta, acqua (lo sprite da nuoto non scala). Conto: a tetto pieno nasce un Pokémon ogni 480 frame (8 s, D3), cioè 7,5 al minuto: con 1 su 20 un alfa ogni ~2,7 minuti d'erba, con 1 su 50 ogni ~6,7. La fase 12 lo misura in frame e lo ritocca | 12 |
+| P22 | Quale specie del roster | (confermati P22-P24 dall'utente, 06/12) a caso con **lo stesso peso**, fra quelle del roster **disponibili all'ora corrente** (D23-3); nessuna disponibile = niente alfa a quel tiro, senza ritirare. Una specie fuori tabella non ha orario: è sempre disponibile | 12 |
+| P23 | Livello di una specie fuori tabella | come le altre: livello tirato dalla tabella della mappa + 10 (P10) | 12 |
+| P24 | Dopo l'alfa | battuto, catturato o fuggito dalla lotta: **niente altro alfa su quella mappa finché non la lasci** ("al massimo uno" vale per la visita, non solo per l'istante) | 12 |
 | P17 | Premi della missione (D13) | 1 alfa: 10 Ultra Ball; 5: **da scegliere** (l'Ability Patch si compra già a Violet, `src/shop.c:1000`: non è un premio); 10: Shiny Charm (funziona, `src/pokemon.c:3249`, e nelle mappe di HnS non si ottiene altrove); 30: Master Ball. Si ritirano da un NPC, come lo scienziato di TcloneR (chi e dove: fase 14) | 14 |
 | P10 | Livello | quello tirato dalla tabella (già scalato) **+ 10**, senza il tetto `B_WILD_SCALING_MAX_ABOVE_TABLE` | 12 |
 | P11 | "Troppo forte" | livello dell'alfa **sopra** `GetLevelScalingCap()` (il tetto delle medaglie anche con LEVEL CAP spento, `src/caps.c`) | 13 |
@@ -170,7 +179,7 @@ Una fase per sessione (`/next-phase overworld-catch`).
 | 9 | Interruttore OVERWORLD CATCH e Ball nei Mart (D20) | Opus 5.5 | fatto (§5.9) |
 | 10 | ARCEUS FORMULAS: statistiche e cattura (D21) | Opus 5.5 | fatto (§5.10) |
 | 11 | ARCEUS FORMULAS: danno e bilanciamento (D21) | Opus 5.5 | fatto (§5.11) |
-| 12 | **Alfa sulla mappa**: bit `alpha` nell'oggetto, tiro P9, livello P10, comportamento P12, **prototipo dello sprite più grande** (se non regge: un'aura o un'icona sopra la testa, e lo si scrive) | **Opus 5.5** | build verde; con il debug che forza l'alfa: compare uno per mappa, ti insegue, non sparisce; sprite guardato su erba, in grotta, accanto ad altri OWE; tile e matrici affini misurate; un salvataggio vecchio carica senza alfa fantasma. `.srm` non necessario |
+| 12 | **Alfa sulla mappa**: generatore `tools/alpha_roster.py` da `alpha-roster/roster.json` a una tabella per `MAP_*_HNS` (come `tools/owe_temperaments.py`), bit `alpha` nell'oggetto, tiro P9 con specie dal roster (D23, P22-P24), livello P10, comportamento P12, **prototipo dello sprite più grande** (se non regge: un'aura o un'icona sopra la testa, e lo si scrive) | **Opus 5.5** | build verde; con il debug che forza l'alfa: compare uno per mappa e **solo di una specie del roster** (anche fuori tabella: Tyranitar al Monte Argento 3F), nessuno sulla Via Gelata B4F, ti insegue, non sparisce, dopo la lotta non ne nasce un altro finché resti sulla mappa; sprite guardato su erba, in grotta, accanto ad altri OWE; tile e matrici affini misurate; un salvataggio vecchio carica senza alfa fantasma. `.srm` non necessario |
 | 13 | **Alfa in lotta e catturato**: aumento P13, blocco della cattura in lotta e col lancio (D7, P11, P15), bit nel Pokémon salvato con `MON_DATA_IS_ALPHA`, abilità nascosta e mossa P14 alla nascita | **Opus 5.5** | build verde; un alfa sopra il tetto respinge la Ball in lotta e nell'overworld (Ball non consumata), si batte e si fugge; uno sotto il tetto si cattura e **in squadra, dopo salvataggio e ricarica e passaggio nel PC, è ancora alfa** con abilità e mossa giuste; un Pokémon del salvataggio vecchio legge non-alfa e il checksum regge. **Serve il `.srm`** |
 | 14 | **Alfa visibile e missione**: segno nel riassunto (tutti e due i temi), follower più grande se la fase 12 l'ha reso possibile, **missione a livelli 1/5/10/30** sul modello di TcloneR (contatore, premi P17, NPC che li consegna, sottomissioni nel quest book, `/add-quest`) | **Sonnet 5.5** | screenshot del riassunto chiaro e scuro con indici contati sui `.4bpp`; follower guardato; con il contatore portato a 0, 1, 5, 10, 30 via debug: stato e "NEW" giusti nel libro, ogni premio ritirato una sola volta; le due var nuove a zero nel `.srm` dell'utente prima della modifica. **Serve il `.srm`** |
 | 15 | **Revisione finale e documentazione**: `/code-review` medio sul diff delle fasi 7-14, CHANGELOG (con l'avviso del ricorda mosse), regole, report SG (la fase 7 è un port), ROM consegnata | **Opus 5.5** | build e CI verdi, punti aperti chiusi o motivati. **Serve il `.srm`** |
@@ -260,6 +269,17 @@ Una fase per sessione (`/next-phase overworld-catch`).
   6), allenatore con 0 medaglie e giocatore ×1.
 
 **Handoff per la fase 12 (Opus 5.5)**
+- Roster: `docs/plans/alpha-roster/roster.json` (D23). Id delle mappe senza
+  `MAP_` e `_HNS`; specie senza `SPECIES_`; lista vuota = nessun alfa; una
+  mappa con incontri a terra che **non** è nel file (Safari, Gara) = nessun
+  alfa. Il generatore deve fallire su una specie o una mappa sconosciuta.
+- **VRAM**: con `OW_GFX_COMPRESS` ogni oggetto tiene il suo foglio intero, e
+  una specie fuori tabella è un foglio che sulla mappa non c'era (CLAUDE.md
+  §6). Misurare le tile libere almeno su Monte Argento 3F (Tyranitar),
+  Via della Vittoria B2F (Rhyperior) e Torre Latta 9F (Gengar), con lo sprite
+  ingrandito; se non c'è posto l'alfa non nasce, non si blocca nulla.
+- Gli sprite overworld delle 17 specie fuori tabella esistono
+  (`OVERWORLD(` nelle loro voci di `gen_N_families.h`, controllato il 06/12).
 - La fase 12 non tocca le formule. Con l'opzione accesa un alfa (+10
   livelli, P10) picchia forte (`15 × L` nel danno): da ricordare per P13
   nella fase 13.
