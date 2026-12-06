@@ -1,6 +1,6 @@
 # Piano: cattura nell'overworld (stile Leggende Pokémon: Arceus)
 
-**Stato (21/11): fasi 1-11 fatte; prossima: fase 12 (Opus 5.5).** Il diario completo delle fasi fatte (misure, prove, revisioni) è in [`docs/claude/overworld-catch-history.md`](../claude/overworld-catch-history.md): qui restano decisioni, formule, fasi e l'handoff.
+**Stato (06/12): fasi 1-11 fatte (su `master`); prossima: fase 12 (Opus 5.5). Branch: `plan/overworld-catch`** (fasi 12-14 si uniscono lì, poi una PR finale verso `master`: CLAUDE.md §10). Il diario completo delle fasi fatte (misure, prove, revisioni) è in [`docs/claude/overworld-catch-history.md`](../claude/overworld-catch-history.md): qui restano decisioni, formule, fasi e l'handoff.
 
 Si appoggia agli OWE già in gioco: leggere prima
 [`.claude/rules/overworld_encounters.md`](../../.claude/rules/overworld_encounters.md)
