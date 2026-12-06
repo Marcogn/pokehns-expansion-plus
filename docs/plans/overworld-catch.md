@@ -108,7 +108,8 @@ Default della seconda parte, cambiabili prima della fase:
 | P17 | Premi della missione (D13) | 1 alfa: 10 Ultra Ball; 5: **da scegliere** (l'Ability Patch si compra già a Violet, `src/shop.c:1000`: non è un premio); 10: Shiny Charm (funziona, `src/pokemon.c:3249`, e nelle mappe di HnS non si ottiene altrove); 30: Master Ball. Si ritirano da un NPC, come lo scienziato di TcloneR (chi e dove: fase 14) | 14 |
 | P10 | Livello | quello tirato dalla tabella (già scalato) **+ 10**, senza il tetto `B_WILD_SCALING_MAX_ABOVE_TABLE` | 12 |
 | P11 | "Troppo forte" | livello dell'alfa **sopra** `GetLevelScalingCap()` (il tetto delle medaglie anche con LEVEL CAP spento, `src/caps.c`) | 13 |
-| P12 | Comportamento | sempre aggressivo, vista più lunga, non sparisce finché sei sulla mappa (come gli shiny) | 12 |
+| P12 | Comportamento | sempre aggressivo, non sparisce finché sei sulla mappa (come gli shiny). **Vista, udito e raggio della caccia insieme, per medaglie** (utente, 06/12: all'inizio si fugge facilmente): 0-3 medaglie 2 caselle, 4-6 4, 7 o più 7 (contate tutte e 16) | 12 |
+| P25 | Alfa in acqua | (utente, 06/12; prima P9 li escludeva) **sì, con un roster d'acqua separato** di 0-3 specie per mappa, scelte fra surf, **pesca** (le 13 specie solo da pesca hanno tutte uno sprite da nuoto; Magikarp non ne ha, ma è già nelle tabelle surf) e fuori tabella; **un alfa d'acqua e uno di terra contano separati** (uno per tipo per visita). Livello dal surf + 10, comportamento come a terra. Lo sprite da nuoto va ingrandito anche lui | 12b |
 | P13 | Aumento in lotta | +1 a Attacco, Difesa, Att. Sp., Dif. Sp., Velocità, col messaggio dei totem | 13 |
 | P14 | Mossa speciale | una mossa uovo della specie a caso, altrimenti una mossa tutor, altrimenti nessuna; sostituisce l'ultima | 13 |
 | P15 | Lancio su un alfa troppo forte | la Ball rimbalza **e non si consuma**, con un messaggio; l'alfa ti nota | 13 |
@@ -333,6 +334,35 @@ Una fase per sessione (`/next-phase overworld-catch`).
     matrici. Salvato con un alfa in scena e ricaricato: ancora alfa, grande,
     `noDespawn`.
 - ROM 95,26% (+0,13 punti dalla fase 11).
+- **Ritocchi chiesti dall'utente dopo la PR (06/12)**:
+  - vista, udito e raggio della caccia per medaglie (P12): tre comportamenti
+    `sOWEAlphaBehaviors`, scelti da `GetOWEAlphaBehavior()` contando i 16
+    flag `FLAG_BADGE*_GET`. Verificato con una ROM strumentata sul Percorso
+    29: un alfa vero, distanza letta da `OWE_GetViewDistance` e
+    `OWE_GetViewActiveDistance` con 0, 3, 4, 6, 7, 8, 16 medaglie →
+    2, 2, 4, 4, 7, 7, 7 (tutte e due);
+  - alfa in acqua (P25): pagina del roster con la scheda **Acqua**
+    (`extract_maps.py` legge surf e tre canne: 90 mappe con un surf vero, 83
+    possibili, 7 del Safari escluse; 16 mappe hanno la tabella surf tutta
+    `NONE` e non contano). In attesa delle scelte dell'utente: il codice
+    arriva con l'esportazione (fase 12b, sotto).
+
+**Fase 12b: alfa in acqua (dopo le scelte dell'utente)**
+- `export_roster.py <maps> '<regole>' <water>` scrive la chiave `water` di
+  `roster.json`; `tools/alpha_roster.py` deve generare una seconda tabella.
+- In `TryMakeOWEAlpha`: oggi esce se non è terra; per l'acqua roster
+  d'acqua, orario dalla tabella surf **e** da quelle della pesca (una specie
+  presente solo di giorno in una delle due resta di giorno), fuori tabella
+  sempre. "Uno per volta" e "uno per visita" vanno separati per tipo
+  (`IsAnyOWEAlpha` e `sOWEAlphaVisitMap` diventano due).
+- Sprite: quello da nuoto è uno sprite a parte (`CreateSurfablePokemonSpriteForOWE`,
+  `SpriteCB_OWESwim`) e quello vero è nascosto con `ST_OAM_AFFINE_ERASE`:
+  `UpdateAlphaOWESprites` oggi lo salta. Serve una matrice anche per lo
+  sprite da nuoto (liberata quando lo sprite si distrugge) e l'alzata dei
+  piedi da rimisurare. Specie senza sprite da nuoto in surf (Magikarp,
+  Golbat, Grimer, Muk) restano con lo sprite normale, già ingrandito.
+- Prova: Force Alpha su un percorso d'acqua (Percorso 40), uno di terra e
+  uno d'acqua insieme, matrici e tile misurate.
 
 **Handoff per la fase 13 (Opus 5.5)**
 - **L'alfa in lotta oggi è un selvatico qualunque**: `CreateMonFromOWE`
@@ -353,6 +383,15 @@ Una fase per sessione (`/next-phase overworld-catch`).
   legge il livello dall'oggetto, già +10.
 - Visti in lotta: Crobat Lv 72-74 e Tyranitar Lv 75 al Monte Argento, con un
   Typhlosion Lv 100 si fugge; senza P13 non sono ancora "troppo forti".
+- **P11 con il level scaling acceso** (letto in `GetWildScaledLevel`,
+  `level_scaling.c:281`, da discutere con l'utente prima di scrivere il
+  blocco): il selvatico esce a min(riferimento della squadra, tetto) − 2 −
+  (0..2), mai sotto la tabella né oltre tabella + 15; l'alfa ha +10, quindi
+  circa tetto + 6..8 quando la squadra è al tetto: **sopra il tetto quasi
+  sempre**, catturabile solo con la squadra ~7 livelli sotto il tetto o
+  dove il margine tabella + 15 tiene basso il livello. A scaling spento,
+  con 0 medaglie (tetto 11) il Percorso 29 (tabella 2-3) dà alfa 12-13:
+  anche lì non catturabili prima della prima medaglia.
 
 ## 6. Scartato, e perché
 

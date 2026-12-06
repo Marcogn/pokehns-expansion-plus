@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
 """Build data.json for the "Roster degli alfa" page.
 
-For every *_HNS map with land encounters (the only ones where an alpha can
-spawn, P9 of docs/plans/overworld-catch.md) it lists the land species with
+For every *_HNS map with land encounters it lists the land species with
 their slot share by time of day and table levels, plus a proposed roster:
 the three strongest families by base stat total, legendaries left out. The
 proposal is mechanical, not a judgement: the page says so.
 
+Water (user, 06/12: alphas on water too, with a roster of their own that may
+also hold the species caught by fishing): every *_HNS map with a surf table
+(a water OWE only spawns from it), with the surf and rod species, their slot
+share per method and the surf levels (the alpha's level comes from the surf
+spawn, +10).
+
 Run from the repo root:
     python3 docs/plans/alpha-roster/extract_maps.py
-then rebuild the page with build_page.py.
+then republish index.html and data.json (README.md).
 """
 import collections, glob, json, os, re
 
@@ -148,6 +153,74 @@ for s, v in info.items():
         continue
     species[s] = {'n': pretty(s), 'bst': sum(v['stats'].values()), 't': v['types'],
                   'l': v['legend'], 'f': fam[s], 'e': list(dict.fromkeys(x for x in v['evo'] if x in info))}
-json.dump({'maps': out, 'species': species}, open(os.path.join(HERE, 'data.json'), 'w'),
+# --- water: surf table plus the three rods ----------------------------------
+FIELDS = {f['type']: f for f in grp['fields']}
+METHODS = [('surf', 'water_mons', None)] + [
+    (name, 'fishing_mons', FIELDS['fishing_mons']['groups'][key])
+    for name, key in (('amo vecchio', 'old_rod'), ('amo buono', 'good_rod'), ('super amo', 'super_rod'))]
+wmaps = collections.OrderedDict()
+for e in grp['encounters']:
+    m = e.get('map', '')
+    if not m.endswith('_HNS') or 'water_mons' not in e:
+        continue
+    t = e['base_label'].rsplit('_', 1)[-1]
+    t = {'Day': 'giorno', 'Night': 'notte'}.get(t, 'sempre')
+    mp = wmaps.setdefault(m, {'rows': collections.OrderedDict(), 'times': [], 'surfLv': [999, 0]})
+    if t in mp['times']:  # MT_SILVER_SNOW: repeated table, keep the first
+        continue
+    mp['times'].append(t)
+    for method, field, slots in METHODS:
+        if field not in e:
+            continue
+        rates = FIELDS[field]['encounter_rates']
+        mons = e[field]['mons']
+        idx = [i for i in (slots if slots is not None else range(len(rates))) if i < len(mons)]
+        # rods: the share inside the rod's own group of slots
+        total = sum(rates[i] for i in idx)
+        for i in idx:
+            mon = mons[i]
+            s = mon['species'][8:]
+            if s == 'NONE':
+                continue
+            row = mp['rows'].setdefault(s, {'id': s, 'rate': {}, 'lv': [999, 0], 'times': []})
+            share = round(rates[i] * 100 / total)
+            # one table: the slots of a species add up; two times of day:
+            # the larger of the two
+            if t == mp['times'][0]:
+                row['rate'][method] = row['rate'].get(method, 0) + share
+            else:
+                row.setdefault('_r2', {})[method] = row.get('_r2', {}).get(method, 0) + share
+            if t not in row['times']:
+                row['times'].append(t)
+            row['lv'] = [min(row['lv'][0], mon['min_level']), max(row['lv'][1], mon['max_level'])]
+            if method == 'surf':
+                mp['surfLv'] = [min(mp['surfLv'][0], mon['min_level']), max(mp['surfLv'][1], mon['max_level'])]
+
+wout = []
+for m, mp in wmaps.items():
+    rows = list(mp['rows'].values())
+    if not any('surf' in r['rate'] for r in rows):  # surf table of NONE only: no water OWE
+        continue
+    for r in rows:
+        for k, v in r.pop('_r2', {}).items():
+            r['rate'][k] = max(r['rate'].get(k, 0), v)  # "solo di giorno" only matters when the map has both tables
+        r['only'] = r['times'][0] if len(mp['times']) > 1 and len(r['times']) == 1 else ''
+        del r['times']
+    excl = next((why for k, why in EXCLUDE.items() if k in m), None)
+    cands = [r for r in rows if r['id'] in info and not info[r['id']]['legend']]
+    if not excl and not cands:
+        excl = 'solo leggendari in tabella'
+    prop, fams = [], set()
+    for r in sorted(cands, key=lambda r: -sum(info[r['id']]['stats'].values())):
+        if fam[r['id']] in fams:
+            continue
+        fams.add(fam[r['id']]); prop.append(r['id'])
+        if len(prop) == 3:
+            break
+    cols = [name for name, _, _ in METHODS if any(name in r['rate'] for r in rows)]
+    wout.append({'id': m[4:-4], 'name': pretty_map(m), 'area': area(m), 'times': mp['times'], 'cols': cols,
+                 'alv': mp['surfLv'], 'excl': excl, 'mons': rows, 'prop': [] if excl else prop})
+
+json.dump({'maps': out, 'water': wout, 'species': species}, open(os.path.join(HERE, 'data.json'), 'w'),
           separators=(',', ':'), ensure_ascii=False)
-print(len(out), 'maps,', sum(1 for m in out if not m['excl']), 'eligible,', len(species), 'species')
+print(len(out), 'land maps,', sum(1 for m in out if not m['excl']), 'eligible;', len(wout), 'water maps,', sum(1 for m in wout if not m['excl']), 'eligible;', len(species), 'species')

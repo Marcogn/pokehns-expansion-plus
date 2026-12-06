@@ -11,8 +11,9 @@ feature; [`README.md`](README.md) is the short tour for players.
 ### Added
 - **Alpha Pokémon on the map** (with OVERWORLD CATCH on): about 1 in 20
   visible wild Pokémon comes out as an alpha, drawn half again as large,
-  10 levels above the area, always aggressive and quicker to notice you
-  (7 tiles instead of 5). Each map has its own list of up to 3 species that
+  10 levels above the area and always aggressive. How far it sees and hears
+  you grows with your badges: 2 tiles with up to 3 badges, 4 with 4-6, 7
+  from the seventh on, so early on it is easy to run from. Each map has its own list of up to 3 species that
   can be alphas, some of them evolutions not found there otherwise (which
   ones: Spoilers below); a species of the map's table keeps its time of
   day. At most one

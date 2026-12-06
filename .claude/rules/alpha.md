@@ -26,10 +26,14 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
   `include/global.fieldmap.h`). `ClearObjectEvent` lo azzera: gli oggetti dei
   salvataggi vecchi leggono 0. Lo tolgono `OnOverworldWildEncounterDespawn`
   e `DespawnOWEOnBattleStart` (che fa `ClearObjectEvent`). `IsOWEAlpha()`.
-- Comportamento: `MOVEMENT_TYPE_CHASE_PLAYER_OWE` e `sOWEAlphaBehavior`
-  (vista e raggio 7: **`viewDistance <= activeDistance`** resta vero;
-  il raggio è anche l'udito della corsa). `OWE_GetBehaviorInfo` la sceglie
-  solo se il bit c'è **e** il movimento è quello della caccia.
+- Comportamento: `MOVEMENT_TYPE_CHASE_PLAYER_OWE` e uno dei tre
+  `sOWEAlphaBehaviors` scelto da `GetOWEAlphaBehavior()` per medaglie (16
+  flag contati: 0-3 → 2, 4-6 → 4, 7+ → 7). **Vista e raggio uguali**
+  (`viewDistance <= activeDistance` resta vero) e il raggio è anche l'udito
+  della corsa: limitare solo la vista non servirebbe con AUTORUN. Con 2 la
+  caccia finisce a 3 caselle. `OWE_GetBehaviorInfo` lo sceglie solo se il
+  bit c'è **e** il movimento è quello della caccia; conta i flag a ogni
+  chiamata (solo per l'alfa).
 - **Non sparisce**: `noDespawn` (bit 7 del livello, come gli shiny). Il
   livello sta nei 7 bit bassi: con +10 (P10) resta ≤ 100.
 

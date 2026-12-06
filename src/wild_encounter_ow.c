@@ -312,26 +312,53 @@ static u32 OWE_RollMovementType(u32 speciesId)
     return gOWESpeciesBehavior[OWE_IGNORE_PLAYER].movementType;
 }
 
-// An alpha always chases (P12) and notices the player from further away:
-// 7 tiles, the edge of the screen sideways, instead of 5. activeDistance
-// stays >= viewDistance (see wild_encounter_ow_behavior.h); it is also how
-// far running is heard. The cone's far corner, 7 ahead and 2 aside, is 9 =
-// the active range's diagonal (7 * 362 >> 8), as 7 is for the others.
-static const struct BehaviorOWE sOWEAlphaBehavior =
+// An alpha always chases (P12). How far it notices the player grows with the
+// badges (user, 06/12: easy to run from early on, harder later): 2 tiles with
+// 0-3 badges, 4 with 4-6, 7 (the edge of the screen sideways) from 7 on.
+// viewDistance, activeDistance and so the hearing of a run (which uses the
+// active distance) move together: hearing a run at 7 while seeing at 2 would
+// make the limit moot with AUTORUN on. activeDistance >= viewDistance holds
+// (see wild_encounter_ow_behavior.h); with 2 the chase also stops 3 tiles away.
+#define OWE_ALPHA_BEHAVIOR(distance)                    \
+{                                                       \
+    .movementType = MOVEMENT_TYPE_CHASE_PLAYER_OWE,     \
+    .viewDistance = distance,                           \
+    .viewWidth = 5,                                     \
+    .activeDistance = distance,                         \
+    .idleSpeed = OWE_SPEED_SLOW,                        \
+    .activeSpeed = OWE_SPEED_SLOW,                      \
+    .returnToIdle = PLAYER_OUTSIDE_ACTIVE_RANGE,        \
+}
+
+static const struct BehaviorOWE sOWEAlphaBehaviors[] =
 {
-    .movementType = MOVEMENT_TYPE_CHASE_PLAYER_OWE,
-    .viewDistance = 7,
-    .viewWidth = 5,
-    .activeDistance = 7,
-    .idleSpeed = OWE_SPEED_SLOW,
-    .activeSpeed = OWE_SPEED_SLOW,
-    .returnToIdle = PLAYER_OUTSIDE_ACTIVE_RANGE,
+    OWE_ALPHA_BEHAVIOR(2), // 0-3 badges
+    OWE_ALPHA_BEHAVIOR(4), // 4-6 badges
+    OWE_ALPHA_BEHAVIOR(7), // 7 or more (Kanto included: NUM_BADGES is 16)
 };
+
+#undef OWE_ALPHA_BEHAVIOR
+
+static const struct BehaviorOWE *GetOWEAlphaBehavior(void)
+{
+    u32 i, badges = 0;
+
+    for (i = FLAG_BADGE01_GET; i < FLAG_BADGE01_GET + NUM_BADGES; i++)
+    {
+        if (FlagGet(i))
+            badges++;
+    }
+    if (badges <= 3)
+        return &sOWEAlphaBehaviors[0];
+    if (badges <= 6)
+        return &sOWEAlphaBehaviors[1];
+    return &sOWEAlphaBehaviors[2];
+}
 
 const struct BehaviorOWE *OWE_GetBehaviorInfo(const struct ObjectEvent *owe)
 {
-    if (owe->alpha && owe->movementType == sOWEAlphaBehavior.movementType)
-        return &sOWEAlphaBehavior;
+    if (owe->alpha && owe->movementType == MOVEMENT_TYPE_CHASE_PLAYER_OWE)
+        return GetOWEAlphaBehavior();
     for (u32 i = 0; i < OWE_SPECIES_BEHAVIOR_COUNT; i++)
     {
         if (gOWESpeciesBehavior[i].movementType == owe->movementType)
@@ -604,7 +631,7 @@ void UpdateOverworldWildEncounter(void)
         .x = x - MAP_OFFSET,
         .y = y - MAP_OFFSET,
         .elevation = MapGridGetElevationAt(x, y),
-        .movementType = infoOWE.isAlpha ? sOWEAlphaBehavior.movementType : OWE_RollMovementType(infoOWE.speciesId),
+        .movementType = infoOWE.isAlpha ? MOVEMENT_TYPE_CHASE_PLAYER_OWE : OWE_RollMovementType(infoOWE.speciesId),
         .trainerType = TRAINER_TYPE_OW_WILD_ENCOUNTER,
     };
     // Hasep: a free slot has no object, see GetOWEBySpawnSlot.
