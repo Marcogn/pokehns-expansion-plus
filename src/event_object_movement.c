@@ -1861,6 +1861,10 @@ static void RemoveObjectEventInternal(struct ObjectEvent *objectEvent)
         u16 tileStart;
         if (OW_GFX_COMPRESS)
             tileStart = gSprites[objectEvent->spriteId].sheetTileStart;
+        // Hasep: an alpha OWE draws through its own OAM matrix
+        // (UpdateAlphaOWESprites); DestroySprite does not give it back, and
+        // there are only 32.
+        FreeSpriteOamMatrix(&gSprites[objectEvent->spriteId]);
         DestroySprite(&gSprites[objectEvent->spriteId]);
         FieldEffectFreePaletteIfUnused(paletteNum);
         if (OW_GFX_COMPRESS && tileStart)

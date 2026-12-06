@@ -1350,3 +1350,35 @@ Fatti da una nuova partita con il debug, senza `.srm`: nove PNG a 2x (`convert
   destra. Il nord della Route 29 (warp 0) è solo alberi.
 - PRESS START lampeggia: più scatti a 0,4 s e si tiene quello con la scritta.
 
+
+## Fase 12: alfa sulla mappa, ricette di prova (06/12)
+
+- **ROM di prova** (non nel git): in testa a `OverworldCatch_Update` una
+  `TestCheat()` che legge `EWRAM_DATA volatile u8 gTestCmd` e
+  `gTestArg[4]` (gruppo, mappa, x, y): 1 = `SetWarpDestination` +
+  `DoWarp` (x, y della mappa, senza `MAP_OFFSET`), 2 = `ScriptGiveMon`
+  Typhlosion Lv 100 + `FLAG_SYS_POKEMON_GET`, 3 =
+  `FreezeObjectEventsExceptOne(player)`, 4 = `UnfreezeObjectEvents`, 5-8 =
+  `ObjectEventTurn` di tutti gli OWE verso S/N/O/E. Scritta e tolta con uno
+  script che la inserisce fra due marcatori.
+- **Ciclo "esci e rientra"**: warp a New Bark (0/5), 7 s, warp sulla mappa;
+  poi ogni 0,5 s si leggono i 16 oggetti e al primo con il bit `alpha`
+  (byte 3, bit 6) si congela tutto e si fotografa. Un alfa aggressivo in un
+  corridoio (Monte Argento 3F) tocca il giocatore in un paio di secondi.
+- **Lotta o campo**: `gMain.callback2` (gMain + 4) contro `CB2_Overworld`.
+  La fuga: A fino al menu, Giù, Destra, A; ripetere finché si è in campo
+  (la prima A può cadere su un messaggio e scegliere LOTTA).
+- **Sprite in RAM**: `gSprites` da 0x44 byte; OAM attr0 bit 8-9 =
+  `affineMode` (3 = doppia), attr1 bit 9-13 = `matrixNum`;
+  `centerToCornerVecX/Y` a +0x28/+0x29. `gOamMatrixAllocBitmap` e
+  `sSpriteTileAllocBitmap` (128 byte, bit a 1 = tile occupata) si leggono
+  da `nm` anche se statici.
+- **Notte**: `faketime -f "@2026-12-07 23:00:00" mgba ...`; il Percorso 29
+  di notte ha solo Hoothoot e Rattata.
+- **Salvataggio "vecchio"**: `git stash`, `make hns` (incrementale, pochi
+  file), si copia ROM ed ELF, `git stash pop` e **si ricompila** prima di
+  provare la ROM nuova (la prima volta ho riprovato la ROM di `master` per
+  errore: il simbolo `gOWEDebugForceAlpha` mancante l'ha detto).
+- Il demone RAM (`ramd.py`) muore se un client sparisce a metà richiesta
+  (`timeout` sullo script): va protetto il `sendall`; lo stub accetta una
+  nuova connessione dopo.

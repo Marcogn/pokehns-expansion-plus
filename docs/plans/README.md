@@ -17,7 +17,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | Piano | Cosa resta | Fermo dal |
 | --- | --- | --- |
 | [`side-quests.md`](side-quests.md) | punti aperti di §5.11 (prove di K: borsa piena, Cara, Cody senza Pokégear) | 30/11 |
-| [`overworld-catch.md`](overworld-catch.md) | fase 12: Pokémon alfa (P9-P12, P22-P24), dal roster per mappa congelato in [`alpha-roster/roster.json`](alpha-roster/roster.json) (D23); branch `plan/overworld-catch` | 06/12 |
+| [`overworld-catch.md`](overworld-catch.md) | fase 12 fatta (alfa sulla mappa); restano 13 (alfa in lotta e catturato, serve il `.srm`), 14 (riassunto e missione), 15 (revisione); branch `plan/overworld-catch` | 06/12 |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 | [`test-suite.md`](test-suite.md) | tutto: far girare i test che servono a Hasep (`make check` oggi fallisce) | 23/11 |
 

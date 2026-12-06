@@ -52,6 +52,7 @@
 #include "tv.h"
 #include "pokemon_summary_screen.h"
 #include "wild_encounter.h"
+#include "wild_encounter_ow.h"
 #include "constants/abilities.h"
 #include "constants/battle_ai.h"
 #include "constants/battle_frontier.h"
@@ -107,6 +108,7 @@ enum FlagsVarsDebugMenu
     DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_CATCHING,
     DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_BAG_USE,
     DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_FORCE_SHINY,
+    DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_FORCE_ALPHA,
 };
 
 enum DebugBattleType
@@ -318,6 +320,7 @@ static void DebugAction_FlagsVars_ToggleGameClear(u8 taskId);
 static void DebugAction_FlagsVars_ToggleFrontierPass(u8 taskId);
 static void DebugAction_FlagsVars_CollisionOnOff(u8 taskId);
 static void DebugAction_FlagsVars_ForceShinyOnOff(u8 taskId);
+static void DebugAction_FlagsVars_ForceAlphaOnOff(u8 taskId);
 static void DebugAction_FlagsVars_EncounterOnOff(u8 taskId);
 static void DebugAction_FlagsVars_TrainerSeeOnOff(u8 taskId);
 static void DebugAction_FlagsVars_BagUseOnOff(u8 taskId);
@@ -749,6 +752,7 @@ static const struct DebugMenuOption sDebugMenu_Actions_Flags[] =
     [DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_CATCHING]      = { COMPOUND_STRING("Toggle {STR_VAR_1}Catching OFF"),    DebugAction_ToggleFlag, DebugAction_FlagsVars_CatchingOnOff },
     [DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_BAG_USE]       = { COMPOUND_STRING("Toggle {STR_VAR_1}Bag Use OFF"),     DebugAction_ToggleFlag, DebugAction_FlagsVars_BagUseOnOff },
     [DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_FORCE_SHINY]   = { COMPOUND_STRING("Toggle {STR_VAR_1}Force Shiny"),     DebugAction_ToggleFlag, DebugAction_FlagsVars_ForceShinyOnOff },
+    [DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_FORCE_ALPHA]   = { COMPOUND_STRING("Toggle {STR_VAR_1}Force Alpha"),     DebugAction_ToggleFlag, DebugAction_FlagsVars_ForceAlphaOnOff },
     { NULL }
 };
 
@@ -1285,6 +1289,9 @@ static u32 Debug_CheckToggleFlags(u8 id)
         result = FlagGet(P_FLAG_FORCE_SHINY);
         break;
     #endif
+    case DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_FORCE_ALPHA:
+        result = gOWEDebugForceAlpha;
+        break;
     #if OW_FLAG_NO_COLLISION != 0
     case DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_COLLISION:
         result = FlagGet(OW_FLAG_NO_COLLISION);
@@ -2692,6 +2699,14 @@ static void DebugAction_FlagsVars_ForceShinyOnOff(u8 taskId)
         PlaySE(SE_PC_LOGIN);
     FlagToggle(P_FLAG_FORCE_SHINY);
 #endif
+}
+
+// Hasep (overworld catch plan, phase 12): every OWE that can be an alpha is
+// one (wild_encounter_ow.c, TryMakeOWEAlpha). Kept in EWRAM, not saved.
+static void DebugAction_FlagsVars_ForceAlphaOnOff(u8 taskId)
+{
+    PlaySE(gOWEDebugForceAlpha ? SE_PC_OFF : SE_PC_LOGIN);
+    gOWEDebugForceAlpha = !gOWEDebugForceAlpha;
 }
 
 static void DebugAction_FlagsVars_EncounterOnOff(u8 taskId)

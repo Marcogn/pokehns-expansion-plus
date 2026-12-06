@@ -9,6 +9,17 @@ feature; [`README.md`](README.md) is the short tour for players.
 ## 2.0.6.PLUS.14
 
 ### Added
+- **Alpha Pokémon on the map** (with OVERWORLD CATCH on): about 1 in 20
+  visible wild Pokémon comes out as an alpha, drawn half again as large,
+  10 levels above the area, always aggressive and quicker to notice you
+  (7 tiles instead of 5). Each map has its own list of up to 3 species that
+  can be alphas, some of them evolutions not found there otherwise (which
+  ones: Spoilers below); a species of the map's table keeps its time of
+  day. At most one
+  alpha per map: once you have met it (battled, caught or run away), no
+  other comes out until you leave the map. Never in water, the Safari Zone
+  or the Bug-Catching Contest, and never shiny. Battling and catching them
+  is still the same as any wild Pokémon for now.
 - **Move relearner: change category inside the screen.** Left/right and L/R
   now cycle through Level up, Tutor, Egg and TM moves without going back to
   the summary screen; categories with nothing to teach, or not paid for yet,
@@ -42,6 +53,15 @@ feature; [`README.md`](README.md) is the short tour for players.
   relearner now lists the egg moves of the Pokémon's own form and of every
   form below it, without repeats. Before, only the baby form's were shown
   (Snorlax missed Fissure and Power-Up Punch, Marill the ones of its own).
+
+<details><summary><b>Spoilers:</b> alphas that are evolutions</summary>
+
+- 17 alpha species are not in their map's wild table, among them Tyranitar
+  on Mt. Silver 3F, Rhyperior in Victory Road B2F and Gengar on Tin Tower
+  9F. 16 maps with wild Pokémon have no alpha, among them Sprout Tower,
+  Slowpoke Well, Ice Path B4F, Tin Tower 3F-6F and the Rocket Hideout.
+
+</details>
 
 ## 2.0.6.PLUS.13
 
