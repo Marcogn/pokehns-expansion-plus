@@ -101,7 +101,7 @@ Default della seconda parte, cambiabili prima della fase:
 
 | # | Scelta | Default | Fase |
 | --- | --- | --- | --- |
-| P9 | Quanti alfa | **1 su 20** Pokémon generati, **al massimo 1 per mappa e solo dal roster** (D23, era 2 per D12); mai shiny e alfa insieme (lo shiny vince); niente alfa in Safari, Gara, Azienda Lotta, acqua (lo sprite da nuoto non scala). Conto: a tetto pieno nasce un Pokémon ogni 480 frame (8 s, D3), cioè 7,5 al minuto: con 1 su 20 un alfa ogni ~2,7 minuti d'erba, con 1 su 50 ogni ~6,7. La fase 12 lo misura in frame e lo ritocca | 12 |
+| P9 | Quanti alfa | **1 su 20** Pokémon generati, **al massimo 1 per mappa e solo dal roster** (D23, era 2 per D12); **può essere shiny** (utente, 06/12, come in Leggende Arceus; prima: mai shiny e alfa insieme); niente alfa in Safari, Gara, Azienda Lotta, acqua (lo sprite da nuoto non scala). Conto: a tetto pieno nasce un Pokémon ogni 480 frame (8 s, D3), cioè 7,5 al minuto: con 1 su 20 un alfa ogni ~2,7 minuti d'erba, con 1 su 50 ogni ~6,7. La fase 12 lo misura in frame e lo ritocca | 12 |
 | P22 | Quale specie del roster | (confermati P22-P24 dall'utente, 06/12) a caso con **lo stesso peso**, fra quelle del roster **disponibili all'ora corrente** (D23-3); nessuna disponibile = niente alfa a quel tiro, senza ritirare. Una specie fuori tabella non ha orario: è sempre disponibile | 12 |
 | P23 | Livello di una specie fuori tabella | come le altre: livello tirato dalla tabella della mappa + 10 (P10) | 12 |
 | P24 | Dopo l'alfa | battuto, catturato o fuggito dalla lotta: **niente altro alfa su quella mappa finché non la lasci** ("al massimo uno" vale per la visita, non solo per l'istante) | 12 |
@@ -381,6 +381,10 @@ Una fase per sessione (`/next-phase overworld-catch`).
     alzati; dopo 30 s bitmap `0b1111`; teletrasporto a New Bark: bitmap
     `0b11` e flag a 0.
 - ROM 95,26% (la tabella d'acqua è piccola).
+- **Alfa shiny** (utente, 06/12): tolta l'esclusione in `TryMakeOWEAlpha`.
+  Con Force Shiny e Force Alpha: Rattata e Hoppip alfa shiny sul Percorso 29
+  (verdi e grandi), in lotta Hoppip shiny Lv 13 con la stella; Kingler alfa
+  shiny che nuota sul Percorso 40 (sprite da nuoto shiny, matrice 2).
 - Da sapere: con un alfa di terra rimasto a riva, in acqua c'è un posto in
   meno (il tetto 2 conta tutti gli OWE generati e l'alfa non sparisce), come
   già per gli shiny. Il mio controllo dei tile (`metatile_attributes.bin`)

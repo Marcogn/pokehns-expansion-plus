@@ -2985,7 +2985,9 @@ static bool32 IsAlphaSpeciesAvailableNow(u32 headerId, bool32 water, u32 species
 // P9: 1 in OWE_ALPHA_ODDS generated Pokémon becomes the map's alpha, with a
 // species from the map's roster (D23-1: not necessarily the one rolled), at
 // most one at a time and one per visit (P24), on land and on water apart
-// (P25, each with its own roster), never a shiny (the shiny wins), never a roamer, Feebas or
+// (P25, each with its own roster). A shiny can be an alpha too (user, 06/12,
+// as in Legends: Arceus; it was excluded before): the shininess lives in the
+// object's graphics, so the species swap keeps it. Never a roamer, Feebas or
 // outbreak, and only with OVERWORLD CATCH on (D20). The level is the rolled
 // one + 10 (P10). Nothing is spawned here: a species whose sheet does not fit
 // in VRAM fails CheckCanLoadOWE afterwards, as any other spawn would.
@@ -3000,7 +3002,6 @@ static void TryMakeOWEAlpha(struct InfoOWE *info, s32 x, s32 y)
     behavior = MapGridGetMetatileBehaviorAt(x, y);
     if (info->speciesId == SPECIES_NONE
      || info->category != OWE_CATEGORY_WILD
-     || info->isShiny
      || !IsOverworldCatchEnabled()
      || GetSafariZoneFlag()
      || !(water ? MetatileBehavior_IsWaterWildEncounter(behavior) : MetatileBehavior_IsLandWildEncounter(behavior)))

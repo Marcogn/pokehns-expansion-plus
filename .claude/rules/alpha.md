@@ -42,7 +42,8 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
 ## Tiro (`TryMakeOWEAlpha`, dopo `SetSpeciesInfoForOWE` nello spawn)
 
 - Solo spawn generati, categoria `WILD` (niente roamer/Feebas/sciami), non
-  shiny, non Safari, OVERWORLD CATCH accesa, mappa con roster del tipo.
+  Safari (shiny sì: lo shiny sta nella grafica dell'oggetto e resta col
+  cambio di specie, `CreateMonFromOWE` lo legge da lì), OVERWORLD CATCH accesa, mappa con roster del tipo.
   Tipo = Surf del giocatore (`ShouldSpawnWaterOWE`) **più** il tile.
   **`ShouldSpawnWaterOWE()` è una maschera (Surf = 8)**: come indice o in un
   confronto con un `bool32` va normalizzata (`? TRUE : FALSE`); dimenticarlo
