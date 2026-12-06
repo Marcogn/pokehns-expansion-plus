@@ -392,6 +392,13 @@ Una fase per sessione (`/next-phase overworld-catch`).
   dove il margine tabella + 15 tiene basso il livello. A scaling spento,
   con 0 medaglie (tetto 11) il Percorso 29 (tabella 2-3) dà alfa 12-13:
   anche lì non catturabili prima della prima medaglia.
+  **Utente (06/12): l'alfa deve restare catturabile anche con lo scaling
+  acceso.** Proposta (da confermare all'inizio della fase 13): "troppo
+  forte" = livello **senza il +10** sopra il tetto, cioè livello > tetto +
+  10. Con lo scaling acceso il selvatico non supera mai tetto − 2, quindi
+  l'alfa è troppo forte solo dove la tabella stessa è sopra il tetto (zone
+  in cui si è avanti rispetto alle medaglie): D7 resta, a scaling acceso e
+  spento.
 
 ## 6. Scartato, e perché
 
