@@ -7,11 +7,24 @@ dell'utente, slug `fa0d5c0b-5737-4656-bd3b-7af0420ad4c8`).
 | --- | --- |
 | `extract_maps.py` | da `src/data/wild_encounters.json` (mappe `_HNS` con `land_mons`) e da `gen_N_families.h` → `data.json`: per mappa specie, quota degli slot per orario, livelli, proposta |
 | `index.html` | la pagina; legge `data.json` con `fetch` |
+| `export_roster.py` | dump del db (`db_list maps` con `as_file`) + regole → `roster.json` |
+| **`roster.json`** | **le scelte congelate: è il file che legge il codice** (fase 12) |
 
 Ripubblicare dopo un cambio delle tabelle: `python3
 docs/plans/alpha-roster/extract_maps.py`, poi `publish_files` con slug e i due
 file (`index.html`, `data.json`). Le scelte stanno nel database dell'artifact
 e sopravvivono.
+
+## Le scelte nel repo
+
+`roster.json` (esportato il 06/12): `rules` (le quattro risposte) e `maps`
+(una riga per mappa, nell'ordine di `data.json`). Se l'utente cambia la
+pagina: `db_list` collection `maps` con `as_file`, `db_get config/rules`, poi
+
+    python3 docs/plans/alpha-roster/export_roster.py <file del dump> '<regole json>'
+
+e commit. Lo script fallisce se una mappa non è decisa o se una specie è
+sconosciuta o leggendaria.
 
 ## Dati salvati (db dell'artifact)
 
