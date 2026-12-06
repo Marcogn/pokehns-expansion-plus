@@ -5,6 +5,9 @@ on:
     branches:
       - master
       - upcoming
+      # integration branches of the plans (CLAUDE.md section 10): phase PRs
+      # merge there, and the merged state must build before it reaches master
+      - 'plan/**'
   pull_request:
 
 env:

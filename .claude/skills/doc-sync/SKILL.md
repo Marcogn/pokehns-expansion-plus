@@ -11,10 +11,13 @@ language (CHANGELOG and README in English, rules and plans in Italian).
 
 ## 1. What changed
 
+The base is the branch the session's PR targets: `plan/<name>` for a phase
+of a plan (CLAUDE.md §10), `master` otherwise.
+
 ```sh
-git fetch origin master
-git log --oneline origin/master..HEAD          # the session's commits
-git diff --stat origin/master...HEAD           # files touched
+git fetch origin <base>
+git log --oneline origin/<base>..HEAD          # the session's commits
+git diff --stat origin/<base>...HEAD           # files touched
 ```
 
 If the branch is already merged, use the commits of this session instead

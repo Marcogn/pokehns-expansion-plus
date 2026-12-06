@@ -1,6 +1,7 @@
 # Piani: indice e stato
 
-Un piano è la memoria fra le sessioni: decisioni dell'utente, fatti
+Un piano è la memoria fra le sessioni (il codice di un piano passa dal suo
+branch `plan/<nome>`, CLAUDE.md §10): decisioni dell'utente, fatti
 verificati, fasi con modello e cancello (`/new-plan` per scriverne uno,
 `/next-phase` per eseguirlo). Questo indice dice **quali sono ancora aperti**:
 `/next-phase` parte da qui, `/doc-sync` e `/new-plan` lo tengono in pari.
@@ -16,7 +17,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | Piano | Cosa resta | Fermo dal |
 | --- | --- | --- |
 | [`side-quests.md`](side-quests.md) | punti aperti di §5.11 (prove di K: borsa piena, Cara, Cody senza Pokégear) | 30/11 |
-| [`overworld-catch.md`](overworld-catch.md) | fase 12: Pokémon alfa (P9-P12, P22-P24), dal roster per mappa congelato in [`alpha-roster/roster.json`](alpha-roster/roster.json) (D23) | 06/12 |
+| [`overworld-catch.md`](overworld-catch.md) | fase 12: Pokémon alfa (P9-P12, P22-P24), dal roster per mappa congelato in [`alpha-roster/roster.json`](alpha-roster/roster.json) (D23); branch `plan/overworld-catch` | 06/12 |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 | [`test-suite.md`](test-suite.md) | tutto: far girare i test che servono a Hasep (`make check` oggi fallisce) | 23/11 |
 

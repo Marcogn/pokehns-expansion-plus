@@ -25,6 +25,8 @@ Italian, write commits and code comments in English (CLAUDE.md §9).
   (they load on their own only when a matching file is opened, and triage
   mostly greps) and `docs/SOULGOLD_PORT_REPORT.md` §0, §4, §5.
 - Work on the branch the session assigned, in both repos. Never on `master`.
+  The PR goes into `master`; open plan branches (`plan/*`, CLAUDE.md §10)
+  pick the merge up at their next phase (`git merge origin/master`).
 - If the fork `Marcogn/soulgold` ever gets commits of its own
   (`git log upstream/master..origin/master --no-merges` non-empty), job B stops
   being trivial: say so instead of assuming the mirror rule.

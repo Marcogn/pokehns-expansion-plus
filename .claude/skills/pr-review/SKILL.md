@@ -17,6 +17,10 @@ Claude Code attribution footer.
 - Has it been reviewed already on its current head? Look at the reviews and
   comments: a review on an older commit covers only that commit. Answer
   the user's question ("hai fatto la review?") with that fact first.
+- Base: a phase PR targets `plan/<name>`, the closing PR of a plan
+  targets `master` (CLAUDE.md §10). On a closing PR the review covers the
+  **whole plan** (`git diff origin/master...origin/plan/<name>`), not the
+  last phase, and the merge must be a merge commit, not a squash.
 - CI: read the `build-hns` check on the head (`build` is only the gate
   that follows it). Red CI comes before the review
   (it is work now).

@@ -15,13 +15,25 @@ code comments and commits in English (CLAUDE.md §9).
 
 1. Which plan: the one the user named; otherwise the "Aperti" table of
    `docs/plans/README.md` (check each against its status line: the first
-   lines of the file). If more than one is open, **ask** which one, listing
-   them with their next phase.
+   lines of the file), **plus** every `origin/plan/*` branch
+   (`git branch -r --list 'origin/plan/*'`): a plan in progress is updated
+   on its branch, so `master`'s index can be behind. If more than one is
+   open, **ask** which one, listing them with their next phase.
+1b. **Branch (CLAUDE.md §10).** A plan that touches code has an
+   integration branch `plan/<plan file name>`. Read the plan and its
+   handoff **from that branch** (`git fetch origin plan/<name>`), not from
+   `master`. If it does not exist yet, create it from `master`:
+   `git push origin origin/master:refs/heads/plan/<name>` (the `git/refs`
+   API is refused by the session proxy, a push works), and
+   write it in the plan's status line. Then start the session branch from
+   it: `git checkout -B <session branch> origin/plan/<name>` (only if the
+   session branch has no commits of its own), and if `master` moved since,
+   `git merge origin/master` into the session branch.
 2. Which phase: the first row of the phase table without a matching
    "com'è stata fatta" section. Read the **handoff of the previous phase**
    and any "punti aperti" list: they override the table when they disagree.
 3. Check it is really not done: `git log --oneline -20` and
-   `git log origin/master --oneline --grep "phase <N>"` (commits are named
+   `git log origin/plan/<name> --oneline --grep "phase <N>"` (commits are named
    `<Area> phase N: ...`). A phase may be merged without its doc section.
 4. Read what the plan says to read: the sections the phase refers to, the
    `.claude/rules/` of every area it touches (they only auto-load when a
@@ -90,7 +102,14 @@ claim the gate passed. The save is used as `pokehns.sav` next to the ROM
 3. `CHANGELOG.md` under the next version if the phase changes something a
    player sees.
 4. Commit `<Area> phase N: <what>` with the "why" and "how verified" in the
-   body; push to the session branch; draft PR as the session rules say.
+   body; push to the session branch; draft PR as the session rules say,
+   **with base `plan/<name>`**, never `master` (`-f base=plan/<name>`).
+4b. **Last phase of the plan**: once its PR is merged into the plan branch,
+   open the closing PR `plan/<name>` → `master` (draft; body = the phases
+   with their PRs, the CHANGELOG section, what was verified). Before it is
+   ready: CI green on it, `/pr-review` on the whole diff, the ROM built from
+   the plan branch tried in the emulator on the plan's main paths. The user
+   merges it with a merge commit (CLAUDE.md §10).
 5. If the phase changes what ships, deliver the ROM zipped (CLAUDE.md §1).
 6. Final message to the user: what was done, the gate result (passed /
    not passed and why), what the next phase is and which model it wants.
