@@ -1,6 +1,6 @@
 # Piano: cattura nell'overworld (stile Leggende Pokémon: Arceus)
 
-**Stato (06/12): fasi 1-11 fatte (su `master`), fase 12 fatta (sul branch del piano); prossima: fase 13 (Opus 5.5). Branch: `plan/overworld-catch`** (fasi 12-14 si uniscono lì, poi una PR finale verso `master`: CLAUDE.md §10). Il diario completo delle fasi fatte (misure, prove, revisioni) è in [`docs/claude/overworld-catch-history.md`](../claude/overworld-catch-history.md): qui restano decisioni, formule, fasi e l'handoff.
+**Stato (06/12): fasi 1-11 fatte (su `master`), fase 12 e 12b (alfa in acqua) fatte (sul branch del piano); prossima: fase 13 (Opus 5.5). Branch: `plan/overworld-catch`** (fasi 12-14 si uniscono lì, poi una PR finale verso `master`: CLAUDE.md §10). Il diario completo delle fasi fatte (misure, prove, revisioni) è in [`docs/claude/overworld-catch-history.md`](../claude/overworld-catch-history.md): qui restano decisioni, formule, fasi e l'handoff.
 
 Si appoggia agli OWE già in gioco: leggere prima
 [`.claude/rules/overworld_encounters.md`](../../.claude/rules/overworld_encounters.md)
@@ -347,22 +347,46 @@ Una fase per sessione (`/next-phase overworld-catch`).
     `NONE` e non contano). In attesa delle scelte dell'utente: il codice
     arriva con l'esportazione (fase 12b, sotto).
 
-**Fase 12b: alfa in acqua (dopo le scelte dell'utente)**
-- `export_roster.py <maps> '<regole>' <water>` scrive la chiave `water` di
-  `roster.json`; `tools/alpha_roster.py` deve generare una seconda tabella.
-- In `TryMakeOWEAlpha`: oggi esce se non è terra; per l'acqua roster
-  d'acqua, orario dalla tabella surf **e** da quelle della pesca (una specie
-  presente solo di giorno in una delle due resta di giorno), fuori tabella
-  sempre. "Uno per volta" e "uno per visita" vanno separati per tipo
-  (`IsAnyOWEAlpha` e `sOWEAlphaVisitMap` diventano due).
-- Sprite: quello da nuoto è uno sprite a parte (`CreateSurfablePokemonSpriteForOWE`,
-  `SpriteCB_OWESwim`) e quello vero è nascosto con `ST_OAM_AFFINE_ERASE`:
-  `UpdateAlphaOWESprites` oggi lo salta. Serve una matrice anche per lo
-  sprite da nuoto (liberata quando lo sprite si distrugge) e l'alzata dei
-  piedi da rimisurare. Specie senza sprite da nuoto in surf (Magikarp,
-  Golbat, Grimer, Muk) restano con lo sprite normale, già ingrandito.
-- Prova: Force Alpha su un percorso d'acqua (Percorso 40), uno di terra e
-  uno d'acqua insieme, matrici e tile misurate.
+**Fase 12b: alfa in acqua, com'è stata fatta (06/12)**
+- Scelte dell'utente esportate (`roster.json`, chiave `water`: 83 mappe,
+  tutte con un alfa; terra invariata). `tools/alpha_roster.py` genera
+  `sOWEAlphaRoster` e `sOWEAlphaRosterWater`.
+- `TryMakeOWEAlpha`: terra o acqua dal Surf del giocatore e dal tile;
+  roster per tipo; orario (P22) dalle tabelle del surf **e della pesca**
+  (`GetTimeOfDayForEncounters` con `WILD_AREA_WATER` e `WILD_AREA_FISHING`);
+  "uno per volta" e "uno per visita" separati (`IsAnyOWEAlpha(water)` dal
+  tile dell'alfa, possibile perché gli OWE non passano fra terra e acqua,
+  `WE_OWE_RESTRICT_METATILE`; `sOWEAlphaVisitMap[2]`).
+- Sprite: in acqua cresce lo **sprite da nuoto** (`GetOWESwimSprite`,
+  `ScaleAlphaSprite` comune ai due casi); la sua matrice si libera in
+  `DestroyOWESwimSprite`, e `SpriteCB_OWESwim` libera quella dell'oggetto
+  prima di metterlo in ERASE. Magikarp (senza sprite da nuoto) cresce con
+  lo sprite normale.
+- **Bug trovato in emulatore**: `ShouldSpawnWaterOWE()` è una maschera di
+  flag (Surf = 8), non 0/1: usata come indice usciva da
+  `sOWEAlphaVisitMap[2]` e il confronto del tipo falliva, così sul Percorso
+  40 nascevano due alfa d'acqua. Ora `? TRUE : FALSE`.
+- **Verificato in mGBA** (ROM di prova, poi tolta; Force Alpha):
+  - Percorso 40: un solo alfa d'acqua (Tentacruel Lv 34, Kingler Lv 33),
+    sprite da nuoto in doppia dimensione con matrice 2, visibilmente più
+    grande dei Tentacool normali; `gOamMatrixAllocBitmap` `0b111` stabile
+    per 20 s.
+  - Cherrygrove, orari della pesca: di notte 6 alfa su 6 Kingler o Staryu
+    (Staryu solo di notte), a mezzogiorno (`faketime`) 6 su 6 Kingler o
+    Corsola (Corsola solo di giorno).
+  - Lago d'Ira: Gyarados (sprite da nuoto) e Magikarp (sprite normale,
+    ingrandito, `affine3`).
+  - Percorso 32: alfa d'acqua (Tentacruel) e poi, sceso a riva, alfa di
+    terra (Ekans) **insieme**, matrici 2 e 3, flag di visita tutti e due
+    alzati; dopo 30 s bitmap `0b1111`; teletrasporto a New Bark: bitmap
+    `0b11` e flag a 0.
+- ROM 95,26% (la tabella d'acqua è piccola).
+- Da sapere: con un alfa di terra rimasto a riva, in acqua c'è un posto in
+  meno (il tetto 2 conta tutti gli OWE generati e l'alfa non sparisce), come
+  già per gli shiny. Il mio controllo dei tile (`metatile_attributes.bin`)
+  non trova acqua da Surf in Percorso 1, Percorso 9, Grotta Celeste B1F e
+  stanza di Moltres del Monte Argento, che hanno una tabella surf: lì
+  l'alfa d'acqua non nascerebbe; non verificato in gioco.
 
 **Handoff per la fase 13 (Opus 5.5)**
 - **L'alfa in lotta oggi è un selvatico qualunque**: `CreateMonFromOWE`

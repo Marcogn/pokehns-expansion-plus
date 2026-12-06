@@ -18,8 +18,10 @@ feature; [`README.md`](README.md) is the short tour for players.
   ones: Spoilers below); a species of the map's table keeps its time of
   day. At most one
   alpha per map: once you have met it (battled, caught or run away), no
-  other comes out until you leave the map. Never in water, the Safari Zone
-  or the Bug-Catching Contest, and never shiny. Battling and catching them
+  other comes out until you leave the map. Alphas also swim on water, with
+  their own list per map (fishing species included, by their time of day)
+  and counted apart from the land one. Never in the Safari Zone or the
+  Bug-Catching Contest, and never shiny. Battling and catching them
   is still the same as any wild Pokémon for now.
 - **Move relearner: change category inside the screen.** Left/right and L/R
   now cycle through Level up, Tutor, Egg and TM moves without going back to

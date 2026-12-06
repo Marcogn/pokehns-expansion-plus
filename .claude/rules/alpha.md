@@ -14,7 +14,9 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
 ## Dati
 
 - **Roster**: `docs/plans/alpha-roster/roster.json` → `tools/alpha_roster.py`
-  → `src/data/pokemon/owe_alpha_roster.h` (nel git, **si rilancia a mano**).
+  → `src/data/pokemon/owe_alpha_roster.h` (nel git, **si rilancia a mano**):
+  `sOWEAlphaRoster` (terra, chiave `maps`) e `sOWEAlphaRosterWater` (acqua,
+  chiave `water`, P25).
   Lo script fallisce su mappa (`MAP_<id>_HNS` in un `map.json`) o specie
   (`SPECIES_<id>`) sconosciuta. Lista vuota o mappa assente = niente alfa.
 - Chiave della tabella = `MAP_*` (`num | group << 8`), confrontata con
@@ -40,16 +42,22 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
 ## Tiro (`TryMakeOWEAlpha`, dopo `SetSpeciesInfoForOWE` nello spawn)
 
 - Solo spawn generati, categoria `WILD` (niente roamer/Feebas/sciami), non
-  shiny, a terra (`MetatileBehavior_IsLandWildEncounter`, mai in Surf), non
-  Safari, OVERWORLD CATCH accesa, mappa con roster.
-- **Uno per volta e uno per visita** (P24): `IsAnyOWEAlpha()` e
-  `sOWEAlphaVisitMap` (mappa + 1, alzato allo spawn riuscito, azzerato da
+  shiny, non Safari, OVERWORLD CATCH accesa, mappa con roster del tipo.
+  Tipo = Surf del giocatore (`ShouldSpawnWaterOWE`) **più** il tile.
+  **`ShouldSpawnWaterOWE()` è una maschera (Surf = 8)**: come indice o in un
+  confronto con un `bool32` va normalizzata (`? TRUE : FALSE`); dimenticarlo
+  ha fatto nascere due alfa d'acqua insieme.
+- **Uno per volta e uno per visita** (P24), **per tipo** (P25):
+  `IsAnyOWEAlpha(water)` (tipo dal tile dell'alfa: gli OWE non passano fra
+  terra e acqua, `WE_OWE_RESTRICT_METATILE`) e `sOWEAlphaVisitMap[2]` (mappa
+  + 1, alzato allo spawn riuscito, azzerati da
   `UpdateOverworldWildEncounter` quando la mappa del giocatore cambia).
   EWRAM: dopo un riavvio la visita ricomincia (l'alfa salvato sulla mappa
   conta comunque per "uno per volta").
 - Orario (P22): una specie della tabella esce solo se è nella tabella
-  **dell'ora corrente** (`GetTimeOfDayForEncounters`); una che non è in
-  nessuna tabella della mappa esce sempre. Nessuna disponibile = niente alfa.
+  **dell'ora corrente** (`GetTimeOfDayForEncounters`); in acqua contano surf
+  **e pesca** (`WILD_AREA_FISHING`); una che non è in nessuna tabella della
+  mappa esce sempre. Nessuna disponibile = niente alfa.
 - La specie cambia **prima** di `CheckCanLoadOWE`: un foglio che non entra
   in VRAM fa saltare lo spawn come per gli altri (niente assert).
 - Debug: `Flags & Vars → Toggle Force Alpha` = `gOWEDebugForceAlpha`
@@ -71,6 +79,11 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
   `DestroySprite` non lo fa e sono 32. Senza matrice libera l'alfa resta
   della misura normale. Non toccare uno sprite in `ST_OAM_AFFINE_ERASE`
   (nuoto) o già affine (Poké Ball del follower).
+- **In acqua** l'oggetto è in ERASE sotto lo sprite da nuoto (32x32): cresce
+  quello (`GetOWESwimSprite`, `ScaleAlphaSprite`). `DestroyOWESwimSprite`
+  ne libera la matrice; `SpriteCB_OWESwim` libera quella dell'oggetto prima
+  dell'ERASE (scriverci sopra la perderebbe). Senza sprite da nuoto
+  (Magikarp, Grimer, Muk, Golbat) cresce lo sprite normale.
 - **Chi rimette `affineMode` a OFF fa perdere una matrice per frame**:
   `UpdateOWESwimSprites` lo faceva per ogni OWE fuori dall'acqua e in pochi
   secondi le 32 erano finite (alfa di misura normale). Ora annulla solo
