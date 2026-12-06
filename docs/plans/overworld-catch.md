@@ -107,7 +107,7 @@ Default della seconda parte, cambiabili prima della fase:
 | P24 | Dopo l'alfa | battuto, catturato o fuggito dalla lotta: **niente altro alfa su quella mappa finché non la lasci** ("al massimo uno" vale per la visita, non solo per l'istante) | 12 |
 | P17 | Premi della missione (D13) | 1 alfa: 10 Ultra Ball; 5: **da scegliere** (l'Ability Patch si compra già a Violet, `src/shop.c:1000`: non è un premio); 10: Shiny Charm (funziona, `src/pokemon.c:3249`, e nelle mappe di HnS non si ottiene altrove); 30: Master Ball. Si ritirano da un NPC, come lo scienziato di TcloneR (chi e dove: fase 14) | 14 |
 | P10 | Livello | quello tirato dalla tabella (già scalato) **+ 10**, senza il tetto `B_WILD_SCALING_MAX_ABOVE_TABLE` | 12 |
-| P11 | "Troppo forte" | livello dell'alfa **sopra** `GetLevelScalingCap()` (il tetto delle medaglie anche con LEVEL CAP spento, `src/caps.c`) | 13 |
+| P11 | "Troppo forte" | (utente, 06/12; prima: livello sopra il tetto) un alfa si cattura se il suo livello è ≤ `GetLevelScalingCap()` + K, con K per medaglie (contate come per la vista, P12): **0-3 → 0, 4-6 → 8, 7-8 → 12; da Campione di Johto (`FLAG_IS_CHAMPION`) sempre**. Il tetto è quello delle medaglie anche con LEVEL CAP spento (`src/caps.c`). Idea: all'inizio si fugge (cattura respinta, lotta troppo dura), poi gli alfa diventano appetibili ma restano sfide; Kanto, dopo la Lega, è la regione dove raccoglierli. K ≥ 8 da metà gioco perché con LEVEL SCALING acceso l'alfa esce a circa tetto + 6..8 | 13 |
 | P12 | Comportamento | sempre aggressivo, non sparisce finché sei sulla mappa (come gli shiny). **Vista, udito e raggio della caccia insieme, per medaglie** (utente, 06/12: all'inizio si fugge facilmente): 0-3 medaglie 2 caselle, 4-6 4, 7 o più 7 (contate tutte e 16) | 12 |
 | P25 | Alfa in acqua | (utente, 06/12; prima P9 li escludeva) **sì, con un roster d'acqua separato** di 0-3 specie per mappa, scelte fra surf, **pesca** (le 13 specie solo da pesca hanno tutte uno sprite da nuoto; Magikarp non ne ha, ma è già nelle tabelle surf) e fuori tabella; **un alfa d'acqua e uno di terra contano separati** (uno per tipo per visita). Livello dal surf + 10, comportamento come a terra. Lo sprite da nuoto va ingrandito anche lui | 12b |
 | P13 | Aumento in lotta | +1 a Attacco, Difesa, Att. Sp., Dif. Sp., Velocità, col messaggio dei totem | 13 |
@@ -392,13 +392,13 @@ Una fase per sessione (`/next-phase overworld-catch`).
   dove il margine tabella + 15 tiene basso il livello. A scaling spento,
   con 0 medaglie (tetto 11) il Percorso 29 (tabella 2-3) dà alfa 12-13:
   anche lì non catturabili prima della prima medaglia.
-  **Utente (06/12): l'alfa deve restare catturabile anche con lo scaling
-  acceso.** Proposta (da confermare all'inizio della fase 13): "troppo
-  forte" = livello **senza il +10** sopra il tetto, cioè livello > tetto +
-  10. Con lo scaling acceso il selvatico non supera mai tetto − 2, quindi
-  l'alfa è troppo forte solo dove la tabella stessa è sopra il tetto (zone
-  in cui si è avanti rispetto alle medaglie): D7 resta, a scaling acceso e
-  spento.
+  **Deciso con l'utente (06/12): nuova P11**, tetto + K per medaglie e
+  tutti catturabili da Campione di Johto (la tabella delle decisioni). Esempi
+  calcolati: Percorso 29 a 0 medaglie (alfa 12-13, limite 11) respinge la
+  Ball; con 3 medaglie (limite 25) si cattura; Monte Argento con 8 medaglie
+  (limite 56 + 12 = 68, alfa visti Lv 72-75) respinge, da Campione no.
+  Un'idea di "livello allenatore" con skill (Pokémon ROWE) è stata messa da
+  parte: le medaglie fanno già da progressione; eventualmente un piano a sé.
 
 ## 6. Scartato, e perché
 
