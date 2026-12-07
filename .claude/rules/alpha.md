@@ -121,7 +121,8 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
   allocano la loro matrice in NORMAL. DOUBLE sul follower è solo nostro: se
   non deve essere grande, `UnscaleAlphaSprite` (anche per la cavalcatura):
   fuori dal modo affine i bit 3-4 di `matrixNum` sono i flip, quindi va
-  azzerato e rimesso il flip del frame (una matrice 8-31 lo capovolgeva).
+  azzerato e rimesso il flip del frame (con la 9 un frame specchiato a ogni
+  rientro nella Ball, misurato). Il cambio dal menu squadra non ci passa.
 - **Ombra**: `UpdateShadowFieldEffect` usa `centerToCornerVecY`; per uno
   sprite DOUBLE prende quello non scalato (era 24 px sotto un 32x32).
   Così anche il **riflesso** (`UpdateObjectReflectionSprite`, resta NORMAL a

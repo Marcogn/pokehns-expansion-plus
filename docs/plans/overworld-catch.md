@@ -360,8 +360,19 @@ Una fase per sessione (`/next-phase overworld-catch`).
   comparso sul Percorso 43 e l'ho catturato col lancio (banner, al PC);
   nel riassunto α, Lv 33 (+10), Weak Armor, Endure; portato in testa alla
   squadra, follower a 1,5x con l'ombra ai piedi; rimesso secondo, follower
-  Quilava di misura normale e girato giusto a est. **Non provato**: il caso
-  della matrice 8-31 (servono 8 matrici occupate), corretto per lettura.
+  Quilava di misura normale e girato giusto a est.
+- **Flip, prova con un caso che fallisce** (su richiesta dell'utente): il
+  cambio dal menu squadra ricarica il campo e ricrea lo sprite, quindi non
+  passa dal difetto; il percorso vivo è il follower alfa che **entra nella
+  Ball** (lancio verso di lui, porte, Surf). ROM usa-e-getta, sorgente
+  ripristinato: matrice dell'alfa spinta a 9 o più (la 9 ha il bit del flip
+  orizzontale), primo della squadra alfa, e un contatore dei frame in cui il
+  follower visibile, fuori dal modo affine, ha i bit di flip diversi da
+  quelli del frame (letto con lo stub GDB di mGBA). Stessa sequenza sul
+  `.sav` dell'utente (5 lanci verso il follower Vileplume): **senza la
+  correzione 5 frame sbagliati su 104** (uno per rientro, `matrixNum` 9),
+  **con la correzione 0 su 104**. Il difetto durava un frame: poi
+  l'animazione della Ball alloca la sua matrice.
 
 ## 6. Scartato, e perché
 
