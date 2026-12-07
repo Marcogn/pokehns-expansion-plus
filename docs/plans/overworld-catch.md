@@ -312,7 +312,11 @@ Una fase per sessione (`/next-phase overworld-catch`).
   dell'Unione ai suoi piedi. **Trovato e corretto**: il riflesso del follower
   alfa copiava i vettori DOUBLE e compariva come una macchia 16 px in alto a
   sinistra (`UpdateObjectReflectionSprite`). Il riflesso resta a misura
-  normale. Il follower grande dietro al giocatore che sale ne copre il corpo:
+  normale. Su richiesta dell'utente, anche il **Pokémon del Surf alfa** è a
+  1,5x (cavalcatura e overlay, centrati, non alzati): provato in mGBA nelle
+  quattro direzioni (est specchiato), matrici +2 in acqua e liberate allo
+  smonto, di nuovo grande dopo una lotta in Surf. Il follower grande dietro
+  al giocatore che sale ne copre il corpo:
   voluto (è la misura). **Non provato**: un primo piano a est.
 
 **Handoff per la fase 15 (Opus 5.5)**

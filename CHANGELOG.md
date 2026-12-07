@@ -40,6 +40,7 @@ feature; [`README.md`](README.md) is the short tour for players.
   in the summary, on every page, in the light and the dark theme. With an
   alpha in the lead, the Pokémon following you is drawn half again as large,
   like a wild alpha; it goes back to its size when you change the lead.
+  Surfing on an alpha, the Pokémon you ride is drawn half again as large too.
 - **Alpha Hunter**, a new quest. A camper by the road to Route 32 in Violet
   City studies alphas: every alpha you catch counts, also the ones caught
   before meeting him. Rewards at 1, 5, 10 and 30 alphas: 10 Ultra Balls, a

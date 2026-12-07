@@ -3132,7 +3132,7 @@ static void TryMakeOWEAlpha(struct InfoOWE *info, s32 x, s32 y)
 
 // Puts one sprite in double-size mode with its own matrix at 1.5x; FALSE if
 // it is in another affine mode or no matrix is free.
-static bool32 ScaleAlphaSprite(struct Sprite *sprite, u32 width, u32 height, bool32 flip)
+bool32 ScaleAlphaSprite(struct Sprite *sprite, u32 width, u32 height, bool32 flip)
 {
     if (sprite->oam.affineMode != ST_OAM_AFFINE_DOUBLE)
     {
@@ -3215,6 +3215,7 @@ static void UpdateAlphaFollowerSprite(void)
 void UpdateAlphaOWESprites(void)
 {
     UpdateAlphaFollowerSprite();
+    UpdateAlphaSurfMonSprites();
 
     for (u32 i = 0; i < OBJECT_EVENTS_COUNT; i++)
     {
