@@ -32,8 +32,8 @@ feature; [`README.md`](README.md) is the short tour for players.
   the alpha is too strong) and the alpha charges; you can still beat it or
   run. A caught alpha stays an alpha for good, in the party and in the PC:
   it has its Hidden Ability (if the species has one) and one move it would
-  not learn by level, an egg move or else a tutor move, in place of its
-  last move. With ARCEUS FORMULAS on, catching one on the map is harder, as
+  not learn by level, an egg move or else a tutor move, in a free move slot
+  or else in place of its last move. With ARCEUS FORMULAS on, catching one on the map is harder, as
   in Legends: Arceus (its rank counts 4 higher). Old saves are not touched:
   none of your Pokémon becomes an alpha.
 - **A caught alpha shows it.** A red α in the top left corner of its picture
@@ -41,11 +41,10 @@ feature; [`README.md`](README.md) is the short tour for players.
   alpha in the lead, the Pokémon following you is drawn half again as large,
   like a wild alpha; it goes back to its size when you change the lead.
   Surfing on an alpha, the Pokémon you ride is drawn half again as large too.
-- **Alpha Hunter**, a new quest. A camper by the road to Route 32 in Violet
-  City studies alphas: every alpha you catch counts, also the ones caught
-  before meeting him. Rewards at 1, 5, 10 and 30 alphas: 10 Ultra Balls, a
-  Gold Bottle Cap, 2 Big Nuggets and a Master Ball. In the quest book from
-  the first talk.
+- **Alpha Hunter**, a new quest with rewards for catching 1, 5, 10 and 30
+  alphas. Every alpha you catch counts, also the ones caught before the
+  quest starts. In the quest book from the first talk (who and where:
+  Spoilers below).
 - A DexNav search no longer makes the map's alpha disappear (it would not
   have come back until you left the map).
 - **Move relearner: change category inside the screen.** Left/right and L/R
@@ -88,12 +87,15 @@ feature; [`README.md`](README.md) is the short tour for players.
   form below it, without repeats. Before, only the baby form's were shown
   (Snorlax missed Fissure and Power-Up Punch, Marill the ones of its own).
 
-<details><summary><b>Spoilers:</b> alphas that are evolutions</summary>
+<details><summary><b>Spoilers:</b> alphas that are evolutions, Alpha Hunter</summary>
 
 - 17 alpha species are not in their map's wild table, among them Tyranitar
   on Mt. Silver 3F, Rhyperior in Victory Road B2F and Gengar on Tin Tower
   9F. 16 maps with wild Pokémon have no alpha, among them Sprout Tower,
   Slowpoke Well, Ice Path B4F, Tin Tower 3F-6F and the Rocket Hideout.
+- Alpha Hunter is given by a camper by the road to Route 32 in Violet City.
+  Rewards: 10 Ultra Balls at 1 alpha, a Gold Bottle Cap at 5, 2 Big Nuggets
+  at 10 and a Master Ball at 30; skipping a step gives them all at once.
 
 </details>
 

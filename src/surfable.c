@@ -290,7 +290,7 @@ static void UpdateAlphaSurfMonSprite(struct Sprite *sprite, bool32 alpha)
     else if (sprite->oam.affineMode == ST_OAM_AFFINE_DOUBLE)
     {
         // The party was reordered while surfing: back to normal size.
-        FreeSpriteOamMatrix(sprite);
+        UnscaleAlphaSprite(sprite);
         sprite->centerToCornerVecX = -16;
         sprite->centerToCornerVecY = -16;
     }
