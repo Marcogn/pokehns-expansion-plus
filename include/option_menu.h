@@ -22,5 +22,6 @@ bool32 IsNightCenterMusicEnabled(void);
 // plan, phase 8: present in the menu, read by nothing yet).
 bool8 IsOverworldCatchEnabled(void);
 bool8 AreArceusFormulasEnabled(void);
+bool8 IsFastWeatherEnabled(void);
 
 #endif // GUARD_OPTION_MENU_H

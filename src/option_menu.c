@@ -86,6 +86,7 @@ enum {
     ITEM_BATTLE_RUN_TYPE,
     ITEM_BATTLE_LR_RUN,
     ITEM_BATTLE_ARCEUS_FORMULAS,
+    ITEM_BATTLE_FAST_WEATHER,
     ITEM_BATTLE_COUNT,
 };
 
@@ -483,6 +484,10 @@ static const u8 *const sDesc_ArceusFormulas[] = {
     COMPOUND_STRING("Stats, damage and catch rates use\nthe usual formulas."),
     COMPOUND_STRING("Stats, damage and overworld catches\nuse the LEGENDS: ARCEUS formulas."),
 };
+static const u8 *const sDesc_FastWeather[] = {
+    COMPOUND_STRING("Weather that goes on is shown with\na message every turn."),
+    COMPOUND_STRING("No message every turn while the\nweather goes on. Start and end stay."),
+};
 static const u8 *const sDesc_Sound[] = {
     COMPOUND_STRING("Sound is the same in all speakers.\nRecommended for original hardware."),
     COMPOUND_STRING("Play the left and right audio channel\nseparately. Great with headphones."),
@@ -729,6 +734,13 @@ static const struct OptionMenuItem sTabItems_Battle[] = {
         .numChoices   = 2,
         .choiceNames  = sChoices_OffOn,
     },
+    [ITEM_BATTLE_FAST_WEATHER] = {
+        .name         = COMPOUND_STRING("FAST WEATHER"),
+        .descriptions = sDesc_FastWeather,
+        .numChoices   = 2,
+        // OFF first: zero, what saves older than the option read, keeps the message.
+        .choiceNames  = sChoices_OffOn,
+    },
 };
 
 static const struct OptionMenuItem sTabItems_Sound[] = {
@@ -821,6 +833,12 @@ bool8 IsOverworldCatchEnabled(void)
 bool8 AreArceusFormulasEnabled(void)
 {
     return gSaveBlock3Ptr->extraOptions.arceusFormulas;
+}
+
+// Read by EndOrContinueWeather (battle_util.c).
+bool8 IsFastWeatherEnabled(void)
+{
+    return gSaveBlock3Ptr->extraOptions.fastWeather;
 }
 
 static const struct TabDef sTabs[TAB_COUNT] = {
@@ -1428,6 +1446,8 @@ static void Task_Save(u8 taskId)
     sf->noNightCenterMusic = *GetSelectionPtr(TAB_SOUND, ITEM_SOUND_NIGHT_CENTER);
     // LEVEL SCALING and EASY CATCH are in the challenge menu now.
 
+    gSaveBlock3Ptr->extraOptions.fastWeather = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_FAST_WEATHER);
+
     if (gSaveBlock3Ptr->extraOptions.arceusFormulas != *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_ARCEUS_FORMULAS))
     {
         gSaveBlock3Ptr->extraOptions.arceusFormulas = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_ARCEUS_FORMULAS);
@@ -1552,6 +1572,7 @@ void CB2_InitOptionMenu(void)
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_LR_RUN)          = cs->lrToRun;
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_RUN_TYPE)        = cs->runType;
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_ARCEUS_FORMULAS) = gSaveBlock3Ptr->extraOptions.arceusFormulas;
+        *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_FAST_WEATHER)    = gSaveBlock3Ptr->extraOptions.fastWeather;
 
         *GetSelectionPtr(TAB_SOUND, ITEM_SOUND_MUSIC)      = cs->musicOnOff;
         *GetSelectionPtr(TAB_SOUND, ITEM_SOUND_BIKE_MUSIC) = cs->bikeMusic;

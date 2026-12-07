@@ -1,7 +1,7 @@
 # Piano: messaggi di lotta unificati e più rapidi
 
-**Stato (07/12): fasi 1-2 fatte (motore, testo e tutti i punti del batch di
-SG); prossima la 3 (Sonnet 5.5, FAST WEATHER). Branch:
+**Stato (07/12): fasi 1-3 fatte (batch completo, FAST WEATHER); prossima la
+4 (Opus 5.5, documenti e chiusura verso `master`). Branch:
 `plan/battle-messages`. Issue #109.**
 
 ## 1. Cosa si fa
@@ -301,6 +301,80 @@ cambia l'ordine della squadra avversaria in `debug_trainers.party`.
 - Per la fase 4 (regola nuova): le trappole del batch sono il flush che
   riscrive buffer e `statChanger` (sopra), i bucket a 16 senza `assertf`, il
   reset a inizio lotta, gli NBSP della lista.
+
+### 5.3 Fase 3, com'è stata fatta (07/12)
+
+Fatta su Opus 5.5 (assegnata a Sonnet 5.5; l'utente ha approvato il cambio).
+
+- **Bit**: `ExtraOptions.fastWeather` (bit 1, SB3 +96), `unused` da 7 a 6.
+  Nessun passo di migrazione: il passo 15 aveva già azzerato il byte.
+  `save.md` e CLAUDE.md §4 dicono ora "6 bit liberi".
+- **Script** `BattleScript_FastWeatherContinues` (copia di SG: solo
+  `setbyte gBattleCommunication, 0` + `call BattleScript_ActivateWeatherAbilities`),
+  subito dopo `BattleScript_WeatherContinues`; scelto in `EndOrContinueWeather`
+  (`src/battle_util.c`) con `IsFastWeatherEnabled()` (`option_menu.c`, accanto a
+  `AreArceusFormulasEnabled`). Inizio e fine del meteo, danni di sabbia/grandine
+  e abilità del meteo passano da altri script: non toccati.
+- **Menu**: voce `FAST WEATHER` in fondo alla scheda BATTLE, `sChoices_OffOn`
+  (OFF prima, D3); letta e scritta in `Task_Save` / init come ARCEUS FORMULAS.
+- **Titolo e nuova partita**: niente da fare. `NewGameInitData` salva e
+  ripristina tutta la struct `ExtraOptions` (`new_game.c:243`), e
+  `oak_speech_hns.c` non tocca `extraOptions`: la scelta fatta dal titolo
+  sopravvive come quella di ARCEUS FORMULAS.
+- ROM 31.970.484 byte (95,28%), +240 sulla fase 2.
+
+**Verifica** (mGBA + GDB, `.sav` dell'utente di PLUS.11, **`saveVersion` 17**,
+Continue sul percorso con erba, 6 medaglie). Log: breakpoint su
+`EndOrContinueWeather` (stampa `gBattleWeather`) e su `BattlePutTextOnWindow`
+(scarica `gDisplayedStringBattle`, decodificato col `charmap.txt`). Meteo
+scritto da GDB al menu della lotta: `gBattleWeather` = 0x08 (sole) o 0x20
+(sabbia), `gBattleStruct + 0xD0` (`weatherDuration`, u8) = 5 o 3; PS del
+selvatico a 999 per non chiudere la lotta.
+
+- **Polarità**: `ExtraOptions` letto in RAM dopo il caricamento =
+  `0x00000000`; la voce mostra OFF;
+- **OFF**, sole 5 turni (selvatico): 4 × "The sunlight is strong.", poi
+  "The sunlight faded.": come prima;
+- **ON** dal menu (parola in RAM `0x00000002`), sole 5 turni: nessun messaggio
+  per 4 turni, "The sunlight faded." al quinto;
+- **ON**, sabbia 3 turni: niente "The sandstorm rages.", ma ogni turno
+  "VILEPLUME is buffeted by the sandstorm!" e lo stesso per il selvatico (PS
+  di Vileplume da 116 a 22 sullo screenshot), poi "The sandstorm subsided.";
+- **menu**: descrizione di ON su due righe, ultimo pixel del testo a x 212,
+  bianco del riquadro fino a 225. Il salvataggio dell'utente ha già DARK UI
+  su DARK e il menu Opzioni **resta chiaro in tutti e due i temi**
+  (`dark_ui.md`, "Restano chiari"): uno screenshot vale per entrambi; la
+  lotta (scura) non ha testo nuovo.
+
+Seconda prova (richiesta dell'utente, stessa ROM e stesso `.sav`), con un
+terzo breakpoint su `BtlController_EmitBattleAnimation` che registra l'id
+dell'animazione (`r2`: sole 10, grandine 12, neve 36, nebbia 49; le mosse
+passano da un'altra funzione e non compaiono). Grandine 0x40, neve 0x80,
+nebbia 0x100:
+
+- **OFF**, grandine 3 turni: a ogni turno "The hail is crashing down." +
+  animazione 12, i due "buffeted by the hail", poi "The hail stopped.";
+  nebbia: "The fog is deep…" + animazione 49;
+- **ON**, grandine 3 turni: **nessuna animazione** e nessun messaggio del
+  meteo, i due "buffeted by the hail" a ogni turno, "The hail stopped.";
+  neve 3 turni: niente, poi "The snow stopped."; nebbia 2 turni: niente, poi
+  "The fog lifted.".
+
+Trappola della prova: i PS del selvatico scritti a 999 tornano al massimo
+vero quando lui si cura (Leech Life), e il colpo dopo lo manda KO; per la
+nebbia si è rifatta una lotta con una mossa senza danno.
+
+**Handoff per la fase 4 (Opus 5.5)**
+
+- CHANGELOG: la voce FAST WEATHER c'è già (PLUS.14, "Added"), accanto a
+  quella del messaggio unico ("Changed"); la fase 4 la rilegge, non la riscrive.
+- `make hns` vuole `UNUSED_ERROR=0` anche in locale in un container nuovo
+  (come la CI, CLAUDE.md §8); toolchain e mGBA da installare con la riga di
+  `emulator.md`.
+- Il `.sav` di PLUS.11 dell'utente è a `saveVersion` 17 (la nota di
+  `save.md` sul "`.sav` a versione 8" riguarda un file vecchio).
+- Un salvataggio con ON per la prova finale: nel menu Opzioni, BATTLE,
+  ultima voce (Su dalla prima).
 
 ## 6. Scartato, e perché
 

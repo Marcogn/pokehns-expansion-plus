@@ -4418,6 +4418,13 @@ BattleScript_WeatherContinues::
 	call BattleScript_ActivateWeatherAbilities
 	end2
 
+@ FAST WEATHER (from Soulgold): no per-turn message or animation, but the
+@ weather abilities still get their turn-end check.
+BattleScript_FastWeatherContinues::
+	setbyte gBattleCommunication, 0
+	call BattleScript_ActivateWeatherAbilities
+	end2
+
 BattleScript_WeatherFaded::
 	printfromtable gWeatherEndsStringIds
 	waitmessage B_WAIT_TIME_LONG
