@@ -315,7 +315,8 @@ Una fase per sessione (`/next-phase overworld-catch`).
   normale. Su richiesta dell'utente, anche il **Pokémon del Surf alfa** è a
   1,5x (cavalcatura e overlay, centrati, non alzati): provato in mGBA nelle
   quattro direzioni (est specchiato), matrici +2 in acqua e liberate allo
-  smonto, di nuovo grande dopo una lotta in Surf. Il follower grande dietro
+  smonto, di nuovo grande dopo una lotta in Surf, Volo dall'acqua (Percorso 35 →
+  Fiordoropoli) senza errori, matrici a 0x03 all'arrivo. Il follower grande dietro
   al giocatore che sale ne copre il corpo:
   voluto (è la misura). **Non provato**: un primo piano a est.
 
