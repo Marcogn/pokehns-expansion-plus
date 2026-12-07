@@ -71,6 +71,12 @@ shows it too: quote it when you report a bug.
   without a battle. **L** switches to sending out a Pokémon instead, **L +
   Left/Right** picks which. Catch it before it notices you and the odds
   double: with `AUTORUN` on, hold **B** to creep.
+- **Alpha Pokémon** (with OVERWORLD CATCH on): now and then a wild Pokémon
+  comes out half again as large, 10 levels higher and always aggressive. It
+  starts battles with its stats raised, like a totem, and can only be caught
+  up to a level that grows with your badges, so early on running is wise.
+  Caught, it stays an alpha: Hidden Ability, a move its species does not
+  learn by level, a red α in the summary and a bigger follower.
 - **DexNav**, from the pause menu: in its Enhanced mode the search always finds
   a spot and the Pokémon stays put, and the list shows every species in the
   area, seen or not.
@@ -116,7 +122,7 @@ shows it too: quote it when you report a bug.
 
 ### Side quests
 
-Fifteen side quests, written for this fork. A red **!** bubble over a
+Sixteen side quests, written for this fork. A red **!** bubble over a
 character means a quest to take on; a blue one, a prize waiting for you. The
 quest book keeps track of where each one stands. What follows says what kind
 of quest each is, not who gives it, where or what it pays.
@@ -134,6 +140,7 @@ of quest each is, not who gives it, where or what it pays.
   Report**, **Egg Survey**, **Safari Challenge**, **DexNav Census**:
   collections, each with prizes along the way.
 - **The strongest of all**: every Trainer of every route of Johto and Kanto.
+- **Alpha Hunter**: catch alpha Pokémon, with prizes at 1, 5, 10 and 30.
 
 <details><summary><b>Spoilers:</b> where each quest starts, how it works and what it gives</summary>
 
@@ -198,6 +205,11 @@ of quest each is, not who gives it, where or what it pays.
   Each cleared route earns a held item, most of them found nowhere else (a
   Bottle Cap every fifth, a Gold one with the last); he calls you when a
   battle clears one.
+- **Alpha Hunter.** A Camper in Violet City, by the road to Route 32, studies
+  alphas. Every alpha you catch counts, also the ones caught before meeting
+  him: 10 Ultra Balls at 1, a Gold Bottle Cap at 5, 2 Big Nuggets at 10 and
+  a Master Ball at 30. With OVERWORLD CATCH off he says alphas do not show
+  up.
 - **Where to get the new items.** The Candy Jar comes from Elm's Aide in
   Violet City, with the Togepi Egg. The Shiny Genome is sold at the Viridian
   City Mart (1000). A Hiker in Victory Road, near the way out to the Indigo

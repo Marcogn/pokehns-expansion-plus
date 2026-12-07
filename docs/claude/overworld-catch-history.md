@@ -1584,3 +1584,25 @@ Testo integrale delle sezioni del piano, con misure e prove; nel piano resta un 
   in `FLAG_BADGE01_GET..+15`, `gOWEDebugForceAlpha`, `sOWEAlphaVisitMap` a
   zero per un altro alfa) chiude una prova in pochi minuti; la squadra nel
   SaveBlock1 sta a **0x23C** (contatore a 0x238), non a 0x238.
+
+## Fase 15: prova del flip con un contatore (07/12)
+
+- **Un difetto di un frame non si vede negli screenshot**: si conta. ROM
+  usa-e-getta (sorgente copiato prima e rimesso dopo) con, in
+  `UpdateAlphaOWESprites`, contatori `EWRAM_DATA` non statici (indirizzi da
+  `nm`): frame controllati, frame sbagliati, ritorni a misura normale,
+  matrice più alta vista. Una condizione forzata rende il caso raggiungibile
+  (matrice dell'alfa spinta a 9 o più in `ScaleAlphaSprite`; primo della
+  squadra alfa con `SetMonData`). Due build, senza e con la correzione,
+  stessa sequenza: 5 lanci verso il follower → 5/104 contro 0/104.
+- **Il cambio dal menu squadra non passa da `UnscaleAlphaSprite`**: il campo
+  si ricarica e lo sprite rinasce. Il percorso vivo è il follower che entra
+  nella Ball (lancio verso di lui, porte, Surf).
+- **Lettura della RAM**: un demone Python tiene l'unica connessione allo
+  stub di `mgba -g` (`?`, poi `c`; per leggere `0x03`, `m addr,len` a pezzi
+  di 200, di nuovo `c`) e risponde su un socket unix; va avviato dopo che
+  mGBA ascolta. Senza GDB collegato `mgba -g` non fa partire il gioco.
+- **Girarsi senza muoversi**: B tenuto + tocco di 0,05 s; poi R lancia
+  verso il follower (che segue dietro: si lancia nella direzione opposta
+  all'ultimo passo).
+
