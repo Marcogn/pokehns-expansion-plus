@@ -128,6 +128,7 @@ cui una feature è spenta senza che nessun flag lo dica.
 | `field` | script MN `_hns`, negozi, nickname, descrizione oggetto, Testata |
 | `trainer_catch`, `reds_path`, `level_scaling`, `overworld_encounters`, `overworld_catch`, `alpha` | TcloneR; Red's Path; level scaling; OWE; andature, percezione e lancio della Ball nell'overworld; Pokémon alfa |
 | `arceus` | ARCEUS FORMULAS: statistiche, cattura, danno e cure di Leggende Arceus |
+| `battle_messages` | messaggio unico per più statistiche (batch di SG), FAST WEATHER |
 | `hasep_symbols` | tabella `HASEPSYM` per il fork di PokeDaisy |
 
 **Skill** (`/<nome>`): `upstream-sync`, `next-phase`, `new-plan`, `add-quest`,
