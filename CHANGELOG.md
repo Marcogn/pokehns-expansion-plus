@@ -69,10 +69,19 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **One battle message for several stats** (from Soulgold, issue #109): when
   a move raises or lowers more than one stat of the same Pokémon, a single
   line names them all, "Buffie's ATTACK and SPEED rose!", instead of one
-  line per stat; with the five main stats it says "all stats". So far for
-  Dragon Dance, Shell Smash (one line for the drops, one for the raises),
-  Coil, Quiver Dance and the boost of alphas and totems (one line instead
-  of five at the start of the battle). One-stat moves are unchanged. A long
+  line per stat; with the five main stats it says "all stats". It covers
+  the multi-stat moves (Dragon Dance, Shell Smash with one line for the
+  drops and one for the raises, Coil, Quiver Dance, Bulk Up, Calm Mind,
+  Cosmic Power, Growth, Shift Gear, Geomancy, Victory Dance, Fillet Away,
+  Tickle, Noble Roar, Venom Drench, Memento, Parting Shot, Curse, Stockpile,
+  Octolock, Superpower, Close Combat, V-create, Coaching, Decorate, Gear Up,
+  Magnetic Flux, Rototiller, Extreme Evoboost), the all-stat boost of
+  Ancient Power and its kind, Commander, Battle Bond, Opportunist and the
+  boost of alphas and totems (one line instead of five at the start of the
+  battle). One-stat moves and Intimidate are unchanged. Defiant and
+  Competitive still trigger after each drop: their holder's drops are shown
+  one at a time. A drop stopped by Mist, Clear Amulet or an ability is
+  announced after the drops already shown, naming the right stat. A long
   list wraps between stat names and never runs out of the message box.
 - **Blackthorn's Move Tutor no longer takes Heart Scales**: level-up moves
   are relearned for free from the summary (Start on the moves page), so

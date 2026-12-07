@@ -2197,6 +2197,13 @@ static EWRAM_DATA struct
     bool8 suppressReactiveStatRaises;
     u8 nextOrder;
     struct StatBuffTextBucket buckets[STAT_BUFF_TEXT_BUCKET_COUNT];
+    // What the blocking script after a forced flush still needs (see
+    // SetBattlescriptCurrInstrWithStatBuffBatchFlush).
+    u8 savedStatChanger;
+    u8 savedChooser;
+    enum BattlerId savedAttacker;
+    enum BattlerId savedTarget;
+    u8 savedTextBuff1[TEXT_BUFF_ARRAY_COUNT];
 } sStatBuffTextBatch = {0};
 
 static u16 GetPreparedStringBufferId(const u8 *textBuff)
@@ -2340,6 +2347,44 @@ static void RecordStatBuffBatchChange(enum BattlerId battler, enum Stat statId, 
     freeBucket->battlerTarget = gBattlerTarget;
     freeBucket->changedBattler = battler;
     freeBucket->modifierStringId = modifierStringId;
+}
+
+static bool32 HasPendingStatBuffBatch(void)
+{
+    u32 i;
+
+    for (i = 0; i < ARRAY_COUNT(sStatBuffTextBatch.buckets); i++)
+    {
+        if (sStatBuffTextBatch.buckets[i].used)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+// Soulgold: a stat drop blocked by Mist, Clear Amulet, an ability or Mirror
+// Armor prints its own message at once, so what the batch holds is printed
+// first to keep the order. Unlike Soulgold, the flush here saves and then
+// restores what it overwrites and the blocking script reads: the stat name
+// in B_BUFF1 ("Big Pecks prevents DEFENSE loss", it read the batched stat
+// list), the stat changer Mirror Armor reflects, attacker, target and the
+// message chooser.
+static void SetBattlescriptCurrInstrWithStatBuffBatchFlush(const u8 *script)
+{
+    if (HasPendingStatBuffBatch())
+    {
+        sStatBuffTextBatch.keepActiveAfterFlush = TRUE;
+        sStatBuffTextBatch.savedStatChanger = gBattleScripting.statChanger;
+        sStatBuffTextBatch.savedChooser = gBattleCommunication[MULTISTRING_CHOOSER];
+        sStatBuffTextBatch.savedAttacker = gBattlerAttacker;
+        sStatBuffTextBatch.savedTarget = gBattlerTarget;
+        memcpy(sStatBuffTextBatch.savedTextBuff1, gBattleTextBuff1, sizeof(sStatBuffTextBatch.savedTextBuff1));
+        BattleScriptPush(script);
+        gBattlescriptCurrInstr = BattleScript_FlushStatBuffBatchRestore;
+    }
+    else
+    {
+        gBattlescriptCurrInstr = script;
+    }
 }
 
 static void Cmd_waitmessage(void)
@@ -8040,7 +8085,7 @@ static u32 ChangeStatBuffs(enum BattlerId battler, s8 statValue, enum Stat statI
                 {
                     BattleScriptPush(BS_ptr);
                     gBattleScripting.battler = battler;
-                    gBattlescriptCurrInstr = BattleScript_MistProtected;
+                    SetBattlescriptCurrInstrWithStatBuffBatchFlush(BattleScript_MistProtected);
                     gSpecialStatuses[battler].statLowered = TRUE;
                 }
             }
@@ -8062,14 +8107,14 @@ static u32 ChangeStatBuffs(enum BattlerId battler, s8 statValue, enum Stat statI
                     {
                         gLastUsedItem = gBattleMons[battler].item;
                         BattleScriptPush(BS_ptr);
-                        gBattlescriptCurrInstr = BattleScript_ItemNoStatLoss;
+                        SetBattlescriptCurrInstrWithStatBuffBatchFlush(BattleScript_ItemNoStatLoss);
                         RecordItemEffectBattle(battler, HOLD_EFFECT_CLEAR_AMULET);
                     }
                     else
                     {
                         gBattlerAbility = battler;
                         BattleScriptPush(BS_ptr);
-                        gBattlescriptCurrInstr = BattleScript_AbilityNoStatLoss;
+                        SetBattlescriptCurrInstrWithStatBuffBatchFlush(BattleScript_AbilityNoStatLoss);
                         gLastUsedAbility = battlerAbility;
                         RecordAbilityBattle(battler, gLastUsedAbility);
                     }
@@ -8091,7 +8136,7 @@ static u32 ChangeStatBuffs(enum BattlerId battler, s8 statValue, enum Stat statI
                     BattleScriptPush(BS_ptr);
                     gBattleScripting.battler = battler;
                     gBattlerAbility = index - 1;
-                    gBattlescriptCurrInstr = BattleScript_FlowerVeilProtectsRet;
+                    SetBattlescriptCurrInstrWithStatBuffBatchFlush(BattleScript_FlowerVeilProtectsRet);
                     gLastUsedAbility = ABILITY_FLOWER_VEIL;
                     gSpecialStatuses[battler].statLowered = TRUE;
                 }
@@ -8109,7 +8154,7 @@ static u32 ChangeStatBuffs(enum BattlerId battler, s8 statValue, enum Stat statI
                 BattleScriptPush(BS_ptr);
                 gBattleScripting.battler = battler;
                 gBattlerAbility = battler;
-                gBattlescriptCurrInstr = BattleScript_AbilityNoSpecificStatLoss;
+                SetBattlescriptCurrInstrWithStatBuffBatchFlush(BattleScript_AbilityNoSpecificStatLoss);
                 gLastUsedAbility = battlerAbility;
                 RecordAbilityBattle(battler, gLastUsedAbility);
             }
@@ -8125,7 +8170,7 @@ static u32 ChangeStatBuffs(enum BattlerId battler, s8 statValue, enum Stat statI
                 BattleScriptPush(BS_ptr);
                 gBattleScripting.battler = battler;
                 gBattlerAbility = battler;
-                gBattlescriptCurrInstr = BattleScript_MirrorArmorReflect;
+                SetBattlescriptCurrInstrWithStatBuffBatchFlush(BattleScript_MirrorArmorReflect);
                 RecordAbilityBattle(battler, gBattleMons[battler].ability);
             }
             return STAT_CHANGE_DIDNT_WORK;
@@ -12199,6 +12244,18 @@ void BS_PrintStatBuffBatch(void)
 void BS_PrintStatBuffBatchKeepActive(void)
 {
     PrintStatBuffBatch(TRUE);
+}
+
+void BS_RestoreStatBuffBatchContext(void)
+{
+    NATIVE_ARGS();
+
+    gBattleScripting.statChanger = sStatBuffTextBatch.savedStatChanger;
+    gBattleCommunication[MULTISTRING_CHOOSER] = sStatBuffTextBatch.savedChooser;
+    gBattlerAttacker = sStatBuffTextBatch.savedAttacker;
+    gBattlerTarget = sStatBuffTextBatch.savedTarget;
+    memcpy(gBattleTextBuff1, sStatBuffTextBatch.savedTextBuff1, sizeof(sStatBuffTextBatch.savedTextBuff1));
+    gBattlescriptCurrInstr = cmd->nextInstr;
 }
 
 void SaveBattlerTarget(enum BattlerId battler)

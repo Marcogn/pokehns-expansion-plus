@@ -1,7 +1,8 @@
 # Piano: messaggi di lotta unificati e più rapidi
 
-**Stato (07/12): fase 1 fatta (motore e testo del batch); prossima la 2
-(Opus 5.5). Branch: `plan/battle-messages`. Issue #109.**
+**Stato (07/12): fasi 1-2 fatte (motore, testo e tutti i punti del batch di
+SG); prossima la 3 (Sonnet 5.5, FAST WEATHER). Branch:
+`plan/battle-messages`. Issue #109.**
 
 ## 1. Cosa si fa
 
@@ -217,6 +218,89 @@ gli screenshot li perdono, il log di GDB no.
   `statbuffchange` senza la maschera `stats`), poi il messaggio unico: come
   SG. Si può unificare passando la maschera, se l'utente lo vuole.
 - "all stats" dà "The wild PIDGEY's all stats rose!", formula di SG e del §1.
+
+### 5.2 Fase 2, com'è stata fatta (07/12)
+
+- **Script**: il diff di `data/battle_scripts_1.s` di SG `67d1ff1067` applicato
+  con `patch` hunk per hunk: 36 hunk su 43 entrano con **fuzz 0** (contesto
+  identico in Hasep). Esclusi: la testa e Shell Smash, Coil, Quiver Dance,
+  Dragon Dance (già nella fase 1), Unleashed Shell Smash e Fill Void
+  (abilità di SG). Tolto a mano l'hunk di **Spicy Extract**: due `jumpifbyte`
+  che non c'entrano col batch (correzione di SG, fuori perimetro).
+- Punti portati (oltre alla fase 1): Tera Blast Stellar (`LowerAtkSpAtk`),
+  Fillet Away, Octolock (fine turno, con i suoi rami "won't go lower"),
+  Decorate, Coaching, V-create, Parting Shot, Magnetic Flux, Gear Up,
+  Rototiller, Venom Drench, Noble Roar, Growth, Shift Gear, Victory Dance,
+  Hone Claws / Work Up (`AttackAccUp`, `AttackSpAttackUp`), Geomancy, Curse
+  (calo e aumenti separati, come SG), Stockpile e la sua fine, Memento,
+  Tickle, Cosmic Power, Bulk Up, Calm Mind, `AllStatsUp` (Ancient Power…),
+  `AtkDefDown` (Superpower), `DefSpDefDown` (Close Combat, con i rami "won't
+  go lower"), Commander, Battle Bond, Extreme Evoboost, **Opportunist** (da
+  SG `0198f6149`, solo il batch: il salvataggio di attaccante/bersaglio serve
+  alla sua Tether, qui `copyfoesstatincrease` non li tocca).
+- **Scartati**: le abilità di SG (`c51942e23` Infernal, `5684182f9` Titan
+  Grip, Glass Cannon, Rally, Twin Stars, Desperado, Bloodlust, Backdraft),
+  Unleashed Shell Smash, Fill Void; Mirror Herb (SG non lo mette nel batch);
+  **Weakness Policy**: stringa sua ("Using X, the Attack of Y rose"), che il
+  flush perderebbe, e SG la lascia fuori; Room Service e i semi di terreno
+  cambiano una sola statistica. **Intimidate** non entra nel batch neanche in
+  SG: è già un messaggio per bersaglio. I `printfromtable` rimasti sono gli
+  stessi 38 nei due repo (tolte le abilità di SG).
+- **Flush forzato** (`SetBattlescriptCurrInstrWithStatBuffBatchFlush`,
+  `HasPendingStatBuffBatch`) nei sei punti di `ChangeStatBuffs`: Mist, Clear
+  Amulet, abilità no-loss, Flower Veil, abilità che proteggono una statistica
+  (Big Pecks, Hyper Cutter, Keen Eye…), Mirror Armor. **Differenza da SG,
+  trovata in emulatore**: il flush riscriveva `gBattleTextBuff1`, quindi
+  Tickle contro Big Pecks dava "BIG PECKS prevents ATTACK loss!" (la stat
+  protetta è DEFENSE); e Mirror Armor avrebbe riflesso lo `statChanger` del
+  flush. Ora il flush passa da `BattleScript_FlushStatBuffBatchRestore`, che
+  rimette buffer 1, `statChanger`, attaccante, bersaglio e chooser salvati
+  (`BS_RestoreStatBuffBatchContext`).
+- ROM 31.970.244 byte (95,28%), +16 sulla fase 1.
+
+**Verifica** (mGBA + GDB, salvataggio dell'utente solo per arrivare in
+overworld, lotte di debug in doppia a Lv 5). Log: breakpoint su
+`BattlePutTextOnWindow` che scrive `gDisplayedStringBattle` e gli stadi dei
+quattro combattenti (`gBattleMons` + 0x18). L'ultimo messaggio prima del menu
+compare due o tre volte nel log: è la finestra ridisegnata, gli stadi lo
+confermano (Competitive +2 una volta sola).
+
+- Intimidate in doppia: un messaggio per bersaglio; Defiant (+2 ATK) e
+  Competitive (+2 SP. ATK) scattano subito dopo;
+- Tickle e Noble Roar contro Defiant, Tickle contro Competitive, Memento
+  contro Defiant: split, "ATTACK fell!" → abilità → "DEFENSE fell!" →
+  abilità, stadi coerenti a ogni riga (Defiant fino a +6, poi "won't go any
+  higher");
+- Tickle senza abilità reattive: **un** messaggio ("SMEARGLE's ATTACK and
+  DEFENSE fell!", "The opposing CLEFAIRY's ATTACK\nand DEFENSE fell!");
+- Mist: "GYARADOS is protected by the mist!", nessun calo; Clear Amulet: il
+  suo messaggio, nessun calo;
+- **caso che fallisce senza la correzione**: ROM uguale col ripristino
+  svuotato → "PIDOVE's BIG PECKS prevents ATTACK loss!"; con la correzione
+  "…prevents DEFENSE loss!", dopo "PIDOVE's ATTACK fell!".
+
+Non provati in emulatore: Mirror Armor con un batch già pieno (serve un calo
+su due bersagli diversi nello stesso batch), Flower Veil, Octolock a fine
+turno; tutti passano dallo stesso codice di Big Pecks o sono hunk di SG a
+fuzz 0.
+
+Il bersaglio della mossa in doppia, nella lotta di debug, è scelto dal gioco
+(Gyarados colpisce l'avversario a sinistra): per cambiare bersaglio si
+cambia l'ordine della squadra avversaria in `debug_trainers.party`.
+
+**Handoff per la fase 3 (Sonnet 5.5)**
+
+- FAST WEATHER non tocca il batch: `BattleScript_WeatherContinues` stampa con
+  `printfromtable`/`printstring`, nessuna statistica.
+- Il cancello della fase 3 vuole il `.srm`: quello di PLUS.11 dell'utente
+  (`Pok_mon_Heart_and_Soul_v2.0.6.plus.11.sav`) carica con Continue su
+  questa ROM (Percorso con erba, 6 medaglie). Ricetta del log e dei tasti
+  sopra; lo stub GDB di mGBA **non accetta una seconda connessione** dopo
+  aver interrotto la prima: un solo `gdb -batch` con `continue` per tutta
+  la prova, e ciò che serve leggere lo scrive il breakpoint.
+- Per la fase 4 (regola nuova): le trappole del batch sono il flush che
+  riscrive buffer e `statChanger` (sopra), i bucket a 16 senza `assertf`, il
+  reset a inizio lotta, gli NBSP della lista.
 
 ## 6. Scartato, e perché
 
