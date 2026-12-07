@@ -66,6 +66,14 @@ feature; [`README.md`](README.md) is the short tour for players.
   (it used to borrow the colours of the previous screen).
 
 ### Changed
+- **One battle message for several stats** (from Soulgold, issue #109): when
+  a move raises or lowers more than one stat of the same Pokémon, a single
+  line names them all, "Buffie's ATTACK and SPEED rose!", instead of one
+  line per stat; with the five main stats it says "all stats". So far for
+  Dragon Dance, Shell Smash (one line for the drops, one for the raises),
+  Coil, Quiver Dance and the boost of alphas and totems (one line instead
+  of five at the start of the battle). One-stat moves are unchanged. A long
+  list wraps between stat names and never runs out of the message box.
 - **Blackthorn's Move Tutor no longer takes Heart Scales**: level-up moves
   are relearned for free from the summary (Start on the moves page), so
   paying a Heart Scale for them made no sense. He now explains where to find

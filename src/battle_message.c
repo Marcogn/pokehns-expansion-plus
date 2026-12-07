@@ -171,6 +171,24 @@ const u8 *const gStatNamesTable[NUM_BATTLE_STATS] =
     [STAT_ACC]     = sText_Accuracy,
     [STAT_EVASION] = sText_Evasiveness,
 };
+
+// Stat buff batch (Soulgold 67d1ff1067, without the coloured names of
+// 90c7146e9): order of the names in "Foo's Attack, Defense and Speed rose!".
+static const u8 sText_AllStats[] = _("all stats");
+static const u8 sText_StatListComma[] = _(", ");
+static const u8 sText_StatListAnd[] = _(" and ");
+
+static const u8 sStatListDisplayOrder[] =
+{
+    STAT_ATK,
+    STAT_DEF,
+    STAT_SPATK,
+    STAT_SPDEF,
+    STAT_SPEED,
+    STAT_ACC,
+    STAT_EVASION,
+};
+
 const u8 *const gPokeblockWasTooXStringTable[FLAVOR_COUNT] =
 {
     [FLAVOR_SPICY]  = COMPOUND_STRING("was too spicy!"),
@@ -3787,9 +3805,15 @@ u32 BattleStringExpandPlaceholders(const u8 *src, u8 *dst, u32 dstSize)
 
             if (toCpy != NULL)
             {
+                // A stat list keeps its own spaces: they are the only places
+                // a long batched stat message can break (AppendBattleStatList).
+                bool32 keepSpaces = (*src == B_TXT_BUFF1
+                                  && gBattleTextBuff1[0] == B_BUFF_PLACEHOLDER_BEGIN
+                                  && gBattleTextBuff1[1] == B_BUFF_STAT_LIST);
+
                 while (*toCpy != EOS)
                 {
-                    if (*toCpy == CHAR_SPACE)
+                    if (*toCpy == CHAR_SPACE && !keepSpaces)
                         dst[dstID] = CHAR_NBSP;
                     else
                         dst[dstID] = *toCpy;
@@ -3843,6 +3867,62 @@ static void IllusionNickHack(enum BattlerId battler, u32 partyId, u8 *dst)
         GetMonData(&gEnemyParty[id], MON_DATA_NICKNAME, dst);
     else
         GetMonData(mon, MON_DATA_NICKNAME, dst);
+}
+
+// Appends str with its spaces made non-breaking, so that "SP. ATK" stays on
+// one line.
+static void AppendNonBreaking(u8 *dst, const u8 *str)
+{
+    u8 *end = StringAppend(dst, str);
+    u8 *c;
+
+    for (c = end - StringLength(str); c < end; c++)
+    {
+        if (*c == CHAR_SPACE)
+            *c = CHAR_NBSP;
+    }
+}
+
+// "all stats" only for exactly the five main stats; accuracy and evasion
+// are always named. The separators keep plain spaces: the copy into the
+// battle string (BattleStringExpandPlaceholders) turns every other space of a
+// placeholder into CHAR_NBSP, which made the whole list (as ported from
+// Soulgold) one unbreakable word: four stats ran out of the message box.
+static void AppendBattleStatList(u8 *dst, u8 statMask)
+{
+    u32 i;
+    u32 printed = 0;
+    u32 statCount = 0;
+    const u8 allStatsMask = (1 << STAT_ATK) | (1 << STAT_DEF) | (1 << STAT_SPATK) | (1 << STAT_SPDEF) | (1 << STAT_SPEED);
+
+    if (statMask == allStatsMask)
+    {
+        AppendNonBreaking(dst, sText_AllStats);
+        return;
+    }
+
+    for (i = 0; i < ARRAY_COUNT(sStatListDisplayOrder); i++)
+    {
+        if (statMask & (1 << sStatListDisplayOrder[i]))
+            statCount++;
+    }
+
+    for (i = 0; i < ARRAY_COUNT(sStatListDisplayOrder); i++)
+    {
+        if (!(statMask & (1 << sStatListDisplayOrder[i])))
+            continue;
+
+        if (printed != 0)
+        {
+            if (printed == statCount - 1)
+                StringAppend(dst, sText_StatListAnd);
+            else
+                StringAppend(dst, sText_StatListComma);
+        }
+
+        AppendNonBreaking(dst, gStatNamesTable[sStatListDisplayOrder[i]]);
+        printed++;
+    }
 }
 
 void ExpandBattleTextBuffPlaceholders(const u8 *src, u8 *dst)
@@ -3912,6 +3992,10 @@ void ExpandBattleTextBuffPlaceholders(const u8 *src, u8 *dst)
             break;
         case B_BUFF_STAT: // stats
             StringAppend(dst, gStatNamesTable[src[srcID + 1]]);
+            srcID += 2;
+            break;
+        case B_BUFF_STAT_LIST: // several stats, stat buff batch
+            AppendBattleStatList(dst, src[srcID + 1]);
             srcID += 2;
             break;
         case B_BUFF_SPECIES: // species name
