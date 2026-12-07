@@ -91,6 +91,36 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
   l'ERASE. Prova: `gOamMatrixAllocBitmap` resta `0b111` (0-1 riflessi,
   2 l'alfa) per tutta la sessione.
 
+## In lotta e catturato (fase 13)
+
+- **Bit nel Pokémon**: `BoxPokemon.isAlpha` (era `unused_13`, byte 0x13 bit 7
+  dell'intestazione, **fuori dalle sottostrutture cifrate**: il checksum non
+  cambia). `MON_DATA_IS_ALPHA` sta **prima** di `MON_DATA_ENCRYPT_SEPARATOR`
+  (i campi dopo passano dal ramo cifrato e un `case` nel ramo in chiaro non
+  verrebbe mai letto). A 0 nei 128 Pokémon del `.sav` dell'utente (07/12).
+  Shedinja lo azzera (`CreateShedinja`).
+- **Un solo punto**: `CreateMonFromOWE` chiama `MakeMonAlpha` se
+  `IsOWEAlpha(owe)`: vale per lotta (`gEnemyParty[0]`) e lancio. Bit, abilità
+  nascosta solo se lo slot 2 della specie non è vuoto, mossa P14 da
+  `GetBoxMonEggMoves`, altrimenti `GetBoxMonTutorMoves` (`move_relearner.c`,
+  le stesse liste del ricorda mosse **senza** i flag pagati), in uno slot
+  libero o al posto della quarta. Usa `Random()`.
+- **P13**: `StartWildBattleWithOWE` riempie `gQueuedStatBoosts[1]` (5
+  statistiche +1, bit `0x80` = "aura flared to life") come `settotemboost`;
+  la coda la legge `FIRST_TURN_EVENTS_TOTEM_BOOST`. Un messaggio per
+  statistica: Hasep non ha il "batch" dei messaggi di SG (`beginstatbuffbatch`,
+  `AppendBattleStatList`); col port, l'alfa lo avrebbe gratis (in SG lo script
+  dei totem è già nel batch).
+- **P11**: `IsAlphaCatchable(level)` = `level <= GetLevelScalingCap() +
+  {0, 8, 12}` per 0-3 / 4-6 / 7+ medaglie (le 16, `CountAlphaBadges`), sempre
+  con `FLAG_IS_CHAMPION`. **In lotta** `BALL_THROW_UNABLE_ALPHA` in
+  `GetBallThrowableState` (`item_use.c`): la Ball non esce dalla borsa e
+  l'indicatore R della Ball rapida sparisce (`CanThrowBall`). **Nel lancio**
+  il controllo è in `ResolveImpact` **dopo** `CreateMonFromOWE`, non alla
+  pressione di R (la Ball vola, P15): rimbalzo, `ForceOWEToNoticePlayer`,
+  foglietto `alphaRefused` (`AddBanner`), `StartBallFall` (torna in borsa).
+- ARCEUS FORMULAS: `CaptureParams.isAlpha` = rango +4.
+
 ## Prove
 
 Ricette (ROM di prova con teletrasporto e congelamento via RAM, notte con

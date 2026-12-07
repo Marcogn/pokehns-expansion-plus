@@ -21,8 +21,21 @@ feature; [`README.md`](README.md) is the short tour for players.
   other comes out until you leave the map. Alphas also swim on water, with
   their own list per map (fishing species included, by their time of day)
   and counted apart from the land one. Never in the Safari Zone or the
-  Bug-Catching Contest. An alpha can be shiny. Battling and catching them
-  is still the same as any wild Pokémon for now.
+  Bug-Catching Contest. An alpha can be shiny.
+- **Alphas in battle and caught.** An alpha starts the battle with its aura
+  flaring, +1 Attack, Defense, Sp. Atk, Sp. Def and Speed, like a totem. It
+  can only be caught up to a level that grows with your badges: the level
+  cap plus nothing with up to 3 badges, plus 8 with 4-6, plus 12 from the
+  seventh on, and any alpha once you are the Johto Champion. Above that a
+  Ball thrown in battle is refused with a message and stays in the bag, and
+  one thrown on the map bounces off (it comes back to the bag, a note says
+  the alpha is too strong) and the alpha charges; you can still beat it or
+  run. A caught alpha stays an alpha for good, in the party and in the PC:
+  it has its Hidden Ability (if the species has one) and one move it would
+  not learn by level, an egg move or else a tutor move, in place of its
+  last move. With ARCEUS FORMULAS on, catching one on the map is harder, as
+  in Legends: Arceus (its rank counts 4 higher). Old saves are not touched:
+  none of your Pokémon becomes an alpha.
 - **Move relearner: change category inside the screen.** Left/right and L/R
   now cycle through Level up, Tutor, Egg and TM moves without going back to
   the summary screen; categories with nothing to teach, or not paid for yet,

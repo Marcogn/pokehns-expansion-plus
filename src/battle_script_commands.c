@@ -11066,8 +11066,8 @@ u32 ComputeArceusCaptureOddsFromParams(const struct CaptureParams *p, bool32 not
         }
     }
 
-    // The Pokémon's rank, 1-10 (+4 for an alpha comes with phase 13).
-    monRank = min((p->level - 1) / 10 + 1, 10);
+    // The Pokémon's rank, 1-10, + 4 for an alpha as in Arceus (plan §3).
+    monRank = min((p->level - 1) / 10 + 1 + (p->isAlpha ? 4 : 0), 10);
     rank = GetArceusPlayerRank() - monRank + 1;
     rank = max(-5, min(rank, 0));
 

@@ -174,7 +174,8 @@ struct CatchBanner
     u32 personality;
     u16 species;
     u16 timer;
-    u8 toParty;
+    u8 toParty:1;
+    u8 alphaRefused:1;  // not a catch: an alpha too strong shrugged the Ball off (P15)
 };
 
 #define BANNER_MAX          3
@@ -243,6 +244,10 @@ static const u8 sText_YouCaught[] = _("You caught {STR_VAR_1}");
 static const u8 sText_AddedToParty[] = _("It was added to your party.");
 static const u8 sText_SentToPC[] = _("It was sent to the PC.");
 static const u8 sText_Exclamation[] = _("!");
+// FONT_SMALL, 184 px from BANNER_TEXT_X: at most 156 with the widest roster
+// name (KANGASKHAN), 166 with twelve of the widest letters; the second line 155.
+static const u8 sText_AlphaShrugged[] = _("{STR_VAR_1} shrugged off the Ball!");
+static const u8 sText_AlphaTooStrong[] = _("This alpha is too strong to catch.");
 
 // ---------------------------------------------------------------------------
 // Selection: which Ball, which Pokémon
@@ -408,6 +413,7 @@ bool32 OverworldCatch_HandleLButton(u16 newKeys, u16 heldKeys)
 
 static void FinishThrow(struct PendingThrow *throw);
 static void ShowCatchBanner(struct PendingThrow *throw);
+static void AddBanner(u32 species, u32 personality, bool32 toParty, bool32 alphaRefused);
 static void DismissCatchBanners(void);
 static void HideCatchBanners(void);
 static void UpdateBanners(void);
@@ -1102,6 +1108,7 @@ static u32 ComputeOverworldCaptureOdds(struct Pokemon *mon, const struct ObjectE
     params.quickBallSpent = aware;
     // The Dive Ball's bonus for a Pokémon met on the water.
     params.surfing = MetatileBehavior_IsSurfableWaterOrUnderwater(owe->currentMetatileBehavior);
+    params.isAlpha = GetMonData(mon, MON_DATA_IS_ALPHA);
 
     if (AreArceusFormulasEnabled())
         return ComputeArceusCaptureOddsFromParams(&params, aware, owe->facingDirection == throwDirection);
@@ -1270,6 +1277,19 @@ static void ResolveImpact(struct PendingThrow *throw, struct ObjectEvent *owe)
     }
 
     CreateMonFromOWE(&mon, owe);
+
+    // An alpha too strong for the player's badges (P11, P15): the Ball
+    // bounces off and comes back to the bag, a note says why, and the alpha
+    // charges. Not asked when R is pressed: the Ball flies, as in Arceus.
+    if (IsOWEAlpha(owe) && !IsAlphaCatchable(GetMonData(&mon, MON_DATA_LEVEL)))
+    {
+        PlaySE(SE_BALL_BOUNCE_1);
+        ForceOWEToNoticePlayer(owe);
+        AddBanner(GetMonData(&mon, MON_DATA_SPECIES), GetMonData(&mon, MON_DATA_PERSONALITY), FALSE, TRUE);
+        StartBallFall(throw);
+        return;
+    }
+
     shakes = RollShakes(ComputeOverworldCaptureOdds(&mon, owe, throw->ball, aware, throw->direction), &critical);
     throw->caught = (shakes == BALL_3_SHAKES_SUCCESS && GiveCaughtMon(throw, &mon, owe, aware));
     // BALL_3_SHAKES_FAIL breaks out after the third. A critical capture shows
@@ -1802,9 +1822,18 @@ static void DrawTopNote(const struct CatchBanner *banner, u32 row)
     else if (sCatch.bannerIconSpriteId2 != MAX_SPRITES)
         sCatch.bannerIconPaletteNum = gSprites[sCatch.bannerIconSpriteId2].oam.paletteNum;
 
+    StringCopy(gStringVar1, GetSpeciesName(banner->species));
+    if (banner->alphaRefused)
+    {
+        StringExpandPlaceholders(gStringVar4, sText_AlphaShrugged);
+        AddTextPrinterParameterized(windowId, FONT_SMALL, gStringVar4, BANNER_TEXT_X, 0, TEXT_SKIP_DRAW, NULL);
+        AddTextPrinterParameterized(windowId, FONT_SMALL, sText_AlphaTooStrong, BANNER_TEXT_X, 12, TEXT_SKIP_DRAW, NULL);
+        CopyWindowToVram(windowId, COPYWIN_FULL);
+        return;
+    }
+
     // FONT_SMALL has no gender glyphs (the symbol comes out as an "8"), so
     // the symbol is printed on its own in FONT_NORMAL, blue or red.
-    StringCopy(gStringVar1, GetSpeciesName(banner->species));
     StringExpandPlaceholders(gStringVar4, sText_YouCaught);
     AddTextPrinterParameterized(windowId, FONT_SMALL, gStringVar4, BANNER_TEXT_X, 0, TEXT_SKIP_DRAW, NULL);
     x = BANNER_TEXT_X + GetStringWidth(FONT_SMALL, gStringVar4, 0);
@@ -1946,17 +1975,17 @@ void OverworldCatch_DismissBanners(void)
 
 // A catch: its note on top of the pile, the oldest dropped if the pile is
 // full. A short sound, no fanfare: the music goes on (user, 20/11).
-static void ShowCatchBanner(struct PendingThrow *throw)
+static void AddBanner(u32 species, u32 personality, bool32 toParty, bool32 alphaRefused)
 {
     struct CatchBanner *banner;
 
-    throw->bannerShown = TRUE;
     while (sCatch.numBanners >= BANNER_MAX)
         RemoveOldestBanner();
     banner = &sCatch.banners[sCatch.numBanners++];
-    banner->species = throw->caughtSpecies;
-    banner->personality = throw->caughtPersonality;
-    banner->toParty = throw->caughtToParty;
+    banner->species = species;
+    banner->personality = personality;
+    banner->toParty = toParty;
+    banner->alphaRefused = alphaRefused;
     banner->timer = BANNER_SHOW_FRAMES;
     // A battle starting (the Balls on the ground finish before it) or a
     // message up: the note waits for the player to be free (UpdateBanners).
@@ -1970,7 +1999,14 @@ static void ShowCatchBanner(struct PendingThrow *throw)
     HideMapNamePopUpWindow();
     sCatch.pileHidden = FALSE;
     RedrawPile(TRUE);
-    PlaySE(SE_SUCCESS);
+    if (!alphaRefused)
+        PlaySE(SE_SUCCESS);
+}
+
+static void ShowCatchBanner(struct PendingThrow *throw)
+{
+    throw->bannerShown = TRUE;
+    AddBanner(throw->caughtSpecies, throw->caughtPersonality, throw->caughtToParty, FALSE);
 }
 
 // Each frame, first thing in CB2 (with the panel): a message, a menu or a

@@ -187,8 +187,17 @@ Pokégear (HnS usa `pokenav_radio.c`), Voltorb Flip (`voltorb_flip.c`).
 **Non ancora valutati** (esistono solo in SG, nessuna analisi fatta)
 
 `hgss_party_menu.c`, `ui_birch_case.c`, `field_mugshot.c`, `path_finding.c`,
-`emulator_check.c`, `replay_options.c`, la ripresa della musica dopo la lotta,
-l'unione dei messaggi di aumento/calo statistiche.
+`emulator_check.c`, `replay_options.c`, la ripresa della musica dopo la lotta.
+
+**Valutati, non ancora portati**
+
+L'unione dei messaggi di aumento/calo statistiche (07/12, piano
+`overworld-catch` §5.13): in SG un "batch" (`beginstatbuffbatch` /
+`flushstatbuffbatch` in 55 punti di `battle_scripts_1.s`,
+`AppendBattleStatList` in `battle_message.c` con i nomi colorati e "all
+stats", un caso a parte per Defiant/Competitive). Hasep ha solo l'animazione
+unica (`STAT_ANIM_MULTIPLE_*`). Port grosso, da pianificare a parte; anche
+lo script dei totem di SG è nel batch, quindi gli alfa lo avrebbero gratis.
 
 ---
 

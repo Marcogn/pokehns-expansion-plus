@@ -1,6 +1,6 @@
 # Piano: cattura nell'overworld (stile Leggende Pokémon: Arceus)
 
-**Stato (06/12): fasi 1-11 fatte (su `master`), fase 12 e 12b (alfa in acqua) fatte (sul branch del piano); prossima: fase 13 (Opus 5.5). Branch: `plan/overworld-catch`** (fasi 12-14 si uniscono lì, poi una PR finale verso `master`: CLAUDE.md §10). Il diario completo delle fasi fatte (misure, prove, revisioni) è in [`docs/claude/overworld-catch-history.md`](../claude/overworld-catch-history.md): qui restano decisioni, formule, fasi e l'handoff.
+**Stato (07/12): fasi 1-11 fatte (su `master`), fasi 12, 12b e 13 fatte (sul branch del piano); prossima: fase 14 (Sonnet 5.5). Branch: `plan/overworld-catch`** (fasi 12-14 si uniscono lì, poi una PR finale verso `master`: CLAUDE.md §10). Il diario completo delle fasi fatte (misure, prove, revisioni) è in [`docs/claude/overworld-catch-history.md`](../claude/overworld-catch-history.md): qui restano decisioni, formule, fasi e l'handoff.
 
 Si appoggia agli OWE già in gioco: leggere prima
 [`.claude/rules/overworld_encounters.md`](../../.claude/rules/overworld_encounters.md)
@@ -181,7 +181,7 @@ Una fase per sessione (`/next-phase overworld-catch`).
 | 10 | ARCEUS FORMULAS: statistiche e cattura (D21) | Opus 5.5 | fatto (§5.10) |
 | 11 | ARCEUS FORMULAS: danno e bilanciamento (D21) | Opus 5.5 | fatto (§5.11) |
 | 12 | **Alfa sulla mappa** (fatto, §5.12): generatore `tools/alpha_roster.py` da `alpha-roster/roster.json` a una tabella per `MAP_*_HNS` (come `tools/owe_temperaments.py`), bit `alpha` nell'oggetto, tiro P9 con specie dal roster (D23, P22-P24), livello P10, comportamento P12, **prototipo dello sprite più grande** (se non regge: un'aura o un'icona sopra la testa, e lo si scrive) | **Opus 5.5** | build verde; con il debug che forza l'alfa: compare uno per mappa e **solo di una specie del roster** (anche fuori tabella: Tyranitar al Monte Argento 3F), nessuno sulla Via Gelata B4F, ti insegue, non sparisce, dopo la lotta non ne nasce un altro finché resti sulla mappa; sprite guardato su erba, in grotta, accanto ad altri OWE; tile e matrici affini misurate; un salvataggio vecchio carica senza alfa fantasma. `.srm` non necessario |
-| 13 | **Alfa in lotta e catturato**: aumento P13, blocco della cattura in lotta e col lancio (D7, P11, P15), bit nel Pokémon salvato con `MON_DATA_IS_ALPHA`, abilità nascosta e mossa P14 alla nascita | **Opus 5.5** | build verde; un alfa sopra il tetto respinge la Ball in lotta e nell'overworld (Ball non consumata), si batte e si fugge; uno sotto il tetto si cattura e **in squadra, dopo salvataggio e ricarica e passaggio nel PC, è ancora alfa** con abilità e mossa giuste; un Pokémon del salvataggio vecchio legge non-alfa e il checksum regge. **Serve il `.srm`** |
+| 13 | **Alfa in lotta e catturato** (fatto, §5.13): aumento P13, blocco della cattura in lotta e col lancio (D7, P11, P15), bit nel Pokémon salvato con `MON_DATA_IS_ALPHA`, abilità nascosta e mossa P14 alla nascita | **Opus 5.5** | build verde; un alfa sopra il tetto respinge la Ball in lotta e nell'overworld (Ball non consumata), si batte e si fugge; uno sotto il tetto si cattura e **in squadra, dopo salvataggio e ricarica e passaggio nel PC, è ancora alfa** con abilità e mossa giuste; un Pokémon del salvataggio vecchio legge non-alfa e il checksum regge. **Serve il `.srm`** |
 | 14 | **Alfa visibile e missione**: segno nel riassunto (tutti e due i temi), follower più grande se la fase 12 l'ha reso possibile, **missione a livelli 1/5/10/30** sul modello di TcloneR (contatore, premi P17, NPC che li consegna, sottomissioni nel quest book, `/add-quest`) | **Sonnet 5.5** | screenshot del riassunto chiaro e scuro con indici contati sui `.4bpp`; follower guardato; con il contatore portato a 0, 1, 5, 10, 30 via debug: stato e "NEW" giusti nel libro, ogni premio ritirato una sola volta; le due var nuove a zero nel `.srm` dell'utente prima della modifica. **Serve il `.srm`** |
 | 15 | **Revisione finale e documentazione**: `/code-review` medio sul diff delle fasi 7-14, CHANGELOG (con l'avviso del ricorda mosse), regole, report SG (la fase 7 è un port), ROM consegnata | **Opus 5.5** | build e CI verdi, punti aperti chiusi o motivati. **Serve il `.srm`** |
 
@@ -427,6 +427,67 @@ Una fase per sessione (`/next-phase overworld-catch`).
   (limite 56 + 12 = 68, alfa visti Lv 72-75) respinge, da Campione no.
   Un'idea di "livello allenatore" con skill (Pokémon ROWE) è stata messa da
   parte: le medaglie fanno già da progressione; eventualmente un piano a sé.
+
+### 5.13 Fase 13, com'è stata fatta (07/12)
+
+- **Bit nel Pokémon**: `BoxPokemon.isAlpha` (ex `unused_13`, intestazione in
+  chiaro: il checksum non cambia), `MON_DATA_IS_ALPHA` prima del separatore
+  dei campi cifrati. Nel `.sav` dell'utente (saveVersion 8, slot 79 e 80)
+  i **128** Pokémon (6 in squadra, 122 nel PC) hanno il bit a 0 e il checksum
+  valido. Niente `SAVE_VERSION` nuovo: il campo esisteva già, a zero.
+- `MakeMonAlpha` da `CreateMonFromOWE` (lotta e lancio): bit, abilità
+  nascosta, mossa P14 dalle liste del ricorda mosse senza flag
+  (`GetBoxMonEggMoves`/`GetBoxMonTutorMoves`, estratte da
+  `move_relearner.c`). **Scelta mia su P14**: con uno slot libero la mossa va
+  lì invece di sostituire l'ultima (nessuna mossa persa); da cambiare se
+  l'utente preferisce. Shedinja non eredita il bit.
+- P13 con la coda dei totem (`gQueuedStatBoosts[1]`); P11 in
+  `IsAlphaCatchable`; blocco in lotta `BALL_THROW_UNABLE_ALPHA`, nel lancio
+  in `ResolveImpact` con foglietto "{SPECIE} shrugged off the Ball! / This
+  alpha is too strong to catch." (font piccolo: 156 px su 184 col nome più
+  largo del roster). Rango di Arceus +4. Dettagli: `.claude/rules/alpha.md`.
+- **Verificato in mGBA** sul `.sav` dell'utente (Percorso 43, roster
+  Skarmory/Girafarig/Flaaffy), ROM di prova con trucchi in RAM (medaglie,
+  congelamento, alfa davanti al giocatore, tabella di P11), poi tolti:
+  - P11 letto in gioco: 0 medaglie → max catturabile 11, 3 → 25, 4 → 39,
+    6 → 46, 7 → 57, 8 e 16 → 68, Campione → 100;
+  - 0 medaglie, Skarmory alfa Lv 32: la Ball lanciata rimbalza, Poké Ball
+    ×37 prima e dopo, foglietto, l'alfa nota ("!") e carica; in lotta
+    "aura flared to life", stadi in RAM `6 7 7 7 7 7 6 6`; la Ball dalla
+    borsa è rifiutata col messaggio (×37); prima fuga fallita (l'alfa ha +1
+    Velocità), seconda riuscita. Flaaffy alfa Lv 34 battuto;
+  - 6 medaglie: Skarmory alfa Lv 31 catturato col lancio (×36, al PC,
+    alfa, abilità nascosta, SKY ATTACK al posto di AGILITY, la quarta del
+    learnset Gen 7 a Lv 31); depositato Poliwrath, ritirato lo Skarmory dal
+    PC, salvato, letto dal file (alfa in squadra, checksum giusto),
+    ricaricato: ancora alfa. Un secondo Skarmory alfa catturato **in lotta**
+    (con l'indicatore R della Ball rapida, che sopra il tetto sparisce): al
+    PC, alfa, abilità nascosta, PURSUIT.
+  - Non provato in gioco: il rango +4 con ARCEUS FORMULAS accesa (una riga,
+    letta e compilata).
+- ROM 95,26%.
+- **Domanda dell'utente (07/12)**: SG unisce i messaggi di più statistiche in
+  uno ("Attack, Defense and Speed rose!", "all stats") con un "batch"
+  (`beginstatbuffbatch`/`flushstatbuffbatch`, `AppendBattleStatList`);
+  Hasep no (solo l'animazione unica). Il port è grosso (55 punti negli
+  script di lotta di SG) e va fatto a parte; lo script dei totem di SG è già
+  nel batch, quindi l'alfa ne beneficerebbe senza altro codice.
+
+**Handoff per la fase 14 (Sonnet 5.5)**
+- `GetMonData(mon, MON_DATA_IS_ALPHA)` dà il segno del riassunto (anche per
+  i box: `GetBoxMonData`). Il bit sta nell'intestazione, non nei dati
+  cifrati.
+- Il contatore della missione (D13) si aggancia dove l'alfa diventa del
+  giocatore: lancio in `GiveCaughtMon` (`overworld_catch.c`) e lotta in
+  `FinalizeCapture`/`RecordSideQuestCatch` (`battle_script_commands.c`),
+  guardando il bit del Pokémon catturato.
+- Ancora aperto dalla fase 12: una ricerca DexNav toglie anche l'alfa e per
+  P24 non ne torna un altro finché non si cambia mappa. Da chiedere
+  all'utente.
+- Ricette di prova: la ROM con trucchi in `OverworldCatch_Update` (medaglie
+  in `FLAG_BADGE01_GET..+15`, `gOWEDebugForceAlpha`, `sOWEAlphaVisitMap` a
+  zero per un altro alfa) chiude una prova in pochi minuti; la squadra nel
+  SaveBlock1 sta a **0x23C** (contatore a 0x238), non a 0x238.
 
 ## 6. Scartato, e perché
 
