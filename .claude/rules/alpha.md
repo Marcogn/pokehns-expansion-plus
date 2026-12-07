@@ -17,10 +17,9 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
 
 - **Roster**: `docs/plans/alpha-roster/roster.json` → `tools/alpha_roster.py`
   → `src/data/pokemon/owe_alpha_roster.h` (nel git, **si rilancia a mano**):
-  `sOWEAlphaRoster` (terra, chiave `maps`) e `sOWEAlphaRosterWater` (acqua,
-  chiave `water`, P25).
-  Lo script fallisce su mappa (`MAP_<id>_HNS` in un `map.json`) o specie
-  (`SPECIES_<id>`) sconosciuta. Lista vuota o mappa assente = niente alfa.
+  `sOWEAlphaRoster` (terra, `maps`) e `sOWEAlphaRosterWater` (acqua,
+  `water`, P25). Fallisce su mappa o specie sconosciuta. Lista vuota o
+  mappa assente = niente alfa.
 - Chiave della tabella = `MAP_*` (`num | group << 8`), confrontata con
   `gSaveBlock1Ptr->location` (`GetOWEAlphaMapKey`).
 
@@ -43,9 +42,8 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
   Safari, OVERWORLD CATCH accesa, mappa con roster del tipo; shiny sì (sta
   nella grafica dell'oggetto, `CreateMonFromOWE` lo legge da lì).
   Tipo = Surf del giocatore (`ShouldSpawnWaterOWE`) **più** il tile.
-  **`ShouldSpawnWaterOWE()` è una maschera (Surf = 8)**: come indice o in un
-  confronto con un `bool32` va normalizzata (`? TRUE : FALSE`); dimenticarlo
-  ha fatto nascere due alfa d'acqua insieme.
+  **`ShouldSpawnWaterOWE()` è una maschera (Surf = 8)**: va normalizzata
+  (`? TRUE : FALSE`), se no nascevano due alfa d'acqua insieme.
 - **Uno per volta e uno per visita** (P24), **per tipo** (P25):
   `IsAnyOWEAlpha(water)` (tipo dal tile dell'alfa: gli OWE non passano fra
   terra e acqua, `WE_OWE_RESTRICT_METATILE`) e `sOWEAlphaVisitMap[2]` (mappa
@@ -53,8 +51,10 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
   `UpdateOverworldWildEncounter` quando la mappa del giocatore cambia).
   EWRAM: dopo un riavvio la visita ricomincia (l'alfa salvato sulla mappa
   conta comunque per "uno per volta").
-- Orario (P22): solo specie della tabella **dell'ora corrente** (in acqua
-  surf **e pesca**); una fuori da ogni tabella esce sempre.
+- Orario (P22): solo specie della tabella **dell'ora corrente**; in acqua
+  surf **e pesca**, **ognuna con la sua ora** (`GetTimeOfDayForEncounters`
+  per area: il surf può ricadere sul giorno mentre le canne hanno la notte).
+  Una fuori da ogni tabella esce sempre.
 - La specie cambia **prima** di `CheckCanLoadOWE`: un foglio che non entra
   in VRAM fa saltare lo spawn come per gli altri (niente assert).
 - Debug: `Toggle Force Alpha` = `gOWEDebugForceAlpha` (EWRAM) salta solo il
@@ -63,8 +63,7 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
 ## Sprite più grande (`UpdateAlphaOWESprites`)
 
 - Chiamata in `OverworldBasic` **subito prima di `BuildOamBuffer`**: lo
-  sprite si ricrea a ogni rientro a schermo e il codice degli oggetti rimette
-  i sottosprite; così è sempre l'ultima parola.
+  sprite si ricrea e i sottosprite tornano; così ha l'ultima parola.
 - Matrice OAM propria (`AllocOamMatrix`), modo `ST_OAM_AFFINE_DOUBLE`, scala
   1,5 (`0xAB`), `affineAnims` = tabella vuota con `affineAnimBeginning` a
   TRUE (il motore non tocca la matrice). **Sottosprite spenti**: le due metà
@@ -89,9 +88,8 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
 
 - **Bit nel Pokémon**: `BoxPokemon.isAlpha` (ex `unused_13`, byte 0x13 bit 7,
   **in chiaro**: checksum invariato). `MON_DATA_IS_ALPHA` sta **prima** di `MON_DATA_ENCRYPT_SEPARATOR`
-  (i campi dopo passano dal ramo cifrato e un `case` nel ramo in chiaro non
-  verrebbe mai letto). A 0 nei 128 Pokémon del `.sav` dell'utente (07/12).
-  Shedinja lo azzera (`CreateShedinja`).
+  (dopo, un `case` del ramo in chiaro non verrebbe mai letto). Shedinja lo
+  azzera (`CreateShedinja`).
 - **Un solo punto**: `CreateMonFromOWE` chiama `MakeMonAlpha` se
   `IsOWEAlpha(owe)`: vale per lotta (`gEnemyParty[0]`) e lancio. Bit, abilità
   nascosta solo se lo slot 2 della specie non è vuoto, mossa P14 da
@@ -121,7 +119,10 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
   della stessa specie, visibile e **non** in `ENTER/EXIT_POKEBALL` (single
   da `SendFollowerIntoPokeball` e dall'uscita, held da porte e Surf): quelle
   allocano la loro matrice in NORMAL. DOUBLE sul follower è solo nostro: se
-  non deve essere grande, matrice liberata e vettori rimessi.
+  non deve essere grande, `UnscaleAlphaSprite` (anche per la cavalcatura):
+  fuori dal modo affine i bit 3-4 di `matrixNum` sono i flip, quindi va
+  azzerato e rimesso il flip del frame (con la 9 un frame specchiato a ogni
+  rientro nella Ball, misurato). Il cambio dal menu squadra non ci passa.
 - **Ombra**: `UpdateShadowFieldEffect` usa `centerToCornerVecY`; per uno
   sprite DOUBLE prende quello non scalato (era 24 px sotto un 32x32).
   Così anche il **riflesso** (`UpdateObjectReflectionSprite`, resta NORMAL a
@@ -132,10 +133,9 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
   ciascuno, **senza alzare** (la schiena coprirebbe il giocatore). Chi
   distrugge la cavalcatura libera la matrice (smonto, Volo dall'acqua,
   overlay). Il blob di una specie senza sprite resta com'è.
-- Prova delle matrici: `gOamMatrixAllocBitmap` 0b111 col follower alfa,
-  0b011 dentro la Ball, stabile dopo lanci e porte; +2 in Surf su un alfa.
 
 ## Prove
 
-Ricette: `docs/claude/overworld-catch-history.md`, fasi 12-14. Un alfa
-aggressivo in un corridoio tocca il giocatore in pochi secondi: congelarlo.
+Ricette e misure delle matrici (`gOamMatrixAllocBitmap`):
+`docs/claude/overworld-catch-history.md`, fasi 12-15. Un alfa aggressivo in
+un corridoio tocca il giocatore in pochi secondi: congelarlo.

@@ -1,6 +1,6 @@
 # Piano: cattura nell'overworld (stile Leggende Pokémon: Arceus)
 
-**Stato (07/12): fasi 1-11 fatte (su `master`), fasi 12-14 fatte (sul branch del piano; 13 nella PR #108, 14 nella PR della fase); prossima: fase 15 (Opus 5.5), con la `/pr-review` che sul branch del piano non è ancora stata fatta. Branch: `plan/overworld-catch`** (fasi 12-14 si uniscono lì, poi una PR finale verso `master`: CLAUDE.md §10). Il diario completo delle fasi fatte (misure, prove, revisioni) è in [`docs/claude/overworld-catch-history.md`](../claude/overworld-catch-history.md): qui restano decisioni, formule, fasi e l'handoff.
+**Stato (07/12): chiuso. Fasi 1-11 su `master`, fasi 12-15 sul branch `plan/overworld-catch` (PR #107, #108, #110 e quella della fase 15), unito a `master` con la PR finale** (merge commit, CLAUDE.md §10). Il diario completo delle fasi fatte (misure, prove, revisioni) è in [`docs/claude/overworld-catch-history.md`](../claude/overworld-catch-history.md): qui restano decisioni, formule, fasi e l'handoff.
 
 Si appoggia agli OWE già in gioco: leggere prima
 [`.claude/rules/overworld_encounters.md`](../../.claude/rules/overworld_encounters.md)
@@ -182,7 +182,7 @@ Una fase per sessione (`/next-phase overworld-catch`).
 | 12 | Alfa sulla mappa (D23, P9-P12, P22-P25), anche in acqua (12b) | Opus 5.5 | fatto (§5.12) |
 | 13 | Alfa in lotta e catturato (D7, P11, P13-P15) | Opus 5.5 | fatto (§5.13), PR #108 |
 | 14 | **Alfa visibile e missione**: segno nel riassunto (tutti e due i temi), follower più grande se la fase 12 l'ha reso possibile, **missione a livelli 1/5/10/30** sul modello di TcloneR (contatore, premi P17, NPC che li consegna, sottomissioni nel quest book, `/add-quest`) | **Sonnet 5.5** (fatta con Opus, scelta dell'utente): fatto (§5.14) | screenshot del riassunto chiaro e scuro con indici contati sui `.4bpp`; follower guardato; con il contatore portato a 0, 1, 5, 10, 30 via debug: stato e "NEW" giusti nel libro, ogni premio ritirato una sola volta; le due var nuove a zero nel `.srm` dell'utente prima della modifica. **Serve il `.srm`** |
-| 15 | **Revisione finale e chiusura** (CLAUDE.md §10): PR `plan/overworld-catch` → `master` con **`/pr-review` sull'intero diff** (fasi 12-14: le PR #107 e #108 non hanno avuto revisioni), CHANGELOG, regole, report SG (la fase 7 è un port), ROM del branch provata e consegnata | **Opus 5.5** | build e CI verdi, punti aperti chiusi o motivati, merge con merge commit. **Serve il `.srm`** |
+| 15 | **Revisione finale e chiusura** (CLAUDE.md §10): PR `plan/overworld-catch` → `master` con **`/pr-review` sull'intero diff** (fasi 12-14: le PR #107 e #108 non hanno avuto revisioni), CHANGELOG, regole, report SG (la fase 7 è un port), ROM del branch provata e consegnata | **Opus 5.5**: fatto (§5.15) | build e CI verdi, punti aperti chiusi o motivati, merge con merge commit. **Serve il `.srm`** |
 
 ### 5.1 Fase 1, com'è stata fatta (16/11)
 
@@ -325,6 +325,54 @@ Una fase per sessione (`/next-phase overworld-catch`).
   nessuna revisione finora), poi PR finale con merge commit. Serve il `.srm`.
 - Report SG non toccato dalle fasi 12-14 (non sono port): controllare che
   `docs/SOULGOLD_PORT_REPORT.md` non le citi a torto.
+
+### 5.15 Fase 15, com'è stata fatta (07/12)
+
+- **Revisione dell'intero diff** `master...plan/overworld-catch` (fasi
+  12-14): `code-review` (medium) più i controlli del repo (`/pr-review` §3).
+  Cinque rilievi, tre tenuti:
+  - **Orario degli alfa d'acqua** (`IsAlphaSpeciesAvailableNow`): la pesca
+    veniva letta anche all'ora del surf, che può ricadere sul giorno; una
+    specie da canna solo di giorno sarebbe uscita di notte. Ora ogni tabella
+    con la sua ora. **Latente**: nessuna mappa di HnS ha il surf senza la
+    tabella di un'ora e le canne con (controllato su `wild_encounters.json`).
+  - **Flip dopo il ritorno a misura normale** (follower e cavalcatura):
+    `FreeSpriteOamMatrix` lascia `matrixNum`, i cui bit 3-4 fuori dal modo
+    affine sono i flip; con la matrice 8-31 lo sprite usciva specchiato o
+    capovolto fino al frame dopo. `UnscaleAlphaSprite` lo azzera e rimette
+    il flip del frame.
+  - **CHANGELOG**: la mossa dell'alfa va in uno slot libero (non sempre al
+    posto dell'ultima), e chi dà Alpha Hunter, dove e i premi erano fuori
+    dal blocco *Spoilers* (`release.md`).
+- **Scartati**: un alfa della mappa accanto ancora a schermo blocca per
+  qualche secondo quello della mappa nuova (voluto: "uno per volta" vale a
+  schermo; la visita della mappa vecchia si azzera comunque); il
+  `subspriteMode` della cavalcatura non rimesso (i suoi template non hanno
+  sottosprite: `subspriteTables` NULL, il modo non conta).
+- Controlli del repo senza rilievi: `#if`/`#endif` pari in tutti i file
+  toccati, `QUEST_ALPHA_HUNT` in coda (le quest di prova scalano), var
+  0x40B4 libera, bit nuovi in campi che i salvataggi vecchi hanno a zero,
+  nessun `assertf` nuovo, `tools/hasep_symbols.py` ok, ROM al 95,27%.
+- Report SG: le fasi 12-14 non sono port; aggiunti gli alfa fra le feature
+  del fork (§2 del report).
+- **Verificato in mGBA** sul `.sav` dell'utente con la ROM del branch:
+  Continue senza errori; con *Force Alpha* uno Skarmory alfa (1,5x) è
+  comparso sul Percorso 43 e l'ho catturato col lancio (banner, al PC);
+  nel riassunto α, Lv 33 (+10), Weak Armor, Endure; portato in testa alla
+  squadra, follower a 1,5x con l'ombra ai piedi; rimesso secondo, follower
+  Quilava di misura normale e girato giusto a est.
+- **Flip, prova con un caso che fallisce** (su richiesta dell'utente): il
+  cambio dal menu squadra ricarica il campo e ricrea lo sprite, quindi non
+  passa dal difetto; il percorso vivo è il follower alfa che **entra nella
+  Ball** (lancio verso di lui, porte, Surf). ROM usa-e-getta, sorgente
+  ripristinato: matrice dell'alfa spinta a 9 o più (la 9 ha il bit del flip
+  orizzontale), primo della squadra alfa, e un contatore dei frame in cui il
+  follower visibile, fuori dal modo affine, ha i bit di flip diversi da
+  quelli del frame (letto con lo stub GDB di mGBA). Stessa sequenza sul
+  `.sav` dell'utente (5 lanci verso il follower Vileplume): **senza la
+  correzione 5 frame sbagliati su 104** (uno per rientro, `matrixNum` 9),
+  **con la correzione 0 su 104**. Il difetto durava un frame: poi
+  l'animazione della Ball alloca la sua matrice.
 
 ## 6. Scartato, e perché
 

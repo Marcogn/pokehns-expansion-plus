@@ -3053,7 +3053,11 @@ static bool32 IsAlphaSpeciesAvailableNow(u32 headerId, bool32 water, u32 species
     const struct WildEncounterTypes *types = gWildMonHeaders[headerId].encounterTypes;
     enum TimeOfDay now = GetTimeOfDayForEncounters(headerId, water ? WILD_AREA_WATER : WILD_AREA_LAND);
 
-    if (IsSpeciesInAlphaTables(&types[now], water, speciesId))
+    // Each table by its own time: the surf one can fall back to another time
+    // of day (no table for now) while the rods have one, and that fallback's
+    // fishing list would let a day-only rod species out at night.
+    if (IsSpeciesInWildTable(water ? types[now].waterMonsInfo : types[now].landMonsInfo,
+                             water ? WATER_WILD_COUNT : LAND_WILD_COUNT, speciesId))
         return TRUE;
     if (water && IsSpeciesInWildTable(types[GetTimeOfDayForEncounters(headerId, WILD_AREA_FISHING)].fishingMonsInfo,
                                       FISH_WILD_COUNT, speciesId))
@@ -3160,6 +3164,21 @@ bool32 ScaleAlphaSprite(struct Sprite *sprite, u32 width, u32 height, bool32 fli
     return TRUE;
 }
 
+// Gives a 1.5x sprite its matrix back. Out of affine mode bits 3-4 of
+// matrixNum are the h/v flip bits, so a matrix 8-31 left there would mirror
+// or turn the sprite upside down until its next animation frame: clear it and
+// put back the flips of the frame on show.
+void UnscaleAlphaSprite(struct Sprite *sprite)
+{
+    const union AnimCmd *cmd = &sprite->anims[sprite->animNum][sprite->animCmdIndex];
+
+    FreeSpriteOamMatrix(sprite);
+    sprite->oam.affineMode = ST_OAM_AFFINE_OFF;
+    sprite->oam.matrixNum = 0;
+    if (cmd->type >= 0) // a frame, not an end, jump or loop command
+        SetSpriteOamFlipBits(sprite, cmd->frame.hFlip, cmd->frame.vFlip);
+}
+
 // The follower of an alpha in the lead grows like a wild alpha (plan D9,
 // phase 14). Its own Poké Ball effects use a matrix too (NORMAL mode, from
 // InitSpriteAffineAnim), so during those it is put back to normal size and
@@ -3204,8 +3223,7 @@ static void UpdateAlphaFollowerSprite(void)
     }
     else if (sprite->oam.affineMode == ST_OAM_AFFINE_DOUBLE)
     {
-        FreeSpriteOamMatrix(sprite);
-        sprite->oam.affineMode = ST_OAM_AFFINE_OFF;
+        UnscaleAlphaSprite(sprite);
         sprite->subspriteMode = SUBSPRITES_IGNORE_PRIORITY; // as CreateObjectSprite leaves it
         sprite->centerToCornerVecX = -(graphicsInfo->width >> 1);
         sprite->centerToCornerVecY = -(graphicsInfo->height >> 1);
