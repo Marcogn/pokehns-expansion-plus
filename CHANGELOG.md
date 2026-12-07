@@ -75,6 +75,9 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **Shadow of an alpha**: on bare ground the shadow of an alpha drawn half
   again as large sat a tile below it, under the player for an alpha
   follower. It is now at its feet.
+- **Reflection of an alpha follower**: next to water its reflection showed up
+  as a stray blob up and to the left of it. It now sits under the follower
+  like any other.
 - **Move relearner with many TMs**: a Pokémon that can learn more than 60 of
   the TMs in your bag (Mew with all 100) made the TM page overflow its list
   and crash the game. The lists now hold up to 100 moves, and the build

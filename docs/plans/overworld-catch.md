@@ -305,15 +305,21 @@ Una fase per sessione (`/next-phase overworld-catch`).
   matrici; contatore 0→1 con un lancio e con una lotta; libro bloccato,
   Active, Reward (1, 5, 10), Done con NEW, premi ritirati una volta (passo 30
   da 5 ha dato Pepite e Master Ball di seguito); segni rosso → blu → niente.
-  **Non provato**: il follower alfa durante il Surf e un primo piano a est.
+  Poi, su richiesta dell'utente: in Surf il follower alfa sparisce e torna
+  grande a terra (matrici 0x07 → 0x0b in Surf con l'alfa selvatico → 0x0f
+  a terra, nessuna persa); un Golduck alfa d'acqua forzato nuota grande,
+  carica e porta in lotta, poi sparisce; ombra di un Onix alfa nella Grotta
+  dell'Unione ai suoi piedi. **Trovato e corretto**: il riflesso del follower
+  alfa copiava i vettori DOUBLE e compariva come una macchia 16 px in alto a
+  sinistra (`UpdateObjectReflectionSprite`). Il riflesso resta a misura
+  normale. Il follower grande dietro al giocatore che sale ne copre il corpo:
+  voluto (è la misura). **Non provato**: un primo piano a est.
 
 **Handoff per la fase 15 (Opus 5.5)**
 - `/pr-review` sull'intero diff `master...plan/overworld-catch` (fasi 12-14,
   nessuna revisione finora), poi PR finale con merge commit. Serve il `.srm`.
 - Report SG non toccato dalle fasi 12-14 (non sono port): controllare che
   `docs/SOULGOLD_PORT_REPORT.md` non le citi a torto.
-- Da riprovare in emulatore: follower alfa in Surf; ombra di un alfa
-  selvatico fuori dall'erba.
 
 ## 6. Scartato, e perché
 

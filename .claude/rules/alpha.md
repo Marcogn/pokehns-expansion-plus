@@ -131,6 +131,8 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
   non deve essere grande, matrice liberata e vettori rimessi.
 - **Ombra**: `UpdateShadowFieldEffect` usa `centerToCornerVecY`; per uno
   sprite DOUBLE prende quello non scalato (era 24 px sotto un 32x32).
+  Così anche il **riflesso** (`UpdateObjectReflectionSprite`, resta NORMAL a
+  misura normale): coi vettori DOUBLE finiva 16 px in alto a sinistra.
 - Prova delle matrici: `gOamMatrixAllocBitmap` 0b111 col follower alfa,
   0b011 dentro la Ball, stabile dopo lanci e porte.
 

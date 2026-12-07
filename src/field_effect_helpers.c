@@ -243,8 +243,20 @@ static void UpdateObjectReflectionSprite(struct Sprite *reflectionSprite)
     reflectionSprite->x = mainSprite->x;
     // sReflectionVerticalOffset is only set for high bridges
     reflectionSprite->y = mainSprite->y + GetReflectionVerticalOffset(objectEvent) + reflectionSprite->sReflectionVerticalOffset;
-    reflectionSprite->centerToCornerVecX = mainSprite->centerToCornerVecX;
-    reflectionSprite->centerToCornerVecY = mainSprite->centerToCornerVecY;
+    if (mainSprite->oam.affineMode == ST_OAM_AFFINE_DOUBLE)
+    {
+        // An alpha follower is drawn at 1.5x in DOUBLE mode, with doubled
+        // and raised corner vectors; the reflection stays NORMAL at the
+        // regular size, so those vectors put it 16 px up and to the left.
+        const struct ObjectEventGraphicsInfo *graphicsInfo = GetObjectEventGraphicsInfo(objectEvent->graphicsId);
+        reflectionSprite->centerToCornerVecX = -(graphicsInfo->width >> 1);
+        reflectionSprite->centerToCornerVecY = -(graphicsInfo->height >> 1);
+    }
+    else
+    {
+        reflectionSprite->centerToCornerVecX = mainSprite->centerToCornerVecX;
+        reflectionSprite->centerToCornerVecY = mainSprite->centerToCornerVecY;
+    }
     reflectionSprite->x2 = mainSprite->x2;
     reflectionSprite->y2 = -mainSprite->y2;
     reflectionSprite->coordOffsetEnabled = mainSprite->coordOffsetEnabled;
