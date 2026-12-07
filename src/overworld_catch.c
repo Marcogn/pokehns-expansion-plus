@@ -1206,6 +1206,7 @@ static bool32 GiveCaughtMon(struct PendingThrow *throw, struct Pokemon *mon, str
     questCatch.targetOnWater = MetatileBehavior_IsSurfableWaterOrUnderwater(owe->currentMetatileBehavior);
     questCatch.distance = throw->distance;
     questCatch.newDexEntry = newDexEntry;
+    questCatch.alpha = GetMonData(mon, MON_DATA_IS_ALPHA);
     SideQuests_OnCatch(&questCatch);
 
     throw->caughtSpecies = species;

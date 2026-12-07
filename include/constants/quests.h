@@ -34,13 +34,14 @@
 #define QUEST_SAFARI         14 // side quest M
 #define QUEST_DEXNAV_CENSUS  15 // side quest L
 #define QUEST_ACE_TRAINERS   16 // side quest K
+#define QUEST_ALPHA_HUNT     17 // side quest N (docs/plans/overworld-catch.md, phase 14)
 
 #if QUEST_BOOK_TEST_QUESTS
-#define QUEST_TEST_STEPS  17
-#define QUEST_TEST_BADGES 18
-#define QUEST_COUNT       19
+#define QUEST_TEST_STEPS  18
+#define QUEST_TEST_BADGES 19
+#define QUEST_COUNT       20
 #else
-#define QUEST_COUNT       17
+#define QUEST_COUNT       18
 #endif
 
 // Quests that keep their state in the quest book because the game has it

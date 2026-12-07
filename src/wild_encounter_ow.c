@@ -2020,6 +2020,9 @@ void DespawnAllOverworldWildEncounters(enum TypeOWE oweType, u32 flags)
         if (!IsOverworldWildEncounter(owe, oweType))
             continue;
 
+        if ((flags & WILD_KEEP_ALPHA) && IsOWEAlpha(owe))
+            continue;
+
         if (flags & WILD_CHECK_REPEL)
         {
             if (!REPEL_STEP_COUNT)
@@ -3157,8 +3160,62 @@ static bool32 ScaleAlphaSprite(struct Sprite *sprite, u32 width, u32 height, boo
     return TRUE;
 }
 
+// The follower of an alpha in the lead grows like a wild alpha (plan D9,
+// phase 14). Its own Poké Ball effects use a matrix too (NORMAL mode, from
+// InitSpriteAffineAnim), so during those it is put back to normal size and
+// left alone; DOUBLE mode on the follower is only ever ours, so a follower in
+// DOUBLE mode that should not be big gives its matrix back here. Graphics
+// changes (ObjectEventSetGraphics) do not touch the affine mode: a new lead
+// keeps the matrix and is scaled or restored the same frame.
+static bool32 ShouldFollowerBeAlpha(struct ObjectEvent *follower, struct Sprite *sprite)
+{
+    struct Pokemon *mon;
+
+    if (follower->invisible || sprite->invisible)
+        return FALSE;
+    // Held (warps, Surf) or single (SendFollowerIntoPokeball, coming back
+    // out in MovementType_FollowPlayer): both leave the id while running.
+    if ((follower->movementActionId == MOVEMENT_ACTION_ENTER_POKEBALL
+      || follower->movementActionId == MOVEMENT_ACTION_EXIT_POKEBALL)
+     && (follower->singleMovementActive || (follower->heldMovementActive && !follower->heldMovementFinished)))
+        return FALSE;
+    mon = GetFirstLiveMon();
+    return mon != NULL && GetMonData(mon, MON_DATA_IS_ALPHA)
+        && OW_SPECIES(follower) == GetMonData(mon, MON_DATA_SPECIES);
+}
+
+static void UpdateAlphaFollowerSprite(void)
+{
+    struct ObjectEvent *follower = GetFollowerObject();
+    struct Sprite *sprite;
+    const struct ObjectEventGraphicsInfo *graphicsInfo;
+
+    if (follower == NULL || follower->spriteId >= MAX_SPRITES)
+        return;
+    sprite = &gSprites[follower->spriteId];
+    if (!sprite->inUse)
+        return;
+
+    graphicsInfo = GetObjectEventGraphicsInfo(follower->graphicsId);
+    if (ShouldFollowerBeAlpha(follower, sprite))
+    {
+        ScaleAlphaSprite(sprite, graphicsInfo->width, graphicsInfo->height,
+                         follower->facingDirection == DIR_EAST && sprite->anims[ANIM_STD_FACE_EAST][0].frame.hFlip);
+    }
+    else if (sprite->oam.affineMode == ST_OAM_AFFINE_DOUBLE)
+    {
+        FreeSpriteOamMatrix(sprite);
+        sprite->oam.affineMode = ST_OAM_AFFINE_OFF;
+        sprite->subspriteMode = SUBSPRITES_IGNORE_PRIORITY; // as CreateObjectSprite leaves it
+        sprite->centerToCornerVecX = -(graphicsInfo->width >> 1);
+        sprite->centerToCornerVecY = -(graphicsInfo->height >> 1);
+    }
+}
+
 void UpdateAlphaOWESprites(void)
 {
+    UpdateAlphaFollowerSprite();
+
     for (u32 i = 0; i < OBJECT_EVENTS_COUNT; i++)
     {
         struct ObjectEvent *owe = &gObjectEvents[i];

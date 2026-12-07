@@ -391,7 +391,14 @@ void UpdateShadowFieldEffect(struct Sprite *sprite)
         sprite->x = linkedSprite->x;
         #if OW_LARGE_OW_SUPPORT
         // Read 'live' size from linked sprite
-        sprite->y = linkedSprite->y - linkedSprite->centerToCornerVecY - sprite->sYOffset;
+        s32 centerToCornerVecY = linkedSprite->centerToCornerVecY;
+        // An alpha (wild or the follower) drawn 1.5x in a double-size box
+        // (UpdateAlphaOWESprites) has its offset raised but its feet where
+        // the unscaled sprite has them: without this the shadow sat 24 px
+        // below a 32x32 one. Only alphas put an object sprite in DOUBLE mode.
+        if (linkedSprite->oam.affineMode == ST_OAM_AFFINE_DOUBLE)
+            centerToCornerVecY = -(GetObjectEventGraphicsInfo(objectEvent->graphicsId)->height >> 1);
+        sprite->y = linkedSprite->y - centerToCornerVecY - sprite->sYOffset;
         #else
         sprite->y = linkedSprite->y + sprite->sYOffset;
         #endif

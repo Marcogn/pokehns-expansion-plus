@@ -1071,6 +1071,59 @@ static void BufferEggSurveyText(void)
     ConvertIntToDecimalStringN(gStringVar1, EGG_SURVEY_GOAL - EggSurvey_GetCount(), STR_CONV_MODE_LEFT_ALIGN, 2);
 }
 
+// ---- N: Alpha Hunter (plan overworld-catch, phase 14) ----
+//
+// Open once the camper in Violet City has told about alphas (side_quests.c).
+// One waiting step (alphas caught, next goal), then a reward step per prize:
+// the items follow sAlphaHuntPrizes, by hand.
+
+static const u8 sText_AlphaHuntName[] = _("Alpha Hunter");
+static const u8 sText_AlphaHuntWait[] = _("Alphas caught: {STR_VAR_1}.\nNext reward at {STR_VAR_3}.");
+static const u8 sText_AlphaHuntDone[] = _("Thirty alphas caught! The camper's\nresearch is complete.");
+
+#define ALPHA_HUNT_BOOK_WAIT   0
+#define ALPHA_HUNT_BOOK_REWARD 1 // + the prize, 0-3
+
+static const struct QuestStep sAlphaHuntSteps[] =
+{
+    [ALPHA_HUNT_BOOK_WAIT]       = { sText_AlphaHuntWait, sText_Violet, OBJ_EVENT_GFX_CAMPER_HNS, QUEST_SPRITE_OBJECT },
+    [ALPHA_HUNT_BOOK_REWARD + 0] = { NULL, sText_Violet, ITEM_ULTRA_BALL, QUEST_SPRITE_ITEM },
+    [ALPHA_HUNT_BOOK_REWARD + 1] = { NULL, sText_Violet, ITEM_GOLD_BOTTLE_CAP, QUEST_SPRITE_ITEM },
+    [ALPHA_HUNT_BOOK_REWARD + 2] = { NULL, sText_Violet, ITEM_BIG_NUGGET, QUEST_SPRITE_ITEM },
+    [ALPHA_HUNT_BOOK_REWARD + 3] = { NULL, sText_Violet, ITEM_MASTER_BALL, QUEST_SPRITE_ITEM },
+};
+STATIC_ASSERT(NELEMS(sAlphaHuntSteps) == ALPHA_HUNT_BOOK_REWARD + ALPHA_HUNT_STEP_COUNT, AlphaHuntStepsMatchPrizes);
+
+static const struct QuestStep sAlphaHuntDoneStep = { sText_AlphaHuntDone, sText_Violet, ITEM_MASTER_BALL, QUEST_SPRITE_ITEM };
+
+static void GetAlphaHuntProgress(struct QuestProgress *progress)
+{
+    switch (AlphaHunt_GetState())
+    {
+    case ALPHA_HUNT_STATE_ACTIVE:
+        progress->state = QUEST_STATE_ACTIVE;
+        progress->step = ALPHA_HUNT_BOOK_WAIT;
+        break;
+    case ALPHA_HUNT_STATE_REWARD:
+    case ALPHA_HUNT_STATE_FINAL:
+        progress->state = QUEST_STATE_REWARD;
+        progress->step = ALPHA_HUNT_BOOK_REWARD + AlphaHunt_GetStepsGiven();
+        break;
+    case ALPHA_HUNT_STATE_DONE:
+        progress->state = QUEST_STATE_COMPLETED;
+        break;
+    default:
+        progress->state = QUEST_STATE_LOCKED;
+        break;
+    }
+}
+
+static void BufferAlphaHuntText(void)
+{
+    ConvertIntToDecimalStringN(gStringVar1, AlphaHunt_GetCount(), STR_CONV_MODE_LEFT_ALIGN, 2);
+    ConvertIntToDecimalStringN(gStringVar3, AlphaHunt_GetNextGoal(), STR_CONV_MODE_LEFT_ALIGN, 2);
+}
+
 // ---- M: Safari Challenge ----
 //
 // Open once the warden has set the challenge. One waiting step ({STR_VAR_1}
@@ -1611,6 +1664,16 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .done = &sAceDoneStep,
         .subquestInfo = sAceSubquests,
         .bufferText = BufferAceText,
+    },
+    [QUEST_ALPHA_HUNT] =
+    {
+        .name = sText_AlphaHuntName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = NELEMS(sAlphaHuntSteps),
+        .getProgress = GetAlphaHuntProgress,
+        .steps = sAlphaHuntSteps,
+        .done = &sAlphaHuntDoneStep,
+        .bufferText = BufferAlphaHuntText,
     },
 #if QUEST_BOOK_TEST_QUESTS
     [QUEST_TEST_STEPS] =

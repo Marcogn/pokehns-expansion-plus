@@ -17,6 +17,7 @@ struct SideQuestCatch
     u8 thrownFromLand:1;  // field: the player was not surfing
     u8 targetOnWater:1;   // field: the Pokémon was on a water tile
     u8 newDexEntry:1;     // the species was not caught in the Pokédex before this catch
+    u8 alpha:1;           // an alpha (MON_DATA_IS_ALPHA), quest N
     u8 distance;          // field: tiles from the player to the Pokémon (1-5); battle: 0
 };
 
@@ -76,6 +77,12 @@ void SideQuests_OnEggHatched(void);
 u32 EggSurvey_GetState(void);
 u32 EggSurvey_GetCount(void);
 u32 EggSurvey_GetStepsGiven(void);
+
+// N: Alpha Hunter (constants/side_quests.h). The quest book reads these.
+u32 AlphaHunt_GetState(void);
+u32 AlphaHunt_GetCount(void);
+u32 AlphaHunt_GetStepsGiven(void);
+u32 AlphaHunt_GetNextGoal(void);
 u32 SafariWarden_GetState(void);
 
 // L: DexNav Census. The quest book reads these, the field calls Census_ShouldCall.

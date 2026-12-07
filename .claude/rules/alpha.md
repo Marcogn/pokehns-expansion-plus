@@ -1,6 +1,7 @@
 ---
 paths:
   - "src/wild_encounter_ow.c"
+  - "src/field_effect_helpers.c"
   - "tools/alpha_roster.py"
   - "src/data/pokemon/owe_alpha_roster.h"
   - "docs/plans/alpha-roster/**"
@@ -24,10 +25,9 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
 
 ## Nell'oggetto
 
-- **Bit `alpha`** in `struct ObjectEvent` (era `padding`, byte 3 bit 6,
-  `include/global.fieldmap.h`). `ClearObjectEvent` lo azzera: gli oggetti dei
-  salvataggi vecchi leggono 0. Lo tolgono `OnOverworldWildEncounterDespawn`
-  e `DespawnOWEOnBattleStart` (che fa `ClearObjectEvent`). `IsOWEAlpha()`.
+- **Bit `alpha`** in `struct ObjectEvent` (era `padding`, byte 3 bit 6):
+  `ClearObjectEvent` lo azzera (salvataggi vecchi: 0), lo tolgono
+  `OnOverworldWildEncounterDespawn` e `DespawnOWEOnBattleStart`. `IsOWEAlpha()`.
 - Comportamento: `MOVEMENT_TYPE_CHASE_PLAYER_OWE` e uno dei tre
   `sOWEAlphaBehaviors` scelto da `GetOWEAlphaBehavior()` per medaglie (16
   flag contati: 0-3 → 2, 4-6 → 4, 7+ → 7). **Vista e raggio uguali**
@@ -61,8 +61,8 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
   mappa esce sempre. Nessuna disponibile = niente alfa.
 - La specie cambia **prima** di `CheckCanLoadOWE`: un foglio che non entra
   in VRAM fa saltare lo spawn come per gli altri (niente assert).
-- Debug: `Flags & Vars → Toggle Force Alpha` = `gOWEDebugForceAlpha`
-  (EWRAM, non salvato) salta solo il 1 su 20, non le altre regole.
+- Debug: `Toggle Force Alpha` = `gOWEDebugForceAlpha` (EWRAM) salta solo il
+  1 su 20. La ricerca DexNav lascia l'alfa (`WILD_KEEP_ALPHA`, utente 07/12).
 
 ## Sprite più grande (`UpdateAlphaOWESprites`)
 
@@ -85,11 +85,9 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
   ne libera la matrice; `SpriteCB_OWESwim` libera quella dell'oggetto prima
   dell'ERASE (scriverci sopra la perderebbe). Senza sprite da nuoto
   (Magikarp, Grimer, Muk, Golbat) cresce lo sprite normale.
-- **Chi rimette `affineMode` a OFF fa perdere una matrice per frame**:
-  `UpdateOWESwimSprites` lo faceva per ogni OWE fuori dall'acqua e in pochi
-  secondi le 32 erano finite (alfa di misura normale). Ora annulla solo
-  l'ERASE. Prova: `gOamMatrixAllocBitmap` resta `0b111` (0-1 riflessi,
-  2 l'alfa) per tutta la sessione.
+- **Chi rimette `affineMode` a OFF fa perdere una matrice per frame**
+  (`UpdateOWESwimSprites` lo faceva: le 32 finite in pochi secondi). Ora
+  annulla solo l'ERASE. Matrici 0-1 = riflessi.
 
 ## In lotta e catturato (fase 13)
 
@@ -106,11 +104,9 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
   le stesse liste del ricorda mosse **senza** i flag pagati), in uno slot
   libero o al posto della quarta. Usa `Random()`.
 - **P13**: `StartWildBattleWithOWE` riempie `gQueuedStatBoosts[1]` (5
-  statistiche +1, bit `0x80` = "aura flared to life") come `settotemboost`;
-  la coda la legge `FIRST_TURN_EVENTS_TOTEM_BOOST`. Un messaggio per
-  statistica: Hasep non ha il "batch" dei messaggi di SG (`beginstatbuffbatch`,
-  `AppendBattleStatList`); col port (issue #109), l'alfa lo avrebbe gratis (in SG
-  lo script dei totem è già nel batch).
+  statistiche +1, bit `0x80`) come `settotemboost`, letta da
+  `FIRST_TURN_EVENTS_TOTEM_BOOST`. Un messaggio per statistica (batch di SG:
+  issue #109).
 - **P11**: `IsAlphaCatchable(level)` = `level <= GetLevelScalingCap() +
   {0, 8, 12}` per 0-3 / 4-6 / 7+ medaglie (le 16, `CountAlphaBadges`), sempre
   con `FLAG_IS_CHAMPION`. **In lotta** `BALL_THROW_UNABLE_ALPHA` in
@@ -121,9 +117,24 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
   foglietto `alphaRefused` (`AddBanner`), `StartBallFall` (torna in borsa).
 - ARCEUS FORMULAS: `CaptureParams.isAlpha` = rango +4.
 
+## Visibile (fase 14)
+
+- **Riassunto**: `alpha_icon.png` 8x8 nella struct della stella shiny
+  (`ShinyStarObjData.alphaSprite`), stessa palette `heart.gbapal` (rosso 4,
+  ombra 5: indici contati sul `.4bpp`), in (12,37). Tag tile 30008: **30007 è
+  già `TAG_FRIENDSHIP_ICON`** (col 30007 compariva il cuore). Distrutto prima
+  della stella: `DestroySpriteAndFreeResources` libera la palette comune.
+- **Follower** (`UpdateAlphaFollowerSprite`): grande se il primo vivo è alfa
+  della stessa specie, visibile e **non** in `ENTER/EXIT_POKEBALL` (single
+  da `SendFollowerIntoPokeball` e dall'uscita, held da porte e Surf): quelle
+  allocano la loro matrice in NORMAL. DOUBLE sul follower è solo nostro: se
+  non deve essere grande, matrice liberata e vettori rimessi.
+- **Ombra**: `UpdateShadowFieldEffect` usa `centerToCornerVecY`; per uno
+  sprite DOUBLE prende quello non scalato (era 24 px sotto un 32x32).
+- Prova delle matrici: `gOamMatrixAllocBitmap` 0b111 col follower alfa,
+  0b011 dentro la Ball, stabile dopo lanci e porte.
+
 ## Prove
 
-Ricette (ROM di prova con teletrasporto e congelamento via RAM, notte con
-`faketime`): `docs/claude/overworld-catch-history.md`, fase 12. Un alfa
-aggressivo in un corridoio (Monte Argento 3F) tocca il giocatore in un paio
-di secondi: per guardarlo congelare gli oggetti appena compare.
+Ricette: `docs/claude/overworld-catch-history.md`, fasi 12-14. Un alfa
+aggressivo in un corridoio tocca il giocatore in pochi secondi: congelarlo.

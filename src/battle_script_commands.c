@@ -11303,6 +11303,7 @@ static void RecordSideQuestCatch(struct Pokemon *caughtMon)
     caught.firstTurn = (gBattleResults.battleTurnCounter == 0);
     caught.trainerMon = ((gBattleTypeFlags & BATTLE_TYPE_TRAINER) != 0);
     caught.newDexEntry = sCaughtSpeciesIsNew;
+    caught.alpha = GetMonData(caughtMon, MON_DATA_IS_ALPHA);
     sCaughtSpeciesIsNew = FALSE;
     SideQuests_OnCatch(&caught);
 }

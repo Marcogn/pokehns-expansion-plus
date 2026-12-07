@@ -11,5 +11,6 @@
 
 #define WILD_CHECK_REPEL    (1 << 0)
 #define WILD_CHECK_KEEN_EYE (1 << 1)
+#define WILD_KEEP_ALPHA     (1 << 2) // DespawnAllOverworldWildEncounters: leave the map's alpha
 
 #endif // GUARD_CONSTANTS_WILD_ENCOUNTER_H

@@ -17,7 +17,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | Piano | Cosa resta | Fermo dal |
 | --- | --- | --- |
 | [`side-quests.md`](side-quests.md) | punti aperti di §5.11 (prove di K: borsa piena, Cara, Cody senza Pokégear) | 30/11 |
-| [`overworld-catch.md`](overworld-catch.md) | fasi 12-13 fatte (alfa sulla mappa, in lotta e catturato; 13 nella PR #108); restano 14 (riassunto e missione, serve il `.srm`), 15 (`/pr-review` del branch e chiusura); branch `plan/overworld-catch` | 07/12 |
+| [`overworld-catch.md`](overworld-catch.md) | fasi 12-14 fatte (alfa sulla mappa, in lotta, catturato, nel riassunto e missione N); resta la 15 (`/pr-review` del branch e chiusura, serve il `.srm`); branch `plan/overworld-catch` | 07/12 |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 | [`test-suite.md`](test-suite.md) | tutto: far girare i test che servono a Hasep (`make check` oggi fallisce) | 23/11 |
 
