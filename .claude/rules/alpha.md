@@ -109,8 +109,8 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
   statistiche +1, bit `0x80` = "aura flared to life") come `settotemboost`;
   la coda la legge `FIRST_TURN_EVENTS_TOTEM_BOOST`. Un messaggio per
   statistica: Hasep non ha il "batch" dei messaggi di SG (`beginstatbuffbatch`,
-  `AppendBattleStatList`); col port, l'alfa lo avrebbe gratis (in SG lo script
-  dei totem è già nel batch).
+  `AppendBattleStatList`); col port (issue #109), l'alfa lo avrebbe gratis (in SG
+  lo script dei totem è già nel batch).
 - **P11**: `IsAlphaCatchable(level)` = `level <= GetLevelScalingCap() +
   {0, 8, 12}` per 0-3 / 4-6 / 7+ medaglie (le 16, `CountAlphaBadges`), sempre
   con `FLAG_IS_CHAMPION`. **In lotta** `BALL_THROW_UNABLE_ALPHA` in

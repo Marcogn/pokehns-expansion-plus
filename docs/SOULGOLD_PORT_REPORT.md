@@ -196,7 +196,7 @@ L'unione dei messaggi di aumento/calo statistiche (07/12, piano
 `flushstatbuffbatch` in 55 punti di `battle_scripts_1.s`,
 `AppendBattleStatList` in `battle_message.c` con i nomi colorati e "all
 stats", un caso a parte per Defiant/Competitive). Hasep ha solo l'animazione
-unica (`STAT_ANIM_MULTIPLE_*`). Port grosso, da pianificare a parte; anche
+unica (`STAT_ANIM_MULTIPLE_*`). Port grosso, da pianificare a parte (issue #109); anche
 lo script dei totem di SG è nel batch, quindi gli alfa lo avrebbero gratis.
 
 ---
