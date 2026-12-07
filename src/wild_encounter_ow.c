@@ -3,11 +3,13 @@
 #include "wild_encounter_ow.h"
 #include "overworld_catch.h"
 #include "option_menu.h"
+#include "battle.h"
 #include "battle_setup.h"
 #include "battle_main.h"
 #include "battle_pike.h"
 #include "battle_pyramid.h"
 #include "bug_contest.h"
+#include "caps.h"
 #include "event_data.h"
 #include "event_object_movement.h"
 #include "fieldmap.h"
@@ -15,6 +17,7 @@
 #include "field_player_avatar.h"
 #include "follower_npc.h"
 #include "metatile_behavior.h"
+#include "move_relearner.h"
 #include "overworld.h"
 #include "random.h"
 #include "roamer.h"
@@ -31,6 +34,7 @@
 #include "constants/event_objects.h"
 #include "constants/field_effects.h"
 #include "constants/layouts.h"
+#include "constants/maps.h"
 #include "constants/item.h"
 #include "constants/map_types.h"
 #include "constants/trainer_types.h"
@@ -99,7 +103,28 @@ struct InfoOWE
     bool8 isShiny;
     bool8 isFemale;
     bool8 noDespawn;
+    bool8 isAlpha;
 };
+
+// Hasep: alphas (overworld catch plan, phase 12; D23, P9-P12, P22-P24).
+#define OWE_ALPHA_ROSTER_SIZE   3   // species per map, MAX_SPECIES in tools/alpha_roster.py
+#define OWE_ALPHA_ODDS          20  // 1 in 20 generated Pokémon (P9)
+#define OWE_ALPHA_LEVEL_BONUS   10  // over the rolled (already scaled) level, no cap but MAX_LEVEL (P10)
+
+struct AlphaRosterOWE
+{
+    u16 map;
+    u16 species[OWE_ALPHA_ROSTER_SIZE];
+};
+
+#include "data/pokemon/owe_alpha_roster.h"
+
+// The debug menu's "Force Alpha": every eligible spawn rolls an alpha.
+EWRAM_DATA bool8 gOWEDebugForceAlpha = FALSE;
+// The map an alpha has come out on during this visit, + 1 (0 = none), [0]
+// on land and [1] on water (P25: the two count apart). P24: no second alpha
+// there until the player leaves it, whatever became of the first.
+static EWRAM_DATA u16 sOWEAlphaVisitMap[2] = {0};
 
 
 #if WE_OW_ENCOUNTERS == TRUE && ROAMER_COUNT > OWE_MAX_ROAMERS
@@ -212,6 +237,9 @@ static bool32 IsOWENextToObject(struct ObjectEvent *owe, struct ObjectEvent *obj
 static enum Direction CheckOWEPathToPlayerFromCollision(struct ObjectEvent *owe, enum Direction newDirection);
 static void Task_OWEApproachForBattle(u8 taskId);
 static bool32 CheckValidOWESpecies(u32 speciesId);
+static u32 GetOWEAlphaMapKey(void);
+static void TryMakeOWEAlpha(struct InfoOWE *info, s32 x, s32 y);
+static struct Sprite *GetOWESwimSprite(u32 objectEventId);
 
 static EWRAM_DATA u16 sOWESpawnCountdown = 0;
 
@@ -289,8 +317,62 @@ static u32 OWE_RollMovementType(u32 speciesId)
     return gOWESpeciesBehavior[OWE_IGNORE_PLAYER].movementType;
 }
 
+// An alpha always chases (P12). How far it notices the player grows with the
+// badges (user, 06/12: easy to run from early on, harder later): 2 tiles with
+// 0-3 badges, 4 with 4-6, 7 (the edge of the screen sideways) from 7 on.
+// viewDistance, activeDistance and so the hearing of a run (which uses the
+// active distance) move together: hearing a run at 7 while seeing at 2 would
+// make the limit moot with AUTORUN on. activeDistance >= viewDistance holds
+// (see wild_encounter_ow_behavior.h); with 2 the chase also stops 3 tiles away.
+#define OWE_ALPHA_BEHAVIOR(distance)                    \
+{                                                       \
+    .movementType = MOVEMENT_TYPE_CHASE_PLAYER_OWE,     \
+    .viewDistance = distance,                           \
+    .viewWidth = 5,                                     \
+    .activeDistance = distance,                         \
+    .idleSpeed = OWE_SPEED_SLOW,                        \
+    .activeSpeed = OWE_SPEED_SLOW,                      \
+    .returnToIdle = PLAYER_OUTSIDE_ACTIVE_RANGE,        \
+}
+
+static const struct BehaviorOWE sOWEAlphaBehaviors[] =
+{
+    OWE_ALPHA_BEHAVIOR(2), // 0-3 badges
+    OWE_ALPHA_BEHAVIOR(4), // 4-6 badges
+    OWE_ALPHA_BEHAVIOR(7), // 7 or more (Kanto included: NUM_BADGES is 16)
+};
+
+#undef OWE_ALPHA_BEHAVIOR
+
+// All 16 badges, Kanto's too (NUM_BADGES): the alphas' sight (P12) and
+// catch margin (P11) grow with them.
+static u32 CountAlphaBadges(void)
+{
+    u32 i, badges = 0;
+
+    for (i = FLAG_BADGE01_GET; i < FLAG_BADGE01_GET + NUM_BADGES; i++)
+    {
+        if (FlagGet(i))
+            badges++;
+    }
+    return badges;
+}
+
+static const struct BehaviorOWE *GetOWEAlphaBehavior(void)
+{
+    u32 badges = CountAlphaBadges();
+
+    if (badges <= 3)
+        return &sOWEAlphaBehaviors[0];
+    if (badges <= 6)
+        return &sOWEAlphaBehaviors[1];
+    return &sOWEAlphaBehaviors[2];
+}
+
 const struct BehaviorOWE *OWE_GetBehaviorInfo(const struct ObjectEvent *owe)
 {
+    if (owe->alpha && owe->movementType == MOVEMENT_TYPE_CHASE_PLAYER_OWE)
+        return GetOWEAlphaBehavior();
     for (u32 i = 0; i < OWE_SPECIES_BEHAVIOR_COUNT; i++)
     {
         if (gOWESpeciesBehavior[i].movementType == owe->movementType)
@@ -365,6 +447,7 @@ static void DestroyOWESwimSprite(struct Sprite *sprite)
 {
     u16 tag = sprite->sSwimPalTag;
 
+    FreeSpriteOamMatrix(sprite); // a water alpha's (UpdateAlphaOWESprites)
     DestroySprite(sprite);
     FreeOWESwimSpritePaletteIfUnused(tag);
 }
@@ -398,6 +481,9 @@ static void SpriteCB_OWESwim(struct Sprite *sprite)
     }
 
     oweSprite = &gSprites[owe->spriteId];
+    // An alpha's own sprite may hold a matrix (UpdateAlphaOWESprites):
+    // overwriting the mode would lose it for good.
+    FreeSpriteOamMatrix(oweSprite);
     oweSprite->oam.affineMode = ST_OAM_AFFINE_ERASE;
     StartSpriteAnimIfDifferent(sprite, directionAnims[owe->movementDirection]);
 
@@ -416,6 +502,18 @@ static void SpriteCB_OWESwim(struct Sprite *sprite)
     // Hasep: also hidden while the Pokémon is inside a thrown Ball
     // (overworld_catch.c).
     sprite->invisible = owe->offScreen || owe->invisible;
+}
+
+// The swim sprite drawn for an object, NULL if it has none.
+static struct Sprite *GetOWESwimSprite(u32 objectEventId)
+{
+    for (u32 i = 0; i < MAX_SPRITES; i++)
+    {
+        if (gSprites[i].inUse && gSprites[i].callback == SpriteCB_OWESwim
+         && gSprites[i].sSwimObjectId == objectEventId)
+            return &gSprites[i];
+    }
+    return NULL;
 }
 
 static void UpdateOWESwimSprites(void)
@@ -441,8 +539,12 @@ static void UpdateOWESwimSprites(void)
         if (hasSwimSprite & (1 << i))
             continue;
         // No swim sprite (left the water, never had one, or the sprites were
-        // rebuilt after a battle): show the object's own sprite.
-        oweSprite->oam.affineMode = ST_OAM_AFFINE_OFF;
+        // rebuilt after a battle): show the object's own sprite. Only undo
+        // the erase mode set by SpriteCB_OWESwim: an alpha's sprite is in
+        // double-size mode with its own matrix (UpdateAlphaOWESprites), and
+        // turning that off every frame made it take a new matrix every frame.
+        if (oweSprite->oam.affineMode == ST_OAM_AFFINE_ERASE)
+            oweSprite->oam.affineMode = ST_OAM_AFFINE_OFF;
         if (!MetatileBehavior_IsSurfableWaterOrUnderwater(owe->currentMetatileBehavior)
          || !HasSurfablePokemonSprite(OW_SPECIES(owe)))
             continue;
@@ -468,6 +570,13 @@ static void UpdateOWESwimSprites(void)
 void UpdateOverworldWildEncounter(void)
 {
     UpdateOWESwimSprites();
+
+    // P24: leaving the map (warp or connection) ends the visit.
+    for (u32 water = 0; water < ARRAY_COUNT(sOWEAlphaVisitMap); water++)
+    {
+        if (sOWEAlphaVisitMap[water] != 0 && sOWEAlphaVisitMap[water] != GetOWEAlphaMapKey() + 1)
+            sOWEAlphaVisitMap[water] = 0;
+    }
 
     //Check if possible to spawn.
 
@@ -535,6 +644,7 @@ void UpdateOverworldWildEncounter(void)
     infoOWE.localId = GetLocalIdByOWESpawnSlot(spawnSlot);
     infoOWE.category = OWE_CATEGORY_UNDEFINED;
     SetSpeciesInfoForOWE(&infoOWE, x, y);
+    TryMakeOWEAlpha(&infoOWE, x, y);
 
     if (infoOWE.speciesId == SPECIES_NONE
      || (WE_OWE_SPECIAL_ONLY && infoOWE.category >= OWE_CATEGORY_WILD)
@@ -554,7 +664,7 @@ void UpdateOverworldWildEncounter(void)
         .x = x - MAP_OFFSET,
         .y = y - MAP_OFFSET,
         .elevation = MapGridGetElevationAt(x, y),
-        .movementType = OWE_RollMovementType(infoOWE.speciesId),
+        .movementType = infoOWE.isAlpha ? MOVEMENT_TYPE_CHASE_PLAYER_OWE : OWE_RollMovementType(infoOWE.speciesId),
         .trainerType = TRAINER_TYPE_OW_WILD_ENCOUNTER,
     };
     // Hasep: a free slot has no object, see GetOWEBySpawnSlot.
@@ -579,6 +689,11 @@ void UpdateOverworldWildEncounter(void)
     owe->disableCoveringGroundEffects = TRUE;
     owe->sOverworldEncounterLevel = infoOWE.noDespawn ? (infoOWE.level | OWE_NO_DESPAWN_FLAG) : infoOWE.level;
     owe->sOverworldEncounterCategory = infoOWE.category;
+    if (infoOWE.isAlpha)
+    {
+        owe->alpha = TRUE;
+        sOWEAlphaVisitMap[ShouldSpawnWaterOWE() ? 1 : 0] = GetOWEAlphaMapKey() + 1;
+    }
 
     ObjectEventTurn(owe, gStandardDirections[Random() & 3]);
     SetNewOWESpawnCountdown();
@@ -647,6 +762,60 @@ void CreateMonFromOWE(struct Pokemon *mon, const struct ObjectEvent *owe)
     TryApplyPokeblockBonus(mon, speciesId);
     GiveMonInitialMoveset(mon);
     SetMonData(mon, MON_DATA_IS_SHINY, &shiny);
+    if (IsOWEAlpha(owe))
+        MakeMonAlpha(mon);
+}
+
+// An alpha, in battle or caught (overworld catch plan, phase 13, D9): the
+// bit for good, its Hidden Ability if the species has one, and one move it
+// would not have by level (P14): an egg move, else a tutor move, else none,
+// from the relearner's own lists so the two always agree. It goes in a free
+// slot if there is one (nothing lost), else in place of the last move.
+void MakeMonAlpha(struct Pokemon *mon)
+{
+    u16 moves[MAX_RELEARNER_MOVES];
+    u32 species = GetMonData(mon, MON_DATA_SPECIES);
+    u32 value = TRUE;
+    u32 count, slot;
+
+    SetMonData(mon, MON_DATA_IS_ALPHA, &value);
+
+    if (GetSpeciesAbility(species, NUM_NORMAL_ABILITY_SLOTS) != ABILITY_NONE)
+    {
+        value = NUM_NORMAL_ABILITY_SLOTS;
+        SetMonData(mon, MON_DATA_ABILITY_NUM, &value);
+    }
+
+    count = GetBoxMonEggMoves(&mon->box, moves);
+    if (count == 0)
+        count = GetBoxMonTutorMoves(&mon->box, moves);
+    if (count == 0)
+        return;
+    for (slot = 0; slot < MAX_MON_MOVES - 1; slot++)
+    {
+        if (GetMonData(mon, MON_DATA_MOVE1 + slot) == MOVE_NONE)
+            break;
+    }
+    SetMonMoveSlot(mon, moves[Random() % count], slot);
+}
+
+// P11: a level the player may catch an alpha at. The level scaling cap (the
+// badges' one even with LEVEL CAP off, caps.c) plus a margin that grows with
+// the badges; from Johto's Champion on, every alpha.
+bool32 IsAlphaCatchable(u32 level)
+{
+    u32 badges, margin;
+
+    if (FlagGet(FLAG_IS_CHAMPION))
+        return TRUE;
+    badges = CountAlphaBadges();
+    if (badges <= 3)
+        margin = 0;
+    else if (badges <= 6)
+        margin = 8;
+    else
+        margin = 12;
+    return level <= GetLevelScalingCap() + margin;
 }
 
 // Roamers and mass outbreaks keep their Pokémon outside the object (the
@@ -735,6 +904,21 @@ void StartWildBattleWithOWE(struct ScriptContext *ctx)
 
     ZeroEnemyPartyMons();
     CreateMonFromOWE(&gEnemyParty[0], owe);
+
+    // P13: an alpha starts the battle with +1 to its five stats, the way a
+    // totem does (settotemboost; the queue is read on the first turn).
+    if (IsOWEAlpha(owe))
+    {
+        struct QueuedStatBoost *boost = &gQueuedStatBoosts[B_POSITION_OPPONENT_LEFT];
+
+        memset(boost, 0, sizeof(*boost));
+        for (u32 stat = STAT_ATK; stat <= STAT_SPDEF; stat++)
+        {
+            boost->stats |= 1 << (stat - 1);
+            boost->statChanges[stat - 1] = 1;
+        }
+        boost->stats |= 0x80;  // "...'s aura flared to life!" (BS_GetTotemBoost)
+    }
 
     if (StartWildBattleWithOWE_CheckBattleFrontier(headerId))
         return;
@@ -1793,6 +1977,7 @@ void OnOverworldWildEncounterDespawn(struct ObjectEvent *owe)
     owe->sOverworldEncounterLevel = 0;
     owe->sOverworldEncounterAge = 0;
     owe->sOverworldEncounterCategory = 0;
+    owe->alpha = FALSE;
     
     DoOWEDespawnAnim(owe);
 }
@@ -1833,6 +2018,9 @@ void DespawnAllOverworldWildEncounters(enum TypeOWE oweType, u32 flags)
             continue;
 
         if (!IsOverworldWildEncounter(owe, oweType))
+            continue;
+
+        if ((flags & WILD_KEEP_ALPHA) && IsOWEAlpha(owe))
             continue;
 
         if (flags & WILD_CHECK_REPEL)
@@ -2789,3 +2977,290 @@ bool32 CanRemoveObjectForOWEMovement(struct ObjectEvent *objectEvent)
 #undef sOverworldEncounterLevel
 #undef sOverworldEncounterAge
 #undef sOverworldEncounterCategory
+
+// ---------------------------------------------------------------------------
+// Alphas (overworld catch plan, phase 12)
+// ---------------------------------------------------------------------------
+
+// The same value as the map's MAP_* constant (num | group << 8), the key of
+// sOWEAlphaRoster.
+static u32 GetOWEAlphaMapKey(void)
+{
+    return gSaveBlock1Ptr->location.mapNum | (gSaveBlock1Ptr->location.mapGroup << 8);
+}
+
+bool32 IsOWEAlpha(const struct ObjectEvent *owe)
+{
+    return owe->active && owe->trainerType == TRAINER_TYPE_OW_WILD_ENCOUNTER && owe->alpha;
+}
+
+// OWEs never cross between land and water (WE_OWE_RESTRICT_METATILE), so
+// the tile an alpha stands on tells a water alpha from a land one.
+static bool32 IsAnyOWEAlpha(bool32 water)
+{
+    for (u32 i = 0; i < OBJECT_EVENTS_COUNT; i++)
+    {
+        struct ObjectEvent *owe = &gObjectEvents[i];
+
+        if (IsOWEAlpha(owe)
+         && (MetatileBehavior_IsSurfableWaterOrUnderwater(owe->currentMetatileBehavior) ? TRUE : FALSE) == water)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+static const u16 *GetOWEAlphaRoster(bool32 water)
+{
+    const struct AlphaRosterOWE *table = water ? sOWEAlphaRosterWater : sOWEAlphaRoster;
+    u32 count = water ? ARRAY_COUNT(sOWEAlphaRosterWater) : ARRAY_COUNT(sOWEAlphaRoster);
+    u32 map = GetOWEAlphaMapKey();
+
+    for (u32 i = 0; i < count; i++)
+    {
+        if (table[i].map == map)
+            return table[i].species;
+    }
+    return NULL;
+}
+
+static bool32 IsSpeciesInWildTable(const struct WildPokemonInfo *info, u32 slots, u32 speciesId)
+{
+    if (info == NULL || info->wildPokemon == NULL)
+        return FALSE;
+    for (u32 i = 0; i < slots; i++)
+    {
+        if (info->wildPokemon[i].species == speciesId)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+// The tables a species can come from for this kind of alpha: the land one,
+// or on water the surf one and the three rods (P25).
+static bool32 IsSpeciesInAlphaTables(const struct WildEncounterTypes *types, bool32 water, u32 speciesId)
+{
+    if (!water)
+        return IsSpeciesInWildTable(types->landMonsInfo, LAND_WILD_COUNT, speciesId);
+    return IsSpeciesInWildTable(types->waterMonsInfo, WATER_WILD_COUNT, speciesId)
+        || IsSpeciesInWildTable(types->fishingMonsInfo, FISH_WILD_COUNT, speciesId);
+}
+
+// D23-3 and P22: a roster species found in the map's tables comes out only
+// at the times of day it is in them; one in no table of the map (an
+// evolution, D23-2) has no time and is always there.
+static bool32 IsAlphaSpeciesAvailableNow(u32 headerId, bool32 water, u32 speciesId)
+{
+    const struct WildEncounterTypes *types = gWildMonHeaders[headerId].encounterTypes;
+    enum TimeOfDay now = GetTimeOfDayForEncounters(headerId, water ? WILD_AREA_WATER : WILD_AREA_LAND);
+
+    // Each table by its own time: the surf one can fall back to another time
+    // of day (no table for now) while the rods have one, and that fallback's
+    // fishing list would let a day-only rod species out at night.
+    if (IsSpeciesInWildTable(water ? types[now].waterMonsInfo : types[now].landMonsInfo,
+                             water ? WATER_WILD_COUNT : LAND_WILD_COUNT, speciesId))
+        return TRUE;
+    if (water && IsSpeciesInWildTable(types[GetTimeOfDayForEncounters(headerId, WILD_AREA_FISHING)].fishingMonsInfo,
+                                      FISH_WILD_COUNT, speciesId))
+        return TRUE;
+    for (u32 t = 0; t < TIMES_OF_DAY_COUNT; t++)
+    {
+        if (IsSpeciesInAlphaTables(&types[t], water, speciesId))
+            return FALSE;
+    }
+    return TRUE;
+}
+
+// P9: 1 in OWE_ALPHA_ODDS generated Pokémon becomes the map's alpha, with a
+// species from the map's roster (D23-1: not necessarily the one rolled), at
+// most one at a time and one per visit (P24), on land and on water apart
+// (P25, each with its own roster). A shiny can be an alpha too (user, 06/12,
+// as in Legends: Arceus; it was excluded before): the shininess lives in the
+// object's graphics, so the species swap keeps it. Never a roamer, Feebas or
+// outbreak, and only with OVERWORLD CATCH on (D20). The level is the rolled
+// one + 10 (P10). Nothing is spawned here: a species whose sheet does not fit
+// in VRAM fails CheckCanLoadOWE afterwards, as any other spawn would.
+static void TryMakeOWEAlpha(struct InfoOWE *info, s32 x, s32 y)
+{
+    const u16 *roster;
+    u16 available[OWE_ALPHA_ROSTER_SIZE];
+    u32 i, count = 0, headerId, level, behavior;
+    // A flag mask (PLAYER_AVATAR_FLAG_SURFING is 8): it indexes sOWEAlphaVisitMap.
+    bool32 water = ShouldSpawnWaterOWE() ? TRUE : FALSE;
+
+    behavior = MapGridGetMetatileBehaviorAt(x, y);
+    if (info->speciesId == SPECIES_NONE
+     || info->category != OWE_CATEGORY_WILD
+     || !IsOverworldCatchEnabled()
+     || GetSafariZoneFlag()
+     || !(water ? MetatileBehavior_IsWaterWildEncounter(behavior) : MetatileBehavior_IsLandWildEncounter(behavior)))
+        return;
+
+    headerId = GetCurrentMapWildMonHeaderId();
+    roster = GetOWEAlphaRoster(water);
+    if (headerId == HEADER_NONE || roster == NULL
+     || sOWEAlphaVisitMap[water] == GetOWEAlphaMapKey() + 1
+     || IsAnyOWEAlpha(water))
+        return;
+
+    if (!gOWEDebugForceAlpha && (Random() % OWE_ALPHA_ODDS) != 0)
+        return;
+
+    for (i = 0; i < OWE_ALPHA_ROSTER_SIZE && roster[i] != SPECIES_NONE; i++)
+    {
+        if (IsAlphaSpeciesAvailableNow(headerId, water, roster[i]))
+            available[count++] = roster[i];
+    }
+    if (count == 0)
+        return; // P22: none at this time of day, no alpha this roll
+
+    info->speciesId = available[Random() % count];
+    info->isFemale = (GetGenderFromSpeciesAndPersonality(info->speciesId, Random32()) == MON_FEMALE);
+    level = info->level + OWE_ALPHA_LEVEL_BONUS;
+    info->level = min(level, MAX_LEVEL);
+    info->noDespawn = TRUE; // P12: it stays while the player is on the map
+    info->isAlpha = TRUE;
+}
+
+// The alpha's sprite is drawn 1.5 times as large through an OAM matrix. Its
+// 32x32 (or 64x64) frame is put in double-size mode, so the scaled picture
+// is not cut, and raised by a quarter of its height, so its feet stay on its
+// tile instead of hanging into the one below. Subsprites are turned off: the
+// object engine splits a 32x32 Pokémon into two 32x16 halves, and two halves
+// scaled each around its own centre would come apart.
+//
+// Applied every frame right before BuildOamBuffer (OverworldBasic), because
+// the sprite is recreated whenever the object scrolls back on screen or the
+// field reloads, and the object code may reset its subsprite mode. If all 32
+// matrices are taken the alpha is drawn at its normal size.
+#define OWE_ALPHA_MATRIX_SCALE  0xAB    // 0x100 / 1.5: an OAM matrix maps screen to texture
+
+// Puts one sprite in double-size mode with its own matrix at 1.5x; FALSE if
+// it is in another affine mode or no matrix is free.
+bool32 ScaleAlphaSprite(struct Sprite *sprite, u32 width, u32 height, bool32 flip)
+{
+    if (sprite->oam.affineMode != ST_OAM_AFFINE_DOUBLE)
+    {
+        u32 matrixNum;
+
+        if (sprite->oam.affineMode != ST_OAM_AFFINE_OFF)
+            return FALSE; // the swimming object's erase mode, or a Poké Ball effect: leave it
+        matrixNum = AllocOamMatrix();
+        if (matrixNum == 0xFF)
+            return FALSE;
+        sprite->oam.affineMode = ST_OAM_AFFINE_DOUBLE;
+        sprite->oam.matrixNum = matrixNum;
+        // The dummy table never starts (BeginAffineAnim skips it), so
+        // the sprite engine does not touch the matrix written below.
+        sprite->affineAnims = gDummySpriteAffineAnimTable;
+        sprite->affineAnimBeginning = TRUE;
+    }
+
+    sprite->subspriteMode = SUBSPRITES_OFF;
+    sprite->centerToCornerVecX = -width;
+    sprite->centerToCornerVecY = -height - height / 4;
+    // In affine mode the hardware has no flip bits: east frames, which are
+    // the west ones mirrored, mirror through the matrix.
+    SetOamMatrix(sprite->oam.matrixNum, flip ? -OWE_ALPHA_MATRIX_SCALE : OWE_ALPHA_MATRIX_SCALE, 0, 0, OWE_ALPHA_MATRIX_SCALE);
+    return TRUE;
+}
+
+// Gives a 1.5x sprite its matrix back. Out of affine mode bits 3-4 of
+// matrixNum are the h/v flip bits, so a matrix 8-31 left there would mirror
+// or turn the sprite upside down until its next animation frame: clear it and
+// put back the flips of the frame on show.
+void UnscaleAlphaSprite(struct Sprite *sprite)
+{
+    const union AnimCmd *cmd = &sprite->anims[sprite->animNum][sprite->animCmdIndex];
+
+    FreeSpriteOamMatrix(sprite);
+    sprite->oam.affineMode = ST_OAM_AFFINE_OFF;
+    sprite->oam.matrixNum = 0;
+    if (cmd->type >= 0) // a frame, not an end, jump or loop command
+        SetSpriteOamFlipBits(sprite, cmd->frame.hFlip, cmd->frame.vFlip);
+}
+
+// The follower of an alpha in the lead grows like a wild alpha (plan D9,
+// phase 14). Its own Poké Ball effects use a matrix too (NORMAL mode, from
+// InitSpriteAffineAnim), so during those it is put back to normal size and
+// left alone; DOUBLE mode on the follower is only ever ours, so a follower in
+// DOUBLE mode that should not be big gives its matrix back here. Graphics
+// changes (ObjectEventSetGraphics) do not touch the affine mode: a new lead
+// keeps the matrix and is scaled or restored the same frame.
+static bool32 ShouldFollowerBeAlpha(struct ObjectEvent *follower, struct Sprite *sprite)
+{
+    struct Pokemon *mon;
+
+    if (follower->invisible || sprite->invisible)
+        return FALSE;
+    // Held (warps, Surf) or single (SendFollowerIntoPokeball, coming back
+    // out in MovementType_FollowPlayer): both leave the id while running.
+    if ((follower->movementActionId == MOVEMENT_ACTION_ENTER_POKEBALL
+      || follower->movementActionId == MOVEMENT_ACTION_EXIT_POKEBALL)
+     && (follower->singleMovementActive || (follower->heldMovementActive && !follower->heldMovementFinished)))
+        return FALSE;
+    mon = GetFirstLiveMon();
+    return mon != NULL && GetMonData(mon, MON_DATA_IS_ALPHA)
+        && OW_SPECIES(follower) == GetMonData(mon, MON_DATA_SPECIES);
+}
+
+static void UpdateAlphaFollowerSprite(void)
+{
+    struct ObjectEvent *follower = GetFollowerObject();
+    struct Sprite *sprite;
+    const struct ObjectEventGraphicsInfo *graphicsInfo;
+
+    if (follower == NULL || follower->spriteId >= MAX_SPRITES)
+        return;
+    sprite = &gSprites[follower->spriteId];
+    if (!sprite->inUse)
+        return;
+
+    graphicsInfo = GetObjectEventGraphicsInfo(follower->graphicsId);
+    if (ShouldFollowerBeAlpha(follower, sprite))
+    {
+        ScaleAlphaSprite(sprite, graphicsInfo->width, graphicsInfo->height,
+                         follower->facingDirection == DIR_EAST && sprite->anims[ANIM_STD_FACE_EAST][0].frame.hFlip);
+    }
+    else if (sprite->oam.affineMode == ST_OAM_AFFINE_DOUBLE)
+    {
+        UnscaleAlphaSprite(sprite);
+        sprite->subspriteMode = SUBSPRITES_IGNORE_PRIORITY; // as CreateObjectSprite leaves it
+        sprite->centerToCornerVecX = -(graphicsInfo->width >> 1);
+        sprite->centerToCornerVecY = -(graphicsInfo->height >> 1);
+    }
+}
+
+void UpdateAlphaOWESprites(void)
+{
+    UpdateAlphaFollowerSprite();
+    UpdateAlphaSurfMonSprites();
+
+    for (u32 i = 0; i < OBJECT_EVENTS_COUNT; i++)
+    {
+        struct ObjectEvent *owe = &gObjectEvents[i];
+        struct Sprite *sprite;
+        const struct ObjectEventGraphicsInfo *graphicsInfo;
+
+        if (!IsOWEAlpha(owe) || owe->spriteId >= MAX_SPRITES)
+            continue;
+        sprite = &gSprites[owe->spriteId];
+        if (!sprite->inUse)
+            continue;
+
+        // On water the object is hidden (erase mode) under its swim sprite,
+        // 32x32 like the surf mount's: that one grows instead (P25). Its
+        // east animation is the west one flipped (gSurfablePokemonAnimTable).
+        if (sprite->oam.affineMode == ST_OAM_AFFINE_ERASE)
+        {
+            struct Sprite *swim = GetOWESwimSprite(i);
+
+            if (swim != NULL)
+                ScaleAlphaSprite(swim, 32, 32, swim->anims[swim->animNum][0].frame.hFlip);
+            continue;
+        }
+
+        graphicsInfo = GetObjectEventGraphicsInfo(owe->graphicsId);
+        ScaleAlphaSprite(sprite, graphicsInfo->width, graphicsInfo->height,
+                         owe->facingDirection == DIR_EAST && sprite->anims[ANIM_STD_FACE_EAST][0].frame.hFlip);
+    }
+}

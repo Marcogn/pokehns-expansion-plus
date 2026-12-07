@@ -9,6 +9,7 @@
 #include "party_menu.h"
 #include "sprite.h"
 #include "surfable.h"
+#include "wild_encounter_ow.h"
 #include "constants/event_object_movement.h"
 #include "constants/event_objects.h"
 #include "constants/field_effects.h"
@@ -265,6 +266,58 @@ static void UpdateSurfMonOverlay(struct Sprite *sprite)
         sprite->y2 = linkedSprite->y2;
     }
     if (!(gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_SURFING))
+    {
+        FreeSpriteOamMatrix(sprite); // an alpha's (UpdateAlphaSurfMonSprites)
         DestroySprite(sprite);
+    }
+}
+
+// Hasep: an alpha in the surf slot is ridden at 1.5x, like an alpha follower
+// (plan overworld-catch, phase 14). Both the mount and its overlay (the part
+// drawn over the player) get a matrix of their own in double-size mode,
+// scaled around the same centre so they stay aligned; unlike a wild alpha
+// they are not raised, or the mount's back would come up over the rider.
+// The surf blob of a species without a sprite stays as it is. Whoever
+// destroys the mount frees the matrix (dismount, Fly from the water); a
+// field reload frees them all (ResetSpriteData).
+static void UpdateAlphaSurfMonSprite(struct Sprite *sprite, bool32 alpha)
+{
+    if (alpha)
+    {
+        if (ScaleAlphaSprite(sprite, 32, 32, sprite->anims[sprite->animNum][0].frame.hFlip))
+            sprite->centerToCornerVecY = -32;
+    }
+    else if (sprite->oam.affineMode == ST_OAM_AFFINE_DOUBLE)
+    {
+        // The party was reordered while surfing: back to normal size.
+        UnscaleAlphaSprite(sprite);
+        sprite->centerToCornerVecX = -16;
+        sprite->centerToCornerVecY = -16;
+    }
+}
+
+void UpdateAlphaSurfMonSprites(void)
+{
+    struct ObjectEvent *playerObj = &gObjectEvents[gPlayerAvatar.objectEventId];
+    struct Sprite *mount;
+    bool32 alpha;
+    u32 i;
+
+    if (!(gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_SURFING) || sCurrentSurfMon == 0xFFFF
+     || playerObj->fieldEffectSpriteId >= MAX_SPRITES)
+        return;
+    mount = &gSprites[playerObj->fieldEffectSpriteId];
+    if (!mount->inUse || mount->callback != UpdateSurfBlobFieldEffect)
+        return; // diving, or the mount is not up yet
+    alpha = GetMonData(&gPlayerParty[VarGet(VAR_SURF_MON_SLOT)], MON_DATA_IS_ALPHA);
+    if (!alpha && mount->oam.affineMode != ST_OAM_AFFINE_DOUBLE)
+        return;
+
+    UpdateAlphaSurfMonSprite(mount, alpha);
+    for (i = 0; i < MAX_SPRITES; i++)
+    {
+        if (gSprites[i].inUse && gSprites[i].callback == UpdateSurfMonOverlay)
+            UpdateAlphaSurfMonSprite(&gSprites[i], alpha);
+    }
 }
 

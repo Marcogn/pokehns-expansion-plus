@@ -71,6 +71,9 @@ tr.in .add{background:var(--red);border-color:var(--red);color:#fff}
 .q{margin:14px 0}.q p{margin:0 0 6px;font-weight:600}
 .q label{display:block;padding:5px 0;cursor:pointer}.q input{margin-right:8px;accent-color:var(--red)}
 .q em{color:var(--teal);font-style:normal;font-size:14px}
+.modes{display:inline-flex;gap:4px;margin:10px 0 2px;padding:4px;background:var(--panel);border-radius:10px}
+.mode{font:600 16px Barlow;border:0;background:none;color:var(--ink);padding:0 18px;min-height:40px;border-radius:7px;cursor:pointer}
+.mode[aria-selected=true]{background:var(--ink);color:var(--bg)}
 .status{font-size:14px;color:var(--mute)}.status.err{color:var(--red)}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}nav{border-right:0;border-bottom:1px solid var(--line);max-height:46vh;overflow:auto}}
 @media(max-width:600px){.extra{grid-template-columns:minmax(0,1fr)}.hide-s{display:none}table{font-size:14px}}
@@ -80,7 +83,8 @@ tr.in .add{background:var(--red);border-color:var(--red);color:#fff}
 <header>
   <div>
     <h1>Roster degli alfa</h1>
-    <p>Per ogni mappa con erba o grotta: fino a <b>3 specie</b> candidate, e sulla mappa ne compare <b>al massimo un alfa</b>. Le mappe senza scelta mostrano una proposta automatica (le tre famiglie con statistiche base più alte, leggendari esclusi): è un punto di partenza, non un giudizio.</p>
+    <div class="modes" role="tablist" aria-label="Terra o acqua"><button class="mode" role="tab" data-mode="land">Terra</button><button class="mode" role="tab" data-mode="water">Acqua</button></div>
+    <p id="intro"></p>
   </div>
   <div class="prog">
     <div class="bar" id="bar"></div>
@@ -110,7 +114,12 @@ const QUESTIONS = [
   {id:'floors', q:'Grotte e torri a più piani (Monte Scodella, Via Gelata, Torre Latta…):', opts:[
     ['map','Un alfa al massimo per piano (ogni piano è una mappa)',''],['dungeon','Un alfa al massimo per tutto il dungeon','serve un flag in più nel salvataggio']]},
 ];
-let D = null, S = {}, rules = {}, db = null, cur = null, filt = '', canWrite = true;
+let D = null, SS = {land:{}, water:{}}, S = SS.land, MODE = 'land', rules = {}, db = null, cur = null, filt = '', canWrite = true;
+const LIST = () => MODE === 'land' ? D.maps : D.water;
+const COLL = () => MODE === 'land' ? 'maps' : 'water';
+const INTRO = {
+  land: 'Per ogni mappa con erba o grotta: fino a <b>3 specie</b> candidate, e sulla mappa ne compare <b>al massimo un alfa di terra</b>. Le mappe senza scelta mostrano una proposta automatica (le tre famiglie con statistiche base più alte, leggendari esclusi): è un punto di partenza, non un giudizio.',
+  water: 'Per ogni mappa con acqua da surf: fino a <b>3 specie</b> candidate, prese dal surf <b>o dalla pesca</b> (o fuori tabella), e <b>al massimo un alfa d\'acqua</b>, separato da quello di terra. L\'alfa nasce dove nascono i Pokémon in acqua, al livello del surf + 10. Proposta automatica come per la terra.'};
 const saving = {};
 
 function state(m){
@@ -125,8 +134,8 @@ const roster = m => S[m.id] ? (S[m.id].roster || []) : m.prop;
 
 function renderHeader(){
   const c = {chosen:0, none:0, todo:0, excl:0};
-  D.maps.forEach(m => c[state(m)]++);
-  const tot = D.maps.length;
+  LIST().forEach(m => c[state(m)]++);
+  const tot = LIST().length;
   $('#bar').innerHTML = ['chosen','none','todo','excl'].map(k =>
     `<i class="s-${k}" style="width:${c[k]/tot*100}%;${k==='todo'?'background:var(--redbg);border:0':''}"></i>`).join('');
   $('#legend').innerHTML = ['chosen','none','todo','excl'].map(k =>
@@ -136,7 +145,7 @@ function renderHeader(){
 function renderList(){
   const f = filt.toLowerCase();
   const areas = {};
-  D.maps.forEach(m => {
+  LIST().forEach(m => {
     if (f && !m.name.toLowerCase().includes(f) && !m.mons.some(x => sp(x.id).n.toLowerCase().includes(f))) return;
     (areas[m.area] = areas[m.area] || []).push(m);
   });
@@ -153,14 +162,14 @@ function slotBar(v, cls){ return v ? `<span class="slot"><b class="${cls}" style
 
 function renderCard(){
   const m = cur, st = state(m), r = roster(m), d = S[m.id] || {};
-  const times = m.times;
-  const maxLv = Math.max(...m.mons.map(x => x.lv[1]));
+  const times = m.cols || m.times;
+  const lv = m.alv || [Math.min(...m.mons.map(x => x.lv[0])), Math.max(...m.mons.map(x => x.lv[1]))], maxLv = lv[1];
   const inTable = new Set(m.mons.map(x => x.id));
   const sugg = [...new Set(m.mons.flatMap(x => sp(x.id).e))].filter(x => !inTable.has(x) && D.species[x] && !r.includes(x));
   const head = times.map(t => `<th>${esc(t)}</th>`).join('');
   $('#card').innerHTML = `
     <div class="top"><h2>${esc(m.name)}</h2><span class="status"><span class="dot s-${st}"></span>${LABEL[st]}${d.reviewed ? ' · rivista' : ''}</span></div>
-    <p class="meta">${esc(m.area)} · livelli in tabella ${Math.min(...m.mons.map(x => x.lv[0]))}–${maxLv} · un alfa sarebbe al livello ${maxLv + 10} prima del level scaling (P10)</p>
+    <p class="meta">${esc(m.area)} · livelli ${m.alv ? 'del surf' : 'in tabella'} ${lv[0]}–${maxLv} · un alfa sarebbe al livello ${maxLv + 10} prima del level scaling (P10)</p>
     ${m.excl ? `<div class="roster" style="border-color:var(--line);background:var(--panel)"><h3 style="color:var(--mute)">Niente alfa qui</h3><p style="margin:0">${esc(m.excl)}.</p></div>` : `
     <div class="roster">
       <h3>Roster (${r.length}/3)${S[m.id] ? '' : ' — proposta, non ancora scelta'}</h3>
@@ -176,7 +185,7 @@ function renderCard(){
       <thead><tr><th></th><th>Specie</th>${head}<th class="n">Livelli</th><th class="n hide-s">BST</th><th class="hide-s">Tipi</th></tr></thead>
       <tbody>${m.mons.map(x => { const s = sp(x.id), on = r.includes(x.id);
         return `<tr class="${on ? 'in' : ''}"><td>${m.excl || s.l ? '' : `<button class="add" data-tg="${esc(x.id)}" aria-label="${on ? 'Togli' : 'Aggiungi'} ${esc(s.n)}">${on ? '✓' : '+'}</button>`}</td>
-        <td><b>${esc(s.n)}</b>${s.l ? ' <span class="types">leggendario</span>' : ''}</td>
+        <td><b>${esc(s.n)}</b>${s.l ? ' <span class="types">leggendario</span>' : ''}${x.only ? ` <span class="types">solo di ${esc(x.only)}</span>` : ''}</td>
         ${times.map(t => `<td>${slotBar(x.rate[t], t === 'notte' ? 'nt' : '')}</td>`).join('')}
         <td class="n">${x.lv[0] === x.lv[1] ? x.lv[0] : x.lv[0] + '–' + x.lv[1]}</td><td class="n hide-s">${s.bst}</td><td class="types hide-s">${esc(s.t.join(' / '))}</td></tr>`; }).join('')}
       </tbody></table></div>
@@ -200,11 +209,12 @@ async function save(m, data){
   if (data) S[m.id] = data; else delete S[m.id];
   renderAll();
   if (!db || !canWrite) return;
-  while (saving[m.id]) await saving[m.id];
-  const ref = db.collection('maps').doc(m.id);
-  saving[m.id] = (data ? ref.set({...data, at: new Date().toISOString()}) : ref.delete())
+  const key = COLL() + '/' + m.id;
+  while (saving[key]) await saving[key];
+  const ref = db.collection(COLL()).doc(m.id);
+  saving[key] = (data ? ref.set({...data, at: new Date().toISOString()}) : ref.delete())
     .catch(e => { if (e && e.code === 'invalid_argument') canWrite = false; flash('Non salvato: ' + (e && e.code || 'errore')); })
-    .finally(() => { saving[m.id] = null; });
+    .finally(() => { saving[key] = null; });
 }
 function flash(t){ const n = $('#saveNote'); if (n){ n.textContent = t; n.classList.add('err'); } }
 const base = m => ({roster:[...roster(m)], note:(S[m.id] || {}).note || '', reviewed:!!(S[m.id] || {}).reviewed});
@@ -216,13 +226,21 @@ function toggle(id){
   else b.roster.push(id);
   save(m, b);
 }
-function select(id){ cur = D.maps.find(m => m.id === id); if (!cur) return; history.replaceState(null, '', '#' + id.toLowerCase().replace(/_/g, '-')); renderList(); renderCard(); $('#card').scrollIntoView({block:'start'}); }
+function select(id){ cur = LIST().find(m => m.id === id); if (!cur) return; history.replaceState(null, '', '#' + (MODE === 'water' ? 'acqua:' : '') + id.toLowerCase().replace(/_/g, '-')); renderList(); renderCard(); $('#card').scrollIntoView({block:'start'}); }
 function nextTodo(){
-  const i = cur ? D.maps.indexOf(cur) : -1;
-  const n = [...D.maps.slice(i + 1), ...D.maps.slice(0, i + 1)].find(m => state(m) === 'todo');
+  const i = cur ? LIST().indexOf(cur) : -1;
+  const n = [...LIST().slice(i + 1), ...LIST().slice(0, i + 1)].find(m => state(m) === 'todo');
   if (n) select(n.id); else flash('Tutte le mappe sono decise.');
 }
 
+function setMode(mode, id){
+  MODE = mode; S = SS[mode];
+  document.querySelectorAll('.mode').forEach(b => b.setAttribute('aria-selected', b.dataset.mode === mode));
+  $('#intro').innerHTML = INTRO[mode];
+  cur = LIST().find(m => m.id === id) || LIST().find(m => !m.excl);
+  renderAll();
+}
+document.querySelector('.modes').addEventListener('click', e => { const b = e.target.closest('.mode'); if (b && b.dataset.mode !== MODE) { setMode(b.dataset.mode); select(cur.id); } });
 $('#list').addEventListener('click', e => { const b = e.target.closest('.mlink'); if (b) select(b.dataset.id); });
 $('#filter').addEventListener('input', e => { filt = e.target.value; renderList(); });
 $('#nextTodo').addEventListener('click', nextTodo);
@@ -258,20 +276,23 @@ $('#card').addEventListener('input', e => {
 fetch('data.json').then(r => r.json()).then(async data => {
   D = data;
   $('#list').insertAdjacentHTML('afterend', '<datalist id="allsp">' + Object.values(D.species).filter(s => !s.l).map(s => `<option value="${esc(s.n)}">`).join('') + '</datalist>');
-  const h = location.hash.slice(1).toUpperCase().replace(/-/g, '_');
-  cur = D.maps.find(m => m.id === h) || D.maps.find(m => !m.excl);
-  renderAll();
+  let h = location.hash.slice(1);
+  const water = h.startsWith('acqua:');
+  if (water) h = h.slice(6);
+  setMode(water ? 'water' : 'land', h.toUpperCase().replace(/-/g, '_'));
   db = window.claude ? await claude.use('db') : null;
   if (!db) { renderCard(); return; }
   const timer = setTimeout(() => flash('Le scelte salvate non arrivano ancora: potrebbero non essere aggiornate.'), 10000);
-  db.collection('maps').onSnapshot(snap => {
+  ['land', 'water'].forEach(mode => db.collection(mode === 'land' ? 'maps' : 'water').onSnapshot(snap => {
     if (!snap.metadata.fromCache) clearTimeout(timer);
     const next = {};
     snap.docs.forEach(d => { if (d.exists) next[d.id] = d.data(); });
+    SS[mode] = next;
+    if (mode !== MODE) return;
     const typing = document.activeElement && document.activeElement.id === 'note';
     S = next;
     renderHeader(); renderList(); if (!typing) renderCard();
-  }, e => { clearTimeout(timer); flash('Database non disponibile (' + e.code + ').'); });
+  }, e => { clearTimeout(timer); flash('Database non disponibile (' + e.code + ').'); }));
   db.doc('config/rules').get().then(s => { if (s.exists) { rules = {...s.data()}; renderCard(); } }).catch(() => {});
 }).catch(() => { $('#card').innerHTML = '<p class="status err">Non riesco a leggere data.json.</p>'; });
 }

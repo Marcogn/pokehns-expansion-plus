@@ -11066,8 +11066,8 @@ u32 ComputeArceusCaptureOddsFromParams(const struct CaptureParams *p, bool32 not
         }
     }
 
-    // The Pokémon's rank, 1-10 (+4 for an alpha comes with phase 13).
-    monRank = min((p->level - 1) / 10 + 1, 10);
+    // The Pokémon's rank, 1-10, + 4 for an alpha as in Arceus (plan §3).
+    monRank = min((p->level - 1) / 10 + 1 + (p->isAlpha ? 4 : 0), 10);
     rank = GetArceusPlayerRank() - monRank + 1;
     rank = max(-5, min(rank, 0));
 
@@ -11303,6 +11303,7 @@ static void RecordSideQuestCatch(struct Pokemon *caughtMon)
     caught.firstTurn = (gBattleResults.battleTurnCounter == 0);
     caught.trainerMon = ((gBattleTypeFlags & BATTLE_TYPE_TRAINER) != 0);
     caught.newDexEntry = sCaughtSpeciesIsNew;
+    caught.alpha = GetMonData(caughtMon, MON_DATA_IS_ALPHA);
     sCaughtSpeciesIsNew = FALSE;
     SideQuests_OnCatch(&caught);
 }

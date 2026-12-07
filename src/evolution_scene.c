@@ -574,6 +574,8 @@ static void CreateShedinja(u32 preEvoSpecies, u32 postEvoSpecies, struct Pokemon
             SetMonData(&gPlayerParty[gPlayerPartyCount], MON_DATA_NICKNAME, GetSpeciesName(evolutions[i].targetSpecies));
             SetMonData(&gPlayerParty[gPlayerPartyCount], MON_DATA_HELD_ITEM, &data);
             SetMonData(&gPlayerParty[gPlayerPartyCount], MON_DATA_MARKINGS, &data);
+            // Hasep: the shell of an alpha Nincada is not an alpha (overworld catch plan, phase 13).
+            SetMonData(&gPlayerParty[gPlayerPartyCount], MON_DATA_IS_ALPHA, &data);
             if (P_SHEDINJA_BALL >= GEN_4)
             {
                 SetMonData(&gPlayerParty[gPlayerPartyCount], MON_DATA_POKEBALL, &ball);

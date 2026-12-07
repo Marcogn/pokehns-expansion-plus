@@ -222,6 +222,17 @@ static u8 GetMark_EggSurvey(void)
     return MARK_NONE;
 }
 
+static u8 GetMark_AlphaHunt(void)
+{
+    switch (AlphaHunt_GetState())
+    {
+    case ALPHA_HUNT_STATE_NEW:    return MARK_NEW;
+    case ALPHA_HUNT_STATE_REWARD:
+    case ALPHA_HUNT_STATE_FINAL:  return MARK_REWARD;
+    }
+    return MARK_NONE;
+}
+
 static u8 GetMark_SafariWarden(void)
 {
     switch (SafariWarden_GetState())
@@ -273,6 +284,7 @@ static const struct QuestMarkNpc sQuestMarkNpcs[] =
     {MAP_VERMILION_CITY_HNS,                    LOCALID_VERMILION_ACE_TRAINER,      GetMark_AceTrainers},   // K
     {MAP_NEW_BARK_TOWN_HNS,                     LOCALID_CENSUS_AIDE,                GetMark_Census},        // L
     {MAP_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE_HNS, LOCALID_SAFARI_WARDEN,              GetMark_SafariWarden},  // M
+    {MAP_VIOLET_CITY_HNS,                       LOCALID_VIOLETCITY_ALPHA_CAMPER,    GetMark_AlphaHunt},     // N
 };
 
 // ---- The sprites ----

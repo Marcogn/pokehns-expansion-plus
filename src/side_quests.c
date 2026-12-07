@@ -2049,6 +2049,105 @@ void SideQuests_ClearAceTrainerState(void)
 #endif
 }
 
+// ---- N: Alpha Hunter (layout in constants/side_quests.h) ----
+
+#define AH_COUNT_MASK  0x3F
+#define AH_STEPS_SHIFT 6
+#define AH_STEPS_MASK  0x7
+#define AH_MET         (1 << 9)
+
+// Plan overworld-catch P17, with the user's picks of 07/12: the Shiny Charm
+// planned for 10 is already quest F's final prize, so Big Nuggets instead.
+static const struct {
+    u8 alphas;
+    u16 item;
+    u8 count;
+} sAlphaHuntPrizes[ALPHA_HUNT_STEP_COUNT] =
+{
+    {  1, ITEM_ULTRA_BALL,      10 },
+    {  5, ITEM_GOLD_BOTTLE_CAP,  1 },
+    { 10, ITEM_BIG_NUGGET,       2 },
+    { ALPHA_HUNT_GOAL, ITEM_MASTER_BALL, 1 }, // the last: the final prize
+};
+
+STATIC_ASSERT(ALPHA_HUNT_STEP_COUNT <= AH_STEPS_MASK, AlphaHuntStepsFit);
+STATIC_ASSERT(ALPHA_HUNT_GOAL <= ALPHA_HUNT_COUNT_MAX && ALPHA_HUNT_COUNT_MAX == AH_COUNT_MASK, AlphaHuntCountFits);
+
+u32 AlphaHunt_GetCount(void)
+{
+    return VarGet(VAR_SQ_ALPHA_HUNT) & AH_COUNT_MASK;
+}
+
+u32 AlphaHunt_GetStepsGiven(void)
+{
+    return (VarGet(VAR_SQ_ALPHA_HUNT) >> AH_STEPS_SHIFT) & AH_STEPS_MASK;
+}
+
+// Alphas for the next prize; the last goal once every prize is given.
+u32 AlphaHunt_GetNextGoal(void)
+{
+    u32 steps = AlphaHunt_GetStepsGiven();
+
+    return sAlphaHuntPrizes[min(steps, ALPHA_HUNT_STEP_COUNT - 1)].alphas;
+}
+
+// Every alpha caught counts, met or not: alphas roam from Route 29 on and
+// the camper is only in Violet City.
+static void AlphaHunt_OnCatch(const struct SideQuestCatch *caught)
+{
+    u32 var = VarGet(VAR_SQ_ALPHA_HUNT);
+    u32 count = var & AH_COUNT_MASK;
+
+    if (!caught->alpha || count >= ALPHA_HUNT_COUNT_MAX)
+        return;
+    VarSet(VAR_SQ_ALPHA_HUNT, (var & ~AH_COUNT_MASK) | (count + 1));
+}
+
+u32 AlphaHunt_GetState(void)
+{
+    u32 steps = AlphaHunt_GetStepsGiven();
+
+    if (!(VarGet(VAR_SQ_ALPHA_HUNT) & AH_MET))
+        return ALPHA_HUNT_STATE_NEW;
+    if (steps >= ALPHA_HUNT_STEP_COUNT)
+        return ALPHA_HUNT_STATE_DONE;
+    if (AlphaHunt_GetCount() < sAlphaHuntPrizes[steps].alphas)
+        return ALPHA_HUNT_STATE_ACTIVE;
+    return steps == ALPHA_HUNT_STEP_COUNT - 1 ? ALPHA_HUNT_STATE_FINAL : ALPHA_HUNT_STATE_REWARD;
+}
+
+// Specials for the camper (data/maps/VioletCity_hns/scripts.inc).
+void AlphaHunt_GetScriptState(void)
+{
+    u32 steps = AlphaHunt_GetStepsGiven();
+
+    gSpecialVar_Result = AlphaHunt_GetState();
+    if (steps < ALPHA_HUNT_STEP_COUNT)
+    {
+        gSpecialVar_0x8004 = steps;
+        gSpecialVar_0x8005 = sAlphaHuntPrizes[steps].item;
+        gSpecialVar_0x8006 = sAlphaHuntPrizes[steps].count;
+    }
+    ConvertIntToDecimalStringN(gStringVar1, AlphaHunt_GetCount(), STR_CONV_MODE_LEFT_ALIGN, 2);
+    ConvertIntToDecimalStringN(gStringVar2, AlphaHunt_GetNextGoal(), STR_CONV_MODE_LEFT_ALIGN, 2);
+    // Alphas appear only with OVERWORLD CATCH on (plan D20).
+    gSpecialVar_0x8007 = IsOverworldCatchEnabled();
+}
+
+void AlphaHunt_Meet(void)
+{
+    VarSet(VAR_SQ_ALPHA_HUNT, VarGet(VAR_SQ_ALPHA_HUNT) | AH_MET);
+}
+
+// VAR_0x8004: the step just handed over (a check, as in KurtBalls_MarkStepGiven).
+void AlphaHunt_MarkStepGiven(void)
+{
+    u32 steps = AlphaHunt_GetStepsGiven();
+
+    if (gSpecialVar_0x8004 == steps && steps < ALPHA_HUNT_STEP_COUNT)
+        VarSet(VAR_SQ_ALPHA_HUNT, (VarGet(VAR_SQ_ALPHA_HUNT) & ~(AH_STEPS_MASK << AH_STEPS_SHIFT)) | ((steps + 1) << AH_STEPS_SHIFT));
+}
+
 void SideQuests_OnCatch(const struct SideQuestCatch *caught)
 {
     SideQuestMarks_SetDirty();
@@ -2057,4 +2156,5 @@ void SideQuests_OnCatch(const struct SideQuestCatch *caught)
     KurtBalls_OnCatch(caught);
     SafariWarden_OnCatch(caught);
     Census_OnCatch(caught);
+    AlphaHunt_OnCatch(caught);
 }

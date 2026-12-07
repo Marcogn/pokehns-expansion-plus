@@ -1048,7 +1048,8 @@ static bool8 InitDexNavSearch(u32 species, u32 environment)
     // Hasep: upstream clears generated OWEs only in Task_DexNavExitAndSearch,
     // i.e. for searches started from the DexNav screen. Ours also start from R
     // (TryStartDexNavSearch), which reaches here without passing through it.
-    DespawnAllOverworldWildEncounters(OWE_GENERATED, 0);
+    // The alpha stays (user, 07/12): it would not come back this visit (P24).
+    DespawnAllOverworldWildEncounters(OWE_GENERATED, WILD_KEEP_ALPHA);
 
     // assign non-objects to struct
     sDexNavSearchDataPtr->species = species;
@@ -2111,7 +2112,7 @@ static void CB1_DexNavSearchCallback(void)
 
 static void Task_DexNavExitAndSearch(u8 taskId)
 {
-    DespawnAllOverworldWildEncounters(OWE_GENERATED, 0);
+    DespawnAllOverworldWildEncounters(OWE_GENERATED, WILD_KEEP_ALPHA);
     DexNavGuiFreeResources();
     DestroyTask(taskId);
     SetMainCallback1(CB1_DexNavSearchCallback);

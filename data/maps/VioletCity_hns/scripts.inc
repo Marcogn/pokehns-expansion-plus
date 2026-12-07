@@ -495,3 +495,97 @@ VioletCity_Text_Kimono_Girl4:
 .string "I am counting on you.$"
 
 
+
+@ ---- Side quest N: Alpha Hunter (docs/plans/overworld-catch.md, phase 14) ----
+@ A camper by the road to Route 32. Every alpha caught counts, also before
+@ meeting him; prizes in sAlphaHuntPrizes, state in VAR_SQ_ALPHA_HUNT, read
+@ and written by the AlphaHunt_* specials (src/side_quests.c). Texts approved
+@ by the user (07/12). giveitem writes gStringVar1 and 0x8006/7, so the
+@ special is asked again after it.
+VioletCity_EventScript_AlphaCamper::
+	lock
+	faceplayer
+	special AlphaHunt_GetScriptState
+	switch VAR_RESULT
+	case ALPHA_HUNT_STATE_NEW, VioletCity_EventScript_AlphaHuntIntro
+	case ALPHA_HUNT_STATE_ACTIVE, VioletCity_EventScript_AlphaHuntNotYet
+	case ALPHA_HUNT_STATE_REWARD, VioletCity_EventScript_AlphaHuntPrize
+	case ALPHA_HUNT_STATE_FINAL, VioletCity_EventScript_AlphaHuntFinal
+	case ALPHA_HUNT_STATE_DONE, VioletCity_EventScript_AlphaHuntAfter
+VioletCity_EventScript_AlphaHuntEnd::
+	release
+	end
+
+VioletCity_EventScript_AlphaHuntIntro::
+	msgbox VioletCity_Text_AlphaHuntIntro, MSGBOX_DEFAULT
+	special AlphaHunt_Meet
+	special AlphaHunt_GetScriptState
+	goto_if_eq VAR_RESULT, ALPHA_HUNT_STATE_REWARD, VioletCity_EventScript_AlphaHuntPrize
+	goto_if_eq VAR_RESULT, ALPHA_HUNT_STATE_FINAL, VioletCity_EventScript_AlphaHuntFinal
+	goto_if_eq VAR_0x8007, FALSE, VioletCity_EventScript_AlphaHuntOff
+	goto VioletCity_EventScript_AlphaHuntEnd
+
+VioletCity_EventScript_AlphaHuntNotYet::
+	goto_if_eq VAR_0x8007, FALSE, VioletCity_EventScript_AlphaHuntOff
+	msgbox VioletCity_Text_AlphaHuntNotYet, MSGBOX_DEFAULT
+	goto VioletCity_EventScript_AlphaHuntEnd
+
+VioletCity_EventScript_AlphaHuntOff::
+	msgbox VioletCity_Text_AlphaHuntOff, MSGBOX_DEFAULT
+	goto VioletCity_EventScript_AlphaHuntEnd
+
+VioletCity_EventScript_AlphaHuntPrize::
+	msgbox VioletCity_Text_AlphaHuntPrize, MSGBOX_DEFAULT
+	special AlphaHunt_GetScriptState
+	giveitem VAR_0x8005, VAR_0x8006
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	special AlphaHunt_MarkStepGiven
+	special AlphaHunt_GetScriptState
+	goto_if_eq VAR_RESULT, ALPHA_HUNT_STATE_REWARD, VioletCity_EventScript_AlphaHuntPrize
+	goto_if_eq VAR_RESULT, ALPHA_HUNT_STATE_FINAL, VioletCity_EventScript_AlphaHuntFinal
+	goto VioletCity_EventScript_AlphaHuntEnd
+
+VioletCity_EventScript_AlphaHuntFinal::
+	msgbox VioletCity_Text_AlphaHuntFinal, MSGBOX_DEFAULT
+	special AlphaHunt_GetScriptState
+	giveitem VAR_0x8005, VAR_0x8006
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	special AlphaHunt_MarkStepGiven
+	goto VioletCity_EventScript_AlphaHuntEnd
+
+VioletCity_EventScript_AlphaHuntAfter::
+	msgbox VioletCity_Text_AlphaHuntAfter, MSGBOX_DEFAULT
+	goto VioletCity_EventScript_AlphaHuntEnd
+
+VioletCity_Text_AlphaHuntIntro:
+	.string "Ever seen a wild POKéMON far\n"
+	.string "bigger than the rest of its\l"
+	.string "kind?\p"
+	.string "We call them alphas.\p"
+	.string "They hit harder, and until you're\n"
+	.string "strong enough they shrug off\l"
+	.string "any BALL.\p"
+	.string "Catch alphas for my research and\n"
+	.string "I'll reward you: at 1, 5, 10\l"
+	.string "and 30!$"
+
+VioletCity_Text_AlphaHuntNotYet:
+	.string "Alphas you've caught: {STR_VAR_1}.\n"
+	.string "Come back at {STR_VAR_2}!$"
+
+VioletCity_Text_AlphaHuntOff:
+	.string "Alphas only appear with\n"
+	.string "OVERWORLD CATCH on.$"
+
+VioletCity_Text_AlphaHuntPrize:
+	.string "Alphas caught: {STR_VAR_1}!\n"
+	.string "Here, you've earned this.$"
+
+VioletCity_Text_AlphaHuntFinal:
+	.string "Thirty alphas! Nobody has ever\n"
+	.string "done that.\p"
+	.string "Take my MASTER BALL!$"
+
+VioletCity_Text_AlphaHuntAfter:
+	.string "My alpha research is complete\n"
+	.string "thanks to you!$"

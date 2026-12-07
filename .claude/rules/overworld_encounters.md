@@ -22,7 +22,7 @@ Port della PR #8434 di expansion (dal diff del merge `10ae7f9`, più le correzio
 fino a `expansion/1.16.4`; **non** da `master`, che dipende da `mass_outbreak.h`)
 con un tiro pesato per indole (`docs/plans/overworld-encounters/temperaments.json`).
 Cattura con la Ball nell'overworld (in corso): [`docs/plans/overworld-catch.md`](../../docs/plans/overworld-catch.md).
-Andature, udito e cono di vista (fase 2 di quel piano): `overworld_catch.md`.
+Andature, udito e cono di vista (fase 2 di quel piano): `overworld_catch.md`. Alfa: `alpha.md`.
 
 ## Interruttori e numeri
 
@@ -57,7 +57,7 @@ Andature, udito e cono di vista (fase 2 di quel piano): `overworld_catch.md`.
   247-252, sotto il follower (253). Le mappe HnS arrivano a 64 oggetti.
 - **Misurare in frame, non con l'orologio** (`gMain.vblankCounter1`): ogni
   lettura GDB ferma il gioco ~0,7 s.
-- La ricerca DexNav despawna gli OWE (`InitDexNavSearch`). R non la avvia
+- La ricerca DexNav despawna gli OWE tranne l'alfa (`InitDexNavSearch`, `WILD_KEEP_ALPHA`). R non la avvia
   più (lancia la Ball, `overworld_catch.md`): R + START del debug non li tocca.
 
 ## Trappole

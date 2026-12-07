@@ -780,3 +780,6 @@ gSpecials::
 	def_special AceTrainers_PrepareClaim
 	def_special AceTrainers_MarkClaimed
 	def_special AceTrainers_BufferCalledRoutes
+	def_special AlphaHunt_GetScriptState
+	def_special AlphaHunt_Meet
+	def_special AlphaHunt_MarkStepGiven

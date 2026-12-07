@@ -39,6 +39,7 @@ enum MonData {
     MON_DATA_HIDDEN_NATURE,
     MON_DATA_HP_LOST,
     MON_DATA_DAYS_SINCE_FORM_CHANGE,
+    MON_DATA_IS_ALPHA, // Hasep: overworld catch plan, phase 13; unencrypted, so before the separator
     MON_DATA_ENCRYPT_SEPARATOR,
     MON_DATA_NICKNAME,
     MON_DATA_NICKNAME10,
@@ -265,7 +266,10 @@ struct BoxPokemon
     u8 isEgg:1;
     u8 blockBoxRS:1; // Unused, but Pokémon Box Ruby & Sapphire will refuse to deposit a Pokémon with this flag set.
     u8 daysSinceFormChange:3; // 7 days.
-    u8 unused_13:1;
+    // Hasep: caught as an alpha (overworld catch plan, phase 13). Was unused_13:
+    // outside the encrypted substructs, so the checksum does not change, and
+    // 0 in every Pokémon of the user's save (128, party and PC, 07/12).
+    u8 isAlpha:1;
     u8 otName[PLAYER_NAME_LENGTH];
     u8 markings:4;
     u8 compressedStatus:4;

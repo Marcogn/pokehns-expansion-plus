@@ -9,6 +9,44 @@ feature; [`README.md`](README.md) is the short tour for players.
 ## 2.0.6.PLUS.14
 
 ### Added
+- **Alpha Pokémon on the map** (with OVERWORLD CATCH on): about 1 in 20
+  visible wild Pokémon comes out as an alpha, drawn half again as large,
+  10 levels above the area and always aggressive. How far it sees and hears
+  you grows with your badges: 2 tiles with up to 3 badges, 4 with 4-6, 7
+  from the seventh on, so early on it is easy to run from. Each map has its own list of up to 3 species that
+  can be alphas, some of them evolutions not found there otherwise (which
+  ones: Spoilers below); a species of the map's table keeps its time of
+  day. At most one
+  alpha per map: once you have met it (battled, caught or run away), no
+  other comes out until you leave the map. Alphas also swim on water, with
+  their own list per map (fishing species included, by their time of day)
+  and counted apart from the land one. Never in the Safari Zone or the
+  Bug-Catching Contest. An alpha can be shiny.
+- **Alphas in battle and caught.** An alpha starts the battle with its aura
+  flaring, +1 Attack, Defense, Sp. Atk, Sp. Def and Speed, like a totem. It
+  can only be caught up to a level that grows with your badges: the level
+  cap plus nothing with up to 3 badges, plus 8 with 4-6, plus 12 from the
+  seventh on, and any alpha once you are the Johto Champion. Above that a
+  Ball thrown in battle is refused with a message and stays in the bag, and
+  one thrown on the map bounces off (it comes back to the bag, a note says
+  the alpha is too strong) and the alpha charges; you can still beat it or
+  run. A caught alpha stays an alpha for good, in the party and in the PC:
+  it has its Hidden Ability (if the species has one) and one move it would
+  not learn by level, an egg move or else a tutor move, in a free move slot
+  or else in place of its last move. With ARCEUS FORMULAS on, catching one on the map is harder, as
+  in Legends: Arceus (its rank counts 4 higher). Old saves are not touched:
+  none of your Pokémon becomes an alpha.
+- **A caught alpha shows it.** A red α in the top left corner of its picture
+  in the summary, on every page, in the light and the dark theme. With an
+  alpha in the lead, the Pokémon following you is drawn half again as large,
+  like a wild alpha; it goes back to its size when you change the lead.
+  Surfing on an alpha, the Pokémon you ride is drawn half again as large too.
+- **Alpha Hunter**, a new quest with rewards for catching 1, 5, 10 and 30
+  alphas. Every alpha you catch counts, also the ones caught before the
+  quest starts. In the quest book from the first talk (who and where:
+  Spoilers below).
+- A DexNav search no longer makes the map's alpha disappear (it would not
+  have come back until you left the map).
 - **Move relearner: change category inside the screen.** Left/right and L/R
   now cycle through Level up, Tutor, Egg and TM moves without going back to
   the summary screen; categories with nothing to teach, or not paid for yet,
@@ -34,6 +72,12 @@ feature; [`README.md`](README.md) is the short tour for players.
   them, and points to the Egg Move Master for egg moves.
 
 ### Fixed
+- **Shadow of an alpha**: on bare ground the shadow of an alpha drawn half
+  again as large sat a tile below it, under the player for an alpha
+  follower. It is now at its feet.
+- **Reflection of an alpha follower**: next to water its reflection showed up
+  as a stray blob up and to the left of it. It now sits under the follower
+  like any other.
 - **Move relearner with many TMs**: a Pokémon that can learn more than 60 of
   the TMs in your bag (Mew with all 100) made the TM page overflow its list
   and crash the game. The lists now hold up to 100 moves, and the build
@@ -42,6 +86,18 @@ feature; [`README.md`](README.md) is the short tour for players.
   relearner now lists the egg moves of the Pokémon's own form and of every
   form below it, without repeats. Before, only the baby form's were shown
   (Snorlax missed Fissure and Power-Up Punch, Marill the ones of its own).
+
+<details><summary><b>Spoilers:</b> alphas that are evolutions, Alpha Hunter</summary>
+
+- 17 alpha species are not in their map's wild table, among them Tyranitar
+  on Mt. Silver 3F, Rhyperior in Victory Road B2F and Gengar on Tin Tower
+  9F. 16 maps with wild Pokémon have no alpha, among them Sprout Tower,
+  Slowpoke Well, Ice Path B4F, Tin Tower 3F-6F and the Rocket Hideout.
+- Alpha Hunter is given by a camper by the road to Route 32 in Violet City.
+  Rewards: 10 Ultra Balls at 1 alpha, a Gold Bottle Cap at 5, 2 Big Nuggets
+  at 10 and a Master Ball at 30; skipping a step gives them all at once.
+
+</details>
 
 ## 2.0.6.PLUS.13
 

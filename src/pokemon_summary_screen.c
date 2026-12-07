@@ -810,6 +810,7 @@ static const u8 sMovesPPLayout[] = _("{PP}{DYNAMIC 0}/{DYNAMIC 1}");
 #define TAG_CATEGORY_ICONS 30004
 #define TAG_SHINY_STAR_PAL  30005
 #define TAG_SHINY_STAR_TILE 30006
+#define TAG_ALPHA_MARK_TILE 30008
 #define TAG_FRIENDSHIP_ICON 30007
 
 enum
@@ -1231,8 +1232,17 @@ static const union AnimCmd *const sShinyStarObjAnimTable[] = {
     sShinyStarObjAnim0,
 };
 
+// The alpha mark (plan overworld-catch D9, phase 14) lives with the shiny
+// star: same palette (its red 4 and dark 5), created, shown and destroyed
+// together. Star at the top right of the picture, mark at the top left.
+static const u32 sAlphaMarkObjTiles[] = INCBIN_U32("graphics/summary_screen/alpha_icon.4bpp");
+
+#define ALPHA_MARK_X 12
+#define ALPHA_MARK_Y 37
+
 struct ShinyStarObjData {
     struct Sprite *sprite;
+    struct Sprite *alphaSprite;
     u16 tileTag, palTag;
 };
 static EWRAM_DATA struct ShinyStarObjData *sShinyStarObjData = NULL;
@@ -1964,6 +1974,20 @@ static void CreateShinyStarObj(u16 tileTag, u16 palTag)
     sShinyStarObjData->tileTag = tileTag;
     sShinyStarObjData->palTag  = palTag;
     sShinyStarObjData->sprite->invisible = TRUE;
+
+    struct SpriteSheet alphaSheet = {
+        .data = sAlphaMarkObjTiles,
+        .size = sizeof(sAlphaMarkObjTiles),
+        .tag  = TAG_ALPHA_MARK_TILE,
+    };
+    tmpl.tileTag = TAG_ALPHA_MARK_TILE;
+    LoadSpriteSheet(&alphaSheet);
+    spriteId = CreateSprite(&tmpl, ALPHA_MARK_X, ALPHA_MARK_Y, 0);
+    if (spriteId != MAX_SPRITES)
+    {
+        sShinyStarObjData->alphaSprite = &gSprites[spriteId];
+        sShinyStarObjData->alphaSprite->invisible = TRUE;
+    }
 }
 
 static void DestroyShinyStarObj(void)
@@ -1971,6 +1995,12 @@ static void DestroyShinyStarObj(void)
     if (sShinyStarObjData == NULL)
         return;
 
+    // Before the star: DestroySpriteAndFreeResources frees the shared palette.
+    if (sShinyStarObjData->alphaSprite != NULL)
+    {
+        DestroySprite(sShinyStarObjData->alphaSprite);
+        FreeSpriteTilesByTag(TAG_ALPHA_MARK_TILE);
+    }
     if (sShinyStarObjData->sprite != NULL)
         DestroySpriteAndFreeResources(sShinyStarObjData->sprite);
 
@@ -1994,6 +2024,9 @@ static void ShowShinyStarObjIfMonShiny(void)
 
     sShinyStarObjData->sprite->x = 68;
     sShinyStarObjData->sprite->y = 37;
+
+    if (sShinyStarObjData->alphaSprite != NULL)
+        sShinyStarObjData->alphaSprite->invisible = !GetMonData(&sMonSummaryScreen->currentMon, MON_DATA_IS_ALPHA);
 }
 
 static void SetFriendshipSprite(void)
