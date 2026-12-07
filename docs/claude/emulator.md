@@ -273,3 +273,15 @@ numero da `data/maps/map_groups.json`, es. Violet Gym = 3/5).
   `FreezeObjectEvent` su tutti a ogni frame (a controlli liberi).
 - Un salvataggio in gioco seguito subito da `pkill mgba` può non arrivare sul
   `.sav`: aspettare qualche secondo dopo "SAVING..." e controllare l'ora del file.
+
+## Meteo e animazioni di lotta (battle-messages fase 3, 07/12)
+
+- **Meteo da GDB** al menu della lotta: `gBattleWeather` (u32, bit = `1 <<
+  BATTLE_WEATHER_*`: sole 0x08, sabbia 0x20, grandine 0x40, neve 0x80, nebbia
+  0x100) e `weatherDuration` a `gBattleStruct + 0xD0` (u8; con *n* si vedono
+  *n*-1 turni "continua" e la fine al turno *n*).
+- **Animazioni generali** (meteo, stato, aura): breakpoint su
+  `BtlController_EmitBattleAnimation`, id in `r2`. Le mosse non passano da lì.
+- **PS a 999** per tenere viva la lotta (`gBattleMons[i]` + 42) non reggono a
+  una cura: torna al massimo vero. Il selvatico può anche essere il vagante
+  (Entei), che scappa al primo turno.

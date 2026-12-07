@@ -346,9 +346,23 @@ selvatico a 999 per non chiudere la lotta.
   (`dark_ui.md`, "Restano chiari"): uno screenshot vale per entrambi; la
   lotta (scura) non ha testo nuovo.
 
-Non provati: grandine/neve e nebbia (stesso ramo `else` di
-`EndOrContinueWeather`, nessun caso a parte); l'assenza dell'animazione è
-dallo script (nessun `playanimation`), non misurata frame per frame.
+Seconda prova (richiesta dell'utente, stessa ROM e stesso `.sav`), con un
+terzo breakpoint su `BtlController_EmitBattleAnimation` che registra l'id
+dell'animazione (`r2`: sole 10, grandine 12, neve 36, nebbia 49; le mosse
+passano da un'altra funzione e non compaiono). Grandine 0x40, neve 0x80,
+nebbia 0x100:
+
+- **OFF**, grandine 3 turni: a ogni turno "The hail is crashing down." +
+  animazione 12, i due "buffeted by the hail", poi "The hail stopped.";
+  nebbia: "The fog is deep…" + animazione 49;
+- **ON**, grandine 3 turni: **nessuna animazione** e nessun messaggio del
+  meteo, i due "buffeted by the hail" a ogni turno, "The hail stopped.";
+  neve 3 turni: niente, poi "The snow stopped."; nebbia 2 turni: niente, poi
+  "The fog lifted.".
+
+Trappola della prova: i PS del selvatico scritti a 999 tornano al massimo
+vero quando lui si cura (Leech Life), e il colpo dopo lo manda KO; per la
+nebbia si è rifatta una lotta con una mossa senza danno.
 
 **Handoff per la fase 4 (Opus 5.5)**
 
