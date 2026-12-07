@@ -1262,6 +1262,19 @@ void ItemUseOutOfBattle_EvolutionStone(u8 taskId)
     SetUpItemUseCallback(taskId);
 }
 
+// Hasep: an alpha above the player's catch level (P11, D7) can be beaten or
+// fled from, never caught: the Ball stays in the bag, as for the other
+// refusals here. Wild battles only: no Trainer's Pokémon is an alpha.
+static bool32 IsCatchingBattlerUncatchableAlpha(void)
+{
+    u32 battler = GetCatchingBattler();
+
+    if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+        return FALSE;
+    return GetMonData(GetBattlerMon(battler), MON_DATA_IS_ALPHA)
+        && !IsAlphaCatchable(gBattleMons[battler].level);
+}
+
 static u32 GetBallThrowableState(void)
 {
     if (IsBattlerAlive(GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT))
@@ -1273,6 +1286,8 @@ static u32 GetBallThrowableState(void)
         return BALL_THROW_UNABLE_SEMI_INVULNERABLE;
     else if (FlagGet(B_FLAG_NO_CATCHING) || !IsAllowedToUseBag())
         return BALL_THROW_UNABLE_DISABLED_FLAG;
+    else if (IsCatchingBattlerUncatchableAlpha())
+        return BALL_THROW_UNABLE_ALPHA;
     else if (OneTypeChallengeCaptureBlocked)
         return BALL_THROW_UNABLE_ONE_TYPE;
     else if (NuzlockeIsCaptureBlocked)
@@ -1297,6 +1312,7 @@ static const u8 sText_CantThrowPokeBall_NuzlockeZone[] = _("You already used you
 static const u8 sText_CantThrowPokeBall_NuzlockeSpecies[] = _("Species Clause: a POKéMON in\nthis evolution line was caught!\p");
 static const u8 sText_CantThrowPokeBall_NuzlockeAlreadyCaught[] = _("You have already caught\nthis POKéMON!\p");
 static const u8 sText_CantThrowPokeBall_OneType[] = _("This POKéMON doesn't match\nyour type challenge!\p");
+static const u8 sText_CantThrowPokeBall_Alpha[] = _("This alpha POKéMON is too\nstrong for you to catch!\p");
 void ItemUseInBattle_PokeBall(u8 taskId)
 {
     switch (GetBallThrowableState())
@@ -1344,6 +1360,9 @@ void ItemUseInBattle_PokeBall(u8 taskId)
         break;
     case BALL_THROW_UNABLE_ONE_TYPE:
         DisplayItemMessage(taskId, FONT_NORMAL, sText_CantThrowPokeBall_OneType, CloseItemMessage);
+        break;
+    case BALL_THROW_UNABLE_ALPHA:
+        DisplayItemMessage(taskId, FONT_NORMAL, sText_CantThrowPokeBall_Alpha, CloseItemMessage);
         break;
     }
 }
@@ -1477,6 +1496,10 @@ bool32 CannotUseItemsInBattle(enum Item itemId, struct Pokemon *mon)
             break;
         case BALL_THROW_UNABLE_ONE_TYPE:
             failStr = sText_CantThrowPokeBall_OneType;
+            cannotUse = TRUE;
+            break;
+        case BALL_THROW_UNABLE_ALPHA:
+            failStr = sText_CantThrowPokeBall_Alpha;
             cannotUse = TRUE;
             break;
         }

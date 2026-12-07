@@ -1457,6 +1457,14 @@ static u32 GetRelearnerEggMoves(struct BoxPokemon *mon, u16 *moves)
     if (!FlagGet(P_FLAG_EGG_MOVES))
         return 0;
 
+    return GetBoxMonEggMoves(mon, moves);
+}
+
+// The egg moves the Pokémon does not know, whether or not the relearner is
+// paid for: an alpha's special move comes from here (overworld catch plan,
+// phase 13, P14), so it is always one the relearner would list.
+u32 GetBoxMonEggMoves(struct BoxPokemon *mon, u16 *moves)
+{
     u32 species = GetBoxMonData(mon, MON_DATA_SPECIES_OR_EGG);
 
     if (species == SPECIES_EGG)
@@ -1539,6 +1547,12 @@ static u32 GetRelearnerTutorMoves(struct BoxPokemon *mon, u16 *moves)
     if (!FlagGet(P_FLAG_TUTOR_MOVES))
         return 0;
 
+    return GetBoxMonTutorMoves(mon, moves);
+}
+
+// As GetBoxMonEggMoves, for the tutor moves.
+u32 GetBoxMonTutorMoves(struct BoxPokemon *mon, u16 *moves)
+{
     u32 species = GetBoxMonData(mon, MON_DATA_SPECIES_OR_EGG);
 
     if (species == SPECIES_EGG)

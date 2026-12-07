@@ -5114,6 +5114,9 @@ u32 GetBoxMonData3(struct BoxPokemon *boxMon, s32 field, u8 *data)
         case MON_DATA_DAYS_SINCE_FORM_CHANGE:
             retVal = boxMon->daysSinceFormChange;
             break;
+        case MON_DATA_IS_ALPHA:
+            retVal = boxMon->isAlpha;
+            break;
         default:
             break;
         }
@@ -5548,6 +5551,13 @@ void SetBoxMonData(struct BoxPokemon *boxMon, s32 field, const void *dataArg)
         case MON_DATA_DAYS_SINCE_FORM_CHANGE:
             SET8(boxMon->daysSinceFormChange);
             break;
+        case MON_DATA_IS_ALPHA:
+        {
+            u32 isAlpha;
+            SET8(isAlpha);
+            boxMon->isAlpha = isAlpha ? TRUE : FALSE;
+            break;
+        }
         }
     }
 

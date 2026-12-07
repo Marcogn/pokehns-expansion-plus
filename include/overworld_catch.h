@@ -29,6 +29,7 @@ struct CaptureParams
     bool8 surfing;          // Dive Ball
     bool8 useSafariFactor;
     u8 safariCatchFactor;
+    bool8 isAlpha;          // ARCEUS FORMULAS: the Pokémon's rank + 4 (overworld catch plan, phase 13)
 };
 
 u32 ComputeCaptureOddsFromParams(const struct CaptureParams *p);

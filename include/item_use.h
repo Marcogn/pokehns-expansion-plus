@@ -67,6 +67,7 @@ enum {
     BALL_THROW_UNABLE_NUZLOCKE_SPECIES,
     BALL_THROW_UNABLE_NUZLOCKE_ALREADY_CAUGHT,
     BALL_THROW_UNABLE_ONE_TYPE,
+    BALL_THROW_UNABLE_ALPHA,    // Hasep: an alpha too strong for the player's badges (overworld catch plan, P11)
 };
 
 bool32 CanThrowBall(void);

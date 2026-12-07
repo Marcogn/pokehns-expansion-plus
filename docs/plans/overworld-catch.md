@@ -1,6 +1,6 @@
 # Piano: cattura nell'overworld (stile Leggende Pokémon: Arceus)
 
-**Stato (06/12): fasi 1-11 fatte (su `master`), fase 12 e 12b (alfa in acqua) fatte (sul branch del piano); prossima: fase 13 (Opus 5.5). Branch: `plan/overworld-catch`** (fasi 12-14 si uniscono lì, poi una PR finale verso `master`: CLAUDE.md §10). Il diario completo delle fasi fatte (misure, prove, revisioni) è in [`docs/claude/overworld-catch-history.md`](../claude/overworld-catch-history.md): qui restano decisioni, formule, fasi e l'handoff.
+**Stato (07/12): fasi 1-11 fatte (su `master`), fasi 12, 12b e 13 fatte (sul branch del piano, 13 nella PR #108); prossima: fase 14 (Sonnet 5.5), poi la 15 con la `/pr-review` che sul branch del piano non è ancora stata fatta. Branch: `plan/overworld-catch`** (fasi 12-14 si uniscono lì, poi una PR finale verso `master`: CLAUDE.md §10). Il diario completo delle fasi fatte (misure, prove, revisioni) è in [`docs/claude/overworld-catch-history.md`](../claude/overworld-catch-history.md): qui restano decisioni, formule, fasi e l'handoff.
 
 Si appoggia agli OWE già in gioco: leggere prima
 [`.claude/rules/overworld_encounters.md`](../../.claude/rules/overworld_encounters.md)
@@ -20,7 +20,7 @@ e, per i fatti del port, [`overworld-encounters.md`](overworld-encounters.md).
   vedono attraverso gli ostacoli né quando è nell'erba alta.
 - **Meno Pokémon visibili** e ricambio più lento.
 - **Ball speciali meno care.** Niente crafting.
-- **Pokémon alfa** (seconda parte, fasi 8-11): più grandi sulla mappa, sempre
+- **Pokémon alfa** (seconda parte, fasi 12-14): più grandi sulla mappa, sempre
   aggressivi, più forti all'inizio della lotta come i totem. Se sono troppo
   forti per le medaglie che hai **non si possono catturare**: si possono
   battere, ma conviene fuggire. Catturati restano alfa per sempre, con
@@ -57,7 +57,6 @@ della fase che le realizza.
 | P4 | Leggendari erranti e sciami | il lancio fallisce sempre e parte la lotta (i loro dati vivono fuori dall'oggetto) | 3 |
 | P5 | Zona Safari, Gara Pigliamosche, Azienda Lotta | lancio **spento** nella prima versione | 3 |
 | P6 | Esperienza alla cattura | nessuna (in lotta `B_EXP_CATCH` la dà: qui non c'è chi ha partecipato) | 3 |
-| P7 | BUTTON MODE `L=A` | sostituita da P21 (il lancio ora è su R) | — |
 | P8 | Squadra piena | va al PC come in lotta; box pieni: la Ball rimbalza. In raffica la squadra si può riempire a metà: il controllo è **all'impatto**, non al lancio, e così Nuzlocke e Species Clause (la prima cattura segna la zona, la seconda Ball rimbalza anche se era già in aria) | 3 |
 
 Il ×2 di D2 è una scelta di bilanciamento **nostra**: non è un valore preso da
@@ -74,7 +73,7 @@ Seconda parte, risposte dell'utente (14/11, dopo la prima stesura):
 | D9 | **Alfa catturato**: resta alfa per sempre (bit nel Pokémon salvato), **abilità nascosta garantita**, **una mossa speciale**, **segno nel riassunto**, **follower più grande**, missioni nel quest book. |
 | D10 | **Ricorda mosse**: mosse uovo e tutor solo dopo aver pagato (o con eventi), preso da Soulgold. |
 | D11 | Alfa e ricorda mosse **nello stesso piano**, in fasi dopo la cattura. |
-| D12 | **Fino a 2 alfa per mappa**, e più frequenti di 1 su 50: con i tetti abbassati (D3) sarebbero troppo rari. |
+| D12 | ~~Fino a 2 alfa per mappa~~ (superata da D23: uno per tipo e per visita); più frequenti di 1 su 50: con i tetti abbassati (D3) sarebbero troppo rari. |
 | D13 | **Missione a livelli**: cattura **1 / 5 / 10 / 30** alfa, con premi crescenti. |
 | D15 | **Raffica**: fino a **3 Ball in aria**, intervallo minimo ~½ s fra due lanci, il giocatore resta libero di muoversi. Esito **deciso all'impatto** (Pokémon creato e consegnato subito); le scosse sono solo animazione. Banner **in coda**, uno dopo l'altro; soprannomi chiesti **alla fine** della raffica. Se un Pokémon uscito ti carica e parte la lotta, le catture già decise restano. |
 | D16 | **Consumo**: la Ball si consuma solo se colpisce un Pokémon; a vuoto (5 caselle e cade) o contro NPC/muro/cartello torna in borsa. Verso il follower non parte. |
@@ -97,11 +96,11 @@ Quarta parte, roster degli alfa (utente, 05/12, prima della fase 12):
 | --- | --- |
 | D23 | **Roster per mappa** (05-06/12): ogni mappa ha un roster di **0-3 specie** scelte insieme, e **al massimo un alfa** presente (sostituisce "fino a 2" di D12 e il "qualsiasi specie" di P9). Regole scelte dall'utente: **(1)** il tiro di P9 resta su ogni Pokémon generato e, se riesce, **la specie viene presa dal roster** (non serve che sia quella generata); **(2)** il roster **può avere specie fuori tabella** (evoluzioni: Tyranitar, Rhyperior, Gengar…); **(3)** l'alfa **rispetta l'orario** della tabella; **(4)** **un alfa per piano**: ogni mappa conta da sola. Le scelte, rifinite con l'utente per la varietà (199 specie in 127 famiglie, nessuna oltre 5 mappe), sono congelate in [`alpha-roster/roster.json`](alpha-roster/roster.json): **123 mappe, 107 con un alfa**, 17 specie fuori tabella. **La fase 12 legge quel file**, non la pagina ([Roster degli alfa](https://claude.ai/artifact/XstwiYjQqVnynkhwHGhZ83)); se l'utente cambia la pagina, si riesporta con `export_roster.py` ([README](alpha-roster/README.md)). |
 
-Default della seconda parte, cambiabili prima della fase:
+Default della seconda parte, cambiabili prima della fase. **P22 e P23 hanno lo stesso numero di due scelte della prima parte** (andature e cono, fase 2): nel codice della fase 2 sono quelle, nel codice degli alfa queste.
 
 | # | Scelta | Default | Fase |
 | --- | --- | --- | --- |
-| P9 | Quanti alfa | **1 su 20** Pokémon generati, **al massimo 1 per mappa e solo dal roster** (D23, era 2 per D12); **può essere shiny** (utente, 06/12, come in Leggende Arceus; prima: mai shiny e alfa insieme); niente alfa in Safari, Gara, Azienda Lotta, acqua (lo sprite da nuoto non scala). Conto: a tetto pieno nasce un Pokémon ogni 480 frame (8 s, D3), cioè 7,5 al minuto: con 1 su 20 un alfa ogni ~2,7 minuti d'erba, con 1 su 50 ogni ~6,7. La fase 12 lo misura in frame e lo ritocca | 12 |
+| P9 | Quanti alfa | **1 su 20** Pokémon generati, **al massimo 1 per mappa e solo dal roster** (D23, era 2 per D12); **può essere shiny** (utente, 06/12, come in Leggende Arceus; prima: mai shiny e alfa insieme); niente alfa in Safari, Gara, Azienda Lotta; in acqua sì (P25). Conto: a tetto pieno nasce un Pokémon ogni 480 frame (8 s, D3), cioè 7,5 al minuto: con 1 su 20 un alfa ogni ~2,7 minuti d'erba | 12 |
 | P22 | Quale specie del roster | (confermati P22-P24 dall'utente, 06/12) a caso con **lo stesso peso**, fra quelle del roster **disponibili all'ora corrente** (D23-3); nessuna disponibile = niente alfa a quel tiro, senza ritirare. Una specie fuori tabella non ha orario: è sempre disponibile | 12 |
 | P23 | Livello di una specie fuori tabella | come le altre: livello tirato dalla tabella della mappa + 10 (P10) | 12 |
 | P24 | Dopo l'alfa | battuto, catturato o fuggito dalla lotta: **niente altro alfa su quella mappa finché non la lasci** ("al massimo uno" vale per la visita, non solo per l'istante) | 12 |
@@ -111,7 +110,7 @@ Default della seconda parte, cambiabili prima della fase:
 | P12 | Comportamento | sempre aggressivo, non sparisce finché sei sulla mappa (come gli shiny). **Vista, udito e raggio della caccia insieme, per medaglie** (utente, 06/12: all'inizio si fugge facilmente): 0-3 medaglie 2 caselle, 4-6 4, 7 o più 7 (contate tutte e 16) | 12 |
 | P25 | Alfa in acqua | (utente, 06/12; prima P9 li escludeva) **sì, con un roster d'acqua separato** di 0-3 specie per mappa, scelte fra surf, **pesca** (le 13 specie solo da pesca hanno tutte uno sprite da nuoto; Magikarp non ne ha, ma è già nelle tabelle surf) e fuori tabella; **un alfa d'acqua e uno di terra contano separati** (uno per tipo per visita). Livello dal surf + 10, comportamento come a terra. Lo sprite da nuoto va ingrandito anche lui | 12b |
 | P13 | Aumento in lotta | +1 a Attacco, Difesa, Att. Sp., Dif. Sp., Velocità, col messaggio dei totem | 13 |
-| P14 | Mossa speciale | una mossa uovo della specie a caso, altrimenti una mossa tutor, altrimenti nessuna; sostituisce l'ultima | 13 |
+| P14 | Mossa speciale | una mossa uovo della specie a caso, altrimenti una mossa tutor, altrimenti nessuna; in uno slot libero, altrimenti al posto dell'ultima (fase 13) | 13 |
 | P15 | Lancio su un alfa troppo forte | la Ball rimbalza **e non si consuma**, con un messaggio; l'alfa ti nota | 13 |
 | P18 | Dopo il banner | soprannome chiesto come in lotta (rispetta `skipNicknamePrompt` e il soprannome obbligatorio della Nuzlocke); **niente** pagina del Pokédex | 3 |
 | P19 | Fanfara | `MUS_HG_OBTAIN_EGG` (`FANFARE_HG_OBTAIN_EGG`, 131 frame, ~2 s, "hai ricevuto un Pokémon"); il banner si chiude con A o B solo a fanfara finita | 3 |
@@ -160,7 +159,7 @@ giocatore mai).
 
 ## 4. Spazio
 
-ROM 95,26% dopo la fase 12 (errore CI al 99,5%); SaveBlock3 96 B su 116;
+ROM 95,26% dopo la fase 13 (errore CI al 99,5%); SaveBlock3 96 B su 116;
 VRAM sprite nel caso peggiore 622 tile e 10 palette su 1024 e 16 (fase 4).
 
 ## 5. Fasi
@@ -180,10 +179,10 @@ Una fase per sessione (`/next-phase overworld-catch`).
 | 9 | Interruttore OVERWORLD CATCH e Ball nei Mart (D20) | Opus 5.5 | fatto (§5.9) |
 | 10 | ARCEUS FORMULAS: statistiche e cattura (D21) | Opus 5.5 | fatto (§5.10) |
 | 11 | ARCEUS FORMULAS: danno e bilanciamento (D21) | Opus 5.5 | fatto (§5.11) |
-| 12 | **Alfa sulla mappa** (fatto, §5.12): generatore `tools/alpha_roster.py` da `alpha-roster/roster.json` a una tabella per `MAP_*_HNS` (come `tools/owe_temperaments.py`), bit `alpha` nell'oggetto, tiro P9 con specie dal roster (D23, P22-P24), livello P10, comportamento P12, **prototipo dello sprite più grande** (se non regge: un'aura o un'icona sopra la testa, e lo si scrive) | **Opus 5.5** | build verde; con il debug che forza l'alfa: compare uno per mappa e **solo di una specie del roster** (anche fuori tabella: Tyranitar al Monte Argento 3F), nessuno sulla Via Gelata B4F, ti insegue, non sparisce, dopo la lotta non ne nasce un altro finché resti sulla mappa; sprite guardato su erba, in grotta, accanto ad altri OWE; tile e matrici affini misurate; un salvataggio vecchio carica senza alfa fantasma. `.srm` non necessario |
-| 13 | **Alfa in lotta e catturato**: aumento P13, blocco della cattura in lotta e col lancio (D7, P11, P15), bit nel Pokémon salvato con `MON_DATA_IS_ALPHA`, abilità nascosta e mossa P14 alla nascita | **Opus 5.5** | build verde; un alfa sopra il tetto respinge la Ball in lotta e nell'overworld (Ball non consumata), si batte e si fugge; uno sotto il tetto si cattura e **in squadra, dopo salvataggio e ricarica e passaggio nel PC, è ancora alfa** con abilità e mossa giuste; un Pokémon del salvataggio vecchio legge non-alfa e il checksum regge. **Serve il `.srm`** |
+| 12 | Alfa sulla mappa (D23, P9-P12, P22-P25), anche in acqua (12b) | Opus 5.5 | fatto (§5.12) |
+| 13 | Alfa in lotta e catturato (D7, P11, P13-P15) | Opus 5.5 | fatto (§5.13), PR #108 |
 | 14 | **Alfa visibile e missione**: segno nel riassunto (tutti e due i temi), follower più grande se la fase 12 l'ha reso possibile, **missione a livelli 1/5/10/30** sul modello di TcloneR (contatore, premi P17, NPC che li consegna, sottomissioni nel quest book, `/add-quest`) | **Sonnet 5.5** | screenshot del riassunto chiaro e scuro con indici contati sui `.4bpp`; follower guardato; con il contatore portato a 0, 1, 5, 10, 30 via debug: stato e "NEW" giusti nel libro, ogni premio ritirato una sola volta; le due var nuove a zero nel `.srm` dell'utente prima della modifica. **Serve il `.srm`** |
-| 15 | **Revisione finale e documentazione**: `/code-review` medio sul diff delle fasi 7-14, CHANGELOG (con l'avviso del ricorda mosse), regole, report SG (la fase 7 è un port), ROM consegnata | **Opus 5.5** | build e CI verdi, punti aperti chiusi o motivati. **Serve il `.srm`** |
+| 15 | **Revisione finale e chiusura** (CLAUDE.md §10): PR `plan/overworld-catch` → `master` con **`/pr-review` sull'intero diff** (fasi 12-14: le PR #107 e #108 non hanno avuto revisioni), CHANGELOG, regole, report SG (la fase 7 è un port), ROM del branch provata e consegnata | **Opus 5.5** | build e CI verdi, punti aperti chiusi o motivati, merge con merge commit. **Serve il `.srm`** |
 
 ### 5.1 Fase 1, com'è stata fatta (16/11)
 
@@ -235,198 +234,52 @@ Una fase per sessione (`/next-phase overworld-catch`).
 
 ### 5.11 Fase 11, com'è stata fatta (21/11)
 
-- **Danno di Arceus** con stadi, abilità e strumenti applicati al danno
-  finale (§3): così +2 stadi raddoppiano il danno come nella classica (prima
-  davano +15%). Adattabilità 1,5. Verificato in mGBA con una ROM
-  strumentata contro un riferimento scritto da Bulbapedia: doppia
-  resistenza, doppia debolezza, neutro, Att. Sp. +2, Dif. Sp. +2, bonus
-  medaglia, opzione spenta; allenatore scalato con BST EQUALIZER e sfide
-  IV/EV fino alla fine della lotta. ROM 95,13%.
-- **Colpi per KO** (IV 15, EV 0, natura neutra, danno minimo-massimo; nessun
-  modificatore):
+- Danno di Arceus con stadi, abilità e strumenti sul danno finale (§3),
+  Adattabilità 1,5; pozioni di Arceus e selvatici ridotti fino alla terza
+  medaglia. Tabella dei colpi per KO e prove: diario.
 
-| Fase | Attaccante → difensore | Mossa | Classica: PS, danno, colpi | Arceus: PS, danno, colpi |
-| --- | --- | --- | --- | --- |
-| inizio | Cyndaquil Lv 6 → Pidgey Lv 4 | Ember 40 STAB | 17, 7-10, **2-3** | 47, 25-30, **2** |
-| inizio | Pidgey Lv 4 → Cyndaquil Lv 6 | Tackle 40 | 21, 2-3, **7-11** | 49, 15-18, **3-4** |
-| inizio | Chikorita Lv 8 → Rattata Lv 6 | Tackle 40 | 20, 5-7, **3-4** | 39, 22-26, **2** |
-| inizio | Rattata Lv 6 → Chikorita Lv 8 | Tackle 40 STAB | 26, 4-6, **5-7** | 59, 19-22, **3-4** |
-| inizio | Totodile Lv 10 → Pidgeotto Lv 9 | Water Gun 40 STAB | 31, 7-9, **4-5** | 81, 25-30, **3-4** |
-| inizio | Pidgeotto Lv 9 → Totodile Lv 10 | Gust 40 STAB | 31, 6-7, **5-6** | 69, 25-30, **3** |
-| metà | Quilava Lv 22 → Miltank Lv 20 | Flame Wheel 60 STAB | 71, 12-15, **5-6** | 142, 40-47, **4** |
-| metà | Miltank Lv 20 → Quilava Lv 22 | Stomp 65 STAB | 60, 21-25, **3** | 101, 56-67, **2** |
-| metà | Croconaw Lv 28 → Haunter Lv 27 | Bite 60 ×2 | 65, 44-54, **2** | 95, 114-136, **1** |
-| metà | Bayleef Lv 30 → Graveler Lv 28 | Razor Leaf 55 STAB ×4 | 73, 52-64, **2** | 109, 100-117, **1-2** |
-| metà | Skarmory Lv 36 → Typhlosion Lv 38 | Steel Wing 70 STAB ×0,5 | 112, 15-18, **7-8** | 160, 35-41, **4-5** |
+### 5.12 Fase 12 e 12b, com'è stata fatta (06/12)
 
-  Le lotte si accorciano dalle due parti; all'inizio pesano soprattutto i
-  colpi subiti (la Difesa conta poco, `D + 50`, il livello molto, `15 × L`).
-- **Inizio gioco** (§3, utente 21/11): pozioni di Arceus e selvatici ridotti
-  fino alla terza medaglia. Con la riduzione Pidgey → Cyndaquil va da 3-4 a
-  5-6 colpi, Rattata → Chikorita da 3-4 a 5-6; una Pozione su Cyndaquil Lv 6
-  (49 PS) lo cura di nuovo tutto (prima 20). Verificato in mGBA:
-  descrizioni 60/100/150 in borsa, Pozione +60 fuori e dentro la lotta (+20 a
-  opzione spenta), colpo selvatico con 0 medaglie ×0,6 (Fury Attack 11 → 7 →
-  6), allenatore con 0 medaglie e giocatore ×1.
+- Roster generato (`tools/alpha_roster.py`: 107 mappe di terra, 83
+  d'acqua), bit `alpha` nell'oggetto, tiro P9 e P22-P25, vista e raggio per
+  medaglie (P12), sprite 1,5× anche quello da nuoto, alfa shiny ammessi.
+  Trappole: `.claude/rules/alpha.md`.
+- Due bug trovati in emulatore: `UpdateOWESwimSprites` perdeva una matrice
+  OAM per frame; `ShouldSpawnWaterOWE()` è una maschera, non 0/1.
+- Verificato in mGBA: solo specie del roster e dell'ora, uno per tipo e per
+  visita, VRAM (≥ 586 tile libere con l'alfa fuori tabella), salvataggio
+  vecchio senza alfa fantasma. Misure e testo integrale: diario.
 
-**Handoff per la fase 12 (Opus 5.5)**
-- Roster: `docs/plans/alpha-roster/roster.json` (D23). Id delle mappe senza
-  `MAP_` e `_HNS`; specie senza `SPECIES_`; lista vuota = nessun alfa; una
-  mappa con incontri a terra che **non** è nel file (Safari, Gara) = nessun
-  alfa. Il generatore deve fallire su una specie o una mappa sconosciuta.
-- **VRAM**: con `OW_GFX_COMPRESS` ogni oggetto tiene il suo foglio intero, e
-  una specie fuori tabella è un foglio che sulla mappa non c'era (CLAUDE.md
-  §6). Misurare le tile libere almeno su Monte Argento 3F (Tyranitar),
-  Via della Vittoria B2F (Rhyperior) e Torre Latta 9F (Gengar), con lo sprite
-  ingrandito; se non c'è posto l'alfa non nasce, non si blocca nulla.
-- Gli sprite overworld delle 17 specie fuori tabella esistono
-  (`OVERWORLD(` nelle loro voci di `gen_N_families.h`, controllato il 06/12).
-- La fase 12 non tocca le formule. Con l'opzione accesa un alfa (+10
-  livelli, P10) picchia forte (`15 × L` nel danno): da ricordare per P13
-  nella fase 13.
-- Banco di prova del danno: struct in EWRAM scritta da
-  `DoMoveDamageCalcVars` quando `ctx->randomFactor` (potenza, A e D grezzi e
-  finali, base, tiro, danno); il client RAM e il riferimento Python vanno
-  riscritti a ogni container (`docs/claude/emulator.md`).
-- Confermato dall'utente (21/11): nella ricerca DexNav B resta il passo lento
-  anche a cattura spenta; il Mart di Cherrygrove vende le Ball solo dopo il
-  rifornimento della storia; Tutor Move Master in House3 di Olivine. Nessuna
-  domanda aperta fuori dagli alfa: punto di release 2.0.6.PLUS.12.
+### 5.13 Fase 13, com'è stata fatta (07/12)
 
-### 5.12 Fase 12, com'è stata fatta (06/12)
+- Bit `BoxPokemon.isAlpha` (ex `unused_13`, in chiaro: checksum invariato,
+  niente `SAVE_VERSION` nuovo) letto con `MON_DATA_IS_ALPHA`; a 0 nei 128
+  Pokémon del `.sav` dell'utente. `MakeMonAlpha` da `CreateMonFromOWE`:
+  abilità nascosta e mossa P14. P13 con la coda dei totem; P11 in
+  `IsAlphaCatchable`; Ball respinta in lotta e nel lancio (P15); rango di
+  Arceus +4. Dettagli: `.claude/rules/alpha.md`.
+- **P14, scelta mia**: con uno slot libero la mossa va lì invece di
+  sostituire l'ultima. Da cambiare se l'utente preferisce.
+- Verificato in mGBA sul `.sav` dell'utente (Percorso 43): tabella di P11 da
+  0 a 16 medaglie e Campione; sopra il tetto Ball respinta e non consumata
+  (lancio e borsa), stadi +1, fuga e vittoria; sotto il tetto due Skarmory
+  catturati (lancio e lotta), ancora alfa con abilità e mossa dopo PC,
+  salvataggio e ricarica. **Non provato in gioco**: il rango +4 di Arceus.
+  PR #108. Diario: `docs/claude/overworld-catch-history.md`.
 
-- **Roster**: `tools/alpha_roster.py` → `src/data/pokemon/owe_alpha_roster.h`
-  (107 mappe con alfa, 16 vuote); fallisce su mappa o specie sconosciuta
-  (provato con `PIDGEYY` e `ROUTE999`).
-- **Oggetto**: bit `alpha` al posto di `padding` (`global.fieldmap.h`),
-  `IsOWEAlpha()`. **Tiro** `TryMakeOWEAlpha` dopo `SetSpeciesInfoForOWE`:
-  P9 (1 su 20, uno per volta e uno per visita, P24), P22 (orario della
-  tabella, fuori tabella sempre), P10 (+10), P12 (caccia, vista e raggio 7,
-  non sparisce). Debug: `Flags & Vars → Toggle Force Alpha` (EWRAM).
-- **Sprite 1,5×**: matrice OAM propria in doppia dimensione, sottosprite
-  spenti, alzato di un quarto, specchio a est nella matrice; applicato in
-  `OverworldBasic` prima di `BuildOamBuffer`. **Regge**: niente aura né
-  icona. Trucchi e trappole: `.claude/rules/alpha.md`.
-- **Bug trovato in emulatore**: `UpdateOWESwimSprites` rimetteva
-  `affineMode` a OFF a ogni frame per ogni OWE a terra; l'alfa prendeva una
-  matrice nuova a ogni frame e in pochi secondi le 32 erano finite. Ora
-  annulla solo l'ERASE del nuoto.
-- **Verificato in mGBA** (ROM di prova con teletrasporto e congelamento in
-  RAM, poi tolti; diario in `docs/claude/overworld-catch-history.md`):
-  - Percorso 29 di giorno: alfa Pidgey, Hoppip, Rattata (Lv 12-13 su
-    tabella 2-3), grandi accanto agli OWE normali, nell'erba alta; mi sente
-    correre, mi insegue e parte la lotta (Hoppip Lv 12). Dopo la fuga, con
-    Force Alpha acceso, una decina di spawn e **nessun alfa**; stesso esito
-    dopo un teletrasporto sulla stessa mappa; uscito (New Bark) e rientrato,
-    un alfa nuovo.
-  - Di notte (`faketime` 23:00) sul Percorso 29: **6 alfa su 6 Rattata**
-    (Pidgey e Hoppip sono solo di giorno; per caso sarebbe 0,14%).
-  - Monte Argento 3F: **Tyranitar Lv 75** (fuori tabella) e Crobat; Via
-    della Vittoria B2F: **Rhyperior Lv 53** accanto a un Rhydon; Torre Latta
-    9F: **Gengar Lv 54** accanto a un Misdreavus. Via Gelata B4F: 6 spawn
-    con Force Alpha, nessun alfa.
-  - Tile sprite libere con l'alfa fuori tabella in scena: Monte Argento 3F
-    666, Via della Vittoria B2F 661, Torre Latta 9F 586 (su 1024). Matrici:
-    `0b111` (0-1 riflessi, 2 l'alfa) per tutta la sessione.
-  - Specchio: l'alfa girato a sud, nord, ovest, est mostra la faccia giusta.
-  - **Salvataggio vecchio**: salvato con la ROM di `master` sul Percorso 29
-    con 2 OWE, caricato con quella nuova: `alpha` 0, sprite normali, 2
-    matrici. Salvato con un alfa in scena e ricaricato: ancora alfa, grande,
-    `noDespawn`.
-- ROM 95,26% (+0,13 punti dalla fase 11).
-- **Ritocchi chiesti dall'utente dopo la PR (06/12)**:
-  - vista, udito e raggio della caccia per medaglie (P12): tre comportamenti
-    `sOWEAlphaBehaviors`, scelti da `GetOWEAlphaBehavior()` contando i 16
-    flag `FLAG_BADGE*_GET`. Verificato con una ROM strumentata sul Percorso
-    29: un alfa vero, distanza letta da `OWE_GetViewDistance` e
-    `OWE_GetViewActiveDistance` con 0, 3, 4, 6, 7, 8, 16 medaglie →
-    2, 2, 4, 4, 7, 7, 7 (tutte e due);
-  - alfa in acqua (P25): pagina del roster con la scheda **Acqua**
-    (`extract_maps.py` legge surf e tre canne: 90 mappe con un surf vero, 83
-    possibili, 7 del Safari escluse; 16 mappe hanno la tabella surf tutta
-    `NONE` e non contano). In attesa delle scelte dell'utente: il codice
-    arriva con l'esportazione (fase 12b, sotto).
-
-**Fase 12b: alfa in acqua, com'è stata fatta (06/12)**
-- Scelte dell'utente esportate (`roster.json`, chiave `water`: 83 mappe,
-  tutte con un alfa; terra invariata). `tools/alpha_roster.py` genera
-  `sOWEAlphaRoster` e `sOWEAlphaRosterWater`.
-- `TryMakeOWEAlpha`: terra o acqua dal Surf del giocatore e dal tile;
-  roster per tipo; orario (P22) dalle tabelle del surf **e della pesca**
-  (`GetTimeOfDayForEncounters` con `WILD_AREA_WATER` e `WILD_AREA_FISHING`);
-  "uno per volta" e "uno per visita" separati (`IsAnyOWEAlpha(water)` dal
-  tile dell'alfa, possibile perché gli OWE non passano fra terra e acqua,
-  `WE_OWE_RESTRICT_METATILE`; `sOWEAlphaVisitMap[2]`).
-- Sprite: in acqua cresce lo **sprite da nuoto** (`GetOWESwimSprite`,
-  `ScaleAlphaSprite` comune ai due casi); la sua matrice si libera in
-  `DestroyOWESwimSprite`, e `SpriteCB_OWESwim` libera quella dell'oggetto
-  prima di metterlo in ERASE. Magikarp (senza sprite da nuoto) cresce con
-  lo sprite normale.
-- **Bug trovato in emulatore**: `ShouldSpawnWaterOWE()` è una maschera di
-  flag (Surf = 8), non 0/1: usata come indice usciva da
-  `sOWEAlphaVisitMap[2]` e il confronto del tipo falliva, così sul Percorso
-  40 nascevano due alfa d'acqua. Ora `? TRUE : FALSE`.
-- **Verificato in mGBA** (ROM di prova, poi tolta; Force Alpha):
-  - Percorso 40: un solo alfa d'acqua (Tentacruel Lv 34, Kingler Lv 33),
-    sprite da nuoto in doppia dimensione con matrice 2, visibilmente più
-    grande dei Tentacool normali; `gOamMatrixAllocBitmap` `0b111` stabile
-    per 20 s.
-  - Cherrygrove, orari della pesca: di notte 6 alfa su 6 Kingler o Staryu
-    (Staryu solo di notte), a mezzogiorno (`faketime`) 6 su 6 Kingler o
-    Corsola (Corsola solo di giorno).
-  - Lago d'Ira: Gyarados (sprite da nuoto) e Magikarp (sprite normale,
-    ingrandito, `affine3`).
-  - Percorso 32: alfa d'acqua (Tentacruel) e poi, sceso a riva, alfa di
-    terra (Ekans) **insieme**, matrici 2 e 3, flag di visita tutti e due
-    alzati; dopo 30 s bitmap `0b1111`; teletrasporto a New Bark: bitmap
-    `0b11` e flag a 0.
-- ROM 95,26% (la tabella d'acqua è piccola).
-- **Alfa shiny** (utente, 06/12): tolta l'esclusione in `TryMakeOWEAlpha`.
-  Con Force Shiny e Force Alpha: Rattata e Hoppip alfa shiny sul Percorso 29
-  (verdi e grandi), in lotta Hoppip shiny Lv 13 con la stella; Kingler alfa
-  shiny che nuota sul Percorso 40 (sprite da nuoto shiny, matrice 2).
-- Da sapere: con un alfa di terra rimasto a riva, in acqua c'è un posto in
-  meno (il tetto 2 conta tutti gli OWE generati e l'alfa non sparisce), come
-  già per gli shiny. Il mio controllo dei tile (`metatile_attributes.bin`)
-  non trova acqua da Surf in Percorso 1, Percorso 9, Grotta Celeste B1F e
-  stanza di Moltres del Monte Argento, che hanno una tabella surf: lì
-  l'alfa d'acqua non nascerebbe; non verificato in gioco.
-
-**Handoff per la fase 13 (Opus 5.5)**
-- **L'alfa in lotta oggi è un selvatico qualunque**: `CreateMonFromOWE`
-  (`wild_encounter_ow.c`) non sa nulla del bit. La fase 13 legge
-  `IsOWEAlpha(owe)` lì (unico punto per lotta e lancio) per il bit nel
-  Pokémon, l'abilità nascosta e la mossa P14; l'aumento P13 va messo prima
-  della lotta in `StartWildBattleWithOWE`.
-- **Lancio su un alfa**: oggi si cattura come gli altri. Il blocco P15 va
-  in `ResolveImpact` (`overworld_catch.c`); se la Ball rimbalza l'oggetto
-  resta (ha già `noDespawn`).
-- **Fine dell'incontro**: `DespawnOWEOnBattleStart` fa `ClearObjectEvent`
-  (bit tolto); la cattura col lancio passa da `RemoveCaughtOWE`. Il P24 è
-  già garantito dal flag della visita, alzato allo spawn: niente da fare lì.
-- Una **ricerca DexNav** toglie anche l'alfa (`InitDexNavSearch` despawna
-  tutti gli OWE) e per P24 non ne torna un altro finché non si cambia
-  mappa: da dire all'utente o da escludere se lo considera un buco.
-- Con ARCEUS FORMULAS il rango dell'alfa è +4 (§3): la cattura col lancio
-  legge il livello dall'oggetto, già +10.
-- Visti in lotta: Crobat Lv 72-74 e Tyranitar Lv 75 al Monte Argento, con un
-  Typhlosion Lv 100 si fugge; senza P13 non sono ancora "troppo forti".
-- **P11 con il level scaling acceso** (letto in `GetWildScaledLevel`,
-  `level_scaling.c:281`, da discutere con l'utente prima di scrivere il
-  blocco): il selvatico esce a min(riferimento della squadra, tetto) − 2 −
-  (0..2), mai sotto la tabella né oltre tabella + 15; l'alfa ha +10, quindi
-  circa tetto + 6..8 quando la squadra è al tetto: **sopra il tetto quasi
-  sempre**, catturabile solo con la squadra ~7 livelli sotto il tetto o
-  dove il margine tabella + 15 tiene basso il livello. A scaling spento,
-  con 0 medaglie (tetto 11) il Percorso 29 (tabella 2-3) dà alfa 12-13:
-  anche lì non catturabili prima della prima medaglia.
-  **Deciso con l'utente (06/12): nuova P11**, tetto + K per medaglie e
-  tutti catturabili da Campione di Johto (la tabella delle decisioni). Esempi
-  calcolati: Percorso 29 a 0 medaglie (alfa 12-13, limite 11) respinge la
-  Ball; con 3 medaglie (limite 25) si cattura; Monte Argento con 8 medaglie
-  (limite 56 + 12 = 68, alfa visti Lv 72-75) respinge, da Campione no.
-  Un'idea di "livello allenatore" con skill (Pokémon ROWE) è stata messa da
-  parte: le medaglie fanno già da progressione; eventualmente un piano a sé.
+**Handoff per la fase 14 (Sonnet 5.5)**
+- `GetMonData`/`GetBoxMonData(…, MON_DATA_IS_ALPHA)` per il segno del
+  riassunto; il bit sta nell'intestazione.
+- Contatore della missione (D13): lancio in `GiveCaughtMon`
+  (`overworld_catch.c`), lotta in `FinalizeCapture`/`RecordSideQuestCatch`
+  (`battle_script_commands.c`), guardando il bit del catturato.
+- Da chiedere all'utente (aperto dalla fase 12): una ricerca DexNav toglie
+  anche l'alfa e per P24 non ne torna un altro finché non si cambia mappa.
+- Ricette di prova (trucchi in `OverworldCatch_Update`: medaglie
+  `FLAG_BADGE01_GET..+15`, `gOWEDebugForceAlpha`, `sOWEAlphaVisitMap` a zero):
+  diario. Squadra nel SaveBlock1 a **0x23C** (contatore a 0x238).
+- Messaggio unico per più statistiche (domanda dell'utente, 07/12): fuori dal
+  piano, issue #109.
 
 ## 6. Scartato, e perché
 

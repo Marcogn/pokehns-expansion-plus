@@ -3,11 +3,13 @@
 #include "wild_encounter_ow.h"
 #include "overworld_catch.h"
 #include "option_menu.h"
+#include "battle.h"
 #include "battle_setup.h"
 #include "battle_main.h"
 #include "battle_pike.h"
 #include "battle_pyramid.h"
 #include "bug_contest.h"
+#include "caps.h"
 #include "event_data.h"
 #include "event_object_movement.h"
 #include "fieldmap.h"
@@ -15,6 +17,7 @@
 #include "field_player_avatar.h"
 #include "follower_npc.h"
 #include "metatile_behavior.h"
+#include "move_relearner.h"
 #include "overworld.h"
 #include "random.h"
 #include "roamer.h"
@@ -341,7 +344,9 @@ static const struct BehaviorOWE sOWEAlphaBehaviors[] =
 
 #undef OWE_ALPHA_BEHAVIOR
 
-static const struct BehaviorOWE *GetOWEAlphaBehavior(void)
+// All 16 badges, Kanto's too (NUM_BADGES): the alphas' sight (P12) and
+// catch margin (P11) grow with them.
+static u32 CountAlphaBadges(void)
 {
     u32 i, badges = 0;
 
@@ -350,6 +355,13 @@ static const struct BehaviorOWE *GetOWEAlphaBehavior(void)
         if (FlagGet(i))
             badges++;
     }
+    return badges;
+}
+
+static const struct BehaviorOWE *GetOWEAlphaBehavior(void)
+{
+    u32 badges = CountAlphaBadges();
+
     if (badges <= 3)
         return &sOWEAlphaBehaviors[0];
     if (badges <= 6)
@@ -750,6 +762,60 @@ void CreateMonFromOWE(struct Pokemon *mon, const struct ObjectEvent *owe)
     TryApplyPokeblockBonus(mon, speciesId);
     GiveMonInitialMoveset(mon);
     SetMonData(mon, MON_DATA_IS_SHINY, &shiny);
+    if (IsOWEAlpha(owe))
+        MakeMonAlpha(mon);
+}
+
+// An alpha, in battle or caught (overworld catch plan, phase 13, D9): the
+// bit for good, its Hidden Ability if the species has one, and one move it
+// would not have by level (P14): an egg move, else a tutor move, else none,
+// from the relearner's own lists so the two always agree. It goes in a free
+// slot if there is one (nothing lost), else in place of the last move.
+void MakeMonAlpha(struct Pokemon *mon)
+{
+    u16 moves[MAX_RELEARNER_MOVES];
+    u32 species = GetMonData(mon, MON_DATA_SPECIES);
+    u32 value = TRUE;
+    u32 count, slot;
+
+    SetMonData(mon, MON_DATA_IS_ALPHA, &value);
+
+    if (GetSpeciesAbility(species, NUM_NORMAL_ABILITY_SLOTS) != ABILITY_NONE)
+    {
+        value = NUM_NORMAL_ABILITY_SLOTS;
+        SetMonData(mon, MON_DATA_ABILITY_NUM, &value);
+    }
+
+    count = GetBoxMonEggMoves(&mon->box, moves);
+    if (count == 0)
+        count = GetBoxMonTutorMoves(&mon->box, moves);
+    if (count == 0)
+        return;
+    for (slot = 0; slot < MAX_MON_MOVES - 1; slot++)
+    {
+        if (GetMonData(mon, MON_DATA_MOVE1 + slot) == MOVE_NONE)
+            break;
+    }
+    SetMonMoveSlot(mon, moves[Random() % count], slot);
+}
+
+// P11: a level the player may catch an alpha at. The level scaling cap (the
+// badges' one even with LEVEL CAP off, caps.c) plus a margin that grows with
+// the badges; from Johto's Champion on, every alpha.
+bool32 IsAlphaCatchable(u32 level)
+{
+    u32 badges, margin;
+
+    if (FlagGet(FLAG_IS_CHAMPION))
+        return TRUE;
+    badges = CountAlphaBadges();
+    if (badges <= 3)
+        margin = 0;
+    else if (badges <= 6)
+        margin = 8;
+    else
+        margin = 12;
+    return level <= GetLevelScalingCap() + margin;
 }
 
 // Roamers and mass outbreaks keep their Pokémon outside the object (the
@@ -838,6 +904,21 @@ void StartWildBattleWithOWE(struct ScriptContext *ctx)
 
     ZeroEnemyPartyMons();
     CreateMonFromOWE(&gEnemyParty[0], owe);
+
+    // P13: an alpha starts the battle with +1 to its five stats, the way a
+    // totem does (settotemboost; the queue is read on the first turn).
+    if (IsOWEAlpha(owe))
+    {
+        struct QueuedStatBoost *boost = &gQueuedStatBoosts[B_POSITION_OPPONENT_LEFT];
+
+        memset(boost, 0, sizeof(*boost));
+        for (u32 stat = STAT_ATK; stat <= STAT_SPDEF; stat++)
+        {
+            boost->stats |= 1 << (stat - 1);
+            boost->statChanges[stat - 1] = 1;
+        }
+        boost->stats |= 0x80;  // "...'s aura flared to life!" (BS_GetTotemBoost)
+    }
 
     if (StartWildBattleWithOWE_CheckBattleFrontier(headerId))
         return;
