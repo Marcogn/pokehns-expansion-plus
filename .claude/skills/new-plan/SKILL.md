@@ -51,7 +51,9 @@ Follow `docs/plans/quest-log.md`, the most complete example:
 Table: `| # | Fase | Modello | Cancello per passare oltre |`.
 
 - **One phase = one session.** It must end with a build that works and a
-  gate that can be checked; never a phase that leaves `master` broken.
+  gate that can be checked; never a phase that leaves the plan branch
+  broken (phases merge into `plan/<name>`, the plan reaches `master` in one
+  closing PR: CLAUDE.md §10).
 - **Gate** = an observable test: "build verde; un `.sav` vecchio carica e il
   campo nuovo legge zero (emulatore)", "screenshot in tutti e due i temi",
   "ogni voce aperta e chiusa in emulatore". Not "works".
@@ -80,6 +82,14 @@ they changed.
 - Link the plan from the related rule or from CLAUDE.md §7 only if it adds
   a new area (`.claude/rules/<area>.md` with `paths:`).
 - Add a row to the "Aperti" table of `docs/plans/README.md`.
-- Commit `Plan: <feature>` on the session branch, push, draft PR.
+- Commit `Plan: <feature>` on the session branch, push, draft PR into
+  `master` (a plan without code cannot break it).
+- If the plan has code phases, create its integration branch
+  `plan/<plan file name>` from `master` **after** that PR is merged (so the
+  branch starts with the plan in it): `git push origin
+  origin/master:refs/heads/plan/<name>` (CLAUDE.md §10; the `git/refs` API
+  is refused by the session proxy). If the user has not merged yet,
+  leave it to the first `/next-phase`, which creates it when missing. Write
+  `Branch: plan/<name>` in the plan's status line.
 - Tell the user: phases with model and gate, which ones will need their
   `.srm`, and the command to start: `/next-phase <feature>`.

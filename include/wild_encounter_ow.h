@@ -121,6 +121,10 @@ struct FieldEffectInfoOWE
 extern const struct FieldEffectInfoOWE gOverworldWildEncounterFieldEffectInfo[];
 
 void UpdateOverworldWildEncounter(void);
+// Alphas (overworld catch plan, phase 12).
+extern bool8 gOWEDebugForceAlpha;
+bool32 IsOWEAlpha(const struct ObjectEvent *owe);
+void UpdateAlphaOWESprites(void);
 bool32 IsOverworldWildEncounter(struct ObjectEvent *owe, enum TypeOWE oweType);
 void SetInstantOWESpawnTimer(void);
 void SetMinimumOWESpawnTimer(void);

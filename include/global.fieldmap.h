@@ -286,7 +286,8 @@ struct ObjectEvent
              u32 hideReflection:1;
              u32 shiny:1; // OW mon shininess
              u32 jumpDone:1;
-             u32 padding:2;
+             u32 alpha:1; // Hasep: OW wild encounter is an alpha (overworld catch plan, phase 12). Was padding: ClearObjectEvent zeroes it, so objects from older saves read 0.
+             u32 padding:1;
     /*0x04*/ u16 graphicsId; // 12 bits for species; high 4 bits for form
     /*0x06*/ u8 movementType;
     /*0x07*/ u8 trainerType;

@@ -126,7 +126,7 @@ cui una feature è spenta senza che nessun flag lo dica.
 | `dexnav`, `relearner`, `candy_jar`, `pc_box`, `bag`, `music`, `megas` | una per feature |
 | `party_menu`, `pokedex`, `strip_menu`, `quest_book` | menu e schermate |
 | `field` | script MN `_hns`, negozi, nickname, descrizione oggetto, Testata |
-| `trainer_catch`, `reds_path`, `level_scaling`, `overworld_encounters`, `overworld_catch` | TcloneR; Red's Path; level scaling; OWE; andature, percezione e lancio della Ball nell'overworld |
+| `trainer_catch`, `reds_path`, `level_scaling`, `overworld_encounters`, `overworld_catch`, `alpha` | TcloneR; Red's Path; level scaling; OWE; andature, percezione e lancio della Ball nell'overworld; Pokémon alfa |
 | `arceus` | ARCEUS FORMULAS: statistiche, cattura, danno e cure di Leggende Arceus |
 | `hasep_symbols` | tabella `HASEPSYM` per il fork di PokeDaisy |
 
@@ -151,4 +151,27 @@ sole: 99,46%, `megas.md`).
 - Commenti e commit **in inglese**, conversazione con l'utente in italiano.
 - Commenti sul **perché**; di un valore derivato di' da dove (palette:
   `// was RGB(...)`). Commit: cosa è rotto, perché, come si è verificato.
-- Branch di sviluppo: quello assegnato dalla sessione, non pushare altrove.
+- Branch di sviluppo: quello assegnato dalla sessione, non pushare altrove
+  (unica eccezione: creare il branch di un piano, §10).
+
+## 10. Branch dei piani (dal 06/12, decisione dell'utente)
+
+Il codice di un piano **non entra in `master` fase per fase**: `master` non
+deve rompersi nemmeno per un giorno.
+
+- Ogni piano con codice ha un **branch di integrazione** `plan/<nome del
+  file del piano>` (es. `plan/overworld-catch`), staccato da `master` e
+  scritto nella riga di stato del piano. Lo crea `/new-plan` (o la prima
+  `/next-phase` che non lo trova) con `git push origin origin/master:refs/heads/plan/<nome>` (l'API
+  `git/refs` è bloccata dal proxy): è l'unico push
+  fuori dal branch della sessione che queste note autorizzano.
+- Ogni fase: branch della sessione **staccato da `plan/<nome>`**, PR con
+  **base `plan/<nome>`**. Se `master` è andato avanti, prima `git merge
+  origin/master` nel branch della sessione (i conflitti si risolvono lì).
+- Il piano (`docs/plans/<nome>.md`) e la sua riga dell'indice si aggiornano
+  sul branch del piano; su `master` arrivano col merge finale.
+- **Chiusura**: PR `plan/<nome>` → `master`, con CI verde, `/pr-review`
+  sull'intero diff e la ROM del branch provata in emulatore. Merge **con
+  merge commit** (non squash: i commit `phase N` restano cercabili).
+- Su `master` direttamente solo: piani e documenti senza codice, fix urgenti,
+  `/upstream-sync`. Le release partono solo da `master`.
