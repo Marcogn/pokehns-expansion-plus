@@ -64,6 +64,11 @@ feature; [`README.md`](README.md) is the short tour for players.
   no longer shows while choosing a move to forget, where Start did nothing,
   and it is readable the first time the summary opens with the dark theme
   (it used to borrow the colours of the previous screen).
+- **FAST WEATHER** (Options, BATTLE tab, from Soulgold, issue #109): with
+  ON, weather that goes on no longer shows its message and animation every
+  turn ("The sunlight is strong."). The message when the weather starts and
+  ends, sandstorm and hail damage and the weather abilities stay. OFF by
+  default, and older saves read OFF.
 
 ### Changed
 - **One battle message for several stats** (from Soulgold, issue #109): when

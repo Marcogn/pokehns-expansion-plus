@@ -63,7 +63,7 @@ dell'utente si copia come `pokehns.sav` accanto alla ROM, mai nel git.
 Layout, polarità, migrazioni: `.claude/rules/save.md`.
 
 - `ChallengeSettings` (32 byte) e `soundAndFieldOptions` sono **pieni**. Una
-  nuova opzione va nei **7 bit liberi di `ExtraOptions`** (SB3 +96, già
+  nuova opzione va nei **6 bit liberi di `ExtraOptions`** (SB3 +96, già
   azzerati dal passo 15: niente passo nuovo); poi un flag o un campo in coda.
 - **Polarità**: un salvataggio vecchio legge zero, quindi zero = comportamento
   di prima; l'etichetta del valore zero viene prima nella lista.

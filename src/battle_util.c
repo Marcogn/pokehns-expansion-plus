@@ -267,7 +267,9 @@ bool32 EndOrContinueWeather(void)
     {
         gBattleCommunication[MULTISTRING_CHOOSER] = sBattleWeatherInfo[currBattleWeather].continuesMessage;
         gBattleScripting.animArg1 = sBattleWeatherInfo[currBattleWeather].animation;
-        BattleScriptExecute(BattleScript_WeatherContinues);
+        // FAST WEATHER (from Soulgold) skips only this per-turn reminder: the
+        // start and end messages and sandstorm/hail damage are elsewhere.
+        BattleScriptExecute(IsFastWeatherEnabled() ? BattleScript_FastWeatherContinues : BattleScript_WeatherContinues);
         return TRUE;
     }
 
