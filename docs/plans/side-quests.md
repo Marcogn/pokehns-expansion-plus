@@ -27,6 +27,7 @@ Prima di toccare il codice leggere `.claude/rules/quest_book.md`, la ricetta
 | K | ~~Rivincite al telefono~~ → **The strongest of all** (Ace Trainers, §5.8, §5.10) | Ace Trainer Cody a Cherrygrove e la collega Cara a Vermilion, che ti chiamano | battere tutti gli allenatori di un percorso (38) | un oggetto competitivo per percorso |
 | L | **Censimento DexNav** (14) | "uomo sul campo" di Elm, nuovo, all'aperto a Borgo Foglianova vicino al Percorso 29 | 18 percorsi di Johto (29-46) **senza ordine**: tutte le specie del DexNav del percorso catturate (D9) | Exp Candy per percorso, alla fine **Eviolite** |
 | M | **Il custode del Safari** (15) | Zona Safari, Fucsiapoli | una specie per area: Beldum, Castform, Bagon, Absol (fase 7) | **Tappo d'Oro** (29/11; l'Assault Vest passa ai premi di K) |
+| N | **Alpha Hunter** (piano `overworld-catch`, fase 14) | campeggiatore, Violapoli | alfa catturati: 1/5/10/30 (anche prima di parlargli) | 10 Ultra Ball, Tappo d'Oro, 2 Pepite Grandi, **Master Ball** |
 
 Premi intermedi (step) e Tappi Bottiglia: tabella in §2, D9.
 

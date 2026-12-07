@@ -76,8 +76,7 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 
 ### I, Egg Survey e M, Safari Challenge (fase 7)
 
-- **I**: uova **contate da noi** (`SideQuests_OnEggHatched`), niente base da
-  `GAME_STAT_HATCHED_EGGS`. `sEggSurveyPrizes` allineata a `quests.h`.
+- **I**: uova contate da noi (`SideQuests_OnEggHatched`); `sEggSurveyPrizes` = `quests.h`.
 - **M**: l'area è la **mappa** del giocatore (`sSafariTargets`; Absol della
   boscaglia non conta).
 
@@ -108,6 +107,12 @@ Missioni secondarie: `docs/plans/side-quests.md`.
   prima del passo della chiamata. Caps in `VAR_0x8008`, premio segnato prima.
 - Vermilion nei testi solo con `FLAG_VISITED_VERMILION_CITY` (chiamata,
   Pokégear via `STR_VAR_3`, passo `REWARD_KANTO`).
+
+### N, Alpha Hunter (piano `overworld-catch`, fase 14)
+
+- Campeggiatore a Violapoli (13,48). `VAR_SQ_ALPHA_HUNT` (0x40B4, ex SS
+  Tidal): conta **ogni** alfa catturato (`SideQuestCatch.alpha`, lotta e
+  lancio), anche prima di incontrarlo; `sAlphaHuntPrizes` = `quests.h` a mano.
 
 ### Punti esclamativi (fase 11, `src/side_quest_marks.c`)
 
@@ -148,9 +153,8 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 
 ## Immagini e grafica
 
-- Immagini in due slot; **la stessa immagine non si ricrea**
-  (`DestroySpriteAndFreeResources` libera foglio e palette condivisi);
-  `ShowPicture` distrugge prima il vecchio (se no magenta).
+- Immagini in due slot; **la stessa non si ricrea** (`DestroySpriteAndFreeResources`
+  libera foglio e palette condivisi); `ShowPicture` distrugge prima il vecchio.
 - Palette (indici contati sul `.png`): 1 e 6 = riquadro dell'immagine (**solo
   lì**), 2 carta, 3 righe, 4/5 cornice, 7/8 margine, 9-12 pannello blu;
   `menu_dark.pal` ridefinisce 1-12. Senza immagine 1 e 6 vanno al colore 10.

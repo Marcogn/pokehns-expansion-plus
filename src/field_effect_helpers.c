@@ -243,8 +243,20 @@ static void UpdateObjectReflectionSprite(struct Sprite *reflectionSprite)
     reflectionSprite->x = mainSprite->x;
     // sReflectionVerticalOffset is only set for high bridges
     reflectionSprite->y = mainSprite->y + GetReflectionVerticalOffset(objectEvent) + reflectionSprite->sReflectionVerticalOffset;
-    reflectionSprite->centerToCornerVecX = mainSprite->centerToCornerVecX;
-    reflectionSprite->centerToCornerVecY = mainSprite->centerToCornerVecY;
+    if (mainSprite->oam.affineMode == ST_OAM_AFFINE_DOUBLE)
+    {
+        // An alpha follower is drawn at 1.5x in DOUBLE mode, with doubled
+        // and raised corner vectors; the reflection stays NORMAL at the
+        // regular size, so those vectors put it 16 px up and to the left.
+        const struct ObjectEventGraphicsInfo *graphicsInfo = GetObjectEventGraphicsInfo(objectEvent->graphicsId);
+        reflectionSprite->centerToCornerVecX = -(graphicsInfo->width >> 1);
+        reflectionSprite->centerToCornerVecY = -(graphicsInfo->height >> 1);
+    }
+    else
+    {
+        reflectionSprite->centerToCornerVecX = mainSprite->centerToCornerVecX;
+        reflectionSprite->centerToCornerVecY = mainSprite->centerToCornerVecY;
+    }
     reflectionSprite->x2 = mainSprite->x2;
     reflectionSprite->y2 = -mainSprite->y2;
     reflectionSprite->coordOffsetEnabled = mainSprite->coordOffsetEnabled;
@@ -391,7 +403,14 @@ void UpdateShadowFieldEffect(struct Sprite *sprite)
         sprite->x = linkedSprite->x;
         #if OW_LARGE_OW_SUPPORT
         // Read 'live' size from linked sprite
-        sprite->y = linkedSprite->y - linkedSprite->centerToCornerVecY - sprite->sYOffset;
+        s32 centerToCornerVecY = linkedSprite->centerToCornerVecY;
+        // An alpha (wild or the follower) drawn 1.5x in a double-size box
+        // (UpdateAlphaOWESprites) has its offset raised but its feet where
+        // the unscaled sprite has them: without this the shadow sat 24 px
+        // below a 32x32 one. Only alphas put an object sprite in DOUBLE mode.
+        if (linkedSprite->oam.affineMode == ST_OAM_AFFINE_DOUBLE)
+            centerToCornerVecY = -(GetObjectEventGraphicsInfo(objectEvent->graphicsId)->height >> 1);
+        sprite->y = linkedSprite->y - centerToCornerVecY - sprite->sYOffset;
         #else
         sprite->y = linkedSprite->y + sprite->sYOffset;
         #endif

@@ -259,4 +259,24 @@
 #define ACE_CAPS_GOLD   2 // the last prize: a Gold Bottle Cap (and a Bottle Cap if it is also a fifth)
 #define ACE_CAPS_BOTH   3
 
+// ---- N: Alpha Hunter (Violet City; plan overworld-catch, phase 14) ----
+//
+// VAR_SQ_ALPHA_HUNT, from bit 0:
+//   0-5 alphas caught (capped at ALPHA_HUNT_COUNT_MAX), counted from any
+//       catch, before meeting the camper too (alphas are there from Route 29)
+//   6-8 prizes handed over (0-4): the N-th is due at sAlphaHuntPrizes[N]
+//   9   the camper has told the player about alphas: the quest is open
+#define ALPHA_HUNT_STEP_COUNT 4  // 1, 5, 10, 30 alphas (plan D13, P17)
+#define ALPHA_HUNT_GOAL       30 // alphas for the last prize
+#define ALPHA_HUNT_COUNT_MAX  63
+
+// AlphaHunt_GetScriptState (VAR_RESULT); for a prize VAR_0x8004 = step,
+// VAR_0x8005 = item, VAR_0x8006 = count. VAR_0x8007 = OVERWORLD CATCH on.
+// STR_VAR_1 = alphas caught, STR_VAR_2 = alphas for the next prize.
+#define ALPHA_HUNT_STATE_NEW    0 // never talked to the camper
+#define ALPHA_HUNT_STATE_ACTIVE 1 // no prize due
+#define ALPHA_HUNT_STATE_REWARD 2 // a prize before the last is due
+#define ALPHA_HUNT_STATE_FINAL  3 // thirty alphas: the Master Ball
+#define ALPHA_HUNT_STATE_DONE   4
+
 #endif // GUARD_CONSTANTS_SIDE_QUESTS_H

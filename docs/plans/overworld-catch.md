@@ -1,6 +1,6 @@
 # Piano: cattura nell'overworld (stile Leggende Pokémon: Arceus)
 
-**Stato (07/12): fasi 1-11 fatte (su `master`), fasi 12, 12b e 13 fatte (sul branch del piano, 13 nella PR #108); prossima: fase 14 (Sonnet 5.5), poi la 15 con la `/pr-review` che sul branch del piano non è ancora stata fatta. Branch: `plan/overworld-catch`** (fasi 12-14 si uniscono lì, poi una PR finale verso `master`: CLAUDE.md §10). Il diario completo delle fasi fatte (misure, prove, revisioni) è in [`docs/claude/overworld-catch-history.md`](../claude/overworld-catch-history.md): qui restano decisioni, formule, fasi e l'handoff.
+**Stato (07/12): fasi 1-11 fatte (su `master`), fasi 12-14 fatte (sul branch del piano; 13 nella PR #108, 14 nella PR della fase); prossima: fase 15 (Opus 5.5), con la `/pr-review` che sul branch del piano non è ancora stata fatta. Branch: `plan/overworld-catch`** (fasi 12-14 si uniscono lì, poi una PR finale verso `master`: CLAUDE.md §10). Il diario completo delle fasi fatte (misure, prove, revisioni) è in [`docs/claude/overworld-catch-history.md`](../claude/overworld-catch-history.md): qui restano decisioni, formule, fasi e l'handoff.
 
 Si appoggia agli OWE già in gioco: leggere prima
 [`.claude/rules/overworld_encounters.md`](../../.claude/rules/overworld_encounters.md)
@@ -104,7 +104,7 @@ Default della seconda parte, cambiabili prima della fase. **P22 e P23 hanno lo s
 | P22 | Quale specie del roster | (confermati P22-P24 dall'utente, 06/12) a caso con **lo stesso peso**, fra quelle del roster **disponibili all'ora corrente** (D23-3); nessuna disponibile = niente alfa a quel tiro, senza ritirare. Una specie fuori tabella non ha orario: è sempre disponibile | 12 |
 | P23 | Livello di una specie fuori tabella | come le altre: livello tirato dalla tabella della mappa + 10 (P10) | 12 |
 | P24 | Dopo l'alfa | battuto, catturato o fuggito dalla lotta: **niente altro alfa su quella mappa finché non la lasci** ("al massimo uno" vale per la visita, non solo per l'istante) | 12 |
-| P17 | Premi della missione (D13) | 1 alfa: 10 Ultra Ball; 5: **da scegliere** (l'Ability Patch si compra già a Violet, `src/shop.c:1000`: non è un premio); 10: Shiny Charm (funziona, `src/pokemon.c:3249`, e nelle mappe di HnS non si ottiene altrove); 30: Master Ball. Si ritirano da un NPC, come lo scienziato di TcloneR (chi e dove: fase 14) | 14 |
+| P17 | Premi della missione (D13) | 1 alfa: 10 Ultra Ball; 5: Tappo d'Oro; 10: 2 Pepite Grandi; 30: Master Ball (utente, 07/12: il Portafortuna Shiny lo dà già la missione F). Li consegna un campeggiatore a Violapoli (fase 14, §5.14) | 14 |
 | P10 | Livello | quello tirato dalla tabella (già scalato) **+ 10**, senza il tetto `B_WILD_SCALING_MAX_ABOVE_TABLE` | 12 |
 | P11 | "Troppo forte" | (utente, 06/12; prima: livello sopra il tetto) un alfa si cattura se il suo livello è ≤ `GetLevelScalingCap()` + K, con K per medaglie (contate come per la vista, P12): **0-3 → 0, 4-6 → 8, 7-8 → 12; da Campione di Johto (`FLAG_IS_CHAMPION`) sempre**. Il tetto è quello delle medaglie anche con LEVEL CAP spento (`src/caps.c`). Idea: all'inizio si fugge (cattura respinta, lotta troppo dura), poi gli alfa diventano appetibili ma restano sfide; Kanto, dopo la Lega, è la regione dove raccoglierli. K ≥ 8 da metà gioco perché con LEVEL SCALING acceso l'alfa esce a circa tetto + 6..8 | 13 |
 | P12 | Comportamento | sempre aggressivo, non sparisce finché sei sulla mappa (come gli shiny). **Vista, udito e raggio della caccia insieme, per medaglie** (utente, 06/12: all'inizio si fugge facilmente): 0-3 medaglie 2 caselle, 4-6 4, 7 o più 7 (contate tutte e 16) | 12 |
@@ -181,7 +181,7 @@ Una fase per sessione (`/next-phase overworld-catch`).
 | 11 | ARCEUS FORMULAS: danno e bilanciamento (D21) | Opus 5.5 | fatto (§5.11) |
 | 12 | Alfa sulla mappa (D23, P9-P12, P22-P25), anche in acqua (12b) | Opus 5.5 | fatto (§5.12) |
 | 13 | Alfa in lotta e catturato (D7, P11, P13-P15) | Opus 5.5 | fatto (§5.13), PR #108 |
-| 14 | **Alfa visibile e missione**: segno nel riassunto (tutti e due i temi), follower più grande se la fase 12 l'ha reso possibile, **missione a livelli 1/5/10/30** sul modello di TcloneR (contatore, premi P17, NPC che li consegna, sottomissioni nel quest book, `/add-quest`) | **Sonnet 5.5** | screenshot del riassunto chiaro e scuro con indici contati sui `.4bpp`; follower guardato; con il contatore portato a 0, 1, 5, 10, 30 via debug: stato e "NEW" giusti nel libro, ogni premio ritirato una sola volta; le due var nuove a zero nel `.srm` dell'utente prima della modifica. **Serve il `.srm`** |
+| 14 | **Alfa visibile e missione**: segno nel riassunto (tutti e due i temi), follower più grande se la fase 12 l'ha reso possibile, **missione a livelli 1/5/10/30** sul modello di TcloneR (contatore, premi P17, NPC che li consegna, sottomissioni nel quest book, `/add-quest`) | **Sonnet 5.5** (fatta con Opus, scelta dell'utente): fatto (§5.14) | screenshot del riassunto chiaro e scuro con indici contati sui `.4bpp`; follower guardato; con il contatore portato a 0, 1, 5, 10, 30 via debug: stato e "NEW" giusti nel libro, ogni premio ritirato una sola volta; le due var nuove a zero nel `.srm` dell'utente prima della modifica. **Serve il `.srm`** |
 | 15 | **Revisione finale e chiusura** (CLAUDE.md §10): PR `plan/overworld-catch` → `master` con **`/pr-review` sull'intero diff** (fasi 12-14: le PR #107 e #108 non hanno avuto revisioni), CHANGELOG, regole, report SG (la fase 7 è un port), ROM del branch provata e consegnata | **Opus 5.5** | build e CI verdi, punti aperti chiusi o motivati, merge con merge commit. **Serve il `.srm`** |
 
 ### 5.1 Fase 1, com'è stata fatta (16/11)
@@ -280,6 +280,51 @@ Una fase per sessione (`/next-phase overworld-catch`).
   diario. Squadra nel SaveBlock1 a **0x23C** (contatore a 0x238).
 - Messaggio unico per più statistiche (domanda dell'utente, 07/12): fuori dal
   piano, issue #109.
+
+### 5.14 Fase 14, com'è stata fatta (07/12)
+
+- **Segno α nel riassunto** (`pokemon_summary_screen.c`): sprite 8x8 accanto
+  alla stella shiny, in alto a sinistra, palette del cuore dell'amicizia
+  (indici 4 rosso e 5 ombra contati sul `.4bpp`), visibile su tutte le pagine.
+  Tag 30008: il 30007 era già dell'icona dell'amicizia (disegnava il cuore).
+- **Follower alfa a 1,5x** (`UpdateAlphaFollowerSprite`, `wild_encounter_ow.c`)
+  se il primo Pokémon vivo è alfa e della specie del follower; tolto mentre
+  entra o esce dalla Ball (azioni singole **e** tenute: senza le singole la
+  matrice OAM perdeva, bitmap 0x07 → 0x1f). L'ombra di uno sprite DOUBLE si
+  posiziona dall'altezza vera (`UpdateShadowFieldEffect`), se no finiva sotto
+  il giocatore; vale anche per gli alfa selvatici, visto solo sul follower.
+- **Missione N "Alpha Hunter"** (P17): una sola var `VAR_SQ_ALPHA_HUNT`
+  (0x40B4, conto 6 bit, premi dati 3 bit, incontrato 1 bit) invece di due;
+  **conta ogni alfa catturato**, lotta e lancio, anche prima di parlare al
+  campeggiatore (13,48 di Violapoli). Premi a catena se si salta un livello.
+  A OVERWORLD CATCH spenta il campeggiatore lo dice (gli alfa non compaiono).
+- **DexNav**: la ricerca non toglie più l'alfa (`WILD_KEEP_ALPHA`, utente).
+- Verificato in mGBA sul `.sav` dell'utente: 0x40B4 a 0 nei due slot;
+  riassunto chiaro e scuro (pixel misurati = entry 4 e 5), niente α su un
+  non alfa; follower in tutte le direzioni, lancio e porta senza perdite di
+  matrici; contatore 0→1 con un lancio e con una lotta; libro bloccato,
+  Active, Reward (1, 5, 10), Done con NEW, premi ritirati una volta (passo 30
+  da 5 ha dato Pepite e Master Ball di seguito); segni rosso → blu → niente.
+  Poi, su richiesta dell'utente: in Surf il follower alfa sparisce e torna
+  grande a terra (matrici 0x07 → 0x0b in Surf con l'alfa selvatico → 0x0f
+  a terra, nessuna persa); un Golduck alfa d'acqua forzato nuota grande,
+  carica e porta in lotta, poi sparisce; ombra di un Onix alfa nella Grotta
+  dell'Unione ai suoi piedi. **Trovato e corretto**: il riflesso del follower
+  alfa copiava i vettori DOUBLE e compariva come una macchia 16 px in alto a
+  sinistra (`UpdateObjectReflectionSprite`). Il riflesso resta a misura
+  normale. Su richiesta dell'utente, anche il **Pokémon del Surf alfa** è a
+  1,5x (cavalcatura e overlay, centrati, non alzati): provato in mGBA nelle
+  quattro direzioni (est specchiato), matrici +2 in acqua e liberate allo
+  smonto, di nuovo grande dopo una lotta in Surf, Volo dall'acqua (Percorso 35 →
+  Fiordoropoli) senza errori, matrici a 0x03 all'arrivo. Il follower grande dietro
+  al giocatore che sale ne copre il corpo:
+  voluto (è la misura). **Non provato**: un primo piano a est.
+
+**Handoff per la fase 15 (Opus 5.5)**
+- `/pr-review` sull'intero diff `master...plan/overworld-catch` (fasi 12-14,
+  nessuna revisione finora), poi PR finale con merge commit. Serve il `.srm`.
+- Report SG non toccato dalle fasi 12-14 (non sono port): controllare che
+  `docs/SOULGOLD_PORT_REPORT.md` non le citi a torto.
 
 ## 6. Scartato, e perché
 

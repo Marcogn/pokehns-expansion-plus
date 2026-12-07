@@ -109,7 +109,7 @@
 #define VAR_TRIGGER_ELM_ROCKET_CALL                            0x40B3
 // --- Free in the HnS build. Verified: no C in src/ and no script that runs in
 // --- the HnS build reads or writes these addresses. Safe to claim.
-#define VAR_UNUSED_HNS_0x40B4                            0x40B4 // Emerald VAR_SS_TIDAL_STATE - reads gated on FLAG_SYS_CRUISE_MODE / MAP_SS_TIDAL_CORRIDOR
+#define VAR_SQ_ALPHA_HUNT                                0x40B4 // Side quest N, Alpha Hunter (docs/plans/overworld-catch.md, phase 14). Emerald VAR_SS_TIDAL_STATE - reads gated on FLAG_SYS_CRUISE_MODE / MAP_SS_TIDAL_CORRIDOR
 #define VAR_TCLONER_STAGE                                0x40C2 // TcloneR: last scientist met, 0-5. Emerald VAR_PACIFIDLOG_TM_RECEIVED_DAY - PacifidlogTown_House2 only (Emerald-gated map)
 #define VAR_UNUSED_HNS_0x40C6                            0x40C6 // Emerald VAR_STEVENS_HOUSE_STATE - written in hall_of_fame.inc, reached only from EverGrandeCity_HallOfFame
 #define VAR_SQ_DEXNAV_CALL                               0x40C9 // Side quest L: species just caught that may have completed a route, until Al calls. Emerald VAR_SCOTT_PETALBURG_ENCOUNTER - PetalburgCity only (Emerald-gated map)

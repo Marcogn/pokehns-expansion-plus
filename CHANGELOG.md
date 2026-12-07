@@ -36,6 +36,18 @@ feature; [`README.md`](README.md) is the short tour for players.
   last move. With ARCEUS FORMULAS on, catching one on the map is harder, as
   in Legends: Arceus (its rank counts 4 higher). Old saves are not touched:
   none of your Pokémon becomes an alpha.
+- **A caught alpha shows it.** A red α in the top left corner of its picture
+  in the summary, on every page, in the light and the dark theme. With an
+  alpha in the lead, the Pokémon following you is drawn half again as large,
+  like a wild alpha; it goes back to its size when you change the lead.
+  Surfing on an alpha, the Pokémon you ride is drawn half again as large too.
+- **Alpha Hunter**, a new quest. A camper by the road to Route 32 in Violet
+  City studies alphas: every alpha you catch counts, also the ones caught
+  before meeting him. Rewards at 1, 5, 10 and 30 alphas: 10 Ultra Balls, a
+  Gold Bottle Cap, 2 Big Nuggets and a Master Ball. In the quest book from
+  the first talk.
+- A DexNav search no longer makes the map's alpha disappear (it would not
+  have come back until you left the map).
 - **Move relearner: change category inside the screen.** Left/right and L/R
   now cycle through Level up, Tutor, Egg and TM moves without going back to
   the summary screen; categories with nothing to teach, or not paid for yet,
@@ -61,6 +73,12 @@ feature; [`README.md`](README.md) is the short tour for players.
   them, and points to the Egg Move Master for egg moves.
 
 ### Fixed
+- **Shadow of an alpha**: on bare ground the shadow of an alpha drawn half
+  again as large sat a tile below it, under the player for an alpha
+  follower. It is now at its feet.
+- **Reflection of an alpha follower**: next to water its reflection showed up
+  as a stray blob up and to the left of it. It now sits under the follower
+  like any other.
 - **Move relearner with many TMs**: a Pokémon that can learn more than 60 of
   the TMs in your bag (Mew with all 100) made the TM page overflow its list
   and crash the game. The lists now hold up to 100 moves, and the build

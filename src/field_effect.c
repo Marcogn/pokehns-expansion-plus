@@ -3728,6 +3728,7 @@ static void FlyOutFieldEffect_JumpOnBird(struct Task *task)
         ObjectEventSetHeldMovement(objectEvent, MOVEMENT_ACTION_JUMP_IN_PLACE_LEFT);
         if (task->tAvatarFlags & PLAYER_AVATAR_FLAG_SURFING)
         {
+            FreeSpriteOamMatrix(&gSprites[objectEvent->fieldEffectSpriteId]); // an alpha mount's (surfable.c)
             DestroySprite(&gSprites[objectEvent->fieldEffectSpriteId]);
         }
         task->tState++;

@@ -57,7 +57,7 @@ Andature, udito e cono di vista (fase 2 di quel piano): `overworld_catch.md`. Al
   247-252, sotto il follower (253). Le mappe HnS arrivano a 64 oggetti.
 - **Misurare in frame, non con l'orologio** (`gMain.vblankCounter1`): ogni
   lettura GDB ferma il gioco ~0,7 s.
-- La ricerca DexNav despawna gli OWE (`InitDexNavSearch`). R non la avvia
+- La ricerca DexNav despawna gli OWE tranne l'alfa (`InitDexNavSearch`, `WILD_KEEP_ALPHA`). R non la avvia
   più (lancia la Ball, `overworld_catch.md`): R + START del debug non li tocca.
 
 ## Trappole
