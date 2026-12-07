@@ -18,6 +18,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | --- | --- | --- |
 | [`side-quests.md`](side-quests.md) | punti aperti di §5.11 (prove di K: borsa piena, Cara, Cody senza Pokégear) | 30/11 |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
+| [`battle-messages.md`](battle-messages.md) | tutto: messaggio unico per le statistiche (batch di SG, issue #109) e FAST WEATHER, 4 fasi | 07/12 |
 | [`test-suite.md`](test-suite.md) | tutto: far girare i test che servono a Hasep (`make check` oggi fallisce) | 23/11 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
