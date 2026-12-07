@@ -5,6 +5,10 @@ paths:
   - "asm/macros/battle_script.inc"
   - "src/battle_tv.c"
   - "include/battle_scripts.h"
+  - "src/battle_message.c"
+  - "include/battle_message.h"
+  - "src/battle_util.c"
+  - "src/battle_main.c"
 ---
 
 # Messaggi di lotta: batch delle statistiche e FAST WEATHER
@@ -38,7 +42,7 @@ trappole e invarianti.
   chiamato, la lotta che si chiude a metà) lasciava `active` e la lotta dopo
   perdeva tutti i messaggi delle statistiche.
 - **Totem e alfa**: con il bit 0x80 `BS_GetTotemBoost` salta a
-  `BattleScript_TotemFlaredToLife` (`:7364`), che finisce con `end2`: il
+  `BattleScript_TotemFlaredToLife` (`battle_scripts_1.s:7364`), che finisce con `end2`: il
   batch va anche lì, il flush di `BattleScript_TotemVar` non si raggiunge.
 - **Spazi della lista**: copiando un segnaposto
   `BattleStringExpandPlaceholders` trasforma gli spazi in `CHAR_NBSP`, e la
