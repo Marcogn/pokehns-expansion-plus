@@ -1,7 +1,7 @@
 # Piano: messaggi di lotta unificati e più rapidi
 
-**Stato (07/12): fasi 1-3 fatte (batch completo, FAST WEATHER); prossima la
-4 (Opus 5.5, documenti e chiusura verso `master`). Branch:
+**Stato (07/12): chiuso, fasi 1-4 fatte. Resta il merge della PR
+`plan/battle-messages` → `master` (merge commit, CLAUDE.md §10). Branch:
 `plan/battle-messages`. Issue #109.**
 
 ## 1. Cosa si fa
@@ -375,6 +375,43 @@ nebbia si è rifatta una lotta con una mossa senza danno.
   `save.md` sul "`.sav` a versione 8" riguarda un file vecchio).
 - Un salvataggio con ON per la prova finale: nel menu Opzioni, BATTLE,
   ultima voce (Su dalla prima).
+
+### 5.4 Fase 4, com'è stata fatta (07/12)
+
+- **Regola nuova** `.claude/rules/battle_messages.md` (4,7 KB): come si usa
+  il batch in uno script nuovo, le trappole (reset a inizio lotta, totem che
+  finisce con `end2`, NBSP della lista, flush forzato che ripristina,
+  Defiant/Competitive, 16 bucket senza `assertf`, EWRAM), gli esclusi e
+  FAST WEATHER. Indice in CLAUDE.md §7.
+- **Report SG**: due righe nuove al §1 (batch, FAST WEATHER); dai "valutati"
+  tolto il batch, aggiunti fra i non portati i nomi colorati (`90c7146e9`)
+  e Fast megas, col motivo. `PORTED` di `upstream_status.py`: i file del
+  batch e di FAST WEATHER, così il prossimo `/upstream-sync` li legge interi.
+- CHANGELOG riletto: le due voci di PLUS.14 coprono quello che il giocatore
+  vede; nessuna modifica.
+- **Review dell'intero diff** `master..plan/battle-messages`: niente di
+  bloccante. Controllo in più: analisi del flusso di `battle_scripts_1.s`
+  (script usa e getta) da ogni `beginstatbuffbatch` (41) a ogni uscita
+  (`end`, `end2`, `return` a vuoto, `moveend*`): **nessun ramo esce senza
+  `flushstatbuffbatch`**; l'unico segnalato, `MoveEffectStockpileWoreOff`,
+  è un falso positivo (`dostockpilestatchangeswearoff` chiama la label
+  come sottoprogramma). In link il meteo segue l'opzione del GBA che
+  esegue gli script; non provato.
+
+**Verifica** (ROM del branch pulita, `make hns` con `UNUSED_ERROR=0`, `.sav`
+di PLUS.11 dell'utente, Continue). Force Alpha dal debug, Percorso con erba:
+alfa Flaaffy Lv 32 inseguito e toccato. GDB solo per i dati della prova: al
+primo passaggio da `TryDoEventsBeforeFirstTurn` Intimidate (22) al
+Vileplume del giocatore e Drizzle (2) all'alfa (`gBattleMons` + 32,
+struct da 136 byte); log su `BattlePutTextOnWindow` (testo, stadi dei due,
+`gBattleWeather`). Sequenza letta:
+
+- "The wild FLAAFFY's aura flared to life!", poi **un** messaggio "The wild
+  FLAAFFY's all stats rose!" (stadi 7,7,7,7,7);
+- "DRIZZLE made it rain!", "VILEPLUME's INTIMIDATE cuts the wild FLAAFFY's
+  ATTACK!" (Attacco da 7 a 6);
+- "Rain continues to fall." a fine turno (FAST WEATHER OFF nel salvataggio),
+  tre turni, KO dell'alfa, punti esperienza, ritorno al campo senza blocchi.
 
 ## 6. Scartato, e perché
 

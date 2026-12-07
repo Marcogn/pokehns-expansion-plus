@@ -40,6 +40,8 @@ Il branch `claude/mega-type-stones` ha 3 commit **non ancora in master**
 | Fast HMs (SG 1.2, `a9d41a7b9`) | `FAST HMS`, default OFF | `src/field_effect.c`, `src/fldeff_flash.c`, `src/fldeff_rocksmash.c`, `data/scripts/field_move_scripts_hns.inc`, `data/scripts/surf.inc` | salta domanda, messaggio "usato" e posa/banner. **Gli script sono quelli `_hns`**, non `field_move_scripts.inc` (quello è il ramo non-HnS): Taglio, Spaccaroccia, Forza, Cascata e Testata qui non avevano già né domanda né animazione, quindi per loro l'opzione toglie solo il messaggio. Surf, Sub, Scalaroccia e Defog hanno anche domanda e/o posa. Flag specchio `FLAG_FAST_HMS`, campo `soundAndFieldOptions.fastHms`, `.claude/rules/save.md` |
 | Tema musica di lotta (SG 1.2, `f81a55ff3`) | `BATTLE MUSIC`: DEFAULT, HG JOHTO, HG KANTO, FRLG, RSE, DPPT, RANDOM | `src/pokemon.c` (`GetBattleBGM`), `include/pokemon.h`, `src/option_menu.c` | diverso da SG: DEFAULT è il tema **regionale** di Hasep, c'è HG JOHTO, e il tema vale anche per la **Superquattro**. Restano fissi boss, rivali, Rocket, campioni, leggendari, link, strutture e il Professor Oak (`PROFESSOR_HNS`, che prima condivideva il `case` con i capipalestra FRLG). 4 brani DP nuovi (`mus_dp_vs_wild/trainer/gym_leader`, `mus_dp_poke_center_night`) da SG, id derivati da Hasep |
 | Musica notturna nei Centri (SG 1.2, `c913c4a2d`) | `NIGHT CENTER`, default ON | `src/overworld.c` (`ApplyNightCenterMusic`) | in SG è sempre attiva, qui è un'opzione. Vale per le tre musiche di Centro (RSE, FRLG, HGSS) |
+| Messaggio unico per più statistiche (SG `67d1ff1067` + `a2adca71b`, `0198f6149` per il batch; piano `battle-messages`, issue #109) | — (sempre attivo) | `src/battle_script_commands.c`, `src/battle_message.c`, `src/battle_tv.c`, `data/battle_scripts_1.s`, `asm/macros/battle_script.inc` | i punti di motore comune di SG (mosse, totem/alfa, Commander, Battle Bond, Opportunist), non le abilità di SG. Diverso da SG: nomi **senza colori** (`90c7146e9` non portato), batch azzerato a inizio lotta, flush forzato che ripristina buffer e bersagli, spazi della lista spezzabili, niente `assertf` sui bucket. `.claude/rules/battle_messages.md` |
+| FAST WEATHER (SG `optionsFastWeather`) | `FAST WEATHER`, default OFF | `src/battle_util.c`, `src/option_menu.c`, `data/battle_scripts_1.s` | bit 1 di `ExtraOptions` invece di un campo di SaveBlock2 |
 | Level scaling, il motore (`f690a8587`, branch `feature/level-scaling` di fisham-org) | `LEVEL SCALING`, default OFF (in SG sono due opzioni, trainer e selvatici; qui una, per scelta dell'utente) | `src/level_scaling.c`, `include/level_scaling.h`, `include/config/level_scaling.h`, agganci in `battle_main.c`, `wild_encounter.c`, `dexnav.c`, `scrcmd.c`, `battle_script_commands.c` | portato solo il motore: le regole per allenatore di SG (`level_scaling_rules.h`, mai lette) no. Regole di HnS decise dall'utente (`docs/plans/level-scaling.md`): mai sotto il livello scritto, selvatici −2 invece di −8, lotte di script al level cap, soldi sul livello vero più un bonus; dal 23/10 i selvatici non superano il level cap né la tabella di più di 15. `.claude/rules/level_scaling.md` |
 
 ## 2. Accesi e completati qui (non scritti qui, non di Soulgold)
@@ -190,15 +192,13 @@ Pokégear (HnS usa `pokenav_radio.c`), Voltorb Flip (`voltorb_flip.c`).
 `hgss_party_menu.c`, `ui_birch_case.c`, `field_mugshot.c`, `path_finding.c`,
 `emulator_check.c`, `replay_options.c`, la ripresa della musica dopo la lotta.
 
-**Valutati, non ancora portati**
+**Valutati, non portati**
 
-L'unione dei messaggi di aumento/calo statistiche (07/12, piano
-`overworld-catch` §5.13): in SG un "batch" (`beginstatbuffbatch` /
-`flushstatbuffbatch` in 55 punti di `battle_scripts_1.s`,
-`AppendBattleStatList` in `battle_message.c` con i nomi colorati e "all
-stats", un caso a parte per Defiant/Competitive). Hasep ha solo l'animazione
-unica (`STAT_ANIM_MULTIPLE_*`). Port grosso, pianificato in `docs/plans/battle-messages.md` (issue #109, con FAST WEATHER); anche
-lo script dei totem di SG è nel batch, quindi gli alfa lo avrebbero gratis.
+- **Nomi delle statistiche colorati** (SG `90c7146e9`): 10+ entry riservate
+  nella palette del testo di lotta, che qui cambia col tema scuro; costo e
+  rischio alti per un abbellimento (piano `battle-messages` D2).
+- **Fast megas** (SG `optionsFastMegas`): non scelto dall'utente (D4); è
+  un'animazione, piccola, si può riprendere da sola.
 
 ---
 

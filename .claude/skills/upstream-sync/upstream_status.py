@@ -46,6 +46,12 @@ PORTED = [
     # Fast HMs (SG 1.2): the hunks are ported by hand, so read these diffs whole.
     "src/field_effect.c", "src/fldeff_flash.c", "src/fldeff_rocksmash.c",
     "data/scripts/field_move_scripts.inc", "data/scripts/surf.inc",
+    # Stat buff batch and FAST WEATHER (plan battle-messages): hand-ported hunks.
+    "src/battle_script_commands.c", "include/battle_script_commands.h",
+    "src/battle_message.c", "include/battle_message.h", "src/battle_tv.c",
+    "data/battle_scripts_1.s", "include/battle_scripts.h",
+    "asm/macros/battle_script.inc", "include/constants/battle_script_commands.h",
+    "src/battle_util.c",
 ]
 
 # SG content: its own game, never ported (report section 5). Prefix match.
