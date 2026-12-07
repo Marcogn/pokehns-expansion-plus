@@ -2165,6 +2165,183 @@ static void Cmd_printselectionstring(void)
     gBattleCommunication[MSG_DISPLAY] = 1;
 }
 
+// Stat buff batch, ported from Soulgold 67d1ff1067 (issue #109, plan
+// battle-messages). Between beginstatbuffbatch and flushstatbuffbatch,
+// ChangeStatBuffs records each change in a bucket keyed by battler,
+// direction, message and modifier; the flush prints one message per bucket
+// ("Foo's Attack and Speed rose!"). Scripts outside a batch are unchanged.
+// Kept in new functions so that an upstream merge of the 1.16 stat change
+// refactor (expansion #9730) only conflicts on a few call sites.
+#define STAT_BUFF_TEXT_BUCKET_COUNT 16
+
+struct StatBuffTextBucket
+{
+    bool8 used;
+    bool8 goesDown;
+    u8 order;
+    u8 statMask;
+    u8 chooser;
+    enum BattlerId battlerAttacker;
+    enum BattlerId battlerTarget;
+    enum BattlerId changedBattler;
+    u16 modifierStringId;
+};
+
+// EWRAM, not IWRAM as in Soulgold: IWRAM is the scarcer of the two here.
+static EWRAM_DATA struct
+{
+    bool8 active;
+    bool8 keepActiveAfterFlush;
+    bool8 flushing;
+    bool8 forceFlush;
+    bool8 suppressReactiveStatRaises;
+    u8 nextOrder;
+    struct StatBuffTextBucket buckets[STAT_BUFF_TEXT_BUCKET_COUNT];
+} sStatBuffTextBatch = {0};
+
+static u16 GetPreparedStringBufferId(const u8 *textBuff)
+{
+    if (textBuff[0] == B_BUFF_PLACEHOLDER_BEGIN && textBuff[1] == B_BUFF_STRING)
+        return T1_READ_16(&textBuff[2]);
+    return STRINGID_EMPTYSTRING3;
+}
+
+static u8 GetStatBuffBatchChangeAmount(u16 modifierStringId)
+{
+    switch (modifierStringId)
+    {
+    case STRINGID_STATSHARPLY:
+    case STRINGID_STATHARSHLY:
+        return 2;
+    case STRINGID_DRASTICALLY:
+    case STRINGID_SEVERELY:
+        return 3;
+    default:
+        return 1;
+    }
+}
+
+static enum Stat GetFirstStatInStatBuffMask(u8 statMask)
+{
+    static const enum Stat sStatBuffBatchDisplayOrder[] =
+    {
+        STAT_ATK, STAT_DEF, STAT_SPATK, STAT_SPDEF, STAT_SPEED, STAT_ACC, STAT_EVASION,
+    };
+    u32 i;
+
+    for (i = 0; i < ARRAY_COUNT(sStatBuffBatchDisplayOrder); i++)
+    {
+        enum Stat statId = sStatBuffBatchDisplayOrder[i];
+
+        if (statMask & (1 << statId))
+            return statId;
+    }
+
+    return STAT_ATK;
+}
+
+// Defiant and Competitive react to each drop from a foe: their holder's
+// drops are printed one stat at a time so the ability can trigger after each.
+static bool32 ShouldSplitStatBuffBatchForDefiantCompetitive(const struct StatBuffTextBucket *bucket)
+{
+    return bucket->goesDown
+        && bucket->chooser == B_MSG_DEFENDER_STAT_CHANGED
+        && ShouldDefiantCompetitiveActivate(bucket->changedBattler, GetBattlerAbility(bucket->changedBattler));
+}
+
+static bool32 ShouldForceStatBuffBatchFlushAfterChange(enum BattlerId battler, enum Ability ability, s8 statValue)
+{
+    return sStatBuffTextBatch.active
+        && statValue < 0
+        && ShouldDefiantCompetitiveActivate(battler, ability);
+}
+
+static struct StatBuffTextBucket *GetNextStatBuffBatchBucket(void)
+{
+    u32 i;
+    struct StatBuffTextBucket *nextBucket = NULL;
+
+    for (i = 0; i < ARRAY_COUNT(sStatBuffTextBatch.buckets); i++)
+    {
+        if (!sStatBuffTextBatch.buckets[i].used)
+            continue;
+        if (nextBucket == NULL || sStatBuffTextBatch.buckets[i].order < nextBucket->order)
+            nextBucket = &sStatBuffTextBatch.buckets[i];
+    }
+
+    return nextBucket;
+}
+
+static void BeginStatBuffBatch(void)
+{
+    memset(&sStatBuffTextBatch, 0, sizeof(sStatBuffTextBatch));
+    sStatBuffTextBatch.active = TRUE;
+}
+
+// Called at battle start: a script that ends without its flush (end2 in a
+// called script, a battle that ends mid-script) must not leave the batch
+// active for the next battle, where every stat message would vanish.
+void ResetStatBuffBatch(void)
+{
+    memset(&sStatBuffTextBatch, 0, sizeof(sStatBuffTextBatch));
+}
+
+static void RecordStatBuffBatchChange(enum BattlerId battler, enum Stat statId, bool32 goesDown, union StatChangeFlags flags)
+{
+    u32 i;
+    struct StatBuffTextBucket *freeBucket = NULL;
+    u16 modifierStringId;
+    u8 statMask;
+
+    if (sStatBuffTextBatch.active && sStatBuffTextBatch.suppressReactiveStatRaises && !goesDown)
+        return;
+
+    if (!sStatBuffTextBatch.active || flags.onlyChecking || flags.mirrorArmored || statId == STAT_HP)
+        return;
+
+    statMask = 1 << statId;
+    modifierStringId = GetPreparedStringBufferId(gBattleTextBuff2);
+
+    for (i = 0; i < ARRAY_COUNT(sStatBuffTextBatch.buckets); i++)
+    {
+        struct StatBuffTextBucket *bucket = &sStatBuffTextBatch.buckets[i];
+
+        if (!bucket->used)
+        {
+            if (freeBucket == NULL)
+                freeBucket = bucket;
+            continue;
+        }
+
+        if (bucket->goesDown == goesDown
+         && bucket->chooser == gBattleCommunication[MULTISTRING_CHOOSER]
+         && bucket->modifierStringId == modifierStringId
+         && bucket->battlerAttacker == gBattlerAttacker
+         && bucket->battlerTarget == gBattlerTarget
+         && bucket->changedBattler == battler)
+        {
+            bucket->statMask |= statMask;
+            return;
+        }
+    }
+
+    // Soulgold asserts here; a blue screen in a non-RELEASE build is too
+    // much for a lost message (CLAUDE.md §6), so the change is just not
+    // printed.
+    if (freeBucket == NULL)
+        return;
+
+    freeBucket->used = TRUE;
+    freeBucket->goesDown = goesDown;
+    freeBucket->order = sStatBuffTextBatch.nextOrder++;
+    freeBucket->statMask = statMask;
+    freeBucket->chooser = gBattleCommunication[MULTISTRING_CHOOSER];
+    freeBucket->battlerAttacker = gBattlerAttacker;
+    freeBucket->battlerTarget = gBattlerTarget;
+    freeBucket->changedBattler = battler;
+    freeBucket->modifierStringId = modifierStringId;
+}
+
 static void Cmd_waitmessage(void)
 {
     CMD_ARGS(u16 time);
@@ -8077,7 +8254,10 @@ static u32 ChangeStatBuffs(enum BattlerId battler, s8 statValue, enum Stat statI
     else
         stats &= ~(1u << statId);
 
+    RecordStatBuffBatchChange(battler, statId, statValue < 0, flags);
     TryPlayStatChangeAnimation(battler, battlerAbility, stats, statValue, statId, flags.certain);
+    if (ShouldForceStatBuffBatchFlushAfterChange(battler, battlerAbility, statValue))
+        sStatBuffTextBatch.forceFlush = TRUE;
 
     return STAT_CHANGE_WORKED;
 }
@@ -8098,7 +8278,20 @@ static void Cmd_statbuffchange(void)
             flags,
             stats,
             failInstr) == STAT_CHANGE_WORKED)
-        gBattlescriptCurrInstr = cmd->nextInstr;
+    {
+        // Stat buff batch: print what is pending before Defiant/Competitive
+        // react to this drop.
+        if (sStatBuffTextBatch.forceFlush)
+        {
+            sStatBuffTextBatch.forceFlush = FALSE;
+            BattleScriptPush(cmd->nextInstr);
+            gBattlescriptCurrInstr = BattleScript_FlushStatBuffBatchKeepActive;
+        }
+        else
+        {
+            gBattlescriptCurrInstr = cmd->nextInstr;
+        }
+    }
     else if (gBattlescriptCurrInstr == ptrBefore) // Prevent infinite looping.
         gBattlescriptCurrInstr = failInstr;
 }
@@ -11930,6 +12123,83 @@ static void Cmd_callnative(void)
 }
 
 // Callnative Funcs
+
+void BS_BeginStatBuffBatch(void)
+{
+    NATIVE_ARGS();
+
+    BeginStatBuffBatch();
+    gBattlescriptCurrInstr = cmd->nextInstr;
+}
+
+// Prints the oldest pending bucket and sets MSG_DISPLAY to 1, or ends the
+// batch and sets it to 0 (BattleScript_FlushStatBuffBatch loops on it).
+static void PrintStatBuffBatch(bool32 keepActiveAfterCall)
+{
+    NATIVE_ARGS();
+    struct StatBuffTextBucket *bucket = GetNextStatBuffBatchBucket();
+    enum Stat firstStat;
+    u8 statMask;
+
+    if (bucket == NULL)
+    {
+        if (!sStatBuffTextBatch.keepActiveAfterFlush && !keepActiveAfterCall)
+            sStatBuffTextBatch.active = FALSE;
+        sStatBuffTextBatch.keepActiveAfterFlush = FALSE;
+        sStatBuffTextBatch.flushing = FALSE;
+        sStatBuffTextBatch.suppressReactiveStatRaises = FALSE;
+        gBattleCommunication[MSG_DISPLAY] = 0;
+        gBattlescriptCurrInstr = cmd->nextInstr;
+        return;
+    }
+
+    // Soulgold prints while stat animations still run
+    // (GetBattlerForConcurrentStatAnimMessage); here it waits for them, as
+    // printfromtable does.
+    if (gBattleControllerExecFlags != 0)
+        return;
+
+    firstStat = GetFirstStatInStatBuffMask(bucket->statMask);
+    if (ShouldSplitStatBuffBatchForDefiantCompetitive(bucket))
+    {
+        statMask = 1 << firstStat;
+        bucket->statMask &= ~statMask;
+        if (bucket->statMask == 0)
+            bucket->used = FALSE;
+        sStatBuffTextBatch.suppressReactiveStatRaises = TRUE;
+    }
+    else
+    {
+        statMask = bucket->statMask;
+        bucket->used = FALSE;
+    }
+
+    gBattlerAttacker = bucket->battlerAttacker;
+    gBattlerTarget = bucket->battlerTarget;
+    // PrepareStringBattle picks "rose"/"fell" from the statChanger sign.
+    SET_STATCHANGER(firstStat, GetStatBuffBatchChangeAmount(bucket->modifierStringId), bucket->goesDown);
+    PREPARE_STAT_LIST_BUFFER(gBattleTextBuff1, statMask);
+    PREPARE_STRING_BUFFER(gBattleTextBuff2, bucket->modifierStringId);
+    gBattleCommunication[MULTISTRING_CHOOSER] = bucket->chooser;
+    gBattlescriptCurrInstr = cmd->nextInstr;
+    sStatBuffTextBatch.flushing = TRUE;
+    if (bucket->goesDown)
+        PrepareStringBattle(gStatDownStringIds[bucket->chooser], gBattlerAttacker);
+    else
+        PrepareStringBattle(gStatUpStringIds[bucket->chooser], gBattlerAttacker);
+
+    gBattleCommunication[MSG_DISPLAY] = 1;
+}
+
+void BS_PrintStatBuffBatch(void)
+{
+    PrintStatBuffBatch(FALSE);
+}
+
+void BS_PrintStatBuffBatchKeepActive(void)
+{
+    PrintStatBuffBatch(TRUE);
+}
 
 void SaveBattlerTarget(enum BattlerId battler)
 {

@@ -1,7 +1,7 @@
 # Piano: messaggi di lotta unificati e più rapidi
 
-**Stato (07/12): scritto, nessuna fase fatta. Branch: `plan/battle-messages`
-(da creare dalla prima `/next-phase` se manca). Issue #109.**
+**Stato (07/12): fase 1 fatta (motore e testo del batch); prossima la 2
+(Opus 5.5). Branch: `plan/battle-messages`. Issue #109.**
 
 ## 1. Cosa si fa
 
@@ -131,6 +131,92 @@ restano utili come **elenco dei casi** da provare.
 | 2 | **Gli altri punti di SG**: diff script per script dei 53 punti di SG contro Hasep (solo quelli di motore comune, non le abilità di SG), flush forzati (Mist, Clear Amulet, Flower Veil, Mirror Armor, abilità no-loss), split per Defiant/Competitive, Intimidate, oggetti (Weakness Policy, Room Service, seed di terreno…) | **Opus 5.5** | `make hns` verde; in mGBA, in doppia: Intimidate un messaggio per bersaglio; Defiant e Competitive scattano dopo Intimidate; Mist e Clear Amulet bloccano col loro messaggio; Tickle/Memento (cali) un messaggio. Elenco dei punti portati e scartati scritto nella sezione della fase. Non serve il `.srm` |
 | 3 | **FAST WEATHER**: bit in `ExtraOptions`, voce nella scheda BATTLE sul modello di ARCEUS FORMULAS (OFF prima), script e scelta in `battle_util.c:270`; titolo/`oak_speech_hns.c` e `NewGameInitData` se le altre voci di quella scheda ci passano | **Sonnet 5.5** | `make hns` verde; `.srm` dell'utente: il bit legge 0 e il meteo si comporta come oggi; con ON, sole per 5 turni senza il messaggio di ogni turno ma con quello di fine; tempesta di sabbia che fa ancora danni. Screenshot della voce in tema chiaro e scuro. **Serve il `.srm`** |
 | 4 | **Documenti e chiusura** (CLAUDE.md §10): regola nuova `.claude/rules/battle_messages.md` (trappole del batch), CHANGELOG, report SG (da §5 "valutati" a portato; `90c7146e9` e Fast megas fra i non portati con motivo), `PORTED` di `upstream_status.py`, issue #109; `/pr-review` sull'intero diff di `plan/battle-messages` → `master`, ROM del branch provata e consegnata, merge con merge commit | **Opus 5.5** | CI verde, punti aperti chiusi o motivati, un `.sav` dell'utente carica e una lotta con alfa + Intimidate + meteo gira da capo a fine. **Serve il `.srm`** |
+
+### 5.1 Fase 1, com'è stata fatta (07/12)
+
+- **Motore** in `src/battle_script_commands.c`, copiato da SG `67d1ff1067`
+  in funzioni nuove sopra `Cmd_waitmessage` (bucket, `RecordStatBuffBatchChange`,
+  split e flush forzato per Defiant/Competitive) e in fondo ai callnative
+  (`BS_BeginStatBuffBatch`, `PrintStatBuffBatch`, `BS_PrintStatBuffBatch(KeepActive)`).
+  Nelle funzioni esistenti solo tre righe in `ChangeStatBuffs` e il ramo
+  `forceFlush` in `Cmd_statbuffchange`. Differenze da SG:
+  - stato in **EWRAM** (`sStatBuffTextBatch` a `0x0200084c`, `b`);
+  - **`ResetStatBuffBatch()`** in `BattleStartClearSetData` (`battle_main.c`);
+  - `ShouldDefiantCompetitiveActivate` qui vuole anche l'abilità (firma
+    diversa, CLAUDE.md §6);
+  - niente `GetBattlerForConcurrentStatAnimMessage` (in SG stampa mentre
+    l'animazione gira, feature che Hasep non ha): il flush aspetta
+    `gBattleControllerExecFlags == 0` come `printfromtable`;
+  - bucket esauriti (16): niente `assertf`, il cambio non viene stampato
+    (schermata blu in `make hns`, CLAUDE.md §6).
+- **Testo** (`battle_message.c`): `B_BUFF_STAT_LIST` = 12,
+  `PREPARE_STAT_LIST_BUFFER`, `AppendBattleStatList` senza colori (D2).
+  **Trappola trovata in emulatore** (il codice di SG ha la stessa conversione, non provato lì): la copia di un
+  segnaposto in `BattleStringExpandPlaceholders` trasforma ogni spazio in
+  `CHAR_NBSP` (0x39, `'~'` nel charmap), quindi la lista era **una parola
+  sola** e `BreakStringAutomatic` non poteva spezzarla: con 4 statistiche la
+  seconda riga usciva dal riquadro (tagliata a "evasiven"). Ora i nomi hanno
+  NBSP al loro interno ("SP. ATK" resta unito) e i separatori ", " / " and "
+  restano spazi veri: la copia non converte se `B_TXT_BUFF1` è una stat list.
+- `battle_tv.c`: hunk di SG applicato così com'era (`GetStatBuffTextMask`,
+  `AddMovePointsForStatMask`); il codice di partenza era identico.
+- Macro `beginstatbuffbatch` / `flushstatbuffbatch`, `cMSG_DISPLAY`,
+  script `BattleScript_FlushStatBuffBatch(KeepActive)` in testa a
+  `data/battle_scripts_1.s`.
+- **Script col batch**: Dragon Dance, Shell Smash (due batch: cali, poi
+  aumenti, come SG), Coil, Quiver Dance, `BattleScript_TotemVar` **e**
+  `BattleScript_TotemFlaredToLife` (SG `a2adca71b`). Il secondo serve agli
+  alfa: con il bit 0x80 `BS_GetTotemBoost` salta lì e quello finisce con
+  `end2`, quindi il flush di `TotemVar` non verrebbe mai raggiunto.
+- ROM: 31.970.228 byte (95,28%), +2.112 rispetto al §4.
+
+**Verifica** (mGBA + GDB, nuova partita, niente `.srm`). ROM strumentata
+usa e getta: squadra di debug con Dragon Dance / Swords Dance / Shell Smash
+/ Quiver Dance a Lv 5 (a Lv 100 il Pokémon disobbedisce e dorme) e
+avversario con soprannome "MMMMMMMMMM" e coda totem +2 a DEF, SP. DEF,
+precisione, elusione. Stringhe lette con un breakpoint su
+`BattlePutTextOnWindow` che scarica `gDisplayedStringBattle`:
+
+- totem (4 statistiche, "The opposing", 10 caratteri larghi): **un**
+  messaggio, `The opposing MMMMMMMMMM's DEFENSE,\nSP. DEF, accuracy and
+  evasiveness\lsharply rose!`; testo in x 16-202 su riquadro interno 8-231
+  (bordo 232). Senza la correzione degli spazi: riga tagliata al bordo;
+- Dragon Dance `Buffie's ATTACK and SPEED rose!`; Swords Dance invariato
+  `Buffie's ATTACK sharply rose!`; Shell Smash `DEFENSE and SP. DEF fell!` +
+  `ATTACK, SP. ATK and\nSPEED sharply rose!`; Quiver Dance
+  `SP. ATK, SP. DEF\nand SPEED rose!`. Coil non provata (stesso schema);
+- **alfa vero** (stessa ROM: la strumentazione tocca solo la lotta di
+  debug; Force Alpha del debug, Route 29): `The wild PIDGEY's aura flared to life!` e poi **un**
+  messaggio `The wild PIDGEY's all stats rose!` (prima cinque);
+- **reset**: `active` scritto a 1 via GDB durante una lotta, resta 1 dopo la
+  fine e sul campo; alla lotta dopo il breakpoint su `ResetStatBuffBatch`
+  lo legge 1 e lo azzera, e il messaggio del totem esce regolare.
+
+Con FAST BATTLES di default (0 = pause saltate) i messaggi passano veloci:
+gli screenshot li perdono, il log di GDB no.
+
+**Handoff per la fase 2 (Opus 5.5)**
+
+- Il motore c'è tutto, **tranne** `SetBattlescriptCurrInstrWithStatBuffBatchFlush`
+  (SG `:2550`) e i sei punti di `ChangeStatBuffs` che la usano (Mist, Clear
+  Amulet, abilità no-loss, Flower Veil, `AbilityNoSpecificStatLoss`, Mirror
+  Armor): sono della fase 2. `HasPendingStatBuffBatch` va aggiunta con lei.
+- Split e flush forzato per Defiant/Competitive sono già nel codice ma non
+  ancora provati: nessuno script della fase 1 abbassa le statistiche di un
+  avversario.
+- Ricetta di prova pronta: `src/data/debug_trainers.party` (mosse e livello
+  del giocatore, soprannome dell'avversario) + in `DebugAction_Party_BattleSingle`
+  una coda `gQueuedStatBoosts[B_POSITION_OPPONENT_LEFT]` prima di
+  `BattleSetup_StartTrainerBattle_Debug` (attenzione: lo stesso blocco di
+  tre righe c'è anche in `DebugAction_Trainers_TryBattle`). Per la doppia
+  serve `Battle Type: Doubles` sul trainer AI. Breakpoint di log: sopra.
+  Per chiudere una lotta da GDB: `gBattleOutcome` = 1.
+- Un altro segnaposto con una lista (se la fase 2 ne aggiunge) ha lo stesso
+  problema degli NBSP: guarda `keepSpaces` in `BattleStringExpandPlaceholders`.
+- Il totem gioca ancora un'animazione per statistica (lo script chiama
+  `statbuffchange` senza la maschera `stats`), poi il messaggio unico: come
+  SG. Si può unificare passando la maschera, se l'utente lo vuole.
+- "all stats" dà "The wild PIDGEY's all stats rose!", formula di SG e del §1.
 
 ## 6. Scartato, e perché
 

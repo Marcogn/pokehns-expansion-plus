@@ -66,6 +66,7 @@ void StealTargetItem(enum BattlerId battlerStealer, enum BattlerId battlerItem);
 u8 GetCatchingBattler(void);
 bool32 ProteanTryChangeType(enum BattlerId battler, enum Ability ability, enum Move move, enum Type moveType);
 u8 GetFirstFaintedPartyIndex(enum BattlerId battler);
+void ResetStatBuffBatch(void);
 void SaveBattlerTarget(enum BattlerId battler);
 void SaveBattlerAttacker(enum BattlerId battler);
 bool32 CanBurnHitThaw(enum Move move);

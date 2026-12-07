@@ -1219,6 +1219,17 @@
 	.4byte \func
 	.endm
 
+	@ Soulgold stat buff batch: between these two, statbuffchange records each
+	@ change (the script prints nothing) and the flush prints one message per
+	@ battler and direction ("Foo's Attack and Speed rose!").
+	.macro beginstatbuffbatch
+	callnative BS_BeginStatBuffBatch
+	.endm
+
+	.macro flushstatbuffbatch
+	call BattleScript_FlushStatBuffBatch
+	.endm
+
 	.macro savetarget
 	callnative BS_SaveTarget
 	.endm
