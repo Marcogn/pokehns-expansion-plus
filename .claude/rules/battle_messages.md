@@ -27,8 +27,18 @@ trappole e invarianti.
   bersaglio, Pokémon cambiato); `flushstatbuffbatch` stampa un messaggio per
   bucket (`BattleScript_FlushStatBuffBatch`, testa di `battle_scripts_1.s`).
 - Uno script nuovo con più `statbuffchange` di fila: `beginstatbuffbatch`
-  prima del primo, `flushstatbuffbatch` **su ogni uscita** (anche i rami
-  "won't go higher/lower"). Uno script senza batch funziona come prima.
+  prima del primo, `flushstatbuffbatch` **su ogni uscita**. Uno script senza
+  batch funziona come prima.
+- **"Won't go any higher/lower" dentro un batch**: con `STAT_CHANGE_ALLOW_PTR`
+  una statistica al limite torna con `B_MSG_STAT_WONT_CHANGE` e **non** entra
+  nel batch; il `printfromtable` che la stampava è stato tolto. Dove lo
+  script lo stampava prima del batch, `statbuffbatchwontchange BS_x` subito
+  dopo il `statbuffchange` (`BS_RecordStatBuffBatchWontChange`) la mette nel
+  batch, stampata in ordine. **Mai** un `printfromtable` dopo un flush: il
+  flush lascia chooser, buffer 1 e `statChanger` dell'ultimo bucket (Close
+  Combat ristampava "DEFENSE fell!"). Il testo del calo nomina il
+  **bersaglio**: niente "won't go lower" sui cali di chi usa la mossa
+  (Close Combat), come prima del batch.
 - Testo: `B_BUFF_STAT_LIST` = 12 (`battle_message.h:104`), maschera delle
   statistiche; `AppendBattleStatList` (`battle_message.c:3891`), ordine Atk,
   Def, SpAtk, SpDef, Speed, precisione, elusione; "all stats" solo con le

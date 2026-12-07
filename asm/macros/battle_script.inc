@@ -1230,6 +1230,12 @@
 	call BattleScript_FlushStatBuffBatch
 	.endm
 
+	@ After an ALLOW_PTR statbuffchange: keeps its "won't go any higher/lower".
+	.macro statbuffbatchwontchange battler:req
+	callnative BS_RecordStatBuffBatchWontChange
+	.byte \battler
+	.endm
+
 	.macro savetarget
 	callnative BS_SaveTarget
 	.endm
