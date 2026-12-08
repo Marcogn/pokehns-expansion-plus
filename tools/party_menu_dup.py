@@ -11,7 +11,8 @@ compiled once per variant, so symbols and ROM do not change
                                variants outside the shared file (CI)
   party_menu_dup.py --apply    move every copied function into the shared
                                file, declare the ones the variants still
-                               call, and include the file at their end
+                               call, and include the file at their end;
+                               run again, it appends to the shared file
 
 A function counts as copied when both variants define it at file level,
 outside any #if, with the same signature line and the same body (lines
@@ -21,6 +22,7 @@ the same text with another macro is another function. Functions inside an
 #if, with a signature over several lines, or that differ stay where they are.
 """
 import glob
+import os
 import re
 import sys
 
@@ -194,7 +196,10 @@ def apply():
     moved = sorted(same, key=lambda n: fs[n]['start'])
     mid = v.mid_file()
 
-    shared = [
+    # A second run appends to the file the first one wrote: rewriting it
+    # would drop every function already moved.
+    existing = read(SHARED) if os.path.exists(SHARED) else None
+    shared = existing[:] if existing else [
         '// Functions the classic and the SwSh party menu share (docs/plans/party-menu-dedup.md).',
         '// Included at the end of party_menu.c and swsh_party_menu.c: each variant compiles',
         '// its own copy, so the symbols are the ones it had before. Not compiled on its own',
@@ -205,6 +210,12 @@ def apply():
         '',
     ]
     state = {}  # the macros this file has set so far
+    if existing:
+        while shared and shared[-1].strip() == '':
+            shared.pop()
+        shared.append('')
+        _, shared_events = parse(existing)
+        state = macro_state(shared_events, len(existing))
     sa_events = v.events[SWSH]
     for n in moved:
         f = fs[n]
@@ -232,12 +243,24 @@ def apply():
         gone = {k for a, b in spans for k in range(a, b + 1)}
         # the blank line after a removed function goes with it
         gone |= {b + 1 for a, b in spans if b + 1 < len(lines) and lines[b + 1].strip() == ''}
+        marker = '// Defined in party_menu_shared.inc.c, included at the end of this file.'
+        first_run = marker not in lines
         new = []
         for idx, text in enumerate(lines):
-            if idx == first_def and protos:
-                new += ['// Defined in party_menu_shared.inc.c, included at the end of this file.'] + protos + ['']
+            if idx == first_def and protos and first_run:
+                new += [marker] + protos + ['']
             if idx not in gone:
                 new.append(text)
+        if protos and not first_run:
+            # the block a first run wrote: add to it, before its blank line
+            at = new.index(marker) + 1
+            while at < len(new) and new[at].strip() != '':
+                at += 1
+            new[at:at] = protos
+        if INCLUDE_LINE in new:
+            with open(path, 'w', encoding='utf-8') as out:
+                out.write('\n'.join(new))
+            continue
         # the include goes at the end, inside the SwSh file's wrapper #if
         end = len(new)
         while end > 0 and new[end - 1].strip() == '':
