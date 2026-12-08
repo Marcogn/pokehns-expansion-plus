@@ -61,6 +61,12 @@ jobs:
         # without regenerating would be left out of the quest.
         run: python3 tools/gen_ace_trainer_routes.py --check
 
+      - name: Quest book prizes match the quests
+        # The quest book draws each prize from its own tables in
+        # src/data/quests.h; the quests give them from side_quests.c and
+        # tcloner.c. A prize changed in one place only fails here.
+        run: python3 tools/check_quest_prizes.py
+
       - name: Options document up to date
         # docs/plus/OPTIONS.md is generated from the two menus and the
         # new-game defaults: an option changed without regenerating would

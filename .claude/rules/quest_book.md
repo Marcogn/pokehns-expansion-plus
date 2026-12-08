@@ -15,7 +15,8 @@ paths:
 # Quest book (piano in `docs/plans/quest-log.md`)
 
 Missioni secondarie: `docs/plans/side-quests.md`. Per i giocatori: `docs/plus/FAQ.md`
-(chi, dove, premi a mano: allinearla a ogni cambio di premi).
+(premi a mano: allinearla a ogni cambio). Premi = `quests.h`: CI
+(`tools/check_quest_prizes.py`; una tabella nuova va aggiunta lì).
 
 ## Missioni secondarie: fondamenta (`src/side_quests.c`)
 
@@ -34,7 +35,7 @@ Missioni secondarie: `docs/plans/side-quests.md`. Per i giocatori: `docs/plus/FA
   "Non notato" (D2): `unnoticed`;
   a OVERWORLD CATCH **spenta** lotta al primo turno con Poké/Great/Ultra, mai il
   TcloneR. "Da 5 caselle": `distance` del Pokémon **colpito**.
-- `sThrowMasterTasks` e `quests.h` **allineate a mano**; `giveitem` passa dal
+- `sThrowMasterTasks` = `quests.h`; `giveitem` passa dal
   randomizer (l'amuleto no).
 - **Critica** (D3): `CriticalCapture` pubblica (la chiama `RollShakes`), tira
   solo con `ITEM_CATCHING_CHARM`; Master/**EASY CATCH** escono prima.
@@ -59,7 +60,7 @@ Missioni secondarie: `docs/plans/side-quests.md`. Per i giocatori: `docs/plus/FA
 
 - **F**: `call` in testa a `NewBarkTown_Lab_EventScript_Elm`, **prima** dei rami
   di storia; aperta da `FLAG_SYS_POKEDEX_GET` e `VAR_NEWBARKTOWN_LABSTATE` ≥ 6.
-  `sJohtoDexSteps` e `sJohtoDexBookSteps` **allineate a mano**.
+  `sJohtoDexSteps` = `sJohtoDexBookSteps`.
 - **G**: `sTypeCollectorTypes` (ordine = `quests.h`); conteggi in cache per frame.
 - **Tappi**: montanaro a Via Vittoria 1F; quelli di `giveitem` passano dal
   randomizer, quelli comprati no.
@@ -68,8 +69,8 @@ Missioni secondarie: `docs/plans/side-quests.md`. Per i giocatori: `docs/plus/FA
 
 - **E**: `call` in testa a `AzaleaTown_KurtsHouse_EventScript_Kurt`; aperta da
   `VAR_AZALEA_TOWN_STATE` ≥ 3. Ball contate **dall'accettazione**
-  (`KurtBalls_OnCatch`), premio N a N Ball; `sKurtBallPrizes`, `sKurtBalls` e
-  `quests.h` allineate a mano. La Poké Ball non conta.
+  (`KurtBalls_OnCatch`), premio N a N Ball; `sKurtBallPrizes`, `sKurtBalls` =
+  `quests.h`. La Poké Ball non conta.
 - **H**: conto = `SideQuests_CountUnownLetters` (retroattivo). Passo finale:
   il Tappo si segna appena dato; **niente `checkitemspace`** (non vede il
   randomizzato né due oggetti per tasca).
@@ -101,7 +102,7 @@ Missioni secondarie: `docs/plans/side-quests.md`. Per i giocatori: `docs/plus/FA
   **stesso script**. Premio ritirato = `FLAG_SQ_ACE_PRIZE_START` + indice.
 - **Tabella generata** (`tools/gen_ace_trainer_routes.py`, `--check` in CI);
   ordine 26, 27, 30-47, poi Kanto (**Percorso 30 = indice 2**) =
-  `sAcePrizes` = `sAceSubquests`, **a mano**. Battuto =
+  `sAcePrizes` = `sAceSubquests`. Battuto =
   `HasTrainerBeenFought` (retroattivo).
 - Aggancio in `SetBattledTrainersFlags` **dopo** i `FlagSet`; `VAR_SQ_ACE_CALL`
   = 2 slot da 6 bit (indice + 1) **accodati**: un allenatore può attaccare
@@ -113,7 +114,7 @@ Missioni secondarie: `docs/plans/side-quests.md`. Per i giocatori: `docs/plus/FA
 
 - Campeggiatore a Violapoli (13,48). `VAR_SQ_ALPHA_HUNT` (0x40B4, ex SS
   Tidal): conta **ogni** alfa catturato (`SideQuestCatch.alpha`, lotta e
-  lancio), anche prima di incontrarlo; `sAlphaHuntPrizes` = `quests.h` a mano.
+  lancio), anche prima di incontrarlo; `sAlphaHuntPrizes` = `quests.h`.
 
 ### Punti esclamativi (`src/side_quest_marks.c`)
 
