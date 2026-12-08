@@ -14,7 +14,7 @@ paths:
 
 # Quest book (piano in `docs/plans/quest-log.md`)
 
-Missioni secondarie: `docs/plans/side-quests.md`. Per i giocatori: `docs/FAQ.md`
+Missioni secondarie: `docs/plans/side-quests.md`. Per i giocatori: `docs/plus/FAQ.md`
 (chi, dove, premi a mano: allinearla a ogni cambio di premi).
 
 ## Missioni secondarie: fondamenta (`src/side_quests.c`)

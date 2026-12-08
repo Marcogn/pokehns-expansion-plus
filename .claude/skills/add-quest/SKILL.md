@@ -88,7 +88,7 @@ Reuse existing C logic for progress (e.g. `RedsPath_GetAideState`,
 
 - `CHANGELOG.md`, next version, `### Added`: the quest from the player's
   side (what it asks, where it starts), no internals.
-- `docs/FAQ.md` §Side quests: a row in "Where does each quest start?"
+- `docs/plus/FAQ.md` §Side quests: a row in "Where does each quest start?"
   (who, where in words, when it opens), a `###` section with the prize table
   (values from the code, not the plan), and the quest in "Do catches made
   before…" if it counts catches. README: one line in *Side quests*, no

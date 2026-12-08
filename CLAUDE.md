@@ -83,7 +83,7 @@ lotta e borsa: il resto non è un port.
 
 ## 6. Prima di portare qualcosa: controlla se c'è già
 
-**Cosa è arrivato da Soulgold e cosa no: `docs/SOULGOLD_PORT_REPORT.md`**, da
+**Cosa è arrivato da Soulgold e cosa no: `docs/plus/SOULGOLD_PORT_REPORT.md`**, da
 tenere in pari a ogni port (allineato a SG 1.1.4 più fix del §4 e tre feature di
 SG 1.2). Sync HnS/SG: `/upstream-sync`. DexNav, icone dei tipi e ricorda mosse
 erano già nel codice, **spenti**: un `#if IS_HNS / #else` è spesso il posto in
@@ -136,6 +136,9 @@ cui una feature è spenta senza che nessun flag lo dica.
 `docs/claude/*-history.md`. I piani in `docs/plans/` hanno decisioni e verifiche
 (quali sono aperti: `docs/plans/README.md`);
 **`docs/analysis/` è l'archivio delle ricerche**, non serve per implementare.
+Documenti per i giocatori in `docs/plus/` (FAQ; `OPTIONS.md` è generato da
+`tools/gen_options_doc.py`, la CI lo controlla); cosa è di Plus, di HnS e di
+expansion: `docs/INDEX.md`. I file di upstream restano dove sono (sync).
 
 ---
 

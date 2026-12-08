@@ -4,7 +4,7 @@
   <b>Johto, its story and Kanto after it, on the GBA: Pokémon Heart &amp; Soul with Soulgold's best ideas and a few of its own.</b><br>
   <a href="https://github.com/Marcogn/pokehns-expansion-plus/releases/latest"><b>Download the latest patch</b></a> ·
   <a href="CHANGELOG.md">What changed</a> ·
-  <a href="docs/FAQ.md"><b>FAQ</b></a> ·
+  <a href="docs/plus/FAQ.md"><b>FAQ</b></a> ·
   <a href="#options">Options</a> ·
   <a href="#credits">Credits</a>
 </p>
@@ -78,7 +78,7 @@ shows it too: quote it when you report a bug.
   up to a level that grows with your badges, so early on running is wise.
   Caught, it stays an alpha: Hidden Ability, a move its species does not
   learn by level, a red α in the summary and a bigger follower. Which Pokémon can be
-  an alpha on each route: [FAQ](docs/FAQ.md#alpha-pokémon).
+  an alpha on each route: [FAQ](docs/plus/FAQ.md#alpha-pokémon).
 - **DexNav**, from the pause menu: in its Enhanced mode the search always finds
   a spot and the Pokémon stays put, and the list shows every species in the
   area, seen or not.
@@ -148,7 +148,7 @@ of quest each is, not who gives it, where or what it pays.
 - **Alpha Hunter**: catch alpha Pokémon, with prizes at 1, 5, 10 and 30.
 
 Where each quest starts, what it asks and **every prize, in tables**: see the
-[FAQ](docs/FAQ.md#side-quests) (answers hidden, open only what you want
+[FAQ](docs/plus/FAQ.md#side-quests) (answers hidden, open only what you want
 spoiled). The Candy Jar, the Shiny Genome and the Bottle Caps are there too.
 
 ### Items and shops
@@ -161,7 +161,7 @@ spoiled). The Candy Jar, the Shiny Genome and the Bottle Caps are there too.
 - **Shiny parents**: a Day-Care Egg is 4x as likely to be shiny with one shiny
   parent, 8x with two.
 - **Cheaper Balls and special Balls in every Mart**: prices in the
-  [FAQ](docs/FAQ.md#catching-on-the-map).
+  [FAQ](docs/plus/FAQ.md#catching-on-the-map).
 
 ---
 
@@ -169,7 +169,8 @@ spoiled). The Candy Jar, the Shiny Genome and the Bottle Caps are there too.
 
 Everything new can be switched off. These are the fork's own rows; the rest of
 the Options and Challenges menus is Heart & Soul's. The value in **bold** is
-what a new game starts with.
+what a new game starts with. Every row of both menus, Heart & Soul's included,
+with what each choice does: [OPTIONS](docs/plus/OPTIONS.md).
 
 | Option | Where | Values |
 | --- | --- | --- |
@@ -190,7 +191,7 @@ what a new game starts with.
 | `LEVEL SCALING` | Challenges · DIFFICULTY | **OFF** / ON |
 
 How the level scaling, the Legends: Arceus formulas, the catch odds on the map
-and the alphas work, with the numbers: [FAQ](docs/FAQ.md).
+and the alphas work, with the numbers: [FAQ](docs/plus/FAQ.md).
 
 ---
 
@@ -216,13 +217,15 @@ upstream: the target of this fork is `make hns`, not `make modern`).
 
 | Document | What it is |
 | --- | --- |
-| [`docs/FAQ.md`](docs/FAQ.md) | players' questions on alphas, quests, catching and formulas, with spoilers hidden |
+| [`docs/INDEX.md`](docs/INDEX.md) | which document is for whom: Plus, Heart & Soul, pokeemerald-expansion |
+| [`docs/plus/FAQ.md`](docs/plus/FAQ.md) | players' questions on alphas, quests, catching and formulas, with spoilers hidden |
+| [`docs/plus/OPTIONS.md`](docs/plus/OPTIONS.md) | every option and challenge, with what each choice does and the new-game value (generated from the code) |
 | [`CHANGELOG.md`](CHANGELOG.md) | every release of the fork, with the details of each feature |
-| [`docs/SOULGOLD_PORT_REPORT.md`](docs/SOULGOLD_PORT_REPORT.md) | what came over from Soulgold, where it lives, what did not and why (Italian) |
+| [`docs/plus/SOULGOLD_PORT_REPORT.md`](docs/plus/SOULGOLD_PORT_REPORT.md) | what came over from Soulgold, where it lives, what did not and why (Italian) |
 | [`docs/plans/`](docs/plans/README.md) | the plan of each feature, with the decisions and how each phase was verified; the index says which are still open (Italian) |
 | [`CLAUDE.md`](CLAUDE.md), [`.claude/rules/`](.claude/rules/) | working notes for the AI that writes the code: traps and facts by area (Italian) |
-| [`FEATURES.md`](FEATURES.md), [`AVAILABLE_FEATURES.md`](AVAILABLE_FEATURES.md) | the features of Heart & Soul and of pokeemerald-expansion, from upstream |
-| [`docs/HNS_README.md`](docs/HNS_README.md) | the original README of Heart & Soul |
+| [`FEATURES.md`](FEATURES.md), [`AVAILABLE_FEATURES.md`](AVAILABLE_FEATURES.md) | the features of Heart & Soul and of pokeemerald-expansion, from upstream: where they disagree with this README, this README is right |
+| [`docs/hns/README.md`](docs/hns/README.md) | the original README of Heart & Soul |
 
 ---
 
@@ -246,7 +249,7 @@ direction**. I want that stated plainly rather than buried.
   by script.
 
 The AI disclosure of Heart & Soul, which covers *their* code and not this
-fork's, is in their [original README](docs/HNS_README.md).
+fork's, is in their [original README](docs/hns/README.md).
 
 ---
 
@@ -295,7 +298,7 @@ fork needed it (save data, state sources, one page, Flash, dark theme).
 **The chain below** applies to this fork unchanged: **`pokemonHnS-expansion`**,
 RHH's **`pokeemerald-expansion`**, resetes12's **`Modern Emerald`** and pret's
 **`pokeemerald`** decompilation. If you use this fork, credit **Pokémon Heart &
-Soul** and keep that chain, as the [original README](docs/HNS_README.md) asks.
+Soul** and keep that chain, as the [original README](docs/hns/README.md) asks.
 
 *Pokémon is a trademark of Nintendo, Game Freak and Creatures Inc. This is an
 unofficial fan project and is not affiliated with or endorsed by them. It

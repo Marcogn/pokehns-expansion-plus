@@ -4,7 +4,7 @@ Questions players ask about **alpha Pokémon**, the **side quests**,
 **catching on the map** and the **formulas** of this fork. Every answer is
 hidden: open only the ones you want spoiled.
 
-Back to the [README](../README.md) · [Changelog](../CHANGELOG.md)
+Back to the [README](../../README.md) · [Options](OPTIONS.md) · [Changelog](../../CHANGELOG.md) · [All documents](../INDEX.md)
 
 **Contents**
 
@@ -19,7 +19,7 @@ A few words used below:
 - **Johto badges** are the eight of the first half; the Kanto ones come after
   the Johto Pokémon League.
 - **OVERWORLD CATCH**, **ARCEUS FORMULAS**, **LEVEL SCALING** and **EASY
-  CATCH** are options: see [Options](../README.md#options).
+  CATCH** are options: see [Options](../../README.md#options).
 
 ---
 
