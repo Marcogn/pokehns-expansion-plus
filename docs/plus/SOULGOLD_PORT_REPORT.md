@@ -144,12 +144,17 @@ letti diff per diff:
 | Mosse uovo di 8ª gen, evoluzioni per scambio tolte, learnset (`8612602bb`, `874e93e03`, `bfc61595e`) | non applicato | contenuto di SG |
 | Versione 1.2.1, documentazione, set della Frontiera nel sito, README (`281f912d9`, `b923b8929`, `5071bdb9f`, `0d12735a7`, `215a8de76`, `e73803309`, `3f4d90aa8`) | non applicato | contenuto di SG |
 
-Trovato e **non** corretto (non è nel diff di SG, presente in entrambi):
-`CheckBattleEntriesAndGetMessage` in `swsh_party_menu.c` confronta specie e
-strumenti di tutte le `maxBattlers` caselle anche quando le ultime sono vuote,
-leggendo `gPlayerParty[255]`. Con una squadra incompleta può dare un falso
-"stesso Pokémon / stesso strumento". Raggiungibile solo nelle strutture con
-minimo inferiore al massimo.
+Sospettato e **non raggiungibile** (riletto l'08/12; non è nel diff di SG,
+stesso codice in `party_menu.c`): `CheckBattleEntriesAndGetMessage` in
+`swsh_party_menu.c` confronta specie e strumenti di tutte le `maxBattlers`
+caselle, e su una casella vuota leggerebbe `gPlayerParty[255]`. Ma il
+confronto gira solo nelle strutture della Frontiera, dove minimo e massimo
+sono lo stesso `gSpecialVar_0x8005`, e solo se la casella `minimo - 1` è
+piena; `gSelectedOrderFromParty` resta compatto (`CursorCb_Enter` riempie il
+primo posto vuoto, `CursorCb_NoEntry` fa scorrere i successivi), quindi lì
+sono piene tutte. L'unica struttura con minimo inferiore al massimo
+(`FACILITY_MULTI_OR_EREADER`, 1 su 3) esce con `NULL` prima del ciclo, come la
+Union Room. Da rivedere solo se una struttura nuova avesse minimo < massimo.
 
 ---
 

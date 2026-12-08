@@ -9,10 +9,26 @@ paths:
 
 # Menu squadra (classico e SwSh)
 
-- **Menu squadra SwSh**: due varianti compilate insieme. `tools/gen_party_menu_variant.py`
-  rigenera `include/party_menu_variant.h` e `src/party_menu_dispatch.c`. Lo script è
-  idempotente (toglie i prefissi prima di riapplicarli) e verifica che ogni
-  sostituzione compaia esattamente una volta.
+- **Menu squadra SwSh**: due varianti compilate insieme. `include/party_menu_variant.h`
+  e `src/party_menu_dispatch.c` si aggiornano **a mano** dopo aver aggiunto o tolto
+  una funzione non `static` in `party_menu.c`. `tools/gen_party_menu_variant.py`
+  **non li scrive** (verificato l'08/12: prima questa nota diceva il contrario):
+  dopo un `make hns` legge i simboli di `party_menu.o`, toglie i prefissi, trova
+  le firme e scrive l'elenco in `/tmp/variant.json`; esce con errore se una
+  firma non si trova.
+- **Codice condiviso: `src/party_menu_shared.inc.c`** (dal 08/12, fase 1 del
+  piano `docs/plans/party-menu-dedup.md`). 287 funzioni identiche nelle due
+  varianti stanno lì e sono incluse **in fondo** a `party_menu.c` e (prima
+  dell'`#endif`) a `swsh_party_menu.c`: ogni variante le compila con il proprio
+  prefisso, quindi i simboli sono quelli di prima. Regole: **una funzione
+  che serve a tutte e due si scrive nel file condiviso, non in uno solo**
+  (`python3 tools/party_menu_dup.py --check`, in CI, fallisce se la copi in
+  entrambi); i `#define` di dati (`tHP`, `tSlot*`) che le varianti hanno a
+  metà file sono ridefiniti in testa al condiviso; una funzione condivisa che
+  chiama una cosa dichiarata solo dopo ha bisogno del prototipo in testa alla
+  variante. Restano separate le 125 con corpo diverso (fasi 2-3 del piano):
+  un fix su una di quelle va cercato anche nell'altra variante (il toggle del
+  follower qui sotto è nato così). Il Makefile salta i `*.inc.c`.
 
 - **Toggle del follower nel menu squadra**: esisteva solo in `party_menu.c`
   (`MENU_PKMN_FOLLOWER`, `CursorCb_PkmnFollower`, `followerEnable`). In

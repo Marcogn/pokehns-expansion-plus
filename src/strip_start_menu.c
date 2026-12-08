@@ -1,9 +1,11 @@
 // Pause menu as a strip of icons drawn over the map, in the style of Pokémon
 // Unbound. Port of pollythadon's unbound_start_menu.c (pokeemerald-expansion,
 // branch shattered-emerald, 4c4df1aa), cut down to the decisions in
-// docs/plans/quest-log.md §2: one page of six fixed icons (no paging, no
-// reordering, nothing saved), Start saves, L opens the trainer card and R the
-// Pokégear. The classic list stays wherever start_menu.c decides the strip is
+// docs/plans/quest-log.md §2: one page of six icons (no paging), Start saves,
+// L opens the trainer card and R the Pokégear. Select picks up an icon to
+// move it; the order is kept in gSaveBlock3Ptr->stripMenuOrder (added after
+// that plan, SAVE_VERSION 14; see "Moving an icon" below). The classic list
+// stays wherever start_menu.c decides the strip is
 // not usable (Safari, Bug-Catching Contest, Battle Pike and Pyramid, Union
 // Room, link).
 //
