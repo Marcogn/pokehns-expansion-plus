@@ -121,13 +121,16 @@ Righe cambiate delle 125 divergenti (`difflib`, max dei due lati per blocco):
   entrambi i file, di nuovo verde dopo averla tolta.
 - **Emulatore** (nuova partita + debug, niente `.srm`), in tutte e due le
   varianti: apertura dalla striscia, scambio di due Pokémon, summary e
-  ritorno, uso di 1 Caramella Esp. XS dalla borsa con salita di livello e
-  finestra delle statistiche (nella SwSh +2/+1…, nella classica i valori
-  assoluti: come prima). Solo nella SwSh: dare uno strumento. **Non
-  provati: Pozione, MT, togliere lo strumento.** Le funzioni toccate da
-  quei percorsi sono nel file condiviso e compilate come prima (nomi e
-  dimensioni uguali), ma il cancello del §5 li chiedeva: chi chiude il
-  piano li provi nel giro della fase 4.
+  ritorno, **dare e togliere** uno strumento (Pozione), **Pozione dalla
+  borsa** su un Pokémon avvelenato a 47/51 (SwSh 48→51, classica 47→51:
+  «restored by N point(s)», Pozione consumata, status intatto), **MT10**
+  dalla borsa (schermata «ABLE!/LEARNED», «already knows» sul Pokémon che la
+  sapeva, «learned HIDDEN POWER!» sull'altro), Caramella Esp. XS con salita
+  di livello e finestra delle statistiche (SwSh +2/+1…, classica valori
+  assoluti: come prima). **Non provata: la Caramella Rara** (le altre due
+  Caramelle passano dallo stesso `ItemUse_ApplyExpCandy`). Il calo di PS
+  senza lotta: debug `Party → Edit Pokemon → Inflict Status1 → Single →
+  Poison`, poi qualche decina di passi.
 - Trappola emersa: nel debug `Flags & Vars → Set Flag` il cursore parte da
   1 a ogni apertura; `FLAG_SYS_POKEMON_GET` è **0x860** (2144), non 0x890
   (`FLAG_SYS_TV_HOME`). Sbagliare flag ha acceso il menu del Safari.
