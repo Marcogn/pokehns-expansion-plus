@@ -91,7 +91,7 @@ extern const u8 BattleScript_AllStatsUpZMove[];
 extern const u8 BattleScript_AllStatsUp[];
 extern const u8 BattleScript_FlushStatBuffBatch[];
 extern const u8 BattleScript_FlushStatBuffBatchKeepActive[];
-extern const u8 BattleScript_FlushStatBuffBatchRestore[];
+extern const u8 BattleScript_FlushStatBuffBatchDone[];
 extern const u8 BattleScript_RapidSpinAway[];
 extern const u8 BattleScript_WrapFree[];
 extern const u8 BattleScript_LeechSeedFree[];

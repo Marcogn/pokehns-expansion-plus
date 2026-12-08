@@ -20,9 +20,9 @@ trappole e invarianti.
 
 ## Batch: come funziona
 
-- `beginstatbuffbatch` (`BS_BeginStatBuffBatch`, `battle_script_commands.c:12172`)
+- `beginstatbuffbatch` (`BS_BeginStatBuffBatch`, `battle_script_commands.c:12212`)
   accende il batch; ogni `statbuffchange` passa da `RecordStatBuffBatchChange`
-  (`:2296`, chiamata da `ChangeStatBuffs` `:8302`) che **non stampa** e
+  (`:2354`, chiamata da `ChangeStatBuffs` `:8336`) che **non stampa** e
   accumula in un bucket per (su/giù, chooser, modificatore, attaccante,
   bersaglio, Pokémon cambiato); `flushstatbuffbatch` stampa un messaggio per
   bucket (`BattleScript_FlushStatBuffBatch`, testa di `battle_scripts_1.s`).
@@ -34,13 +34,34 @@ trappole e invarianti.
   nel batch; il `printfromtable` che la stampava è stato tolto. Dove lo
   script lo stampava prima del batch, `statbuffbatchwontchange BS_x` subito
   dopo il `statbuffchange` (`BS_RecordStatBuffBatchWontChange`) la mette nel
-  batch, stampata in ordine. **Mai** un `printfromtable` dopo un flush: il
-  flush lascia chooser, buffer 1 e `statChanger` dell'ultimo bucket (Close
-  Combat ristampava "DEFENSE fell!"). Il testo del calo nomina il
-  **bersaglio**: niente "won't go lower" sui cali di chi usa la mossa
-  (Close Combat), come prima del batch.
+  batch, stampata in ordine.
+- **Ogni flush salva e rimette il contesto** (#123): `BattleScript_FlushStatBuffBatch`
+  e `...KeepActive` aprono con `BS_SaveStatBuffBatchContext` (`:12343`) e
+  chiudono in `BattleScript_FlushStatBuffBatchDone` con
+  `BS_RestoreStatBuffBatchContext`: attaccante, bersaglio, `statChanger`,
+  chooser, buffer 1 e 2. Prima il flush lasciava quelli dell'ultimo bucket
+  (Close Combat ristampava "DEFENSE fell!"). Uno script può leggerli dopo un
+  flush, ma un `printfromtable` lì ristampa l'ultimo `statbuffchange`.
+- **Il ciclo del flush finisce sul batch vuoto, non su `MSG_DISPLAY`**:
+  `PrintStatBuffBatch` (`:12226`) salta a `...Done` quando non resta niente.
+  Lo script di Defiant/Competitive è chiamato *dentro* la stampa del calo
+  (`PrepareStringBattle`, `battle_util.c`) e finisce con un `waitmessage`
+  che azzera `MSG_DISPLAY`: il vecchio ciclo si fermava lì con bucket ancora
+  in coda.
+- **"Won't go any higher/lower" nomina chi è al limite** (#123). Le stringhe
+  della tabella nominano l'attaccante (su) e il bersaglio (giù). Nel batch
+  `PrintStatBuffBatch` mette il Pokémon del bucket in attaccante o bersaglio
+  (il flush poi li rimette); fuori dal batch `Cmd_printfromtable` (`:2423`)
+  sceglie `STRINGID_DEFENDERSSTATWONTINCREASE` / `ATTACKERSSTATWONTDECREASE`
+  col Pokémon salvato da `ChangeStatBuffs` (`sStatWontChangeBattler`,
+  `:8236`, `:8273`). Un `printstring STRINGID_STATSWONT*` diretto non passa
+  di lì: va preparato il battler a mano (`BattleScript_AbilityCantRaiseDefenderStat`).
+- **Close Combat e Superpower (primo calo) non dicono "won't go lower"** sui
+  propri cali, di proposito: così `master` prima del batch, expansion e
+  Showdown (`sim/battle.ts`, `boost()`: un cambio di sé stessi che non
+  cambia nulla non stampa). Superpower dice la riga sulla Difesa, com'era.
 - Testo: `B_BUFF_STAT_LIST` = 12 (`battle_message.h:104`), maschera delle
-  statistiche; `AppendBattleStatList` (`battle_message.c:3891`), ordine Atk,
+  statistiche; `AppendBattleStatList` (`battle_message.c:3896`), ordine Atk,
   Def, SpAtk, SpDef, Speed, precisione, elusione; "all stats" solo con le
   cinque principali. Senza colori (D2).
 
@@ -52,25 +73,29 @@ trappole e invarianti.
   chiamato, la lotta che si chiude a metà) lasciava `active` e la lotta dopo
   perdeva tutti i messaggi delle statistiche.
 - **Totem e alfa**: con il bit 0x80 `BS_GetTotemBoost` salta a
-  `BattleScript_TotemFlaredToLife` (`battle_scripts_1.s:7364`), che finisce con `end2`: il
+  `BattleScript_TotemFlaredToLife` (`battle_scripts_1.s:7359`), che finisce con `end2`: il
   batch va anche lì, il flush di `BattleScript_TotemVar` non si raggiunge.
+  Il boost gira con `gBattlerAttacker` = il totem/alfa (`battle_main.c`,
+  `FIRST_TURN_EVENTS_TOTEM_BOOST`): il suo "won't go any higher" nominava
+  già il Pokémon giusto anche prima di #123.
 - **Spazi della lista**: copiando un segnaposto
   `BattleStringExpandPlaceholders` trasforma gli spazi in `CHAR_NBSP`, e la
   lista diventava una parola sola che usciva dal riquadro. `keepSpaces`
-  (`battle_message.c:3810`): i separatori restano spazi veri, i nomi hanno
+  (`battle_message.c:3815`): i separatori restano spazi veri, i nomi hanno
   NBSP dentro ("SP. ATK" non si spezza). Un nuovo segnaposto-lista ha lo
   stesso problema.
 - **Flush forzato prima di un calo bloccato** (Mist, Clear Amulet, abilità
   no-loss, Flower Veil, abilità per una statistica, Mirror Armor:
-  `SetBattlescriptCurrInstrWithStatBuffBatchFlush`, `:2371`, sei chiamate in
-  `ChangeStatBuffs`). Il flush riscrive `gBattleTextBuff1`, `statChanger`,
-  attaccante, bersaglio e chooser: `BattleScript_FlushStatBuffBatchRestore`
-  li rimette (`BS_RestoreStatBuffBatchContext`, `:12249`). **Differenza da
-  SG**, che non li salva: lì Tickle contro Big Pecks dice "prevents ATTACK
-  loss" invece di DEFENSE.
+  `SetBattlescriptCurrInstrWithStatBuffBatchFlush`, `:2384`, sei chiamate in
+  `ChangeStatBuffs`): spinge lo script del blocco e salta al flush normale,
+  che rimette il contesto. **Differenza da SG**, che non lo salva: lì
+  Tickle contro Big Pecks dice "prevents ATTACK loss" invece di DEFENSE.
 - **Defiant e Competitive**: i cali del loro portatore vanno stampati uno
   per volta (split del bucket e flush forzato dopo ogni calo), se no
-  l'abilità scatta una volta sola. `ShouldDefiantCompetitiveActivate` qui
+  l'abilità scatta una volta sola. L'abilità scatta quando il calo viene
+  **stampato** (`PrepareStringBattle`), non quando avviene. Il flush forzato
+  (`BattleScript_FlushStatBuffBatchKeepActive`) stampa **tutto** quello che è
+  in coda, il calo per ultimo (è il più recente), e tiene il batch acceso. `ShouldDefiantCompetitiveActivate` qui
   vuole anche l'abilità (firma diversa da SG).
 - **16 bucket, niente `assertf`** (SG asserisce): esauriti, il cambio
   avviene ma non viene stampato. `make hns` non è RELEASE (CLAUDE.md §6).
@@ -90,7 +115,7 @@ trappole e invarianti.
 
 - Bit `ExtraOptions.fastWeather` (SB3 +0x60 bit 1, 0 = OFF = messaggi come
   prima), `IsFastWeatherEnabled()` in `option_menu.c`.
-- Unico punto: `EndOrContinueWeather` (`battle_util.c:272`) sceglie
+- Unico punto: `EndOrContinueWeather` (`battle_util.c:247`) sceglie
   `BattleScript_FastWeatherContinues` (solo abilità del meteo). Inizio e fine
   del meteo, danni di sabbia/grandine sono altri script: non toccarli.
 
@@ -100,3 +125,6 @@ expansion 1.16 riscrive i cambi di statistica (PR #9730, `statStageQueue`):
 all'`/upstream-sync` che ci arriva, questo port va rifatto sopra il nuovo
 motore, non unito a mano. Le aggiunte sono in funzioni nuove e in poche
 righe commentate dentro `ChangeStatBuffs` e `Cmd_statbuffchange`.
+In expansion 1.18 (`master`, letto l'08/12) le due stringhe "won't go"
+nominano `B_SCR_NAME_WITH_PREFIX` dentro il motore nuovo (`trystatchanges`):
+il fix di #123 qui non va portato là, sparisce con quel sync.
