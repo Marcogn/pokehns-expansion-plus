@@ -4,6 +4,7 @@
   <b>Johto, its story and Kanto after it, on the GBA: Pokémon Heart &amp; Soul with Soulgold's best ideas and a few of its own.</b><br>
   <a href="https://github.com/Marcogn/pokehns-expansion-plus/releases/latest"><b>Download the latest patch</b></a> ·
   <a href="CHANGELOG.md">What changed</a> ·
+  <a href="docs/plus/FAQ.md"><b>FAQ</b></a> ·
   <a href="#options">Options</a> ·
   <a href="#credits">Credits</a>
 </p>
@@ -76,7 +77,8 @@ shows it too: quote it when you report a bug.
   starts battles with its stats raised, like a totem, and can only be caught
   up to a level that grows with your badges, so early on running is wise.
   Caught, it stays an alpha: Hidden Ability, a move its species does not
-  learn by level, a red α in the summary and a bigger follower.
+  learn by level, a red α in the summary and a bigger follower. Which Pokémon can be
+  an alpha on each route: [FAQ](docs/plus/FAQ.md#alpha-pokémon).
 - **DexNav**, from the pause menu: in its Enhanced mode the search always finds
   a spot and the Pokémon stays put, and the list shows every species in the
   area, seen or not.
@@ -145,80 +147,9 @@ of quest each is, not who gives it, where or what it pays.
 - **The strongest of all**: every Trainer of every route of Johto and Kanto.
 - **Alpha Hunter**: catch alpha Pokémon, with prizes at 1, 5, 10 and 30.
 
-<details><summary><b>Spoilers:</b> where each quest starts, how it works and what it gives</summary>
-
-- **The TcloneR.** One of Prof. Elm's former assistants went over to Team
-  Rocket and built the device. Meet him five times, starting in Azalea Town,
-  and learn why he did it. With the TcloneR in the bag a Ball always catches
-  a Trainer's Pokémon; every 10 clones he has a prize for you. The Trainer
-  does not count as beaten (no badge, no story step), stops noticing you until
-  you leave the map, and has the full team back every battle. Facility, link
-  and partner battles, Mirror Mode and battles that are part of a story scene
-  (Silver, the Rocket admins, the hideout alarm grunts, the Kimono Girls,
-  Red…) are left out; Gym Leaders, the Elite Four and the Champion can be
-  cloned. Each Trainer counts once. Every 10 clones: 20 Quick Balls, 10
-  Nuggets, 20 Ultra Balls, 15 Max Repels, 10 Rare Candies, 10 Big Nuggets,
-  then a Totodile, a Chikorita and a Cyndaquil at Lv5, and at 100 clones a
-  Weezing, an Arbok and a Meowth at Lv50. The six Pokémon are shiny and go to
-  the PC.
-- **Red's Path.** The guide at the entrance of each beaten Kanto Gym offers a
-  VR replay of Red's journey: you play as Red, with his team of the time,
-  against the Leader as he met them, in the order Red did. No running, no
-  Exp., nothing to lose; each win gives that Leader's ace at Lv70.
-- **Throw Master.** A Camper on Route 36, just outside Violet City, sets
-  three tests of Ball throwing: catch 10 Pokémon before they notice you, 5
-  from 5 steps away and 3 on the water. Each test gives 10 Balls; all three,
-  the **Catching Charm**, which lets a Ball land a critical capture (a single
-  shake decides the catch). With OVERWORLD CATCH off, a catch on the first
-  turn of a battle counts as unseen.
-- **Ninja School.** A student of Janine's outside the Fuchsia Gym: start 5
-  battles by touching a wild Pokémon that has not noticed you. Prize: a
-  Focus Sash.
-- **Eevee in the Sun.** After Red's Path, the old lady of the Celadon Mansion
-  asks to see an Umbreon and gives you her last Eevee.
-- **Hyper Training.** A black belt outside the Saffron Dojo asks for a Lv. 100
-  Pokémon and gives you a Gold Bottle Cap. Then he does Hyper Training: free
-  the first time on every stat, then a Bottle Cap for one stat, a Gold one
-  for all (only with PLAYER IVs normal).
-- **Oak's Starters.** After Red's Path challenges 3, 5 and 7, Professor Oak
-  tells you what became of the starters Red left with him and offers a
-  Bulbasaur, a Squirtle and a Charmander, all with OAK as the Original Trainer.
-- **The Johto Pokédex.** Professor Elm rewards every 50 Pokémon caught in the
-  Johto Pokédex; the whole of it (282) earns the **Shiny Charm**.
-- **Type Collector.** A new aide in Elm's lab gives a Bottle Cap for every
-  type with five species caught (dual types count twice), and 4 Gold Bottle
-  Caps for all 18.
-- **Kurt's Balls.** After the Slowpoke Well, Kurt asks you to catch a Pokémon
-  with each of his seven Balls; every new Ball earns a prize (Bottle Caps,
-  Quick and Premier Balls), all seven earn 5 Dream Balls.
-- **Unown Report.** After the Zephyr Badge, a scientist in the Ruins of Alph
-  lab rewards every 7 Unown forms caught with a Bottle Cap; all 28 earn a
-  Gold Bottle Cap and a Choice Scarf.
-- **Egg Survey.** The Day Care couple's grandson asks for 10 hatched Eggs:
-  a Bottle Cap at 1, 3, 5 and 7, the Oval Charm at 10.
-- **Safari Challenge.** After the Soul Badge, a warden at the Safari Zone
-  entrance wants a Beldum (beach), a Castform (brush), a Bagon (cave) and an
-  Absol (mountain), one per area, for a Gold Bottle Cap.
-- **DexNav Census.** Elm's aide Al, wandering outside in New Bark Town, wants
-  every wild Pokémon of Johto's routes 29-46 caught. Each finished route earns
-  an Exp. Candy and a Bottle Cap (a Gold one with every sixth), Al calls you
-  when a catch finishes one, and all 18 earn the last starter of Elm's lab.
-- **The strongest of all.** An Ace Trainer in Cherrygrove (and a colleague in
-  Vermilion) wants every Trainer of the 38 routes of Johto and Kanto beaten.
-  Each cleared route earns a held item, most of them found nowhere else (a
-  Bottle Cap every fifth, a Gold one with the last); he calls you when a
-  battle clears one.
-- **Alpha Hunter.** A Camper in Violet City, by the road to Route 32, studies
-  alphas. Every alpha you catch counts, also the ones caught before meeting
-  him: 10 Ultra Balls at 1, a Gold Bottle Cap at 5, 2 Big Nuggets at 10 and
-  a Master Ball at 30. With OVERWORLD CATCH off he says alphas do not show
-  up.
-- **Where to get the new items.** The Candy Jar comes from Elm's Aide in
-  Violet City, with the Togepi Egg. The Shiny Genome is sold at the Viridian
-  City Mart (1000). A Hiker in Victory Road, near the way out to the Indigo
-  Plateau, sells Bottle Caps (20000) and Gold Bottle Caps (60000).
-
-</details>
+Where each quest starts, what it asks and **every prize, in tables**: see the
+[FAQ](docs/plus/FAQ.md#side-quests) (answers hidden, open only what you want
+spoiled). The Candy Jar, the Shiny Genome and the Bottle Caps are there too.
 
 ### Items and shops
 
@@ -229,18 +160,8 @@ of quest each is, not who gives it, where or what it pays.
   in the game.
 - **Shiny parents**: a Day-Care Egg is 4x as likely to be shiny with one shiny
   parent, 8x with two.
-- **Cheaper Balls and special Balls in every Mart.** <details><summary>Prices</summary>
-
-  Poké Ball 10, Great Ball 15, Ultra Ball 30, Quick Ball 50 (Azalea Town).
-  Heal Ball 50, Nest and Repeat Ball 100 from the start; Net, Dive, Dusk,
-  Timer and Luxury Ball 100 from one badge; Kurt's Love, Lure, Friend, Heavy,
-  Moon, Fast and Level Ball 500 from two badges (Kurt still makes them for
-  Apricorns). Ability Patch 100 and Ability Capsule 75 (Violet City), the six
-  vitamins 700, the EV-lowering Berries at Goldenrod 4F, Nature Mints 100 at
-  the Goldenrod flower shop (from the third badge, with the challenge menu's
-  `MINTS` on). Town stock is added to the usual badge-based list, never in
-  place of it.
-  </details>
+- **Cheaper Balls and special Balls in every Mart**: prices in the
+  [FAQ](docs/plus/FAQ.md#catching-on-the-map).
 
 ---
 
@@ -248,7 +169,8 @@ of quest each is, not who gives it, where or what it pays.
 
 Everything new can be switched off. These are the fork's own rows; the rest of
 the Options and Challenges menus is Heart & Soul's. The value in **bold** is
-what a new game starts with.
+what a new game starts with. Every row of both menus, Heart & Soul's included,
+with what each choice does: [OPTIONS](docs/plus/OPTIONS.md).
 
 | Option | Where | Values |
 | --- | --- | --- |
@@ -268,27 +190,8 @@ what a new game starts with.
 | `EASY CATCH` | Challenges · DIFFICULTY | **OFF** / ON: every Ball catches |
 | `LEVEL SCALING` | Challenges · DIFFICULTY | **OFF** / ON |
 
-<details><summary>How the level scaling works</summary>
-
-It follows your team's average level, leaving out Pokémon 7 or more levels
-below your strongest. Trainers: their ace one level above that average, never
-below the level Heart & Soul gives them, with plain level evolutions applied;
-prize money on the real level plus 1% for every 5 levels of the level cap.
-Wild Pokémon: 2-4 levels below it, never below the area's own level, never more
-than 15 above it and never above the level cap. Scripted battles (the red
-Gyarados, Snorlax…) at the level cap; legendaries keep their level.
-</details>
-
-<details><summary>How the Legends: Arceus formulas work</summary>
-
-Effort levels from IVs and EVs, one catch rate for every non-legendary
-species, a rank from your Johto badges, ×1.25 same-type bonus, ×2.5 and ×0.4
-for double weaknesses and resistances; stat stages, abilities and items still
-multiply the damage. Potions heal 60, 100 and 150 as in Arceus, and wild
-Pokémon hit softer until the third Johto badge. Catches inside a battle keep
-the usual formula. The full rules are in the
-[changelog](CHANGELOG.md#206plus12).
-</details>
+How the level scaling, the Legends: Arceus formulas, the catch odds on the map
+and the alphas work, with the numbers: [FAQ](docs/plus/FAQ.md).
 
 ---
 
@@ -314,12 +217,15 @@ upstream: the target of this fork is `make hns`, not `make modern`).
 
 | Document | What it is |
 | --- | --- |
+| [`docs/INDEX.md`](docs/INDEX.md) | which document is for whom: Plus, Heart & Soul, pokeemerald-expansion |
+| [`docs/plus/FAQ.md`](docs/plus/FAQ.md) | players' questions on alphas, quests, catching and formulas, with spoilers hidden |
+| [`docs/plus/OPTIONS.md`](docs/plus/OPTIONS.md) | every option and challenge, with what each choice does and the new-game value (generated from the code) |
 | [`CHANGELOG.md`](CHANGELOG.md) | every release of the fork, with the details of each feature |
-| [`docs/SOULGOLD_PORT_REPORT.md`](docs/SOULGOLD_PORT_REPORT.md) | what came over from Soulgold, where it lives, what did not and why (Italian) |
+| [`docs/plus/SOULGOLD_PORT_REPORT.md`](docs/plus/SOULGOLD_PORT_REPORT.md) | what came over from Soulgold, where it lives, what did not and why (Italian) |
 | [`docs/plans/`](docs/plans/README.md) | the plan of each feature, with the decisions and how each phase was verified; the index says which are still open (Italian) |
 | [`CLAUDE.md`](CLAUDE.md), [`.claude/rules/`](.claude/rules/) | working notes for the AI that writes the code: traps and facts by area (Italian) |
-| [`FEATURES.md`](FEATURES.md), [`AVAILABLE_FEATURES.md`](AVAILABLE_FEATURES.md) | the features of Heart & Soul and of pokeemerald-expansion, from upstream |
-| [`docs/HNS_README.md`](docs/HNS_README.md) | the original README of Heart & Soul |
+| [`FEATURES.md`](FEATURES.md), [`AVAILABLE_FEATURES.md`](AVAILABLE_FEATURES.md) | the features of Heart & Soul and of pokeemerald-expansion, from upstream: where they disagree with this README, this README is right |
+| [`docs/hns/README.md`](docs/hns/README.md) | the original README of Heart & Soul |
 
 ---
 
@@ -343,7 +249,7 @@ direction**. I want that stated plainly rather than buried.
   by script.
 
 The AI disclosure of Heart & Soul, which covers *their* code and not this
-fork's, is in their [original README](docs/HNS_README.md).
+fork's, is in their [original README](docs/hns/README.md).
 
 ---
 
@@ -392,7 +298,7 @@ fork needed it (save data, state sources, one page, Flash, dark theme).
 **The chain below** applies to this fork unchanged: **`pokemonHnS-expansion`**,
 RHH's **`pokeemerald-expansion`**, resetes12's **`Modern Emerald`** and pret's
 **`pokeemerald`** decompilation. If you use this fork, credit **Pokémon Heart &
-Soul** and keep that chain, as the [original README](docs/HNS_README.md) asks.
+Soul** and keep that chain, as the [original README](docs/hns/README.md) asks.
 
 *Pokémon is a trademark of Nintendo, Game Freak and Creatures Inc. This is an
 unofficial fan project and is not affiliated with or endorsed by them. It

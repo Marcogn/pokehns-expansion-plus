@@ -30,7 +30,7 @@ UPSTREAMS = {
 
 # Files whose SG version was ported into Hasep. A change here in SG is read in
 # full, every time: it is either a fix Hasep needs or a divergence that must be
-# kept on purpose. Source: docs/SOULGOLD_PORT_REPORT.md sections 1 and 4.
+# kept on purpose. Source: docs/plus/SOULGOLD_PORT_REPORT.md sections 1 and 4.
 # Keep this list in step with that report when something new is ported.
 PORTED = [
     "src/dexnav.c", "include/dexnav.h", "include/config/dexnav.h", "data/scripts/dexnav.inc",

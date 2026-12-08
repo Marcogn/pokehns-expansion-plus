@@ -13,7 +13,7 @@ talk to the user in Italian.
 
 1. **Is it already there?** CLAUDE.md §6: DexNav, type icons and the move
    relearner were in the code, switched off behind `#if IS_HNS`. Grep the
-   feature's names, check `docs/SOULGOLD_PORT_REPORT.md`, `docs/plans/`
+   feature's names, check `docs/plus/SOULGOLD_PORT_REPORT.md`, `docs/plans/`
    (including the backlog sections, e.g. `quest-log.md` §7) and
    `docs/analysis/`.
 2. **Where does it come from?** Soulgold (`/home/user/soulgold`, attach it

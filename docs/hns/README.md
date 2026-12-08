@@ -4,18 +4,18 @@
 2.0.6 release of
 [`PokemonHnS-Development/pokehns-expansion`](https://github.com/PokemonHnS-Development/pokehns-expansion),
 kept as it was: only the relative links were changed so that they still work
-from `docs/`. "We" and "our" mean the Heart & Soul team, not this fork. The
-fork's own README is [`README.md`](../README.md).*
+from `docs/hns/`. "We" and "our" mean the Heart & Soul team, not this fork. The
+fork's own README is [`README.md`](../../README.md).*
 
 ---
 
-![HnS Logo](../HnS_Logo.png)
+![HnS Logo](../../HnS_Logo.png)
 
 # About `pokemonHnS-expansion`
 
 <!-- If you want to re-record or change these gifs, here are some notes that I used: https://files.catbox.moe/05001g.md -->
 <!-- TODO: Actually change these gifs, and generally update contents to convey HnS-specific information -->
-![HnS Collage](../HnS_Collage_YourAdventure.png)
+![HnS Collage](../../HnS_Collage_YourAdventure.png)
 
 **`pokemonHnS-expansion`**, aka Pokémon Heart and Soul 2.0, is a GBA ROM hack that is both a remake of GSC and demake of HGSS, with added quality-of-life, customization, and more.  
 Originally built on top of [resetes12's **`Modern Emerald`**](https://github.com/resetes12/pokeemerald).  
@@ -28,16 +28,16 @@ Unfortunately, saves from before 2.0 will not be compatible moving forward.
 
 2.0.1 will be the last "official" release of Pokémon Heart and Soul, after which any bug fixes, content updates, or any propogated updates from **`pokeemerald`** or **`pokeemerald-expansion`** will only be available via community forks of the project.
 
-# [Features](../FEATURES.md)
+# [Features](../../FEATURES.md)
 
 **`pokemonHnS-expansion`** includes a mix of vanilla Emerald/FRLG features, re/de-made implementations of GSC/HGSS features, custom **`Modern Emerald`** features, and both features from [core series Pokémon games](https://bulbapedia.bulbagarden.net/wiki/Core_series) and popular QOL enhancements made available by **`pokeemerald-expansion`**.  
-A full list of the features present in Pokémon Heart & Soul 2.0 can be found in [`FEATURES.md`](../FEATURES.md)
-A full list of the features made available by **`pokeemerald-expansion`** can be found in [`AVAILABLE_FEATURES.md`](../AVAILABLE_FEATURES.md).
+A full list of the features present in Pokémon Heart & Soul 2.0 can be found in [`FEATURES.md`](../../FEATURES.md)
+A full list of the features made available by **`pokeemerald-expansion`** can be found in [`AVAILABLE_FEATURES.md`](../../AVAILABLE_FEATURES.md).
 
-# [Credits](../CREDITS.md)
+# [Credits](../../CREDITS.md)
 
 <!-- TODO: update .all-contributorsrc and CREDITS.md to match https://pokemonhns-development.github.io/pokehns-expansion-documentation/credits.html -->
-<!-- [![](https://img.shields.io/github/all-contributors/pokemonHnS-Development/pokemonHnS-expansion/upcoming)](../CREDITS.md) -->
+<!-- [![](https://img.shields.io/github/all-contributors/pokemonHnS-Development/pokemonHnS-expansion/upcoming)](../../CREDITS.md) -->
 
 <!-- TODO: confirm our actual crediting policy and how best to respect our upstreams -->
 If you use **`pokemonHnS-expansion`**, please credit **Pokemon Heart and Soul**, and retain the full chain of credits as best possible.  
@@ -49,22 +49,22 @@ For example:
 pokemonHnS-expansion 2.0 is Based off RHH's pokeemerald-expansion version 1.15.1 https://github.com/rh-hideout/pokemonHnS-expansion/
 ```
 
-Finally, please consider [crediting all contributors](../CREDITS.md) involved in the project!
+Finally, please consider [crediting all contributors](../../CREDITS.md) involved in the project!
 
 # **`pokemonHnS-expansion`** multiplayer compatibility
 
 - **`pokemonHnS-expansion`** supports trade and link battle multiplayer functionality, which *should* extend to forks built on **`pokemonHnS-expansion`** but cannot be guaranteed.
 - **`pokemonHnS-expansion`** is not compatible with official Pokémon games, **`pokemonHnS 1.X`**, **`Modern Emerald`**, or other **`pokeemerald-expansion`** projects.
 
-# [Getting Started](../INSTALL.md)
+# [Getting Started](../../INSTALL.md)
 
 ❗❗ **Important**: Do not use GitHub's "Download Zip" option as it will not include commit history. This is necessary if you want to update or merge other feature branches from **`pokeemerald-expansion`**.
 
 If you're new to git and GitHub, [Team Aqua's Asset Repo](https://github.com/Pawkkie/Team-Aquas-Asset-Repo/) has a [guide to forking and cloning the repository](https://github.com/Pawkkie/Team-Aquas-Asset-Repo/wiki/The-Basics-of-GitHub). Then you can follow one of the following guides:
 
 <!-- TODO: update INSTALL.md to refer to HnS-specific things -->
-## 📥 [Installing **`pokemonHnS-expansion`**](../INSTALL.md)
-## 🏗️ [Building **`pokemonHnS-expansion`**](../INSTALL.md#Building-pokemonHnS-expansion)
+## 📥 [Installing **`pokemonHnS-expansion`**](../../INSTALL.md)
+## 🏗️ [Building **`pokemonHnS-expansion`**](../../INSTALL.md#building-pokehns-expansion)
 
 # [Documentation](https://pokemonhns-development.github.io/pokehns-expansion-documentation/)
 

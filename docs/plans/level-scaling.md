@@ -35,7 +35,7 @@ e va corretto prima (o insieme).
 
 ## C'è già: Soulgold ha un sistema completo
 
-Il report (`docs/SOULGOLD_PORT_REPORT.md`, riga ~151) mette "level scaling"
+Il report (`docs/plus/SOULGOLD_PORT_REPORT.md`, riga ~151) mette "level scaling"
 fra i contenuti di SG da non portare. È vero per le **regole** (allenatori di
 SG, rivali di SG), non per il **motore**, che non dipende da mappe né squadre.
 Il motore viene da un branch esterno, citato nel merge di SG:
@@ -238,7 +238,7 @@ nuovo arrivato non abbassano tutto, e allenare un solo asso non alza tutto.
    - OFF: livelli identici a prima, byte per byte;
    - **aprire la squadra** dopo una cattura (`TRAINER CATCH`) di un Pokémon
      scalato (`.claude/rules/trainer_catch.md`).
-6. `CHANGELOG.md`, `docs/SOULGOLD_PORT_REPORT.md` (il motore passa da "non
+6. `CHANGELOG.md`, `docs/plus/SOULGOLD_PORT_REPORT.md` (il motore passa da "non
    portare" a portato, le regole restano fuori), una regola
    `.claude/rules/level_scaling.md` con `paths:` su `src/level_scaling.c`,
    `src/battle_main.c`, `src/wild_encounter.c`.
