@@ -2204,6 +2204,10 @@ static EWRAM_DATA struct
     enum BattlerId savedAttacker;
     enum BattlerId savedTarget;
     u8 savedTextBuff1[TEXT_BUFF_ARRAY_COUNT];
+    // Result of the last statbuffchange, for statbuffbatchwontchange: a
+    // forced flush in between rewrites the chooser and statChanger.
+    bool8 lastChangeWontChange;
+    u8 lastStatChanger;
 } sStatBuffTextBatch = {0};
 
 static u16 GetPreparedStringBufferId(const u8 *textBuff)
@@ -8317,6 +8321,7 @@ static void Cmd_statbuffchange(void)
     const u8 *ptrBefore = gBattlescriptCurrInstr;
     const u8 *failInstr = cmd->failInstr;
 
+    sStatBuffTextBatch.lastChangeWontChange = FALSE;
     if (ChangeStatBuffs(
             GetBattlerForBattleScript(cmd->battler),
             GET_STAT_BUFF_VALUE_WITH_SIGN(gBattleScripting.statChanger),
@@ -8325,6 +8330,8 @@ static void Cmd_statbuffchange(void)
             stats,
             failInstr) == STAT_CHANGE_WORKED)
     {
+        sStatBuffTextBatch.lastChangeWontChange = (gBattleCommunication[MULTISTRING_CHOOSER] == B_MSG_STAT_WONT_CHANGE);
+        sStatBuffTextBatch.lastStatChanger = gBattleScripting.statChanger;
         // Stat buff batch: print what is pending before Defiant/Competitive
         // react to this drop.
         if (sStatBuffTextBatch.forceFlush)
@@ -12257,14 +12264,21 @@ void BS_RecordStatBuffBatchWontChange(void)
 {
     NATIVE_ARGS(u8 battler);
 
+    u8 statChanger = sStatBuffTextBatch.lastStatChanger;
+    bool32 goesDown = (statChanger & STAT_BUFF_NEGATIVE) != 0;
+
+    // Read what the statbuffchange just before returned, not the chooser:
+    // a forced flush (Defiant/Competitive) may have printed since.
     if (sStatBuffTextBatch.active
-     && gBattleCommunication[MULTISTRING_CHOOSER] == B_MSG_STAT_WONT_CHANGE)
+     && sStatBuffTextBatch.lastChangeWontChange
+     && !(sStatBuffTextBatch.suppressReactiveStatRaises && !goesDown))
     {
         AddStatBuffBatchBucket(GetBattlerForBattleScript(cmd->battler),
-                               GET_STAT_BUFF_ID(gBattleScripting.statChanger),
-                               (gBattleScripting.statChanger & STAT_BUFF_NEGATIVE) != 0,
+                               GET_STAT_BUFF_ID(statChanger),
+                               goesDown,
                                STRINGID_EMPTYSTRING3);
     }
+    sStatBuffTextBatch.lastChangeWontChange = FALSE;
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
 

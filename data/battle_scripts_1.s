@@ -33,10 +33,13 @@ BattleScript_FlushStatBuffBatchRet:
 	return
 
 @ Prints one bucket and leaves the batch active (Defiant/Competitive split).
+@ A "won't go any higher/lower" bucket older than the drop is printed first,
+@ then the loop goes on to the drop itself.
 BattleScript_FlushStatBuffBatchKeepActive::
 	callnative BS_PrintStatBuffBatchKeepActive
 	jumpifbyte CMP_EQUAL, cMSG_DISPLAY, 0, BattleScript_FlushStatBuffBatchKeepActiveRet
 	waitmessage B_WAIT_TIME_LONG
+	jumpifbyte CMP_EQUAL, cMULTISTRING_CHOOSER, B_MSG_STAT_WONT_CHANGE, BattleScript_FlushStatBuffBatchKeepActive
 BattleScript_FlushStatBuffBatchKeepActiveRet:
 	return
 
