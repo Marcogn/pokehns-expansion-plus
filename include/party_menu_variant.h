@@ -7,9 +7,11 @@
 // The lists below are every symbol with external linkage that party_menu.c
 // defines, minus the shared state the dispatcher owns and minus IsFusionMon,
 // which is a fusion-table helper rather than menu API (the SwSh menu has its
-// own static copy). Regenerate both this file and party_menu_dispatch.c with
-// tools/gen_party_menu_variant.py after adding or removing a non-static
-// definition in party_menu.c, or the two variants will collide at link time.
+// own static copy). After adding or removing a non-static definition in
+// party_menu.c, update both this file and party_menu_dispatch.c by hand, or
+// the two variants will collide at link time. tools/gen_party_menu_variant.py
+// lists the symbols and signatures from a built party_menu.o; it does not
+// write either file.
 #define PARTY_MENU_VARIANT_JOIN_INNER(prefix, name) prefix ## name
 #define PARTY_MENU_VARIANT_JOIN(prefix, name) PARTY_MENU_VARIANT_JOIN_INNER(prefix, name)
 

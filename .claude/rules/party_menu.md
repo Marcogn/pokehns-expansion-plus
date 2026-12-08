@@ -9,10 +9,17 @@ paths:
 
 # Menu squadra (classico e SwSh)
 
-- **Menu squadra SwSh**: due varianti compilate insieme. `tools/gen_party_menu_variant.py`
-  rigenera `include/party_menu_variant.h` e `src/party_menu_dispatch.c`. Lo script è
-  idempotente (toglie i prefissi prima di riapplicarli) e verifica che ogni
-  sostituzione compaia esattamente una volta.
+- **Menu squadra SwSh**: due varianti compilate insieme. `include/party_menu_variant.h`
+  e `src/party_menu_dispatch.c` si aggiornano **a mano** dopo aver aggiunto o tolto
+  una funzione non `static` in `party_menu.c`. `tools/gen_party_menu_variant.py`
+  **non li scrive** (verificato l'08/12: prima questa nota diceva il contrario):
+  dopo un `make hns` legge i simboli di `party_menu.o`, toglie i prefissi, trova
+  le firme e scrive l'elenco in `/tmp/variant.json`; esce con errore se una
+  firma non si trova.
+- **Debito noto: ~3 700 righe copiate.** 291 funzioni di `swsh_party_menu.c` sono
+  identiche a quelle di `party_menu.c`, 125 hanno lo stesso nome e corpo
+  diverso (misura dell'08/12). Un fix in una variante va cercato anche
+  nell'altra (il toggle del follower qui sotto è nato così).
 
 - **Toggle del follower nel menu squadra**: esisteva solo in `party_menu.c`
   (`MENU_PKMN_FOLLOWER`, `CursorCb_PkmnFollower`, `followerEnable`). In
