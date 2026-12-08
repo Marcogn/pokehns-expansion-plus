@@ -817,7 +817,7 @@ static const u8 sText_TypeDark[]     = _("Dark");
 static const u8 sText_TypeFairy[]    = _("Fairy");
 
 #define TYPE_SUBQUEST(name, item) { sText_Type##name, sText_TypeCollectorTypeDesc, sText_NewBarkTown, item, QUEST_SPRITE_ITEM, sText_Done }
-// Same order as sTypeCollectorTypes (side_quests.c): kept in step by hand.
+// Same order as sTypeCollectorTypes (side_quests.c): tools/check_quest_prizes.py checks it.
 static const struct QuestSubquestInfo sTypeCollectorSubquests[TYPE_COLLECTOR_TYPE_COUNT] =
 {
     TYPE_SUBQUEST(Normal,   ITEM_SILK_SCARF),
@@ -920,7 +920,7 @@ static const u8 sText_KurtBallFast[]   = _("Fast Ball");
 static const u8 sText_KurtBallLevel[]  = _("Level Ball");
 
 #define KURT_BALL_SUBQUEST(name, item) { sText_KurtBall##name, sText_KurtBallsBallDesc, sText_AzaleaTown, item, QUEST_SPRITE_ITEM, sText_Done }
-// Same order as sKurtBalls (side_quests.c): kept in step by hand.
+// Same order as sKurtBalls (side_quests.c): tools/check_quest_prizes.py checks it.
 static const struct QuestSubquestInfo sKurtBallsSubquests[KURT_BALL_COUNT] =
 {
     KURT_BALL_SUBQUEST(Love,   ITEM_LOVE_BALL),
@@ -1307,7 +1307,8 @@ static const struct QuestStep sAceSteps[] =
 static const struct QuestStep sAceDoneStep = { sText_AceDone, sText_AceCherrygrove, ITEM_GOLD_BOTTLE_CAP, QUEST_SPRITE_ITEM };
 
 // In AceTrainers_* route order (tools/gen_ace_trainer_routes.py); the item is
-// that route's prize: kept in step with sAcePrizes (side_quests.c) by hand.
+// that route's prize: the same as sAcePrizes (side_quests.c), checked by
+// tools/check_quest_prizes.py.
 #define ACE_ROUTE(n, item) { sText_AceRoute##n, sText_AceRouteDesc, sText_AceRoute##n, item, QUEST_SPRITE_ITEM, sText_Done }
 #define ACE_ROUTE_TEXT(n) static const u8 sText_AceRoute##n[] = _("Route " #n)
 ACE_ROUTE_TEXT(26); ACE_ROUTE_TEXT(27); ACE_ROUTE_TEXT(30); ACE_ROUTE_TEXT(31); ACE_ROUTE_TEXT(32); ACE_ROUTE_TEXT(33);

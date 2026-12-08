@@ -907,7 +907,7 @@ void TypeCollector_MarkDone(void)
 STATIC_ASSERT(KURT_BALL_COUNT <= KB_STEPS_MASK, KurtBallStepsFit);
 
 // The seven Balls of Kurt's shop (sKurtBallShopItems, shop.c), in the order of
-// the quest book's subquests (quests.h): kept in step by hand.
+// the quest book's subquests (quests.h): tools/check_quest_prizes.py checks it.
 static const u16 sKurtBalls[KURT_BALL_COUNT] =
 {
     ITEM_LOVE_BALL, ITEM_LURE_BALL, ITEM_FRIEND_BALL, ITEM_HEAVY_BALL,

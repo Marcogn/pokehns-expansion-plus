@@ -66,7 +66,9 @@ Reuse existing C logic for progress (e.g. `RedsPath_GetAideState`,
    state). Texts: footer **max two lines, ~38 characters each** (`\n`),
    `{STR_VAR_2}` = the step's map, `{STR_VAR_1}`/`{STR_VAR_3}` only with a
    `bufferText`. A `done` step for the completed state. `REWARD` with
-   `desc` NULL prints the fixed "Return to {map}" text.
+   `desc` NULL prints the fixed "Return to {map}" text. If the quest has a
+   prize table in `side_quests.c` that the book draws too, add the pair to
+   `PAIRS` in `tools/check_quest_prizes.py` (CI runs it).
 3. Script lines, if any, in the map's `_hns` script (`.claude/rules/field.md`).
    A side quest accepted from an NPC gets `questadded QUEST_<NAME>` right
    after the acceptance, on a path taken once (the "added to the Quest

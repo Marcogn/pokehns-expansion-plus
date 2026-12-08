@@ -1,3 +1,15 @@
+"""List the party-menu API that the two variants must rename.
+
+Reads the external symbols of build/hns/src/party_menu.o (so run it after a
+`make hns`), drops the shared state owned by party_menu_dispatch.c and
+IsFusionMon, and finds each function's signature in src/party_menu.c.
+
+It does NOT write include/party_menu_variant.h or src/party_menu_dispatch.c:
+it prints the counts and dumps the list to /tmp/variant.json. Compare that
+list with the #defines in party_menu_variant.h and the DISPATCH_* rows in
+party_menu_dispatch.c, and add or remove the rows by hand. It exits with an
+error if a symbol has no definition it can parse in party_menu.c.
+"""
 import re, subprocess, sys
 OBJ='build/hns/src/party_menu.o'
 out=subprocess.run(["arm-none-eabi-nm","--defined-only",OBJ],capture_output=True,text=True).stdout
