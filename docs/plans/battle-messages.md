@@ -1,8 +1,8 @@
 # Piano: messaggi di lotta unificati e più rapidi
 
-**Stato (08/12): chiuso, fasi 1-4 fatte più le correzioni della review di
-chiusura (#121, §5.4). Resta il merge della PR `plan/battle-messages` →
-`master` (#119, merge commit, CLAUDE.md §10). Issue #109.**
+**Stato (08/12): chiuso e unito in `master` (#119). Fasi 1-4 più le
+correzioni della review di chiusura (#121, §5.4); dopo, issue #123 e #124
+(§5.5). Issue #109.**
 
 ## 1. Cosa si fa
 
@@ -468,6 +468,75 @@ batch (un aumento successivo nello stesso batch non verrebbe stampato);
 già sbagliati su `master` e riprodotti tali e quali: "won't go any lower" sui
 cali di chi usa la mossa (Superpower, Tera Blast Stellar) nomina il bersaglio
 (letto nella stringa e nello script, non provato in emulatore).
+
+### 5.5 Dopo la chiusura: issue #123 e #124 (08/12)
+
+Branch staccato da `master` (`efe68abc`), una PR sola per le due issue.
+
+**#123, punti 1-2 (flush forzato).** Ogni flush ora salva il contesto
+all'inizio e lo rimette alla fine (`BS_SaveStatBuffBatchContext`), il ciclo
+finisce quando il batch è vuoto e il flush forzato di Defiant/Competitive
+stampa tutto ciò che è in coda. Prova con una ROM usa e getta (`master` e
+fix con la stessa patch di prova: log dei testi in EWRAM, Tickle che prima
+alza la Velocità di chi la usa, poi i cali sul Koffing con Defiant, contesto
+scritto nel log dopo il primo calo). `master`: dopo il flush `chooser=0`,
+`statChanger=0x0b` (il bucket dell'aumento di Velocità). Fix: `chooser=1`,
+`statChanger=0x89` (Attacco −1, il calo stesso). **L'ordine dei messaggi è
+uguale nelle due ROM**: Defiant scatta quando il calo viene *stampato*
+(`PrepareStringBattle`), quindi il punto 1 dell'issue non dava un ordine
+sbagliato visibile; il calo restava solo in coda fino al flush dopo.
+
+**#123, punto 3 (nomi).** Nel batch il bucket "won't change" mette il
+Pokémon al limite in attaccante/bersaglio; fuori dal batch
+`Cmd_printfromtable` sceglie due stringhe nuove. Close Combat resta senza
+riga, contro il piano dell'issue: `master` prima del batch, expansion e
+Showdown (`sim/battle.ts`, `boost()`, `isSelf`) non la stampano. Prove in
+mGBA (`.sav` di PLUS.11, lotta di debug con Collector Ross, stadi e mosse
+scritti in `gBattleMons`):
+
+| Caso | `master` | fix |
+| --- | --- | --- |
+| Superpower, Atk e Def −6 | "The opposing KOFFING's DEFENSE won't go any lower!" | "VILEPLUME's DEFENSE won't go any lower!" |
+| Close Combat, Def e SpDef −6 | nessuna riga | nessuna riga |
+| Spicy Extract, Atk del Koffing +6 | "VILEPLUME's ATTACK won't go any higher!" | "The opposing KOFFING's ATTACK won't go any higher!" |
+| Boost alfa (coda del totem), Atk +6 | "The opposing KOFFING's ATTACK won't go any higher!" | uguale |
+| Octolock, Koffing con Defiant e Def −6 | — | "DEFENSE won't go any lower!", "SP. DEF fell!", "ATTACK sharply rose!" |
+
+Il totem/alfa era già giusto: il boost gira con `gBattlerAttacker` = il
+totem (`FIRST_TURN_EVENTS_TOTEM_BOOST`); la nota del §5.4 lo dava sbagliato
+senza prova. Tera Blast Stellar, Aromatic Mist, Syrup Bomb e Opportunist
+sono corretti dallo stesso codice ma letti, non provati.
+
+**#124 (lotta con l'alfa dopo #121/#122).** ROM pulita del branch, Force
+Alpha, GDB a `TryDoEventsBeforeFirstTurn` per Intimidate (Vileplume) e
+Drizzle (alfa), testi letti da un breakpoint su `BattlePutTextOnWindow`:
+
+- tema scuro, alfa Skarmory Lv 32: "aura flared to life!", **un** "The wild
+  SKARMORY's all stats rose!", Drizzle, Intimidate; stadi 6/7/7/7/7 dopo
+  Intimidate. FAST WEATHER ON: nessun "Rain continues to fall." nei turni;
+  KO, esperienza, ritorno al campo.
+- tema chiaro, alfa Flaaffy Lv 34 con Attacco +6 scritto prima del boost:
+  stadi Atk 11 (12 −1 Intimidate), gli altri 7; KO e ritorno al campo.
+  FAST WEATHER OFF (Girafarig con Drizzle): "Rain continues to fall." c'è.
+- tema scuro, alfa Skarmory Lv 32 con Attacco +6: "The wild SKARMORY's
+  ATTACK won't go any higher!", poi "…DEFENSE, SP. ATK, SP. DEF and SPEED
+  rose!" (una riga), Drizzle, Intimidate; KO e ritorno al campo.
+
+**Dopo la review della PR #125.** Due punti opzionali e uno preesistente:
+il salvataggio del contesto ha un contatore (`flushDepth`, solo il flush più
+esterno salva e rimette) e porta anche `sStatWontChangeBattler`, azzerato a
+inizio lotta; `Cmd_statbuffchange` azzera `forceFlush` prima di
+`ChangeStatBuffs`, perché un calo da `SetMoveEffect` (Defiant o Competitive
+con batch acceso) lasciava il flag per il `statbuffchange` dopo. Oggi nessuna
+finestra di batch contiene un `seteffect` né un flush annidato: sono difese,
+non bug visibili. Ripetute in mGBA Octolock contro Defiant e Tickle con lo
+stesso esito della tabella sopra.
+
+Trappole di sessione: il soft reset **non** azzera `sOWEAlphaVisitMap`
+(EWRAM): dopo un alfa, sulla stessa mappa non ne nasce un altro finché non
+lo si azzera o si cambia mappa. Il tema scuro è già acceso nel `.sav`
+dell'utente. Lo stub GDB di mGBA risponde a `c` con un `+` da solo: un
+client con `select` non deve aspettare un pacchetto intero.
 
 ## 6. Scartato, e perché
 

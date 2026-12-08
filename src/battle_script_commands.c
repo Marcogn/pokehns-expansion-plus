@@ -2197,13 +2197,20 @@ static EWRAM_DATA struct
     bool8 suppressReactiveStatRaises;
     u8 nextOrder;
     struct StatBuffTextBucket buckets[STAT_BUFF_TEXT_BUCKET_COUNT];
-    // What the blocking script after a forced flush still needs (see
-    // SetBattlescriptCurrInstrWithStatBuffBatchFlush).
+    // What printing a bucket overwrites, saved when a flush starts and put
+    // back when it ends (BS_SaveStatBuffBatchContext), so the script goes on
+    // with its own battlers, stat changer and chooser after every flush.
     u8 savedStatChanger;
     u8 savedChooser;
     enum BattlerId savedAttacker;
     enum BattlerId savedTarget;
     u8 savedTextBuff1[TEXT_BUFF_ARRAY_COUNT];
+    u8 savedTextBuff2[TEXT_BUFF_ARRAY_COUNT];
+    enum BattlerId savedStatWontChangeBattler;
+    // Flushes in progress: a script run while a bucket prints (Defiant,
+    // Competitive) may flush again; only the outermost one saves and
+    // restores, so the inner one cannot overwrite the saved context.
+    u8 flushDepth;
     // Result of the last statbuffchange, for statbuffbatchwontchange: a
     // forced flush in between rewrites the chooser and statChanger.
     bool8 lastChangeWontChange;
@@ -2211,6 +2218,10 @@ static EWRAM_DATA struct
     enum BattlerId lastAttacker;
     enum BattlerId lastTarget;
 } sStatBuffTextBatch = {0};
+
+// The battler whose stat was already at its limit in the last ChangeStatBuffs
+// that set B_MSG_STAT_WONT_CHANGE, for Cmd_printfromtable (issue #123).
+static EWRAM_DATA enum BattlerId sStatWontChangeBattler = 0;
 
 static u16 GetPreparedStringBufferId(const u8 *textBuff)
 {
@@ -2297,6 +2308,7 @@ static void BeginStatBuffBatch(void)
 void ResetStatBuffBatch(void)
 {
     memset(&sStatBuffTextBatch, 0, sizeof(sStatBuffTextBatch));
+    sStatWontChangeBattler = 0;
 }
 
 static void AddStatBuffBatchBucket(enum BattlerId battler, enum Stat statId, bool32 goesDown, u16 modifierStringId)
@@ -2374,19 +2386,14 @@ static bool32 HasPendingStatBuffBatch(void)
 // restores what it overwrites and the blocking script reads: the stat name
 // in B_BUFF1 ("Big Pecks prevents DEFENSE loss", it read the batched stat
 // list), the stat changer Mirror Armor reflects, attacker, target and the
-// message chooser.
+// message chooser (BattleScript_FlushStatBuffBatch does it for every flush).
 static void SetBattlescriptCurrInstrWithStatBuffBatchFlush(const u8 *script)
 {
     if (HasPendingStatBuffBatch())
     {
         sStatBuffTextBatch.keepActiveAfterFlush = TRUE;
-        sStatBuffTextBatch.savedStatChanger = gBattleScripting.statChanger;
-        sStatBuffTextBatch.savedChooser = gBattleCommunication[MULTISTRING_CHOOSER];
-        sStatBuffTextBatch.savedAttacker = gBattlerAttacker;
-        sStatBuffTextBatch.savedTarget = gBattlerTarget;
-        memcpy(sStatBuffTextBatch.savedTextBuff1, gBattleTextBuff1, sizeof(sStatBuffTextBatch.savedTextBuff1));
         BattleScriptPush(script);
-        gBattlescriptCurrInstr = BattleScript_FlushStatBuffBatchRestore;
+        gBattlescriptCurrInstr = BattleScript_FlushStatBuffBatch;
     }
     else
     {
@@ -2426,10 +2433,34 @@ static void Cmd_printfromtable(void)
     if (gBattleControllerExecFlags == 0)
     {
         const u16 *ptr = cmd->ptr;
+        enum StringID stringId;
         ptr += gBattleCommunication[MULTISTRING_CHOOSER];
+        stringId = *ptr;
+
+        // "Won't go any higher/lower": the table strings name the attacker
+        // for a rise and the target for a drop. Name the battler actually at
+        // its limit when it is the other one (Spicy Extract, Aromatic Mist,
+        // the user's own drops; issue #123). The direction is the one
+        // PrepareStringBattle would pick, from the statChanger sign.
+        if ((cmd->ptr == gStatUpStringIds || cmd->ptr == gStatDownStringIds)
+         && gBattleCommunication[MULTISTRING_CHOOSER] == B_MSG_STAT_WONT_CHANGE)
+        {
+            enum BattlerId battler = sStatWontChangeBattler;
+
+            if (gBattleScripting.statChanger & STAT_BUFF_NEGATIVE)
+            {
+                if (battler == gBattlerAttacker && battler != gBattlerTarget)
+                    stringId = STRINGID_ATTACKERSSTATWONTDECREASE;
+            }
+            else
+            {
+                if (battler == gBattlerTarget && battler != gBattlerAttacker)
+                    stringId = STRINGID_DEFENDERSSTATWONTINCREASE;
+            }
+        }
 
         gBattlescriptCurrInstr = cmd->nextInstr;
-        PrepareStringBattle(*ptr, gBattlerAttacker);
+        PrepareStringBattle(stringId, gBattlerAttacker);
         gBattleCommunication[MSG_DISPLAY] = 1;
     }
 }
@@ -8208,6 +8239,7 @@ static u32 ChangeStatBuffs(enum BattlerId battler, s8 statValue, enum Stat statI
             if (gBattleMons[battler].statStages[statId] == MIN_STAT_STAGE)
             {
                 gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_STAT_WONT_CHANGE;
+                sStatWontChangeBattler = battler;
                 gBattleScripting.statChanger |= STAT_BUFF_NEGATIVE;
             }
             else if (!flags.onlyChecking)
@@ -8244,6 +8276,7 @@ static u32 ChangeStatBuffs(enum BattlerId battler, s8 statValue, enum Stat statI
         if (gBattleMons[battler].statStages[statId] == MAX_STAT_STAGE)
         {
             gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_STAT_WONT_CHANGE;
+            sStatWontChangeBattler = battler;
             gBattleScripting.statChanger &= ~STAT_BUFF_NEGATIVE;
         }
         else if (!flags.onlyChecking)
@@ -8324,6 +8357,10 @@ static void Cmd_statbuffchange(void)
     const u8 *failInstr = cmd->failInstr;
 
     sStatBuffTextBatch.lastChangeWontChange = FALSE;
+    // Only this change may ask for a forced flush: ChangeStatBuffs also runs
+    // outside statbuffchange (SetMoveEffect's stat drops) and would leave the
+    // flag set for the next, unrelated statbuffchange.
+    sStatBuffTextBatch.forceFlush = FALSE;
     if (ChangeStatBuffs(
             GetBattlerForBattleScript(cmd->battler),
             GET_STAT_BUFF_VALUE_WITH_SIGN(gBattleScripting.statChanger),
@@ -8336,8 +8373,9 @@ static void Cmd_statbuffchange(void)
         sStatBuffTextBatch.lastStatChanger = gBattleScripting.statChanger;
         sStatBuffTextBatch.lastAttacker = gBattlerAttacker;
         sStatBuffTextBatch.lastTarget = gBattlerTarget;
-        // Stat buff batch: print what is pending before Defiant/Competitive
-        // react to this drop.
+        // Stat buff batch: print everything pending, this drop last, before
+        // Defiant/Competitive react to it; the flush then puts back this
+        // script's battlers and chooser (issue #123).
         if (sStatBuffTextBatch.forceFlush)
         {
             sStatBuffTextBatch.forceFlush = FALSE;
@@ -12189,8 +12227,12 @@ void BS_BeginStatBuffBatch(void)
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
 
-// Prints the oldest pending bucket and sets MSG_DISPLAY to 1, or ends the
-// batch and sets it to 0 (BattleScript_FlushStatBuffBatch loops on it).
+// Prints the oldest pending bucket and goes on to the waitmessage after the
+// callnative, or, when nothing is left, ends the batch (unless kept active)
+// and jumps to BattleScript_FlushStatBuffBatchDone. The loop ends on an empty
+// batch, not on MSG_DISPLAY: a Defiant/Competitive script called while
+// printing a drop ends with its own waitmessage, which clears MSG_DISPLAY,
+// and the old loop stopped there with buckets still pending.
 static void PrintStatBuffBatch(bool32 keepActiveAfterCall)
 {
     NATIVE_ARGS();
@@ -12204,9 +12246,11 @@ static void PrintStatBuffBatch(bool32 keepActiveAfterCall)
             sStatBuffTextBatch.active = FALSE;
         sStatBuffTextBatch.keepActiveAfterFlush = FALSE;
         sStatBuffTextBatch.flushing = FALSE;
+        // The Defiant/Competitive raise has run by now (called while its
+        // drop was printed), so later raises in the batch are printed again.
         sStatBuffTextBatch.suppressReactiveStatRaises = FALSE;
         gBattleCommunication[MSG_DISPLAY] = 0;
-        gBattlescriptCurrInstr = cmd->nextInstr;
+        gBattlescriptCurrInstr = BattleScript_FlushStatBuffBatchDone;
         return;
     }
 
@@ -12233,6 +12277,17 @@ static void PrintStatBuffBatch(bool32 keepActiveAfterCall)
 
     gBattlerAttacker = bucket->battlerAttacker;
     gBattlerTarget = bucket->battlerTarget;
+    // "Won't go any higher" names the attacker and "won't go any lower" the
+    // target: make that the battler at its limit (the user's own drops,
+    // Opportunist; issue #123). Safe because the flush restores attacker and
+    // target when it ends.
+    if (bucket->chooser == B_MSG_STAT_WONT_CHANGE)
+    {
+        if (bucket->goesDown)
+            gBattlerTarget = bucket->changedBattler;
+        else
+            gBattlerAttacker = bucket->changedBattler;
+    }
     // PrepareStringBattle picks "rose"/"fell" from the statChanger sign.
     SET_STATCHANGER(firstStat, GetStatBuffBatchChangeAmount(bucket->modifierStringId), bucket->goesDown);
     PREPARE_STAT_LIST_BUFFER(gBattleTextBuff1, statMask);
@@ -12293,15 +12348,43 @@ void BS_RecordStatBuffBatchWontChange(void)
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
 
+// Start and end of every flush (BattleScript_FlushStatBuffBatch and
+// ...KeepActive): printing a bucket overwrites these with the bucket's own.
+void BS_SaveStatBuffBatchContext(void)
+{
+    NATIVE_ARGS();
+
+    if (sStatBuffTextBatch.flushDepth++ != 0)
+    {
+        gBattlescriptCurrInstr = cmd->nextInstr;
+        return;
+    }
+    sStatBuffTextBatch.savedStatChanger = gBattleScripting.statChanger;
+    sStatBuffTextBatch.savedChooser = gBattleCommunication[MULTISTRING_CHOOSER];
+    sStatBuffTextBatch.savedAttacker = gBattlerAttacker;
+    sStatBuffTextBatch.savedTarget = gBattlerTarget;
+    memcpy(sStatBuffTextBatch.savedTextBuff1, gBattleTextBuff1, sizeof(sStatBuffTextBatch.savedTextBuff1));
+    memcpy(sStatBuffTextBatch.savedTextBuff2, gBattleTextBuff2, sizeof(sStatBuffTextBatch.savedTextBuff2));
+    sStatBuffTextBatch.savedStatWontChangeBattler = sStatWontChangeBattler;
+    gBattlescriptCurrInstr = cmd->nextInstr;
+}
+
 void BS_RestoreStatBuffBatchContext(void)
 {
     NATIVE_ARGS();
 
+    if (sStatBuffTextBatch.flushDepth != 0 && --sStatBuffTextBatch.flushDepth != 0)
+    {
+        gBattlescriptCurrInstr = cmd->nextInstr;
+        return;
+    }
     gBattleScripting.statChanger = sStatBuffTextBatch.savedStatChanger;
     gBattleCommunication[MULTISTRING_CHOOSER] = sStatBuffTextBatch.savedChooser;
     gBattlerAttacker = sStatBuffTextBatch.savedAttacker;
     gBattlerTarget = sStatBuffTextBatch.savedTarget;
     memcpy(gBattleTextBuff1, sStatBuffTextBatch.savedTextBuff1, sizeof(sStatBuffTextBatch.savedTextBuff1));
+    memcpy(gBattleTextBuff2, sStatBuffTextBatch.savedTextBuff2, sizeof(sStatBuffTextBatch.savedTextBuff2));
+    sStatWontChangeBattler = sStatBuffTextBatch.savedStatWontChangeBattler;
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
 

@@ -96,6 +96,19 @@ feature; [`README.md`](README.md) is the short tour for players.
   them, and points to the Egg Move Master for egg moves.
 
 ### Fixed
+- **"Won't go any higher/lower" names the right Pokémon** (issue #123):
+  Superpower used at Defense −6 said "The opposing X's DEFENSE won't go any
+  lower!" about the foe, and Spicy Extract on a foe already at Attack +6
+  said "won't go any higher" about the user. The line now names the Pokémon
+  whose stat is at its limit, also for Tera Blast Stellar, Aromatic Mist,
+  Syrup Bomb and Opportunist. Close Combat still shows no line for its own
+  drops, as before and as in the official games.
+- **Stat messages around Defiant and Competitive**: when one of their drops
+  came after another stat change in the same move, the battle went on with
+  that other change's details after the messages (no visible effect in
+  today's moves; it could have misnamed a stat in a later message). The
+  same safeguard now holds when a stat drop from a move's side effect hits
+  a Defiant or Competitive Pokémon.
 - **Shadow of an alpha**: on bare ground the shadow of an alpha drawn half
   again as large sat a tile below it, under the player for an alpha
   follower. It is now at its feet.

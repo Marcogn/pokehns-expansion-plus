@@ -23,32 +23,29 @@
 	.section script_data, "aw", %progbits
 
 @ Stat buff batch (Soulgold 67d1ff1067): prints one message per pending
-@ bucket, waiting after each, until BS_PrintStatBuffBatch clears MSG_DISPLAY.
+@ bucket, waiting after each. BS_PrintStatBuffBatch jumps to
+@ BattleScript_FlushStatBuffBatchDone once the batch is empty; attacker,
+@ target, stat changer, chooser and text buffers are put back there, so the
+@ script goes on with its own (a blocked drop's message reads them, issue #123).
 BattleScript_FlushStatBuffBatch::
+	callnative BS_SaveStatBuffBatchContext
+BattleScript_FlushStatBuffBatchLoop:
 	callnative BS_PrintStatBuffBatch
-	jumpifbyte CMP_EQUAL, cMSG_DISPLAY, 0, BattleScript_FlushStatBuffBatchRet
 	waitmessage B_WAIT_TIME_LONG
-	goto BattleScript_FlushStatBuffBatch
-BattleScript_FlushStatBuffBatchRet:
-	return
-
-@ Prints one bucket and leaves the batch active (Defiant/Competitive split).
-@ A "won't go any higher/lower" bucket older than the drop is printed first,
-@ then the loop goes on to the drop itself.
-BattleScript_FlushStatBuffBatchKeepActive::
-	callnative BS_PrintStatBuffBatchKeepActive
-	jumpifbyte CMP_EQUAL, cMSG_DISPLAY, 0, BattleScript_FlushStatBuffBatchKeepActiveRet
-	waitmessage B_WAIT_TIME_LONG
-	jumpifbyte CMP_EQUAL, cMULTISTRING_CHOOSER, B_MSG_STAT_WONT_CHANGE, BattleScript_FlushStatBuffBatchKeepActive
-BattleScript_FlushStatBuffBatchKeepActiveRet:
-	return
-
-@ Flush before a blocked stat drop prints its own message, then put back what
-@ the flush overwrote (SetBattlescriptCurrInstrWithStatBuffBatchFlush).
-BattleScript_FlushStatBuffBatchRestore::
-	call BattleScript_FlushStatBuffBatch
+	goto BattleScript_FlushStatBuffBatchLoop
+BattleScript_FlushStatBuffBatchDone::
 	callnative BS_RestoreStatBuffBatchContext
 	return
+
+@ Forced flush before Defiant/Competitive react to a drop: prints every
+@ pending bucket, the drop last (it is the newest), and leaves the batch
+@ active. Printing the drop calls the ability's script.
+BattleScript_FlushStatBuffBatchKeepActive::
+	callnative BS_SaveStatBuffBatchContext
+BattleScript_FlushStatBuffBatchKeepActiveLoop:
+	callnative BS_PrintStatBuffBatchKeepActive
+	waitmessage B_WAIT_TIME_LONG
+	goto BattleScript_FlushStatBuffBatchKeepActiveLoop
 
 BattleScript_TryRevertWeatherform:
     setbyte gEffectBattler, 0
@@ -5239,8 +5236,9 @@ BattleScript_DefSpDefDown::
 	beginstatbuffbatch
 	setstatchanger STAT_DEF, 1, TRUE
 	statbuffchange BS_ATTACKER, STAT_CHANGE_CERTAIN | STAT_CHANGE_ALLOW_PTR, BattleScript_DefSpDefDownTrySpDef, BIT_SPDEF
-@ No "won't go any lower" here, as before the batch: STRINGID_STATSWONTDECREASE
-@ names the target, and these drops are the user's own.
+@ No "won't go any lower" for these self-drops, as in master before the batch,
+@ upstream expansion and Showdown (sim/battle.ts boost(): a self boost that
+@ changes nothing prints nothing).
 BattleScript_DefSpDefDownTrySpDef::
 	setstatchanger STAT_SPDEF, 1, TRUE
 	statbuffchange BS_ATTACKER, STAT_CHANGE_CERTAIN | STAT_CHANGE_ALLOW_PTR, BattleScript_DefSpDefDownFlush
