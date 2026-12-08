@@ -127,7 +127,7 @@ added to the usual stock as you earn badges:
 | Heal Ball | 50 | the start |
 | Nest Ball, Repeat Ball | 100 | the start |
 | Net, Dive, Dusk, Timer, Luxury Ball | 100 | one badge |
-| Kurt's Love, Lure, Friend, Heavy, Moon, Fast, Level Ball | 500 | two badges (Kurt still makes them from Apricorns) |
+| Kurt's Love, Lure, Friend, Heavy, Moon, Fast, Level Ball | 500 | two badges (Kurt still makes them from Berries) |
 
 Town stock is added to the usual badge-based list, never in place of it.
 Other things sold: Ability Patch 100 and Ability Capsule 75 (Violet City),
