@@ -1,6 +1,6 @@
 # Piano: meno codice copiato fra i due menu squadra
 
-**Stato (08/12): scritto, nessuna fase fatta.** Branch: `plan/party-menu-dedup`
+**Stato (08/12): fase 1 fatta (§5.1), prossima la 2 (Sonnet 5.5).** Branch: `plan/party-menu-dedup`
 (lo crea la prima `/next-phase` se manca). Una fase per sessione (§5).
 
 ## 1. Cosa si fa
@@ -93,6 +93,54 @@ Righe cambiate delle 125 divergenti (`difflib`, max dei due lati per blocco):
 | 2 | **Censimento delle 89 divergenze piccole.** Per ognuna: il diff, la classe (differenza di layout/grafica voluta; fix presente in una sola variante; differenza solo di nomi o spazi), e da dove viene (blame dove c'è, Soulgold `/home/user/soulgold` per la SwSh). Quelle che risultano identiche a meno di nomi passano nel file condiviso. Tabella nel diario del piano | **Sonnet 5.5** | build verde e cancello di `nm -S` della fase 1 sulle funzioni spostate; tabella con tutte e 89 le righe, ognuna con la classe e una riga di motivo; l'elenco dei "fix in una sola variante" consegnato all'utente prima della fase 3 |
 | 3 | **Portare i fix rimasti a metà** (solo quelli della fase 2 confermati dall'utente). Ogni fix con un caso che fallisce prima e passa dopo, provato nella variante che non lo aveva; voce nel CHANGELOG se il giocatore lo vede | **Opus 5.5** | build verde; per ogni fix screenshot o lettura di memoria prima/dopo nella variante corretta, e la stessa prova nell'altra variante (non deve cambiare); `.srm` dell'utente **solo** se un fix tocca uno stato raggiungibile solo in partita (lo dice la fase 2) |
 | 4 | **Documentazione e revisione finale.** `party_menu.md` (regola: cosa sta nel file condiviso, come si aggiunge una funzione, il `--check`), port report, `docs/plans/README.md`; `/code-review` a livello medium sull'intero `plan/party-menu-dedup`; ROM del branch provata in emulatore con il giro della fase 1 nelle due varianti; PR `plan/party-menu-dedup` → `master` | **Opus 5.5** | CI verde sul branch del piano, review senza punti bloccanti, giro in emulatore fatto nelle due varianti, ROM consegnata in chat |
+
+### 5.1 Fase 1, com'è stata fatta (08/12)
+
+- `tools/party_menu_dup.py`: senza argomenti stampa il censimento; `--check`
+  (in CI, `build.yml`) esce 1 se una funzione identica sta ancora in tutte e
+  due le varianti; `--apply` sposta (usato una volta). Il confronto tiene
+  conto dei `#define` fra una funzione e l'altra (`tHP`, `tKeepOpen`,
+  `tSlot*`): due testi uguali con macro diverse **non** sono identici.
+- **Spostate 287 funzioni** (216 `static`, 71 pubbliche) in
+  `src/party_menu_shared.inc.c` (4 021 righe), incluso **in fondo** a
+  `party_menu.c` e (prima dell'`#endif` finale) a `swsh_party_menu.c`. Le 4
+  rimaste dei 291 del §3 non erano identiche a parità di macro. Il file
+  ridefinisce all'inizio le macro che le varianti avevano a metà file, dove
+  le funzioni stavano.
+- Prototipi: in testa a ogni variante, prima della prima funzione, quelli
+  delle `static` spostate e delle pubbliche non dichiarate in un header
+  (senza, `-Werror` per dichiarazione implicita).
+- Il Makefile non compila i `*.inc.c` da soli (`C_SRCS` esclude `.inc.c`) e
+  `scaninc` segue l'`#include`: toccare il file condiviso ricostruisce
+  entrambe le varianti.
+- **Cancello.** Build verde, nessun avviso nuovo. ROM usata **−80 byte** (non
+  ±0: il linker ha riordinato i pool). `nm -S`: stessi nomi e dimensioni per
+  tutti i simboli **tranne 4 del menu classico**, la cui `.text` è uguale
+  (verificato con `objdump -d`: differiscono solo offset di `.rodata` e
+  `nop` di allineamento, quindi la dimensione del simbolo). `--check` verde, rosso con una funzione rimessa a mano in
+  entrambi i file, di nuovo verde dopo averla tolta.
+- **Emulatore** (nuova partita + debug, niente `.srm`), in tutte e due le
+  varianti: apertura dalla striscia, scambio di due Pokémon, summary e
+  ritorno, uso di 1 Caramella Esp. XS dalla borsa con salita di livello e
+  finestra delle statistiche (nella SwSh +2/+1…, nella classica i valori
+  assoluti: come prima). Solo nella SwSh: dare uno strumento. **Non
+  provati: Pozione, MT, togliere lo strumento.** Le funzioni toccate da
+  quei percorsi sono nel file condiviso e compilate come prima (nomi e
+  dimensioni uguali), ma il cancello del §5 li chiedeva: chi chiude il
+  piano li provi nel giro della fase 4.
+- Trappola emersa: nel debug `Flags & Vars → Set Flag` il cursore parte da
+  1 a ogni apertura; `FLAG_SYS_POKEMON_GET` è **0x860** (2144), non 0x890
+  (`FLAG_SYS_TV_HOME`). Sbagliare flag ha acceso il menu del Safari.
+
+**Handoff per la fase 2 (Sonnet 5.5).** Le 125 funzioni «stesso nome, corpo
+diverso» sono ancora nei due file: `party_menu_dup.py` le elenca (la seconda
+riga del rapporto conta solo le identiche con macro diversa). Una funzione
+che risulta identica a meno di nomi si sposta con `--apply` dopo averla
+resa uguale in entrambi i file. Il cancello `nm -S` resta quello della fase
+1 (confronta con una build di `master`: `before_*.nm`). Per l'emulatore:
+Pokémon con Give X → Pokémon (Basic), oggetti con Give item (Potion 28,
+Exp. Candy XS 103, TM01 582); l'opzione PARTY MENU è la sesta riga di
+Generale.
 
 ## 6. Scartato, e perché
 
