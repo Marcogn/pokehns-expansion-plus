@@ -144,7 +144,7 @@ of quest each is, not who gives it, where or what it pays.
 - **The Johto Pokédex**, **Type Collector**, **Kurt's Balls**, **Unown
   Report**, **Egg Survey**, **Safari Challenge**, **DexNav Census**:
   collections, each with prizes along the way.
-- **The strongest of all**: every Trainer of every route of Johto and Kanto.
+- **The Strongest of All**: every Trainer of every route of Johto and Kanto.
 - **Alpha Hunter**: catch alpha Pokémon, with prizes at 1, 5, 10 and 30.
 
 Where each quest starts, what it asks and **every prize, in tables**: see the

@@ -3008,6 +3008,14 @@
 	.2byte \arg
 	.endm
 
+	@ Banner "<quest> was added to the Quest Book" with a fanfare, until A or B
+	@ (data/scripts/quest_added.inc). Put it right after a side quest is
+	@ accepted, on a path the script takes once.
+	.macro questadded quest:req
+	questlog QUEST_LOG_BUFFER_NAME, \quest
+	call Common_EventScript_QuestAdded
+	.endm
+
 	@ Shows the message box containing the help window and its header and description.
 	.macro showhelpwindow id:req
 	callnative ShowHelpInfoWindow, requests_effects=1

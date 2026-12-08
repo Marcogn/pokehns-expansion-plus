@@ -333,6 +333,7 @@ NewBarkTown_EventScript_CensusAideIntro::
 	playfanfare MUS_REGISTER_MATCH_CALL
 	msgbox NewBarkTown_Text_CensusAideRegistered, MSGBOX_DEFAULT
 	waitfanfare
+	questadded QUEST_DEXNAV_CENSUS
 	goto NewBarkTown_EventScript_CensusAideEnd
 
 NewBarkTown_EventScript_CensusAideNo::

@@ -438,7 +438,7 @@ where each quest stands, with a picture and the place to go next.
 | [Throw Master](#throw-master) | a Camper | **Route 36**, east end, next to Violet City | from the start |
 | [Alpha Hunter](#alpha-hunter) | a Camper | **Violet City**, south-west, by the road to Route 32 | from the start |
 | [Egg Survey](#egg-survey) | the Day Care couple's grandson | **Route 34**, inside the Day Care | from the start |
-| [The strongest of all](#the-strongest-of-all) | Ace Trainer Cody | **Cherrygrove City**, north-east, near the Pokémon Center | once you have the Pokégear |
+| [The Strongest of All](#the-strongest-of-all) | Ace Trainer Cody | **Cherrygrove City**, north-east, near the Pokémon Center | once you have the Pokégear |
 | [The Johto Pokédex](#the-johto-pokédex) | Prof. Elm | **New Bark Town**, Elm's lab | back from Mr. Pokémon, once the aide has given you the Poké Balls |
 | [Type Collector](#type-collector) | a new aide | **New Bark Town**, Elm's lab | once you have the Pokédex |
 | [DexNav Census](#dexnav-census) | Al, Elm's aide | **New Bark Town**, outdoors, west side toward Route 29 | as *The Johto Pokédex* |
@@ -454,7 +454,7 @@ where each quest stands, with a picture and the place to go next.
 Two more characters belong to the quests without starting one: **Elm's
 Aide** in the **Violet City Pokémon Center** gives you the **Candy Jar** (with
 the Togepi Egg), and Cody's colleague **Cara** in **Vermilion City**, near
-the Mart, hands out the prizes of *The strongest of all* too.
+the Mart, hands out the prizes of *The Strongest of All* too.
 </details>
 
 <details><summary><b>Do catches made before I meet the quest-giver count?</b></summary>
@@ -462,7 +462,7 @@ the Mart, hands out the prizes of *The strongest of all* too.
 It depends on the quest:
 
 - **They count**: *The Johto Pokédex*, *Type Collector*, *Unown Report* and
-  *DexNav Census* (they read your Pokédex), *The strongest of all* (every
+  *DexNav Census* (they read your Pokédex), *The Strongest of All* (every
   Trainer ever beaten), *Alpha Hunter* (every alpha ever caught).
 - **They start from when you accept**: *Throw Master*, *Ninja School*,
   *Kurt's Balls*, *Egg Survey*, *Safari Challenge*.
@@ -576,9 +576,9 @@ Tip: a Day-Care Egg is 4 times as likely to be shiny with one shiny parent,
 8 times with two.
 </details>
 
-### The strongest of all
+### The Strongest of All
 
-<details><summary><b>How does "The strongest of all" work?</b></summary>
+<details><summary><b>How does "The Strongest of All" work?</b></summary>
 
 Ace Trainer **Cody** in Cherrygrove City (and his colleague **Cara** in
 Vermilion City, once you reach Kanto) wants **every Trainer of 38 routes** of

@@ -68,6 +68,9 @@ Reuse existing C logic for progress (e.g. `RedsPath_GetAideState`,
    `bufferText`. A `done` step for the completed state. `REWARD` with
    `desc` NULL prints the fixed "Return to {map}" text.
 3. Script lines, if any, in the map's `_hns` script (`.claude/rules/field.md`).
+   A side quest accepted from an NPC gets `questadded QUEST_<NAME>` right
+   after the acceptance, on a path taken once (the "added to the Quest
+   Book" banner).
 4. Two quests whose pictures share a palette are fine (`ShowPicture`
    destroys the old one first); do not change that order.
 

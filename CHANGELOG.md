@@ -6,6 +6,18 @@ tag `v2.0.6.PLUS.3`) as the release notes, and refuses to run without one:
 add the section before releasing. This file has the full detail of every
 feature; [`README.md`](README.md) is the short tour for players.
 
+## 2.0.6.PLUS.15
+
+### Added
+- **"Added to the Quest Book" banner.** Accepting a side quest now shows a
+  note at the top of the screen, "“<quest>” was added to the Quest Book!",
+  with a short jingle; A or B closes it. Every side quest that is accepted from
+  someone has it; The Johto Pokédex, which opens by itself, does not.
+
+### Changed
+- The side quest "The strongest of all" is now spelled "The Strongest of
+  All", like the other quest names.
+
 ## 2.0.6.PLUS.14
 
 ### Added

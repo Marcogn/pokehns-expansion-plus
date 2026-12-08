@@ -397,6 +397,7 @@ Route36_EventScript_ThrowMasterIntro::
 	goto_if_eq VAR_RESULT, NO, Route36_EventScript_ThrowMasterDeclined
 	special ThrowMaster_Accept
 	msgbox Route36_Text_ThrowMasterAccepted, MSGBOX_DEFAULT
+	questadded QUEST_THROW_MASTER
 	closemessage
 	release
 	end

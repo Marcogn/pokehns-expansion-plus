@@ -42,6 +42,7 @@ PalletTown_Lab_EventScript_OakBulbasaur::
 	goto_if_eq VAR_0x8005, TRUE, PalletTown_Lab_EventScript_OakBulbasaurAsk
 	msgbox PalletTown_Lab_Text_OakBulbasaurStory, MSGBOX_DEFAULT
 	special Oak_MarkStoryTold
+	questadded QUEST_OAK_STARTERS
 PalletTown_Lab_EventScript_OakBulbasaurAsk::
 	msgbox PalletTown_Lab_Text_OakBulbasaurAsk, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, YES, PalletTown_Lab_EventScript_OakGiveStarter

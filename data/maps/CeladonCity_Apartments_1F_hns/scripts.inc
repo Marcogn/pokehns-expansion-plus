@@ -19,6 +19,7 @@ CeladonCity_Apartments_1F_EventScript_Manager::
 CeladonCity_Apartments_1F_EventScript_EeveeStory::
 	msgbox CeladonMansion_Text_EeveeStory, MSGBOX_DEFAULT
 	special Eevee_Accept
+	questadded QUEST_EEVEE
 	closemessage
 	release
 	end

@@ -32,6 +32,7 @@ RuinsOfAlph_Lab_EventScript_UnownReportIntro::
 	goto_if_eq VAR_RESULT, NO, RuinsOfAlph_Lab_EventScript_UnownReportDeclined
 	special UnownReport_MarkTold
 	msgbox RuinsOfAlph_Lab_Text_UnownReportAccepted, MSGBOX_DEFAULT
+	questadded QUEST_UNOWN_REPORT
 	@ The letters caught before the yes count: a prize may be due at once.
 	special UnownReport_GetScriptState
 	goto_if_eq VAR_RESULT, UNOWN_REPORT_STATE_REWARD, RuinsOfAlph_Lab_EventScript_UnownReportPrize

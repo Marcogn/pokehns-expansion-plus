@@ -1184,6 +1184,7 @@ NewBarkTown_Lab_EventScript_TypeAide::
 	goto_if_ne VAR_RESULT, TYPE_COLLECTOR_STATE_NEW, NewBarkTown_Lab_EventScript_TypeAideNext
 	msgbox NewBarkTown_Lab_Text_TypeAideIntro, MSGBOX_DEFAULT
 	special TypeCollector_MarkTold
+	questadded QUEST_TYPE_COLLECTOR
 	special TypeCollector_GetScriptState
 	goto_if_eq VAR_RESULT, TYPE_COLLECTOR_STATE_ACTIVE, NewBarkTown_Lab_EventScript_TypeAideEnd
 NewBarkTown_Lab_EventScript_TypeAideNext::

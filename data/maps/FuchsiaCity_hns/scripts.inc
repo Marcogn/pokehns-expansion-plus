@@ -162,6 +162,7 @@ FuchsiaCity_EventScript_NinjaIntro::
 	goto_if_eq VAR_RESULT, NO, FuchsiaCity_EventScript_NinjaDeclined
 	special Ninja_Accept
 	msgbox FuchsiaCity_Text_NinjaAccepted, MSGBOX_DEFAULT
+	questadded QUEST_NINJA
 	closemessage
 	release
 	end
