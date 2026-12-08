@@ -4158,8 +4158,10 @@ static void CursorCb_FieldMove(u8 taskId)
         if (fieldMove == FIELD_MOVE_MILK_DRINK || fieldMove == FIELD_MOVE_SOFT_BOILED)
             DisplayPartyMenuMessage(gText_CantUseHere, TRUE);
         else
+        {
             StringExpandPlaceholders(gStringVar4, sActionStringTable[FieldMove_GetPartyMsgID(fieldMove)]);
             DisplayPartyMenuMessage(gStringVar4, TRUE);
+        }
 
         gTasks[taskId].func = Task_CancelAfterAorBPress;
     }

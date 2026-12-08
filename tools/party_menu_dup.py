@@ -254,7 +254,7 @@ def apply():
         if protos and not first_run:
             # the block a first run wrote: add to it, before its blank line
             at = new.index(marker) + 1
-            while new[at].strip() != '':
+            while at < len(new) and new[at].strip() != '':
                 at += 1
             new[at:at] = protos
         if INCLUDE_LINE in new:

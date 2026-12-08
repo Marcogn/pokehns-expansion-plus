@@ -34,6 +34,8 @@ feature; [`README.md`](README.md) is the short tour for players.
   HM can no longer be sent to the PC to make room, as in the classic menu.
 - **SwSh party menu: Dive without the badge** now says that a new badge is
   needed, as in the classic menu, instead of "Can't use that here".
+- **SwSh party menu: Milk Drink or Soft-Boiled in the Union Room or during
+  a link** showed leftover text instead of "Can't use that here".
 
 ## 2.0.6.PLUS.14
 
