@@ -2206,6 +2206,11 @@ static EWRAM_DATA struct
     enum BattlerId savedTarget;
     u8 savedTextBuff1[TEXT_BUFF_ARRAY_COUNT];
     u8 savedTextBuff2[TEXT_BUFF_ARRAY_COUNT];
+    enum BattlerId savedStatWontChangeBattler;
+    // Flushes in progress: a script run while a bucket prints (Defiant,
+    // Competitive) may flush again; only the outermost one saves and
+    // restores, so the inner one cannot overwrite the saved context.
+    u8 flushDepth;
     // Result of the last statbuffchange, for statbuffbatchwontchange: a
     // forced flush in between rewrites the chooser and statChanger.
     bool8 lastChangeWontChange;
@@ -2303,6 +2308,7 @@ static void BeginStatBuffBatch(void)
 void ResetStatBuffBatch(void)
 {
     memset(&sStatBuffTextBatch, 0, sizeof(sStatBuffTextBatch));
+    sStatWontChangeBattler = 0;
 }
 
 static void AddStatBuffBatchBucket(enum BattlerId battler, enum Stat statId, bool32 goesDown, u16 modifierStringId)
@@ -8351,6 +8357,10 @@ static void Cmd_statbuffchange(void)
     const u8 *failInstr = cmd->failInstr;
 
     sStatBuffTextBatch.lastChangeWontChange = FALSE;
+    // Only this change may ask for a forced flush: ChangeStatBuffs also runs
+    // outside statbuffchange (SetMoveEffect's stat drops) and would leave the
+    // flag set for the next, unrelated statbuffchange.
+    sStatBuffTextBatch.forceFlush = FALSE;
     if (ChangeStatBuffs(
             GetBattlerForBattleScript(cmd->battler),
             GET_STAT_BUFF_VALUE_WITH_SIGN(gBattleScripting.statChanger),
@@ -12344,12 +12354,18 @@ void BS_SaveStatBuffBatchContext(void)
 {
     NATIVE_ARGS();
 
+    if (sStatBuffTextBatch.flushDepth++ != 0)
+    {
+        gBattlescriptCurrInstr = cmd->nextInstr;
+        return;
+    }
     sStatBuffTextBatch.savedStatChanger = gBattleScripting.statChanger;
     sStatBuffTextBatch.savedChooser = gBattleCommunication[MULTISTRING_CHOOSER];
     sStatBuffTextBatch.savedAttacker = gBattlerAttacker;
     sStatBuffTextBatch.savedTarget = gBattlerTarget;
     memcpy(sStatBuffTextBatch.savedTextBuff1, gBattleTextBuff1, sizeof(sStatBuffTextBatch.savedTextBuff1));
     memcpy(sStatBuffTextBatch.savedTextBuff2, gBattleTextBuff2, sizeof(sStatBuffTextBatch.savedTextBuff2));
+    sStatBuffTextBatch.savedStatWontChangeBattler = sStatWontChangeBattler;
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
 
@@ -12357,12 +12373,18 @@ void BS_RestoreStatBuffBatchContext(void)
 {
     NATIVE_ARGS();
 
+    if (sStatBuffTextBatch.flushDepth != 0 && --sStatBuffTextBatch.flushDepth != 0)
+    {
+        gBattlescriptCurrInstr = cmd->nextInstr;
+        return;
+    }
     gBattleScripting.statChanger = sStatBuffTextBatch.savedStatChanger;
     gBattleCommunication[MULTISTRING_CHOOSER] = sStatBuffTextBatch.savedChooser;
     gBattlerAttacker = sStatBuffTextBatch.savedAttacker;
     gBattlerTarget = sStatBuffTextBatch.savedTarget;
     memcpy(gBattleTextBuff1, sStatBuffTextBatch.savedTextBuff1, sizeof(sStatBuffTextBatch.savedTextBuff1));
     memcpy(gBattleTextBuff2, sStatBuffTextBatch.savedTextBuff2, sizeof(sStatBuffTextBatch.savedTextBuff2));
+    sStatWontChangeBattler = sStatBuffTextBatch.savedStatWontChangeBattler;
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
 

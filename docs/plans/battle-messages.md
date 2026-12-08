@@ -522,6 +522,16 @@ Drizzle (alfa), testi letti da un breakpoint su `BattlePutTextOnWindow`:
   ATTACK won't go any higher!", poi "…DEFENSE, SP. ATK, SP. DEF and SPEED
   rose!" (una riga), Drizzle, Intimidate; KO e ritorno al campo.
 
+**Dopo la review della PR #125.** Due punti opzionali e uno preesistente:
+il salvataggio del contesto ha un contatore (`flushDepth`, solo il flush più
+esterno salva e rimette) e porta anche `sStatWontChangeBattler`, azzerato a
+inizio lotta; `Cmd_statbuffchange` azzera `forceFlush` prima di
+`ChangeStatBuffs`, perché un calo da `SetMoveEffect` (Defiant o Competitive
+con batch acceso) lasciava il flag per il `statbuffchange` dopo. Oggi nessuna
+finestra di batch contiene un `seteffect` né un flush annidato: sono difese,
+non bug visibili. Ripetute in mGBA Octolock contro Defiant e Tickle con lo
+stesso esito della tabella sopra.
+
 Trappole di sessione: il soft reset **non** azzera `sOWEAlphaVisitMap`
 (EWRAM): dopo un alfa, sulla stessa mappa non ne nasce un altro finché non
 lo si azzera o si cambia mappa. Il tema scuro è già acceso nel `.sav`

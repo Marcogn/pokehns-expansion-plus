@@ -20,9 +20,9 @@ trappole e invarianti.
 
 ## Batch: come funziona
 
-- `beginstatbuffbatch` (`BS_BeginStatBuffBatch`, `battle_script_commands.c:12212`)
+- `beginstatbuffbatch` (`BS_BeginStatBuffBatch`, `battle_script_commands.c:12222`)
   accende il batch; ogni `statbuffchange` passa da `RecordStatBuffBatchChange`
-  (`:2354`, chiamata da `ChangeStatBuffs` `:8336`) che **non stampa** e
+  (`:2360`, chiamata da `ChangeStatBuffs` `:8342`) che **non stampa** e
   accumula in un bucket per (su/giù, chooser, modificatore, attaccante,
   bersaglio, Pokémon cambiato); `flushstatbuffbatch` stampa un messaggio per
   bucket (`BattleScript_FlushStatBuffBatch`, testa di `battle_scripts_1.s`).
@@ -36,14 +36,19 @@ trappole e invarianti.
   dopo il `statbuffchange` (`BS_RecordStatBuffBatchWontChange`) la mette nel
   batch, stampata in ordine.
 - **Ogni flush salva e rimette il contesto** (#123): `BattleScript_FlushStatBuffBatch`
-  e `...KeepActive` aprono con `BS_SaveStatBuffBatchContext` (`:12343`) e
+  e `...KeepActive` aprono con `BS_SaveStatBuffBatchContext` (`:12353`) e
   chiudono in `BattleScript_FlushStatBuffBatchDone` con
   `BS_RestoreStatBuffBatchContext`: attaccante, bersaglio, `statChanger`,
   chooser, buffer 1 e 2. Prima il flush lasciava quelli dell'ultimo bucket
   (Close Combat ristampava "DEFENSE fell!"). Uno script può leggerli dopo un
   flush, ma un `printfromtable` lì ristampa l'ultimo `statbuffchange`.
+  Salva anche `sStatWontChangeBattler`; con `flushDepth` solo il flush più
+  esterno salva e rimette (uno annidato non sovrascrive il salvato).
+- **`forceFlush` vale per un solo `statbuffchange`**: `Cmd_statbuffchange`
+  lo azzera prima di `ChangeStatBuffs`, perché un calo da `SetMoveEffect`
+  (fuori da `statbuffchange`) lo lasciava acceso per il cambio dopo.
 - **Il ciclo del flush finisce sul batch vuoto, non su `MSG_DISPLAY`**:
-  `PrintStatBuffBatch` (`:12226`) salta a `...Done` quando non resta niente.
+  `PrintStatBuffBatch` (`:12236`) salta a `...Done` quando non resta niente.
   Lo script di Defiant/Competitive è chiamato *dentro* la stampa del calo
   (`PrepareStringBattle`, `battle_util.c`) e finisce con un `waitmessage`
   che azzera `MSG_DISPLAY`: il vecchio ciclo si fermava lì con bucket ancora
@@ -51,10 +56,10 @@ trappole e invarianti.
 - **"Won't go any higher/lower" nomina chi è al limite** (#123). Le stringhe
   della tabella nominano l'attaccante (su) e il bersaglio (giù). Nel batch
   `PrintStatBuffBatch` mette il Pokémon del bucket in attaccante o bersaglio
-  (il flush poi li rimette); fuori dal batch `Cmd_printfromtable` (`:2423`)
+  (il flush poi li rimette); fuori dal batch `Cmd_printfromtable` (`:2429`)
   sceglie `STRINGID_DEFENDERSSTATWONTINCREASE` / `ATTACKERSSTATWONTDECREASE`
   col Pokémon salvato da `ChangeStatBuffs` (`sStatWontChangeBattler`,
-  `:8236`, `:8273`). Un `printstring STRINGID_STATSWONT*` diretto non passa
+  `:8242`, `:8279`). Un `printstring STRINGID_STATSWONT*` diretto non passa
   di lì: va preparato il battler a mano (`BattleScript_AbilityCantRaiseDefenderStat`).
 - **Close Combat e Superpower (primo calo) non dicono "won't go lower"** sui
   propri cali, di proposito: così `master` prima del batch, expansion e
@@ -86,7 +91,7 @@ trappole e invarianti.
   stesso problema.
 - **Flush forzato prima di un calo bloccato** (Mist, Clear Amulet, abilità
   no-loss, Flower Veil, abilità per una statistica, Mirror Armor:
-  `SetBattlescriptCurrInstrWithStatBuffBatchFlush`, `:2384`, sei chiamate in
+  `SetBattlescriptCurrInstrWithStatBuffBatchFlush`, `:2390`, sei chiamate in
   `ChangeStatBuffs`): spinge lo script del blocco e salta al flush normale,
   che rimette il contesto. **Differenza da SG**, che non lo salva: lì
   Tickle contro Big Pecks dice "prevents ATTACK loss" invece di DEFENSE.

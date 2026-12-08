@@ -106,7 +106,9 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **Stat messages around Defiant and Competitive**: when one of their drops
   came after another stat change in the same move, the battle went on with
   that other change's details after the messages (no visible effect in
-  today's moves; it could have misnamed a stat in a later message).
+  today's moves; it could have misnamed a stat in a later message). The
+  same safeguard now holds when a stat drop from a move's side effect hits
+  a Defiant or Competitive Pokémon.
 - **Shadow of an alpha**: on bare ground the shadow of an alpha drawn half
   again as large sat a tile below it, under the player for an alpha
   follower. It is now at its feet.
