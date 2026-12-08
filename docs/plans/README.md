@@ -18,6 +18,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | --- | --- | --- |
 | [`side-quests.md`](side-quests.md) | punti aperti di §5.11 (prove di K: borsa piena, Cara, Cody senza Pokégear) | 30/11 |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
+| [`party-menu-dedup.md`](party-menu-dedup.md) | tutto: le 291 funzioni identiche dei due menu squadra in un file condiviso, poi le 89 divergenze piccole (4 fasi) | 08/12 |
 | [`test-suite.md`](test-suite.md) | tutto: far girare i test che servono a Hasep (`make check` oggi fallisce) | 23/11 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in

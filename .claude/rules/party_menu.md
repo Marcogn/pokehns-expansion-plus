@@ -19,7 +19,8 @@ paths:
 - **Debito noto: ~3 700 righe copiate.** 291 funzioni di `swsh_party_menu.c` sono
   identiche a quelle di `party_menu.c`, 125 hanno lo stesso nome e corpo
   diverso (misura dell'08/12). Un fix in una variante va cercato anche
-  nell'altra (il toggle del follower qui sotto è nato così).
+  nell'altra (il toggle del follower qui sotto è nato così). Piano per
+  ridurla: `docs/plans/party-menu-dedup.md`.
 
 - **Toggle del follower nel menu squadra**: esisteva solo in `party_menu.c`
   (`MENU_PKMN_FOLLOWER`, `CursorCb_PkmnFollower`, `followerEnable`). In
