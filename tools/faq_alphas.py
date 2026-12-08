@@ -116,14 +116,21 @@ def levels(lo, hi):
 
 
 def main():
-    roster = json.load(open(ROSTER))
-    data = json.load(open(DATA))
+    roster = json.load(open(ROSTER, encoding='utf-8'))
+    data = json.load(open(DATA, encoding='utf-8'))
     names = {k: species_name(v['n']) for k, v in data['species'].items()}
     land = {m['id']: m for m in data['maps']}
     water = {m['id']: m for m in data['water']}
     missing = [s for t in (roster['maps'], roster['water']) for l in t.values() for s in l if s not in names]
     if missing:
         sys.exit(f'species without a name in {DATA}: {missing} (rerun extract_maps.py)')
+
+    # A roster map without its encounter data would vanish from the tables (or
+    # crash below) while the ROM still spawns alphas there.
+    stale = [m for m in roster['maps'] if roster['maps'][m] and m not in land] + \
+            [m for m in roster['water'] if roster['water'][m] and m not in water]
+    if stale:
+        sys.exit(f'roster maps missing from {DATA}: {stale} (rerun extract_maps.py)')
 
     places = {}
     for mid in list(land) + [w for w in water if w not in land]:
@@ -156,12 +163,12 @@ def main():
         lines.append('')
     lines.append(END)
 
-    text = open(FAQ).read()
+    text = open(FAQ, encoding='utf-8').read()
     if BEGIN not in text or END not in text:
         sys.exit(f'{FAQ}: markers not found')
     head, rest = text.split(BEGIN, 1)
     _, tail = rest.split(END, 1)
-    open(FAQ, 'w').write(head + '\n'.join(lines) + tail)
+    open(FAQ, 'w', encoding='utf-8').write(head + '\n'.join(lines) + tail)
     print(f'{FAQ}: {sum(len(v) for v in places.values())} places')
 
 

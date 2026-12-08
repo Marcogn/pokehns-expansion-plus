@@ -52,6 +52,11 @@ HNS_CHALLENGES = {
     'ONE TYPE ONLY', 'BST EQUALIZER', 'MIRROR MODE', 'MIRROR THIEF',
 }
 
+# Heart & Soul rows that Plus moved to the other menu: not new, so not marked.
+# Matched by name per menu, not across both, because NICKNAMES exists in both
+# menus with two meanings (Plus's prompt option, HnS's Nuzlocke rule).
+MOVED_FROM_HNS = {'CLOCK TYPE', 'ALT SHINY'}
+
 # Rows whose menu position is not a plain copy of one save field: the value
 # shown on a new game, as worked out from the menu's load code (the comment
 # says where). Keyed by item enum.
@@ -248,8 +253,9 @@ def parse_defaults():
     """Field values a new game starts with: the two SetDefault* functions."""
     src = strip_comments(open(NEW_GAME, encoding='utf-8').read())
     consts = {}
-    for d, _, files in os.walk(os.path.join(ROOT, 'include')):
-        for f in files:
+    for d, dirs, files in os.walk(os.path.join(ROOT, 'include')):
+        dirs.sort()  # same first definition on every machine
+        for f in sorted(files):
             if f.endswith('.h'):
                 for k, v in re.findall(r'#define\s+(\w+)\s+(\w+)\b', open(os.path.join(d, f), encoding='utf-8', errors='replace').read()):
                     consts.setdefault(k, v)
@@ -318,7 +324,7 @@ def render_tab(kind, tab_name, items, loads, defaults, hns, locks=None):
         if it['choices'] is None and it['id'] != 'ITEM_GENERAL_FRAMETYPE':
             continue  # NEXT / SAVE rows
         name = game_text(it['name'])
-        if it['name'] not in hns:
+        if it['name'] not in hns | MOVED_FROM_HNS:
             name += ' **(Plus)**'
         if it['choices'] is None:  # FRAME: a number cycled through
             frames = int(re.search(r'#define WINDOW_FRAMES_COUNT (\d+)', open(os.path.join(ROOT, 'include', 'text_window.h')).read()).group(1))
@@ -360,8 +366,9 @@ def build():
         '     and src/new_game.c: do not edit by hand, rerun the script. -->',
         '',
         'Every setting of Heart & Soul **Plus**, with the text the game shows for each choice.',
-        'The choice in **bold** is the one a new game starts with. **(Plus)** marks the',
-        'settings Plus adds to Heart & Soul.',
+        'The choice in **bold** is the value on a fresh save. A new game started over an',
+        'existing save keeps the options you already had, while the challenges start again',
+        'from the values in bold. **(Plus)** marks the settings Plus adds to Heart & Soul.',
         '',
         'There are two menus:',
         '',

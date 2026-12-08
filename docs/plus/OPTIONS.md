@@ -4,8 +4,9 @@
      and src/new_game.c: do not edit by hand, rerun the script. -->
 
 Every setting of Heart & Soul **Plus**, with the text the game shows for each choice.
-The choice in **bold** is the one a new game starts with. **(Plus)** marks the
-settings Plus adds to Heart & Soul.
+The choice in **bold** is the value on a fresh save. A new game started over an
+existing save keeps the options you already had, while the challenges start again
+from the values in bold. **(Plus)** marks the settings Plus adds to Heart & Soul.
 
 There are two menus:
 
@@ -33,8 +34,8 @@ Text, menus and the look of the game.
 | NICKNAMES **(Plus)** | **ON** / OFF | ON: Ask for a nickname when you catch or receive a Pokémon.<br>OFF: Never ask for a nickname. |
 | DARK UI **(Plus)** | **LIGHT** / DARK | LIGHT: Use the normal light interface.<br>DARK: Darken battles, BAG, party, summary, menus and messages. |
 | FRAME | TYPE 1-20; default **TYPE 1** | Choose the frame surrounding the windows. |
-| CLOCK TYPE **(Plus)** | **RTC** / FAKE RTC | RTC: Use vanilla Real Time Clock.<br>FAKE RTC: Use a fake Real Time Clock. 1h in real life = 1 day in-game.<br>*Moved here from the challenge menu in Plus.* |
-| ALT SHINY **(Plus)** | **OFF** / ON | OFF: Original shiny color palette for all Pokémon. Default.<br>ON: Some shiny Pokémon have brand new color palettes.<br>*Moved here from the challenge menu in Plus.* |
+| CLOCK TYPE | **RTC** / FAKE RTC | RTC: Use vanilla Real Time Clock.<br>FAKE RTC: Use a fake Real Time Clock. 1h in real life = 1 day in-game.<br>*Moved here from the challenge menu in Plus.* |
+| ALT SHINY | **OFF** / ON | OFF: Original shiny color palette for all Pokémon. Default.<br>ON: Some shiny Pokémon have brand new color palettes.<br>*Moved here from the challenge menu in Plus.* |
 
 ### OVERWORLD
 

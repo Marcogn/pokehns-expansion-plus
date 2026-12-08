@@ -488,8 +488,10 @@ Rocket's plot and learn why he did it:
    there, then outside the souvenir shop;
 3. **Goldenrod City**, by the Radio Tower, from the takeover on;
 4. **Cerulean City**, by the Pokémon Center;
-5. **Pallet Town**, in **Oak's lab**, where he stays for good and hands out
-   the prizes.
+5. **Pallet Town**, in **Oak's lab**, where he stays for good.
+
+From the second meeting on, he hands out every prize you have earned each time
+you talk to him.
 
 He gives you the **TcloneR** (Key Item) the first time you meet him. With it
 in the bag a Ball **always** catches a Trainer's Pokémon. The Trainer does not
@@ -505,7 +507,7 @@ the map, and has the full team back every battle.
 
 <details><summary><b>TcloneR prizes</b></summary>
 
-From the scientist in Oak's lab, every 10 Trainers cloned:
+From the scientist, at every meeting after the first (and in Oak's lab once he settles there), every 10 Trainers cloned:
 
 | Clones | Prize |
 | --- | --- |
