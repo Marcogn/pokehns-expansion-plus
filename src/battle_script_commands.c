@@ -2208,6 +2208,8 @@ static EWRAM_DATA struct
     // forced flush in between rewrites the chooser and statChanger.
     bool8 lastChangeWontChange;
     u8 lastStatChanger;
+    enum BattlerId lastAttacker;
+    enum BattlerId lastTarget;
 } sStatBuffTextBatch = {0};
 
 static u16 GetPreparedStringBufferId(const u8 *textBuff)
@@ -8332,6 +8334,8 @@ static void Cmd_statbuffchange(void)
     {
         sStatBuffTextBatch.lastChangeWontChange = (gBattleCommunication[MULTISTRING_CHOOSER] == B_MSG_STAT_WONT_CHANGE);
         sStatBuffTextBatch.lastStatChanger = gBattleScripting.statChanger;
+        sStatBuffTextBatch.lastAttacker = gBattlerAttacker;
+        sStatBuffTextBatch.lastTarget = gBattlerTarget;
         // Stat buff batch: print what is pending before Defiant/Competitive
         // react to this drop.
         if (sStatBuffTextBatch.forceFlush)
@@ -12264,19 +12268,26 @@ void BS_RecordStatBuffBatchWontChange(void)
 {
     NATIVE_ARGS(u8 battler);
 
-    u8 statChanger = sStatBuffTextBatch.lastStatChanger;
-    bool32 goesDown = (statChanger & STAT_BUFF_NEGATIVE) != 0;
-
-    // Read what the statbuffchange just before returned, not the chooser:
-    // a forced flush (Defiant/Competitive) may have printed since.
-    if (sStatBuffTextBatch.active
-     && sStatBuffTextBatch.lastChangeWontChange
-     && !(sStatBuffTextBatch.suppressReactiveStatRaises && !goesDown))
+    // Use what the statbuffchange just before saved, not the live chooser,
+    // statChanger and battlers: a forced flush (Defiant/Competitive) may have
+    // printed since and left those of its own bucket.
+    if (sStatBuffTextBatch.active && sStatBuffTextBatch.lastChangeWontChange)
     {
+        u8 statChanger = sStatBuffTextBatch.lastStatChanger;
+        u8 chooser = gBattleCommunication[MULTISTRING_CHOOSER];
+        enum BattlerId attacker = gBattlerAttacker;
+        enum BattlerId target = gBattlerTarget;
+
+        gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_STAT_WONT_CHANGE;
+        gBattlerAttacker = sStatBuffTextBatch.lastAttacker;
+        gBattlerTarget = sStatBuffTextBatch.lastTarget;
         AddStatBuffBatchBucket(GetBattlerForBattleScript(cmd->battler),
                                GET_STAT_BUFF_ID(statChanger),
-                               goesDown,
+                               (statChanger & STAT_BUFF_NEGATIVE) != 0,
                                STRINGID_EMPTYSTRING3);
+        gBattleCommunication[MULTISTRING_CHOOSER] = chooser;
+        gBattlerAttacker = attacker;
+        gBattlerTarget = target;
     }
     sStatBuffTextBatch.lastChangeWontChange = FALSE;
     gBattlescriptCurrInstr = cmd->nextInstr;

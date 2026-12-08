@@ -443,13 +443,22 @@ Review di #121 (08/12): il comando nuovo leggeva chooser e `statChanger`
 dopo un eventuale flush forzato (Defiant/Competitive), che li riscrive; e il
 flush forzato stampa un solo bucket, che poteva essere un "won't change" più
 vecchio del calo. Ora `Cmd_statbuffchange` salva il proprio esito
-(`lastChangeWontChange`, `lastStatChanger`) e il flush forzato va avanti finché
-stampa "won't change". Prova: Octolock su Geodude con Defiant e Difesa −6 →
+(`lastChangeWontChange`, `lastStatChanger`, attaccante e bersaglio) e il flush
+forzato continua finché il bucket stampato è un "won't change", poi stampa il
+calo. Prova: Octolock su Geodude con Defiant e Difesa −6 →
 "DEFENSE won't go any lower!", "SP. DEF fell!", "ATTACK sharply rose!" a ogni
 turno, uguale sulla ROM prima e dopo (il caso della review non si è
 presentato in emulatore: la correzione è difensiva). Testi con il nome
 sbagliato già su `master`, lasciati così: "won't go any higher" del totem e di
 Opportunist nomina `gBattlerAttacker`, non il Pokémon al limite.
+
+Rilievi della review di #122 **già presenti dalla fase 2** (port di SG), non
+corretti: il flush forzato si ferma al primo bucket che non è un "won't
+change", quindi un bucket più vecchio di un altro tipo (un aumento, un calo di
+un altro Pokémon) passerebbe prima del calo di Defiant; e dopo il flush forzato
+chooser, buffer e battler restano quelli dell'ultimo bucket stampato (il ramo
+bloccante li ripristina, questo no). Nessuno script del batch mette oggi un
+bucket di altro tipo prima di un calo su Defiant.
 
 Rilievi minori **non** corretti (nessuno script li raggiunge oggi):
 `suppressReactiveStatRaises` resta acceso dopo uno split fino alla fine del
