@@ -368,7 +368,8 @@ struct ChallengeSettings
 struct ExtraOptions
 {
     u8 arceusFormulas:1; // ARCEUS FORMULAS: 0 = off (default)
-    u8 unused:7;         // zeroed by SAVE_VERSION 15, free without a new step
+    u8 fastWeather:1;    // FAST WEATHER: 0 = off, the per-turn weather message plays (default)
+    u8 unused:6;         // zeroed by SAVE_VERSION 15, free without a new step
 };
 
 // Quest book (src/quest_log.c). Every bit reads 0 as its default: not a

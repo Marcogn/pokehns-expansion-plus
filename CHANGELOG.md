@@ -64,8 +64,32 @@ feature; [`README.md`](README.md) is the short tour for players.
   no longer shows while choosing a move to forget, where Start did nothing,
   and it is readable the first time the summary opens with the dark theme
   (it used to borrow the colours of the previous screen).
+- **FAST WEATHER** (Options, BATTLE tab, from Soulgold, issue #109): with
+  ON, weather that goes on no longer shows its message and animation every
+  turn ("The sunlight is strong."). The message when the weather starts and
+  ends, sandstorm and hail damage and the weather abilities stay. OFF by
+  default, and older saves read OFF.
 
 ### Changed
+- **One battle message for several stats** (from Soulgold, issue #109): when
+  a move raises or lowers more than one stat of the same Pokémon, a single
+  line names them all, "Gyarados's ATTACK and SPEED rose!", instead of one
+  line per stat; with the five main stats it says "all stats". It covers
+  the multi-stat moves (Dragon Dance, Shell Smash with one line for the
+  drops and one for the raises, Coil, Quiver Dance, Bulk Up, Calm Mind,
+  Cosmic Power, Growth, Shift Gear, Geomancy, Victory Dance, Fillet Away,
+  Tickle, Noble Roar, Venom Drench, Memento, Parting Shot, Curse, Stockpile,
+  Octolock, Superpower, Close Combat, V-create, Coaching, Decorate, Gear Up,
+  Magnetic Flux, Rototiller, Extreme Evoboost), the all-stat boost of
+  Ancient Power and its kind, Commander, Battle Bond, Opportunist and the
+  boost of alphas and totems (one line instead of five at the start of the
+  battle). One-stat moves and Intimidate are unchanged. Defiant and
+  Competitive still trigger after each drop: their holder's drops are shown
+  one at a time. A drop stopped by Mist, Clear Amulet or an ability is
+  announced after the drops already shown, naming the right stat. A stat
+  that cannot go higher or lower is still announced where it was before
+  ("…'s SPEED won't go any lower!" with Curse). A long
+  list wraps between stat names and never runs out of the message box.
 - **Blackthorn's Move Tutor no longer takes Heart Scales**: level-up moves
   are relearned for free from the summary (Start on the moves page), so
   paying a Heart Scale for them made no sense. He now explains where to find

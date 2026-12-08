@@ -89,6 +89,9 @@ shows it too: quote it when you report a bug.
 ### Battling
 
 - **Battle speed-up** up to 3x, animations kept intact.
+- **One message for several stats**: "Gyarados's ATTACK and SPEED rose!"
+  instead of one line per stat, alphas and totems included.
+- **Fast weather** (optional): no weather message every turn while it lasts.
 - **Types shown in battle**, with Soulgold's icons.
 - **Shiny healthbox**: a shiny Pokémon's box is gold, or dark with a gold
   border under the dark theme.
@@ -259,6 +262,7 @@ what a new game starts with.
 | `WILD BATTLES` | Options · OVERWORLD | **ON** / OFF: off means no wild Pokémon at all |
 | `BATTLE SPEED` | Options · BATTLE | 1x / **2x** / 3x |
 | `ARCEUS FORMULAS` | Options · BATTLE | **OFF** / ON |
+| `FAST WEATHER` | Options · BATTLE | **OFF** / ON |
 | `BATTLE MUSIC` | Options · SOUND | **DEFAULT** / HG JOHTO / HG KANTO / FRLG / RSE / DPPT / RANDOM |
 | `NIGHT CENTER` | Options · SOUND | **ON** / OFF |
 | `EASY CATCH` | Challenges · DIFFICULTY | **OFF** / ON: every Ball catches |

@@ -21,7 +21,7 @@ Cronaca di ogni `SAVE_VERSION` (come fu provata, checksum, byte): `docs/claude/s
 | SB3 +56 | `struct SoundAndFieldOptions` (1 byte di bitfield; `sizeof` è 4 per `-mabi=apcs-gnu`) | 8 |
 | SB3 +60 | `struct QuestLogSaveData`, 32 byte dalla v13 (`seenHigh` a +24 della struct) | 12, 13 |
 | SB3 +92 | `stripMenuOrder[4]` (un nibble per posto, id icona + 1) | 14 |
-| SB3 +96 | `struct ExtraOptions`: `arceusFormulas` 1 bit + **7 bit liberi già azzerati** (`sizeof` 4) | 15 |
+| SB3 +96 | `struct ExtraOptions`: `arceusFormulas` bit 0, `fastWeather` bit 1 (FAST WEATHER, `IsFastWeatherEnabled`) + **6 bit liberi già azzerati** (`sizeof` 4) | 15 |
 | SB3 +100 | `unownLettersCaught` (u32, un bit per lettera, A = bit 0; `side_quests.c`) | 16 |
 | SB3 | 104 byte su `SAVE_BLOCK_3_CHUNK_SIZE` 116: **12 liberi** | |
 | SB2 +0x28 | `pokedex.tclonerTrainerFlags`, 83 byte (dal vecchio `filler` del Pokédex, ne restano 21) | 9, 10 |
@@ -35,7 +35,7 @@ Cronaca di ogni `SAVE_VERSION` (come fu provata, checksum, byte): `docs/claude/s
 `noNightCenterMusic` 1 (**invertito**), `levelScaling` 1, più due bit ignorati
 (`unusedOverworldMonsBit`, `unusedLevelScalingBit`) che nei salvataggi di build
 passate possono valere 1: **il byte è pieno** finché una migrazione non li
-azzera. Una nuova opzione: i 7 bit di `ExtraOptions.unused` (sotto).
+azzera. Una nuova opzione: i 6 bit di `ExtraOptions.unused` (sotto).
 
 ## Bit liberi
 
@@ -44,7 +44,7 @@ azzera. Una nuova opzione: i 7 bit di `ExtraOptions.unused` (sotto).
 `< 15` lo azzera (oltre al `< 9`). Nel `.sav` dell'utente valeva 1: TRAINER
 CATCH acceso, perché quel file è a **`saveVersion` 8** (scritto da PLUS.2-5,
 non da PLUS.11 come pensavamo). **Leggi la versione del `.sav` prima di dedurre
-da un bit**: u16 a SB1 +0, magic a SB1 +0x10E0. La prossima opzione va nei **7 bit di
+da un bit**: u16 a SB1 +0, magic a SB1 +0x10E0. La prossima opzione va nei **6 bit di
 `ExtraOptions.unused`** (azzerati dal passo 15: si usano senza passo nuovo).
 `autoRun` (`bool8`) ha i 7 bit alti a zero in quel `.sav`, ma non sono mai stati
 azzerati da una migrazione.
