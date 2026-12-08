@@ -19,7 +19,8 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
   → `src/data/pokemon/owe_alpha_roster.h` (nel git, **si rilancia a mano**):
   `sOWEAlphaRoster` (terra, `maps`) e `sOWEAlphaRosterWater` (acqua,
   `water`, P25). Fallisce su mappa o specie sconosciuta. Lista vuota o
-  mappa assente = niente alfa.
+  mappa assente = niente alfa. Dopo un cambio rilanciare anche
+  `tools/faq_alphas.py` (tabelle della FAQ, da `data.json`).
 - Chiave della tabella = `MAP_*` (`num | group << 8`), confrontata con
   `gSaveBlock1Ptr->location` (`GetOWEAlphaMapKey`).
 

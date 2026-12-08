@@ -1,0 +1,914 @@
+# Heart & Soul + · FAQ
+
+Questions players ask about **alpha Pokémon**, the **side quests**,
+**catching on the map** and the **formulas** of this fork. Every answer is
+hidden: open only the ones you want spoiled.
+
+Back to the [README](../README.md) · [Changelog](../CHANGELOG.md)
+
+**Contents**
+
+1. [Catching on the map](#catching-on-the-map)
+2. [Alpha Pokémon](#alpha-pokémon)
+3. [Side quests](#side-quests)
+4. [Formulas](#formulas)
+
+A few words used below:
+
+- **Day** is 6:00 to 19:00 on the game's clock, **night** 19:00 to 6:00.
+- **Johto badges** are the eight of the first half; the Kanto ones come after
+  the Johto Pokémon League.
+- **OVERWORLD CATCH**, **ARCEUS FORMULAS**, **LEVEL SCALING** and **EASY
+  CATCH** are options: see [Options](../README.md#options).
+
+---
+
+## Catching on the map
+
+<details><summary><b>How do I throw a Ball without starting a battle?</b></summary>
+
+Face the wild Pokémon and press **R**: the Ball in your hand flies up to 5
+tiles straight ahead and hits the first thing on that line. Trees, walls,
+ledges and people stop it; your following Pokémon steps aside. If the
+Pokémon stays in the Ball it is yours, no battle needed.
+
+- **Hold L** to see the panel at the bottom left; **L + Left/Right** picks
+  the Ball.
+- **Press and release L** without scrolling to switch to sending out a
+  Pokémon instead: then R sends the chosen Pokémon and starts a normal
+  battle. Do the same again to go back to Balls.
+- It works on land, from the shore onto the water and while surfing, also
+  from the Mach and Acro Bikes.
+- It needs **OVERWORLD CATCH** on (it is on in a new game).
+</details>
+
+<details><summary><b>Is a Ball lost when the Pokémon breaks out or I miss?</b></summary>
+
+No. A Ball leaves the bag **only when it catches**. A miss, or a Pokémon
+that breaks out, gives the Ball back.
+</details>
+
+<details><summary><b>What happens when a throw fails?</b></summary>
+
+The Pokémon notices you: from then on it behaves as its temperament says
+(it may run off, come at you or start a battle by touching you). Pokémon
+that just wander never notice you, so they keep the "unseen" bonus below
+even after a miss.
+</details>
+
+<details><summary><b>Why should I sneak up on them?</b></summary>
+
+A Pokémon that **has not noticed you** is **twice as easy** to catch, and the
+**Quick Ball** works only on those (a Pokémon on the map has no "first
+turn"). Two quests also count unseen catches and battles: *Throw Master* and
+*Ninja School*.
+
+How they notice you:
+
+| You are… | They hear you from |
+| --- | --- |
+| running or cycling | 5 tiles, in every direction, through walls |
+| walking | 2 tiles |
+| creeping (hold **B** with `AUTORUN` on) | never |
+
+They also **see** you, but only in a cone in front of them, and never
+through trees, walls or people. In tall grass they see you only from the
+tile right in front.
+</details>
+
+<details><summary><b>Do all Balls work on the map?</b></summary>
+
+Yes, with their usual effects, counted on a Pokémon at **full HP and with no
+status** (there is no battle to weaken it). The exceptions: the **Quick
+Ball** works only on a Pokémon that has not noticed you, the **Timer Ball**
+never gets its bonus (no turns pass), the **Dive Ball** gets its bonus on a
+Pokémon on the water. The **Master Ball** and `EASY CATCH` always catch.
+</details>
+
+<details><summary><b>What does the Catching Charm do?</b></summary>
+
+It lets a Ball land a **critical capture**: now and then the Ball shakes once
+and the single shake decides the catch, which makes a catch more likely.
+It is the final prize of *Throw Master* (Route 36).
+</details>
+
+<details><summary><b>Where can't I throw Balls on the map?</b></summary>
+
+In the Safari Zone, during the Bug-Catching Contest and in the Battle
+Frontier facilities (Pike, Pyramid, Trainer Hill). Roaming legendaries and
+mass outbreak Pokémon always start a battle.
+</details>
+
+<details><summary><b>Why does a Pokémon walk away, come closer or chase me?</b></summary>
+
+Each species family has a **temperament**: some wander, some watch you, some
+come closer, chase you, run away or vanish. Shiny ones sparkle and never
+vanish. Up to three Pokémon share the grass at a time, two on water, in caves
+and indoors; with OVERWORLD CATCH off there are more of them, and they see
+and hear you as in Heart & Soul.
+</details>
+
+<details><summary><b>Can I catch a Trainer's Pokémon?</b></summary>
+
+Yes, with the **TcloneR** in your bag (a Key Item from the *TcloneR* quest):
+a Ball thrown in a Trainer battle **always** catches, and you get a copy.
+The Trainer does not count as beaten. See [The TcloneR](#the-tcloner).
+</details>
+
+<details><summary><b>Where do I buy Balls, and how much?</b></summary>
+
+Every Mart sells them cheaper than in Heart & Soul, and special Balls are
+added to the usual stock as you earn badges:
+
+| Ball | Price | From |
+| --- | --- | --- |
+| Poké Ball / Great Ball / Ultra Ball | 10 / 15 / 30 | as in Heart & Soul |
+| Quick Ball | 50 | Azalea Town |
+| Heal Ball | 50 | the start |
+| Nest Ball, Repeat Ball | 100 | the start |
+| Net, Dive, Dusk, Timer, Luxury Ball | 100 | one badge |
+| Kurt's Love, Lure, Friend, Heavy, Moon, Fast, Level Ball | 500 | two badges (Kurt still makes them from Apricorns) |
+
+Town stock is added to the usual badge-based list, never in place of it.
+Other things sold: Ability Patch 100 and Ability Capsule 75 (Violet City),
+the six vitamins 700, the EV-lowering Berries at Goldenrod Department Store
+4F, Nature Mints 100 at the Goldenrod flower shop (from the third badge, with
+the challenge menu's `MINTS` on), the **Shiny Genome** 1000 at the Viridian
+City Mart, and **Bottle Caps** 20000 / **Gold Bottle Caps** 60000 from a
+Hiker in Victory Road, near the way out to the Indigo Plateau.
+</details>
+
+<details><summary><b>Does a Nuzlocke run count a failed throw as the area's encounter?</b></summary>
+
+No: only a successful catch marks the area.
+</details>
+
+---
+
+## Alpha Pokémon
+
+<details><summary><b>What is an alpha?</b></summary>
+
+A wild Pokémon that is **half again as large** on the map, **10 levels
+higher** than the others around it, and **always aggressive**: it comes
+for you as soon as it notices you. In battle it starts like a totem, with
+**Attack, Defense, Sp. Atk, Sp. Def and Speed raised by one stage**.
+
+Caught, it **stays an alpha**:
+
+- a red **α** next to its name in the summary;
+- its **Hidden Ability**, if its species has one;
+- **one extra move its species does not learn by level** (an Egg move, or a
+  tutor move if it has none), in a free slot or in place of the fourth;
+- it is drawn **bigger** when it follows you or when you surf on it.
+</details>
+
+<details><summary><b>How do I make an alpha appear?</b></summary>
+
+With **OVERWORLD CATCH on** (it is on in a new game), about **1 wild Pokémon
+in 20** that appears on the map becomes an alpha, if the place has alphas
+(see the tables below). Rules:
+
+- **one alpha at a time on land and one on water**, and **one of each per
+  visit**: once one has appeared, leave the place and come back for another
+  chance;
+- the alpha's species is drawn from the place's list, not from the Pokémon
+  that was about to appear, and only among those that live there **at that
+  time of day**;
+- it **never vanishes** while you stay on the map, and a DexNav search leaves
+  it there;
+- a **shiny alpha** is possible;
+- never in the Safari Zone or the Bug-Catching Contest, never a roaming
+  legendary, a mass outbreak Pokémon or Feebas.
+</details>
+
+<details><summary><b>Why can't I throw a Ball at an alpha?</b></summary>
+
+An alpha can be caught only up to a level that grows with your badges.
+Above it, in battle the Ball stays in the bag; on the map the Ball bounces
+off, comes back to you and the alpha notices you. Run, and come back
+stronger.
+
+| Johto badges | Highest catchable level (LEVEL CAP off or NORMAL) | With LEVEL CAP HARD |
+| --- | --- | --- |
+| 0 | 11 | 8 |
+| 1 | 16 | 15 |
+| 2 | 21 | 20 |
+| 3 | 25 | 23 |
+| 4 | 39 | 37 |
+| 5 | 44 | 41 |
+| 6 | 46 | 45 |
+| 7 | 57 | 54 |
+| 8 | 68 | 66 |
+| Johto Champion | every alpha | every alpha |
+
+The rule: the level cap of your badges (the NORMAL table even with LEVEL CAP
+off) plus 8 levels from the fourth badge, 12 from the seventh.
+</details>
+
+<details><summary><b>From how far does an alpha notice me?</b></summary>
+
+It sees and hears you from **2 tiles** with 0-3 badges, **4** with 4-6 and
+**7** with 7 or more (Kanto badges count too). Creeping with **B** keeps
+you silent, but not invisible.
+</details>
+
+<details><summary><b>Is an alpha harder to catch?</b></summary>
+
+With the classic formula, only because of its higher level. With
+**ARCEUS FORMULAS** on, a Ball thrown on the map counts it as **4 ranks
+higher**, as in Legends: Arceus: see
+[Formulas](#formulas).
+</details>
+
+<details><summary><b>Which Pokémon can be an alpha, and where?</b></summary>
+
+The tables list, for every place with wild Pokémon, the species that can come
+out as an alpha **on land** and **on the water** (while surfing). *(day)* and
+*(night)* mark a species that is an alpha there only at that time; without a
+mark it can be one at any time. A dash means no alpha there.
+
+\* *Alpha level*: the place's wild levels + 10, **before** the level
+scaling. With LEVEL SCALING on, wild Pokémon follow your team and the alpha
+is 10 levels above them.
+
+<!-- ALPHA-TABLES:BEGIN (generated by tools/faq_alphas.py: do not edit by hand) -->
+
+#### Johto routes
+
+| Place | On land | On water (Surf) | Alpha level* |
+| --- | --- | --- | --- |
+| Route 29 | Pidgey (day), Rattata, Hoppip (day) | — | land 12-13 |
+| Route 30 | Caterpie (day), Weedle (day), Spinarak (night) | Poliwhirl, Magikarp, Poliwag | land 13-14, water 25-34 |
+| Route 31 | Pichu (day), Gastly (night), Ledyba (day) | Poliwhirl, Magikarp, Poliwag | land 14-15, water 25-34 |
+| Route 32 | Ekans (day), Mareep, Gastly (night) | Tentacruel, Qwilfish, Quagsire | land 15-17, water 25-34 |
+| Route 33 | Machop, Zubat (night) | — | land 18-19 |
+| Route 34 | Drowzee (night), Abra, Jigglypuff | Tentacruel, Kingler, Corsola | land 20-24, water 25-34 |
+| Route 35 | Yanma, Growlithe, Snubbull (day) | Golduck, Poliwhirl, Magikarp | land 24-28, water 25-34 |
+| Route 36 | Growlithe (day), Houndour (night), Bellsprout (day) | — | land 14-16 |
+| Route 37 | Vulpix, Stantler, Ledian (day) | — | land 25-29 |
+| Route 38 | Miltank (day), Tauros (day), Meowth | — | land 29-31 |
+| Route 39 | Ponyta (day), Magnemite, Meowth (night) | — | land 28-31 |
+| Route 40 | — | Tentacruel, Kingler, Corsola | water 30-36 |
+| Route 41 | — | Tentacruel, Mantine, Lanturn | water 30-36 |
+| Route 42 | Arbok (day), Marill (night), Gligar | Seaking, Remoraid, Magikarp | land 30-32, water 30-39 |
+| Route 43 | Skarmory, Girafarig, Flaaffy | Poliwag, Magikarp | land 31-34, water 20-34 |
+| Route 44 | Lickitung, Tangela (day), Weepinbell | Poliwhirl, Magikarp, Poliwag | land 42-46, water 34-42 |
+| Route 45 | Donphan, Ursaring, Skarmory | Dragonair, Magikarp, Dratini | land 41-47, water 15-34 |
+| Route 46 | Phanpy (day), Spearow (day), Geodude | — | land 12-13 |
+| Route 47 | Chansey, Farfetch'd, Miltank | Tentacruel, Lanturn, Staryu | land 43-50, water 20-35 |
+| Route 48 | Tauros, Girafarig, Farfetch'd | — | land 32-36 |
+
+#### Towns and cities
+
+| Place | On land | On water (Surf) | Alpha level* |
+| --- | --- | --- | --- |
+| Blackthorn City | — | Poliwhirl, Magikarp, Poliwag | water 15-29 |
+| Celadon City | — | Muk, Grimer | water 56-58 |
+| Cerulean City | — | Seaking, Poliwhirl, Magikarp | water 51-57 |
+| Cherrygrove City | — | Kingler, Corsola (day), Staryu (night) | water 25-34 |
+| Cianwood City | — | Tentacruel, Kingler (night), Lanturn (day) | water 25-34 |
+| Cinnabar Island | Magmar, Weezing, Torkoal | Tentacruel, Lanturn, Wailmer | land 50-60, water 53-58 |
+| Ecruteak City | — | Poliwhirl, Magikarp, Poliwag | water 25-34 |
+| Fuchsia City | — | Gyarados, Magikarp | water 51-58 |
+| New Bark Town | — | Tentacruel, Lanturn, Shellder | water 35-39 |
+| Olivine City | — | Kingler, Corsola (day), Staryu (night) | water 25-34 |
+| Olivine City port | — | Tentacruel, Lanturn, Shellder | water 25-34 |
+| Vermilion City | — | Tentacruel, Lanturn, Shellder | water 53-58 |
+| Vermilion City port | — | Tentacruel, Lanturn, Shellder | water 53-58 |
+| Violet City | — | Poliwhirl, Magikarp, Poliwag | water 25-34 |
+| Viridian City | — | Poliwhirl, Magikarp, Poliwag | water 51-57 |
+
+#### Caves, towers, forests and other places
+
+| Place | On land | On water (Surf) | Alpha level* |
+| --- | --- | --- | --- |
+| Alola, open sea | — | Corsola, Mantyke, Luvdisc | water 53-55 |
+| Burned Tower 1F | Slugma, Raticate, Koffing | — | land 23-25 |
+| Burned Tower B1F | Magmar, Misdreavus | — | land 26-28 |
+| Cerulean Cave 1F | Machamp, Electrode, Magneton | Gyarados, Golduck, Poliwhirl | land 56-71, water 60-68 |
+| Cerulean Cave B1F | Crobat, Magnezone, Alakazam | Gyarados, Golduck, Poliwhirl | land 59-74, water 60-68 |
+| Cerulean Cave B2F | Annihilape, Parasect | Gyarados, Slowbro, Slowking | land 62-77, water 50-77 |
+| Cliff Edge Cave | Steelix, Kingler, Machoke | — | land 33-36 |
+| Cliff Edge Gate | — | Quagsire | water 30-50 |
+| Dark Cave, north side | Ursaring (day), Wobbuffet (night) | Seaking, Magikarp, Goldeen | land 40-45, water 15-29 |
+| Dark Cave, south side | Teddiursa, Dunsparce, Larvitar | Seaking, Magikarp, Goldeen | land 12-14, water 15-29 |
+| Diglett's Cave | Dugtrio | — | land 52-59 |
+| Dragon's Den | — | Dragonite, Kingdra, Gyarados | water 20-29 |
+| Ice Path 1F | Swinub (day), Delibird (night) | — | land 31-34 |
+| Ice Path B1F | Jynx (day), Sneasel | — | land 42-44 |
+| Ice Path B2F | Piloswine, Golbat | — | land 42-44 |
+| Ice Path B3F | Weavile, Jynx | — | land 42-46 |
+| Ice Path B4F | — | — | — |
+| Ilex Forest | Oddish, Venonat (night), Paras | Golduck, Poliwhirl, Magikarp | land 18-23, water 20-29 |
+| Lake of Rage | — | Gyarados, Magikarp | water 20-23 |
+| Mt. Moon | Solrock (day), Lunatone (night), Clefairy | — | land 53-60 |
+| Mt. Mortar 1F, north | Rhyhorn, Cubone | Seaking, Marill, Magikarp | land 30-32, water 25-34 |
+| Mt. Mortar 1F, south | Machop (day), Geodude | Seaking, Marill, Magikarp | land 30-32, water 25-34 |
+| Mt. Mortar 2F | Raticate, Machoke, Graveler | Seaking, Marill, Magikarp | land 38-42, water 30-39 |
+| Mt. Mortar B1F | Golbat, Azumarill | Seaking, Marill, Magikarp | land 30-32, water 25-34 |
+| Mt. Silver 1F Item Room | Magmortar, Electabuzz (day), Golduck (night) | — | land 25-76 |
+| Mt. Silver 1F Moltres Room | Pupitar (day), Misdreavus (night) | Golduck, Seaking, Poliwhirl | land 45-78, water 45-49 |
+| Mt. Silver 1F Waterfall Room | Golem, Mismagius (night) | Lapras, Golduck, Seaking | land 25-75, water 50-75 |
+| Mt. Silver 2F | Quagsire, Electivire | Lapras, Golduck, Quagsire | land 45-75, water 50-75 |
+| Mt. Silver 3F | Crobat, Tyranitar | — | land 45-75 |
+| Mt. Silver, mountainside | Ursaring, Houndoom, Rapidash | — | land 71-79 |
+| Mt. Silver, outside | Charizard (day), Blastoise (night), Venusaur | Poliwhirl, Magikarp, Poliwag | land 60-64, water 44-54 |
+| Mt. Silver, snowy summit | Annihilape (night), Mamoswine, Weavile | — | land 71-79 |
+| National Park | Scyther, Sunkern (day), Nidoran♂ (day) | — | land 20-27 |
+| Rock Tunnel 1F | Kangaskhan (day), Marowak (day), Mawile | — | land 52-56 |
+| Rock Tunnel B1F | Machoke (day), Sableye, Haunter (night) | — | land 52-55 |
+| Rocket Hideout B1F | — | — | — |
+| Ruins of Alph | Natu, Wooper (night) | Quagsire, Poliwhirl, Magikarp | land 14-16, water 25-34 |
+| Ruins of Alph B1F | — | — | — |
+| Seafoam Islands 1F | Dewgong, Snorunt, Piloswine | — | land 50-58 |
+| Seafoam Islands B1F | Jynx, Spheal | — | land 50-58 |
+| Slowpoke Well B1F | — | Slowbro, Seaking, Magikarp | water 20-34 |
+| Slowpoke Well B2F | — | Slowbro, Seaking, Magikarp | water 25-34 |
+| Sprout Tower 2F | — | — | — |
+| Sprout Tower 3F | — | — | — |
+| Tin Tower 3F | — | — | — |
+| Tin Tower 4F | — | — | — |
+| Tin Tower 5F | — | — | — |
+| Tin Tower 6F | — | — | — |
+| Tin Tower 7F | Ambipom, Furret | — | land 45-55 |
+| Tin Tower 8F | Noctowl, Mismagius | — | land 45-55 |
+| Tin Tower 9F | Fearow, Gengar | — | land 45-55 |
+| Tohjo Falls Cavern | — | Seaking, Slowpoke, Magikarp | water 30-34 |
+| Union Cave 1F | Onix, Cubone, Sandshrew | Magikarp, Wooper, Goldeen | land 18-19, water 25-34 |
+| Union Cave B1F | Geodude, Marill | Seaking, Quagsire, Magikarp | land 18-19, water 25-34 |
+| Union Cave B2F | Kangaskhan, Golbat, Quagsire | Lanturn, Tentacruel, Chinchou | land 30-35, water 25-34 |
+| Victory Road 1F | Golem, Sandslash | — | land 52-55 |
+| Victory Road B1F | Donphan, Rhydon | Tentacruel, Lanturn, Quagsire | land 52-55, water 40-50 |
+| Victory Road B2F | Steelix, Rhyperior | — | land 52-55 |
+| Viridian Forest | Butterfree, Beedrill, Pikachu | — | land 55-56 |
+| Whirl Islands 1F | Krabby, Natu, Pidgeotto (day) | Mantine, Seadra, Staryu (day) | land 34-37, water 25-34 |
+| Whirl Islands B1F | Corsola, Seel | Mantine, Seadra, Horsea | land 34-37, water 25-34 |
+| Whirl Islands B1F, inner part | — | — | — |
+| Whirl Islands B2F | Golduck, Skarmory | Tentacruel, Kingler, Seadra | land 36-39, water 25-34 |
+| Whirl Islands B3F | Slowbro, Drowzee | Kingler, Seadra, Tentacruel | land 36-39, water 25-34 |
+| Whirl Islands, descent | Tentacruel, Omanyte, Kabuto | Tentacruel, Kingler, Seadra | land 36-39, water 25-34 |
+
+#### Kanto routes
+
+| Place | On land | On water (Surf) | Alpha level* |
+| --- | --- | --- | --- |
+| Route 1 | Furret (day), Poochyena, Hoothoot (night) | Poliwhirl, Magikarp, Poliwag | land 52-58, water 51-57 |
+| Route 2 | Zigzagoon, Butterfree (day), Ledian (day) | Poliwhirl, Magikarp, Poliwag | land 53-59, water 51-57 |
+| Route 3 | Arbok (day), Clefairy (night), Wigglytuff | — | land 51-60 |
+| Route 4 | Zangoose (day), Seviper (night), Clefairy (night) | Seaking, Magikarp, Goldeen | land 51-60, water 51-57 |
+| Route 5 | Snubbull (day), Spinda, Jigglypuff | — | land 53-58 |
+| Route 6 | Granbull (day), Plusle, Minun | Golduck, Poliwhirl, Magikarp | land 53-58, water 51-57 |
+| Route 7 | Ralts, Murkrow (night), Jigglypuff | — | land 50-60 |
+| Route 8 | Duskull (night), Haunter (night), Kadabra | — | land 50-60 |
+| Route 9 | Venomoth (night), Fearow (day), Marowak (day) | Seaking, Magikarp, Goldeen | land 50-58, water 51-56 |
+| Route 10 | Electabuzz, Voltorb, Electrike | Seaking, Magikarp, Goldeen | land 51-60, water 51-56 |
+| Route 11 | Hypno (night), Slakoth, Raticate | — | land 54-59 |
+| Route 12 | Quagsire (night), Chansey, Nidorina (day) | Tentacruel, Quagsire, Carvanha | land 55-59, water 57 |
+| Route 13 | Chansey, Nidorino (day), Seedot | Tentacruel, Quagsire, Magikarp | land 55-59, water 57 |
+| Route 14 | Blissey, Venomoth (night), Skiploom (day) | Tentacruel, Quagsire, Magikarp | land 51-60, water 57 |
+| Route 15 | Venomoth (night), Volbeat (day), Illumise (night) | Tentacruel, Quagsire, Magikarp | land 55-59, water 57 |
+| Route 16 | Muk, Murkrow (night), Grimer | — | land 50-58 |
+| Route 17 | Muk, Gulpin, Houndour | — | land 52-59 |
+| Route 18 | Noctowl (night), Doduo, Kecleon | — | land 50-58 |
+| Route 19 | — | Tentacruel, Quagsire, Wingull | water 53-58 |
+| Route 20 | — | Dewgong (day), Quagsire, Clamperl | water 53-58 |
+| Route 21 | Mr. Mime (day) | Tentacruel, Quagsire, Corphish | land 51-60, water 53-58 |
+| Route 22 | Ponyta (day), Doduo (day), Poliwag (night) | Poliwhirl, Magikarp, Poliwag | land 53-59, water 51-57 |
+| Route 24 | Butterfree (day), Spoink (night), Sunkern (day) | Seaking, Poliwhirl, Magikarp | land 51-58, water 51-56 |
+| Route 25 | Butterfree (day), Pidgeotto (day), Swablu | Seaking, Luvdisc, Poliwag | land 51-57, water 51-56 |
+| Route 26 | Charmeleon, Ivysaur, Wartortle | Tentacruel, Magikarp, Tentacool | land 15-52, water 35-44 |
+| Route 27 | Quilava, Bayleef, Croconaw | Tentacruel, Magikarp, Tentacool | land 15-52, water 25-34 |
+| Route 28 | Rapidash (day), Dodrio (day), Tangela | Poliwhirl, Magikarp, Poliwag | land 49-53, water 44-54 |
+
+#### Sinjoh
+
+| Place | On land | On water (Surf) | Alpha level* |
+| --- | --- | --- | --- |
+| Route 49 | Sneasler, Wyrdeer, Hisuian Sneasel | Gyarados, Overqwil, Relicanth | land 55-80, water 55-70 |
+| Route 50 | Hisuian Electrode, Kleavor | — | land 55-80 |
+| New Sinjoh hot springs | Hisuian Arcanine, Ursaluna, Magmar | — | land 55-80 |
+| Sinjoh Ruins | Wyrdeer, Hisuian Arcanine | — | land 55-80 |
+| Sinjoh Ruins Regice Room | — | — | — |
+| Sinjoh Ruins Regirock Room | — | — | — |
+| Sinjoh Ruins Temple | Aerodactyl, Lileep, Anorith | — | land 15 |
+| Snowswept Cavern | Sneasler, Meditite, Sableye | — | land 60-80 |
+
+#### Alola islands
+
+| Place | On land | On water (Surf) | Alpha level* |
+| --- | --- | --- | --- |
+| Akala Cave | Lunatone, Solrock | — | land 53-55 |
+| Akala Forest | Beedrill, Butterfree, Heracross | — | land 53-55 |
+| Akala Isle | Magmortar, Probopass | Gyarados, Lapras, Starmie | land 53-55, water 53-55 |
+| Melemele Isle | Leafeon, Alolan Persian, Alolan Raticate | Starmie, Seadra, Corsola | land 53-55, water 53-55 |
+| Poni Cave | Electabuzz, Mawile, Alolan Graveler | Golduck, Kingler, Barboach | land 53-55, water 53-55 |
+| Poni Isle | Pinsir, Miltank, Tauros | Kingler, Crawdaunt, Pelipper | land 53-55, water 53-55 |
+| Ula'ula Cave | Sneasel, Delibird, Loudred | — | land 53-55 |
+| Ula'ula Cave, inner part | — | — | — |
+| Ula'ula Isle | Pinsir, Scyther, Tangrowth | Cloyster, Octillery, Kingler | land 53-55, water 53-55 |
+
+#### Legendary islands
+
+| Place | On land | On water (Surf) | Alpha level* |
+| --- | --- | --- | --- |
+| Faraway Island | Mudkip, Torchic, Treecko | — | land 15 |
+
+<!-- ALPHA-TABLES:END -->
+</details>
+
+<details><summary><b>Is there a reward for catching alphas?</b></summary>
+
+Yes: the *Alpha Hunter* quest, see [Alpha Hunter](#alpha-hunter).
+</details>
+
+---
+
+## Side quests
+
+A red **!** over a character means a quest to take on; a **blue** one, a
+prize waiting for you. Open the **Quests** icon of the pause menu to see
+where each quest stands, with a picture and the place to go next.
+
+<details><summary><b>Where does each quest start?</b></summary>
+
+| Quest | Who | Where | Available |
+| --- | --- | --- | --- |
+| [The TcloneR](#the-tcloner) | a scientist, Elm's former assistant | **Azalea Town**, by the Slowpoke Well entrance | from the start |
+| [Throw Master](#throw-master) | a Camper | **Route 36**, east end, next to Violet City | from the start |
+| [Alpha Hunter](#alpha-hunter) | a Camper | **Violet City**, south-west, by the road to Route 32 | from the start |
+| [Egg Survey](#egg-survey) | the Day Care couple's grandson | **Route 34**, inside the Day Care | from the start |
+| [The strongest of all](#the-strongest-of-all) | Ace Trainer Cody | **Cherrygrove City**, north-east, near the Pokémon Center | once you have the Pokégear |
+| [The Johto Pokédex](#the-johto-pokédex) | Prof. Elm | **New Bark Town**, Elm's lab | back from Mr. Pokémon, once the aide has given you the Poké Balls |
+| [Type Collector](#type-collector) | a new aide | **New Bark Town**, Elm's lab | once you have the Pokédex |
+| [DexNav Census](#dexnav-census) | Al, Elm's aide | **New Bark Town**, outdoors, west side toward Route 29 | as *The Johto Pokédex* |
+| [Unown Report](#unown-report) | a scientist | **Ruins of Alph**, research center | after the Zephyr Badge |
+| [Kurt's Balls](#kurts-balls) | Kurt | **Azalea Town**, Kurt's house | after the Slowpoke Well |
+| [Red's Path](#reds-path) | the guide of each Kanto Gym | at the entrance of each **Kanto Gym** (Blaine's is in the **Seafoam Islands**) | once that Gym's Leader is beaten |
+| [Oak's Starters](#oaks-starters) | Prof. Oak | **Pallet Town**, Oak's lab | after 3 *Red's Path* challenges |
+| [Eevee in the Sun](#eevee-in-the-sun) | the old lady managing the mansion | **Celadon City**, Celadon Mansion 1F | after the whole *Red's Path* |
+| [Ninja School](#ninja-school) | a student of Janine's | **Fuchsia City**, outside the Gym | in Kanto |
+| [Safari Challenge](#safari-challenge) | a warden | **Fuchsia City**, Safari Zone entrance | after the Soul Badge (Janine) |
+| [Hyper Training](#hyper-training) | a black belt | **Saffron City**, outside the Fighting Dojo | in Kanto |
+
+Two more characters belong to the quests without starting one: **Elm's
+Aide** in the **Violet City Pokémon Center** gives you the **Candy Jar** (with
+the Togepi Egg), and Cody's colleague **Cara** in **Vermilion City**, near
+the Mart, hands out the prizes of *The strongest of all* too.
+</details>
+
+<details><summary><b>Do catches made before I meet the quest-giver count?</b></summary>
+
+It depends on the quest:
+
+- **They count**: *The Johto Pokédex*, *Type Collector*, *Unown Report* and
+  *DexNav Census* (they read your Pokédex), *The strongest of all* (every
+  Trainer ever beaten), *Alpha Hunter* (every alpha ever caught).
+- **They start from when you accept**: *Throw Master*, *Ninja School*,
+  *Kurt's Balls*, *Egg Survey*, *Safari Challenge*.
+</details>
+
+<details><summary><b>My bag is full: is a prize lost?</b></summary>
+
+No. A prize is marked as given only once it is in the bag: talk to the
+character again after making room. Pokémon go to the PC when your team is
+full.
+</details>
+
+### The TcloneR
+
+<details><summary><b>How does the TcloneR quest work?</b></summary>
+
+One of Prof. Elm's former assistants went over to Team Rocket and built a
+device that clones a Trainer's Pokémon. You meet him five times along Team
+Rocket's plot and learn why he did it:
+
+1. **Azalea Town**, by the Slowpoke Well entrance;
+2. **Mahogany Town**: inside the **Rocket Hideout B1F** while Team Rocket is
+   there, then outside the souvenir shop;
+3. **Goldenrod City**, by the Radio Tower, from the takeover on;
+4. **Cerulean City**, by the Pokémon Center;
+5. **Pallet Town**, in **Oak's lab**, where he stays for good and hands out
+   the prizes.
+
+He gives you the **TcloneR** (Key Item) the first time you meet him. With it
+in the bag a Ball **always** catches a Trainer's Pokémon. The Trainer does not
+count as beaten (no badge, no story step), stops noticing you until you leave
+the map, and has the full team back every battle.
+
+- Each Trainer counts **once** towards the prizes; Gym Leaders, the Elite Four
+  and the Champion can be cloned.
+- Left out: Battle Frontier, link and partner battles, Mirror Mode and the
+  battles that are part of a story scene (Silver, the Rocket admins, the
+  hideout alarm grunts, the Kimono Girls, Red…).
+</details>
+
+<details><summary><b>TcloneR prizes</b></summary>
+
+From the scientist in Oak's lab, every 10 Trainers cloned:
+
+| Clones | Prize |
+| --- | --- |
+| 10 | 20 Quick Balls |
+| 20 | 10 Nuggets |
+| 30 | 20 Ultra Balls |
+| 40 | 15 Max Repels |
+| 50 | 10 Rare Candies |
+| 60 | 10 Big Nuggets |
+| 70 | shiny **Totodile**, Lv. 5 |
+| 80 | shiny **Chikorita**, Lv. 5 |
+| 90 | shiny **Cyndaquil**, Lv. 5 |
+| 100 | shiny **Weezing**, shiny **Arbok** and shiny **Meowth**, Lv. 50 |
+
+The six Pokémon go to the PC.
+</details>
+
+### Throw Master
+
+<details><summary><b>What do I have to do for the Camper of Route 36?</b></summary>
+
+Three tests of Ball throwing, in any order:
+
+| Test | Goal | Prize |
+| --- | --- | --- |
+| Unseen | catch **10** Pokémon before they notice you | 10 Quick Balls |
+| Long Shot | catch **5** Pokémon with a Ball thrown from **5 tiles** | 10 Ultra Balls |
+| On the Water | catch **3** Pokémon that are **on the water** (from the shore or surfing) | 10 Dive Balls |
+| all three | | the **Catching Charm** |
+
+With OVERWORLD CATCH off only *Unseen* can move on: a catch on the first turn
+of a battle with a Poké, Great or Ultra Ball counts as unseen.
+</details>
+
+### Alpha Hunter
+
+<details><summary><b>What does the Camper in Violet City give for alphas?</b></summary>
+
+Every alpha you catch counts, also the ones caught before meeting him:
+
+| Alphas caught | Prize |
+| --- | --- |
+| 1 | 10 Ultra Balls |
+| 5 | 1 Gold Bottle Cap |
+| 10 | 2 Big Nuggets |
+| 30 | 1 **Master Ball** |
+
+With OVERWORLD CATCH off he tells you alphas do not show up.
+</details>
+
+### Egg Survey
+
+<details><summary><b>What does the Day Care grandson want?</b></summary>
+
+Eggs **hatched after you accept**, for Prof. Elm's research:
+
+| Eggs hatched | Prize |
+| --- | --- |
+| 1 | 1 Bottle Cap |
+| 3 | 1 Bottle Cap |
+| 5 | 1 Bottle Cap |
+| 7 | 1 Bottle Cap |
+| 10 | the **Oval Charm** |
+
+Tip: a Day-Care Egg is 4 times as likely to be shiny with one shiny parent,
+8 times with two.
+</details>
+
+### The strongest of all
+
+<details><summary><b>How does "The strongest of all" work?</b></summary>
+
+Ace Trainer **Cody** in Cherrygrove City (and his colleague **Cara** in
+Vermilion City, once you reach Kanto) wants **every Trainer of 38 routes** of
+Johto and Kanto beaten. Every route cleared earns a held item, most of them
+found nowhere else in the game. They **call you** on the Pokégear when a
+battle clears a route; collect the prizes from either of them.
+
+- Every Trainer you ever beat counts, also before meeting Cody; a rematch
+  does not add anything.
+- **Every fifth prize** collected also gives a **Bottle Cap**, and the last
+  one a **Gold Bottle Cap**.
+- The prizes are handed out one route at a time, in the order of the table.
+</details>
+
+<details><summary><b>Prize of each route</b></summary>
+
+| Route | Prize | Route | Prize |
+| --- | --- | --- | --- |
+| 26 | Terrain Extender | 1 | Covert Cloak |
+| 27 | Punching Glove | 3 | Ability Shield |
+| 30 | Muscle Band | 4 | Booster Energy |
+| 31 | Wide Lens | 6 | Heavy-Duty Boots |
+| 32 | Metronome | 8 | Rocky Helmet |
+| 33 | Binding Band | 9 | Weakness Policy |
+| 34 | Shed Shell | 10 | Leftovers |
+| 35 | Power Herb | 11 | Life Orb |
+| 36 | Flame Orb | 12 | Choice Specs |
+| 37 | Toxic Orb | 13 | Choice Scarf |
+| 38 | Air Balloon | 14 | Focus Sash |
+| 39 | Red Card | 15 | Expert Belt |
+| 40 | Eject Button | 17 | Light Clay |
+| 41 | Eject Pack | 18 | Black Sludge |
+| 42 | Safety Goggles | 19 | Assault Vest |
+| 43 | Protective Pads | 20 | Eviolite |
+| 44 | Utility Umbrella | 21 | Choice Band |
+| 45 | Throat Spray | 25 | Loaded Dice |
+| 46 | Blunder Policy | | |
+| 47 | Room Service | | |
+
+Johto's routes on the left, Kanto's on the right; routes without Trainers
+are not in the list.
+</details>
+
+### The Johto Pokédex
+
+<details><summary><b>What does Prof. Elm give for the Johto Pokédex?</b></summary>
+
+Pokémon **caught** (not just seen) in the Johto Pokédex:
+
+| Caught | Prize |
+| --- | --- |
+| 50 | 10 Ultra Balls |
+| 100 | 1 Bottle Cap |
+| 150 | 2 Exp. Candy XL |
+| 200 | 2 Bottle Caps |
+| 250 | 3 Rare Candies |
+| 282, the whole Johto Pokédex | the **Shiny Charm** |
+</details>
+
+### Type Collector
+
+<details><summary><b>What does the new aide in Elm's lab want?</b></summary>
+
+Five species **caught** of each of the 18 types. A dual-type Pokémon counts
+for both its types.
+
+| Goal | Prize |
+| --- | --- |
+| each type with 5 species | 1 Bottle Cap (18 in all) |
+| all 18 types | 4 **Gold Bottle Caps** |
+</details>
+
+### DexNav Census
+
+<details><summary><b>What does Al want, and what does he give?</b></summary>
+
+Catch **every wild Pokémon** that lives on a Johto route, in the grass and on
+the water (what the DexNav lists for it), on Routes **29 to 46**, in any
+order. Al calls you when a catch finishes a route.
+
+| For each route finished | Prize |
+| --- | --- |
+| Routes 29-32 | 1 Exp. Candy XS + 1 Bottle Cap |
+| Routes 33-36 | 1 Exp. Candy S + 1 Bottle Cap |
+| Routes 37-40 | 1 Exp. Candy M + 1 Bottle Cap |
+| Routes 41-44 | 1 Exp. Candy L + 1 Bottle Cap |
+| Routes 45-46 | 1 Exp. Candy XL + 1 Bottle Cap |
+| every 6th prize collected | + 1 Gold Bottle Cap |
+| all 18 routes | the **third starter** left in Elm's lab (Lv. 5) + 1 Gold Bottle Cap |
+</details>
+
+### Unown Report
+
+<details><summary><b>What does the Ruins of Alph scientist give for Unown?</b></summary>
+
+Different Unown forms caught (all 28, ! and ? included):
+
+| Forms | Prize |
+| --- | --- |
+| 7 | 1 Bottle Cap |
+| 14 | 1 Bottle Cap |
+| 21 | 1 Bottle Cap |
+| 28 | 1 Gold Bottle Cap + a **Choice Scarf** |
+</details>
+
+### Kurt's Balls
+
+<details><summary><b>What does Kurt want?</b></summary>
+
+One Pokémon caught with **each of his seven Balls** (Love, Lure, Friend,
+Heavy, Moon, Fast, Level), after you accept. Every new Ball earns a prize,
+whichever Ball it is:
+
+| Balls done | Prize |
+| --- | --- |
+| 1 | 1 Bottle Cap |
+| 2 | 5 Quick Balls |
+| 3 | 1 Bottle Cap |
+| 4 | 1 Bottle Cap |
+| 5 | 5 Premier Balls |
+| 6 | 1 Bottle Cap |
+| 7 | 5 **Dream Balls** |
+</details>
+
+### Red's Path
+
+<details><summary><b>How does Red's Path work?</b></summary>
+
+Once you beat a Kanto Gym, its guide at the entrance offers a VR replay of
+Red's journey: you play as **Red**, with **his team of that time**, against
+the Leader as Red met them, in Red's order (Brock first, Giovanni last). No
+running, no Exp., no evolutions, no money, nothing to lose: a loss just
+lets you try again.
+
+| Challenge | Where | Prize (Lv. 70, the Leader as Original Trainer) |
+| --- | --- | --- |
+| Brock | Pewter City Gym | Onix |
+| Misty | Cerulean City Gym | Starmie |
+| Lt. Surge | Vermilion City Gym | Raichu |
+| Erika | Celadon City Gym | Vileplume |
+| Koga | Fuchsia City Gym | Weezing |
+| Sabrina | Saffron City Gym | Alakazam |
+| Blaine | Seafoam Islands Gym | Arcanine |
+| Giovanni | Viridian City Gym | Rhydon |
+
+Winning challenges also opens *Oak's Starters* (3, 5 and 7 wins) and, with
+all eight, *Eevee in the Sun*.
+</details>
+
+### Oak's Starters
+
+<details><summary><b>What does Prof. Oak give?</b></summary>
+
+Talk to him in his lab after winning *Red's Path* challenges: he tells you
+what became of the starters Red left with him.
+
+| Red's Path challenges won | Pokémon |
+| --- | --- |
+| 3 | Bulbasaur, Lv. 5 |
+| 5 | Squirtle, Lv. 10 |
+| 7 | Charmander, Lv. 5 |
+
+All three have **OAK** as their Original Trainer.
+</details>
+
+### Eevee in the Sun
+
+<details><summary><b>What does the old lady of the Celadon Mansion want?</b></summary>
+
+After the whole *Red's Path*, she asks to see an **Umbreon** (a Pokémon of
+your team). Show her one and she gives you her **last Eevee**, Lv. 5, with
+you as Original Trainer and its friendship already high.
+</details>
+
+### Ninja School
+
+<details><summary><b>What does Janine's student want?</b></summary>
+
+Start **5 battles** by walking into a wild Pokémon that **has not noticed
+you** (creep with **B**). A Pokémon that runs into you, or one you send out
+with L, does not count. Prize: a **Focus Sash**.
+</details>
+
+### Safari Challenge
+
+<details><summary><b>What does the Safari Zone warden want?</b></summary>
+
+One Pokémon from each of four areas of the Safari Zone, caught in that
+area: **Beldum** (beach), **Castform** (brush), **Bagon** (cave), **Absol**
+(mountain). An Absol from the brush does not count. Prize: a **Gold Bottle
+Cap**.
+</details>
+
+### Hyper Training
+
+<details><summary><b>How do I get Hyper Training?</b></summary>
+
+Show a **Lv. 100** Pokémon to the black belt outside the Saffron Fighting
+Dojo: he gives you a **Gold Bottle Cap**, then does Hyper Training (the IV
+becomes 31):
+
+- **free the first time** on every stat;
+- then a **Bottle Cap** for one stat, a **Gold Bottle Cap** for all of them.
+
+He works only with the challenge menu's `PLAYER IVs` on normal.
+</details>
+
+---
+
+## Formulas
+
+<details><summary><b>How are catch odds worked out normally?</b></summary>
+
+With **ARCEUS FORMULAS off**, a Ball thrown on the map uses the same formula
+as a Ball thrown in battle (the one of the modern games), on a Pokémon at
+full HP and with no status, and **doubled** if the Pokémon has not noticed
+you. In battle, nothing changes from Heart & Soul.
+</details>
+
+<details><summary><b>How does a Ball thrown on the map work with ARCEUS FORMULAS?</b></summary>
+
+As in Legends: Arceus. **Only for Balls thrown on the map**: in battle the
+usual formula stays.
+
+```
+a = 0.75 × rate  +  30 × rank  +  bonus           (a is at most 255)
+chance of catching ≈ a / 255                      (0 or less: impossible)
+
+rate  = 135 for every species, its own catch rate for legendaries and mythicals
+rank  = your rank − the Pokémon's rank + 1, between −5 and 0
+        your rank      = Johto badges, + 1 as Johto Champion
+        Pokémon's rank = (level − 1) / 10 + 1, + 4 for an alpha, at most 10
+bonus = 10 × Ball × 2 if it has not noticed you × 1.75 if hit from behind
+Ball  = Poké 0.75, Great 1.5, Ultra 2.25; the other Balls their usual
+        bonus × 0.75
+```
+
+On the map the Pokémon is at full HP: that is where the 10 comes from (in
+Arceus it grows as the HP drop, up to 30). Examples, Poké Ball, unseen:
+
+| Pokémon | Your badges | a | Chance |
+| --- | --- | --- | --- |
+| Lv. 5, from the front | 0 | 101 + 0 + 15 = 116 | ~45% |
+| Lv. 5, from behind | 0 | 101 + 0 + 26 = 127 | ~50% |
+| Lv. 35, from the front | 2 | 101 − 30 + 15 = 86 | ~34% |
+| Lv. 20 alpha, from the front | 2 | 101 − 90 + 15 = 26 | ~10% |
+
+So keep your badges in step with the Pokémon you hunt, and aim at their back.
+</details>
+
+<details><summary><b>How are stats worked out with ARCEUS FORMULAS?</b></summary>
+
+As in Legends: Arceus, computed as the game does (the same results as
+PKHeX):
+
+```
+HP    = (level / 100 + 1) × base + level        + effort bonus
+other = (level / 50 + 1) × base / 1.5 × nature  + effort bonus
+effort bonus = round((√base × M + level) / 2.5)
+```
+
+| Effort level | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| M | 0 | 2 | 3 | 4 | 7 | 8 | 9 | 14 | 15 | 16 | 25 |
+
+There are no effort levels in the save: they come from the **IVs** (20 or
+more: 1, 26 or more: 2, 31: 3) **plus the EVs** (EV × 7 / 252), up to 10. The
+top level needs both a 31 IV and 252 EVs. Hyper Training counts as IV 31.
+
+Switching the option recalculates your team at once (a hurt Pokémon stays
+hurt in proportion); Pokémon in the PC and the Day Care follow when they
+come out.
+</details>
+
+<details><summary><b>How is damage worked out with ARCEUS FORMULAS?</b></summary>
+
+```
+damage = ((100 + Attack + 15 × level) × Power / (Defense + 50)) / 5
+```
+
+then the usual modifiers (spread moves, weather, critical hits ×2, random
+roll), with these changes:
+
+- **same-type bonus ×1.25** (Adaptability ×1.5);
+- **double weakness ×2.5**, **double resistance ×0.4** (×4 and ×0.25
+  before), only in the damage: the "super effective" messages do not change;
+- stat stages, abilities and items still **multiply** the damage as in the
+  classic games (+2 Attack = twice the damage).
+
+Fights end faster than with the classic formula: an even-level STAB move of
+80 Power takes 2-3 hits when neutral, 1-2 when super effective.
+</details>
+
+<details><summary><b>What else changes with ARCEUS FORMULAS?</b></summary>
+
+- **Potions** heal as in Arceus: Potion 60, Super Potion 100, Hyper Potion
+  150 HP (Max Potion still heals fully; drinks and Berries do not change).
+- **Wild Pokémon hit softer early on**: ×0.6 of the damage with no Johto
+  badge, ×0.75 with one, ×0.9 with two, full from the third. Trainers never.
+</details>
+
+<details><summary><b>How does LEVEL SCALING work?</b></summary>
+
+It follows your team's **average level**, leaving out Pokémon 7 or more
+levels below your strongest.
+
+- **Trainers**: their ace one level above that average, never below the
+  level Heart & Soul gives them, with plain level evolutions applied. Prize
+  money on the real level, plus 1% for every 5 levels of the level cap.
+- **Wild Pokémon**: 2-4 levels below the average, never below the area's own
+  level, never more than 15 above it and never above the level cap. Alphas
+  are 10 levels above that.
+- **Scripted battles** (the red Gyarados, Snorlax…) at the level cap;
+  legendaries keep their level.
+</details>
+
+<details><summary><b>Where are the level caps?</b></summary>
+
+The caps of Heart & Soul's challenge menu, by Johto badges:
+
+| Johto badges | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| NORMAL | 11 | 16 | 21 | 25 | 31 | 36 | 38 | 45 | 56 |
+| HARD | 8 | 15 | 20 | 23 | 29 | 33 | 37 | 42 | 54 |
+
+70 after the Johto Pokémon League, no cap after Kanto's. The level scaling
+and the alphas use the NORMAL row even when LEVEL CAP is off.
+</details>
+
+<details><summary><b>What does frostbite do?</b></summary>
+
+It replaces freezing, as in Legends: Arceus: no more turns lost, but the
+Pokémon deals **half damage with special moves** and loses **1/8 of its
+HP** every turn.
+</details>
