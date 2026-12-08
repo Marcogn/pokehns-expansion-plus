@@ -3522,39 +3522,6 @@ static void SetPartyMonFieldSelectionActions(struct Pokemon *mons, u8 slotId)
     AppendToList(sPartyMenuInternal->actions, &sPartyMenuInternal->numActions, MENU_CANCEL1);
 }
 
-static void CursorCb_PkmnFollower(u8 taskId)
-{
-    u8 cursorPos;
-    u8 cursorDimension;
-    u8 letterSpacing;
-    u8 i;
-    u8 fontColorsId;
-
-    PlaySE(SE_SELECT);
-    cursorPos = Menu_GetCursorPos();
-    // Toggle the follower setting (0 = enabled, 1 = disabled)
-    gSaveBlock3Ptr->challengeSettings.followerEnable ^= 1;
-
-    for (i = 0; i < sPartyMenuInternal->numActions; i++)
-    {
-        if (sPartyMenuInternal->actions[i] == MENU_PKMN_FOLLOWER)
-        {
-            // Redraw just this line in the new colour, as the classic menu does
-            cursorDimension = GetMenuCursorDimensionByFont(FONT_NORMAL, 0);
-            letterSpacing = GetFontAttribute(FONT_NORMAL, FONTATTR_LETTER_SPACING);
-            fontColorsId = (gSaveBlock3Ptr->challengeSettings.followerEnable) ? 0 : 4;
-
-            FillWindowPixelRect(sPartyMenuInternal->windowId[0], PIXEL_FILL(1), cursorDimension, (i * 16) + 1, 80 - cursorDimension, 16);
-            AddTextPrinterParameterized4(sPartyMenuInternal->windowId[0], FONT_NORMAL, cursorDimension, (i * 16) + 1, letterSpacing, 0, sFontColorTable[fontColorsId], 0, sCursorOptions[MENU_PKMN_FOLLOWER].text);
-            CopyWindowToVram(sPartyMenuInternal->windowId[0], COPYWIN_GFX);
-            break;
-        }
-    }
-
-    gTasks[taskId].data[0] = cursorPos;
-    gTasks[taskId].func = Task_HandleSelectionMenuInput;
-}
-
 static void SetPartyMonLearnMoveSelectionActions(struct Pokemon *mons, u8 slotId)
 {
     if (CanBoxMonRelearnMoves(&mons[slotId].box, MOVE_RELEARNER_LEVEL_UP_MOVES))
@@ -3570,64 +3537,6 @@ static void SetPartyMonLearnMoveSelectionActions(struct Pokemon *mons, u8 slotId
         AppendToList(sPartyMenuInternal->actions, &sPartyMenuInternal->numActions, MENU_TM_MOVES);
 
     AppendToList(sPartyMenuInternal->actions, &sPartyMenuInternal->numActions, MENU_CANCEL1);
-}
-
-static u8 GetPartyMenuActionsType(struct Pokemon *mon)
-{
-    // TODO: review all use cases to ensure feature parity with vanilla
-    u32 actionType;
-
-    switch (gPartyMenu.menuType)
-    {
-    case PARTY_MENU_TYPE_FIELD:
-        if (InMultiPartnerRoom() == TRUE || GetMonData(mon, MON_DATA_IS_EGG))
-            actionType = ACTIONS_SWITCH;
-        else
-            actionType = ACTIONS_NONE; // actions populated by SetPartyMonFieldSelectionActions
-        break;
-    case PARTY_MENU_TYPE_IN_BATTLE:
-        actionType = GetPartyMenuActionsTypeInBattle(mon);
-        break;
-    case PARTY_MENU_TYPE_CHOOSE_HALF:
-        switch (GetPartySlotEntryStatus(gPartyMenu.slotId))
-        {
-        default: // Not eligible
-            actionType = ACTIONS_SUMMARY_ONLY;
-            break;
-        case 0: // Eligible
-            actionType = ACTIONS_ENTER;
-            break;
-        case 1: // Already selected
-            actionType = ACTIONS_NO_ENTRY;
-            break;
-        }
-        break;
-    case PARTY_MENU_TYPE_DAYCARE:
-        actionType = (GetMonData(mon, MON_DATA_IS_EGG)) ? ACTIONS_SUMMARY_ONLY : ACTIONS_STORE;
-        break;
-    case PARTY_MENU_TYPE_UNION_ROOM_REGISTER:
-        actionType = ACTIONS_REGISTER;
-        break;
-    case PARTY_MENU_TYPE_UNION_ROOM_TRADE:
-        actionType = ACTIONS_TRADE;
-        break;
-    case PARTY_MENU_TYPE_SPIN_TRADE:
-        actionType = ACTIONS_SPIN_TRADE;
-        break;
-    case PARTY_MENU_TYPE_STORE_PYRAMID_HELD_ITEMS:
-        actionType = ACTIONS_TAKEITEM_TOSS;
-        break;
-    // The following have no selection actions (i.e. they exit immediately upon selection)
-    // PARTY_MENU_TYPE_CONTEST
-    // PARTY_MENU_TYPE_CHOOSE_MON
-    // PARTY_MENU_TYPE_MULTI_SHOWCASE
-    // PARTY_MENU_TYPE_MOVE_RELEARNER
-    // PARTY_MENU_TYPE_MINIGAME
-    default:
-        actionType = ACTIONS_NONE;
-        break;
-    }
-    return actionType;
 }
 
 static bool8 CreateSelectionWindow(u8 taskId)
@@ -3920,13 +3829,6 @@ static void CursorCb_Item(u8 taskId)
 
     gTasks[taskId].data[0] = 0xFF;
     gTasks[taskId].func = Task_HandleSelectionMenuInput;
-}
-
-static void CB2_OpenPartyPokedex(void)
-{
-    u16 species = GetMonData(&gPlayerParty[gPartyMenu.slotId], MON_DATA_SPECIES);
-
-    OpenPokedexInfoScreen(species, CB2_ReturnToPartyMenuFromPokedex);
 }
 
 static void CB2_GiveHoldItem(void)

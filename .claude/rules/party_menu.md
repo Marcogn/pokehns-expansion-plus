@@ -17,7 +17,7 @@ paths:
   le firme e scrive l'elenco in `/tmp/variant.json`; esce con errore se una
   firma non si trova.
 - **Codice condiviso: `src/party_menu_shared.inc.c`** (dal 08/12, fase 1 del
-  piano `docs/plans/party-menu-dedup.md`). 287 funzioni identiche nelle due
+  piano `docs/plans/party-menu-dedup.md`). 290 funzioni identiche nelle due
   varianti stanno lì e sono incluse **in fondo** a `party_menu.c` e (prima
   dell'`#endif`) a `swsh_party_menu.c`: ogni variante le compila con il proprio
   prefisso, quindi i simboli sono quelli di prima. Regole: **una funzione
@@ -26,9 +26,13 @@ paths:
   entrambi); i `#define` di dati (`tHP`, `tSlot*`) che le varianti hanno a
   metà file sono ridefiniti in testa al condiviso; una funzione condivisa che
   chiama una cosa dichiarata solo dopo ha bisogno del prototipo in testa alla
-  variante. Restano separate le 125 con corpo diverso (fasi 2-3 del piano):
-  un fix su una di quelle va cercato anche nell'altra variante (il toggle del
-  follower qui sotto è nato così). Il Makefile salta i `*.inc.c`.
+  variante. Restano separate le 122 con corpo diverso: un fix su una di
+  quelle va cercato anche nell'altra variante (il toggle del follower qui
+  sotto è nato così). Censimento delle 92 piccole, con le divergenze che sono
+  fix rimasti a metà (F1-F7, per esempio `VAR_SURF_MON_SLOT` solo nel
+  classico): §5.2 del piano. Una funzione resa uguale nei due file si sposta
+  con `--apply`, che aggiunge in coda al condiviso (prima dell'08/12 lo
+  riscriveva da zero). Il Makefile salta i `*.inc.c`.
 
 - **Toggle del follower nel menu squadra**: esisteva solo in `party_menu.c`
   (`MENU_PKMN_FOLLOWER`, `CursorCb_PkmnFollower`, `followerEnable`). In

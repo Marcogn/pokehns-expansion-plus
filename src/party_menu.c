@@ -597,6 +597,7 @@ static void MoveMultiPartyMenuBoxSprite(u8 spriteId, s16 x);
 static void UNUSED ChoosePartyMonByMenuType(u8 menuType);
 static void PartyMenu_Oak_PrintText(u8 windowId, const u8 *str);
 static void FirstBattleEnterParty_DestroyVoiceoverWindow(u8 windowId);
+static u8 GetPartyMenuActionsType(struct Pokemon *mon);
 
 // code
 static void InitPartyMenu(u8 menuType, u8 layout, u8 partyAction, bool8 keepCursorPos, u8 messageId, TaskFunc task, MainCallback callback)
@@ -2392,63 +2393,6 @@ static void SetPartyMonLearnMoveSelectionActions(struct Pokemon *mons, u8 slotId
     AppendToList(sPartyMenuInternal->actions, &sPartyMenuInternal->numActions, MENU_CANCEL1);
 }
 
-static u8 GetPartyMenuActionsType(struct Pokemon *mon)
-{
-    u32 actionType;
-
-    switch (gPartyMenu.menuType)
-    {
-    case PARTY_MENU_TYPE_FIELD:
-        if (InMultiPartnerRoom() == TRUE || GetMonData(mon, MON_DATA_IS_EGG))
-            actionType = ACTIONS_SWITCH;
-        else
-            actionType = ACTIONS_NONE; // actions populated by SetPartyMonFieldSelectionActions
-        break;
-    case PARTY_MENU_TYPE_IN_BATTLE:
-        actionType = GetPartyMenuActionsTypeInBattle(mon);
-        break;
-    case PARTY_MENU_TYPE_CHOOSE_HALF:
-        switch (GetPartySlotEntryStatus(gPartyMenu.slotId))
-        {
-        default: // Not eligible
-            actionType = ACTIONS_SUMMARY_ONLY;
-            break;
-        case 0: // Eligible
-            actionType = ACTIONS_ENTER;
-            break;
-        case 1: // Already selected
-            actionType = ACTIONS_NO_ENTRY;
-            break;
-        }
-        break;
-    case PARTY_MENU_TYPE_DAYCARE:
-        actionType = (GetMonData(mon, MON_DATA_IS_EGG)) ? ACTIONS_SUMMARY_ONLY : ACTIONS_STORE;
-        break;
-    case PARTY_MENU_TYPE_UNION_ROOM_REGISTER:
-        actionType = ACTIONS_REGISTER;
-        break;
-    case PARTY_MENU_TYPE_UNION_ROOM_TRADE:
-        actionType = ACTIONS_TRADE;
-        break;
-    case PARTY_MENU_TYPE_SPIN_TRADE:
-        actionType = ACTIONS_SPIN_TRADE;
-        break;
-    case PARTY_MENU_TYPE_STORE_PYRAMID_HELD_ITEMS:
-        actionType = ACTIONS_TAKEITEM_TOSS;
-        break;
-    // The following have no selection actions (i.e. they exit immediately upon selection)
-    // PARTY_MENU_TYPE_CONTEST
-    // PARTY_MENU_TYPE_CHOOSE_MON
-    // PARTY_MENU_TYPE_MULTI_SHOWCASE
-    // PARTY_MENU_TYPE_MOVE_RELEARNER
-    // PARTY_MENU_TYPE_MINIGAME
-    default:
-        actionType = ACTIONS_NONE;
-        break;
-    }
-    return actionType;
-}
-
 static bool8 CreateSelectionWindow(u8 taskId)
 {
     struct Pokemon *mon = &gPlayerParty[gPartyMenu.slotId];
@@ -2482,15 +2426,6 @@ static bool8 CreateSelectionWindow(u8 taskId)
         }
     }
     return TRUE;
-}
-
-static void CB2_OpenPartyPokedex(void)
-{
-    u16 species = GetMonData(&gPlayerParty[gPartyMenu.slotId], MON_DATA_SPECIES);
-
-    // Same entry point the summary screen uses for its Pokédex button, so both
-    // routes land on the same info screen and return the same way.
-    OpenPokedexInfoScreen(species, CB2_ReturnToPartyMenuFromPokedex);
 }
 
 static void CursorCb_Switch(u8 taskId)
@@ -4458,46 +4393,6 @@ void TryItemHoldFormChange(struct Pokemon *mon, s8 slotId)
 #undef tTargetSpecies
 #undef tAnimWait
 #undef tNextFunc
-
-static void CursorCb_PkmnFollower(u8 taskId)
-{
-    u8 cursorPos;
-    u8 cursorDimension;
-    u8 letterSpacing;
-    u8 i;
-    u8 fontColorsId;
-    
-    PlaySE(SE_SELECT);
-    // Save current cursor position
-    cursorPos = Menu_GetCursorPos();
-    // Toggle the follower setting (0 = enabled, 1 = disabled)
-    gSaveBlock3Ptr->challengeSettings.followerEnable ^= 1;
-    
-    // Find which menu index contains the follower option
-    for (i = 0; i < sPartyMenuInternal->numActions; i++)
-    {
-        if (sPartyMenuInternal->actions[i] == MENU_PKMN_FOLLOWER)
-        {
-            // Only redraw this one text line with the new color
-            cursorDimension = GetMenuCursorDimensionByFont(FONT_NORMAL, 0);
-            letterSpacing = GetFontAttribute(FONT_NORMAL, FONTATTR_LETTER_SPACING);
-            fontColorsId = (gSaveBlock3Ptr->challengeSettings.followerEnable) ? 0 : 4; // Blue if enabled, Gray if disabled
-            
-            // Clear just the text area for this menu item with white background (color 1)
-            FillWindowPixelRect(sPartyMenuInternal->windowId[0], PIXEL_FILL(1), cursorDimension, (i * 16) + 1, 80 - cursorDimension, 16);
-            
-            // Redraw only this text with the new color
-            AddTextPrinterParameterized4(sPartyMenuInternal->windowId[0], FONT_NORMAL, cursorDimension, (i * 16) + 1, letterSpacing, 0, sFontColorTable[fontColorsId], 0, sCursorOptions[MENU_PKMN_FOLLOWER].text);
-            
-            // Copy the updated portion to VRAM immediately
-            CopyWindowToVram(sPartyMenuInternal->windowId[0], COPYWIN_GFX);
-            break;
-        }
-    }
-    
-    gTasks[taskId].data[0] = cursorPos;
-    gTasks[taskId].func = Task_HandleSelectionMenuInput;
-}
 
 static void GiveItemToSelectedMon(u8 taskId)
 {
