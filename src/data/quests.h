@@ -1285,7 +1285,7 @@ static void BufferCensusText(void)
 // Kanto), done when every trainer there is beaten; the picture is the
 // route's prize. One waiting step and one reward step.
 
-static const u8 sText_AceName[] = _("The strongest of all");
+static const u8 sText_AceName[] = _("The Strongest of All");
 static const u8 sText_AceWait[] = _("Prizes: {STR_VAR_3}/38. TRAINERS left: {STR_VAR_1}.\nBeat every TRAINER on every route.");
 static const u8 sText_AceReward[] = _("A prize is waiting for you\nin Cherrygrove City!");
 static const u8 sText_AceRewardKanto[] = _("A prize is waiting for you in\nCherrygrove or Vermilion City!");

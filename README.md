@@ -142,7 +142,7 @@ of quest each is, not who gives it, where or what it pays.
 - **The Johto Pokédex**, **Type Collector**, **Kurt's Balls**, **Unown
   Report**, **Egg Survey**, **Safari Challenge**, **DexNav Census**:
   collections, each with prizes along the way.
-- **The strongest of all**: every Trainer of every route of Johto and Kanto.
+- **The Strongest of All**: every Trainer of every route of Johto and Kanto.
 - **Alpha Hunter**: catch alpha Pokémon, with prizes at 1, 5, 10 and 30.
 
 <details><summary><b>Spoilers:</b> where each quest starts, how it works and what it gives</summary>
@@ -203,7 +203,7 @@ of quest each is, not who gives it, where or what it pays.
   every wild Pokémon of Johto's routes 29-46 caught. Each finished route earns
   an Exp. Candy and a Bottle Cap (a Gold one with every sixth), Al calls you
   when a catch finishes one, and all 18 earn the last starter of Elm's lab.
-- **The strongest of all.** An Ace Trainer in Cherrygrove (and a colleague in
+- **The Strongest of All.** An Ace Trainer in Cherrygrove (and a colleague in
   Vermilion) wants every Trainer of the 38 routes of Johto and Kanto beaten.
   Each cleared route earns a held item, most of them found nowhere else (a
   Bottle Cap every fifth, a Gold one with the last); he calls you when a

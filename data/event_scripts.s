@@ -1865,6 +1865,7 @@ EventScript_PalletTown_PlayersHouse_2F_TurnOnPC::
 	.include "data/scripts/wild_encounter.inc"
 	.include "data/scripts/overworld_catch.inc"
 	.include "data/scripts/tcloner.inc"
+	.include "data/scripts/quest_added.inc"
 	
 
 .if IS_HNS

@@ -116,7 +116,7 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 
 ### Punti esclamativi (fase 11, `src/side_quest_marks.c`)
 
-- Rosso = da accettare, blu = premio (piano §5.7). Tabella NPC (mappa,
+- Rosso = da accettare, blu = premio (§5.7). Tabella NPC (mappa,
   `localId`) → `GetMark_*` sullo **stesso `*_GetState` dello script**: una
   missione nuova con un NPC è una riga lì.
 - Stato riletto **solo** da `ResumeMap` (mappa nuova, ritorno da lotta o
@@ -128,7 +128,7 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 - Fumetto dei trainer, rosso/blu (utente). Palette `0x5E51` come quelle
   degli NPC (tinta di notte); senza sprite o palette niente segno, no assert.
 
-`quest_book.c` (port di PSF) legge da `quest_log.c`. Ricetta: `add-quest`.
+`quest_book.c` (PSF) legge `quest_log.c`; ricetta: `add-quest`.
 
 ## Comandi e stato
 
@@ -139,6 +139,7 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 - Entrate: icona Missioni della striscia (`strip_menu.md`); `questlog
   QUEST_LOG_OPEN` da script, seguito da `waitstate` (chiede `SCREFF_HARDWARE`).
 - `QUEST_BOOK_TEST_QUESTS`: a 0 prima del commit.
+- `questadded` (banner): su un ramo percorso una volta; F no.
 
 ## Testi
 
@@ -164,4 +165,4 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 
 ## mGBA
 
-SB1: `flags` +6540, `vars` +6844. Il libro legge lo stato all'apertura.
+SB1: `flags` +6540, `vars` +6844.

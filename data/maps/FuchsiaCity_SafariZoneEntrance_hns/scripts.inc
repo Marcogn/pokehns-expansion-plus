@@ -409,6 +409,7 @@ FuchsiaCity_SafariZoneEntrance_EventScript_WardenIntro::
 	goto_if_eq VAR_RESULT, NO, FuchsiaCity_SafariZoneEntrance_EventScript_WardenDeclined
 	special SafariWarden_Accept
 	msgbox FuchsiaCity_SafariZoneEntrance_Text_WardenAccepted, MSGBOX_DEFAULT
+	questadded QUEST_SAFARI
 	goto FuchsiaCity_SafariZoneEntrance_EventScript_WardenEnd
 
 FuchsiaCity_SafariZoneEntrance_EventScript_WardenDeclined::

@@ -616,6 +616,7 @@ CherrygroveCity_EventScript_AceTrainerIntro::
 	playfanfare MUS_REGISTER_MATCH_CALL
 	msgbox CherrygroveCity_Text_AceTrainerRegistered, MSGBOX_DEFAULT
 	waitfanfare
+	questadded QUEST_ACE_TRAINERS
 	special AceTrainers_GetScriptState
 	goto_if_eq VAR_RESULT, ACE_STATE_REWARD, CherrygroveCity_EventScript_AceTrainerReward
 	goto CherrygroveCity_EventScript_AceTrainerEnd

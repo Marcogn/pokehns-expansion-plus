@@ -634,6 +634,7 @@ Route34_DayCare_EventScript_EggSurveyIntro::
 	goto_if_eq VAR_RESULT, NO, Route34_DayCare_EventScript_EggSurveyDeclined
 	special EggSurvey_Accept
 	msgbox Route34_DayCare_Text_EggSurveyAccepted, MSGBOX_DEFAULT
+	questadded QUEST_EGG_SURVEY
 	goto Route34_DayCare_EventScript_EggSurveyEnd
 
 Route34_DayCare_EventScript_EggSurveyDeclined::

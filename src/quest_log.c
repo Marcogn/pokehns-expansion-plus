@@ -1,10 +1,13 @@
 #include "global.h"
 #include "event_data.h"
+#include "menu.h"
 #include "quest_book.h"
 #include "quest_log.h"
 #include "script.h"
 #include "string_util.h"
 #include "strings.h"
+#include "text.h"
+#include "window.h"
 
 // Quest book state (docs/plans/quest-log.md, phase 1). Most quests read the
 // state the game already keeps - badges, Pokedex, legendaries, Red's Path,
@@ -342,4 +345,40 @@ bool8 ScrCmd_questlog(struct ScriptContext *ctx)
         break;
     }
     return FALSE;
+}
+
+// "A quest was added" banner: a framed note at the top of the screen, over the
+// map, while the field's message box stays free below it. The quest's name is
+// in gStringVar1 (questlog QUEST_LOG_BUFFER_NAME); Common_EventScript_QuestAdded
+// plays the fanfare and waits for A. Field window tiles and palettes, as the
+// money box: the dark theme recolours them already (dark_ui.md).
+static const u8 sText_QuestAdded[] = _("“{STR_VAR_1}” was added\nto the Quest Book!");
+static EWRAM_DATA u8 sQuestAddedWindowId = 0;
+
+void QuestLog_ShowAddedBanner(struct ScriptContext *ctx)
+{
+    struct WindowTemplate template;
+
+    Script_RequestEffects(SCREFF_V1 | SCREFF_HARDWARE);
+    SetWindowTemplateFields(&template, 0, 2, 1, 26, 4, 15, 8);
+    sQuestAddedWindowId = AddWindow(&template);
+    if (sQuestAddedWindowId == WINDOW_NONE)
+        return;
+    StringExpandPlaceholders(gStringVar4, sText_QuestAdded);
+    FillWindowPixelBuffer(sQuestAddedWindowId, PIXEL_FILL(1));
+    PutWindowTilemap(sQuestAddedWindowId);
+    DrawStdWindowFrame(sQuestAddedWindowId, FALSE);
+    AddTextPrinterParameterized(sQuestAddedWindowId, FONT_NORMAL, gStringVar4, 0, 1, TEXT_SKIP_DRAW, NULL);
+    CopyWindowToVram(sQuestAddedWindowId, COPYWIN_FULL);
+}
+
+void QuestLog_HideAddedBanner(struct ScriptContext *ctx)
+{
+    Script_RequestEffects(SCREFF_V1 | SCREFF_HARDWARE);
+    if (sQuestAddedWindowId == WINDOW_NONE)
+        return;
+    ClearStdWindowAndFrameToTransparent(sQuestAddedWindowId, FALSE);
+    CopyWindowToVram(sQuestAddedWindowId, COPYWIN_FULL);
+    RemoveWindow(sQuestAddedWindowId);
+    sQuestAddedWindowId = WINDOW_NONE;
 }

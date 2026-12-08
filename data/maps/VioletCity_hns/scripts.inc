@@ -519,6 +519,7 @@ VioletCity_EventScript_AlphaHuntEnd::
 VioletCity_EventScript_AlphaHuntIntro::
 	msgbox VioletCity_Text_AlphaHuntIntro, MSGBOX_DEFAULT
 	special AlphaHunt_Meet
+	questadded QUEST_ALPHA_HUNT
 	special AlphaHunt_GetScriptState
 	goto_if_eq VAR_RESULT, ALPHA_HUNT_STATE_REWARD, VioletCity_EventScript_AlphaHuntPrize
 	goto_if_eq VAR_RESULT, ALPHA_HUNT_STATE_FINAL, VioletCity_EventScript_AlphaHuntFinal

@@ -206,6 +206,7 @@ SaffronCity_EventScript_HyperIntro::
 	goto_if_eq VAR_RESULT, NO, SaffronCity_EventScript_HyperDeclined
 	special Hyper_Accept
 	msgbox SaffronCity_Text_HyperAccepted, MSGBOX_DEFAULT
+	questadded QUEST_HYPER
 	closemessage
 	release
 	end

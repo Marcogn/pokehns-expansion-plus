@@ -415,6 +415,7 @@ AzaleaTown_KurtsHouse_EventScript_KurtBallsIntro::
 	special KurtBalls_Accept
 	special KurtBalls_BufferMissing
 	msgbox KurtsHouse_Text_KurtBallsAccepted, MSGBOX_DEFAULT
+	questadded QUEST_KURT_BALLS
 	return
 
 AzaleaTown_KurtsHouse_EventScript_KurtBallsDeclined::
