@@ -1,7 +1,7 @@
 # Piano: meno codice copiato fra i due menu squadra
 
-**Stato (08/12): fasi 1-3 fatte (§5.1-§5.3), prossima la 4 (Opus 5.5).** Branch: `plan/party-menu-dedup`
-(lo crea la prima `/next-phase` se manca). Una fase per sessione (§5).
+**Stato (08/12): chiuso, fasi 1-4 fatte (§5.1-§5.4).** Branch: `plan/party-menu-dedup`; la fase 1 è entrata in `master` con #128,
+le 2-4 con la PR di chiusura `plan/party-menu-dedup` → `master`. Una fase per sessione (§5).
 
 ## 1. Cosa si fa
 
@@ -382,6 +382,55 @@ riga di Generale). Trappole della sessione: la squadra dell'utente è al
 level cap (38), quindi Caramelle e Caramelle Rare non si usano su di lei; il
 menu a strisce ricorda l'ultima voce (tre volte Destra dal Pokédex = Borsa
 solo alla prima apertura).
+
+### 5.4 Fase 4, com'è stata fatta (08/12)
+
+- **Prima una sorpresa sul branch**: la fase 1 è già in `master` (#128, la
+  PR della revisione del codice, ha portato con sé i due commit `phase 1`).
+  Quindi il diff `master...plan/party-menu-dedup` contiene le fasi 2-4, non
+  tutto il piano; la PR di chiusura lo dice. `master` non aveva altro di
+  nuovo: il merge nel branch della sessione ha aggiunto solo il suo merge commit.
+- **Documenti.** `party_menu.md`: la regola ora si carica anche aprendo
+  `party_menu_shared.inc.c` e `tools/party_menu_dup.py` (prima no: proprio
+  il file dove va scritto il codice comune non la faceva scattare); sezione
+  del condiviso riscritta (come si aggiunge una funzione, prototipi in tutte e
+  due le varianti, macro, `--check`/`--apply`, le 117 rimaste, il flag di
+  livello); la nota del follower diceva "copie `static`" in ogni file, ora
+  sono nel condiviso. Port report: riga del menu SwSh. Indice dei piani:
+  questo passa fra i chiusi.
+- **Revisione** (medium, tutto il diff delle fasi 2-3 contro `master`):
+  nessun punto bloccante. Riletti in particolare: `ItemUseCB_RareCandy` del
+  classico (`ResetLevelUpMoveLearningState` sta solo nel ramo "non ha
+  effetto", dopo la lettura di `sInitialLevel`: il confronto
+  `sFinalLevel > sInitialLevel` resta giusto), i due rami di
+  `CursorCb_FieldMove` (uguali a parte i messaggi non fissi della SwSh e la
+  graffa aggiunta da `cdce8257`), `HandleChooseMonSelection` della SwSh con
+  `DoesSelectedMonKnowHM` condivisa, `CanItemBeTossed` (unica definizione
+  nel condiviso, usata anche da `swsh_party_menu.c:4007`), e `--apply`
+  rilanciato (aggiunge prototipi al blocco esistente, non rimette
+  l'`#include`). `--check` verde, `--apply`: «Nothing to move».
+- **Build** di `0407f99b` (branch del piano + `master`): verde, 431 righe di
+  avvisi come nella fase 2, nessuna nei file del menu squadra; ROM usata
+  31 971 876 byte (95,28 %).
+- **Emulatore**, `.sav` dell'utente (v2.0.6.plus.11), giro della fase 1:
+  - **SwSh**: apertura dalla striscia; summary e ritorno al menu della voce;
+    scambio Vileplume ↔ Quilava; **Take** (MIRACLE SEED) e **Give** (ESCAPE
+    ROPE) dalla borsa; **Pozione dalla borsa** su Quilava a 50/104 (PS
+    scritti in RAM, `gPlayerParty` + 86) → 70/104, Pozioni 5 → 4; **MT01**
+    su Quilava con 4 mosse: «Which move should be forgotten?», summary,
+    dimentica MUD SHOT, «learned FOCUS PUNCH!», Lv. 38 al ritorno, torna alla
+    borsa. Il follower sparisce dopo lo scambio del capofila e torna al
+    primo passo con quello nuovo (azzeramento voluto in `CursorCb_Switch`);
+  - **classico** (SB3 +0x2F da 0x1D a 0x1C in RAM): summary e ritorno;
+    scambio Quilava ↔ Vileplume; **Take** (EVERSTONE) e **Give** (REPEL);
+    **Pozione** su Quilava 70 → 90; MT01 su Quilava: «already knows»;
+    **MT23** su Electivire con 4 mosse: summary, dimentica DIG, «learned
+    IRON TAIL!», **Lv. 38** al ritorno (il caso di F1 senza Caramella prima).
+  - Non rifatta la Caramella Rara: la squadra è al level cap (come in fase 3).
+  - Trappola: B dal menu squadra torna al menu a strisce ancora aperto, e
+    START lì **salva** (successo sulla copia del `.sav` nello scratchpad).
+- Strumenti per la RAM senza GDB (demone sullo stub di `mgba -g`, come in
+  `emulator.md`), tasti con `xdotool`: niente di nuovo da annotare in regola.
 
 ## 6. Scartato, e perché
 

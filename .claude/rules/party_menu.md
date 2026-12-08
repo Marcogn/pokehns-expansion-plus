@@ -3,6 +3,8 @@ paths:
   - "src/party_menu.c"
   - "src/swsh_party_menu.c"
   - "src/party_menu_dispatch.c"
+  - "src/party_menu_shared.inc.c"
+  - "tools/party_menu_dup.py"
   - "include/party_menu*.h"
   - "tools/gen_party_menu_variant.py"
 ---
@@ -16,22 +18,34 @@ paths:
   dopo un `make hns` legge i simboli di `party_menu.o`, toglie i prefissi, trova
   le firme e scrive l'elenco in `/tmp/variant.json`; esce con errore se una
   firma non si trova.
-- **Codice condiviso: `src/party_menu_shared.inc.c`** (dal 08/12, fase 1 del
-  piano `docs/plans/party-menu-dedup.md`). 301 funzioni identiche nelle due
-  varianti stanno lì e sono incluse **in fondo** a `party_menu.c` e (prima
-  dell'`#endif`) a `swsh_party_menu.c`: ogni variante le compila con il proprio
-  prefisso, quindi i simboli sono quelli di prima. Regole: **una funzione
-  che serve a tutte e due si scrive nel file condiviso, non in uno solo**
-  (`python3 tools/party_menu_dup.py --check`, in CI, fallisce se la copi in
-  entrambi); i `#define` di dati (`tHP`, `tSlot*`) che le varianti hanno a
-  metà file sono ridefiniti in testa al condiviso; una funzione condivisa che
-  chiama una cosa dichiarata solo dopo ha bisogno del prototipo in testa alla
-  variante. Restano separate le 117 con corpo diverso: un fix su una di
-  quelle va cercato anche nell'altra variante (il toggle del follower qui
-  sotto è nato così). Censimento delle 92 piccole: §5.2 del piano; i fix
-  rimasti a metà (F1-F7) sono stati portati (§5.3). Una funzione resa uguale nei due file si sposta
-  con `--apply`, che aggiunge in coda al condiviso (prima dell'08/12 lo
-  riscriveva da zero). Il Makefile salta i `*.inc.c`.
+- **Codice condiviso: `src/party_menu_shared.inc.c`** (piano
+  `docs/plans/party-menu-dedup.md`, chiuso l'08/12). 301 funzioni uguali nelle
+  due varianti; il file è incluso **in fondo** a `party_menu.c` e (prima
+  dell'`#endif` finale) a `swsh_party_menu.c`, quindi ogni variante le compila
+  con i propri `static` e il proprio prefisso: simboli e ROM come se fossero
+  copiate. Il Makefile salta i `*.inc.c` (`C_SRCS`), `scaninc` segue l'include:
+  toccarlo ricompila tutte e due.
+  - **Funzione nuova che serve a entrambe**: si scrive solo nel condiviso; se
+    è `static`, il prototipo va in testa a **tutte e due** le varianti (blocco
+    "Defined in party_menu_shared.inc.c"), se no `-Werror` per dichiarazione
+    implicita. Una funzione chiamata da una sola variante non va nel condiviso
+    (`-Wunused-function`).
+  - **`#define` di dati** (`tHP`, `tSlot*`, `tKeepOpen`): le varianti li hanno a
+    metà file, il condiviso li ridefinisce prima delle funzioni che li usano.
+    Due testi uguali con macro diverse **non** sono la stessa funzione.
+  - **`python3 tools/party_menu_dup.py`**: senza argomenti conta;
+    `--check` (in CI, `build.yml`) esce 1 se una funzione uguale sta in
+    entrambe le varianti; `--apply` la sposta, aggiungendo in coda al
+    condiviso e ai prototipi.
+  - **Le 117 rimaste diverse** sono volute (layout e flusso della SwSh di SG,
+    codice FRLG morto): classi nel §5.2 del piano. Un fix su una di quelle va
+    cercato anche nell'altra variante: F1-F7 del §5.3 erano fix rimasti in un
+    file solo (livello dopo una Caramella Esp., `VAR_SURF_MON_SLOT`, Frontier,
+    MN in cattura, Sub, strumenti importanti).
+  - **Livello e mosse da Caramella** (comune dal §5.3):
+    `sLevelUpMoveLearningInProgress` (EWRAM, in tutte e due) si alza in
+    `ItemUseCB_RareCandy` solo se il livello sale; `RestoreLevelAfterMoveSummary`
+    riscrive `sFinalLevel` al ritorno dal summary solo con il flag alzato.
 
 - **Toggle del follower nel menu squadra**: esisteva solo in `party_menu.c`
   (`MENU_PKMN_FOLLOWER`, `CursorCb_PkmnFollower`, `followerEnable`). In
@@ -39,9 +53,8 @@ paths:
   codice di disegno delle voci è identico fra i due file, quindi il port è una
   copia di cinque pezzi: enum (prima di `MENU_FIELD_MOVES`, che indicizza le
   mosse campo come `MENU_FIELD_MOVES + j`), voce in `sCursorOptions`, colore
-  nel loop di disegno, append in `SetPartyMonFieldSelectionActions`, e copie
-  `static` di `GetFirstLiveMonIndex` e `CursorCb_PkmnFollower` (static, quindi
-  nessuna collisione di link con la variante classica).
+  nel loop di disegno, append in `SetPartyMonFieldSelectionActions`, e
+  `GetFirstLiveMonIndex` e `CursorCb_PkmnFollower` (oggi nel condiviso).
 
 - **`swsh_party_menu.c`** si è portato dietro roba di Soulgold mai agganciata
   (`Task_ShinGenome` era già lì). Controlla con
