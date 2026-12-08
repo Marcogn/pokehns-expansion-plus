@@ -1,6 +1,6 @@
 # Piano: meno codice copiato fra i due menu squadra
 
-**Stato (08/12): fasi 1-2 fatte (§5.1, §5.2), prossima la 3 (Opus 5.5), dopo la conferma dell'utente sui fix F1-F7.** Branch: `plan/party-menu-dedup`
+**Stato (08/12): fasi 1-3 fatte (§5.1-§5.3), prossima la 4 (Opus 5.5).** Branch: `plan/party-menu-dedup`
 (lo crea la prima `/next-phase` se manca). Una fase per sessione (§5).
 
 ## 1. Cosa si fa
@@ -314,6 +314,74 @@ Prova di F1: Caramella Esp. XS su A senza salire, poi MT su B con 4 mosse,
 dimentica una mossa, guarda il livello di B prima/dopo. F7: Surf, menu SwSh,
 scambia il primo con un altro, chiudi e guarda lo sprite in acqua. Il
 `.srm` dell'utente serve solo per F4 se non si arriva al Frontier col debug.
+
+### 5.3 Fase 3, com'è stata fatta (08/12)
+
+- **Scelte dell'utente** (08/12, sulla tabella F del §5.2): F1 sì; F7 sì
+  (l'utente non vuole che cambi il Pokémon sotto l'allenatore: è proprio
+  ciò che succedeva **senza** il fix); F4 sistemare; F3 uniformare; F6
+  tenere il classico (niente PC per chi ha una MN); F2 verificare; F5
+  verificare e uniformare il testo.
+- **Portati** (ogni funzione resa uguale è passata con `--apply`, 11 in
+  tutto: il condiviso ha **301** funzioni, 117 restano diverse):
+  - F1 nel classico: `sLevelUpMoveLearningInProgress` (EWRAM),
+    `RestoreLevelAfterMoveSummary`, `ResetLevelUpMoveLearningState` come
+    nella SwSh; il flag si alza in `ItemUseCB_RareCandy` solo se il livello
+    sale. Condivise ora: le due funzioni, `CB2_ReturnToPartyMenuWhileLearningMove`,
+    `PartyMenuTryEvolution`;
+  - F7 nella SwSh: `SwitchPartyMon` del classico (condivisa);
+  - F4 nella SwSh: `GetBattleEntryEligibility` del classico (condivisa),
+    tolta `IsFrontierSpeciesBanEnforcedForBattleEntry`;
+  - F3: ordine Livello/Tutore/Uovo/MT, quello del ciclo del relearner
+    (`move_relearner.c`, «as in the summary»); `SetPartyMonLearnMoveSelectionActions`
+    condivisa;
+  - F6 nella SwSh: tolto il commento attorno al controllo MN; anche
+    `DoesSelectedMonKnowHM` condivisa. La conferma Sì/No della SwSh resta;
+  - F5 nella SwSh: tolto il ramo di Sub, resta «need a new badge» (Sub vuole
+    la medaglia 7, `IsFieldMoveUnlocked_Dive`): il testo del classico è
+    quello giusto;
+  - F2: **non raggiungibile in partita**: la borsa non lascia dare uno
+    strumento importante (`ItemMenu_Give`, dare dal PC), nessuna specie
+    selvatica o allenatore ne tiene uno. Portato lo stesso nel classico
+    (`CanItemBeTossed`): costa niente e rende uguali `CursorCb_Toss` e
+    `Task_HandleTossHeldItemYesNoInput` (condivise).
+- **Correzione al §5.2 su F3**: il sottomenu di Ricorda mosse nel menu
+  squadra è **spento** in HnS (`P_PARTY_MOVE_RELEARNER` FALSE,
+  `include/config/summary_screen.h:40`), in tutte e due le varianti: F3 non
+  si vede in gioco. Il §5.2 lo dava per visibile.
+- **Cancello.** Build verde, nessun avviso nei file del menu; ROM usata
+  31 971 892 byte (+208 rispetto alla fase 2, 95,28 %). Emulatore con il
+  `.sav` dell'utente (v2.0.6.plus.11, menu SwSh), ROM prima/dopo:
+  - **F1, classico** (opzione scritta in RAM, SB3 +0x2F bit 0-1 = 0): con
+    la squadra al level cap una Caramella non si usa, quindi Bulbasaur Lv. 21
+    dal debug (slot 6 svuotato in RAM). Caramella Esp. XS su Bulbasaur (non
+    sale), poi MT01 su Electivire Lv. 38 con 4 mosse, dimentica Scavo dal
+    summary. **Prima: `sFinalLevel` resta 21 ed Electivire torna Lv. 21**
+    (PS 116/116, statistiche da 38). **Dopo: `sFinalLevel` 0, Electivire
+    Lv. 38**;
+  - **F7, SwSh**: scambio dello slot indicato da `VAR_SURF_MON_SLOT`
+    (`gSaveBlock1Ptr` + 0x1ABC + 0xFD·2). **Prima**: Vileplume 0→1, la
+    variabile resta 0 (ora Quilava). **Dopo**: Poliwrath (chi fa Surf nel
+    salvataggio) 5→0, la variabile segue, 5→0;
+  - **F6, SwSh, dopo**: cattura con squadra piena (Venonat, Master Ball),
+    Poliwrath (Surf) → «Cannot send that mon to the box, because it knows a
+    HM move»; Quilava → «Send QUILAVA to the PC?» come prima;
+  - **non provati in emulatore**: F4 (Frontier), F5 (serve un Pokémon con
+    Sub e meno di 7 medaglie), F2 (non raggiungibile), F3 (spento). In tutti
+    e quattro la funzione SwSh è ora **la stessa del classico** (file
+    condiviso), cioè il comportamento che il classico aveva già.
+
+**Handoff per la fase 4 (Opus 5.5).** Restano 117 funzioni con lo stesso
+nome e corpo diverso: il §5.2 ha le classi (tolte le 11 di questa fase).
+Nella revisione dell'intero `plan/party-menu-dedup` guardare in particolare
+`party_menu_dup.py --apply` (ora aggiunge in coda), i prototipi aggiunti in
+testa alle varianti e `sLevelUpMoveLearningInProgress` nel classico. Il giro
+in emulatore della fase 1 va rifatto nelle due varianti; per il classico
+l'opzione si scrive in RAM (SB3 +0x2F, bit 0-1) o dal menu Opzioni (sesta
+riga di Generale). Trappole della sessione: la squadra dell'utente è al
+level cap (38), quindi Caramelle e Caramelle Rare non si usano su di lei; il
+menu a strisce ricorda l'ultima voce (tre volte Destra dal Pokédex = Borsa
+solo alla prima apertura).
 
 ## 6. Scartato, e perché
 

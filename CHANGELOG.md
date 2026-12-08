@@ -18,6 +18,23 @@ feature; [`README.md`](README.md) is the short tour for players.
 - The side quest "The strongest of all" is now spelled "The Strongest of
   All", like the other quest names.
 
+### Fixed
+- **Classic party menu: a Pokémon's level could drop after learning a TM.**
+  After an Exp. Candy that gave no level, teaching a move to another
+  Pokémon that already knew four, through the summary to forget one, set
+  that Pokémon's level to the candy one's (e.g. Lv. 38 → 21, stats
+  unchanged). The SwSh menu was already right.
+- **SwSh party menu: moving the Pokémon you surf on** to another slot made
+  a different Pokémon appear under the player. Now it stays the same one,
+  as in the classic menu.
+- **SwSh party menu, Battle Frontier entry:** it now follows the
+  FRONTIER BANS option and the held-item rule of the Battle Pyramid, as the
+  classic menu does.
+- **SwSh party menu, catching with a full party:** a Pokémon that knows an
+  HM can no longer be sent to the PC to make room, as in the classic menu.
+- **SwSh party menu: Dive without the badge** now says that a new badge is
+  needed, as in the classic menu, instead of "Can't use that here".
+
 ## 2.0.6.PLUS.14
 
 ### Added
