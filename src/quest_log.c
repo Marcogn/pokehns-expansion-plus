@@ -350,7 +350,7 @@ bool8 ScrCmd_questlog(struct ScriptContext *ctx)
 // "A quest was added" banner: a framed note at the top of the screen, over the
 // map, while the field's message box stays free below it. The quest's name is
 // in gStringVar1 (questlog QUEST_LOG_BUFFER_NAME); Common_EventScript_QuestAdded
-// plays the fanfare and waits for A. Field window tiles and palettes, as the
+// plays the fanfare and waits for A or B. Field window tiles and palettes, as the
 // money box: the dark theme recolours them already (dark_ui.md).
 static const u8 sText_QuestAdded[] = _("“{STR_VAR_1}” was added\nto the Quest Book!");
 static EWRAM_DATA u8 sQuestAddedWindowId = 0;

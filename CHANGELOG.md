@@ -11,7 +11,7 @@ feature; [`README.md`](README.md) is the short tour for players.
 ### Added
 - **"Added to the Quest Book" banner.** Accepting a side quest now shows a
   note at the top of the screen, "“<quest>” was added to the Quest Book!",
-  with a short jingle; A closes it. Every side quest that is accepted from
+  with a short jingle; A or B closes it. Every side quest that is accepted from
   someone has it; The Johto Pokédex, which opens by itself, does not.
 
 ### Changed

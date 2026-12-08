@@ -54,7 +54,7 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 - **`special Oak_GiveStarter` DOPO i `msgbox`** (riscrivono `VAR_RESULT`).
   OT "OAK", ID 15196; squadra piena = PC; PC pieno = `OakStarterNoRoom`.
 
-### F, G e il venditore di Tappi (fase 5)
+### F, G e i Tappi (fase 5)
 
 - **F**: `call` in testa a `NewBarkTown_Lab_EventScript_Elm`, **prima** dei rami
   di storia; aperta da `FLAG_SYS_POKEDEX_GET` e `VAR_NEWBARKTOWN_LABSTATE` ≥ 6.
@@ -94,7 +94,7 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 - Le chiamate di L e K **aspettano la fine di Safari e Gara**: il `return`
   salterebbe il contatore dei passi o il timer.
 
-### K, The strongest of all (fase 9)
+### K, The Strongest of All (fase 9)
 
 - Cody (Cherrygrove, `FLAG_TEMP_1` senza Pokégear) e Cara (Vermilion):
   **stesso script**. Premio ritirato = `FLAG_SQ_ACE_PRIZE_START` + indice.
@@ -135,11 +135,11 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 - **"NEW"** rosso finché il cursore non è passato sulla missione **al suo
   livello attuale** (2 bit: `seen` + `seenHigh`, `SAVE_VERSION 13`);
   `QuestLog_SyncSeen` all'apertura abbassa il salvato quando il livello scende.
-- **Stato in cache** (`RebuildListOn`): va riletto se il libro lo cambia.
+- **Stato in cache** (`RebuildListOn`): riletto se il libro lo cambia.
 - Entrate: icona Missioni della striscia (`strip_menu.md`); `questlog
   QUEST_LOG_OPEN` da script, seguito da `waitstate` (chiede `SCREFF_HARDWARE`).
 - `QUEST_BOOK_TEST_QUESTS`: a 0 prima del commit.
-- `questadded` (banner): su un ramo percorso una volta; F no.
+- `questadded` (banner): ramo fatto una volta; F no.
 
 ## Testi
 
@@ -165,4 +165,4 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 
 ## mGBA
 
-SB1: `flags` +6540, `vars` +6844.
+SB1: `flags` +6540, `vars` +6844. Il libro legge lo stato all'apertura.
