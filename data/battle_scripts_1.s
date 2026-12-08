@@ -102,9 +102,11 @@ BattleScript_LowerAtkSpAtkDoAnim::
 	beginstatbuffbatch
 	setstatchanger STAT_ATK, 1, TRUE
 	statbuffchange BS_ATTACKER, STAT_CHANGE_ALLOW_PTR, BattleScript_LowerAtkSpAtkTrySpAtk, BIT_SPATK
+	statbuffbatchwontchange BS_ATTACKER
 BattleScript_LowerAtkSpAtkTrySpAtk::
 	setstatchanger STAT_SPATK, 1, TRUE
 	statbuffchange BS_ATTACKER, STAT_CHANGE_ALLOW_PTR, BattleScript_LowerAtkSpAtkEnd
+	statbuffbatchwontchange BS_ATTACKER
 BattleScript_LowerAtkSpAtkEnd:
 	flushstatbuffbatch
 	return
@@ -196,12 +198,15 @@ BattleScript_FilletAwayTryAttack::
 	beginstatbuffbatch
 	setstatchanger STAT_ATK, 2, FALSE
 	statbuffchange BS_ATTACKER, STAT_CHANGE_ALLOW_PTR, BattleScript_FilletAwayTrySpAtk, BIT_SPATK | BIT_SPEED
+	statbuffbatchwontchange BS_ATTACKER
 BattleScript_FilletAwayTrySpAtk::
 	setstatchanger STAT_SPATK, 2, FALSE
 	statbuffchange BS_ATTACKER, STAT_CHANGE_ALLOW_PTR, BattleScript_FilletAwayTrySpeed, BIT_SPEED
+	statbuffbatchwontchange BS_ATTACKER
 BattleScript_FilletAwayTrySpeed::
 	setstatchanger STAT_SPEED, 2, FALSE
 	statbuffchange BS_ATTACKER, STAT_CHANGE_ALLOW_PTR, BattleScript_FilletAwayEnd
+	statbuffbatchwontchange BS_ATTACKER
 BattleScript_FilletAwayEnd::
 	flushstatbuffbatch
 	clearmoveresultflags MOVE_RESULT_NO_EFFECT
@@ -617,21 +622,11 @@ BattleScript_OctolockEndTurn::
 	beginstatbuffbatch
 	setstatchanger STAT_DEF, 1, TRUE
 	statbuffchange BS_TARGET, STAT_CHANGE_ALLOW_PTR | STAT_CHANGE_NOT_PROTECT_AFFECTED, BattleScript_OctolockTryLowerSpDef, BIT_SPDEF
-	jumpifbyte CMP_EQUAL, cMULTISTRING_CHOOSER, B_MSG_STAT_WONT_CHANGE, BattleScript_OctolockPrintDefWontChange
+	statbuffbatchwontchange BS_TARGET
 BattleScript_OctolockTryLowerSpDef:
 	setstatchanger STAT_SPDEF, 1, TRUE
 	statbuffchange BS_TARGET, STAT_CHANGE_ALLOW_PTR | STAT_CHANGE_NOT_PROTECT_AFFECTED, BattleScript_OctlockTurnDmgEnd
-	jumpifbyte CMP_EQUAL, cMULTISTRING_CHOOSER, B_MSG_STAT_WONT_CHANGE, BattleScript_OctolockPrintSpDefWontChange
-	goto BattleScript_OctlockTurnDmgEnd
-BattleScript_OctolockPrintDefWontChange:
-	printfromtable gStatDownStringIds
-	waitmessage B_WAIT_TIME_LONG
-	goto BattleScript_OctolockTryLowerSpDef
-BattleScript_OctolockPrintSpDefWontChange:
-	flushstatbuffbatch
-	printfromtable gStatDownStringIds
-	waitmessage B_WAIT_TIME_LONG
-	end2
+	statbuffbatchwontchange BS_TARGET
 BattleScript_OctlockTurnDmgEnd:
 	flushstatbuffbatch
 	end2
@@ -3127,14 +3122,17 @@ BattleScript_CurseTrySpeed::
 	beginstatbuffbatch
 	setstatchanger STAT_SPEED, 1, TRUE
 	statbuffchange BS_ATTACKER, STAT_CHANGE_ALLOW_PTR, BattleScript_CurseTryAttack
+	statbuffbatchwontchange BS_ATTACKER
 	flushstatbuffbatch
 BattleScript_CurseTryAttack::
 	beginstatbuffbatch
 	setstatchanger STAT_ATK, 1, FALSE
 	statbuffchange BS_ATTACKER, STAT_CHANGE_ALLOW_PTR, BattleScript_CurseTryDefense, BIT_DEF
+	statbuffbatchwontchange BS_ATTACKER
 BattleScript_CurseTryDefense::
 	setstatchanger STAT_DEF, 1, FALSE
 	statbuffchange BS_ATTACKER, STAT_CHANGE_ALLOW_PTR, BattleScript_CurseEnd
+	statbuffbatchwontchange BS_ATTACKER
 BattleScript_CurseEnd::
 	flushstatbuffbatch
 	goto BattleScript_MoveEnd
@@ -4969,18 +4967,23 @@ BattleScript_AllStatsUpAtk::
 	beginstatbuffbatch
 	setstatchanger STAT_ATK, 1, FALSE
 	statbuffchange BS_ATTACKER, STAT_CHANGE_ALLOW_PTR, BattleScript_AllStatsUpDef, BIT_DEF | BIT_SPEED | BIT_SPATK | BIT_SPDEF
+	statbuffbatchwontchange BS_ATTACKER
 BattleScript_AllStatsUpDef::
 	setstatchanger STAT_DEF, 1, FALSE
 	statbuffchange BS_ATTACKER, STAT_CHANGE_ALLOW_PTR, BattleScript_AllStatsUpSpeed, BIT_SPEED | BIT_SPATK | BIT_SPDEF
+	statbuffbatchwontchange BS_ATTACKER
 BattleScript_AllStatsUpSpeed::
 	setstatchanger STAT_SPEED, 1, FALSE
 	statbuffchange BS_ATTACKER, STAT_CHANGE_ALLOW_PTR, BattleScript_AllStatsUpSpAtk, BIT_SPATK | BIT_SPDEF
+	statbuffbatchwontchange BS_ATTACKER
 BattleScript_AllStatsUpSpAtk::
 	setstatchanger STAT_SPATK, 1, FALSE
 	statbuffchange BS_ATTACKER, STAT_CHANGE_ALLOW_PTR, BattleScript_AllStatsUpSpDef, BIT_SPDEF
+	statbuffbatchwontchange BS_ATTACKER
 BattleScript_AllStatsUpSpDef::
 	setstatchanger STAT_SPDEF, 1, FALSE
 	statbuffchange BS_ATTACKER, STAT_CHANGE_ALLOW_PTR, BattleScript_AllStatsUpRet
+	statbuffbatchwontchange BS_ATTACKER
 BattleScript_AllStatsUpRet::
 	flushstatbuffbatch
 	return
@@ -5224,6 +5227,7 @@ BattleScript_AtkDefDown::
 BattleScript_AtkDefDownTryDef:
 	setstatchanger STAT_DEF, 1, TRUE
 	statbuffchange BS_ATTACKER, STAT_CHANGE_CERTAIN | STAT_CHANGE_ALLOW_PTR, BattleScript_AtkDefDownRet
+	statbuffbatchwontchange BS_ATTACKER
 BattleScript_AtkDefDownRet:
 	flushstatbuffbatch
 	return
@@ -5232,21 +5236,11 @@ BattleScript_DefSpDefDown::
 	beginstatbuffbatch
 	setstatchanger STAT_DEF, 1, TRUE
 	statbuffchange BS_ATTACKER, STAT_CHANGE_CERTAIN | STAT_CHANGE_ALLOW_PTR, BattleScript_DefSpDefDownTrySpDef, BIT_SPDEF
-	jumpifbyte CMP_EQUAL, cMULTISTRING_CHOOSER, B_MSG_STAT_WONT_CHANGE, BattleScript_DefSpDefDownPrintDefWontChange
+@ No "won't go any lower" here, as before the batch: STRINGID_STATSWONTDECREASE
+@ names the target, and these drops are the user's own.
 BattleScript_DefSpDefDownTrySpDef::
 	setstatchanger STAT_SPDEF, 1, TRUE
 	statbuffchange BS_ATTACKER, STAT_CHANGE_CERTAIN | STAT_CHANGE_ALLOW_PTR, BattleScript_DefSpDefDownFlush
-	jumpifbyte CMP_EQUAL, cMULTISTRING_CHOOSER, B_MSG_STAT_WONT_CHANGE, BattleScript_DefSpDefDownPrintSpDefWontChange
-	goto BattleScript_DefSpDefDownFlush
-BattleScript_DefSpDefDownPrintDefWontChange:
-	printfromtable gStatDownStringIds
-	waitmessage B_WAIT_TIME_LONG
-	goto BattleScript_DefSpDefDownTrySpDef
-BattleScript_DefSpDefDownPrintSpDefWontChange:
-	flushstatbuffbatch
-	printfromtable gStatDownStringIds
-	waitmessage B_WAIT_TIME_LONG
-	return
 BattleScript_DefSpDefDownFlush:
 	flushstatbuffbatch
 BattleScript_DefSpDefDownRet::
@@ -7394,6 +7388,7 @@ BattleScript_OpportunistCopyStatChange::
 BattleScript_OpportunistStartCopyStats:
 	copyfoesstatincrease BS_SCRIPTING, BattleScript_OpportunistCopyStatChangeEnd
 	statbuffchange BS_SCRIPTING, STAT_CHANGE_ALLOW_PTR, BattleScript_OpportunistCopyStatChangeEnd
+	statbuffbatchwontchange BS_SCRIPTING
 	setbyte sSTAT_ANIM_PLAYED, TRUE @ play stat change animation only once
 	goto BattleScript_OpportunistStartCopyStats
 BattleScript_OpportunistCopyStatChangeEnd:
@@ -7413,6 +7408,7 @@ BattleScript_TotemVarEnd:
 	return
 BattleScript_ApplyTotemVarBoost:
 	statbuffchange BS_TARGET, STAT_CHANGE_ALLOW_PTR, BattleScript_TotemVarEnd
+	statbuffbatchwontchange BS_TARGET
 	goto BattleScript_TotemVar_Ret  @loop until stats bitfield is empty
 
 
@@ -7573,18 +7569,23 @@ BattleScript_ExtremeEvoboostAnim:
 	beginstatbuffbatch
 	setstatchanger STAT_ATK, 2, FALSE
 	statbuffchange BS_ATTACKER, STAT_CHANGE_ALLOW_PTR, BattleScript_ExtremeEvoboostDef, BIT_DEF | BIT_SPEED | BIT_SPATK | BIT_SPDEF
+	statbuffbatchwontchange BS_ATTACKER
 BattleScript_ExtremeEvoboostDef::
 	setstatchanger STAT_DEF, 2, FALSE
 	statbuffchange BS_ATTACKER, STAT_CHANGE_ALLOW_PTR, BattleScript_ExtremeEvoboostSpeed, BIT_SPEED | BIT_SPATK | BIT_SPDEF
+	statbuffbatchwontchange BS_ATTACKER
 BattleScript_ExtremeEvoboostSpeed::
 	setstatchanger STAT_SPEED, 2, FALSE
 	statbuffchange BS_ATTACKER, STAT_CHANGE_ALLOW_PTR, BattleScript_ExtremeEvoboostSpAtk, BIT_SPATK | BIT_SPDEF
+	statbuffbatchwontchange BS_ATTACKER
 BattleScript_ExtremeEvoboostSpAtk::
 	setstatchanger STAT_SPATK, 2, FALSE
 	statbuffchange BS_ATTACKER, STAT_CHANGE_ALLOW_PTR, BattleScript_ExtremeEvoboostSpDef, BIT_SPDEF
+	statbuffbatchwontchange BS_ATTACKER
 BattleScript_ExtremeEvoboostSpDef::
 	setstatchanger STAT_SPDEF, 2, FALSE
 	statbuffchange BS_ATTACKER, STAT_CHANGE_ALLOW_PTR, BattleScript_ExtremeEvoboostEnd
+	statbuffbatchwontchange BS_ATTACKER
 BattleScript_ExtremeEvoboostEnd::
 	flushstatbuffbatch
 	goto BattleScript_MoveEnd

@@ -73,7 +73,7 @@ feature; [`README.md`](README.md) is the short tour for players.
 ### Changed
 - **One battle message for several stats** (from Soulgold, issue #109): when
   a move raises or lowers more than one stat of the same Pokémon, a single
-  line names them all, "Buffie's ATTACK and SPEED rose!", instead of one
+  line names them all, "Gyarados's ATTACK and SPEED rose!", instead of one
   line per stat; with the five main stats it says "all stats". It covers
   the multi-stat moves (Dragon Dance, Shell Smash with one line for the
   drops and one for the raises, Coil, Quiver Dance, Bulk Up, Calm Mind,
@@ -86,7 +86,9 @@ feature; [`README.md`](README.md) is the short tour for players.
   battle). One-stat moves and Intimidate are unchanged. Defiant and
   Competitive still trigger after each drop: their holder's drops are shown
   one at a time. A drop stopped by Mist, Clear Amulet or an ability is
-  announced after the drops already shown, naming the right stat. A long
+  announced after the drops already shown, naming the right stat. A stat
+  that cannot go higher or lower is still announced where it was before
+  ("…'s SPEED won't go any lower!" with Curse). A long
   list wraps between stat names and never runs out of the message box.
 - **Blackthorn's Move Tutor no longer takes Heart Scales**: level-up moves
   are relearned for free from the summary (Start on the moves page), so

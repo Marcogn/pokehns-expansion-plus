@@ -1,8 +1,8 @@
 # Piano: messaggi di lotta unificati e più rapidi
 
-**Stato (07/12): chiuso, fasi 1-4 fatte. Resta il merge della PR
-`plan/battle-messages` → `master` (merge commit, CLAUDE.md §10). Branch:
-`plan/battle-messages`. Issue #109.**
+**Stato (08/12): chiuso, fasi 1-4 fatte più le correzioni della review di
+chiusura (#121, §5.4). Resta il merge della PR `plan/battle-messages` →
+`master` (#119, merge commit, CLAUDE.md §10). Issue #109.**
 
 ## 1. Cosa si fa
 
@@ -412,6 +412,41 @@ struct da 136 byte); log su `BattlePutTextOnWindow` (testo, stadi dei due,
   ATTACK!" (Attacco da 7 a 6);
 - "Rain continues to fall." a fine turno (FAST WEATHER OFF nel salvataggio),
   tre turni, KO dell'alfa, punti esperienza, ritorno al campo senza blocchi.
+
+**Review di chiusura (#119, 07/12)**, sull'intero diff `master..plan/battle-messages`
+(review generica a sforzo medio più le verifiche del repo). Due problemi veri, corretti:
+
+- **"Won't go any higher/lower" perso**: con `STAT_CHANGE_ALLOW_PTR` una
+  statistica al limite non entra nel batch, e il port aveva tolto il
+  `printfromtable` che la stampava. Confronto automatico con `master` di ogni
+  `statbuffchange` seguito da `printfromtable`: 21 punti in 9 script (Curse,
+  Fillet Away, `AllStatsUp`, il secondo passo di `AtkDefDown`, Extreme Evoboost,
+  `LowerAtkSpAtk`, Opportunist, totem/alfa) più i due di Octolock. Ora
+  `statbuffbatchwontchange` li mette nel batch.
+- **Stampa dopo un flush** (Octolock, Close Combat, aggiunta di SG): il
+  `printfromtable` leggeva chooser e buffer lasciati dal flush e ristampava
+  "DEFENSE fell!". Octolock ora usa il comando nuovo. Close Combat torna come
+  `master`, senza "won't go lower": la stringa nomina il bersaglio, e la
+  prova ha dato "The opposing GEODUDE's SP. DEF won't go any lower!" per un
+  calo di Vileplume.
+
+Verifica in mGBA (`.sav` dell'utente, lotta di debug con Hiker Sawyer, mosse e
+stadi scritti da GDB a inizio lotta, PS del Geodude a 999): ROM vecchia, Curse
+a Velocità −6 → solo "ATTACK and DEFENSE rose!"; ROM nuova → "VILEPLUME's SPEED
+won't go any lower!" e poi "…ATTACK and DEFENSE rose!". Close Combat a SP. DEF
+−6 → solo "VILEPLUME's DEFENSE fell!". Octolock con SP. DEF del Geodude a −6 →
+"…DEFENSE fell!" e "…SP. DEF won't go any lower!" a ogni turno. Non rifatta la
+lotta con l'alfa (il totem riceve solo la riga nuova, che non fa nulla se la
+statistica cambia).
+
+Rilievi minori **non** corretti (nessuno script li raggiunge oggi):
+`suppressReactiveStatRaises` resta acceso dopo uno split fino alla fine del
+batch (un aumento successivo nello stesso batch non verrebbe stampato);
+`forceFlush` impostato da un calo che non passa da `Cmd_statbuffchange`
+(effetti secondari) resterebbe acceso fino al `statbuffchange` dopo. Testi
+già sbagliati su `master` e riprodotti tali e quali: "won't go any lower" sui
+cali di chi usa la mossa (Superpower, Tera Blast Stellar) nomina il bersaglio
+(letto nella stringa e nello script, non provato in emulatore).
 
 ## 6. Scartato, e perché
 

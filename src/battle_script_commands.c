@@ -2293,21 +2293,11 @@ void ResetStatBuffBatch(void)
     memset(&sStatBuffTextBatch, 0, sizeof(sStatBuffTextBatch));
 }
 
-static void RecordStatBuffBatchChange(enum BattlerId battler, enum Stat statId, bool32 goesDown, union StatChangeFlags flags)
+static void AddStatBuffBatchBucket(enum BattlerId battler, enum Stat statId, bool32 goesDown, u16 modifierStringId)
 {
     u32 i;
     struct StatBuffTextBucket *freeBucket = NULL;
-    u16 modifierStringId;
-    u8 statMask;
-
-    if (sStatBuffTextBatch.active && sStatBuffTextBatch.suppressReactiveStatRaises && !goesDown)
-        return;
-
-    if (!sStatBuffTextBatch.active || flags.onlyChecking || flags.mirrorArmored || statId == STAT_HP)
-        return;
-
-    statMask = 1 << statId;
-    modifierStringId = GetPreparedStringBufferId(gBattleTextBuff2);
+    u8 statMask = 1 << statId;
 
     for (i = 0; i < ARRAY_COUNT(sStatBuffTextBatch.buckets); i++)
     {
@@ -2347,6 +2337,17 @@ static void RecordStatBuffBatchChange(enum BattlerId battler, enum Stat statId, 
     freeBucket->battlerTarget = gBattlerTarget;
     freeBucket->changedBattler = battler;
     freeBucket->modifierStringId = modifierStringId;
+}
+
+static void RecordStatBuffBatchChange(enum BattlerId battler, enum Stat statId, bool32 goesDown, union StatChangeFlags flags)
+{
+    if (sStatBuffTextBatch.active && sStatBuffTextBatch.suppressReactiveStatRaises && !goesDown)
+        return;
+
+    if (!sStatBuffTextBatch.active || flags.onlyChecking || flags.mirrorArmored || statId == STAT_HP)
+        return;
+
+    AddStatBuffBatchBucket(battler, statId, goesDown, GetPreparedStringBufferId(gBattleTextBuff2));
 }
 
 static bool32 HasPendingStatBuffBatch(void)
@@ -12244,6 +12245,27 @@ void BS_PrintStatBuffBatch(void)
 void BS_PrintStatBuffBatchKeepActive(void)
 {
     PrintStatBuffBatch(TRUE);
+}
+
+// After a STAT_CHANGE_ALLOW_PTR statbuffchange: a stat already at its limit
+// returns with B_MSG_STAT_WONT_CHANGE and is not recorded, so a batched
+// script dropped the "won't go any higher/lower" line that the same script
+// printed before the batch (Curse, Ancient Power, Octolock...). This records
+// it as a bucket of its own, printed by the flush in order with the rest;
+// the direction comes from statChanger, as printfromtable did.
+void BS_RecordStatBuffBatchWontChange(void)
+{
+    NATIVE_ARGS(u8 battler);
+
+    if (sStatBuffTextBatch.active
+     && gBattleCommunication[MULTISTRING_CHOOSER] == B_MSG_STAT_WONT_CHANGE)
+    {
+        AddStatBuffBatchBucket(GetBattlerForBattleScript(cmd->battler),
+                               GET_STAT_BUFF_ID(gBattleScripting.statChanger),
+                               (gBattleScripting.statChanger & STAT_BUFF_NEGATIVE) != 0,
+                               STRINGID_EMPTYSTRING3);
+    }
+    gBattlescriptCurrInstr = cmd->nextInstr;
 }
 
 void BS_RestoreStatBuffBatchContext(void)
