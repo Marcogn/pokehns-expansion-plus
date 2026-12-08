@@ -1,8 +1,8 @@
 # Piano: messaggi di lotta unificati e più rapidi
 
-**Stato (07/12): chiuso, fasi 1-4 fatte. Resta il merge della PR
-`plan/battle-messages` → `master` (merge commit, CLAUDE.md §10). Branch:
-`plan/battle-messages`. Issue #109.**
+**Stato (08/12): chiuso, fasi 1-4 fatte più le correzioni della review di
+chiusura (#121, §5.4). Resta il merge della PR `plan/battle-messages` →
+`master` (#119, merge commit, CLAUDE.md §10). Issue #109.**
 
 ## 1. Cosa si fa
 

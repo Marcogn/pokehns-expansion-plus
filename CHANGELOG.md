@@ -73,7 +73,7 @@ feature; [`README.md`](README.md) is the short tour for players.
 ### Changed
 - **One battle message for several stats** (from Soulgold, issue #109): when
   a move raises or lowers more than one stat of the same Pokémon, a single
-  line names them all, "Buffie's ATTACK and SPEED rose!", instead of one
+  line names them all, "Gyarados's ATTACK and SPEED rose!", instead of one
   line per stat; with the five main stats it says "all stats". It covers
   the multi-stat moves (Dragon Dance, Shell Smash with one line for the
   drops and one for the raises, Coil, Quiver Dance, Bulk Up, Calm Mind,
