@@ -473,7 +473,7 @@ feature; [`README.md`](README.md) is the short tour for players.
   and Repeat Ball from the start, Net, Dive, Dusk, Timer and Luxury Ball from
   the first badge, and Kurt's seven (Love, Lure, Friend, Heavy, Moon, Fast,
   Level) from the second badge at 500 each (their price was 1000). Kurt still
-  makes them for Apricorns. Cherrygrove's Mart keeps its short list until the
+  makes them from Berries. Cherrygrove's Mart keeps its short list until the
   story restocks it.
 - **Sneaking up on wild Pokémon**: the second step of the overworld
   catching. With `AUTORUN` on, **holding B is now a slow walk** (it was a

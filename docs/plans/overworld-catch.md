@@ -324,7 +324,7 @@ Una fase per sessione (`/next-phase overworld-catch`).
 - `/pr-review` sull'intero diff `master...plan/overworld-catch` (fasi 12-14,
   nessuna revisione finora), poi PR finale con merge commit. Serve il `.srm`.
 - Report SG non toccato dalle fasi 12-14 (non sono port): controllare che
-  `docs/SOULGOLD_PORT_REPORT.md` non le citi a torto.
+  `docs/plus/SOULGOLD_PORT_REPORT.md` non le citi a torto.
 
 ### 5.15 Fase 15, com'è stata fatta (07/12)
 

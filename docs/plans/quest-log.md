@@ -135,7 +135,7 @@ la documentazione.
 | 4 | **Prime missioni**: 16 medaglie, TcloneR, e Red's Path se la sua sessione B è in `master` (§7) | **Sonnet 5.5** | ogni passo verificato con un salvataggio o con il menu debug |
 | 5 | **Menu a striscia** (§3.2) con le decisioni del §2 | **Opus 5.5** | ogni voce aperta e chiusa in emulatore, eccezioni comprese |
 | 6 | **Grafica della striscia**: fascia, icone nuove per DexNav e Missioni, tema scuro | **Sonnet 5.5** | come la fase 3 |
-| 7 | **Documentazione**: `CHANGELOG.md`, `docs/SOULGOLD_PORT_REPORT.md` (l'origine è PSF/pollythadon, non SG), regola nuova in `.claude/rules/` | **Haiku 5.5** | testi riletti contro il codice |
+| 7 | **Documentazione**: `CHANGELOG.md`, `docs/plus/SOULGOLD_PORT_REPORT.md` (l'origine è PSF/pollythadon, non SG), regola nuova in `.claude/rules/` | **Haiku 5.5** | testi riletti contro il codice |
 | 8 | **Revisione finale** del diff (`/code-review` medio) prima della release, **più i punti aperti del §5.7**: ognuno va provato in emulatore e, se rotto, corretto | **Opus 5.5** | build verde, ogni punto del §5.7 provato o corretto (o motivato), ROM consegnata zippata |
 
 ### 5.1 Fase 1, com'è stata fatta (25/10)
@@ -287,7 +287,7 @@ Dettagli in `.claude/rules/strip_menu.md`.
     hanno icone proprie, e c'è il tema scuro). Aggiungere i crediti per le
     icone di `pollythadon` solo dopo averne verificato gli autori nel suo
     repo (§5, Crediti). Leggere ogni frase contro il codice.
-  - `docs/SOULGOLD_PORT_REPORT.md`: nessuna riga su quest book e striscia;
+  - `docs/plus/SOULGOLD_PORT_REPORT.md`: nessuna riga su quest book e striscia;
     l'origine è PSF/pollythadon, non SG (dirlo).
   - Regole `.claude/rules/quest_book.md` e `strip_menu.md`: già
     aggiornate fino alla fase 6; riletterle contro il codice, e togliere i

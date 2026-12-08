@@ -376,7 +376,7 @@ Ogni fase finisce con build `make hns` verde e, dove detto, una prova in mGBA
 7. **Documentazione**: `CHANGELOG.md` (prossima versione: oggi c'è solo
    il fix delle palette dei riflessi), `README.md`, CLAUDE.md (una riga
    nell'indice esiste già; la regola dell'area passa da "in corso" a
-   definitiva), `docs/SOULGOLD_PORT_REPORT.md` solo per dire che non viene
+   definitiva), `docs/plus/SOULGOLD_PORT_REPORT.md` solo per dire che non viene
    da Soulgold. Nel CHANGELOG dire anche: interruttore `WILD POKéMON` nel PC,
    default ON anche sui salvataggi vecchi, avviso della Gara.
 

@@ -14,7 +14,8 @@ paths:
 
 # Quest book (piano in `docs/plans/quest-log.md`)
 
-Missioni secondarie: `docs/plans/side-quests.md`.
+Missioni secondarie: `docs/plans/side-quests.md`. Per i giocatori: `docs/plus/FAQ.md`
+(chi, dove, premi a mano: allinearla a ogni cambio di premi).
 
 ## Missioni secondarie: fondamenta (`src/side_quests.c`)
 
@@ -27,7 +28,7 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 - Var `VAR_SQ_<MISSIONE>`; flag 0x498-0x4CE (liberi 0x4CF-0x4FF, `save.md`).
   Sette var sono `VAR_GIFT_UNUSED_1..7`: Mystery Gift le azzera (`#error`).
 
-### A, Maestro del lancio (fase 2)
+### A, Maestro del lancio
 
 - Layout di ogni var in `constants/side_quests.h`. Conta da accettata.
   "Non notato" (D2): `unnoticed`;
@@ -38,7 +39,7 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 - **Critica** (D3): `CriticalCapture` pubblica (la chiama `RollShakes`), tira
   solo con `ITEM_CATCHING_CHARM`; Master/**EASY CATCH** escono prima.
 
-### B, C, J (fase 3)
+### B, C, J
 
 - **B**: `SideQuests_OnWildBattleStart` in `StartWildBattleWithOWE`. **"Non
   notato" si legge a inizio contatto** (`SideQuests_NoteWildContact`). Non
@@ -47,14 +48,14 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 - **J**: **PLAYER IVs ≠ 0 riletto a ogni dialogo** (rifiuta; libro `??????`).
   `MULTI_STATS_HNS` è nell'ordine di `STAT_*`; `hypertrain` vuole un letterale.
 
-### D, Starter di Oak (fase 4)
+### D, Starter di Oak
 
 - `call` in testa a `PalletTown_Lab_EventScript_Oak`; la prima storia
   raccontata mostra il libro. Soglie 3/5/7 = `Oak_GetChallengesWon`.
 - **`special Oak_GiveStarter` DOPO i `msgbox`** (riscrivono `VAR_RESULT`).
   OT "OAK", ID 15196; squadra piena = PC; PC pieno = `OakStarterNoRoom`.
 
-### F, G e i Tappi (fase 5)
+### F, G e i Tappi
 
 - **F**: `call` in testa a `NewBarkTown_Lab_EventScript_Elm`, **prima** dei rami
   di storia; aperta da `FLAG_SYS_POKEDEX_GET` e `VAR_NEWBARKTOWN_LABSTATE` ≥ 6.
@@ -63,7 +64,7 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 - **Tappi**: montanaro a Via Vittoria 1F; quelli di `giveitem` passano dal
   randomizer, quelli comprati no.
 
-### E, Ball di Kurt e H, Rapporto Unown (fase 6)
+### E, Kurt e H, Unown
 
 - **E**: `call` in testa a `AzaleaTown_KurtsHouse_EventScript_Kurt`; aperta da
   `VAR_AZALEA_TOWN_STATE` ≥ 3. Ball contate **dall'accettazione**
@@ -74,13 +75,13 @@ Missioni secondarie: `docs/plans/side-quests.md`.
   randomizzato né due oggetti per tasca).
 - `giveitem` sovrascrive `gStringVar1` e 0x8006/0x8007: richiamare lo special.
 
-### I, Egg Survey e M, Safari Challenge (fase 7)
+### I, Egg Survey e M, Safari Challenge
 
 - **I**: uova contate da noi (`SideQuests_OnEggHatched`); `sEggSurveyPrizes` = `quests.h`.
 - **M**: l'area è la **mappa** del giocatore (`sSafariTargets`; Absol della
   boscaglia non conta).
 
-### L, Censimento DexNav (fase 8)
+### L, Censimento DexNav
 
 - **Al** (`NewBarkTown_hns`, vaga, `FLAG_TEMP_2`).
 - **Specie da `gWildMonHeaders`** (`sCensusMaps`, erba+acqua, tutte le fasce),
@@ -94,7 +95,7 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 - Le chiamate di L e K **aspettano la fine di Safari e Gara**: il `return`
   salterebbe il contatore dei passi o il timer.
 
-### K, The Strongest of All (fase 9)
+### K, The Strongest of All
 
 - Cody (Cherrygrove, `FLAG_TEMP_1` senza Pokégear) e Cara (Vermilion):
   **stesso script**. Premio ritirato = `FLAG_SQ_ACE_PRIZE_START` + indice.
@@ -108,13 +109,13 @@ Missioni secondarie: `docs/plans/side-quests.md`.
 - Vermilion nei testi solo con `FLAG_VISITED_VERMILION_CITY` (chiamata,
   Pokégear via `STR_VAR_3`, passo `REWARD_KANTO`).
 
-### N, Alpha Hunter (piano `overworld-catch`, fase 14)
+### N, Alpha Hunter (`overworld-catch`, fase 14)
 
 - Campeggiatore a Violapoli (13,48). `VAR_SQ_ALPHA_HUNT` (0x40B4, ex SS
   Tidal): conta **ogni** alfa catturato (`SideQuestCatch.alpha`, lotta e
   lancio), anche prima di incontrarlo; `sAlphaHuntPrizes` = `quests.h` a mano.
 
-### Punti esclamativi (fase 11, `src/side_quest_marks.c`)
+### Punti esclamativi (`src/side_quest_marks.c`)
 
 - Rosso = da accettare, blu = premio (§5.7). Tabella NPC (mappa,
   `localId`) → `GetMark_*` sullo **stesso `*_GetState` dello script**: una

@@ -3,7 +3,7 @@
 ## Contesto
 
 Il sync del 12/10/2026 (PR #9) ha lasciato come candidati al §5 di
-`docs/SOULGOLD_PORT_REPORT.md` tre feature nuove di Soulgold 1.2. L'utente le
+`docs/plus/SOULGOLD_PORT_REPORT.md` tre feature nuove di Soulgold 1.2. L'utente le
 vuole tutte e tre:
 
 | feature | commit SG | in SG |
@@ -208,7 +208,7 @@ hunk, controllando ogni etichetta e funzione **nella versione di Hasep**
 
 ### 8. Documentazione
 
-- `docs/SOULGOLD_PORT_REPORT.md`: tre righe nel §1 (feature, opzione, file, note:
+- `docs/plus/SOULGOLD_PORT_REPORT.md`: tre righe nel §1 (feature, opzione, file, note:
   temi diversi da SG con HG JOHTO e Superquattro; notte nei Centri come opzione),
   togliere le tre voci dai candidati del §5.
 - `CLAUDE.md` §4: nuovo campo `soundAndFieldOptions` in coda a SaveBlock3,
@@ -223,7 +223,7 @@ hunk, controllando ogni etichetta e funzione **nella versione di Hasep**
 `src/overworld.c`, `src/field_effect.c`, `include/field_effect.h`,
 `src/fldeff_flash.c`, `src/fldeff_rocksmash.c`,
 `data/scripts/field_move_scripts.inc`, `data/scripts/surf.inc`,
-`docs/SOULGOLD_PORT_REPORT.md`, `CLAUDE.md`,
+`docs/plus/SOULGOLD_PORT_REPORT.md`, `CLAUDE.md`,
 `.claude/skills/upstream-sync/upstream_status.py`.
 
 ## Verifica
