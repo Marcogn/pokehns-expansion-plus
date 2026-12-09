@@ -5,7 +5,107 @@ ViridianCity_hns_MapScripts::
 
 ViridianCity_EventScript_CityEnter::
 	setflag FLAG_VISITED_VIRIDIAN_CITY
+	@ The scene is over (or the Capsule came from elsewhere): the coord triggers
+	@ at the west entrance stay quiet.
+	goto_if_set FLAG_POKERIDE_CAPSULE_GIVEN, ViridianCity_EventScript_PokeRideDone
 	end
+
+ViridianCity_EventScript_PokeRideDone::
+	setvar VAR_TEMP_0, 1
+	end
+
+@ PokeRide (docs/plans/pokeride.md): Samson Oak and an aide, on their way from
+@ PALLET TOWN to VERMILION CITY for the boat to ALOLA, meet the Champion at the
+@ west entrance of town and hand over the Ride Capsule. Walking in from Route 22
+@ starts the scene; whoever arrives from Route 1 or 2 finds them in the plaza
+@ and talks to them. Same hand-over either way.
+ViridianCity_EventScript_PokeRideTrigger::
+	lockall
+	applymovement LOCALID_PLAYER, ViridianCity_Movement_PokeRideApproach
+	waitmovement 0
+	playse SE_PIN
+	applymovement LOCALID_VIRIDIAN_SAMSON, Common_Movement_ExclamationMark
+	waitmovement 0
+	goto ViridianCity_EventScript_PokeRideScene
+
+ViridianCity_EventScript_PokeRideSamson::
+	lockall
+	faceplayer
+	goto ViridianCity_EventScript_PokeRideScene
+
+ViridianCity_EventScript_PokeRideAide::
+	lockall
+	faceplayer
+	goto ViridianCity_EventScript_PokeRideScene
+
+ViridianCity_EventScript_PokeRideScene::
+	turnobject LOCALID_VIRIDIAN_SAMSON, DIR_EAST
+	turnobject LOCALID_VIRIDIAN_AIDE, DIR_EAST
+	@ Both stand east of the player when it came by the trigger; when it
+	@ walked up from the south or the north they are already facing it.
+	msgbox ViridianCity_Text_PokeRideMeet, MSGBOX_DEFAULT
+	@ In the Bag only through the debug menu: skip the hand-over, keep the rest.
+	checkitem ITEM_RIDE_CAPSULE
+	goto_if_eq VAR_RESULT, TRUE, ViridianCity_EventScript_PokeRideExplain
+	msgbox ViridianCity_Text_PokeRideGift, MSGBOX_DEFAULT
+	giveitem ITEM_RIDE_CAPSULE
+	goto_if_eq VAR_RESULT, FALSE, ViridianCity_EventScript_PokeRideNoRoom
+ViridianCity_EventScript_PokeRideExplain::
+	msgbox ViridianCity_Text_PokeRideHowItWorks, MSGBOX_DEFAULT
+	msgbox ViridianCity_Text_PokeRideBadges, MSGBOX_DEFAULT
+	msgbox ViridianCity_Text_PokeRideFarewell, MSGBOX_DEFAULT
+	closemessage
+	setflag FLAG_POKERIDE_CAPSULE_GIVEN
+	setvar VAR_TEMP_0, 1
+	@ They leave away from the player: it can stand east of them (talked to
+	@ from that side), and a walk into it would only be blocked.
+	getplayerxy VAR_0x8004, VAR_0x8005
+	goto_if_ge VAR_0x8004, 17, ViridianCity_EventScript_PokeRideLeaveWest
+	applymovement LOCALID_VIRIDIAN_SAMSON, ViridianCity_Movement_PokeRideLeaveEast
+	applymovement LOCALID_VIRIDIAN_AIDE, ViridianCity_Movement_PokeRideLeaveEast
+	waitmovement 0
+	goto ViridianCity_EventScript_PokeRideGone
+
+ViridianCity_EventScript_PokeRideLeaveWest::
+	applymovement LOCALID_VIRIDIAN_SAMSON, ViridianCity_Movement_PokeRideLeaveWest
+	applymovement LOCALID_VIRIDIAN_AIDE, ViridianCity_Movement_PokeRideLeaveWest
+	waitmovement 0
+ViridianCity_EventScript_PokeRideGone::
+	removeobject LOCALID_VIRIDIAN_SAMSON
+	removeobject LOCALID_VIRIDIAN_AIDE
+	releaseall
+	end
+
+@ Key Items pocket full: they wait, and the flag stays clear.
+ViridianCity_EventScript_PokeRideNoRoom::
+	msgbox ViridianCity_Text_PokeRideNoRoom, MSGBOX_DEFAULT
+	closemessage
+	releaseall
+	end
+
+ViridianCity_Movement_PokeRideApproach:
+	walk_right
+	walk_right
+	walk_right
+	step_end
+
+ViridianCity_Movement_PokeRideLeaveEast:
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	step_end
+
+ViridianCity_Movement_PokeRideLeaveWest:
+	walk_left
+	walk_left
+	walk_left
+	walk_left
+	walk_left
+	walk_left
+	step_end
 
 ViridianCity_OnFrame::
 	map_script_2 VAR_OAK_MT_SILVER_CALL, 1, ViridianCity_EventScript_OakCall
@@ -157,3 +257,49 @@ ViridianCity_Text_WelcomeSign:
 ViridianCity_Text_TrainerHouseSign:
 	.string "TRAINER HOUSE\p"
 	.string "The Club for Top Trainer Battles$"
+
+ViridianCity_Text_PokeRideMeet:
+	.string "ALOLA!\p"
+	.string "Hm? Wait a moment… That face…\n"
+	.string "You are the new CHAMPION of JOHTO,\l"
+	.string "aren't you?\p"
+	.string "What a stroke of luck! I'm SAMSON OAK.\n"
+	.string "We have just come from PALLET TOWN,\l"
+	.string "where I greeted my cousin, PROF. OAK.\p"
+	.string "Now we are headed for VERMILION CITY,\n"
+	.string "to catch the boat back to the ALOLA\l"
+	.string "ISLES.$"
+
+ViridianCity_Text_PokeRideGift:
+	.string "A CHAMPION should not leave without\n"
+	.string "a souvenir from the ALOLA ISLES!\p"
+	.string "Go on, my aide has it ready.\p"
+	.string "AIDE: Here! Please take this.$"
+
+ViridianCity_Text_PokeRideHowItWorks:
+	.string "AIDE: It's a RIDE CAPSULE.\p"
+	.string "In ALOLA, people travel on the backs\n"
+	.string "of POKéMON. Use it from your BAG and\l"
+	.string "you will ride one from your party.\p"
+	.string "The faster the POKéMON, the faster\n"
+	.string "you go. Press L or R to change your\l"
+	.string "mount.$"
+
+ViridianCity_Text_PokeRideBadges:
+	.string "SAMSON: And the more you travel in\n"
+	.string "KANTO, the more your mounts can do!\p"
+	.string "With 2 KANTO BADGES, those built for it\n"
+	.string "will climb up ledges.\p"
+	.string "With 4, they will swim across water.\p"
+	.string "And with 8, the winged ones will take\n"
+	.string "to the air when you press B!$"
+
+ViridianCity_Text_PokeRideFarewell:
+	.string "Do come and see us in the ALOLA ISLES\n"
+	.string "one day, CHAMPION!\p"
+	.string "ALOLA, and safe travels!$"
+
+ViridianCity_Text_PokeRideNoRoom:
+	.string "AIDE: Oh, your KEY ITEMS pocket is\n"
+	.string "full! Make some room and come back\l"
+	.string "to talk to us.$"

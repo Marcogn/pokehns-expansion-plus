@@ -7,6 +7,7 @@ paths:
   - "include/field_player_avatar.h"
   - "include/global.fieldmap.h"
   - "src/trainer_see.c"
+  - "data/maps/ViridianCity_hns/scripts.inc"
 ---
 
 # PokeRide (cavalcare la squadra)
@@ -96,3 +97,31 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
   aggiungerne. Il busto di fronte si ferma alla riga 25 (cintura): sotto sta la
   cavalcatura. Che il cavaliere sparisca di fronte a Steelix/Pidgeot è nei dati
   di `pokeride_info.h`, non nello sprite.
+
+## Decisioni della fase 6 (09/12, utente)
+
+- **Ghiaccio**: in sella, a riposo su una casella `MB_ICE` si scende
+  (`PokeRide_ProcessInput`, prima del cambio L/R; non in volo né a nuoto). Poi
+  scivola il giocatore a piedi, come prima: l'Ice Path resta com'è. Una Capsule
+  usata già sul ghiaccio sale e scende subito.
+- **Mosse da campo con la posa del giocatore** (Forza, Taglio sull'erba, Dig,
+  Cascata…): `SetPlayerAvatarFieldMove` chiama `PokeRide_DismountForFieldMove`
+  (scende, `UpdateFollowingPokemon`; non in volo/acqua, dove la mossa va avanti
+  com'era). Sta lì e non nel menu squadra perché copre anche l'A sul masso.
+  **Taglio sull'albero, Spaccaroccia e Headbutt non c'entrano**: gli script
+  `_hns` (`field_move_scripts_hns.inc`) non disegnano nessuna posa. Dal menu
+  squadra l'albero (`CUTTABLE_TREE_HNS`) dà "nulla da tagliare" anche a piedi
+  (`SetUpFieldMove_Cut` conosce solo `CUTTABLE_TREE`): preesistente. Il seguace
+  torna al primo passo dopo la mossa.
+- **Cavaliere nascosto** davanti a Steelix/Snorlax/Charizard/Pidgeot: lasciato
+  così (aspetto del port originale).
+- **La Capsule la danno SAMSON OAK e una assistente a Smeraldopoli**
+  (`ViridianCity_hns`): oggetti `LOCALID_VIRIDIAN_SAMSON/AIDE` (sprite
+  `ALOLA_OAK_HNS`, `SCIENTIST_F_HNS`) a (16,29)/(16,30), visibili finché
+  `FLAG_POKERIDE_CAPSULE_GIVEN` (0x4CF, nei 0x4CF-0x4FF azzerati dal passo 17: nessun
+  passo nuovo) è spento. Sei caselle `trigger` a x=12, y=28-33 (ingresso da
+  Percorso 22, **scattano anche andando verso ovest**) con `VAR_TEMP_0`; chi
+  arriva dal Percorso 1 o 2 parla con loro. Senza spazio nei Strumenti chiave
+  aspettano e il flag resta spento. Se la Capsule è già in borsa (debug) la
+  scena salta il regalo. Se ne vanno dal lato opposto al giocatore
+  (`getplayerxy`, x ≥ 17 → ovest): camminare contro il giocatore resta bloccato.
