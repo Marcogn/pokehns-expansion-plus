@@ -1,6 +1,6 @@
 # Piano: Rocket infiltrati a Kanto
 
-**Stato (09/12): fase 1 fatta (fondamenta), prossima la 2 (sprite di Bellocchio, Sonnet 5.5). Branch: `plan/rocket-infiltrators`.**
+**Stato (09/12): fasi 1-2 fatte (fondamenta, sprite di Bellocchio), prossima la 3 (Bellocchio a Lavandonia + recluta prototipo, Sonnet 5.5). Branch: `plan/rocket-infiltrators`.**
 
 Missione nuova, non un port. Prima di toccare il codice leggere
 `.claude/rules/quest_book.md`, la ricetta `/add-quest` e
@@ -202,6 +202,92 @@ con `offsetof`: flag a SB1+0x198C, var a SB1+0x1ABC, bitfield a SB2+0x28):
 - `IsRocketInfiltratorTrainer` sta in `include/rocket_infiltrators.h`: lo
   script comune della fase 3 e il quest book della 6 contano le battute
   leggendo i flag `TRAINER_FLAGS_START + id`, con `ROCKET_INFILTRATOR_COUNT`.
+
+### 5.2 Fase 2, com'è stata fatta (09/12)
+
+- **Sorgente**: il foglio di Platino "Looker Overworld Sprites (Ripped)" di
+  maicerochico su DeviantArt, mandato dall'utente come PNG 256×256. È un
+  ingrandimento 2× di un foglio 128×128 (4×4 frame 32×32: giù, sinistra,
+  destra, su; colonne fermo, passo 1, fermo, passo 2), **con la griglia
+  sfasata di un pixel**: le righe giù e su sono allineate a x dispari, le
+  righe sinistra e destra a x pari. Campionare con un solo allineamento
+  rompe metà dei frame (misurato: 0 blocchi 2×2 incoerenti per riga con
+  l'allineamento giusto, centinaia con l'altro).
+- **Formato 32×32**, non 16×32 come gli NPC di HnS: Bellocchio è largo
+  19-20 px. Stesso schema degli sciatori (`SkierM_hns`): `-mwidth 4
+  -mheight 4`, `gObjectEventBaseOam_32x32`, 512 byte a frame, 9 frame
+  nell'ordine di HnS (giù, su, sinistra fermi; poi giù, su, sinistra in
+  passo). La destra è la sinistra specchiata (verificato: nel foglio i frame
+  a destra sono identici a quelli a sinistra rovesciati).
+- **Palette propria** `OBJ_EVENT_PAL_TAG_LOOKER_HNS` 0x119D, come gli altri
+  personaggi (Eusine, Oak di Alola). Il foglio ha 22 colori opachi: le righe
+  sinistra, destra e su ne usano esattamente 15, la riga giù ne aggiunge 7
+  quasi uguali (artefatti del rip, es. `(248,208,176)` accanto a
+  `(248,208,184)`). Mappati sulla entry più vicina, tranne
+  `(80,48,48)`, il bordo della mano sinistra nel frame giù: va su
+  `(120,64,64)`, il colore dello stesso bordo della mano destra (la più
+  vicina sarebbe stata il viola della cravatta). Entry 0 = il verde chiave
+  delle altre palette HnS (`156,186,156`). Nessun valore preso da SG
+  (Bellocchio in SG non c'è).
+- **Centratura** (dalla review della PR #137): nel foglio il frame di
+  fronte sta 2 px a sinistra rispetto a quello di spalle, e la sinistra
+  1 px a sinistra (quindi la destra specchiata 1 px a destra): girandosi
+  Bellocchio scattava di lato. Spostati i frame di fronte di +2 px e quelli
+  a sinistra di +1: ora i centri sono 16, 16 e 15,5 su 32 (anche da
+  specchiato). Controllato decodificando il `.4bpp` costruito (0 pixel
+  diversi dal `.png`).
+- **`OBJ_EVENT_GFX_LOOKER_HNS` 550**, `NUM_OBJ_EVENT_GFX` 551. **548-549 sono
+  di `plan/pokeride`** (`GOLD/KRIS_RIDING_HNS`, già nel suo branch): lasciati
+  vuoti qui per non toccare quel piano (decisione dell'utente, 09/12). Su
+  questo branch le loro voci nella tabella dei puntatori sono `NULL` e
+  nessuno le usa (controllato nella ROM: voce 550 = Bellocchio, 548-549 a 0). File:
+  `graphics/object_events/pics/people/special/looker_hns.png`,
+  `graphics/object_events/palettes/looker_hns.pal`.
+- **Spazio**: ROM 31.980.276 byte, **95,31 %** (+4.768 rispetto alla fase 1).
+
+**Verifica** (ROM usa-e-getta: a Lavandonia il calvo diventa Bellocchio e il
+bambino un Abra `OBJ_EVENT_GFX_SPECIES(ABRA)` che gira; `map.json`
+ripristinato prima del commit). Arrivato a Lavandonia con il `.sav`
+dell'utente e `Utilities → Warp to map warp` (gruppo 0, mappa 36), nulla
+salvato:
+
+- **giorno** (faketime 12:00): 24 fotogrammi a 0,45 s, Bellocchio visto
+  di fronte, di spalle, a sinistra e a destra, fermo e in passo; l'Abra
+  gira con i suoi frame. Campionati i pixel di Bellocchio: **tutte le 15
+  entry** della palette compaiono a schermo con il valore esatto a 5 bit
+  (nessuna tinta di giorno, palette caricata giusta);
+- **notte** (faketime 23:00): Bellocchio e Abra prendono la tinta notturna
+  come gli altri oggetti, con i 9 Pokémon notturni e le 6 luci di
+  Lavandonia in mappa; nessun oggetto mancante. Il menu debug `Time
+  Functions` non serve (`Fake RTC` spento): l'ora si cambia solo con
+  faketime.
+
+#### Handoff per la fase 3 (Sonnet 5.5)
+
+- **Serve un salvataggio a Kanto** (cancello della fase 3): il `.sav`
+  "plus.11" è a 6 medaglie in Johto. Il warp di debug (gruppo 0, mappa 36)
+  porta a Lavandonia anche da lì, ma la storia di Kanto non è sbloccata;
+  chiederlo all'utente all'inizio.
+- **Merge con pokeride** (chi arriva su `master` per secondo): l'unico
+  conflitto di codice è la riga di `NUM_OBJ_EVENT_GFX` in
+  `include/constants/event_objects.h` (provato con un merge di prova su
+  `origin/plan/pokeride`; l'altro è la riga dell'indice dei piani). Si
+  risolve tenendo 548-549 di pokeride, 550 di Bellocchio, `NUM` 551, e
+  togliendo il commento "548-549 left free". **Pokeride non va toccato.**
+- **Gli id grafici "variabili" si sono spostati**:
+  `OBJ_EVENT_GFX_VARS` è `NUM_OBJ_EVENT_GFX + 1`. Un salvataggio fatto in
+  una mappa con un oggetto `OBJ_EVENT_GFX_VAR_*` (Akala, stanze del Fronte
+  Lotta) mostra la grafica sbagliata fino al primo cambio di mappa, perché
+  al Continua i template vengono dal salvataggio
+  (`CB2_ContinueSavedGame` non chiama `LoadObjEventTemplatesFromHeader`).
+  Qui di tre (548-550), e restano tre anche dopo il merge con pokeride. Stesso
+  effetto già avuto con Oak di Alola (547): non migrato, cosmetico (review
+  della PR #137: solo un oggetto che ricompare dal template prima di un
+  warp, il totem di Akala). Non aggiungere altri id grafici senza dirlo.
+- Bellocchio è 32×32: in un passaggio stretto occupa la sua casella ma
+  disegna mezza casella a destra e a sinistra (come gli sciatori).
+- Abra: `OBJ_EVENT_GFX_SPECIES(ABRA)` funziona già, nessun codice. Il
+  teletrasporto della fase 3 è un effetto/script, non una grafica.
 
 ## 6. Scartato, e perché
 

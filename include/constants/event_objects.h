@@ -583,7 +583,11 @@
 #define OBJ_EVENT_GFX_SKIER_F_HNS               545
 #define OBJ_EVENT_GFX_SKIER_M_HNS               546
 #define OBJ_EVENT_GFX_ALOLA_OAK_HNS             547
-#define NUM_OBJ_EVENT_GFX                        548
+// 548-549 are taken by OBJ_EVENT_GFX_GOLD/KRIS_RIDING_HNS on plan/pokeride:
+// left free here so the two plans merge without renumbering. Nothing on this
+// branch uses them (their pointer-table entries are NULL until that merge).
+#define OBJ_EVENT_GFX_LOOKER_HNS                550
+#define NUM_OBJ_EVENT_GFX                        551
 
 
 // These are dynamic object gfx ids.
@@ -781,6 +785,7 @@
 #define OBJ_EVENT_PAL_TAG_KRIS_HNS                0x119A
 #define OBJ_EVENT_PAL_TAG_KRIS_REFLECTION_HNS     0x119B
 #define OBJ_EVENT_PAL_TAG_ALOLA_OAK_HNS           0x119C
+#define OBJ_EVENT_PAL_TAG_LOOKER_HNS              0x119D
 
 #if OW_FOLLOWERS_POKEBALLS
 // Vanilla
