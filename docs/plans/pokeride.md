@@ -1,6 +1,6 @@
 # Piano: PokeRide (cavalcare i Pokémon della squadra)
 
-**Stato (09/12): fasi 1-4 fatte (§5.1-5.4), prossima la 5 (Haiku 5.5).** Branch:
+**Stato (09/12): fasi 1-4 fatte (§5.1-5.4), prossima la 6, decisioni e Ride Capsule (Sonnet 5.5); poi la 7, chiusura; poi la 8, documentazione finale (Haiku 5.5). Non esiste la 5: la documentazione è passata in fondo come 8 (decisione dell'utente, 09/12).** Branch:
 `plan/pokeride` (CLAUDE.md §10). Una fase per
 sessione (§5). I fatti del §3 sono verificati, non vanno rifatti; la
 ricerca (sorgente, cherry-pick di prova, specie, fonti degli sprite) sta in
@@ -34,7 +34,11 @@ Dell'utente, 08-09/12.
   | Volo | 8 medaglie di Kanto |
   Si contano le medaglie, non palestre precise: a Kanto l'ordine è libero.
 - **Chi dà la Ride Capsule e dove: si decide più avanti.** Fino ad allora la
-  dà solo il menu debug (fase 6 bloccata su questa decisione).
+  dà solo il menu debug. **Proposta dell'utente (09/12), da chiudere nella fase 6**: un
+  assistente del Professor Oak, che poi si rivede ad Alola e fa da anticipazione
+  ("sneak peek"). Da decidere lì: chi è, dove e quando lo si incontra a Kanto, se
+  dà la Capsule con una scena breve o con una missione, i testi, e se ad Alola
+  compare davvero (verificare nel codice: `MelemeleIsle_hns` cita già Oak).
 - **Volo con collisione verso gli oggetti attiva**: niente esenzione per
   NPC, oggetti delle MN e blocchi di trama (Snorlax di Aranciopoli, §3).
 - **In volo i Pokémon selvatici visibili (OWE) non bloccano e non
@@ -129,7 +133,7 @@ padding `0xFF` come in `build.yml`; save da `nm -S pokehns.elf`.
 SaveBlock3: `gSaveblock3` è 0x68 senza ASLR; l'ultimo campo è
 `unownLettersCaught` all'offset 100. `struct PokeRide` (6 byte, allineata a
 2) entra all'offset 104 e lascia **6 byte**: dopo questo piano SaveBlock3 è
-quasi pieno, va scritto nella regola `save.md` (fase 5).
+quasi pieno, va scritto nella regola `save.md` (fase 8).
 
 Costo atteso del Ride: `sPokeRideInfo[NUM_SPECIES]` = 13 byte × 1 693 ≈
 22 KB, più il codice e 2 fogli 144×32 (~2,3 KB ciascuno). La fase 1 misura
@@ -147,9 +151,9 @@ prima" si crea in emulatore con la ROM di `master`.
 | 2 | **Regole di gioco**: sblocchi dal conteggio delle medaglie 09-16 (§3.2), volo che si scontra con ogni oggetto tranne gli OWE (§3.6), OWE in volo senza incontro, a terra con incontro | **Opus 5.5** | in emulatore, con medaglie date dal debug: 1 medaglia niente salita, 2 sì; 3 niente acqua, 4 sì; 7 niente volo, 8 sì; in volo lo Snorlax di Aranciopoli blocca; un OWE sorvolato senza lotta, urtato a terra con lotta |
 | 3 | **Sprite di Gold e Kris in sella**: busti dai riquadri 0-2 di `walking_hns.png`, stessa palette; `OBJ_EVENT_GFX_*_RIDING_HNS`, `spritesheet_rules.mk`; controllo degli spostamenti su 3-4 cavalcature (piccola, grande, volante) | **Sonnet 5.5** | indici contati sul `.4bpp` (solo entry già usate da Gold/Kris); screenshot ×2 nelle quattro direzioni, maschio e femmina, a terra, in acqua, in volo; i pixel misurati, niente busto che fluttua o si stacca |
 | 4 | **Prove di robustezza**: Safari e mappe piene di oggetti (VRAM), warp con porte, frecce e scale mentre cavalchi e voli, pista ciclabile e binari, ghiaccio e riflessi, seguace che sparisce e torna, Pokémon seguace NPC, lotta e ritorno in mappa, cambio squadra dal PC mentre sei in sella | **Sonnet 5.5** | ogni caso provato e scritto nel piano (screenshot); i rotti corretti o registrati come aperti per la fase 7 |
-| 5 | **Documentazione**: `CHANGELOG.md`, regola nuova `.claude/rules/pokeride.md` (con `paths:`) e riga nell'indice del CLAUDE.md §7, `docs/INDEX.md`, credits a pokabbie, Aio Silver e Lucky Capybara, FAQ dei giocatori in `docs/plus/` | **Haiku 5.5** | testi riletti contro il codice |
-| 6 | **Chi dà la Ride Capsule** (bloccata: decisione dell'utente, §2): script e testi dove l'utente sceglie | **Sonnet 5.5** | la Capsule si ottiene giocando, con un salvataggio all'arrivo a Kanto |
-| 7 | **Revisione finale**: `/code-review` medio sull'intero diff, punti aperti delle fasi 1-4 provati in emulatore, poi `/pr-review` della PR `plan/pokeride` → `master` | **Opus 5.5** | build verde, ogni punto aperto provato o corretto (o motivato), ROM consegnata zippata |
+| 6 | **Decisioni e Ride Capsule** (con l'utente, decide tutto): chi dà la Capsule e dove (proposta: assistente di Oak, §2), come si presenta, testi; poi ciò che è rimasto aperto dalla fase 4: cavaliere nascosto davanti a Steelix/Snorlax/Charizard/Pidgeot, sella sul ghiaccio, cosa fare di Taglio/Forza in sella. Poi script, testi e codice delle scelte | **Sonnet 5.5** | decisioni scritte nel piano; la Capsule si ottiene giocando, con un salvataggio all'arrivo a Kanto; il resto fatto o rimandato per iscritto |
+| 7 | **Chiusura di tutto**: `/code-review` medio sull'intero diff, punti aperti delle fasi 1-6 provati in emulatore (Taglio, Forza e le altre mosse da campo in sella, con un salvataggio vero), poi `/pr-review` della PR `plan/pokeride` → `master` | **Opus 5.5** | build verde, ogni punto aperto provato o corretto (o motivato), ROM consegnata zippata |
+| 8 | **Documentazione finale**, con tutte le decisioni: `CHANGELOG.md`, regola `.claude/rules/pokeride.md` riletta, riga nell'indice del CLAUDE.md §7, `docs/INDEX.md`, credits a pokabbie, Aio Silver e Lucky Capybara, FAQ dei giocatori in `docs/plus/` (anche chi dà la Capsule e come si sbloccano le capacità), `docs/plus/SOULGOLD_PORT_REPORT.md` se serve | **Haiku 5.5** | testi riletti contro il codice; ogni decisione della fase 6 compare |
 
 ### 5.1 Fase 1, com'è stata fatta (09/12)
 
@@ -437,22 +441,27 @@ Percorso 29; screenshot guardati, stato letto dalla RAM):
   giocatore sostituito dalla posa) resti coerente. **Da provare con un salvataggio
   vero** (fase 7). Surf è provato (sopra), Volo scende come ogni warp.
 
-**Handoff per la fase 5 (Haiku 5.5)**
+**Handoff per la fase 6 (Sonnet 5.5, con l'utente)**
 
-- Nessun cambio di codice a parte la correzione sopra: la fase 5 è solo
-  documentazione. Il CHANGELOG è compito della fase 5.
-- Resta da **provare** (fase 7, con un salvataggio vero): Taglio, Forza e le altre
-  mosse da campo in sella.
-- Resta da decidere (fase 7): cavaliere nascosto davanti a Steelix/Snorlax/
-  Charizard/Pidgeot (dati di `pokeride_info.h`, fase 3), sella sul ghiaccio, e
-  la Capsule (fase 6, aspetta l'utente).
-- Per le prove: la casella di posta si ricrea in 20 righe in `PokeRide_ProcessInput`
-  (comando in `gPRCheat[0]`, argomenti dopo; un comando alla volta, **attendi che
-  il byte torni 0**: durante lotta e menu non gira e un comando in coda parte a
-  sorpresa dopo). Una **lotta forzata** usa `CreateScriptedWildMon` +
-  `BattleSetup_StartScriptedWildBattle`. **Le mosse vanno date a mano**: un
-  `CreateMon` da codice non ha mosse: il Pokémon usa Scontro e i PS cadono a 0
-  in un colpo (non indagato).
+- Riordino del 09/12: la documentazione (ex fase 5) è la **8**; la 6 è la
+  sessione delle decisioni, la 7 la chiusura. Nessun cambio di codice nella 4
+  oltre alle due correzioni del volo.
+- **Da decidere nella 6** (l'utente decide, il modello propone e implementa):
+  1. chi dà la Ride Capsule: proposta dell'utente, assistente del Professor Oak
+     (§2); servono scena, luogo e testi, e un modo di rivederlo ad Alola;
+  2. cavaliere nascosto davanti a Steelix, Snorlax, Charizard e Pidgeot (dati di
+     `pokeride_info.h`, fase 3): ritoccare gli spostamenti, o lasciare;
+  3. sella sul ghiaccio: scivolare o no (`PlayerOnRideMonMoving`, non provato);
+  4. Taglio e Forza in sella: consentire, vietare o far scendere (prima vanno
+     provati con un salvataggio vero, o nella 7).
+- Per le prove: la casella di posta si ricrea in 20 righe in
+  `PokeRide_ProcessInput` (comando in `gPRCheat[0]`, argomenti dopo; un comando
+  alla volta, **attendi che il byte torni 0**: durante lotta e menu non gira e
+  un comando in coda parte a sorpresa dopo). Il trucco che monta deve chiamare
+  anche `StartPokeRideMountFieldEffect()` (regola). Lotta forzata:
+  `CreateScriptedWildMon` + `BattleSetup_StartScriptedWildBattle`. **Le mosse
+  vanno date a mano**: un `CreateMon` da codice non ha mosse.
+- La Capsule oggi si ottiene solo dal menu debug (`Give X`).
 
 ## 6. Scartato, e perché
 
