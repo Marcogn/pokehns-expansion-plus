@@ -37,7 +37,13 @@ fatti.
   offset inchiodati da `STATIC_ASSERT` in `save.c`. **Trappola**:
   `NewGameInitData` non chiama `ClearSav2()`, quindi `ResetPokedex()` azzera
   il bitfield a mano. Un rematch è un altro id e conta da sé; gli allenatori
-  653-660 (Red's Path) non si catturano.
+  653-660 (Red's Path) e 661-675 (Rocket infiltrati,
+  `IsRocketInfiltratorTrainer`) non si catturano. **Il bitfield copre solo gli
+  id sotto le reclute**: due `STATIC_ASSERT` in `tcloner.c` vogliono le reclute
+  per ultime (un allenatore dopo di loro sarebbe catturabile e mai contato).
+  Un nuovo allenatore catturabile (id 676+) chiede un bitfield più largo con
+  migrazione e assert riscritti: non rinumerare le reclute, i loro flag di
+  "battuto" stanno nei salvataggi.
 - **Premi**: `VAR_TCLONER_REWARDS` (0x40FC) conta i **passi** 0-12, non gli
   scaglioni; tabella `sRewards` (`tcloner.c`). `EventScript_TClonerRewards`
   controlla `checkitemspace` prima di `giveitem` **e il risultato dopo**
