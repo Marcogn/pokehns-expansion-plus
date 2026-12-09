@@ -4542,6 +4542,32 @@ static const struct SpriteFrameImage sPicTable_GoldDecorating_hns[] = {
     obj_frame_tiles(gObjectEventPic_GoldDecorating_hns),
 };
 
+// The ride code only shows frames 0-2; the walk animation repeats them.
+static const struct SpriteFrameImage sPicTable_GoldRiding_hns[] = {
+    overworld_frame(gObjectEventPic_GoldRiding_hns, 2, 4, 0),
+    overworld_frame(gObjectEventPic_GoldRiding_hns, 2, 4, 1),
+    overworld_frame(gObjectEventPic_GoldRiding_hns, 2, 4, 2),
+    overworld_frame(gObjectEventPic_GoldRiding_hns, 2, 4, 0),
+    overworld_frame(gObjectEventPic_GoldRiding_hns, 2, 4, 0),
+    overworld_frame(gObjectEventPic_GoldRiding_hns, 2, 4, 1),
+    overworld_frame(gObjectEventPic_GoldRiding_hns, 2, 4, 1),
+    overworld_frame(gObjectEventPic_GoldRiding_hns, 2, 4, 2),
+    overworld_frame(gObjectEventPic_GoldRiding_hns, 2, 4, 2),
+};
+
+// The ride code only shows frames 0-2; the walk animation repeats them.
+static const struct SpriteFrameImage sPicTable_KrisRiding_hns[] = {
+    overworld_frame(gObjectEventPic_KrisRiding_hns, 2, 4, 0),
+    overworld_frame(gObjectEventPic_KrisRiding_hns, 2, 4, 1),
+    overworld_frame(gObjectEventPic_KrisRiding_hns, 2, 4, 2),
+    overworld_frame(gObjectEventPic_KrisRiding_hns, 2, 4, 0),
+    overworld_frame(gObjectEventPic_KrisRiding_hns, 2, 4, 0),
+    overworld_frame(gObjectEventPic_KrisRiding_hns, 2, 4, 1),
+    overworld_frame(gObjectEventPic_KrisRiding_hns, 2, 4, 1),
+    overworld_frame(gObjectEventPic_KrisRiding_hns, 2, 4, 2),
+    overworld_frame(gObjectEventPic_KrisRiding_hns, 2, 4, 2),
+};
+
 static const struct SpriteFrameImage sPicTable_KrisNormal_hns[] = {
     overworld_ascending_frames(gObjectEventPic_KrisNormalRunning_hns, 2, 4),
 };

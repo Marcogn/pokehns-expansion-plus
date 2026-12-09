@@ -1086,6 +1086,9 @@ enum __attribute__((packed)) Item
     // (Soulgold can place it mid-list because its enum is explicitly numbered.)
     ITEM_CANDY_JAR,
     ITEM_TCLONER, // Appended for the same reason as ITEM_CANDY_JAR
+    // PokeRide. Upstream numbers it 874, which is ITEM_GB_PLAYER here: appended
+    // for the same reason as ITEM_CANDY_JAR.
+    ITEM_RIDE_CAPSULE,
 
     ITEMS_COUNT,
     ITEM_FIELD_ARROW = ITEMS_COUNT,
