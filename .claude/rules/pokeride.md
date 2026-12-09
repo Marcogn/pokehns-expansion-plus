@@ -60,8 +60,14 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
   `flyingState`/`flyingHeight` appena `RIDING` non è più acceso, se no la
   cavalcatura successiva partiva già in aria (visto, fase 4). Non spegnerlo
   quando il giocatore è solo invisibile: lì `isActive` è FALSE ma `RIDING` resta.
+  **Al caricamento le flag non hanno ancora `RIDING`**: `PokeRide_Init()` salva e
+  ripristina il volo attorno a `UpdatePlayerRideState()`, se no un salvataggio in
+  volo ricarica a terra, sul posto.
 - **Il drift della telecamera dopo un `DoWarp()` in sella visto in fase 2 non si
   è più riprodotto** (4 prove in fase 4, anche in volo): se ricompare, è lì.
+- **Un trucco di prova che monta deve fare come `ItemUseOnFieldCB_RideCapsule`**:
+  `GetOnOffPokeRide()` da solo lascia visibile il seguace (due Pokémon a schermo),
+  serve anche `StartPokeRideMountFieldEffect()`.
 - **R+START del debug non apre il menu in sella**: R cambia cavalcatura
   (L/R). Solo debug: scendere prima.
 

@@ -127,7 +127,14 @@ void PokeRide_Init()
     struct PokeRideObjectEvent *rideObject = &sPokeRideData.rideObject;
     ResetRideObject(rideObject);
     LoadPokeRideData(&rideObject->state);
+
+    // The avatar flags do not hold RIDING yet while a save is being loaded:
+    // keep a saved flight, UpdatePlayerRideState() would drop it.
+    u8 flyingHeight = rideObject->state.flyingHeight;
+    bool8 flyingState = rideObject->state.flyingState;
     UpdatePlayerRideState();
+    rideObject->state.flyingHeight = flyingHeight;
+    rideObject->state.flyingState = flyingState;
 }
 
 static bool8 IsValidSpeciesToRideNow(u16 species)

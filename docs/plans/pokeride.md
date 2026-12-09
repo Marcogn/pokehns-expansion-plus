@@ -366,7 +366,23 @@ Trappola nuova in `.claude/rules/pokeride.md` (warp e volo).
 - **Non riprodotto**: il drift della telecamera dopo `DoWarp()` in sella
   (fase 2). 4 tentativi (a terra, in volo, rimonta, mappe diverse): telecamera
   centrata dopo 8 s, nessuna schermata blu. Resta nella regola come "se ricompare".
-- **ROM**: 32 005 204 B (95,38%), nessun cambio di spazio rilevante.
+- **Corretto, secondo giro** (seconda tornata di prove, stesso giorno): la
+  prima versione della correzione azzerava il volo **anche al caricamento di un
+  salvataggio**, perché `PokeRide_Init()` chiama `UpdatePlayerRideState()` quando
+  le flag dell'avatar non hanno ancora `RIDING`. Un salvataggio fatto in volo
+  ricaricava a terra, sul posto (su acqua, su un ostacolo, o con una specie che
+  non nuota, sarebbe stato uno stato invalido). Ora `PokeRide_Init()` salva e
+  ripristina il volo attorno a quella chiamata. Provato: salvato in volo
+  (`flyingHeight` 12, `flyingState` 1), ricaricato: 12/1 e Pidgeot in volo;
+  warp e rimonta: ancora 0/0 a terra.
+- **Seguace "visibile con la cavalcatura"** (handoff della fase 3: due
+  Charizard a schermo): **era il trucco**, non il gioco. Il trucco chiamava
+  `GetOnOffPokeRide()` da solo; la Capsule dalla borsa aggiunge
+  `StartPokeRideMountFieldEffect()` che nasconde il seguace. Con il trucco
+  allineato alla Capsule il seguace sparisce montando. Le prove della prima
+  tornata che montavano col trucco vecchio (Safari, lotte, ghiaccio) valgono per
+  gli sprite e lo stato, **non** per il seguace.
+- **ROM**: 32 005 140 B (95,38%), nessun cambio di spazio rilevante.
 
 **Verifiche** (mGBA, ROM usa-e-getta con una casella di posta in EWRAM scritta
 da GDB: squadra, medaglie, sella, warp, lotta forzata; partita nuova sul
@@ -389,6 +405,12 @@ Percorso 29; screenshot guardati, stato letto dalla RAM):
   niente crash. **Riflessi**: la sella si riflette sul ghiaccio (Ice Path B3F).
 - **Capsule fuori posto**: la Corda Fuga all'aperto è rifiutata ("c'è un tempo e
   un luogo"), non un caso del Ride.
+- **Frecce** (seconda tornata): Percorso 35, freccia sud verso il cancello, in
+  sella: si entra a piedi, il seguace torna, nessun avanzo di sella.
+- **Surf in sella** (Aranciopoli, Surf dal menu della squadra con Arcanine
+  in sella, 8 medaglie): si parte in Surf (`flags` 0x08), la sella sparisce
+  (`monSpriteId` 0xFF), nessuno sprite orfano.
+- **Salvataggio in volo e ricarica**: vedi "secondo giro" sopra.
 
 **Non provato, e perché**
 
@@ -403,13 +425,24 @@ Percorso 29; screenshot guardati, stato letto dalla RAM):
   senza scivolare (non provato). Da decidere nella fase 7 se vale la pena.
 - **Cambio squadra dal PC con la UI**: usato un cambio di squadra da codice;
   il PC è dentro un edificio, dove si è già scesi.
-- **Frecce e scale**: stesso percorso delle porte (`TryArrowWarp`, poi il
-  warp), non provate a parte.
+- **Scale**: nessun warp a scala è raggiungibile in sella: i 92 warp con
+  comportamento di freccia o scala nelle mappe `_hns` sono tutti in interni (dove
+  si è già scesi), salvo 11 frecce di Percorso 15, 18, 34, 35 e dell'isola Sud,
+  che sono quelle di cui sopra. Non provato altro.
+- **Taglio, Forza e le altre mosse da campo in sella**: **non provate**. Il
+  menu della squadra le mostra, ma il Taglio rispondeva "non c'è nulla da
+  tagliare" anche **a piedi** davanti all'albero (stessa posizione, `A` diretto:
+  "questo albero sembra tagliabile", senza il "vuoi tagliarlo?"), quindi il
+  banco di prova non le raggiunge e non so dire se il cavaliere (sprite del
+  giocatore sostituito dalla posa) resti coerente. **Da provare con un salvataggio
+  vero** (fase 7). Surf è provato (sopra), Volo scende come ogni warp.
 
 **Handoff per la fase 5 (Haiku 5.5)**
 
 - Nessun cambio di codice a parte la correzione sopra: la fase 5 è solo
   documentazione. Il CHANGELOG è compito della fase 5.
+- Resta da **provare** (fase 7, con un salvataggio vero): Taglio, Forza e le altre
+  mosse da campo in sella.
 - Resta da decidere (fase 7): cavaliere nascosto davanti a Steelix/Snorlax/
   Charizard/Pidgeot (dati di `pokeride_info.h`, fase 3), sella sul ghiaccio, e
   la Capsule (fase 6, aspetta l'utente).
