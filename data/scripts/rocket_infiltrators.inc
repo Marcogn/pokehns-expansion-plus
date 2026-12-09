@@ -73,19 +73,14 @@ RocketInfiltrator_Movement_Spin:
 	step_end
 
 @ After the battle: Looker steps in, hands out the prizes of 5/10/15 and takes the grunt away.
-@ Without room for him the grunt just vanishes (the prizes wait for the next one).
+@ Without room for him the grunt just vanishes: the prizes wait for the next grunt, or for
+@ Looker in Lavender Town (LavenderTown_EventScript_LookerOwesPrize), the only place left
+@ to pay them once the fifteenth is beaten.
 RocketInfiltrator_EventScript_Beaten::
 	call RocketInfiltrator_EventScript_LookerArrives
 	goto_if_eq VAR_TEMP_4, 0, RocketInfiltrator_EventScript_BeatenNoLooker
 	msgbox RocketInfiltrator_Text_LookerTakesGrunt, MSGBOX_DEFAULT
-	special RocketInfiltrator_CountBeaten
-	copyvar VAR_TEMP_5, VAR_RESULT
-	goto_if_unset FLAG_ROCKET_INFILTRATORS_PRIZE_5, RocketInfiltrator_EventScript_TryPrize5
-RocketInfiltrator_EventScript_AfterPrize5::
-	goto_if_unset FLAG_ROCKET_INFILTRATORS_PRIZE_10, RocketInfiltrator_EventScript_TryPrize10
-RocketInfiltrator_EventScript_AfterPrize10::
-	goto_if_unset FLAG_ROCKET_INFILTRATORS_PRIZE_15, RocketInfiltrator_EventScript_TryPrize15
-RocketInfiltrator_EventScript_AfterPrize15::
+	call RocketInfiltrator_EventScript_PayPrizes
 	msgbox RocketInfiltrator_Text_LookerTeleports, MSGBOX_DEFAULT
 	call RocketInfiltrator_EventScript_LookerLeaves
 	release
@@ -98,8 +93,20 @@ RocketInfiltrator_EventScript_BeatenNoLooker::
 	release
 	end
 
-@ A tier is paid when enough grunts are beaten and the bag has room: if it is full the flag
-@ stays clear and the next grunt (or the next visit) tries again.
+@ Pays every tier reached and not paid yet. A tier is paid only if the bag has room: if it
+@ is full the flag stays clear and the next grunt, or the next visit to Lavender Town, tries
+@ again. Uses VAR_TEMP_5 for the count.
+RocketInfiltrator_EventScript_PayPrizes::
+	special RocketInfiltrator_CountBeaten
+	copyvar VAR_TEMP_5, VAR_RESULT
+	goto_if_unset FLAG_ROCKET_INFILTRATORS_PRIZE_5, RocketInfiltrator_EventScript_TryPrize5
+RocketInfiltrator_EventScript_AfterPrize5::
+	goto_if_unset FLAG_ROCKET_INFILTRATORS_PRIZE_10, RocketInfiltrator_EventScript_TryPrize10
+RocketInfiltrator_EventScript_AfterPrize10::
+	goto_if_unset FLAG_ROCKET_INFILTRATORS_PRIZE_15, RocketInfiltrator_EventScript_TryPrize15
+RocketInfiltrator_EventScript_AfterPrize15::
+	return
+
 RocketInfiltrator_EventScript_TryPrize5::
 	goto_if_lt VAR_TEMP_5, 5, RocketInfiltrator_EventScript_AfterPrize5
 	checkitemspace ITEM_NUGGET, 2
@@ -129,7 +136,7 @@ RocketInfiltrator_EventScript_TryPrize15::
 
 RocketInfiltrator_EventScript_PrizeBagFull::
 	msgbox RocketInfiltrator_Text_BagFull, MSGBOX_DEFAULT
-	goto RocketInfiltrator_EventScript_AfterPrize15
+	return
 
 @ TODO(dialoghi): placeholder texts, to be written by the user (plan D10).
 RocketInfiltrator_Text_LookerTakesGrunt:
@@ -142,7 +149,9 @@ RocketInfiltrator_Text_LookerPrize:
 
 RocketInfiltrator_Text_BagFull:
 	.string "LOOKER: Your BAG is full. I'll give\n"
-	.string "it to you next time.$"
+	.string "it to you next time.\p"
+	.string "You can also find me in\n"
+	.string "LAVENDER TOWN.$"
 
 RocketInfiltrator_Text_LookerTeleports:
 	.string "LOOKER: ABRA, TELEPORT!$"

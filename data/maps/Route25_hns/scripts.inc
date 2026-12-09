@@ -5,6 +5,7 @@ Route25_hns_MapScripts::
 
 Route25_MapScript_OnTransition::
 	callnative SetTimeBasedEncounters
+	rocket_infiltrator_transition TRAINER_ROCKET_INFILTRATOR_15_HNS
 	goto_if_eq VAR_SUICUNE_ENCOUNTERS, 7, Route25_EventScript_SetSuicuneSceneMid
 	end
 
@@ -508,3 +509,17 @@ Route25_Text_BillsHouseSign:
 	.string "SEA COTTAGE\n"
 	.string "BILL'S HOUSE$"
 
+@ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
+Route25_EventScript_RocketInfiltrator15::
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_15_HNS, LOCALID_ROUTE25_ROCKET_INFILTRATOR, LOCALID_ROUTE25_LOOKER, LOCALID_ROUTE25_ABRA, Route25_Text_RocketInfiltrator15Seen, Route25_Text_RocketInfiltrator15Beaten
+
+@ TODO(dialoghi): placeholder texts, to be written by the user (plan D10).
+@ Disguise: a rocker going to see BILL.
+Route25_Text_RocketInfiltrator15Seen:
+	.string "Hmm? I'm just a normal person,\n"
+	.string "nothing to see here...\p"
+	.string "...You've seen through me?!\n"
+	.string "Fine, let's battle!$"
+
+Route25_Text_RocketInfiltrator15Beaten:
+	.string "I lost... Looker will find me.$"

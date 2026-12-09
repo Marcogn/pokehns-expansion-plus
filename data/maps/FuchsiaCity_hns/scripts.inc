@@ -4,6 +4,7 @@ FuchsiaCity_hns_MapScripts::
 
 FuchsiaCity_EventScript_CityEnter::
 	setflag FLAG_VISITED_FUCHSIA_CITY
+	rocket_infiltrator_transition TRAINER_ROCKET_INFILTRATOR_9_HNS
 	end
 
 FuchsiaCity_EventScript_BaobaCall::
@@ -219,3 +220,18 @@ FuchsiaCity_Text_NinjaDone:
 
 FuchsiaCity_Text_NinjaAfter:
 	.string "Until the next challenge!$"
+
+@ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
+FuchsiaCity_EventScript_RocketInfiltrator9::
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_9_HNS, LOCALID_FUCHSIA_CITY_ROCKET_INFILTRATOR, LOCALID_FUCHSIA_CITY_LOOKER, LOCALID_FUCHSIA_CITY_ABRA, FuchsiaCity_Text_RocketInfiltrator9Seen, FuchsiaCity_Text_RocketInfiltrator9Beaten
+
+@ TODO(dialoghi): placeholder texts, to be written by the user (plan D10).
+@ Disguise: a fisherman back from the SAFARI ZONE.
+FuchsiaCity_Text_RocketInfiltrator9Seen:
+	.string "Hmm? I'm just a normal person,\n"
+	.string "nothing to see here...\p"
+	.string "...You've seen through me?!\n"
+	.string "Fine, let's battle!$"
+
+FuchsiaCity_Text_RocketInfiltrator9Beaten:
+	.string "I lost... Looker will find me.$"

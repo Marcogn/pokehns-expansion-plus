@@ -1,6 +1,6 @@
 # Piano: Rocket infiltrati a Kanto
 
-**Stato (09/12): fasi 1-4 fatte (fondamenta, sprite di Bellocchio, scena di Bellocchio + recluta prototipo, reclute 2-8), prossima la 5 (reclute 9-15 + premi dei 10 e dei 15, Sonnet 5.5; luoghi, condizione da Campione e squadre varie già decisi: D11-D13). Branch: `plan/rocket-infiltrators`.**
+**Stato (09/12): fasi 1-5 fatte (fondamenta, sprite di Bellocchio, scena di Bellocchio + recluta prototipo, reclute 2-8, reclute 9-15 + premi dei 10 e dei 15 + premi arretrati a Lavandonia), prossima la 6 (quest book, Sonnet 5.5). Dialoghi ancora segnaposto (D13). Branch: `plan/rocket-infiltrators`.**
 
 Missione nuova, non un port. Prima di toccare il codice leggere
 `.claude/rules/quest_book.md`, la ricetta `/add-quest` e
@@ -531,3 +531,131 @@ e quello di sconfitta (`...Beaten`); oggi sono segnaposto uguali per tutte
 (ragazza che aspetta un'amica), 5 Celestopoli (allenatore in riposo vicino al
 fiume), 6 Aranciopoli (ragazza che guarda il porto), 7 Azzurropoli (cliente con
 le borse vuote), 8 Zafferanopoli (donna in coda).
+
+### 5.5 Fase 5, com'è stata fatta (09/12)
+
+- **Reclute 9-15**, stessa ricetta della fase 4 (script `gen.py` in scratchpad,
+  non nel repo: oggetti + macro + testi + squadre da una tabella). Ogni recluta
+  è attiva nella sua mappa (verificato in RAM: il suo `local_id` è quello
+  subito dopo gli oggetti già esistenti).
+
+| Id | Mappa | Casella | Sprite | Squadra (Lv) |
+| --- | --- | --- | --- | --- |
+| 9 | Fucsiapoli | (28,12) | `FISHERMAN_HNS` | Machamp 58, Hitmonlee 57, Primeape 57 |
+| 10 | Isola Cannella | (40,23) | `SWIMMER_F_LAND_HNS` | Arcanine 58, Rapidash 57, Magmar 58 |
+| 11 | Percorso 2 | (18,17) | `HIKER_HNS` | Tauros 58, Kangaskhan 58, Snorlax 59 |
+| 12 | Percorso 5 | (25,30) | `BEAUTY_HNS` | Clefable 58, Wigglytuff 58, Granbull 59 |
+| 13 | Percorso 15 | (40,6) | `SUPER_NERD_HNS` | Houndoom 59, Weavile 58, Umbreon 59 |
+| 14 | Percorso 22 | (28,10) | `COOLTRAINER_F_HNS` | Dewgong 59, Cloyster 58, Jynx 59 |
+| 15 | Percorso 25 | (74,16) | `ROCKER_HNS` | Tyranitar 60, Dragonite 60, Aerodactyl 59 |
+
+- **Squadre** (D11): lotta, fuoco, normale, folletto, buio, ghiaccio,
+  drago/roccia; nessuna ripete il tema di un'altra (1-8 al §5.4). Livelli 57-60,
+  la 15 è la più forte. Genere della foto alternato come prima (9 M ... 15 M).
+- **Caselle**: Isola Cannella e Percorso 22 non hanno zone libere 5×5; tutte e
+  sette sono il centro di un quadrato libero 3×3 (collisione 0, stessa
+  elevazione, nessun comportamento, nessun oggetto o warp). Mappa ASCII con
+  collisione e comportamenti da `map.bin` + `metatile_attributes.bin` (in HnS
+  il primario ha **640** metatile, non 512: `NUM_METATILES_IN_PRIMARY`).
+- **Percorso 25**: l'`OnTransition` ha un `goto_if_eq` per Suicune dopo
+  `SetTimeBasedEncounters`: la macro sta prima del `goto` (trappola di
+  Aranciopoli, §5.4).
+- **Premi arretrati (buco trovato qui)**: senza borsa libera, o senza posto per
+  Bellocchio accanto al giocatore, il premio aspettava "la recluta dopo"; ma
+  dopo la **15ª** non c'è una recluta dopo, e le Maxipepite andavano perse per
+  sempre. Ora:
+  - i premi stanno in una subroutine `RocketInfiltrator_EventScript_PayPrizes`
+    (`call`/`return`), usata dopo ogni recluta e da Lavandonia;
+  - special `RocketInfiltrator_IsPrizeOwed` (`src/rocket_infiltrators.c`):
+    `VAR_RESULT` = TRUE se un blocco (5/10/15) è raggiunto e il suo flag è
+    spento;
+  - **Lavandonia**: nell'`OnTransition`, a missione accettata, se c'è un premio
+    arretrato `VAR_TEMP_0` = 2 e l'`OnFrame` lancia
+    `LavenderTown_EventScript_LookerOwesPrize` (Bellocchio compare, "There you
+    are! I still owe you something.", paga, Abra, via). Senza posto riprova al
+    prossimo ingresso, come la scena della missione;
+  - il testo della borsa piena dice anche "You can also find me in LAVENDER
+    TOWN." (segnaposto, D10).
+- **Nessun byte nuovo nel salvataggio**: i premi arretrati si ricavano dai flag
+  degli allenatori e dai tre flag premio.
+- **Spazio**: ROM 31.987.524 byte, **95,33 %** (+2.688 rispetto alla fase 4).
+
+**Verifica** (ROM della fase + ROM usa-e-getta: squadre 9-15 a Lv 5 e un
+`TmpRocketTest()` in `OverworldBasic` comandato da GDB con una `volatile u8`:
+teletrasporto accanto a ogni recluta, "1-8 battute + premio dei 5", "1-14
+battute + premi 5 e 10", riempi/ripristina la tasca della Maxipepita. Il `.sav`
+"plus.11" dell'utente, mai salvato. ROM finale ricompilata senza trucchi:
+**identica byte per byte** a quella costruita prima delle prove):
+
+- **Prima della missione** (Fucsiapoli, flag accettata spento): la casella
+  della recluta è vuota. Accesa: la recluta c'è.
+- **Ogni mappa** (9-15): screenshot con la recluta; `!` + testo, "You are
+  challenged by ROCKET GRUNT!", squadra letta a schermo (tutti e tre i Pokémon
+  di ognuna), "You defeated ROCKET GRUNT!", Bellocchio + Abra accanto al
+  giocatore, "I'll take them in", "ABRA, TELEPORT!", spariscono tutti e tre.
+- **Premio dei 10** (10ª battuta, Isola Cannella): "Take this as thanks.",
+  "Obtained 3 NUGGETs!".
+- **Premio dei 15 con la borsa piena** (tasca piena da trucco, 15ª battuta,
+  Percorso 25): "Your BAG is full. I'll give it to you next time." / "You can
+  also find me in LAVENDER TOWN.", nessun oggetto; in RAM premi 5 e 10 accesi,
+  **15 spento**, flag degli allenatori 661-675 tutti accesi. Borsa svuotata e
+  Lavandonia: "There you are! I still owe you something.", "Obtained 2 BIG
+  NUGGETs!", teletrasporto; flag 15 acceso. Breakpoint su `DoWarp`,
+  `IsPrizeOwed`, `FindFreeTiles`, `CountBeaten`: **uno ciascuno**, nell'ordine
+  della scena, e nessuna scena al rientro successivo.
+- **Oggetti attivi di notte, con gli OWE** (faketime 23:00, accanto a ogni
+  recluta, dopo 12 s): 9, 7, 5, 6, 10, 8, 6 (Fucsiapoli ... Percorso 25; gli OWE
+  ci sono a Cannella, Percorso 15 e Percorso 22). Il massimo, 10 sul Percorso
+  15, diventa 12 con Bellocchio e l'Abra: sotto i 16.
+- **Non provato**: il caso "nessuna casella libera" a Lavandonia (stesso ramo
+  della scena della missione, fase 3), salvataggio e riavvio su queste mappe
+  (logica della fase 3), le reclute con il gruppo al livello vero (Lv 38
+  contro 57-60).
+
+**Trappole della verifica (non del gioco)**
+
+- **Foglio di contatto con nomi senza zeri**: `seq -w 1 6` dà `t_1...t_6` e
+  `seq -w 7 18` dà `t_07...t_18`: in ordine alfabetico i primi finiscono in
+  fondo e la scena sembrava ripartire da capo. Un'ora persa a cercare un bug
+  che non c'era; l'ha chiuso il log dei breakpoint (una chiamata per special).
+  Un solo `seq -w 1 18`.
+- **Il teletrasporto di prova durante uno script fa scattare un assert**
+  (`script.c:87`, "leaving script while a warp is in progress"): il trucco
+  deve partire solo con `!ScriptContext_IsEnabled() &&
+  !ArePlayerFieldControlsLocked()`. Dopo l'assert la sessione è sporca:
+  ripartire dal `.sav`.
+- **Percorso 15**: la casella sotto la recluta è nella visuale di EXPERT
+  COLETTE, che sfida il giocatore appena finisce la scena. È il comportamento
+  normale di un percorso, non un conflitto; per provare conviene sapere che
+  succede.
+- I breakpoint con `commands` in un GDB alimentato da fifo si incastrano (il
+  numero del breakpoint cambia dopo un `delete`): meglio breakpoint semplici e
+  uno script che, a ogni nuova riga "Breakpoint N,", fa uno screenshot e
+  `continue &`.
+
+#### Handoff per la fase 6 (Sonnet 5.5)
+
+- **Le 15 reclute ci sono tutte** (tabelle §5.4 e §5.5); id contigui 661-675,
+  ordine di battaglia libero. Per il libro: luogo di ogni sottomissione = la
+  mappa della tabella (Percorso 11 la 1).
+- Stato della missione ricavabile senza slot: accettata =
+  `FLAG_ROCKET_INFILTRATORS_ACCEPTED`; battute = `RocketInfiltrator_CountBeaten`
+  (o `HasTrainerBeenFought` per id); completata = 15 battute (il premio dei 15
+  può essere ancora arretrato: non usarlo come "completata").
+- Per gli screenshot a 0/7/15 reclute basta la ROM usa-e-getta di questa fase
+  (comando "1-8 battute" e "1-14 battute", più un `FlagSet` a mano): non serve
+  giocare le lotte.
+- Il tema scuro va provato nel libro (gate): l'utente ha `IsDarkUiEnabled()`?
+  Controllarlo nel `.sav` prima di forzarlo.
+
+#### Dialoghi da scrivere per le reclute 9-15 (D10)
+
+Come per 2-8: testo "smascheramento" e testo di sconfitta per ciascuna, oggi
+segnaposto (`TODO(dialoghi)`). Travestimento previsto (modificabile): 9
+Fucsiapoli (pescatore di ritorno dalla Zona Safari), 10 Isola Cannella
+(nuotatrice che riposa sulla spiaggia), 11 Percorso 2 (escursionista diretto al
+bosco), 12 Percorso 5 (bella ragazza che aspetta vicino alla Pensione), 13
+Percorso 15 (secchione a passeggio), 14 Percorso 22 (allenatrice diretta alla
+Lega), 15 Percorso 25 (rocker che va da Bill). Più un testo nuovo: Bellocchio a
+Lavandonia che consegna un premio arretrato
+(`LavenderTown_Text_LookerOwesPrize`).

@@ -6,6 +6,7 @@ CinnabarIsland_hns_MapScripts::
 CinnabarIsland_OnTransition:
 	setflag FLAG_VISITED_CINNABAR_ISLAND
 	callnative SetTimeBasedEncounters
+	rocket_infiltrator_transition TRAINER_ROCKET_INFILTRATOR_10_HNS
 	end
 
 CinnabarIsland_EventScript_Blaine::
@@ -121,3 +122,17 @@ CinnabarIsland_Text_Sign:
 	.string "CINNABAR ISLAND\p"
 	.string "The Fiery Town of Burning Desire$"
 
+@ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
+CinnabarIsland_EventScript_RocketInfiltrator10::
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_10_HNS, LOCALID_CINNABAR_ISLAND_ROCKET_INFILTRATOR, LOCALID_CINNABAR_ISLAND_LOOKER, LOCALID_CINNABAR_ISLAND_ABRA, CinnabarIsland_Text_RocketInfiltrator10Seen, CinnabarIsland_Text_RocketInfiltrator10Beaten
+
+@ TODO(dialoghi): placeholder texts, to be written by the user (plan D10).
+@ Disguise: a swimmer resting on the beach.
+CinnabarIsland_Text_RocketInfiltrator10Seen:
+	.string "Hmm? I'm just a normal person,\n"
+	.string "nothing to see here...\p"
+	.string "...You've seen through me?!\n"
+	.string "Fine, let's battle!$"
+
+CinnabarIsland_Text_RocketInfiltrator10Beaten:
+	.string "I lost... Looker will find me.$"

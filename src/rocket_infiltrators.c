@@ -132,3 +132,31 @@ void RocketInfiltrator_CountBeaten(void)
 #endif
     gSpecialVar_Result = n;
 }
+
+// VAR_RESULT = TRUE if a prize tier (5/10/15) is reached and not paid yet: the bag
+// was full, or Looker had no room to appear. Lavender Town checks it on entry so the
+// prize of the fifteenth, after which no grunt is left to try again, is never lost.
+void RocketInfiltrator_IsPrizeOwed(void)
+{
+#if IS_HNS
+    static const u16 sTiers[][2] = {
+        {5, FLAG_ROCKET_INFILTRATORS_PRIZE_5},
+        {10, FLAG_ROCKET_INFILTRATORS_PRIZE_10},
+        {15, FLAG_ROCKET_INFILTRATORS_PRIZE_15},
+    };
+    u32 i, beaten;
+
+    RocketInfiltrator_CountBeaten();
+    beaten = gSpecialVar_Result;
+    gSpecialVar_Result = FALSE;
+    if (!FlagGet(FLAG_ROCKET_INFILTRATORS_ACCEPTED))
+        return;
+    for (i = 0; i < ARRAY_COUNT(sTiers); i++)
+    {
+        if (beaten >= sTiers[i][0] && !FlagGet(sTiers[i][1]))
+            gSpecialVar_Result = TRUE;
+    }
+#else
+    gSpecialVar_Result = FALSE;
+#endif
+}

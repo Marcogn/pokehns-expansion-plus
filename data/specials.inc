@@ -786,3 +786,4 @@ gSpecials::
 	def_special RocketInfiltrator_FindFreeTiles
 	def_special RocketInfiltrator_TurnToward
 	def_special RocketInfiltrator_CountBeaten
+	def_special RocketInfiltrator_IsPrizeOwed
