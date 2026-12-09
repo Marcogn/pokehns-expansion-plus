@@ -1,0 +1,159 @@
+# Piano: Rocket infiltrati a Kanto
+
+**Stato (09/12): piano scritto, nessuna fase fatta. Branch: `plan/rocket-infiltrators` (da creare dopo il merge del piano in `master`, o alla prima `/next-phase`).**
+
+Missione nuova, non un port. Prima di toccare il codice leggere
+`.claude/rules/quest_book.md`, la ricetta `/add-quest` e
+`docs/plans/side-quests.md` §2 (D1, regola dei dialoghi).
+
+## 1. Cosa si fa
+
+Dopo lo scioglimento alla Torre Radio, quindici reclute del Team Rocket si
+sono infiltrate nella società di Kanto per destabilizzarla dall'interno.
+All'esterno non si distinguono: hanno lo sprite di un NPC qualunque.
+
+- **Bellocchio** (Looker) ti ferma appena arrivi a **Lavandonia** e ti dà la
+  missione.
+- Da quel momento compaiono **15 NPC in più** fra città e percorsi di Kanto
+  (solo mappe `_hns`). Se ci parli li smascheri: ti sfidano.
+- Vinta la lotta, **Bellocchio si materializza vicino**, due battute, e il suo
+  **Abra lo teletrasporta via** con la recluta. Quell'NPC non si vede più.
+- Alla **5ª, 10ª e 15ª** recluta battuta Bellocchio ti dà le pepite.
+- Voce nel quest book con 15 sottomissioni: il **luogo** di ognuna si vede
+  come indizio anche prima di smascherarla.
+
+## 2. Decisioni prese
+
+Risposte dell'utente (09/12).
+
+| # | Decisione |
+| --- | --- |
+| D1 | **15 reclute**, classe `TRAINER_CLASS_TEAM_ROCKET_HNS`, sparse fra città e percorsi di Kanto, solo mappe `_hns`. |
+| D2 | **Nessun cambio di sprite** allo smascheramento: lo smascheramento è fatto dal testo, dal `!`, dalla musica Rocket (`TRAINER_ENCOUNTER_MUSIC_ROCKET`) e dalla foto della lotta (`TRAINER_PIC_FRONT_ROCKET_GRUNT_M/F_HNS`). |
+| D3 | Missione data da **Bellocchio appena arrivi a Lavandonia**. Le 15 reclute esistono solo da quel momento. |
+| D4 | Dopo ogni vittoria: Bellocchio compare vicino, due battute, teletrasporto con l'**Abra**, la recluta sparisce **per sempre**. |
+| D5 | Premi da Bellocchio subito, ai blocchi di 5: **5 → Pepita ×2, 10 → Pepita ×3, 15 → Maxipepita ×2** (`ITEM_NUGGET`, `ITEM_BIG_NUGGET`). |
+| D6 | **TcloneR escluso**: i Pokémon delle reclute non si catturano e non contano. |
+| D7 | **Sprite di Bellocchio importato** (stile Gen 4, da Platino: in HGSS non esiste). |
+| D8 | **Livelli come gli altri allenatori di Kanto** (fascia 55-60, §3); il level scaling li tratta come chiunque altro. |
+| D9 | **Indizi**: 15 sottomissioni nel quest book con il **nome del luogo visibile** anche da non fatte. |
+| D10 | **Dialoghi li scrive l'utente**, con la stessa regola di `side-quests.md` D1: la sessione elenca i dialoghi che servono (NPC, mappa, situazione completa, condizione), l'utente li scrive, la sessione li impagina e propone la traduzione in inglese. |
+
+Luoghi delle 15 reclute: **proposta da confermare nella fase 4** (l'utente
+può cambiarli): Biancavilla, Smeraldopoli, Plumbeopoli, Celestopoli,
+Aranciopoli, Azzurropoli, Zafferanopoli, Fucsiapoli, Isola Cannella (9
+città, Lavandonia esclusa: c'è Bellocchio); Percorsi 2, 5, 11, 15, 22, 25
+(6 percorsi).
+
+## 3. Fatti verificati
+
+Verificati il 09/12 su `ccr-12e67237-90nm50` (= `master` cc83c78).
+
+**Team Rocket a Kanto oggi.** Compare solo nella storia del Pezzo del
+Generatore: `VAR_KANTO_ROCKET_STORY_STATE` 0-7, Centrale
+(`Route10_PowerPlantBackRoom_hns/scripts.inc:8-43`), Palestra di Celestopoli
+(`CeruleanCity_Gym_hns/scripts.inc:6-40`), lotta sul Percorso 24
+(`Route24_hns/scripts.inc:79`, `trainerbattle_no_intro TRAINER_GRUNT_31_HNS`).
+Le mappe `*_Frlg` con i Rocket (Silph, Torre Pokémon, Covo) non sono di HnS.
+`trainerbattle_no_intro` è il modello per la lotta dopo il dialogo di
+smascheramento.
+
+**Allenatori.** `TRAINERS_COUNT_HNS` 661 e `MAX_TRAINERS_COUNT_HNS` 864
+(`include/constants/opponents_hns.h:689-690`): le reclute prendono gli id
+**661-675** e il conteggio diventa 676. Ultimi aggiunti: Red's Path 653-660
+(stesso file, :680), squadre in `src/data/trainers_hns.party` (in fondo).
+Livelli di riferimento a Kanto: `TRAINER_OWEN_HNS` (Percorso 11) Lv 55,
+`TRAINER_DEAN_HNS` (Percorso 9) Lv 56-57, `TRAINER_COLETTE_HNS` (Percorso 15)
+Lv 60.
+
+**TcloneR: la trappola della build.** `src/tcloner.c:43`:
+`STATIC_ASSERT(TRAINERS_COUNT <= TCLONER_TRAINER_FLAGS_BYTES * 8, ...)` con 83
+byte, cioè 664 bit: **676 allenatori non compilano**. Visto che D6 li esclude,
+**non serve allargare il bitfield né migrare il salvataggio**:
+- `TClonerRecordCatch` scarta già gli id fuori dal bitfield (`tcloner.c:55`,
+  `trainerId >= TCLONER_TRAINER_FLAGS_BYTES * 8`);
+- l'esclusione va in `CanCatchTrainerMon` (`src/battle_util.c:10974`), accanto a
+  `IsRedsPathTrainer` (stesso schema: `IsRocketInfiltratorTrainer`);
+- l'assert va ristretto agli allenatori **catturabili** (gli id sotto 661),
+  con un commento che dica perché.
+
+**Visibilità senza flag nuovi.** Ogni recluta ha il flag di allenatore
+battuto (`TRAINER_FLAGS_START + id`, spazio dimensionato su
+`MAX_TRAINERS_COUNT` 864). Proposta per la fase 3: oggetto con un
+`FLAG_TEMP_*` libero nella mappa, impostato in `ON_TRANSITION` se la missione
+non è accettata **o** la recluta è battuta. Gli `ON_TRANSITION` girano prima
+che gli oggetti nascano. **Da verificare sul `.srm` dell'utente** che i flag
+degli allenatori 661-675 leggano zero (nessuno li ha mai scritti, ma non è
+dimostrato).
+
+**Flag della missione.** Liberi e già a zero: **0x4CF-0x4FF** (49 flag,
+`.claude/rules/save.md:31`, azzerati dal passo 17). Servono 4 flag: missione
+accettata + 3 premi. **Nessun campo nuovo nel salvataggio.**
+
+**Lavandonia** (`data/maps/LavenderTown_hns`): `ON_TRANSITION` imposta solo
+`FLAG_VISITED_LAVENDER_TOWN`; nessun `coord_event`; **19 oggetti**, di cui 9
+Pokémon notturni (`FLAG_NIGHT_POKEMON`) e 6 luci. Attenzione al limite di
+oggetti attivi (16) di notte e alle comparse dell'OWE (`overworld_encounters.md`):
+ogni oggetto nuovo nelle 15 mappe va contato.
+
+**Sprite.** Nessun Bellocchio nel repo (né grafica né `OBJ_EVENT_GFX_*`).
+L'Abra si fa con `OBJ_EVENT_GFX_SPECIES(ABRA)` (macro a
+`include/constants/event_objects.h:618`, usata nelle mappe `_hns`, es.
+`AkalaIsle_hns`). Le reclute usano sprite HnS già esistenti
+(`OBJ_EVENT_GFX_MAN_HNS`, `WOMAN_1..3_HNS`, `GENTLEMAN_HNS`...). **Non esiste
+una macro per cambiare la grafica di un oggetto** (`setobjectgraphics` assente
+in `asm/macros/event.inc`): Bellocchio e Abra vanno messi come oggetti
+nascosti in ogni mappa e mostrati con `addobject`/`removeobject`.
+
+**Quest book.** `QUEST_COUNT` 20 su `QUEST_SAVE_MAX_QUESTS` 48
+(`include/constants/quests.h:42,58`). Lo stato si ricava dai flag degli
+allenatori (`QUEST_SOURCE_FUNC`, come Red's Path con `HasTrainerBeenFought`):
+nessuno slot proprio. **Una sottomissione non fatta oggi mostra `??????`**
+(`src/quest_book.c:550-560`, `BuildSubquestRowName`): per D9 serve una piccola
+modifica (un campo della missione che mostra il nome anche da non fatta).
+Nomi di missione entro ~20 caratteri, footer entro due righe
+(`quest_book.md`, sezione Testi). Kanto nel libro si sblocca con
+`FLAG_IS_CHAMPION`.
+
+## 4. Spazio misurato
+
+- **ROM**: 31.974.132 di 33.554.432 byte (**95,29 %**, 1.580.300 liberi),
+  CI `build.yml` run 48254138697 su `master` a463cdc (09/12). Uno sprite OW,
+  15 squadre e i testi valgono qualche decina di KB: nessun rischio di
+  superare il 98 %.
+- **Salvataggio**: **zero byte nuovi**. Flag da 0x4CF-0x4FF, flag degli
+  allenatori già allocati fino a 864, quest book a `QUEST_SOURCE_FUNC`.
+  Niente passo in `LoadGameSave`.
+- **VRAM/palette**: uno sprite in più (Bellocchio) e l'Abra, presenti solo
+  durante la scena. Da controllare nelle mappe piene: con `OW_GFX_COMPRESS`
+  ogni oggetto tiene in VRAM tutto il suo foglio (CLAUDE.md §6). **Uno sprite
+  che non si crea non deve lasciare lo script in attesa.**
+
+Il toolchain ARM non era installato in questa sessione, quindi la misura della
+ROM viene dalla CI e non da una build locale.
+
+## 5. Fasi
+
+| # | Fase | Modello | Cancello per passare oltre |
+| --- | --- | --- | --- |
+| 1 | **Fondamenta**: id 661-675 in `opponents_hns.h` (+ `TRAINERS_COUNT_HNS` 676), 15 squadre provvisorie in `trainers_hns.party`, `IsRocketInfiltratorTrainer` + esclusione in `CanCatchTrainerMon`, assert del TcloneR ristretto, 4 flag da 0x4CF | Opus 5.5 | build verde, ROM sotto il 98 %; **col `.srm` dell'utente**: flag degli allenatori 661-675 a zero (GDB), contatore TcloneR invariato; una lotta di prova (debug) con il TcloneR in borsa non permette la cattura |
+| 2 | **Sprite di Bellocchio**: trovare e convertire lo sprite OW Gen 4, `OBJ_EVENT_GFX_LOOKER_HNS`, palette derivata (CLAUDE.md §2), prova dell'Abra con `OBJ_EVENT_GFX_SPECIES(ABRA)` | Sonnet 5.5 | screenshot di Bellocchio e Abra a Lavandonia di giorno e di notte, quattro direzioni e camminata; nessun `.srm` (nuova partita + debug) |
+| 3 | **Bellocchio a Lavandonia + script comune + 1 recluta prototipo**: scena all'arrivo, flag di missione, `EventScript_RocketInfiltrator` (smascheramento, musica, lotta, comparsa di Bellocchio, teletrasporto, premi a 5/10/15), visibilità via `FLAG_TEMP_*` | Sonnet 5.5 | in emulatore **col `.srm` dell'utente** (partita già a Kanto): prima di Lavandonia la recluta non c'è; dopo c'è; lotta, scena, sparisce e **non ricompare dopo un salvataggio e un riavvio**; il premio dei 5 provato forzando il conteggio |
+| 4 | **Reclute 2-8**: luoghi confermati dall'utente, dialoghi, squadre Lv 55-60 | Sonnet 5.5 | screenshot di ogni mappa con la recluta; oggetti attivi contati (≤ 16 con OWE e notte); una lotta completa per mappa (debug); **`.srm` dell'utente** |
+| 5 | **Reclute 9-15** + premi dei 10 e dei 15 | Sonnet 5.5 | come la 4; i premi dei 10 e dei 15 arrivano (borsa piena compresa: `checkitemspace` prima di `giveitem`); **`.srm` dell'utente** |
+| 6 | **Quest book**: missione a `QUEST_SOURCE_FUNC`, 15 sottomissioni col luogo visibile da non fatte (modifica a `BuildSubquestRowName`), stati sbloccata/attiva/completata | Sonnet 5.5 | screenshot del libro a 0, 7 e 15 reclute, tema chiaro e scuro; le altre missioni con sottomissioni mostrano ancora `??????` |
+| 7 | **Documenti**: `CHANGELOG.md`, regola nuova `.claude/rules/rocket_infiltrators.md` (`paths:` sulle mappe e sullo script comune) con le trappole trovate, riga in CLAUDE.md §7, FAQ in `docs/plus/` | Haiku 5.5 | ogni affermazione della regola ricontrollata sul codice (file:riga); `/doc-sync` pulito |
+| 8 | **Revisione finale**: `/code-review` a medium sull'intero diff di `plan/rocket-infiltrators`, le 15 reclute giocate in fila, ROM consegnata, PR `plan/rocket-infiltrators` → `master` | Opus 5.5 | CI verde, nessun punto bloccante aperto, ROM provata in emulatore **col `.srm` dell'utente** |
+
+## 6. Scartato, e perché
+
+- **Cambiare lo sprite allo smascheramento** (oggetto travestito + oggetto
+  recluta, scambiati con `removeobject`/`addobject`): un flag e un oggetto in
+  più per recluta, più VRAM nelle mappe piene. Lo smascheramento si sente già
+  dal testo, dalla musica e dalla foto della lotta (D2).
+- **Allargare il bitfield del TcloneR** (85 byte + migrazione): inutile se le
+  reclute non si catturano (D6). Si riapre solo se l'utente cambia idea.
+- **Squadre che crescono con il numero di reclute battute**: l'ordine è libero,
+  quindi servirebbero squadre scelte a runtime. Bastano i livelli di Kanto (D8).
+- **Flag nascosto per ogni recluta**: il flag di allenatore battuto e un
+  `FLAG_TEMP_*` per mappa bastano.

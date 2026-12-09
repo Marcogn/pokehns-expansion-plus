@@ -1,6 +1,6 @@
 # Piano: PokeRide (cavalcare i Pokémon della squadra)
 
-**Stato (09/12): fase 1 fatta (§5.1), prossima la 2 (Opus 5.5).** Branch:
+**Stato (09/12): fasi 1-2 fatte (§5.1-5.2), prossima la 3 (Sonnet 5.5).** Branch:
 `plan/pokeride` (CLAUDE.md §10). Una fase per
 sessione (§5). I fatti del §3 sono verificati, non vanno rifatti; la
 ricerca (sorgente, cherry-pick di prova, specie, fonti degli sprite) sta in
@@ -222,6 +222,72 @@ SaveBlock3 0x70.
   sprite): roba della fase 3. Il seguace sparisce montando e torna scendendo.
 - Da provare nella fase 4: warp in sella (probabilmente fa scendere), cambio
   squadra dal PC mentre la cavalcatura non è più in squadra.
+
+### 5.2 Fase 2, com'è stata fatta (09/12)
+
+Trappole in `.claude/rules/pokeride.md`.
+
+- **Sblocchi**: `CountPokeRideBadges()` (`src/pokeride.c`) conta
+  `FLAG_BADGE09_GET`…`16`; salita da 2, nuoto da 4, volo da 8
+  (`POKERIDE_BADGES_*`). Prima si guarda la specie, poi le medaglie. Fuori da
+  HnS (build che oggi non compilano) conta le 8 medaglie della regione.
+  Niente flag nuovi, niente salvataggio.
+- **Volo**: `PokeRide_IsRideCollisionExempt` esenta solo la coppia
+  giocatore-OWE (`IsOverworldWildEncounter(…, OWE_ANY)`), nei due sensi (il
+  giocatore che si muove sull'OWE e l'OWE che si muove sul giocatore). Il
+  gancio sta già prima di `TryTriggerOverworldWildEncounter`: esente vuol dire
+  niente lotta. Il resto (NPC, Snorlax, oggetti invisibili) blocca come a
+  terra. Atterrare sopra un OWE era già rifiutato (`CheckForPlayerLandingCollision`).
+
+**Spazio**: ROM 32 008 276 B (95,39%, +384 B sulla fase 1).
+
+**Verifiche** (mGBA headless; ROM usa-e-getta con un byte di trucchi letto
+da `PokeRide_ProcessInput`: squadra di una specie, medaglie 09-16, warp,
+sali/scendi come la Capsule, OWE congelato davanti al giocatore; partita
+nuova salvata sul Percorso 29):
+
+- **Salita** (Venusaur, Percorso 29, dislivello a (15,14)): 1 medaglia, da
+  (15,15) verso nord resta fermo; 2 medaglie, salta a (15,13).
+- **Nuoto** (Blastoise, Aranciopoli, riva a (32,24)): 3 medaglie resta a
+  riva; 4 medaglie entra in acqua (elevazione 1) e nuota fino a (28,24).
+- **Volo** (Pidgeot, Aranciopoli, (61,12) sopra lo Snorlax a (61,13)): 7
+  medaglie, B non decolla (`flyingState` 0); 8 medaglie decolla (altezza 12).
+  In volo verso sud lo Snorlax blocca, a est e ovest bloccano i quattro
+  oggetti invisibili che lo circondano. **Controprova** con la regola di
+  upstream (interruttore nella ROM di prova): in volo si passa sopra lo
+  Snorlax, fino a (61,13).
+- **OWE**: in volo, un Hoppip congelato a (20,20) sorvolato da (20,19) a
+  (20,21), niente lotta. Atterrato, verso l'Hoppip: lotta. Nell'altro senso,
+  il controllo di collisione dell'OWE (`GetCollisionAtCoords`, quello dei
+  suoi passi) verso il giocatore: in volo `COLLISION_NONE` e niente lotta, a
+  terra `COLLISION_OBJECT_EVENT` e lotta col Pidgey. Dopo la fuga si resta in
+  sella.
+- Il warp vero del cancello del Percorso 29 in sella fa scendere, la
+  telecamera resta centrata e il seguace torna.
+
+**Trovato, non corretto (fase 4)**: un `DoWarp()` chiamato **mentre si è in
+sella** e non da una casella di warp (il trucco della ROM di prova, anche con
+`PokeRide_OnWarp()` prima) lascia la telecamera su uno sprite sbagliato: dopo
+aver rimontato la vista scorre da sola verso sud fino all'`assertf` di
+`src/fieldmap.c:816` (schermata blu "CONNECTION"). Dai warp delle caselle non
+succede (provato). Gli script con `warp` chiamano anch'essi `DoWarp()` senza passare
+dalla casella, quindi probabilmente succede anche lì (NPC che
+ti portano altrove, traghetti, Fossa/Fune di fuga) se li avvii in sella:
+**da provare per primo nella fase 4**.
+
+**Handoff per la fase 3 (Sonnet 5.5)**
+
+- La fase 3 è grafica: gli sblocchi e le collisioni non vanno toccati.
+- Per gli screenshot in acqua e in volo servono 4 e 8 medaglie di Kanto
+  (`Flags & Vars` del debug, `FLAG_BADGE09_GET`… = `SYS_FLAGS + 0x28`…) e
+  una specie con la capacità: Venusaur (3) salita, Blastoise (9) nuoto,
+  Pidgeot (18) volo. Posti comodi: Percorso 29 (15,16) sotto un dislivello,
+  Aranciopoli (33,24) sulla riva, (61,12) sopra lo Snorlax.
+- **Per teletrasportarti scendi prima di sella** (il punto sopra), o la
+  telecamera si stacca.
+- Visto di sfuggita nelle prove, da misurare con la grafica nuova: su
+  Venusaur visto di fronte il busto del cavaliere non si vede, e in volo su
+  Pidgeot non ho visto l'ombra.
 
 ## 6. Scartato, e perché
 

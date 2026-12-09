@@ -39,6 +39,21 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
   `heldKeys` prima di `OverworldCatch_HandleLButton` e del buffer di R.
   `PokeRide_ProcessInput` li legge da `gMain` (`JOY_NEW`).
 
+## Sblocchi e volo (fase 2)
+
+- `PokeRide_CanRideInvJumpLedge/Swim/Fly` contano le medaglie di Kanto
+  (`CountPokeRideBadges`, flag 09-16): 2 salita, 4 nuoto, 8 volo. Nessun flag
+  o campo di salvataggio dedicato.
+- **In volo è esente solo la coppia giocatore-OWE**
+  (`PokeRide_IsRideCollisionExempt`): NPC, Snorlax, massi e oggetti
+  invisibili bloccano. Il gancio in `GetObjectObjectCollidesWith` sta **prima**
+  di `TryTriggerOverworldWildEncounter`: spostarlo dopo farebbe partire la
+  lotta anche in volo.
+- **Warp da `DoWarp()` mentre si è in sella**, non da una casella (visto con
+  la ROM di prova; probabilmente anche gli script con `warp`): la telecamera resta su uno sprite sbagliato e
+  scorre fino all'`assertf` di `fieldmap.c:816`. Aperto per la fase 4; i warp
+  delle caselle fanno scendere e vanno bene.
+
 ## Stati raggiungibili, non assert
 
 - Gli `AGB_ASSERT` di upstream sono **vivi** in `make hns` (niente `NDEBUG`) e

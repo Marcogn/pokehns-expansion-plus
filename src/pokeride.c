@@ -10,6 +10,7 @@
 #include "pokemon.h"
 #include "pokeride.h"
 #include "sound.h"
+#include "wild_encounter_ow.h"
 #include "constants/event_object_movement.h"
 #include "constants/event_objects.h"
 #include "constants/field_effects.h"
@@ -615,27 +616,60 @@ u8 PokeRide_GetMonSpriteId(struct ObjectEvent* objectEvent)
     return SPRITE_NONE;
 }
 
+// Hasep: the abilities unlock with the Kanto badges (plan pokeride §2), counted
+// rather than tied to specific gyms because Kanto can be done in any order.
+// Upstream used three system flags that only its Cheat Start set.
+#define POKERIDE_BADGES_CLIMB 2
+#define POKERIDE_BADGES_SWIM  4
+#define POKERIDE_BADGES_FLY   8
+
+static u32 CountPokeRideBadges(void)
+{
+#if IS_HNS
+    static const u16 sRideBadgeFlags[] =
+    {
+        FLAG_BADGE09_GET, FLAG_BADGE10_GET, FLAG_BADGE11_GET, FLAG_BADGE12_GET,
+        FLAG_BADGE13_GET, FLAG_BADGE14_GET, FLAG_BADGE15_GET, FLAG_BADGE16_GET,
+    };
+#else
+    // Other variants have one region: its eight badges.
+    static const u16 sRideBadgeFlags[] =
+    {
+        FLAG_BADGE01_GET, FLAG_BADGE02_GET, FLAG_BADGE03_GET, FLAG_BADGE04_GET,
+        FLAG_BADGE05_GET, FLAG_BADGE06_GET, FLAG_BADGE07_GET, FLAG_BADGE08_GET,
+    };
+#endif
+    u32 i, count = 0;
+
+    for (i = 0; i < ARRAY_COUNT(sRideBadgeFlags); i++)
+    {
+        if (FlagGet(sRideBadgeFlags[i]))
+            count++;
+    }
+    return count;
+}
+
 bool8 PokeRide_CanRideInvJumpLedge()
 {
     return (
-        FALSE // TODO(pokeride phase 2): Kanto badge count
-        && TestRideFlags(GetCurrentRideMonSpecies(), POKERIDE_FLAG_CAN_CLIMB)
+        TestRideFlags(GetCurrentRideMonSpecies(), POKERIDE_FLAG_CAN_CLIMB)
+        && CountPokeRideBadges() >= POKERIDE_BADGES_CLIMB
     );
 }
 
 bool8 PokeRide_CanRideSwim()
 {
     return (
-        FALSE // TODO(pokeride phase 2): Kanto badge count
-        && TestRideFlags(GetCurrentRideMonSpecies(), POKERIDE_FLAG_CAN_SWIM)
+        TestRideFlags(GetCurrentRideMonSpecies(), POKERIDE_FLAG_CAN_SWIM)
+        && CountPokeRideBadges() >= POKERIDE_BADGES_SWIM
     );
 }
 
 bool8 PokeRide_CanRideFly()
 {
     return (
-        FALSE // TODO(pokeride phase 2): Kanto badge count
-        && TestRideFlags(GetCurrentRideMonSpecies(), POKERIDE_FLAG_CAN_FLY)
+        TestRideFlags(GetCurrentRideMonSpecies(), POKERIDE_FLAG_CAN_FLY)
+        && CountPokeRideBadges() >= POKERIDE_BADGES_FLY
     );
 }
 
@@ -680,8 +714,15 @@ bool8 PokeRide_IsRideCollisionExempt(struct ObjectEvent* obstacle, struct Object
 {
     struct ObjectEvent* player = &gObjectEvents[gPlayerAvatar.objectEventId];
 
-    if (PokeRide_IsRideFlying())
-        return (obstacle == player || collider == player);
+    // Hasep (plan pokeride §2): in flight only the visible wild Pokemon are
+    // passed over, without a battle. NPCs, HM objects and story blocks (the
+    // Vermilion Snorlax) still stop the player; upstream exempted everything.
+    if (!PokeRide_IsRideFlying())
+        return FALSE;
+    if (obstacle == player)
+        return IsOverworldWildEncounter(collider, OWE_ANY);
+    if (collider == player)
+        return IsOverworldWildEncounter(obstacle, OWE_ANY);
 
     return FALSE;
 }
