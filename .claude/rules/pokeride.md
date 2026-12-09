@@ -6,6 +6,7 @@ paths:
   - "src/field_player_avatar.c"
   - "include/field_player_avatar.h"
   - "include/global.fieldmap.h"
+  - "src/trainer_see.c"
 ---
 
 # PokeRide (cavalcare la squadra)
@@ -49,6 +50,9 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
   invisibili bloccano. Il gancio in `GetObjectObjectCollidesWith` sta **prima**
   di `TryTriggerOverworldWildEncounter`: spostarlo dopo farebbe partire la
   lotta anche in volo.
+- **In volo gli allenatori non vedono** (`CheckTrainer`, solo il ramo con
+  `trainerbattle`): gli script di vista senza lotta e quelli di coordinate
+  partono anche in volo, di proposito (blocchi di trama).
 - **Warp da `DoWarp()` mentre si è in sella**, non da una casella (visto con
   la ROM di prova; probabilmente anche gli script con `warp`): la telecamera resta su uno sprite sbagliato e
   scorre fino all'`assertf` di `fieldmap.c:816`. Aperto per la fase 4; i warp

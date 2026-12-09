@@ -275,6 +275,17 @@ dalla casella, quindi probabilmente succede anche lì (NPC che
 ti portano altrove, traghetti, Fossa/Fune di fuga) se li avvii in sella:
 **da provare per primo nella fase 4**.
 
+**Dopo la revisione (09/12, PR #138)**: in volo gli allenatori non ti
+vedono (decisione dell'utente). `CheckTrainer` (`src/trainer_see.c`) esce nel
+ramo degli script con `trainerbattle`, rivincite comprese; gli NPC che ti
+notano con uno script senza lotta (spesso trama) e gli script di coordinate
+restano attivi anche in volo, perché saltarli aggirerebbe blocchi di storia.
+Verificato con Bug Catcher Don (Percorso 30, (20,8), portata 2): in volo a
+(22,8) per 20 s, Don si gira nelle quattro direzioni e non parte niente;
+atterrato nello stesso punto, Don si avvicina a (21,8) e lancia la sfida.
+Controprova con il controllo spento (interruttore nella ROM di prova): in volo
+Don ti vede e si avvicina. ROM 32 008 260 B.
+
 **Handoff per la fase 3 (Sonnet 5.5)**
 
 - La fase 3 è grafica: gli sblocchi e le collisioni non vanno toccati.
