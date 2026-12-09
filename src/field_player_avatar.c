@@ -1097,9 +1097,14 @@ static bool8 CanStopSurfing(s16 x, s16 y, enum Direction direction)
     }
 }
 
+// Both turn an elevation mismatch into a short hop, so each must be sure the
+// mismatch is the shore: into the water only from ground level (not off a
+// bridge or a raised walkway), out of it only when actually on the water (not
+// from a bridge onto the ground below).
 static bool8 CanStartSwimming(s16 x, s16 y, u8 metatileBehavior)
 {
     if ((PokeRide_CanRideSwim() || PokeRide_IsRideFlying())
+        && gObjectEvents[gPlayerAvatar.objectEventId].currentElevation == ELEVATION_DEFAULT
         && MetatileBehavior_IsSurfableAndNotWaterfall(metatileBehavior)
         && GetObjectEventIdByPosition(x, y, 3) == OBJECT_EVENTS_COUNT
        )
@@ -1109,7 +1114,7 @@ static bool8 CanStartSwimming(s16 x, s16 y, u8 metatileBehavior)
 
 static bool8 CanStopSwimming(s16 x, s16 y, enum Direction UNUSED direction)
 {
-    if ((PokeRide_CanRideSwim() || PokeRide_IsRideFlying())
+    if ((PokeRide_IsRideSwimming() || PokeRide_IsRideFlying())
         && MapGridGetElevationAt(x, y) == ELEVATION_DEFAULT
         && GetObjectEventIdByPosition(x, y, ELEVATION_DEFAULT) == OBJECT_EVENTS_COUNT
     )
@@ -1117,12 +1122,40 @@ static bool8 CanStopSwimming(s16 x, s16 y, enum Direction UNUSED direction)
     return FALSE;
 }
 
+// PokeRide: a climbing mount jumps a ledge the wrong way, uphill. Only the
+// player does this (NPC collision checks call GetLedgeJumpDirection too, so it
+// stays vanilla). A downhill jump lands where map design always leaves room;
+// the tile above a ledge has no such promise (an NPC, a sign, a wall), so the
+// landing tile is checked here.
+static bool8 ShouldJumpLedgeUphill(s16 x, s16 y, enum Direction direction)
+{
+    static bool8 (*const sUphillLedgeBehaviorFuncs[])(u8) = {
+        [DIR_SOUTH - 1] = MetatileBehavior_IsJumpNorth,
+        [DIR_NORTH - 1] = MetatileBehavior_IsJumpSouth,
+        [DIR_WEST - 1]  = MetatileBehavior_IsJumpEast,
+        [DIR_EAST - 1]  = MetatileBehavior_IsJumpWest,
+    };
+    s16 landX = x, landY = y;
+
+    if (direction == DIR_NONE || direction > DIR_EAST)
+        return FALSE;
+    if (!TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_RIDING) || !PokeRide_CanRideInvJumpLedge())
+        return FALSE;
+    if (!sUphillLedgeBehaviorFuncs[direction - 1](MapGridGetMetatileBehaviorAt(x, y)))
+        return FALSE;
+
+    MoveCoords(direction, &landX, &landY);
+    if (MapGridGetCollisionAt(landX, landY)
+     || GetObjectEventIdByXY(landX, landY) != OBJECT_EVENTS_COUNT)
+        return FALSE;
+    return TRUE;
+}
+
 static bool8 ShouldJumpLedge(s16 x, s16 y, enum Direction direction)
 {
     if (GetLedgeJumpDirection(x, y, direction) != DIR_NONE)
         return TRUE;
-    else
-        return FALSE;
+    return ShouldJumpLedgeUphill(x, y, direction);
 }
 
 static bool8 TryPushBoulder(s16 x, s16 y, enum Direction direction)
@@ -1736,6 +1769,9 @@ enum Gender GetPlayerAvatarGenderByGraphicsId(u16 gfxId)
     case OBJ_EVENT_GFX_KRIS_FISHING_HNS:
     case OBJ_EVENT_GFX_KRIS_WATERING_HNS:
     case OBJ_EVENT_GFX_KRIS_DECORATING_HNS:
+    // Kris in the saddle: back on the field after a battle or a menu the
+    // player object is rebuilt from this gfx, and MALE would turn her into Gold.
+    case OBJ_EVENT_GFX_KRIS_RIDING_HNS:
         return FEMALE;
     default:
         return MALE;

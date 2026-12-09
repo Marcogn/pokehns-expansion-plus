@@ -10446,12 +10446,6 @@ enum Direction GetLedgeJumpDirection(s16 x, s16 y, enum Direction direction)
         [DIR_EAST - 1]  = MetatileBehavior_IsJumpEast,
     };
 
-    static bool8 (*const invLedgeBehaviorFuncs[])(u8) = {
-        [DIR_SOUTH - 1] = MetatileBehavior_IsJumpNorth,
-        [DIR_NORTH - 1] = MetatileBehavior_IsJumpSouth,
-        [DIR_WEST - 1]  = MetatileBehavior_IsJumpEast,
-        [DIR_EAST - 1]  = MetatileBehavior_IsJumpWest,
-    };
 
     u8 behavior;
     enum Direction index = direction;
@@ -10466,12 +10460,6 @@ enum Direction GetLedgeJumpDirection(s16 x, s16 y, enum Direction direction)
 
     if (ledgeBehaviorFuncs[index](behavior) == TRUE)
         return index + 1;
-
-    if(TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_RIDING)
-       && PokeRide_CanRideInvJumpLedge()
-       && invLedgeBehaviorFuncs[index](behavior) == TRUE
-    )
-       return index + 1;
 
     return DIR_NONE;
 }

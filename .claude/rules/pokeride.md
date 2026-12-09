@@ -33,6 +33,10 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
 - Grafica del cavaliere: `OBJ_EVENT_GFX_GOLD/KRIS_RIDING_HNS` (548-549),
   anche per le varianti non HnS (Brendan/May/Red/Leaf non sono portati).
   `sPlayerAvatarGfxToStateFlag` ha 6 voci: UNDERWATER e RIDING.
+- **`KRIS_RIDING_HNS` sta fra i `FEMALE` di `GetPlayerAvatarGenderByGraphicsId`**:
+  tornando sul campo (lotta, menu) il giocatore si ricrea dalla grafica; senza,
+  Kris in sella diventava Gold a piedi (fase 7, visto). Ogni grafica nuova del
+  giocatore femmina va lì.
 
 ## Tasti
 
@@ -64,11 +68,23 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
   **Al caricamento le flag non hanno ancora `RIDING`**: `PokeRide_Init()` salva e
   ripristina il volo attorno a `UpdatePlayerRideState()`, se no un salvataggio in
   volo ricarica a terra, sul posto.
-- **Il drift della telecamera dopo un `DoWarp()` in sella visto in fase 2 non si
-  è più riprodotto** (4 prove in fase 4, anche in volo): se ricompare, è lì.
+- **Drift della telecamera dopo un `DoWarp()` in sella** (fase 2): mai più
+  riprodotto (fasi 4 e 7, a terra, in volo, a nuoto; `monSpriteId` è già `0xFF`
+  dopo la dissolvenza). Se ricompare, è lì.
 - **Un trucco di prova che monta deve fare come `ItemUseOnFieldCB_RideCapsule`**:
   `GetOnOffPokeRide()` da solo lascia visibile il seguace (due Pokémon a schermo),
   serve anche `StartPokeRideMountFieldEffect()`.
+- **Salita (dislivello al contrario)**: solo il giocatore, in
+  `ShouldJumpLedgeUphill` (`field_player_avatar.c`), con la casella d'arrivo
+  libera (collisione e oggetti). Non rimetterla in `GetLedgeJumpDirection`: la
+  usano anche gli NPC, e in discesa l'arrivo libero lo garantisce la mappa, in
+  salita no (senza il controllo si atterrava sopra un NPC, fase 7).
+- **Entrare/uscire dall'acqua** trasforma un dislivello in un saltello: si entra
+  solo da elevazione 3, si esce solo se si sta davvero nuotando
+  (`PokeRide_IsRideSwimming`), se no un ponte diventava una riva.
+- **Montare senza seguace** (opzione seguaci spenta, seguace nascosto):
+  `Task_PokeRideMountEffect_WaitHideFollower` non aspetta; `GetFollowerObject()`
+  NULL prima leggeva l'indirizzo 0 a controlli bloccati.
 - **R+START del debug non apre il menu in sella**: R cambia cavalcatura
   (L/R). Solo debug: scendere prima.
 
@@ -80,6 +96,9 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
   `SPRITE_NONE` e `dismountRequested` fa scendere al prossimo input (non in
   acqua né in volo: lì si riprova ogni frame). Upstream scriveva su
   `gSprites[64]` a ogni frame.
+- Riflesso della cavalcatura: il suo sprite non è di un oggetto (`data[0]` non
+  è un id), `SetUpReflection` prende l'id del cavaliere; il `subpriority` copiato
+  vale solo per cavaliere e cavalcatura.
 - `IsValidMonToRideNow` scarta uova (`MON_DATA_SPECIES` di un uovo è la specie
   che nascerà) e Pokémon a 0 PS.
 

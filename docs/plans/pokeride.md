@@ -1,6 +1,6 @@
 # Piano: PokeRide (cavalcare i Pokémon della squadra)
 
-**Stato (09/12): fasi 1-4 e 6 fatte (§5.1-5.4, 5.6), prossima la 7, chiusura (Opus 5.5); poi la 8, documentazione finale (Haiku 5.5). Non esiste la 5: la documentazione è passata in fondo come 8 (decisione dell'utente, 09/12).** Branch:
+**Stato (09/12): fasi 1-4, 6 e 7 fatte (§5.1-5.4, 5.6, 5.7), prossima la 8, documentazione finale (Haiku 5.5), poi la PR di chiusura `plan/pokeride` → `master`. Non esiste la 5: la documentazione è passata in fondo come 8 (decisione dell'utente, 09/12).** Branch: Branch:
 `plan/pokeride` (CLAUDE.md §10). Una fase per
 sessione (§5). I fatti del §3 sono verificati, non vanno rifatti; la
 ricerca (sorgente, cherry-pick di prova, specie, fonti degli sprite) sta in
@@ -538,6 +538,93 @@ guardato solo il dialogo parlando da ovest/est.
   più una squadra creata da `PokeRide_ProcessInput`; **la barra Start ricorda
   l'ultima icona**: guarda la schermata prima di premere (ho aperto Quest Book e
   Pokédex per sbaglio). Il primo R+START dopo "Continue" a volte non apre il menu.
+
+### 5.7 Fase 7, com'è stata fatta (09/12)
+
+Trappole nuove in `.claude/rules/pokeride.md`.
+
+- **`/code-review` medio** sull'intero diff `master...plan/pokeride` (senza la
+  tabella `pokeride_info.h` e la grafica): 10 reperti, ognuno verificato nel
+  codice prima di toccarlo.
+- **Corretti, con controprova** (ROM di controllo senza le correzioni, stesso
+  copione):
+  1. **Kris in sella diventava Gold a piedi** dopo una lotta (o un menu): mancava
+     `KRIS_RIDING_HNS` fra i `FEMALE` di `GetPlayerAvatarGenderByGraphicsId`.
+     Corretta: dopo la fuga, genere 1, grafica 549, in sella. Controllo: genere
+     0, grafica 527 (Gold a piedi).
+  2. **Salita su una casella occupata**: il salto al contrario non guardava
+     l'arrivo. Ora `ShouldJumpLedgeUphill` (solo giocatore) vuole la casella
+     libera. Corretta, Venusaur e 2 medaglie al Percorso 29 (15,15), NPC
+     spostato in RAM su (15,13): resta fermo; NPC tolto, salta. Controllo: atterra
+     sulle coordinate dell'NPC (22,20 = 22,20). Tolto anche dal percorso degli NPC
+     (`GetLedgeJumpDirection`).
+  3. **Scena di Smeraldopoli**: SAMSON e l'assistente si giravano a **est**, di
+     spalle al giocatore che arriva da ovest. Ora il trigger li gira a ovest e
+     parlando basta `faceplayer`. Ingrandimento ×3: con la correzione SAMSON ha
+     il viso a sinistra, nel controllo a destra.
+- **Corretti dal codice, provati solo con la correzione**:
+  4. **Montare senza seguace**: `GetFollowerObject()` NULL letto senza controllo
+     (indirizzo 0, esito casuale). Con nessun seguace in campo (lista oggetti senza
+     `0xFE`) si monta e si cammina. Controprova non sensata: l'esito dipende da
+     cosa c'è all'indirizzo 0.
+  5. **Acqua**: si entra solo da elevazione 3 e si esce solo nuotando davvero
+     (prima un ponte o un camminamento alto poteva diventare una riva). Nessuna
+     mappa trovata con il caso; provato che entrare e uscire ad Aranciopoli
+     funziona ancora (in acqua a (31,24), di nuovo a terra a (33,24), si cammina).
+  6. **Riflesso**: id del cavaliere invece di `data[0]` dello sprite (che vale 0,
+     quindi funzionava solo col giocatore nell'oggetto 0), e `subpriority` copiato
+     solo per cavaliere e cavalcatura (prima per ogni riflesso del gioco).
+  Più: tolto `src/pokeride.c.orig` (avanzo del cherry-pick finito nel branch in
+  fase 4), commento del debug aggiornato.
+- **Non fatto**: il `CHANGELOG.md` (segnalato dalla review) è della fase 8.
+- **Provato e tolto**: un azzeramento di `monSpriteId` in `ResumeMap` contro uno
+  sprite "vecchio" dopo un warp in sella. Misurato sulla ROM senza: a terra e a
+  nuoto `monSpriteId` è già `0xFF` dopo la dissolvenza. Non dimostrato, quindi
+  non messo. Il "giocatore fuori centro" che mi aveva fatto sospettare era una
+  lettura sbagliata della schermata (misurato: centrato).
+
+**Punti aperti delle fasi 4 e 6** (salvataggio nuovo + casella di posta in GDB,
+stessa ricetta del §5.4; nessun `.srm` dell'utente servito):
+
+- **Forza in sella** (Percorso 10, masso a (16,77), Machamp + MN04 in borsa):
+  lo script `_hns` di Forza non disegna la posa, quindi in sella si resta in
+  sella; il masso si spinge due volte (y 84 → 83 → 82), il cavaliere segue,
+  nessuno stato strano.
+- **Cascata in sella**: non raggiungibile. `IsPlayerSurfingNorth` vuole il flag
+  SURFING, che il nuoto in sella non accende: risponde "non si può". **A verso
+  l'acqua nuotando in sella** non propone Surf (provato, tre A).
+- **Rock Climb**: non raggiungibile. La piastrella (`MB_ROCK_CLIMB`, metatile
+  357 di `indigo_plateau_hns`) non compare in nessuna mappa.
+- **Scena della Capsule**: dal trigger (punto esclamativo, volti verso ovest,
+  Capsule in Strumenti chiave, se ne vanno); **tasca piena** (60 slot riempiti in
+  RAM): "KEY ITEMS pocket is full", restano, flag spento, parlando la scena
+  riparte; **da sud parlando con l'assistente** (che si gira verso il
+  giocatore) dopo aver liberato uno slot: Capsule nell'ultimo slot (0x388), se ne
+  vanno a est.
+- **Blastoise visto di fronte copre il cavaliere** (a nuoto): è il caso
+  "cavaliere nascosto" deciso nella fase 6, non un difetto nuovo.
+- Non provati: Dig e Fossa in sella (passano da `SetPlayerAvatarFieldMove` e da
+  un warp, entrambi già provati da soli).
+
+**Spazio**: ROM 32 006 964 B (95,39%, +240 B sulla fase 6), SaveBlock3 0x70.
+
+**Come scegliere la cavalcatura** (domanda dell'utente, 09/12, ora nella FAQ
+dei giocatori, sezione "Riding Pokémon"): niente menu. La Capsule monta il
+primo Pokémon cavalcabile della squadra in ordine (nella stessa sessione riparte
+dall'ultimo usato, `recentRideIndex`; dopo un caricamento dall'inizio); L/R
+cambiano.
+
+**Handoff per la fase 8 (Haiku 5.5)**
+
+- La FAQ dei giocatori ha già la sezione **Riding Pokémon** (scelta della
+  cavalcatura, Capsule, medaglie, quando si scende): rileggerla, non riscriverla.
+- Mancano: `CHANGELOG.md` (anche le correzioni della fase 7 non servono lì: la
+  feature è nuova per i giocatori), indice del CLAUDE.md §7 (`pokeride`),
+  `docs/INDEX.md`, credits (pokabbie, Aio Silver, Lucky Capybara), port report se
+  serve.
+- Poi la PR di chiusura `plan/pokeride` → `master` con `/pr-review` sull'intero
+  diff e la ROM del branch provata (§10). Il `/code-review` del codice è questo
+  (§5.7); la revisione della PR guarda anche i documenti.
 
 ## 6. Scartato, e perché
 

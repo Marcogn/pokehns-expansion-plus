@@ -4017,7 +4017,8 @@ static void DebugAction_Give_MaxCoins(u8 taskId)
         AddBagItem(ITEM_COIN_CASE, 1);
 }
 
-// Until the plan decides who hands it out in game (docs/plans/pokeride.md)
+// Shortcut past the Viridian scene, where Samson Oak hands it out in game
+// (docs/plans/pokeride.md)
 static void DebugAction_Give_RideCapsule(u8 taskId)
 {
     if (!CheckBagHasItem(ITEM_RIDE_CAPSULE, 1))

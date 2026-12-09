@@ -26,6 +26,9 @@ ViridianCity_EventScript_PokeRideTrigger::
 	playse SE_PIN
 	applymovement LOCALID_VIRIDIAN_SAMSON, Common_Movement_ExclamationMark
 	waitmovement 0
+	@ The approach stops the player at x=15, just west of them (x=16).
+	turnobject LOCALID_VIRIDIAN_SAMSON, DIR_WEST
+	turnobject LOCALID_VIRIDIAN_AIDE, DIR_WEST
 	goto ViridianCity_EventScript_PokeRideScene
 
 ViridianCity_EventScript_PokeRideSamson::
@@ -38,11 +41,9 @@ ViridianCity_EventScript_PokeRideAide::
 	faceplayer
 	goto ViridianCity_EventScript_PokeRideScene
 
+@ Facing is set by the caller: the trigger turns both west, talking to one
+@ of them runs faceplayer on it.
 ViridianCity_EventScript_PokeRideScene::
-	turnobject LOCALID_VIRIDIAN_SAMSON, DIR_EAST
-	turnobject LOCALID_VIRIDIAN_AIDE, DIR_EAST
-	@ Both stand east of the player when it came by the trigger; when it
-	@ walked up from the south or the north they are already facing it.
 	msgbox ViridianCity_Text_PokeRideMeet, MSGBOX_DEFAULT
 	@ In the Bag only through the debug menu: skip the hand-over, keep the rest.
 	checkitem ITEM_RIDE_CAPSULE

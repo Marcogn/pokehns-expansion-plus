@@ -85,7 +85,12 @@ void SetUpReflection(struct ObjectEvent *objectEvent, struct Sprite *sprite, boo
     reflectionSprite->affineAnimBeginning = TRUE;
     reflectionSprite->subspriteMode = SUBSPRITES_IGNORE_PRIORITY;
     reflectionSprite->subspriteTableNum = 0;
-    reflectionSprite->sReflectionObjEventId = sprite->sReflectionObjEventId;
+    // The mount's sprite is not an object event sprite: its data[0] is not an
+    // object event id, so the rider's own id is used.
+    if (isPokeRide)
+        reflectionSprite->sReflectionObjEventId = objectEvent - gObjectEvents;
+    else
+        reflectionSprite->sReflectionObjEventId = sprite->sReflectionObjEventId;
     reflectionSprite->sReflectionObjEventLocalId = objectEvent->localId;
     reflectionSprite->sIsPokeRide = isPokeRide;
     reflectionSprite->sIsStillReflection = stillReflection;
@@ -253,7 +258,10 @@ static void UpdateObjectReflectionSprite(struct Sprite *reflectionSprite)
     reflectionSprite->oam.size = mainSprite->oam.size;
     reflectionSprite->oam.matrixNum = mainSprite->oam.matrixNum | ST_OAM_VFLIP;
     reflectionSprite->oam.tileNum = mainSprite->oam.tileNum;
-    reflectionSprite->subpriority = mainSprite->subpriority;
+    // Rider and mount reflections overlap: both follow their sprite's drawing
+    // order. Other reflections keep the subpriority they were created with.
+    if (reflectionSprite->sIsPokeRide || (objectEvent->isPlayer && PokeRide_IsRideActive()))
+        reflectionSprite->subpriority = mainSprite->subpriority;
     reflectionSprite->subspriteTables = mainSprite->subspriteTables;
     reflectionSprite->invisible = mainSprite->invisible;
     reflectionSprite->x = mainSprite->x;

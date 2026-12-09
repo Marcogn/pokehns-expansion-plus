@@ -4784,11 +4784,12 @@ static void Task_PokeRideMountEffect_Init(struct Task *task)
 
 static void Task_PokeRideMountEffect_WaitHideFollower(struct Task *task)
 {
-      struct ObjectEvent *follower = GetFollowerObject();
-      if (ObjectEventClearHeldMovementIfFinished(follower))
-      {
-          task->tState++;
-      }
+    // No follower out (followers off, hidden, or none in the party): there is
+    // nothing to wait for, and a NULL here would read the held-movement bits
+    // from address 0 and could wait forever with the controls locked.
+    struct ObjectEvent *follower = GetFollowerObject();
+    if (follower == NULL || follower->invisible || ObjectEventClearHeldMovementIfFinished(follower))
+        task->tState++;
 }
 
 static void Task_PokeRideMountEffect_End(struct Task *task) {
