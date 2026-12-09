@@ -372,6 +372,15 @@ struct ExtraOptions
     u8 unused:6;         // zeroed by SAVE_VERSION 15, free without a new step
 };
 
+// PokeRide state kept in SaveBlock3 (SAVE_VERSION 18). All zero is on foot.
+struct PokeRide
+{
+    u16 monGfxId;           // Current mon graphicsId
+    u16 desiredMonGfxId;    // Desired mon graphicsId
+    u8 flyingHeight:6;
+    bool8 flyingState:1;
+};
+
 // Quest book (src/quest_log.c). Every bit reads 0 as its default: not a
 // favourite, not seen yet, locked, not done.
 struct QuestLogSaveData
@@ -440,6 +449,10 @@ struct SaveBlock3
     // caught, one bit per letter (src/side_quests.c). The Pokédex counts
     // Unown as one species, so this is the only record of the letters.
     u32 unownLettersCaught;
+    // Appended after unownLettersCaught (SAVE_VERSION 18, which zeroes it):
+    // the mount the player sits on, so a save made while riding loads riding.
+    // All zero is on foot.
+    struct PokeRide pokeRide;
 }; /* max size 1624 bytes */
 
 extern struct SaveBlock3 *gSaveBlock3Ptr;

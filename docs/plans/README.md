@@ -19,7 +19,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | [`side-quests.md`](side-quests.md) | punti aperti di §5.11 (prove di K: borsa piena, Cara, Cody senza Pokégear) | 30/11 |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 | [`test-suite.md`](test-suite.md) | tutto: far girare i test che servono a Hasep (`make check` oggi fallisce) | 23/11 |
-| [`pokeride.md`](pokeride.md) | tutto: port del Ride System (cavalcare la squadra, sblocchi con le medaglie di Kanto), 7 fasi; la 6 aspetta la decisione su chi dà la Ride Capsule | 09/12 |
+| [`pokeride.md`](pokeride.md) | fasi 2-7 del port del Ride System (fatta la 1: cavalcare, L/R, salvataggio; prossima: sblocchi con le medaglie di Kanto e volo); la 6 aspetta la decisione su chi dà la Ride Capsule | 09/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
 gioco: `/next-phase` non la propone da sola.

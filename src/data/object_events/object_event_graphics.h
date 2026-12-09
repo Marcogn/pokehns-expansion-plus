@@ -877,4 +877,7 @@ const u32 gObjectEventPic_KrisFishing_hns[] = INCBIN_U32("graphics/object_events
 const u32 gObjectEventPic_KrisWatering_hns[] = INCBIN_U32("graphics/object_events/pics/people/kris/watering_hns.4bpp");
 const u32 gObjectEventPic_KrisDecorating_hns[] = INCBIN_U32("graphics/object_events/pics/people/kris/decorating_hns.4bpp");
 const u32 gObjectEventPic_KrisUnderwater_hns[] = INCBIN_U32("graphics/object_events/pics/people/kris/underwater_hns.4bpp");
+// PokeRide riders: upper body only, frames 0-2 (down, up, side)
+const u32 gObjectEventPic_GoldRiding_hns[] = INCBIN_U32("graphics/object_events/pics/people/gold/riding_hns.4bpp");
+const u32 gObjectEventPic_KrisRiding_hns[] = INCBIN_U32("graphics/object_events/pics/people/kris/riding_hns.4bpp");
 #endif // IS_HNS

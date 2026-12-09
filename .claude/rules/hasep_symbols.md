@@ -49,7 +49,8 @@ coincide con la release in tutta la EWRAM, Hasep no (party +0x58, borsa +0xC...)
 - **Cosa usa il fork, da PLUS.11**: `gEnemyParty` / `gBattlerPartyIndexes` /
   `gBattleStruct` (squadra avversaria, SHINY ODDS con `SHINY_ODDS` = ciò che il
   gioco disegna, non le probabilità dell'opzione sfida), `gPlayerAvatar` (bici e
-  surf: in HnS sta 0x30 *prima* di `gObjectEvents`), gli id dei Repellenti e
+  surf: in HnS sta 0x30 *prima* di `gObjectEvents`; dal PokeRide `flags` è `u16`, byte basso
+  a +0 come prima, `transitionFlags` spostato in coda: +5/+7 e dimensione invariati), gli id dei Repellenti e
   `REPEL_LURE_MASK`. Un'app che non trova un nome si comporta come prima.
 - **FREE FLIGHT del fork (PokeDaisy 1.6.0), da PLUS.12**: le funzioni di sprite, griglia della mappa e suoni
   (`CreateSprite`, `MapGridGetMetatileBehaviorAt`, `PlaySE`, ...), `CB2_Overworld`, `gPaletteFade`, l'uccello di FLY

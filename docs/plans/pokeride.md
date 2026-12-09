@@ -1,7 +1,7 @@
 # Piano: PokeRide (cavalcare i Pokémon della squadra)
 
-**Stato (09/12): piano scritto, nessuna fase fatta.** Branch: `plan/pokeride`
-(lo crea la prima `/next-phase` se manca, CLAUDE.md §10). Una fase per
+**Stato (09/12): fase 1 fatta (§5.1), prossima la 2 (Opus 5.5).** Branch:
+`plan/pokeride` (CLAUDE.md §10). Una fase per
 sessione (§5). I fatti del §3 sono verificati, non vanno rifatti; la
 ricerca (sorgente, cherry-pick di prova, specie, fonti degli sprite) sta in
 [`docs/analysis/pokeride-research.md`](../analysis/pokeride-research.md).
@@ -150,6 +150,78 @@ prima" si crea in emulatore con la ROM di `master`.
 | 5 | **Documentazione**: `CHANGELOG.md`, regola nuova `.claude/rules/pokeride.md` (con `paths:`) e riga nell'indice del CLAUDE.md §7, `docs/INDEX.md`, credits a pokabbie, Aio Silver e Lucky Capybara, FAQ dei giocatori in `docs/plus/` | **Haiku 5.5** | testi riletti contro il codice |
 | 6 | **Chi dà la Ride Capsule** (bloccata: decisione dell'utente, §2): script e testi dove l'utente sceglie | **Sonnet 5.5** | la Capsule si ottiene giocando, con un salvataggio all'arrivo a Kanto |
 | 7 | **Revisione finale**: `/code-review` medio sull'intero diff, punti aperti delle fasi 1-4 provati in emulatore, poi `/pr-review` della PR `plan/pokeride` → `master` | **Opus 5.5** | build verde, ogni punto aperto provato o corretto (o motivato), ROM consegnata zippata |
+
+### 5.1 Fase 1, com'è stata fatta (09/12)
+
+Trappole e invarianti in `.claude/rules/pokeride.md` (nuova); salvataggio in
+`save.md` e `docs/claude/save-history.md`.
+
+- **Cherry-pick** di `dbca61f70` con i conflitti risolti. Tenuti di Hasep:
+  README, `debug.inc` (niente Cheat Start), `flags.h` (niente flag nuovi),
+  `main.c`. In `GetObjectObjectCollidesWith` l'esenzione del Ride sta **dopo**
+  `DespawnOWEDueToNPCCollision` e **prima** di `TryTriggerOverworldWildEncounter`
+  (oggi vale solo in volo, che non si sblocca ancora: a terra gli OWE come prima).
+- **`flags` a `u16`, `RIDING` al bit 8**, Dive intatta (§3.1). Tre cose non
+  previste dal piano: (1) `TestPlayerAvatarFlags` restituiva la maschera e
+  0x100 in un `bool8` è 0: il Pokémon non compariva mai (trovato in emulatore,
+  `flags` 0x120 con `isActive` 0); ora restituisce `!= 0`. (2) La tabella delle
+  transizioni è per bit: la voce del Ride sta in `[8]`. (3) `struct
+  PlayerAvatar`: `transitionFlags` spostato in coda perché il fork di
+  PokeDaisy legge +5 e +7 (`STATIC_ASSERT` in `hasep_symbols.c`).
+- **Sprite del giocatore provvisori**: `gold/riding_hns.png` e
+  `kris/riding_hns.png` sono i `riding.png` di Brendan e May, con la palette di
+  Gold/Kris (colori sbagliati, magenta: atteso). ID 548-549. Brendan, May, Red e
+  Leaf in sella non portati.
+- **Ride Capsule** in coda dopo `ITEM_TCLONER`, nome `RIDE CAPSULE`, descrizione
+  vera, icona dell'Ability Capsule come upstream. Voce debug `Give X… → Ride
+  Capsule`.
+- **Salvataggio**: `pokeRide` a SB3 +104, `STATIC_ASSERT`, passo `< 18`. La
+  struct è 8 byte con l'arrotondamento: SB3 112/116, **restano 4 byte** (il piano
+  ne stimava 6).
+- **Uova ed esausti** non si cavalcano. **Sprite che non si crea**: si scende al
+  prossimo input. **Tutti gli `AGB_ASSERT` tolti** (in `make hns` sono vivi).
+- **L/R in sella cambiano cavalcatura e non lanciano**: in Hasep R lancia la
+  Ball e L apre il pannello; scelta dell'utente (09/12).
+- Sblocchi (`PokeRide_CanRide*`) a `FALSE` con un `TODO` per la fase 2.
+
+**Spazio**: ROM 32 007 892 B (95,39%, +36 224 B sulla misura del §4),
+SaveBlock3 0x70.
+
+**Verifiche** (mGBA headless, RAM letta dallo stub GDB):
+
+- `.sav` di `master` `a463cdc1` (nuova partita, Percorso 29, versione 17) con
+  i byte di SB3 104-111 sporcati a `A5`: carica a piedi; risalvato è versione
+  18 con quei byte a zero.
+- Capsule dalla borsa e da Select: sale su Arcanine, si muove nelle quattro
+  direzioni (veloce), R → Rapidash (0x504E), L → Arcanine, niente pannello né
+  Ball. Salvato in sella su Rapidash, ricaricato: in sella. Sceso con la Capsule.
+- Squadra a 0 PS: non sale. Solo Rapidash con PS: sale su Rapidash saltando
+  Arcanine. Uovo di Arcanine (12 PS) con il resto esausto: non sale. **Senza il
+  controllo** (ROM usa-e-getta): sale su Arcanine esausto e con R sull'uovo
+  (indice 3, grafica 0x403B).
+- Dive: nessuna mappa di HnS ha connessioni `dive`, e il warp di debug sulle
+  mappe sottomarine di Hoenn manda in crash anche `master` (`01D001D0`,
+  `emulator.md`). ROM usa-e-getta che chiama
+  `SetPlayerAvatarTransitionFlags(UNDERWATER)`: `flags` 0x30, grafica 531
+  (`GOLD_UNDERWATER_HNS`), sprite del sub a schermo. Con il bit di upstream
+  (`UNDERWATER` = 0) la transizione sarebbe vuota.
+- Sprite forzato a fallire (ROM usa-e-getta): niente blocco, si scende subito
+  (`flags` 0x21), si cammina, il seguace torna.
+
+**Handoff per la fase 2 (Opus 5.5)**
+
+- Gli sblocchi sono in `PokeRide_CanRideInvJumpLedge/Swim/Fly` (`TODO(pokeride
+  phase 2)`): contare `FLAG_BADGE09_GET`…`16`.
+- `PokeRide_IsRideCollisionExempt` esenta ancora **tutti** gli oggetti in volo:
+  restringerlo agli OWE. Il gancio è già nel posto giusto (dopo il despawn,
+  prima del tiro dell'incontro).
+- Per la prova: `.sav` di partenza = nuova partita sul Percorso 29 (`ride.sav`
+  della sessione non c'è più); Pokémon con `Give X → Pokémon (Basic)`,
+  medaglie con `Flags & Vars`. Volanti: Pidgeot (18) ha `CAN_FLY`.
+- In sella il busto è a volte coperto dal Pokémon di lato (ordine degli
+  sprite): roba della fase 3. Il seguace sparisce montando e torna scendendo.
+- Da provare nella fase 4: warp in sella (probabilmente fa scendere), cambio
+  squadra dal PC mentre la cavalcatura non è più in squadra.
 
 ## 6. Scartato, e perché
 

@@ -228,6 +228,24 @@ poi azzera 10 var `VAR_SQ_*` e i flag 0x498-0x4A7.
   `BoxPokemon` 80 byte, `SaveBlock2` 0xF34, `SaveBlock1` 0x3D90,
   `PokemonStorage` 0x8560.
 
+#### `SAVE_VERSION 18`: stato del PokeRide (09/12)
+
+Piano `pokeride`, fase 1. `struct PokeRide` (`monGfxId`, `desiredMonGfxId`,
+altezza e stato del volo: 6 byte, **8 con l'arrotondamento di
+`-mabi=apcs-gnu`**) in coda a SaveBlock3, **offset 104**: SaveBlock3 a 112
+byte (`nm`: 0x70), ne restano **4**, non i 6 stimati dal piano. Il passo
+`< 18` la azzera: zero = a piedi.
+
+- `.sav` nuovo fatto con la ROM di `master` (`a463cdc1`, versione 17, Percorso
+  29), byte 104-111 del `saveBlock3Chunk` sporcati a `A5` (fuori dal
+  checksum: nessun ricalcolo). Caricato con la ROM della fase 1: a piedi;
+  risalvato: versione 18, byte 104-111 a zero.
+- Spazzatura lì sarebbe stata innocua comunque: senza
+  `PLAYER_AVATAR_FLAG_RIDING` `UpdatePlayerRideState` azzera lo stato al primo
+  frame. Il passo serve perché la regola è quella, non perché si veda.
+- Salvato in sella su Rapidash: nel `.sav` `4e 50 4e 50` (0x504E =
+  `OBJ_EVENT_MON` + 78); ricaricato con CONTINUE: ancora in sella.
+
 #### C'è già un sistema di migrazione dei salvataggi: usalo
 
 Scoperto portando il Candy Jar, dopo aver scritto a mano un marker magico che
