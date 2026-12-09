@@ -545,7 +545,7 @@ le borse vuote), 8 Zafferanopoli (donna in coda).
 | 10 | Isola Cannella | (40,23) | `SWIMMER_F_LAND_HNS` | Arcanine 58, Rapidash 57, Magmar 58 |
 | 11 | Percorso 2 | (18,17) | `HIKER_HNS` | Tauros 58, Kangaskhan 58, Snorlax 59 |
 | 12 | Percorso 5 | (25,30) | `BEAUTY_HNS` | Clefable 58, Wigglytuff 58, Granbull 59 |
-| 13 | Percorso 15 | (40,6) | `SUPER_NERD_HNS` | Houndoom 59, Weavile 58, Umbreon 59 |
+| 13 | Percorso 15 | (25,17) | `SUPER_NERD_HNS` | Houndoom 59, Weavile 58, Umbreon 59 |
 | 14 | Percorso 22 | (28,10) | `COOLTRAINER_F_HNS` | Dewgong 59, Cloyster 58, Jynx 59 |
 | 15 | Percorso 25 | (74,16) | `ROCKER_HNS` | Tyranitar 60, Dragonite 60, Aerodactyl 59 |
 
@@ -624,10 +624,14 @@ battute + premi 5 e 10", riempi/ripristina la tasca della Maxipepita. Il `.sav`
   deve partire solo con `!ScriptContext_IsEnabled() &&
   !ArePlayerFieldControlsLocked()`. Dopo l'assert la sessione è sporca:
   ripartire dal `.sav`.
-- **Percorso 15**: la casella sotto la recluta è nella visuale di EXPERT
-  COLETTE, che sfida il giocatore appena finisce la scena. È il comportamento
-  normale di un percorso, non un conflitto; per provare conviene sapere che
-  succede.
+- **Percorso 15**: alla prima posizione, (40,6), la casella sotto la recluta era
+  nella visuale di EXPERT COLETTE, che sfidava il giocatore appena finita la
+  scena. Spostata a **(25,17)**, l'angolo sud-ovest, su richiesta dell'utente:
+  fuori dalla vista (4 caselle) di tutti e sei gli allenatori del percorso,
+  contando tutto il loro raggio di movimento, anche sulle quattro caselle attorno
+  (dove compaiono Bellocchio e l'Abra). Provato in emulatore: lotta, scena e
+  nessuna sfida dopo. Per le mappe con allenatori che vagano conviene fare lo
+  stesso controllo prima di scegliere la casella.
 - I breakpoint con `commands` in un GDB alimentato da fifo si incastrano (il
   numero del breakpoint cambia dopo un `delete`): meglio breakpoint semplici e
   uno script che, a ogni nuova riga "Breakpoint N,", fa uno screenshot e
