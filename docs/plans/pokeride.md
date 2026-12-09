@@ -590,9 +590,12 @@ stessa ricetta del §5.4; nessun `.srm` dell'utente servito):
   lo script `_hns` di Forza non disegna la posa, quindi in sella si resta in
   sella; il masso si spinge due volte (y 84 → 83 → 82), il cavaliere segue,
   nessuno stato strano.
-- **Cascata in sella**: non raggiungibile. `IsPlayerSurfingNorth` vuole il flag
-  SURFING, che il nuoto in sella non accende: risponde "non si può". **A verso
-  l'acqua nuotando in sella** non propone Surf (provato, tre A).
+- **Cascata in sella** (Percorso 47, vasca a (52,34), Blastoise rivolto a
+  nord): non sale. `IsPlayerSurfingNorth` vuole il flag SURFING, che il nuoto in
+  sella non accende: A dà solo "A wall of water is crashing down…". Controllo
+  sullo stesso punto, sceso e con Surf vero: "BLASTOISE used WATERFALL." e sale
+  (y 41 → 37). È il §1 ("non le cascate, non Dive"); se cambiare lo decide
+  l'utente. **A verso l'acqua nuotando in sella** non propone Surf (tre A).
 - **Rock Climb**: non raggiungibile. La piastrella (`MB_ROCK_CLIMB`, metatile
   357 di `indigo_plateau_hns`) non compare in nessuna mappa.
 - **Scena della Capsule**: dal trigger (punto esclamativo, volti verso ovest,
@@ -603,8 +606,12 @@ stessa ricetta del §5.4; nessun `.srm` dell'utente servito):
   vanno a est.
 - **Blastoise visto di fronte copre il cavaliere** (a nuoto): è il caso
   "cavaliere nascosto" deciso nella fase 6, non un difetto nuovo.
-- Non provati: Dig e Fossa in sella (passano da `SetPlayerAvatarFieldMove` e da
-  un warp, entrambi già provati da soli).
+- **Fune di fuga in sella** (Grotta di Mezzo 1F, entrata a piedi dal Percorso
+  32, Arcanine montato, Borsa → USE): esce all'ingresso sul Percorso 32 a piedi
+  (flags 0x21, gfx 527), il seguace torna al primo passo.
+- **Fossa in sella** (stesso punto, Dugtrio con Dig dal menu squadra): "Want to
+  escape…? YES", stesso risultato: a piedi, un solo sprite, seguace di nuovo
+  dietro dopo un passo.
 
 **Spazio**: ROM 32 006 964 B (95,39%, +240 B sulla fase 6), SaveBlock3 0x70.
 
