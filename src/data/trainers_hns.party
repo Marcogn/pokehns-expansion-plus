@@ -16518,12 +16518,16 @@ Music: Rocket
 Double Battle: No
 AI: Check Bad Move
 
-Houndoom
+Machamp
+Level: 58
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+
+Hitmonlee
 Level: 57
 IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 
-Weezing
-Level: 58
+Primeape
+Level: 57
 IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 
 === TRAINER_ROCKET_INFILTRATOR_10_HNS ===
@@ -16535,15 +16539,15 @@ Music: Rocket
 Double Battle: No
 AI: Check Bad Move
 
-Arbok
+Arcanine
+Level: 58
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+
+Rapidash
 Level: 57
 IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 
-Golbat
-Level: 57
-IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
-
-Hypno
+Magmar
 Level: 58
 IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 
@@ -16556,12 +16560,16 @@ Music: Rocket
 Double Battle: No
 AI: Check Bad Move
 
-Nidoking
+Tauros
 Level: 58
 IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 
-Muk
+Kangaskhan
 Level: 58
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+
+Snorlax
+Level: 59
 IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 
 === TRAINER_ROCKET_INFILTRATOR_12_HNS ===
@@ -16573,53 +16581,19 @@ Music: Rocket
 Double Battle: No
 AI: Check Bad Move
 
-Nidoqueen
+Clefable
 Level: 58
 IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 
-Crobat
+Wigglytuff
 Level: 58
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+
+Granbull
+Level: 59
 IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 
 === TRAINER_ROCKET_INFILTRATOR_13_HNS ===
-Name: GRUNT
-Class: Team Rocket Hns
-Pic: Rocket Grunt M Hns
-Gender: Male
-Music: Rocket
-Double Battle: No
-AI: Check Bad Move
-
-Weezing
-Level: 58
-IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
-
-Raticate
-Level: 58
-IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
-
-Tyranitar
-Level: 59
-IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
-
-=== TRAINER_ROCKET_INFILTRATOR_14_HNS ===
-Name: GRUNT
-Class: Team Rocket Hns
-Pic: Rocket Grunt F Hns
-Gender: Female
-Music: Rocket
-Double Battle: No
-AI: Check Bad Move
-
-Vileplume
-Level: 59
-IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
-
-Persian
-Level: 59
-IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
-
-=== TRAINER_ROCKET_INFILTRATOR_15_HNS ===
 Name: GRUNT
 Class: Team Rocket Hns
 Pic: Rocket Grunt M Hns
@@ -16632,10 +16606,52 @@ Houndoom
 Level: 59
 IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 
-Crobat
+Weavile
+Level: 58
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+
+Umbreon
 Level: 59
 IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 
-Nidoking
+=== TRAINER_ROCKET_INFILTRATOR_14_HNS ===
+Name: GRUNT
+Class: Team Rocket Hns
+Pic: Rocket Grunt F Hns
+Gender: Female
+Music: Rocket
+Double Battle: No
+AI: Check Bad Move
+
+Dewgong
+Level: 59
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+
+Cloyster
+Level: 58
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+
+Jynx
+Level: 59
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+
+=== TRAINER_ROCKET_INFILTRATOR_15_HNS ===
+Name: GRUNT
+Class: Team Rocket Hns
+Pic: Rocket Grunt M Hns
+Gender: Male
+Music: Rocket
+Double Battle: No
+AI: Check Bad Move
+
+Tyranitar
 Level: 60
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+
+Dragonite
+Level: 60
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+
+Aerodactyl
+Level: 59
 IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe

@@ -5,6 +5,7 @@ Route22_hns_MapScripts::
 
 Route22_OnTransition: 
 	callnative SetTimeBasedEncounters
+	rocket_infiltrator_transition TRAINER_ROCKET_INFILTRATOR_14_HNS
 	end
 
 Route22_EventScript_Sign::
@@ -342,3 +343,17 @@ Route22_Text_Silver5:
 Route22_Text_Silver6:
 	.string "{RIVAL}: ... What are you staring at?$"
 
+@ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
+Route22_EventScript_RocketInfiltrator14::
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_14_HNS, LOCALID_ROUTE22_ROCKET_INFILTRATOR, LOCALID_ROUTE22_LOOKER, LOCALID_ROUTE22_ABRA, Route22_Text_RocketInfiltrator14Seen, Route22_Text_RocketInfiltrator14Beaten
+
+@ TODO(dialoghi): placeholder texts, to be written by the user (plan D10).
+@ Disguise: a trainer heading for the LEAGUE.
+Route22_Text_RocketInfiltrator14Seen:
+	.string "Hmm? I'm just a normal person,\n"
+	.string "nothing to see here...\p"
+	.string "...You've seen through me?!\n"
+	.string "Fine, let's battle!$"
+
+Route22_Text_RocketInfiltrator14Beaten:
+	.string "I lost... Looker will find me.$"

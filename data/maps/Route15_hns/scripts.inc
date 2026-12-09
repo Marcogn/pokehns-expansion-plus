@@ -5,6 +5,7 @@ Route15_hns_MapScripts::
 
 Route15_OnTransition:
 	callnative SetTimeBasedEncounters
+	rocket_infiltrator_transition TRAINER_ROCKET_INFILTRATOR_13_HNS
 	end
 
 Route15_EventScript_Colette::
@@ -187,3 +188,17 @@ Route15_Text_Sign:
 	.string "ROUTE 15\p"
 	.string "FUCHSIA CITY - LAVENDER TOWN$"
 
+@ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
+Route15_EventScript_RocketInfiltrator13::
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_13_HNS, LOCALID_ROUTE15_ROCKET_INFILTRATOR, LOCALID_ROUTE15_LOOKER, LOCALID_ROUTE15_ABRA, Route15_Text_RocketInfiltrator13Seen, Route15_Text_RocketInfiltrator13Beaten
+
+@ TODO(dialoghi): placeholder texts, to be written by the user (plan D10).
+@ Disguise: a nerd out for a walk.
+Route15_Text_RocketInfiltrator13Seen:
+	.string "Hmm? I'm just a normal person,\n"
+	.string "nothing to see here...\p"
+	.string "...You've seen through me?!\n"
+	.string "Fine, let's battle!$"
+
+Route15_Text_RocketInfiltrator13Beaten:
+	.string "I lost... Looker will find me.$"

@@ -6,14 +6,21 @@ LavenderTown_hns_MapScripts::
 LavenderTown_EventScript_CityEnter::
 	setflag FLAG_VISITED_LAVENDER_TOWN
 	setflag FLAG_TEMP_ROCKET_HELPERS
-	goto_if_set FLAG_ROCKET_INFILTRATORS_ACCEPTED, LavenderTown_EventScript_CityEnterEnd
+	goto_if_set FLAG_ROCKET_INFILTRATORS_ACCEPTED, LavenderTown_EventScript_CityEnterOwed
 	goto_if_unset FLAG_IS_CHAMPION, LavenderTown_EventScript_CityEnterEnd
 	setvar VAR_TEMP_0, 1
 LavenderTown_EventScript_CityEnterEnd::
 	end
 
+LavenderTown_EventScript_CityEnterOwed::
+	special RocketInfiltrator_IsPrizeOwed
+	goto_if_eq VAR_RESULT, FALSE, LavenderTown_EventScript_CityEnterEnd
+	setvar VAR_TEMP_0, 2
+	end
+
 LavenderTown_OnFrame:
 	map_script_2 VAR_TEMP_0, 1, LavenderTown_EventScript_LookerMission
+	map_script_2 VAR_TEMP_0, 2, LavenderTown_EventScript_LookerOwesPrize
 	.2byte 0
 
 @ Looker's mission (docs/plans/rocket-infiltrators.md): he appears next to the player on arrival.
@@ -33,6 +40,41 @@ LavenderTown_EventScript_LookerMission::
 LavenderTown_EventScript_LookerMissionEnd::
 	releaseall
 	end
+
+@ A prize Looker could not give (full bag, or no room for him next to the player): he pays
+@ it here. Without this the prize of the fifteenth grunt would be lost, no grunt being left.
+@ It starts only when an owed prize fits in the bag (RocketInfiltrator_IsPrizeOwed), so a
+@ full bag does not bring him back at every entrance.
+LavenderTown_EventScript_LookerOwesPrize::
+	lockall
+	setvar VAR_TEMP_0, 0
+	setvar VAR_TEMP_1, 0
+	setvar VAR_TEMP_2, LOCALID_LAVENDER_TOWN_LOOKER
+	setvar VAR_TEMP_3, LOCALID_LAVENDER_TOWN_ABRA
+	call RocketInfiltrator_EventScript_LookerArrives
+	goto_if_eq VAR_TEMP_4, 0, LavenderTown_EventScript_LookerMissionEnd
+	msgbox LavenderTown_Text_LookerOwesPrize, MSGBOX_DEFAULT
+	call RocketInfiltrator_EventScript_PayPrizes
+	call_if_eq VAR_TEMP_6, TRUE, LavenderTown_EventScript_LookerBagStillFull
+	msgbox RocketInfiltrator_Text_LookerTeleports, MSGBOX_DEFAULT
+	call RocketInfiltrator_EventScript_LookerLeaves
+	releaseall
+	end
+
+@ Another tier is still owed but does not fit: this scene only starts when one fits.
+LavenderTown_EventScript_LookerBagStillFull::
+	msgbox LavenderTown_Text_LookerBagStillFull, MSGBOX_DEFAULT
+	return
+
+@ TODO(dialoghi): placeholder text, to be written by the user (plan D10).
+LavenderTown_Text_LookerBagStillFull:
+	.string "LOOKER: Your BAG is full, there is\n"
+	.string "more for you. Come back for it.$"
+
+@ TODO(dialoghi): placeholder text, to be written by the user (plan D10).
+LavenderTown_Text_LookerOwesPrize:
+	.string "LOOKER: There you are! I still\n"
+	.string "owe you something.$"
 
 @ TODO(dialoghi): placeholder text, to be written by the user (plan D10).
 LavenderTown_Text_LookerMission:

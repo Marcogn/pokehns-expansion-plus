@@ -4,10 +4,12 @@
 #include "event_object_movement.h"
 #include "field_player_avatar.h"
 #include "fieldmap.h"
+#include "item.h"
 #include "metatile_behavior.h"
 #include "rocket_infiltrators.h"
 #include "script.h"
 #include "constants/flags.h"
+#include "constants/items.h"
 #include "constants/opponents.h"
 
 // Looker and his Abra appear next to the player after a grunt is beaten, and
@@ -131,4 +133,35 @@ void RocketInfiltrator_CountBeaten(void)
             n++;
 #endif
     gSpecialVar_Result = n;
+}
+
+// VAR_RESULT = TRUE if a prize tier (5/10/15) is reached, not paid yet (the bag was
+// full, or Looker had no room to appear) and fits in the bag now. Lavender Town checks
+// it on entry so the prize of the fifteenth, after which no grunt is left to try again,
+// is never lost; checking the room too keeps a still-full bag from bringing Looker back
+// at every entrance. Must match RocketInfiltrator_EventScript_PayPrizes.
+void RocketInfiltrator_IsPrizeOwed(void)
+{
+#if IS_HNS
+    static const struct { u8 beaten; u16 flag; u16 item; u8 count; } sTiers[] = {
+        {5, FLAG_ROCKET_INFILTRATORS_PRIZE_5, ITEM_NUGGET, 2},
+        {10, FLAG_ROCKET_INFILTRATORS_PRIZE_10, ITEM_NUGGET, 3},
+        {15, FLAG_ROCKET_INFILTRATORS_PRIZE_15, ITEM_BIG_NUGGET, 2},
+    };
+    u32 i, beaten;
+
+    RocketInfiltrator_CountBeaten();
+    beaten = gSpecialVar_Result;
+    gSpecialVar_Result = FALSE;
+    if (!FlagGet(FLAG_ROCKET_INFILTRATORS_ACCEPTED))
+        return;
+    for (i = 0; i < ARRAY_COUNT(sTiers); i++)
+    {
+        if (beaten >= sTiers[i].beaten && !FlagGet(sTiers[i].flag)
+         && CheckBagHasSpace(sTiers[i].item, sTiers[i].count))
+            gSpecialVar_Result = TRUE;
+    }
+#else
+    gSpecialVar_Result = FALSE;
+#endif
 }
