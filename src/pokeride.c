@@ -127,7 +127,14 @@ void PokeRide_Init()
     struct PokeRideObjectEvent *rideObject = &sPokeRideData.rideObject;
     ResetRideObject(rideObject);
     LoadPokeRideData(&rideObject->state);
+
+    // The avatar flags do not hold RIDING yet while a save is being loaded:
+    // keep a saved flight, UpdatePlayerRideState() would drop it.
+    u8 flyingHeight = rideObject->state.flyingHeight;
+    bool8 flyingState = rideObject->state.flyingState;
     UpdatePlayerRideState();
+    rideObject->state.flyingHeight = flyingHeight;
+    rideObject->state.flyingState = flyingState;
 }
 
 static bool8 IsValidSpeciesToRideNow(u16 species)
@@ -388,6 +395,16 @@ static void UpdatePlayerRideState()
     if (!sPokeRideData.rideObject.isActive)
     {
         sPokeRideData.rideObject.state.monGfxId = SPECIES_NONE;
+
+        // Off the mount for real (not just hidden for a moment): drop the
+        // flight. A warp that does not come from a tile (Fly, Teleport, Escape
+        // Rope, a script) dismounts without PokeRide_OnWarp(), and the next
+        // mount would start in the air.
+        if (!PokeRide_IsRideActive())
+        {
+            sPokeRideData.rideObject.state.flyingState = FALSE;
+            sPokeRideData.rideObject.state.flyingHeight = 0;
+        }
 
         if (wasActive)
         {

@@ -1,6 +1,6 @@
 # Piano: PokeRide (cavalcare i Pokémon della squadra)
 
-**Stato (09/12): fasi 1-3 fatte (§5.1-5.3), prossima la 4 (Sonnet 5.5).** Branch:
+**Stato (09/12): fasi 1-4 fatte (§5.1-5.4), prossima la 5 (Haiku 5.5).** Branch:
 `plan/pokeride` (CLAUDE.md §10). Una fase per
 sessione (§5). I fatti del §3 sono verificati, non vanno rifatti; la
 ricerca (sorgente, cherry-pick di prova, specie, fonti degli sprite) sta in
@@ -350,6 +350,109 @@ crop dello sprite centrato ×6):
 - Per fotografare: salvataggio di `master` sul Percorso 29 (nuova partita +
   `Cheat start` e `Warp to map warp` 0/11/0 dal debug, poi Salva), `mgba`
   senza `-g` (con lo stub il gioco è più lento e i tasti si perdono).
+
+### 5.4 Fase 4, com'è stata fatta (09/12)
+
+Trappola nuova in `.claude/rules/pokeride.md` (warp e volo).
+
+- **Corretto**: un warp **senza casella** (Volo, Teletrasporto, Corda Fuga,
+  script, `DoWarp()`) fa scendere ma non passava da `PokeRide_OnWarp()`, quindi
+  `flyingState`/`flyingHeight` restavano nel salvataggio: la cavalcatura
+  successiva partiva **già in aria**. Ora `UpdatePlayerRideState` azzera il volo
+  appena `RIDING` non è acceso (non quando il giocatore è solo invisibile).
+  Prima: dopo il warp `flyingHeight` 12 e `flyingState` 1, rimontando Pidgeot
+  in aria; dopo: 0/0 e a terra. Warp di casella in volo (porta del Percorso 29):
+  scende e il volo è azzerato.
+- **Non riprodotto**: il drift della telecamera dopo `DoWarp()` in sella
+  (fase 2). 4 tentativi (a terra, in volo, rimonta, mappe diverse): telecamera
+  centrata dopo 8 s, nessuna schermata blu. Resta nella regola come "se ricompare".
+- **Corretto, secondo giro** (seconda tornata di prove, stesso giorno): la
+  prima versione della correzione azzerava il volo **anche al caricamento di un
+  salvataggio**, perché `PokeRide_Init()` chiama `UpdatePlayerRideState()` quando
+  le flag dell'avatar non hanno ancora `RIDING`. Un salvataggio fatto in volo
+  ricaricava a terra, sul posto (su acqua, su un ostacolo, o con una specie che
+  non nuota, sarebbe stato uno stato invalido). Ora `PokeRide_Init()` salva e
+  ripristina il volo attorno a quella chiamata. Provato: salvato in volo
+  (`flyingHeight` 12, `flyingState` 1), ricaricato: 12/1 e Pidgeot in volo;
+  warp e rimonta: ancora 0/0 a terra.
+- **Seguace "visibile con la cavalcatura"** (handoff della fase 3: due
+  Charizard a schermo): **era il trucco**, non il gioco. Il trucco chiamava
+  `GetOnOffPokeRide()` da solo; la Capsule dalla borsa aggiunge
+  `StartPokeRideMountFieldEffect()` che nasconde il seguace. Con il trucco
+  allineato alla Capsule il seguace sparisce montando. Le prove della prima
+  tornata che montavano col trucco vecchio (Safari, lotte, ghiaccio) valgono per
+  gli sprite e lo stato, **non** per il seguace.
+- **ROM**: 32 005 140 B (95,38%), nessun cambio di spazio rilevante.
+
+**Verifiche** (mGBA, ROM usa-e-getta con una casella di posta in EWRAM scritta
+da GDB: squadra, medaglie, sella, warp, lotta forzata; partita nuova sul
+Percorso 29; screenshot guardati, stato letto dalla RAM):
+
+- **Porta** (Centro Pokémon di Fiordoropoli, in sella): si entra a piedi, il
+  seguace compare. **Warp di casella in volo**: scende, volo azzerato.
+- **Lotta selvatica in sella** (Percorso 29, Pidgey): vittoria, si resta in
+  sella e si cammina. **Fuga** (Ice Path 1F, Jynx): in sella la seconda volta;
+  la prima lettura dava a piedi, ma la sella era stata data dal trucco *durante*
+  l'incontro, quindi non conta. **Sconfitta** (tutta la squadra a 0 PS): si
+  ricompare a piedi davanti alla casa di partenza, stato azzerato
+  (`monSpriteId` 0xFF). Un caso in cui ricompariva in sella era un comando del
+  trucco rimasto in coda (vedi handoff), non il gioco.
+- **Safari Low Mid** (10 tile libere): sella su Arcanine, Steelix e Pidgeot; i
+  tre sprite si creano (con OWE a schermo), in volo su Pidgeot si sorvola; L/R
+  cambiano. Lo sprite che non si crea è stato forzato in fase 1.
+- **Cambio squadra in sella** (squadra sostituita da una sola specie mentre si
+  è in sella): la cavalcatura resta fino a L/R, poi passa alla specie rimasta;
+  niente crash. **Riflessi**: la sella si riflette sul ghiaccio (Ice Path B3F).
+- **Capsule fuori posto**: la Corda Fuga all'aperto è rifiutata ("c'è un tempo e
+  un luogo"), non un caso del Ride.
+- **Frecce** (seconda tornata): Percorso 35, freccia sud verso il cancello, in
+  sella: si entra a piedi, il seguace torna, nessun avanzo di sella.
+- **Surf in sella** (Aranciopoli, Surf dal menu della squadra con Arcanine
+  in sella, 8 medaglie): si parte in Surf (`flags` 0x08), la sella sparisce
+  (`monSpriteId` 0xFF), nessuno sprite orfano.
+- **Salvataggio in volo e ricarica**: vedi "secondo giro" sopra.
+
+**Non provato, e perché**
+
+- **Pokémon seguace NPC**: nessuno script di `data/` usa `setfollowernpc`, non è
+  raggiungibile nel gioco.
+- **Pista ciclabile e binari**: la Capsule è rifiutata con `FLAG_SYS_CYCLING_ROAD`
+  e sui binari (`item_use.c:324`); un warp fa scendere; nessuna mappa di HnS ha
+  binari. Non provato a mano.
+- **Ghiaccio che scivola**: nell'Ice Path due incontri hanno interrotto
+  la camminata prima di arrivare alle 4 caselle `MB_ICE` dell'1F. Dal codice,
+  `PlayerOnRideMonMoving` non gestisce il ghiaccio: la sella camminerebbe
+  senza scivolare (non provato). Da decidere nella fase 7 se vale la pena.
+- **Cambio squadra dal PC con la UI**: usato un cambio di squadra da codice;
+  il PC è dentro un edificio, dove si è già scesi.
+- **Scale**: nessun warp a scala è raggiungibile in sella: i 92 warp con
+  comportamento di freccia o scala nelle mappe `_hns` sono tutti in interni (dove
+  si è già scesi), salvo 11 frecce di Percorso 15, 18, 34, 35 e dell'isola Sud,
+  che sono quelle di cui sopra. Non provato altro.
+- **Taglio, Forza e le altre mosse da campo in sella**: **non provate**. Il
+  menu della squadra le mostra, ma il Taglio rispondeva "non c'è nulla da
+  tagliare" anche **a piedi** davanti all'albero (stessa posizione, `A` diretto:
+  "questo albero sembra tagliabile", senza il "vuoi tagliarlo?"), quindi il
+  banco di prova non le raggiunge e non so dire se il cavaliere (sprite del
+  giocatore sostituito dalla posa) resti coerente. **Da provare con un salvataggio
+  vero** (fase 7). Surf è provato (sopra), Volo scende come ogni warp.
+
+**Handoff per la fase 5 (Haiku 5.5)**
+
+- Nessun cambio di codice a parte la correzione sopra: la fase 5 è solo
+  documentazione. Il CHANGELOG è compito della fase 5.
+- Resta da **provare** (fase 7, con un salvataggio vero): Taglio, Forza e le altre
+  mosse da campo in sella.
+- Resta da decidere (fase 7): cavaliere nascosto davanti a Steelix/Snorlax/
+  Charizard/Pidgeot (dati di `pokeride_info.h`, fase 3), sella sul ghiaccio, e
+  la Capsule (fase 6, aspetta l'utente).
+- Per le prove: la casella di posta si ricrea in 20 righe in `PokeRide_ProcessInput`
+  (comando in `gPRCheat[0]`, argomenti dopo; un comando alla volta, **attendi che
+  il byte torni 0**: durante lotta e menu non gira e un comando in coda parte a
+  sorpresa dopo). Una **lotta forzata** usa `CreateScriptedWildMon` +
+  `BattleSetup_StartScriptedWildBattle`. **Le mosse vanno date a mano**: un
+  `CreateMon` da codice non ha mosse: il Pokémon usa Scontro e i PS cadono a 0
+  in un colpo (non indagato).
 
 ## 6. Scartato, e perché
 

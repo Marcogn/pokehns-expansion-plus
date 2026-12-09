@@ -53,10 +53,23 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
 - **In volo gli allenatori non vedono** (`CheckTrainer`, solo il ramo con
   `trainerbattle`): gli script di vista senza lotta e quelli di coordinate
   partono anche in volo, di proposito (blocchi di trama).
-- **Warp da `DoWarp()` mentre si è in sella**, non da una casella (visto con
-  la ROM di prova; probabilmente anche gli script con `warp`): la telecamera resta su uno sprite sbagliato e
-  scorre fino all'`assertf` di `fieldmap.c:816`. Aperto per la fase 4; i warp
-  delle caselle fanno scendere e vanno bene.
+- **Ogni warp fa scendere** (`GetAdjustedInitialTransitionFlags` conosce solo
+  bici e Surf; i warp di casella, gli script, il Volo, la sconfitta: tutti a
+  piedi, il seguace torna). **Ma solo `PokeRide_OnWarp()` (warp di casella) azzera
+  il volo**: per i warp senza casella `UpdatePlayerRideState` azzera
+  `flyingState`/`flyingHeight` appena `RIDING` non è più acceso, se no la
+  cavalcatura successiva partiva già in aria (visto, fase 4). Non spegnerlo
+  quando il giocatore è solo invisibile: lì `isActive` è FALSE ma `RIDING` resta.
+  **Al caricamento le flag non hanno ancora `RIDING`**: `PokeRide_Init()` salva e
+  ripristina il volo attorno a `UpdatePlayerRideState()`, se no un salvataggio in
+  volo ricarica a terra, sul posto.
+- **Il drift della telecamera dopo un `DoWarp()` in sella visto in fase 2 non si
+  è più riprodotto** (4 prove in fase 4, anche in volo): se ricompare, è lì.
+- **Un trucco di prova che monta deve fare come `ItemUseOnFieldCB_RideCapsule`**:
+  `GetOnOffPokeRide()` da solo lascia visibile il seguace (due Pokémon a schermo),
+  serve anche `StartPokeRideMountFieldEffect()`.
+- **R+START del debug non apre il menu in sella**: R cambia cavalcatura
+  (L/R). Solo debug: scendere prima.
 
 ## Stati raggiungibili, non assert
 
@@ -73,8 +86,7 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
 
 - `gSaveBlock3Ptr->pokeRide` (SB3 +104, passo 18, `save.md`) si riscrive a
   ogni frame in sella e si azzera a piedi: un salvataggio in sella ricarica
-  in sella. Un warp probabilmente fa scendere (`StoreInitialPlayerAvatarState`
-  non conosce `RIDING`, come in upstream): **da provare nella fase 4**.
+  in sella. Un warp fa scendere (provato, fase 4).
 
 ## Sprite del cavaliere (fase 3)
 
