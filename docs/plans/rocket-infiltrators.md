@@ -229,6 +229,13 @@ con `offsetof`: flag a SB1+0x198C, var a SB1+0x1ABC, bitfield a SB2+0x28):
   vicina sarebbe stata il viola della cravatta). Entry 0 = il verde chiave
   delle altre palette HnS (`156,186,156`). Nessun valore preso da SG
   (Bellocchio in SG non c'è).
+- **Centratura** (dalla review della PR #137): nel foglio il frame di
+  fronte sta 2 px a sinistra rispetto a quello di spalle, e la sinistra
+  1 px a sinistra (quindi la destra specchiata 1 px a destra): girandosi
+  Bellocchio scattava di lato. Spostati i frame di fronte di +2 px e quelli
+  a sinistra di +1: ora i centri sono 16, 16 e 15,5 su 32 (anche da
+  specchiato). Controllato decodificando il `.4bpp` costruito (0 pixel
+  diversi dal `.png`).
 - **`OBJ_EVENT_GFX_LOOKER_HNS` 548**, `NUM_OBJ_EVENT_GFX` 549. File:
   `graphics/object_events/pics/people/special/looker_hns.png`,
   `graphics/object_events/palettes/looker_hns.pal`.
