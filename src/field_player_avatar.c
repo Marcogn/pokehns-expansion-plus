@@ -1810,9 +1810,21 @@ bool8 PartyHasMonWithSurf(void)
     return FALSE;
 }
 
+// A mount that can swim counts as Surf here, so it climbs waterfalls (user
+// decision 09/12). It asks the mount, not the tile: the foam at the foot of a
+// waterfall is MB_NORMAL (Route 47, y 34), where PokeRide_IsRideSwimming is
+// FALSE and the mount walks.
+static bool8 IsPlayerOnSwimmingMount(void)
+{
+    return TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_RIDING)
+        && !PokeRide_IsRideFlying()
+        && PokeRide_CanRideSwim();
+}
+
 bool8 IsPlayerSurfingNorth(void)
 {
-    if (GetPlayerMovementDirection() == DIR_NORTH && TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING))
+    if (GetPlayerMovementDirection() == DIR_NORTH
+     && (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING) || IsPlayerOnSwimmingMount()))
         return TRUE;
     else
         return FALSE;

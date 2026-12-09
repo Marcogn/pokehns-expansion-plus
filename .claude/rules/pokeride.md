@@ -69,11 +69,9 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
   ripristina il volo attorno a `UpdatePlayerRideState()`, se no un salvataggio in
   volo ricarica a terra, sul posto.
 - **Drift della telecamera dopo un `DoWarp()` in sella** (fase 2): mai più
-  riprodotto (fasi 4 e 7, a terra, in volo, a nuoto; `monSpriteId` è già `0xFF`
-  dopo la dissolvenza). Se ricompare, è lì.
-- **Un trucco di prova che monta deve fare come `ItemUseOnFieldCB_RideCapsule`**:
-  `GetOnOffPokeRide()` da solo lascia visibile il seguace (due Pokémon a schermo),
-  serve anche `StartPokeRideMountFieldEffect()`.
+  riprodotto (fasi 4 e 7; `monSpriteId` è già `0xFF` dopo la dissolvenza).
+- **Un trucco di prova che monta**: `GetOnOffPokeRide()` più
+  `StartPokeRideMountFieldEffect()`, se no il seguace resta visibile.
 - **Salita (dislivello al contrario)**: solo il giocatore, in
   `ShouldJumpLedgeUphill` (`field_player_avatar.c`), con la casella d'arrivo
   libera (collisione e oggetti). Non rimetterla in `GetLedgeJumpDirection`: la
@@ -82,11 +80,13 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
 - **Entrare/uscire dall'acqua** trasforma un dislivello in un saltello: si entra
   solo da elevazione 3, si esce solo se si sta davvero nuotando
   (`PokeRide_IsRideSwimming`), se no un ponte diventava una riva.
-- **Montare senza seguace** (opzione seguaci spenta, seguace nascosto):
-  `Task_PokeRideMountEffect_WaitHideFollower` non aspetta; `GetFollowerObject()`
-  NULL prima leggeva l'indirizzo 0 a controlli bloccati.
-- **R+START del debug non apre il menu in sella**: R cambia cavalcatura
-  (L/R). Solo debug: scendere prima.
+- **Montare senza seguace**: `Task_PokeRideMountEffect_WaitHideFollower` non
+  aspetta (`GetFollowerObject()` NULL leggeva l'indirizzo 0).
+- **Cascata in sella** (decisione 09/12): `IsPlayerSurfingNorth` accetta una
+  cavalcatura che sa nuotare (specie + 4 medaglie, non in volo). Chiedi alla
+  cavalcatura, non alla piastrella: la schiuma ai piedi della cascata è
+  `MB_NORMAL` e lì `PokeRide_IsRideSwimming` è FALSE.
+- **R+START del debug non apre il menu in sella** (R cambia cavalcatura).
 
 ## Stati raggiungibili, non assert
 
@@ -123,8 +123,8 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
   (`PokeRide_ProcessInput`, prima del cambio L/R; non in volo né a nuoto). Poi
   scivola il giocatore a piedi, come prima: l'Ice Path resta com'è. Una Capsule
   usata già sul ghiaccio sale e scende subito.
-- **Mosse da campo con la posa del giocatore** (Forza, Taglio sull'erba, Dig,
-  Cascata…): `SetPlayerAvatarFieldMove` chiama `PokeRide_DismountForFieldMove`
+- **Mosse da campo con la posa del giocatore** (Forza, Taglio sull'erba,
+  Dig…): `SetPlayerAvatarFieldMove` chiama `PokeRide_DismountForFieldMove`
   (scende, `UpdateFollowingPokemon`; non in volo/acqua, dove la mossa va avanti
   com'era). Sta lì e non nel menu squadra perché copre anche l'A sul masso.
   **Taglio sull'albero, Spaccaroccia e Headbutt non c'entrano**: gli script
@@ -132,8 +132,7 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
   squadra l'albero (`CUTTABLE_TREE_HNS`) dà "nulla da tagliare" anche a piedi
   (`SetUpFieldMove_Cut` conosce solo `CUTTABLE_TREE`): preesistente. Il seguace
   torna al primo passo dopo la mossa.
-- **Cavaliere nascosto** davanti a Steelix/Snorlax/Charizard/Pidgeot: lasciato
-  così (aspetto del port originale).
+- **Cavaliere nascosto** davanti a Steelix/Snorlax/Charizard/Pidgeot: voluto.
 - **La Capsule la danno SAMSON OAK e una assistente a Smeraldopoli**
   (`ViridianCity_hns`): oggetti `LOCALID_VIRIDIAN_SAMSON/AIDE` (sprite
   `ALOLA_OAK_HNS`, `SCIENTIST_F_HNS`) a (16,29)/(16,30), visibili finché

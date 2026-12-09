@@ -16,7 +16,8 @@ cambiano cavalcatura. Con le medaglie di **Kanto** si sbloccano, per le
 specie che le hanno:
 
 - **arrampicata**: salti i dislivelli anche in salita;
-- **nuoto**: entri ed esci dall'acqua come con Surf (non le cascate, non Dive);
+- **nuoto**: entri ed esci dall'acqua come con Surf (non Dive); le cascate sì,
+  con Cascata in squadra (decisione dell'utente del 09/12, §5.7);
 - **volo**: B per alzarti sulla mappa in cui sei (non è la MN Volo): passi
   sopra dislivelli, acqua e Pokémon selvatici visibili, ma NPC, Snorlax,
   massi e alberi continuano a bloccarti.
@@ -594,8 +595,17 @@ stessa ricetta del §5.4; nessun `.srm` dell'utente servito):
   nord): non sale. `IsPlayerSurfingNorth` vuole il flag SURFING, che il nuoto in
   sella non accende: A dà solo "A wall of water is crashing down…". Controllo
   sullo stesso punto, sceso e con Surf vero: "BLASTOISE used WATERFALL." e sale
-  (y 41 → 37). È il §1 ("non le cascate, non Dive"); se cambiare lo decide
-  l'utente. **A verso l'acqua nuotando in sella** non propone Surf (tre A).
+  (y 41 → 37). **Decisione dell'utente (09/12): in sella si sale.**
+  `IsPlayerSurfingNorth` accetta ora anche una cavalcatura che sa nuotare (specie
+  + 4 medaglie, non in volo). Chiede alla cavalcatura e non alla piastrella: la
+  schiuma ai piedi della cascata (riga 34) è `MB_NORMAL`, lì
+  `PokeRide_IsRideSwimming` è FALSE e la prima versione (che usava quella)
+  rispondeva ancora "non si può" (misurato in GDB: comportamento 0 in (59,41)).
+  Provato: con A sale in sella (y 41 → 37, flags 0x100, cavaliere visibile), si
+  muove in cima, giù la cascata lo riporta a y 41 sempre in sella; dal menu
+  squadra stesso risultato; Arcanine (non nuota) e Blastoise con 2 medaglie
+  ricevono "A wall of water…". **A verso l'acqua nuotando in sella** non propone
+  Surf (tre A).
 - **Rock Climb**: non raggiungibile. La piastrella (`MB_ROCK_CLIMB`, metatile
   357 di `indigo_plateau_hns`) non compare in nessuna mappa.
 - **Scena della Capsule**: dal trigger (punto esclamativo, volti verso ovest,

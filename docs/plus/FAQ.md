@@ -826,7 +826,7 @@ Counted badges, in any order, for the Pokémon that can do it:
 | Kanto badges | Your mount can |
 | --- | --- |
 | 2 | jump up ledges, not only down |
-| 4 | swim: enter and leave water like with Surf (not waterfalls, not Dive) |
+| 4 | swim: enter and leave water like with Surf, and climb waterfalls if a party Pokémon knows Waterfall (not Dive) |
 | 8 | fly over the map you are on: **B** to take off and to land |
 
 Flying passes over ledges, water and the wild Pokémon you see on the map
