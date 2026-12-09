@@ -18,7 +18,6 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | --- | --- | --- |
 | [`side-quests.md`](side-quests.md) | punti aperti di §5.11 (prove di K: borsa piena, Cara, Cody senza Pokégear) | 30/11 |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
-| [`party-menu-dedup.md`](party-menu-dedup.md) | tutto: le 291 funzioni identiche dei due menu squadra in un file condiviso, poi le 89 divergenze piccole (4 fasi; fase 1 fatta, resta la 2) | 08/12 |
 | [`test-suite.md`](test-suite.md) | tutto: far girare i test che servono a Hasep (`make check` oggi fallisce) | 23/11 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
@@ -35,6 +34,7 @@ gioco: `/next-phase` non la propone da sola.
 
 | Piano | Chiuso | Regola dell'area |
 | --- | --- | --- |
+| [`party-menu-dedup.md`](party-menu-dedup.md) | 08/12, 4 fasi (301 funzioni dei due menu squadra in `src/party_menu_shared.inc.c`, censimento delle 92 divergenze piccole, 7 fix portati); fase 1 entrata in `master` con #128, fasi 2-4 dal branch `plan/party-menu-dedup` | `party_menu.md` |
 | [`battle-messages.md`](battle-messages.md) | 07/12, 4 fasi (messaggio unico per più statistiche, FAST WEATHER), unito in `master` con #119; dopo, #123 e #124 (§5.5) | `battle_messages.md` |
 | [`overworld-catch.md`](overworld-catch.md) | 07/12, 15 fasi (lancio della Ball, andature e percezione, ARCEUS FORMULAS, ricorda mosse a pagamento, alfa e missione N); fasi 12-15 dal branch `plan/overworld-catch` | `overworld_catch.md`, `alpha.md`, `arceus.md`, `relearner.md` |
 | [`move-relearner-sg.md`](move-relearner-sg.md) | 04/12, 3 fasi (liste limitate e uova, categorie nella schermata, revisione con gare su SELECT) | `relearner.md` |

@@ -254,6 +254,10 @@ EWRAM_DATA u8 gBattlePartyCurrentOrder[PARTY_SIZE / 2] = {0}; // bits 0-3 are th
 #endif
 static EWRAM_DATA u8 sInitialLevel = 0;
 static EWRAM_DATA u8 sFinalLevel = 0;
+// Set only while a level-up from a candy is teaching its moves: sFinalLevel
+// alone outlived an Exp. Candy that gave no level and was written to the next
+// Pokemon that came back from the forget-a-move summary (as the SwSh menu does).
+static EWRAM_DATA bool8 sLevelUpMoveLearningInProgress = FALSE;
 
 // IWRAM common
 #if !PARTY_MENU_STYLE_OPTION
@@ -389,6 +393,7 @@ static void Task_DisplayGaveMailFromPartyMessage(u8);
 static void UpdatePartyMonHeldItemSprite(struct Pokemon *, struct PartyMenuBox *);
 static void Task_TossHeldItemYesNo(u8 taskId);
 static void Task_HandleTossHeldItemYesNoInput(u8);
+static bool32 CanItemBeTossed(enum Item);
 static void Task_TossHeldItem(u8);
 static void CB2_ReadHeldMail(void);
 static void CB2_ReturnToPartyMenuFromReadingMail(void);
@@ -597,6 +602,9 @@ static void MoveMultiPartyMenuBoxSprite(u8 spriteId, s16 x);
 static void UNUSED ChoosePartyMonByMenuType(u8 menuType);
 static void PartyMenu_Oak_PrintText(u8 windowId, const u8 *str);
 static void FirstBattleEnterParty_DestroyVoiceoverWindow(u8 windowId);
+static u8 GetPartyMenuActionsType(struct Pokemon *mon);
+static void RestoreLevelAfterMoveSummary(struct Pokemon *mon);
+static void ResetLevelUpMoveLearningState(void);
 
 // code
 static void InitPartyMenu(u8 menuType, u8 layout, u8 partyAction, bool8 keepCursorPos, u8 messageId, TaskFunc task, MainCallback callback)
@@ -1392,19 +1400,6 @@ static void HandleChooseMonSelection(u8 taskId, s8 *slotPtr)
             break;
         }
     }
-}
-
-static bool8 DoesSelectedMonKnowHM(u8 *slotPtr)
-{
-    if (B_CATCH_SWAP_CHECK_HMS == FALSE)
-        return FALSE;
-
-    for (u32 i = 0; i < MAX_MON_MOVES; i++)
-    {
-        if (IsMoveHM(GetMonData(&gPlayerParty[*slotPtr], MON_DATA_MOVE1 + i)))
-            return TRUE;
-    }
-    return FALSE;
 }
 
 static void HandleChooseMonCancel(u8 taskId, s8 *slotPtr)
@@ -2375,80 +2370,6 @@ static void SetPartyMonFieldSelectionActions(struct Pokemon *mons, u8 slotId)
     AppendToList(sPartyMenuInternal->actions, &sPartyMenuInternal->numActions, MENU_CANCEL1);
 }
 
-static void SetPartyMonLearnMoveSelectionActions(struct Pokemon *mons, u8 slotId)
-{
-    if (CanBoxMonRelearnMoves(&mons[slotId].box, MOVE_RELEARNER_LEVEL_UP_MOVES))
-        AppendToList(sPartyMenuInternal->actions, &sPartyMenuInternal->numActions, MENU_LEVEL_UP_MOVES);
-
-    if (CanBoxMonRelearnMoves(&mons[slotId].box, MOVE_RELEARNER_EGG_MOVES))
-        AppendToList(sPartyMenuInternal->actions, &sPartyMenuInternal->numActions, MENU_EGG_MOVES);
-
-    if (CanBoxMonRelearnMoves(&mons[slotId].box, MOVE_RELEARNER_TM_MOVES))
-        AppendToList(sPartyMenuInternal->actions, &sPartyMenuInternal->numActions, MENU_TM_MOVES);
-
-    if (CanBoxMonRelearnMoves(&mons[slotId].box, MOVE_RELEARNER_TUTOR_MOVES))
-        AppendToList(sPartyMenuInternal->actions, &sPartyMenuInternal->numActions, MENU_TUTOR_MOVES);
-
-    AppendToList(sPartyMenuInternal->actions, &sPartyMenuInternal->numActions, MENU_CANCEL1);
-}
-
-static u8 GetPartyMenuActionsType(struct Pokemon *mon)
-{
-    u32 actionType;
-
-    switch (gPartyMenu.menuType)
-    {
-    case PARTY_MENU_TYPE_FIELD:
-        if (InMultiPartnerRoom() == TRUE || GetMonData(mon, MON_DATA_IS_EGG))
-            actionType = ACTIONS_SWITCH;
-        else
-            actionType = ACTIONS_NONE; // actions populated by SetPartyMonFieldSelectionActions
-        break;
-    case PARTY_MENU_TYPE_IN_BATTLE:
-        actionType = GetPartyMenuActionsTypeInBattle(mon);
-        break;
-    case PARTY_MENU_TYPE_CHOOSE_HALF:
-        switch (GetPartySlotEntryStatus(gPartyMenu.slotId))
-        {
-        default: // Not eligible
-            actionType = ACTIONS_SUMMARY_ONLY;
-            break;
-        case 0: // Eligible
-            actionType = ACTIONS_ENTER;
-            break;
-        case 1: // Already selected
-            actionType = ACTIONS_NO_ENTRY;
-            break;
-        }
-        break;
-    case PARTY_MENU_TYPE_DAYCARE:
-        actionType = (GetMonData(mon, MON_DATA_IS_EGG)) ? ACTIONS_SUMMARY_ONLY : ACTIONS_STORE;
-        break;
-    case PARTY_MENU_TYPE_UNION_ROOM_REGISTER:
-        actionType = ACTIONS_REGISTER;
-        break;
-    case PARTY_MENU_TYPE_UNION_ROOM_TRADE:
-        actionType = ACTIONS_TRADE;
-        break;
-    case PARTY_MENU_TYPE_SPIN_TRADE:
-        actionType = ACTIONS_SPIN_TRADE;
-        break;
-    case PARTY_MENU_TYPE_STORE_PYRAMID_HELD_ITEMS:
-        actionType = ACTIONS_TAKEITEM_TOSS;
-        break;
-    // The following have no selection actions (i.e. they exit immediately upon selection)
-    // PARTY_MENU_TYPE_CONTEST
-    // PARTY_MENU_TYPE_CHOOSE_MON
-    // PARTY_MENU_TYPE_MULTI_SHOWCASE
-    // PARTY_MENU_TYPE_MOVE_RELEARNER
-    // PARTY_MENU_TYPE_MINIGAME
-    default:
-        actionType = ACTIONS_NONE;
-        break;
-    }
-    return actionType;
-}
-
 static bool8 CreateSelectionWindow(u8 taskId)
 {
     struct Pokemon *mon = &gPlayerParty[gPartyMenu.slotId];
@@ -2482,15 +2403,6 @@ static bool8 CreateSelectionWindow(u8 taskId)
         }
     }
     return TRUE;
-}
-
-static void CB2_OpenPartyPokedex(void)
-{
-    u16 species = GetMonData(&gPlayerParty[gPartyMenu.slotId], MON_DATA_SPECIES);
-
-    // Same entry point the summary screen uses for its Pokédex button, so both
-    // routes land on the same info screen and return the same way.
-    OpenPokedexInfoScreen(species, CB2_ReturnToPartyMenuFromPokedex);
 }
 
 static void CursorCb_Switch(u8 taskId)
@@ -2636,36 +2548,6 @@ static void SwitchMenuBoxSprites(u8 *spriteIdPtr1, u8 *spriteIdPtr2)
     gSprites[*spriteIdPtr2].y = yBuffer1;
     gSprites[*spriteIdPtr2].x2 = xBuffer2;
     gSprites[*spriteIdPtr2].y2 = yBuffer2;
-}
-
-static void SwitchPartyMon(void)
-{
-    struct PartyMenuBox *menuBoxes[2];
-    struct Pokemon *mon1, *mon2;
-    struct Pokemon *monBuffer;
-
-    menuBoxes[0] = &sPartyMenuBoxes[gPartyMenu.slotId];
-    menuBoxes[1] = &sPartyMenuBoxes[gPartyMenu.slotId2];
-    mon1 = &gPlayerParty[gPartyMenu.slotId];
-    mon2 = &gPlayerParty[gPartyMenu.slotId2];
-    monBuffer = Alloc(sizeof(struct Pokemon));
-    *monBuffer = *mon1;
-    *mon1 = *mon2;
-    *mon2 = *monBuffer;
-    Free(monBuffer);
-    SwitchMenuBoxSprites(&menuBoxes[0]->pokeballSpriteId, &menuBoxes[1]->pokeballSpriteId);
-    SwitchMenuBoxSprites(&menuBoxes[0]->itemSpriteId, &menuBoxes[1]->itemSpriteId);
-    SwitchMenuBoxSprites(&menuBoxes[0]->monSpriteId, &menuBoxes[1]->monSpriteId);
-    SwitchMenuBoxSprites(&menuBoxes[0]->statusSpriteId, &menuBoxes[1]->statusSpriteId);
-    
-    if (gPartyMenu.slotId == VarGet(VAR_SURF_MON_SLOT))
-    {
-        VarSet(VAR_SURF_MON_SLOT, gPartyMenu.slotId2);
-    }
-    else if (gPartyMenu.slotId2 == VarGet(VAR_SURF_MON_SLOT))
-    {
-        VarSet(VAR_SURF_MON_SLOT, gPartyMenu.slotId);
-    }
 }
 
 // Finish switching mons or using Softboiled
@@ -2814,51 +2696,6 @@ static void Task_UpdateHeldItemSprite(u8 taskId)
                 DisplayPartyPokemonDescriptionText(PARTYBOX_DESC_DONT_HAVE, &sPartyMenuBoxes[gPartyMenu.slotId], 1);
         }
         Task_ReturnToChooseMonAfterText(taskId);
-    }
-}
-
-static void CursorCb_Toss(u8 taskId)
-{
-    struct Pokemon *mon = &gPlayerParty[gPartyMenu.slotId];
-    enum Item item = GetMonData(mon, MON_DATA_HELD_ITEM);
-
-    PlaySE(SE_SELECT);
-    PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[0]);
-    PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
-    if (item == ITEM_NONE)
-    {
-        GetMonNickname(mon, gStringVar1);
-        StringExpandPlaceholders(gStringVar4, gText_PkmnNotHolding);
-        DisplayPartyMenuMessage(gStringVar4, TRUE);
-        gTasks[taskId].func = Task_UpdateHeldItemSprite;
-    }
-    else
-    {
-        CopyItemName(item, gStringVar1);
-        StringExpandPlaceholders(gStringVar4, gText_ThrowAwayItem);
-        DisplayPartyMenuMessage(gStringVar4, TRUE);
-        gTasks[taskId].func = Task_TossHeldItemYesNo;
-    }
-}
-
-static void Task_HandleTossHeldItemYesNoInput(u8 taskId)
-{
-    struct Pokemon *mon = &gPlayerParty[gPartyMenu.slotId];
-
-    switch (Menu_ProcessInputNoWrapClearOnChoose())
-    {
-    case 0:
-        CopyItemName(GetMonData(mon, MON_DATA_HELD_ITEM), gStringVar1);
-        StringExpandPlaceholders(gStringVar4, gText_ItemThrownAway);
-        DisplayPartyMenuMessage(gStringVar4, FALSE);
-        gTasks[taskId].func = Task_TossHeldItem;
-        break;
-    case MENU_B_PRESSED:
-        PlaySE(SE_SELECT);
-        // fallthrough
-    case 1:
-        gTasks[taskId].func = Task_ReturnToChooseMonAfterText;
-        break;
     }
 }
 
@@ -3772,16 +3609,6 @@ static void DisplayLearnMoveMessageAndClose(u8 taskId, const u8 *str)
 
 // move[1] doesn't use constants cause I don't know if it's actually a move ID storage
 
-static void CB2_ReturnToPartyMenuWhileLearningMove(void)
-{
-    if (sFinalLevel != 0)
-        SetMonData(&gPlayerParty[gPartyMenu.slotId], MON_DATA_LEVEL, &sFinalLevel); // to avoid displaying incorrect level
-    if (GetItemFieldFunc(gSpecialVar_ItemId) == ItemUseOutOfBattle_RareCandy && gPartyMenu.menuType == PARTY_MENU_TYPE_FIELD && CheckBagHasItem(gSpecialVar_ItemId, 1))
-        InitPartyMenu(PARTY_MENU_TYPE_FIELD, PARTY_LAYOUT_SINGLE, PARTY_ACTION_USE_ITEM, TRUE, PARTY_MSG_NONE, Task_ReturnToPartyMenuWhileLearningMove, gPartyMenu.exitCallback);
-    else
-        InitPartyMenu(PARTY_MENU_TYPE_FIELD, PARTY_LAYOUT_SINGLE, PARTY_ACTION_CHOOSE_MON, TRUE, PARTY_MSG_NONE, Task_ReturnToPartyMenuWhileLearningMove, gPartyMenu.exitCallback);
-}
-
 static void Task_HandleStopLearningMove(u8 taskId)
 {
     if (IsPartyMenuTextPrinterActive() != TRUE)
@@ -3853,9 +3680,7 @@ void ItemUseCB_RareCandy(u8 taskId, TaskFunc task)
         u32 targetSpecies = SPECIES_NONE;
         bool32 canStopEvo = TRUE;
 
-        // Resets values to 0 so other means of teaching moves doesn't overwrite levels
-        sInitialLevel = 0;
-        sFinalLevel = 0;
+        ResetLevelUpMoveLearningState();
 
         if (holdEffectParam == 0) // Rare Candy
         {
@@ -3888,6 +3713,7 @@ void ItemUseCB_RareCandy(u8 taskId, TaskFunc task)
         GetMonNickname(mon, gStringVar1);
         if (sFinalLevel > sInitialLevel)
         {
+            sLevelUpMoveLearningInProgress = TRUE;
             PlayFanfareByFanfareNum(FANFARE_LEVEL_UP);
             if (holdEffectParam == 0) // Rare Candy
             {
@@ -3907,6 +3733,7 @@ void ItemUseCB_RareCandy(u8 taskId, TaskFunc task)
         }
         else
         {
+            ResetLevelUpMoveLearningState();
             PlaySE(SE_USE_ITEM);
             gPartyMenuUseExitCallback = FALSE;
             ConvertIntToDecimalStringN(gStringVar2, sExpCandyExperienceTable[holdEffectParam - 1], STR_CONV_MODE_LEFT_ALIGN, 6);
@@ -3929,38 +3756,6 @@ static void UpdateMonDisplayInfoAfterRareCandy(u8 slot, struct Pokemon *mon)
     UpdatePartyMonHPBar(sPartyMenuBoxes[slot].monSpriteId, mon);
     AnimatePartySlot(slot, 1);
     ScheduleBgCopyTilemapToVram(0);
-}
-
-static void PartyMenuTryEvolution(u8 taskId)
-{
-    struct Pokemon *mon = &gPlayerParty[gPartyMenu.slotId];
-    u32 targetSpecies = SPECIES_NONE;
-    bool32 canStopEvo = TRUE;
-
-    // Resets values to 0 so other means of teaching moves doesn't overwrite levels
-    sInitialLevel = 0;
-    sFinalLevel = 0;
-
-    targetSpecies = GetEvolutionTargetSpecies(mon, EVO_MODE_NORMAL, ITEM_NONE, NULL, &canStopEvo, CHECK_EVO);
-
-    if (targetSpecies != SPECIES_NONE)
-    {
-        GetEvolutionTargetSpecies(mon, EVO_MODE_NORMAL, ITEM_NONE, NULL, &canStopEvo, DO_EVO);
-        FreePartyPointers();
-        if (GetItemFieldFunc(gSpecialVar_ItemId) == ItemUseOutOfBattle_RareCandy && gPartyMenu.menuType == PARTY_MENU_TYPE_FIELD && CheckBagHasItem(gSpecialVar_ItemId, 1))
-            gCB2_AfterEvolution = CB2_ReturnToPartyMenuUsingRareCandy;
-        else
-            gCB2_AfterEvolution = gPartyMenu.exitCallback;
-        BeginEvolutionScene(mon, targetSpecies, canStopEvo, gPartyMenu.slotId);
-        DestroyTask(taskId);
-    }
-    else
-    {
-        if (gPartyMenu.menuType == PARTY_MENU_TYPE_FIELD && CheckBagHasItem(gSpecialVar_ItemId, 1))
-            gTasks[taskId].func = Task_ReturnToChooseMonAfterText;
-        else
-            gTasks[taskId].func = Task_ClosePartyMenuAfterText;
-    }
 }
 
 #define tState        data[0]
@@ -4459,46 +4254,6 @@ void TryItemHoldFormChange(struct Pokemon *mon, s8 slotId)
 #undef tAnimWait
 #undef tNextFunc
 
-static void CursorCb_PkmnFollower(u8 taskId)
-{
-    u8 cursorPos;
-    u8 cursorDimension;
-    u8 letterSpacing;
-    u8 i;
-    u8 fontColorsId;
-    
-    PlaySE(SE_SELECT);
-    // Save current cursor position
-    cursorPos = Menu_GetCursorPos();
-    // Toggle the follower setting (0 = enabled, 1 = disabled)
-    gSaveBlock3Ptr->challengeSettings.followerEnable ^= 1;
-    
-    // Find which menu index contains the follower option
-    for (i = 0; i < sPartyMenuInternal->numActions; i++)
-    {
-        if (sPartyMenuInternal->actions[i] == MENU_PKMN_FOLLOWER)
-        {
-            // Only redraw this one text line with the new color
-            cursorDimension = GetMenuCursorDimensionByFont(FONT_NORMAL, 0);
-            letterSpacing = GetFontAttribute(FONT_NORMAL, FONTATTR_LETTER_SPACING);
-            fontColorsId = (gSaveBlock3Ptr->challengeSettings.followerEnable) ? 0 : 4; // Blue if enabled, Gray if disabled
-            
-            // Clear just the text area for this menu item with white background (color 1)
-            FillWindowPixelRect(sPartyMenuInternal->windowId[0], PIXEL_FILL(1), cursorDimension, (i * 16) + 1, 80 - cursorDimension, 16);
-            
-            // Redraw only this text with the new color
-            AddTextPrinterParameterized4(sPartyMenuInternal->windowId[0], FONT_NORMAL, cursorDimension, (i * 16) + 1, letterSpacing, 0, sFontColorTable[fontColorsId], 0, sCursorOptions[MENU_PKMN_FOLLOWER].text);
-            
-            // Copy the updated portion to VRAM immediately
-            CopyWindowToVram(sPartyMenuInternal->windowId[0], COPYWIN_GFX);
-            break;
-        }
-    }
-    
-    gTasks[taskId].data[0] = cursorPos;
-    gTasks[taskId].func = Task_HandleSelectionMenuInput;
-}
-
 static void GiveItemToSelectedMon(u8 taskId)
 {
     enum Item item;
@@ -4547,38 +4302,6 @@ static void Task_HandleSwitchItemsFromBagYesNoInput(u8 taskId)
     case 1: // No, dont switch items
         gTasks[taskId].func = Task_UpdateHeldItemSpriteAndClosePartyMenu;
         break;
-    }
-}
-
-static bool8 GetBattleEntryEligibility(struct Pokemon *mon)
-{
-    u32 species;
-
-    if (GetMonData(mon, MON_DATA_IS_EGG)
-        || GetMonData(mon, MON_DATA_LEVEL) > GetBattleEntryLevelCap()
-        || ((  (gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(MAP_BATTLE_FRONTIER_BATTLE_PYRAMID_LOBBY)
-               && gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_BATTLE_FRONTIER_BATTLE_PYRAMID_LOBBY))
-            || (gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(MAP_BATTLE_FRONTIER_BATTLE_PYRAMID_LOBBY_HNS)
-               && gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_BATTLE_FRONTIER_BATTLE_PYRAMID_LOBBY_HNS)))
-            && GetMonData(mon, MON_DATA_HELD_ITEM) != ITEM_NONE))
-    {
-        return FALSE;
-    }
-
-    switch (VarGet(VAR_FRONTIER_FACILITY))
-    {
-    case FACILITY_MULTI_OR_EREADER:
-        if (GetMonData(mon, MON_DATA_HP) != 0)
-            return TRUE;
-        return FALSE;
-    case FACILITY_UNION_ROOM:
-        return TRUE;
-    default: // Battle Frontier
-        species = GetMonData(mon, MON_DATA_SPECIES);
-        if (gSpeciesInfo[species].isFrontierBanned
-            && !gSaveBlock3Ptr->challengeSettings.tx_Features_FrontierBans)
-            return FALSE;
-        return TRUE;
     }
 }
 

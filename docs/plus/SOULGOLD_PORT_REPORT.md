@@ -27,7 +27,7 @@ Il branch `claude/mega-type-stones` ha 3 commit **non ancora in master**
 | --- | --- | --- | --- |
 | Speed-up overworld | `OW SPEED` 1×–4× | `src/overworld.c`, `src/battle_transition.c`, `include/overworld.h` | le cutscene restano a 1× |
 | Speed-up lotta | `BATTLE SPEED` 1×–3× | `src/battle_main.c`, `src/battle_controllers.c`, `src/palette.c` | più tick software per frame |
-| Menu squadra SwSh | `PARTY MENU` | `src/swsh_party_menu.c`, `src/party_menu_dispatch.c`, `include/party_menu_variant.h` | due varianti compilate insieme, `.claude/rules/party_menu.md` |
+| Menu squadra SwSh | `PARTY MENU` | `src/swsh_party_menu.c`, `src/party_menu_shared.inc.c`, `src/party_menu_dispatch.c`, `include/party_menu_variant.h` | due varianti compilate insieme, `.claude/rules/party_menu.md`; le 301 funzioni uguali al menu classico stanno in un file condiviso (piano `party-menu-dedup`, 08/12), le 117 diverse sono quelle di SG, rilette una per una (§5.2 del piano): sette fix rimasti in una sola variante portati nell'altra |
 | Schermata borsa | — | `src/item_menu.c`, `src/item_menu_icons.c`, `graphics/bag/soulgold/` | |
 | Tema scuro | `DARK UI` | `battle_bg.c`, `battle_interface.c`, `battle_gfx_sfx_util.c`, `item_menu.c`; fuori da SG: `text_window.c`, `menu.c`, `pokemon_summary_screen.c`, `swsh_party_menu.c`, `party_menu.c` | mappa completa in `.claude/rules/battle_ui.md`; in SG l'opzione copre solo lotta e borsa (§6) |
 | Healthbox shiny | — | `src/battle_gfx_sfx_util.c` | in tema scuro diventa scura anche lei, diversamente da SG (voluto, §6) |
