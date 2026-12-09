@@ -119,7 +119,17 @@ aggiunte vicine tranne `GetObjectObjectCollidesWith`
 Build `make hns` del 09/12 su `master` `cc83c780`, ROM misurata fino al
 padding `0xFF` come in `build.yml`; save da `nm -S pokehns.elf`.
 
-*(misura in corso: la build del 09/12 la riempie nel commit successivo)*
+| | Usato | Limite | Libero |
+| --- | --- | --- | --- |
+| ROM | 31 971 668 B (95,28%) | 32 MB (avviso CI dal 98%) | 1 582 764 B |
+| SaveBlock1 | 15 760 B | 15 872 | 112 B |
+| SaveBlock2 | 3 892 B | 3 968 | 76 B |
+| SaveBlock3 | 104 B | 116 (`SaveBlock3FitsFirstChunk`) | 12 B |
+
+SaveBlock3: `gSaveblock3` è 0x68 senza ASLR; l'ultimo campo è
+`unownLettersCaught` all'offset 100. `struct PokeRide` (6 byte, allineata a
+2) entra all'offset 104 e lascia **6 byte**: dopo questo piano SaveBlock3 è
+quasi pieno, va scritto nella regola `save.md` (fase 5).
 
 Costo atteso del Ride: `sPokeRideInfo[NUM_SPECIES]` = 13 byte × 1 693 ≈
 22 KB, più il codice e 2 fogli 144×32 (~2,3 KB ciascuno). La fase 1 misura
