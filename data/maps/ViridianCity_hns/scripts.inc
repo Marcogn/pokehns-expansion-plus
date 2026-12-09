@@ -5,6 +5,7 @@ ViridianCity_hns_MapScripts::
 
 ViridianCity_EventScript_CityEnter::
 	setflag FLAG_VISITED_VIRIDIAN_CITY
+	rocket_infiltrator_transition TRAINER_ROCKET_INFILTRATOR_3_HNS
 	end
 
 ViridianCity_OnFrame::
@@ -157,3 +158,18 @@ ViridianCity_Text_WelcomeSign:
 ViridianCity_Text_TrainerHouseSign:
 	.string "TRAINER HOUSE\p"
 	.string "The Club for Top Trainer Battles$"
+
+@ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
+ViridianCity_EventScript_RocketInfiltrator3::
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_3_HNS, LOCALID_VIRIDIAN_CITY_ROCKET_INFILTRATOR, LOCALID_VIRIDIAN_CITY_LOOKER, LOCALID_VIRIDIAN_CITY_ABRA, ViridianCity_Text_RocketInfiltrator3Seen, ViridianCity_Text_RocketInfiltrator3Beaten
+
+@ TODO(dialoghi): placeholder texts, to be written by the user (plan D10).
+@ Disguise: a gentleman out for a stroll.
+ViridianCity_Text_RocketInfiltrator3Seen:
+	.string "Hmm? I'm just a normal person,\n"
+	.string "nothing to see here...\p"
+	.string "...You've seen through me?!\n"
+	.string "Fine, let's battle!$"
+
+ViridianCity_Text_RocketInfiltrator3Beaten:
+	.string "I lost... Looker will find me.$"

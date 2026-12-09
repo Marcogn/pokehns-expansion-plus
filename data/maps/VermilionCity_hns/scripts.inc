@@ -5,6 +5,7 @@ VermilionCity_hns_MapScripts::
 
 VermilionCity_MapScript_OnTransition::
 	setflag FLAG_VISITED_VERMILION_CITY
+	rocket_infiltrator_transition TRAINER_ROCKET_INFILTRATOR_6_HNS
 	goto_if_eq VAR_SUICUNE_ENCOUNTERS, 3, VermilionCity_EventScript_SetSuicuneScene
 	setflag FLAG_HIDE_VERMILION_EUSINE_SUICUNE
 	callnative SetTimeBasedEncounters
@@ -590,3 +591,18 @@ VermilionCity_Text_Samson:
 	.string "at the GIFT SHOP.\p"
 	.string "It's my ticket onto the ISLES.\p"
 	.string "Well, see-ya!$"
+
+@ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
+VermilionCity_EventScript_RocketInfiltrator6::
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_6_HNS, LOCALID_VERMILION_CITY_ROCKET_INFILTRATOR, LOCALID_VERMILION_CITY_LOOKER, LOCALID_VERMILION_CITY_ABRA, VermilionCity_Text_RocketInfiltrator6Seen, VermilionCity_Text_RocketInfiltrator6Beaten
+
+@ TODO(dialoghi): placeholder texts, to be written by the user (plan D10).
+@ Disguise: a girl looking at the harbour.
+VermilionCity_Text_RocketInfiltrator6Seen:
+	.string "Hmm? I'm just a normal person,\n"
+	.string "nothing to see here...\p"
+	.string "...You've seen through me?!\n"
+	.string "Fine, let's battle!$"
+
+VermilionCity_Text_RocketInfiltrator6Beaten:
+	.string "I lost... Looker will find me.$"
