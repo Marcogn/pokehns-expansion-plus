@@ -1,6 +1,6 @@
 # Piano: PokeRide (cavalcare i Pokémon della squadra)
 
-**Stato (09/12): fasi 1-4 fatte (§5.1-5.4), prossima la 6, decisioni e Ride Capsule (Sonnet 5.5); poi la 7, chiusura; poi la 8, documentazione finale (Haiku 5.5). Non esiste la 5: la documentazione è passata in fondo come 8 (decisione dell'utente, 09/12).** Branch:
+**Stato (09/12): fasi 1-4 e 6 fatte (§5.1-5.4, 5.6), prossima la 7, chiusura (Opus 5.5); poi la 8, documentazione finale (Haiku 5.5). Non esiste la 5: la documentazione è passata in fondo come 8 (decisione dell'utente, 09/12).** Branch:
 `plan/pokeride` (CLAUDE.md §10). Una fase per
 sessione (§5). I fatti del §3 sono verificati, non vanno rifatti; la
 ricerca (sorgente, cherry-pick di prova, specie, fonti degli sprite) sta in
@@ -462,6 +462,82 @@ Percorso 29; screenshot guardati, stato letto dalla RAM):
   `CreateScriptedWildMon` + `BattleSetup_StartScriptedWildBattle`. **Le mosse
   vanno date a mano**: un `CreateMon` da codice non ha mosse.
 - La Capsule oggi si ottiene solo dal menu debug (`Give X`).
+
+### 5.6 Fase 6, com'è stata fatta (09/12)
+
+Decisioni dell'utente (09/12), trappole in `.claude/rules/pokeride.md`.
+
+- **Chi dà la Capsule**: SAMSON OAK e una assistente, in una breve scena a
+  **Smeraldopoli** appena si arriva da Kanto ovest (Percorso 22): sono in viaggio
+  da Biancavilla (dove hanno salutato OAK) verso Aranciopoli per il traghetto
+  per Alola, riconoscono il Campione di Johto e gli regalano la Ride Capsule,
+  con una spiegazione (L/R, velocità; 2/4/8 medaglie di Kanto per salita,
+  nuoto, volo). Implementata in `data/maps/ViridianCity_hns` (due oggetti,
+  sei caselle `trigger` a x=12, `FLAG_POKERIDE_CAPSULE_GIVEN` = 0x4CF, nei
+  flag azzerati dal passo 17: **nessun passo di salvataggio nuovo**). Chi arriva da
+  Percorso 1 o 2 li trova nella piazza e ci parla. Borsa piena: aspettano.
+  **Ad Alola** SAMSON c'è già (`MelemeleIsle_hns`, intro: "cugino di OAK"); **non ho
+  aggiunto l'assistente ad Alola** (non deciso dall'utente, vedi handoff).
+- **Cavaliere nascosto davanti a Steelix/Snorlax/Charizard/Pidgeot**: lasciato
+  così, nessun codice.
+- **Ghiaccio**: si scende (a riposo su `MB_ICE`, `PokeRide_ProcessInput`).
+- **Mosse da campo in sella**: si scende e la mossa parte
+  (`SetPlayerAvatarFieldMove`). **Scoperto leggendo gli script**: gli script
+  `_hns` di Taglio (albero), Spaccaroccia e Headbutt **non disegnano la posa**
+  (`@dofieldeffect` commentato): in sella non cambia nulla. Le mosse con posa
+  (Forza, Taglio sull'erba, Dig, Cascata, Defog, Rock Climb) ora fanno scendere.
+  Quindi **il dubbio della fase 4 ("il Taglio rispondeva nulla da tagliare") era
+  un limite preesistente del menu squadra, non del Ride**: `SetUpFieldMove_Cut`
+  riconosce solo `OBJ_EVENT_GFX_CUTTABLE_TREE`, e HnS usa `CUTTABLE_TREE_HNS`.
+
+**Spazio**: ROM 32 006 724 B (95,39%), +32 B sulla fase 4.
+
+**Verifiche** (mGBA headless; ROM usa-e-getta con salto dell'intro e una
+squadra Arcanine+Pidgeot a PS pieni data dal codice, partita nuova salvata
+a Smeraldopoli dopo la scena):
+
+- **Scena**: camminando da (33,31) verso ovest la scena parte alla x=12 (punto
+  esclamativo, il giocatore si avvicina), i testi sono letti uno per uno su
+  schermate ×3 (meet, regalo, "Obtained the RIDE CAPSULE!", spiegazione,
+  medaglie, saluto), la Capsule finisce in Strumenti chiave, i due se ne vanno e
+  spariscono. Prima versione: camminavano **contro il giocatore** (restava a
+  est di loro, bloccati) e sparivano sul posto: corretto con
+  `getplayerxy` (x ≥ 17 → vanno a ovest).
+- **Non rifà la scena**: salvataggio ricaricato, da Smeraldopoli a piedi e poi in
+  sella verso ovest attraverso x=12 fino al Percorso 22: nessuna scena.
+- **Ghiaccio** (Ice Path B3F, ROM usa-e-getta che teletrasporta su una casella di
+  ghiaccio e monta con la Capsule): con la correzione il giocatore è **a piedi**
+  sul ghiaccio; **controprova** con il controllo spento: resta **in sella**
+  sul ghiaccio (Arcanine sotto il cavaliere, stessi frame).
+- **Mosse da campo**: Taglio **sull'erba** dal menu squadra con Arcanine in
+  sella (Percorso 1, 8 medaglie): parte l'effetto, l'erba si taglia, il
+  cavaliere **è sceso** (a piedi), il seguace Arcanine torna al primo passo.
+  **Controprova** senza `PokeRide_DismountForFieldMove`: il Taglio parte lo
+  stesso e il giocatore **resta in sella** (non ho visto un fotogramma
+  rotto con la posa, ma la scelta dell'utente è scendere).
+
+**Non provato**: Forza sul masso, Dig, Rock Climb e Cascata in sella (stessa
+funzione, `SetPlayerAvatarFieldMove`), né l'A su un masso; né il follower con
+quelle mosse. La scena con la Capsule già in borsa e con la borsa piena (dal
+codice, `checkitem` come il TcloneR). Entrata dal Percorso 1/2 e A sugli oggetti:
+guardato solo il dialogo parlando da ovest/est.
+
+**Handoff per la fase 7 (Opus 5.5)**
+
+- Da provare con un **salvataggio vero** (`.srm` utente?): Forza sul masso e
+  Rock Climb/Cascata in sella (il codice è `SetPlayerAvatarFieldMove`; in volo/
+  acqua non scende e la mossa va avanti come prima: da vedere se esce uno
+  stato incoerente), la scena della Capsule dal Percorso 1 e 2 (dialogo con
+  A), la borsa piena.
+- **Sprite dell'assistente ad Alola**: non deciso. Se l'utente la vuole,
+  un NPC accanto alla villa di SAMSON (`MelemeleIsle_hns`).
+- La documentazione e il `CHANGELOG.md` restano per la fase 8 (decisioni
+  incluse: ghiaccio, mosse da campo, scena a Smeraldopoli, flag 0x4CF).
+- Per ricreare i test: `ROM usa-e-getta` = salto dell'intro in
+  `CB2_InitCopyrightScreenAfterBootup` (`CB2_NewGame` se il salvataggio non è OK)
+  più una squadra creata da `PokeRide_ProcessInput`; **la barra Start ricorda
+  l'ultima icona**: guarda la schermata prima di premere (ho aperto Quest Book e
+  Pokédex per sbaglio). Il primo R+START dopo "Continue" a volte non apre il menu.
 
 ## 6. Scartato, e perché
 

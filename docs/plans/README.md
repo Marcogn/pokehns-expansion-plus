@@ -19,7 +19,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | [`side-quests.md`](side-quests.md) | punti aperti di §5.11 (prove di K: borsa piena, Cara, Cody senza Pokégear) | 30/11 |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 | [`test-suite.md`](test-suite.md) | tutto: far girare i test che servono a Hasep (`make check` oggi fallisce) | 23/11 |
-| [`pokeride.md`](pokeride.md) | fasi 6-8 del port del Ride System (fatte 1-4); prossima la 6, decisioni e Ride Capsule (idea: assistente di Oak, da chiudere con l'utente); poi la 7, chiusura (Taglio/Forza in sella da provare), e la 8, documentazione finale | 09/12 |
+| [`pokeride.md`](pokeride.md) | fasi 7-8 del port del Ride System (fatte 1-4 e 6: Capsule da SAMSON OAK a Smeraldopoli, giù sul ghiaccio e per le mosse con posa); prossima la 7, chiusura (Forza/Cascata in sella con un salvataggio vero), poi la 8, documentazione finale | 09/12 |
 | [`rocket-infiltrators.md`](rocket-infiltrators.md) | tutto: 15 reclute Rocket sotto copertura a Kanto, missione di Bellocchio da Lavandonia, 8 fasi (le 1, 3, 4, 5 e 8 col `.srm`) | 09/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in

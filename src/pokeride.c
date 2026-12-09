@@ -314,6 +314,22 @@ void GetOnOffPokeRide()
     }
 }
 
+// A field move that draws the player in its pose (Strength, Cut on grass, Dig,
+// Waterfall...) swaps the player's graphics for the pose of a rider on foot
+// (SetPlayerAvatarFieldMove), so the rider gets off first (user's choice,
+// 09/12), from the menu and from the A-press scripts alike. Not in the air or
+// in the water, where getting off is refused: there the move goes on as before.
+// The follower comes back at once: the unmount field effect would unlock the
+// controls under the move's script.
+void PokeRide_DismountForFieldMove(void)
+{
+    if (!PokeRide_IsRideActive() || PokeRide_IsRideSwimming() || PokeRide_IsRideFlying())
+        return;
+
+    SetPlayerAvatarTransitionFlags(PLAYER_AVATAR_FLAG_ON_FOOT);
+    UpdateFollowingPokemon();
+}
+
 static bool8 CanCycleRideMons()
 {
     return !PokeRide_IsRideFlying() && !PokeRide_IsRideSwimming();
@@ -327,6 +343,23 @@ bool8 PokeRide_ProcessInput()
         if (PokeRide_IsRideActive() && !PokeRide_IsRideSwimming() && !PokeRide_IsRideFlying())
         {
             PlaySE(SE_FAILURE);
+            SetPlayerAvatarTransitionFlags(PLAYER_AVATAR_FLAG_ON_FOOT);
+            StartPokeRideUnmountFieldEffect();
+            return TRUE;
+        }
+    }
+
+    // Ice does not carry a mount (user's choice, 09/12): the saddle has no
+    // sliding of its own, so stepping onto an ice tile gets the rider off and
+    // the on-foot slide takes over, which keeps the Ice Path puzzles as they
+    // are. Checked at rest, from the tile the player is on.
+    if (PokeRide_IsRideActive() && !PokeRide_IsRideSwimming() && !PokeRide_IsRideFlying())
+    {
+        s16 x, y;
+
+        PlayerGetDestCoords(&x, &y);
+        if (MetatileBehavior_IsIce(MapGridGetMetatileBehaviorAt(x, y)))
+        {
             SetPlayerAvatarTransitionFlags(PLAYER_AVATAR_FLAG_ON_FOOT);
             StartPokeRideUnmountFieldEffect();
             return TRUE;
