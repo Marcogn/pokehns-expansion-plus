@@ -236,7 +236,11 @@ con `offsetof`: flag a SB1+0x198C, var a SB1+0x1ABC, bitfield a SB2+0x28):
   a sinistra di +1: ora i centri sono 16, 16 e 15,5 su 32 (anche da
   specchiato). Controllato decodificando il `.4bpp` costruito (0 pixel
   diversi dal `.png`).
-- **`OBJ_EVENT_GFX_LOOKER_HNS` 548**, `NUM_OBJ_EVENT_GFX` 549. File:
+- **`OBJ_EVENT_GFX_LOOKER_HNS` 550**, `NUM_OBJ_EVENT_GFX` 551. **548-549 sono
+  di `plan/pokeride`** (`GOLD/KRIS_RIDING_HNS`, già nel suo branch): lasciati
+  vuoti qui per non toccare quel piano (decisione dell'utente, 09/12). Su
+  questo branch le loro voci nella tabella dei puntatori sono `NULL` e
+  nessuno le usa (controllato nella ROM: voce 550 = Bellocchio, 548-549 a 0). File:
   `graphics/object_events/pics/people/special/looker_hns.png`,
   `graphics/object_events/palettes/looker_hns.pal`.
 - **Spazio**: ROM 31.980.276 byte, **95,31 %** (+4.768 rispetto alla fase 1).
@@ -264,14 +268,22 @@ salvato:
   "plus.11" è a 6 medaglie in Johto. Il warp di debug (gruppo 0, mappa 36)
   porta a Lavandonia anche da lì, ma la storia di Kanto non è sbloccata;
   chiederlo all'utente all'inizio.
-- **Gli id grafici "variabili" si sono spostati di uno**:
+- **Merge con pokeride** (chi arriva su `master` per secondo): l'unico
+  conflitto di codice è la riga di `NUM_OBJ_EVENT_GFX` in
+  `include/constants/event_objects.h` (provato con un merge di prova su
+  `origin/plan/pokeride`; l'altro è la riga dell'indice dei piani). Si
+  risolve tenendo 548-549 di pokeride, 550 di Bellocchio, `NUM` 551, e
+  togliendo il commento "548-549 left free". **Pokeride non va toccato.**
+- **Gli id grafici "variabili" si sono spostati**:
   `OBJ_EVENT_GFX_VARS` è `NUM_OBJ_EVENT_GFX + 1`. Un salvataggio fatto in
   una mappa con un oggetto `OBJ_EVENT_GFX_VAR_*` (Akala, stanze del Fronte
   Lotta) mostra la grafica sbagliata fino al primo cambio di mappa, perché
   al Continua i template vengono dal salvataggio
   (`CB2_ContinueSavedGame` non chiama `LoadObjEventTemplatesFromHeader`).
-  Stesso effetto già avuto con Oak di Alola (547): non migrato, cosmetico.
-  Non aggiungere altri id grafici senza dirlo.
+  Qui di tre (548-550), e restano tre anche dopo il merge con pokeride. Stesso
+  effetto già avuto con Oak di Alola (547): non migrato, cosmetico (review
+  della PR #137: solo un oggetto che ricompare dal template prima di un
+  warp, il totem di Akala). Non aggiungere altri id grafici senza dirlo.
 - Bellocchio è 32×32: in un passaggio stretto occupa la sua casella ma
   disegna mezza casella a destra e a sinistra (come gli sciatori).
 - Abra: `OBJ_EVENT_GFX_SPECIES(ABRA)` funziona già, nessun codice. Il
