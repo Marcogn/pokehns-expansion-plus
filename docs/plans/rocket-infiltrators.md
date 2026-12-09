@@ -1,6 +1,6 @@
 # Piano: Rocket infiltrati a Kanto
 
-**Stato (09/12): fasi 1-3 fatte (fondamenta, sprite di Bellocchio, scena di Bellocchio + recluta prototipo), prossima la 4 (reclute 2-8, Sonnet 5.5). Branch: `plan/rocket-infiltrators`.**
+**Stato (09/12): fasi 1-3 fatte (fondamenta, sprite di Bellocchio, scena di Bellocchio + recluta prototipo), prossima la 4 (reclute 2-8, Sonnet 5.5; luoghi, condizione da Campione e squadre varie già decisi: D11-D13). Branch: `plan/rocket-infiltrators`.**
 
 Missione nuova, non un port. Prima di toccare il codice leggere
 `.claude/rules/quest_book.md`, la ricetta `/add-quest` e
@@ -39,11 +39,14 @@ Risposte dell'utente (09/12).
 | D9 | **Indizi**: 15 sottomissioni nel quest book con il **nome del luogo visibile** anche da non fatte. |
 | D10 | **Dialoghi li scrive l'utente**, con la stessa regola di `side-quests.md` D1: la sessione elenca i dialoghi che servono (NPC, mappa, situazione completa, condizione), l'utente li scrive, la sessione li impagina e propone la traduzione in inglese. |
 
-Luoghi delle 15 reclute: **proposta da confermare nella fase 4** (l'utente
-può cambiarli): Biancavilla, Smeraldopoli, Plumbeopoli, Celestopoli,
+| D11 | **Squadre varie, non il solito Rocket a tema veleno** (Raticate, Weezing, Arbok, Golbat, Muk...): ogni recluta ha un roster diverso dalle altre, anche di tipi diversi (decisione dell'utente, 09/12). Le specie dei segnaposto della fase 1 non vincolano. |
+| D12 | **Condizione di partenza confermata**: la missione parte da **Campione** (dopo la Lega), come nel quest book per Kanto. |
+| D13 | **Luoghi confermati** (09/12), vedi sotto. **Dialoghi più avanti**: fino ad allora restano i segnaposto inglesi (`TODO(dialoghi)`), la fase 4 non li aspetta. |
+
+Luoghi delle 15 reclute, **confermati dall'utente il 09/12**: Biancavilla, Smeraldopoli, Plumbeopoli, Celestopoli,
 Aranciopoli, Azzurropoli, Zafferanopoli, Fucsiapoli, Isola Cannella (9
 città, Lavandonia esclusa: c'è Bellocchio); Percorsi 2, 5, 11, 15, 22, 25
-(6 percorsi).
+(6 percorsi). Il Percorso 11 ha già la recluta 1 (prototipo, fase 3).
 
 ## 3. Fatti verificati
 
@@ -398,10 +401,10 @@ L'utente scrive, la sessione impagina. Segnaposto già nel codice.
 
 #### Handoff per la fase 4 (Sonnet 5.5)
 
-- **Prima cosa: i 15 luoghi** (proposta nel §2: Biancavilla, Smeraldopoli,
-  Plumbeopoli, Celestopoli, Aranciopoli, Azzurropoli, Zafferanopoli,
-  Fucsiapoli, Isola Cannella; Percorsi 2, 5, 11, 15, 22, 25). Il Percorso 11
-  ha già la recluta 1; Lavandonia no.
+- **Luoghi, condizione e dialoghi sono decisi** (D11-D13, §2): niente da
+  chiedere all'utente. **Squadre varie (D11)**: scrivere per ogni recluta un
+  roster diverso (tipi e specie diversi, non il pacchetto veleno di Rocket),
+  Lv 55-60; sostituire anche i segnaposto della fase 1.
 - Ricetta per una recluta: `map.json` (3 oggetti in fondo con `local_id`
   `LOCALID_<MAPPA>_ROCKET_INFILTRATOR/_LOOKER/_ABRA`, `flag`
   `FLAG_TEMP_ROCKET_RECRUIT` e `FLAG_TEMP_ROCKET_HELPERS`; per scrivere il
