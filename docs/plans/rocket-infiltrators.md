@@ -1,6 +1,6 @@
 # Piano: Rocket infiltrati a Kanto
 
-**Stato (09/12): piano scritto, nessuna fase fatta. Branch: `plan/rocket-infiltrators` (da creare dopo il merge del piano in `master`, o alla prima `/next-phase`).**
+**Stato (09/12): fase 1 fatta (fondamenta), prossima la 2 (sprite di Bellocchio, Sonnet 5.5). Branch: `plan/rocket-infiltrators`.**
 
 Missione nuova, non un port. Prima di toccare il codice leggere
 `.claude/rules/quest_book.md`, la ricetta `/add-quest` e
@@ -144,6 +144,64 @@ ROM viene dalla CI e non da una build locale.
 | 6 | **Quest book**: missione a `QUEST_SOURCE_FUNC`, 15 sottomissioni col luogo visibile da non fatte (modifica a `BuildSubquestRowName`), stati sbloccata/attiva/completata | Sonnet 5.5 | screenshot del libro a 0, 7 e 15 reclute, tema chiaro e scuro; le altre missioni con sottomissioni mostrano ancora `??????` |
 | 7 | **Documenti**: `CHANGELOG.md`, regola nuova `.claude/rules/rocket_infiltrators.md` (`paths:` sulle mappe e sullo script comune) con le trappole trovate, riga in CLAUDE.md §7, FAQ in `docs/plus/` | Haiku 5.5 | ogni affermazione della regola ricontrollata sul codice (file:riga); `/doc-sync` pulito |
 | 8 | **Revisione finale**: `/code-review` a medium sull'intero diff di `plan/rocket-infiltrators`, le 15 reclute giocate in fila, ROM consegnata, PR `plan/rocket-infiltrators` → `master` | Opus 5.5 | CI verde, nessun punto bloccante aperto, ROM provata in emulatore **col `.srm` dell'utente** |
+
+### 5.1 Fase 1, com'è stata fatta (09/12)
+
+- **Id 661-675** `TRAINER_ROCKET_INFILTRATOR_1..15_HNS` (`opponents_hns.h`),
+  `TRAINERS_COUNT_HNS` 676. **15 squadre provvisorie** in fondo a
+  `trainers_hns.party`: 2-3 Pokémon Lv 55-60, sette M e otto F
+  (`Pic: Rocket Grunt M/F Hns`, `Music: Rocket`, `AI: Check Bad Move`).
+  Le specie sono segnaposto (ci sono anche Houndoom e Tyranitar): le fasi 4
+  e 5 le sostituiscono. Nel `.party` i commenti sono solo `/* */` (`//`
+  non è un commento lì, `trainers.party:70`).
+- **`include/rocket_infiltrators.h`**: `ROCKET_INFILTRATOR_COUNT` 15,
+  `IsRocketInfiltratorTrainer(id)` (stesso schema di `IsRedsPathTrainer`) e un
+  `STATIC_ASSERT` sulla contiguità. Esclusione in `CanCatchTrainerMon`
+  (`battle_util.c`), subito dopo Red's Path.
+- **TcloneR**: l'assert di `tcloner.c` ora dice "i catturabili stanno nel
+  bitfield" (`TRAINER_ROCKET_INFILTRATOR_1_HNS <= 664`) più un secondo
+  assert `TRAINERS_COUNT == ultima recluta + 1`: un allenatore aggiunto
+  **dopo** le reclute sarebbe catturabile e mai contato, e la build lo
+  ferma. Precisazione rispetto al §3: i 664 bit coprono gli id 0-663, quindi
+  661-663 ci cadrebbero dentro; non vengono mai scritti perché
+  `CanCatchTrainerMon` le rifiuta prima. Nessuna migrazione.
+- **Flag** (`flags_hns.h`, `ROCKET_INFILTRATOR_FLAGS_START` 0x4CF):
+  `FLAG_ROCKET_INFILTRATORS_ACCEPTED` 0x4CF, `..._PRIZE_5/10/15`
+  0x4D0-0x4D2. Liberi ora **0x4D3-0x4FF** (aggiornati `save.md` e
+  `quest_book.md`). Nessun passo nuovo: il passo 17 azzera già 0x4A7-0x4FF.
+- **Spazio**: ROM 31.975.508 byte, **95,29 %** (+1.376 byte rispetto alla
+  misura del §4), build locale.
+
+**Verifica** (ROM della fase, `.sav` dell'utente "plus.11", 6 medaglie,
+in Johto; GDB con fifo come in `docs/claude/emulator.md`; offset compilati
+con `offsetof`: flag a SB1+0x198C, var a SB1+0x1ABC, bitfield a SB2+0x28):
+
+- dopo il caricamento: `saveVersion` 17; flag degli allenatori 661-675 **tutti
+  a 0**; flag 0x4CF-0x4FF tutti a 0; `VAR_TCLONER_COUNT` 0 e bitfield vuoto
+  (129 flag di allenatori accesi nel salvataggio: l'offset è quello giusto);
+- TcloneR dato dal debug (`Give item` 903), `Trainers → Trainer 1: 661 →
+  Try Battle`: "You are challenged by ROCKET GRUNT!", Raticate Lv 55; Poké
+  Ball lanciata: **respinta**, turno restituito, Ball ancora 37. Resa, poi
+  in RAM: contatore 0, bitfield vuoto, flag 661 a 0;
+- **controllo**, stessa strada con `TRAINER_OWEN_HNS` (15): "Gotcha!
+  ARCANINE was caught!", contatore **1**, un bit acceso. Il TcloneR quindi
+  era attivo, e lo stesso percorso di debug cattura: con la recluta la
+  differenza è l'esclusione. Nessun salvataggio scritto.
+
+#### Handoff per la fase 2 (Sonnet 5.5)
+
+- La fase 2 non dipende dal codice della 1: sprite di Bellocchio e prova
+  dell'Abra, nuova partita + debug, nessun `.srm`.
+- **Il `.sav` dell'utente è a 6 medaglie e in Johto**: per il cancello della
+  fase 3 ("partita già a Kanto") serve un salvataggio più avanti, o si
+  porta questo a Kanto da debug (flag Campione, teletrasporto). Dirlo
+  all'utente all'inizio della 3.
+- Le reclute si sfidano dal debug con `Trainers → Trainer 1` (il massimo è
+  `TRAINERS_COUNT - 1`, quindi 661-675 ci sono); la resa vale come sconfitta
+  e non accende il flag dell'allenatore.
+- `IsRocketInfiltratorTrainer` sta in `include/rocket_infiltrators.h`: lo
+  script comune della fase 3 e il quest book della 6 contano le battute
+  leggendo i flag `TRAINER_FLAGS_START + id`, con `ROCKET_INFILTRATOR_COUNT`.
 
 ## 6. Scartato, e perché
 

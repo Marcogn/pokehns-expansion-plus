@@ -26,7 +26,7 @@ Missioni secondarie: `docs/plans/side-quests.md`. Per i giocatori: `docs/plus/FA
   specie): leggere sempre con `SideQuests_GetUnownLetter`.
 - `firstTurn` = `battleTurnCounter == 0`; `unnoticed` = `!IsOWEAwareOfPlayer`
   all'impatto; `distance` in caselle.
-- Var `VAR_SQ_<MISSIONE>`; flag 0x498-0x4CE (liberi 0x4CF-0x4FF, `save.md`).
+- Var `VAR_SQ_<MISSIONE>`; flag 0x498-0x4D2 (liberi 0x4D3-0x4FF, `save.md`).
   Sette var sono `VAR_GIFT_UNUSED_1..7`: Mystery Gift le azzera (`#error`).
 
 ### A, Maestro del lancio
