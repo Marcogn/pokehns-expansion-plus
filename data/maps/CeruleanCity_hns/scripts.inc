@@ -5,6 +5,7 @@ CeruleanCity_hns_MapScripts::
 CeruleanCity_EventScript_CityEnter::
 	call TCloner_EventScript_UpdateNpcs
 	setflag FLAG_VISITED_CERULEAN_CITY
+	rocket_infiltrator_transition TRAINER_ROCKET_INFILTRATOR_5_HNS
 	end
 
 CeruleanCity_EventScript_CooltrainerM1::
@@ -171,3 +172,17 @@ CeruleanCity_Text_CapeSign:
 CeruleanCity_Text_LockedDoor:
 	.string "It's locked…$"
 
+@ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
+CeruleanCity_EventScript_RocketInfiltrator5::
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_5_HNS, LOCALID_CERULEAN_CITY_ROCKET_INFILTRATOR, LOCALID_CERULEAN_CITY_LOOKER, LOCALID_CERULEAN_CITY_ABRA, CeruleanCity_Text_RocketInfiltrator5Seen, CeruleanCity_Text_RocketInfiltrator5Beaten
+
+@ TODO(dialoghi): placeholder texts, to be written by the user (plan D10).
+@ Disguise: a trainer resting by the river.
+CeruleanCity_Text_RocketInfiltrator5Seen:
+	.string "Hmm? I'm just a normal person,\n"
+	.string "nothing to see here...\p"
+	.string "...You've seen through me?!\n"
+	.string "Fine, let's battle!$"
+
+CeruleanCity_Text_RocketInfiltrator5Beaten:
+	.string "I lost... Looker will find me.$"

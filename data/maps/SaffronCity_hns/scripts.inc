@@ -4,6 +4,7 @@ SaffronCity_hns_MapScripts::
 
 SaffronCity_EventScript_CityEnter::
 	setflag FLAG_VISITED_SAFFRON_CITY
+	rocket_infiltrator_transition TRAINER_ROCKET_INFILTRATOR_8_HNS
 	end
 
 SaffronCity_Text_BaobaName:
@@ -403,3 +404,18 @@ SaffronCity_Text_HyperNoSuchCap:
 SaffronCity_Text_HyperAllMaxed:
 	.string "Hu-ah! This one is already at its\n"
 	.string "peak in every stat!$"
+
+@ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
+SaffronCity_EventScript_RocketInfiltrator8::
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_8_HNS, LOCALID_SAFFRON_CITY_ROCKET_INFILTRATOR, LOCALID_SAFFRON_CITY_LOOKER, LOCALID_SAFFRON_CITY_ABRA, SaffronCity_Text_RocketInfiltrator8Seen, SaffronCity_Text_RocketInfiltrator8Beaten
+
+@ TODO(dialoghi): placeholder texts, to be written by the user (plan D10).
+@ Disguise: a woman waiting in line.
+SaffronCity_Text_RocketInfiltrator8Seen:
+	.string "Hmm? I'm just a normal person,\n"
+	.string "nothing to see here...\p"
+	.string "...You've seen through me?!\n"
+	.string "Fine, let's battle!$"
+
+SaffronCity_Text_RocketInfiltrator8Beaten:
+	.string "I lost... Looker will find me.$"

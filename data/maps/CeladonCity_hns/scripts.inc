@@ -4,6 +4,7 @@ CeladonCity_hns_MapScripts::
 
 CeladonCity_EventScript_CityEnter::
 	setflag FLAG_VISITED_CELADON_CITY
+	rocket_infiltrator_transition TRAINER_ROCKET_INFILTRATOR_7_HNS
 	end
 
 CeladonCity_EventScript_Erika::
@@ -167,3 +168,18 @@ CeladonCity_Text_TrainerTips:
 	.string "FLAMETHROWER and SURF.\p"
 	.string "Get your items at CELADON DEPT.\n"
 	.string "STORE!$"
+
+@ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
+CeladonCity_EventScript_RocketInfiltrator7::
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_7_HNS, LOCALID_CELADON_CITY_ROCKET_INFILTRATOR, LOCALID_CELADON_CITY_LOOKER, LOCALID_CELADON_CITY_ABRA, CeladonCity_Text_RocketInfiltrator7Seen, CeladonCity_Text_RocketInfiltrator7Beaten
+
+@ TODO(dialoghi): placeholder texts, to be written by the user (plan D10).
+@ Disguise: a shopper with nothing in his bags.
+CeladonCity_Text_RocketInfiltrator7Seen:
+	.string "Hmm? I'm just a normal person,\n"
+	.string "nothing to see here...\p"
+	.string "...You've seen through me?!\n"
+	.string "Fine, let's battle!$"
+
+CeladonCity_Text_RocketInfiltrator7Beaten:
+	.string "I lost... Looker will find me.$"

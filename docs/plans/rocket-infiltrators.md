@@ -1,6 +1,6 @@
 # Piano: Rocket infiltrati a Kanto
 
-**Stato (09/12): fasi 1-3 fatte (fondamenta, sprite di Bellocchio, scena di Bellocchio + recluta prototipo), prossima la 4 (reclute 2-8, Sonnet 5.5; luoghi, condizione da Campione e squadre varie già decisi: D11-D13). Branch: `plan/rocket-infiltrators`.**
+**Stato (09/12): fasi 1-4 fatte (fondamenta, sprite di Bellocchio, scena di Bellocchio + recluta prototipo, reclute 2-8), prossima la 5 (reclute 9-15 + premi dei 10 e dei 15, Sonnet 5.5; luoghi, condizione da Campione e squadre varie già decisi: D11-D13). Branch: `plan/rocket-infiltrators`.**
 
 Missione nuova, non un port. Prima di toccare il codice leggere
 `.claude/rules/quest_book.md`, la ricetta `/add-quest` e
@@ -436,3 +436,98 @@ L'utente scrive, la sessione impagina. Segnaposto già nel codice.
   quindi servirebbero squadre scelte a runtime. Bastano i livelli di Kanto (D8).
 - **Flag nascosto per ogni recluta**: il flag di allenatore battuto e un
   `FLAG_TEMP_*` per mappa bastano.
+
+### 5.4 Fase 4, com'è stata fatta (09/12)
+
+- **Reclute 2-8 = sette città**, ognuna con la stessa ricetta della fase 3
+  (1 macro nell'`OnTransition`, 1 script con `rocket_infiltrator_npc`, 2 testi,
+  3 oggetti in fondo a `object_events`: recluta, Bellocchio, Abra). Ordine
+  scelto: le città prima dei percorsi; **alla fase 5 restano Fucsiapoli, Isola
+  Cannella e i Percorsi 2, 5, 15, 22, 25** (id 9-15 in quest'ordine, o come
+  preferisce l'utente: il piano non lo fissa).
+
+| Id | Mappa | Casella | Sprite | Squadra (Lv) |
+| --- | --- | --- | --- | --- |
+| 2 | Biancavilla | (10,12) | `WOMAN_2_HNS` | Ninetales 55, Vileplume 55, Pidgeot 56 |
+| 3 | Smeraldopoli | (23,22) | `GENTLEMAN_HNS` | Rhydon 56, Dugtrio 55, Sandslash 56 |
+| 4 | Plumbeopoli | (30,24) | `LASS_HNS` | Golem 56, Steelix 57, Omastar 55 |
+| 5 | Celestopoli | (24,17) | `COOLTRAINER_M_HNS` | Starmie 57, Kingler 56, Lapras 58 |
+| 6 | Aranciopoli | (24,18) | `PICNICKER_HNS` | Raichu 56, Electrode 55, Magneton 57 |
+| 7 | Azzurropoli | (30,23) | `CAMPER_HNS` | Exeggutor 56, Scyther 57, Venomoth 55 |
+| 8 | Zafferanopoli | (30,17) | `WOMAN_3_HNS` | Alakazam 57, Mr Mime 56, Hypno 55 |
+
+- **Squadre** (D11): ciascuna a tema diverso (fuoco/erba/volante, terra,
+  roccia/acciaio, acqua, elettrico, erba/coleottero, psico); la 1 resta
+  veleno/normale (Raticate, Golbat, Muk). Il genere della foto (M/F) alterna
+  come in fase 1 e lo sprite lo segue. Le squadre 9-15 hanno ancora i segnaposto
+  della fase 1 (ci sono Houndoom e Tyranitar).
+- **Caselle**: scelte su `map.bin` (collisione 0 e elevazione uguale ai vicini),
+  in spazi aperti vicini ai percorsi principali, **fuori dai passaggi stretti**
+  (Bellocchio e l'Abra cercano caselle libere entro 2 passi: nei vicoli la
+  scena salta l'Abra o Bellocchio, vedi fase 3). I tre oggetti stanno alla
+  stessa casella della recluta, come sul Percorso 11.
+- **Trappola (Aranciopoli)**: il suo `OnTransition` ha un `goto_if_eq` per la
+  scena di Suicune *prima* del resto: la macro va messa **in cima**, subito dopo
+  `setflag FLAG_VISITED_...`, altrimenti con la scena attiva la recluta resterebbe
+  senza i flag temp. Stessa cosa per Celestopoli (chiama `TCloner_...UpdateNpcs`
+  prima di `end`): la macro sta dopo di essa.
+- **Spazio**: ROM 31.984.836 byte, **95,32 %** (+2.416 rispetto alla fase 3).
+
+**Verifica** (ROM della fase + una ROM usa-e-getta con le squadre 2-8 a Lv 5
+e un tasto L che teletrasporta alla recluta successiva, accende
+`FLAG_ROCKET_INFILTRATORS_ACCEPTED` e azzera i flag premio; il `.sav` "plus.11"
+dell'utente, 6 medaglie, gruppo a Lv 38, mai salvato; portato a Kanto col warp):
+
+- **Ogni mappa**: screenshot con la recluta visibile alla sua casella; avvicinata
+  (A), `!` + testo, lotta ("You are challenged by ROCKET GRUNT!", squadra giusta
+  letta a schermo: Ninetales, Kingler, Raichu, Exeggutor, Alakazam...), poi
+  Bellocchio + Abra compaiono accanto al giocatore, "I'll take them in",
+  "ABRA, TELEPORT!" e spariscono tutti e tre. Fotogrammi visti per Biancavilla
+  (parziale), Smeraldopoli, Plumbeopoli, Aranciopoli, Azzurropoli, Zafferanopoli;
+  a Celestopoli la scena non è stata fotografata ma la recluta sparisce dopo la
+  lotta (stesso codice).
+- **Premio dei 5**: scattato davvero alla quinta recluta battuta (Aranciopoli,
+  poi di nuovo ad Azzurropoli perché la ROM di prova azzera i flag): "Obtained 2
+  NUGGETs!".
+- **Rientro**: rientrando nelle sette mappe (stessa sessione) **nessuna recluta**,
+  mentre sul Percorso 11 la recluta 1, mai sfidata, **c'è**: la visibilità
+  segue il flag di allenatore in ogni mappa.
+- **Notte** (faketime 23:00) ad Aranciopoli, la mappa più piena (46 oggetti):
+  recluta presente, tinta notturna, dialogo e lotta partono; non fotografato lo
+  scambio completo con Bellocchio di notte.
+- **Non provato**: salvataggio + riavvio per queste mappe (la logica è quella
+  della fase 3), borsa piena, nessuna casella libera, oggetti attivi contati a
+  mano (le mappe non hanno OWE accesi nei test: da ricontrollare con gli OWE
+  attivi nell'ultima prova della fase 8).
+
+#### Handoff per la fase 5 (Sonnet 5.5)
+
+- Servono Fucsiapoli, Isola Cannella e i Percorsi 2, 5, 15, 22, 25 per le
+  reclute 9-15, più i premi dei 10 e dei 15 (già nello script comune, da
+  provare davvero con `checkitemspace`). Squadre di 9-15: ancora segnaposto da
+  sostituire (varie, non veleno).
+- Il **Percorso 11 è l'unico senza warp** (`map.json` senza `warp_events`): i
+  Percorsi 2, 5, 15, 22, 25 vanno controllati prima, e il debug "Warp to map
+  warp" non funziona su mappe senza `warp_events`. La ROM usa-e-getta della
+  fase 4 usava `SetWarpDestination(gruppo, mappa, WARP_ID_NONE, x, y)` +
+  `DoWarp()` da un `TmpDbgWarp()` in `OverworldBasic` (tasto L) con una tabella
+  `{gruppo, mappa, x, y}`: funziona su qualunque mappa e va ripristinato prima
+  del commit. Gruppi/mappe: 0/51 Percorso 11, 0/31-35 Biancavilla...Aranciopoli,
+  0/37 Azzurropoli, 0/38 Zafferanopoli (da `map_groups.json`).
+- **Il gruppo dell'utente è a Lv 38**: le squadre Lv 55-60 non si battono
+  davvero; per il cancello si mettono a Lv 5 in una ROM di prova (copia del
+  `.party` in scratchpad, ripristinata prima del commit) e si ripete il
+  trucco "Left, x, Right, x" nella lotta (Dazzling Gleam a 0 PP).
+- Lo script `/tmp/.../gen.py` della fase 4 (scratchpad, non nel repo) genera
+  oggetti + macro + testi + squadre da una tabella: per la fase 5 conviene
+  riscriverlo uguale (30 righe).
+
+#### Dialoghi da scrivere per le reclute 2-8 (D10)
+
+Per ciascuna servono il testo "smascheramento" (`<Mappa>_Text_RocketInfiltratorNSeen`)
+e quello di sconfitta (`...Beaten`); oggi sono segnaposto uguali per tutte
+(`TODO(dialoghi)`). Travestimento previsto dal segnaposto del codice (modificabile):
+2 Biancavilla (turista), 3 Smeraldopoli (gentiluomo a passeggio), 4 Plumbeopoli
+(ragazza che aspetta un'amica), 5 Celestopoli (allenatore in riposo vicino al
+fiume), 6 Aranciopoli (ragazza che guarda il porto), 7 Azzurropoli (cliente con
+le borse vuote), 8 Zafferanopoli (donna in coda).
