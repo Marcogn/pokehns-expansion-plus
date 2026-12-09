@@ -75,3 +75,12 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
   ogni frame in sella e si azzera a piedi: un salvataggio in sella ricarica
   in sella. Un warp probabilmente fa scendere (`StoreInitialPlayerAvatarState`
   non conosce `RIDING`, come in upstream): **da provare nella fase 4**.
+
+## Sprite del cavaliere (fase 3)
+
+- `gold/riding_hns.png` e `kris/riding_hns.png` sono i riquadri 0-2 di
+  `walking_hns.png` spostati **su di 1 riga**, fogli da 48×32 (la tabella usa
+  solo i riquadri 0-2). Stesse entry di palette del foglio di partenza: non
+  aggiungerne. Il busto di fronte si ferma alla riga 25 (cintura): sotto sta la
+  cavalcatura. Che il cavaliere sparisca di fronte a Steelix/Pidgeot è nei dati
+  di `pokeride_info.h`, non nello sprite.
