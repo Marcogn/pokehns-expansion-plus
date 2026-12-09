@@ -1,6 +1,6 @@
 # Piano: PokeRide (cavalcare i Pokémon della squadra)
 
-**Stato (09/12): fasi 1-2 fatte (§5.1-5.2), prossima la 3 (Sonnet 5.5).** Branch:
+**Stato (09/12): fasi 1-3 fatte (§5.1-5.3), prossima la 4 (Sonnet 5.5).** Branch:
 `plan/pokeride` (CLAUDE.md §10). Una fase per
 sessione (§5). I fatti del §3 sono verificati, non vanno rifatti; la
 ricerca (sorgente, cherry-pick di prova, specie, fonti degli sprite) sta in
@@ -299,6 +299,57 @@ Don ti vede e si avvicina. ROM 32 008 260 B.
 - Visto di sfuggita nelle prove, da misurare con la grafica nuova: su
   Venusaur visto di fronte il busto del cavaliere non si vede, e in volo su
   Pidgeot non ho visto l'ombra.
+
+### 5.3 Fase 3, com'è stata fatta (09/12)
+
+- **Fogli derivati da `walking_hns.png`**: `gold/riding_hns.png` e
+  `kris/riding_hns.png` (non più i `riding.png` di Brendan/May) sono ora 48×32
+  (3 riquadri: giù, su, lato; la tabella `sPicTable_*Riding_hns` usa solo 0-2,
+  quindi il resto del foglio era ROM sprecata: **-3 072 B**, 768 B ciascuno).
+  Ogni riquadro è il riquadro 0/1/2 di `walking_hns.png` **spostato su di 1
+  riga** (la testa parte alla riga 11 come nel template di Brendan: giù righe
+  11-25, tagliato alla cintura; su e lato righe 11-29, gambe comprese perché
+  lì il cavaliere è davanti alla cavalcatura). Nessun pixel ridisegnato, nessuna
+  entry nuova: stessa palette del foglio di partenza.
+- **Misure** (script nello scratchpad, non nel repo): per ogni foglio gli
+  indici usati sono un sottoinsieme di quelli di `walking_hns.png` (Gold: 0-7 e
+  9-15, mai l'8 magenta inutilizzato; Kris: 0-15), palette PNG identica, e
+  **0 pixel diversi** dal riquadro di partenza spostato di una riga.
+- **Spazio**: ROM 32 005 188 B (95,38%, -3 072 B sulla fase 2).
+
+**Verifiche** (mGBA, ROM usa-e-getta con Start = "scenario → sali → scendi",
+partita di `master` sul Percorso 29, orario finto notte quindi colori scuri;
+crop dello sprite centrato ×6):
+
+- Quattro direzioni, ferme e in cammino, con **Gold** su Arcanine, Steelix
+  (grande), Snorlax (grande) e Pidgeot (volante, a terra e in volo) e
+  **Kris** su Arcanine, Furret, Snorlax, Charizard (in volo sull'acqua) e
+  Gyarados (nuoto); Gold su Blastoise (nuoto). Lato: il busto guarda nella
+  direzione giusta e a destra è lo specchio esatto di sinistra (Furret ♀,
+  confronto dei crop). Su: schiena. Nessun busto staccato o sospeso: il
+  cavaliere resta sul dorso a terra, in acqua e in volo.
+- **Trappole del trucco, non del gioco**: `CreateMon` non calcola gli HP
+  (0/0) e il Ride rifiuta il Pokémon esausto (giusto); un `ProcessPlayerFieldInput`
+  che ritorna TRUE senza avviare uno script lascia i controlli bloccati.
+
+**Handoff per la fase 4 (Sonnet 5.5)**
+
+- **Visto, non corretto: il cavaliere sparisce di fronte a certe cavalcature**
+  (dati di `pokeride_info.h`, `playerRendersInFront=FALSE` e `playerY` del
+  porting upstream; non è lo sprite): giù su Steelix il busto è del tutto
+  coperto, su Snorlax e Charizard resta visibile solo la punta del cappello;
+  su Pidgeot giù e di lato il cavaliere non si vede. Da decidere se ritoccare
+  gli spostamenti per le specie più comuni (non c'è un modo "giusto": è
+  l'aspetto del port originale, con una grafica che qui ha la stessa testa).
+- **Il seguace resta visibile con il Pokémon in sella** dopo un warp fatto dal
+  trucco (due Charizard a schermo, uno è il seguace): da verificare nel gioco
+  vero con un warp di casella, in programma qui (seguace che sparisce e torna).
+- Cambiare squadra o specie **mentre si vola** non scende; `Start` del trucco
+  in volo non fa nulla, serve atterrare con B su una casella libera (in acqua
+  non si può).
+- Per fotografare: salvataggio di `master` sul Percorso 29 (nuova partita +
+  `Cheat start` e `Warp to map warp` 0/11/0 dal debug, poi Salva), `mgba`
+  senza `-g` (con lo stub il gioco è più lento e i tasti si perdono).
 
 ## 6. Scartato, e perché
 
