@@ -581,7 +581,8 @@ Trappole nuove in `.claude/rules/pokeride.md`.
 - **Provato e tolto**: un azzeramento di `monSpriteId` in `ResumeMap` contro uno
   sprite "vecchio" dopo un warp in sella. Misurato sulla ROM senza: a terra e a
   nuoto `monSpriteId` è già `0xFF` dopo la dissolvenza. Non dimostrato, quindi
-  non messo. Il "giocatore fuori centro" che mi aveva fatto sospettare era una
+  non messo (**poi dimostrato e messo**, vedi "Mulinello in sella" sotto: lo
+  `0xFF` era la distruzione stessa). Il "giocatore fuori centro" che mi aveva fatto sospettare era una
   lettura sbagliata della schermata (misurato: centrato).
 
 **Punti aperti delle fasi 4 e 6** (salvataggio nuovo + casella di posta in GDB,
@@ -616,6 +617,20 @@ stessa ricetta del §5.4; nessun `.srm` dell'utente servito):
   vanno a est.
 - **Blastoise visto di fronte copre il cavaliere** (a nuoto): è il caso
   "cavaliere nascosto" deciso nella fase 6, non un difetto nuovo.
+- **Mulinello in sella** (domanda dell'utente, Percorso 41, mulinello a
+  (17,42), Blastoise da ovest): è un oggetto con `EventScript_Whirlpool`, che
+  vuole solo la 7ª medaglia di Johto e non Surf; in sella scivola di 3 caselle
+  e Blastoise resta sotto. **Bug trovato lì**: dopo la Cascata dal menu squadra
+  e un warp in sella, il mulinello appena creato aveva lo sprite 4 libero
+  (inUse 0) e la cavalcatura, rimontata, prendeva lo stesso 4; quando il
+  mulinello usciva dallo schermo `RemoveObjectEvent` si portava via la
+  cavalcatura (in sella, ma senza Blastoise). Causa: `ResumeMap` (anche dei
+  warp) chiama `ResetSpriteData()` ma non `PokeRide_ResetSprites()`, e
+  `UpdatePlayerRideState` distruggeva il vecchio id sulla mappa nuova già
+  popolata. Con la A il vecchio id era 5, libero sul 41: per questo il primo
+  tentativo della fase 7 (stessa correzione, ritirata) "non provava niente".
+  Ora `ResumeMap` lo chiama; stessa sequenza: sprite del mulinello in uso dopo
+  il warp, cavalcatura sullo sprite 15, dopo la scivolata ancora sotto.
 - **Fune di fuga in sella** (Grotta di Mezzo 1F, entrata a piedi dal Percorso
   32, Arcanine montato, Borsa → USE): esce all'ingresso sul Percorso 32 a piedi
   (flags 0x21, gfx 527), il seguace torna al primo passo.

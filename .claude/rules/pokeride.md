@@ -68,8 +68,9 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
   **Al caricamento le flag non hanno ancora `RIDING`**: `PokeRide_Init()` salva e
   ripristina il volo attorno a `UpdatePlayerRideState()`, se no un salvataggio in
   volo ricarica a terra, sul posto.
-- **Drift della telecamera dopo un `DoWarp()` in sella** (fase 2): mai più
-  riprodotto (fasi 4 e 7; `monSpriteId` è già `0xFF` dopo la dissolvenza).
+- **Dopo `ResetSpriteData()` chiama `PokeRide_ResetSprites()`** (anche in
+  `ResumeMap`, dei warp): se no il vecchio `monSpriteId` è distrutto sulla mappa
+  nuova già popolata (un mulinello perdeva lo sprite, fase 7).
 - **Un trucco di prova che monta**: `GetOnOffPokeRide()` più
   `StartPokeRideMountFieldEffect()`, se no il seguace resta visibile.
 - **Salita (dislivello al contrario)**: solo il giocatore, in
@@ -82,10 +83,9 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
   (`PokeRide_IsRideSwimming`), se no un ponte diventava una riva.
 - **Montare senza seguace**: `Task_PokeRideMountEffect_WaitHideFollower` non
   aspetta (`GetFollowerObject()` NULL leggeva l'indirizzo 0).
-- **Cascata in sella** (decisione 09/12): `IsPlayerSurfingNorth` accetta una
-  cavalcatura che sa nuotare (specie + 4 medaglie, non in volo). Chiedi alla
-  cavalcatura, non alla piastrella: la schiuma ai piedi della cascata è
-  `MB_NORMAL` e lì `PokeRide_IsRideSwimming` è FALSE.
+- **Cascata in sella** (09/12): `IsPlayerSurfingNorth` chiede alla cavalcatura
+  (sa nuotare, non in volo), non alla piastrella: la schiuma ai piedi della
+  cascata è `MB_NORMAL`, lì `PokeRide_IsRideSwimming` è FALSE.
 - **R+START del debug non apre il menu in sella** (R cambia cavalcatura).
 
 ## Stati raggiungibili, non assert

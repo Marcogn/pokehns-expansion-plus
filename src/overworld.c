@@ -2785,6 +2785,12 @@ static void ResumeMap(bool32 a1)
 {
     ResetTasks();
     ResetSpriteData();
+    // Every sprite is gone, warps included (LoadMapInStepsLocal): forget the
+    // mount's sprite id. Kept, a warp taken in the saddle let
+    // UpdatePlayerRideState destroy that slot on the new map once its objects
+    // had spawned (a Route 41 whirlpool lost its sprite, then took the
+    // mount's with it when it left the screen).
+    PokeRide_ResetSprites();
     ResetPaletteFade();
     ScanlineEffect_Clear();
     ResetAllPicSprites();
