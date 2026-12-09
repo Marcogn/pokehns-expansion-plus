@@ -20,7 +20,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 | [`test-suite.md`](test-suite.md) | tutto: far girare i test che servono a Hasep (`make check` oggi fallisce) | 23/11 |
 | [`pokeride.md`](pokeride.md) | tutto: port del Ride System (cavalcare la squadra, sblocchi con le medaglie di Kanto), 7 fasi; la 6 aspetta la decisione su chi dà la Ride Capsule | 09/12 |
-| [`rocket-infiltrators.md`](rocket-infiltrators.md) | fasi 2-8: 15 reclute Rocket sotto copertura a Kanto, missione di Bellocchio da Lavandonia (fatta la 1, fondamenta; le 3, 4, 5 e 8 col `.srm`) | 09/12 |
+| [`rocket-infiltrators.md`](rocket-infiltrators.md) | fasi 3-8: 15 reclute Rocket sotto copertura a Kanto, missione di Bellocchio da Lavandonia (fatte la 1, fondamenta, e la 2, sprite di Bellocchio; le 3, 4, 5 e 8 col `.srm`) | 09/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
 gioco: `/next-phase` non la propone da sola.
