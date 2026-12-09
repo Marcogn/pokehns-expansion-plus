@@ -389,6 +389,16 @@ static void UpdatePlayerRideState()
     {
         sPokeRideData.rideObject.state.monGfxId = SPECIES_NONE;
 
+        // Off the mount for real (not just hidden for a moment): drop the
+        // flight. A warp that does not come from a tile (Fly, Teleport, Escape
+        // Rope, a script) dismounts without PokeRide_OnWarp(), and the next
+        // mount would start in the air.
+        if (!PokeRide_IsRideActive())
+        {
+            sPokeRideData.rideObject.state.flyingState = FALSE;
+            sPokeRideData.rideObject.state.flyingHeight = 0;
+        }
+
         if (wasActive)
         {
             // Final update to ensure this sprite is destroyed
