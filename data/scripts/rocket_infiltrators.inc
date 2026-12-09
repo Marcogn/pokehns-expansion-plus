@@ -1,0 +1,148 @@
+@ Looker's mission in Kanto (docs/plans/rocket-infiltrators.md, .claude/rules/rocket_infiltrators.md).
+@
+@ The scene works on VAR_TEMP_1..4 because the specials it calls clobber VAR_0x8004-7:
+@   VAR_TEMP_1  local id of the grunt (0 = none)
+@   VAR_TEMP_2  local id of Looker      VAR_TEMP_3  local id of his Abra
+@   VAR_TEMP_4  how many of them found room next to the player (0, 1 or 2)
+
+@ Looker (and the Abra, if there is room) appear next to the player.
+RocketInfiltrator_EventScript_LookerArrives::
+	special RocketInfiltrator_FindFreeTiles
+	copyvar VAR_TEMP_4, VAR_RESULT
+	goto_if_eq VAR_TEMP_4, 0, RocketInfiltrator_EventScript_ArriveEnd
+	clearflag FLAG_TEMP_ROCKET_HELPERS
+	setobjectxyperm VAR_TEMP_2, VAR_0x8004, VAR_0x8005
+	setobjectxyperm VAR_TEMP_3, VAR_0x8006, VAR_0x8007
+	playse SE_WARP_IN
+	addobject VAR_TEMP_2
+	goto_if_eq VAR_TEMP_4, 2, RocketInfiltrator_EventScript_ArriveAbra
+	goto RocketInfiltrator_EventScript_ArriveFace
+
+RocketInfiltrator_EventScript_ArriveAbra::
+	addobject VAR_TEMP_3
+RocketInfiltrator_EventScript_ArriveFace::
+	copyvar VAR_0x8004, VAR_TEMP_2
+	special RocketInfiltrator_TurnToward
+	goto_if_ne VAR_TEMP_4, 2, RocketInfiltrator_EventScript_ArriveWait
+	copyvar VAR_0x8004, VAR_TEMP_3
+	special RocketInfiltrator_TurnToward
+RocketInfiltrator_EventScript_ArriveWait::
+	delay 30
+RocketInfiltrator_EventScript_ArriveEnd::
+	return
+
+@ Looker, the Abra and the grunt (if any) spin and vanish: the Abra's Teleport.
+RocketInfiltrator_EventScript_LookerLeaves::
+	closemessage
+	goto_if_eq VAR_TEMP_4, 0, RocketInfiltrator_EventScript_LeaveEnd
+	playse SE_WARP_OUT
+	applymovement VAR_TEMP_2, RocketInfiltrator_Movement_Spin
+	goto_if_ne VAR_TEMP_4, 2, RocketInfiltrator_EventScript_LeaveGrunt
+	applymovement VAR_TEMP_3, RocketInfiltrator_Movement_Spin
+RocketInfiltrator_EventScript_LeaveGrunt::
+	goto_if_eq VAR_TEMP_1, 0, RocketInfiltrator_EventScript_LeaveWait
+	applymovement VAR_TEMP_1, RocketInfiltrator_Movement_Spin
+RocketInfiltrator_EventScript_LeaveWait::
+	waitmovementall
+	removeobject VAR_TEMP_2
+	goto_if_ne VAR_TEMP_4, 2, RocketInfiltrator_EventScript_LeaveRemoveGrunt
+	removeobject VAR_TEMP_3
+RocketInfiltrator_EventScript_LeaveRemoveGrunt::
+	goto_if_eq VAR_TEMP_1, 0, RocketInfiltrator_EventScript_LeaveEnd
+	removeobject VAR_TEMP_1
+RocketInfiltrator_EventScript_LeaveEnd::
+	return
+
+RocketInfiltrator_Movement_Spin:
+	face_down
+	delay_4
+	face_left
+	delay_4
+	face_up
+	delay_4
+	face_right
+	delay_4
+	face_down
+	delay_4
+	face_left
+	delay_4
+	face_up
+	delay_4
+	face_right
+	delay_4
+	step_end
+
+@ After the battle: Looker steps in, hands out the prizes of 5/10/15 and takes the grunt away.
+@ Without room for him the grunt just vanishes (the prizes wait for the next one).
+RocketInfiltrator_EventScript_Beaten::
+	call RocketInfiltrator_EventScript_LookerArrives
+	goto_if_eq VAR_TEMP_4, 0, RocketInfiltrator_EventScript_BeatenNoLooker
+	msgbox RocketInfiltrator_Text_LookerTakesGrunt, MSGBOX_DEFAULT
+	special RocketInfiltrator_CountBeaten
+	copyvar VAR_TEMP_5, VAR_RESULT
+	goto_if_unset FLAG_ROCKET_INFILTRATORS_PRIZE_5, RocketInfiltrator_EventScript_TryPrize5
+RocketInfiltrator_EventScript_AfterPrize5::
+	goto_if_unset FLAG_ROCKET_INFILTRATORS_PRIZE_10, RocketInfiltrator_EventScript_TryPrize10
+RocketInfiltrator_EventScript_AfterPrize10::
+	goto_if_unset FLAG_ROCKET_INFILTRATORS_PRIZE_15, RocketInfiltrator_EventScript_TryPrize15
+RocketInfiltrator_EventScript_AfterPrize15::
+	msgbox RocketInfiltrator_Text_LookerTeleports, MSGBOX_DEFAULT
+	call RocketInfiltrator_EventScript_LookerLeaves
+	release
+	end
+
+RocketInfiltrator_EventScript_BeatenNoLooker::
+	setvar VAR_TEMP_4, 0
+	playse SE_WARP_OUT
+	removeobject VAR_TEMP_1
+	release
+	end
+
+@ A tier is paid when enough grunts are beaten and the bag has room: if it is full the flag
+@ stays clear and the next grunt (or the next visit) tries again.
+RocketInfiltrator_EventScript_TryPrize5::
+	goto_if_lt VAR_TEMP_5, 5, RocketInfiltrator_EventScript_AfterPrize5
+	checkitemspace ITEM_NUGGET, 2
+	goto_if_eq VAR_RESULT, FALSE, RocketInfiltrator_EventScript_PrizeBagFull
+	msgbox RocketInfiltrator_Text_LookerPrize, MSGBOX_DEFAULT
+	giveitem ITEM_NUGGET, 2
+	setflag FLAG_ROCKET_INFILTRATORS_PRIZE_5
+	goto RocketInfiltrator_EventScript_AfterPrize5
+
+RocketInfiltrator_EventScript_TryPrize10::
+	goto_if_lt VAR_TEMP_5, 10, RocketInfiltrator_EventScript_AfterPrize10
+	checkitemspace ITEM_NUGGET, 3
+	goto_if_eq VAR_RESULT, FALSE, RocketInfiltrator_EventScript_PrizeBagFull
+	msgbox RocketInfiltrator_Text_LookerPrize, MSGBOX_DEFAULT
+	giveitem ITEM_NUGGET, 3
+	setflag FLAG_ROCKET_INFILTRATORS_PRIZE_10
+	goto RocketInfiltrator_EventScript_AfterPrize10
+
+RocketInfiltrator_EventScript_TryPrize15::
+	goto_if_lt VAR_TEMP_5, 15, RocketInfiltrator_EventScript_AfterPrize15
+	checkitemspace ITEM_BIG_NUGGET, 2
+	goto_if_eq VAR_RESULT, FALSE, RocketInfiltrator_EventScript_PrizeBagFull
+	msgbox RocketInfiltrator_Text_LookerPrize, MSGBOX_DEFAULT
+	giveitem ITEM_BIG_NUGGET, 2
+	setflag FLAG_ROCKET_INFILTRATORS_PRIZE_15
+	goto RocketInfiltrator_EventScript_AfterPrize15
+
+RocketInfiltrator_EventScript_PrizeBagFull::
+	msgbox RocketInfiltrator_Text_BagFull, MSGBOX_DEFAULT
+	goto RocketInfiltrator_EventScript_AfterPrize15
+
+@ TODO(dialoghi): placeholder texts, to be written by the user (plan D10).
+RocketInfiltrator_Text_LookerTakesGrunt:
+	.string "LOOKER: Good work! That one was\n"
+	.string "one of the infiltrators.\p"
+	.string "I'll take them in.$"
+
+RocketInfiltrator_Text_LookerPrize:
+	.string "LOOKER: Take this as thanks.$"
+
+RocketInfiltrator_Text_BagFull:
+	.string "LOOKER: Your BAG is full. I'll give\n"
+	.string "it to you next time.$"
+
+RocketInfiltrator_Text_LookerTeleports:
+	.string "LOOKER: ABRA, TELEPORT!$"

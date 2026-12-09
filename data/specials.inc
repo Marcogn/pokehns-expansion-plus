@@ -783,3 +783,6 @@ gSpecials::
 	def_special AlphaHunt_GetScriptState
 	def_special AlphaHunt_Meet
 	def_special AlphaHunt_MarkStepGiven
+	def_special RocketInfiltrator_FindFreeTiles
+	def_special RocketInfiltrator_TurnToward
+	def_special RocketInfiltrator_CountBeaten

@@ -1,0 +1,134 @@
+#include "global.h"
+#include "battle_setup.h"
+#include "event_data.h"
+#include "event_object_movement.h"
+#include "field_player_avatar.h"
+#include "fieldmap.h"
+#include "metatile_behavior.h"
+#include "rocket_infiltrators.h"
+#include "script.h"
+#include "constants/flags.h"
+#include "constants/opponents.h"
+
+// Looker and his Abra appear next to the player after a grunt is beaten, and
+// the player can be standing anywhere (a bridge, a doorway, a narrow path).
+// So the scene does not use fixed coordinates: it looks for free tiles within
+// two steps of the player. VAR_RESULT is how many it found (0-2):
+//   Looker -> VAR_0x8004/VAR_0x8005, Abra -> VAR_0x8006/VAR_0x8007.
+// With fewer than two the script skips what has no room instead of waiting
+// for an object that never appears (CLAUDE.md §6, OW_GFX_COMPRESS).
+#define SEARCH_RADIUS 2
+
+static bool32 IsFreeSpawnTile(s16 x, s16 y, u8 elevation, s16 avoidX, s16 avoidY)
+{
+    u32 i, behavior;
+
+    if (x == avoidX && y == avoidY)
+        return FALSE;
+    if (MapGridGetCollisionAt(x, y) != 0)
+        return FALSE;
+    if (MapGridGetElevationAt(x, y) != elevation)
+        return FALSE;
+    behavior = MapGridGetMetatileBehaviorAt(x, y);
+    if (MetatileBehavior_IsSurfableWaterOrUnderwater(behavior) || MetatileBehavior_IsWarpDoor(behavior)
+     || MetatileBehavior_IsJumpSouth(behavior))
+        return FALSE;
+    for (i = 0; i < OBJECT_EVENTS_COUNT; i++)
+    {
+        const struct ObjectEvent *obj = &gObjectEvents[i];
+
+        if (!obj->active)
+            continue;
+        if ((obj->currentCoords.x == x && obj->currentCoords.y == y)
+         || (obj->previousCoords.x == x && obj->previousCoords.y == y))
+            return FALSE;
+    }
+    return TRUE;
+}
+
+void RocketInfiltrator_FindFreeTiles(void)
+{
+    s16 px, py, dx, dy;
+    s16 lookerX = 0, lookerY = 0, abraX = 0, abraY = 0;
+    u8 elevation = gObjectEvents[gPlayerAvatar.objectEventId].currentElevation;
+    u32 found = 0, bestDist = 0xFFFF, radius;
+
+    PlayerGetDestCoords(&px, &py);
+    // Ring by ring, so Looker takes the closest free tile.
+    for (radius = 1; radius <= SEARCH_RADIUS && found == 0; radius++)
+    {
+        for (dy = -(s16)radius; dy <= (s16)radius && found == 0; dy++)
+        {
+            for (dx = -(s16)radius; dx <= (s16)radius; dx++)
+            {
+                if (abs(dx) != (s16)radius && abs(dy) != (s16)radius)
+                    continue;
+                if (IsFreeSpawnTile(px + dx, py + dy, elevation, px, py))
+                {
+                    lookerX = px + dx;
+                    lookerY = py + dy;
+                    found = 1;
+                    break;
+                }
+            }
+        }
+    }
+    if (found)
+    {
+        // The Abra goes to the free tile closest to Looker.
+        for (dy = -SEARCH_RADIUS; dy <= SEARCH_RADIUS; dy++)
+        {
+            for (dx = -SEARCH_RADIUS; dx <= SEARCH_RADIUS; dx++)
+            {
+                s16 x = lookerX + dx, y = lookerY + dy;
+                u32 dist = abs(dx) + abs(dy);
+
+                if (dist == 0 || dist >= bestDist || (x == px && y == py))
+                    continue;
+                if (IsFreeSpawnTile(x, y, elevation, px, py) && !(x == lookerX && y == lookerY))
+                {
+                    abraX = x;
+                    abraY = y;
+                    bestDist = dist;
+                    found = 2;
+                }
+            }
+        }
+    }
+    // Out in map coordinates, the ones setobjectxyperm and getplayerxy use:
+    // everything above works on object coordinates, which have MAP_OFFSET added.
+    gSpecialVar_0x8004 = lookerX - MAP_OFFSET;
+    gSpecialVar_0x8005 = lookerY - MAP_OFFSET;
+    gSpecialVar_0x8006 = abraX - MAP_OFFSET;
+    gSpecialVar_0x8007 = abraY - MAP_OFFSET;
+    gSpecialVar_Result = found;
+}
+
+// VAR_0x8004 = local id of the object, which turns to face the player. Reads the
+// player itself: the coordinates would have to survive the script in variables.
+void RocketInfiltrator_TurnToward(void)
+{
+    u8 id;
+    struct ObjectEvent *obj;
+    const struct ObjectEvent *player = &gObjectEvents[gPlayerAvatar.objectEventId];
+
+    // Not TryGetObjectEventIdByLocalIdAndMap: it returns TRUE when the object is NOT there.
+    id = GetObjectEventIdByLocalIdAndMap(gSpecialVar_0x8004, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup);
+    if (id == OBJECT_EVENTS_COUNT)
+        return;
+    obj = &gObjectEvents[id];
+    ObjectEventTurn(obj, GetDirectionToFace(obj->currentCoords.x, obj->currentCoords.y, player->currentCoords.x, player->currentCoords.y));
+}
+
+// How many of the fifteen grunts have been beaten (for the prizes at 5/10/15).
+void RocketInfiltrator_CountBeaten(void)
+{
+    u32 i, n = 0;
+
+#if IS_HNS
+    for (i = 0; i < ROCKET_INFILTRATOR_COUNT; i++)
+        if (HasTrainerBeenFought(TRAINER_ROCKET_INFILTRATOR_1_HNS + i))
+            n++;
+#endif
+    gSpecialVar_Result = n;
+}

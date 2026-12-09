@@ -1817,6 +1817,9 @@ EventScript_PalletTown_PlayersHouse_2F_TurnOnPC::
 #else
 	.include "data/scripts/field_move_scripts.inc"
 #endif
+#if IS_HNS
+	.include "data/scripts/rocket_infiltrators.inc"
+#endif
 	.include "data/scripts/item_ball_scripts.inc"
 	.include "data/scripts/profile_man.inc"
 	.include "data/scripts/day_care.inc"

@@ -3034,3 +3034,32 @@
 	hidehelpwindow
 	closemessage
 	.endm
+
+	@ Looker's mission (docs/plans/rocket-infiltrators.md). Called from the OnTransition of a Kanto
+	@ map with one hidden grunt: hides the grunt, Looker and his Abra, and shows the grunt only if
+	@ the mission is accepted and the grunt not beaten yet. The trainer flag is the only state.
+	.macro rocket_infiltrator_transition trainer:req
+	setflag FLAG_TEMP_ROCKET_HELPERS
+	setflag FLAG_TEMP_ROCKET_RECRUIT
+	goto_if_unset FLAG_ROCKET_INFILTRATORS_ACCEPTED, 1f
+	goto_if_defeated \trainer, 1f
+	clearflag FLAG_TEMP_ROCKET_RECRUIT
+1:
+	.endm
+
+	@ Body of a hidden grunt's script: unmask (!, Rocket theme, text), battle, then the common
+	@ scene. 'recruit', 'looker' and 'abra' are local ids of this map.
+	.macro rocket_infiltrator_npc trainer:req, recruit:req, looker:req, abra:req, spot:req, beaten:req
+	lock
+	faceplayer
+	playse SE_PIN
+	applymovement \recruit, Common_Movement_ExclamationMark
+	waitmovement \recruit
+	playbgm MUS_HG_ENCOUNTER_ROCKET, FALSE
+	msgbox \spot, MSGBOX_DEFAULT
+	trainerbattle_no_intro \trainer, \beaten
+	setvar VAR_TEMP_1, \recruit
+	setvar VAR_TEMP_2, \looker
+	setvar VAR_TEMP_3, \abra
+	goto RocketInfiltrator_EventScript_Beaten
+	.endm

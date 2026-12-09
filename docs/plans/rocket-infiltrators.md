@@ -1,6 +1,6 @@
 # Piano: Rocket infiltrati a Kanto
 
-**Stato (09/12): fasi 1-2 fatte (fondamenta, sprite di Bellocchio), prossima la 3 (Bellocchio a Lavandonia + recluta prototipo, Sonnet 5.5). Branch: `plan/rocket-infiltrators`.**
+**Stato (09/12): fasi 1-3 fatte (fondamenta, sprite di Bellocchio, scena di Bellocchio + recluta prototipo), prossima la 4 (reclute 2-8, Sonnet 5.5; luoghi, condizione da Campione e squadre varie già decisi: D11-D13). Branch: `plan/rocket-infiltrators`.**
 
 Missione nuova, non un port. Prima di toccare il codice leggere
 `.claude/rules/quest_book.md`, la ricetta `/add-quest` e
@@ -39,11 +39,14 @@ Risposte dell'utente (09/12).
 | D9 | **Indizi**: 15 sottomissioni nel quest book con il **nome del luogo visibile** anche da non fatte. |
 | D10 | **Dialoghi li scrive l'utente**, con la stessa regola di `side-quests.md` D1: la sessione elenca i dialoghi che servono (NPC, mappa, situazione completa, condizione), l'utente li scrive, la sessione li impagina e propone la traduzione in inglese. |
 
-Luoghi delle 15 reclute: **proposta da confermare nella fase 4** (l'utente
-può cambiarli): Biancavilla, Smeraldopoli, Plumbeopoli, Celestopoli,
+| D11 | **Squadre varie, non il solito Rocket a tema veleno** (Raticate, Weezing, Arbok, Golbat, Muk...): ogni recluta ha un roster diverso dalle altre, anche di tipi diversi (decisione dell'utente, 09/12). Le specie dei segnaposto della fase 1 non vincolano. |
+| D12 | **Condizione di partenza confermata**: la missione parte da **Campione** (dopo la Lega), come nel quest book per Kanto. |
+| D13 | **Luoghi confermati** (09/12), vedi sotto. **Dialoghi più avanti**: fino ad allora restano i segnaposto inglesi (`TODO(dialoghi)`), la fase 4 non li aspetta. |
+
+Luoghi delle 15 reclute, **confermati dall'utente il 09/12**: Biancavilla, Smeraldopoli, Plumbeopoli, Celestopoli,
 Aranciopoli, Azzurropoli, Zafferanopoli, Fucsiapoli, Isola Cannella (9
 città, Lavandonia esclusa: c'è Bellocchio); Percorsi 2, 5, 11, 15, 22, 25
-(6 percorsi).
+(6 percorsi). Il Percorso 11 ha già la recluta 1 (prototipo, fase 3).
 
 ## 3. Fatti verificati
 
@@ -288,6 +291,138 @@ salvato:
   disegna mezza casella a destra e a sinistra (come gli sciatori).
 - Abra: `OBJ_EVENT_GFX_SPECIES(ABRA)` funziona già, nessun codice. Il
   teletrasporto della fase 3 è un effetto/script, non una grafica.
+
+### 5.3 Fase 3, com'è stata fatta (09/12)
+
+- **Script comune** `data/scripts/rocket_infiltrators.inc` (solo `IS_HNS`,
+  incluso in `event_scripts.s`) + due macro in `asm/macros/event.inc`:
+  `rocket_infiltrator_transition <trainer>` (da mettere nell'`OnTransition`
+  della mappa) e `rocket_infiltrator_npc <trainer>, <recruit>, <looker>,
+  <abra>, <testo visto>, <testo sconfitto>` (corpo dello script della
+  recluta). Una recluta nuova = 1 macro + 2 testi + 3 oggetti in fondo a
+  `object_events` (recluta, Bellocchio, Abra) con `local_id`.
+- **Flusso**: `!` (`SE_PIN`), musica `MUS_HG_ENCOUNTER_ROCKET`, testo,
+  `trainerbattle_no_intro`, poi `RocketInfiltrator_EventScript_Beaten`:
+  Bellocchio e l'Abra compaiono (`SE_WARP_IN`) su **caselle libere vicino al
+  giocatore**, si girano verso di lui, dialogo, premi, "ABRA, TELEPORT!",
+  giro su sé stessi (`SE_WARP_OUT`) e `removeobject` di tutti e tre. Senza
+  posto libero la recluta sparisce e basta (i premi aspettano la prossima).
+  Premi: per ogni blocco `conteggio >= N && flag premio spento &&
+  checkitemspace`; con la borsa piena il flag resta spento e riprova alla
+  recluta dopo.
+- **Visibilità, nessun flag per recluta**: due **flag temp uguali in tutte
+  le mappe**, `FLAG_TEMP_ROCKET_HELPERS` (`FLAG_TEMP_F`: Bellocchio + Abra) e
+  `FLAG_TEMP_ROCKET_RECRUIT` (`FLAG_TEMP_10`: la recluta). Vanno messi nel
+  campo `flag` degli oggetti; l'`OnTransition` li accende sempre e spegne
+  quello della recluta solo se la missione è accettata e il suo flag di
+  allenatore è spento. **`FLAG_TEMP_11-1F` sono i flag "ostacolo"**
+  (`SetHideObstacleFlag`, `event_object_movement.c:1617`), `FLAG_TEMP_E` è il
+  follower: F e 10 sono gli unici liberi (10 lo usano solo due grotte).
+- **`src/rocket_infiltrators.c`**, tre special: `FindFreeTiles` (anello 1 poi
+  2 attorno al giocatore: collisione, elevazione, acqua, porta, oggetti attivi;
+  Bellocchio sulla più vicina, l'Abra sulla più vicina a lui; `VAR_RESULT` =
+  0-2), `TurnToward` (`VAR_0x8004` = local id), `CountBeaten`.
+- **Lavandonia**: `OnTransition` accende `VAR_TEMP_0` se `FLAG_IS_CHAMPION` e
+  missione non accettata; `OnFrame` → `LavenderTown_EventScript_LookerMission`
+  (stessa scena, imposta `FLAG_ROCKET_INFILTRATORS_ACCEPTED`). Senza posto
+  non succede nulla e riprova all'ingresso dopo. **Condizione di arrivo =
+  campione**: è la stessa del quest book per Kanto (`quest_book.md`); da
+  rivedere se l'utente vuole altro.
+- **Recluta prototipo**: `TRAINER_ROCKET_INFILTRATOR_1_HNS` sul **Percorso
+  11**, a (26,19), sprite `OBJ_EVENT_GFX_MAN_HNS`. **Provvisoria**: le fasi
+  4-5 decidono i luoghi.
+- **Testi segnaposto in inglese** (D10: li scrive l'utente), marcati
+  `TODO(dialoghi)` nei sorgenti. Elenco dei dialoghi che servono al §
+  "Dialoghi da scrivere" sotto.
+
+**Trappole trovate (da portare nella regola in fase 7)**
+
+- **`setobjectxyperm`/`getplayerxy` lavorano in coordinate di mappa, gli
+  `ObjectEvent` e `MapGrid*` in coordinate con `MAP_OFFSET` (7)**: il primo
+  tentativo faceva comparire Bellocchio a (17,21) invece che accanto al
+  giocatore (11,14).
+- **`TryGetObjectEventIdByLocalIdAndMap` restituisce TRUE quando l'oggetto
+  NON c'è** (`event_object_movement.c:1570`): con la condizione "giusta" lo
+  special tornava sempre subito e nessuno si girava. Usare
+  `GetObjectEventIdByLocalIdAndMap` e confrontare con `OBJECT_EVENTS_COUNT`.
+- Le variabili "speciali" (`VAR_0x8004-9`) non sopravvivono fra uno special e
+  l'altro dello stesso script in modo affidabile: la scena tiene i local id in
+  `VAR_TEMP_1..5`; `TurnToward` legge da sé la posizione del giocatore.
+- Il **debug "Warp to map warp" non funziona su una mappa senza `warp_events`**
+  (Percorso 11): per provare si è aggiunta una warp usa-e-getta nel
+  `map.json` (ripristinato prima del commit). Le altre mappe delle reclute
+  vanno controllate allo stesso modo.
+- Dopo un riavvio la **prima** chiamata al warp di debug a volte non apre il
+  menu: rifare e guardare lo screenshot.
+
+**Verifica** (ROM della fase, `.sav` dell'utente "plus.11", 6 medaglie, **in
+Johto**: il `.sav` non è a Kanto, quindi lo si è portato lì da debug; flag
+Campione `0x89F` scritto in RAM, **mai salvato nel `.sav` dell'utente**; flag
+con GDB: base `gSaveBlock1Ptr` + `0x198C` + n/8; `FLAG_IS_CHAMPION` in HnS è
+`SYS_FLAGS + 0x3F` = 0x89F, non 0x87F come in expansion):
+
+- **Lavandonia**, missione non accettata: Bellocchio e l'Abra compaiono
+  accanto al giocatore (verificato in RAM: `facing` = 4, cioè verso di lui),
+  dialogo, "ABRA, TELEPORT!", spariscono; `FLAG_ROCKET_INFILTRATORS_ACCEPTED`
+  = 1. Prima della correzione dello special i due restavano con `facing` 1
+  (sud): il controllo sulla RAM lo ha mostrato.
+- **Percorso 11**: con la missione non accettata la recluta non c'è; accettata
+  c'è. `!` + testo, lotta ("You are challenged by ROCKET GRUNT!", Raticate Lv
+  55, Golbat, Muk Lv 56; PS dei nemici a 1 da GDB per finirla), poi
+  Bellocchio e l'Abra, "I'll take them in", "ABRA, TELEPORT!"; recluta,
+  Bellocchio e Abra spariscono. Flag allenatore 661 (0x795) = 1.
+- **Salvataggio e riavvio**: salvato in gioco, riavviata la ROM, Continua:
+  flag missione e flag 661 ancora a 1, la recluta non ricompare.
+- **Premio dei 5**: flag 662-665 a 1 da GDB (conteggio 4), flag 661 a 0 e
+  premio spento; battuta la recluta (conteggio 5): "Take this as thanks.",
+  "Obtained 2 NUGGETs!", flag premio 5 (0x4D0) = 1.
+- **Non provato**: borsa piena (`checkitemspace`, letto ma non eseguito), il
+  caso "nessuna casella libera", la notte (Lavandonia di notte ha 9 Pokémon
+  notturni in più), il tema scuro non c'entra.
+- **Spazio**: ROM 31.982.420 byte, **95,32 %** (+2.144 rispetto alla fase 2).
+
+#### Dialoghi da scrivere (D10)
+
+L'utente scrive, la sessione impagina. Segnaposto già nel codice.
+
+1. **Bellocchio a Lavandonia** (`LavenderTown_Text_LookerMission`): appare
+   accanto al giocatore appena arrivato (campione), gli affida la missione
+   (15 reclute infiltrate in Kanto). Una battuta sola prima del
+   teletrasporto, più "ABRA, TELEPORT!" (`RocketInfiltrator_Text_LookerTeleports`,
+   uguale in ogni scena).
+2. **Dopo ogni recluta** (`RocketInfiltrator_Text_LookerTakesGrunt`): Bellocchio
+   si materializza, commenta la recluta battuta (identico per tutte, o a
+   rotazione se l'utente vuole varianti).
+3. **Premio** (`RocketInfiltrator_Text_LookerPrize`) e **borsa piena**
+   (`RocketInfiltrator_Text_BagFull`): alle reclute 5, 10, 15.
+4. **Per ogni recluta** (15, una per luogo): testo "smascherata" (si finge un
+   cittadino, poi cede) e testo di sconfitta. Servono il luogo e il tipo di
+   persona (lo sprite) di ciascuna.
+
+#### Handoff per la fase 4 (Sonnet 5.5)
+
+- **Luoghi, condizione e dialoghi sono decisi** (D11-D13, §2): niente da
+  chiedere all'utente. **Squadre varie (D11)**: scrivere per ogni recluta un
+  roster diverso (tipi e specie diversi, non il pacchetto veleno di Rocket),
+  Lv 55-60; sostituire anche i segnaposto della fase 1.
+- Ricetta per una recluta: `map.json` (3 oggetti in fondo con `local_id`
+  `LOCALID_<MAPPA>_ROCKET_INFILTRATOR/_LOOKER/_ABRA`, `flag`
+  `FLAG_TEMP_ROCKET_RECRUIT` e `FLAG_TEMP_ROCKET_HELPERS`; per scrivere il
+  JSON è bastato un piccolo script che accoda e riscrive con `indent=2`: il
+  file torna identico), `scripts.inc` (macro `transition` nell'`OnTransition`,
+  macro `npc`, due testi), squadra vera in `trainers_hns.party`.
+- **Oggetti attivi**: gli oggetti nascono solo vicino alla camera, ma Bellocchio
+  e l'Abra occupano due slot (su 16, giocatore e follower compresi) nel
+  momento della scena. Senza posto la scena degrada (nessun Bellocchio, la
+  recluta sparisce): da misurare nelle mappe piene (Celestopoli 31 oggetti,
+  Zafferanopoli 27, Fucsiapoli 22).
+- Ogni mappa scelta va **controllata per le warp**: senza `warp_events` il warp
+  di debug non serve. Misurato: Percorso 11 ne ha 0 (serve la warp
+  usa-e-getta), Percorsi 2/5/15/22/25 ne hanno 12/6/2/1/1, Isola Cannella 2.
+- **Il `.sav` dell'utente non è a Kanto** e non è Campione: il gate delle fasi
+  4-5 vuole il `.srm`; si può usare lo stesso, portandolo a Kanto da debug come
+  qui (flag 0x89F + `Warp to map warp`); l'utente ha detto di farlo noi.
+- **Mappe `*_Frlg`**: le reclute stanno solo nelle mappe `_hns`.
 
 ## 6. Scartato, e perché
 
