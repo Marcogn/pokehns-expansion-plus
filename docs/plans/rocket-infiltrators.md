@@ -70,7 +70,7 @@ Lv 60.
 `STATIC_ASSERT(TRAINERS_COUNT <= TCLONER_TRAINER_FLAGS_BYTES * 8, ...)` con 83
 byte, cioè 664 bit: **676 allenatori non compilano**. Visto che D6 li esclude,
 **non serve allargare il bitfield né migrare il salvataggio**:
-- `TClonerRecordCatch` scarta già gli id fuori dal bitfield (`tcloner.c:55`,
+- `TClonerRecordCatch` scarta già gli id fuori dal bitfield (`tcloner.c:56`,
   `trainerId >= TCLONER_TRAINER_FLAGS_BYTES * 8`);
 - l'esclusione va in `CanCatchTrainerMon` (`src/battle_util.c:10974`), accanto a
   `IsRedsPathTrainer` (stesso schema: `IsRocketInfiltratorTrainer`);
