@@ -575,10 +575,21 @@ le borse vuote), 8 Zafferanopoli (donna in coda).
     are! I still owe you something.", paga, Abra, via). Senza posto riprova al
     prossimo ingresso, come la scena della missione;
   - il testo della borsa piena dice anche "You can also find me in LAVENDER
-    TOWN." (segnaposto, D10).
+    TOWN." (segnaposto, D10);
+  - **dalla review della PR #147**: `IsPrizeOwed` è vero solo se un premio
+    arretrato **entra nella borsa** (`CheckBagHasSpace`), altrimenti con la
+    borsa ancora piena Bellocchio tornava a ogni ingresso (anche uscendo da un
+    edificio) e diceva "trovami a Lavandonia" a Lavandonia. Un blocco che non
+    entra non ferma più gli altri: `PayPrizes` mette `VAR_TEMP_6` = TRUE e il
+    testo lo sceglie chi chiama (dopo una recluta quello con Lavandonia, a
+    Lavandonia `LavenderTown_Text_LookerBagStillFull`). Soglie, flag e oggetti
+    dei premi stanno sia nello script sia in `sTiers` (`rocket_infiltrators.c`):
+    vanno cambiati insieme. Provato: borsa piena alla 15ª → nessun premio;
+    Lavandonia con la borsa piena → nessuna scena (12 s); borsa liberata,
+    rientro → "There you are!", 2 Maxipepite.
 - **Nessun byte nuovo nel salvataggio**: i premi arretrati si ricavano dai flag
   degli allenatori e dai tre flag premio.
-- **Spazio**: ROM 31.987.524 byte, **95,33 %** (+2.688 rispetto alla fase 4).
+- **Spazio**: ROM 31.987.684 byte, **95,33 %** (+2.848 rispetto alla fase 4).
 
 **Verifica** (ROM della fase + ROM usa-e-getta: squadre 9-15 a Lv 5 e un
 `TmpRocketTest()` in `OverworldBasic` comandato da GDB con una `volatile u8`:
@@ -660,6 +671,7 @@ Fucsiapoli (pescatore di ritorno dalla Zona Safari), 10 Isola Cannella
 (nuotatrice che riposa sulla spiaggia), 11 Percorso 2 (escursionista diretto al
 bosco), 12 Percorso 5 (bella ragazza che aspetta vicino alla Pensione), 13
 Percorso 15 (secchione a passeggio), 14 Percorso 22 (allenatrice diretta alla
-Lega), 15 Percorso 25 (rocker che va da Bill). Più un testo nuovo: Bellocchio a
-Lavandonia che consegna un premio arretrato
-(`LavenderTown_Text_LookerOwesPrize`).
+Lega), 15 Percorso 25 (rocker che va da Bill). Più due testi nuovi a Lavandonia:
+Bellocchio che consegna un premio arretrato (`LavenderTown_Text_LookerOwesPrize`)
+e che avvisa che un altro premio non entra nella borsa
+(`LavenderTown_Text_LookerBagStillFull`).

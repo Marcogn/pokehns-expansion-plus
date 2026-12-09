@@ -1,9 +1,10 @@
 @ Looker's mission in Kanto (docs/plans/rocket-infiltrators.md, .claude/rules/rocket_infiltrators.md).
 @
-@ The scene works on VAR_TEMP_1..4 because the specials it calls clobber VAR_0x8004-7:
+@ The scene works on VAR_TEMP_1..6 because the specials it calls clobber VAR_0x8004-7:
 @   VAR_TEMP_1  local id of the grunt (0 = none)
 @   VAR_TEMP_2  local id of Looker      VAR_TEMP_3  local id of his Abra
 @   VAR_TEMP_4  how many of them found room next to the player (0, 1 or 2)
+@   VAR_TEMP_5  grunts beaten (PayPrizes)   VAR_TEMP_6  TRUE if a prize did not fit in the bag
 
 @ Looker (and the Abra, if there is room) appear next to the player.
 RocketInfiltrator_EventScript_LookerArrives::
@@ -81,6 +82,7 @@ RocketInfiltrator_EventScript_Beaten::
 	goto_if_eq VAR_TEMP_4, 0, RocketInfiltrator_EventScript_BeatenNoLooker
 	msgbox RocketInfiltrator_Text_LookerTakesGrunt, MSGBOX_DEFAULT
 	call RocketInfiltrator_EventScript_PayPrizes
+	call_if_eq VAR_TEMP_6, TRUE, RocketInfiltrator_EventScript_BagFullAfterGrunt
 	msgbox RocketInfiltrator_Text_LookerTeleports, MSGBOX_DEFAULT
 	call RocketInfiltrator_EventScript_LookerLeaves
 	release
@@ -94,9 +96,11 @@ RocketInfiltrator_EventScript_BeatenNoLooker::
 	end
 
 @ Pays every tier reached and not paid yet. A tier is paid only if the bag has room: if it
-@ is full the flag stays clear and the next grunt, or the next visit to Lavender Town, tries
-@ again. Uses VAR_TEMP_5 for the count.
+@ is full the flag stays clear, the other tiers are still tried, and VAR_TEMP_6 = TRUE tells
+@ the caller to say so (each caller has its own text). The next grunt, or the next visit to
+@ Lavender Town, tries again. Uses VAR_TEMP_5 for the count.
 RocketInfiltrator_EventScript_PayPrizes::
+	setvar VAR_TEMP_6, FALSE
 	special RocketInfiltrator_CountBeaten
 	copyvar VAR_TEMP_5, VAR_RESULT
 	goto_if_unset FLAG_ROCKET_INFILTRATORS_PRIZE_5, RocketInfiltrator_EventScript_TryPrize5
@@ -110,7 +114,8 @@ RocketInfiltrator_EventScript_AfterPrize15::
 RocketInfiltrator_EventScript_TryPrize5::
 	goto_if_lt VAR_TEMP_5, 5, RocketInfiltrator_EventScript_AfterPrize5
 	checkitemspace ITEM_NUGGET, 2
-	goto_if_eq VAR_RESULT, FALSE, RocketInfiltrator_EventScript_PrizeBagFull
+	call_if_eq VAR_RESULT, FALSE, RocketInfiltrator_EventScript_PrizeBagFull
+	goto_if_eq VAR_RESULT, FALSE, RocketInfiltrator_EventScript_AfterPrize5
 	msgbox RocketInfiltrator_Text_LookerPrize, MSGBOX_DEFAULT
 	giveitem ITEM_NUGGET, 2
 	setflag FLAG_ROCKET_INFILTRATORS_PRIZE_5
@@ -119,7 +124,8 @@ RocketInfiltrator_EventScript_TryPrize5::
 RocketInfiltrator_EventScript_TryPrize10::
 	goto_if_lt VAR_TEMP_5, 10, RocketInfiltrator_EventScript_AfterPrize10
 	checkitemspace ITEM_NUGGET, 3
-	goto_if_eq VAR_RESULT, FALSE, RocketInfiltrator_EventScript_PrizeBagFull
+	call_if_eq VAR_RESULT, FALSE, RocketInfiltrator_EventScript_PrizeBagFull
+	goto_if_eq VAR_RESULT, FALSE, RocketInfiltrator_EventScript_AfterPrize10
 	msgbox RocketInfiltrator_Text_LookerPrize, MSGBOX_DEFAULT
 	giveitem ITEM_NUGGET, 3
 	setflag FLAG_ROCKET_INFILTRATORS_PRIZE_10
@@ -128,13 +134,18 @@ RocketInfiltrator_EventScript_TryPrize10::
 RocketInfiltrator_EventScript_TryPrize15::
 	goto_if_lt VAR_TEMP_5, 15, RocketInfiltrator_EventScript_AfterPrize15
 	checkitemspace ITEM_BIG_NUGGET, 2
-	goto_if_eq VAR_RESULT, FALSE, RocketInfiltrator_EventScript_PrizeBagFull
+	call_if_eq VAR_RESULT, FALSE, RocketInfiltrator_EventScript_PrizeBagFull
+	goto_if_eq VAR_RESULT, FALSE, RocketInfiltrator_EventScript_AfterPrize15
 	msgbox RocketInfiltrator_Text_LookerPrize, MSGBOX_DEFAULT
 	giveitem ITEM_BIG_NUGGET, 2
 	setflag FLAG_ROCKET_INFILTRATORS_PRIZE_15
 	goto RocketInfiltrator_EventScript_AfterPrize15
 
 RocketInfiltrator_EventScript_PrizeBagFull::
+	setvar VAR_TEMP_6, TRUE
+	return
+
+RocketInfiltrator_EventScript_BagFullAfterGrunt::
 	msgbox RocketInfiltrator_Text_BagFull, MSGBOX_DEFAULT
 	return
 
