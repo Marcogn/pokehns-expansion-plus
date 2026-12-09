@@ -1,10 +1,45 @@
 LavenderTown_hns_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, LavenderTown_EventScript_CityEnter
+	map_script MAP_SCRIPT_ON_FRAME_TABLE, LavenderTown_OnFrame
 	.byte 0
 
 LavenderTown_EventScript_CityEnter::
 	setflag FLAG_VISITED_LAVENDER_TOWN
+	setflag FLAG_TEMP_ROCKET_HELPERS
+	goto_if_set FLAG_ROCKET_INFILTRATORS_ACCEPTED, LavenderTown_EventScript_CityEnterEnd
+	goto_if_unset FLAG_IS_CHAMPION, LavenderTown_EventScript_CityEnterEnd
+	setvar VAR_TEMP_0, 1
+LavenderTown_EventScript_CityEnterEnd::
 	end
+
+LavenderTown_OnFrame:
+	map_script_2 VAR_TEMP_0, 1, LavenderTown_EventScript_LookerMission
+	.2byte 0
+
+@ Looker's mission (docs/plans/rocket-infiltrators.md): he appears next to the player on arrival.
+@ With no room for him nothing happens, and the next visit tries again.
+LavenderTown_EventScript_LookerMission::
+	lockall
+	setvar VAR_TEMP_0, 0
+	setvar VAR_TEMP_1, 0
+	setvar VAR_TEMP_2, LOCALID_LAVENDER_TOWN_LOOKER
+	setvar VAR_TEMP_3, LOCALID_LAVENDER_TOWN_ABRA
+	call RocketInfiltrator_EventScript_LookerArrives
+	goto_if_eq VAR_TEMP_4, 0, LavenderTown_EventScript_LookerMissionEnd
+	msgbox LavenderTown_Text_LookerMission, MSGBOX_DEFAULT
+	setflag FLAG_ROCKET_INFILTRATORS_ACCEPTED
+	msgbox RocketInfiltrator_Text_LookerTeleports, MSGBOX_DEFAULT
+	call RocketInfiltrator_EventScript_LookerLeaves
+LavenderTown_EventScript_LookerMissionEnd::
+	releaseall
+	end
+
+@ TODO(dialoghi): placeholder text, to be written by the user (plan D10).
+LavenderTown_Text_LookerMission:
+	.string "LOOKER: Fifteen TEAM ROCKET grunts\n"
+	.string "have blended into KANTO.\p"
+	.string "Find them and beat them. I'll\n"
+	.string "take care of the rest.$"
 
 LavenderTown_EventScript_PokefanM::
 	msgbox LavenderTown_Text_PokefanM, MSGBOX_NPC

@@ -5,7 +5,22 @@ Route11_hns_MapScripts::
 
 Route11_OnTransition:
 	callnative SetTimeBasedEncounters
+	rocket_infiltrator_transition TRAINER_ROCKET_INFILTRATOR_1_HNS
 	end
+
+@ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
+Route11_EventScript_RocketInfiltrator1::
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_1_HNS, LOCALID_ROUTE11_ROCKET_INFILTRATOR, LOCALID_ROUTE11_LOOKER, LOCALID_ROUTE11_ABRA, Route11_Text_RocketInfiltrator1Seen, Route11_Text_RocketInfiltrator1Beaten
+
+@ TODO(dialoghi): placeholder texts, to be written by the user (plan D10).
+Route11_Text_RocketInfiltrator1Seen:
+	.string "Hmm? Oh, I'm just a normal\n"
+	.string "person, nothing to see here...\p"
+	.string "...You've seen through me?!\n"
+	.string "Fine, let's battle!$"
+
+Route11_Text_RocketInfiltrator1Beaten:
+	.string "I lost... Looker will find me.$"
 
 Route11_EventScript_Owen::
 	trainerbattle_single TRAINER_OWEN_HNS, Route11_Text_YoungsterOwenSeen, Route11_Text_YoungsterOwenBeaten

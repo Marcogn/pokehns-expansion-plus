@@ -1233,6 +1233,12 @@
 #define FLAG_ROCKET_INFILTRATORS_PRIZE_5            (ROCKET_INFILTRATOR_FLAGS_START + 1) // Looker's prize for the 5th grunt given
 #define FLAG_ROCKET_INFILTRATORS_PRIZE_10           (ROCKET_INFILTRATOR_FLAGS_START + 2) // ... for the 10th
 #define FLAG_ROCKET_INFILTRATORS_PRIZE_15           (ROCKET_INFILTRATOR_FLAGS_START + 3) // ... for the 15th
+// Temp flags (cleared on every map load) that hide the objects of the mission
+// until the map's OnTransition decides. Same two in every map so the common
+// scenes need no per-map flag. 0x11-0x1F are the "obstacle" flags (event_object_movement.c),
+// 0xE is FLAG_TEMP_HIDE_FOLLOWER: 0xF and 0x10 are the free ones in the Kanto maps.
+#define FLAG_TEMP_ROCKET_HELPERS                    FLAG_TEMP_F  // Looker and his Abra
+#define FLAG_TEMP_ROCKET_RECRUIT                    FLAG_TEMP_10 // the map's grunt
 
 // 0x4D3–0x4FF remaining reserved for future expansion (cleared by step 17)
 
