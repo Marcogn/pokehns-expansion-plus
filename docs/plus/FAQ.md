@@ -794,7 +794,7 @@ He works only with the challenge menu's `PLAYER IVs` on normal.
 <details><summary><b>How do I ride a Pokémon, and which one do I get?</b></summary>
 
 Use the **RIDE CAPSULE** from the Key Items pocket of the Bag (or register it
-to **SELECT**). There is no menu: you get on the **first Pokémon of your party
+to **SELECT**, on a tap or on a hold, so it can share the button with the Bike). There is no menu: you get on the **first Pokémon of your party
 that can be ridden**, in party order. Within the same play session the Capsule
 remembers your last mount and tries it first; after loading a save it starts
 again from the top of the party. So the simplest way to choose is to put your
@@ -806,7 +806,9 @@ Use the Capsule again to get off.
 
 Not every Pokémon can carry you: only species big enough (Arcanine, Rapidash,
 Onix, Lapras, Pidgeot… but not Pidgey or Pikachu). Eggs and fainted Pokémon
-are skipped. A faster Pokémon (higher base Speed) moves faster.
+are skipped. If your mount faints in a battle, back on the map you are moved
+to the next Pokémon that can carry you (on water, once you reach land). A
+faster Pokémon (higher base Speed) moves faster.
 
 A big Pokémon can hide you: when it faces you (Steelix, Snorlax, Charizard,
 Pidgeot…), your rider is drawn behind it. That is intended.
@@ -843,8 +845,10 @@ trees still block you. It is not the move Fly: you stay on the same map.
 You go back on foot when you go through a door or any other warp, when you
 stop on ice, and when you use a field move with its pose (Strength's push is
 fine, Cut on grass makes you get off; on water or in the air a field move
-leaves you on your mount). The Capsule works only where a Bike would, and not
-on the Cycling Road or on rails.
+leaves you on your mount), and when your mount faints and no other Pokémon in
+the party can carry you. The Capsule works only where a Bike would, and not
+on the Cycling Road or on rails. On land you can switch straight from the
+saddle to the Bike and back; on water or in the air the Bike cannot be used.
 
 </details>
 

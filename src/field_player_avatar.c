@@ -1103,15 +1103,23 @@ static bool8 CanStopSurfing(s16 x, s16 y, enum Direction direction)
 // mismatch is the shore: into the water only from ground level (not off a
 // bridge or a raised walkway), out of it only when actually on the water (not
 // from a bridge onto the ground below).
+// The water tile's objects (swimmers, water OWEs) stand at the water's own
+// elevation, not at the shore's: GetCollisionAtCoords reports the elevation
+// mismatch before it looks at objects, so they are checked here. In flight a
+// visible wild Pokemon is passed over, as everywhere else.
 static bool8 CanStartSwimming(s16 x, s16 y, u8 metatileBehavior)
 {
-    if ((PokeRide_CanRideSwim() || PokeRide_IsRideFlying())
-        && gObjectEvents[gPlayerAvatar.objectEventId].currentElevation == ELEVATION_DEFAULT
-        && MetatileBehavior_IsSurfableAndNotWaterfall(metatileBehavior)
-        && GetObjectEventIdByPosition(x, y, 3) == OBJECT_EVENTS_COUNT
-       )
+    u8 objectEventId;
+
+    if (!(PokeRide_CanRideSwim() || PokeRide_IsRideFlying())
+        || gObjectEvents[gPlayerAvatar.objectEventId].currentElevation != ELEVATION_DEFAULT
+        || !MetatileBehavior_IsSurfableAndNotWaterfall(metatileBehavior))
+        return FALSE;
+
+    objectEventId = GetObjectEventIdByPosition(x, y, MapGridGetElevationAt(x, y));
+    if (objectEventId == OBJECT_EVENTS_COUNT)
         return TRUE;
-    return FALSE;
+    return PokeRide_IsRideCollisionExempt(&gObjectEvents[objectEventId], &gObjectEvents[gPlayerAvatar.objectEventId]);
 }
 
 static bool8 CanStopSwimming(s16 x, s16 y, enum Direction UNUSED direction)

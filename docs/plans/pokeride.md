@@ -1,6 +1,6 @@
 # Piano: PokeRide (cavalcare i Pokémon della squadra)
 
-**Stato (10/12): fasi 1-4 e 6-8 fatte (§5.1-5.4, 5.6-5.8). Resta solo la PR di chiusura `plan/pokeride` → `master` (CLAUDE.md §10: `/pr-review` sull'intero diff e ROM del branch provata in emulatore). Non esiste la 5: la documentazione è passata in fondo come 8 (decisione dell'utente, 09/12).** Branch: Branch:
+**Stato (10/12): fasi 1-4 e 6-8 fatte (§5.1-5.4, 5.6-5.8); review della PR di chiusura #154 fatta, 5 correzioni e ROM provata in emulatore (§5.9). Resta: merge della PR delle correzioni in `plan/pokeride`, CI verde su #154, merge di #154 in `master` con merge commit. Non esiste la 5: la documentazione è passata in fondo come 8 (decisione dell'utente, 09/12).** Branch:
 `plan/pokeride` (CLAUDE.md §10). Una fase per
 sessione (§5). I fatti del §3 sono verificati, non vanno rifatti; la
 ricerca (sorgente, cherry-pick di prova, specie, fonti degli sprite) sta in
@@ -719,6 +719,50 @@ Documentazione finale; nessun codice, la ROM è quella della fase 7.
 `master...plan/pokeride` (anche i documenti); ROM del branch provata sui
 percorsi principali (la fase 7 li ha già provati, la 8 non cambia il codice);
 merge commit, non squash (§10).
+
+### 5.9 PR di chiusura: review e prova della ROM (10/12)
+
+`/pr-review` (con `/code-review` medio) sull'intero diff `master...plan/pokeride`,
+commit `b02afe5`. Trappole nuove in `.claude/rules/pokeride.md`. Prova sul
+**`.sav` dell'utente** (plus.11, 6 medaglie, Percorso 43): carica sulla ROM del
+branch (`saveVersion` 18, migrazione dalla plus.11 provata), poi Capsule e
+medaglie di Kanto date in RAM.
+
+- **5 correzioni, ognuna con la controprova** sulla ROM del branch senza la
+  correzione (stesso salvataggio, stesso punto):
+  1. **Cavalcatura esausta**: Vileplume a 0 PS, menu squadra aperto e chiuso.
+     Prima: si resta su Vileplume ("FNT"). Ora: passa a Scizor (gfx 0x502d →
+     0x60d4). Riordinare la squadra non cambia cavalcatura (Vileplume dal posto
+     0 al 2, resta Vileplume). L'evoluzione passa dallo stesso ramo (stesso
+     posto, grafica nuova) ma **non è provata** in emulatore.
+  2. **Oggetto sulla prima casella d'acqua** (Percorso 43, riva (10,25),
+     picnicker spostato in RAM su (9,25) con elevazione 1, come un nuotatore):
+     prima si salta sopra (giocatore e oggetto entrambi su (9,25)); ora si resta
+     a riva; tolto l'oggetto, si entra in acqua.
+  3. **Bici in acqua** (Poliwrath a nuoto, SELECT): prima si pedala
+     sull'acqua (flags 0x04) fino all'altra riva; ora "c'è un tempo e un luogo"
+     e si resta in sella. Rifiutata anche in volo (Scizor sopra il laghetto di
+     Smeraldopoli).
+  4. **Capsule usata dalla Bici**: prima la musica restava `mus_hg_cycling`
+     (letta in `gMPlayInfo_BGM`); ora torna `mus_hg_route42`. Da sella a Bici e
+     ritorno, poi a piedi: il seguace torna.
+  5. **Smeraldopoli con la tasca piena** (60 Strumenti chiave scritti in RAM):
+     dopo "make some room", tornando verso ovest prima la scena ripartiva e
+     rimetteva il giocatore a (15,32); ora si passa x=12 (fino a (10,32)).
+     Liberato un posto e parlato con l'assistente da sud: Capsule data, flag
+     0x4CF acceso, se ne vanno.
+- **Percorsi principali** (ROM corretta): Capsule registrata su SELECT (la
+  Borsa chiede TAP o HOLD: Capsule su HOLD, Bici su TAP, convivono; il punto
+  "non verificato" della fase 8 è chiuso); L/R; lotta con un OWE urtato a terra
+  e ritorno in sella; entrata e uscita dall'acqua; volo con 8 medaglie (B,
+  sopra l'acqua non atterra, sull'erba sì).
+- **Non corretto, opzionale**: il riflesso di una cavalcatura alta 64 px usa
+  l'altezza del cavaliere (`UpdateObjectReflectionSprite`, reperto minore della
+  review, non provato in emulatore).
+- **Un falso allarme**: il seguace sparito dopo la prova 1 era Vileplume a 0
+  PS in testa alla squadra; con una sequenza pulita torna.
+- Corretto anche il "Branch: Branch:" della riga di stato.
+- **Spazio**: ROM 32 007 252 B (95,39%, +288 B).
 
 ## 6. Scartato, e perché
 

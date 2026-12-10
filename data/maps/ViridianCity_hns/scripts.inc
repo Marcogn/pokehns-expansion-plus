@@ -78,10 +78,13 @@ ViridianCity_EventScript_PokeRideGone::
 	releaseall
 	end
 
-@ Key Items pocket full: they wait, and the flag stays clear.
+@ Key Items pocket full: they wait, and the flag stays clear. The triggers
+@ are quiet until the map is entered again, or walking back west to Route 22
+@ would run the scene and push the player east every time.
 ViridianCity_EventScript_PokeRideNoRoom::
 	msgbox ViridianCity_Text_PokeRideNoRoom, MSGBOX_DEFAULT
 	closemessage
+	setvar VAR_TEMP_0, 1
 	releaseall
 	end
 

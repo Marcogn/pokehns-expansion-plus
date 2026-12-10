@@ -80,7 +80,15 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
   salita no (senza il controllo si atterrava sopra un NPC, fase 7).
 - **Entrare/uscire dall'acqua** trasforma un dislivello in un saltello: si entra
   solo da elevazione 3, si esce solo se si sta davvero nuotando
-  (`PokeRide_IsRideSwimming`), se no un ponte diventava una riva.
+  (`PokeRide_IsRideSwimming`), se no un ponte diventava una riva. Gli oggetti
+  sulla prima casella d'acqua stanno all'elevazione dell'acqua:
+  `CanStartSwimming` li cerca con `MapGridGetElevationAt` (con 3, come
+  `CanStopSurfing`, non li trovava e si saltava sopra un nuotatore; in volo
+  passano solo gli OWE).
+- **Bici**: rifiutata a nuoto e in volo (`ItemUseOutOfBattle_Bike`): la
+  maschera di stato toglie `RIDING` e lasciava la bici sull'acqua. La Capsule
+  usata dalla Bici chiama prima `GetOnOffBike` (se no restava la musica della
+  bici per tutta la cavalcata).
 - **Montare senza seguace**: `Task_PokeRideMountEffect_WaitHideFollower` non
   aspetta (`GetFollowerObject()` NULL leggeva l'indirizzo 0).
 - **Cascata in sella**: `IsPlayerSurfingNorth` chiede alla cavalcatura (sa
@@ -99,7 +107,11 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
   è un id), `SetUpReflection` prende l'id del cavaliere; il `subpriority` copiato
   vale solo per cavaliere e cavalcatura.
 - `IsValidMonToRideNow` scarta uova (`MON_DATA_SPECIES` di un uovo è la specie
-  che nascerà) e Pokémon a 0 PS.
+  che nascerà) e Pokémon a 0 PS. **Al ritorno sul campo** (`PokeRide_ResetSprites`
+  accende `checkMount`) `CheckRideMonStillInParty` rilegge la squadra: stessa
+  grafica anche spostata di posto, se no un'altra dallo stesso posto (evoluta),
+  se no si scende. A nuoto e in volo aspetta la terra. Prima si restava su un
+  Pokémon esausto.
 
 ## Salvataggio
 
@@ -109,37 +121,23 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
 
 ## Sprite del cavaliere (fase 3)
 
-- `gold/riding_hns.png` e `kris/riding_hns.png` sono i riquadri 0-2 di
-  `walking_hns.png` spostati **su di 1 riga**, fogli da 48×32 (la tabella usa
-  solo i riquadri 0-2). Stesse entry di palette del foglio di partenza: non
-  aggiungerne. Il busto di fronte si ferma alla riga 25 (cintura): sotto sta la
-  cavalcatura. Che il cavaliere sparisca di fronte a Steelix/Pidgeot è nei dati
-  di `pokeride_info.h`, non nello sprite.
+- `gold/kris/riding_hns.png`: riquadri 0-2 di `walking_hns.png` **su di 1
+  riga**, 48×32, stesse entry di palette (non aggiungerne). Il cavaliere
+  nascosto davanti a Steelix/Pidgeot è nei dati di `pokeride_info.h`.
 
 ## Decisioni della fase 6 (09/12, utente)
 
-- **Ghiaccio**: in sella, a riposo su una casella `MB_ICE` si scende
-  (`PokeRide_ProcessInput`, prima del cambio L/R; non in volo né a nuoto). Poi
-  scivola il giocatore a piedi, come prima: l'Ice Path resta com'è. Una Capsule
-  usata già sul ghiaccio sale e scende subito.
-- **Mosse da campo con la posa del giocatore** (Taglio sull'erba, Dig…; non
-  Forza, il cui script non passa di qui: in sella resta in sella, fase 7):
-  `SetPlayerAvatarFieldMove` chiama `PokeRide_DismountForFieldMove`
-  (scende, `UpdateFollowingPokemon`; non in volo/acqua, dove la mossa va avanti
-  com'era). Sta lì e non nel menu squadra perché copre anche l'A sul masso.
-  **Taglio sull'albero, Spaccaroccia e Headbutt non c'entrano**: gli script
-  `_hns` (`field_move_scripts_hns.inc`) non disegnano nessuna posa. Dal menu
-  squadra l'albero (`CUTTABLE_TREE_HNS`) dà "nulla da tagliare" anche a piedi
-  (`SetUpFieldMove_Cut` conosce solo `CUTTABLE_TREE`): preesistente. Il seguace
-  torna al primo passo dopo la mossa.
+- **Ghiaccio**: a riposo su `MB_ICE` si scende (`PokeRide_ProcessInput`, non
+  in volo né a nuoto) e scivola il giocatore a piedi: l'Ice Path resta com'è.
+- **Mosse con la posa del giocatore** (Taglio sull'erba, Dig…; non Forza né
+  gli script `_hns` di albero, roccia, Headbutt, che non disegnano pose):
+  `SetPlayerAvatarFieldMove` chiama `PokeRide_DismountForFieldMove` (non in
+  volo/acqua). Lì e non nel menu squadra: copre anche l'A sul masso.
 - **Cavaliere nascosto** davanti a Steelix/Snorlax/Charizard/Pidgeot: voluto.
-- **La Capsule la danno SAMSON OAK e una assistente a Smeraldopoli**
-  (`ViridianCity_hns`): oggetti `LOCALID_VIRIDIAN_SAMSON/AIDE` (sprite
-  `ALOLA_OAK_HNS`, `SCIENTIST_F_HNS`) a (16,29)/(16,30), visibili finché
-  `FLAG_POKERIDE_CAPSULE_GIVEN` (0x4CF, nei 0x4CF-0x4FF azzerati dal passo 17: nessun
-  passo nuovo) è spento. Sei caselle `trigger` a x=12, y=28-33 (ingresso da
-  Percorso 22, **scattano anche andando verso ovest**) con `VAR_TEMP_0`; chi
-  arriva dal Percorso 1 o 2 parla con loro. Senza spazio nei Strumenti chiave
-  aspettano e il flag resta spento. Se la Capsule è già in borsa (debug) la
-  scena salta il regalo. Se ne vanno dal lato opposto al giocatore
-  (`getplayerxy`, x ≥ 17 → ovest): camminare contro il giocatore resta bloccato.
+- **Capsule: SAMSON OAK e un'assistente a Smeraldopoli** (`ViridianCity_hns`,
+  (16,29)/(16,30)), visibili finché `FLAG_POKERIDE_CAPSULE_GIVEN` (0x4CF, nei
+  0x4CF-0x4FF azzerati dal passo 17) è spento. Sei `trigger` a x=12, y=28-33,
+  con `VAR_TEMP_0`, **scattano anche andando verso ovest**: ogni uscita dalla
+  scena senza Capsule (tasca piena) rimette `VAR_TEMP_0` a 1, se no la scena
+  ripartiva a ogni passo. Capsule già in borsa (debug): niente regalo. Se ne
+  vanno dal lato opposto al giocatore (`getplayerxy`, x ≥ 17 → ovest).
