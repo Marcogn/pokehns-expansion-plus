@@ -856,6 +856,25 @@ Smeraldopoli: oggetti di Samson e dell'assistente più i tre della recluta;
 `rocket_infiltrator_transition` prima dei `goto` della scena PokeRide. I percorsi
 di Samson (ingresso e uscita) non passano per la casella (23,22).
 
+#### Review della PR di chiusura (#161) e caselle di Bellocchio (10/12)
+
+- **Premi col randomizzatore** (bloccante): `giveitem` cambia la Pepita
+  (Std_ObtainItem, mappa + `LastTalked`) ma lo spazio si controllava sulla
+  Pepita e il flag si accendeva comunque: premio perso. Ora `CheckPrizeSpace` e
+  `IsPrizeOwed` guardano l'oggetto vero e il flag si accende solo se `giveitem`
+  riesce. Prova: ROM usa e getta con `FORCE_RANDOMIZE_FIELD_ITEMS`, il premio dei
+  5 è una Dream Ball (22); tasca Poké Ball piena e spazio negli Strumenti → premio
+  rimandato, 0x4D1 a zero. ROM vera: 2 Pepite, 0x4D1 a 1.
+- **Caselle di Bellocchio e Abra** (utente: sempre, mai su ponti, nel vuoto o
+  oltre le staccionate): visita in ampiezza a piedi dal giocatore, livello
+  esatto, niente ponti né 0/15, lati prima di dietro, sopra il riquadro del
+  testo, e ultime le caselle coperte dalla grafica della mappa. Le 15 reclute
+  rigiocate fotografando l'arrivo: tutte con Bellocchio e Abra accanto e
+  visibili. Aranciopoli all'inizio li metteva nella fila sotto il tetto
+  (oggetti letti da GDB: (23,19) e (22,19)); dopo la correzione (25,19) e
+  (26,19). Il giocatore che parla da sotto alle reclute di Aranciopoli e
+  Zafferanopoli resta lui sotto il tetto: posizione della recluta, non della scena.
+
 #### Dopo il piano
 
 - **Dialoghi**: chiusi (nessun `TODO(dialoghi)` in `data/`). Se una mappa di
