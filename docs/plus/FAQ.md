@@ -808,6 +808,9 @@ Not every Pokémon can carry you: only species big enough (Arcanine, Rapidash,
 Onix, Lapras, Pidgeot… but not Pidgey or Pikachu). Eggs and fainted Pokémon
 are skipped. A faster Pokémon (higher base Speed) moves faster.
 
+A big Pokémon can hide you: when it faces you (Steelix, Snorlax, Charizard,
+Pidgeot…), your rider is drawn behind it. That is intended.
+
 </details>
 
 <details><summary><b>Where do I get the RIDE CAPSULE? (spoiler)</b></summary>
@@ -826,7 +829,7 @@ Counted badges, in any order, for the Pokémon that can do it:
 | Kanto badges | Your mount can |
 | --- | --- |
 | 2 | jump up ledges, not only down |
-| 4 | swim: enter and leave water like with Surf, cross whirlpools, and climb waterfalls if a party Pokémon knows Waterfall (not Dive) |
+| 4 | swim: enter and leave water like with Surf, and climb waterfalls (not Dive). The Pokémon walking behind you must know Waterfall, and you need the eighth badge as on foot. Whirlpools do not work from the saddle |
 | 8 | fly over the map you are on: **B** to take off and to land |
 
 Flying passes over ledges, water and the wild Pokémon you see on the map
@@ -840,8 +843,8 @@ trees still block you. It is not the move Fly: you stay on the same map.
 You go back on foot when you go through a door or any other warp, when you
 stop on ice, and when you use a field move with its pose (Strength's push is
 fine, Cut on grass makes you get off; on water or in the air a field move
-leaves you on your mount). The Capsule works only where a Bike would (not
-indoors), and not on the Cycling Road or on rails.
+leaves you on your mount). The Capsule works only where a Bike would, and not
+on the Cycling Road or on rails.
 
 </details>
 
