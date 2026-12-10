@@ -834,9 +834,14 @@ abbassando i PS nemici da GDB.
   e dei 10 pagati di fila), 15ª "That was the fiftieth!…", libro a 7 ("30 of 50")
   e a 15 ("All 50 agents are caught."). Trovato e corretto: nel libro
   `{STR_VAR_2}` è la mappa e mostrava "Looker: Lavender Town".
-- **Prossimo**: dialoghi delle reclute con la struttura nuova (frase "giusta ma
-  sbagliata" senza "!", poi "!" e musica Rocket, poi lotta): serve un testo in
-  più nella macro `rocket_infiltrator_npc`. Idee proposte all'utente, in attesa.
+- **Reclute** (idea dell'utente): ognuna, ancora travestita, dice una frase sul
+  posto che sembra giusta e non lo è (fatti controllati sulle mappe e sugli
+  script di HnS: Blu a Smeraldopoli, Nina a Fucsiapoli, Blaine alle Spumarine,
+  porto di Aranciopoli, Casa delle Anime...), poi "!" e musica Rocket con lo
+  smascheramento, poi la lotta. Macro `rocket_infiltrator_npc` con tre testi
+  (`Claim`, `Unmask`, `Beaten`). Frasi proposte dalla sessione e approvate;
+  smascheramento e sconfitta in tema sulla pagina di revisione. Provata la
+  recluta 1 in emulatore: due riquadri da cittadino, smascheramento, lotta.
 
 #### Dopo il piano
 

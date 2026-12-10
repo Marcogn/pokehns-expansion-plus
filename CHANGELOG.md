@@ -48,8 +48,9 @@ feature; [`README.md`](README.md) is the short tour for players.
   After each one he says how many are left, and the Quest Book keeps the count. Your
   fifteen are in **Pallet Town, Viridian City, Pewter City, Cerulean City, Vermilion
   City, Celadon City, Saffron City, Fuchsia City, Cinnabar Island, Route 2,
-  Route 5, Route 11, Route 15, Route 22 and Route 25**. Each grunt unmasks when
-  you talk to it and challenges you. After the battle Looker appears beside
+  Route 5, Route 11, Route 15, Route 22 and Route 25**. Talk to a grunt and,
+  still in disguise, it says something about its town or route that is not quite
+  right; then it unmasks and challenges you. After the battle Looker appears beside
   you and takes the grunt away with his Abra's Teleport: that grunt does not
   come back. Their Pokémon cannot be caught with the TcloneR.
 - **Prizes**: Looker pays after the 5th, 10th and 15th grunt: 2 Nuggets, 3

@@ -41,10 +41,12 @@ verificati sul codice il 10/12.
   1240-1241. Nessun byte nuovo nel salvataggio.
 - **Script comune**: `data/scripts/rocket_infiltrators.inc` (scena
   `RocketInfiltrator_EventScript_Beaten`, premi `PayPrizes`). Macro in
-  `asm/macros/event.inc:3041` (`rocket_infiltrator_transition`) e `:3052`
+  `asm/macros/event.inc:3041` (`rocket_infiltrator_transition`) e `:3054`
   (`rocket_infiltrator_npc`).
 - **Ogni recluta**: `rocket_infiltrator_transition` nell'`OnTransition`, uno
-  script con `rocket_infiltrator_npc`, due testi e tre oggetti in fondo a
+  script con `rocket_infiltrator_npc`, tre testi (`Claim`: frase sul posto
+  "giusta ma sbagliata", ancora travestita, senza "!" e con la musica della
+  mappa; `Unmask`: dopo "!" e musica Rocket; `Beaten`) e tre oggetti in fondo a
   `object_events` (recluta, `LOCALID_<MAPPA>_ROCKET_INFILTRATOR`, `_LOOKER`,
   `_ABRA`). Le mappe sono quelle di `paths:` sopra, tranne Lavandonia.
 - **Lavandonia** (`data/maps/LavenderTown_hns/scripts.inc`): `CityEnter`
@@ -68,10 +70,10 @@ verificati sul codice il 10/12.
   ("eight"): vanno cambiati insieme. Battuta dopo ogni recluta:
   `RocketInfiltrator_EventScript_TellCount` (special `BufferCounts`, tre testi:
   conteggio, "one left", ultimo).
-- **Testi**: Bellocchio scritto dall'utente e tradotto (10/12); reclute ancora
-  segnaposto `TODO(dialoghi)` (D10: li scrive l'utente), cercabili
-  con `grep -rn 'TODO(dialoghi)' data/`. I testi del libro (`quests.h:1386-1393`)
-  sono stati scritti dalla sessione: da rivedere con l'utente.
+- **Testi**: Bellocchio scritto dall'utente e tradotto; reclute proposte dalla
+  sessione e approvate (10/12). Ogni `Claim` si regge su un fatto vero di HnS
+  (capopalestra, porto, Torre Radio...): se una mappa o uno script cambia, la
+  frase può smettere di essere "sbagliata". Libro: `quests.h:1386-1393`.
 
 ## Trappole
 

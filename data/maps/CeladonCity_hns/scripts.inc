@@ -171,15 +171,18 @@ CeladonCity_Text_TrainerTips:
 
 @ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
 CeladonCity_EventScript_RocketInfiltrator7::
-	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_7_HNS, LOCALID_CELADON_CITY_ROCKET_INFILTRATOR, LOCALID_CELADON_CITY_LOOKER, LOCALID_CELADON_CITY_ABRA, CeladonCity_Text_RocketInfiltrator7Seen, CeladonCity_Text_RocketInfiltrator7Beaten
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_7_HNS, LOCALID_CELADON_CITY_ROCKET_INFILTRATOR, LOCALID_CELADON_CITY_LOOKER, LOCALID_CELADON_CITY_ABRA, CeladonCity_Text_RocketInfiltrator7Claim, CeladonCity_Text_RocketInfiltrator7Unmask, CeladonCity_Text_RocketInfiltrator7Beaten
 
-@ TODO(dialoghi): placeholder texts, to be written by the user (plan D10).
-@ Disguise: a shopper with nothing in his bags.
-CeladonCity_Text_RocketInfiltrator7Seen:
-	.string "Hmm? I'm just a normal person,\n"
-	.string "nothing to see here...\p"
-	.string "...You've seen through me?!\n"
-	.string "Fine, let's battle!$"
+@ Rocket grunt 7: a claim about the place that sounds right and is not, then the
+@ unmasking and the defeat line (proposed by the session, approved by the user 10/12).
+CeladonCity_Text_RocketInfiltrator7Claim:
+	.string "I'm going to the GAME CORNER. For\n"
+	.string "the prizes, of course...\p"
+	.string "...Not for the floor below it.$"
+
+CeladonCity_Text_RocketInfiltrator7Unmask:
+	.string "...Why are you staring? Fine!\n"
+	.string "TEAM ROCKET is still here!$"
 
 CeladonCity_Text_RocketInfiltrator7Beaten:
-	.string "I lost... Looker will find me.$"
+	.string "No prize for me today...$"

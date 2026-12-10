@@ -223,15 +223,17 @@ FuchsiaCity_Text_NinjaAfter:
 
 @ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
 FuchsiaCity_EventScript_RocketInfiltrator9::
-	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_9_HNS, LOCALID_FUCHSIA_CITY_ROCKET_INFILTRATOR, LOCALID_FUCHSIA_CITY_LOOKER, LOCALID_FUCHSIA_CITY_ABRA, FuchsiaCity_Text_RocketInfiltrator9Seen, FuchsiaCity_Text_RocketInfiltrator9Beaten
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_9_HNS, LOCALID_FUCHSIA_CITY_ROCKET_INFILTRATOR, LOCALID_FUCHSIA_CITY_LOOKER, LOCALID_FUCHSIA_CITY_ABRA, FuchsiaCity_Text_RocketInfiltrator9Claim, FuchsiaCity_Text_RocketInfiltrator9Unmask, FuchsiaCity_Text_RocketInfiltrator9Beaten
 
-@ TODO(dialoghi): placeholder texts, to be written by the user (plan D10).
-@ Disguise: a fisherman back from the SAFARI ZONE.
-FuchsiaCity_Text_RocketInfiltrator9Seen:
-	.string "Hmm? I'm just a normal person,\n"
-	.string "nothing to see here...\p"
-	.string "...You've seen through me?!\n"
-	.string "Fine, let's battle!$"
+@ Rocket grunt 9: a claim about the place that sounds right and is not, then the
+@ unmasking and the defeat line (proposed by the session, approved by the user 10/12).
+FuchsiaCity_Text_RocketInfiltrator9Claim:
+	.string "I'm off to challenge KOGA, the\n"
+	.string "toughest GYM LEADER in KANTO!$"
+
+FuchsiaCity_Text_RocketInfiltrator9Unmask:
+	.string "...JANINE? Since when? Argh,\n"
+	.string "you've seen through me!$"
 
 FuchsiaCity_Text_RocketInfiltrator9Beaten:
-	.string "I lost... Looker will find me.$"
+	.string "Even KOGA couldn't save me now.$"

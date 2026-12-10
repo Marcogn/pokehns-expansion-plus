@@ -764,7 +764,8 @@ ordinary people. Looker hunts most of them himself; fifteen are yours, and the
 last of the fifty is the fifteenth you beat. After each one he tells you how
 many are left, and the quest book keeps the count. The
 quest book shows the town or route of each one as a clue, before you unmask
-it. Talk to a grunt and it unmasks and challenges you. After you win, Looker
+it. Talk to a grunt: still in disguise, it says something about the place that
+is not quite right, then it unmasks and challenges you. After you win, Looker
 appears next to you, takes the grunt away with his Abra's Teleport, and that
 grunt does not come back. Their Pokémon cannot be caught with the TcloneR.
 

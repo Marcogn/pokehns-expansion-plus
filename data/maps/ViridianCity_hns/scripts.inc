@@ -161,15 +161,18 @@ ViridianCity_Text_TrainerHouseSign:
 
 @ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
 ViridianCity_EventScript_RocketInfiltrator3::
-	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_3_HNS, LOCALID_VIRIDIAN_CITY_ROCKET_INFILTRATOR, LOCALID_VIRIDIAN_CITY_LOOKER, LOCALID_VIRIDIAN_CITY_ABRA, ViridianCity_Text_RocketInfiltrator3Seen, ViridianCity_Text_RocketInfiltrator3Beaten
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_3_HNS, LOCALID_VIRIDIAN_CITY_ROCKET_INFILTRATOR, LOCALID_VIRIDIAN_CITY_LOOKER, LOCALID_VIRIDIAN_CITY_ABRA, ViridianCity_Text_RocketInfiltrator3Claim, ViridianCity_Text_RocketInfiltrator3Unmask, ViridianCity_Text_RocketInfiltrator3Beaten
 
-@ TODO(dialoghi): placeholder texts, to be written by the user (plan D10).
-@ Disguise: a gentleman out for a stroll.
-ViridianCity_Text_RocketInfiltrator3Seen:
-	.string "Hmm? I'm just a normal person,\n"
-	.string "nothing to see here...\p"
-	.string "...You've seen through me?!\n"
-	.string "Fine, let's battle!$"
+@ Rocket grunt 3: a claim about the place that sounds right and is not, then the
+@ unmasking and the defeat line (proposed by the session, approved by the user 10/12).
+ViridianCity_Text_RocketInfiltrator3Claim:
+	.string "Every week I stop by the GYM to\n"
+	.string "greet the LEADER, Mr. GIOVANNI.\p"
+	.string "Such a refined gentleman.$"
+
+ViridianCity_Text_RocketInfiltrator3Unmask:
+	.string "...BLUE is the LEADER now? Hmph.\n"
+	.string "The BOSS will be back, you'll see!$"
 
 ViridianCity_Text_RocketInfiltrator3Beaten:
-	.string "I lost... Looker will find me.$"
+	.string "Sorry, BOSS... I failed you.$"

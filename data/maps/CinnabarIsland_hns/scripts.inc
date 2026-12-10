@@ -124,15 +124,17 @@ CinnabarIsland_Text_Sign:
 
 @ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
 CinnabarIsland_EventScript_RocketInfiltrator10::
-	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_10_HNS, LOCALID_CINNABAR_ISLAND_ROCKET_INFILTRATOR, LOCALID_CINNABAR_ISLAND_LOOKER, LOCALID_CINNABAR_ISLAND_ABRA, CinnabarIsland_Text_RocketInfiltrator10Seen, CinnabarIsland_Text_RocketInfiltrator10Beaten
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_10_HNS, LOCALID_CINNABAR_ISLAND_ROCKET_INFILTRATOR, LOCALID_CINNABAR_ISLAND_LOOKER, LOCALID_CINNABAR_ISLAND_ABRA, CinnabarIsland_Text_RocketInfiltrator10Claim, CinnabarIsland_Text_RocketInfiltrator10Unmask, CinnabarIsland_Text_RocketInfiltrator10Beaten
 
-@ TODO(dialoghi): placeholder texts, to be written by the user (plan D10).
-@ Disguise: a swimmer resting on the beach.
-CinnabarIsland_Text_RocketInfiltrator10Seen:
-	.string "Hmm? I'm just a normal person,\n"
-	.string "nothing to see here...\p"
-	.string "...You've seen through me?!\n"
-	.string "Fine, let's battle!$"
+@ Rocket grunt 10: a claim about the place that sounds right and is not, then the
+@ unmasking and the defeat line (proposed by the session, approved by the user 10/12).
+CinnabarIsland_Text_RocketInfiltrator10Claim:
+	.string "Tomorrow I'll take on BLAINE at\n"
+	.string "the GYM right here on the island.$"
+
+CinnabarIsland_Text_RocketInfiltrator10Unmask:
+	.string "...The GYM moved to SEAFOAM?\n"
+	.string "Nobody told me! Tch!$"
 
 CinnabarIsland_Text_RocketInfiltrator10Beaten:
-	.string "I lost... Looker will find me.$"
+	.string "My cover sank like this island...$"

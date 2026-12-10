@@ -594,15 +594,17 @@ VermilionCity_Text_Samson:
 
 @ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
 VermilionCity_EventScript_RocketInfiltrator6::
-	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_6_HNS, LOCALID_VERMILION_CITY_ROCKET_INFILTRATOR, LOCALID_VERMILION_CITY_LOOKER, LOCALID_VERMILION_CITY_ABRA, VermilionCity_Text_RocketInfiltrator6Seen, VermilionCity_Text_RocketInfiltrator6Beaten
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_6_HNS, LOCALID_VERMILION_CITY_ROCKET_INFILTRATOR, LOCALID_VERMILION_CITY_LOOKER, LOCALID_VERMILION_CITY_ABRA, VermilionCity_Text_RocketInfiltrator6Claim, VermilionCity_Text_RocketInfiltrator6Unmask, VermilionCity_Text_RocketInfiltrator6Beaten
 
-@ TODO(dialoghi): placeholder texts, to be written by the user (plan D10).
-@ Disguise: a girl looking at the harbour.
-VermilionCity_Text_RocketInfiltrator6Seen:
-	.string "Hmm? I'm just a normal person,\n"
-	.string "nothing to see here...\p"
-	.string "...You've seen through me?!\n"
-	.string "Fine, let's battle!$"
+@ Rocket grunt 6: a claim about the place that sounds right and is not, then the
+@ unmasking and the defeat line (proposed by the session, approved by the user 10/12).
+VermilionCity_Text_RocketInfiltrator6Claim:
+	.string "I'm waiting for the S.S. AQUA\n"
+	.string "to CINNABAR ISLAND. Lovely trip!$"
+
+VermilionCity_Text_RocketInfiltrator6Unmask:
+	.string "...It doesn't sail to CINNABAR?\n"
+	.string "Ugh. My cover is blown!$"
 
 VermilionCity_Text_RocketInfiltrator6Beaten:
-	.string "I lost... Looker will find me.$"
+	.string "Guess I'm sailing to jail instead.$"
