@@ -116,6 +116,16 @@ Missioni secondarie: `docs/plans/side-quests.md`. Per i giocatori: `docs/plus/FA
   Tidal): conta **ogni** alfa catturato (`SideQuestCatch.alpha`, lotta e
   lancio), anche prima di incontrarlo; `sAlphaHuntPrizes` = `quests.h`.
 
+### O, Rocket infiltrati (`rocket-infiltrators`, fase 6)
+
+- Nessuno slot: bloccata = `RocketInfiltrator_IsAccepted` spento; riga *n* =
+  `RocketInfiltrator_IsBeaten(n)` (flag allenatore 661+n). **REWARD prima di
+  COMPLETED**: dopo la 15ª il premio può essere ancora arretrato.
+- **`QuestSubquestInfo.hint` ≠ NULL**: la riga non fatta mostra nome e luogo
+  (indizio), mai l'immagine (svelerebbe il travestimento). Le altre missioni
+  lo hanno NULL e restano `??????`.
+- **Tag a destra: ≤ 6 caratteri** ("Unmasked" usciva dal riquadro).
+
 ### Punti esclamativi (`src/side_quest_marks.c`)
 
 - Rosso = da accettare, blu = premio (§5.7). Tabella NPC (mappa,

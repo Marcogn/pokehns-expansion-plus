@@ -12,6 +12,7 @@
 
 #include "battle_partner.h"
 #include "option_menu.h"
+#include "rocket_infiltrators.h"
 #include "side_quests.h"
 #include "tcloner.h"
 #include "constants/event_objects.h"
@@ -1374,6 +1375,101 @@ static void BufferAceText(void)
     ConvertIntToDecimalStringN(gStringVar3, AceTrainers_CountCollected(), STR_CONV_MODE_LEFT_ALIGN, 2);
 }
 
+// ---- Rocket infiltrators (docs/plans/rocket-infiltrators.md) ----
+//
+// Hidden until Looker gives the mission (Lavender Town, after the League). One
+// subquest per grunt, in TRAINER_ROCKET_INFILTRATOR_1_HNS order, read from the
+// trainer flags. Each row shows its place from the start (D9: the place is the
+// clue), the disguise only once the grunt is unmasked. The state needs no slot of
+// its own: the mission flag and the fifteen trainer flags are all there is.
+
+static const u8 sText_RocketName[] = _("Rocket Infiltrators");
+static const u8 sText_RocketLavender[] = _("Lavender Town");
+static const u8 sText_RocketActive[] = _("{STR_VAR_1} of 15 grunts unmasked.\nThey look like anyone else.");
+static const u8 sText_RocketReward[] = _("Looker has a prize for you.\nFind him in Lavender Town.");
+static const u8 sText_RocketDone[] = _("All 15 grunts are gone.\nKanto is safe again.");
+static const u8 sText_RocketUnmasked[] = _("Beaten");
+static const u8 sText_RocketHint[] = _("A grunt hides here in disguise.\nTalk to the locals.");
+static const u8 sText_RocketBeaten[] = _("Unmasked and beaten. Looker\ntook the grunt away.");
+
+#define ROCKET_STEP_ACTIVE 0
+#define ROCKET_STEP_REWARD 1
+
+static const struct QuestStep sRocketSteps[] =
+{
+    [ROCKET_STEP_ACTIVE] = { sText_RocketActive, sText_RocketLavender, OBJ_EVENT_GFX_LOOKER_HNS, QUEST_SPRITE_OBJECT },
+    [ROCKET_STEP_REWARD] = { sText_RocketReward, sText_RocketLavender, OBJ_EVENT_GFX_LOOKER_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sRocketDoneStep = { sText_RocketDone, sText_RocketLavender, OBJ_EVENT_GFX_LOOKER_HNS, QUEST_SPRITE_OBJECT };
+
+static const u8 sText_RocketPlaceRoute11[] = _("Route 11");
+static const u8 sText_RocketPlacePallet[] = _("Pallet Town");
+static const u8 sText_RocketPlaceViridian[] = _("Viridian City");
+static const u8 sText_RocketPlacePewter[] = _("Pewter City");
+static const u8 sText_RocketPlaceCerulean[] = _("Cerulean City");
+static const u8 sText_RocketPlaceVermilion[] = _("Vermilion City");
+static const u8 sText_RocketPlaceCeladon[] = _("Celadon City");
+static const u8 sText_RocketPlaceSaffron[] = _("Saffron City");
+static const u8 sText_RocketPlaceFuchsia[] = _("Fuchsia City");
+static const u8 sText_RocketPlaceCinnabar[] = _("Cinnabar Island");
+static const u8 sText_RocketPlaceRoute2[] = _("Route 2");
+static const u8 sText_RocketPlaceRoute5[] = _("Route 5");
+static const u8 sText_RocketPlaceRoute15[] = _("Route 15");
+static const u8 sText_RocketPlaceRoute22[] = _("Route 22");
+static const u8 sText_RocketPlaceRoute25[] = _("Route 25");
+
+// In the order of the trainer ids (fases 4-5 of the plan, 1 to 15). The picture is
+// the grunt's disguise in that map.
+#define ROCKET_SUB(place, gfx) { sText_RocketPlace##place, sText_RocketBeaten, sText_RocketPlace##place, gfx, QUEST_SPRITE_OBJECT, sText_RocketUnmasked, sText_RocketHint }
+static const struct QuestSubquestInfo sRocketSubquests[ROCKET_INFILTRATOR_COUNT] =
+{
+    ROCKET_SUB(Route11, OBJ_EVENT_GFX_MAN_HNS),
+    ROCKET_SUB(Pallet, OBJ_EVENT_GFX_WOMAN_2_HNS),
+    ROCKET_SUB(Viridian, OBJ_EVENT_GFX_GENTLEMAN_HNS),
+    ROCKET_SUB(Pewter, OBJ_EVENT_GFX_LASS_HNS),
+    ROCKET_SUB(Cerulean, OBJ_EVENT_GFX_COOLTRAINER_M_HNS),
+    ROCKET_SUB(Vermilion, OBJ_EVENT_GFX_PICNICKER_HNS),
+    ROCKET_SUB(Celadon, OBJ_EVENT_GFX_CAMPER_HNS),
+    ROCKET_SUB(Saffron, OBJ_EVENT_GFX_WOMAN_3_HNS),
+    ROCKET_SUB(Fuchsia, OBJ_EVENT_GFX_FISHERMAN_HNS),
+    ROCKET_SUB(Cinnabar, OBJ_EVENT_GFX_SWIMMER_F_LAND_HNS),
+    ROCKET_SUB(Route2, OBJ_EVENT_GFX_HIKER_HNS),
+    ROCKET_SUB(Route5, OBJ_EVENT_GFX_BEAUTY_HNS),
+    ROCKET_SUB(Route15, OBJ_EVENT_GFX_SUPER_NERD_HNS),
+    ROCKET_SUB(Route22, OBJ_EVENT_GFX_COOLTRAINER_F_HNS),
+    ROCKET_SUB(Route25, OBJ_EVENT_GFX_ROCKER_HNS),
+};
+
+static void GetRocketProgress(struct QuestProgress *progress)
+{
+    if (!RocketInfiltrator_IsAccepted())
+    {
+        progress->state = QUEST_STATE_LOCKED;
+        return;
+    }
+    // A prize can still be owed after the fifteenth grunt (full bag), so the
+    // prize comes before "completed".
+    if (RocketInfiltrator_IsPrizeWaiting())
+    {
+        progress->state = QUEST_STATE_REWARD;
+        progress->step = ROCKET_STEP_REWARD;
+        return;
+    }
+    progress->state = RocketInfiltrator_GetBeaten() >= ROCKET_INFILTRATOR_COUNT ? QUEST_STATE_COMPLETED : QUEST_STATE_ACTIVE;
+    progress->step = ROCKET_STEP_ACTIVE;
+}
+
+static bool32 IsRocketGruntBeaten(u32 subquest)
+{
+    return RocketInfiltrator_IsBeaten(subquest);
+}
+
+static void BufferRocketText(void)
+{
+    ConvertIntToDecimalStringN(gStringVar1, RocketInfiltrator_GetBeaten(), STR_CONV_MODE_LEFT_ALIGN, 2);
+}
+
 // Throwaway quests for looking at the screen; see QUEST_BOOK_TEST_QUESTS.
 // Their data comes first because the table points at it.
 #if QUEST_BOOK_TEST_QUESTS
@@ -1675,6 +1771,20 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .steps = sAlphaHuntSteps,
         .done = &sAlphaHuntDoneStep,
         .bufferText = BufferAlphaHuntText,
+    },
+    [QUEST_ROCKET_INFILTRATORS] =
+    {
+        .name = sText_RocketName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = NELEMS(sRocketSteps),
+        .getProgress = GetRocketProgress,
+        .numSubquests = ROCKET_INFILTRATOR_COUNT,
+        .subquestSource = QUEST_SOURCE_FUNC,
+        .isSubquestDone = IsRocketGruntBeaten,
+        .steps = sRocketSteps,
+        .done = &sRocketDoneStep,
+        .subquestInfo = sRocketSubquests,
+        .bufferText = BufferRocketText,
     },
 #if QUEST_BOOK_TEST_QUESTS
     [QUEST_TEST_STEPS] =
