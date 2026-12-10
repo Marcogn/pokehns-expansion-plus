@@ -35,13 +35,13 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
   `sPlayerAvatarGfxToStateFlag` ha 6 voci: UNDERWATER e RIDING.
 - **`KRIS_RIDING_HNS` sta fra i `FEMALE` di `GetPlayerAvatarGenderByGraphicsId`**:
   tornando sul campo (lotta, menu) il giocatore si ricrea dalla grafica; senza,
-  Kris in sella diventava Gold a piedi (fase 7, visto). Ogni grafica nuova del
+  Kris in sella diventava Gold a piedi (fase 7). Ogni grafica nuova del
   giocatore femmina va lì.
 
 ## Tasti
 
 - In sella **L/R cambiano cavalcatura** e non arrivano alla cattura
-  (decisione dell'utente, 09/12): `overworld.c` li toglie da `newKeys`/
+  (utente, 09/12): `overworld.c` li toglie da `newKeys`/
   `heldKeys` prima di `OverworldCatch_HandleLButton` e del buffer di R.
   `PokeRide_ProcessInput` li legge da `gMain` (`JOY_NEW`).
 
@@ -63,7 +63,7 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
   piedi, il seguace torna). **Ma solo `PokeRide_OnWarp()` (warp di casella) azzera
   il volo**: per i warp senza casella `UpdatePlayerRideState` azzera
   `flyingState`/`flyingHeight` appena `RIDING` non è più acceso, se no la
-  cavalcatura successiva partiva già in aria (visto, fase 4). Non spegnerlo
+  cavalcatura successiva partiva già in aria (fase 4). Non spegnerlo
   quando il giocatore è solo invisibile: lì `isActive` è FALSE ma `RIDING` resta.
   **Al caricamento le flag non hanno ancora `RIDING`**: `PokeRide_Init()` salva e
   ripristina il volo attorno a `UpdatePlayerRideState()`, se no un salvataggio in
@@ -94,8 +94,7 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
   fermano il gioco: tolti tutti, al loro posto `if`.
 - Sprite del Pokémon che non si crea (`MAX_SPRITES`): `monSpriteId` resta
   `SPRITE_NONE` e `dismountRequested` fa scendere al prossimo input (non in
-  acqua né in volo: lì si riprova ogni frame). Upstream scriveva su
-  `gSprites[64]` a ogni frame.
+  acqua né in volo: lì si riprova ogni frame).
 - Riflesso della cavalcatura: il suo sprite non è di un oggetto (`data[0]` non
   è un id), `SetUpReflection` prende l'id del cavaliere; il `subpriority` copiato
   vale solo per cavaliere e cavalcatura.
@@ -123,8 +122,9 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
   (`PokeRide_ProcessInput`, prima del cambio L/R; non in volo né a nuoto). Poi
   scivola il giocatore a piedi, come prima: l'Ice Path resta com'è. Una Capsule
   usata già sul ghiaccio sale e scende subito.
-- **Mosse da campo con la posa del giocatore** (Forza, Taglio sull'erba,
-  Dig…): `SetPlayerAvatarFieldMove` chiama `PokeRide_DismountForFieldMove`
+- **Mosse da campo con la posa del giocatore** (Taglio sull'erba, Dig…; non
+  Forza, il cui script non passa di qui: in sella resta in sella, fase 7):
+  `SetPlayerAvatarFieldMove` chiama `PokeRide_DismountForFieldMove`
   (scende, `UpdateFollowingPokemon`; non in volo/acqua, dove la mossa va avanti
   com'era). Sta lì e non nel menu squadra perché copre anche l'A sul masso.
   **Taglio sull'albero, Spaccaroccia e Headbutt non c'entrano**: gli script

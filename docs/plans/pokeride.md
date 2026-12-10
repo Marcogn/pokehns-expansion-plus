@@ -1,6 +1,6 @@
 # Piano: PokeRide (cavalcare i Pokémon della squadra)
 
-**Stato (09/12): fasi 1-4, 6 e 7 fatte (§5.1-5.4, 5.6, 5.7), prossima la 8, documentazione finale (Haiku 5.5), poi la PR di chiusura `plan/pokeride` → `master`. Non esiste la 5: la documentazione è passata in fondo come 8 (decisione dell'utente, 09/12).** Branch: Branch:
+**Stato (10/12): fasi 1-4 e 6-8 fatte (§5.1-5.4, 5.6-5.8). Resta solo la PR di chiusura `plan/pokeride` → `master` (CLAUDE.md §10: `/pr-review` sull'intero diff e ROM del branch provata in emulatore). Non esiste la 5: la documentazione è passata in fondo come 8 (decisione dell'utente, 09/12).** Branch: Branch:
 `plan/pokeride` (CLAUDE.md §10). Una fase per
 sessione (§5). I fatti del §3 sono verificati, non vanno rifatti; la
 ricerca (sorgente, cherry-pick di prova, specie, fonti degli sprite) sta in
@@ -676,6 +676,49 @@ cambiano.
 - Poi la PR di chiusura `plan/pokeride` → `master` con `/pr-review` sull'intero
   diff e la ROM del branch provata (§10). Il `/code-review` del codice è questo
   (§5.7); la revisione della PR guarda anche i documenti.
+
+### 5.8 Fase 8, com'è stata fatta (10/12)
+
+Documentazione finale; nessun codice, la ROM è quella della fase 7.
+
+- **`CHANGELOG.md`** sotto `2.0.6.PLUS.15` (l'ultimo tag è `v2.0.6.PLUS.14`,
+  quindi la sezione è la prossima, `release.md`), voce `### Added` senza
+  spoiler: la Capsule si dà in Kanto, il dettaglio è nella FAQ.
+- **Crediti** nel `README.md`, nel paragrafo "Other projects": EE-Ride-System,
+  Pokabbie (da *Emerald Rogue*), Aio Silver, Lucky Capybara.
+- **`docs/INDEX.md`** e l'indice del CLAUDE.md §7 (riga `pokeride`, già
+  aggiunta nella fase 1): nessun cambio sostanziale.
+- **FAQ "Riding Pokémon" riletta contro il codice**, con tre correzioni:
+  1. "cross whirlpools" tolto: in sella il mulinello non funziona (§5.7).
+  2. Cascata: non basta "un Pokémon in squadra". La condizione è
+     `CheckFollowerNPCFlag(FOLLOWER_NPC_FLAG_CAN_WATERFALL)` (il Pokémon che
+     cammina dietro sa Cascata; senza seguace basta) più
+     `FLAG_BADGE08_GET` (`src/field_move.c:76`), come a piedi
+     (`src/field_control_avatar.c:748-752`).
+  3. "not indoors" tolto: il controllo d'uso della Capsule è
+     `Overworld_IsBikingAllowed()` (flag `allowCycling` della mappa,
+     `src/item_use.c`, `src/overworld.c:1144`), più Cycling Road e binari
+     (`ItemUseOutOfBattle_RideCapsule`).
+- **Decisioni della fase 6 nella FAQ**: la Capsule (Oak e l'assistente a
+  Smeraldopoli, dalla Via 22 o dalla 1-2, borsa piena), il ghiaccio (si scende),
+  le mosse con la posa, e il **cavaliere nascosto** (paragrafo nuovo: il busto
+  passa dietro quando la cavalcatura ti guarda, `playerRendersInFront=FALSE`
+  in `pokeride_info.h`, es. Charizard).
+- **Regola `pokeride.md` riletta**: Forza tolta dalle mosse con posa. Il suo
+  script non passa da `SetPlayerAvatarFieldMove`, e in fase 7 misurato: in sella
+  resta in sella.
+- **Non verificato**: "register it to SELECT" nella FAQ. La Capsule è una
+  Key Item di tipo `ITEM_USE_FIELD` come le altre, ma la registrazione non è
+  stata provata in emulatore.
+- **Port report**: non cambiato. Il Ride non viene da Soulgold (viene da
+  EE-Ride-System), quindi non rientra in `SOULGOLD_PORT_REPORT.md`.
+- **Archivio**: riga in "Chiusi" di `docs/plans/README.md` (la PR di chiusura
+  non è ancora in `master`).
+
+**Handoff per la PR di chiusura** (chi la apre): `/pr-review` sull'intero diff
+`master...plan/pokeride` (anche i documenti); ROM del branch provata sui
+percorsi principali (la fase 7 li ha già provati, la 8 non cambia il codice);
+merge commit, non squash (§10).
 
 ## 6. Scartato, e perché
 
