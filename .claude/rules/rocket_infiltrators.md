@@ -61,7 +61,15 @@ verificati sul codice il 10/12.
   `QUEST_SOURCE_FUNC`, nessuno slot), sottomissioni con `ROCKET_SUB` (riga
   1424), stato in `GetRocketProgress` (1446-1459). Regole del libro:
   `quest_book.md`, sezione O.
-- **Testi**: segnaposto `TODO(dialoghi)` (D10: li scrive l'utente), cercabili
+- **Cinquanta agenti** (decisione dell'utente, 10/12): `ROCKET_AGENTS_TOTAL` 50
+  (`include/rocket_infiltrators.h`), Bellocchio ne prende `sLookerCaught[n]` con
+  `n` reclute battute (`src/rocket_infiltrators.c`, 8 alla consegna, 35 già alla
+  14ª: la 15ª è la cinquantesima). Il testo della missione cita `sLookerCaught[0]`
+  ("eight"): vanno cambiati insieme. Battuta dopo ogni recluta:
+  `RocketInfiltrator_EventScript_TellCount` (special `BufferCounts`, tre testi:
+  conteggio, "one left", ultimo).
+- **Testi**: Bellocchio scritto dall'utente e tradotto (10/12); reclute ancora
+  segnaposto `TODO(dialoghi)` (D10: li scrive l'utente), cercabili
   con `grep -rn 'TODO(dialoghi)' data/`. I testi del libro (`quests.h:1386-1393`)
   sono stati scritti dalla sessione: da rivedere con l'utente.
 
@@ -117,6 +125,9 @@ verificati sul codice il 10/12.
   sprite aggiunto), finiva su un puntatore NULL. `GetObjectEventGraphicsInfo`
   ora ripiega sul Ninja Boy anche per una voce NULL
   (`src/event_object_movement.c:3546`).
+- **Libro: `{STR_VAR_2}` è la mappa** (`PrintFooter` la sovrascrive dopo
+  `bufferText`): il testo "in corso" usa solo `STR_VAR_1` (agenti presi in tutto)
+  e `STR_VAR_3` (i tuoi). Il primo tentativo mostrava "Looker: Lavender Town".
 - **Nessuna `setobjectgraphics`** (zero occorrenze in `asm/macros/event.inc`):
   Bellocchio e Abra sono oggetti nascosti mostrati con `addobject` e
   `removeobject`.

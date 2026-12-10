@@ -67,22 +67,47 @@ LavenderTown_EventScript_LookerBagStillFull::
 	msgbox LavenderTown_Text_LookerBagStillFull, MSGBOX_DEFAULT
 	return
 
-@ TODO(dialoghi): placeholder text, to be written by the user (plan D10).
+@ Placeholder text accepted by the user (10/12).
 LavenderTown_Text_LookerBagStillFull:
 	.string "LOOKER: Your BAG is full, there is\n"
 	.string "more for you. Come back for it.$"
 
-@ TODO(dialoghi): placeholder text, to be written by the user (plan D10).
+@ Placeholder text accepted by the user (10/12).
 LavenderTown_Text_LookerOwesPrize:
 	.string "LOOKER: There you are! I still\n"
 	.string "owe you something.$"
 
-@ TODO(dialoghi): placeholder text, to be written by the user (plan D10).
+@ Written by the user (10/12), translated by the session. "Eight" is sLookerCaught[0].
 LavenderTown_Text_LookerMission:
-	.string "LOOKER: Fifteen TEAM ROCKET grunts\n"
-	.string "have blended into KANTO.\p"
-	.string "Find them and beat them. I'll\n"
-	.string "take care of the rest.$"
+	.string "LOOKER: Psst... Hey... Trainer!\n"
+	.string "Listen to me.\p"
+	.string "You're {PLAYER}, aren't you?\n"
+	.string "The reigning CHAMPION?\p"
+	.string "LANCE told me about you.\p"
+	.string "The POKéMON LEAGUE and the\n"
+	.string "International Police need you.\p"
+	.string "We got a report. TEAM ROCKET has\n"
+	.string "slipped a special unit into KANTO.\p"
+	.string "They want to bring KANTO down\n"
+	.string "from the inside. We can't allow it.\p"
+	.string "They blend in with ordinary\n"
+	.string "people, in towns and on routes.\p"
+	.string "If you accept, I'll tell you how\n"
+	.string "to unmask them. It's not hard.\p"
+	.string "Talk to people and listen.\p"
+	.string "An infiltrator always gets some\n"
+	.string "detail of the place wrong.\p"
+	.string "Once unmasked, though, they\n"
+	.string "may challenge you to a battle.\p"
+	.string "The report speaks of about fifty\n"
+	.string "agents. I've already caught eight.\p"
+	.string "Work with me, and we'll get\n"
+	.string "every last one of them.\p"
+	.string "Look closely at everyone you\n"
+	.string "meet, and talk to them.\p"
+	.string "I'll meet you each time you find\n"
+	.string "one. With ABRA I travel fast.\p"
+	.string "Thank you, and be careful!$"
 
 LavenderTown_EventScript_PokefanM::
 	msgbox LavenderTown_Text_PokefanM, MSGBOX_NPC

@@ -42,9 +42,11 @@ feature; [`README.md`](README.md) is the short tour for players.
 <details><summary><b>Spoilers:</b> Rocket Infiltrators: who gives it, where, the fifteen places and the prizes</summary>
 
 - **Side quest "Rocket Infiltrators"**: Looker, an investigator on Team Rocket's
-  trail, finds you in **Lavender Town** once you are the Champion. He says that fifteen Team
-  Rocket grunts have slipped into Kanto disguised as ordinary people. Their
-  places are **Pallet Town, Viridian City, Pewter City, Cerulean City, Vermilion
+  trail, finds you in **Lavender Town** once you are the Champion. A report speaks of
+  about fifty Team Rocket agents slipped into Kanto disguised as ordinary people: Looker
+  catches most of them, fifteen are yours, and your fifteenth is the fiftieth and last.
+  After each one he says how many are left, and the Quest Book keeps the count. Your
+  fifteen are in **Pallet Town, Viridian City, Pewter City, Cerulean City, Vermilion
   City, Celadon City, Saffron City, Fuchsia City, Cinnabar Island, Route 2,
   Route 5, Route 11, Route 15, Route 22 and Route 25**. Each grunt unmasks when
   you talk to it and challenges you. After the battle Looker appears beside

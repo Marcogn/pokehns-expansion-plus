@@ -787,3 +787,4 @@ gSpecials::
 	def_special RocketInfiltrator_TurnToward
 	def_special RocketInfiltrator_CountBeaten
 	def_special RocketInfiltrator_IsPrizeOwed
+	def_special RocketInfiltrator_BufferCounts

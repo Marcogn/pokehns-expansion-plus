@@ -817,6 +817,27 @@ abbassando i PS nemici da GDB.
   Il seguace è sparito dopo il primo teletrasporto di debug: effetto del warp di
   debug, già visto prima della scena; non indagato oltre.
 
+#### Dialoghi di Bellocchio e cinquanta agenti (10/12, stessa sessione)
+
+- L'utente ha rivisto i testi su una pagina artifact (accetta/riscrivi, scelte
+  lette dal db della pagina). Bellocchio riscritto da lui e tradotto; gli altri
+  testi di Bellocchio accettati. "Ti insegno… ecco, si fa così" (nessuna
+  dimostrazione nel gioco) è diventato il trucco detto a parole: un infiltrato
+  sbaglia sempre qualcosa del posto, che è l'idea per i dialoghi delle reclute.
+- **D14 (utente)**: il rapporto parla di **50 agenti**. Bellocchio ne prende per
+  conto suo (`sLookerCaught`: 8 alla consegna, 35 alla 14ª), il giocatore 15, e
+  la 15ª è la cinquantesima. Dopo ogni recluta Bellocchio dice il conto; il libro
+  mostra "N of 50 agents caught, / M of them by you."
+- **Verifica** col `.sav` dell'utente: testo della missione (16 riquadri, tutti
+  dentro), recluta 1 "You've caught 1, I've caught 10. / 39 agents are still at
+  large.", 14ª "…14, I've caught 35. / Just one agent left!" (con i premi dei 5
+  e dei 10 pagati di fila), 15ª "That was the fiftieth!…", libro a 7 ("30 of 50")
+  e a 15 ("All 50 agents are caught."). Trovato e corretto: nel libro
+  `{STR_VAR_2}` è la mappa e mostrava "Looker: Lavender Town".
+- **Prossimo**: dialoghi delle reclute con la struttura nuova (frase "giusta ma
+  sbagliata" senza "!", poi "!" e musica Rocket, poi lotta): serve un testo in
+  più nella macro `rocket_infiltrator_npc`. Idee proposte all'utente, in attesa.
+
 #### Dopo il piano
 
 - **Dialoghi** ancora segnaposto (D10, 19 righe `TODO(dialoghi)` in `data/`): li

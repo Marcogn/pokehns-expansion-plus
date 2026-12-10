@@ -8,6 +8,7 @@
 #include "metatile_behavior.h"
 #include "rocket_infiltrators.h"
 #include "script.h"
+#include "string_util.h"
 #include "constants/flags.h"
 #include "constants/items.h"
 #include "constants/opponents.h"
@@ -176,6 +177,41 @@ bool32 RocketInfiltrator_IsPrizeWaiting(void)
             return TRUE;
 #endif
     return FALSE;
+}
+
+// Agents Looker has caught on his own, by how many grunts the player has beaten
+// (index 0: when he gives the mission, "I've already caught eight"). It only
+// grows, and it stops at 35 one grunt early: with the player's fourteenth one
+// agent is left, and the player's fifteenth is the fiftieth. The mission text in
+// Lavender Town quotes sLookerCaught[0].
+static const u8 sLookerCaught[ROCKET_INFILTRATOR_COUNT + 1] = {
+    8, 10, 12, 14, 17, 19, 21, 23, 25, 27, 29, 31, 33, 34, 35, 35
+};
+STATIC_ASSERT(35 + ROCKET_INFILTRATOR_COUNT == ROCKET_AGENTS_TOTAL, RocketAgentsAddUp);
+
+u32 RocketInfiltrator_GetLookerCaught(void)
+{
+    return sLookerCaught[min(RocketInfiltrator_GetBeaten(), ROCKET_INFILTRATOR_COUNT)];
+}
+
+// STR_VAR_1 = grunts the player has beaten, STR_VAR_2 = agents Looker has caught,
+// STR_VAR_3 = agents still at large, also in VAR_RESULT (Looker's line after each
+// grunt). The quest book has its own: STR_VAR_2 is its map there.
+static u32 BufferCountStrings(void)
+{
+    u32 player = RocketInfiltrator_GetBeaten();
+    u32 looker = RocketInfiltrator_GetLookerCaught();
+    u32 left = ROCKET_AGENTS_TOTAL - looker - player;
+
+    ConvertIntToDecimalStringN(gStringVar1, player, STR_CONV_MODE_LEFT_ALIGN, 2);
+    ConvertIntToDecimalStringN(gStringVar2, looker, STR_CONV_MODE_LEFT_ALIGN, 2);
+    ConvertIntToDecimalStringN(gStringVar3, left, STR_CONV_MODE_LEFT_ALIGN, 2);
+    return left;
+}
+
+void RocketInfiltrator_BufferCounts(void)
+{
+    gSpecialVar_Result = BufferCountStrings();
 }
 
 // How many of the fifteen grunts have been beaten (for the prizes at 5/10/15).

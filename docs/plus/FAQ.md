@@ -758,8 +758,11 @@ you as Original Trainer and its friendship already high.
 
 <details><summary><b>What is Looker's mission?</b></summary>
 
-After you become the Champion, Looker finds you in **Lavender Town**: fifteen
-Team Rocket grunts have slipped into Kanto, dressed as ordinary people. The
+After you become the Champion, Looker finds you in **Lavender Town**: a report
+speaks of about fifty Team Rocket agents slipped into Kanto, dressed as
+ordinary people. Looker hunts most of them himself; fifteen are yours, and the
+last of the fifty is the fifteenth you beat. After each one he tells you how
+many are left, and the quest book keeps the count. The
 quest book shows the town or route of each one as a clue, before you unmask
 it. Talk to a grunt and it unmasks and challenges you. After you win, Looker
 appears next to you, takes the grunt away with his Abra's Teleport, and that
