@@ -27,6 +27,7 @@
 STATIC_ASSERT(NUM_SPECIES <= PAL_TAG_REFLECTION_OFFSET, TooManySpeciesForReflectionPaletteTags);
 // Build a unique tag for reflection's palette based on based tag, or paletteNum
 #define REFLECTION_PAL_TAG(tag, num) ((tag) == TAG_NONE ? (num) + PAL_RAW_REFLECTION_OFFSET : (tag) + PAL_TAG_REFLECTION_OFFSET)
+#define REFLECTION_SUBPRIORITY 152 // what a reflection is created with
 
 static void UpdateObjectReflectionSprite(struct Sprite *);
 static void LoadObjectReflectionPalette(struct ObjectEvent *objectEvent, struct Sprite *sprite);
@@ -75,7 +76,7 @@ void SetUpReflection(struct ObjectEvent *objectEvent, struct Sprite *sprite, boo
     
     struct Sprite *reflectionSprite;
 
-    reflectionSprite = &gSprites[CreateCopySpriteAt(sprite, sprite->x, sprite->y, 152)];
+    reflectionSprite = &gSprites[CreateCopySpriteAt(sprite, sprite->x, sprite->y, REFLECTION_SUBPRIORITY)];
     reflectionSprite->callback = UpdateObjectReflectionSprite;
     reflectionSprite->oam.priority = 3;
     reflectionSprite->usingSheet = TRUE;
@@ -85,7 +86,12 @@ void SetUpReflection(struct ObjectEvent *objectEvent, struct Sprite *sprite, boo
     reflectionSprite->affineAnimBeginning = TRUE;
     reflectionSprite->subspriteMode = SUBSPRITES_IGNORE_PRIORITY;
     reflectionSprite->subspriteTableNum = 0;
-    reflectionSprite->sReflectionObjEventId = sprite->sReflectionObjEventId;
+    // The mount's sprite is not an object event sprite: its data[0] is not an
+    // object event id, so the rider's own id is used.
+    if (isPokeRide)
+        reflectionSprite->sReflectionObjEventId = objectEvent - gObjectEvents;
+    else
+        reflectionSprite->sReflectionObjEventId = sprite->sReflectionObjEventId;
     reflectionSprite->sReflectionObjEventLocalId = objectEvent->localId;
     reflectionSprite->sIsPokeRide = isPokeRide;
     reflectionSprite->sIsStillReflection = stillReflection;
@@ -253,7 +259,12 @@ static void UpdateObjectReflectionSprite(struct Sprite *reflectionSprite)
     reflectionSprite->oam.size = mainSprite->oam.size;
     reflectionSprite->oam.matrixNum = mainSprite->oam.matrixNum | ST_OAM_VFLIP;
     reflectionSprite->oam.tileNum = mainSprite->oam.tileNum;
-    reflectionSprite->subpriority = mainSprite->subpriority;
+    // Rider and mount reflections overlap: both follow their sprite's drawing
+    // order. Other reflections keep the subpriority they were created with.
+    if (reflectionSprite->sIsPokeRide || (objectEvent->isPlayer && PokeRide_IsRideActive()))
+        reflectionSprite->subpriority = mainSprite->subpriority;
+    else if (objectEvent->isPlayer)
+        reflectionSprite->subpriority = REFLECTION_SUBPRIORITY; // back on foot
     reflectionSprite->subspriteTables = mainSprite->subspriteTables;
     reflectionSprite->invisible = mainSprite->invisible;
     reflectionSprite->x = mainSprite->x;

@@ -33,6 +33,10 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
 - Grafica del cavaliere: `OBJ_EVENT_GFX_GOLD/KRIS_RIDING_HNS` (548-549),
   anche per le varianti non HnS (Brendan/May/Red/Leaf non sono portati).
   `sPlayerAvatarGfxToStateFlag` ha 6 voci: UNDERWATER e RIDING.
+- **`KRIS_RIDING_HNS` sta fra i `FEMALE` di `GetPlayerAvatarGenderByGraphicsId`**:
+  tornando sul campo (lotta, menu) il giocatore si ricrea dalla grafica; senza,
+  Kris in sella diventava Gold a piedi (fase 7, visto). Ogni grafica nuova del
+  giocatore femmina va lì.
 
 ## Tasti
 
@@ -64,13 +68,25 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
   **Al caricamento le flag non hanno ancora `RIDING`**: `PokeRide_Init()` salva e
   ripristina il volo attorno a `UpdatePlayerRideState()`, se no un salvataggio in
   volo ricarica a terra, sul posto.
-- **Il drift della telecamera dopo un `DoWarp()` in sella visto in fase 2 non si
-  è più riprodotto** (4 prove in fase 4, anche in volo): se ricompare, è lì.
-- **Un trucco di prova che monta deve fare come `ItemUseOnFieldCB_RideCapsule`**:
-  `GetOnOffPokeRide()` da solo lascia visibile il seguace (due Pokémon a schermo),
-  serve anche `StartPokeRideMountFieldEffect()`.
-- **R+START del debug non apre il menu in sella**: R cambia cavalcatura
-  (L/R). Solo debug: scendere prima.
+- **Dopo `ResetSpriteData()` chiama `PokeRide_ResetSprites()`** (anche in
+  `ResumeMap`, dei warp): se no il vecchio `monSpriteId` è distrutto sulla mappa
+  nuova già popolata (un mulinello perdeva lo sprite, fase 7).
+- **Un trucco di prova che monta**: `GetOnOffPokeRide()` più
+  `StartPokeRideMountFieldEffect()`, se no il seguace resta visibile.
+- **Salita (dislivello al contrario)**: solo il giocatore, in
+  `ShouldJumpLedgeUphill` (`field_player_avatar.c`), con la casella d'arrivo
+  libera (collisione e oggetti). Non rimetterla in `GetLedgeJumpDirection`: la
+  usano anche gli NPC, e in discesa l'arrivo libero lo garantisce la mappa, in
+  salita no (senza il controllo si atterrava sopra un NPC, fase 7).
+- **Entrare/uscire dall'acqua** trasforma un dislivello in un saltello: si entra
+  solo da elevazione 3, si esce solo se si sta davvero nuotando
+  (`PokeRide_IsRideSwimming`), se no un ponte diventava una riva.
+- **Montare senza seguace**: `Task_PokeRideMountEffect_WaitHideFollower` non
+  aspetta (`GetFollowerObject()` NULL leggeva l'indirizzo 0).
+- **Cascata in sella**: `IsPlayerSurfingNorth` chiede alla cavalcatura (sa
+  nuotare, non in volo, elevazione 1), non alla piastrella: la schiuma sotto
+  la cascata è `MB_NORMAL`; a Whirl Islands B1F c'è terra (elevazione 3).
+- **R+START del debug non apre il menu in sella** (R cambia cavalcatura).
 
 ## Stati raggiungibili, non assert
 
@@ -80,6 +96,9 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
   `SPRITE_NONE` e `dismountRequested` fa scendere al prossimo input (non in
   acqua né in volo: lì si riprova ogni frame). Upstream scriveva su
   `gSprites[64]` a ogni frame.
+- Riflesso della cavalcatura: il suo sprite non è di un oggetto (`data[0]` non
+  è un id), `SetUpReflection` prende l'id del cavaliere; il `subpriority` copiato
+  vale solo per cavaliere e cavalcatura.
 - `IsValidMonToRideNow` scarta uova (`MON_DATA_SPECIES` di un uovo è la specie
   che nascerà) e Pokémon a 0 PS.
 
@@ -104,8 +123,8 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
   (`PokeRide_ProcessInput`, prima del cambio L/R; non in volo né a nuoto). Poi
   scivola il giocatore a piedi, come prima: l'Ice Path resta com'è. Una Capsule
   usata già sul ghiaccio sale e scende subito.
-- **Mosse da campo con la posa del giocatore** (Forza, Taglio sull'erba, Dig,
-  Cascata…): `SetPlayerAvatarFieldMove` chiama `PokeRide_DismountForFieldMove`
+- **Mosse da campo con la posa del giocatore** (Forza, Taglio sull'erba,
+  Dig…): `SetPlayerAvatarFieldMove` chiama `PokeRide_DismountForFieldMove`
   (scende, `UpdateFollowingPokemon`; non in volo/acqua, dove la mossa va avanti
   com'era). Sta lì e non nel menu squadra perché copre anche l'A sul masso.
   **Taglio sull'albero, Spaccaroccia e Headbutt non c'entrano**: gli script
@@ -113,8 +132,7 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
   squadra l'albero (`CUTTABLE_TREE_HNS`) dà "nulla da tagliare" anche a piedi
   (`SetUpFieldMove_Cut` conosce solo `CUTTABLE_TREE`): preesistente. Il seguace
   torna al primo passo dopo la mossa.
-- **Cavaliere nascosto** davanti a Steelix/Snorlax/Charizard/Pidgeot: lasciato
-  così (aspetto del port originale).
+- **Cavaliere nascosto** davanti a Steelix/Snorlax/Charizard/Pidgeot: voluto.
 - **La Capsule la danno SAMSON OAK e una assistente a Smeraldopoli**
   (`ViridianCity_hns`): oggetti `LOCALID_VIRIDIAN_SAMSON/AIDE` (sprite
   `ALOLA_OAK_HNS`, `SCIENTIST_F_HNS`) a (16,29)/(16,30), visibili finché

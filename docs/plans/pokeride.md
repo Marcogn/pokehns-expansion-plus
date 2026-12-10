@@ -1,6 +1,6 @@
 # Piano: PokeRide (cavalcare i Pokémon della squadra)
 
-**Stato (09/12): fasi 1-4 e 6 fatte (§5.1-5.4, 5.6), prossima la 7, chiusura (Opus 5.5); poi la 8, documentazione finale (Haiku 5.5). Non esiste la 5: la documentazione è passata in fondo come 8 (decisione dell'utente, 09/12).** Branch:
+**Stato (09/12): fasi 1-4, 6 e 7 fatte (§5.1-5.4, 5.6, 5.7), prossima la 8, documentazione finale (Haiku 5.5), poi la PR di chiusura `plan/pokeride` → `master`. Non esiste la 5: la documentazione è passata in fondo come 8 (decisione dell'utente, 09/12).** Branch: Branch:
 `plan/pokeride` (CLAUDE.md §10). Una fase per
 sessione (§5). I fatti del §3 sono verificati, non vanno rifatti; la
 ricerca (sorgente, cherry-pick di prova, specie, fonti degli sprite) sta in
@@ -16,7 +16,8 @@ cambiano cavalcatura. Con le medaglie di **Kanto** si sbloccano, per le
 specie che le hanno:
 
 - **arrampicata**: salti i dislivelli anche in salita;
-- **nuoto**: entri ed esci dall'acqua come con Surf (non le cascate, non Dive);
+- **nuoto**: entri ed esci dall'acqua come con Surf (non Dive); le cascate sì,
+  con Cascata in squadra (decisione dell'utente del 09/12, §5.7);
 - **volo**: B per alzarti sulla mappa in cui sei (non è la MN Volo): passi
   sopra dislivelli, acqua e Pokémon selvatici visibili, ma NPC, Snorlax,
   massi e alberi continuano a bloccarti.
@@ -538,6 +539,143 @@ guardato solo il dialogo parlando da ovest/est.
   più una squadra creata da `PokeRide_ProcessInput`; **la barra Start ricorda
   l'ultima icona**: guarda la schermata prima di premere (ho aperto Quest Book e
   Pokédex per sbaglio). Il primo R+START dopo "Continue" a volte non apre il menu.
+
+### 5.7 Fase 7, com'è stata fatta (09/12)
+
+Trappole nuove in `.claude/rules/pokeride.md`.
+
+- **`/code-review` medio** sull'intero diff `master...plan/pokeride` (senza la
+  tabella `pokeride_info.h` e la grafica): 10 reperti, ognuno verificato nel
+  codice prima di toccarlo.
+- **Corretti, con controprova** (ROM di controllo senza le correzioni, stesso
+  copione):
+  1. **Kris in sella diventava Gold a piedi** dopo una lotta (o un menu): mancava
+     `KRIS_RIDING_HNS` fra i `FEMALE` di `GetPlayerAvatarGenderByGraphicsId`.
+     Corretta: dopo la fuga, genere 1, grafica 549, in sella. Controllo: genere
+     0, grafica 527 (Gold a piedi).
+  2. **Salita su una casella occupata**: il salto al contrario non guardava
+     l'arrivo. Ora `ShouldJumpLedgeUphill` (solo giocatore) vuole la casella
+     libera. Corretta, Venusaur e 2 medaglie al Percorso 29 (15,15), NPC
+     spostato in RAM su (15,13): resta fermo; NPC tolto, salta. Controllo: atterra
+     sulle coordinate dell'NPC (22,20 = 22,20). Tolto anche dal percorso degli NPC
+     (`GetLedgeJumpDirection`).
+  3. **Scena di Smeraldopoli**: SAMSON e l'assistente si giravano a **est**, di
+     spalle al giocatore che arriva da ovest. Ora il trigger li gira a ovest e
+     parlando basta `faceplayer`. Ingrandimento ×3: con la correzione SAMSON ha
+     il viso a sinistra, nel controllo a destra.
+- **Corretti dal codice, provati solo con la correzione**:
+  4. **Montare senza seguace**: `GetFollowerObject()` NULL letto senza controllo
+     (indirizzo 0, esito casuale). Con nessun seguace in campo (lista oggetti senza
+     `0xFE`) si monta e si cammina. Controprova non sensata: l'esito dipende da
+     cosa c'è all'indirizzo 0.
+  5. **Acqua**: si entra solo da elevazione 3 e si esce solo nuotando davvero
+     (prima un ponte o un camminamento alto poteva diventare una riva). Nessuna
+     mappa trovata con il caso; provato che entrare e uscire ad Aranciopoli
+     funziona ancora (in acqua a (31,24), di nuovo a terra a (33,24), si cammina).
+  6. **Riflesso**: id del cavaliere invece di `data[0]` dello sprite (che vale 0,
+     quindi funzionava solo col giocatore nell'oggetto 0), e `subpriority` copiato
+     solo per cavaliere e cavalcatura (prima per ogni riflesso del gioco).
+  Più: tolto `src/pokeride.c.orig` (avanzo del cherry-pick finito nel branch in
+  fase 4), commento del debug aggiornato.
+- **Non fatto**: il `CHANGELOG.md` (segnalato dalla review) è della fase 8.
+- **Provato e tolto**: un azzeramento di `monSpriteId` in `ResumeMap` contro uno
+  sprite "vecchio" dopo un warp in sella. Misurato sulla ROM senza: a terra e a
+  nuoto `monSpriteId` è già `0xFF` dopo la dissolvenza. Non dimostrato, quindi
+  non messo (**poi dimostrato e messo**, vedi "Mulinello in sella" sotto: lo
+  `0xFF` era la distruzione stessa). Il "giocatore fuori centro" che mi aveva fatto sospettare era una
+  lettura sbagliata della schermata (misurato: centrato).
+
+**Punti aperti delle fasi 4 e 6** (salvataggio nuovo + casella di posta in GDB,
+stessa ricetta del §5.4; nessun `.srm` dell'utente servito):
+
+- **Forza in sella** (Percorso 10, masso a (16,77), Machamp + MN04 in borsa):
+  lo script `_hns` di Forza non disegna la posa, quindi in sella si resta in
+  sella; il masso si spinge due volte (y 84 → 83 → 82), il cavaliere segue,
+  nessuno stato strano.
+- **Cascata in sella** (Percorso 47, vasca a (52,34), Blastoise rivolto a
+  nord): non sale. `IsPlayerSurfingNorth` vuole il flag SURFING, che il nuoto in
+  sella non accende: A dà solo "A wall of water is crashing down…". Controllo
+  sullo stesso punto, sceso e con Surf vero: "BLASTOISE used WATERFALL." e sale
+  (y 41 → 37). **Decisione dell'utente (09/12): in sella si sale.**
+  `IsPlayerSurfingNorth` accetta ora anche una cavalcatura che sa nuotare (specie
+  + 4 medaglie, non in volo). Chiede alla cavalcatura e non alla piastrella: la
+  schiuma ai piedi della cascata (riga 34) è `MB_NORMAL`, lì
+  `PokeRide_IsRideSwimming` è FALSE e la prima versione (che usava quella)
+  rispondeva ancora "non si può" (misurato in GDB: comportamento 0 in (59,41)).
+  Provato: con A sale in sella (y 41 → 37, flags 0x100, cavaliere visibile), si
+  muove in cima, giù la cascata lo riporta a y 41 sempre in sella; dal menu
+  squadra stesso risultato; Arcanine (non nuota) e Blastoise con 2 medaglie
+  ricevono "A wall of water…". **A verso l'acqua nuotando in sella** non propone
+  Surf (tre A).
+- **Rock Climb**: non raggiungibile. La piastrella (`MB_ROCK_CLIMB`, metatile
+  357 di `indigo_plateau_hns`) non compare in nessuna mappa.
+- **Scena della Capsule**: dal trigger (punto esclamativo, volti verso ovest,
+  Capsule in Strumenti chiave, se ne vanno); **tasca piena** (60 slot riempiti in
+  RAM): "KEY ITEMS pocket is full", restano, flag spento, parlando la scena
+  riparte; **da sud parlando con l'assistente** (che si gira verso il
+  giocatore) dopo aver liberato uno slot: Capsule nell'ultimo slot (0x388), se ne
+  vanno a est.
+- **Blastoise visto di fronte copre il cavaliere** (a nuoto): è il caso
+  "cavaliere nascosto" deciso nella fase 6, non un difetto nuovo.
+- **Mulinello in sella** (domanda dell'utente, Percorso 41, mulinello a
+  (17,42), Blastoise da ovest): è un oggetto con `EventScript_Whirlpool`, che
+  vuole solo la 7ª medaglia di Johto e non Surf; in sella scivola di 3 caselle
+  e Blastoise resta sotto. **Bug trovato lì**: dopo la Cascata dal menu squadra
+  e un warp in sella, il mulinello appena creato aveva lo sprite 4 libero
+  (inUse 0) e la cavalcatura, rimontata, prendeva lo stesso 4; quando il
+  mulinello usciva dallo schermo `RemoveObjectEvent` si portava via la
+  cavalcatura (in sella, ma senza Blastoise). Causa: `ResumeMap` (anche dei
+  warp) chiama `ResetSpriteData()` ma non `PokeRide_ResetSprites()`, e
+  `UpdatePlayerRideState` distruggeva il vecchio id sulla mappa nuova già
+  popolata. Con la A il vecchio id era 5, libero sul 41: per questo il primo
+  tentativo della fase 7 (stessa correzione, ritirata) "non provava niente".
+  Ora `ResumeMap` lo chiama; stessa sequenza: sprite del mulinello in uso dopo
+  il warp, cavalcatura sullo sprite 15, dopo la scivolata ancora sotto.
+- **Fune di fuga in sella** (Grotta di Mezzo 1F, entrata a piedi dal Percorso
+  32, Arcanine montato, Borsa → USE): esce all'ingresso sul Percorso 32 a piedi
+  (flags 0x21, gfx 527), il seguace torna al primo passo.
+- **Fossa in sella** (stesso punto, Dugtrio con Dig dal menu squadra): "Want to
+  escape…? YES", stesso risultato: a piedi, un solo sprite, seguace di nuovo
+  dietro dopo un passo.
+
+**Review della PR #148 (10/12, `/pr-review`, sul commit 61b0bca)**
+
+- **Bloccante, corretto**: la Cascata in sella partiva anche **da terra**.
+  Sotto due cascate di Whirl Islands B1F ((20-22,3), (63-66,3)) c'è terra
+  percorribile a elevazione 3; con un Pokémon che nuota si saliva dalla terra
+  all'acqua di sopra (controprova: y 10 → 8). Ora serve anche l'elevazione 1
+  (`ELEVATION_SURF`, dove sta chi fa Surf; la schiuma raggiungibile lo è, 89
+  caselle): lì "A wall of water…"; sul Percorso 47 dalla schiuma sale ancora.
+- **Corretti, minori**: il contatore "dislivelli saltati in discesa" non
+  conta più le salite; il riflesso del giocatore torna alla subpriority di
+  creazione (152) quando scende; commento della scena di Smeraldopoli (fianco
+  a fianco solo dalle righe 29-30); una riga vuota doppia.
+- **Scartati, con la prova**: salita che atterra su acqua o su un'altra
+  elevazione (scansione di tutte le mappe HnS: 1591 salite possibili,
+  nessuna); cavalcatura che parte con il seguace a metà animazione
+  (`MovementAction_EnterPokeball_Step2` mette `invisible` e chiude il
+  movimento nella stessa chiamata).
+- **Rimandato alla fase 8**: `CHANGELOG.md` (già nel suo handoff).
+
+**Spazio**: ROM 32 006 964 B (95,39%, +240 B sulla fase 6), SaveBlock3 0x70.
+
+**Come scegliere la cavalcatura** (domanda dell'utente, 09/12, ora nella FAQ
+dei giocatori, sezione "Riding Pokémon"): niente menu. La Capsule monta il
+primo Pokémon cavalcabile della squadra in ordine (nella stessa sessione riparte
+dall'ultimo usato, `recentRideIndex`; dopo un caricamento dall'inizio); L/R
+cambiano.
+
+**Handoff per la fase 8 (Haiku 5.5)**
+
+- La FAQ dei giocatori ha già la sezione **Riding Pokémon** (scelta della
+  cavalcatura, Capsule, medaglie, quando si scende): rileggerla, non riscriverla.
+- Mancano: `CHANGELOG.md` (anche le correzioni della fase 7 non servono lì: la
+  feature è nuova per i giocatori), indice del CLAUDE.md §7 (`pokeride`),
+  `docs/INDEX.md`, credits (pokabbie, Aio Silver, Lucky Capybara), port report se
+  serve.
+- Poi la PR di chiusura `plan/pokeride` → `master` con `/pr-review` sull'intero
+  diff e la ROM del branch provata (§10). Il `/code-review` del codice è questo
+  (§5.7); la revisione della PR guarda anche i documenti.
 
 ## 6. Scartato, e perché
 
