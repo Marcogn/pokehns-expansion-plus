@@ -1,0 +1,116 @@
+---
+paths:
+  - "src/rocket_infiltrators.c"
+  - "include/rocket_infiltrators.h"
+  - "data/scripts/rocket_infiltrators.inc"
+  - "data/maps/LavenderTown_hns/**"
+  - "data/maps/CeladonCity_hns/**"
+  - "data/maps/CeruleanCity_hns/**"
+  - "data/maps/CinnabarIsland_hns/**"
+  - "data/maps/FuchsiaCity_hns/**"
+  - "data/maps/PalletTown_hns/**"
+  - "data/maps/PewterCity_hns/**"
+  - "data/maps/Route11_hns/**"
+  - "data/maps/Route15_hns/**"
+  - "data/maps/Route22_hns/**"
+  - "data/maps/Route25_hns/**"
+  - "data/maps/Route2_hns/**"
+  - "data/maps/Route5_hns/**"
+  - "data/maps/SaffronCity_hns/**"
+  - "data/maps/VermilionCity_hns/**"
+  - "data/maps/ViridianCity_hns/**"
+---
+
+# Rocket infiltrati (`rocket-infiltrators`)
+
+Missione di Bellocchio (Looker) a Kanto: 15 reclute Rocket travestite, premi a
+5/10/15 battute. Decisioni D1-D13, fatti e verifiche per fase:
+`docs/plans/rocket-infiltrators.md`. Qui: dove sta cosa e le trappole. Riferimenti
+verificati sul codice il 10/12.
+
+## Dove sta cosa
+
+- **Reclute**: id 661-675, `TRAINER_ROCKET_INFILTRATOR_1..15_HNS`
+  (`include/constants/opponents_hns.h:692-706`). Squadre in fondo a
+  `src/data/trainers_hns.party` (dalla riga 16344). Conteggio:
+  `include/rocket_infiltrators.h:7`.
+- **Flag**: accettata e premi 5/10/15 su 0x4CF-0x4D2
+  (`include/constants/flags_hns.h:1231-1235`). Temporanei:
+  `FLAG_TEMP_ROCKET_HELPERS` (= `FLAG_TEMP_F`, Bellocchio e Abra) e
+  `FLAG_TEMP_ROCKET_RECRUIT` (= `FLAG_TEMP_10`, la recluta della mappa), righe
+  1240-1241. Nessun byte nuovo nel salvataggio.
+- **Script comune**: `data/scripts/rocket_infiltrators.inc` (scena
+  `RocketInfiltrator_EventScript_Beaten`, premi `PayPrizes`). Macro in
+  `asm/macros/event.inc:3041` (`rocket_infiltrator_transition`) e `:3052`
+  (`rocket_infiltrator_npc`).
+- **Ogni recluta**: `rocket_infiltrator_transition` nell'`OnTransition`, uno
+  script con `rocket_infiltrator_npc`, due testi e tre oggetti in fondo a
+  `object_events` (recluta, `LOCALID_<MAPPA>_ROCKET_INFILTRATOR`, `_LOOKER`,
+  `_ABRA`). Le mappe sono quelle di `paths:` sopra, tranne Lavandonia.
+- **Lavandonia** (`data/maps/LavenderTown_hns/scripts.inc`): `CityEnter`
+  accende `VAR_TEMP_0` = 1 con `FLAG_IS_CHAMPION` (righe 8-14); `OnFrame`
+  (righe 22-23) lancia la missione (`VAR_TEMP_0` = 1) o il premio arretrato
+  (= 2).
+- **C**: `src/rocket_infiltrators.c`: `FindFreeTiles`, `TurnToward`,
+  `CountBeaten`, `IsPrizeOwed` (per Lavandonia), e `IsBeaten/GetBeaten/
+  IsAccepted/IsPrizeWaiting` per il libro.
+- **Sprite**: Bellocchio `OBJ_EVENT_GFX_LOOKER_HNS` (550,
+  `include/constants/event_objects.h:589`), palette tag `0x119D` (riga 788).
+  Abra: `OBJ_EVENT_GFX_SPECIES(ABRA)`. Reclute: sprite HnS esistenti.
+- **Quest book**: `src/data/quests.h:1775` (`QUEST_ROCKET_INFILTRATORS`,
+  `QUEST_SOURCE_FUNC`, nessuno slot), sottomissioni con `ROCKET_SUB` (riga
+  1424), stato in `GetRocketProgress` (1446-1459). Regole del libro:
+  `quest_book.md`, sezione O.
+- **Testi**: segnaposto `TODO(dialoghi)` (D10: li scrive l'utente), cercabili
+  con `grep -rn 'TODO(dialoghi)' data/`. I testi del libro (`quests.h:1386-1393`)
+  sono stati scritti dalla sessione: da rivedere con l'utente.
+
+## Trappole
+
+- **Coordinate**: `setobjectxyperm` e `getplayerxy` lavorano in coordinate di
+  mappa; `ObjectEvent` e `MapGrid*` hanno `MAP_OFFSET` (7,
+  `include/fieldmap.h:42`). `FindFreeTiles` converte alla fine
+  (`src/rocket_infiltrators.c:102-105`). Il primo tentativo mise Bellocchio a
+  (17,21) invece che a (11,14).
+- **`TryGetObjectEventIdByLocalIdAndMap` ritorna TRUE quando l'oggetto NON c'è**
+  (`src/event_object_movement.c:1570-1574`). Si usa
+  `GetObjectEventIdByLocalIdAndMap` e si confronta con `OBJECT_EVENTS_COUNT`,
+  come `TurnToward` (`src/rocket_infiltrators.c:118-120`).
+- **Variabili speciali**: `VAR_0x8004-7` non sopravvivono da uno special
+  all'altro. La scena usa `VAR_TEMP_1..6` (intestazione di
+  `rocket_infiltrators.inc`).
+- **Caselle libere**: Bellocchio e l'Abra cercano entro 2 passi
+  (`SEARCH_RADIUS`, `src/rocket_infiltrators.c:22`). Nei vicoli uno dei due
+  manca e la scena lo salta. La casella della recluta va in uno spazio aperto,
+  stessa elevazione, senza warp né oggetti.
+- **Allenatori che vagano**: né la recluta né le quattro caselle attorno devono
+  stare nella vista di un allenatore della mappa. Sul Percorso 15 un'allenatrice
+  sfidava il giocatore subito dopo la scena.
+- **Oggetti attivi**: durante la scena Bellocchio e l'Abra occupano due dei 16
+  slot. Di notte con gli OWE il massimo misurato è 10 più 2 sul Percorso 15
+  (fase 5): contare a ogni nuova recluta.
+- **`OnTransition`**: la macro va prima di ogni `goto` o `call` che può
+  terminare lo script. Su Aranciopoli c'è una scena di Suicune prima e i flag
+  temporanei non arrivavano; sul Percorso 25 un `goto_if_eq` segue
+  `SetTimeBasedEncounters`.
+- **Premi arretrati**: `IsPrizeOwed` è vero solo se il premio **entra in borsa**
+  (`CheckBagHasSpace`, `src/rocket_infiltrators.c:201-202`). Altrimenti
+  Bellocchio tornava a ogni ingresso (review della PR #147).
+- **Soglie in due posti**: `sTiers` (`src/rocket_infiltrators.c:128-132`) e
+  `RocketInfiltrator_EventScript_TryPrize5/10/15`
+  (`data/scripts/rocket_infiltrators.inc:114-142`) vanno cambiati insieme. Un
+  blocco che non entra non ferma gli altri: `VAR_TEMP_6` lo segnala.
+- **Completata non vuol dire pagata**: dopo la quindicesima il premio dei 15 può
+  essere ancora arretrato. `GetRocketProgress` controlla REWARD prima di
+  COMPLETED (`src/data/quests.h:1453-1459`).
+- **Assert TcloneR**: `CanCatchTrainerMon` le esclude
+  (`src/battle_util.c:11001-11002`). `src/tcloner.c:50-51` vuole che i 661-675
+  restino gli **ultimi** allenatori: uno aggiunto dopo sarebbe catturabile e
+  mai contato.
+- **Nessuna `setobjectgraphics`** (zero occorrenze in `asm/macros/event.inc`):
+  Bellocchio e Abra sono oggetti nascosti mostrati con `addobject` e
+  `removeobject`.
+- **Prove**: "Warp to map warp" non funziona su una mappa senza `warp_events`
+  (il Percorso 11 ne ha zero). Un teletrasporto durante uno script fa scattare
+  l'assert di `script.c:87`: farlo solo con `!ScriptContext_IsEnabled()`.
+  Metodo in `docs/claude/emulator.md`.

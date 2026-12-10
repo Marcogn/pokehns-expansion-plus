@@ -9,6 +9,8 @@ feature; [`README.md`](README.md) is the short tour for players.
 ## 2.0.6.PLUS.15
 
 ### Added
+- **Side quest "Rocket Infiltrators"**, in the Quest Book: fifteen Team Rocket
+  grunts hide among the people of Kanto, and you unmask them one by one in battle.
 - **"Added to the Quest Book" banner.** Accepting a side quest now shows a
   note at the top of the screen, "“<quest>” was added to the Quest Book!",
   with a short jingle; A or B closes it. Every side quest that is accepted from
@@ -36,6 +38,22 @@ feature; [`README.md`](README.md) is the short tour for players.
   needed, as in the classic menu, instead of "Can't use that here".
 - **SwSh party menu: Milk Drink or Soft-Boiled in the Union Room or during
   a link** showed leftover text instead of "Can't use that here".
+
+<details><summary><b>Spoilers:</b> Rocket Infiltrators: who gives it, where, the fifteen places and the prizes</summary>
+
+- **Side quest "Rocket Infiltrators"**: Looker, an investigator on Team Rocket's
+  trail, finds you in **Lavender Town** once you are the Champion. He says that fifteen Team
+  Rocket grunts have slipped into Kanto disguised as ordinary people. Their
+  places are **Pallet Town, Viridian City, Pewter City, Cerulean City, Vermilion
+  City, Celadon City, Saffron City, Fuchsia City, Cinnabar Island, Route 2,
+  Route 5, Route 11, Route 15, Route 22 and Route 25**. Each grunt unmasks when
+  you talk to it and challenges you. After the battle Looker appears beside
+  you and takes the grunt away with his Abra's Teleport: that grunt does not
+  come back. Their Pokémon cannot be caught with the TcloneR.
+- **Prizes**: Looker pays after the 5th, 10th and 15th grunt: 2 Nuggets, 3
+  Nuggets and 2 Big Nuggets. With a full Bag he keeps the prize, and the next
+  grunt, or Looker in Lavender Town, gives it to you.
+</details>
 
 ## 2.0.6.PLUS.14
 

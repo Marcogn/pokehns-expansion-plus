@@ -127,7 +127,7 @@ shows it too: quote it when you report a bug.
 
 ### Side quests
 
-Sixteen side quests, written for this fork. A red **!** bubble over a
+Seventeen side quests, written for this fork. A red **!** bubble over a
 character means a quest to take on; a blue one, a prize waiting for you. The
 quest book keeps track of where each one stands. What follows says what kind
 of quest each is, not who gives it, where or what it pays.
@@ -146,6 +146,7 @@ of quest each is, not who gives it, where or what it pays.
   collections, each with prizes along the way.
 - **The Strongest of All**: every Trainer of every route of Johto and Kanto.
 - **Alpha Hunter**: catch alpha Pokémon, with prizes at 1, 5, 10 and 30.
+- **Rocket Infiltrators**: fifteen Team Rocket grunts hidden in Kanto, unmasked one by one.
 
 Where each quest starts, what it asks and **every prize, in tables**: see the
 [FAQ](docs/plus/FAQ.md#side-quests) (answers hidden, open only what you want
