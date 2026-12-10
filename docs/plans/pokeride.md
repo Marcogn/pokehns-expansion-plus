@@ -764,6 +764,22 @@ medaglie di Kanto date in RAM.
 - Corretto anche il "Branch: Branch:" della riga di stato.
 - **Spazio**: ROM 32 007 252 B (95,39%, +288 B).
 
+**Revisione dei dialoghi (10/12, utente, artifact "Dialoghi di PokeRide").**
+Testi del regalo e delle medaglie riscritti dall'utente (corretti solo
+maiuscole e due forme: "PROF. OAK and I", "The CAPSULE's capabilities"; la
+riga oltre i 39 caratteri spezzata). Scena nuova chiesta dall'utente: si entra
+a piedi da uno dei tre ingressi (Volo escluso), appare solo "ALOLA!", SAMSON e
+l'assistente arrivano camminando, si fermano davanti, dialogo, poi vanno a
+nord verso il Bosco Smeraldo. Tasca piena: testo adattato ("we will find you
+again"), se ne vanno anche loro e la scena torna al prossimo ingresso.
+Provato in emulatore: ovest (riga 31, tasca piena), sud x=25 (regalo, flag
+0x4CF accesa, tutti i riquadri misurati: riga più lunga a 427 px su 2×, dentro
+il box) e x=27, nord x=19, 24 e 30 (escono senza attraversare il giocatore).
+Uscita da una porta (casa a (32,18)) e poi a ovest oltre x=12: nessuna scena
+(prima della correzione su `warpId` partiva: le porte scrivono anche (-1,-1)).
+**Il Volo non è provato** in emulatore: `SetWarpToHealLocation` scrive
+`WARP_ID_NONE` con le coordinate vere, quindi la condizione è falsa.
+
 ## 6. Scartato, e perché
 
 - **Sprite da Pokémon GS Chronicles** (Ruki Studio): ha i PokeRide, ma non

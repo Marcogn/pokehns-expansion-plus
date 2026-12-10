@@ -37,5 +37,6 @@ bool8 PokeRide_IsRideCollisionExempt(struct ObjectEvent* obstacle, struct Object
 
 void MovePlayerOnPokeRide(u8 direction, u16 newKeys, u16 heldKeys);
 void PokeRide_DismountForFieldMove(void);
+bool8 PokeRide_EnteredOnFoot(void);
 
 #endif //GUARD_POKERIDE_H

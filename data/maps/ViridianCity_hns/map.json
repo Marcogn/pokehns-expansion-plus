@@ -340,8 +340,8 @@
       "movement_range_y": 0,
       "trainer_type": "TRAINER_TYPE_NONE",
       "trainer_sight_or_berry_tree_id": "0",
-      "script": "ViridianCity_EventScript_PokeRideSamson",
-      "flag": "FLAG_POKERIDE_CAPSULE_GIVEN"
+      "script": "0x0",
+      "flag": "FLAG_TEMP_3"
     },
     {
       "local_id": "LOCALID_VIRIDIAN_AIDE",
@@ -354,8 +354,8 @@
       "movement_range_y": 0,
       "trainer_type": "TRAINER_TYPE_NONE",
       "trainer_sight_or_berry_tree_id": "0",
-      "script": "ViridianCity_EventScript_PokeRideAide",
-      "flag": "FLAG_POKERIDE_CAPSULE_GIVEN"
+      "script": "0x0",
+      "flag": "FLAG_TEMP_3"
     }
   ],
   "warp_events": [
@@ -403,7 +403,7 @@
       "elevation": 0,
       "var": "VAR_TEMP_0",
       "var_value": "0",
-      "script": "ViridianCity_EventScript_PokeRideTrigger"
+      "script": "ViridianCity_EventScript_PokeRideFromWest"
     },
     {
       "type": "trigger",
@@ -412,7 +412,7 @@
       "elevation": 0,
       "var": "VAR_TEMP_0",
       "var_value": "0",
-      "script": "ViridianCity_EventScript_PokeRideTrigger"
+      "script": "ViridianCity_EventScript_PokeRideFromWest"
     },
     {
       "type": "trigger",
@@ -421,7 +421,7 @@
       "elevation": 0,
       "var": "VAR_TEMP_0",
       "var_value": "0",
-      "script": "ViridianCity_EventScript_PokeRideTrigger"
+      "script": "ViridianCity_EventScript_PokeRideFromWest"
     },
     {
       "type": "trigger",
@@ -430,7 +430,7 @@
       "elevation": 0,
       "var": "VAR_TEMP_0",
       "var_value": "0",
-      "script": "ViridianCity_EventScript_PokeRideTrigger"
+      "script": "ViridianCity_EventScript_PokeRideFromWest"
     },
     {
       "type": "trigger",
@@ -439,7 +439,7 @@
       "elevation": 0,
       "var": "VAR_TEMP_0",
       "var_value": "0",
-      "script": "ViridianCity_EventScript_PokeRideTrigger"
+      "script": "ViridianCity_EventScript_PokeRideFromWest"
     },
     {
       "type": "trigger",
@@ -448,7 +448,97 @@
       "elevation": 0,
       "var": "VAR_TEMP_0",
       "var_value": "0",
-      "script": "ViridianCity_EventScript_PokeRideTrigger"
+      "script": "ViridianCity_EventScript_PokeRideFromWest"
+    },
+    {
+      "type": "trigger",
+      "x": 24,
+      "y": 46,
+      "elevation": 0,
+      "var": "VAR_TEMP_0",
+      "var_value": "0",
+      "script": "ViridianCity_EventScript_PokeRideFromSouth"
+    },
+    {
+      "type": "trigger",
+      "x": 25,
+      "y": 46,
+      "elevation": 0,
+      "var": "VAR_TEMP_0",
+      "var_value": "0",
+      "script": "ViridianCity_EventScript_PokeRideFromSouth"
+    },
+    {
+      "type": "trigger",
+      "x": 26,
+      "y": 46,
+      "elevation": 0,
+      "var": "VAR_TEMP_0",
+      "var_value": "0",
+      "script": "ViridianCity_EventScript_PokeRideFromSouth"
+    },
+    {
+      "type": "trigger",
+      "x": 27,
+      "y": 46,
+      "elevation": 0,
+      "var": "VAR_TEMP_0",
+      "var_value": "0",
+      "script": "ViridianCity_EventScript_PokeRideFromSouth"
+    },
+    {
+      "type": "trigger",
+      "x": 19,
+      "y": 3,
+      "elevation": 0,
+      "var": "VAR_TEMP_0",
+      "var_value": "0",
+      "script": "ViridianCity_EventScript_PokeRideFromNorth"
+    },
+    {
+      "type": "trigger",
+      "x": 23,
+      "y": 3,
+      "elevation": 0,
+      "var": "VAR_TEMP_0",
+      "var_value": "0",
+      "script": "ViridianCity_EventScript_PokeRideFromNorth"
+    },
+    {
+      "type": "trigger",
+      "x": 24,
+      "y": 3,
+      "elevation": 0,
+      "var": "VAR_TEMP_0",
+      "var_value": "0",
+      "script": "ViridianCity_EventScript_PokeRideFromNorth"
+    },
+    {
+      "type": "trigger",
+      "x": 25,
+      "y": 3,
+      "elevation": 0,
+      "var": "VAR_TEMP_0",
+      "var_value": "0",
+      "script": "ViridianCity_EventScript_PokeRideFromNorth"
+    },
+    {
+      "type": "trigger",
+      "x": 26,
+      "y": 3,
+      "elevation": 0,
+      "var": "VAR_TEMP_0",
+      "var_value": "0",
+      "script": "ViridianCity_EventScript_PokeRideFromNorth"
+    },
+    {
+      "type": "trigger",
+      "x": 30,
+      "y": 3,
+      "elevation": 0,
+      "var": "VAR_TEMP_0",
+      "var_value": "0",
+      "script": "ViridianCity_EventScript_PokeRideFromNorth"
     }
   ],
   "bg_events": [

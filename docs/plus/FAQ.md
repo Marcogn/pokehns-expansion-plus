@@ -818,9 +818,10 @@ Pidgeot…), your rider is drawn behind it. That is intended.
 <details><summary><b>Where do I get the RIDE CAPSULE? (spoiler)</b></summary>
 
 In **Viridian City**, once you reach Kanto. Samson Oak and his aide are
-passing through on their way back to Alola: walk into town from Route 22 and
-they stop you; coming from Route 1 or 2, talk to them in the square. If your
-Key Items pocket is full they wait for you to make room.
+passing through on their way back to Alola: walk into town from Route 1, 2 or
+22 and they come to meet you (not if you fly in or leave a building: walk out
+of town and back). If your Key Items pocket is full they move on, and you meet
+them again the next time you walk into town.
 
 </details>
 

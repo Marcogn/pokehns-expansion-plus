@@ -134,10 +134,12 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
   `SetPlayerAvatarFieldMove` chiama `PokeRide_DismountForFieldMove` (non in
   volo/acqua). Lì e non nel menu squadra: copre anche l'A sul masso.
 - **Cavaliere nascosto** davanti a Steelix/Snorlax/Charizard/Pidgeot: voluto.
-- **Capsule: SAMSON OAK e un'assistente a Smeraldopoli** (`ViridianCity_hns`,
-  (16,29)/(16,30)), visibili finché `FLAG_POKERIDE_CAPSULE_GIVEN` (0x4CF, nei
-  0x4CF-0x4FF azzerati dal passo 17) è spento. Sei `trigger` a x=12, y=28-33,
-  con `VAR_TEMP_0`, **scattano anche andando verso ovest**: ogni uscita dalla
-  scena senza Capsule (tasca piena) rimette `VAR_TEMP_0` a 1, se no la scena
-  ripartiva a ogni passo. Capsule già in borsa (debug): niente regalo. Se ne
-  vanno dal lato opposto al giocatore (`getplayerxy`, x ≥ 17 → ovest).
+- **Capsule: scena a Smeraldopoli** (`ViridianCity_hns`, utente 10/12):
+  "ALOLA!", poi SAMSON e l'assistente (nascosti da `FLAG_TEMP_3`) entrano
+  verso il giocatore e se ne vanno a nord. Trigger con `VAR_TEMP_0` ai tre
+  ingressi (ovest x=12, sud y=46, nord y=3): **scattano anche uscendo**, per
+  questo l'ON_TRANSITION mette `VAR_TEMP_0` a 1 se la flag 0x4CF è accesa o se
+  `PokeRide_EnteredOnFoot` è falso. **Le porte scrivono anche loro (-1,-1)**:
+  il passaggio di connessione si riconosce da `warpId == WARP_ID_NONE` più
+  (-1,-1); il Volo ha coordinate vere. Dalle collisioni: x=27 chiusa a
+  y=40, Percorso 2 chiuso sopra x=19 e x=30 (lì il giocatore si sposta).

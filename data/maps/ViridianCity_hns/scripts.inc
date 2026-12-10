@@ -5,46 +5,64 @@ ViridianCity_hns_MapScripts::
 
 ViridianCity_EventScript_CityEnter::
 	setflag FLAG_VISITED_VIRIDIAN_CITY
-	@ The scene is over (or the Capsule came from elsewhere): the coord triggers
-	@ at the west entrance stay quiet.
+	@ PokeRide: SAMSON and the aide are hidden until the scene adds them.
+	setflag FLAG_TEMP_3
 	goto_if_set FLAG_POKERIDE_CAPSULE_GIVEN, ViridianCity_EventScript_PokeRideDone
+	@ Only for a player who walked in from Route 1, 2 or 22: after Fly, a door
+	@ or any other warp the entrance triggers stay quiet (user's choice, 10/12),
+	@ or they would fire on the way out of town.
+	specialvar VAR_RESULT, PokeRide_EnteredOnFoot
+	goto_if_eq VAR_RESULT, FALSE, ViridianCity_EventScript_PokeRideDone
 	end
 
 ViridianCity_EventScript_PokeRideDone::
 	setvar VAR_TEMP_0, 1
 	end
 
-@ PokeRide (docs/plans/pokeride.md): Samson Oak and an aide, on their way from
-@ PALLET TOWN to VERMILION CITY for the boat to ALOLA, meet the Champion at the
-@ west entrance of town and hand over the Ride Capsule. Walking in from Route 22
-@ starts the scene; whoever arrives from Route 1 or 2 finds them in the plaza
-@ and talks to them. Same hand-over either way.
-ViridianCity_EventScript_PokeRideTrigger::
+@ PokeRide (docs/plans/pokeride.md): SAMSON OAK and an aide, on their way from
+@ PALLET TOWN to VERMILION CITY for the boat to ALOLA, meet the Champion who
+@ walks into town. "ALOLA!" first, with nobody on screen; then they walk in,
+@ stop in front of the player, give the Ride Capsule and leave north, towards
+@ Viridian Forest. They spawn 8 tiles away along the player's line (off
+@ screen) on tiles chosen from the layout, see the plan for the map check.
+@ VAR_0x8008: 0 from Route 22 (west), 1 from Route 1 (south), 2 from Route 2
+@ (north).
+ViridianCity_EventScript_PokeRideFromWest::
+	setvar VAR_0x8008, 0
+	goto ViridianCity_EventScript_PokeRideScene
+
+ViridianCity_EventScript_PokeRideFromSouth::
+	setvar VAR_0x8008, 1
+	goto ViridianCity_EventScript_PokeRideScene
+
+ViridianCity_EventScript_PokeRideFromNorth::
+	setvar VAR_0x8008, 2
+	goto ViridianCity_EventScript_PokeRideScene
+
+ViridianCity_EventScript_PokeRideScene::
 	lockall
-	applymovement LOCALID_PLAYER, ViridianCity_Movement_PokeRideApproach
-	waitmovement 0
+	setvar VAR_TEMP_0, 1
+	msgbox ViridianCity_Text_PokeRideAlola, MSGBOX_DEFAULT
+	closemessage
+	getplayerxy VAR_0x8004, VAR_0x8005
+	copyvar VAR_0x8000, VAR_0x8004
+	copyvar VAR_0x8001, VAR_0x8005
+	copyvar VAR_0x8002, VAR_0x8004
+	copyvar VAR_0x8003, VAR_0x8005
+	call_if_eq VAR_0x8008, 0, ViridianCity_EventScript_PokeRidePlaceWest
+	call_if_eq VAR_0x8008, 1, ViridianCity_EventScript_PokeRidePlaceSouth
+	call_if_eq VAR_0x8008, 2, ViridianCity_EventScript_PokeRidePlaceNorth
+	setobjectxyperm LOCALID_VIRIDIAN_SAMSON, VAR_0x8000, VAR_0x8001
+	setobjectxyperm LOCALID_VIRIDIAN_AIDE, VAR_0x8002, VAR_0x8003
+	clearflag FLAG_TEMP_3
+	addobject LOCALID_VIRIDIAN_SAMSON
+	addobject LOCALID_VIRIDIAN_AIDE
+	call_if_eq VAR_0x8008, 0, ViridianCity_EventScript_PokeRideApproachWest
+	call_if_eq VAR_0x8008, 1, ViridianCity_EventScript_PokeRideApproachSouth
+	call_if_eq VAR_0x8008, 2, ViridianCity_EventScript_PokeRideApproachNorth
 	playse SE_PIN
 	applymovement LOCALID_VIRIDIAN_SAMSON, Common_Movement_ExclamationMark
 	waitmovement 0
-	@ The approach stops the player at x=15, west of them (x=16): beside
-	@ them from y=29-30, a row off from the other trigger rows.
-	turnobject LOCALID_VIRIDIAN_SAMSON, DIR_WEST
-	turnobject LOCALID_VIRIDIAN_AIDE, DIR_WEST
-	goto ViridianCity_EventScript_PokeRideScene
-
-ViridianCity_EventScript_PokeRideSamson::
-	lockall
-	faceplayer
-	goto ViridianCity_EventScript_PokeRideScene
-
-ViridianCity_EventScript_PokeRideAide::
-	lockall
-	faceplayer
-	goto ViridianCity_EventScript_PokeRideScene
-
-@ Facing is set by the caller: the trigger turns both west, talking to one
-@ of them runs faceplayer on it.
-ViridianCity_EventScript_PokeRideScene::
 	msgbox ViridianCity_Text_PokeRideMeet, MSGBOX_DEFAULT
 	@ In the Bag only through the debug menu: skip the hand-over, keep the rest.
 	checkitem ITEM_RIDE_CAPSULE
@@ -58,58 +76,346 @@ ViridianCity_EventScript_PokeRideExplain::
 	msgbox ViridianCity_Text_PokeRideFarewell, MSGBOX_DEFAULT
 	closemessage
 	setflag FLAG_POKERIDE_CAPSULE_GIVEN
-	setvar VAR_TEMP_0, 1
-	@ They leave away from the player: it can stand east of them (talked to
-	@ from that side), and a walk into it would only be blocked.
-	getplayerxy VAR_0x8004, VAR_0x8005
-	goto_if_ge VAR_0x8004, 17, ViridianCity_EventScript_PokeRideLeaveWest
-	applymovement LOCALID_VIRIDIAN_SAMSON, ViridianCity_Movement_PokeRideLeaveEast
-	applymovement LOCALID_VIRIDIAN_AIDE, ViridianCity_Movement_PokeRideLeaveEast
-	waitmovement 0
-	goto ViridianCity_EventScript_PokeRideGone
+	goto ViridianCity_EventScript_PokeRideLeave
 
-ViridianCity_EventScript_PokeRideLeaveWest::
-	applymovement LOCALID_VIRIDIAN_SAMSON, ViridianCity_Movement_PokeRideLeaveWest
-	applymovement LOCALID_VIRIDIAN_AIDE, ViridianCity_Movement_PokeRideLeaveWest
-	waitmovement 0
-ViridianCity_EventScript_PokeRideGone::
-	removeobject LOCALID_VIRIDIAN_SAMSON
-	removeobject LOCALID_VIRIDIAN_AIDE
-	releaseall
-	end
-
-@ Key Items pocket full: they wait, and the flag stays clear. The triggers
-@ are quiet until the map is entered again, or walking back west to Route 22
-@ would run the scene and push the player east every time.
+@ Key Items pocket full (about 25 key items exist in HnS for 60 slots, so it is
+@ a safeguard): they leave all the same, the flag stays clear, and the scene
+@ runs again the next time the player walks into town.
 ViridianCity_EventScript_PokeRideNoRoom::
 	msgbox ViridianCity_Text_PokeRideNoRoom, MSGBOX_DEFAULT
 	closemessage
-	setvar VAR_TEMP_0, 1
+ViridianCity_EventScript_PokeRideLeave::
+	call_if_eq VAR_0x8008, 0, ViridianCity_EventScript_PokeRideLeaveWest
+	call_if_eq VAR_0x8008, 1, ViridianCity_EventScript_PokeRideLeaveSouth
+	call_if_eq VAR_0x8008, 2, ViridianCity_EventScript_PokeRideLeaveNorth
+	removeobject LOCALID_VIRIDIAN_SAMSON
+	removeobject LOCALID_VIRIDIAN_AIDE
+	setflag FLAG_TEMP_3
 	releaseall
 	end
 
-ViridianCity_Movement_PokeRideApproach:
-	walk_right
-	walk_right
-	walk_right
+@ West: the player stands at x=12 (rows 28-33), facing east. They come along
+@ the same row from x+8/x+9 and stop at x+1/x+2.
+ViridianCity_EventScript_PokeRidePlaceWest::
+	addvar VAR_0x8000, 8
+	addvar VAR_0x8002, 9
+	return
+
+@ South: the player stands at y=46 (x=24-27), facing north. They come down
+@ the same column from y-8/y-9 and stop at y-1/y-2. Column x=27 is closed at
+@ y=40, so there they come down x=26 and step across at the end.
+ViridianCity_EventScript_PokeRidePlaceSouth::
+	subvar VAR_0x8001, 8
+	subvar VAR_0x8003, 9
+	goto_if_ne VAR_0x8004, 27, ViridianCity_EventScript_PokeRideReturn
+	subvar VAR_0x8000, 1
+	subvar VAR_0x8002, 1
+ViridianCity_EventScript_PokeRideReturn::
+	return
+
+@ North: the player stands at y=3 in one of the lanes (x=19, 23-26, 30),
+@ facing south. They come up the same lane from y+8/y+9 and stop at y+1/y+2.
+ViridianCity_EventScript_PokeRidePlaceNorth::
+	addvar VAR_0x8001, 8
+	addvar VAR_0x8003, 9
+	return
+
+ViridianCity_EventScript_PokeRideApproachWest::
+	applymovement LOCALID_VIRIDIAN_SAMSON, ViridianCity_Movement_PokeRideWalkLeft7
+	applymovement LOCALID_VIRIDIAN_AIDE, ViridianCity_Movement_PokeRideWalkLeft7
+	waitmovement 0
+	return
+
+ViridianCity_EventScript_PokeRideApproachSouth::
+	goto_if_eq VAR_0x8004, 27, ViridianCity_EventScript_PokeRideApproachSouthEdge
+	applymovement LOCALID_VIRIDIAN_SAMSON, ViridianCity_Movement_PokeRideWalkDown7
+	applymovement LOCALID_VIRIDIAN_AIDE, ViridianCity_Movement_PokeRideWalkDown7
+	waitmovement 0
+	return
+
+ViridianCity_EventScript_PokeRideApproachSouthEdge::
+	applymovement LOCALID_VIRIDIAN_SAMSON, ViridianCity_Movement_PokeRideApproachSouthEdge
+	applymovement LOCALID_VIRIDIAN_AIDE, ViridianCity_Movement_PokeRideApproachSouthEdge
+	waitmovement 0
+	return
+
+ViridianCity_EventScript_PokeRideApproachNorth::
+	applymovement LOCALID_VIRIDIAN_SAMSON, ViridianCity_Movement_PokeRideWalkUp7
+	applymovement LOCALID_VIRIDIAN_AIDE, ViridianCity_Movement_PokeRideWalkUp7
+	waitmovement 0
+	return
+
+@ Every exit goes north, towards Viridian Forest, until off screen. West: east
+@ to the free column x=19, then up it.
+ViridianCity_EventScript_PokeRideLeaveWest::
+	applymovement LOCALID_VIRIDIAN_SAMSON, ViridianCity_Movement_PokeRideLeaveWestSamson
+	applymovement LOCALID_VIRIDIAN_AIDE, ViridianCity_Movement_PokeRideLeaveWestAide
+	waitmovement 0
+	return
+
+@ South: straight up the column they came down (x=26 for the player at x=27).
+ViridianCity_EventScript_PokeRideLeaveSouth::
+	goto_if_eq VAR_0x8004, 27, ViridianCity_EventScript_PokeRideLeaveSouthEdge
+	applymovement LOCALID_VIRIDIAN_AIDE, ViridianCity_Movement_PokeRideWalkUp7
+	applymovement LOCALID_VIRIDIAN_SAMSON, ViridianCity_Movement_PokeRideWalkUp7
+	waitmovement 0
+	return
+
+ViridianCity_EventScript_PokeRideLeaveSouthEdge::
+	applymovement LOCALID_VIRIDIAN_AIDE, ViridianCity_Movement_PokeRideLeaveNorthLeftShort
+	applymovement LOCALID_VIRIDIAN_SAMSON, ViridianCity_Movement_PokeRideLeaveNorthLeftShort
+	waitmovement 0
+	return
+
+@ North: the player blocks the lane they must take. In the wide lane
+@ (x=23-26) they step into the next column. The one-tile lanes (x=19, x=30)
+@ have walls on both sides and Route 2 is closed above them, so there the
+@ player steps back to the open row y=1 and into the wide lane (y=2), and they
+@ go up to y=1 and across to x=22 or x=27, then north.
+ViridianCity_EventScript_PokeRideLeaveNorth::
+	goto_if_eq VAR_0x8004, 19, ViridianCity_EventScript_PokeRideLeaveNorthNarrow
+	goto_if_eq VAR_0x8004, 30, ViridianCity_EventScript_PokeRideLeaveNorthNarrow
+	goto_if_eq VAR_0x8004, 23, ViridianCity_EventScript_PokeRideLeaveNorthRight
+	applymovement LOCALID_VIRIDIAN_SAMSON, ViridianCity_Movement_PokeRideLeaveNorthLeft
+	applymovement LOCALID_VIRIDIAN_AIDE, ViridianCity_Movement_PokeRideLeaveNorthLeft
+	waitmovement 0
+	return
+
+ViridianCity_EventScript_PokeRideLeaveNorthRight::
+	applymovement LOCALID_VIRIDIAN_SAMSON, ViridianCity_Movement_PokeRideLeaveNorthRight
+	applymovement LOCALID_VIRIDIAN_AIDE, ViridianCity_Movement_PokeRideLeaveNorthRight
+	waitmovement 0
+	return
+
+ViridianCity_EventScript_PokeRideLeaveNorthNarrow::
+	hidefollower
+	call_if_eq VAR_0x8004, 19, ViridianCity_EventScript_PokeRideStepAsideRight
+	call_if_eq VAR_0x8004, 30, ViridianCity_EventScript_PokeRideStepAsideLeft
+	call_if_eq VAR_0x8004, 19, ViridianCity_EventScript_PokeRideLeaveNarrowRight
+	call_if_eq VAR_0x8004, 30, ViridianCity_EventScript_PokeRideLeaveNarrowLeft
+	return
+
+ViridianCity_EventScript_PokeRideLeaveNarrowRight::
+	applymovement LOCALID_VIRIDIAN_SAMSON, ViridianCity_Movement_PokeRideLeaveNarrowRightSamson
+	applymovement LOCALID_VIRIDIAN_AIDE, ViridianCity_Movement_PokeRideLeaveNarrowRightAide
+	waitmovement 0
+	return
+
+ViridianCity_EventScript_PokeRideLeaveNarrowLeft::
+	applymovement LOCALID_VIRIDIAN_SAMSON, ViridianCity_Movement_PokeRideLeaveNarrowLeftSamson
+	applymovement LOCALID_VIRIDIAN_AIDE, ViridianCity_Movement_PokeRideLeaveNarrowLeftAide
+	waitmovement 0
+	return
+
+ViridianCity_EventScript_PokeRideStepAsideRight::
+	applymovement LOCALID_PLAYER, ViridianCity_Movement_PokeRideStepAsideRight
+	waitmovement 0
+	return
+
+ViridianCity_EventScript_PokeRideStepAsideLeft::
+	applymovement LOCALID_PLAYER, ViridianCity_Movement_PokeRideStepAsideLeft
+	waitmovement 0
+	return
+
+ViridianCity_Movement_PokeRideWalkLeft7:
+	walk_left
+	walk_left
+	walk_left
+	walk_left
+	walk_left
+	walk_left
+	walk_left
 	step_end
 
-ViridianCity_Movement_PokeRideLeaveEast:
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
+ViridianCity_Movement_PokeRideWalkDown7:
+	walk_down
+	walk_down
+	walk_down
+	walk_down
+	walk_down
+	walk_down
+	walk_down
 	step_end
 
-ViridianCity_Movement_PokeRideLeaveWest:
+ViridianCity_Movement_PokeRideWalkUp7:
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	step_end
+
+@ Player at x=27: down x=26, then across and one more step down.
+ViridianCity_Movement_PokeRideApproachSouthEdge:
+	walk_down
+	walk_down
+	walk_down
+	walk_down
+	walk_down
+	walk_down
+	walk_right
+	walk_down
+	step_end
+
+ViridianCity_Movement_PokeRideLeaveNorthLeftShort:
+	walk_left
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	step_end
+
+@ From x=13 and x=14 to the column x=19, then 8 up (off screen).
+ViridianCity_Movement_PokeRideLeaveWestSamson:
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	step_end
+
+ViridianCity_Movement_PokeRideLeaveWestAide:
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	step_end
+
+@ Up past the player at y=3 to y=-5 and -4, off screen on Route 2.
+ViridianCity_Movement_PokeRideLeaveNorthLeft:
+	walk_left
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	step_end
+
+ViridianCity_Movement_PokeRideLeaveNorthRight:
+	walk_right
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	step_end
+
+@ From the lane at y=3 back to the open row y=1, then into the wide lane at
+@ (23,2) or (26,2), out of their way.
+ViridianCity_Movement_PokeRideStepAsideRight:
+	walk_up
+	walk_up
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_down
+	face_left
+	step_end
+
+ViridianCity_Movement_PokeRideStepAsideLeft:
+	walk_up
+	walk_up
 	walk_left
 	walk_left
 	walk_left
 	walk_left
+	walk_down
+	face_right
+	step_end
+
+@ From (19,4) and (19,5) up to y=1, across to x=22, then up to y=-5 and -4
+@ on Route 2.
+ViridianCity_Movement_PokeRideLeaveNarrowRightSamson:
+	walk_up
+	walk_up
+	walk_up
+	walk_right
+	walk_right
+	walk_right
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	step_end
+
+ViridianCity_Movement_PokeRideLeaveNarrowRightAide:
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_right
+	walk_right
+	walk_right
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	step_end
+
+@ The same from x=30, across to x=27.
+ViridianCity_Movement_PokeRideLeaveNarrowLeftSamson:
+	walk_up
+	walk_up
+	walk_up
 	walk_left
 	walk_left
+	walk_left
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	step_end
+
+ViridianCity_Movement_PokeRideLeaveNarrowLeftAide:
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_left
+	walk_left
+	walk_left
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
 	step_end
 
 ViridianCity_OnFrame::
@@ -263,8 +569,10 @@ ViridianCity_Text_TrainerHouseSign:
 	.string "TRAINER HOUSE\p"
 	.string "The Club for Top Trainer Battles$"
 
+ViridianCity_Text_PokeRideAlola:
+	.string "ALOLA!$"
+
 ViridianCity_Text_PokeRideMeet:
-	.string "ALOLA!\p"
 	.string "Hm? Wait a moment… That face…\n"
 	.string "You are the new CHAMPION of JOHTO,\l"
 	.string "aren't you?\p"
@@ -276,9 +584,10 @@ ViridianCity_Text_PokeRideMeet:
 	.string "ISLES.$"
 
 ViridianCity_Text_PokeRideGift:
-	.string "A CHAMPION should not leave without\n"
+	.string "PROF. OAK and I talked a lot about\n"
+	.string "you, and we decided to give you\l"
 	.string "a souvenir from the ALOLA ISLES!\p"
-	.string "Go on, my aide has it ready.\p"
+	.string "Here, take it from my AIDE.\p"
 	.string "AIDE: Here! Please take this.$"
 
 ViridianCity_Text_PokeRideHowItWorks:
@@ -293,11 +602,15 @@ ViridianCity_Text_PokeRideHowItWorks:
 ViridianCity_Text_PokeRideBadges:
 	.string "SAMSON: And the more you travel in\n"
 	.string "KANTO, the more your mounts can do!\p"
-	.string "With 2 KANTO BADGES, those built for it\n"
-	.string "will climb up ledges.\p"
+	.string "The CAPSULE's capabilities are\n"
+	.string "unlocked with KANTO BADGES.\p"
+	.string "With 2 KANTO BADGES, those built for\n"
+	.string "it will climb up small ledges.\p"
 	.string "With 4, they will swim across water.\p"
 	.string "And with 8, the winged ones will take\n"
-	.string "to the air when you press B!$"
+	.string "to the air when you press B!\p"
+	.string "It will unlock new potential\n"
+	.string "automatically, so check it out often!$"
 
 ViridianCity_Text_PokeRideFarewell:
 	.string "Do come and see us in the ALOLA ISLES\n"
@@ -306,5 +619,5 @@ ViridianCity_Text_PokeRideFarewell:
 
 ViridianCity_Text_PokeRideNoRoom:
 	.string "AIDE: Oh, your KEY ITEMS pocket is\n"
-	.string "full! Make some room and come back\l"
-	.string "to talk to us.$"
+	.string "full! Make some room, and we will\l"
+	.string "find you again in VIRIDIAN CITY.$"

@@ -1281,3 +1281,15 @@ static void PlayCollisionSoundIfNotFacingWarp(enum Direction direction)
         PlaySE(SE_WALL_HIT);
     }
 }
+
+// Viridian City's Ride Capsule scene starts only for a player who walked in
+// across a map connection (user's choice, 10/12: not after Fly). Crossing a
+// connection stores the destination as WARP_ID_NONE at (-1, -1)
+// (LoadMapFromCameraTransition). A door also stores (-1, -1), but with its
+// warp id; Fly and the other heal-location warps store WARP_ID_NONE with the
+// real coordinates. Read in the map's ON_TRANSITION script.
+bool8 PokeRide_EnteredOnFoot(void)
+{
+    return gSaveBlock1Ptr->location.warpId == WARP_ID_NONE
+        && gSaveBlock1Ptr->location.x == -1 && gSaveBlock1Ptr->location.y == -1;
+}
