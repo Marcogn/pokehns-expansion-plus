@@ -168,6 +168,7 @@ ROM viene dalla CI e non da una build locale.
   ferma. Precisazione rispetto al §3: i 664 bit coprono gli id 0-663, quindi
   661-663 ci cadrebbero dentro; non vengono mai scritti perché
   `CanCatchTrainerMon` le rifiuta prima. Nessuna migrazione.
+- *(Superato dal merge di `master` della fase 8: oggi i flag sono 0x4D0-0x4D3, 0x4CF è di PokeRide, liberi 0x4D4-0x4FF.)*
 - **Flag** (`flags_hns.h`, `ROCKET_INFILTRATOR_FLAGS_START` 0x4CF):
   `FLAG_ROCKET_INFILTRATORS_ACCEPTED` 0x4CF, `..._PRIZE_5/10/15`
   0x4D0-0x4D2. Liberi ora **0x4D3-0x4FF** (aggiornati `save.md` e

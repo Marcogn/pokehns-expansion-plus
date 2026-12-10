@@ -184,10 +184,14 @@ bool32 RocketInfiltrator_IsPrizeWaiting(void)
 // grows, and it stops at 35 one grunt early: with the player's fourteenth one
 // agent is left, and the player's fifteenth is the fiftieth. The mission text in
 // Lavender Town quotes sLookerCaught[0].
+#define LOOKER_CAUGHT_LAST 35
 static const u8 sLookerCaught[ROCKET_INFILTRATOR_COUNT + 1] = {
-    8, 10, 12, 14, 17, 19, 21, 23, 25, 27, 29, 31, 33, 34, 35, 35
+    8, 10, 12, 14, 17, 19, 21, 23, 25, 27, 29, 31, 33, 34,
+    [ROCKET_INFILTRATOR_COUNT - 1] = LOOKER_CAUGHT_LAST,
+    [ROCKET_INFILTRATOR_COUNT] = LOOKER_CAUGHT_LAST,
 };
-STATIC_ASSERT(35 + ROCKET_INFILTRATOR_COUNT == ROCKET_AGENTS_TOTAL, RocketAgentsAddUp);
+// The last entry is what makes the player's fifteenth the fiftieth.
+STATIC_ASSERT(LOOKER_CAUGHT_LAST + ROCKET_INFILTRATOR_COUNT == ROCKET_AGENTS_TOTAL, RocketAgentsAddUp);
 
 u32 RocketInfiltrator_GetLookerCaught(void)
 {
@@ -201,7 +205,8 @@ static u32 BufferCountStrings(void)
 {
     u32 player = RocketInfiltrator_GetBeaten();
     u32 looker = RocketInfiltrator_GetLookerCaught();
-    u32 left = ROCKET_AGENTS_TOTAL - looker - player;
+    // Clamped: a wrap would print a bogus count instead of the ending.
+    u32 left = (looker + player >= ROCKET_AGENTS_TOTAL) ? 0 : ROCKET_AGENTS_TOTAL - looker - player;
 
     ConvertIntToDecimalStringN(gStringVar1, player, STR_CONV_MODE_LEFT_ALIGN, 2);
     ConvertIntToDecimalStringN(gStringVar2, looker, STR_CONV_MODE_LEFT_ALIGN, 2);
