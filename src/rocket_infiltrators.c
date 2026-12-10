@@ -16,91 +16,149 @@
 
 // Looker and his Abra appear next to the player after a grunt is beaten, and
 // the player can be standing anywhere (a bridge, a doorway, a narrow path).
-// So the scene does not use fixed coordinates: it looks for free tiles within
-// two steps of the player. VAR_RESULT is how many it found (0-2):
+// So the scene does not use fixed coordinates: it walks out from the player
+// the way the player could walk (walls, fences and other edges blocked in one
+// direction, the player's level) and takes the closest tiles where someone could
+// have arrived on foot: never across a fence, never on a bridge or a
+// multi-level tile, always on screen. VAR_RESULT is how many it found (0-2):
 //   Looker -> VAR_0x8004/VAR_0x8005, Abra -> VAR_0x8006/VAR_0x8007.
-// With fewer than two the script skips what has no room instead of waiting
-// for an object that never appears (CLAUDE.md §6, OW_GFX_COMPRESS).
-#define SEARCH_RADIUS 2
+// The player walked in, so there is always a way back; with fewer than two the
+// script still skips what has no room instead of waiting for an object that
+// never appears (CLAUDE.md §6, OW_GFX_COMPRESS).
+#define SPAWN_HALF_W 6 // tiles left and right of the player still on screen
+#define SPAWN_HALF_H 4 // tiles above and below
+#define SPAWN_W (SPAWN_HALF_W * 2 + 1)
+#define SPAWN_H (SPAWN_HALF_H * 2 + 1)
 
-static bool32 IsFreeSpawnTile(s16 x, s16 y, u8 elevation, s16 avoidX, s16 avoidY)
+// The player's sides first, so that at equal steps Looker stands beside the
+// player rather than behind.
+static const s8 sStepDx[] = {-1, 1, 0, 0};       // DIR_WEST, DIR_EAST, DIR_NORTH, DIR_SOUTH
+static const s8 sStepDy[] = {0, 0, -1, 1};
+static const u8 sStepDir[] = {DIR_WEST, DIR_EAST, DIR_NORTH, DIR_SOUTH};
+// The message box covers the screen from two tiles below the player: Looker
+// and the Abra go lower only if nothing is free above it.
+#define SPAWN_BELOW_BOX 2
+
+static bool32 IsTileOccupied(s16 x, s16 y)
 {
-    u32 i, behavior;
+    u32 i;
 
-    if (x == avoidX && y == avoidY)
-        return FALSE;
-    if (MapGridGetCollisionAt(x, y) != 0)
-        return FALSE;
-    if (MapGridGetElevationAt(x, y) != elevation)
-        return FALSE;
-    behavior = MapGridGetMetatileBehaviorAt(x, y);
-    // Every ledge, not only the south one: an object standing on a ledge
-    // tile looks out of place whichever way it faces.
-    if (MetatileBehavior_IsSurfableWaterOrUnderwater(behavior) || MetatileBehavior_IsWarpDoor(behavior)
-     || MetatileBehavior_IsJumpSouth(behavior) || MetatileBehavior_IsJumpNorth(behavior)
-     || MetatileBehavior_IsJumpEast(behavior) || MetatileBehavior_IsJumpWest(behavior))
-        return FALSE;
     for (i = 0; i < OBJECT_EVENTS_COUNT; i++)
     {
         const struct ObjectEvent *obj = &gObjectEvents[i];
 
-        if (!obj->active)
-            continue;
-        if ((obj->currentCoords.x == x && obj->currentCoords.y == y)
-         || (obj->previousCoords.x == x && obj->previousCoords.y == y))
-            return FALSE;
+        if (obj->active && ((obj->currentCoords.x == x && obj->currentCoords.y == y)
+         || (obj->previousCoords.x == x && obj->previousCoords.y == y)))
+            return TRUE;
     }
-    return TRUE;
+    return FALSE;
+}
+
+// A tile nobody would stand on, even passing through.
+static bool32 IsUnwalkableBehavior(u32 behavior)
+{
+    return MetatileBehavior_IsSurfableWaterOrUnderwater(behavior) || MetatileBehavior_IsWarpDoor(behavior)
+        || MetatileBehavior_IsJumpSouth(behavior) || MetatileBehavior_IsJumpNorth(behavior)
+        || MetatileBehavior_IsJumpEast(behavior) || MetatileBehavior_IsJumpWest(behavior);
+}
+
+// One step as the engine allows the player (GetCollisionFlagsAtCoords without
+// the objects): no wall, inside the map, no edge blocked on either side, the
+// same level (0 and 15 tiles connect levels).
+static bool32 CanStep(s16 x, s16 y, u32 dir, u8 level)
+{
+    s16 nx = x + sStepDx[dir], ny = y + sStepDy[dir];
+    u32 from = MapGridGetMetatileBehaviorAt(x, y);
+    u32 to = MapGridGetMetatileBehaviorAt(nx, ny);
+
+    if (MapGridGetCollisionAt(nx, ny) != 0 || GetMapBorderIdAt(nx, ny) == CONNECTION_INVALID)
+        return FALSE;
+    if (IsElevationMismatchAt(level, nx, ny) || IsUnwalkableBehavior(to))
+        return FALSE;
+    switch (sStepDir[dir])
+    {
+    case DIR_SOUTH: return !MetatileBehavior_IsNorthBlocked(from) && !MetatileBehavior_IsSouthBlocked(to);
+    case DIR_NORTH: return !MetatileBehavior_IsSouthBlocked(from) && !MetatileBehavior_IsNorthBlocked(to);
+    case DIR_WEST:  return !MetatileBehavior_IsEastBlocked(from) && !MetatileBehavior_IsWestBlocked(to);
+    default:        return !MetatileBehavior_IsWestBlocked(from) && !MetatileBehavior_IsEastBlocked(to);
+    }
+}
+
+// Where Looker or the Abra may stand: on the player's level itself (not a 0/15
+// tile, which on bridges is above or below at once), not a bridge, and free.
+static bool32 IsGoodSpawnTile(s16 x, s16 y, u8 level)
+{
+    u32 behavior = MapGridGetMetatileBehaviorAt(x, y);
+
+    if (MapGridGetElevationAt(x, y) != level)
+        return FALSE;
+    if (MetatileBehavior_GetBridgeType(behavior) != BRIDGE_TYPE_OCEAN || MetatileBehavior_IsBridgeOverWater(behavior)
+     || MetatileBehavior_IsFortreeBridge(behavior))
+        return FALSE;
+    return !IsTileOccupied(x, y);
 }
 
 void RocketInfiltrator_FindFreeTiles(void)
 {
-    s16 px, py, dx, dy;
-    s16 lookerX = 0, lookerY = 0, abraX = 0, abraY = 0;
-    u8 elevation = gObjectEvents[gPlayerAvatar.objectEventId].currentElevation;
-    u32 found = 0, bestDist = 0xFFFF, radius;
+    // Breadth first over the screen around the player: distance = steps.
+    u8 dist[SPAWN_H][SPAWN_W];
+    u8 queue[SPAWN_W * SPAWN_H];
+    u32 head = 0, tail = 0, i, found = 0, bestScore = 0xFFFF;
+    s16 px, py, lookerX = 0, lookerY = 0, abraX = 0, abraY = 0;
+    const struct ObjectEvent *player = &gObjectEvents[gPlayerAvatar.objectEventId];
+    u8 level = player->previousElevation; // the real level, also on a 0/15 tile
 
     PlayerGetDestCoords(&px, &py);
-    // Ring by ring, so Looker takes the closest free tile.
-    for (radius = 1; radius <= SEARCH_RADIUS && found == 0; radius++)
+    memset(dist, 0xFF, sizeof(dist));
+    dist[SPAWN_HALF_H][SPAWN_HALF_W] = 0;
+    queue[tail++] = SPAWN_HALF_H * SPAWN_W + SPAWN_HALF_W;
+    while (head < tail)
     {
-        for (dy = -(s16)radius; dy <= (s16)radius && found == 0; dy++)
+        u32 cell = queue[head++];
+        s16 cx = cell % SPAWN_W, cy = cell / SPAWN_W;
+        s16 x = px + cx - SPAWN_HALF_W, y = py + cy - SPAWN_HALF_H;
+
+        for (i = 0; i < ARRAY_COUNT(sStepDir); i++)
         {
-            for (dx = -(s16)radius; dx <= (s16)radius; dx++)
-            {
-                if (abs(dx) != (s16)radius && abs(dy) != (s16)radius)
-                    continue;
-                if (IsFreeSpawnTile(px + dx, py + dy, elevation, px, py))
-                {
-                    lookerX = px + dx;
-                    lookerY = py + dy;
-                    found = 1;
-                    break;
-                }
-            }
+            s16 nx = cx + sStepDx[i], ny = cy + sStepDy[i];
+
+            if (nx < 0 || nx >= SPAWN_W || ny < 0 || ny >= SPAWN_H || dist[ny][nx] != 0xFF)
+                continue;
+            if (!CanStep(x, y, i, level))
+                continue;
+            dist[ny][nx] = dist[cy][cx] + 1;
+            queue[tail++] = ny * SPAWN_W + nx;
         }
     }
-    if (found)
+    // Looker: the first good tile in walking order (the queue is sorted by
+    // steps), above the message box if any is.
+    for (i = 1; i < tail; i++)
     {
-        // The Abra goes to the free tile closest to Looker.
-        for (dy = -SEARCH_RADIUS; dy <= SEARCH_RADIUS; dy++)
-        {
-            for (dx = -SEARCH_RADIUS; dx <= SEARCH_RADIUS; dx++)
-            {
-                s16 x = lookerX + dx, y = lookerY + dy;
-                u32 dist = abs(dx) + abs(dy);
+        s16 x = px + queue[i] % SPAWN_W - SPAWN_HALF_W, y = py + queue[i] / SPAWN_W - SPAWN_HALF_H;
+        u32 score = (y - py >= SPAWN_BELOW_BOX) * 256 + dist[queue[i] / SPAWN_W][queue[i] % SPAWN_W];
 
-                if (dist == 0 || dist >= bestDist || (x == px && y == py))
-                    continue;
-                if (IsFreeSpawnTile(x, y, elevation, px, py) && !(x == lookerX && y == lookerY))
-                {
-                    abraX = x;
-                    abraY = y;
-                    bestDist = dist;
-                    found = 2;
-                }
-            }
-        }
+        if (score >= bestScore || !IsGoodSpawnTile(x, y, level))
+            continue;
+        lookerX = x;
+        lookerY = y;
+        bestScore = score;
+        found = 1;
+    }
+    // The Abra: the good tile closest to Looker, then closest to the player,
+    // also above the message box if any is.
+    bestScore = 0xFFFF;
+    for (i = 1; found != 0 && i < tail; i++)
+    {
+        s16 x = px + queue[i] % SPAWN_W - SPAWN_HALF_W, y = py + queue[i] / SPAWN_W - SPAWN_HALF_H;
+        u32 score = (y - py >= SPAWN_BELOW_BOX) * 4096 + (abs(x - lookerX) + abs(y - lookerY)) * 64
+                  + dist[queue[i] / SPAWN_W][queue[i] % SPAWN_W];
+
+        if ((x == lookerX && y == lookerY) || score >= bestScore || !IsGoodSpawnTile(x, y, level))
+            continue;
+        abraX = x;
+        abraY = y;
+        bestScore = score;
+        found = 2;
     }
     // Out in map coordinates, the ones setobjectxyperm and getplayerxy use:
     // everything above works on object coordinates, which have MAP_OFFSET added.
@@ -124,6 +182,10 @@ void RocketInfiltrator_TurnToward(void)
     if (id == OBJECT_EVENTS_COUNT)
         return;
     obj = &gObjectEvents[id];
+    // The templates say elevation 0, which draws the sprite under a raised
+    // level: put it on the player's, the level FindFreeTiles chose the tile on.
+    obj->currentElevation = obj->previousElevation = player->previousElevation;
+    SetObjectSubpriorityByElevation(obj->previousElevation, &gSprites[obj->spriteId], 1);
     ObjectEventTurn(obj, GetDirectionToFace(obj->currentCoords.x, obj->currentCoords.y, player->currentCoords.x, player->currentCoords.y));
 }
 
