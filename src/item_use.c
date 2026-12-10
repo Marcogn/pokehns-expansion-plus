@@ -357,8 +357,11 @@ static void ItemUseOnFieldCB_RideCapsule(u8 taskId)
 
     // From the Bike: get off it first, so the map music comes back (the
     // state mask of SetPlayerAvatarTransitionFlags would drop the bike flags
-    // and leave the cycling theme playing for the whole ride).
-    if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_MACH_BIKE | PLAYER_AVATAR_FLAG_ACRO_BIKE))
+    // and leave the cycling theme playing for the whole ride). Only when
+    // someone can carry the player: with no mount the Capsule fails and the
+    // player stays on the Bike.
+    if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_MACH_BIKE | PLAYER_AVATAR_FLAG_ACRO_BIKE)
+     && PokeRide_HasMountAvailable())
         GetOnOffBike(0);
 
     GetOnOffPokeRide();

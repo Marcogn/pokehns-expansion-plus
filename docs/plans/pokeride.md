@@ -780,6 +780,17 @@ Uscita da una porta (casa a (32,18)) e poi a ovest oltre x=12: nessuna scena
 **Il Volo non è provato** in emulatore: `SetWarpToHealLocation` scrive
 `WARP_ID_NONE` con le coordinate vere, quindi la condizione è falsa.
 
+**Review della #155 (10/12).** Un rilievo corretto: la Capsule usata dalla
+Bici senza nessuno che possa portare il giocatore lo faceva scendere dalla
+Bici e poi falliva. Ora scende solo se c'è una cavalcatura
+(`PokeRide_HasMountAvailable`). Prova sul `.sav` di Smeraldopoli, squadra a 0
+PS: prima a piedi (flags 0x21), ora resta in Bici (0x24); con Scizor a 50 PS
+passa in sella (0x120). Opzionali non corretti: nessun verso quando la
+cavalcatura cambia da sola, OWE sulla prima casella d'acqua che blocca senza
+lotta. Scartati: seguace NPC (nessuna mappa HnS usa `setfollowernpc`), altri
+warp con `WARP_ID_NONE` a (-1,-1) verso Smeraldopoli (solo connessioni e
+`warp_def`).
+
 ## 6. Scartato, e perché
 
 - **Sprite da Pokémon GS Chronicles** (Ruki Studio): ha i PokeRide, ma non

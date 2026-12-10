@@ -319,6 +319,13 @@ static void PlayRideMonCry()
 }
 
 // Based on GetOnOffBike
+// Whether a party member can carry the player here; sets nothing visible
+// (the pick is redone by GetOnOffPokeRide). Used before getting off the Bike.
+bool8 PokeRide_HasMountAvailable(void)
+{
+    return CalculateInitialRideSpecies();
+}
+
 void GetOnOffPokeRide()
 {
     if (PokeRide_IsRideFlying() || PokeRide_IsRideSwimming())
