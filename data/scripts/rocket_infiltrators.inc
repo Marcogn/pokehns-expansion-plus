@@ -13,13 +13,14 @@ RocketInfiltrator_EventScript_LookerArrives::
 	goto_if_eq VAR_TEMP_4, 0, RocketInfiltrator_EventScript_ArriveEnd
 	clearflag FLAG_TEMP_ROCKET_HELPERS
 	setobjectxyperm VAR_TEMP_2, VAR_0x8004, VAR_0x8005
-	setobjectxyperm VAR_TEMP_3, VAR_0x8006, VAR_0x8007
 	playse SE_WARP_IN
 	addobject VAR_TEMP_2
 	goto_if_eq VAR_TEMP_4, 2, RocketInfiltrator_EventScript_ArriveAbra
 	goto RocketInfiltrator_EventScript_ArriveFace
 
+@ Only with a second tile: with one, VAR_0x8006/7 hold no position.
 RocketInfiltrator_EventScript_ArriveAbra::
+	setobjectxyperm VAR_TEMP_3, VAR_0x8006, VAR_0x8007
 	addobject VAR_TEMP_3
 RocketInfiltrator_EventScript_ArriveFace::
 	copyvar VAR_0x8004, VAR_TEMP_2
@@ -128,33 +129,56 @@ RocketInfiltrator_EventScript_AfterPrize15::
 
 RocketInfiltrator_EventScript_TryPrize5::
 	goto_if_lt VAR_TEMP_5, 5, RocketInfiltrator_EventScript_AfterPrize5
-	checkitemspace ITEM_NUGGET, 2
+	setvar VAR_0x8000, ITEM_NUGGET
+	setvar VAR_0x8001, 2
+	special RocketInfiltrator_CheckPrizeSpace
 	call_if_eq VAR_RESULT, FALSE, RocketInfiltrator_EventScript_PrizeBagFull
 	goto_if_eq VAR_RESULT, FALSE, RocketInfiltrator_EventScript_AfterPrize5
 	msgbox RocketInfiltrator_Text_LookerPrize, MSGBOX_DEFAULT
 	giveitem ITEM_NUGGET, 2
-	setflag FLAG_ROCKET_INFILTRATORS_PRIZE_5
+	call_if_eq VAR_RESULT, FALSE, RocketInfiltrator_EventScript_PrizeBagFull
+	call_if_eq VAR_RESULT, TRUE, RocketInfiltrator_EventScript_SetPrize5
 	goto RocketInfiltrator_EventScript_AfterPrize5
 
 RocketInfiltrator_EventScript_TryPrize10::
 	goto_if_lt VAR_TEMP_5, 10, RocketInfiltrator_EventScript_AfterPrize10
-	checkitemspace ITEM_NUGGET, 3
+	setvar VAR_0x8000, ITEM_NUGGET
+	setvar VAR_0x8001, 3
+	special RocketInfiltrator_CheckPrizeSpace
 	call_if_eq VAR_RESULT, FALSE, RocketInfiltrator_EventScript_PrizeBagFull
 	goto_if_eq VAR_RESULT, FALSE, RocketInfiltrator_EventScript_AfterPrize10
 	msgbox RocketInfiltrator_Text_LookerPrize, MSGBOX_DEFAULT
 	giveitem ITEM_NUGGET, 3
-	setflag FLAG_ROCKET_INFILTRATORS_PRIZE_10
+	call_if_eq VAR_RESULT, FALSE, RocketInfiltrator_EventScript_PrizeBagFull
+	call_if_eq VAR_RESULT, TRUE, RocketInfiltrator_EventScript_SetPrize10
 	goto RocketInfiltrator_EventScript_AfterPrize10
 
 RocketInfiltrator_EventScript_TryPrize15::
 	goto_if_lt VAR_TEMP_5, 15, RocketInfiltrator_EventScript_AfterPrize15
-	checkitemspace ITEM_BIG_NUGGET, 2
+	setvar VAR_0x8000, ITEM_BIG_NUGGET
+	setvar VAR_0x8001, 2
+	special RocketInfiltrator_CheckPrizeSpace
 	call_if_eq VAR_RESULT, FALSE, RocketInfiltrator_EventScript_PrizeBagFull
 	goto_if_eq VAR_RESULT, FALSE, RocketInfiltrator_EventScript_AfterPrize15
 	msgbox RocketInfiltrator_Text_LookerPrize, MSGBOX_DEFAULT
 	giveitem ITEM_BIG_NUGGET, 2
-	setflag FLAG_ROCKET_INFILTRATORS_PRIZE_15
+	call_if_eq VAR_RESULT, FALSE, RocketInfiltrator_EventScript_PrizeBagFull
+	call_if_eq VAR_RESULT, TRUE, RocketInfiltrator_EventScript_SetPrize15
 	goto RocketInfiltrator_EventScript_AfterPrize15
+
+@ Set only once giveitem said the item is in the bag (a safety net: the room was
+@ checked for the item giveitem really gives, randomizer included).
+RocketInfiltrator_EventScript_SetPrize5::
+	setflag FLAG_ROCKET_INFILTRATORS_PRIZE_5
+	return
+
+RocketInfiltrator_EventScript_SetPrize10::
+	setflag FLAG_ROCKET_INFILTRATORS_PRIZE_10
+	return
+
+RocketInfiltrator_EventScript_SetPrize15::
+	setflag FLAG_ROCKET_INFILTRATORS_PRIZE_15
+	return
 
 RocketInfiltrator_EventScript_PrizeBagFull::
 	setvar VAR_TEMP_6, TRUE
