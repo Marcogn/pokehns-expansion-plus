@@ -638,6 +638,25 @@ stessa ricetta del §5.4; nessun `.srm` dell'utente servito):
   escape…? YES", stesso risultato: a piedi, un solo sprite, seguace di nuovo
   dietro dopo un passo.
 
+**Review della PR #148 (10/12, `/pr-review`, sul commit 61b0bca)**
+
+- **Bloccante, corretto**: la Cascata in sella partiva anche **da terra**.
+  Sotto due cascate di Whirl Islands B1F ((20-22,3), (63-66,3)) c'è terra
+  percorribile a elevazione 3; con un Pokémon che nuota si saliva dalla terra
+  all'acqua di sopra (controprova: y 10 → 8). Ora serve anche l'elevazione 1
+  (`ELEVATION_SURF`, dove sta chi fa Surf; la schiuma raggiungibile lo è, 89
+  caselle): lì "A wall of water…"; sul Percorso 47 dalla schiuma sale ancora.
+- **Corretti, minori**: il contatore "dislivelli saltati in discesa" non
+  conta più le salite; il riflesso del giocatore torna alla subpriority di
+  creazione (152) quando scende; commento della scena di Smeraldopoli (fianco
+  a fianco solo dalle righe 29-30); una riga vuota doppia.
+- **Scartati, con la prova**: salita che atterra su acqua o su un'altra
+  elevazione (scansione di tutte le mappe HnS: 1591 salite possibili,
+  nessuna); cavalcatura che parte con il seguace a metà animazione
+  (`MovementAction_EnterPokeball_Step2` mette `invisible` e chiude il
+  movimento nella stessa chiamata).
+- **Rimandato alla fase 8**: `CHANGELOG.md` (già nel suo handoff).
+
 **Spazio**: ROM 32 006 964 B (95,39%, +240 B sulla fase 6), SaveBlock3 0x70.
 
 **Come scegliere la cavalcatura** (domanda dell'utente, 09/12, ora nella FAQ

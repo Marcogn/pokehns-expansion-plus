@@ -26,7 +26,8 @@ ViridianCity_EventScript_PokeRideTrigger::
 	playse SE_PIN
 	applymovement LOCALID_VIRIDIAN_SAMSON, Common_Movement_ExclamationMark
 	waitmovement 0
-	@ The approach stops the player at x=15, just west of them (x=16).
+	@ The approach stops the player at x=15, west of them (x=16): beside
+	@ them from y=29-30, a row off from the other trigger rows.
 	turnobject LOCALID_VIRIDIAN_SAMSON, DIR_WEST
 	turnobject LOCALID_VIRIDIAN_AIDE, DIR_WEST
 	goto ViridianCity_EventScript_PokeRideScene

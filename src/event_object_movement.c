@@ -10446,7 +10446,6 @@ enum Direction GetLedgeJumpDirection(s16 x, s16 y, enum Direction direction)
         [DIR_EAST - 1]  = MetatileBehavior_IsJumpEast,
     };
 
-
     u8 behavior;
     enum Direction index = direction;
 

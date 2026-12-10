@@ -1051,7 +1051,9 @@ enum Collision CheckForObjectEventCollision(struct ObjectEvent *objectEvent, s16
 
     if (ShouldJumpLedge(x, y, direction))
     {
-        IncrementGameStat(GAME_STAT_JUMPED_DOWN_LEDGES);
+        // Not for a mount jumping a ledge uphill: the stat counts jumps down.
+        if (GetLedgeJumpDirection(x, y, direction) != DIR_NONE)
+            IncrementGameStat(GAME_STAT_JUMPED_DOWN_LEDGES);
         return COLLISION_LEDGE_JUMP;
     }
     if (collision == COLLISION_OBJECT_EVENT && TryPushBoulder(x, y, direction))
@@ -1813,12 +1815,14 @@ bool8 PartyHasMonWithSurf(void)
 // A mount that can swim counts as Surf here, so it climbs waterfalls (user
 // decision 09/12). It asks the mount, not the tile: the foam at the foot of a
 // waterfall is MB_NORMAL (Route 47, y 34), where PokeRide_IsRideSwimming is
-// FALSE and the mount walks.
+// FALSE and the mount walks. Only at water level, where Surf would be: Whirl
+// Islands B1F has dry ground (elevation 3) right below two waterfalls.
 static bool8 IsPlayerOnSwimmingMount(void)
 {
     return TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_RIDING)
         && !PokeRide_IsRideFlying()
-        && PokeRide_CanRideSwim();
+        && PokeRide_CanRideSwim()
+        && gObjectEvents[gPlayerAvatar.objectEventId].currentElevation == ELEVATION_SURF;
 }
 
 bool8 IsPlayerSurfingNorth(void)

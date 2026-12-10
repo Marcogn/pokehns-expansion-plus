@@ -83,9 +83,9 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
   (`PokeRide_IsRideSwimming`), se no un ponte diventava una riva.
 - **Montare senza seguace**: `Task_PokeRideMountEffect_WaitHideFollower` non
   aspetta (`GetFollowerObject()` NULL leggeva l'indirizzo 0).
-- **Cascata in sella** (09/12): `IsPlayerSurfingNorth` chiede alla cavalcatura
-  (sa nuotare, non in volo), non alla piastrella: la schiuma ai piedi della
-  cascata è `MB_NORMAL`, lì `PokeRide_IsRideSwimming` è FALSE.
+- **Cascata in sella**: `IsPlayerSurfingNorth` chiede alla cavalcatura (sa
+  nuotare, non in volo, elevazione 1), non alla piastrella: la schiuma sotto
+  la cascata è `MB_NORMAL`; a Whirl Islands B1F c'è terra (elevazione 3).
 - **R+START del debug non apre il menu in sella** (R cambia cavalcatura).
 
 ## Stati raggiungibili, non assert

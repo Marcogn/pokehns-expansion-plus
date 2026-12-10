@@ -27,6 +27,7 @@
 STATIC_ASSERT(NUM_SPECIES <= PAL_TAG_REFLECTION_OFFSET, TooManySpeciesForReflectionPaletteTags);
 // Build a unique tag for reflection's palette based on based tag, or paletteNum
 #define REFLECTION_PAL_TAG(tag, num) ((tag) == TAG_NONE ? (num) + PAL_RAW_REFLECTION_OFFSET : (tag) + PAL_TAG_REFLECTION_OFFSET)
+#define REFLECTION_SUBPRIORITY 152 // what a reflection is created with
 
 static void UpdateObjectReflectionSprite(struct Sprite *);
 static void LoadObjectReflectionPalette(struct ObjectEvent *objectEvent, struct Sprite *sprite);
@@ -75,7 +76,7 @@ void SetUpReflection(struct ObjectEvent *objectEvent, struct Sprite *sprite, boo
     
     struct Sprite *reflectionSprite;
 
-    reflectionSprite = &gSprites[CreateCopySpriteAt(sprite, sprite->x, sprite->y, 152)];
+    reflectionSprite = &gSprites[CreateCopySpriteAt(sprite, sprite->x, sprite->y, REFLECTION_SUBPRIORITY)];
     reflectionSprite->callback = UpdateObjectReflectionSprite;
     reflectionSprite->oam.priority = 3;
     reflectionSprite->usingSheet = TRUE;
@@ -262,6 +263,8 @@ static void UpdateObjectReflectionSprite(struct Sprite *reflectionSprite)
     // order. Other reflections keep the subpriority they were created with.
     if (reflectionSprite->sIsPokeRide || (objectEvent->isPlayer && PokeRide_IsRideActive()))
         reflectionSprite->subpriority = mainSprite->subpriority;
+    else if (objectEvent->isPlayer)
+        reflectionSprite->subpriority = REFLECTION_SUBPRIORITY; // back on foot
     reflectionSprite->subspriteTables = mainSprite->subspriteTables;
     reflectionSprite->invisible = mainSprite->invisible;
     reflectionSprite->x = mainSprite->x;
