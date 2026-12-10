@@ -294,7 +294,11 @@ void ItemUseOutOfBattle_Bike(u8 taskId)
     }
     else
     {
-        if (Overworld_IsBikingAllowed() && !IsBikingDisallowedByPlayer() && FollowerNPCCanBike())
+        // A swimming or flying mount cannot be left there (GetOnOffPokeRide
+        // refuses), and the Bike would drop RIDING through the state mask and
+        // put the player on a bike over the water or in the air.
+        if (Overworld_IsBikingAllowed() && !IsBikingDisallowedByPlayer() && FollowerNPCCanBike()
+         && !PokeRide_IsRideSwimming() && !PokeRide_IsRideFlying())
         {
             sItemUseOnFieldCB = ItemUseOnFieldCB_Bike;
             SetUpItemUseOnFieldCallback(taskId);
@@ -350,6 +354,15 @@ void ItemUseOutOfBattle_RideCapsule(u8 taskId)
 static void ItemUseOnFieldCB_RideCapsule(u8 taskId)
 {
     bool8 wasRiding = TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_RIDING);
+
+    // From the Bike: get off it first, so the map music comes back (the
+    // state mask of SetPlayerAvatarTransitionFlags would drop the bike flags
+    // and leave the cycling theme playing for the whole ride). Only when
+    // someone can carry the player: with no mount the Capsule fails and the
+    // player stays on the Bike.
+    if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_MACH_BIKE | PLAYER_AVATAR_FLAG_ACRO_BIKE)
+     && PokeRide_HasMountAvailable())
+        GetOnOffBike(0);
 
     GetOnOffPokeRide();
     ScriptUnfreezeObjectEvents();

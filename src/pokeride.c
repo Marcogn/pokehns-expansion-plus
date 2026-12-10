@@ -74,6 +74,7 @@ struct PokeRideData
     u8 recentRideIndex;
     bool8 isReady;
     bool8 dismountRequested; // the mount's sprite could not be created
+    bool8 checkMount; // back on the field: the party may have changed
 };
 
 static EWRAM_DATA struct PokeRideData sPokeRideData = {0};
@@ -123,6 +124,7 @@ void PokeRide_Init()
     sPokeRideData.recentRideIndex = 0;
     sPokeRideData.isReady = TRUE;
     sPokeRideData.dismountRequested = FALSE;
+    sPokeRideData.checkMount = FALSE;
 
     struct PokeRideObjectEvent *rideObject = &sPokeRideData.rideObject;
     ResetRideObject(rideObject);
@@ -274,6 +276,36 @@ static bool8 CalculateInitialRideSpecies()
     return CalculateRideSpecies(0);
 }
 
+// Back on the field after a battle, an evolution or a menu, the mount may have
+// fainted, evolved, or left the party. Keep it if a valid party member still
+// has its graphics (it may have moved to another slot); otherwise pick again,
+// from the same slot (an evolved mount), or get off when nothing is left.
+// Not in the water or in the air: the new mount might not swim or fly, and
+// getting off is refused there; the check waits for land.
+static void CheckRideMonStillInParty(void)
+{
+    u16 gfxId = sPokeRideData.rideObject.state.desiredMonGfxId;
+
+    if (!sPokeRideData.checkMount || PokeRide_IsRideSwimming() || PokeRide_IsRideFlying())
+        return;
+    sPokeRideData.checkMount = FALSE;
+
+    for (u8 i = 0; i < GetRideOptionCount(); i++)
+    {
+        if (gfxId != SPECIES_NONE && GetRideOptionGfxId(i) == gfxId)
+        {
+            sPokeRideData.recentRideIndex = i;
+            return;
+        }
+    }
+
+    if (!CalculateInitialRideSpecies())
+    {
+        sPokeRideData.rideObject.state.desiredMonGfxId = SPECIES_NONE;
+        sPokeRideData.dismountRequested = TRUE;
+    }
+}
+
 static void PlayRideMonCry()
 {
     if (sPokeRideData.rideObject.state.desiredMonGfxId != sPokeRideData.rideObject.state.monGfxId)
@@ -287,6 +319,13 @@ static void PlayRideMonCry()
 }
 
 // Based on GetOnOffBike
+// Whether a party member can carry the player here; sets nothing visible
+// (the pick is redone by GetOnOffPokeRide). Used before getting off the Bike.
+bool8 PokeRide_HasMountAvailable(void)
+{
+    return CalculateInitialRideSpecies();
+}
+
 void GetOnOffPokeRide()
 {
     if (PokeRide_IsRideFlying() || PokeRide_IsRideSwimming())
@@ -413,6 +452,9 @@ static void UpdatePlayerRideState()
     sPokeRideData.rideObject.riderSpriteId = gPlayerAvatar.spriteId;
     sPokeRideData.rideObject.isActive = ShouldRideMonBeVisible();
 
+    if (sPokeRideData.rideObject.isActive)
+        CheckRideMonStillInParty();
+
     // AGB_ASSERTs are live in `make hns` (no NDEBUG) and stop the game, so
     // states the game can reach are handled instead of asserted. Riding with
     // no mount chosen happens loading a save made while the mount's sprite
@@ -469,6 +511,7 @@ void PokeRide_ResetSprites()
 {
     sPokeRideData.rideObject.riderSpriteId = SPRITE_NONE;
     sPokeRideData.rideObject.monSpriteId = SPRITE_NONE;
+    sPokeRideData.checkMount = TRUE;
 }
 
 static u16 ToRideSpecies(u16 species)
@@ -1244,4 +1287,16 @@ static void PlayCollisionSoundIfNotFacingWarp(enum Direction direction)
         }
         PlaySE(SE_WALL_HIT);
     }
+}
+
+// Viridian City's Ride Capsule scene starts only for a player who walked in
+// across a map connection (user's choice, 10/12: not after Fly). Crossing a
+// connection stores the destination as WARP_ID_NONE at (-1, -1)
+// (LoadMapFromCameraTransition). A door also stores (-1, -1), but with its
+// warp id; Fly and the other heal-location warps store WARP_ID_NONE with the
+// real coordinates. Read in the map's ON_TRANSITION script.
+bool8 PokeRide_EnteredOnFoot(void)
+{
+    return gSaveBlock1Ptr->location.warpId == WARP_ID_NONE
+        && gSaveBlock1Ptr->location.x == -1 && gSaveBlock1Ptr->location.y == -1;
 }
