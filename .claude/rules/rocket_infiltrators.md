@@ -80,17 +80,17 @@ verificati sul codice il 10/12.
 - **Coordinate**: `setobjectxyperm` e `getplayerxy` lavorano in coordinate di
   mappa; `ObjectEvent` e `MapGrid*` hanno `MAP_OFFSET` (7,
   `include/fieldmap.h:42`). `FindFreeTiles` converte alla fine
-  (`src/rocket_infiltrators.c:106-109`). Il primo tentativo mise Bellocchio a
+  (`src/rocket_infiltrators.c:107-110`). Il primo tentativo mise Bellocchio a
   (17,21) invece che a (11,14).
 - **`TryGetObjectEventIdByLocalIdAndMap` ritorna TRUE quando l'oggetto NON c'è**
   (`src/event_object_movement.c:1571-1575`). Si usa
   `GetObjectEventIdByLocalIdAndMap` e si confronta con `OBJECT_EVENTS_COUNT`,
-  come `TurnToward` (`src/rocket_infiltrators.c:122-123`).
+  come `TurnToward` (`src/rocket_infiltrators.c:123-124`).
 - **Variabili speciali**: `VAR_0x8004-7` non sopravvivono da uno special
   all'altro. La scena usa `VAR_TEMP_1..6` (intestazione di
   `rocket_infiltrators.inc`).
 - **Caselle libere**: Bellocchio e l'Abra cercano entro 2 passi
-  (`SEARCH_RADIUS`, `src/rocket_infiltrators.c:23`). Nei vicoli uno dei due
+  (`SEARCH_RADIUS`, `src/rocket_infiltrators.c:24`). Nei vicoli uno dei due
   manca e la scena lo salta. Scarta acqua, porte e **tutte** le sporgenze
   (non solo quella a sud: review della fase 8). La casella della recluta va in
   uno spazio aperto, stessa elevazione, senza warp né oggetti.
@@ -104,12 +104,14 @@ verificati sul codice il 10/12.
   terminare lo script. Su Aranciopoli c'è una scena di Suicune prima e i flag
   temporanei non arrivavano; sul Percorso 25 un `goto_if_eq` segue
   `SetTimeBasedEncounters`.
-- **Premi arretrati**: `IsPrizeOwed` è vero solo se il premio **entra in borsa**
-  (`CheckBagHasSpace`, `src/rocket_infiltrators.c:240-241`). Altrimenti
-  Bellocchio tornava a ogni ingresso (review della PR #147).
-- **Soglie in due posti**: `sTiers` (`src/rocket_infiltrators.c:132-136`) e
+- **Premi e randomizzatore**: `giveitem` cambia la Pepita con il randomizzatore
+  degli oggetti (mappa + `LastTalked`). Lo spazio si controlla sull'oggetto vero
+  (`GetPrizeGivenItem`, special `CheckPrizeSpace`, come il censimento) e il flag
+  si accende solo se `giveitem` riesce (review della #161: premio perso).
+  `IsPrizeOwed` guarda lo spazio, o Bellocchio tornava a ogni ingresso (#147).
+- **Soglie in due posti**: `sTiers` (`src/rocket_infiltrators.c:133-137`) e
   `RocketInfiltrator_EventScript_TryPrize5/10/15`
-  (`data/scripts/rocket_infiltrators.inc:121-157`) vanno cambiati insieme. Un
+  (`data/scripts/rocket_infiltrators.inc:122-181`) vanno cambiati insieme. Un
   blocco che non entra non ferma gli altri: `VAR_TEMP_6` lo segnala.
 - **Completata non vuol dire pagata**: dopo la quindicesima il premio dei 15 può
   essere ancora arretrato. `GetRocketProgress` controlla REWARD prima di
@@ -132,9 +134,6 @@ verificati sul codice il 10/12.
 - **Libro: `{STR_VAR_2}` è la mappa** (`PrintFooter` la sovrascrive dopo
   `bufferText`): il testo "in corso" usa solo `STR_VAR_1` (agenti presi in tutto)
   e `STR_VAR_3` (i tuoi). Il primo tentativo mostrava "Looker: Lavender Town".
-- **Nessuna `setobjectgraphics`** (zero occorrenze in `asm/macros/event.inc`):
-  Bellocchio e Abra sono oggetti nascosti mostrati con `addobject` e
-  `removeobject`.
 - **Prove**: "Warp to map warp" non funziona su una mappa senza `warp_events`
   (il Percorso 11 ne ha zero). Un teletrasporto durante uno script fa scattare
   l'assert di `script.c:87`: farlo solo con `!ScriptContext_IsEnabled()`.
