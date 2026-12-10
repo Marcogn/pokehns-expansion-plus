@@ -6,6 +6,7 @@ CinnabarIsland_hns_MapScripts::
 CinnabarIsland_OnTransition:
 	setflag FLAG_VISITED_CINNABAR_ISLAND
 	callnative SetTimeBasedEncounters
+	rocket_infiltrator_transition TRAINER_ROCKET_INFILTRATOR_10_HNS
 	end
 
 CinnabarIsland_EventScript_Blaine::
@@ -121,3 +122,19 @@ CinnabarIsland_Text_Sign:
 	.string "CINNABAR ISLAND\p"
 	.string "The Fiery Town of Burning Desire$"
 
+@ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
+CinnabarIsland_EventScript_RocketInfiltrator10::
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_10_HNS, LOCALID_CINNABAR_ISLAND_ROCKET_INFILTRATOR, LOCALID_CINNABAR_ISLAND_LOOKER, LOCALID_CINNABAR_ISLAND_ABRA, CinnabarIsland_Text_RocketInfiltrator10Claim, CinnabarIsland_Text_RocketInfiltrator10Unmask, CinnabarIsland_Text_RocketInfiltrator10Beaten
+
+@ Rocket grunt 10: a claim about the place that sounds right and is not, then the
+@ unmasking and the defeat line (proposed by the session, approved by the user 10/12).
+CinnabarIsland_Text_RocketInfiltrator10Claim:
+	.string "Tomorrow I'll take on BLAINE at\n"
+	.string "the GYM right here on the island.$"
+
+CinnabarIsland_Text_RocketInfiltrator10Unmask:
+	.string "...The GYM moved to SEAFOAM?\n"
+	.string "Nobody told me! Tch!$"
+
+CinnabarIsland_Text_RocketInfiltrator10Beaten:
+	.string "My cover sank like this island...$"

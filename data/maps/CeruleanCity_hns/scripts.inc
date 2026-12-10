@@ -5,6 +5,7 @@ CeruleanCity_hns_MapScripts::
 CeruleanCity_EventScript_CityEnter::
 	call TCloner_EventScript_UpdateNpcs
 	setflag FLAG_VISITED_CERULEAN_CITY
+	rocket_infiltrator_transition TRAINER_ROCKET_INFILTRATOR_5_HNS
 	end
 
 CeruleanCity_EventScript_CooltrainerM1::
@@ -171,3 +172,20 @@ CeruleanCity_Text_CapeSign:
 CeruleanCity_Text_LockedDoor:
 	.string "It's locked…$"
 
+@ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
+CeruleanCity_EventScript_RocketInfiltrator5::
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_5_HNS, LOCALID_CERULEAN_CITY_ROCKET_INFILTRATOR, LOCALID_CERULEAN_CITY_LOOKER, LOCALID_CERULEAN_CITY_ABRA, CeruleanCity_Text_RocketInfiltrator5Claim, CeruleanCity_Text_RocketInfiltrator5Unmask, CeruleanCity_Text_RocketInfiltrator5Beaten
+
+@ Rocket grunt 5: a claim about the place that sounds right and is not, then the
+@ unmasking and the defeat line (proposed by the session, approved by the user 10/12).
+CeruleanCity_Text_RocketInfiltrator5Claim:
+	.string "The MACHINE PART? It wasn't hidden\n"
+	.string "in the GYM or anything...\p"
+	.string "...I mean, what machine part?$"
+
+CeruleanCity_Text_RocketInfiltrator5Unmask:
+	.string "...I said too much, didn't I?\n"
+	.string "TEAM ROCKET won't go down easy!$"
+
+CeruleanCity_Text_RocketInfiltrator5Beaten:
+	.string "Should have kept my mouth shut...$"

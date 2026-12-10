@@ -4,6 +4,7 @@ CeladonCity_hns_MapScripts::
 
 CeladonCity_EventScript_CityEnter::
 	setflag FLAG_VISITED_CELADON_CITY
+	rocket_infiltrator_transition TRAINER_ROCKET_INFILTRATOR_7_HNS
 	end
 
 CeladonCity_EventScript_Erika::
@@ -167,3 +168,21 @@ CeladonCity_Text_TrainerTips:
 	.string "FLAMETHROWER and SURF.\p"
 	.string "Get your items at CELADON DEPT.\n"
 	.string "STORE!$"
+
+@ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
+CeladonCity_EventScript_RocketInfiltrator7::
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_7_HNS, LOCALID_CELADON_CITY_ROCKET_INFILTRATOR, LOCALID_CELADON_CITY_LOOKER, LOCALID_CELADON_CITY_ABRA, CeladonCity_Text_RocketInfiltrator7Claim, CeladonCity_Text_RocketInfiltrator7Unmask, CeladonCity_Text_RocketInfiltrator7Beaten
+
+@ Rocket grunt 7: a claim about the place that sounds right and is not, then the
+@ unmasking and the defeat line (proposed by the session, approved by the user 10/12).
+CeladonCity_Text_RocketInfiltrator7Claim:
+	.string "I'm going to the GAME CORNER. For\n"
+	.string "the prizes, of course...\p"
+	.string "...Not for the floor below it.$"
+
+CeladonCity_Text_RocketInfiltrator7Unmask:
+	.string "...Why are you staring? Fine!\n"
+	.string "TEAM ROCKET is still here!$"
+
+CeladonCity_Text_RocketInfiltrator7Beaten:
+	.string "No prize for me today...$"

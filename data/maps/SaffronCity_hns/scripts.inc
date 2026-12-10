@@ -4,6 +4,7 @@ SaffronCity_hns_MapScripts::
 
 SaffronCity_EventScript_CityEnter::
 	setflag FLAG_VISITED_SAFFRON_CITY
+	rocket_infiltrator_transition TRAINER_ROCKET_INFILTRATOR_8_HNS
 	end
 
 SaffronCity_Text_BaobaName:
@@ -403,3 +404,22 @@ SaffronCity_Text_HyperNoSuchCap:
 SaffronCity_Text_HyperAllMaxed:
 	.string "Hu-ah! This one is already at its\n"
 	.string "peak in every stat!$"
+
+@ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
+SaffronCity_EventScript_RocketInfiltrator8::
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_8_HNS, LOCALID_SAFFRON_CITY_ROCKET_INFILTRATOR, LOCALID_SAFFRON_CITY_LOOKER, LOCALID_SAFFRON_CITY_ABRA, SaffronCity_Text_RocketInfiltrator8Claim, SaffronCity_Text_RocketInfiltrator8Unmask, SaffronCity_Text_RocketInfiltrator8Beaten
+
+@ Rocket grunt 8: a claim about the place that sounds right and is not, then the
+@ unmasking and the defeat line (proposed by the session, approved by the user 10/12).
+SaffronCity_Text_RocketInfiltrator8Claim:
+	.string "I'm queueing for SILPH CO.\n"
+	.string "Such a quiet place.\p"
+	.string "Nothing has ever happened in\n"
+	.string "there. Nothing at all.$"
+
+SaffronCity_Text_RocketInfiltrator8Unmask:
+	.string "...Stop looking at me like that!\n"
+	.string "All right, you got me!$"
+
+SaffronCity_Text_RocketInfiltrator8Beaten:
+	.string "SILPH CO. again? Not like this...$"

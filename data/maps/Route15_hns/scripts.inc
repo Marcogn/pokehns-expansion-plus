@@ -5,6 +5,7 @@ Route15_hns_MapScripts::
 
 Route15_OnTransition:
 	callnative SetTimeBasedEncounters
+	rocket_infiltrator_transition TRAINER_ROCKET_INFILTRATOR_13_HNS
 	end
 
 Route15_EventScript_Colette::
@@ -187,3 +188,20 @@ Route15_Text_Sign:
 	.string "ROUTE 15\p"
 	.string "FUCHSIA CITY - LAVENDER TOWN$"
 
+@ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
+Route15_EventScript_RocketInfiltrator13::
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_13_HNS, LOCALID_ROUTE15_ROCKET_INFILTRATOR, LOCALID_ROUTE15_LOOKER, LOCALID_ROUTE15_ABRA, Route15_Text_RocketInfiltrator13Claim, Route15_Text_RocketInfiltrator13Unmask, Route15_Text_RocketInfiltrator13Beaten
+
+@ Rocket grunt 13: a claim about the place that sounds right and is not, then the
+@ unmasking and the defeat line (proposed by the session, approved by the user 10/12).
+Route15_Text_RocketInfiltrator13Claim:
+	.string "Every night I listen to the radio.\n"
+	.string "There's always a message for\p"
+	.string "GIOVANNI. Fascinating, really.$"
+
+Route15_Text_RocketInfiltrator13Unmask:
+	.string "...You never heard it? Then you'll\n"
+	.string "have to forget all of this!$"
+
+Route15_Text_RocketInfiltrator13Beaten:
+	.string "End of transmission...$"

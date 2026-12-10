@@ -590,7 +590,8 @@
 // PokeRide riders: the upper body only, drawn over the mount
 #define OBJ_EVENT_GFX_GOLD_RIDING_HNS            548
 #define OBJ_EVENT_GFX_KRIS_RIDING_HNS            549
-#define NUM_OBJ_EVENT_GFX                        550
+#define OBJ_EVENT_GFX_LOOKER_HNS                550
+#define NUM_OBJ_EVENT_GFX                        551
 
 
 // These are dynamic object gfx ids.
@@ -788,6 +789,7 @@
 #define OBJ_EVENT_PAL_TAG_KRIS_HNS                0x119A
 #define OBJ_EVENT_PAL_TAG_KRIS_REFLECTION_HNS     0x119B
 #define OBJ_EVENT_PAL_TAG_ALOLA_OAK_HNS           0x119C
+#define OBJ_EVENT_PAL_TAG_LOOKER_HNS              0x119D
 
 #if OW_FOLLOWERS_POKEBALLS
 // Vanilla

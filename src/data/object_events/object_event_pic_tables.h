@@ -4352,6 +4352,19 @@ static const struct SpriteFrameImage sPicTable_AlolaOak_hns[] = {
     overworld_frame(gObjectEventPic_AlolaOak_hns, 2, 4, 8),
 };
 
+// Looker is wider than the 16-pixel HnS NPCs (Platinum sheet), so 32x32 like the skiers.
+static const struct SpriteFrameImage sPicTable_Looker_hns[] = {
+    overworld_frame(gObjectEventPic_Looker_hns, 4, 4, 0),
+    overworld_frame(gObjectEventPic_Looker_hns, 4, 4, 1),
+    overworld_frame(gObjectEventPic_Looker_hns, 4, 4, 2),
+    overworld_frame(gObjectEventPic_Looker_hns, 4, 4, 3),
+    overworld_frame(gObjectEventPic_Looker_hns, 4, 4, 4),
+    overworld_frame(gObjectEventPic_Looker_hns, 4, 4, 5),
+    overworld_frame(gObjectEventPic_Looker_hns, 4, 4, 6),
+    overworld_frame(gObjectEventPic_Looker_hns, 4, 4, 7),
+    overworld_frame(gObjectEventPic_Looker_hns, 4, 4, 8),
+};
+
 static const struct SpriteFrameImage sPicTable_BirthIslandStone_hns[] = {
     obj_frame_tiles(gObjectEventPic_BirthIslandStone_hns),
 };

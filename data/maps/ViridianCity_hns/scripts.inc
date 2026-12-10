@@ -5,6 +5,7 @@ ViridianCity_hns_MapScripts::
 
 ViridianCity_EventScript_CityEnter::
 	setflag FLAG_VISITED_VIRIDIAN_CITY
+	rocket_infiltrator_transition TRAINER_ROCKET_INFILTRATOR_3_HNS
 	@ PokeRide: SAMSON and the aide are hidden until the scene adds them.
 	setflag FLAG_TEMP_3
 	goto_if_set FLAG_POKERIDE_CAPSULE_GIVEN, ViridianCity_EventScript_PokeRideDone
@@ -569,6 +570,23 @@ ViridianCity_Text_TrainerHouseSign:
 	.string "TRAINER HOUSE\p"
 	.string "The Club for Top Trainer Battles$"
 
+@ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
+ViridianCity_EventScript_RocketInfiltrator3::
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_3_HNS, LOCALID_VIRIDIAN_CITY_ROCKET_INFILTRATOR, LOCALID_VIRIDIAN_CITY_LOOKER, LOCALID_VIRIDIAN_CITY_ABRA, ViridianCity_Text_RocketInfiltrator3Claim, ViridianCity_Text_RocketInfiltrator3Unmask, ViridianCity_Text_RocketInfiltrator3Beaten
+
+@ Rocket grunt 3: a claim about the place that sounds right and is not, then the
+@ unmasking and the defeat line (proposed by the session, approved by the user 10/12).
+ViridianCity_Text_RocketInfiltrator3Claim:
+	.string "Every week I stop by the GYM to\n"
+	.string "greet the LEADER, Mr. GIOVANNI.\p"
+	.string "Such a refined gentleman.$"
+
+ViridianCity_Text_RocketInfiltrator3Unmask:
+	.string "...BLUE is the LEADER now? Hmph.\n"
+	.string "The BOSS will be back, you'll see!$"
+
+ViridianCity_Text_RocketInfiltrator3Beaten:
+	.string "Sorry, BOSS... I failed you.$"
 ViridianCity_Text_PokeRideAlola:
 	.string "ALOLA!$"
 

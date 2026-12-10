@@ -449,6 +449,7 @@ where each quest stands, with a picture and the place to go next.
 | [Oak's Starters](#oaks-starters) | Prof. Oak | **Pallet Town**, Oak's lab | after 3 *Red's Path* challenges |
 | [Eevee in the Sun](#eevee-in-the-sun) | the old lady managing the mansion | **Celadon City**, Celadon Mansion 1F | after the whole *Red's Path* |
 | [Ninja School](#ninja-school) | a student of Janine's | **Fuchsia City**, outside the Gym | in Kanto |
+| [Rocket Infiltrators](#rocket-infiltrators) | Looker | **Lavender Town** | after you become the Champion |
 | [Safari Challenge](#safari-challenge) | a warden | **Fuchsia City**, Safari Zone entrance | after the Soul Badge (Janine) |
 | [Hyper Training](#hyper-training) | a black belt | **Saffron City**, outside the Fighting Dojo | in Kanto |
 
@@ -752,6 +753,26 @@ All three have **OAK** as their Original Trainer.
 After the whole *Red's Path*, she asks to see an **Umbreon** (a Pokémon of
 your team). Show her one and she gives you her **last Eevee**, Lv. 5, with
 you as Original Trainer and its friendship already high.
+</details>
+
+### Rocket Infiltrators
+
+<details><summary><b>What is Looker's mission?</b></summary>
+
+After you become the Champion, Looker finds you in **Lavender Town**: a report
+speaks of about fifty Team Rocket agents slipped into Kanto, dressed as
+ordinary people. Looker hunts most of them himself; fifteen are yours, and the
+last of the fifty is the fifteenth you beat. After each one he tells you how
+many are left, and the quest book keeps the count. The
+quest book shows the town or route of each one as a clue, before you unmask
+it. Talk to a grunt: still in disguise, it says something about the place that
+is not quite right, then it unmasks and challenges you. After you win, Looker
+appears next to you, takes the grunt away with his Abra's Teleport, and that
+grunt does not come back. Their Pokémon cannot be caught with the TcloneR.
+
+Looker pays a prize after the 5th, 10th and 15th grunt: 2 Nuggets, 3 Nuggets
+and 2 Big Nuggets. If your Bag is full, he keeps it: the next grunt, or
+Looker in Lavender Town, gives it to you.
 </details>
 
 ### Ninja School

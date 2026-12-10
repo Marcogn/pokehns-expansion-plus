@@ -5,6 +5,7 @@ Route22_hns_MapScripts::
 
 Route22_OnTransition: 
 	callnative SetTimeBasedEncounters
+	rocket_infiltrator_transition TRAINER_ROCKET_INFILTRATOR_14_HNS
 	end
 
 Route22_EventScript_Sign::
@@ -342,3 +343,19 @@ Route22_Text_Silver5:
 Route22_Text_Silver6:
 	.string "{RIVAL}: ... What are you staring at?$"
 
+@ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
+Route22_EventScript_RocketInfiltrator14::
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_14_HNS, LOCALID_ROUTE22_ROCKET_INFILTRATOR, LOCALID_ROUTE22_LOOKER, LOCALID_ROUTE22_ABRA, Route22_Text_RocketInfiltrator14Claim, Route22_Text_RocketInfiltrator14Unmask, Route22_Text_RocketInfiltrator14Beaten
+
+@ Rocket grunt 14: a claim about the place that sounds right and is not, then the
+@ unmasking and the defeat line (proposed by the session, approved by the user 10/12).
+Route22_Text_RocketInfiltrator14Claim:
+	.string "Back to INDIGO PLATEAU for me.\n"
+	.string "I'm the CHAMPION, you know!$"
+
+Route22_Text_RocketInfiltrator14Unmask:
+	.string "...YOU are the CHAMPION? Oh.\n"
+	.string "...TEAM ROCKET, attack!$"
+
+Route22_Text_RocketInfiltrator14Beaten:
+	.string "Not the CHAMPION after all...$"

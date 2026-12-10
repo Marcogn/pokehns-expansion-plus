@@ -293,3 +293,27 @@ numero da `data/maps/map_groups.json`, es. Violet Gym = 3/5).
 - **PS a 999** per tenere viva la lotta (`gBattleMons[i]` + 42) non reggono a
   una cura: torna al massimo vero. Il selvatico può anche essere il vagante
   (Entei), che scappa al primo turno.
+
+## Teletrasporto a coordinate e lotte veloci via GDB (rocket-infiltrators fase 8, 10/12)
+
+- **Teletrasporto a una casella qualsiasi**, anche su mappe senza `warp_events`:
+  `break DoWarp`, poi dal debug `Utilities → Warp to map warp` con A fino in
+  fondo; al breakpoint si sovrascrive `sWarpDestination` (`nm`: `mapGroup`,
+  `mapNum`, `warpId` s8 a +0/+1/+2, `x`, `y` s16 a +4/+6; `warpId` -1 per usare
+  le coordinate), `delete`, `continue &`. Coordinate di mappa, senza
+  `MAP_OFFSET`. Con x/y fuori mappa si atterra in un punto a caso.
+- **Lotta vinta in un colpo**: a lotta iniziata, in `gEnemyParty` (100 byte a
+  Pokémon) PS a +86 = 1, PS massimi a +88 alti, velocità a +94 = 1; stesso per
+  `gBattleMons[1]` (136 byte: PS +42, PS massimi +46, velocità +6). **I PS
+  massimi vanno alzati**: con PS 1/1 Vigore (Steelix) tiene il Pokémon a 1 per
+  sempre. Il PP della prima mossa del giocatore si esaurisce dopo una decina di
+  KO: `gBattleMons[0].pp[0]` a +37.
+- **Fine lotta senza guardare**: `gMain.callback2` (`gMain`+4) vale
+  `BattleMainCB2` finché la lotta dura; fra un tasto e l'altro si confronta con
+  `nm` e ci si ferma appena torna `CB2_Overworld`, così i tasti non mangiano i
+  testi della scena dopo.
+- **Un solo script alla volta sullo stub**: due script che mandano
+  `interrupt`/`continue` in parallelo (uno in background rimasto vivo) si
+  sfasano e GDB risponde "target is running" a tutto. Fermare il primo.
+- **`gSaveBlock1Ptr` cambia a ogni cambio di mappa**: ricalcolare l'indirizzo dei
+  flag a ogni lettura (`*(unsigned int*)gSaveBlock1Ptr + offsetof(flags)`).

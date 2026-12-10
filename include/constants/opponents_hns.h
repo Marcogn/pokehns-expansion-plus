@@ -685,8 +685,27 @@
 #define TRAINER_REDS_PATH_SABRINA_HNS         658
 #define TRAINER_REDS_PATH_BLAINE_HNS          659
 #define TRAINER_REDS_PATH_GIOVANNI_HNS        660
+// Rocket infiltrators (docs/plans/rocket-infiltrators.md): fifteen grunts
+// hiding among Kanto's people. IsRocketInfiltratorTrainer() relies on the range
+// being contiguous. They are not catchable, so the TcloneR bitfield does not
+// cover them (src/tcloner.c): keep them the last Trainers.
+#define TRAINER_ROCKET_INFILTRATOR_1_HNS      661
+#define TRAINER_ROCKET_INFILTRATOR_2_HNS      662
+#define TRAINER_ROCKET_INFILTRATOR_3_HNS      663
+#define TRAINER_ROCKET_INFILTRATOR_4_HNS      664
+#define TRAINER_ROCKET_INFILTRATOR_5_HNS      665
+#define TRAINER_ROCKET_INFILTRATOR_6_HNS      666
+#define TRAINER_ROCKET_INFILTRATOR_7_HNS      667
+#define TRAINER_ROCKET_INFILTRATOR_8_HNS      668
+#define TRAINER_ROCKET_INFILTRATOR_9_HNS      669
+#define TRAINER_ROCKET_INFILTRATOR_10_HNS     670
+#define TRAINER_ROCKET_INFILTRATOR_11_HNS     671
+#define TRAINER_ROCKET_INFILTRATOR_12_HNS     672
+#define TRAINER_ROCKET_INFILTRATOR_13_HNS     673
+#define TRAINER_ROCKET_INFILTRATOR_14_HNS     674
+#define TRAINER_ROCKET_INFILTRATOR_15_HNS     675
 
-#define TRAINERS_COUNT_HNS                       661
+#define TRAINERS_COUNT_HNS                       676
 #define MAX_TRAINERS_COUNT_HNS                   864
 
 #endif  // GUARD_CONSTANTS_OPPONENTS_HNS_H

@@ -14,9 +14,8 @@ paths:
 
 # Quest book (piano in `docs/plans/quest-log.md`)
 
-Missioni secondarie: `docs/plans/side-quests.md`. Per i giocatori: `docs/plus/FAQ.md`
-(premi a mano: allinearla a ogni cambio). Premi = `quests.h`: CI
-(`tools/check_quest_prizes.py`; una tabella nuova va aggiunta lì).
+Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
+(a mano). Premi in `quests.h`: CI `tools/check_quest_prizes.py`; tabella nuova lì.
 
 ## Missioni secondarie: fondamenta (`src/side_quests.c`)
 
@@ -26,19 +25,17 @@ Missioni secondarie: `docs/plans/side-quests.md`. Per i giocatori: `docs/plus/FA
   specie): leggere sempre con `SideQuests_GetUnownLetter`.
 - `firstTurn` = `battleTurnCounter == 0`; `unnoticed` = `!IsOWEAwareOfPlayer`
   all'impatto; `distance` in caselle.
-- Var `VAR_SQ_<MISSIONE>`; flag 0x498-0x4CE (liberi 0x4CF-0x4FF, `save.md`).
+- Var `VAR_SQ_<MISSIONE>`; flag 0x498-0x4D3 (0x4CF PokeRide, `save.md`).
   Sette var sono `VAR_GIFT_UNUSED_1..7`: Mystery Gift le azzera (`#error`).
 
 ### A, Maestro del lancio
 
-- Layout di ogni var in `constants/side_quests.h`. Conta da accettata.
-  "Non notato" (D2): `unnoticed`;
+- Var in `constants/side_quests.h`; conta da accettata. "Non notato" (D2): `unnoticed`;
   a OVERWORLD CATCH **spenta** lotta al primo turno con Poké/Great/Ultra, mai il
   TcloneR. "Da 5 caselle": `distance` del Pokémon **colpito**.
 - `sThrowMasterTasks` = `quests.h`; `giveitem` passa dal
   randomizer (l'amuleto no).
-- **Critica** (D3): `CriticalCapture` pubblica (la chiama `RollShakes`), tira
-  solo con `ITEM_CATCHING_CHARM`; Master/**EASY CATCH** escono prima.
+- **Critica** (D3): `CriticalCapture` pubblica, tira solo con `ITEM_CATCHING_CHARM`; Master/**EASY CATCH** escono prima.
 
 ### B, C, J
 
@@ -51,8 +48,7 @@ Missioni secondarie: `docs/plans/side-quests.md`. Per i giocatori: `docs/plus/FA
 
 ### D, Starter di Oak
 
-- `call` in testa a `PalletTown_Lab_EventScript_Oak`; la prima storia
-  raccontata mostra il libro. Soglie 3/5/7 = `Oak_GetChallengesWon`.
+- `call` in testa a `PalletTown_Lab_EventScript_Oak` (la prima storia apre il libro). Soglie 3/5/7 = `Oak_GetChallengesWon`.
 - **`special Oak_GiveStarter` DOPO i `msgbox`** (riscrivono `VAR_RESULT`).
   OT "OAK", ID 15196; squadra piena = PC; PC pieno = `OakStarterNoRoom`.
 
@@ -60,7 +56,6 @@ Missioni secondarie: `docs/plans/side-quests.md`. Per i giocatori: `docs/plus/FA
 
 - **F**: `call` in testa a `NewBarkTown_Lab_EventScript_Elm`, **prima** dei rami
   di storia; aperta da `FLAG_SYS_POKEDEX_GET` e `VAR_NEWBARKTOWN_LABSTATE` ≥ 6.
-  `sJohtoDexSteps` = `sJohtoDexBookSteps`.
 - **G**: `sTypeCollectorTypes` (ordine = `quests.h`); conteggi in cache per frame.
 - **Tappi**: montanaro a Via Vittoria 1F; quelli di `giveitem` passano dal
   randomizer, quelli comprati no.
@@ -91,8 +86,7 @@ Missioni secondarie: `docs/plans/side-quests.md`. Per i giocatori: `docs/plus/FA
 - **Chiamata solo da cattura nuova** (`newDexEntry`, una specie in var: due
   catture senza passi perdono la prima chiamata, non il premio); `*dest = EOS`
   prima di comporre. Evoluzioni e scambi non chiamano.
-- Visibilità di Al: flag e stato del lab letti nello script, **non** lo
-  special (18 percorsi a ogni ingresso, sporca le var).
+- Visibilità di Al: letta nello script, **non** dallo special (18 percorsi a ogni ingresso).
 - Le chiamate di L e K **aspettano la fine di Safari e Gara**: il `return`
   salterebbe il contatore dei passi o il timer.
 
@@ -112,23 +106,25 @@ Missioni secondarie: `docs/plans/side-quests.md`. Per i giocatori: `docs/plus/FA
 
 ### N, Alpha Hunter (`overworld-catch`, fase 14)
 
-- Campeggiatore a Violapoli (13,48). `VAR_SQ_ALPHA_HUNT` (0x40B4, ex SS
-  Tidal): conta **ogni** alfa catturato (`SideQuestCatch.alpha`, lotta e
-  lancio), anche prima di incontrarlo; `sAlphaHuntPrizes` = `quests.h`.
+- Campeggiatore a Violapoli (13,48): `VAR_SQ_ALPHA_HUNT` conta **ogni** alfa
+  catturato (`SideQuestCatch.alpha`, lotta e lancio); `sAlphaHuntPrizes` = `quests.h`.
+
+### O, Rocket infiltrati (`rocket_infiltrators.md`)
+
+- Nessuno slot: stato dai `RocketInfiltrator_*`; riga *n* = flag allenatore 661+n. REWARD prima di COMPLETED.
+- **`QuestSubquestInfo.hint` ≠ NULL** (`include/quest_log.h:28`): riga non fatta con nome e luogo, mai immagine. Le altre missioni lo hanno NULL.
+- **Tag a destra: ≤ 6 caratteri** ("Unmasked" usciva dal riquadro).
 
 ### Punti esclamativi (`src/side_quest_marks.c`)
 
-- Rosso = da accettare, blu = premio (§5.7). Tabella NPC (mappa,
+- Rosso = da accettare, blu = premio. Tabella NPC (mappa,
   `localId`) → `GetMark_*` sullo **stesso `*_GetState` dello script**: una
   missione nuova con un NPC è una riga lì.
-- Stato riletto **solo** da `ResumeMap` (mappa nuova, ritorno da lotta o
-  menu), fine di uno script (`ScriptContext_RunScript`: uno script di un
-  frame `ScriptContext_IsEnabled` non lo vede), cattura, schiusa. Mai a ogni
-  frame né su un frame lento: G e L costano. Niente creazione in dissolvenza.
-- `CreateSpriteAtEnd` (dopo l'NPC, se no un frame indietro). Oltre un
-  confine di mappa il fumetto sparisce.
-- Fumetto dei trainer, rosso/blu (utente). Palette `0x5E51` come quelle
-  degli NPC (tinta di notte); senza sprite o palette niente segno, no assert.
+- Stato riletto **solo** da `ResumeMap`, fine di script (`ScriptContext_RunScript`;
+  uno di un frame non lo vede `ScriptContext_IsEnabled`), cattura, schiusa. Mai
+  a ogni frame (G e L costano). Niente creazione in dissolvenza.
+- `CreateSpriteAtEnd` (dopo l'NPC: se no un frame indietro); oltre un confine sparisce.
+- Fumetto dei trainer: palette `0x5E51` come gli NPC (tinta di notte). Senza sprite o palette niente segno, niente assert.
 
 `quest_book.c` (PSF) legge `quest_log.c`; ricetta: `add-quest`.
 

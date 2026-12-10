@@ -856,8 +856,8 @@
 #define HNS_CONTENT_FLAGS_END                       0x308
 
 // Extended content flags (0x36A – 0x495)
-// 300 slots for new content; 0x4CF–0x4FF reserved for future expansion
-// (0x496-0x497 DexNav, 0x498-0x4CE side quests).
+// 300 slots for new content; 0x4D4–0x4FF reserved for future expansion
+// (0x496-0x497 DexNav, 0x498-0x4CE side quests, 0x4CF PokeRide, 0x4D0-0x4D3 Rocket infiltrators).
 //
 // WARNING: this block butts directly against the trainer registered (match call)
 // flags below it, with NO gap. Those start at 0x310 and use one flag per rematch
@@ -869,7 +869,7 @@
 // secret_base.c. Note MAX_REMATCH_ENTRIES is 100, so the saveblock reserves 10 more
 // entries than there is flag room for -- the reservation is NOT the safe limit here.
 // If the rematch table needs to grow, move this whole block up into the free
-// 0x4CF-0x4FF window first (or wherever there is room), do not extend downward.
+// 0x4D4-0x4FF window first (or wherever there is room), do not extend downward.
 #define HNS_EXTENDED_CONTENT_START                  0x36A
 #define FLAG_DECORATION_1                           (HNS_EXTENDED_CONTENT_START + 0)
 #define FLAG_DECORATION_2                           (HNS_EXTENDED_CONTENT_START + 1)
@@ -1229,7 +1229,23 @@
 // 0x4A7-0x4FF), so no new migration step.
 #define FLAG_POKERIDE_CAPSULE_GIVEN                 0x4CF
 
-// 0x4D0–0x4FF remaining reserved for future expansion
+// Rocket infiltrators (docs/plans/rocket-infiltrators.md): Looker's mission in
+// Kanto. 0x4D0 onwards was cleared by the SAVE_VERSION 17 step (0x4A7-0x4FF),
+// so these read zero in every save without a step of their own. Which grunts
+// are beaten is not stored here: each one's Trainer flag says it.
+#define ROCKET_INFILTRATOR_FLAGS_START              0x4D0
+#define FLAG_ROCKET_INFILTRATORS_ACCEPTED           (ROCKET_INFILTRATOR_FLAGS_START + 0) // Looker gave the mission in Lavender Town
+#define FLAG_ROCKET_INFILTRATORS_PRIZE_5            (ROCKET_INFILTRATOR_FLAGS_START + 1) // Looker's prize for the 5th grunt given
+#define FLAG_ROCKET_INFILTRATORS_PRIZE_10           (ROCKET_INFILTRATOR_FLAGS_START + 2) // ... for the 10th
+#define FLAG_ROCKET_INFILTRATORS_PRIZE_15           (ROCKET_INFILTRATOR_FLAGS_START + 3) // ... for the 15th
+// Temp flags (cleared on every map load) that hide the objects of the mission
+// until the map's OnTransition decides. Same two in every map so the common
+// scenes need no per-map flag. 0x11-0x1F are the "obstacle" flags (event_object_movement.c),
+// 0xE is FLAG_TEMP_HIDE_FOLLOWER: 0xF and 0x10 are the free ones in the Kanto maps.
+#define FLAG_TEMP_ROCKET_HELPERS                    FLAG_TEMP_F  // Looker and his Abra
+#define FLAG_TEMP_ROCKET_RECRUIT                    FLAG_TEMP_10 // the map's grunt
+
+// 0x4D4–0x4FF remaining reserved for future expansion (cleared by step 17)
 
 // Trainer registered (match call) flags — one per rematchable trainer
 #define TRAINER_REGISTERED_FLAGS_START               0x310

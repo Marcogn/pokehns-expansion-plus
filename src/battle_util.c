@@ -56,6 +56,7 @@
 #include "constants/weather.h"
 #include "randomizer.h"
 #include "option_menu.h"
+#include "rocket_infiltrators.h"
 #include "constants/pokemon.h"
 
 static bool32 TryRemoveScreens(enum BattlerId battler);
@@ -10994,6 +10995,10 @@ bool32 CanCatchTrainerMon(void)
         return FALSE;
     // Red's Path is fought with Red's borrowed team: nothing is caught there.
     if (IsRedsPathTrainer(TRAINER_BATTLE_PARAM.opponentA))
+        return FALSE;
+    // Looker takes the infiltrators away with their Pokemon (plan D6). The
+    // TcloneR bitfield has no room for them either (src/tcloner.c).
+    if (IsRocketInfiltratorTrainer(TRAINER_BATTLE_PARAM.opponentA))
         return FALSE;
     if (IsCutsceneTrainerBattle())
         return FALSE;

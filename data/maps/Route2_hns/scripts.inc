@@ -5,6 +5,7 @@ Route2_hns_MapScripts::
 
 Route2_OnTransition: 
 	callnative SetTimeBasedEncounters
+	rocket_infiltrator_transition TRAINER_ROCKET_INFILTRATOR_11_HNS
 	end
 
 Route2_EventScript_Sign::
@@ -77,3 +78,19 @@ Route2_Text_Sign:
 Route2_Text_DiglettsCaveSign:
 	.string "DIGLETT'S CAVE$"
 
+@ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
+Route2_EventScript_RocketInfiltrator11::
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_11_HNS, LOCALID_ROUTE2_ROCKET_INFILTRATOR, LOCALID_ROUTE2_LOOKER, LOCALID_ROUTE2_ABRA, Route2_Text_RocketInfiltrator11Claim, Route2_Text_RocketInfiltrator11Unmask, Route2_Text_RocketInfiltrator11Beaten
+
+@ Rocket grunt 11: a claim about the place that sounds right and is not, then the
+@ unmasking and the defeat line (proposed by the session, approved by the user 10/12).
+Route2_Text_RocketInfiltrator11Claim:
+	.string "I'm heading into VIRIDIAN FOREST,\n"
+	.string "the one with CELEBI's shrine.$"
+
+Route2_Text_RocketInfiltrator11Unmask:
+	.string "...ILEX FOREST? In JOHTO?\n"
+	.string "Forget it. Let's battle!$"
+
+Route2_Text_RocketInfiltrator11Beaten:
+	.string "Lost in the forest, and in battle.$"

@@ -4,6 +4,7 @@ PewterCity_hns_MapScripts::
 
 PewterCity_EventScript_CityEnter::
 	setflag FLAG_VISITED_PEWTER_CITY
+	rocket_infiltrator_transition TRAINER_ROCKET_INFILTRATOR_4_HNS
 	end
 
 PewterCity_EventScript_CooltrainerF::
@@ -122,3 +123,19 @@ PewterCity_Text_MtMoonGiftShopSign:
 PewterCity_Text_WelcomeSign:
 	.string "WELCOME TO PEWTER CITY!$"
 
+@ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
+PewterCity_EventScript_RocketInfiltrator4::
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_4_HNS, LOCALID_PEWTER_CITY_ROCKET_INFILTRATOR, LOCALID_PEWTER_CITY_LOOKER, LOCALID_PEWTER_CITY_ABRA, PewterCity_Text_RocketInfiltrator4Claim, PewterCity_Text_RocketInfiltrator4Unmask, PewterCity_Text_RocketInfiltrator4Beaten
+
+@ Rocket grunt 4: a claim about the place that sounds right and is not, then the
+@ unmasking and the defeat line (proposed by the session, approved by the user 10/12).
+PewterCity_Text_RocketInfiltrator4Claim:
+	.string "Waiting for a friend. We're off\n"
+	.string "to MT. MOON to dig for SUN STONEs!$"
+
+PewterCity_Text_RocketInfiltrator4Unmask:
+	.string "...MOON STONEs? Rocks are rocks!\n"
+	.string "Fine, you've seen through me!$"
+
+PewterCity_Text_RocketInfiltrator4Beaten:
+	.string "My plans crumbled like rocks...$"
