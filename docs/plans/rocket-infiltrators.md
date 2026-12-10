@@ -1,6 +1,6 @@
 # Piano: Rocket infiltrati a Kanto
 
-**Stato (10/12): fasi 1-6 fatte (fondamenta, sprite di Bellocchio, scena di Bellocchio + recluta prototipo, reclute 2-8, reclute 9-15 + premi dei 10 e dei 15 + premi arretrati a Lavandonia, quest book), prossima la 7 (documenti, Haiku 5.5). Dialoghi ancora segnaposto (D13). Branch: `plan/rocket-infiltrators`.**
+**Stato (10/12): fasi 1-7 fatte (fondamenta, sprite di Bellocchio, scena di Bellocchio + recluta prototipo, reclute 2-8, reclute 9-15 + premi dei 10 e dei 15 + premi arretrati a Lavandonia, quest book, documenti), prossima la 8 (revisione finale, Opus 5.5). Dialoghi ancora segnaposto (D13). Branch: `plan/rocket-infiltrators`.**
 
 Missione nuova, non un port. Prima di toccare il codice leggere
 `.claude/rules/quest_book.md`, la ricetta `/add-quest` e
@@ -725,3 +725,42 @@ difetto del gioco. ROM finale ricompilata senza trucchi (nessun simbolo di prova
 - **`quest_book.md` è a ~8,6 KB**, sopra gli 8 KB della regola: sfoltirla.
 - Non provati: l'icona "!" (nessun punto esclamativo per Bellocchio, non
   richiesto), la voce nel libro dopo un salvataggio vero (la logica legge flag).
+
+### 5.7 Fase 7, com'è stata fatta (10/12)
+
+- **Regola nuova** `.claude/rules/rocket_infiltrators.md` (6,2 KB): paths su
+  Lavandonia, le 15 mappe, script comune, `src/rocket_infiltrators.c` e
+  header. Dove stanno le cose e le trappole delle fasi 3-6, con `file:riga`
+  ricontrollati sul codice, non copiati dal piano. Nel controllo è saltato
+  fuori un alias citato in `quest_book.md` (`sJohtoDexBookSteps`) che nel
+  sorgente non esiste: tolto.
+- **`quest_book.md` sotto gli 8 KB** (8719 → 8184 byte): la sezione O è
+  diventata un puntatore alla regola nuova, con solo ciò che vale per il libro
+  (`hint` in `include/quest_log.h:28`, tag ≤ 6 caratteri). Il resto è stato
+  accorciato senza togliere fatti.
+- **CHANGELOG** in `2.0.6.PLUS.15`: voce in *Added*; chi la dà, dove, i quindici
+  luoghi e i premi nel blocco *Spoilers*, come chiede `release.md`.
+- **FAQ** (riga nella tabella Kanto e sezione con la storia in `<details>`),
+  **README** (diciassette missioni, con la voce), **CLAUDE.md §7** (riga della
+  regola).
+- Nessun codice cambiato: la ROM è quella della fase 6 (95,34 %).
+
+**Verifica** (cancello: documenti puliti): regola 6185 byte, `quest_book` 8184
+byte, tutti i riferimenti `file:riga` della regola letti nel sorgente attuale,
+luoghi e premi del CHANGELOG letti da `src/data/quests.h:1406-1420` e
+`data/scripts/rocket_infiltrators.inc:114-140`.
+
+#### Handoff per la fase 8 (Opus 5.5)
+
+- **Dialoghi ancora segnaposto** (D10): `grep -rn 'TODO(dialoghi)' data/`. Li
+  scrive l'utente. Il CHANGELOG non dice che i testi sono definitivi: quando
+  arrivano va aggiornato anche lì, nel blocco *Spoilers* se serve.
+- **Testi del libro** (`src/data/quests.h:1386-1393`): scritti dalla sessione,
+  da rivedere con l'utente insieme ai dialoghi.
+- **Revisione**: `/code-review` a medium sull'intero diff di
+  `plan/rocket-infiltrators`; CI verde sul branch del piano.
+- **Gate**: le 15 reclute giocate in fila col `.srm` dell'utente (non è in
+  questo container: serve), salvataggio e riavvio, borsa piena alla 15ª, notte
+  con gli OWE. Ancora non provati: vedi le liste di §5.3-5.6.
+- **Chiusura**: PR `plan/rocket-infiltrators` → `master` con merge commit (non
+  squash), corpo con le fasi e le loro PR, sezione CHANGELOG `2.0.6.PLUS.15`.
