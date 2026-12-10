@@ -1,6 +1,6 @@
 # Piano: PokeRide (cavalcare i Pokémon della squadra)
 
-**Stato (10/12): fasi 1-4 e 6-8 fatte (§5.1-5.4, 5.6-5.8); review della PR di chiusura #154 fatta, 5 correzioni e ROM provata in emulatore (§5.9). Resta: merge della PR delle correzioni in `plan/pokeride`, CI verde su #154, merge di #154 in `master` con merge commit. Non esiste la 5: la documentazione è passata in fondo come 8 (decisione dell'utente, 09/12).** Branch:
+**Stato (10/12): chiuso. Fasi 1-4 e 6-8 fatte (§5.1-5.4, 5.6-5.8); PR di chiusura #154 revisionata e ROM provata in emulatore, correzioni, scena di Smeraldopoli rivista dall'utente e review in #155 (§5.9); in `master` con il merge commit di #154. Non esiste la 5: la documentazione è passata in fondo come 8 (decisione dell'utente, 09/12).** Branch:
 `plan/pokeride` (CLAUDE.md §10). Una fase per
 sessione (§5). I fatti del §3 sono verificati, non vanno rifatti; la
 ricerca (sorgente, cherry-pick di prova, specie, fonti degli sprite) sta in

@@ -35,7 +35,7 @@ gioco: `/next-phase` non la propone da sola.
 
 | Piano | Chiuso | Regola dell'area |
 | --- | --- | --- |
-| [`pokeride.md`](pokeride.md) | 10/12, 8 fasi (Ride Capsule, cavalcatura della squadra, sblocchi con le medaglie di Kanto, volo, sprite di Gold e Kris); PR di chiusura #154 revisionata e provata (10/12), da unire dopo le correzioni | `pokeride.md` (regola nuova) |
+| [`pokeride.md`](pokeride.md) | 10/12, 8 fasi (Ride Capsule, cavalcatura della squadra, sblocchi con le medaglie di Kanto, volo, sprite di Gold e Kris); correzioni della review e scena di Smeraldopoli rivista in #155, unito in `master` con #154 | `pokeride.md` (regola nuova) |
 | [`party-menu-dedup.md`](party-menu-dedup.md) | 08/12, 4 fasi (301 funzioni dei due menu squadra in `src/party_menu_shared.inc.c`, censimento delle 92 divergenze piccole, 7 fix portati); fase 1 entrata in `master` con #128, fasi 2-4 dal branch `plan/party-menu-dedup` | `party_menu.md` |
 | [`battle-messages.md`](battle-messages.md) | 07/12, 4 fasi (messaggio unico per più statistiche, FAST WEATHER), unito in `master` con #119; dopo, #123 e #124 (§5.5) | `battle_messages.md` |
 | [`overworld-catch.md`](overworld-catch.md) | 07/12, 15 fasi (lancio della Ball, andature e percezione, ARCEUS FORMULAS, ricorda mosse a pagamento, alfa e missione N); fasi 12-15 dal branch `plan/overworld-catch` | `overworld_catch.md`, `alpha.md`, `arceus.md`, `relearner.md` |
