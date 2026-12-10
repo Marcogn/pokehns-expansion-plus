@@ -1,6 +1,6 @@
 # Piano: Rocket infiltrati a Kanto
 
-**Stato (10/12): fasi 1-7 fatte (fondamenta, sprite di Bellocchio, scena di Bellocchio + recluta prototipo, reclute 2-8, reclute 9-15 + premi dei 10 e dei 15 + premi arretrati a Lavandonia, quest book, documenti), prossima la 8 (revisione finale, Opus 5.5). Dialoghi ancora segnaposto (D13). Branch: `plan/rocket-infiltrators`.**
+**Stato (10/12): fasi 1-8 fatte (fondamenta, sprite di Bellocchio, scena + recluta prototipo, reclute 2-8, reclute 9-15 + premi, quest book, documenti, revisione finale col `.sav` dell'utente). Resta la PR di chiusura `plan/rocket-infiltrators` → `master`. Dialoghi ancora segnaposto (D13). Branch: `plan/rocket-infiltrators`.**
 
 Missione nuova, non un port. Prima di toccare il codice leggere
 `.claude/rules/quest_book.md`, la ricetta `/add-quest` e
@@ -764,3 +764,64 @@ luoghi e premi del CHANGELOG letti da `src/data/quests.h:1406-1420` e
   con gli OWE. Ancora non provati: vedi le liste di §5.3-5.6.
 - **Chiusura**: PR `plan/rocket-infiltrators` → `master` con merge commit (non
   squash), corpo con le fasi e le loro PR, sezione CHANGELOG `2.0.6.PLUS.15`.
+
+### 5.8 Fase 8, com'è stata fatta (10/12)
+
+- **`/code-review` a medium** sull'intero diff `master...plan/rocket-infiltrators`:
+  cinque rilievi, quattro corretti, uno lasciato.
+  - **Id grafici (importante)**: `OBJ_EVENT_GFX_LOOKER_HNS` a 550 lascia 548-549
+    a NULL nella tabella (letto nella ROM: `0x0` a 548 e 549). Un salvataggio
+    vecchio tiene i template della mappa con gli id dinamici della sua versione
+    (`LoadSaveblockObjEventScripts` copia solo gli script al Continua): il vecchio
+    `OBJ_EVENT_GFX_VAR_0` (549, usato p. es. nella camera del giocatore) finiva su
+    NULL. Fix: `GetObjectEventGraphicsInfo` ripiega sul Ninja Boy anche per una
+    voce NULL. Vale in qualunque ordine di merge con `plan/pokeride` (che riempie
+    548-549); il problema di fondo (ogni sprite nuovo sposta gli id dinamici dei
+    template salvati) è di upstream e c'era già. **Non provato in emulatore** con
+    un template a 549: verifica statica (tabella in ROM e percorso del codice).
+  - **Banner mancante**: la missione non chiamava `questadded`, al contrario di
+    tutte le altre accettate da qualcuno (CHANGELOG `2.0.6.PLUS.15`). Aggiunto.
+  - **Sporgenze**: `IsFreeSpawnTile` scartava solo quella a sud; ora tutte.
+  - **Borsa piena e libro**: il libro diceva di andare a Lavandonia anche quando
+    Bellocchio non poteva comparire. Testo nuovo: "Looker has a prize for you in /
+    Lavender Town. It needs Bag space." (due righe, misurato a schermo).
+  - Lasciato: nessun messaggio quando Bellocchio non trova posto accanto al
+    giocatore (la recluta sparisce e il premio slitta). Caso raro, il libro lo
+    mostra come REWARD.
+- **Squadra della recluta 1**: è ancora Raticate/Golbat/Muk, il Rocket "a tema
+  veleno" che D11 escludeva; la fase 4 l'ha tenuta apposta (§5.4). Segnalato
+  all'utente, non cambiato.
+- **ROM**: 31.989.572 byte, **95,34 %**.
+
+**Verifica** (cancello): **col `.sav` dell'utente** (v2.0.6.plus.11, Johto, 6
+medaglie): si carica senza errori. `FLAG_IS_CHAMPION` messo da GDB (la partita
+non è ancora Campione), poi teletrasporti a coordinate con un breakpoint su
+`DoWarp` (metodo in `docs/claude/emulator.md`, sezione nuova) e lotte vinte
+abbassando i PS nemici da GDB.
+- Flag degli allenatori 661-675 e 0x4CF-0x4D2 letti a zero nel salvataggio
+  vero (chiude il punto aperto della fase 1).
+- Lavandonia: Bellocchio e Abra compaiono accanto, dialogo, **banner "“Rocket
+  Infiltrators” was added to the Quest Book!"**, teletrasporto.
+- **Le 15 reclute in fila** (Percorso 11 → Percorso 25): `!`, testo, lotta con
+  la foto Rocket, scena di Bellocchio, sparizione; bit dei flag letti dopo ogni
+  lotta. Premio dei 5 (2 Pepite, flag 0x4D0) e dei 10 (3 Pepite, 0x4D1).
+- **Borsa piena alla 15ª** (tasca Strumenti riempita da GDB): "Your BAG is full.
+  I'll give it to you next time. / You can also find me in LAVENDER TOWN.",
+  0x4D2 resta a zero.
+- **Salvataggio e riavvio** (mGBA chiuso e riaperto): la recluta del Percorso 25
+  non torna; libro 15/15 "Reward" col testo nuovo, le righe "Beaten".
+- Lavandonia **con la borsa piena**: Bellocchio non compare. **Con una casella
+  libera**: "There you are! I still owe you something.", 2 Maxipepite, 0x4D2 a 1;
+  libro "Done", "All 15 grunts are gone."
+- Non rifatto: la notte con gli OWE (misurata in fase 5) e il TcloneR (fase 1).
+  Il seguace è sparito dopo il primo teletrasporto di debug: effetto del warp di
+  debug, già visto prima della scena; non indagato oltre.
+
+#### Dopo il piano
+
+- **Dialoghi** ancora segnaposto (D10, 19 righe `TODO(dialoghi)` in `data/`): li
+  scrive l'utente; quando arrivano, aggiornare anche il blocco *Spoilers* del
+  CHANGELOG se serve. Testi del libro (`src/data/quests.h:1386-1393`) da
+  rivedere insieme.
+- **Chiusura**: PR `plan/rocket-infiltrators` → `master` con merge commit, dopo
+  il merge della PR di questa fase nel branch del piano e la CI verde.

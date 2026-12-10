@@ -1386,7 +1386,7 @@ static void BufferAceText(void)
 static const u8 sText_RocketName[] = _("Rocket Infiltrators");
 static const u8 sText_RocketLavender[] = _("Lavender Town");
 static const u8 sText_RocketActive[] = _("{STR_VAR_1} of 15 grunts unmasked.\nThey look like anyone else.");
-static const u8 sText_RocketReward[] = _("Looker has a prize for you.\nFind him in Lavender Town.");
+static const u8 sText_RocketReward[] = _("Looker has a prize for you in\nLavender Town. It needs Bag space.");
 static const u8 sText_RocketDone[] = _("All 15 grunts are gone.\nKanto is safe again.");
 static const u8 sText_RocketUnmasked[] = _("Beaten");
 static const u8 sText_RocketHint[] = _("A grunt hides here in disguise.\nTalk to the locals.");

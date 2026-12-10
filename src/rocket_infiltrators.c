@@ -32,8 +32,11 @@ static bool32 IsFreeSpawnTile(s16 x, s16 y, u8 elevation, s16 avoidX, s16 avoidY
     if (MapGridGetElevationAt(x, y) != elevation)
         return FALSE;
     behavior = MapGridGetMetatileBehaviorAt(x, y);
+    // Every ledge, not only the south one: an object standing on a ledge
+    // tile looks out of place whichever way it faces.
     if (MetatileBehavior_IsSurfableWaterOrUnderwater(behavior) || MetatileBehavior_IsWarpDoor(behavior)
-     || MetatileBehavior_IsJumpSouth(behavior))
+     || MetatileBehavior_IsJumpSouth(behavior) || MetatileBehavior_IsJumpNorth(behavior)
+     || MetatileBehavior_IsJumpEast(behavior) || MetatileBehavior_IsJumpWest(behavior))
         return FALSE;
     for (i = 0; i < OBJECT_EVENTS_COUNT; i++)
     {

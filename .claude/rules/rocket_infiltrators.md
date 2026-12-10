@@ -70,19 +70,20 @@ verificati sul codice il 10/12.
 - **Coordinate**: `setobjectxyperm` e `getplayerxy` lavorano in coordinate di
   mappa; `ObjectEvent` e `MapGrid*` hanno `MAP_OFFSET` (7,
   `include/fieldmap.h:42`). `FindFreeTiles` converte alla fine
-  (`src/rocket_infiltrators.c:102-105`). Il primo tentativo mise Bellocchio a
+  (`src/rocket_infiltrators.c:105-108`). Il primo tentativo mise Bellocchio a
   (17,21) invece che a (11,14).
 - **`TryGetObjectEventIdByLocalIdAndMap` ritorna TRUE quando l'oggetto NON c'è**
   (`src/event_object_movement.c:1570-1574`). Si usa
   `GetObjectEventIdByLocalIdAndMap` e si confronta con `OBJECT_EVENTS_COUNT`,
-  come `TurnToward` (`src/rocket_infiltrators.c:118-120`).
+  come `TurnToward` (`src/rocket_infiltrators.c:121-123`).
 - **Variabili speciali**: `VAR_0x8004-7` non sopravvivono da uno special
   all'altro. La scena usa `VAR_TEMP_1..6` (intestazione di
   `rocket_infiltrators.inc`).
 - **Caselle libere**: Bellocchio e l'Abra cercano entro 2 passi
   (`SEARCH_RADIUS`, `src/rocket_infiltrators.c:22`). Nei vicoli uno dei due
-  manca e la scena lo salta. La casella della recluta va in uno spazio aperto,
-  stessa elevazione, senza warp né oggetti.
+  manca e la scena lo salta. Scarta acqua, porte e **tutte** le sporgenze
+  (non solo quella a sud: review della fase 8). La casella della recluta va in
+  uno spazio aperto, stessa elevazione, senza warp né oggetti.
 - **Allenatori che vagano**: né la recluta né le quattro caselle attorno devono
   stare nella vista di un allenatore della mappa. Sul Percorso 15 un'allenatrice
   sfidava il giocatore subito dopo la scena.
@@ -94,9 +95,9 @@ verificati sul codice il 10/12.
   temporanei non arrivavano; sul Percorso 25 un `goto_if_eq` segue
   `SetTimeBasedEncounters`.
 - **Premi arretrati**: `IsPrizeOwed` è vero solo se il premio **entra in borsa**
-  (`CheckBagHasSpace`, `src/rocket_infiltrators.c:201-202`). Altrimenti
+  (`CheckBagHasSpace`, `src/rocket_infiltrators.c:204-205`). Altrimenti
   Bellocchio tornava a ogni ingresso (review della PR #147).
-- **Soglie in due posti**: `sTiers` (`src/rocket_infiltrators.c:128-132`) e
+- **Soglie in due posti**: `sTiers` (`src/rocket_infiltrators.c:131-135`) e
   `RocketInfiltrator_EventScript_TryPrize5/10/15`
   (`data/scripts/rocket_infiltrators.inc:114-142`) vanno cambiati insieme. Un
   blocco che non entra non ferma gli altri: `VAR_TEMP_6` lo segnala.
@@ -107,6 +108,15 @@ verificati sul codice il 10/12.
   (`src/battle_util.c:11001-11002`). `src/tcloner.c:50-51` vuole che i 661-675
   restino gli **ultimi** allenatori: uno aggiunto dopo sarebbe catturabile e
   mai contato.
+- **Banner del libro**: `questadded QUEST_ROCKET_INFILTRATORS` subito dopo il
+  `setflag` della missione (Lavandonia), nel ramo che gira una volta sola.
+  Mancava fino alla fase 8 (`quest_book.md`).
+- **Id grafico 550 con 548-549 liberi** (tenuti per `plan/pokeride`): con i
+  buchi a NULL un salvataggio vecchio, che conserva i template della mappa con
+  gli id dinamici della sua versione (`OBJ_EVENT_GFX_VARS` si sposta a ogni
+  sprite aggiunto), finiva su un puntatore NULL. `GetObjectEventGraphicsInfo`
+  ora ripiega sul Ninja Boy anche per una voce NULL
+  (`src/event_object_movement.c:3546`).
 - **Nessuna `setobjectgraphics`** (zero occorrenze in `asm/macros/event.inc`):
   Bellocchio e Abra sono oggetti nascosti mostrati con `addobject` e
   `removeobject`.

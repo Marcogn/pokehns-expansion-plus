@@ -35,6 +35,7 @@ LavenderTown_EventScript_LookerMission::
 	goto_if_eq VAR_TEMP_4, 0, LavenderTown_EventScript_LookerMissionEnd
 	msgbox LavenderTown_Text_LookerMission, MSGBOX_DEFAULT
 	setflag FLAG_ROCKET_INFILTRATORS_ACCEPTED
+	questadded QUEST_ROCKET_INFILTRATORS
 	msgbox RocketInfiltrator_Text_LookerTeleports, MSGBOX_DEFAULT
 	call RocketInfiltrator_EventScript_LookerLeaves
 LavenderTown_EventScript_LookerMissionEnd::
