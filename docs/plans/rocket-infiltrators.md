@@ -453,9 +453,9 @@ L'utente scrive, la sessione impagina. Segnaposto già nel codice.
 | 3 | Smeraldopoli | (23,22) | `GENTLEMAN_HNS` | Rhydon 56, Dugtrio 55, Sandslash 56 |
 | 4 | Plumbeopoli | (30,24) | `LASS_HNS` | Golem 56, Steelix 57, Omastar 55 |
 | 5 | Celestopoli | (24,17) | `COOLTRAINER_M_HNS` | Starmie 57, Kingler 56, Lapras 58 |
-| 6 | Aranciopoli | (24,18) | `PICNICKER_HNS` | Raichu 56, Electrode 55, Magneton 57 |
+| 6 | Aranciopoli | (24,17) (era 24,18: da sotto il giocatore stava sotto un tetto) | `PICNICKER_HNS` | Raichu 56, Electrode 55, Magneton 57 |
 | 7 | Azzurropoli | (30,23) | `CAMPER_HNS` | Exeggutor 56, Scyther 57, Venomoth 55 |
-| 8 | Zafferanopoli | (30,17) | `WOMAN_3_HNS` | Alakazam 57, Mr Mime 56, Hypno 55 |
+| 8 | Zafferanopoli | (30,16) (era 30,17: idem) | `WOMAN_3_HNS` | Alakazam 57, Mr Mime 56, Hypno 55 |
 
 - **Squadre** (D11): ciascuna a tema diverso (fuoco/erba/volante, terra,
   roccia/acciaio, acqua, elettrico, erba/coleottero, psico); la 1 resta
