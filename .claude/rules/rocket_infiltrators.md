@@ -34,11 +34,11 @@ verificati sul codice il 10/12.
   (`include/constants/opponents_hns.h:692-706`). Squadre in fondo a
   `src/data/trainers_hns.party` (dalla riga 16344). Conteggio:
   `include/rocket_infiltrators.h:7`.
-- **Flag**: accettata e premi 5/10/15 su 0x4CF-0x4D2
-  (`include/constants/flags_hns.h:1231-1235`). Temporanei:
+- **Flag**: accettata e premi 5/10/15 su 0x4D0-0x4D3 (0x4CF è di PokeRide)
+  (`include/constants/flags_hns.h:1236-1240`). Temporanei:
   `FLAG_TEMP_ROCKET_HELPERS` (= `FLAG_TEMP_F`, Bellocchio e Abra) e
   `FLAG_TEMP_ROCKET_RECRUIT` (= `FLAG_TEMP_10`, la recluta della mappa), righe
-  1240-1241. Nessun byte nuovo nel salvataggio.
+  1245-1246. Nessun byte nuovo nel salvataggio.
 - **Script comune**: `data/scripts/rocket_infiltrators.inc` (scena
   `RocketInfiltrator_EventScript_Beaten`, premi `PayPrizes`). Macro in
   `asm/macros/event.inc:3041` (`rocket_infiltrator_transition`) e `:3054`
@@ -57,7 +57,7 @@ verificati sul codice il 10/12.
   `CountBeaten`, `IsPrizeOwed` (per Lavandonia), e `IsBeaten/GetBeaten/
   IsAccepted/IsPrizeWaiting` per il libro.
 - **Sprite**: Bellocchio `OBJ_EVENT_GFX_LOOKER_HNS` (550,
-  `include/constants/event_objects.h:589`), palette tag `0x119D` (riga 788).
+  `include/constants/event_objects.h:593`, dopo i 548-549 di PokeRide), palette tag `0x119D` (riga 792).
   Abra: `OBJ_EVENT_GFX_SPECIES(ABRA)`. Reclute: sprite HnS esistenti.
 - **Quest book**: `src/data/quests.h:1780` (`QUEST_ROCKET_INFILTRATORS`,
   `QUEST_SOURCE_FUNC`, nessuno slot), sottomissioni con `ROCKET_SUB` (riga
@@ -83,7 +83,7 @@ verificati sul codice il 10/12.
   (`src/rocket_infiltrators.c:106-109`). Il primo tentativo mise Bellocchio a
   (17,21) invece che a (11,14).
 - **`TryGetObjectEventIdByLocalIdAndMap` ritorna TRUE quando l'oggetto NON c'è**
-  (`src/event_object_movement.c:1570-1574`). Si usa
+  (`src/event_object_movement.c:1571-1575`). Si usa
   `GetObjectEventIdByLocalIdAndMap` e si confronta con `OBJECT_EVENTS_COUNT`,
   come `TurnToward` (`src/rocket_infiltrators.c:122-123`).
 - **Variabili speciali**: `VAR_0x8004-7` non sopravvivono da uno special
@@ -121,12 +121,14 @@ verificati sul codice il 10/12.
 - **Banner del libro**: `questadded QUEST_ROCKET_INFILTRATORS` subito dopo il
   `setflag` della missione (Lavandonia), nel ramo che gira una volta sola.
   Mancava fino alla fase 8 (`quest_book.md`).
-- **Id grafico 550 con 548-549 liberi** (tenuti per `plan/pokeride`): con i
-  buchi a NULL un salvataggio vecchio, che conserva i template della mappa con
-  gli id dinamici della sua versione (`OBJ_EVENT_GFX_VARS` si sposta a ogni
-  sprite aggiunto), finiva su un puntatore NULL. `GetObjectEventGraphicsInfo`
-  ora ripiega sul Ninja Boy anche per una voce NULL
-  (`src/event_object_movement.c:3547`).
+- **Merge con PokeRide** (10/12): i due piani avevano preso lo **stesso flag
+  0x4CF** e gli id grafici 548-550. PokeRide è entrato prima: i flag Rocket sono
+  passati a 0x4D0-0x4D3 (nessuna release aveva l'uno o l'altro) e Bellocchio
+  resta 550, senza più buchi. Un piano che prende flag o id "liberi" li ricontrolla
+  su `master` prima della chiusura. `GetObjectEventGraphicsInfo` ripiega sul
+  Ninja Boy anche per una voce NULL (`src/event_object_movement.c:3551`): un
+  salvataggio vecchio tiene i template della mappa con gli id dinamici della sua
+  versione (`OBJ_EVENT_GFX_VARS` si sposta a ogni sprite aggiunto).
 - **Libro: `{STR_VAR_2}` è la mappa** (`PrintFooter` la sovrascrive dopo
   `bufferText`): il testo "in corso" usa solo `STR_VAR_1` (agenti presi in tutto)
   e `STR_VAR_3` (i tuoi). Il primo tentativo mostrava "Looker: Lavender Town".

@@ -9,6 +9,14 @@ feature; [`README.md`](README.md) is the short tour for players.
 ## 2.0.6.PLUS.15
 
 ### Added
+- **Riding Pokémon (PokeRide).** With the new key item, the RIDE CAPSULE,
+  you get on the first rideable Pokémon of your party and go faster, the
+  faster the higher its base Speed. L and R switch mount. Kanto badges
+  unlock more: 2 to jump up ledges, 4 to swim (waterfalls too, see the FAQ),
+  8 to fly over the map you are on with B. The Capsule is given in Kanto; how,
+  and the details, are in the FAQ under "Riding Pokémon". Ported from
+  [EE-Ride-System](https://github.com/silversisama/EE-Ride-System) (Pokabbie's
+  Emerald Rogue, with Aio Silver and Lucky Capybara's adaptation).
 - **Side quest "Rocket Infiltrators"**, in the Quest Book: fifteen Team Rocket
   grunts hide among the people of Kanto, and you unmask them one by one in battle.
 - **"Added to the Quest Book" banner.** Accepting a side quest now shows a

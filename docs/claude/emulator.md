@@ -15,7 +15,15 @@ DISPLAY=:99 SDL_AUDIODRIVER=dummy /usr/games/mgba pokehns.gba &   # in backgroun
 - Input: `xdotool windowfocus --sync $(xdotool search --class mgba|head -1)` e poi
   `xdotool keydown/keyup` (non `--window`: SDL ignora XSendEvent).
 - Screenshot: `import -window root out.png`, poi
-  `convert out.png -crop 240x160+280+220 +repage -scale 400% zoom.png`.
+  `convert out.png -crop 240x160+280+220 +repage -scale 200% zoom.png`.
+  **2× e non 4×**: un'immagine costa `⌈w/28⌉ × ⌈h/28⌉` token (patch di 28 px,
+  doc Anthropic "Vision"), quindi 480×320 ≈ 216 token contro ≈ 805 a 960×640,
+  e sono screenshot ripetuti a ogni passo. A 2× testo, icone dei tasti e numeri
+  degli HP si leggono (provato su `docs/screenshots/options.png` e
+  `battle_dark.png`); a 1× (240×160, ≈ 54 token) i glifi piccoli diventano
+  incerti e la doc avverte che sotto i 200 px per lato il modello sbaglia di
+  più. Il 400% solo per guardare un dettaglio, su un crop piccolo; i colori si
+  misurano comunque da script, non a occhio.
 - L'emulatore è lento sotto Xvfb: servono attese di 2-3 s fra i tasti.
 - Menu debug in overworld: tieni **R** e premi **START**
   (`DEBUG_OVERWORLD_MENU` in `include/config/debug.h`, già TRUE).

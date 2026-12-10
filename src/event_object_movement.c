@@ -31,6 +31,7 @@
 #include "party_menu.h"
 #include "pokemon.h"
 #include "pokeball.h"
+#include "pokeride.h"
 #include "random.h"
 #include "region_map.h"
 #include "rtc.h"
@@ -2540,6 +2541,7 @@ void UpdateFollowingPokemon(void)
     // 2. Map is indoors and gfx is larger than 32x32
     // 3. flag is set
     // 4. a follower NPC is present
+    // 5. a PokeRide is active
     if (OW_POKEMON_OBJECT_EVENTS == FALSE
      || OW_FOLLOWERS_ENABLED == FALSE
      || FlagGet(B_FLAG_FOLLOWERS_DISABLED)
@@ -2550,6 +2552,7 @@ void UpdateFollowingPokemon(void)
      || (gSaveBlock3Ptr->challengeSettings.followerLargeEnable == 1 && SpeciesToGraphicsInfo(species, shiny, female)->height == 64)
      || FlagGet(FLAG_TEMP_HIDE_FOLLOWER)
      || PlayerHasFollowerNPC()
+     || TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_RIDING)
      )
     {
         RemoveFollowingPokemon();
@@ -3541,8 +3544,9 @@ const struct ObjectEventGraphicsInfo *GetObjectEventGraphicsInfo(u16 graphicsId)
 
     // A NULL entry too: a save from an older version keeps the map's object
     // templates with the dynamic ids of that version (OBJ_EVENT_GFX_VARS moves
-    // every time a sprite is added), and one can land on a free slot (548-549
-    // are kept for plan/pokeride) until the next map load rebuilds them.
+    // every time a sprite is added), and one can land on an id left without
+    // graphics until the next map load rebuilds them. No hole is left today
+    // (548-549 PokeRide, 550 Looker): this guards the next one.
     if (graphicsId >= NUM_OBJ_EVENT_GFX || gObjectEventGraphicsInfoPointers[graphicsId] == NULL)
         graphicsId = OBJ_EVENT_GFX_NINJA_BOY;
 
@@ -7097,6 +7101,11 @@ u32 GetObjectObjectCollidesWith(struct ObjectEvent *objectEvent, s16 x, s16 y, b
                     if (DespawnOWEDueToNPCCollision(curObject, objectEvent))
                         continue;
 
+                    // Before the encounter check: what a flying mount passes
+                    // over must not start a battle either.
+                    if (PokeRide_IsRideCollisionExempt(curObject, objectEvent))
+                        continue;
+
                     TryTriggerOverworldWildEncounter(objectEvent, curObject);
                     return i;
                 }
@@ -7357,6 +7366,12 @@ u8 ObjectEventGetHeldMovementActionId(struct ObjectEvent *objectEvent)
 
 void UpdateObjectEventCurrentMovement(struct ObjectEvent *objectEvent, struct Sprite *sprite, bool8 (*callback)(struct ObjectEvent *, struct Sprite *))
 {
+    if (PokeRide_IsActiveObject(sprite->sObjEventId))
+    {
+        sprite->x2 = 0;
+        sprite->y2 = 0;
+    }
+
     DoGroundEffects_OnSpawn(objectEvent, sprite);
     TryEnableObjectEventAnim(objectEvent, sprite);
 
@@ -7370,6 +7385,14 @@ void UpdateObjectEventCurrentMovement(struct ObjectEvent *objectEvent, struct Sp
     UpdateObjectEventSpriteAnimPause(objectEvent, sprite);
     UpdateObjectEventVisibility(objectEvent, sprite);
     ObjectEventUpdateSubpriority(objectEvent, sprite);
+
+    PokeRide_OnObjectEventMovement(sprite->sObjEventId);
+}
+
+void UpdatePokeRideOnSpawn(struct ObjectEvent *objectEvent, struct Sprite *sprite) {
+    objectEvent->triggerGroundEffectsOnMove = TRUE;
+    objectEvent->hasReflection = FALSE;
+    DoGroundEffects_OnSpawn(objectEvent, sprite);
 }
 
 #define dirn_to_anim(name, table)\
@@ -10680,12 +10703,26 @@ void GroundEffect_StepOnLongGrass(struct ObjectEvent *objEvent, struct Sprite *s
 
 void GroundEffect_WaterReflection(struct ObjectEvent *objEvent, struct Sprite *sprite)
 {
-    SetUpReflection(objEvent, sprite, FALSE);
+    SetUpReflection(objEvent, sprite, FALSE, FALSE);
+
+    if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_RIDING))
+    {
+        u8 spriteId = PokeRide_GetMonSpriteId(objEvent);
+        if (spriteId != SPRITE_NONE)
+            SetUpReflection(objEvent, &gSprites[spriteId], FALSE, TRUE);
+    }
 }
 
 void GroundEffect_IceReflection(struct ObjectEvent *objEvent, struct Sprite *sprite)
 {
-    SetUpReflection(objEvent, sprite, TRUE);
+    SetUpReflection(objEvent, sprite, TRUE, FALSE);
+
+    if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_RIDING))
+    {
+        u8 spriteId = PokeRide_GetMonSpriteId(objEvent);
+        if (spriteId != SPRITE_NONE)
+            SetUpReflection(objEvent, &gSprites[spriteId], TRUE, TRUE);
+    }
 }
 
 void GroundEffect_FlowingWater(struct ObjectEvent *objEvent, struct Sprite *sprite)

@@ -296,6 +296,12 @@ Party, Bag and Options icons are
 Unbound-style start menu. Both were ported by hand and rewritten where this
 fork needed it (save data, state sources, one page, Flash, dark theme).
 
+The Riding Pokémon system (the RIDE CAPSULE) is a port of
+[**EE-Ride-System**](https://github.com/silversisama/EE-Ride-System), the work
+of **Pokabbie** (from *Emerald Rogue*), adapted by **Aio Silver** and
+**Lucky Capybara**. The riding sprites of Gold and Kris are derived from this
+fork's own walking sprites.
+
 **The chain below** applies to this fork unchanged: **`pokemonHnS-expansion`**,
 RHH's **`pokeemerald-expansion`**, resetes12's **`Modern Emerald`** and pret's
 **`pokeemerald`** decompilation. If you use this fork, credit **Pokémon Heart &

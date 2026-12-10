@@ -354,6 +354,7 @@ static void DebugAction_Give_MaxMoney(u8 taskId);
 static void DebugAction_Give_MaxCoins(u8 taskId);
 static void DebugAction_Give_MaxBattlePoints(u8 taskId);
 static void DebugAction_Give_DayCareEgg(u8 taskId);
+static void DebugAction_Give_RideCapsule(u8 taskId);
 
 static void DebugAction_Sound_SE(u8 taskId);
 static void DebugAction_Sound_SE_SelectId(u8 taskId);
@@ -661,6 +662,7 @@ static const struct DebugMenuOption sDebugMenu_Actions_Give[] =
     { COMPOUND_STRING("Max Coins"),         DebugAction_Give_MaxCoins },
     { COMPOUND_STRING("Max Battle Points"), DebugAction_Give_MaxBattlePoints },
     { COMPOUND_STRING("Daycare Egg"),       DebugAction_Give_DayCareEgg },
+    { COMPOUND_STRING("Ride Capsule"),      DebugAction_Give_RideCapsule },
     { NULL }
 };
 
@@ -4013,6 +4015,15 @@ static void DebugAction_Give_MaxCoins(u8 taskId)
 
     if (!CheckBagHasItem(ITEM_COIN_CASE, 1))
         AddBagItem(ITEM_COIN_CASE, 1);
+}
+
+// Shortcut past the Viridian scene, where Samson Oak hands it out in game
+// (docs/plans/pokeride.md)
+static void DebugAction_Give_RideCapsule(u8 taskId)
+{
+    if (!CheckBagHasItem(ITEM_RIDE_CAPSULE, 1))
+        AddBagItem(ITEM_RIDE_CAPSULE, 1);
+    PlaySE(SE_SELECT);
 }
 
 static void DebugAction_Give_MaxBattlePoints(u8 taskId)

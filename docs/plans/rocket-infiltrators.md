@@ -845,6 +845,16 @@ abbassando i PS nemici da GDB.
   riquadri, tutti dentro), "!" e smascheramento, lotta vinta, scena; flag
   661-675 tutti a 1 alla fine (byte `e0 ff 0f`).
 
+#### Merge di `master` prima della chiusura (10/12)
+
+`master` aveva già PokeRide (#154): 8 conflitti. **Stesso flag 0x4CF** preso
+dai due piani (`FLAG_POKERIDE_CAPSULE_GIVEN` e `..._ACCEPTED`): i flag Rocket
+passano a **0x4D0-0x4D3** (nessuna release aveva l'uno o l'altro, PLUS.14 non li
+conosce). Id grafici: Gold/Kris a cavallo 548-549, Bellocchio 550, nessun buco.
+Smeraldopoli: oggetti di Samson e dell'assistente più i tre della recluta;
+`rocket_infiltrator_transition` prima dei `goto` della scena PokeRide. I percorsi
+di Samson (ingresso e uscita) non passano per la casella (23,22).
+
 #### Dopo il piano
 
 - **Dialoghi**: chiusi (nessun `TODO(dialoghi)` in `data/`). Se una mappa di

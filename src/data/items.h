@@ -14326,6 +14326,24 @@ const struct ItemInfo gItemsInfo[] =
         .iconPalette = gItemIconPalette_TcloneR,
     },
 
+    // PokeRide (silversisama/EE-Ride-System). Its own icon is still to come:
+    // the Ability Capsule's, as upstream.
+    [ITEM_RIDE_CAPSULE] =
+    {
+        .name = ITEM_NAME("RIDE CAPSULE"),
+        .price = 0,
+        .description = COMPOUND_STRING(
+            "Lets you ride a\n"
+            "{PKMN} in your party.\n"
+            "L and R switch."),
+        .importance = 1,
+        .pocket = POCKET_KEY_ITEMS,
+        .type = ITEM_USE_FIELD,
+        .fieldUseFunc = ItemUseOutOfBattle_RideCapsule,
+        .iconPic = gItemIcon_AbilityCapsule,
+        .iconPalette = gItemIconPalette_AbilityCapsule,
+    },
+
     [ITEM_WAILMER_PAIL] =
     {
         .name = ITEM_NAME("WAILMER PAIL"),
