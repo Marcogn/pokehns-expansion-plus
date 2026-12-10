@@ -6,6 +6,7 @@
 #include "fieldmap.h"
 #include "item.h"
 #include "metatile_behavior.h"
+#include "randomizer.h"
 #include "rocket_infiltrators.h"
 #include "script.h"
 #include "string_util.h"
@@ -225,6 +226,27 @@ void RocketInfiltrator_CountBeaten(void)
     gSpecialVar_Result = RocketInfiltrator_GetBeaten();
 }
 
+// giveitem turns a prize into another item with the field item randomizer
+// (Std_ObtainItem), keyed on the map and gSpecialVar_LastTalked: deterministic,
+// so the room is checked for the item the script will really give, as the census
+// does (GetCensusGivenItem). LastTalked does not change between the check and the
+// giveitem: the grunt in the scene, whatever it was before entering Lavender Town.
+static u16 GetPrizeGivenItem(u16 item)
+{
+#if RANDOMIZER_AVAILABLE
+    if (RandomizerFeatureEnabled(RANDOMIZE_FIELD_ITEMS))
+        return RandomizeFoundItem(item, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, gSpecialVar_LastTalked);
+#endif
+    return item;
+}
+
+// checkitemspace for a prize: VAR_0x8000 = item, VAR_0x8001 = count (what giveitem
+// sets right after), VAR_RESULT = whether the item really given fits.
+void RocketInfiltrator_CheckPrizeSpace(void)
+{
+    gSpecialVar_Result = CheckBagHasSpace(GetPrizeGivenItem(gSpecialVar_0x8000), gSpecialVar_0x8001);
+}
+
 // VAR_RESULT = TRUE if a prize tier (5/10/15) is reached, not paid yet (the bag was
 // full, or Looker had no room to appear) and fits in the bag now. Lavender Town checks
 // it on entry so the prize of the fifteenth, after which no grunt is left to try again,
@@ -243,7 +265,7 @@ void RocketInfiltrator_IsPrizeOwed(void)
     for (i = 0; i < ARRAY_COUNT(sTiers); i++)
     {
         if (beaten >= sTiers[i].beaten && !FlagGet(sTiers[i].flag)
-         && CheckBagHasSpace(sTiers[i].item, sTiers[i].count))
+         && CheckBagHasSpace(GetPrizeGivenItem(sTiers[i].item), sTiers[i].count))
             gSpecialVar_Result = TRUE;
     }
 #else
