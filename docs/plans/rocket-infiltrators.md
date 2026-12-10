@@ -840,8 +840,10 @@ abbassando i PS nemici da GDB.
   porto di Aranciopoli, Casa delle Anime...), poi "!" e musica Rocket con lo
   smascheramento, poi la lotta. Macro `rocket_infiltrator_npc` con tre testi
   (`Claim`, `Unmask`, `Beaten`). Frasi proposte dalla sessione e approvate;
-  smascheramento e sconfitta in tema sulla pagina di revisione. Provata la
-  recluta 1 in emulatore: due riquadri da cittadino, smascheramento, lotta.
+  smascheramento e sconfitta in tema sulla pagina di revisione. **Provate tutte
+  e 15** in emulatore col `.sav` dell'utente: frase da cittadino (uno o due
+  riquadri, tutti dentro), "!" e smascheramento, lotta vinta, scena; flag
+  661-675 tutti a 1 alla fine (byte `e0 ff 0f`).
 
 #### Dopo il piano
 
