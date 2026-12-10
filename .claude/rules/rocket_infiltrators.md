@@ -79,18 +79,19 @@ verificati sul codice il 10/12.
 
 - **Coordinate**: `setobjectxyperm` e `getplayerxy` lavorano in coordinate di
   mappa; `ObjectEvent` e `MapGrid*` hanno `MAP_OFFSET` (7,
-  `include/fieldmap.h:42`). `FindFreeTiles` converte alla fine. Il primo
-  tentativo mise Bellocchio a (17,21) invece che a (11,14).
+  `include/fieldmap.h:42`). `FindFreeTiles` converte alla fine.
 - **`TryGetObjectEventIdByLocalIdAndMap` ritorna TRUE quando l'oggetto NON c'è**
   (`src/event_object_movement.c:1571-1575`). Si usa
   `GetObjectEventIdByLocalIdAndMap` e si confronta con `OBJECT_EVENTS_COUNT`,
-  come `TurnToward` (`src/rocket_infiltrators.c:181-182`).
+  come `TurnToward`.
 - **Variabili speciali**: `VAR_0x8004-7` non sopravvivono da uno special
   all'altro. La scena usa `VAR_TEMP_1..6` (intestazione di
   `rocket_infiltrators.inc`).
 - **Caselle di Bellocchio e Abra** (richiesta dell'utente, 10/12: sempre, in
   posti congrui): visita in ampiezza dal giocatore sullo schermo (`CanStep`:
-  muri, bordi bloccati da un lato come le staccionate, livello). Mai oltre una
+  muri, confini della mappa, staccionate sul **lato in comune** come
+  `IsMetatileDirectionallyImpassable`: la prima versione guardava i lati
+  opposti, review della #162; livello). Mai oltre una
   staccionata, su ponti o caselle 0/15; sopra il riquadro del testo se si può,
   ai lati prima che dietro. Lo sprite prende il livello del giocatore
   (`TurnToward`): i template dicono 0.
@@ -109,9 +110,9 @@ verificati sul codice il 10/12.
   (`GetPrizeGivenItem`, special `CheckPrizeSpace`, come il censimento) e il flag
   si accende solo se `giveitem` riesce (review della #161: premio perso).
   `IsPrizeOwed` guarda lo spazio, o Bellocchio tornava a ogni ingresso (#147).
-- **Soglie in due posti**: `sTiers` (`src/rocket_infiltrators.c:195-199`) e
+- **Soglie in due posti**: `sTiers` (`src/rocket_infiltrators.c`) e
   `RocketInfiltrator_EventScript_TryPrize5/10/15`
-  (`data/scripts/rocket_infiltrators.inc:122-181`) vanno cambiati insieme. Un
+  (`data/scripts/rocket_infiltrators.inc`) vanno cambiati insieme. Un
   blocco che non entra non ferma gli altri: `VAR_TEMP_6` lo segnala.
 - **Completata non vuol dire pagata**: dopo la quindicesima il premio dei 15 può
   essere ancora arretrato. `GetRocketProgress` controlla REWARD prima di

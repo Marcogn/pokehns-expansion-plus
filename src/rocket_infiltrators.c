@@ -63,25 +63,40 @@ static bool32 IsUnwalkableBehavior(u32 behavior)
 }
 
 // One step as the engine allows the player (GetCollisionFlagsAtCoords without
-// the objects): no wall, inside the map, no edge blocked on either side, the
-// same level (0 and 15 tiles connect levels).
+// the objects): no wall, inside this map (not a connected one: the object would
+// get coordinates outside it), the shared edge not blocked on either side
+// (IsMetatileDirectionallyImpassable: stepping south, the south edge of the
+// tile left and the north edge of the tile entered), the same level (0 and 15
+// tiles connect levels).
 static bool32 CanStep(s16 x, s16 y, u32 dir, u8 level)
 {
     s16 nx = x + sStepDx[dir], ny = y + sStepDy[dir];
     u32 from = MapGridGetMetatileBehaviorAt(x, y);
     u32 to = MapGridGetMetatileBehaviorAt(nx, ny);
 
-    if (MapGridGetCollisionAt(nx, ny) != 0 || GetMapBorderIdAt(nx, ny) == CONNECTION_INVALID)
+    if (MapGridGetCollisionAt(nx, ny) != 0 || GetMapBorderIdAt(nx, ny) != CONNECTION_NONE)
         return FALSE;
     if (IsElevationMismatchAt(level, nx, ny) || IsUnwalkableBehavior(to))
         return FALSE;
     switch (sStepDir[dir])
     {
-    case DIR_SOUTH: return !MetatileBehavior_IsNorthBlocked(from) && !MetatileBehavior_IsSouthBlocked(to);
-    case DIR_NORTH: return !MetatileBehavior_IsSouthBlocked(from) && !MetatileBehavior_IsNorthBlocked(to);
-    case DIR_WEST:  return !MetatileBehavior_IsEastBlocked(from) && !MetatileBehavior_IsWestBlocked(to);
-    default:        return !MetatileBehavior_IsWestBlocked(from) && !MetatileBehavior_IsEastBlocked(to);
+    case DIR_SOUTH: return !MetatileBehavior_IsSouthBlocked(from) && !MetatileBehavior_IsNorthBlocked(to);
+    case DIR_NORTH: return !MetatileBehavior_IsNorthBlocked(from) && !MetatileBehavior_IsSouthBlocked(to);
+    case DIR_WEST:  return !MetatileBehavior_IsWestBlocked(from) && !MetatileBehavior_IsEastBlocked(to);
+    default:        return !MetatileBehavior_IsEastBlocked(from) && !MetatileBehavior_IsWestBlocked(to);
     }
+}
+
+static bool32 CanStepBetween(s16 x, s16 y, s16 nx, s16 ny, u8 level)
+{
+    u32 i;
+
+    for (i = 0; i < ARRAY_COUNT(sStepDir); i++)
+    {
+        if (x + sStepDx[i] == nx && y + sStepDy[i] == ny)
+            return CanStep(x, y, i, level);
+    }
+    return FALSE;
 }
 
 // Where Looker or the Abra may stand: on the player's level itself (not a 0/15
@@ -182,8 +197,14 @@ void RocketInfiltrator_FindFreeTiles(void)
     for (i = 1; found != 0 && i < tail; i++)
     {
         s16 x = px + queue[i] % SPAWN_W - SPAWN_HALF_W, y = py + queue[i] / SPAWN_W - SPAWN_HALF_H;
-        u32 score = SpawnPenalty(x, y, py) * 16 + (abs(x - lookerX) + abs(y - lookerY)) * 64
-                  + dist[queue[i] / SPAWN_W][queue[i] % SPAWN_W];
+        u32 apart = abs(x - lookerX) + abs(y - lookerY);
+        u32 score;
+
+        // Next to Looker only if one could step there from him: a tile across
+        // a fence from him counts as farther away.
+        if (apart == 1 && !CanStepBetween(lookerX, lookerY, x, y, level))
+            apart = 3;
+        score = SpawnPenalty(x, y, py) * 16 + apart * 64 + dist[queue[i] / SPAWN_W][queue[i] % SPAWN_W];
 
         if ((x == lookerX && y == lookerY) || score >= bestScore || !IsGoodSpawnTile(x, y, level))
             continue;
