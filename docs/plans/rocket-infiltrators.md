@@ -1,6 +1,6 @@
 # Piano: Rocket infiltrati a Kanto
 
-**Stato (10/12): fasi 1-8 fatte (fondamenta, sprite di Bellocchio, scena + recluta prototipo, reclute 2-8, reclute 9-15 + premi, quest book, documenti, revisione finale col `.sav` dell'utente). Resta la PR di chiusura `plan/rocket-infiltrators` → `master`. Dialoghi ancora segnaposto (D13). Branch: `plan/rocket-infiltrators`.**
+**Stato (10/12): fasi 1-8 fatte (fondamenta, sprite di Bellocchio, scena + recluta prototipo, reclute 2-8, reclute 9-15 + premi, quest book, documenti, revisione finale col `.sav` dell'utente). Dialoghi scritti e approvati dall'utente (D14, 50 agenti). Resta la PR di chiusura `plan/rocket-infiltrators` → `master`. Branch: `plan/rocket-infiltrators`.**
 
 Missione nuova, non un port. Prima di toccare il codice leggere
 `.claude/rules/quest_book.md`, la ricetta `/add-quest` e
@@ -845,9 +845,8 @@ abbassando i PS nemici da GDB.
 
 #### Dopo il piano
 
-- **Dialoghi** ancora segnaposto (D10, 19 righe `TODO(dialoghi)` in `data/`): li
-  scrive l'utente; quando arrivano, aggiornare anche il blocco *Spoilers* del
-  CHANGELOG se serve. Testi del libro (`src/data/quests.h:1386-1393`) da
-  rivedere insieme.
+- **Dialoghi**: chiusi (nessun `TODO(dialoghi)` in `data/`). Se una mappa di
+  Kanto cambia, ricontrollare che la frase `Claim` della sua recluta sia ancora
+  "sbagliata" (regola, *Testi*).
 - **Chiusura**: PR `plan/rocket-infiltrators` → `master` con merge commit, dopo
   il merge della PR di questa fase nel branch del piano e la CI verde.

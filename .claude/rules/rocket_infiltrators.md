@@ -24,7 +24,7 @@ paths:
 # Rocket infiltrati (`rocket-infiltrators`)
 
 Missione di Bellocchio (Looker) a Kanto: 15 reclute Rocket travestite, premi a
-5/10/15 battute. Decisioni D1-D13, fatti e verifiche per fase:
+5/10/15 battute. Decisioni D1-D14, fatti e verifiche per fase:
 `docs/plans/rocket-infiltrators.md`. Qui: dove sta cosa e le trappole. Riferimenti
 verificati sul codice il 10/12.
 
@@ -59,9 +59,9 @@ verificati sul codice il 10/12.
 - **Sprite**: Bellocchio `OBJ_EVENT_GFX_LOOKER_HNS` (550,
   `include/constants/event_objects.h:589`), palette tag `0x119D` (riga 788).
   Abra: `OBJ_EVENT_GFX_SPECIES(ABRA)`. Reclute: sprite HnS esistenti.
-- **Quest book**: `src/data/quests.h:1775` (`QUEST_ROCKET_INFILTRATORS`,
+- **Quest book**: `src/data/quests.h:1780` (`QUEST_ROCKET_INFILTRATORS`,
   `QUEST_SOURCE_FUNC`, nessuno slot), sottomissioni con `ROCKET_SUB` (riga
-  1424), stato in `GetRocketProgress` (1446-1459). Regole del libro:
+  1424), stato in `GetRocketProgress` (1444-1461). Regole del libro:
   `quest_book.md`, sezione O.
 - **Cinquanta agenti** (decisione dell'utente, 10/12): `ROCKET_AGENTS_TOTAL` 50
   (`include/rocket_infiltrators.h`), Bellocchio ne prende `sLookerCaught[n]` con
@@ -80,17 +80,17 @@ verificati sul codice il 10/12.
 - **Coordinate**: `setobjectxyperm` e `getplayerxy` lavorano in coordinate di
   mappa; `ObjectEvent` e `MapGrid*` hanno `MAP_OFFSET` (7,
   `include/fieldmap.h:42`). `FindFreeTiles` converte alla fine
-  (`src/rocket_infiltrators.c:105-108`). Il primo tentativo mise Bellocchio a
+  (`src/rocket_infiltrators.c:106-109`). Il primo tentativo mise Bellocchio a
   (17,21) invece che a (11,14).
 - **`TryGetObjectEventIdByLocalIdAndMap` ritorna TRUE quando l'oggetto NON c'è**
   (`src/event_object_movement.c:1570-1574`). Si usa
   `GetObjectEventIdByLocalIdAndMap` e si confronta con `OBJECT_EVENTS_COUNT`,
-  come `TurnToward` (`src/rocket_infiltrators.c:121-123`).
+  come `TurnToward` (`src/rocket_infiltrators.c:122-123`).
 - **Variabili speciali**: `VAR_0x8004-7` non sopravvivono da uno special
   all'altro. La scena usa `VAR_TEMP_1..6` (intestazione di
   `rocket_infiltrators.inc`).
 - **Caselle libere**: Bellocchio e l'Abra cercano entro 2 passi
-  (`SEARCH_RADIUS`, `src/rocket_infiltrators.c:22`). Nei vicoli uno dei due
+  (`SEARCH_RADIUS`, `src/rocket_infiltrators.c:23`). Nei vicoli uno dei due
   manca e la scena lo salta. Scarta acqua, porte e **tutte** le sporgenze
   (non solo quella a sud: review della fase 8). La casella della recluta va in
   uno spazio aperto, stessa elevazione, senza warp né oggetti.
@@ -105,15 +105,15 @@ verificati sul codice il 10/12.
   temporanei non arrivavano; sul Percorso 25 un `goto_if_eq` segue
   `SetTimeBasedEncounters`.
 - **Premi arretrati**: `IsPrizeOwed` è vero solo se il premio **entra in borsa**
-  (`CheckBagHasSpace`, `src/rocket_infiltrators.c:204-205`). Altrimenti
+  (`CheckBagHasSpace`, `src/rocket_infiltrators.c:240-241`). Altrimenti
   Bellocchio tornava a ogni ingresso (review della PR #147).
-- **Soglie in due posti**: `sTiers` (`src/rocket_infiltrators.c:131-135`) e
+- **Soglie in due posti**: `sTiers` (`src/rocket_infiltrators.c:132-136`) e
   `RocketInfiltrator_EventScript_TryPrize5/10/15`
-  (`data/scripts/rocket_infiltrators.inc:114-142`) vanno cambiati insieme. Un
+  (`data/scripts/rocket_infiltrators.inc:121-157`) vanno cambiati insieme. Un
   blocco che non entra non ferma gli altri: `VAR_TEMP_6` lo segnala.
 - **Completata non vuol dire pagata**: dopo la quindicesima il premio dei 15 può
   essere ancora arretrato. `GetRocketProgress` controlla REWARD prima di
-  COMPLETED (`src/data/quests.h:1453-1459`).
+  COMPLETED (`src/data/quests.h:1453-1460`).
 - **Assert TcloneR**: `CanCatchTrainerMon` le esclude
   (`src/battle_util.c:11001-11002`). `src/tcloner.c:50-51` vuole che i 661-675
   restino gli **ultimi** allenatori: uno aggiunto dopo sarebbe catturabile e
@@ -126,7 +126,7 @@ verificati sul codice il 10/12.
   gli id dinamici della sua versione (`OBJ_EVENT_GFX_VARS` si sposta a ogni
   sprite aggiunto), finiva su un puntatore NULL. `GetObjectEventGraphicsInfo`
   ora ripiega sul Ninja Boy anche per una voce NULL
-  (`src/event_object_movement.c:3546`).
+  (`src/event_object_movement.c:3547`).
 - **Libro: `{STR_VAR_2}` è la mappa** (`PrintFooter` la sovrascrive dopo
   `bufferText`): il testo "in corso" usa solo `STR_VAR_1` (agenti presi in tutto)
   e `STR_VAR_3` (i tuoi). Il primo tentativo mostrava "Looker: Lavender Town".
