@@ -31,7 +31,7 @@ Pokémon with their later evolutions, following Pokémon, day and night, HGSS
 music, the challenge modes. On top of it, the **+** brings over features from
 [**Soulgold**](https://eemeliri.github.io/soulgold/), switches on a few that
 were already in the code, and adds its own: wild Pokémon you can see and catch
-on the map, a quest book, fifteen side quests and a darker interface.
+on the map, a quest book, seventeen side quests and a darker interface.
 
 Nothing of Heart & Soul was removed, and **a save from Heart & Soul 2.0.6
 keeps working**: new data is only ever added at the end of the save.
@@ -84,6 +84,10 @@ shows it too: quote it when you report a bug.
   area, seen or not.
 - **Overworld speed-up** up to 4x (cutscenes stay at normal speed) and
   **Fast HMs**: no prompt, no message, no pose.
+- **Riding Pokémon**: with the RIDE CAPSULE you mount a Pokémon of your party
+  and go faster, the faster the higher its base Speed; **L**/**R** switch
+  mount, and Kanto badges unlock ledges, water and flight. Details:
+  [FAQ](docs/plus/FAQ.md#riding-pokémon).
 - **Item descriptions**: every item you find or receive shows its icon and
   what it does at the top of the screen.
 - **Pokémon Centers at night** play the Diamond and Pearl night theme.
@@ -113,7 +117,7 @@ shows it too: quote it when you report a bug.
   saves, **L** opens the Trainer Card, **R** the Pokégear, **Select** moves
   an icon.
 - **Quest book**: what to do next and where, for the Johto and Kanto badges
-  and the side quests below, with a picture for each.
+  and the side quests below, with a picture for each. A banner tells you when a quest is added to it.
 - **Dark UI**: a dark theme for battle, the bag, the summary, the party
   screen, and every message and menu outside battle.
 - **Sword/Shield-style party menu**, or the classic one, and **Soulgold's bag
