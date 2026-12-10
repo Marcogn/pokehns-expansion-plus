@@ -1,6 +1,6 @@
 # Piano: Rocket infiltrati a Kanto
 
-**Stato (09/12): fasi 1-5 fatte (fondamenta, sprite di Bellocchio, scena di Bellocchio + recluta prototipo, reclute 2-8, reclute 9-15 + premi dei 10 e dei 15 + premi arretrati a Lavandonia), prossima la 6 (quest book, Sonnet 5.5). Dialoghi ancora segnaposto (D13). Branch: `plan/rocket-infiltrators`.**
+**Stato (10/12): fasi 1-6 fatte (fondamenta, sprite di Bellocchio, scena di Bellocchio + recluta prototipo, reclute 2-8, reclute 9-15 + premi dei 10 e dei 15 + premi arretrati a Lavandonia, quest book), prossima la 7 (documenti, Haiku 5.5). Dialoghi ancora segnaposto (D13). Branch: `plan/rocket-infiltrators`.**
 
 Missione nuova, non un port. Prima di toccare il codice leggere
 `.claude/rules/quest_book.md`, la ricetta `/add-quest` e
@@ -675,3 +675,53 @@ Lega), 15 Percorso 25 (rocker che va da Bill). Più due testi nuovi a Lavandonia
 Bellocchio che consegna un premio arretrato (`LavenderTown_Text_LookerOwesPrize`)
 e che avvisa che un altro premio non entra nella borsa
 (`LavenderTown_Text_LookerBagStillFull`).
+
+### 5.6 Fase 6, com'è stata fatta (10/12)
+
+- **Voce `QUEST_ROCKET_INFILTRATORS` (id 18)**, "Rocket Infiltrators", a
+  `QUEST_SOURCE_FUNC` (`src/data/quests.h`): **nessuno slot e nessun byte nel
+  salvataggio**. `QUEST_COUNT` 19 (21 con `QUEST_BOOK_TEST_QUESTS`, gli id di
+  prova slittano di uno). Stati: bloccata (missione non accettata), attiva
+  ("N of 15 grunts unmasked", Bellocchio, Lavandonia), **REWARD** (un blocco
+  da 5/10/15 raggiunto e non pagato: "Looker has a prize for you"), completata
+  (15 battute e nessun premio arretrato). Il REWARD precede il COMPLETED per il
+  caso della borsa piena alla 15ª (§5.5).
+- **15 sottomissioni** in ordine di id (1 Percorso 11 ... 15 Percorso 25, §5.4-5.5).
+  **Modifica al libro (D9)**: campo nuovo `hint` in `QuestSubquestInfo`; se non è
+  NULL la riga non fatta mostra nome e luogo, con l'indizio nel footer e
+  **senza immagine** (il travestimento si vede solo da battuta, con lo sprite
+  della mappa). `BuildSubquestRowName` e `ShowSubquestDetails`
+  (`quest_book.c`); le altre missioni hanno `hint` NULL e restano `??????`.
+- **Helper in `rocket_infiltrators.c`**: `RocketInfiltrator_IsBeaten/GetBeaten/
+  IsAccepted/IsPrizeWaiting`. `sTiers` è salito a livello di file e lo usano
+  sia `IsPrizeOwed` sia `IsPrizeWaiting` (il libro ignora la borsa, la scena a
+  Lavandonia no). Soglie e flag restano da tenere in pari con lo script.
+- **Tag a destra "Beaten"**: "Unmasked" usciva dal riquadro (trovato in
+  emulatore, misurato a schermo).
+- **Testi** inglesi scritti qui (non sono dialoghi di NPC, D10 non li copre):
+  da rivedere con l'utente insieme ai dialoghi, in fase 7 o dopo.
+- **Spazio**: ROM 31.989.508 byte, **95,34 %** (+1.824 rispetto alla fase 5).
+
+**Verifica**: nessun `.srm` in questo container, quindi una ROM usa-e-getta
+che salta l'intro (`SetSaveBlocksPointers` + `NewGameInitData`, flag e battute
+scritti da C) e riapre il libro a ogni chiusura con lo scenario successivo.
+Screenshot guardati, tema chiaro e scuro: **0 reclute** (voce attiva, 0/15,
+luoghi con indizio e senza immagine), **7** (righe 1,3,...,13 "Beaten" con la
+foto dello sprite, le altre con l'indizio), **14 con il premio dei 10 da pagare**
+(REWARD), **15 con il premio dei 15 da pagare** (REWARD), **15 con tutto
+pagato** (Done), **missione non accettata** (`??????`), riga 14 e 15 in fondo
+alla lista. Johto Badges con 0 medaglie mostra ancora `??????`. Prima prova
+sbagliata da me: la ROM di prova non impostava `gSaveBlock1Ptr` (0) e le
+scritture finivano nel vuoto, la voce restava bloccata: letto in RAM, non un
+difetto del gioco. ROM finale ricompilata senza trucchi (nessun simbolo di prova).
+
+#### Handoff per la fase 7 (Haiku 5.5)
+
+- Mancano **`CHANGELOG.md`** (nessuna fase ha scritto la voce: la missione è
+  ancora senza sezione sotto `## 2.0.6.PLUS.15`), la regola nuova
+  `.claude/rules/rocket_infiltrators.md` (le trappole delle fasi 3-5 sono nei
+  §5.3-5.5; quella del libro sta già in `quest_book.md`, sezione O),
+  la riga in CLAUDE.md §7 e la FAQ in `docs/plus/`.
+- **`quest_book.md` è a ~8,6 KB**, sopra gli 8 KB della regola: sfoltirla.
+- Non provati: l'icona "!" (nessun punto esclamativo per Bellocchio, non
+  richiesto), la voce nel libro dopo un salvataggio vero (la logica legge flag).

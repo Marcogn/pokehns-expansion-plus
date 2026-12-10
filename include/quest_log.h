@@ -22,7 +22,9 @@ struct QuestStep
     u8 spriteType;
 };
 
-// A subquest line. Name, text and picture show once it is done, "??????" before.
+// A subquest line. Name, text and picture show once it is done, "??????" before,
+// unless hint is set: then the name and the place show from the start, with hint
+// as the footer text and no picture (the Rocket infiltrators' places are the clue).
 struct QuestSubquestInfo
 {
     const u8 *name;
@@ -31,6 +33,7 @@ struct QuestSubquestInfo
     u16 sprite;
     u8 spriteType;
     const u8 *type;    // the tag printed at the right of the row ("Found", "Caught")
+    const u8 *hint;    // NULL: the line stays "??????" until done
 };
 
 typedef void (*QuestProgressFunc)(struct QuestProgress *progress);

@@ -21,4 +21,10 @@ static inline bool32 IsRocketInfiltratorTrainer(u16 trainerId)
 STATIC_ASSERT(TRAINER_ROCKET_INFILTRATOR_15_HNS - TRAINER_ROCKET_INFILTRATOR_1_HNS + 1 == ROCKET_INFILTRATOR_COUNT, RocketInfiltratorIdsContiguous);
 #endif
 
+// Quest book (src/data/quests.h).
+bool32 RocketInfiltrator_IsBeaten(u32 index);
+u32 RocketInfiltrator_GetBeaten(void);
+bool32 RocketInfiltrator_IsAccepted(void);
+bool32 RocketInfiltrator_IsPrizeWaiting(void);
+
 #endif // GUARD_ROCKET_INFILTRATORS_H

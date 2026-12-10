@@ -553,7 +553,8 @@ static void BuildSubquestRowName(u8 *dst, u32 quest, u32 subquest)
 
     ConvertIntToDecimalStringN(dst, subquest + 1, STR_CONV_MODE_LEFT_ALIGN, 2);
     AppendBounded(dst, sText_DotSpace);
-    if (QuestLog_IsSubquestDone(quest, subquest) && info->subquestInfo != NULL)
+    if (info->subquestInfo != NULL
+     && (QuestLog_IsSubquestDone(quest, subquest) || info->subquestInfo[subquest].hint != NULL))
         AppendBounded(dst, info->subquestInfo[subquest].name);
     else
         AppendBounded(dst, sText_Locked);
@@ -894,6 +895,13 @@ static void ShowSubquestDetails(u32 subquest)
 
         PrintFooter(sub->map, sub->desc, info->bufferText);
         ShowPicture(sub->sprite, sub->spriteType);
+    }
+    else if (info->subquestInfo != NULL && info->subquestInfo[subquest].hint != NULL)
+    {
+        // Not done, but the place is the clue (Rocket infiltrators): no picture,
+        // it would show the disguise.
+        PrintFooter(info->subquestInfo[subquest].map, info->subquestInfo[subquest].hint, info->bufferText);
+        ShowPicture(0, QUEST_SPRITE_NONE);
     }
     else
     {

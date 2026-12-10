@@ -122,17 +122,63 @@ void RocketInfiltrator_TurnToward(void)
     ObjectEventTurn(obj, GetDirectionToFace(obj->currentCoords.x, obj->currentCoords.y, player->currentCoords.x, player->currentCoords.y));
 }
 
-// How many of the fifteen grunts have been beaten (for the prizes at 5/10/15).
-void RocketInfiltrator_CountBeaten(void)
+#if IS_HNS
+// Prize blocks. Thresholds, flags and items are also in RocketInfiltrator_EventScript_PayPrizes
+// (data/scripts/rocket_infiltrators.inc): change them together.
+static const struct { u8 beaten; u16 flag; u16 item; u8 count; } sTiers[] = {
+    {5, FLAG_ROCKET_INFILTRATORS_PRIZE_5, ITEM_NUGGET, 2},
+    {10, FLAG_ROCKET_INFILTRATORS_PRIZE_10, ITEM_NUGGET, 3},
+    {15, FLAG_ROCKET_INFILTRATORS_PRIZE_15, ITEM_BIG_NUGGET, 2},
+};
+#endif
+
+// Quest book: grunt number 0-14 (TRAINER_ROCKET_INFILTRATOR_1_HNS + index) beaten.
+bool32 RocketInfiltrator_IsBeaten(u32 index)
+{
+#if IS_HNS
+    return index < ROCKET_INFILTRATOR_COUNT && HasTrainerBeenFought(TRAINER_ROCKET_INFILTRATOR_1_HNS + index);
+#else
+    return FALSE;
+#endif
+}
+
+u32 RocketInfiltrator_GetBeaten(void)
 {
     u32 i, n = 0;
 
-#if IS_HNS
     for (i = 0; i < ROCKET_INFILTRATOR_COUNT; i++)
-        if (HasTrainerBeenFought(TRAINER_ROCKET_INFILTRATOR_1_HNS + i))
+        if (RocketInfiltrator_IsBeaten(i))
             n++;
+    return n;
+}
+
+bool32 RocketInfiltrator_IsAccepted(void)
+{
+#if IS_HNS
+    return FlagGet(FLAG_ROCKET_INFILTRATORS_ACCEPTED);
+#else
+    return FALSE;
 #endif
-    gSpecialVar_Result = n;
+}
+
+// Quest book: a prize block is reached and still unpaid. Unlike IsPrizeOwed this
+// ignores the bag, since the book only tells the player to go and see Looker.
+bool32 RocketInfiltrator_IsPrizeWaiting(void)
+{
+#if IS_HNS
+    u32 i, beaten = RocketInfiltrator_GetBeaten();
+
+    for (i = 0; i < ARRAY_COUNT(sTiers); i++)
+        if (beaten >= sTiers[i].beaten && !FlagGet(sTiers[i].flag))
+            return TRUE;
+#endif
+    return FALSE;
+}
+
+// How many of the fifteen grunts have been beaten (for the prizes at 5/10/15).
+void RocketInfiltrator_CountBeaten(void)
+{
+    gSpecialVar_Result = RocketInfiltrator_GetBeaten();
 }
 
 // VAR_RESULT = TRUE if a prize tier (5/10/15) is reached, not paid yet (the bag was
@@ -143,11 +189,6 @@ void RocketInfiltrator_CountBeaten(void)
 void RocketInfiltrator_IsPrizeOwed(void)
 {
 #if IS_HNS
-    static const struct { u8 beaten; u16 flag; u16 item; u8 count; } sTiers[] = {
-        {5, FLAG_ROCKET_INFILTRATORS_PRIZE_5, ITEM_NUGGET, 2},
-        {10, FLAG_ROCKET_INFILTRATORS_PRIZE_10, ITEM_NUGGET, 3},
-        {15, FLAG_ROCKET_INFILTRATORS_PRIZE_15, ITEM_BIG_NUGGET, 2},
-    };
     u32 i, beaten;
 
     RocketInfiltrator_CountBeaten();
