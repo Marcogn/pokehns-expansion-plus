@@ -98,12 +98,44 @@ static bool32 IsGoodSpawnTile(s16 x, s16 y, u8 level)
     return !IsTileOccupied(x, y);
 }
 
+// Whether the map draws something over a sprite standing here: the top bg
+// layer (NORMAL and SPLIT metatiles) with any tile in it. Tile 0 is the empty
+// one. In Vermilion City the row behind a roof is walkable, and Looker stood
+// there hidden under it.
+static bool32 IsCoveredByMap(s16 x, s16 y)
+{
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+    u32 id = MapGridGetMetatileIdAt(x, y);
+    const u16 *tiles;
+    u32 i;
+
+    if (MapGridGetMetatileLayerTypeAt(x, y) == METATILE_LAYER_TYPE_COVERED || id >= NUM_METATILES_TOTAL)
+        return FALSE;
+    if (id < GetNumMetatilesInPrimary(layout))
+        tiles = layout->primaryTileset->metatiles + id * NUM_TILES_PER_METATILE;
+    else
+        tiles = layout->secondaryTileset->metatiles + (id - GetNumMetatilesInPrimary(layout)) * NUM_TILES_PER_METATILE;
+    for (i = 4; i < NUM_TILES_PER_METATILE; i++)
+    {
+        if ((tiles[i] & 0x3FF) != 0)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+// Lower is better: steps from the player, then a tile under the message box,
+// then one the map draws over, which is taken only when nothing else is free.
+static u32 SpawnPenalty(s16 x, s16 y, s16 py)
+{
+    return (y - py >= SPAWN_BELOW_BOX) * 256 + IsCoveredByMap(x, y) * 8192;
+}
+
 void RocketInfiltrator_FindFreeTiles(void)
 {
     // Breadth first over the screen around the player: distance = steps.
     u8 dist[SPAWN_H][SPAWN_W];
     u8 queue[SPAWN_W * SPAWN_H];
-    u32 head = 0, tail = 0, i, found = 0, bestScore = 0xFFFF;
+    u32 head = 0, tail = 0, i, found = 0, bestScore = 0xFFFFFFFF;
     s16 px, py, lookerX = 0, lookerY = 0, abraX = 0, abraY = 0;
     const struct ObjectEvent *player = &gObjectEvents[gPlayerAvatar.objectEventId];
     u8 level = player->previousElevation; // the real level, also on a 0/15 tile
@@ -135,7 +167,7 @@ void RocketInfiltrator_FindFreeTiles(void)
     for (i = 1; i < tail; i++)
     {
         s16 x = px + queue[i] % SPAWN_W - SPAWN_HALF_W, y = py + queue[i] / SPAWN_W - SPAWN_HALF_H;
-        u32 score = (y - py >= SPAWN_BELOW_BOX) * 256 + dist[queue[i] / SPAWN_W][queue[i] % SPAWN_W];
+        u32 score = SpawnPenalty(x, y, py) + dist[queue[i] / SPAWN_W][queue[i] % SPAWN_W];
 
         if (score >= bestScore || !IsGoodSpawnTile(x, y, level))
             continue;
@@ -146,11 +178,11 @@ void RocketInfiltrator_FindFreeTiles(void)
     }
     // The Abra: the good tile closest to Looker, then closest to the player,
     // also above the message box if any is.
-    bestScore = 0xFFFF;
+    bestScore = 0xFFFFFFFF;
     for (i = 1; found != 0 && i < tail; i++)
     {
         s16 x = px + queue[i] % SPAWN_W - SPAWN_HALF_W, y = py + queue[i] / SPAWN_W - SPAWN_HALF_H;
-        u32 score = (y - py >= SPAWN_BELOW_BOX) * 4096 + (abs(x - lookerX) + abs(y - lookerY)) * 64
+        u32 score = SpawnPenalty(x, y, py) * 16 + (abs(x - lookerX) + abs(y - lookerY)) * 64
                   + dist[queue[i] / SPAWN_W][queue[i] % SPAWN_W];
 
         if ((x == lookerX && y == lookerY) || score >= bestScore || !IsGoodSpawnTile(x, y, level))
