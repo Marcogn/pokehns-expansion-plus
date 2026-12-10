@@ -53,15 +53,19 @@ PalletTown_Text_BluesHouseSign:
 
 @ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
 PalletTown_EventScript_RocketInfiltrator2::
-	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_2_HNS, LOCALID_PALLET_TOWN_ROCKET_INFILTRATOR, LOCALID_PALLET_TOWN_LOOKER, LOCALID_PALLET_TOWN_ABRA, PalletTown_Text_RocketInfiltrator2Seen, PalletTown_Text_RocketInfiltrator2Beaten
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_2_HNS, LOCALID_PALLET_TOWN_ROCKET_INFILTRATOR, LOCALID_PALLET_TOWN_LOOKER, LOCALID_PALLET_TOWN_ABRA, PalletTown_Text_RocketInfiltrator2Claim, PalletTown_Text_RocketInfiltrator2Unmask, PalletTown_Text_RocketInfiltrator2Beaten
 
-@ TODO(dialoghi): placeholder texts, to be written by the user (plan D10).
-@ Disguise: a tourist admiring the town.
-PalletTown_Text_RocketInfiltrator2Seen:
-	.string "Hmm? I'm just a normal person,\n"
-	.string "nothing to see here...\p"
-	.string "...You've seen through me?!\n"
-	.string "Fine, let's battle!$"
+@ Rocket grunt 2: a claim about the place that sounds right and is not, then the
+@ unmasking and the defeat line (proposed by the session, approved by the user 10/12).
+PalletTown_Text_RocketInfiltrator2Claim:
+	.string "I came all the way here to see\n"
+	.string "PROF. ELM's lab.\p"
+	.string "They say it's the most famous lab\n"
+	.string "in all of KANTO!$"
+
+PalletTown_Text_RocketInfiltrator2Unmask:
+	.string "...ELM's lab is in JOHTO? Tch.\n"
+	.string "So much for my cover!$"
 
 PalletTown_Text_RocketInfiltrator2Beaten:
-	.string "I lost... Looker will find me.$"
+	.string "I should have studied the map...$"

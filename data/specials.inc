@@ -783,7 +783,9 @@ gSpecials::
 	def_special AlphaHunt_GetScriptState
 	def_special AlphaHunt_Meet
 	def_special AlphaHunt_MarkStepGiven
+	def_special PokeRide_EnteredOnFoot
 	def_special RocketInfiltrator_FindFreeTiles
 	def_special RocketInfiltrator_TurnToward
 	def_special RocketInfiltrator_CountBeaten
 	def_special RocketInfiltrator_IsPrizeOwed
+	def_special RocketInfiltrator_BufferCounts

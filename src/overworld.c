@@ -54,6 +54,7 @@
 #include "palette.h"
 #include "line_break.h"
 #include "play_time.h"
+#include "pokeride.h"
 #include "random.h"
 #include "roamer.h"
 #include "rotating_gate.h"
@@ -194,8 +195,8 @@ static void SetKeyInterceptCallback(u16 (*func)(u32));
 static void SetFieldVBlankCallback(void);
 static void FieldClearVBlankHBlankCallbacks(void);
 static void TransitionMapMusic(void);
-static u8 GetAdjustedInitialTransitionFlags(struct InitialPlayerAvatarState *playerStruct, u16 metatileBehavior, enum MapType mapType);
-static enum Direction GetAdjustedInitialDirection(struct InitialPlayerAvatarState *playerStruct, u8 transitionFlags, u16 metatileBehavior, enum MapType mapType);
+static u16 GetAdjustedInitialTransitionFlags(struct InitialPlayerAvatarState *playerStruct, u16 metatileBehavior, enum MapType mapType);
+static enum Direction GetAdjustedInitialDirection(struct InitialPlayerAvatarState *playerStruct, u16 transitionFlags, u16 metatileBehavior, enum MapType mapType);
 static u16 GetCenterScreenMetatileBehavior(void);
 static bool32 SetUpScrollSceneForCredits(u8 *state, u8 unused);
 static bool8 MapLdr_Credits(void);
@@ -1064,14 +1065,14 @@ static struct InitialPlayerAvatarState *GetInitialPlayerAvatarState(void)
     struct InitialPlayerAvatarState playerStruct;
     enum MapType mapType = GetCurrentMapType();
     u16 metatileBehavior = GetCenterScreenMetatileBehavior();
-    u8 transitionFlags = GetAdjustedInitialTransitionFlags(&sInitialPlayerAvatarState, metatileBehavior, mapType);
+    u16 transitionFlags = GetAdjustedInitialTransitionFlags(&sInitialPlayerAvatarState, metatileBehavior, mapType);
     playerStruct.transitionFlags = transitionFlags;
     playerStruct.direction = GetAdjustedInitialDirection(&sInitialPlayerAvatarState, transitionFlags, metatileBehavior, mapType);
     sInitialPlayerAvatarState = playerStruct;
     return &sInitialPlayerAvatarState;
 }
 
-static u8 GetAdjustedInitialTransitionFlags(struct InitialPlayerAvatarState *playerStruct, u16 metatileBehavior, enum MapType mapType)
+static u16 GetAdjustedInitialTransitionFlags(struct InitialPlayerAvatarState *playerStruct, u16 metatileBehavior, enum MapType mapType)
 {
     if (mapType != MAP_TYPE_INDOOR && FlagGet(FLAG_SYS_CRUISE_MODE))
         return PLAYER_AVATAR_FLAG_ON_FOOT;
@@ -1106,7 +1107,7 @@ bool8 MetatileBehavior_IsSurfableInSeafoamIslands(u16 metatileBehavior)
     return FALSE;
 }
 
-static enum Direction GetAdjustedInitialDirection(struct InitialPlayerAvatarState *playerStruct, u8 transitionFlags, u16 metatileBehavior, enum MapType mapType)
+static enum Direction GetAdjustedInitialDirection(struct InitialPlayerAvatarState *playerStruct, u16 transitionFlags, u16 metatileBehavior, enum MapType mapType)
 {
     if (FlagGet(FLAG_SYS_CRUISE_MODE) && mapType == MAP_TYPE_OCEAN_ROUTE)
         return DIR_EAST;
@@ -1741,7 +1742,15 @@ static void DoCB1_Overworld(u16 newKeys, u16 heldKeys)
     // Hasep (overworld catch plan, D1): L switches between Ball and Pokemon
     // and, held with Left/Right, scrolls them. While it is held the D-pad
     // belongs to the selection and the player does not move.
-    if (!ArePlayerFieldControlsLocked() && OverworldCatch_HandleLButton(newKeys, heldKeys))
+    // PokeRide (user's choice, 09/12): in the saddle L and R switch mounts
+    // (PokeRide_ProcessInput reads them from gMain), so neither the Ball
+    // panel nor the throw sees them.
+    if (PokeRide_IsRideActive())
+    {
+        newKeys &= ~(L_BUTTON | R_BUTTON);
+        heldKeys &= ~(L_BUTTON | R_BUTTON);
+    }
+    else if (!ArePlayerFieldControlsLocked() && OverworldCatch_HandleLButton(newKeys, heldKeys))
     {
         newKeys &= ~DPAD_ANY;
         heldKeys &= ~DPAD_ANY;
@@ -2101,6 +2110,7 @@ void CB2_NewGame(void)
     ResetInitialPlayerAvatarState();
     PlayTimeCounter_Start();
     ScriptContext_Init();
+    PokeRide_Init();
     UnlockPlayerFieldControls();
     if (IS_FRLG || IS_HNS)
         gFieldCallback = FieldCB_WarpExitFadeFromBlack;
@@ -2225,6 +2235,7 @@ static void CB2_LoadMapOnReturnToFieldCableClub(void)
 
 void CB2_ReturnToField(void)
 {
+    PokeRide_ResetSprites();
     if (IsOverworldLinkActive() == TRUE)
     {
         SetMainCallback2(CB2_ReturnToFieldLink);
@@ -2335,6 +2346,7 @@ void CB2_ContinueSavedGame(void)
 
     PlayTimeCounter_Start();
     ScriptContext_Init();
+    PokeRide_Init();
     UnlockPlayerFieldControls();
     gExitStairsMovementDisabled = TRUE;
     InitMatchCallCounters();
@@ -2773,6 +2785,12 @@ static void ResumeMap(bool32 a1)
 {
     ResetTasks();
     ResetSpriteData();
+    // Every sprite is gone, warps included (LoadMapInStepsLocal): forget the
+    // mount's sprite id. Kept, a warp taken in the saddle let
+    // UpdatePlayerRideState destroy that slot on the new map once its objects
+    // had spawned (a Route 41 whirlpool lost its sprite, then took the
+    // mount's with it when it left the screen).
+    PokeRide_ResetSprites();
     ResetPaletteFade();
     ScanlineEffect_Clear();
     ResetAllPicSprites();

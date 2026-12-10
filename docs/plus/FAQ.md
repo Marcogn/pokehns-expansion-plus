@@ -1,7 +1,7 @@
 # Heart & Soul + · FAQ
 
 Questions players ask about **alpha Pokémon**, the **side quests**,
-**catching on the map** and the **formulas** of this fork. Every answer is
+**catching on the map**, **riding Pokémon** and the **formulas** of this fork. Every answer is
 hidden: open only the ones you want spoiled.
 
 Back to the [README](../../README.md) · [Options](OPTIONS.md) · [Changelog](../../CHANGELOG.md) · [All documents](../INDEX.md)
@@ -11,7 +11,8 @@ Back to the [README](../../README.md) · [Options](OPTIONS.md) · [Changelog](..
 1. [Catching on the map](#catching-on-the-map)
 2. [Alpha Pokémon](#alpha-pokémon)
 3. [Side quests](#side-quests)
-4. [Formulas](#formulas)
+4. [Riding Pokémon](#riding-pokémon)
+5. [Formulas](#formulas)
 
 A few words used below:
 
@@ -758,10 +759,14 @@ you as Original Trainer and its friendship already high.
 
 <details><summary><b>What is Looker's mission?</b></summary>
 
-After you become the Champion, Looker finds you in **Lavender Town**: fifteen
-Team Rocket grunts have slipped into Kanto, dressed as ordinary people. The
+After you become the Champion, Looker finds you in **Lavender Town**: a report
+speaks of about fifty Team Rocket agents slipped into Kanto, dressed as
+ordinary people. Looker hunts most of them himself; fifteen are yours, and the
+last of the fifty is the fifteenth you beat. After each one he tells you how
+many are left, and the quest book keeps the count. The
 quest book shows the town or route of each one as a clue, before you unmask
-it. Talk to a grunt and it unmasks and challenges you. After you win, Looker
+it. Talk to a grunt: still in disguise, it says something about the place that
+is not quite right, then it unmasks and challenges you. After you win, Looker
 appears next to you, takes the grunt away with his Abra's Teleport, and that
 grunt does not come back. Their Pokémon cannot be caught with the TcloneR.
 
@@ -801,6 +806,72 @@ becomes 31):
 - then a **Bottle Cap** for one stat, a **Gold Bottle Cap** for all of them.
 
 He works only with the challenge menu's `PLAYER IVs` on normal.
+</details>
+
+---
+
+## Riding Pokémon
+
+<details><summary><b>How do I ride a Pokémon, and which one do I get?</b></summary>
+
+Use the **RIDE CAPSULE** from the Key Items pocket of the Bag (or register it
+to **SELECT**, on a tap or on a hold, so it can share the button with the Bike). There is no menu: you get on the **first Pokémon of your party
+that can be ridden**, in party order. Within the same play session the Capsule
+remembers your last mount and tries it first; after loading a save it starts
+again from the top of the party. So the simplest way to choose is to put your
+favourite mount first.
+
+While riding, **L** and **R** switch to the previous or next rideable Pokémon
+of the party (so on the map they do not throw Balls or open the Ball panel).
+Use the Capsule again to get off.
+
+Not every Pokémon can carry you: only species big enough (Arcanine, Rapidash,
+Onix, Lapras, Pidgeot… but not Pidgey or Pikachu). Eggs and fainted Pokémon
+are skipped. If your mount faints in a battle, back on the map you are moved
+to the next Pokémon that can carry you (on water, once you reach land). A
+faster Pokémon (higher base Speed) moves faster.
+
+A big Pokémon can hide you: when it faces you (Steelix, Snorlax, Charizard,
+Pidgeot…), your rider is drawn behind it. That is intended.
+
+</details>
+
+<details><summary><b>Where do I get the RIDE CAPSULE? (spoiler)</b></summary>
+
+In **Viridian City**, once you reach Kanto. Samson Oak and his aide are
+passing through on their way back to Alola: walk into town from Route 1, 2 or
+22 and they come to meet you (not if you fly in or leave a building: walk out
+of town and back). If your Key Items pocket is full they move on, and you meet
+them again the next time you walk into town.
+
+</details>
+
+<details><summary><b>What do Kanto badges unlock?</b></summary>
+
+Counted badges, in any order, for the Pokémon that can do it:
+
+| Kanto badges | Your mount can |
+| --- | --- |
+| 2 | jump up ledges, not only down |
+| 4 | swim: enter and leave water like with Surf, and climb waterfalls (not Dive). The Pokémon walking behind you must know Waterfall, and you need the eighth badge as on foot. Whirlpools do not work from the saddle |
+| 8 | fly over the map you are on: **B** to take off and to land |
+
+Flying passes over ledges, water and the wild Pokémon you see on the map
+(no battle), and trainers do not spot you. People, Snorlax, boulders and
+trees still block you. It is not the move Fly: you stay on the same map.
+
+</details>
+
+<details><summary><b>Why did I get off?</b></summary>
+
+You go back on foot when you go through a door or any other warp, when you
+stop on ice, and when you use a field move with its pose (Strength's push is
+fine, Cut on grass makes you get off; on water or in the air a field move
+leaves you on your mount), and when your mount faints and no other Pokémon in
+the party can carry you. The Capsule works only where a Bike would, and not
+on the Cycling Road or on rails. On land you can switch straight from the
+saddle to the Bike and back; on water or in the air the Bike cannot be used.
+
 </details>
 
 ---

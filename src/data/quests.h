@@ -1385,9 +1385,9 @@ static void BufferAceText(void)
 
 static const u8 sText_RocketName[] = _("Rocket Infiltrators");
 static const u8 sText_RocketLavender[] = _("Lavender Town");
-static const u8 sText_RocketActive[] = _("{STR_VAR_1} of 15 grunts unmasked.\nThey look like anyone else.");
-static const u8 sText_RocketReward[] = _("Looker has a prize for you.\nFind him in Lavender Town.");
-static const u8 sText_RocketDone[] = _("All 15 grunts are gone.\nKanto is safe again.");
+static const u8 sText_RocketActive[] = _("{STR_VAR_1} of 50 agents caught,\n{STR_VAR_3} of them by you.");
+static const u8 sText_RocketReward[] = _("Looker has a prize for you in\nLavender Town. It needs Bag space.");
+static const u8 sText_RocketDone[] = _("All 50 agents are caught.\nKanto is safe again.");
 static const u8 sText_RocketUnmasked[] = _("Beaten");
 static const u8 sText_RocketHint[] = _("A grunt hides here in disguise.\nTalk to the locals.");
 static const u8 sText_RocketBeaten[] = _("Unmasked and beaten. Looker\ntook the grunt away.");
@@ -1467,7 +1467,12 @@ static bool32 IsRocketGruntBeaten(u32 subquest)
 
 static void BufferRocketText(void)
 {
-    ConvertIntToDecimalStringN(gStringVar1, RocketInfiltrator_GetBeaten(), STR_CONV_MODE_LEFT_ALIGN, 2);
+    // STR_VAR_2 is the step's map (PrintFooter): agents caught in all, then the
+    // player's share.
+    u32 player = RocketInfiltrator_GetBeaten();
+
+    ConvertIntToDecimalStringN(gStringVar1, player + RocketInfiltrator_GetLookerCaught(), STR_CONV_MODE_LEFT_ALIGN, 2);
+    ConvertIntToDecimalStringN(gStringVar3, player, STR_CONV_MODE_LEFT_ALIGN, 2);
 }
 
 // Throwaway quests for looking at the screen; see QUEST_BOOK_TEST_QUESTS.

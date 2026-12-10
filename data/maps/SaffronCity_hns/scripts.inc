@@ -407,15 +407,19 @@ SaffronCity_Text_HyperAllMaxed:
 
 @ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
 SaffronCity_EventScript_RocketInfiltrator8::
-	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_8_HNS, LOCALID_SAFFRON_CITY_ROCKET_INFILTRATOR, LOCALID_SAFFRON_CITY_LOOKER, LOCALID_SAFFRON_CITY_ABRA, SaffronCity_Text_RocketInfiltrator8Seen, SaffronCity_Text_RocketInfiltrator8Beaten
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_8_HNS, LOCALID_SAFFRON_CITY_ROCKET_INFILTRATOR, LOCALID_SAFFRON_CITY_LOOKER, LOCALID_SAFFRON_CITY_ABRA, SaffronCity_Text_RocketInfiltrator8Claim, SaffronCity_Text_RocketInfiltrator8Unmask, SaffronCity_Text_RocketInfiltrator8Beaten
 
-@ TODO(dialoghi): placeholder texts, to be written by the user (plan D10).
-@ Disguise: a woman waiting in line.
-SaffronCity_Text_RocketInfiltrator8Seen:
-	.string "Hmm? I'm just a normal person,\n"
-	.string "nothing to see here...\p"
-	.string "...You've seen through me?!\n"
-	.string "Fine, let's battle!$"
+@ Rocket grunt 8: a claim about the place that sounds right and is not, then the
+@ unmasking and the defeat line (proposed by the session, approved by the user 10/12).
+SaffronCity_Text_RocketInfiltrator8Claim:
+	.string "I'm queueing for SILPH CO.\n"
+	.string "Such a quiet place.\p"
+	.string "Nothing has ever happened in\n"
+	.string "there. Nothing at all.$"
+
+SaffronCity_Text_RocketInfiltrator8Unmask:
+	.string "...Stop looking at me like that!\n"
+	.string "All right, you got me!$"
 
 SaffronCity_Text_RocketInfiltrator8Beaten:
-	.string "I lost... Looker will find me.$"
+	.string "SILPH CO. again? Not like this...$"

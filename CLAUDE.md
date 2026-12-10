@@ -123,7 +123,7 @@ cui una feature è spenta senza che nessun flag lo dica.
 | `release`, `title_screen` | patch BPS, base Emerald, note; "+" e versione |
 | `save` | layout, polarità, migrazioni |
 | `battle_ui`, `dark_ui` | palette in lotta, icone dei tipi; tema scuro fuori dalla lotta |
-| `dexnav`, `relearner`, `candy_jar`, `pc_box`, `bag`, `music`, `megas` | una per feature |
+| `dexnav`, `relearner`, `candy_jar`, `pc_box`, `bag`, `music`, `megas`, `pokeride` | una per feature |
 | `party_menu`, `pokedex`, `strip_menu`, `quest_book` | menu e schermate |
 | `field` | script MN `_hns`, negozi, nickname, descrizione oggetto, Testata |
 | `trainer_catch`, `reds_path`, `level_scaling`, `overworld_encounters`, `overworld_catch`, `alpha` | TcloneR; Red's Path; level scaling; OWE; andature, percezione e lancio della Ball nell'overworld; Pokémon alfa |
@@ -180,3 +180,13 @@ deve rompersi nemmeno per un giorno.
   merge commit** (non squash: i commit `phase N` restano cercabili).
 - Su `master` direttamente solo: piani e documenti senza codice, fix urgenti,
   `/upstream-sync`. Le release partono solo da `master`.
+
+## 11. Compact instructions
+
+Quando la conversazione viene compattata, **conserva**: branch, piano e fase;
+SHA dell'ultimo commit e della ROM consegnata; valori misurati con la loro
+fonte (offset, indici di palette, colori campionati, byte del salvataggio);
+cosa è stato verificato in emulatore e come; decisioni dell'utente; bug e
+ipotesi ancora aperti. **Scarta**: output di build e di `grep`, file letti
+per intero, screenshot già guardati (tieni la conclusione), pagine web già
+riassunte (tieni l'URL).

@@ -190,15 +190,18 @@ Route15_Text_Sign:
 
 @ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
 Route15_EventScript_RocketInfiltrator13::
-	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_13_HNS, LOCALID_ROUTE15_ROCKET_INFILTRATOR, LOCALID_ROUTE15_LOOKER, LOCALID_ROUTE15_ABRA, Route15_Text_RocketInfiltrator13Seen, Route15_Text_RocketInfiltrator13Beaten
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_13_HNS, LOCALID_ROUTE15_ROCKET_INFILTRATOR, LOCALID_ROUTE15_LOOKER, LOCALID_ROUTE15_ABRA, Route15_Text_RocketInfiltrator13Claim, Route15_Text_RocketInfiltrator13Unmask, Route15_Text_RocketInfiltrator13Beaten
 
-@ TODO(dialoghi): placeholder texts, to be written by the user (plan D10).
-@ Disguise: a nerd out for a walk.
-Route15_Text_RocketInfiltrator13Seen:
-	.string "Hmm? I'm just a normal person,\n"
-	.string "nothing to see here...\p"
-	.string "...You've seen through me?!\n"
-	.string "Fine, let's battle!$"
+@ Rocket grunt 13: a claim about the place that sounds right and is not, then the
+@ unmasking and the defeat line (proposed by the session, approved by the user 10/12).
+Route15_Text_RocketInfiltrator13Claim:
+	.string "Every night I listen to the radio.\n"
+	.string "There's always a message for\p"
+	.string "GIOVANNI. Fascinating, really.$"
+
+Route15_Text_RocketInfiltrator13Unmask:
+	.string "...You never heard it? Then you'll\n"
+	.string "have to forget all of this!$"
 
 Route15_Text_RocketInfiltrator13Beaten:
-	.string "I lost... Looker will find me.$"
+	.string "End of transmission...$"

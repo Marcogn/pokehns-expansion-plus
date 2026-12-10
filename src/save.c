@@ -127,6 +127,8 @@ STATIC_ASSERT(offsetof(struct SaveBlock3, stripMenuOrder) == 92, SaveBlock3Strip
 STATIC_ASSERT(offsetof(struct SaveBlock3, extraOptions) == 96, SaveBlock3ExtraOptionsOffset);
 // And for the Unown letters caught (SAVE_VERSION 16).
 STATIC_ASSERT(offsetof(struct SaveBlock3, unownLettersCaught) == 100, SaveBlock3UnownLettersOffset);
+// And for the PokeRide state (SAVE_VERSION 18): 6 bytes, padded to 8.
+STATIC_ASSERT(offsetof(struct SaveBlock3, pokeRide) == 104, SaveBlock3PokeRideOffset);
 // (sizeof(struct SoundAndFieldOptions) is 4, not 1: -mabi=apcs-gnu rounds every
 // struct up to a word. Harmless, but it is why this is not asserted.) Appending
 // must not push SaveBlock3 out of sector 0's 116-byte tail.
@@ -1185,6 +1187,14 @@ u8 LoadGameSave(u8 saveType)
         // window up to 0x4FF is cleared, so the next quest finds it clean too.
         SideQuests_ClearAceTrainerState();
         gSaveBlock1Ptr->saveVersion = 17;
+    }
+    if (gSaveBlock1Ptr->saveVersion < 18)
+    {
+        // The PokeRide state was appended to SaveBlock3, after
+        // unownLettersCaught: in an older save it is sector-buffer junk, and a
+        // non-zero mount would be drawn under a player who is on foot.
+        memset(&gSaveBlock3Ptr->pokeRide, 0, sizeof(gSaveBlock3Ptr->pokeRide));
+        gSaveBlock1Ptr->saveVersion = 18;
     }
 
     // Add version migration steps here:

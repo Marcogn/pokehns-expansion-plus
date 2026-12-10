@@ -9,6 +9,14 @@ feature; [`README.md`](README.md) is the short tour for players.
 ## 2.0.6.PLUS.15
 
 ### Added
+- **Riding Pokémon (PokeRide).** With the new key item, the RIDE CAPSULE,
+  you get on the first rideable Pokémon of your party and go faster, the
+  faster the higher its base Speed. L and R switch mount. Kanto badges
+  unlock more: 2 to jump up ledges, 4 to swim (waterfalls too, see the FAQ),
+  8 to fly over the map you are on with B. The Capsule is given in Kanto; how,
+  and the details, are in the FAQ under "Riding Pokémon". Ported from
+  [EE-Ride-System](https://github.com/silversisama/EE-Ride-System) (Pokabbie's
+  Emerald Rogue, with Aio Silver and Lucky Capybara's adaptation).
 - **Side quest "Rocket Infiltrators"**, in the Quest Book: fifteen Team Rocket
   grunts hide among the people of Kanto, and you unmask them one by one in battle.
 - **"Added to the Quest Book" banner.** Accepting a side quest now shows a
@@ -42,12 +50,15 @@ feature; [`README.md`](README.md) is the short tour for players.
 <details><summary><b>Spoilers:</b> Rocket Infiltrators: who gives it, where, the fifteen places and the prizes</summary>
 
 - **Side quest "Rocket Infiltrators"**: Looker, an investigator on Team Rocket's
-  trail, finds you in **Lavender Town** once you are the Champion. He says that fifteen Team
-  Rocket grunts have slipped into Kanto disguised as ordinary people. Their
-  places are **Pallet Town, Viridian City, Pewter City, Cerulean City, Vermilion
+  trail, finds you in **Lavender Town** once you are the Champion. A report speaks of
+  about fifty Team Rocket agents slipped into Kanto disguised as ordinary people: Looker
+  catches most of them, fifteen are yours, and your fifteenth is the fiftieth and last.
+  After each one he says how many are left, and the Quest Book keeps the count. Your
+  fifteen are in **Pallet Town, Viridian City, Pewter City, Cerulean City, Vermilion
   City, Celadon City, Saffron City, Fuchsia City, Cinnabar Island, Route 2,
-  Route 5, Route 11, Route 15, Route 22 and Route 25**. Each grunt unmasks when
-  you talk to it and challenges you. After the battle Looker appears beside
+  Route 5, Route 11, Route 15, Route 22 and Route 25**. Talk to a grunt and,
+  still in disguise, it says something about its town or route that is not quite
+  right; then it unmasks and challenges you. After the battle Looker appears beside
   you and takes the grunt away with his Abra's Teleport: that grunt does not
   come back. Their Pokémon cannot be caught with the TcloneR.
 - **Prizes**: Looker pays after the 5th, 10th and 15th grunt: 2 Nuggets, 3

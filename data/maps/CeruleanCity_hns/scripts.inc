@@ -174,15 +174,18 @@ CeruleanCity_Text_LockedDoor:
 
 @ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
 CeruleanCity_EventScript_RocketInfiltrator5::
-	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_5_HNS, LOCALID_CERULEAN_CITY_ROCKET_INFILTRATOR, LOCALID_CERULEAN_CITY_LOOKER, LOCALID_CERULEAN_CITY_ABRA, CeruleanCity_Text_RocketInfiltrator5Seen, CeruleanCity_Text_RocketInfiltrator5Beaten
+	rocket_infiltrator_npc TRAINER_ROCKET_INFILTRATOR_5_HNS, LOCALID_CERULEAN_CITY_ROCKET_INFILTRATOR, LOCALID_CERULEAN_CITY_LOOKER, LOCALID_CERULEAN_CITY_ABRA, CeruleanCity_Text_RocketInfiltrator5Claim, CeruleanCity_Text_RocketInfiltrator5Unmask, CeruleanCity_Text_RocketInfiltrator5Beaten
 
-@ TODO(dialoghi): placeholder texts, to be written by the user (plan D10).
-@ Disguise: a trainer resting by the river.
-CeruleanCity_Text_RocketInfiltrator5Seen:
-	.string "Hmm? I'm just a normal person,\n"
-	.string "nothing to see here...\p"
-	.string "...You've seen through me?!\n"
-	.string "Fine, let's battle!$"
+@ Rocket grunt 5: a claim about the place that sounds right and is not, then the
+@ unmasking and the defeat line (proposed by the session, approved by the user 10/12).
+CeruleanCity_Text_RocketInfiltrator5Claim:
+	.string "The MACHINE PART? It wasn't hidden\n"
+	.string "in the GYM or anything...\p"
+	.string "...I mean, what machine part?$"
+
+CeruleanCity_Text_RocketInfiltrator5Unmask:
+	.string "...I said too much, didn't I?\n"
+	.string "TEAM ROCKET won't go down easy!$"
 
 CeruleanCity_Text_RocketInfiltrator5Beaten:
-	.string "I lost... Looker will find me.$"
+	.string "Should have kept my mouth shut...$"

@@ -81,12 +81,27 @@ RocketInfiltrator_EventScript_Beaten::
 	call RocketInfiltrator_EventScript_LookerArrives
 	goto_if_eq VAR_TEMP_4, 0, RocketInfiltrator_EventScript_BeatenNoLooker
 	msgbox RocketInfiltrator_Text_LookerTakesGrunt, MSGBOX_DEFAULT
+	call RocketInfiltrator_EventScript_TellCount
 	call RocketInfiltrator_EventScript_PayPrizes
 	call_if_eq VAR_TEMP_6, TRUE, RocketInfiltrator_EventScript_BagFullAfterGrunt
 	msgbox RocketInfiltrator_Text_LookerTeleports, MSGBOX_DEFAULT
 	call RocketInfiltrator_EventScript_LookerLeaves
 	release
 	end
+
+@ Looker's running count of the fifty agents (RocketInfiltrator_BufferCounts).
+RocketInfiltrator_EventScript_TellCount::
+	special RocketInfiltrator_BufferCounts
+	goto_if_eq VAR_RESULT, 0, RocketInfiltrator_EventScript_TellLast
+	goto_if_eq VAR_RESULT, 1, RocketInfiltrator_EventScript_TellOneLeft
+	msgbox RocketInfiltrator_Text_Count, MSGBOX_DEFAULT
+	return
+RocketInfiltrator_EventScript_TellOneLeft::
+	msgbox RocketInfiltrator_Text_CountOneLeft, MSGBOX_DEFAULT
+	return
+RocketInfiltrator_EventScript_TellLast::
+	msgbox RocketInfiltrator_Text_CountLast, MSGBOX_DEFAULT
+	return
 
 RocketInfiltrator_EventScript_BeatenNoLooker::
 	setvar VAR_TEMP_4, 0
@@ -149,11 +164,24 @@ RocketInfiltrator_EventScript_BagFullAfterGrunt::
 	msgbox RocketInfiltrator_Text_BagFull, MSGBOX_DEFAULT
 	return
 
-@ TODO(dialoghi): placeholder texts, to be written by the user (plan D10).
+@ Looker's texts: written by the user (10/12), translated by the session.
 RocketInfiltrator_Text_LookerTakesGrunt:
-	.string "LOOKER: Good work! That one was\n"
-	.string "one of the infiltrators.\p"
-	.string "I'll take them in.$"
+	.string "LOOKER: Excellent work.\n"
+	.string "We'll take it from here. Thanks.$"
+
+RocketInfiltrator_Text_Count:
+	.string "You've caught {STR_VAR_1}, I've caught {STR_VAR_2}.\n"
+	.string "{STR_VAR_3} agents are still at large.$"
+
+RocketInfiltrator_Text_CountOneLeft:
+	.string "You've caught {STR_VAR_1}, I've caught {STR_VAR_2}.\n"
+	.string "Just one agent left!$"
+
+RocketInfiltrator_Text_CountLast:
+	.string "That was the fiftieth! The last\n"
+	.string "agent of the report!\p"
+	.string "TEAM ROCKET's plan is over.\n"
+	.string "KANTO owes you, {PLAYER}.$"
 
 RocketInfiltrator_Text_LookerPrize:
 	.string "LOOKER: Take this as thanks.$"

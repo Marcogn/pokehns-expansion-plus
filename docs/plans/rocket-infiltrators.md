@@ -1,6 +1,6 @@
 # Piano: Rocket infiltrati a Kanto
 
-**Stato (10/12): fasi 1-7 fatte (fondamenta, sprite di Bellocchio, scena di Bellocchio + recluta prototipo, reclute 2-8, reclute 9-15 + premi dei 10 e dei 15 + premi arretrati a Lavandonia, quest book, documenti), prossima la 8 (revisione finale, Opus 5.5). Dialoghi ancora segnaposto (D13). Branch: `plan/rocket-infiltrators`.**
+**Stato (10/12): fasi 1-8 fatte (fondamenta, sprite di Bellocchio, scena + recluta prototipo, reclute 2-8, reclute 9-15 + premi, quest book, documenti, revisione finale col `.sav` dell'utente). Dialoghi scritti e approvati dall'utente (D14, 50 agenti). Resta la PR di chiusura `plan/rocket-infiltrators` → `master`. Branch: `plan/rocket-infiltrators`.**
 
 Missione nuova, non un port. Prima di toccare il codice leggere
 `.claude/rules/quest_book.md`, la ricetta `/add-quest` e
@@ -168,6 +168,7 @@ ROM viene dalla CI e non da una build locale.
   ferma. Precisazione rispetto al §3: i 664 bit coprono gli id 0-663, quindi
   661-663 ci cadrebbero dentro; non vengono mai scritti perché
   `CanCatchTrainerMon` le rifiuta prima. Nessuna migrazione.
+- *(Superato dal merge di `master` della fase 8: oggi i flag sono 0x4D0-0x4D3, 0x4CF è di PokeRide, liberi 0x4D4-0x4FF.)*
 - **Flag** (`flags_hns.h`, `ROCKET_INFILTRATOR_FLAGS_START` 0x4CF):
   `FLAG_ROCKET_INFILTRATORS_ACCEPTED` 0x4CF, `..._PRIZE_5/10/15`
   0x4D0-0x4D2. Liberi ora **0x4D3-0x4FF** (aggiornati `save.md` e
@@ -764,3 +765,101 @@ luoghi e premi del CHANGELOG letti da `src/data/quests.h:1406-1420` e
   con gli OWE. Ancora non provati: vedi le liste di §5.3-5.6.
 - **Chiusura**: PR `plan/rocket-infiltrators` → `master` con merge commit (non
   squash), corpo con le fasi e le loro PR, sezione CHANGELOG `2.0.6.PLUS.15`.
+
+### 5.8 Fase 8, com'è stata fatta (10/12)
+
+- **`/code-review` a medium** sull'intero diff `master...plan/rocket-infiltrators`:
+  cinque rilievi, quattro corretti, uno lasciato.
+  - **Id grafici (importante)**: `OBJ_EVENT_GFX_LOOKER_HNS` a 550 lascia 548-549
+    a NULL nella tabella (letto nella ROM: `0x0` a 548 e 549). Un salvataggio
+    vecchio tiene i template della mappa con gli id dinamici della sua versione
+    (`LoadSaveblockObjEventScripts` copia solo gli script al Continua): il vecchio
+    `OBJ_EVENT_GFX_VAR_0` (549, usato p. es. nella camera del giocatore) finiva su
+    NULL. Fix: `GetObjectEventGraphicsInfo` ripiega sul Ninja Boy anche per una
+    voce NULL. Vale in qualunque ordine di merge con `plan/pokeride` (che riempie
+    548-549); il problema di fondo (ogni sprite nuovo sposta gli id dinamici dei
+    template salvati) è di upstream e c'era già. **Non provato in emulatore** con
+    un template a 549: verifica statica (tabella in ROM e percorso del codice).
+  - **Banner mancante**: la missione non chiamava `questadded`, al contrario di
+    tutte le altre accettate da qualcuno (CHANGELOG `2.0.6.PLUS.15`). Aggiunto.
+  - **Sporgenze**: `IsFreeSpawnTile` scartava solo quella a sud; ora tutte.
+  - **Borsa piena e libro**: il libro diceva di andare a Lavandonia anche quando
+    Bellocchio non poteva comparire. Testo nuovo: "Looker has a prize for you in /
+    Lavender Town. It needs Bag space." (due righe, misurato a schermo).
+  - Lasciato: nessun messaggio quando Bellocchio non trova posto accanto al
+    giocatore (la recluta sparisce e il premio slitta). Caso raro, il libro lo
+    mostra come REWARD.
+- **Squadra della recluta 1**: è ancora Raticate/Golbat/Muk, il Rocket "a tema
+  veleno" che D11 escludeva; la fase 4 l'ha tenuta apposta (§5.4). Segnalato
+  all'utente, non cambiato.
+- **ROM**: 31.989.572 byte, **95,34 %**.
+
+**Verifica** (cancello): **col `.sav` dell'utente** (v2.0.6.plus.11, Johto, 6
+medaglie): si carica senza errori. `FLAG_IS_CHAMPION` messo da GDB (la partita
+non è ancora Campione), poi teletrasporti a coordinate con un breakpoint su
+`DoWarp` (metodo in `docs/claude/emulator.md`, sezione nuova) e lotte vinte
+abbassando i PS nemici da GDB.
+- Flag degli allenatori 661-675 e 0x4CF-0x4D2 letti a zero nel salvataggio
+  vero (chiude il punto aperto della fase 1).
+- Lavandonia: Bellocchio e Abra compaiono accanto, dialogo, **banner "“Rocket
+  Infiltrators” was added to the Quest Book!"**, teletrasporto.
+- **Le 15 reclute in fila** (Percorso 11 → Percorso 25): `!`, testo, lotta con
+  la foto Rocket, scena di Bellocchio, sparizione; bit dei flag letti dopo ogni
+  lotta. Premio dei 5 (2 Pepite, flag 0x4D0) e dei 10 (3 Pepite, 0x4D1).
+- **Borsa piena alla 15ª** (tasca Strumenti riempita da GDB): "Your BAG is full.
+  I'll give it to you next time. / You can also find me in LAVENDER TOWN.",
+  0x4D2 resta a zero.
+- **Salvataggio e riavvio** (mGBA chiuso e riaperto): la recluta del Percorso 25
+  non torna; libro 15/15 "Reward" col testo nuovo, le righe "Beaten".
+- Lavandonia **con la borsa piena**: Bellocchio non compare. **Con una casella
+  libera**: "There you are! I still owe you something.", 2 Maxipepite, 0x4D2 a 1;
+  libro "Done", "All 15 grunts are gone."
+- Non rifatto: la notte con gli OWE (misurata in fase 5) e il TcloneR (fase 1).
+  Il seguace è sparito dopo il primo teletrasporto di debug: effetto del warp di
+  debug, già visto prima della scena; non indagato oltre.
+
+#### Dialoghi di Bellocchio e cinquanta agenti (10/12, stessa sessione)
+
+- L'utente ha rivisto i testi su una pagina artifact (accetta/riscrivi, scelte
+  lette dal db della pagina). Bellocchio riscritto da lui e tradotto; gli altri
+  testi di Bellocchio accettati. "Ti insegno… ecco, si fa così" (nessuna
+  dimostrazione nel gioco) è diventato il trucco detto a parole: un infiltrato
+  sbaglia sempre qualcosa del posto, che è l'idea per i dialoghi delle reclute.
+- **D14 (utente)**: il rapporto parla di **50 agenti**. Bellocchio ne prende per
+  conto suo (`sLookerCaught`: 8 alla consegna, 35 alla 14ª), il giocatore 15, e
+  la 15ª è la cinquantesima. Dopo ogni recluta Bellocchio dice il conto; il libro
+  mostra "N of 50 agents caught, / M of them by you."
+- **Verifica** col `.sav` dell'utente: testo della missione (16 riquadri, tutti
+  dentro), recluta 1 "You've caught 1, I've caught 10. / 39 agents are still at
+  large.", 14ª "…14, I've caught 35. / Just one agent left!" (con i premi dei 5
+  e dei 10 pagati di fila), 15ª "That was the fiftieth!…", libro a 7 ("30 of 50")
+  e a 15 ("All 50 agents are caught."). Trovato e corretto: nel libro
+  `{STR_VAR_2}` è la mappa e mostrava "Looker: Lavender Town".
+- **Reclute** (idea dell'utente): ognuna, ancora travestita, dice una frase sul
+  posto che sembra giusta e non lo è (fatti controllati sulle mappe e sugli
+  script di HnS: Blu a Smeraldopoli, Nina a Fucsiapoli, Blaine alle Spumarine,
+  porto di Aranciopoli, Casa delle Anime...), poi "!" e musica Rocket con lo
+  smascheramento, poi la lotta. Macro `rocket_infiltrator_npc` con tre testi
+  (`Claim`, `Unmask`, `Beaten`). Frasi proposte dalla sessione e approvate;
+  smascheramento e sconfitta in tema sulla pagina di revisione. **Provate tutte
+  e 15** in emulatore col `.sav` dell'utente: frase da cittadino (uno o due
+  riquadri, tutti dentro), "!" e smascheramento, lotta vinta, scena; flag
+  661-675 tutti a 1 alla fine (byte `e0 ff 0f`).
+
+#### Merge di `master` prima della chiusura (10/12)
+
+`master` aveva già PokeRide (#154): 8 conflitti. **Stesso flag 0x4CF** preso
+dai due piani (`FLAG_POKERIDE_CAPSULE_GIVEN` e `..._ACCEPTED`): i flag Rocket
+passano a **0x4D0-0x4D3** (nessuna release aveva l'uno o l'altro, PLUS.14 non li
+conosce). Id grafici: Gold/Kris a cavallo 548-549, Bellocchio 550, nessun buco.
+Smeraldopoli: oggetti di Samson e dell'assistente più i tre della recluta;
+`rocket_infiltrator_transition` prima dei `goto` della scena PokeRide. I percorsi
+di Samson (ingresso e uscita) non passano per la casella (23,22).
+
+#### Dopo il piano
+
+- **Dialoghi**: chiusi (nessun `TODO(dialoghi)` in `data/`). Se una mappa di
+  Kanto cambia, ricontrollare che la frase `Claim` della sua recluta sia ancora
+  "sbagliata" (regola, *Testi*).
+- **Chiusura**: PR `plan/rocket-infiltrators` → `master` con merge commit, dopo
+  il merge della PR di questa fase nel branch del piano e la CI verde.

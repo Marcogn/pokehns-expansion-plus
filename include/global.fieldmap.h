@@ -350,6 +350,7 @@ enum {
     PLAYER_AVATAR_STATE_FISHING,
     PLAYER_AVATAR_STATE_WATERING,
     PLAYER_AVATAR_STATE_VSSEEKER,
+    PLAYER_AVATAR_STATE_RIDING,
 };
 
 #define PLAYER_AVATAR_FLAG_ON_FOOT      (1 << 0)
@@ -360,6 +361,9 @@ enum {
 #define PLAYER_AVATAR_FLAG_CONTROLLABLE (1 << 5)
 #define PLAYER_AVATAR_FLAG_FORCED_MOVE  (1 << 6)
 #define PLAYER_AVATAR_FLAG_DASH         (1 << 7)
+// PokeRide. The first eight bits were all taken: upstream reused UNDERWATER's,
+// which turns Dive off, so flags and transitionFlags are u16 here instead.
+#define PLAYER_AVATAR_FLAG_RIDING       (1 << 8)
 
 #define PLAYER_AVATAR_FLAG_BIKE        (PLAYER_AVATAR_FLAG_MACH_BIKE | PLAYER_AVATAR_FLAG_ACRO_BIKE)
 // Player avatar flags for which follower Pokémon are hidden
@@ -395,7 +399,9 @@ enum Collision
     COLLISION_HORIZONTAL_RAIL,
     COLLISION_STAIR_WARP,
     COLLISION_SIDEWAYS_STAIRS_TO_RIGHT,
-    COLLISION_SIDEWAYS_STAIRS_TO_LEFT
+    COLLISION_SIDEWAYS_STAIRS_TO_LEFT,
+    COLLISION_START_SWIMMING,
+    COLLISION_STOP_SWIMMING,
 };
 
 // player running states
@@ -416,8 +422,11 @@ enum
 
 struct PlayerAvatar
 {
-    /*0x00*/ u8 flags;
-    /*0x01*/ u8 transitionFlags; // used to be named bike, but its definitely not that. seems to be some transition flags
+    // u16 for PLAYER_AVATAR_FLAG_RIDING (bit 8). Little-endian, so byte 0 still
+    // holds bits 0-7 where the companion app reads them (hasep_symbols.md),
+    // and objectEventId and gender keep their offsets (STATIC_ASSERTs in
+    // hasep_symbols.c): transitionFlags moved to the end to make room.
+    /*0x00*/ u16 flags;
     /*0x02*/ u8 runningState:7; // this is a static running state. 00 is not moving, 01 is turn direction, 02 is moving.
              u8 creeping:1;
     /*0x03*/ u8 tileTransitionState; // this is a transition running state: 00 is not moving, 01 is transition between tiles, 02 means you are on the frame in which you have centered on a tile but are about to keep moving, even if changing directions. 2 is also used for a ledge hop, since you are transitioning.
@@ -436,6 +445,7 @@ struct PlayerAvatar
     /*0x14*/ u8 dirTimerHistory[8];
     /*0x1C*/ u8 abStartSelectTimerHistory[8];
     u16 lastSpinTile;
+    u16 transitionFlags; // was at 0x01. Used to be named bike, but its definitely not that. seems to be some transition flags
 };
 
 struct Camera
