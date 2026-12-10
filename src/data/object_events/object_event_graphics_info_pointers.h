@@ -543,6 +543,8 @@ extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_GoldFishing
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_GoldWatering_hns;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_GoldDecorating_hns;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_KrisNormal_hns;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_GoldRiding_hns;
+extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_KrisRiding_hns;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_KrisMachBike_hns;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_KrisAcroBike_hns;
 extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_KrisSurfing_hns;
@@ -1095,6 +1097,8 @@ const struct ObjectEventGraphicsInfo *const gObjectEventGraphicsInfoPointers[NUM
     [OBJ_EVENT_GFX_KRIS_FISHING_HNS] =      &gObjectEventGraphicsInfo_KrisFishing_hns,
     [OBJ_EVENT_GFX_KRIS_WATERING_HNS] =     &gObjectEventGraphicsInfo_KrisWatering_hns,
     [OBJ_EVENT_GFX_KRIS_DECORATING_HNS] =   &gObjectEventGraphicsInfo_KrisDecorating_hns,
+    [OBJ_EVENT_GFX_GOLD_RIDING_HNS] =       &gObjectEventGraphicsInfo_GoldRiding_hns,
+    [OBJ_EVENT_GFX_KRIS_RIDING_HNS] =       &gObjectEventGraphicsInfo_KrisRiding_hns,
 #endif // IS_HNS
 };
 

@@ -1224,7 +1224,12 @@
 #define FLAG_SQ_ACE_PRIZE_START                     (ACE_TRAINER_FLAGS_START + 1) // K: prize collected for route index i (ACE_ROUTE_COUNT flags, 0x4A9-0x4CE)
 #define ACE_TRAINER_FLAGS_END                       0x4FF // last flag the step 17 clears
 
-// 0x4CF–0x4FF remaining reserved for future expansion
+// PokeRide (docs/plans/pokeride.md): Samson Oak and his aide have given the Ride
+// Capsule at Viridian City. Zero in every older save (the step 17 clears
+// 0x4A7-0x4FF), so no new migration step.
+#define FLAG_POKERIDE_CAPSULE_GIVEN                 0x4CF
+
+// 0x4D0–0x4FF remaining reserved for future expansion
 
 // Trainer registered (match call) flags — one per rematchable trainer
 #define TRAINER_REGISTERED_FLAGS_START               0x310

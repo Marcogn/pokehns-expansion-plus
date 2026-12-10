@@ -19,6 +19,7 @@
 #include "oras_dowse.h"
 #include "overworld.h"
 #include "party_menu.h"
+#include "pokeride.h"
 #include "random.h"
 #include "rotating_gate.h"
 #include "rtc.h"
@@ -107,6 +108,8 @@ static enum Collision CheckForPlayerAvatarCollision(enum Direction);
 static enum Collision CheckForPlayerAvatarStaticCollision(enum Direction);
 static enum Collision CheckForObjectEventStaticCollision(struct ObjectEvent *, s16, s16, enum Direction, u8);
 static bool8 CanStopSurfing(s16, s16, enum Direction);
+static bool8 CanStartSwimming(s16, s16, u8);
+static bool8 CanStopSwimming(s16, s16, enum Direction);
 static bool8 ShouldJumpLedge(s16, s16, enum Direction);
 static bool8 TryPushBoulder(s16, s16, enum Direction);
 static void CheckAcroBikeCollision(s16, s16, u8, enum Collision *);
@@ -118,6 +121,7 @@ static void PlayerAvatarTransition_MachBike(struct ObjectEvent *);
 static void PlayerAvatarTransition_AcroBike(struct ObjectEvent *);
 static void PlayerAvatarTransition_Surfing(struct ObjectEvent *);
 static void PlayerAvatarTransition_Underwater(struct ObjectEvent *);
+static void PlayerAvatarTransition_Riding(struct ObjectEvent *);
 static void PlayerAvatarTransition_ReturnToField(struct ObjectEvent *);
 
 static bool8 PlayerAnimIsMultiFrameStationary(void);
@@ -239,6 +243,10 @@ static const enum Collision sAcroBikeTrickCollisionTypes[NUM_ACRO_BIKE_COLLISION
     COLLISION_HORIZONTAL_RAIL,
 };
 
+// DoPlayerAvatarTransition indexes this by flag bit, not by state: the first
+// eight states happen to line up with PLAYER_AVATAR_FLAG_* bits 0-7, but
+// RIDING is bit 8 while its state comes after VSSEEKER.
+STATIC_ASSERT(PLAYER_AVATAR_FLAG_RIDING == (1 << 8), PlayerAvatarFlagRidingBit);
 static void (*const sPlayerAvatarTransitionFuncs[])(struct ObjectEvent *) =
 {
     [PLAYER_AVATAR_STATE_NORMAL]     = PlayerAvatarTransition_Normal,
@@ -249,6 +257,7 @@ static void (*const sPlayerAvatarTransitionFuncs[])(struct ObjectEvent *) =
     [PLAYER_AVATAR_STATE_FIELD_MOVE] = PlayerAvatarTransition_ReturnToField,
     [PLAYER_AVATAR_STATE_FISHING]    = PlayerAvatarTransition_Dummy,
     [PLAYER_AVATAR_STATE_WATERING]   = PlayerAvatarTransition_Dummy,
+    [8]                              = PlayerAvatarTransition_Riding, // PLAYER_AVATAR_FLAG_RIDING
 };
 
 static bool8 (*const sArrowWarpMetatileBehaviorChecks[])(u8) =
@@ -259,7 +268,7 @@ static bool8 (*const sArrowWarpMetatileBehaviorChecks[])(u8) =
     [DIR_EAST - 1]  = MetatileBehavior_IsEastArrowWarp,
 };
 
-static const u8 sRivalAvatarGfxIds[][GENDER_COUNT] =
+static const u16 sRivalAvatarGfxIds[][GENDER_COUNT] =
 {
     [PLAYER_AVATAR_STATE_NORMAL]     = {OBJ_EVENT_GFX_RIVAL_BRENDAN_NORMAL,     OBJ_EVENT_GFX_RIVAL_MAY_NORMAL},
     [PLAYER_AVATAR_STATE_MACH_BIKE]  = {OBJ_EVENT_GFX_RIVAL_BRENDAN_MACH_BIKE,  OBJ_EVENT_GFX_RIVAL_MAY_MACH_BIKE},
@@ -270,6 +279,7 @@ static const u8 sRivalAvatarGfxIds[][GENDER_COUNT] =
     [PLAYER_AVATAR_STATE_FISHING]    = {OBJ_EVENT_GFX_BRENDAN_FISHING,          OBJ_EVENT_GFX_MAY_FISHING},
     [PLAYER_AVATAR_STATE_WATERING]   = {OBJ_EVENT_GFX_BRENDAN_WATERING,         OBJ_EVENT_GFX_MAY_WATERING},
     [PLAYER_AVATAR_STATE_VSSEEKER]   = {OBJ_EVENT_GFX_RIVAL_BRENDAN_FIELD_MOVE, OBJ_EVENT_GFX_RIVAL_MAY_FIELD_MOVE},
+    [PLAYER_AVATAR_STATE_RIDING]     = {PLAYER_AVATAR_GFX_MALE_RIDING,      PLAYER_AVATAR_GFX_FEMALE_RIDING},
 };
 
 static const u16 sPlayerAvatarGfxIds[][GENDER_COUNT] =
@@ -283,6 +293,7 @@ static const u16 sPlayerAvatarGfxIds[][GENDER_COUNT] =
     [PLAYER_AVATAR_STATE_FISHING]    = {PLAYER_AVATAR_GFX_MALE_FISHING,    PLAYER_AVATAR_GFX_FEMALE_FISHING},
     [PLAYER_AVATAR_STATE_WATERING]   = {PLAYER_AVATAR_GFX_MALE_WATERING,   PLAYER_AVATAR_GFX_FEMALE_WATERING},
     [PLAYER_AVATAR_STATE_VSSEEKER]   = {PLAYER_AVATAR_GFX_MALE_VSSEEKER,   PLAYER_AVATAR_GFX_FEMALE_VSSEEKER},
+    [PLAYER_AVATAR_STATE_RIDING]     = {PLAYER_AVATAR_GFX_MALE_RIDING,     PLAYER_AVATAR_GFX_FEMALE_RIDING},
 };
 
 static const u8 sFRLGAvatarGfxIds[GENDER_COUNT] =
@@ -300,8 +311,8 @@ static const u8 sRSAvatarGfxIds[GENDER_COUNT] =
 static const struct PACKED
 {
     u16 graphicsId;
-    u8 playerFlag;
-} sPlayerAvatarGfxToStateFlag[GENDER_COUNT][5] =
+    u16 playerFlag;
+} sPlayerAvatarGfxToStateFlag[GENDER_COUNT][6] =
 {
     [MALE] =
     {
@@ -310,6 +321,7 @@ static const struct PACKED
         {PLAYER_AVATAR_GFX_MALE_ACRO_BIKE,  PLAYER_AVATAR_FLAG_ACRO_BIKE},
         {PLAYER_AVATAR_GFX_MALE_SURFING,    PLAYER_AVATAR_FLAG_SURFING},
         {PLAYER_AVATAR_GFX_MALE_UNDERWATER, PLAYER_AVATAR_FLAG_UNDERWATER},
+        {PLAYER_AVATAR_GFX_MALE_RIDING,     PLAYER_AVATAR_FLAG_RIDING},
     },
     [FEMALE] =
     {
@@ -318,6 +330,7 @@ static const struct PACKED
         {PLAYER_AVATAR_GFX_FEMALE_ACRO_BIKE,      PLAYER_AVATAR_FLAG_ACRO_BIKE},
         {PLAYER_AVATAR_GFX_FEMALE_SURFING,        PLAYER_AVATAR_FLAG_SURFING},
         {PLAYER_AVATAR_GFX_FEMALE_UNDERWATER,     PLAYER_AVATAR_FLAG_UNDERWATER},
+        {PLAYER_AVATAR_GFX_FEMALE_RIDING,         PLAYER_AVATAR_FLAG_RIDING},
     }
 };
 
@@ -447,6 +460,8 @@ static void MovePlayerAvatarUsingKeypadInput(enum Direction direction, u16 newKe
 {
     if (gPlayerAvatar.flags & (PLAYER_AVATAR_FLAG_MACH_BIKE | PLAYER_AVATAR_FLAG_ACRO_BIKE))
         MovePlayerOnBike(direction, newKeys, heldKeys);
+    else if (gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_RIDING)
+        MovePlayerOnPokeRide(direction, newKeys, heldKeys);
     else
         MovePlayerNotOnBike(direction, heldKeys);
 }
@@ -670,6 +685,9 @@ static bool8 ForcedMovement_MatSpin(void)
 static bool8 ForcedMovement_MuddySlope(void)
 {
     struct ObjectEvent *playerObjEvent = &gObjectEvents[gPlayerAvatar.objectEventId];
+
+    if (PokeRide_IsRideFlying())
+        return FALSE;
 
     if (playerObjEvent->movementDirection != DIR_NORTH || GetPlayerSpeed() < PLAYER_SPEED_FASTEST)
     {
@@ -1015,9 +1033,27 @@ enum Collision CheckForObjectEventCollision(struct ObjectEvent *objectEvent, s16
     if (collision == COLLISION_ELEVATION_MISMATCH && CanStopSurfing(x, y, direction))
         return COLLISION_STOP_SURFING;
 
+    if (collision == COLLISION_ELEVATION_MISMATCH && CanStartSwimming(x, y, metatileBehavior))
+        return COLLISION_START_SWIMMING;
+
+    if (collision == COLLISION_ELEVATION_MISMATCH && CanStopSwimming(x, y, direction))
+        return COLLISION_STOP_SWIMMING;
+
+    if (PokeRide_IsRideFlying())
+    {
+        if (MetatileBehavior_IsJumpSouth(metatileBehavior)
+         || MetatileBehavior_IsJumpNorth(metatileBehavior)
+         || MetatileBehavior_IsJumpWest(metatileBehavior)
+         || MetatileBehavior_IsJumpEast(metatileBehavior))
+            return COLLISION_NONE;
+        return collision;
+    }
+
     if (ShouldJumpLedge(x, y, direction))
     {
-        IncrementGameStat(GAME_STAT_JUMPED_DOWN_LEDGES);
+        // Not for a mount jumping a ledge uphill: the stat counts jumps down.
+        if (GetLedgeJumpDirection(x, y, direction) != DIR_NONE)
+            IncrementGameStat(GAME_STAT_JUMPED_DOWN_LEDGES);
         return COLLISION_LEDGE_JUMP;
     }
     if (collision == COLLISION_OBJECT_EVENT && TryPushBoulder(x, y, direction))
@@ -1063,12 +1099,73 @@ static bool8 CanStopSurfing(s16 x, s16 y, enum Direction direction)
     }
 }
 
+// Both turn an elevation mismatch into a short hop, so each must be sure the
+// mismatch is the shore: into the water only from ground level (not off a
+// bridge or a raised walkway), out of it only when actually on the water (not
+// from a bridge onto the ground below).
+// The water tile's objects (swimmers, water OWEs) stand at the water's own
+// elevation, not at the shore's: GetCollisionAtCoords reports the elevation
+// mismatch before it looks at objects, so they are checked here. In flight a
+// visible wild Pokemon is passed over, as everywhere else.
+static bool8 CanStartSwimming(s16 x, s16 y, u8 metatileBehavior)
+{
+    u8 objectEventId;
+
+    if (!(PokeRide_CanRideSwim() || PokeRide_IsRideFlying())
+        || gObjectEvents[gPlayerAvatar.objectEventId].currentElevation != ELEVATION_DEFAULT
+        || !MetatileBehavior_IsSurfableAndNotWaterfall(metatileBehavior))
+        return FALSE;
+
+    objectEventId = GetObjectEventIdByPosition(x, y, MapGridGetElevationAt(x, y));
+    if (objectEventId == OBJECT_EVENTS_COUNT)
+        return TRUE;
+    return PokeRide_IsRideCollisionExempt(&gObjectEvents[objectEventId], &gObjectEvents[gPlayerAvatar.objectEventId]);
+}
+
+static bool8 CanStopSwimming(s16 x, s16 y, enum Direction UNUSED direction)
+{
+    if ((PokeRide_IsRideSwimming() || PokeRide_IsRideFlying())
+        && MapGridGetElevationAt(x, y) == ELEVATION_DEFAULT
+        && GetObjectEventIdByPosition(x, y, ELEVATION_DEFAULT) == OBJECT_EVENTS_COUNT
+    )
+        return TRUE;
+    return FALSE;
+}
+
+// PokeRide: a climbing mount jumps a ledge the wrong way, uphill. Only the
+// player does this (NPC collision checks call GetLedgeJumpDirection too, so it
+// stays vanilla). A downhill jump lands where map design always leaves room;
+// the tile above a ledge has no such promise (an NPC, a sign, a wall), so the
+// landing tile is checked here.
+static bool8 ShouldJumpLedgeUphill(s16 x, s16 y, enum Direction direction)
+{
+    static bool8 (*const sUphillLedgeBehaviorFuncs[])(u8) = {
+        [DIR_SOUTH - 1] = MetatileBehavior_IsJumpNorth,
+        [DIR_NORTH - 1] = MetatileBehavior_IsJumpSouth,
+        [DIR_WEST - 1]  = MetatileBehavior_IsJumpEast,
+        [DIR_EAST - 1]  = MetatileBehavior_IsJumpWest,
+    };
+    s16 landX = x, landY = y;
+
+    if (direction == DIR_NONE || direction > DIR_EAST)
+        return FALSE;
+    if (!TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_RIDING) || !PokeRide_CanRideInvJumpLedge())
+        return FALSE;
+    if (!sUphillLedgeBehaviorFuncs[direction - 1](MapGridGetMetatileBehaviorAt(x, y)))
+        return FALSE;
+
+    MoveCoords(direction, &landX, &landY);
+    if (MapGridGetCollisionAt(landX, landY)
+     || GetObjectEventIdByXY(landX, landY) != OBJECT_EVENTS_COUNT)
+        return FALSE;
+    return TRUE;
+}
+
 static bool8 ShouldJumpLedge(s16 x, s16 y, enum Direction direction)
 {
     if (GetLedgeJumpDirection(x, y, direction) != DIR_NONE)
         return TRUE;
-    else
-        return FALSE;
+    return ShouldJumpLedgeUphill(x, y, direction);
 }
 
 static bool8 TryPushBoulder(s16 x, s16 y, enum Direction direction)
@@ -1153,7 +1250,7 @@ void SetPlayerAvatarTransitionFlags(u16 transitionFlags)
 static void DoPlayerAvatarTransition(void)
 {
     u8 i;
-    u8 flags = gPlayerAvatar.transitionFlags;
+    u16 flags = gPlayerAvatar.transitionFlags;
 
     if (flags != 0)
     {
@@ -1222,6 +1319,13 @@ static void PlayerAvatarTransition_Underwater(struct ObjectEvent *objEvent)
     ObjectEventTurn(objEvent, objEvent->movementDirection);
     SetPlayerAvatarStateMask(PLAYER_AVATAR_FLAG_UNDERWATER);
     objEvent->fieldEffectSpriteId = StartUnderwaterSurfBlobBobbing(objEvent->spriteId);
+}
+
+static void PlayerAvatarTransition_Riding(struct ObjectEvent *objEvent)
+{
+    ObjectEventSetGraphicsId(objEvent, GetPlayerAvatarGraphicsIdByStateId(PLAYER_AVATAR_STATE_RIDING));
+    ObjectEventTurn(objEvent, objEvent->movementDirection);
+    SetPlayerAvatarStateMask(PLAYER_AVATAR_FLAG_RIDING);
 }
 
 static void PlayerAvatarTransition_ReturnToField(struct ObjectEvent *objEvent)
@@ -1583,12 +1687,15 @@ void MovePlayerToMapCoords(s16 x, s16 y)
     MoveObjectEventToMapCoords(&gObjectEvents[gPlayerAvatar.objectEventId], x, y);
 }
 
-u8 TestPlayerAvatarFlags(u8 flag)
+// A truth value, not the masked flags: PLAYER_AVATAR_FLAG_RIDING is bit 8, and
+// the masked value 0x100 read into a bool8 or u8 (PokeRide_IsRideActive,
+// ItemUseOnFieldCB_RideCapsule) is 0: riding never showed its mount.
+bool8 TestPlayerAvatarFlags(u16 flag)
 {
-    return gPlayerAvatar.flags & flag;
+    return (gPlayerAvatar.flags & flag) != 0;
 }
 
-u8 GetPlayerAvatarFlags(void)
+u16 GetPlayerAvatarFlags(void)
 {
     return gPlayerAvatar.flags;
 }
@@ -1672,6 +1779,9 @@ enum Gender GetPlayerAvatarGenderByGraphicsId(u16 gfxId)
     case OBJ_EVENT_GFX_KRIS_FISHING_HNS:
     case OBJ_EVENT_GFX_KRIS_WATERING_HNS:
     case OBJ_EVENT_GFX_KRIS_DECORATING_HNS:
+    // Kris in the saddle: back on the field after a battle or a menu the
+    // player object is rebuilt from this gfx, and MALE would turn her into Gold.
+    case OBJ_EVENT_GFX_KRIS_RIDING_HNS:
         return FEMALE;
     default:
         return MALE;
@@ -1710,9 +1820,23 @@ bool8 PartyHasMonWithSurf(void)
     return FALSE;
 }
 
+// A mount that can swim counts as Surf here, so it climbs waterfalls (user
+// decision 09/12). It asks the mount, not the tile: the foam at the foot of a
+// waterfall is MB_NORMAL (Route 47, y 34), where PokeRide_IsRideSwimming is
+// FALSE and the mount walks. Only at water level, where Surf would be: Whirl
+// Islands B1F has dry ground (elevation 3) right below two waterfalls.
+static bool8 IsPlayerOnSwimmingMount(void)
+{
+    return TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_RIDING)
+        && !PokeRide_IsRideFlying()
+        && PokeRide_CanRideSwim()
+        && gObjectEvents[gPlayerAvatar.objectEventId].currentElevation == ELEVATION_SURF;
+}
+
 bool8 IsPlayerSurfingNorth(void)
 {
-    if (GetPlayerMovementDirection() == DIR_NORTH && TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING))
+    if (GetPlayerMovementDirection() == DIR_NORTH
+     && (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING) || IsPlayerOnSwimmingMount()))
         return TRUE;
     else
         return FALSE;
@@ -1738,13 +1862,13 @@ void ClearPlayerAvatarInfo(void)
     memset(&gPlayerAvatar, 0, sizeof(struct PlayerAvatar));
 }
 
-void SetPlayerAvatarStateMask(u8 flags)
+void SetPlayerAvatarStateMask(u16 flags)
 {
     gPlayerAvatar.flags &= (PLAYER_AVATAR_FLAG_DASH | PLAYER_AVATAR_FLAG_FORCED_MOVE | PLAYER_AVATAR_FLAG_CONTROLLABLE);
     gPlayerAvatar.flags |= flags;
 }
 
-static u8 GetPlayerAvatarStateTransitionByGraphicsId(u16 graphicsId, u8 gender)
+static u16 GetPlayerAvatarStateTransitionByGraphicsId(u16 graphicsId, u8 gender)
 {
     u8 i;
 
@@ -1759,7 +1883,7 @@ static u8 GetPlayerAvatarStateTransitionByGraphicsId(u16 graphicsId, u8 gender)
 u16 GetPlayerAvatarGraphicsIdByCurrentState(void)
 {
     u8 i;
-    u8 flags = gPlayerAvatar.flags;
+    u16 flags = gPlayerAvatar.flags;
 
     for (i = 0; i < ARRAY_COUNT(sPlayerAvatarGfxToStateFlag[0]); i++)
     {
@@ -1771,7 +1895,7 @@ u16 GetPlayerAvatarGraphicsIdByCurrentState(void)
 
 void SetPlayerAvatarExtraStateTransition(u16 graphicsId, u8 transitionFlag)
 {
-    u8 stateFlag = GetPlayerAvatarStateTransitionByGraphicsId(graphicsId, gPlayerAvatar.gender);
+    u16 stateFlag = GetPlayerAvatarStateTransitionByGraphicsId(graphicsId, gPlayerAvatar.gender);
 
     gPlayerAvatar.transitionFlags |= stateFlag | transitionFlag;
     DoPlayerAvatarTransition();
@@ -1827,6 +1951,7 @@ void SetPlayerInvisibility(bool8 invisible)
 
 void SetPlayerAvatarFieldMove(void)
 {
+    PokeRide_DismountForFieldMove();
     EndORASDowsing();
     ObjectEventSetGraphicsId(&gObjectEvents[gPlayerAvatar.objectEventId], GetPlayerAvatarGraphicsIdByStateId(PLAYER_AVATAR_STATE_FIELD_MOVE));
     StartSpriteAnim(&gSprites[gPlayerAvatar.spriteId], ANIM_FIELD_MOVE);

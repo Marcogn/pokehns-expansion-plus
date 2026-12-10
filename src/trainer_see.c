@@ -7,6 +7,7 @@
 #include "field_player_avatar.h"
 #include "follower_npc.h"
 #include "pokemon.h"
+#include "pokeride.h"
 #include "script.h"
 #include "script_movement.h"
 #include "sprite.h"
@@ -591,6 +592,12 @@ static u8 CheckTrainer(u8 objectEventId)
     }
     else if (trainerBattlePtr)
     {
+        // PokeRide (user's choice, 09/12): trainers do not spot a player
+        // flying overhead, rematches included; landing in their sight is
+        // seen on the next frame. Sighting scripts without a battle (the
+        // numTrainers 0xFF branch below) still run: they are often story.
+        if (PokeRide_IsRideFlying())
+            return 0;
         // TRAINER CATCH: see sSightSuspendedTrainer in battle_setup.c.
         if (IsTrainerSightSuspended(trainerBattlePtr))
             return 0;
