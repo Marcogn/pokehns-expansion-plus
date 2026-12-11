@@ -1,6 +1,6 @@
 # Piano: issue aperte (dicembre)
 
-**Stato (11/12): fasi 1-4 fatte (#150, #159, #149, #170); la 5 (#163) è sospesa (§5.5); la 6 (#175) è riprodotta e aspetta la scelta dell'utente (§5.6). Aggiunte il 11/12 le
+**Stato (11/12): fasi 1-4 fatte (#150, #159, #149, #170); la 5 (#163) è sospesa (§5.5); la 6 (#175) si lascia com'è (scelta dell'utente, §5.6); prossime la 7 e la 8. Aggiunte il 11/12 le
 issue #165, #169, #170, #175 (fasi 4, 6, 7, 9) e #177 (fase 10). **In coda**: l'utente
 vuole prima [`story-quests.md`](story-quests.md), poi questo, poi
 [`elite-four-quests.md`](elite-four-quests.md). Branch: `plan/open-issues-1`
@@ -40,7 +40,7 @@ Risposte dell'utente (11/12).
 | D4 | **#163, #146**: nessuna scelta nuova; i punti aperti delle issue si decidono nella fase (per #146 l'utente sceglie fra i render). |
 | D6 | **#170: spegnere il cambio di modalità con L** (utente 11/12). Toccare L non passa più alla modalità Pokémon: L resta solo per le Ball (tocco e scorrimento). Il codice della modalità **resta** dietro un interruttore spento (servirà al piano futuro), non si cancella. Cade con lui anche D17 di `overworld-catch.md` (lotta col Pokémon scelto in campo per primo): va scritto in `overworld_catch.md`. L'idea vera dell'utente, una lotta automatica in stile modalità Vai di Scarlatto e Violetto, è nel backlog: [`overworld-auto-battle.md`](overworld-auto-battle.md). |
 | D7 | **#165: l'icona è uno sprite sul riquadro dell'immagine del Pokémon** (a sinistra nel PC), in un angolo in alto dove c'è spazio (utente 11/12): l'opzione 2 dell'issue. L'angolo (destro o sinistro) si sceglie dagli screenshot della fase. |
-| D8 | **#169, #175**: nessuna scelta presa; le opzioni dell'issue si decidono nella fase dopo la riproduzione (per #175 l'utente sceglie fra gli screenshot se la correzione cambia l'aspetto dell'alfa). |
+| D8 | **#175: si lascia com'è** (utente 11/12, dopo gli screenshot: §5.6). **#169**: nessuna scelta presa; le opzioni dell'issue si decidono nella fase dopo la riproduzione (per #175 l'utente sceglie fra gli screenshot se la correzione cambia l'aspetto dell'alfa). |
 | D9 | **#177: l'allenatore battuto conta come battuto, quello derubato come un derubato singolo** (utente 11/12). Nella lotta con due allenatori finita con una cattura del TcloneR: chi ha tutta la squadra esausta prende il suo flag (niente più lotte, come una vittoria); chi è stato derubato non prende il flag e non ti rivede fino al cambio di mappa, come oggi da solo. |
 | D5 | **Alfa: difficoltà di cattura normale** (utente 11/12, dopo il caso del Magikarp, preso in lotta senza Charm): né più difficili né più facili di un Pokémon normale dello stesso livello. È già così con la formula classica; con ARCEUS FORMULAS resta il +4 di rango di Arceus (`arceus.md`). Nessuna modifica. |
 
@@ -347,7 +347,7 @@ Niente codice in `plan/open-issues-1`; il lavoro fatto è in
 - `unreach.py` segna come irraggiungibili molte caselle delle grotte: il
   modello di elevazione offline è grezzo lì; sulle rotte all'aperto torna.
 
-### 5.6 Fase 6 (#175), riproduzione fatta, **in attesa della scelta dell'utente** (11/12)
+### 5.6 Fase 6 (#175), com'è stata fatta (11/12): **si lascia com'è**
 
 - **Riprodotto** (`.sav` dell'utente; bit alfa messo con GDB sul primo della
   squadra, `gPlayerParty` + 0x13 bit 7, in chiaro: Vileplume, foglio 32×32;
@@ -378,10 +378,13 @@ Niente codice in `plan/open-issues-1`; il lavoro fatto è in
   - Non provata: priorità 1 solo se nelle caselle coperte dallo sprite non
     c'è un tetto o una chioma (costa una lettura della mappa per frame).
 
-**Handoff per chi riprende la 6**: dopo la scelta, la modifica è in
-`ScaleAlphaSprite` (`src/wild_encounter_ow.c`), che vale per alfa sulla mappa
-e seguace; la cavalcatura del Surf ha la sua (`UpdateAlphaSurfMonSprites`).
-La scorciatoia GDB per un seguace alfa è sopra.
+- **Decisione dell'utente (11/12): C, lasciare com'è.** Nessuna modifica
+  al codice; scritto in `alpha.md` (Sprite più grande). Se un giorno si
+  riprende: la modifica sarebbe in `ScaleAlphaSprite`
+  (`src/wild_encounter_ow.c`, alfa sulla mappa e seguace); la cavalcatura del
+  Surf ha la sua (`UpdateAlphaSurfMonSprites`).
+
+**Handoff per la fase 7 (Opus 5.5)**: fatta nella stessa sessione.
 
 ## 6. Scartato, e perché
 

@@ -10,7 +10,7 @@ paths:
 
 # Pokémon alfa sulla mappa (piano `overworld-catch`, fasi 12-14)
 
-Piano e decisioni (D23, P9-P12, P22-P24): [`docs/plans/overworld-catch.md`](../../docs/plans/overworld-catch.md).
+Piano e decisioni (D23, P9-P12, P22-P24): `docs/plans/overworld-catch.md`.
 OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
 
 ## Dati
@@ -49,15 +49,14 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
   `IsAnyOWEAlpha(water)` (tipo dal tile dell'alfa: gli OWE non passano fra
   terra e acqua, `WE_OWE_RESTRICT_METATILE`) e `sOWEAlphaVisitMap[2]` (mappa
   + 1, alzato allo spawn riuscito, azzerati da
-  `UpdateOverworldWildEncounter` quando la mappa del giocatore cambia).
-  EWRAM: dopo un riavvio la visita ricomincia (l'alfa salvato sulla mappa
-  conta comunque per "uno per volta").
+  `UpdateOverworldWildEncounter` al cambio di mappa). EWRAM: dopo un
+  riavvio la visita ricomincia (l'alfa salvato conta per "uno per volta").
 - Orario (P22): solo specie della tabella **dell'ora corrente**; in acqua
   surf **e pesca**, **ognuna con la sua ora** (`GetTimeOfDayForEncounters`
-  per area: il surf può ricadere sul giorno mentre le canne hanno la notte).
+  per area).
   Una fuori da ogni tabella esce sempre.
-- La specie cambia **prima** di `CheckCanLoadOWE`: un foglio che non entra
-  in VRAM fa saltare lo spawn come per gli altri (niente assert).
+- La specie cambia **prima** di `CheckCanLoadOWE` (foglio fuori VRAM: lo
+  spawn salta, niente assert).
 - Debug: `Toggle Force Alpha` = `gOWEDebugForceAlpha` (EWRAM) salta solo il
   1 su 20. La ricerca DexNav lascia l'alfa (`WILD_KEEP_ALPHA`, utente 07/12).
 
@@ -70,11 +69,13 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
   TRUE (il motore non tocca la matrice). **Sottosprite spenti**: le due metà
   32x16 scalate separatamente si staccherebbero. `centerToCornerVecY` alzato
   di un quarto dell'altezza: piedi sulla casella.
+- **Tagliato dalle caselle vicine** (#175, si lascia, utente 11/12): lo strato
+  "sopra" della mappa (BG1) copre gli oggetti, e l'alfa sconfina (cassetta
+  del Centro di Ebanopoli). Priorità 1 lo metterebbe sopra tetti e chiome.
 - **In modo affine non ci sono bit di flip**: est = matrice con `a` negativo,
   se `anims[ANIM_STD_FACE_EAST][0].frame.hFlip`.
-- **`RemoveObjectEventInternal` libera la matrice** (`FreeSpriteOamMatrix`):
-  `DestroySprite` non lo fa e sono 32. Senza matrice libera l'alfa resta
-  della misura normale. Non toccare uno sprite in `ST_OAM_AFFINE_ERASE`
+- **`RemoveObjectEventInternal` libera la matrice** (`FreeSpriteOamMatrix`,
+  `DestroySprite` no; sono 32). Senza matrice libera: misura normale. Non toccare uno sprite in `ST_OAM_AFFINE_ERASE`
   (nuoto) o già affine (Poké Ball del follower).
 - **In acqua** l'oggetto è in ERASE sotto lo sprite da nuoto (32x32): cresce
   quello (`GetOWESwimSprite`, `ScaleAlphaSprite`). `DestroyOWESwimSprite`
@@ -137,6 +138,5 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
 
 ## Prove
 
-Ricette e misure delle matrici (`gOamMatrixAllocBitmap`):
-`docs/claude/overworld-catch-history.md`, fasi 12-15. Un alfa aggressivo in
+Matrici (`gOamMatrixAllocBitmap`): `overworld-catch-history.md`, fasi 12-15. Un alfa aggressivo in
 un corridoio tocca il giocatore in pochi secondi: congelarlo.
