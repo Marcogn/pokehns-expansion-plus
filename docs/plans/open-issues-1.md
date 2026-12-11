@@ -1,6 +1,6 @@
 # Piano: issue aperte (dicembre)
 
-**Stato (11/12): fasi 1-4 fatte (#150, #159, #149, #170); la 5 (#163) è sospesa (§5.5); la 6 (#175) si lascia com'è (scelta dell'utente, §5.6); la 7 (#169) e la 8 (#146, variante A scelta dall'utente) fatte (§5.7, §5.8); la 9 (#165, angolo sinistro scelto dall'utente) e la 10 (#177) fatte (§5.9, §5.10); prossima la 11 (revisione finale, serve il `.srm`). Aggiunte il 11/12 le
+**Stato (11/12): fasi 1-4 fatte (#150, #159, #149, #170); la 5 (#163) è sospesa (§5.5); la 6 (#175) si lascia com'è (scelta dell'utente, §5.6); la 7 (#169) e la 8 (#146, variante A scelta dall'utente) fatte (§5.7, §5.8); la 9 (#165, angolo sinistro scelto dall'utente) e la 10 (#177) fatte (§5.9, §5.10); la 11, revisione finale, fatta (§5.11). Resta la chiusura: PR `plan/open-issues-1` → `master`. Aggiunte il 11/12 le
 issue #165, #169, #170, #175 (fasi 4, 6, 7, 9) e #177 (fase 10). **In coda**: l'utente
 vuole prima [`story-quests.md`](story-quests.md), poi questo, poi
 [`elite-four-quests.md`](elite-four-quests.md). Branch: `plan/open-issues-1`
@@ -537,6 +537,49 @@ Niente codice in `plan/open-issues-1`; il lavoro fatto è in
   `BALL_THROW_UNABLE_TWO_MONS`, quindi non dovrebbe capitare). Il cambio di
   mappa azzera ancora tutto in `ClearTrainerSightSuspension` (stesso
   chiamante, `event_data.c`). Il salvataggio non cambia.
+
+### 5.11 Fase 11, revisione finale (11/12)
+
+- **`/code-review` medio** su `origin/master...HEAD` (33 file). Tre
+  segnalazioni, tutte verificate sul codice:
+  1. **#169, coda con valori alternati** (vera, latente): con Atk +1, Def +2,
+     SpAtk +1 il raggruppamento saltava il +2, quindi la Difesa restava senza
+     animazione e SpAtk ne aveva una in più. Nessun `settotemboost` di HnS ha
+     valori alternati (letti tutti: Teatro di Ecruteak, Ula'ula, New Sinjoh,
+     Route 50), e l'alfa è sempre +1. Corretto: si raggruppano solo le
+     statistiche consecutive con lo stesso valore. ROM strumentata, alfa
+     forzato con Def +2: prima `0x37 0x37` (Def senza animazione), dopo
+     `0x0e 0x26 0x37` (Atk +1, Def +2, multipla +1); stadi giusti.
+  2. **#177, soldi dell'allenatore battuto** (vera): col flag acceso non si
+     poteva più rilottarci, e la vittoria non pagava. **Scelta dell'utente:
+     pagare in lotta.** `trypaybeatentraineroncatch` in coda a
+     `BattleScript_SuccessBallThrow`: stessa `GetTrainerMoneyToGive` e
+     risparmi della mamma di `getmoneyreward`, poi "You got ₽X for
+     winning!". Verificato: cattura da RON con BEN KO dà ₽1560
+     (4 × Lv 26 × 15 del Pokémaniaco), flag di BEN acceso, RON sospeso; una
+     cattura selvatica non mostra nulla. Logica comune in
+     `GetTrainerBeatenBesideCatch` (`battle_setup.c`), usata anche a fine
+     lotta.
+  3. **Rematch: sospensione con l'id del rematch** (preesistente, innocua):
+     lo script ha l'id base, quindi non combacia; ma con
+     `I_VS_SEEKER_CHARGING` 0 un allenatore col flag non vede mai. Annotato
+     in `trainer_catch.md`, non toccato.
+- **Notato, preesistente**: con la squadra piena, rispondendo Sì a "Add X to
+  your party?" e poi annullando, il riquadro Sì/No resta disegnato durante
+  "BOX was full" (e ora durante il messaggio dei soldi). Non toccato.
+- **Col `.srm` dell'utente** (lo stesso usato in tutte le fasi, MD5
+  `f02fc3e1`): alfa forzato su Route 43, comparso grande nell'erba; cattura
+  in lotta di un GIRAFARIG con una Ultra Ball, finita nel PC, lotta chiusa
+  normalmente. **Opzioni invariate**: ROM di `master` (`369c4a32`) e di
+  questo commit sullo stesso `.sav`, dump di SaveBlock2 (0xF00 byte) e
+  SaveBlock3 (116) dopo il Continue. Differiscono solo `playTimeVBlanks`,
+  `lastBerryTreeUpdate` (l'ora), `encryptionKey` (nuova a ogni avvio) e i
+  due campi cifrati con lei (SB2 +0x1F4, `candyJarExp` a SB3 +0x34), che
+  decifrati coincidono (0 e `0x00011a69`). `ChallengeSettings`, opzioni,
+  `ExtraOptions`: identici byte per byte.
+- **Issue chiuse** (11/12, su richiesta dell'utente): #150, #159, #149, #146
+  con un commento; #165, #169, #170, #175, #177 erano già chiuse. Aperte:
+  #163 (sospesa), #160 e #7 (fuori dal piano).
 
 ## 6. Scartato, e perché
 

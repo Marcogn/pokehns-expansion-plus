@@ -59,9 +59,10 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **TcloneR against two Trainers at once.** When two Trainers spotted you
   together and the battle ended with a TcloneR catch, the Trainer you robbed
   spotted you again right away, and the one whose team you had beaten
-  battled again when talked to. Now the beaten one counts as beaten, and the
-  robbed one waits, as a single robbed Trainer does: they challenge you again
-  only if you talk to them or after you leave the area. (#177)
+  battled again when talked to. Now the beaten one counts as beaten and pays
+  their prize money at the end of the battle, and the robbed one waits, as a
+  single robbed Trainer does: they challenge you again only if you talk to
+  them or after you leave the area. (#177)
 
 <details><summary><b>Spoilers:</b> what The Journey covers</summary>
 

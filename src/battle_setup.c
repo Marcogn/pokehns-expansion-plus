@@ -1583,40 +1583,58 @@ static bool32 IsTrainerTeamFainted(bool32 secondTrainer)
     return TRUE;
 }
 
+static u16 GetTrainerRobbedByCatch(void)
+{
+    return sTrainerMonCaughtFrom != TRAINER_NONE ? sTrainerMonCaughtFrom : TRAINER_BATTLE_PARAM.opponentA;
+}
+
+// With two Trainers, the one whose Pokemon was not caught, if the catch also
+// beat them: their whole team fainted (issue #177). TRAINER_NONE otherwise,
+// and in a rematch, whose bookkeeping (HandleRematchVarsOnBattleEnd) covers
+// opponentA only. Read in battle, to pay their prize, and when it ends.
+u16 GetTrainerBeatenBesideCatch(void)
+{
+    u16 other;
+
+    if (TRAINER_BATTLE_PARAM.opponentB == TRAINER_NONE || TRAINER_BATTLE_PARAM.isRematch)
+        return TRAINER_NONE;
+    other = (GetTrainerRobbedByCatch() == TRAINER_BATTLE_PARAM.opponentA) ? TRAINER_BATTLE_PARAM.opponentB
+                                                                          : TRAINER_BATTLE_PARAM.opponentA;
+    if (!IsTrainerTeamFainted(other == TRAINER_BATTLE_PARAM.opponentB))
+        return TRAINER_NONE;
+    return other;
+}
+
 // A TcloneR catch ended the battle (issue #177). The robbed Trainer was not
 // beaten: no flag, sight off until the map changes. With two Trainers, the
 // other one is beaten if their whole team fainted, and gets what a won battle
-// gives (flag, Match Call, side quest K); if not, their sight is off too.
+// gives (the prize was paid in battle, BS_TryPayBeatenTrainerOnCatch; here
+// flag, Match Call, side quest K); if not, their sight is off too.
 static void HandleTrainerMonCaughtEnd(bool32 isRematch)
 {
-    u16 robbed = sTrainerMonCaughtFrom;
-    u16 other;
+    u16 robbed = GetTrainerRobbedByCatch();
+    u16 beaten = isRematch ? TRAINER_NONE : GetTrainerBeatenBesideCatch();
 
-    if (robbed == TRAINER_NONE)
-        robbed = TRAINER_BATTLE_PARAM.opponentA;
     CountTrainerMonCaught();
     sSightSuspendedTrainers[0] = robbed;
     sSightSuspendedTrainers[1] = TRAINER_NONE;
     if (TRAINER_BATTLE_PARAM.opponentB == TRAINER_NONE)
         return;
 
-    other = (robbed == TRAINER_BATTLE_PARAM.opponentA) ? TRAINER_BATTLE_PARAM.opponentB
-                                                       : TRAINER_BATTLE_PARAM.opponentA;
-    // A rematch keeps its pending state for both: its bookkeeping
-    // (HandleRematchVarsOnBattleEnd) covers opponentA only.
-    if (isRematch || !IsTrainerTeamFainted(other == TRAINER_BATTLE_PARAM.opponentB))
+    if (beaten == TRAINER_NONE)
     {
-        sSightSuspendedTrainers[1] = other;
+        sSightSuspendedTrainers[1] = (robbed == TRAINER_BATTLE_PARAM.opponentA) ? TRAINER_BATTLE_PARAM.opponentB
+                                                                                : TRAINER_BATTLE_PARAM.opponentA;
         return;
     }
-    FlagSet(TRAINER_FLAGS_START + other);
+    FlagSet(TRAINER_FLAGS_START + beaten);
     if (FlagGet(FLAG_HAS_MATCH_CALL))
     {
-        u32 matchCallFlagId = GetTrainerMatchCallFlag(other);
+        u32 matchCallFlagId = GetTrainerMatchCallFlag(beaten);
         if (matchCallFlagId != 0xFFFF)
             FlagSet(matchCallFlagId);
     }
-    SideQuests_OnTrainerDefeated(other, TRAINER_NONE);
+    SideQuests_OnTrainerDefeated(beaten, TRAINER_NONE);
 }
 
 bool32 GetTrainerFlagFromScriptPointer(const u8 *data)

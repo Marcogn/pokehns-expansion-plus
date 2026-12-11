@@ -76,7 +76,7 @@ shows it too: quote it when you report a bug.
   starts battles with its stats raised, like a totem, and can only be caught
   up to a level that grows with your badges, so early on running is wise.
   Caught, it stays an alpha: Hidden Ability, a move its species does not
-  learn by level, a red α in the summary and a bigger follower. Which Pokémon can be
+  learn by level, a red α in the summary and in the PC, and a bigger follower. Which Pokémon can be
   an alpha on each route: [FAQ](docs/plus/FAQ.md#alpha-pokémon).
 - **DexNav**, from the pause menu: in its Enhanced mode the search always finds
   a spot and the Pokémon stays put, and the list shows every species in the

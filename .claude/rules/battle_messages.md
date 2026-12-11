@@ -104,14 +104,15 @@ trappole e invarianti.
   vuole anche l'abilità (firma diversa da SG).
 - **16 bucket, niente `assertf`** (SG asserisce): esauriti, il cambio
   avviene ma non viene stampato. `make hns` non è RELEASE (CLAUDE.md §6).
-- Stato in **EWRAM** (`sStatBuffTextBatch`), non IWRAM come in SG.
+- Stato in **EWRAM** (`sStatBuffTextBatch`; SG in IWRAM).
 - Niente stampa durante l'animazione (SG ha
   `GetBattlerForConcurrentStatAnimMessage`, Hasep no): il flush aspetta
   `gBattleControllerExecFlags == 0`.
 - **Totem e alfa: un'animazione sola** (#169; SG ne fa una per statistica):
   `BS_GetTotemBoost` mette in `sTotemBoostSameChangeStats` le statistiche in
-  coda con lo stesso valore (bit `1 << statId`), e il `statbuffchange` dopo
-  le usa se non ha il suo `stats`, poi le azzera.
+  coda **subito dopo** con lo stesso valore (bit `1 << statId`; stop al primo
+  diverso: con +1, +2, +1 il +2 restava senza animazione); il `statbuffchange`
+  dopo le usa se non ha il suo `stats`, poi le azzera.
 - **Esclusi di proposito**: Weakness Policy (stringa sua che il flush
   perderebbe; anche SG la lascia fuori), Intimidate (già un messaggio per
   bersaglio), Mirror Herb, mosse e oggetti a una statistica.

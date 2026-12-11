@@ -2076,6 +2076,11 @@
 	callnative BS_DestroyAbilityPopup
 	.endm
 
+	.macro trypaybeatentraineroncatch jumpInstr:req
+	callnative BS_TryPayBeatenTrainerOnCatch
+	.4byte \jumpInstr
+	.endm
+
 	.macro gettotemboost jumpInstr:req
 	callnative BS_GetTotemBoost
 	.4byte \jumpInstr

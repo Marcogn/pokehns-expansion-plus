@@ -15381,6 +15381,33 @@ void BS_DestroyAbilityPopup(void)
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
 
+// TcloneR against two Trainers (issue #177): a catch that ends the battle
+// while the other Trainer's whole team has fainted beats that Trainer too,
+// and they are flagged as beaten when it ends (HandleTrainerMonCaughtEnd).
+// Pay their prize here, as getmoneyreward does after a win, since they cannot
+// be fought for it again. Jumps to the message when there is a prize.
+void BS_TryPayBeatenTrainerOnCatch(void)
+{
+    NATIVE_ARGS(const u8 *jumpInstr);
+    u16 beaten;
+    u32 money;
+
+    if ((gBattleTypeFlags & (BATTLE_TYPE_TRAINER | BATTLE_TYPE_TWO_OPPONENTS)) != (BATTLE_TYPE_TRAINER | BATTLE_TYPE_TWO_OPPONENTS)
+     || (beaten = GetTrainerBeatenBesideCatch()) == TRAINER_NONE)
+    {
+        gBattlescriptCurrInstr = cmd->nextInstr;
+        return;
+    }
+    money = GetTrainerMoneyToGive(beaten, beaten == TRAINER_BATTLE_PARAM.opponentB ? PARTY_SIZE / 2 : 0);
+    AddMoney(&gSaveBlock1Ptr->money, money);
+#if IS_HNS
+    if (Mom_IsSavingEnabled() && money / 4 > 0)
+        Mom_AutoDepositFromBattle(money / 4);
+#endif
+    PREPARE_WORD_NUMBER_BUFFER(gBattleTextBuff1, 5, money);
+    gBattlescriptCurrInstr = cmd->jumpInstr;
+}
+
 void BS_GetTotemBoost(void)
 {
     NATIVE_ARGS(const u8 *jumpInstr);
@@ -15405,13 +15432,19 @@ void BS_GetTotemBoost(void)
                 // still follow with the same change, so that it plays one
                 // STAT_ANIM_MULTIPLE_* for all of them instead of one
                 // animation per stat (issue #169). Bits are 1 << statId, as
-                // in statbuffchange's own stats argument.
+                // in statbuffchange's own stats argument. Only the run of
+                // queued stats right after this one: the stats it covers are
+                // still boosted one by one, silently, and the run ends the
+                // animation (statAnimPlayed). A different change in between
+                // (+1, +2, +1) would get no animation of its own.
                 sTotemBoostSameChangeStats = 0;
                 for (u32 j = i + 1; j < (NUM_BATTLE_STATS - 1); j++)
                 {
-                    if ((gQueuedStatBoosts[battler].stats & (1 << j))
-                     && gQueuedStatBoosts[battler].statChanges[j] == gQueuedStatBoosts[battler].statChanges[i])
-                        sTotemBoostSameChangeStats |= 1u << (j + 1);
+                    if (!(gQueuedStatBoosts[battler].stats & (1 << j)))
+                        continue;
+                    if (gQueuedStatBoosts[battler].statChanges[j] != gQueuedStatBoosts[battler].statChanges[i])
+                        break;
+                    sTotemBoostSameChangeStats |= 1u << (j + 1);
                 }
                 gBattleScripting.battler = battler;
                 gBattlerTarget = battler;
