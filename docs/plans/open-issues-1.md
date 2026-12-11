@@ -1,6 +1,6 @@
 # Piano: issue aperte (dicembre)
 
-**Stato (11/12): fasi 1-4 fatte (#150, #159, #149, #170); la 5 (#163) è sospesa (§5.5); la 6 (#175) si lascia com'è (scelta dell'utente, §5.6); la 7 (#169) e la 8 (#146, variante A scelta dall'utente) fatte (§5.7, §5.8); prossima la 9. Aggiunte il 11/12 le
+**Stato (11/12): fasi 1-4 fatte (#150, #159, #149, #170); la 5 (#163) è sospesa (§5.5); la 6 (#175) si lascia com'è (scelta dell'utente, §5.6); la 7 (#169) e la 8 (#146, variante A scelta dall'utente) fatte (§5.7, §5.8); la 9 (#165, angolo sinistro scelto dall'utente) fatta (§5.9); prossima la 10. Aggiunte il 11/12 le
 issue #165, #169, #170, #175 (fasi 4, 6, 7, 9) e #177 (fase 10). **In coda**: l'utente
 vuole prima [`story-quests.md`](story-quests.md), poi questo, poi
 [`elite-four-quests.md`](elite-four-quests.md). Branch: `plan/open-issues-1`
@@ -473,6 +473,32 @@ Niente codice in `plan/open-issues-1`; il lavoro fatto è in
   quasi nero restava un rettangolo nero. Il bronzo (A) l'ho raccomandato io
   e l'utente l'ha tenuto "per ora". L'alternativa D, giallo col testo scuro
   come nel tema chiaro (6,5:1), è renderizzata e scartata per ora.
+
+### 5.9 Fase 9 (#165), com'è stata fatta (11/12)
+
+- **Angolo**: render dei due angoli in
+  [`open-issues-1-165/corners.png`](open-issues-1-165/corners.png); scelta
+  dell'utente: **sinistra**, (14,22) in coordinate dello sprite.
+- **Codice** (`pokemon_storage_system.c`): `CreateAlphaMarkSprite` carica
+  `summary_screen/alpha_icon.4bpp` col tag `GFXTAG_ALPHA_MARK` (era
+  `GFXTAG_17`, mai usato). Palette: **nessuna nuova**. Il box ne ha 11 a
+  riposo (contate in `sSpritePaletteTags`), +3 con MOVE ITEMS e +1 col menu
+  dei segni; il segno usa la palette 1 delle icone, sempre caricata, con gli
+  indici del `.4bpp` (4 rosso, 5 ombra, contati) rimappati su 13
+  `RGB(230,74,41)` e 15 `(65,65,65)` di `pal1.pal`. Il bit si legge in
+  `SetDisplayMonData` (squadra e box); `LoadDisplayMonGfx` lo copia in
+  `shownMonIsAlpha`, così il segno segue l'immagine (anche col Pokémon
+  tenuto) ed è spento per uova e caselle vuote; la callback lo nasconde
+  anche quando è nascosta l'immagine.
+- **Verifica** (ROM di questo commit sul `.sav` dell'utente, bit alfa
+  acceso in RAM: byte +0x13 = 0x82 di NATU box 4 casella 0 e del VILEPLUME
+  in squadra): NATU segno visibile; TENTACRUEL non alfa e casella vuota del
+  box 10 senza; NATU tenuto e portato sopra altri: resta; cambio di box:
+  sparisce; vista squadra: VILEPLUME sì, QUILAVA no; MOVE ITEMS (icone
+  sbiadite tranne chi ha un oggetto): NATU sì. **Uovo** (debug Give Egg, bit alfa
+  acceso: +0x13 = 0x86): nessun segno. Il PC non ha codice del tema scuro
+  (`IsDarkUiEnabled` assente nel file): un solo caso, provato col tema
+  scuro acceso.
 
 ## 6. Scartato, e perché
 

@@ -48,3 +48,10 @@ Pokémon in mano, in multi-move e in MOVE ITEMS (`CanSortOrSearchBoxes`).
   clonati via GDB in box 4, 4, 6, 10, 10: `ABRA 1/6 … 6/6` e ritorno al
   primo; MAROWAK nell'ultima riga del box 7 visibile col cursore; ordine Johto e, dopo `Toggle National Dex`, nazionale; riassunto di
   un Pokémon spostato integro.
+
+## Segno alfa nel riquadro dell'immagine (#165)
+
+`CreateAlphaMarkSprite`: dettagli in `alpha.md` (Visibile). Tag
+`GFXTAG_ALPHA_MARK` (era `GFXTAG_17`, inutilizzato); niente palette propria,
+perché il box carica 11 palette OBJ a riposo (misurate in
+`sSpritePaletteTags`) e 3 + 1 con MOVE ITEMS e il menu dei segni: 15 su 16. Il PC non ha tema scuro: un solo caso.

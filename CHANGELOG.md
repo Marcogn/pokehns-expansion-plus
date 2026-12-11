@@ -15,6 +15,9 @@ feature; [`README.md`](README.md) is the short tour for players.
   and a picture (the steps: Spoilers below). It saves nothing: it reads how
   far the story is, so it is right on an old save too. Its subquests are the
   sixteen Gyms, Johto then Kanto, ticked as you win them.
+- **PC: alpha mark.** An alpha Pokémon now shows the same red mark as on
+  its summary screen in the top-left corner of the picture on the left of the
+  PC, in the boxes and in the party, also while you carry it. (#165)
 - **Quest Book: story order.** The second order of the Quest Book (START,
   next to A-Z) now follows the story, the way you meet the quests, instead of
   the order they were written in. Favourites stay on top.
