@@ -1,6 +1,6 @@
 # Piano: issue aperte (dicembre)
 
-**Stato (11/12): fasi 1-4 fatte (#150, #159, #149, #170); la 5 (#163) è sospesa (§5.5), prossima la 6 (#175). Aggiunte il 11/12 le
+**Stato (11/12): fasi 1-4 fatte (#150, #159, #149, #170); la 5 (#163) è sospesa (§5.5); la 6 (#175) è riprodotta e aspetta la scelta dell'utente (§5.6). Aggiunte il 11/12 le
 issue #165, #169, #170, #175 (fasi 4, 6, 7, 9) e #177 (fase 10). **In coda**: l'utente
 vuole prima [`story-quests.md`](story-quests.md), poi questo, poi
 [`elite-four-quests.md`](elite-four-quests.md). Branch: `plan/open-issues-1`
@@ -346,6 +346,42 @@ Niente codice in `plan/open-issues-1`; il lavoro fatto è in
   lotta: per le misure stare fermi al punto di partenza del `.sav`.
 - `unreach.py` segna come irraggiungibili molte caselle delle grotte: il
   modello di elevazione offline è grezzo lì; sulle rotte all'aperto torna.
+
+### 5.6 Fase 6 (#175), riproduzione fatta, **in attesa della scelta dell'utente** (11/12)
+
+- **Riprodotto** (`.sav` dell'utente; bit alfa messo con GDB sul primo della
+  squadra, `gPlayerParty` + 0x13 bit 7, in chiaro: Vileplume, foglio 32×32;
+  warp di debug 0/10 warp 6, porta del Centro di Ebanopoli). Seguace in
+  (30,55) in gioco, a sinistra della base della cassetta del Centro (31,55):
+  da alfa (48 px, alzato di 8) il petalo destro entra nella colonna della
+  cassetta e **la cassetta è disegnata sopra lo sprite**, coperchio e corpo,
+  come nelle foto. Da normale (32 px) non ci arriva.
+- **Causa**: è la regola dei livelli del GBA, non un errore di
+  `ScaleAlphaSprite`. Le caselle dello strato "sopra" della mappa (BG1,
+  priorità 1) coprono gli oggetti (priorità 2, da elevazione): un alfa più
+  largo e più alto sconfina nelle caselle vicine e lì viene tagliato. Non
+  servono fogli 64×64: qui sono solo mega e leggendari (Steelix mega,
+  Exeggutor di Alola, Lugia, Ho-Oh...); Gyarados è 32×32.
+- Misura in sabbia libera e sotto la cassetta: l'alfa occupa le righe y 42-68
+  dello schermo in entrambi i casi, quindi in (31,56) non arriva al coperchio
+  (y 24-40). Serve la colonna accanto.
+- **Varianti** (ROM usa e getta, stesso punto;
+  [`open-issues-1-175/mailbox.png`](open-issues-1-175/mailbox.png), da
+  sinistra: normale, alfa oggi, A, B):
+  - **A, priorità 1 per lo sprite dell'alfa** (in `ScaleAlphaSprite`): l'alfa
+    è sopra la cassetta. Il prezzo: sarebbe sopra **ogni** casella dello
+    strato "sopra", anche chiome degli alberi e tetti quando ci passa dietro
+    (non fotografato).
+  - **B, scala 1,25× (`0xCD`, alzato di 1/8)**: sconfina meno ma la cassetta
+    taglia ancora il bordo.
+  - C, lasciare com'è (è come il motore disegna ogni oggetto).
+  - Non provata: priorità 1 solo se nelle caselle coperte dallo sprite non
+    c'è un tetto o una chioma (costa una lettura della mappa per frame).
+
+**Handoff per chi riprende la 6**: dopo la scelta, la modifica è in
+`ScaleAlphaSprite` (`src/wild_encounter_ow.c`), che vale per alfa sulla mappa
+e seguace; la cavalcatura del Surf ha la sua (`UpdateAlphaSurfMonSprites`).
+La scorciatoia GDB per un seguace alfa è sopra.
 
 ## 6. Scartato, e perché
 
