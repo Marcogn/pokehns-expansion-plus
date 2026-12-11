@@ -19,6 +19,9 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | [`side-quests.md`](side-quests.md) | punti aperti di §5.11 (prove di K: borsa piena, Cara, Cody senza Pokégear) | 30/11 |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 | [`test-suite.md`](test-suite.md) | tutto: far girare i test che servono a Hasep (`make check` oggi fallisce) | 23/11 |
+| [`story-quests.md`](story-quests.md) | **primo in coda** (utente 11/12): ordine di storia del quest book (ordine dell'utente arrivato) e missione principale "The Journey" (fino a Red, con le 16 palestre: Johto/Kanto Badges spariscono) | 11/12 |
+| [`open-issues-1.md`](open-issues-1.md) | **secondo**: issue #150, #159, #149, #163, #146 (escluse #160 e #7) | 11/12 |
+| [`elite-four-quests.md`](elite-four-quests.md) | **terzo**: quattro missioni dei vecchi Superquattro (Lorelei, Bruno, Agatha, Lance) | 11/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
 gioco: `/next-phase` non la propone da sola.
