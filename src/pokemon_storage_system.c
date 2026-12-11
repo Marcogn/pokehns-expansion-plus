@@ -4839,7 +4839,9 @@ static void CreateAlphaMarkSprite(void)
         hi = (hi == 4) ? 13 : (hi == 5) ? 15 : hi;
         tiles[i] = lo | (hi << 4);
     }
-    if (LoadSpriteSheet(&sheet) == 0)
+    // LoadSpriteSheet returns TAG_NONE when sprite VRAM is full (0 is a
+    // valid tile start): no mark then, rather than one on unallocated tiles.
+    if (LoadSpriteSheet(&sheet) == TAG_NONE)
         return;
     // Subpriority 0: drawn over the picture, which shares priority 0.
     spriteId = CreateSprite(&template, ALPHA_MARK_PC_X, ALPHA_MARK_PC_Y, 0);

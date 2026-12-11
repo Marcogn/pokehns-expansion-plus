@@ -15435,8 +15435,9 @@ void BS_GetTotemBoost(void)
                 // in statbuffchange's own stats argument. Only the run of
                 // queued stats right after this one: the stats it covers are
                 // still boosted one by one, silently, and the run ends the
-                // animation (statAnimPlayed). A different change in between
-                // (+1, +2, +1) would get no animation of its own.
+                // animation (statAnimPlayed). The run stops at the first
+                // different change, so +1, +2, +1 plays three animations: a
+                // run over the whole queue would have left the +2 without one.
                 sTotemBoostSameChangeStats = 0;
                 for (u32 j = i + 1; j < (NUM_BATTLE_STATS - 1); j++)
                 {

@@ -3009,8 +3009,10 @@ static bool32 IsAnyOWEAlpha(bool32 water)
     {
         struct ObjectEvent *owe = &gObjectEvents[i];
 
+        // The tile from the map: currentMetatileBehavior is 0 (land) until the
+        // object's first movement update, see IsAnyOWEFromOtherArea.
         if (IsOWEAlpha(owe)
-         && (MetatileBehavior_IsSurfableWaterOrUnderwater(owe->currentMetatileBehavior) ? TRUE : FALSE) == water)
+         && (MetatileBehavior_IsSurfableWaterOrUnderwater(MapGridGetMetatileBehaviorAt(owe->currentCoords.x, owe->currentCoords.y)) ? TRUE : FALSE) == water)
             return TRUE;
     }
     return FALSE;
