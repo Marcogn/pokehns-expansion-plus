@@ -11,6 +11,7 @@
 
 
 #include "battle_partner.h"
+#include "item.h"
 #include "option_menu.h"
 #include "rocket_infiltrators.h"
 #include "side_quests.h"
@@ -23,27 +24,21 @@
 #include "constants/vars.h"
 #include "string_util.h"
 
-// ---- Badges: one quest per region, one subquest per Gym ----
+// ---- The Journey: the main story, one step per mandatory event ----
 //
-// The step is the first Gym still to do, in the order below. The game does
-// not force that order (Kanto's is free, Johto's gates are per city), so it
-// is a suggestion: beat them in another order and the step just moves on to
-// whichever comes first in this list.
+// docs/plans/story-quests.md. Nothing is saved: every step is read from the
+// vars and flags the story scripts already write (§3.2 of the plan has the
+// table). The step is the first one not done yet, in the order of the list,
+// so a step done out of order (the free order of the Gyms, Chuck and the
+// medicine) is skipped and one left behind shows again. Each "done" test must
+// therefore never go back: a var some later script lowers again needs a later
+// flag next to it (VAR_LEAGUE_STATE drops back to 1 when the player loses or
+// is crowned, FLAG_IS_CHAMPION covers it).
+//
+// The subquests are the sixteen Gyms: they used to be the Johto Badges and
+// Kanto Badges quests (ids 0 and 1), now hidden from the book (D6).
 
 static const u8 sText_Won[] = _("Won");
-
-static const u8 sText_JohtoName[] = _("Johto Badges");
-static const u8 sText_JohtoDone[] = _("All eight Johto Badges are\nyours. On to the Pokémon League!");
-
-static const u8 sText_JohtoStep0[] = _("Challenge Falkner at the\nViolet City Gym.");
-static const u8 sText_JohtoStep1[] = _("Challenge Bugsy at the\nAzalea Town Gym.");
-static const u8 sText_JohtoStep2[] = _("Challenge Whitney at the\nGoldenrod City Gym.");
-static const u8 sText_JohtoStep3[] = _("Challenge Morty at the\nEcruteak City Gym.");
-static const u8 sText_JohtoStep4[] = _("Challenge Chuck at the\nCianwood City Gym.");
-static const u8 sText_JohtoStep5[] = _("Challenge Jasmine at the\nOlivine City Gym.");
-static const u8 sText_JohtoStep6[] = _("Challenge Pryce at the\nMahogany Town Gym.");
-static const u8 sText_JohtoStep7[] = _("The Gym opens with the Cianwood,\nOlivine and Mahogany Badges.");
-static const u8 sText_JohtoStep8[] = _("Clair sends you to the\nDragon's Den.");
 
 static const u8 sText_Violet[] = _("Violet City");
 static const u8 sText_Azalea[] = _("Azalea Town");
@@ -55,112 +50,6 @@ static const u8 sText_Mahogany[] = _("Mahogany Town");
 static const u8 sText_Blackthorn[] = _("Blackthorn City");
 static const u8 sText_DragonsDen[] = _("Dragon's Den");
 static const u8 sText_IndigoPlateau[] = _("Indigo Plateau");
-
-static const struct QuestStep sJohtoDone = { sText_JohtoDone, sText_IndigoPlateau, OBJ_EVENT_GFX_LANCE_HNS, QUEST_SPRITE_OBJECT };
-
-static const struct QuestStep sJohtoSteps[] =
-{
-    { sText_JohtoStep0, sText_Violet,     OBJ_EVENT_GFX_FALKNER_HNS,  QUEST_SPRITE_OBJECT },
-    { sText_JohtoStep1, sText_Azalea,     OBJ_EVENT_GFX_BUGSY_HNS,    QUEST_SPRITE_OBJECT },
-    { sText_JohtoStep2, sText_Goldenrod,  OBJ_EVENT_GFX_WHITNEY_HNS,  QUEST_SPRITE_OBJECT },
-    { sText_JohtoStep3, sText_Ecruteak,   OBJ_EVENT_GFX_MORTY_HNS,    QUEST_SPRITE_OBJECT },
-    { sText_JohtoStep4, sText_Cianwood,   OBJ_EVENT_GFX_CHUCK_HNS,    QUEST_SPRITE_OBJECT },
-    { sText_JohtoStep5, sText_Olivine,    OBJ_EVENT_GFX_JASMINE_HNS,  QUEST_SPRITE_OBJECT },
-    { sText_JohtoStep6, sText_Mahogany,   OBJ_EVENT_GFX_PRYCE_HNS,    QUEST_SPRITE_OBJECT },
-    { sText_JohtoStep7, sText_Blackthorn, OBJ_EVENT_GFX_CLAIR_HNS,    QUEST_SPRITE_OBJECT },
-    { sText_JohtoStep8, sText_DragonsDen, OBJ_EVENT_GFX_CLAIR_HNS,    QUEST_SPRITE_OBJECT },
-};
-
-// Clair's badge is not given by the Gym: beating her there sends the player
-// to the Dragon's Den, where FLAG_BADGE08_GET is set. The Gym's own flag
-// tells which of the two steps this is.
-#define JOHTO_STEP_CLAIR_GYM   7
-#define JOHTO_STEP_CLAIR_DEN   8
-
-static const u16 sJohtoBadgeFlags[] =
-{
-    FLAG_BADGE01_GET, FLAG_BADGE02_GET, FLAG_BADGE03_GET, FLAG_BADGE04_GET,
-    FLAG_BADGE05_GET, FLAG_BADGE06_GET, FLAG_BADGE07_GET, FLAG_BADGE08_GET,
-};
-
-static const u8 sText_JohtoBadge0[] = _("Zephyr Badge");
-static const u8 sText_JohtoBadge1[] = _("Hive Badge");
-static const u8 sText_JohtoBadge2[] = _("Plain Badge");
-static const u8 sText_JohtoBadge3[] = _("Fog Badge");
-static const u8 sText_JohtoBadge4[] = _("Storm Badge");
-static const u8 sText_JohtoBadge5[] = _("Mineral Badge");
-static const u8 sText_JohtoBadge6[] = _("Glacier Badge");
-static const u8 sText_JohtoBadge7[] = _("Rising Badge");
-static const u8 sText_JohtoBadgeDesc0[] = _("Falkner's Flying-type Gym.");
-static const u8 sText_JohtoBadgeDesc1[] = _("Bugsy's Bug-type Gym.");
-static const u8 sText_JohtoBadgeDesc2[] = _("Whitney's Normal-type Gym.");
-static const u8 sText_JohtoBadgeDesc3[] = _("Morty's Ghost-type Gym.");
-static const u8 sText_JohtoBadgeDesc4[] = _("Chuck's Fighting-type Gym.");
-static const u8 sText_JohtoBadgeDesc5[] = _("Jasmine's Steel-type Gym.");
-static const u8 sText_JohtoBadgeDesc6[] = _("Pryce's Ice-type Gym.");
-static const u8 sText_JohtoBadgeDesc7[] = _("Clair's Dragon-type Gym.");
-
-static const struct QuestSubquestInfo sJohtoSubquests[] =
-{
-    { sText_JohtoBadge0, sText_JohtoBadgeDesc0, sText_Violet,     OBJ_EVENT_GFX_FALKNER_HNS, QUEST_SPRITE_OBJECT, sText_Won },
-    { sText_JohtoBadge1, sText_JohtoBadgeDesc1, sText_Azalea,     OBJ_EVENT_GFX_BUGSY_HNS,   QUEST_SPRITE_OBJECT, sText_Won },
-    { sText_JohtoBadge2, sText_JohtoBadgeDesc2, sText_Goldenrod,  OBJ_EVENT_GFX_WHITNEY_HNS, QUEST_SPRITE_OBJECT, sText_Won },
-    { sText_JohtoBadge3, sText_JohtoBadgeDesc3, sText_Ecruteak,   OBJ_EVENT_GFX_MORTY_HNS,   QUEST_SPRITE_OBJECT, sText_Won },
-    { sText_JohtoBadge4, sText_JohtoBadgeDesc4, sText_Cianwood,   OBJ_EVENT_GFX_CHUCK_HNS,   QUEST_SPRITE_OBJECT, sText_Won },
-    { sText_JohtoBadge5, sText_JohtoBadgeDesc5, sText_Olivine,    OBJ_EVENT_GFX_JASMINE_HNS, QUEST_SPRITE_OBJECT, sText_Won },
-    { sText_JohtoBadge6, sText_JohtoBadgeDesc6, sText_Mahogany,   OBJ_EVENT_GFX_PRYCE_HNS,   QUEST_SPRITE_OBJECT, sText_Won },
-    { sText_JohtoBadge7, sText_JohtoBadgeDesc7, sText_Blackthorn, OBJ_EVENT_GFX_CLAIR_HNS,   QUEST_SPRITE_OBJECT, sText_Won },
-};
-
-// The first Gym of the list without its badge, count if every one is won.
-static u32 FirstMissingBadge(const u16 *flags, u32 count)
-{
-    u32 i;
-
-    for (i = 0; i < count; i++)
-    {
-        if (!FlagGet(flags[i]))
-            break;
-    }
-    return i;
-}
-
-static void GetJohtoProgress(struct QuestProgress *progress)
-{
-    u32 next = FirstMissingBadge(sJohtoBadgeFlags, NELEMS(sJohtoBadgeFlags));
-
-    if (next == NELEMS(sJohtoBadgeFlags))
-    {
-        progress->state = QUEST_STATE_COMPLETED;
-        return;
-    }
-    progress->state = QUEST_STATE_ACTIVE;
-    progress->step = next;
-    if (next == JOHTO_STEP_CLAIR_GYM && FlagGet(FLAG_DEFEATED_BLACKTHORN_GYM))
-        progress->step = JOHTO_STEP_CLAIR_DEN;
-}
-
-static bool32 IsJohtoBadgeDone(u32 subquest)
-{
-    return subquest < NELEMS(sJohtoBadgeFlags) && FlagGet(sJohtoBadgeFlags[subquest]);
-}
-
-// Kanto: the Gyms in the order of the list below. Blue's badge (16) is last
-// because he only takes challengers with the other fifteen: he is at
-// Cinnabar Island until the player has talked to him, then at Viridian.
-static const u8 sText_KantoName[] = _("Kanto Badges");
-static const u8 sText_KantoDone[] = _("All eight Kanto Badges are\nyours. Nothing left to win.");
-
-static const u8 sText_KantoStep0[] = _("Challenge Brock at the\nPewter City Gym.");
-static const u8 sText_KantoStep1[] = _("Challenge Misty at the\nCerulean City Gym.");
-static const u8 sText_KantoStep2[] = _("Challenge Lt. Surge at the\nVermilion City Gym.");
-static const u8 sText_KantoStep3[] = _("Challenge Erika at the\nCeladon City Gym.");
-static const u8 sText_KantoStep4[] = _("Challenge Janine at the\nFuchsia City Gym.");
-static const u8 sText_KantoStep5[] = _("Challenge Sabrina at the\nSaffron City Gym.");
-static const u8 sText_KantoStep6[] = _("Challenge Blaine at the\nSeafoam Islands Gym.");
-static const u8 sText_KantoStep7[] = _("Find Blue on Cinnabar Island.\nHe wants all the other badges.");
-static const u8 sText_KantoStep8[] = _("Blue is waiting at the\nViridian City Gym.");
-
 static const u8 sText_Pewter[] = _("Pewter City");
 static const u8 sText_Cerulean[] = _("Cerulean City");
 static const u8 sText_Vermilion[] = _("Vermilion City");
@@ -170,87 +59,438 @@ static const u8 sText_Saffron[] = _("Saffron City");
 static const u8 sText_Seafoam[] = _("Seafoam Islands");
 static const u8 sText_Cinnabar[] = _("Cinnabar Island");
 static const u8 sText_Viridian[] = _("Viridian City");
+static const u8 sText_PlaceNewBark[] = _("New Bark Town");
+static const u8 sText_PlaceRoute30[] = _("Route 30");
+static const u8 sText_PlaceRoute36[] = _("Route 36");
+static const u8 sText_PlaceIlex[] = _("Ilex Forest");
+static const u8 sText_PlaceLakeOfRage[] = _("Lake of Rage");
+static const u8 sText_PlaceTinTower[] = _("Tin Tower");
+static const u8 sText_PlaceWhirlIslands[] = _("Whirl Islands");
+static const u8 sText_PlaceRoute27[] = _("Route 27");
+static const u8 sText_PlaceVictoryRoad[] = _("Victory Road");
+static const u8 sText_PlaceMtSilver[] = _("Mt. Silver");
 
-static const struct QuestStep sKantoDone = { sText_KantoDone, sText_Viridian, OBJ_EVENT_GFX_BLUE_HNS, QUEST_SPRITE_OBJECT };
-
-static const struct QuestStep sKantoSteps[] =
+// The sixteen Gyms, Johto then Kanto. Kanto's order is the list's, not the
+// game's (it has none); Blue is last because he only takes challengers with
+// the other fifteen badges.
+static const u16 sGymBadgeFlags[] =
 {
-    { sText_KantoStep0, sText_Pewter,     OBJ_EVENT_GFX_BROCK_HNS,   QUEST_SPRITE_OBJECT },
-    { sText_KantoStep1, sText_Cerulean,   OBJ_EVENT_GFX_MISTY_HNS,   QUEST_SPRITE_OBJECT },
-    { sText_KantoStep2, sText_Vermilion,  OBJ_EVENT_GFX_SURGE_HNS,   QUEST_SPRITE_OBJECT },
-    { sText_KantoStep3, sText_Celadon,    OBJ_EVENT_GFX_ERIKA_HNS,   QUEST_SPRITE_OBJECT },
-    { sText_KantoStep4, sText_Fuchsia,    OBJ_EVENT_GFX_JANINE_HNS,  QUEST_SPRITE_OBJECT },
-    { sText_KantoStep5, sText_Saffron,    OBJ_EVENT_GFX_SABRINA_HNS, QUEST_SPRITE_OBJECT },
-    { sText_KantoStep6, sText_Seafoam,    OBJ_EVENT_GFX_BLAINE_HNS,  QUEST_SPRITE_OBJECT },
-    { sText_KantoStep7, sText_Cinnabar,   OBJ_EVENT_GFX_BLUE_HNS,    QUEST_SPRITE_OBJECT },
-    { sText_KantoStep8, sText_Viridian,   OBJ_EVENT_GFX_BLUE_HNS,    QUEST_SPRITE_OBJECT },
-};
-
-#define KANTO_STEP_BLUE_CINNABAR 7
-#define KANTO_STEP_BLUE_VIRIDIAN 8
-
-static const u16 sKantoBadgeFlags[] =
-{
+    FLAG_BADGE01_GET, FLAG_BADGE02_GET, FLAG_BADGE03_GET, FLAG_BADGE04_GET,
+    FLAG_BADGE05_GET, FLAG_BADGE06_GET, FLAG_BADGE07_GET, FLAG_BADGE08_GET,
     FLAG_BADGE09_GET, FLAG_BADGE10_GET, FLAG_BADGE11_GET, FLAG_BADGE12_GET,
     FLAG_BADGE14_GET, FLAG_BADGE13_GET, FLAG_BADGE15_GET, FLAG_BADGE16_GET,
 };
 
-static const u8 sText_KantoBadge0[] = _("Boulder Badge");
-static const u8 sText_KantoBadge1[] = _("Cascade Badge");
-static const u8 sText_KantoBadge2[] = _("Thunder Badge");
-static const u8 sText_KantoBadge3[] = _("Rainbow Badge");
-static const u8 sText_KantoBadge4[] = _("Soul Badge");
-static const u8 sText_KantoBadge5[] = _("Marsh Badge");
-static const u8 sText_KantoBadge6[] = _("Volcano Badge");
-static const u8 sText_KantoBadge7[] = _("Earth Badge");
-static const u8 sText_KantoBadgeDesc0[] = _("Brock's Rock-type Gym.");
-static const u8 sText_KantoBadgeDesc1[] = _("Misty's Water-type Gym.");
-static const u8 sText_KantoBadgeDesc2[] = _("Lt. Surge's Electric Gym.");
-static const u8 sText_KantoBadgeDesc3[] = _("Erika's Grass-type Gym.");
-static const u8 sText_KantoBadgeDesc4[] = _("Janine's Poison-type Gym.");
-static const u8 sText_KantoBadgeDesc5[] = _("Sabrina's Psychic Gym.");
-static const u8 sText_KantoBadgeDesc6[] = _("Blaine's Fire-type Gym.");
-static const u8 sText_KantoBadgeDesc7[] = _("Blue's Gym, the last one.");
+static const u8 sText_GymBadge0[] = _("Zephyr Badge");
+static const u8 sText_GymBadge1[] = _("Hive Badge");
+static const u8 sText_GymBadge2[] = _("Plain Badge");
+static const u8 sText_GymBadge3[] = _("Fog Badge");
+static const u8 sText_GymBadge4[] = _("Storm Badge");
+static const u8 sText_GymBadge5[] = _("Mineral Badge");
+static const u8 sText_GymBadge6[] = _("Glacier Badge");
+static const u8 sText_GymBadge7[] = _("Rising Badge");
+static const u8 sText_GymBadge8[] = _("Boulder Badge");
+static const u8 sText_GymBadge9[] = _("Cascade Badge");
+static const u8 sText_GymBadge10[] = _("Thunder Badge");
+static const u8 sText_GymBadge11[] = _("Rainbow Badge");
+static const u8 sText_GymBadge12[] = _("Soul Badge");
+static const u8 sText_GymBadge13[] = _("Marsh Badge");
+static const u8 sText_GymBadge14[] = _("Volcano Badge");
+static const u8 sText_GymBadge15[] = _("Earth Badge");
+static const u8 sText_GymDesc0[] = _("Falkner's Flying-type Gym.");
+static const u8 sText_GymDesc1[] = _("Bugsy's Bug-type Gym.");
+static const u8 sText_GymDesc2[] = _("Whitney's Normal-type Gym.");
+static const u8 sText_GymDesc3[] = _("Morty's Ghost-type Gym.");
+static const u8 sText_GymDesc4[] = _("Chuck's Fighting-type Gym.");
+static const u8 sText_GymDesc5[] = _("Jasmine's Steel-type Gym.");
+static const u8 sText_GymDesc6[] = _("Pryce's Ice-type Gym.");
+static const u8 sText_GymDesc7[] = _("Clair's Dragon-type Gym.");
+static const u8 sText_GymDesc8[] = _("Brock's Rock-type Gym.");
+static const u8 sText_GymDesc9[] = _("Misty's Water-type Gym.");
+static const u8 sText_GymDesc10[] = _("Lt. Surge's Electric Gym.");
+static const u8 sText_GymDesc11[] = _("Erika's Grass-type Gym.");
+static const u8 sText_GymDesc12[] = _("Janine's Poison-type Gym.");
+static const u8 sText_GymDesc13[] = _("Sabrina's Psychic Gym.");
+static const u8 sText_GymDesc14[] = _("Blaine's Fire-type Gym.");
+static const u8 sText_GymDesc15[] = _("Blue's Gym, the last one.");
 
-static const struct QuestSubquestInfo sKantoSubquests[] =
+static const struct QuestSubquestInfo sGymSubquests[] =
 {
-    { sText_KantoBadge0, sText_KantoBadgeDesc0, sText_Pewter,    OBJ_EVENT_GFX_BROCK_HNS,   QUEST_SPRITE_OBJECT, sText_Won },
-    { sText_KantoBadge1, sText_KantoBadgeDesc1, sText_Cerulean,  OBJ_EVENT_GFX_MISTY_HNS,   QUEST_SPRITE_OBJECT, sText_Won },
-    { sText_KantoBadge2, sText_KantoBadgeDesc2, sText_Vermilion, OBJ_EVENT_GFX_SURGE_HNS,   QUEST_SPRITE_OBJECT, sText_Won },
-    { sText_KantoBadge3, sText_KantoBadgeDesc3, sText_Celadon,   OBJ_EVENT_GFX_ERIKA_HNS,   QUEST_SPRITE_OBJECT, sText_Won },
-    { sText_KantoBadge4, sText_KantoBadgeDesc4, sText_Fuchsia,   OBJ_EVENT_GFX_JANINE_HNS,  QUEST_SPRITE_OBJECT, sText_Won },
-    { sText_KantoBadge5, sText_KantoBadgeDesc5, sText_Saffron,   OBJ_EVENT_GFX_SABRINA_HNS, QUEST_SPRITE_OBJECT, sText_Won },
-    { sText_KantoBadge6, sText_KantoBadgeDesc6, sText_Seafoam,   OBJ_EVENT_GFX_BLAINE_HNS,  QUEST_SPRITE_OBJECT, sText_Won },
-    { sText_KantoBadge7, sText_KantoBadgeDesc7, sText_Viridian,  OBJ_EVENT_GFX_BLUE_HNS,    QUEST_SPRITE_OBJECT, sText_Won },
+    { sText_GymBadge0,  sText_GymDesc0,  sText_Violet,     OBJ_EVENT_GFX_FALKNER_HNS, QUEST_SPRITE_OBJECT, sText_Won },
+    { sText_GymBadge1,  sText_GymDesc1,  sText_Azalea,     OBJ_EVENT_GFX_BUGSY_HNS,   QUEST_SPRITE_OBJECT, sText_Won },
+    { sText_GymBadge2,  sText_GymDesc2,  sText_Goldenrod,  OBJ_EVENT_GFX_WHITNEY_HNS, QUEST_SPRITE_OBJECT, sText_Won },
+    { sText_GymBadge3,  sText_GymDesc3,  sText_Ecruteak,   OBJ_EVENT_GFX_MORTY_HNS,   QUEST_SPRITE_OBJECT, sText_Won },
+    { sText_GymBadge4,  sText_GymDesc4,  sText_Cianwood,   OBJ_EVENT_GFX_CHUCK_HNS,   QUEST_SPRITE_OBJECT, sText_Won },
+    { sText_GymBadge5,  sText_GymDesc5,  sText_Olivine,    OBJ_EVENT_GFX_JASMINE_HNS, QUEST_SPRITE_OBJECT, sText_Won },
+    { sText_GymBadge6,  sText_GymDesc6,  sText_Mahogany,   OBJ_EVENT_GFX_PRYCE_HNS,   QUEST_SPRITE_OBJECT, sText_Won },
+    { sText_GymBadge7,  sText_GymDesc7,  sText_Blackthorn, OBJ_EVENT_GFX_CLAIR_HNS,   QUEST_SPRITE_OBJECT, sText_Won },
+    { sText_GymBadge8,  sText_GymDesc8,  sText_Pewter,     OBJ_EVENT_GFX_BROCK_HNS,   QUEST_SPRITE_OBJECT, sText_Won },
+    { sText_GymBadge9,  sText_GymDesc9,  sText_Cerulean,   OBJ_EVENT_GFX_MISTY_HNS,   QUEST_SPRITE_OBJECT, sText_Won },
+    { sText_GymBadge10, sText_GymDesc10, sText_Vermilion,  OBJ_EVENT_GFX_SURGE_HNS,   QUEST_SPRITE_OBJECT, sText_Won },
+    { sText_GymBadge11, sText_GymDesc11, sText_Celadon,    OBJ_EVENT_GFX_ERIKA_HNS,   QUEST_SPRITE_OBJECT, sText_Won },
+    { sText_GymBadge12, sText_GymDesc12, sText_Fuchsia,    OBJ_EVENT_GFX_JANINE_HNS,  QUEST_SPRITE_OBJECT, sText_Won },
+    { sText_GymBadge13, sText_GymDesc13, sText_Saffron,    OBJ_EVENT_GFX_SABRINA_HNS, QUEST_SPRITE_OBJECT, sText_Won },
+    { sText_GymBadge14, sText_GymDesc14, sText_Seafoam,    OBJ_EVENT_GFX_BLAINE_HNS,  QUEST_SPRITE_OBJECT, sText_Won },
+    { sText_GymBadge15, sText_GymDesc15, sText_Viridian,   OBJ_EVENT_GFX_BLUE_HNS,    QUEST_SPRITE_OBJECT, sText_Won },
 };
 
-static void GetKantoProgress(struct QuestProgress *progress)
-{
-    u32 next = FirstMissingBadge(sKantoBadgeFlags, NELEMS(sKantoBadgeFlags));
+STATIC_ASSERT(NELEMS(sGymSubquests) == NELEMS(sGymBadgeFlags), GymSubquestsMatchBadges);
 
-    if (next == NELEMS(sKantoBadgeFlags))
+static bool32 IsGymBadgeDone(u32 subquest)
+{
+    return subquest < NELEMS(sGymBadgeFlags) && FlagGet(sGymBadgeFlags[subquest]);
+}
+
+// The steps. Variants (marked) are never the first step not done: the
+// progress function swaps them in for the step just before them.
+enum
+{
+    // New Bark Town
+    JOURNEY_ELM,
+    JOURNEY_MR_POKEMON,
+    JOURNEY_BACK_TO_ELM,
+    JOURNEY_MOM,
+    // Violet, Azalea
+    JOURNEY_FALKNER,
+    JOURNEY_SLOWPOKE_WELL,
+    JOURNEY_BUGSY,
+    JOURNEY_ILEX_FOREST,
+    // Goldenrod
+    JOURNEY_WHITNEY,
+    JOURNEY_WHITNEY_CRYING,     // variant: beaten, the badge not given yet
+    JOURNEY_SQUIRTBOTTLE,
+    JOURNEY_SUDOWOODO,
+    // Ecruteak
+    JOURNEY_BURNED_TOWER,
+    JOURNEY_MORTY,
+    JOURNEY_THEATER,
+    // Olivine, Cianwood
+    JOURNEY_LIGHTHOUSE,
+    JOURNEY_MEDICINE,
+    JOURNEY_CHUCK,
+    JOURNEY_AMPHAROS,
+    JOURNEY_JASMINE,
+    // Mahogany
+    JOURNEY_LAKE_OF_RAGE,
+    JOURNEY_LANCE_LAKE,
+    JOURNEY_LANCE_SHOP,
+    JOURNEY_HIDEOUT,
+    JOURNEY_PRYCE,
+    // Radio Tower
+    JOURNEY_RADIO_TOWER,
+    JOURNEY_UNDERGROUND,
+    JOURNEY_ARCHER,
+    // Blackthorn
+    JOURNEY_CLAIR,
+    JOURNEY_CLAIR_DEN,          // variant: Clair beaten at her Gym
+    // The legendary
+    JOURNEY_MASTER_BALL,
+    JOURNEY_KIMONO_GIRLS,
+    JOURNEY_HO_OH,
+    JOURNEY_LUGIA,              // variant: the Route 39 choice was Lugia
+    // Pokémon League
+    JOURNEY_ROUTE_27,
+    JOURNEY_VICTORY_ROAD,
+    JOURNEY_WILL,
+    JOURNEY_KOGA,
+    JOURNEY_BRUNO,
+    JOURNEY_KAREN,
+    JOURNEY_LANCE,
+    // Kanto (provisional: phase 3 of the plan adds the S.S. Aqua and the rest)
+    JOURNEY_SS_TICKET,
+    JOURNEY_BROCK,
+    JOURNEY_MISTY,
+    JOURNEY_SURGE,
+    JOURNEY_ERIKA,
+    JOURNEY_JANINE,
+    JOURNEY_SABRINA,
+    JOURNEY_BLAINE,
+    JOURNEY_BLUE_CINNABAR,
+    JOURNEY_BLUE_VIRIDIAN,      // variant: Blue has moved to his Gym
+    JOURNEY_RED,
+    JOURNEY_STEP_COUNT
+};
+
+// How a step is known to be done: any of its (up to two) conditions.
+enum
+{
+    JOURNEY_NONE,       // no condition: a variant, never "the first not done"
+    JOURNEY_FLAG,       // flag set
+    JOURNEY_VAR_GE,     // var >= value
+    JOURNEY_ITEM,       // the item in the Bag (a key item the game checks the same way)
+};
+
+struct JourneyCondition
+{
+    u8 type;
+    u16 id;
+    u16 value;
+};
+
+struct JourneyDone
+{
+    struct JourneyCondition cond[2];
+};
+
+#define J_FLAG(f)      { JOURNEY_FLAG, f, 0 }
+#define J_VAR(v, n)    { JOURNEY_VAR_GE, v, n }
+#define J_ITEM(i)      { JOURNEY_ITEM, i, 0 }
+
+static const struct JourneyDone sJourneyDone[JOURNEY_STEP_COUNT] =
+{
+    [JOURNEY_ELM]           = {{ J_FLAG(FLAG_SYS_POKEMON_GET) }},
+    [JOURNEY_MR_POKEMON]    = {{ J_VAR(VAR_NEWBARKTOWN_LABSTATE, 4) }},      // the Egg, Route30_MrPokemonsHouse_hns
+    [JOURNEY_BACK_TO_ELM]   = {{ J_VAR(VAR_NEWBARKTOWN_LABSTATE, 5) }},      // the police, NewBarkTown_Lab_hns
+    [JOURNEY_MOM]           = {{ J_VAR(VAR_NEWBARK_TOWN_STATE, 5) }},        // NewBarkTown_PlayersHouse_1F_hns
+    [JOURNEY_FALKNER]       = {{ J_FLAG(FLAG_BADGE01_GET) }},
+    [JOURNEY_SLOWPOKE_WELL] = {{ J_VAR(VAR_AZALEA_TOWN_STATE, 3) }},         // SlowpokeWell_B1F_hns
+    [JOURNEY_BUGSY]         = {{ J_FLAG(FLAG_BADGE02_GET) }},
+    [JOURNEY_ILEX_FOREST]   = {{ J_VAR(VAR_AZALEA_TOWN_STATE, 7) }},         // Cut, IlexForest_hns
+    [JOURNEY_WHITNEY]       = {{ J_FLAG(FLAG_BADGE03_GET) }},
+    [JOURNEY_SQUIRTBOTTLE]  = {{ J_FLAG(FLAG_RECEIVED_SQUIRTBOTTLE), J_FLAG(FLAG_HIDE_SUDOWOODO) }},
+    [JOURNEY_SUDOWOODO]     = {{ J_FLAG(FLAG_HIDE_SUDOWOODO) }},             // beaten or caught, Route36_hns
+    [JOURNEY_BURNED_TOWER]  = {{ J_VAR(VAR_ECRUTEAK_CITY_STATE, 4) }},       // the beasts; Morty's Gym sets it too
+    [JOURNEY_MORTY]         = {{ J_FLAG(FLAG_BADGE04_GET) }},
+    [JOURNEY_THEATER]       = {{ J_VAR(VAR_ECRUTEAK_CITY_THEATER, 3) }},     // Surf, EcruteakCity_Theater_hns
+    [JOURNEY_LIGHTHOUSE]    = {{ J_VAR(VAR_OLIVINE_CITY_STATE, 3) }},
+    [JOURNEY_MEDICINE]      = {{ J_VAR(VAR_OLIVINE_CITY_STATE, 4) }},        // CianwoodShop_hns
+    [JOURNEY_CHUCK]         = {{ J_FLAG(FLAG_BADGE05_GET) }},
+    [JOURNEY_AMPHAROS]      = {{ J_VAR(VAR_OLIVINE_CITY_STATE, 5) }},
+    [JOURNEY_JASMINE]       = {{ J_FLAG(FLAG_BADGE06_GET) }},
+    [JOURNEY_LAKE_OF_RAGE]  = {{ J_VAR(VAR_MAHOGANY_TOWN_STATE, 2) }},       // the red Gyarados
+    [JOURNEY_LANCE_LAKE]    = {{ J_VAR(VAR_MAHOGANY_TOWN_STATE, 4) }},
+    [JOURNEY_LANCE_SHOP]    = {{ J_VAR(VAR_MAHOGANY_TOWN_STATE, 5) }},       // MahoganyTown_Shop_hns
+    [JOURNEY_HIDEOUT]       = {{ J_VAR(VAR_MAHOGANY_TOWN_STATE, 14) }},      // the Electrode, RocketHideout_B2F_hns
+    [JOURNEY_PRYCE]         = {{ J_FLAG(FLAG_BADGE07_GET) }},
+    // The takeover starts with Elm's call at the seventh badge
+    // (MahoganyTown_Gym_EventScript_SetupElmRocketCall); Mahogany 17 is the end.
+    [JOURNEY_RADIO_TOWER]   = {{ J_VAR(VAR_GOLDENROD_CITY_STATE, 7), J_VAR(VAR_MAHOGANY_TOWN_STATE, 17) }}, // Basement Key
+    [JOURNEY_UNDERGROUND]   = {{ J_ITEM(ITEM_CARD_KEY), J_VAR(VAR_GOLDENROD_CITY_STATE, 10) }},
+    [JOURNEY_ARCHER]        = {{ J_VAR(VAR_GOLDENROD_CITY_STATE, 10), J_VAR(VAR_MAHOGANY_TOWN_STATE, 17) }},
+    [JOURNEY_CLAIR]         = {{ J_FLAG(FLAG_BADGE08_GET) }},                // given in the Dragon's Den
+    [JOURNEY_MASTER_BALL]   = {{ J_VAR(VAR_NEWBARKTOWN_LABSTATE, 8) }},
+    [JOURNEY_KIMONO_GIRLS]  = {{ J_VAR(VAR_ECRUTEAK_CITY_THEATER, 7) }},     // the bell
+    [JOURNEY_HO_OH]         = {{ J_VAR(VAR_ECRUTEAK_CITY_THEATER, 8) }},     // beaten or caught; the League gate wants it
+    [JOURNEY_ROUTE_27]      = {{ J_VAR(VAR_ROUTE27_STATE, 2), J_FLAG(FLAG_IS_CHAMPION) }}, // ReceptionGate_hns
+    [JOURNEY_VICTORY_ROAD]  = {{ J_VAR(VAR_LEAGUE_STATE, 1), J_FLAG(FLAG_IS_CHAMPION) }},  // Indigo Plateau Pokémon Center
+    // VAR_LEAGUE_STATE goes back to 1 at the Pokémon Center: a lost run
+    // starts again from Will, and so does the book.
+    [JOURNEY_WILL]          = {{ J_VAR(VAR_LEAGUE_STATE, 2), J_FLAG(FLAG_IS_CHAMPION) }},
+    [JOURNEY_KOGA]          = {{ J_VAR(VAR_LEAGUE_STATE, 3), J_FLAG(FLAG_IS_CHAMPION) }},
+    [JOURNEY_BRUNO]         = {{ J_VAR(VAR_LEAGUE_STATE, 4), J_FLAG(FLAG_IS_CHAMPION) }},
+    [JOURNEY_KAREN]         = {{ J_VAR(VAR_LEAGUE_STATE, 5), J_FLAG(FLAG_IS_CHAMPION) }},
+    [JOURNEY_LANCE]         = {{ J_FLAG(FLAG_IS_CHAMPION) }},
+    [JOURNEY_SS_TICKET]     = {{ J_VAR(VAR_NEWBARKTOWN_LABSTATE, 11) }},
+    [JOURNEY_BROCK]         = {{ J_FLAG(FLAG_BADGE09_GET) }},
+    [JOURNEY_MISTY]         = {{ J_FLAG(FLAG_BADGE10_GET) }},
+    [JOURNEY_SURGE]         = {{ J_FLAG(FLAG_BADGE11_GET) }},
+    [JOURNEY_ERIKA]         = {{ J_FLAG(FLAG_BADGE12_GET) }},
+    [JOURNEY_JANINE]        = {{ J_FLAG(FLAG_BADGE14_GET) }},
+    [JOURNEY_SABRINA]       = {{ J_FLAG(FLAG_BADGE13_GET) }},
+    [JOURNEY_BLAINE]        = {{ J_FLAG(FLAG_BADGE15_GET) }},
+    [JOURNEY_BLUE_CINNABAR] = {{ J_FLAG(FLAG_BADGE16_GET) }},
+    [JOURNEY_RED]           = {{ J_FLAG(FLAG_DEFEATED_RED) }},
+};
+
+static const u8 sText_JourneyName[] = _("The Journey");
+static const u8 sText_JourneyDone[] = _("Red has fallen. Your journey\nis complete!");
+
+static const u8 sText_JourneyElm[] = _("Prof. Elm is waiting for you\nat his Lab in New Bark Town.");
+static const u8 sText_JourneyMrPokemon[] = _("Run Prof. Elm's errand: visit\nMr. Pokémon north of Cherrygrove.");
+static const u8 sText_JourneyBackToElm[] = _("Bring the Mystery Egg back to\nProf. Elm in New Bark Town.");
+static const u8 sText_JourneyMom[] = _("Talk to Mom before you set off\non your journey.");
+static const u8 sText_JourneyFalkner[] = _("Challenge Falkner at the\nViolet City Gym.");
+static const u8 sText_JourneySlowpokeWell[] = _("Team Rocket is up to no good\nin the Slowpoke Well.");
+static const u8 sText_JourneyBugsy[] = _("Challenge Bugsy at the\nAzalea Town Gym.");
+static const u8 sText_JourneyIlex[] = _("Help the charcoal maker's boy\nfind his Farfetch'd.");
+static const u8 sText_JourneyWhitney[] = _("Challenge Whitney at the\nGoldenrod City Gym.");
+static const u8 sText_JourneyWhitneyCrying[] = _("Whitney is crying! Talk to her\nagain for your badge.");
+static const u8 sText_JourneySquirtbottle[] = _("The Flower Shop owner in\nGoldenrod has something for you.");
+static const u8 sText_JourneySudowoodo[] = _("An odd tree blocks Route 36.\nTry watering it!");
+static const u8 sText_JourneyBurnedTower[] = _("Explore the Burned Tower in\nEcruteak City.");
+static const u8 sText_JourneyMorty[] = _("Challenge Morty at the\nEcruteak City Gym.");
+static const u8 sText_JourneyTheater[] = _("Team Rocket is making trouble\nat the Dance Theater.");
+static const u8 sText_JourneyLighthouse[] = _("Find Jasmine, the Gym Leader,\nat the top of the Lighthouse.");
+static const u8 sText_JourneyMedicine[] = _("Ampharos is sick. Get medicine\nat the Cianwood pharmacy.");
+static const u8 sText_JourneyChuck[] = _("Challenge Chuck at the\nCianwood City Gym.");
+static const u8 sText_JourneyAmpharos[] = _("Bring the medicine to Ampharos\nat the top of the Lighthouse.");
+static const u8 sText_JourneyJasmine[] = _("Challenge Jasmine at the\nOlivine City Gym.");
+static const u8 sText_JourneyLakeOfRage[] = _("Rumor has it there is a red\nGyarados at the Lake of Rage.");
+static const u8 sText_JourneyLanceLake[] = _("Talk to Lance by the shore of\nthe Lake of Rage.");
+static const u8 sText_JourneyLanceShop[] = _("Lance is waiting at the\nsouvenir shop in Mahogany.");
+static const u8 sText_JourneyHideout[] = _("Stop Team Rocket in their\nhideout under the shop.");
+static const u8 sText_JourneyPryce[] = _("Challenge Pryce at the\nMahogany Town Gym.");
+static const u8 sText_JourneyRadioTower[] = _("Team Rocket has taken over\nthe Goldenrod Radio Tower!");
+static const u8 sText_JourneyUnderground[] = _("Find the real Director in the\nGoldenrod Underground.");
+static const u8 sText_JourneyArcher[] = _("Take the Card Key to the Radio\nTower and drive Team Rocket out.");
+static const u8 sText_JourneyClair[] = _("Cross the Ice Path and challenge\nClair in Blackthorn City.");
+static const u8 sText_JourneyClairDen[] = _("Clair sends you to the\nDragon's Den.");
+static const u8 sText_JourneyMasterBall[] = _("Prof. Elm has something for\nyou. Visit his Lab.");
+static const u8 sText_JourneyKimonoGirls[] = _("The Kimono Girls are waiting\nat the Ecruteak Dance Theater.");
+static const u8 sText_JourneyHoOh[] = _("Take the Clear Bell to the\ntop of the Tin Tower.");
+static const u8 sText_JourneyLugia[] = _("Take the Tidal Bell to the\ndepths of the Whirl Islands.");
+static const u8 sText_JourneyRoute27[] = _("Head west of New Bark Town to\nthe Pokémon League gate.");
+static const u8 sText_JourneyVictoryRoad[] = _("Cross Victory Road to the\nIndigo Plateau.");
+static const u8 sText_JourneyWill[] = _("The Elite Four await. First:\nWill, master of Psychic types.");
+static const u8 sText_JourneyKoga[] = _("Next of the Elite Four: Koga,\nmaster of Poison types.");
+static const u8 sText_JourneyBruno[] = _("Next of the Elite Four: Bruno,\nmaster of Fighting types.");
+static const u8 sText_JourneyKaren[] = _("Last of the Elite Four: Karen,\nmaster of Dark types.");
+static const u8 sText_JourneyLance[] = _("Champion Lance awaits. Win and\ntake his place!");
+static const u8 sText_JourneySsTicket[] = _("Prof. Elm has a gift for the\nnew Champion. Visit his Lab.");
+static const u8 sText_JourneyBrock[] = _("Challenge Brock at the\nPewter City Gym.");
+static const u8 sText_JourneyMisty[] = _("Challenge Misty at the\nCerulean City Gym.");
+static const u8 sText_JourneySurge[] = _("Challenge Lt. Surge at the\nVermilion City Gym.");
+static const u8 sText_JourneyErika[] = _("Challenge Erika at the\nCeladon City Gym.");
+static const u8 sText_JourneyJanine[] = _("Challenge Janine at the\nFuchsia City Gym.");
+static const u8 sText_JourneySabrina[] = _("Challenge Sabrina at the\nSaffron City Gym.");
+static const u8 sText_JourneyBlaine[] = _("Challenge Blaine at the\nSeafoam Islands Gym.");
+static const u8 sText_JourneyBlueCinnabar[] = _("Find Blue on Cinnabar Island.\nHe wants all the other badges.");
+static const u8 sText_JourneyBlueViridian[] = _("Blue is waiting at the\nViridian City Gym.");
+static const u8 sText_JourneyRed[] = _("A legendary Trainer waits at\nthe summit of Mt. Silver.");
+
+#define J_OBJ(gfx)  gfx, QUEST_SPRITE_OBJECT
+#define J_MON(mon)  mon, QUEST_SPRITE_MON
+#define J_ITM(item) item, QUEST_SPRITE_ITEM
+
+static const struct QuestStep sJourneySteps[JOURNEY_STEP_COUNT] =
+{
+    [JOURNEY_ELM]            = { sText_JourneyElm,           sText_PlaceNewBark,      J_OBJ(OBJ_EVENT_GFX_ELM_HNS) },
+    [JOURNEY_MR_POKEMON]     = { sText_JourneyMrPokemon,     sText_PlaceRoute30,      J_OBJ(OBJ_EVENT_GFX_GENTLEMAN_HNS) },
+    [JOURNEY_BACK_TO_ELM]    = { sText_JourneyBackToElm,     sText_PlaceNewBark,      J_ITM(ITEM_MYSTERY_EGG) },
+    [JOURNEY_MOM]            = { sText_JourneyMom,           sText_PlaceNewBark,      J_OBJ(OBJ_EVENT_GFX_MOM_HNS) },
+    [JOURNEY_FALKNER]        = { sText_JourneyFalkner,       sText_Violet,              J_OBJ(OBJ_EVENT_GFX_FALKNER_HNS) },
+    [JOURNEY_SLOWPOKE_WELL]  = { sText_JourneySlowpokeWell,  sText_Azalea,              J_OBJ(OBJ_EVENT_GFX_PROTON_HNS) },
+    [JOURNEY_BUGSY]          = { sText_JourneyBugsy,         sText_Azalea,              J_OBJ(OBJ_EVENT_GFX_BUGSY_HNS) },
+    [JOURNEY_ILEX_FOREST]    = { sText_JourneyIlex,          sText_PlaceIlex,         J_MON(SPECIES_FARFETCHD) },
+    [JOURNEY_WHITNEY]        = { sText_JourneyWhitney,       sText_Goldenrod,           J_OBJ(OBJ_EVENT_GFX_WHITNEY_HNS) },
+    [JOURNEY_WHITNEY_CRYING] = { sText_JourneyWhitneyCrying, sText_Goldenrod,           J_OBJ(OBJ_EVENT_GFX_WHITNEY_HNS) },
+    [JOURNEY_SQUIRTBOTTLE]   = { sText_JourneySquirtbottle,  sText_Goldenrod,           J_ITM(ITEM_SQUIRT_BOTTLE) },
+    [JOURNEY_SUDOWOODO]      = { sText_JourneySudowoodo,     sText_PlaceRoute36,      J_MON(SPECIES_SUDOWOODO) },
+    [JOURNEY_BURNED_TOWER]   = { sText_JourneyBurnedTower,   sText_Ecruteak,            J_OBJ(OBJ_EVENT_GFX_EUSINE_HNS) },
+    [JOURNEY_MORTY]          = { sText_JourneyMorty,         sText_Ecruteak,            J_OBJ(OBJ_EVENT_GFX_MORTY_HNS) },
+    [JOURNEY_THEATER]        = { sText_JourneyTheater,       sText_Ecruteak,            J_OBJ(OBJ_EVENT_GFX_ROCKET_M_HNS) },
+    [JOURNEY_LIGHTHOUSE]     = { sText_JourneyLighthouse,    sText_Olivine,             J_OBJ(OBJ_EVENT_GFX_JASMINE_HNS) },
+    [JOURNEY_MEDICINE]       = { sText_JourneyMedicine,      sText_Cianwood,            J_ITM(ITEM_SECRET_POTION) },
+    [JOURNEY_CHUCK]          = { sText_JourneyChuck,         sText_Cianwood,            J_OBJ(OBJ_EVENT_GFX_CHUCK_HNS) },
+    [JOURNEY_AMPHAROS]       = { sText_JourneyAmpharos,      sText_Olivine,             J_MON(SPECIES_AMPHAROS) },
+    [JOURNEY_JASMINE]        = { sText_JourneyJasmine,       sText_Olivine,             J_OBJ(OBJ_EVENT_GFX_JASMINE_HNS) },
+    [JOURNEY_LAKE_OF_RAGE]   = { sText_JourneyLakeOfRage,    sText_PlaceLakeOfRage,   J_OBJ(OBJ_EVENT_GFX_SHINY_GYARADOS_HNS) },
+    [JOURNEY_LANCE_LAKE]     = { sText_JourneyLanceLake,     sText_PlaceLakeOfRage,   J_OBJ(OBJ_EVENT_GFX_LANCE_HNS) },
+    [JOURNEY_LANCE_SHOP]     = { sText_JourneyLanceShop,     sText_Mahogany,            J_OBJ(OBJ_EVENT_GFX_LANCE_HNS) },
+    [JOURNEY_HIDEOUT]        = { sText_JourneyHideout,       sText_Mahogany,            J_OBJ(OBJ_EVENT_GFX_PETREL_HNS) },
+    [JOURNEY_PRYCE]          = { sText_JourneyPryce,         sText_Mahogany,            J_OBJ(OBJ_EVENT_GFX_PRYCE_HNS) },
+    [JOURNEY_RADIO_TOWER]    = { sText_JourneyRadioTower,    sText_Goldenrod,           J_OBJ(OBJ_EVENT_GFX_ROCKET_M_HNS) },
+    [JOURNEY_UNDERGROUND]    = { sText_JourneyUnderground,   sText_Goldenrod,           J_ITM(ITEM_BASEMENT_KEY) },
+    [JOURNEY_ARCHER]         = { sText_JourneyArcher,        sText_Goldenrod,           J_OBJ(OBJ_EVENT_GFX_ARCHER_HNS) },
+    [JOURNEY_CLAIR]          = { sText_JourneyClair,         sText_Blackthorn,          J_OBJ(OBJ_EVENT_GFX_CLAIR_HNS) },
+    [JOURNEY_CLAIR_DEN]      = { sText_JourneyClairDen,      sText_DragonsDen,          J_OBJ(OBJ_EVENT_GFX_CLAIR_HNS) },
+    [JOURNEY_MASTER_BALL]    = { sText_JourneyMasterBall,    sText_PlaceNewBark,      J_OBJ(OBJ_EVENT_GFX_ELM_HNS) },
+    [JOURNEY_KIMONO_GIRLS]   = { sText_JourneyKimonoGirls,   sText_Ecruteak,            J_OBJ(OBJ_EVENT_GFX_KIMONO_HNS) },
+    [JOURNEY_HO_OH]          = { sText_JourneyHoOh,          sText_PlaceTinTower,     J_MON(SPECIES_HO_OH) },
+    [JOURNEY_LUGIA]          = { sText_JourneyLugia,         sText_PlaceWhirlIslands, J_MON(SPECIES_LUGIA) },
+    [JOURNEY_ROUTE_27]       = { sText_JourneyRoute27,       sText_PlaceRoute27,      J_OBJ(OBJ_EVENT_GFX_OFFICER_HNS) },
+    [JOURNEY_VICTORY_ROAD]   = { sText_JourneyVictoryRoad,   sText_PlaceVictoryRoad,  J_OBJ(OBJ_EVENT_GFX_SILVER_HNS) },
+    [JOURNEY_WILL]           = { sText_JourneyWill,          sText_IndigoPlateau,       J_OBJ(OBJ_EVENT_GFX_WILL_HNS) },
+    [JOURNEY_KOGA]           = { sText_JourneyKoga,          sText_IndigoPlateau,       J_OBJ(OBJ_EVENT_GFX_KOGA_HNS) },
+    [JOURNEY_BRUNO]          = { sText_JourneyBruno,         sText_IndigoPlateau,       J_OBJ(OBJ_EVENT_GFX_BRUNO_HNS) },
+    [JOURNEY_KAREN]          = { sText_JourneyKaren,         sText_IndigoPlateau,       J_OBJ(OBJ_EVENT_GFX_KAREN_HNS) },
+    [JOURNEY_LANCE]          = { sText_JourneyLance,         sText_IndigoPlateau,       J_OBJ(OBJ_EVENT_GFX_LANCE_HNS) },
+    [JOURNEY_SS_TICKET]      = { sText_JourneySsTicket,      sText_PlaceNewBark,      J_ITM(ITEM_SS_TICKET) },
+    [JOURNEY_BROCK]          = { sText_JourneyBrock,         sText_Pewter,              J_OBJ(OBJ_EVENT_GFX_BROCK_HNS) },
+    [JOURNEY_MISTY]          = { sText_JourneyMisty,         sText_Cerulean,            J_OBJ(OBJ_EVENT_GFX_MISTY_HNS) },
+    [JOURNEY_SURGE]          = { sText_JourneySurge,         sText_Vermilion,           J_OBJ(OBJ_EVENT_GFX_SURGE_HNS) },
+    [JOURNEY_ERIKA]          = { sText_JourneyErika,         sText_Celadon,             J_OBJ(OBJ_EVENT_GFX_ERIKA_HNS) },
+    [JOURNEY_JANINE]         = { sText_JourneyJanine,        sText_Fuchsia,             J_OBJ(OBJ_EVENT_GFX_JANINE_HNS) },
+    [JOURNEY_SABRINA]        = { sText_JourneySabrina,       sText_Saffron,             J_OBJ(OBJ_EVENT_GFX_SABRINA_HNS) },
+    [JOURNEY_BLAINE]         = { sText_JourneyBlaine,        sText_Seafoam,             J_OBJ(OBJ_EVENT_GFX_BLAINE_HNS) },
+    [JOURNEY_BLUE_CINNABAR]  = { sText_JourneyBlueCinnabar,  sText_Cinnabar,            J_OBJ(OBJ_EVENT_GFX_BLUE_HNS) },
+    [JOURNEY_BLUE_VIRIDIAN]  = { sText_JourneyBlueViridian,  sText_Viridian,            J_OBJ(OBJ_EVENT_GFX_BLUE_HNS) },
+    [JOURNEY_RED]            = { sText_JourneyRed,           sText_PlaceMtSilver,     J_OBJ(OBJ_EVENT_GFX_RED_NORMAL_HNS) },
+};
+
+static const struct QuestStep sJourneyDoneStep = { sText_JourneyDone, sText_PlaceMtSilver, J_OBJ(OBJ_EVENT_GFX_RED_NORMAL_HNS) };
+
+#undef J_FLAG
+#undef J_VAR
+#undef J_ITEM
+#undef J_OBJ
+#undef J_MON
+#undef J_ITM
+
+static bool32 IsJourneyConditionMet(const struct JourneyCondition *cond)
+{
+    switch (cond->type)
+    {
+    case JOURNEY_FLAG:
+        return FlagGet(cond->id);
+    case JOURNEY_VAR_GE:
+        return VarGet(cond->id) >= cond->value;
+    case JOURNEY_ITEM:
+        return CheckBagHasItem(cond->id, 1);
+    default:
+        return FALSE;
+    }
+}
+
+// TRUE for a variant, so that the scan steps over it.
+static bool32 IsJourneyStepDone(u32 step)
+{
+    const struct JourneyDone *done = &sJourneyDone[step];
+
+    if (done->cond[0].type == JOURNEY_NONE)
+        return TRUE;
+    return IsJourneyConditionMet(&done->cond[0]) || IsJourneyConditionMet(&done->cond[1]);
+}
+
+static void GetJourneyProgress(struct QuestProgress *progress)
+{
+    u32 step;
+
+    for (step = 0; step < JOURNEY_STEP_COUNT; step++)
+    {
+        if (!IsJourneyStepDone(step))
+            break;
+    }
+    if (step == JOURNEY_STEP_COUNT)
     {
         progress->state = QUEST_STATE_COMPLETED;
         return;
     }
-    // Unknown until the player is Champion (Kanto is reached on the S.S.
-    // Aqua, whose ticket Elm gives after the League), or a Kanto badge turns
-    // up some other way. The eighth Johto badge alone is too early.
-    if (next == 0 && !FlagGet(FLAG_IS_CHAMPION))
+
+    switch (step)
     {
-        progress->state = QUEST_STATE_LOCKED;
-        return;
+    case JOURNEY_WHITNEY:
+        // Beaten, she cries (3) until the player walks up to her (4), then
+        // gives the badge (GoldenrodCity_Gym_hns).
+        if (VarGet(VAR_GOLDENROD_CITY_STATE) == 3 || VarGet(VAR_GOLDENROD_CITY_STATE) == 4)
+            step = JOURNEY_WHITNEY_CRYING;
+        break;
+    case JOURNEY_CLAIR:
+        // Clair's badge is not given at her Gym: beating her there sends the
+        // player to the Dragon's Den, where FLAG_BADGE08_GET is set.
+        if (FlagGet(FLAG_DEFEATED_BLACKTHORN_GYM))
+            step = JOURNEY_CLAIR_DEN;
+        break;
+    case JOURNEY_HO_OH:
+        // Route 39 asked the player which one (1 Lugia, 2 Ho-Oh).
+        if (VarGet(VAR_LUGIA_OR_HOOH) == 1)
+            step = JOURNEY_LUGIA;
+        break;
+    case JOURNEY_BLUE_CINNABAR:
+        // Blue is at Cinnabar until the player has talked to him there.
+        if (!FlagGet(FLAG_HIDE_VIRIDIAN_BLUE) && FlagGet(FLAG_HIDE_CINNABAR_BLUE))
+            step = JOURNEY_BLUE_VIRIDIAN;
+        break;
     }
     progress->state = QUEST_STATE_ACTIVE;
-    progress->step = next;
-    if (next == KANTO_STEP_BLUE_CINNABAR && !FlagGet(FLAG_HIDE_VIRIDIAN_BLUE) && FlagGet(FLAG_HIDE_CINNABAR_BLUE))
-        progress->step = KANTO_STEP_BLUE_VIRIDIAN;
+    progress->step = step;
 }
 
-static bool32 IsKantoBadgeDone(u32 subquest)
-{
-    return subquest < NELEMS(sKantoBadgeFlags) && FlagGet(sKantoBadgeFlags[subquest]);
-}
+// The two badge quests the Journey replaced (D6). Their ids stay - they index
+// the saved favourite and NEW bits - but the book never lists or counts them
+// (they are not in QUEST_STORY_ORDER), and they read as locked.
+static const u8 sText_JohtoName[] = _("Johto Badges");
+static const u8 sText_KantoName[] = _("Kanto Badges");
 
 // ---- TcloneR ----
 //
@@ -1562,16 +1802,18 @@ static bool32 IsTestBadgeDone(u32 subquest)
 
 // Story order of the book (the "not A-Z" order): the order the player meets the
 // quests, chosen by the user (docs/plans/story-quests.md, D5). Ids are NOT
-// reordered: they index the saved favourite / NEW bits. The two badge quests
-// stay first until The Journey takes their place.
+// reordered: they index the saved favourite / NEW bits. A quest left out of it
+// is not listed: QUEST_HIDDEN_QUESTS are the badge quests The Journey replaced.
 #if QUEST_BOOK_TEST_QUESTS
 #define QUEST_STORY_ORDER_TEST(X) X(QUEST_TEST_STEPS) X(QUEST_TEST_BADGES)
 #else
 #define QUEST_STORY_ORDER_TEST(X)
 #endif
 
+#define QUEST_HIDDEN_QUESTS(X) X(QUEST_JOHTO_BADGES) X(QUEST_KANTO_BADGES)
+
 #define QUEST_STORY_ORDER(X) \
-    X(QUEST_JOHTO_BADGES) X(QUEST_KANTO_BADGES) X(QUEST_JOHTO_DEX) \
+    X(QUEST_JOURNEY) X(QUEST_JOHTO_DEX) \
     X(QUEST_DEXNAV_CENSUS) X(QUEST_ACE_TRAINERS) X(QUEST_TYPE_COLLECTOR) \
     X(QUEST_ALPHA_HUNT) X(QUEST_UNOWN_REPORT) X(QUEST_TCLONER) \
     X(QUEST_KURT_BALLS) X(QUEST_EGG_SURVEY) X(QUEST_THROW_MASTER) \
@@ -1585,38 +1827,28 @@ static bool32 IsTestBadgeDone(u32 subquest)
 
 static const u8 sQuestStoryOrder[] = { QUEST_STORY_ORDER(STORY_ORDER_ENTRY) };
 
-// Every id exactly once: right count and every bit of 0..QUEST_COUNT-1 set.
+// Every id exactly once, in the order or hidden: right count and every bit of
+// 0..QUEST_COUNT-1 set.
 STATIC_ASSERT(QUEST_COUNT < 32, QuestStoryOrderMaskFitsU32);
-STATIC_ASSERT((0 QUEST_STORY_ORDER(STORY_ORDER_COUNT)) == QUEST_COUNT, QuestStoryOrderCount);
-STATIC_ASSERT((0u QUEST_STORY_ORDER(STORY_ORDER_MASK)) == (1u << QUEST_COUNT) - 1, QuestStoryOrderCoversAll);
+STATIC_ASSERT((0 QUEST_STORY_ORDER(STORY_ORDER_COUNT) QUEST_HIDDEN_QUESTS(STORY_ORDER_COUNT)) == QUEST_COUNT, QuestStoryOrderCount);
+STATIC_ASSERT((0u QUEST_STORY_ORDER(STORY_ORDER_MASK) QUEST_HIDDEN_QUESTS(STORY_ORDER_MASK)) == (1u << QUEST_COUNT) - 1, QuestStoryOrderCoversAll);
 
 static const struct QuestInfo sQuests[QUEST_COUNT] =
 {
-    [QUEST_JOHTO_BADGES] =
+    [QUEST_JOHTO_BADGES] = { .name = sText_JohtoName, .source = QUEST_SOURCE_FUNC },
+    [QUEST_KANTO_BADGES] = { .name = sText_KantoName, .source = QUEST_SOURCE_FUNC },
+    [QUEST_JOURNEY] =
     {
-        .name = sText_JohtoName,
+        .name = sText_JourneyName,
         .source = QUEST_SOURCE_FUNC,
-        .numSteps = NELEMS(sJohtoSteps),
-        .getProgress = GetJohtoProgress,
-        .numSubquests = NELEMS(sJohtoSubquests),
+        .numSteps = JOURNEY_STEP_COUNT,
+        .getProgress = GetJourneyProgress,
+        .numSubquests = NELEMS(sGymSubquests),
         .subquestSource = QUEST_SOURCE_FUNC,
-        .isSubquestDone = IsJohtoBadgeDone,
-        .steps = sJohtoSteps,
-        .done = &sJohtoDone,
-        .subquestInfo = sJohtoSubquests,
-    },
-    [QUEST_KANTO_BADGES] =
-    {
-        .name = sText_KantoName,
-        .source = QUEST_SOURCE_FUNC,
-        .numSteps = NELEMS(sKantoSteps),
-        .getProgress = GetKantoProgress,
-        .numSubquests = NELEMS(sKantoSubquests),
-        .subquestSource = QUEST_SOURCE_FUNC,
-        .isSubquestDone = IsKantoBadgeDone,
-        .steps = sKantoSteps,
-        .done = &sKantoDone,
-        .subquestInfo = sKantoSubquests,
+        .isSubquestDone = IsGymBadgeDone,
+        .steps = sJourneySteps,
+        .done = &sJourneyDoneStep,
+        .subquestInfo = sGymSubquests,
     },
     [QUEST_TCLONER] =
     {

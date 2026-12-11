@@ -6,12 +6,28 @@ tag `v2.0.6.PLUS.3`) as the release notes, and refuses to run without one:
 add the section before releasing. This file has the full detail of every
 feature; [`README.md`](README.md) is the short tour for players.
 
-## 2.0.6.PLUS.15
+## 2.0.6.PLUS.16
 
 ### Added
+- **Quest Book: "The Journey".** A new quest, always open and first in the
+  book, that tells you the next step of the main story: from Prof. Elm's Lab
+  to the Elite Four, one step per event the story needs (the Slowpoke Well,
+  the red Gyarados, the Radio Tower, the Kimono Girls...). It saves nothing:
+  it reads how far the story is, so it is right on an old save too. Its
+  subquests are the sixteen Gyms, Johto then Kanto, ticked as you win them.
+  The Kanto part is still rough: for now it lists the Kanto Gyms and then
+  Mt. Silver.
 - **Quest Book: story order.** The second order of the Quest Book (START,
   next to A-Z) now follows the story, the way you meet the quests, instead of
   the order they were written in. Favourites stay on top.
+
+### Changed
+- **Quest Book:** "Johto Badges" and "Kanto Badges" are gone: The Journey
+  has the same Gyms as its subquests.
+
+## 2.0.6.PLUS.15
+
+### Added
 - **Riding Pokémon (PokeRide).** With the new key item, the RIDE CAPSULE,
   you get on the first rideable Pokémon of your party and go faster, the
   faster the higher its base Speed. L and R switch mount. Kanto badges
