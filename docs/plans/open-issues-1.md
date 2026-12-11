@@ -1,12 +1,12 @@
 # Piano: issue aperte (dicembre)
 
 **Stato (11/12): piano scritto, nessuna fase fatta; aggiunte il 11/12 le
-issue #165, #169, #170, #175 (fasi 4, 6, 7, 9). **In coda**: l'utente
+issue #165, #169, #170, #175 (fasi 4, 6, 7, 9) e #177 (fase 10). **In coda**: l'utente
 vuole prima [`story-quests.md`](story-quests.md), poi questo, poi
 [`elite-four-quests.md`](elite-four-quests.md). Branch: `plan/open-issues-1`
 (lo crea la prima `/next-phase` se manca).**
 
-Raccoglie le issue aperte al 11/12 (ultima #175) **tranne** #160 (de-capitalizzazione,
+Raccoglie le issue aperte al 11/12 (ultima #177) **tranne** #160 (de-capitalizzazione,
 esclusa dall'utente) e #7 (ha già il suo piano,
 [`test-suite.md`](test-suite.md)). Ogni issue ha contesto, piano e criteri
 di accettazione già scritti su GitHub: qui solo decisioni, ordine e modelli.
@@ -26,6 +26,7 @@ Ogni fase chiude la sua issue (`Closes #N` nella PR della fase verso
 | #175 | Alfa molto grandi: lo sprite ingrandito non deve sembrare incastrato nelle caselle della mappa |
 | #169 | Alfa a inizio lotta: **una** animazione di aumento delle statistiche, non cinque |
 | #165 | Icona dell'alfa nel PC per il Pokémon sotto il cursore |
+| #177 | TcloneR in una lotta con due allenatori: quello derubato ti rivede subito, quello battuto non conta come battuto |
 
 ## 2. Decisioni prese
 
@@ -40,6 +41,7 @@ Risposte dell'utente (11/12).
 | D6 | **#170: spegnere il cambio di modalità con L** (utente 11/12). Toccare L non passa più alla modalità Pokémon: L resta solo per le Ball (tocco e scorrimento). Il codice della modalità **resta** dietro un interruttore spento (servirà al piano futuro), non si cancella. Cade con lui anche D17 di `overworld-catch.md` (lotta col Pokémon scelto in campo per primo): va scritto in `overworld_catch.md`. L'idea vera dell'utente, una lotta automatica in stile modalità Vai di Scarlatto e Violetto, è nel backlog: [`overworld-auto-battle.md`](overworld-auto-battle.md). |
 | D7 | **#165: l'icona è uno sprite sul riquadro dell'immagine del Pokémon** (a sinistra nel PC), in un angolo in alto dove c'è spazio (utente 11/12): l'opzione 2 dell'issue. L'angolo (destro o sinistro) si sceglie dagli screenshot della fase. |
 | D8 | **#169, #175**: nessuna scelta presa; le opzioni dell'issue si decidono nella fase dopo la riproduzione (per #175 l'utente sceglie fra gli screenshot se la correzione cambia l'aspetto dell'alfa). |
+| D9 | **#177: l'allenatore battuto conta come battuto, quello derubato come un derubato singolo** (utente 11/12). Nella lotta con due allenatori finita con una cattura del TcloneR: chi ha tutta la squadra esausta prende il suo flag (niente più lotte, come una vittoria); chi è stato derubato non prende il flag e non ti rivede fino al cambio di mappa, come oggi da solo. |
 | D5 | **Alfa: difficoltà di cattura normale** (utente 11/12, dopo il caso del Magikarp, preso in lotta senza Charm): né più difficili né più facili di un Pokémon normale dello stesso livello. È già così con la formula classica; con ARCEUS FORMULAS resta il +4 di rango di Arceus (`arceus.md`). Nessuna modifica. |
 
 ## 3. Fatti verificati (11/12, `master` 5aaefb67)
@@ -96,6 +98,15 @@ Aggiunte del 11/12 (`master` 9a71372c, lette nel codice, **non** riprodotte):
 - **#165**: `PrintDisplayMonInfo` (`src/pokemon_storage_system.c:4807`);
   `isShiny` letto a `:7861` e `:10950`, dove va letto anche `isAlpha`.
 
+- **#177** (11/12, letti nel codice): il ramo
+  `B_OUTCOME_CAUGHT` di `CB2_EndTrainerBattle` (`src/battle_setup.c:1782`)
+  salta `SetBattledTrainersFlags` (`:1609`, i flag di A e B) e sospende la
+  vista del solo `opponentA` (`sSightSuspendedTrainer`, un `u16`);
+  `IsTrainerSightSuspended` (`:1551`) confronta con l'`opponentA` dello
+  script di ciascun allenatore, quindi il secondo non è mai sospeso.
+  `RecordTrainerMonCaught` (`:1536`) sa già da chi viene il Pokémon
+  (`sTrainerMonCaughtFrom`). Non riprodotto.
+
 ## 4. Spazio misurato
 
 ROM 95,46 % (CI di `master` 5aaefb67, 1 523 052 byte liberi): nessuna
@@ -115,11 +126,12 @@ fase aggiunge più di qualche KB. **Salvataggio: nessuna fase lo tocca**
 | 7 | **#169 una sola animazione** (D8): contare le animazioni (ROM strumentata: chi le emette), controllare i totem e come fa SG, poi una sola `STAT_ANIM_MULTIPLE_PLUS1` per la coda | **Opus 5.5** | in emulatore un'animazione e un messaggio con l'alfa; +1 su tutte e cinque le statistiche (stadi letti); Danza Spada e Dragodanza invariate; Opportunista ed Erbaspecchio copiano ancora tutto |
 | 8 | **#146 riquadro shiny scuro**: render dei riquadri veri (Gen 3 e 4), due o tre proposte, scelta dell'utente, contrasto misurato | **Sonnet 5.5** | screenshot shiny e non shiny, tema scuro, Gen 3 e 4, singola e doppia; contrasto del testo misurato sui pixel; tema chiaro invariato |
 | 9 | **#165 icona alfa nel PC** (D7): sprite nell'angolo del riquadro dell'immagine, tag che non collide con quelli del box, palette contata sui `.4bpp` (§2 di CLAUDE.md); nascosto per uova, caselle vuote e non alfa; segue il cursore, il cambio di box e il Pokémon tenuto | **Sonnet 5.5** | screenshot dei due angoli e scelta dell'utente; alfa, non alfa, uovo, casella vuota, Pokémon tenuto, vista squadra, `OPTION_MOVE_ITEMS`; temi chiaro e scuro |
-| 10 | **Revisione finale**: `/code-review` medio sull'intero diff, `CHANGELOG.md`, regole toccate (`alpha.md`, `overworld_catch.md`, `battle_ui.md`, `battle_messages.md`, `pc_box.md`, `save.md` se serve), ROM consegnata | **Opus 5.5** | CI verde; ROM provata in emulatore col `.srm` dell'utente (opzioni invariate, una cattura, un alfa). **Serve il `.srm`** |
+| 10 | **#177 TcloneR con due allenatori** (D9): riproduzione (chi è A e chi B, cattura da A e da B), poi flag a chi ha la squadra esausta e vista sospesa per il derubato; missione K (`SideQuests_OnTrainerDefeated`) vede il battuto | **Opus 5.5** | in emulatore, cattura da A e da B: il derubato non ti rivede prima del cambio di mappa, il battuto non lotta più (parlargli dà il testo di dopo la lotta); TcloneR con un allenatore solo e vittorie normali in doppio invariate |
+| 11 | **Revisione finale**: `/code-review` medio sull'intero diff, `CHANGELOG.md`, regole toccate (`alpha.md`, `overworld_catch.md`, `battle_ui.md`, `battle_messages.md`, `pc_box.md`, `trainer_catch.md`, `save.md` se serve), ROM consegnata | **Opus 5.5** | CI verde; ROM provata in emulatore col `.srm` dell'utente (opzioni invariate, una cattura, un alfa). **Serve il `.srm`** |
 
 L'ordine mette prima le decisioni già prese e le fasi piccole, poi le tre
 fasi sugli alfa vicine (5-7: stesse regole e stessa ROM di prova), poi le
-due grafiche (8-9). Dalla 5 alla 9 sono indipendenti e si possono scambiare.
+due grafiche (8-9), poi il TcloneR (10, aggiunto dopo). Dalla 5 alla 10 sono indipendenti e si possono scambiare.
 
 ## 6. Scartato, e perché
 
