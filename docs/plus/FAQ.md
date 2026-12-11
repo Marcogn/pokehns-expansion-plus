@@ -477,6 +477,41 @@ character again after making room. Pokémon go to the PC when your team is
 full.
 </details>
 
+<details><summary><b>What is "The Journey"?</b></summary>
+
+The main quest: always open, first in the book, and nobody gives it to you.
+It shows the **next step of the main story**, from Prof. Elm's lab to Red at
+the summit of Mt. Silver: one step per event the story needs, with the place
+to go and a picture. It saves nothing of its own: it reads how far the story
+is, so it is right on a save made before this version too.
+
+- **Free order**: where the game lets you choose (the Kanto Gyms, Chuck and
+  the medicine for Ampharos), the book keeps showing the first one in its
+  list that you have not done yet; the ones you do out of order are simply
+  ticked off along the way.
+- **In Kanto** the book sends you to the Power Plant before the Gyms: Misty
+  is not at her Gym until the Machine Part is back, so it is part of the
+  way to Red.
+- The quest is **complete** once Red is beaten.
+
+Its subquests are the **sixteen Gyms**, Johto then Kanto, ticked as you win
+them.
+</details>
+
+<details><summary><b>Where are "Johto Badges" and "Kanto Badges"?</b></summary>
+
+Gone: they had no prizes and listed the same Gyms that The Journey now has
+as its subquests. On an old save only one thing is lost: if you had pinned
+one of them as a favourite, the pin goes with it.
+</details>
+
+<details><summary><b>In what order are the quests listed?</b></summary>
+
+**START** switches between two orders: **A-Z**, and the **story order**,
+roughly the order in which you meet the quests. Favourites (**SELECT**) stay
+on top in both.
+</details>
+
 ### The TcloneR
 
 <details><summary><b>How does the TcloneR quest work?</b></summary>

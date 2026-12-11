@@ -69,6 +69,9 @@ static const u8 sText_PlaceWhirlIslands[] = _("Whirl Islands");
 static const u8 sText_PlaceRoute27[] = _("Route 27");
 static const u8 sText_PlaceVictoryRoad[] = _("Victory Road");
 static const u8 sText_PlaceMtSilver[] = _("Mt. Silver");
+static const u8 sText_PlaceRoute10[] = _("Route 10");
+static const u8 sText_PlaceRoute24[] = _("Route 24");
+static const u8 sText_PlaceRoute25[] = _("Route 25");
 
 // The sixteen Gyms, Johto then Kanto. Kanto's order is the list's, not the
 // game's (it has none); Blue is last because he only takes challengers with
@@ -196,8 +199,19 @@ enum
     JOURNEY_BRUNO,
     JOURNEY_KAREN,
     JOURNEY_LANCE,
-    // Kanto (provisional: phase 3 of the plan adds the S.S. Aqua and the rest)
+    // Kanto: the ship, the Power Plant, then the Gyms in the free order of the
+    // list. The Power Plant is not optional: Misty stays hidden from her Gym
+    // (FLAG_HIDE_CERULEAN_GYM_TRAINERS, set by the landing) until her date on
+    // Route 25, which only the Machine Part's return opens (VAR_CERULEAN_CITY_STATE 2).
+    // Snorlax and the Oak call block nothing: not steps (D2).
     JOURNEY_SS_TICKET,
+    JOURNEY_SS_AQUA,
+    JOURNEY_POWER_PLANT,
+    JOURNEY_CERULEAN_GYM,
+    JOURNEY_ROUTE_24,
+    JOURNEY_MACHINE_PART,
+    JOURNEY_RETURN_PART,
+    JOURNEY_MISTY_DATE,
     JOURNEY_BROCK,
     JOURNEY_MISTY,
     JOURNEY_SURGE,
@@ -248,7 +262,9 @@ static const struct JourneyDone sJourneyDone[JOURNEY_STEP_COUNT] =
     [JOURNEY_ILEX_FOREST]   = {{ J_VAR(VAR_AZALEA_TOWN_STATE, 7) }},         // Cut, IlexForest_hns
     [JOURNEY_WHITNEY]       = {{ J_FLAG(FLAG_BADGE03_GET) }},
     [JOURNEY_SQUIRTBOTTLE]  = {{ J_FLAG(FLAG_RECEIVED_SQUIRTBOTTLE), J_FLAG(FLAG_HIDE_SUDOWOODO) }},
-    [JOURNEY_SUDOWOODO]     = {{ J_FLAG(FLAG_HIDE_SUDOWOODO) }},             // beaten or caught, Route36_hns
+    // Beaten or caught (Route36_hns). The Hall of Fame of a Kanto Champion
+    // (SetGameClearFlags) clears the flag again to bring Sudowoodo back.
+    [JOURNEY_SUDOWOODO]     = {{ J_FLAG(FLAG_HIDE_SUDOWOODO), J_FLAG(FLAG_IS_CHAMPION) }},
     [JOURNEY_BURNED_TOWER]  = {{ J_VAR(VAR_ECRUTEAK_CITY_STATE, 4) }},       // the beasts; Morty's Gym sets it too
     [JOURNEY_MORTY]         = {{ J_FLAG(FLAG_BADGE04_GET) }},
     [JOURNEY_THEATER]       = {{ J_VAR(VAR_ECRUTEAK_CITY_THEATER, 3) }},     // Surf, EcruteakCity_Theater_hns
@@ -281,6 +297,9 @@ static const struct JourneyDone sJourneyDone[JOURNEY_STEP_COUNT] =
     [JOURNEY_KAREN]         = {{ J_VAR(VAR_LEAGUE_STATE, 5), J_FLAG(FLAG_IS_CHAMPION) }},
     [JOURNEY_LANCE]         = {{ J_FLAG(FLAG_IS_CHAMPION) }},
     [JOURNEY_SS_TICKET]     = {{ J_VAR(VAR_NEWBARKTOWN_LABSTATE, 11) }},
+    // Set when the ship lands (SSAqua_1F_EventScript_LeaveBoat) and never lowered; VAR_SSAQUA_STATE is not
+    // used: the first Hall of Fame resets it to 0 (the landing sets 7).
+    [JOURNEY_SS_AQUA]       = {{ J_VAR(VAR_VERMILION_CITY_STATE, 1) }},
     [JOURNEY_BROCK]         = {{ J_FLAG(FLAG_BADGE09_GET) }},
     [JOURNEY_MISTY]         = {{ J_FLAG(FLAG_BADGE10_GET) }},
     [JOURNEY_SURGE]         = {{ J_FLAG(FLAG_BADGE11_GET) }},
@@ -289,6 +308,14 @@ static const struct JourneyDone sJourneyDone[JOURNEY_STEP_COUNT] =
     [JOURNEY_SABRINA]       = {{ J_FLAG(FLAG_BADGE13_GET) }},
     [JOURNEY_BLAINE]        = {{ J_FLAG(FLAG_BADGE15_GET) }},
     [JOURNEY_BLUE_CINNABAR] = {{ J_FLAG(FLAG_BADGE16_GET) }},
+    // The landing resets VAR_KANTO_ROCKET_STORY_STATE to 0, before any of this
+    // can happen; nothing else lowers it.
+    [JOURNEY_POWER_PLANT]   = {{ J_VAR(VAR_KANTO_ROCKET_STORY_STATE, 2) }}, // the manager, then the officer (Route10_PowerPlant*_hns)
+    [JOURNEY_CERULEAN_GYM]  = {{ J_VAR(VAR_KANTO_ROCKET_STORY_STATE, 3) }}, // CeruleanCity_Gym_hns
+    [JOURNEY_ROUTE_24]      = {{ J_VAR(VAR_KANTO_ROCKET_STORY_STATE, 5) }}, // the grunt beaten, Route24_hns
+    [JOURNEY_MACHINE_PART]  = {{ J_VAR(VAR_KANTO_ROCKET_STORY_STATE, 6) }}, // found in the Cerulean Gym
+    [JOURNEY_RETURN_PART]   = {{ J_VAR(VAR_KANTO_ROCKET_STORY_STATE, 7), J_FLAG(FLAG_RETURNED_MACHINE_PART) }},
+    [JOURNEY_MISTY_DATE]    = {{ J_VAR(VAR_CERULEAN_CITY_STATE, 3), J_FLAG(FLAG_BADGE10_GET) }}, // Route25_hns; nothing lowers it
     [JOURNEY_RED]           = {{ J_FLAG(FLAG_DEFEATED_RED) }},
 };
 
@@ -337,6 +364,7 @@ static const u8 sText_JourneyBruno[] = _("Next of the Elite Four: Bruno,\nmaster
 static const u8 sText_JourneyKaren[] = _("Last of the Elite Four: Karen,\nmaster of Dark types.");
 static const u8 sText_JourneyLance[] = _("Champion Lance awaits. Win and\ntake his place!");
 static const u8 sText_JourneySsTicket[] = _("Prof. Elm has a gift for the\nnew Champion. Visit his Lab.");
+static const u8 sText_JourneySsAqua[] = _("Sail on the S.S. Aqua from\nOlivine Port to reach Kanto.");
 static const u8 sText_JourneyBrock[] = _("Challenge Brock at the\nPewter City Gym.");
 static const u8 sText_JourneyMisty[] = _("Challenge Misty at the\nCerulean City Gym.");
 static const u8 sText_JourneySurge[] = _("Challenge Lt. Surge at the\nVermilion City Gym.");
@@ -346,6 +374,12 @@ static const u8 sText_JourneySabrina[] = _("Challenge Sabrina at the\nSaffron Ci
 static const u8 sText_JourneyBlaine[] = _("Challenge Blaine at the\nSeafoam Islands Gym.");
 static const u8 sText_JourneyBlueCinnabar[] = _("Find Blue on Cinnabar Island.\nHe wants all the other badges.");
 static const u8 sText_JourneyBlueViridian[] = _("Blue is waiting at the\nViridian City Gym.");
+static const u8 sText_JourneyPowerPlant[] = _("The Route 10 Power Plant has\nlost power. See the manager.");
+static const u8 sText_JourneyCeruleanGym[] = _("A shady character was seen in\nCerulean. Check the Gym!");
+static const u8 sText_JourneyRoute24[] = _("The Rocket ran north. Catch\nhim on Route 24.");
+static const u8 sText_JourneyMachinePart[] = _("The Machine Part is hidden in\nthe Cerulean Gym. Find it!");
+static const u8 sText_JourneyReturnPart[] = _("Bring the Machine Part back to\nthe Power Plant manager.");
+static const u8 sText_JourneyMistyDate[] = _("Misty isn't at her Gym. Look\nfor her on Route 25.");
 static const u8 sText_JourneyRed[] = _("A legendary Trainer waits at\nthe summit of Mt. Silver.");
 
 #define J_OBJ(gfx)  gfx, QUEST_SPRITE_OBJECT
@@ -396,6 +430,7 @@ static const struct QuestStep sJourneySteps[JOURNEY_STEP_COUNT] =
     [JOURNEY_KAREN]          = { sText_JourneyKaren,         sText_IndigoPlateau,       J_OBJ(OBJ_EVENT_GFX_KAREN_HNS) },
     [JOURNEY_LANCE]          = { sText_JourneyLance,         sText_IndigoPlateau,       J_OBJ(OBJ_EVENT_GFX_LANCE_HNS) },
     [JOURNEY_SS_TICKET]      = { sText_JourneySsTicket,      sText_PlaceNewBark,      J_ITM(ITEM_SS_TICKET) },
+    [JOURNEY_SS_AQUA]        = { sText_JourneySsAqua,        sText_Olivine,             J_OBJ(OBJ_EVENT_GFX_SAILOR_HNS) },
     [JOURNEY_BROCK]          = { sText_JourneyBrock,         sText_Pewter,              J_OBJ(OBJ_EVENT_GFX_BROCK_HNS) },
     [JOURNEY_MISTY]          = { sText_JourneyMisty,         sText_Cerulean,            J_OBJ(OBJ_EVENT_GFX_MISTY_HNS) },
     [JOURNEY_SURGE]          = { sText_JourneySurge,         sText_Vermilion,           J_OBJ(OBJ_EVENT_GFX_SURGE_HNS) },
@@ -405,6 +440,12 @@ static const struct QuestStep sJourneySteps[JOURNEY_STEP_COUNT] =
     [JOURNEY_BLAINE]         = { sText_JourneyBlaine,        sText_Seafoam,             J_OBJ(OBJ_EVENT_GFX_BLAINE_HNS) },
     [JOURNEY_BLUE_CINNABAR]  = { sText_JourneyBlueCinnabar,  sText_Cinnabar,            J_OBJ(OBJ_EVENT_GFX_BLUE_HNS) },
     [JOURNEY_BLUE_VIRIDIAN]  = { sText_JourneyBlueViridian,  sText_Viridian,            J_OBJ(OBJ_EVENT_GFX_BLUE_HNS) },
+    [JOURNEY_POWER_PLANT]    = { sText_JourneyPowerPlant,    sText_PlaceRoute10,      J_OBJ(OBJ_EVENT_GFX_SCIENTIST_M_HNS) },
+    [JOURNEY_CERULEAN_GYM]   = { sText_JourneyCeruleanGym,   sText_Cerulean,            J_OBJ(OBJ_EVENT_GFX_OFFICER_HNS) },
+    [JOURNEY_ROUTE_24]       = { sText_JourneyRoute24,       sText_PlaceRoute24,      J_OBJ(OBJ_EVENT_GFX_ROCKET_M_HNS) },
+    [JOURNEY_MACHINE_PART]   = { sText_JourneyMachinePart,   sText_Cerulean,            J_ITM(ITEM_MACHINE_PART) },
+    [JOURNEY_RETURN_PART]    = { sText_JourneyReturnPart,    sText_PlaceRoute10,      J_OBJ(OBJ_EVENT_GFX_SCIENTIST_M_HNS) },
+    [JOURNEY_MISTY_DATE]     = { sText_JourneyMistyDate,     sText_PlaceRoute25,      J_OBJ(OBJ_EVENT_GFX_MISTY_HNS) },
     [JOURNEY_RED]            = { sText_JourneyRed,           sText_PlaceMtSilver,     J_OBJ(OBJ_EVENT_GFX_RED_NORMAL_HNS) },
 };
 
@@ -445,6 +486,14 @@ static bool32 IsJourneyStepDone(u32 step)
 static void GetJourneyProgress(struct QuestProgress *progress)
 {
     u32 step;
+
+    // The last step. The ship's landing clears the Kanto badges again (a second
+    // trip), but Red beaten is the end of the story whatever else is undone.
+    if (FlagGet(FLAG_DEFEATED_RED))
+    {
+        progress->state = QUEST_STATE_COMPLETED;
+        return;
+    }
 
     for (step = 0; step < JOURNEY_STEP_COUNT; step++)
     {

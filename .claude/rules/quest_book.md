@@ -23,7 +23,7 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
 - **Unown: la specie vince sulla personality**: `SideQuests_GetUnownLetter`.
 - `firstTurn` = `battleTurnCounter == 0`; `unnoticed` = `!IsOWEAwareOfPlayer`; `distance` in caselle.
 - Var `VAR_SQ_<MISSIONE>`; flag 0x498-0x4D3 (0x4CF PokeRide, `save.md`).
-  Sette var sono `VAR_GIFT_UNUSED_1..7`: Mystery Gift le azzera (`#error`).
+  Sette var sono `VAR_GIFT_UNUSED_1..7`: Mystery Gift le azzera.
 
 ### A, Maestro del lancio
 
@@ -65,7 +65,7 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
 - **H**: conto = `SideQuests_CountUnownLetters` (retroattivo). Passo finale:
   il Tappo si segna appena dato; **niente `checkitemspace`** (non vede il
   randomizzato né due oggetti per tasca).
-- `giveitem` sovrascrive `gStringVar1` e 0x8006/0x8007: richiamare lo special.
+- `giveitem` sovrascrive `gStringVar1` e 0x8006/7: richiamare lo special.
 
 ### I, Egg Survey e M, Safari Challenge
 
@@ -79,12 +79,10 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
 - **Specie da `gWildMonHeaders`** (`sCensusMaps`, erba+acqua, tutte le fasce),
   mai a mano; randomizer: MAP BASED = per slot, senza `CENSUS_STATE_RANDOM`.
 - Ritiro tutto o niente: `DoesBagTakeAll` sugli id **già randomizzati**.
-- **Chiamata solo da cattura nuova** (`newDexEntry`, una specie in var: due
-  catture senza passi perdono la prima chiamata, non il premio); `*dest = EOS`
-  prima di comporre. Evoluzioni e scambi non chiamano.
-- Visibilità di Al: nello script, **non** dallo special (18 percorsi).
-- Le chiamate di L e K **aspettano la fine di Safari e Gara**: il `return`
-  salterebbe il contatore dei passi o il timer.
+- Visibilità di Al: nello script, **non** dallo special.
+- **Chiamata solo da cattura nuova** (`newDexEntry`; due catture senza passi
+  perdono la prima chiamata, non il premio); `*dest = EOS` prima di comporre.
+- Chiamate di L e K **dopo Safari e Gara** (il `return` salterebbe passi o timer).
 
 ### K, The Strongest of All
 
@@ -107,7 +105,7 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
 
 - Nessuno slot: stato dai `RocketInfiltrator_*`; riga *n* = flag allenatore 661+n. REWARD prima di COMPLETED.
 - **`QuestSubquestInfo.hint` ≠ NULL** (`include/quest_log.h:28`): riga non fatta con nome e luogo, mai immagine. Le altre missioni lo hanno NULL.
-- **Tag a destra: ≤ 6 caratteri** ("Unmasked" usciva dal riquadro).
+- **Tag a destra: ≤ 6 caratteri.**
 
 ### Punti esclamativi (`src/side_quest_marks.c`)
 
@@ -118,13 +116,17 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
   uno di un frame non lo vede `ScriptContext_IsEnabled`), cattura, schiusa. Mai
   a ogni frame (G e L costano). Niente creazione in dissolvenza.
 - `CreateSpriteAtEnd` (dopo l'NPC); oltre un confine sparisce.
-- Fumetto dei trainer: palette `0x5E51` come gli NPC. Senza sprite o palette niente segno.
+- Fumetto dei trainer: palette `0x5E51`. Senza sprite o palette niente segno.
 
 ### The Journey (`story-quests.md`)
 
 - Passo = **primo non fatto** di `sJourneyDone` (enum `JOURNEY_*`); varianti
   (cond vuota) in `GetJourneyProgress`. **Condizioni che non tornano indietro**
   (`VAR_LEAGUE_STATE` torna a 1: la copre `FLAG_IS_CHAMPION`).
+- **Kanto**: nave = `VAR_VERMILION_CITY_STATE` ≥ 1. **Centrale obbligatoria**:
+  Misty nascosta dallo sbarco fino al Percorso 25 (`VAR_CERULEAN_CITY_STATE` 3).
+  `FLAG_DEFEATED_RED` chiude tutto (lo sbarco riazzera le medaglie 9-16); la Sala
+  d'Onore di Kanto riabbassa `FLAG_HIDE_SUDOWOODO` (coperto da `FLAG_IS_CHAMPION`).
 - Torre Radio = 7ª medaglia (`SetupElmRocketCall`, tre palestre), non Pryce.
 - Id 0, 1 nascosti (`QUEST_HIDDEN_QUESTS`, `QuestLog_IsListed`).
 
@@ -150,13 +152,10 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
   `{STR_VAR_1}`/`{STR_VAR_3}` da `bufferText`. `map` NULL: niente "Location".
 - **Nomi: ≤ ~20 caratteri** (glifo A e "NEW" a fianco). **Footer: due righe**
   (FONT_NARROW da x=40 su 240 px; la terza esce dal riquadro).
-- `REWARD` con `desc` NULL: "Your reward is waiting. Return to {mappa}!".
-- TcloneR: 12 sottomissioni = `sRewards`.
 
 ## Immagini e grafica
 
-- Immagini in due slot; **la stessa non si ricrea** (`DestroySpriteAndFreeResources`
-  libera foglio e palette condivisi).
+- Immagini in due slot; **la stessa non si ricrea** (libera foglio e palette condivisi).
 - Palette (indici contati sul `.png`): 1 e 6 = riquadro dell'immagine (**solo
   lì**), 2 carta, 3 righe, 4/5 cornice, 7/8 margine, 9-12 pannello blu;
   `menu_dark.pal` ridefinisce 1-12. Senza immagine 1 e 6 vanno al colore 10.

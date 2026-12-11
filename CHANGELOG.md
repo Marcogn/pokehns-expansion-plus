@@ -15,8 +15,8 @@ feature; [`README.md`](README.md) is the short tour for players.
   the red Gyarados, the Radio Tower, the Kimono Girls...). It saves nothing:
   it reads how far the story is, so it is right on an old save too. Its
   subquests are the sixteen Gyms, Johto then Kanto, ticked as you win them.
-  The Kanto part is still rough: for now it lists the Kanto Gyms and then
-  Mt. Silver.
+  It goes on through Kanto (the ship, the Power Plant, the eight Gyms, Blue)
+  to the summit of Mt. Silver, and once Red is beaten it stays complete.
 - **Quest Book: story order.** The second order of the Quest Book (START,
   next to A-Z) now follows the story, the way you meet the quests, instead of
   the order they were written in. Favourites stay on top.
