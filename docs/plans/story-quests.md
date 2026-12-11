@@ -1,7 +1,7 @@
 # Piano: missione della storia nel quest book
 
-**Stato (11/12): fasi 1 e 2 fatte (ordine di storia; The Journey per Johto, testi
-approvati dall'utente); restano le fasi 3-4.
+**Stato (11/12): fasi 1-3 fatte (ordine di storia; The Journey da Johto a Red; testo
+nuovo della fase 3 da far approvare); resta la fase 4.
 Branch: `plan/story-quests`. Ordine dei piani deciso dall'utente (11/12): prima questo, poi
 [`open-issues-1.md`](open-issues-1.md), poi
 [`elite-four-quests.md`](elite-four-quests.md).**
@@ -270,3 +270,49 @@ Stima: **55-65 passi**. ROM: ~60 testi da ~60 byte + nomi di luogo già in
     di prova scrive una lista di traguardi e confronta con l'enum letto da
     `quests.h`. Rifarla per Kanto è mezz'ora.
   - FAQ e screenshot: fase 4.
+
+### 7.3 Fase 3, com'è stata fatta (11/12)
+
+- **Un solo passo nuovo: `JOURNEY_SS_AQUA`** ("Sail on the S.S. Aqua from Olivine
+  Port to reach Kanto.", immagine marinaio) fra `JOURNEY_SS_TICKET` e `JOURNEY_BROCK`.
+  Fatto = `VAR_VERMILION_CITY_STATE` ≥ 1: lo scrive solo lo sbarco
+  (`SSAqua_1F_hns`, `LeaveBoat`) e nessuno lo abbassa (grep su `data/`); non
+  `VAR_SSAQUA_STATE`, che la prima Sala d'Onore riporta a 0.
+- **Passi che il §3.2 prevedeva e che non ci sono, e perché** (D2: solo gli eventi
+  obbligatori; con "primo non fatto" un passo facoltativo resterebbe in testa per
+  sempre a chi lo salta):
+  - **Centrale di Percorso 10 / Rocket / Machine Part**
+    (`VAR_KANTO_ROCKET_STORY_STATE` 1-7): `FLAG_RETURNED_MACHINE_PART` serve solo a
+    testi di NPC e al porto di Aranciopoli per tornare a Johto; la guardia di
+    Zafferanopoli (`Gate_SaffronCity_Route6`) parla soltanto. Nessuna palestra lo chiede.
+  - **Snorlax di Vermilion**: Zafferanopoli e Celestopoli si raggiungono dalla
+    Via 6 senza svegliarlo.
+  - **Chiamata di Oak / Percorso 28**: scena automatica in `ViridianCity_hns`;
+    Monte Argento non la controlla.
+  Se l'utente vuole la centrale come passo, va **dopo** le palestre o come
+  sottomissione: davanti bloccherebbe le otto medaglie.
+- **`FLAG_DEFEATED_RED` chiude il libro** (`GetJourneyProgress`, in testa): lo sbarco
+  rimette a zero i flag delle medaglie 9-16 (`SSAqua_1F_hns`), quindi senza questa
+  riga una seconda traversata farebbe tornare il passo a Brock. La seconda vittoria
+  alla Lega (`CutsceneKantoChamp`, `SetGameClearFlags`) non tocca nessuna var del
+  libro.
+- **Verificato** (mGBA, 11/12; ROM 95,46 %): ROM usa-e-getta con una tabella di 20
+  scenari eseguita da `AgbMain` (flag e var scritti, passo letto da
+  `QuestLog_GetProgress`, risultati in EWRAM letti con GDB): **20/20** col passo atteso:
+  ticket 10 → `SS_TICKET`, 11 → `SS_AQUA`; `VAR_SSAQUA_STATE` 7 da sola non basta;
+  sbarco → Brock; Sala d'Onore (`SSAQUA` 0, `LEAGUE` 1) non sposta nulla; ordine
+  libero delle otto palestre (Surge prima di Brock → resta Brock), Janine/Sabrina,
+  Blu a Cannella → Viridian (variante) → Red; Red sconfitto → completata, anche
+  con le medaglie 9-16 azzerate (seconda traversata) e con Red e nient'altro.
+  **Non provato**: lo screenshot del libro con il testo nuovo (non c'è il `.sav`
+  dell'utente e una partita nuova costa ~4 minuti di intro); larghezza solo per
+  confronto (27 e 28 caratteri contro i 31 di "Take the Card Key to the Radio").
+- **Testi da far approvare (D3)**: la fase 2 li aveva approvati; qui è nuovo solo
+  `sText_JourneySsAqua` (sopra). I testi delle palestre di Kanto e `sText_JourneyDone`
+  ("Red has fallen. Your journey is complete!") restano quelli della fase 2.
+- **Handoff per la fase 4 (Opus 5.5)**: `CHANGELOG.md` ha già la riga di The Journey
+  aggiornata (non più "Kanto ancora grezzo"); mancano FAQ (`docs/plus/FAQ.md`),
+  `/code-review` medio sull'intero diff e il libro aperto in tutti e due i temi
+  **col `.srm` dell'utente** (serve). Controllare che il testo del passo `SS_AQUA`
+  e la sua immagine (`OBJ_EVENT_GFX_SAILOR_HNS`) si vedano bene, ed eventualmente
+  se l'utente vuole la centrale come passo. `QUEST_BOOK_TEST_QUESTS` a 0.

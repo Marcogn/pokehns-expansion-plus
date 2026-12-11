@@ -196,8 +196,10 @@ enum
     JOURNEY_BRUNO,
     JOURNEY_KAREN,
     JOURNEY_LANCE,
-    // Kanto (provisional: phase 3 of the plan adds the S.S. Aqua and the rest)
+    // Kanto: the ship, then the Gyms in the free order of the list. The Power Plant,
+    // Snorlax and the Oak call are optional and block no Gym: not steps (D2).
     JOURNEY_SS_TICKET,
+    JOURNEY_SS_AQUA,
     JOURNEY_BROCK,
     JOURNEY_MISTY,
     JOURNEY_SURGE,
@@ -281,6 +283,9 @@ static const struct JourneyDone sJourneyDone[JOURNEY_STEP_COUNT] =
     [JOURNEY_KAREN]         = {{ J_VAR(VAR_LEAGUE_STATE, 5), J_FLAG(FLAG_IS_CHAMPION) }},
     [JOURNEY_LANCE]         = {{ J_FLAG(FLAG_IS_CHAMPION) }},
     [JOURNEY_SS_TICKET]     = {{ J_VAR(VAR_NEWBARKTOWN_LABSTATE, 11) }},
+    // Set when the ship lands (SSAqua_1F_EventScript_LeaveBoat) and never lowered; VAR_SSAQUA_STATE is not
+    // used: the first Hall of Fame resets it to 0 (the landing sets 7).
+    [JOURNEY_SS_AQUA]       = {{ J_VAR(VAR_VERMILION_CITY_STATE, 1) }},
     [JOURNEY_BROCK]         = {{ J_FLAG(FLAG_BADGE09_GET) }},
     [JOURNEY_MISTY]         = {{ J_FLAG(FLAG_BADGE10_GET) }},
     [JOURNEY_SURGE]         = {{ J_FLAG(FLAG_BADGE11_GET) }},
@@ -337,6 +342,7 @@ static const u8 sText_JourneyBruno[] = _("Next of the Elite Four: Bruno,\nmaster
 static const u8 sText_JourneyKaren[] = _("Last of the Elite Four: Karen,\nmaster of Dark types.");
 static const u8 sText_JourneyLance[] = _("Champion Lance awaits. Win and\ntake his place!");
 static const u8 sText_JourneySsTicket[] = _("Prof. Elm has a gift for the\nnew Champion. Visit his Lab.");
+static const u8 sText_JourneySsAqua[] = _("Sail on the S.S. Aqua from\nOlivine Port to reach Kanto.");
 static const u8 sText_JourneyBrock[] = _("Challenge Brock at the\nPewter City Gym.");
 static const u8 sText_JourneyMisty[] = _("Challenge Misty at the\nCerulean City Gym.");
 static const u8 sText_JourneySurge[] = _("Challenge Lt. Surge at the\nVermilion City Gym.");
@@ -396,6 +402,7 @@ static const struct QuestStep sJourneySteps[JOURNEY_STEP_COUNT] =
     [JOURNEY_KAREN]          = { sText_JourneyKaren,         sText_IndigoPlateau,       J_OBJ(OBJ_EVENT_GFX_KAREN_HNS) },
     [JOURNEY_LANCE]          = { sText_JourneyLance,         sText_IndigoPlateau,       J_OBJ(OBJ_EVENT_GFX_LANCE_HNS) },
     [JOURNEY_SS_TICKET]      = { sText_JourneySsTicket,      sText_PlaceNewBark,      J_ITM(ITEM_SS_TICKET) },
+    [JOURNEY_SS_AQUA]        = { sText_JourneySsAqua,        sText_Olivine,             J_OBJ(OBJ_EVENT_GFX_SAILOR_HNS) },
     [JOURNEY_BROCK]          = { sText_JourneyBrock,         sText_Pewter,              J_OBJ(OBJ_EVENT_GFX_BROCK_HNS) },
     [JOURNEY_MISTY]          = { sText_JourneyMisty,         sText_Cerulean,            J_OBJ(OBJ_EVENT_GFX_MISTY_HNS) },
     [JOURNEY_SURGE]          = { sText_JourneySurge,         sText_Vermilion,           J_OBJ(OBJ_EVENT_GFX_SURGE_HNS) },
@@ -445,6 +452,14 @@ static bool32 IsJourneyStepDone(u32 step)
 static void GetJourneyProgress(struct QuestProgress *progress)
 {
     u32 step;
+
+    // The last step. The ship's landing clears the Kanto badges again (a second
+    // trip), but Red beaten is the end of the story whatever else is undone.
+    if (FlagGet(FLAG_DEFEATED_RED))
+    {
+        progress->state = QUEST_STATE_COMPLETED;
+        return;
+    }
 
     for (step = 0; step < JOURNEY_STEP_COUNT; step++)
     {
