@@ -1,11 +1,12 @@
 # Piano: issue aperte (dicembre)
 
-**Stato (11/12): piano scritto, nessuna fase fatta. **In coda**: l'utente
+**Stato (11/12): piano scritto, nessuna fase fatta; aggiunte il 11/12 le
+issue #165, #169, #170, #175 (fasi 4, 6, 7, 9). **In coda**: l'utente
 vuole prima [`story-quests.md`](story-quests.md), poi questo, poi
 [`elite-four-quests.md`](elite-four-quests.md). Branch: `plan/open-issues-1`
 (lo crea la prima `/next-phase` se manca).**
 
-Raccoglie le issue aperte al 11/12 **tranne** #160 (de-capitalizzazione,
+Raccoglie le issue aperte al 11/12 (ultima #175) **tranne** #160 (de-capitalizzazione,
 esclusa dall'utente) e #7 (ha già il suo piano,
 [`test-suite.md`](test-suite.md)). Ogni issue ha contesto, piano e criteri
 di accettazione già scritti su GitHub: qui solo decisioni, ordine e modelli.
@@ -21,6 +22,10 @@ Ogni fase chiude la sua issue (`Closes #N` nella PR della fase verso
 | #149 | Surf: tenere B = andatura lenta e silenziosa, come a terra |
 | #163 | Alfa: mai su caselle che il giocatore non può raggiungere |
 | #146 | Riquadro PS dello shiny nel tema scuro: di nuovo riconoscibile |
+| #170 | Modalità Pokémon di OVERWORLD CATCH: **per ora spenta** (L non cambia più modalità); l'idea vera va in un piano futuro (D6) |
+| #175 | Alfa molto grandi: lo sprite ingrandito non deve sembrare incastrato nelle caselle della mappa |
+| #169 | Alfa a inizio lotta: **una** animazione di aumento delle statistiche, non cinque |
+| #165 | Icona dell'alfa nel PC per il Pokémon sotto il cursore |
 
 ## 2. Decisioni prese
 
@@ -32,6 +37,9 @@ Risposte dell'utente (11/12).
 | D2 | **#159: ON / OFF**, ON a sinistra (la maggioranza delle righe di Opzioni). Cambia solo la posizione a schermo; il valore salvato e la polarità restano quelli di oggi. |
 | D3 | **#149: B sul Surf = silenzioso**, come la camminata lenta a terra (`creeping`), se la verifica conferma che oggi non lo è. |
 | D4 | **#163, #146**: nessuna scelta nuova; i punti aperti delle issue si decidono nella fase (per #146 l'utente sceglie fra i render). |
+| D6 | **#170: spegnere il cambio di modalità con L** (utente 11/12). Toccare L non passa più alla modalità Pokémon: L resta solo per le Ball (tocco e scorrimento). Il codice della modalità **resta** dietro un interruttore spento (servirà al piano futuro), non si cancella. Cade con lui anche D17 di `overworld-catch.md` (lotta col Pokémon scelto in campo per primo): va scritto in `overworld_catch.md`. L'idea vera dell'utente, una lotta automatica in stile modalità Vai di Scarlatto e Violetto, è nel backlog: [`overworld-auto-battle.md`](overworld-auto-battle.md). |
+| D7 | **#165: l'icona è uno sprite sul riquadro dell'immagine del Pokémon** (a sinistra nel PC), in un angolo in alto dove c'è spazio (utente 11/12): l'opzione 2 dell'issue. L'angolo (destro o sinistro) si sceglie dagli screenshot della fase. |
+| D8 | **#169, #175**: nessuna scelta presa; le opzioni dell'issue si decidono nella fase dopo la riproduzione (per #175 l'utente sceglie fra gli screenshot se la correzione cambia l'aspetto dell'alfa). |
 | D5 | **Alfa: difficoltà di cattura normale** (utente 11/12, dopo il caso del Magikarp, preso in lotta senza Charm): né più difficili né più facili di un Pokémon normale dello stesso livello. È già così con la formula classica; con ARCEUS FORMULAS resta il +4 di rango di Arceus (`arceus.md`). Nessuna modifica. |
 
 ## 3. Fatti verificati (11/12, `master` 5aaefb67)
@@ -66,6 +74,28 @@ Risposte dell'utente (11/12).
 - **#146**: `sDarkShinyHealthboxPalGen3`/`Gen4` (`src/battle_gfx_sfx_util.c`);
   regole in `.claude/rules/battle_ui.md`.
 
+Aggiunte del 11/12 (`master` 9a71372c, lette nel codice, **non** riprodotte):
+
+- **#170**: `OverworldCatch_HandleLButton` (`src/overworld_catch.c:362`):
+  il tocco di L senza scorrimento inverte `sCatch.monMode` (`:399-404`); L
+  tenuto + sinistra/destra chiama `ScrollMon` in modalità Pokémon (`:385`).
+  `sCatch` non è nel salvataggio: spegnere il tocco basta perché `monMode`
+  resti FALSE. Altri usi di `monMode`: lancio (`:811`), pannello (`:1519`,
+  `:1583`). Chi ti segue è sempre `GetFirstLiveMon()`
+  (`src/event_object_movement.c:2285`).
+- **#175**: `ScaleAlphaSprite` (`src/wild_encounter_ow.c:3139`) alza lo
+  sprite di un quarto dell'altezza (`centerToCornerVecY`, `:3160`) e spegne i
+  subsprite; scala `OWE_ALPHA_MATRIX_SCALE` 0xAB (`:3135`). Le foto del
+  segnalatore (commento dell'issue) mostrano lo strato "sopra" delle caselle
+  della riga superiore disegnato sopra lo sprite: ipotesi della priorità,
+  da verificare.
+- **#169**: la coda dell'alfa è riempita in `StartWildBattleWithOWE`
+  (`src/wild_encounter_ow.c:912`); `BS_GetTotemBoost`
+  (`src/battle_script_commands.c:15365`) dà una statistica per giro;
+  `statAnimPlayed` (`:8069-8078`) è il percorso dell'animazione multipla.
+- **#165**: `PrintDisplayMonInfo` (`src/pokemon_storage_system.c:4807`);
+  `isShiny` letto a `:7861` e `:10950`, dove va letto anche `isAlpha`.
+
 ## 4. Spazio misurato
 
 ROM 95,46 % (CI di `master` 5aaefb67, 1 523 052 byte liberi): nessuna
@@ -79,12 +109,17 @@ fase aggiunge più di qualche KB. **Salvataggio: nessuna fase lo tocca**
 | 1 | **#150 cattura critica** (D1): tabella delle probabilità reali (tassi di cattura tipici × Ball × fasce del Pokédex, con e senza Charm) e scelta dell'utente di base e moltiplicatore; poi togliere in HnS il blocco senza Charm e la regola Gen 9 delle specie possedute; FAQ e testi | **Sonnet 5.5** | build verde; ROM strumentata o GDB: senza Charm le critiche capitano con la frequenza scelta e col Charm con quella scelta, contate su molti lanci in lotta **e** nel campo; una specie già catturata senza tiro critico **non** mostra più l'animazione |
 | 2 | **#159 ON / OFF** (D2): mappa posizione a schermo ↔ valore salvato, descrizioni in pari, confronti a indice grezzo, `OPTIONS.md` rigenerato | **Opus 5.5** | build e CI verdi; screenshot di ogni scheda di Opzioni e Sfide nei due temi; un `.sav` vecchio carica con **ogni** impostazione uguale (confronto dei byte di `ChallengeSettings` e delle opzioni prima/dopo); il blocco a senso unico delle Sfide dal PC segue il valore, non la posizione. **Serve il `.srm`** |
 | 3 | **#149 Surf silenzioso** (D3): prima la riproduzione (suono o vista?), poi andatura lenta del Surf con `creeping` | **Sonnet 5.5** | riproduzione documentata (chi nota il giocatore e quando, B tenuto e no, `autorunSurf` acceso e spento); dopo la modifica un Pokémon d'acqua a 3 caselle non si accorge col B tenuto; a terra e DexNav invariati |
-| 4 | **#163 alfa raggiungibili**: ricerca limitata al rettangolo di spawn, solo dopo il tiro dell'alfa riuscito | **Opus 5.5** | criteri dell'issue: decine di spawn forzati (`Toggle Force Alpha`) su una mappa con erba recintata, mai nella parte chiusa; spawn normali su terra e Surf; nessun picco di frame misurato su un percorso grande |
-| 5 | **#146 riquadro shiny scuro**: render dei riquadri veri (Gen 3 e 4), due o tre proposte, scelta dell'utente, contrasto misurato | **Sonnet 5.5** | screenshot shiny e non shiny, tema scuro, Gen 3 e 4, singola e doppia; contrasto del testo misurato sui pixel; tema chiaro invariato |
-| 6 | **Revisione finale**: `/code-review` medio sull'intero diff, `CHANGELOG.md`, regole toccate (`alpha.md`, `overworld_catch.md`, `battle_ui.md`, `save.md` se serve), ROM consegnata | **Opus 5.5** | CI verde; ROM provata in emulatore col `.srm` dell'utente (opzioni invariate, una cattura, un alfa). **Serve il `.srm`** |
+| 4 | **#170 modalità Pokémon spenta** (D6): interruttore spento (`#define` in `include/config/` o in testa a `overworld_catch.c`) che toglie il tocco di L; codice della modalità intatto; `overworld_catch.md` e D17 aggiornati | **Sonnet 5.5** | build verde; in emulatore il tocco di L non cambia più il pannello, L tenuto + sinistra/destra scorre ancora le Ball, R lancia la Ball; con OVERWORLD CATCH spenta e con BUTTON MODE L=A nulla cambia |
+| 5 | **#163 alfa raggiungibili**: ricerca limitata al rettangolo di spawn, solo dopo il tiro dell'alfa riuscito | **Opus 5.5** | criteri dell'issue: decine di spawn forzati (`Toggle Force Alpha`) su una mappa con erba recintata, mai nella parte chiusa; spawn normali su terra e Surf; nessun picco di frame misurato su un percorso grande |
+| 6 | **#175 alfa grandi incastrati** (D8): riproduzione nel posto delle foto (Ebanopoli, Centro Pokémon; un negozio), confronto 1× / 1,5× per confermare la causa, poi correzione (sprite abbassato, priorità diversa o scala limitata per i fogli 64×64) | **Opus 5.5** | screenshot prima/dopo negli stessi punti, giorno e sera; pixel coperti misurati; alfa normali, follower, Surf e alfa d'acqua invariati |
+| 7 | **#169 una sola animazione** (D8): contare le animazioni (ROM strumentata: chi le emette), controllare i totem e come fa SG, poi una sola `STAT_ANIM_MULTIPLE_PLUS1` per la coda | **Opus 5.5** | in emulatore un'animazione e un messaggio con l'alfa; +1 su tutte e cinque le statistiche (stadi letti); Danza Spada e Dragodanza invariate; Opportunista ed Erbaspecchio copiano ancora tutto |
+| 8 | **#146 riquadro shiny scuro**: render dei riquadri veri (Gen 3 e 4), due o tre proposte, scelta dell'utente, contrasto misurato | **Sonnet 5.5** | screenshot shiny e non shiny, tema scuro, Gen 3 e 4, singola e doppia; contrasto del testo misurato sui pixel; tema chiaro invariato |
+| 9 | **#165 icona alfa nel PC** (D7): sprite nell'angolo del riquadro dell'immagine, tag che non collide con quelli del box, palette contata sui `.4bpp` (§2 di CLAUDE.md); nascosto per uova, caselle vuote e non alfa; segue il cursore, il cambio di box e il Pokémon tenuto | **Sonnet 5.5** | screenshot dei due angoli e scelta dell'utente; alfa, non alfa, uovo, casella vuota, Pokémon tenuto, vista squadra, `OPTION_MOVE_ITEMS`; temi chiaro e scuro |
+| 10 | **Revisione finale**: `/code-review` medio sull'intero diff, `CHANGELOG.md`, regole toccate (`alpha.md`, `overworld_catch.md`, `battle_ui.md`, `battle_messages.md`, `pc_box.md`, `save.md` se serve), ROM consegnata | **Opus 5.5** | CI verde; ROM provata in emulatore col `.srm` dell'utente (opzioni invariate, una cattura, un alfa). **Serve il `.srm`** |
 
-L'ordine mette prima le decisioni già prese e le fasi piccole; la 4 e la 5
-sono indipendenti e si possono scambiare.
+L'ordine mette prima le decisioni già prese e le fasi piccole, poi le tre
+fasi sugli alfa vicine (5-7: stesse regole e stessa ROM di prova), poi le
+due grafiche (8-9). Dalla 5 alla 9 sono indipendenti e si possono scambiare.
 
 ## 6. Scartato, e perché
 
@@ -92,4 +127,9 @@ sono indipendenti e si possono scambiare.
   impostazione nei salvataggi esistenti (polarità, `save.md`).
 - **#150 tenendo la regola Gen 9 anche nel lancio**: l'utente vuole che la
   critica sia un evento vero, non un'animazione.
+- **#170: R senza bersaglio cambia chi ti segue, o un messaggio "nessun
+  bersaglio"**: l'utente vuole un'altra cosa (lotta automatica,
+  `overworld-auto-battle.md`); finché non c'è, la modalità si spegne.
+- **#165 sull'icona piccola nella griglia del box**: 30 icone per box, e
+  si vedrebbe anche per i Pokémon non selezionati.
 - **#7 qui**: ha già un piano aperto con le sue fasi (`test-suite.md`).
