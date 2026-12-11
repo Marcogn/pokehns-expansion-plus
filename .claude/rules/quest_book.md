@@ -123,11 +123,10 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
 - Passo = **primo non fatto** di `sJourneyDone` (enum `JOURNEY_*`); varianti
   (cond vuota) in `GetJourneyProgress`. **Condizioni che non tornano indietro**
   (`VAR_LEAGUE_STATE` torna a 1: la copre `FLAG_IS_CHAMPION`).
-- **Kanto**: `JOURNEY_SS_AQUA` = `VAR_VERMILION_CITY_STATE` ≥ 1 (lo sbarco; **non**
-  `VAR_SSAQUA_STATE`, riportata a 0 dalla Sala d'Onore). Snorlax e Oak: fuori.
-  **Centrale obbligatoria**: Misty è nascosta (`FLAG_HIDE_CERULEAN_GYM_TRAINERS`,
-  sbarco) fino al Percorso 25 (`VAR_CERULEAN_CITY_STATE` 2 → 3, dal pezzo reso).
-  `FLAG_DEFEATED_RED` chiude tutto (lo sbarco riazzera le medaglie 9-16).
+- **Kanto**: nave = `VAR_VERMILION_CITY_STATE` ≥ 1. **Centrale obbligatoria**:
+  Misty nascosta dallo sbarco fino al Percorso 25 (`VAR_CERULEAN_CITY_STATE` 3).
+  `FLAG_DEFEATED_RED` chiude tutto (lo sbarco riazzera le medaglie 9-16); la Sala
+  d'Onore di Kanto riabbassa `FLAG_HIDE_SUDOWOODO` (coperto da `FLAG_IS_CHAMPION`).
 - Torre Radio = 7ª medaglia (`SetupElmRocketCall`, tre palestre), non Pryce.
 - Id 0, 1 nascosti (`QUEST_HIDDEN_QUESTS`, `QuestLog_IsListed`).
 
@@ -138,6 +137,7 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
 - **"NEW"** rosso finché il cursore non è passato sulla missione **al suo
   livello attuale** (2 bit: `seen` + `seenHigh`, `SAVE_VERSION 13`);
   `QuestLog_SyncSeen` all'apertura abbassa il salvato quando il livello scende.
+- **Stato in cache** (`RebuildListOn`): riletto se il libro lo cambia.
 - Entrate: icona Missioni della striscia (`strip_menu.md`); `questlog
   QUEST_LOG_OPEN` da script, seguito da `waitstate` (chiede `SCREFF_HARDWARE`).
 - `QUEST_BOOK_TEST_QUESTS`: a 0 prima del commit.

@@ -294,9 +294,9 @@ Stima: **55-65 passi**. ROM: ~60 testi da ~60 byte + nomi di luogo già in
   sottomissione: davanti bloccherebbe le otto medaglie.
 - **`FLAG_DEFEATED_RED` chiude il libro** (`GetJourneyProgress`, in testa): lo sbarco
   rimette a zero i flag delle medaglie 9-16 (`SSAqua_1F_hns`), quindi senza questa
-  riga una seconda traversata farebbe tornare il passo a Brock. La seconda vittoria
-  alla Lega (`CutsceneKantoChamp`, `SetGameClearFlags`) non tocca nessuna var del
-  libro.
+  riga una seconda traversata farebbe tornare il passo a Brock. ~~La seconda vittoria
+  alla Lega non tocca nessuna var del libro~~: **falso**, `SetGameClearFlags` abbassa
+  `FLAG_HIDE_SUDOWOODO` (vedi §7.4, `/pr-review`).
 - **Verificato** (mGBA, 11/12; ROM 95,46 %): ROM usa-e-getta con una tabella di 20
   scenari eseguita da `AgbMain` (flag e var scritti, passo letto da
   `QuestLog_GetProgress`, risultati in EWRAM letti con GDB): **20/20** col passo atteso:
@@ -311,7 +311,7 @@ Stima: **55-65 passi**. ROM: ~60 testi da ~60 byte + nomi di luogo già in
   City", marinaio, le due righe del testo dentro il riquadro (la seconda finisce
   a x≈167 su 240), intestazione 2/18.
 - **Testi**: `sText_JourneySsAqua` approvato dall'utente (11/12).
-- **D7, la centrale entra** (utente 11/12, dopo la consegna: "centrale mettila";
+- **D7, la centrale entra** (posizione superata dalla §7.4: ora è obbligatoria e sta dopo lo sbarco) (utente 11/12, dopo la consegna: "centrale mettila";
   Snorlax e telefonata no). Cinque passi `JOURNEY_POWER_PLANT` (stato ≥ 2: direttore,
   poi il poliziotto all'uscita, che scatta da solo), `CERULEAN_GYM` (≥ 3), `ROUTE_24`
   (≥ 5, recluta battuta), `MACHINE_PART` (≥ 6), `RETURN_PART` (≥ 7 o
@@ -373,3 +373,18 @@ Stima: **55-65 passi**. ROM: ~60 testi da ~60 byte + nomi di luogo già in
 - **Chiusura del piano** (CLAUDE.md §10): dopo il merge di #171 in `plan/story-quests`,
   PR `plan/story-quests` → `master` con CI verde, `/pr-review` sull'intero diff e ROM
   del branch del piano; merge con merge commit, lo fa l'utente.
+- **`/pr-review` della #171** (PR segnata pronta dall'utente; diff `plan/story-quests...HEAD`
+  su 8c1b2dfe):
+  - **importante, vero**: la Sala d'Onore da Campione di Kanto
+    (`PokemonLeague_HallOfFame_hns`, `SetGameClearFlags`) fa `clearflag
+    FLAG_HIDE_SUDOWOODO` per far ricomparire Sudowoodo, e il libro tornava a "Route
+    36". Fix: `JOURNEY_SUDOWOODO` accetta anche `FLAG_IS_CHAMPION`. Sonda: tutto fatto
+    tranne Red, poi la Sala d'Onore di Kanto → **Red con la correzione, Sudowoodo
+    senza** (stessa sonda sulla build senza il fix).
+  - Controllo a tappeto (script che fa `clearflag` di un flag letto dal libro o
+    `setvar` di una sua var a un valore più basso): gli altri casi sono inizializzazioni
+    alla prima visita di una città (Violapoli, Fiordoropoli, Amarantopoli, Mogania,
+    casa del giocatore), che vengono prima del passo che leggono, e lo sbarco (già coperto).
+  - nit corretti: ordine dei passi di Kanto nel CHANGELOG; §7.3 corretta qui sopra; nella
+    regola rimessa la trappola della cache (`RebuildListOn`) tolta per stare negli 8 KB.
+

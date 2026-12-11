@@ -262,7 +262,9 @@ static const struct JourneyDone sJourneyDone[JOURNEY_STEP_COUNT] =
     [JOURNEY_ILEX_FOREST]   = {{ J_VAR(VAR_AZALEA_TOWN_STATE, 7) }},         // Cut, IlexForest_hns
     [JOURNEY_WHITNEY]       = {{ J_FLAG(FLAG_BADGE03_GET) }},
     [JOURNEY_SQUIRTBOTTLE]  = {{ J_FLAG(FLAG_RECEIVED_SQUIRTBOTTLE), J_FLAG(FLAG_HIDE_SUDOWOODO) }},
-    [JOURNEY_SUDOWOODO]     = {{ J_FLAG(FLAG_HIDE_SUDOWOODO) }},             // beaten or caught, Route36_hns
+    // Beaten or caught (Route36_hns). The Hall of Fame of a Kanto Champion
+    // (SetGameClearFlags) clears the flag again to bring Sudowoodo back.
+    [JOURNEY_SUDOWOODO]     = {{ J_FLAG(FLAG_HIDE_SUDOWOODO), J_FLAG(FLAG_IS_CHAMPION) }},
     [JOURNEY_BURNED_TOWER]  = {{ J_VAR(VAR_ECRUTEAK_CITY_STATE, 4) }},       // the beasts; Morty's Gym sets it too
     [JOURNEY_MORTY]         = {{ J_FLAG(FLAG_BADGE04_GET) }},
     [JOURNEY_THEATER]       = {{ J_VAR(VAR_ECRUTEAK_CITY_THEATER, 3) }},     // Surf, EcruteakCity_Theater_hns
