@@ -168,6 +168,9 @@ due grafiche (8-9), poi il TcloneR (10, aggiunto dopo). Dalla 5 alla 10 sono ind
   senza); **ROM di controllo** con `GEN_LATEST` e stesso salvataggio: **1**
   in 2 catture su 2 senza Charm (a 1% una critica vera vale 1 volta su 100).
 - ROM: `make hns` verde, nessun avviso nei file toccati.
+- Review (#179, punto opzionale accolto dall'utente): niente critica con
+  `odds` 0, il lancio impossibile di ARCEUS FORMULAS (fallirebbe comunque
+  la sua scossa, ma mostrava l'animazione).
 
 **Handoff per la fase 2 (Opus 5.5)**: niente da questa fase. Serve il
 `.srm` dell'utente (cancello della fase 2). Il trucco usato qui (byte in

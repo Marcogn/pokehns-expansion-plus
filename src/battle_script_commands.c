@@ -11431,6 +11431,10 @@ bool32 CriticalCapture(u32 odds)
 {
     u32 chance = CheckBagHasItem(ITEM_CATCHING_CHARM, 1) ? CRITICAL_CAPTURE_CHANCE_CHARM : CRITICAL_CAPTURE_CHANCE;
 
+    // A throw that cannot catch (odds 0: ARCEUS FORMULAS below 0, as in
+    // Arceus) would fail its single shake anyway: no critical animation on it.
+    if (odds == 0)
+        return FALSE;
     return RandomUniform(RNG_BALLTHROW_CRITICAL, 0, 99) < chance;
 }
 #else
