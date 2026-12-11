@@ -53,13 +53,20 @@ in tema scuro e per farlo riscrive i pixel di ogni sprite della barra HP. Qui va
 scuri tutti i box insieme, così la palette della barra è uno scambio secco e nessuno
 sprite ha stato per-sprite che possa restare sbagliato dopo un cambio.
 
-**Shiny scura (issue #78)**: corpo scuro appena caldo `RGB(6,5,3)` e l'oro sul
-bordo; un oro pieno sotto testo bianco dava contrasto 2,2:1 (ora 14,6:1). Gen 3:
+**Shiny scura (#78, #146)**: corpo **bronzo scuro** `RGB(12,8,2)` / `(10,6,1)`
+(entry 2 e 4 in Gen 3, 2 e 3 in Gen 4) e l'oro sul bordo. Un oro pieno sotto
+testo bianco dava 2,2:1; il corpo quasi nero di #78 (`RGB(6,5,3)`) non si
+distingueva da un box normale (#146: "due righe d'oro"). Ora testo bianco 9,1:1
+sul corpo, misurato sui pixel dello schermo; scelta dell'utente fra tre render
+(`docs/plans/open-issues-1-146/`). Gen 3:
 anello esterno 7, angoli 5 e 8 (7 è anche un pezzo della cornice dell'esperienza,
-8 il contorno della stellina); 3 resta scura, è l'ombra del testo. Gen 4: oro
+8 il contorno della stellina), coda diagonale 6 d'oro scuro; 3 resta scura, è
+l'ombra del testo. Gen 4: oro
 sulla 4 (riga sotto il bordo alto e in fondo), **non sulla 1**: è il contorno ma
 anche l'ombra del testo scuro (`sDarkHealthBoxTextColorGen4`). Indici contati sui
-`.4bpp` di `hns/`: i `.png` hanno indici diversi.
+`.4bpp` di `hns/` e `gen4/` (singola e doppia usano gli stessi): i `.png` hanno
+indici diversi. Render fedele: dump di VRAM/OAM/palette in lotta ridisegnato con
+la palette da provare (coincide pixel per pixel con lo screenshot).
 
 **Level-up (issue #80)**: l'animazione presta al box una copia della palette e
 `FreeHealthboxPalsForLevelUp` (`battle_anim_throw.c`) rimetteva sempre

@@ -46,6 +46,11 @@ feature; [`README.md`](README.md) is the short tour for players.
   alpha's aura flares to life, its five stats now rise with a single
   animation, as a move that raises several stats does, instead of one
   animation per stat (the message was already one). (#169)
+- **Dark theme: a shiny Pokémon's HP box can be told apart again.** Its body
+  is now dark bronze under the gold border, instead of near-black with only
+  two thin gold lines; the text stays as readable. On the Gen 3 box the
+  diagonal tail is gold too. Normal boxes and the light theme are unchanged.
+  (#146)
 
 <details><summary><b>Spoilers:</b> what The Journey covers</summary>
 

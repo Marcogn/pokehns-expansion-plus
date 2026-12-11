@@ -1,6 +1,6 @@
 # Piano: issue aperte (dicembre)
 
-**Stato (11/12): fasi 1-4 fatte (#150, #159, #149, #170); la 5 (#163) è sospesa (§5.5); la 6 (#175) si lascia com'è (scelta dell'utente, §5.6); la 7 (#169) fatta (§5.7); prossima la 8. Aggiunte il 11/12 le
+**Stato (11/12): fasi 1-4 fatte (#150, #159, #149, #170); la 5 (#163) è sospesa (§5.5); la 6 (#175) si lascia com'è (scelta dell'utente, §5.6); la 7 (#169) e la 8 (#146, variante A scelta dall'utente) fatte (§5.7, §5.8); prossima la 9. Aggiunte il 11/12 le
 issue #165, #169, #170, #175 (fasi 4, 6, 7, 9) e #177 (fase 10). **In coda**: l'utente
 vuole prima [`story-quests.md`](story-quests.md), poi questo, poi
 [`elite-four-quests.md`](elite-four-quests.md). Branch: `plan/open-issues-1`
@@ -416,6 +416,37 @@ Niente codice in `plan/open-issues-1`; il lavoro fatto è in
   `stats` 0 ma trova la maschera già azzerata, la seconda passa il suo
   `stats`: il codice nuovo non cambia nulla per loro), Erbaspecchio e
   Opportunista (altro comando). Restano da guardare nella fase 11.
+
+### 5.8 Fase 8 (#146), com'è stata fatta (11/12)
+
+- **Riprodotto** sul `.sav` dell'utente (tema scuro e UI Gen 4 già accesi:
+  `gSaveblock3` +0x2F bit 2 e +0x11 bit 5, letti disassemblando
+  `IsDarkUiEnabled`/`UseGen4BattleUI`), `FLAG_FORCE_SHINY` (0x2E2) acceso in
+  RAM (SaveBlock1 +0x19E8 bit 2; **il SaveBlock1 si sposta**, il puntatore
+  va riletto), shiny dall'erba della Route 43: Furret (Gen 4) e Girafarig
+  (Gen 3). In Gen 4 il box è nero con le due righe sottili d'oro (entry 4),
+  come nella segnalazione; in Gen 3 si vede l'anello d'oro ma il corpo è
+  nero come un box normale e la coda diagonale (entry 6) resta grigio-verde.
+- **Indici**: Gen 4 1 contorno + ombra del testo, 2/3 corpo alto/basso, 4
+  righe, 6 bianco del testo e del riflesso; Gen 3 1 testo, 3 ombra e anello
+  interno, 2/4 corpo, 5/7/8 anello e angoli, 6 coda. Singola e doppia usano
+  gli stessi indici (contati sui `.4bpp` di `gen4/` e `hns/`).
+- **Render**: VRAM degli oggetti, OAM e palette scaricati in lotta e
+  ridisegnati con la palette da provare; il render con la palette vera
+  coincide con lo screenshot su tutti i box (le sole differenze sono nello
+  sprite animato del Vileplume). Tre proposte in
+  [`open-issues-1-146/`](open-issues-1-146/) (`proposals_gen4.png`,
+  `proposals_gen3.png`): A bronzo, B minimo (fascia ambra / sola coda), C
+  bronzo forte; contrasto del testo bianco 9,1, 7,7 e 6,9:1.
+- **Scelta dell'utente (11/12): A.** Corpo `RGB(12,8,2)` / `(10,6,1)`, in
+  Gen 3 coda `RGB(20,15,0)`; righe e anello d'oro com'erano.
+- **Verifica** (ROM di questo commit, shiny Skarmory in Gen 4, Farfetch'd in
+  Gen 3; [`open-issues-1-146/result.png`](open-issues-1-146/result.png)):
+  palette 7 in VRAM con i valori nuovi, palette 4 (box normale) invariata;
+  pixel del corpo shiny `(99,66,16)`, testo bianco 9,1:1; box normale del
+  giocatore `(41,41,41)` come prima. Tema chiaro: le sue palette non sono
+  toccate dal diff (non riprovato in emulatore). **Doppia non provata in
+  emulatore**: stessa palette, stessi indici.
 
 ## 6. Scartato, e perché
 
