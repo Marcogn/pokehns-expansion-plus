@@ -1,7 +1,7 @@
 # Piano: missione della storia nel quest book
 
 **Stato (11/12): fasi 1 e 2 fatte (ordine di storia; The Journey per Johto, testi
-in attesa dell'approvazione dell'utente); restano le fasi 3-4.
+approvati dall'utente); restano le fasi 3-4.
 Branch: `plan/story-quests`. Ordine dei piani deciso dall'utente (11/12): prima questo, poi
 [`open-issues-1.md`](open-issues-1.md), poi
 [`elite-four-quests.md`](elite-four-quests.md).**
@@ -252,8 +252,10 @@ Stima: **55-65 passi**. ROM: ~60 testi da ~60 byte + nomi di luogo già in
     1/18 (The Johto Pokédex), Completed 0/18; A-Z senza Johto/Kanto Badges.
   - Larghezze: la riga più lunga ("Mr. Pokémon north of Cherrygrove.") misurata con
     `gFontNarrowLatinGlyphWidths` resta dentro il footer (x=40 su 240 px).
-- **Non fatto**: approvazione dei testi (D3), chiesta all'utente col PR; la
-  ricompilazione dopo eventuali modifiche ai testi va riprovata a schermo.
+- **Testi approvati dall'utente** (11/12, D3), così come sono nel commit.
+- Palestra di Mogania: la porta (10,19) è chiusa dal pescatore (10,20,
+  `FLAG_HIDE_MAHOGANY_TOWN_FATMAN`), nascosto a fine covo (`RocketHideout_B2F_hns:522`):
+  Pryce viene davvero dopo il covo.
 - **Handoff per la fase 3 (Sonnet 5.5)**:
   - Inserire i passi di Kanto **fra `JOURNEY_SS_TICKET` e `JOURNEY_BROCK`** (M/N
     Acqua, centrale elettrica, Snorlax) e prima di `JOURNEY_RED` (chiamata di Oak,
