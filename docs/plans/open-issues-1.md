@@ -1,6 +1,6 @@
 # Piano: issue aperte (dicembre)
 
-**Stato (11/12): fasi 1 e 2 fatte (#150, #159), prossima la 3 (#149). Aggiunte il 11/12 le
+**Stato (11/12): fasi 1-3 fatte (#150, #159, #149), prossima la 4 (#170). Aggiunte il 11/12 le
 issue #165, #169, #170, #175 (fasi 4, 6, 7, 9) e #177 (fase 10). **In coda**: l'utente
 vuole prima [`story-quests.md`](story-quests.md), poi questo, poi
 [`elite-four-quests.md`](elite-four-quests.md). Branch: `plan/open-issues-1`
@@ -222,6 +222,33 @@ modifica.
 **Handoff per la fase 3 (Sonnet 5.5)**: il `.sav` dell'utente (PLUS.11, sei
 medaglie, Percorso 43) ha AUTORUN e AUTORUN (SURF) su ON e OVERWORLD CATCH
 ON: va bene per la riproduzione del Surf. Il debug ha "PC/Bag → Access PC".
+
+### 5.3 Fase 3, com'è stata fatta (11/12)
+
+- **Riproduzione** (ROM prima della modifica, `.sav` dell'utente: AUTORUN
+  (SURF) ON, OVERWORLD CATCH ON, warp di debug Route 40 → in Surf): letto
+  `gPlayerAvatar` (`0x020018cc`) durante il movimento. B tenuto: `flags` =
+  `0x0008` (Surf), byte 2 = `0x02` (`creeping` **spento**); senza B uguale.
+  Quindi `GetPlayerNoiseDistance` dava 2 (`OWE_HEARING_WALK`): la
+  segnalazione è confermata ed è **udito**, non per forza vista.
+- **Modifica**: in `PlayerNotOnBikeMoving` il ramo Surf accende `creeping` e
+  usa `PlayerWalkSlow` con B tenuto se `autorunSurf == 0` e OWC acceso,
+  oppure durante la ricerca DexNav (come a terra con `autoRun`). Con AUTORUN
+  (SURF) spento B resta la velocità alta (P20). A terra e DexNav: righe non
+  toccate. Regola: `overworld_catch.md` (Andature).
+- **Dopo la modifica** (stessa riproduzione): B tenuto → byte 2 = `0x82`
+  (`creeping` acceso) in 6 campioni su 6, e in ogni direzione provata
+  (destra, giù); senza B `0x02`.
+- **Non verificato**: il caso "Pokémon d'acqua a 3 caselle non si accorge"
+  in una prova vera. Lo sprite si è fermato contro gli scogli e non ho
+  osservato un "!" né prima né dopo. La parte "udito → 0" è la funzione
+  condivisa con la terraferma (verificata nelle fasi di `overworld-catch`).
+  La vista resta: un Pokémon col giocatore nel cono lo nota comunque.
+
+**Handoff per la fase 4 (Sonnet 5.5)**: serve solo la modifica in
+`OverworldCatch_HandleLButton` (`src/overworld_catch.c:362`, tocco di L,
+`:399-404`) dietro un interruttore, senza cancellare il codice (D6). Non serve
+il `.sav`.
 
 ## 6. Scartato, e perché
 

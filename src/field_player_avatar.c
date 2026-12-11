@@ -929,9 +929,14 @@ static void PlayerNotOnBikeMoving(enum Direction direction, u16 heldKeys)
     gPlayerAvatar.creeping = FALSE;
     if (gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_SURFING)
     {
-        // Surf speeds are unchanged (B still picks the other surf speed),
-        // except during a DexNav search, where B held creeps as on land.
-        if (FlagGet(DN_FLAG_SEARCHING) && (heldKeys & B_BUTTON))
+        // B held creeps (silent slow walk, as on land) with AUTORUN (SURF) on
+        // and OVERWORLD CATCH on, and during a DexNav search whatever the
+        // option says. With AUTORUN (SURF) off B is still the faster speed, as
+        // on land with AUTORUN off (plan P20). Issue #149: B held used to pick
+        // the other surf speed and stayed audible (noise distance 2).
+        if ((heldKeys & B_BUTTON)
+         && ((gSaveBlock3Ptr->challengeSettings.autorunSurf == 0 && IsOverworldCatchEnabled())
+          || FlagGet(DN_FLAG_SEARCHING)))
         {
             gPlayerAvatar.creeping = TRUE;
             PlayerWalkSlow(direction);

@@ -20,6 +20,10 @@ feature; [`README.md`](README.md) is the short tour for players.
   the order they were written in. Favourites stay on top.
 
 ### Changed
+- **Surf:** with AUTORUN (SURF) on and OVERWORLD CATCH on, holding B while surfing
+  is now a slow, silent glide, as B is on land with AUTORUN on: wild
+  Pokémon on the water no longer hear you coming (they can still see you).
+  With AUTORUN (SURF) off B is still the faster speed. (#149)
 - **Quest Book:** "Johto Badges" and "Kanto Badges" are gone: The Journey
   has the same Gyms as its subquests.
 - **Critical captures** can now happen without the Catching Charm too, on
