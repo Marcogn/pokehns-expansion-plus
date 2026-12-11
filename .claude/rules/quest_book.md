@@ -140,7 +140,6 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
 - **Ordine di storia** = `QUEST_STORY_ORDER` (X-macro, `data/quests.h`), non gli id
   (che indicizzano i bit salvati). **Missione nuova: una voce lì**, o il
   `STATIC_ASSERT` ferma la build.
-- `questadded` (banner): ramo fatto una volta; F no.
 
 ## Testi
 
@@ -165,4 +164,4 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
 
 ## mGBA
 
-SB1: `flags` +6540, `vars` +6844. Il libro legge lo stato all'apertura.
+SB1: `flags` +6540, `vars` +6844.
