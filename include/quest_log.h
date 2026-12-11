@@ -75,6 +75,7 @@ bool32 QuestLog_IsSubquestDone(u32 quest, u32 subquest);
 bool32 QuestLog_SetSubquestDone(u32 quest, u32 subquest);
 u32 QuestLog_CountSubquestsDone(u32 quest);
 bool32 QuestLog_IsFavorite(u32 quest);
+u32 QuestLog_GetStoryRank(u32 quest); // position in the story order, 0 = first
 void QuestLog_SetFavorite(u32 quest, bool32 favorite);
 bool32 QuestLog_IsNew(u32 quest, u32 state);
 void QuestLog_MarkSeen(u32 quest);

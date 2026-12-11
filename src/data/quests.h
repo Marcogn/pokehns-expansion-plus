@@ -1560,6 +1560,36 @@ static bool32 IsTestBadgeDone(u32 subquest)
 }
 #endif // QUEST_BOOK_TEST_QUESTS
 
+// Story order of the book (the "not A-Z" order): the order the player meets the
+// quests, chosen by the user (docs/plans/story-quests.md, D5). Ids are NOT
+// reordered: they index the saved favourite / NEW bits. The two badge quests
+// stay first until The Journey takes their place.
+#if QUEST_BOOK_TEST_QUESTS
+#define QUEST_STORY_ORDER_TEST(X) X(QUEST_TEST_STEPS) X(QUEST_TEST_BADGES)
+#else
+#define QUEST_STORY_ORDER_TEST(X)
+#endif
+
+#define QUEST_STORY_ORDER(X) \
+    X(QUEST_JOHTO_BADGES) X(QUEST_KANTO_BADGES) X(QUEST_JOHTO_DEX) \
+    X(QUEST_DEXNAV_CENSUS) X(QUEST_ACE_TRAINERS) X(QUEST_TYPE_COLLECTOR) \
+    X(QUEST_ALPHA_HUNT) X(QUEST_UNOWN_REPORT) X(QUEST_TCLONER) \
+    X(QUEST_KURT_BALLS) X(QUEST_EGG_SURVEY) X(QUEST_THROW_MASTER) \
+    X(QUEST_ROCKET_INFILTRATORS) X(QUEST_HYPER) X(QUEST_NINJA) \
+    X(QUEST_SAFARI) X(QUEST_REDS_PATH) X(QUEST_OAK_STARTERS) X(QUEST_EEVEE) \
+    QUEST_STORY_ORDER_TEST(X)
+
+#define STORY_ORDER_ENTRY(id) id,
+#define STORY_ORDER_COUNT(id) + 1
+#define STORY_ORDER_MASK(id) | (1u << (id))
+
+static const u8 sQuestStoryOrder[] = { QUEST_STORY_ORDER(STORY_ORDER_ENTRY) };
+
+// Every id exactly once: right count and every bit of 0..QUEST_COUNT-1 set.
+STATIC_ASSERT(QUEST_COUNT < 32, QuestStoryOrderMaskFitsU32);
+STATIC_ASSERT((0 QUEST_STORY_ORDER(STORY_ORDER_COUNT)) == QUEST_COUNT, QuestStoryOrderCount);
+STATIC_ASSERT((0u QUEST_STORY_ORDER(STORY_ORDER_MASK)) == (1u << QUEST_COUNT) - 1, QuestStoryOrderCoversAll);
+
 static const struct QuestInfo sQuests[QUEST_COUNT] =
 {
     [QUEST_JOHTO_BADGES] =

@@ -9,6 +9,9 @@ feature; [`README.md`](README.md) is the short tour for players.
 ## 2.0.6.PLUS.15
 
 ### Added
+- **Quest Book: story order.** The second order of the Quest Book (START,
+  next to A-Z) now follows the story, the way you meet the quests, instead of
+  the order they were written in. Favourites stay on top.
 - **Riding Pokémon (PokeRide).** With the new key item, the RIDE CAPSULE,
   you get on the first rideable Pokémon of your party and go faster, the
   faster the higher its base Speed. L and R switch mount. Kanto badges

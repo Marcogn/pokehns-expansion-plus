@@ -207,6 +207,18 @@ u32 QuestLog_CountSubquestsDone(u32 quest)
     return count;
 }
 
+u32 QuestLog_GetStoryRank(u32 quest)
+{
+    u32 i;
+
+    for (i = 0; i < NELEMS(sQuestStoryOrder); i++)
+    {
+        if (sQuestStoryOrder[i] == quest)
+            return i;
+    }
+    return NELEMS(sQuestStoryOrder);
+}
+
 bool32 QuestLog_IsFavorite(u32 quest)
 {
     if (quest >= QUEST_COUNT)
