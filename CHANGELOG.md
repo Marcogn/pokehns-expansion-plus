@@ -56,6 +56,9 @@ feature; [`README.md`](README.md) is the short tour for players.
   (#146)
 
 ### Fixed
+- **Wild Pokémon on water popping in and out.** While surfing, one of the
+  Pokémon on the water was replaced about twice a second instead of every six
+  seconds, so they kept diving and resurfacing before you could get close.
 - **TcloneR against two Trainers at once.** When two Trainers spotted you
   together and the battle ended with a TcloneR catch, the Trainer you robbed
   spotted you again right away, and the one whose team you had beaten

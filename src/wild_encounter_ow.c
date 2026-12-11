@@ -2150,7 +2150,14 @@ static bool32 IsAnyOWEFromOtherArea(void)
         // every OWE_SPAWN_TIME_MINIMUM frames for as long as it stays.
         if (!IsOverworldWildEncounter(owe, OWE_GENERATED) || HasOWENoDespawnFlag(owe))
             continue;
-        if ((MetatileBehavior_IsSurfableWaterOrUnderwater(owe->currentMetatileBehavior) ? TRUE : FALSE) != playerInWater)
+        // The tile from the map, not owe->currentMetatileBehavior: that field
+        // is 0 (MB_NORMAL, land) until the object's first movement update,
+        // and SetNewOWESpawnCountdown runs right after a spawn. With the
+        // cached field every new water Pokémon read as a land one, so the
+        // countdown dropped to OWE_SPAWN_TIME_MINIMUM and the next spawn
+        // replaced a Pokémon every 30 frames for as long as the player surfed.
+        u32 behavior = MapGridGetMetatileBehaviorAt(owe->currentCoords.x, owe->currentCoords.y);
+        if ((MetatileBehavior_IsSurfableWaterOrUnderwater(behavior) ? TRUE : FALSE) != playerInWater)
             return TRUE;
     }
     return FALSE;
