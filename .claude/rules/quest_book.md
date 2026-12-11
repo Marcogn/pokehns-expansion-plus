@@ -125,8 +125,8 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
   (cond vuota) in `GetJourneyProgress`. **Condizioni che non tornano indietro**
   (`VAR_LEAGUE_STATE` torna a 1: la copre `FLAG_IS_CHAMPION`).
 - **Kanto**: `JOURNEY_SS_AQUA` = `VAR_VERMILION_CITY_STATE` ≥ 1 (lo sbarco; **non**
-  `VAR_SSAQUA_STATE`, riportata a 0 dalla Sala d'Onore). Centrale, Snorlax e
-  chiamata di Oak sono facoltativi: fuori, o resterebbero "primo non fatto".
+  `VAR_SSAQUA_STATE`, riportata a 0 dalla Sala d'Onore). Snorlax e Oak: fuori.
+  Centrale (facoltativa, D7) **in fondo**, portata avanti da stato ≠ 0.
   `FLAG_DEFEATED_RED` chiude tutto (lo sbarco riazzera le medaglie 9-16).
 - Torre Radio = 7ª medaglia (`SetupElmRocketCall`, tre palestre), non Pryce.
 - Id 0, 1 nascosti (`QUEST_HIDDEN_QUESTS`, `QuestLog_IsListed`).

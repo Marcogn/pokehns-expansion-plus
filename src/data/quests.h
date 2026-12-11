@@ -69,6 +69,8 @@ static const u8 sText_PlaceWhirlIslands[] = _("Whirl Islands");
 static const u8 sText_PlaceRoute27[] = _("Route 27");
 static const u8 sText_PlaceVictoryRoad[] = _("Victory Road");
 static const u8 sText_PlaceMtSilver[] = _("Mt. Silver");
+static const u8 sText_PlaceRoute10[] = _("Route 10");
+static const u8 sText_PlaceRoute24[] = _("Route 24");
 
 // The sixteen Gyms, Johto then Kanto. Kanto's order is the list's, not the
 // game's (it has none); Blue is last because he only takes challengers with
@@ -196,8 +198,9 @@ enum
     JOURNEY_BRUNO,
     JOURNEY_KAREN,
     JOURNEY_LANCE,
-    // Kanto: the ship, then the Gyms in the free order of the list. The Power Plant,
-    // Snorlax and the Oak call are optional and block no Gym: not steps (D2).
+    // Kanto: the ship, then the Gyms in the free order of the list. Snorlax and
+    // the Oak call are optional and block no Gym: not steps (D2). The Power
+    // Plant is optional too but the user wants it (11/12): see the end of the list.
     JOURNEY_SS_TICKET,
     JOURNEY_SS_AQUA,
     JOURNEY_BROCK,
@@ -209,6 +212,14 @@ enum
     JOURNEY_BLAINE,
     JOURNEY_BLUE_CINNABAR,
     JOURNEY_BLUE_VIRIDIAN,      // variant: Blue has moved to his Gym
+    // The Power Plant (VAR_KANTO_ROCKET_STORY_STATE). Optional: no Gym asks for
+    // the Machine Part. Last in the list, so that it never hides a Gym from who
+    // skips it; GetJourneyProgress brings it forward once the manager has been met.
+    JOURNEY_POWER_PLANT,
+    JOURNEY_CERULEAN_GYM,
+    JOURNEY_ROUTE_24,
+    JOURNEY_MACHINE_PART,
+    JOURNEY_RETURN_PART,
     JOURNEY_RED,
     JOURNEY_STEP_COUNT
 };
@@ -294,6 +305,13 @@ static const struct JourneyDone sJourneyDone[JOURNEY_STEP_COUNT] =
     [JOURNEY_SABRINA]       = {{ J_FLAG(FLAG_BADGE13_GET) }},
     [JOURNEY_BLAINE]        = {{ J_FLAG(FLAG_BADGE15_GET) }},
     [JOURNEY_BLUE_CINNABAR] = {{ J_FLAG(FLAG_BADGE16_GET) }},
+    // The landing resets VAR_KANTO_ROCKET_STORY_STATE to 0, before any of this
+    // can happen; nothing else lowers it.
+    [JOURNEY_POWER_PLANT]   = {{ J_VAR(VAR_KANTO_ROCKET_STORY_STATE, 2) }}, // the manager, then the officer (Route10_PowerPlant*_hns)
+    [JOURNEY_CERULEAN_GYM]  = {{ J_VAR(VAR_KANTO_ROCKET_STORY_STATE, 3) }}, // CeruleanCity_Gym_hns
+    [JOURNEY_ROUTE_24]      = {{ J_VAR(VAR_KANTO_ROCKET_STORY_STATE, 5) }}, // the grunt beaten, Route24_hns
+    [JOURNEY_MACHINE_PART]  = {{ J_VAR(VAR_KANTO_ROCKET_STORY_STATE, 6) }}, // found in the Cerulean Gym
+    [JOURNEY_RETURN_PART]   = {{ J_VAR(VAR_KANTO_ROCKET_STORY_STATE, 7), J_FLAG(FLAG_RETURNED_MACHINE_PART) }},
     [JOURNEY_RED]           = {{ J_FLAG(FLAG_DEFEATED_RED) }},
 };
 
@@ -352,6 +370,11 @@ static const u8 sText_JourneySabrina[] = _("Challenge Sabrina at the\nSaffron Ci
 static const u8 sText_JourneyBlaine[] = _("Challenge Blaine at the\nSeafoam Islands Gym.");
 static const u8 sText_JourneyBlueCinnabar[] = _("Find Blue on Cinnabar Island.\nHe wants all the other badges.");
 static const u8 sText_JourneyBlueViridian[] = _("Blue is waiting at the\nViridian City Gym.");
+static const u8 sText_JourneyPowerPlant[] = _("The Route 10 Power Plant has\nlost power. See the manager.");
+static const u8 sText_JourneyCeruleanGym[] = _("A shady character was seen in\nCerulean. Check the Gym!");
+static const u8 sText_JourneyRoute24[] = _("The Rocket ran north. Catch\nhim on Route 24.");
+static const u8 sText_JourneyMachinePart[] = _("The Machine Part is hidden in\nthe Cerulean Gym. Find it!");
+static const u8 sText_JourneyReturnPart[] = _("Bring the Machine Part back to\nthe Power Plant manager.");
 static const u8 sText_JourneyRed[] = _("A legendary Trainer waits at\nthe summit of Mt. Silver.");
 
 #define J_OBJ(gfx)  gfx, QUEST_SPRITE_OBJECT
@@ -412,6 +435,11 @@ static const struct QuestStep sJourneySteps[JOURNEY_STEP_COUNT] =
     [JOURNEY_BLAINE]         = { sText_JourneyBlaine,        sText_Seafoam,             J_OBJ(OBJ_EVENT_GFX_BLAINE_HNS) },
     [JOURNEY_BLUE_CINNABAR]  = { sText_JourneyBlueCinnabar,  sText_Cinnabar,            J_OBJ(OBJ_EVENT_GFX_BLUE_HNS) },
     [JOURNEY_BLUE_VIRIDIAN]  = { sText_JourneyBlueViridian,  sText_Viridian,            J_OBJ(OBJ_EVENT_GFX_BLUE_HNS) },
+    [JOURNEY_POWER_PLANT]    = { sText_JourneyPowerPlant,    sText_PlaceRoute10,      J_OBJ(OBJ_EVENT_GFX_SCIENTIST_M_HNS) },
+    [JOURNEY_CERULEAN_GYM]   = { sText_JourneyCeruleanGym,   sText_Cerulean,            J_OBJ(OBJ_EVENT_GFX_OFFICER_HNS) },
+    [JOURNEY_ROUTE_24]       = { sText_JourneyRoute24,       sText_PlaceRoute24,      J_OBJ(OBJ_EVENT_GFX_ROCKET_M_HNS) },
+    [JOURNEY_MACHINE_PART]   = { sText_JourneyMachinePart,   sText_Cerulean,            J_ITM(ITEM_MACHINE_PART) },
+    [JOURNEY_RETURN_PART]    = { sText_JourneyReturnPart,    sText_PlaceRoute10,      J_OBJ(OBJ_EVENT_GFX_SCIENTIST_M_HNS) },
     [JOURNEY_RED]            = { sText_JourneyRed,           sText_PlaceMtSilver,     J_OBJ(OBJ_EVENT_GFX_RED_NORMAL_HNS) },
 };
 
@@ -470,6 +498,15 @@ static void GetJourneyProgress(struct QuestProgress *progress)
     {
         progress->state = QUEST_STATE_COMPLETED;
         return;
+    }
+
+    // The Power Plant, once started (the manager met, state 1), comes before
+    // the Gyms: the player is in the middle of it.
+    if (step < JOURNEY_POWER_PLANT && VarGet(VAR_KANTO_ROCKET_STORY_STATE) != 0
+     && !IsJourneyStepDone(JOURNEY_RETURN_PART))
+    {
+        for (step = JOURNEY_POWER_PLANT; IsJourneyStepDone(step); step++)
+            ;
     }
 
     switch (step)

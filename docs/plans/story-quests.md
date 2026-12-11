@@ -1,7 +1,7 @@
 # Piano: missione della storia nel quest book
 
-**Stato (11/12): fasi 1-3 fatte (ordine di storia; The Journey da Johto a Red; testo
-nuovo della fase 3 da far approvare); resta la fase 4.
+**Stato (11/12): fasi 1-3 fatte (ordine di storia; The Journey da Johto a Red, con la
+centrale di Kanto; testi approvati); resta la fase 4.
 Branch: `plan/story-quests`. Ordine dei piani deciso dall'utente (11/12): prima questo, poi
 [`open-issues-1.md`](open-issues-1.md), poi
 [`elite-four-quests.md`](elite-four-quests.md).**
@@ -43,6 +43,7 @@ Risposte dell'utente (10-11/12).
 | D4 | **L'ordine di storia sostituisce l'ordine id** (il tasto alterna A-Z e storia). Gli id restano quelli di oggi: **niente migrazione** (gli id indicizzano i bit salvati di preferite e "NEW"). |
 | D5 | **Ordine scelto dall'utente** (11/12, dall'artifact [Ordine del quest book](https://claude.ai/artifact/56Ny4usYdDooMYWjo6vXUm)), senza le due missioni delle medaglie (D6): The Journey, The Johto Pokédex, DexNav Census, The Strongest of All, Type Collector, Alpha Hunter, Unown Report, The TcloneR, Kurt's Balls, Egg Survey, Throw Master, Rocket Infiltrators, Hyper Training, Ninja School, Safari Challenge, Red's Path, Oak's Starters, Eevee in the Sun, poi Lorelei, Bruno, Agatha, Lance (`elite-four-quests.md`). |
 | D6 | **Johto Badges e Kanto Badges spariscono dal libro** (utente 11/12: senza premi e doppioni di The Journey). **Le 16 palestre diventano le sottomissioni di The Journey** (prima Johto, poi Kanto, con la spunta "Won", stessi testi e immagini di oggi: `sJohtoSubquests`, `sKantoSubquests`, `IsJohtoBadgeDone`). Gli id 0 e 1 **restano** (bit salvati di preferite e "NEW") ma non vengono mai elencati né contati. |
+| D7 | **Centrale di Kanto nel Journey** (utente 11/12, fase 3), benché facoltativa: in fondo, portata avanti quando è iniziata. Snorlax e telefonata di Oak restano fuori. |
 
 ## 3. Fatti verificati
 
@@ -309,12 +310,27 @@ Stima: **55-65 passi**. ROM: ~60 testi da ~60 byte + nomi di luogo già in
   condizioni dei passi fino al biglietto; The Journey in testa, "Location: Olivine
   City", marinaio, le due righe del testo dentro il riquadro (la seconda finisce
   a x≈167 su 240), intestazione 2/18.
-- **Testi da far approvare (D3)**: la fase 2 li aveva approvati; qui è nuovo solo
-  `sText_JourneySsAqua` (sopra). I testi delle palestre di Kanto e `sText_JourneyDone`
-  ("Red has fallen. Your journey is complete!") restano quelli della fase 2.
+- **Testi**: `sText_JourneySsAqua` approvato dall'utente (11/12).
+- **D7, la centrale entra** (utente 11/12, dopo la consegna: "centrale mettila";
+  Snorlax e telefonata no). Cinque passi `JOURNEY_POWER_PLANT` (stato ≥ 2: direttore,
+  poi il poliziotto all'uscita, che scatta da solo), `CERULEAN_GYM` (≥ 3), `ROUTE_24`
+  (≥ 5, recluta battuta), `MACHINE_PART` (≥ 6), `RETURN_PART` (≥ 7 o
+  `FLAG_RETURNED_MACHINE_PART`). **In fondo alla lista, prima di Red**, così chi la
+  salta vede le palestre e Blue; una volta parlato col direttore (stato ≠ 0)
+  `GetJourneyProgress` la porta davanti alle palestre finché non è chiusa.
+  Testi proposti (da approvare): "The Route 10 Power Plant has / lost power. See the
+  manager.", "A shady character was seen in / Cerulean. Check the Gym!", "The Rocket
+  ran north. Catch / him on Route 24.", "The Machine Part is hidden in / the Cerulean
+  Gym. Find it!", "Bring the Machine Part back to / the Power Plant manager.".
+  Sonda rifatta: **28 casi, 27 attesi**; l'unico diverso era un caso scritto male
+  (flag della parte restituita con lo stato a 5: in gioco i due si alzano insieme,
+  `ManagerCheckPart`). Coperti: centrale iniziata a metà palestre → passa davanti e
+  poi si torna a Surge; 15 medaglie senza centrale → Blue, non la centrale; 16 → la
+  centrale prima di Red. Screenshot col `.sav` dell'utente del testo più lungo
+  ("Bring the Machine Part back to", fine a x≈177 su 240).
 - **Handoff per la fase 4 (Opus 5.5)**: `CHANGELOG.md` ha già la riga di The Journey
   aggiornata (non più "Kanto ancora grezzo"); mancano FAQ (`docs/plus/FAQ.md`),
   `/code-review` medio sull'intero diff e il libro aperto in tutti e due i temi
   **col `.srm` dell'utente** (serve). Controllare che il testo del passo `SS_AQUA`
-  (già visto in chiaro) si veda anche nel tema scuro, ed eventualmente se l'utente
-  vuole la centrale come passo. `QUEST_BOOK_TEST_QUESTS` a 0.
+  e della centrale (visti in chiaro) si vedano anche nel tema scuro; testi della
+  centrale da far approvare se non è già successo. `QUEST_BOOK_TEST_QUESTS` a 0.
