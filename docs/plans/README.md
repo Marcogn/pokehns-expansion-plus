@@ -19,7 +19,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | [`side-quests.md`](side-quests.md) | punti aperti di §5.11 (prove di K: borsa piena, Cara, Cody senza Pokégear) | 30/11 |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 | [`test-suite.md`](test-suite.md) | tutto: far girare i test che servono a Hasep (`make check` oggi fallisce) | 23/11 |
-| [`open-issues-1.md`](open-issues-1.md) | **primo in coda**: issue #150, #159, #149, #163, #146 (escluse #160 e #7) | 11/12 |
+| [`open-issues-1.md`](open-issues-1.md) | **primo in coda**: issue #150, #159, #149, #170, #163, #175, #169, #146, #165 (escluse #160 e #7) | 11/12 |
 | [`elite-four-quests.md`](elite-four-quests.md) | **secondo**: quattro missioni dei vecchi Superquattro (Lorelei, Bruno, Agatha, Lance) | 11/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
@@ -30,6 +30,7 @@ gioco: `/next-phase` non la propone da sola.
 | File | Cosa |
 | --- | --- |
 | [`new_quests.md`](new_quests.md) | §1 **Il giardino segreto di Bill** (mappa nuova); §2 e §3 sono diventate D e C di `side-quests.md` |
+| [`overworld-auto-battle.md`](overworld-auto-battle.md) | lotta automatica nel campo col Pokémon lanciato (idea dell'utente da #170, ispirata alla modalità Vai di Scarlatto e Violetto) |
 | [`quest-log.md`](quest-log.md) §7 | contenuto del quest book ancora da valutare con l'utente |
 
 ## Chiusi (archivio)
