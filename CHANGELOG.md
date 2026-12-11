@@ -10,13 +10,11 @@ feature; [`README.md`](README.md) is the short tour for players.
 
 ### Added
 - **Quest Book: "The Journey".** A new quest, always open and first in the
-  book, that tells you the next step of the main story: from Prof. Elm's Lab
-  to the Elite Four, one step per event the story needs (the Slowpoke Well,
-  the red Gyarados, the Radio Tower, the Kimono Girls...). It saves nothing:
-  it reads how far the story is, so it is right on an old save too. Its
-  subquests are the sixteen Gyms, Johto then Kanto, ticked as you win them.
-  It goes on through Kanto (the ship, the Power Plant, the eight Gyms, Blue)
-  to the summit of Mt. Silver, and once Red is beaten it stays complete.
+  book, that tells you the next step of the main story, from Prof. Elm's Lab
+  to the end of the game: one step per event the story needs, with the place
+  and a picture (the steps: Spoilers below). It saves nothing: it reads how
+  far the story is, so it is right on an old save too. Its subquests are the
+  sixteen Gyms, Johto then Kanto, ticked as you win them.
 - **Quest Book: story order.** The second order of the Quest Book (START,
   next to A-Z) now follows the story, the way you meet the quests, instead of
   the order they were written in. Favourites stay on top.
@@ -24,6 +22,18 @@ feature; [`README.md`](README.md) is the short tour for players.
 ### Changed
 - **Quest Book:** "Johto Badges" and "Kanto Badges" are gone: The Journey
   has the same Gyms as its subquests.
+
+<details><summary><b>Spoilers:</b> what The Journey covers</summary>
+
+- In Johto, besides the Gyms: the Slowpoke Well, the red Gyarados and the
+  Rocket hideout, the Radio Tower, the Kimono Girls and Ho-Oh or Lugia,
+  the Elite Four.
+- In Kanto: the ship, the Power Plant and Misty's date on Route 25 (Misty is
+  not at her Gym until then), the eight Gyms, Blue, and Red at the summit of
+  Mt. Silver. Once Red is beaten the quest stays complete.
+- Where the game leaves the order free (the Kanto Gyms, Chuck and the
+  medicine for Ampharos), the book shows the first one not done yet.
+</details>
 
 ## 2.0.6.PLUS.15
 
