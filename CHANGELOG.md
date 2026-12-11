@@ -28,6 +28,9 @@ feature; [`README.md`](README.md) is the short tour for players.
   Pokédex count, so they help the hard catches most: one shake decides the
   catch instead of four. Before, they needed the charm, and depended on the
   Pokédex count and on how easy the catch already was.
+- **Options and Challenges: ON is always on the left.** Every ON / OFF row
+  now lists ON first and OFF second; about twenty rows showed OFF / ON. Only
+  the screen changes: your settings stay exactly as they were (issue #159).
 - **The critical capture animation means a critical capture.** A Ball
   thrown in battle at a species already caught no longer shakes once in the
   air after a normal catch: the animation shows only when the critical roll

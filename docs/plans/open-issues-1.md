@@ -1,6 +1,6 @@
 # Piano: issue aperte (dicembre)
 
-**Stato (11/12): fase 1 fatta (#150), prossima la 2 (#159). Aggiunte il 11/12 le
+**Stato (11/12): fasi 1 e 2 fatte (#150, #159), prossima la 3 (#149). Aggiunte il 11/12 le
 issue #165, #169, #170, #175 (fasi 4, 6, 7, 9) e #177 (fase 10). **In coda**: l'utente
 vuole prima [`story-quests.md`](story-quests.md), poi questo, poi
 [`elite-four-quests.md`](elite-four-quests.md). Branch: `plan/open-issues-1`
@@ -179,6 +179,49 @@ una lotta con `CreateScriptedWildMon` + `BattleSetup_StartScriptedWildBattle`)
 funziona anche durante la scena iniziale nella camera: non serve finire
 l'intro. `quest_book.md` è sopra gli 8 KB (8,3): da sfoltire alla prossima
 modifica.
+
+### 5.2 Fase 2, com'è stata fatta (11/12)
+
+- **Solo il disegno**: `GetDisplayedChoices` (`src/option_menu.c`,
+  `src/challenge_menu.c`) disegna le righe `sChoices_OffOn` con i nomi di
+  `sChoices_OnOff` e l'evidenziazione sull'altro lato (`1 - sel`). Valore
+  salvato, polarità e salvataggio invariati.
+- **Fatti che hanno tolto lavoro** rispetto al piano dell'issue: le
+  descrizioni sono indicizzate per **valore** (restano giuste da sole);
+  sinistra e destra su una riga a due scelte scambiano comunque (nessuna
+  direzione da invertire); i confronti a indice grezzo (`= 1; // OFF`,
+  preset, Nuzlocke) e i blocchi a senso unico del PC (`*sel > prev`)
+  lavorano sul valore, non sulla posizione: nessuna modifica.
+- `OFF / RANDOM` e `OFF / CHAOS` restano con OFF prima: non sono righe
+  ON/OFF (punto aperto dell'issue).
+- `tools/gen_options_doc.py`: stesso scambio per le righe `sChoices_OffOn`
+  (ordine, default in grassetto, descrizioni) e direzione del blocco del PC
+  invertita su quelle righe (LEGENDARIES, LESS ESCAPES, MIRROR MODE e
+  MIRROR THIEF: "only rightwards", da ON a OFF); `OPTIONS.md` rigenerato,
+  `--check` verde. `save.md` (Polarità), `CHANGELOG.md`.
+- **Verifica** (mGBA, `.sav` dell'utente di PLUS.11, ROM della fase):
+  screenshot di tutte le righe delle 4 schede di Opzioni e delle 5 di Sfide
+  (dal PC, debug → PC/Bag → Access PC → CHALLENGES): ogni riga ON/OFF ha ON
+  a sinistra. Valore mostrato = valore salvato: EASY CATCH ON (noto dal
+  `.sav`), ALT SHINY ON con la descrizione di ON; ALT SHINY scambiato con
+  Sinistra mostra OFF e la descrizione di OFF, poi tornato. MIRROR MODE
+  (OFF, dal PC "solo da ON a OFF") non passa a ON con nessuno dei due tasti.
+  **Byte**: SaveBlock3 (116 byte) e opzioni di SaveBlock2 letti dallo stub
+  GDB prima e dopo l'uscita dalle Opzioni (B, `Task_Save`) e dalle Sfide
+  (SAVE, YES): identici tranne `candyJarExp` (SB3 +52), cifrato con la
+  chiave di SaveBlock2 che cambia quando i blocchi si spostano; decifrato
+  vale 72 297 prima e dopo, nei due casi. In SaveBlock2 cambia solo il
+  tempo di gioco.
+- **Tema scuro**: i due menu non ne hanno uno (nessun `IsDarkUiEnabled` nei
+  due file; il `.sav` ha DARK UI su DARK e i menu sono chiari): gli
+  screenshot valgono per i due temi.
+- Non rifatto: la partita nuova sopra un salvataggio esistente (criterio
+  dell'issue). La fase non tocca `oak_speech_hns.c`, `NewGameInitData` né
+  il caricamento.
+
+**Handoff per la fase 3 (Sonnet 5.5)**: il `.sav` dell'utente (PLUS.11, sei
+medaglie, Percorso 43) ha AUTORUN e AUTORUN (SURF) su ON e OVERWORLD CATCH
+ON: va bene per la riproduzione del Surf. Il debug ha "PC/Bag → Access PC".
 
 ## 6. Scartato, e perché
 

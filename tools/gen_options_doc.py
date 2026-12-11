@@ -245,7 +245,10 @@ class Menu:
                 count = int(self.defines[n])
             else:
                 count = len(names)  # a count constant from a header
-            out.append(dict(id=em.group(1), name=name, choices=names[:count], descs=descs[:count]))
+            # GetDisplayedChoices (both menus): an OFF-first row is drawn as
+            # ON / OFF, the stored value staying the index (issue #159).
+            order = [1, 0] if choices == 'sChoices_OffOn' else list(range(count))
+            out.append(dict(id=em.group(1), name=name, choices=names[:count], descs=descs[:count], order=order))
         return out
 
 
@@ -334,17 +337,22 @@ def render_tab(kind, tab_name, items, loads, defaults, hns, locks=None):
             d = default_index(it, loads, defaults)
             if d >= len(it['choices']):
                 die(f'default {d} out of range for {it["id"]}')
-            choices = ' / '.join(('**%s**' if i == d else '%s') % md(game_text(c)) for i, c in enumerate(it['choices']))
+            order = it.get('order', list(range(len(it['choices']))))
+            choices = ' / '.join(('**%s**' if i == d else '%s') % md(game_text(it['choices'][i])) for i in order)
             texts = [game_text(t) for t in it['descs']]
             if len(set(texts)) == 1:
                 what = texts[0]
             else:
-                what = '<br>'.join(f'{game_text(c)}: {t}' for c, t in zip(it['choices'], texts))
+                what = '<br>'.join(f'{game_text(it["choices"][i])}: {texts[i]}' for i in order)
         if it['id'] in NOTES:
             what += f'<br>*{NOTES[it["id"]]}*'
         row = f'| {name} | {choices} | {md(what)} |'
         if locks is not None:
             pol = locks.get(it['id'], 'LOCK_FREE')
+            # The lock compares stored values; on a row drawn the other way
+            # round "towards the lower value" is towards the right.
+            if it.get('order') == [1, 0]:
+                pol = {'LOCK_ONEWAY_DOWN': 'LOCK_ONEWAY_UP', 'LOCK_ONEWAY_UP': 'LOCK_ONEWAY_DOWN'}.get(pol, pol)
             row += ' ' + {'LOCK_FREE': 'any way', 'LOCK_ONEWAY_DOWN': 'only leftwards',
                           'LOCK_ONEWAY_UP': 'only rightwards', 'LOCK_FULL': 'locked'}[pol] + ' |'
         lines.append(row)
@@ -389,7 +397,8 @@ def build():
         '## Challenges',
         '',
         '"Only leftwards" means that from the PC a row can only move to a choice further',
-        'left in the list (usually off or the milder one), never back.',
+        'left in the list (usually off or the milder one), never back; "only rightwards"',
+        'the same towards the right (on an ON / OFF row, from ON to OFF).',
         '',
     ]
     loads = load_map(cha)
