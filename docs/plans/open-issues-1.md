@@ -412,10 +412,23 @@ Niente codice in `plan/open-issues-1`; il lavoro fatto è in
   stadi del Flaaffy letti in `gBattleMons` (+0x18): PS 6, Atk-DifSp 7,
   precisione ed elusione 6, cioè +1 sulle cinque; messaggio "The wild
   SKARMORY's all stats rose!" dopo "aura flared to life" (screenshot).
-- **Non provati in emulatore**: Danza Spada e Dragodanza (la prima ha
-  `stats` 0 ma trova la maschera già azzerata, la seconda passa il suo
-  `stats`: il codice nuovo non cambia nulla per loro), Erbaspecchio e
-  Opportunista (altro comando). Restano da guardare nella fase 11.
+- **Provati dopo** (ROM strumentata da `7e86daca6d`, lotta selvatica; mosse,
+  strumento e abilità scritti in `gBattleMons`): Dragodanza +1/+1, **una**
+  animazione 0x37; Danza Spada Atk +2, una animazione 0x25; avversario con
+  Erbaspecchio: copia Atk e Vel +1, erba consumata, una animazione (0x0e,
+  com'era: il suo script non è toccato); avversario con Opportunista: copia
+  Atk +2. Contatori strumentati in `ChangeStatBuffs`, `MoveEndMirrorHerb` e
+  `TryConsumeMirrorHerb` per escludere che un primo "non copia" venisse dal
+  gioco: veniva dall'offset sbagliato dello strumento (sotto).
+- **Erbaspecchio e Opportunista non copiano il boost dell'alfa** a inizio
+  lotta: `FIRST_TURN_EVENTS_TOTEM_BOOST` azzera la coda di proposito
+  (`battle_main.c`, "erase all totem boosts for Mirror Herb and
+  Opportunist"). È di expansion, non di questo fix.
+- **Trappola per chi scrive in `gBattleMons`**: i commenti con gli offset di
+  `struct BattlePokemon` (`pokemon.h`) sono sfasati dopo `pp[]`: i `u16` sono
+  allineati, `item` sta a **+0x30** (letto in `GetBattlerHoldEffectInternal`,
+  `ldrh [r4, #48]`), non a +0x2F; `ability` a +0x20, mosse a +0x0C, stadi a
+  +0x18 sono giusti. Passo fra battler 0x88.
 
 ### 5.8 Fase 8 (#146), com'è stata fatta (11/12)
 
@@ -444,9 +457,22 @@ Niente codice in `plan/open-issues-1`; il lavoro fatto è in
   Gen 3; [`open-issues-1-146/result.png`](open-issues-1-146/result.png)):
   palette 7 in VRAM con i valori nuovi, palette 4 (box normale) invariata;
   pixel del corpo shiny `(99,66,16)`, testo bianco 9,1:1; box normale del
-  giocatore `(41,41,41)` come prima. Tema chiaro: le sue palette non sono
-  toccate dal diff (non riprovato in emulatore). **Doppia non provata in
-  emulatore**: stessa palette, stessi indici.
+  giocatore `(41,41,41)` come prima.
+- **Provati dopo**: tema chiaro, Gen 4, Raticate shiny: corpo `(239,206,16)`
+  e `(222,181,0)`, cioè la palette chiara di sempre. Doppia (debug Trainers,
+  Double Battle, tema scuro, Gen 4): nessuno shiny in campo, e la palette
+  shiny si carica solo quando serve; quindi dump della lotta e render dei
+  quattro riquadri con la palette shiny scura di HEAD al posto della 4 (il
+  render con la palette vera coincide con lo screenshot su tutti i riquadri):
+  [`open-issues-1-146/doubles.png`](open-issues-1-146/doubles.png). Gen 3
+  chiaro e Gen 3 in doppia non provati (stesse palette, stessi indici).
+- **Perché #78 l'aveva rotto** (per la storia): fino a PLUS.12 lo shiny scuro
+  era oro pieno col testo bianco (2,2:1). #78 lo segnalava come "sfondo
+  chiaro" e lo ha scurito, ma in Gen 4 l'unica entry libera per l'oro senza
+  toccare l'ombra del testo (la 1) era la 4, due righe sottili: col corpo
+  quasi nero restava un rettangolo nero. Il bronzo (A) l'ho raccomandato io
+  e l'utente l'ha tenuto "per ora". L'alternativa D, giallo col testo scuro
+  come nel tema chiaro (6,5:1), è renderizzata e scartata per ora.
 
 ## 6. Scartato, e perché
 
