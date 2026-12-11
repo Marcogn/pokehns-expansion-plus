@@ -1,6 +1,6 @@
 # Piano: issue aperte (dicembre)
 
-**Stato (11/12): fasi 1-4 fatte (#150, #159, #149, #170), prossima la 5 (#163). Aggiunte il 11/12 le
+**Stato (11/12): fasi 1-4 fatte (#150, #159, #149, #170); la 5 (#163) è sospesa (§5.5), prossima la 6 (#175). Aggiunte il 11/12 le
 issue #165, #169, #170, #175 (fasi 4, 6, 7, 9) e #177 (fase 10). **In coda**: l'utente
 vuole prima [`story-quests.md`](story-quests.md), poi questo, poi
 [`elite-four-quests.md`](elite-four-quests.md). Branch: `plan/open-issues-1`
@@ -121,7 +121,7 @@ fase aggiunge più di qualche KB. **Salvataggio: nessuna fase lo tocca**
 | 2 | **#159 ON / OFF** (D2): mappa posizione a schermo ↔ valore salvato, descrizioni in pari, confronti a indice grezzo, `OPTIONS.md` rigenerato | **Opus 5.5** | build e CI verdi; screenshot di ogni scheda di Opzioni e Sfide nei due temi; un `.sav` vecchio carica con **ogni** impostazione uguale (confronto dei byte di `ChallengeSettings` e delle opzioni prima/dopo); il blocco a senso unico delle Sfide dal PC segue il valore, non la posizione. **Serve il `.srm`** |
 | 3 | **#149 Surf silenzioso** (D3): prima la riproduzione (suono o vista?), poi andatura lenta del Surf con `creeping` | **Sonnet 5.5** | riproduzione documentata (chi nota il giocatore e quando, B tenuto e no, `autorunSurf` acceso e spento); dopo la modifica un Pokémon d'acqua a 3 caselle non si accorge col B tenuto; a terra e DexNav invariati |
 | 4 | **#170 modalità Pokémon spenta** (D6): interruttore spento (`#define` in `include/config/` o in testa a `overworld_catch.c`) che toglie il tocco di L; codice della modalità intatto; `overworld_catch.md` e D17 aggiornati | **Sonnet 5.5** | build verde; in emulatore il tocco di L non cambia più il pannello, L tenuto + sinistra/destra scorre ancora le Ball, R lancia la Ball; con OVERWORLD CATCH spenta e con BUTTON MODE L=A nulla cambia |
-| 5 | **#163 alfa raggiungibili**: ricerca limitata al rettangolo di spawn, solo dopo il tiro dell'alfa riuscito | **Opus 5.5** | criteri dell'issue: decine di spawn forzati (`Toggle Force Alpha`) su una mappa con erba recintata, mai nella parte chiusa; spawn normali su terra e Surf; nessun picco di frame misurato su un percorso grande |
+| 5 | **#163 alfa raggiungibili** (sospesa, §5.5): ricerca limitata al rettangolo di spawn, solo dopo il tiro dell'alfa riuscito | **Opus 5.5** | criteri dell'issue: decine di spawn forzati (`Toggle Force Alpha`) su una mappa con erba recintata, mai nella parte chiusa; spawn normali su terra e Surf; nessun picco di frame misurato su un percorso grande |
 | 6 | **#175 alfa grandi incastrati** (D8): riproduzione nel posto delle foto (Ebanopoli, Centro Pokémon; un negozio), confronto 1× / 1,5× per confermare la causa, poi correzione (sprite abbassato, priorità diversa o scala limitata per i fogli 64×64) | **Opus 5.5** | screenshot prima/dopo negli stessi punti, giorno e sera; pixel coperti misurati; alfa normali, follower, Surf e alfa d'acqua invariati |
 | 7 | **#169 una sola animazione** (D8): contare le animazioni (ROM strumentata: chi le emette), controllare i totem e come fa SG, poi una sola `STAT_ANIM_MULTIPLE_PLUS1` per la coda | **Opus 5.5** | in emulatore un'animazione e un messaggio con l'alfa; +1 su tutte e cinque le statistiche (stadi letti); Danza Spada e Dragodanza invariate; Opportunista ed Erbaspecchio copiano ancora tutto |
 | 8 | **#146 riquadro shiny scuro**: render dei riquadri veri (Gen 3 e 4), due o tre proposte, scelta dell'utente, contrasto misurato | **Sonnet 5.5** | screenshot shiny e non shiny, tema scuro, Gen 3 e 4, singola e doppia; contrasto del testo misurato sui pixel; tema chiaro invariato |
@@ -271,6 +271,81 @@ il `.sav`.
   cambiata.
 
 **Handoff per la fase 5 (Opus 5.5)**: fatta nella stessa sessione.
+
+### 5.5 Fase 5 (#163), sospesa (11/12)
+
+**L'utente l'ha messa da parte** (11/12: "più tosta di quanto pensassimo").
+Niente codice in `plan/open-issues-1`; il lavoro fatto è in
+[`open-issues-1-163/`](open-issues-1-163/) per ripartire da qui:
+`reachability-wip.patch` (ultima versione della ricerca, applicabile su
+`src/wild_encounter_ow.c`), `unreach.py` (analisi offline delle mappe) e
+`instr_lag.py` (strumentazione usa e getta).
+
+**Cosa funziona già**
+- Dove: in `TryMakeOWEAlpha`, **dopo** il tiro 1 su 20 e prima della scelta
+  della specie: se la casella non è raggiungibile, `return` e lo spawn resta
+  un Pokémon normale; `sOWEAlphaVisitMap` non si alza, la visita non è
+  consumata.
+- Regole del cammino (dalla griglia, come il movimento): collisione,
+  terra/acqua secondo il tipo (`MetatileBehavior_IsSurfableWaterOrUnderwater`),
+  sporgenze solo nella direzione del salto atterrando oltre,
+  `IsElevationMismatchAt` e l'aggiornamento di `ObjectEventUpdateElevation`
+  (il livello multiplo tiene quello di prima). Oggetti ignorati (si muovono o
+  si tolgono). Riquadro: quello di spawn (15×9) + 2 per lato, 19×13 = 247
+  caselle (indici in `u8`).
+- **La classificazione è giusta.** Route 34, recinto sotto la Pensione (in
+  mappa (24-26, 42-48), in gioco +7 per `MAP_OFFSET`): 40 tiri con Force
+  Alpha, **13 rifiutati, tutti dentro il recinto; 27 accettati, tutti
+  fuori**; 40 su 40 d'accordo con `unreach.py` sulla mappa intera (che
+  parte da warp e bordi di connessione). Route 43: 22 su 22 accettati
+  (l'erba si collega in alto, giusto). Acqua: **non provata**.
+
+**Cosa blocca: il costo**
+- Misure in mGBA (ROM strumentate, `REG_VCOUNT`, 1 linea = 1232 cicli; un
+  frame = 228 linee). Funzioni della griglia, per chiamata:
+  `MapGridGetMetatileBehaviorAt` ~370 cicli, `AreCoordsInsidePlayerMap` ~250,
+  `MapGridGetCollisionAt` ~120, `MapGridGetElevationAt` ~135; un ciclo vuoto
+  da ROM ~25 cicli per iterazione.
+- v1 (BFS che rilegge la griglia per ogni vicino): fino a ~200 linee.
+- v2 (ogni casella letta una volta dal blocco di `gBackupMapLayout`, limiti
+  della mappa calcolati una volta, cache del comportamento per metatile): ~115-130
+  linee a interruzioni spente. In un'area aperta la BFS visita quasi tutto il
+  riquadro (max misurato 123 caselle lette, 81 estratte) e il costo è il ciclo
+  stesso, non le letture.
+- Salto di frame (v2, Route 43, 25 ricerche): **0 frame in ritardo** dopo una
+  ricerca (contatore `gMain.vblankCounter1` fra due `OverworldBasic`).
+  Passa solo perché la ricerca parte subito dopo la VBlank: margine troppo
+  sottile per una mappa più carica.
+- v3 (nella patch): prima un riempimento dal lato dell'alfa, limitato a 32
+  caselle, che accetta le sporgenze nei due sensi (sovrastima): se si chiude
+  senza toccare il giocatore è una tasca chiusa e si risponde subito. Poi la
+  ricerca dal giocatore espande prima i vicini più vicini all'alfa (deque) e
+  si ferma dopo 96 caselle (= irraggiungibile per questo tiro). Route 43,
+  20 tiri: **29-74 linee** (interruzioni accese, quindi una sovrastima;
+  v2 nelle stesse condizioni arrivava a 213), 20 su 20 accettati, 0 frame
+  in ritardo. **Non ancora misurata sul recinto della Route 34** né
+  confrontata coi 40 tiri.
+
+**Da fare quando si riprende**
+1. Misurare v3 sul recinto della Route 34 (warp di debug 0/16 warp 4,
+   porta della Pensione, poi sinistra e giù fino a (35,53) in gioco) con
+   `instr_lag.py`: linee e frame in ritardo; rifare il confronto dei 40 tiri
+   con `unreach.py` (`DUMP=Route34_hns`).
+2. Se resta cara: funzione in IWRAM come ARM (`ARM_FUNC`, sezione
+   `.iwram`; IWRAM usata ~25,8 KB su 32, lo stack sta in cima: controllare
+   il margine), oppure la ricerca a più frame (lo spawn oggi è sincrono).
+3. Acqua (Surf), caso "dietro una sporgenza", e una mappa con livelli
+   multipli (ponti).
+4. Poi i criteri dell'issue, `alpha.md` e CHANGELOG.
+
+**Trappole trovate**
+- Coordinate: il gioco aggiunge `MAP_OFFSET` (7) a quelle di `map.bin`.
+- `make hns` non accetta inizializzatori non zero in EWRAM (`.sbss`), né
+  `EWRAM_DATA` su un `extern` locale.
+- Su Route 43, camminando, un allenatore vede il giocatore e fa partire la
+  lotta: per le misure stare fermi al punto di partenza del `.sav`.
+- `unreach.py` segna come irraggiungibili molte caselle delle grotte: il
+  modello di elevazione offline è grezzo lì; sulle rotte all'aperto torna.
 
 ## 6. Scartato, e perché
 

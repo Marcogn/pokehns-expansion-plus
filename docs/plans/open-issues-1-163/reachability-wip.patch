@@ -1,0 +1,271 @@
+diff --git a/src/wild_encounter_ow.c b/src/wild_encounter_ow.c
+index 3d1ba028c0..3aa5ac3d89 100644
+--- a/src/wild_encounter_ow.c
++++ b/src/wild_encounter_ow.c
+@@ -3070,6 +3070,256 @@ static bool32 IsAlphaSpeciesAvailableNow(u32 headerId, bool32 water, u32 species
+     return TRUE;
+ }
+ 
++// Issue #163: an alpha never despawns and only one comes per visit, so one
++// on grass the player cannot walk to (fenced or decorative patches, the far
++// side of a wall) wasted the visit. A breadth-first search from the player's
++// tile, bounded by the spawn rectangle plus a small margin, tells whether the
++// alpha's tile can be reached: on foot over land, or by Surf over water. It
++// follows the movement rules of the map grid (collision, elevation, ledges
++// one way, in their jump direction) and ignores objects, which move or can be
++// cleared. A tile reachable only by a detour outside the box counts as
++// unreachable: that only costs this roll, the visit is not used up.
++//
++// Cost: the map grid helpers take 120-370 cycles a call (measured in mGBA),
++// and a first version that called them for each neighbour took up to 200
++// scanlines, most of a frame. So each tile of the box is read once, from the
++// grid block itself, and the behaviour of a metatile is looked up once per
++// search (small cache by metatile id).
++#define OWE_ALPHA_PATH_MARGIN   2
++#define OWE_ALPHA_PATH_W        (OWE_SPAWN_WIDTH_TOTAL + 2 * OWE_ALPHA_PATH_MARGIN)
++#define OWE_ALPHA_PATH_H        (OWE_SPAWN_HEIGHT_TOTAL + 2 * OWE_ALPHA_PATH_MARGIN)
++#define OWE_ALPHA_PATH_TILES    (OWE_ALPHA_PATH_W * OWE_ALPHA_PATH_H)
++STATIC_ASSERT(OWE_ALPHA_PATH_TILES <= 256, OWEAlphaPathFitsInU8);
++
++#define OWE_PATH_READY          (1 << 7)    // tile info: looked up
++#define OWE_PATH_WALKABLE       (1 << 6)    // no collision, and land or water as searched
++#define OWE_PATH_QUEUED         (1 << 5)
++#define OWE_PATH_LEDGE(info)    (((info) >> 2) & 7) // jump direction, DIR_NONE if none
++#define OWE_PATH_MULTI_LEVEL    (1 << 0)    // the tile's elevation is ELEVATION_MULTI_LEVEL
++#define OWE_PATH_BEHAVIOR_CACHE 16
++
++struct OWEAlphaPath
++{
++    u8 info[OWE_ALPHA_PATH_TILES];
++    u8 elevation[OWE_ALPHA_PATH_TILES];     // of the tile, then of the walker once queued (ELEVATION_MULTI_LEVEL: OWE_PATH_MULTI_LEVEL)
++    u16 cachedMetatile[OWE_PATH_BEHAVIOR_CACHE];
++    u8 cachedFlags[OWE_PATH_BEHAVIOR_CACHE]; // bit 0 surfable, bits 2-4 ledge direction
++    s32 originX, originY;
++    s32 mapLeft, mapTop, mapRight, mapBottom;
++    bool8 water;
++};
++
++static u32 GetOWEAlphaPathBehaviorFlags(struct OWEAlphaPath *path, u32 metatileId)
++{
++    u32 slot = metatileId % OWE_PATH_BEHAVIOR_CACHE;
++
++    if (path->cachedMetatile[slot] != metatileId)
++    {
++        u32 behavior = GetAttributeByMetatileIdAndMapLayout(metatileId, METATILE_ATTRIBUTE_BEHAVIOR, gMapHeader.mapLayout->layoutVersion);
++        u32 flags = MetatileBehavior_IsSurfableWaterOrUnderwater(behavior) ? 1 : 0;
++
++        if (MetatileBehavior_IsJumpSouth(behavior))
++            flags |= DIR_SOUTH << 2;
++        else if (MetatileBehavior_IsJumpNorth(behavior))
++            flags |= DIR_NORTH << 2;
++        else if (MetatileBehavior_IsJumpWest(behavior))
++            flags |= DIR_WEST << 2;
++        else if (MetatileBehavior_IsJumpEast(behavior))
++            flags |= DIR_EAST << 2;
++        path->cachedMetatile[slot] = metatileId;
++        path->cachedFlags[slot] = flags;
++    }
++    return path->cachedFlags[slot];
++}
++
++// The tile's info, looked up the first time; index is in the box.
++static u32 GetOWEAlphaPathInfo(struct OWEAlphaPath *path, u32 index, s32 x, s32 y)
++{
++    if (!(path->info[index] & OWE_PATH_READY))
++    {
++        u32 info = OWE_PATH_READY;
++
++        // The player's map lies inside the backup grid, so its blocks can be
++        // read directly (AreCoordsInsidePlayerMap and GetMapGridBlockAt).
++        if (x >= path->mapLeft && x < path->mapRight && y >= path->mapTop && y < path->mapBottom)
++        {
++            u32 block = gBackupMapLayout.map[x + gBackupMapLayout.width * y];
++            u32 flags = GetOWEAlphaPathBehaviorFlags(path, UNPACK_METATILE(block));
++
++            if (UNPACK_COLLISION(block) == 0 && (flags & 1) == path->water)
++                info |= OWE_PATH_WALKABLE;
++            info |= flags & (7 << 2);
++            path->elevation[index] = UNPACK_ELEVATION(block);
++            if (path->elevation[index] == ELEVATION_MULTI_LEVEL)
++                info |= OWE_PATH_MULTI_LEVEL;
++        }
++        path->info[index] = info;
++    }
++    return path->info[index];
++}
++
++// Indexed by direction - 1: south, north, west, east.
++static const s8 sOWEPathStepX[] = { 0, 0, -1, 1 };
++static const s8 sOWEPathStepY[] = { 1, -1, 0, 0 };
++
++static bool32 IsInOWEAlphaPathBox(struct OWEAlphaPath *path, s32 x, s32 y)
++{
++    return x >= path->originX && x < path->originX + OWE_ALPHA_PATH_W
++        && y >= path->originY && y < path->originY + OWE_ALPHA_PATH_H;
++}
++
++// The pocket around the alpha: a flood from its tile that can cross ledges
++// both ways and any elevation step the map would allow in either direction,
++// so it is never smaller than what the player could walk in from. If it runs
++// out within OWE_ALPHA_POCKET_MAX tiles without meeting the player, the
++// alpha is closed in (a fenced patch): no need for the search from the player,
++// which in that case would walk the whole open part of the box.
++#define OWE_ALPHA_POCKET_MAX    32
++#define OWE_PATH_POCKET         (1 << 1)
++
++static bool32 IsOWEAlphaInClosedPocket(struct OWEAlphaPath *path, u32 target, u32 start)
++{
++    u8 queue[OWE_ALPHA_POCKET_MAX];
++    u32 head = 0, tail = 0;
++
++    path->info[target] |= OWE_PATH_POCKET;
++    queue[tail++] = target;
++    while (head < tail)
++    {
++        u32 cur = queue[head++];
++        s32 curX = path->originX + cur % OWE_ALPHA_PATH_W;
++        s32 curY = path->originY + cur / OWE_ALPHA_PATH_W;
++        u32 curElevation = path->elevation[cur];
++
++        for (u32 dir = 0; dir < ARRAY_COUNT(sOWEPathStepX); dir++)
++        {
++            s32 x = curX + sOWEPathStepX[dir];
++            s32 y = curY + sOWEPathStepY[dir];
++            u32 next, info, elevation;
++
++            if (!IsInOWEAlphaPathBox(path, x, y))
++                return FALSE; // reaches the edge of the box: not decided here
++            next = (y - path->originY) * OWE_ALPHA_PATH_W + (x - path->originX);
++            info = GetOWEAlphaPathInfo(path, next, x, y);
++            if (OWE_PATH_LEDGE(info) != DIR_NONE)
++            {
++                x += sOWEPathStepX[dir];
++                y += sOWEPathStepY[dir];
++                if (!IsInOWEAlphaPathBox(path, x, y))
++                    return FALSE;
++                next = (y - path->originY) * OWE_ALPHA_PATH_W + (x - path->originX);
++                info = GetOWEAlphaPathInfo(path, next, x, y);
++            }
++            if ((info & (OWE_PATH_WALKABLE | OWE_PATH_POCKET)) != OWE_PATH_WALKABLE)
++                continue;
++            elevation = path->elevation[next];
++            if (curElevation != ELEVATION_TRANSITION && curElevation != ELEVATION_MULTI_LEVEL
++             && elevation != ELEVATION_TRANSITION && elevation != ELEVATION_MULTI_LEVEL
++             && elevation != curElevation)
++                continue;
++            if (next == start || tail == OWE_ALPHA_POCKET_MAX)
++                return FALSE; // meets the player, or too big to call a pocket
++            path->info[next] |= OWE_PATH_POCKET;
++            queue[tail++] = next;
++        }
++    }
++    return TRUE;
++}
++
++// The search from the player looks first at the neighbours that get closer
++// to the alpha (they go to the front of a deque, the others to the back): in
++// the open it walks about straight to it. The order does not change the
++// answer, only how soon it comes. It gives up (unreachable for this roll)
++// after OWE_ALPHA_SEARCH_MAX tiles, a long detour inside the box.
++#define OWE_ALPHA_SEARCH_MAX    96
++
++static bool32 IsOWEAlphaTileReachable(s32 targetX, s32 targetY, bool32 water)
++{
++    struct OWEAlphaPath path;
++    u8 deque[256]; // indices wrap around in a u8
++    struct ObjectEvent *player = &gObjectEvents[gPlayerAvatar.objectEventId];
++    u8 front = 0, back = 0;
++    u32 popped = 0, start, target;
++
++    path.originX = player->currentCoords.x - OWE_ALPHA_PATH_W / 2;
++    path.originY = player->currentCoords.y - OWE_ALPHA_PATH_H / 2;
++    if (!IsInOWEAlphaPathBox(&path, targetX, targetY))
++        return FALSE;
++
++    memset(path.info, 0, sizeof(path.info));
++    memset(path.cachedMetatile, 0xFF, sizeof(path.cachedMetatile)); // no metatile id is 0xFFFF
++    path.water = water;
++    path.mapLeft = MAP_OFFSET;
++    path.mapTop = MAP_OFFSET;
++    path.mapRight = MAP_OFFSET + gMapHeader.mapLayout->width;
++    path.mapBottom = MAP_OFFSET + gMapHeader.mapLayout->height;
++
++    target = (targetY - path.originY) * OWE_ALPHA_PATH_W + (targetX - path.originX);
++    start = (player->currentCoords.y - path.originY) * OWE_ALPHA_PATH_W + (player->currentCoords.x - path.originX);
++    GetOWEAlphaPathInfo(&path, target, targetX, targetY);
++    GetOWEAlphaPathInfo(&path, start, player->currentCoords.x, player->currentCoords.y);
++    if (IsOWEAlphaInClosedPocket(&path, target, start))
++        return FALSE;
++
++    path.info[start] |= OWE_PATH_QUEUED;
++    path.elevation[start] = player->currentElevation;
++    deque[back++] = start;
++
++    while (front != back && popped++ < OWE_ALPHA_SEARCH_MAX)
++    {
++        u32 cur = deque[front++];
++        s32 curX = path.originX + cur % OWE_ALPHA_PATH_W;
++        s32 curY = path.originY + cur / OWE_ALPHA_PATH_W;
++        u32 walkerFrom = path.elevation[cur];
++        bool32 fromMultiLevel = path.info[cur] & OWE_PATH_MULTI_LEVEL;
++        u32 curDistance = abs(curX - targetX) + abs(curY - targetY);
++
++        if (cur == target)
++            return TRUE;
++
++        for (u32 dir = 0; dir < ARRAY_COUNT(sOWEPathStepX); dir++)
++        {
++            s32 x = curX + sOWEPathStepX[dir];
++            s32 y = curY + sOWEPathStepY[dir];
++            u32 next, info, tileElevation, walker = walkerFrom;
++
++            if (!IsInOWEAlphaPathBox(&path, x, y))
++                continue;
++            next = (y - path.originY) * OWE_ALPHA_PATH_W + (x - path.originX);
++            info = GetOWEAlphaPathInfo(&path, next, x, y);
++
++            // A ledge is crossed only in its jump direction, landing past it.
++            if (OWE_PATH_LEDGE(info) == dir + 1)
++            {
++                x += sOWEPathStepX[dir];
++                y += sOWEPathStepY[dir];
++                if (!IsInOWEAlphaPathBox(&path, x, y))
++                    continue;
++                next = (y - path.originY) * OWE_ALPHA_PATH_W + (x - path.originX);
++                info = GetOWEAlphaPathInfo(&path, next, x, y);
++            }
++            if ((info & (OWE_PATH_WALKABLE | OWE_PATH_QUEUED)) != OWE_PATH_WALKABLE)
++                continue;
++
++            // As IsElevationMismatchAt, then ObjectEventUpdateElevation: a
++            // multi-level tile keeps the elevation the walker had.
++            tileElevation = path.elevation[next];
++            if (walker != ELEVATION_TRANSITION && tileElevation != ELEVATION_TRANSITION
++             && tileElevation != ELEVATION_MULTI_LEVEL && tileElevation != walker)
++                continue;
++            if (tileElevation != ELEVATION_MULTI_LEVEL && !fromMultiLevel)
++                walker = tileElevation;
++            path.info[next] |= OWE_PATH_QUEUED;
++            path.elevation[next] = walker;
++            if ((u32)(abs(x - targetX) + abs(y - targetY)) < curDistance)
++                deque[--front] = next;
++            else
++                deque[back++] = next;
++        }
++    }
++    return FALSE;
++}
++
+ // P9: 1 in OWE_ALPHA_ODDS generated Pokémon becomes the map's alpha, with a
+ // species from the map's roster (D23-1: not necessarily the one rolled), at
+ // most one at a time and one per visit (P24), on land and on water apart
+@@ -3105,6 +3355,9 @@ static void TryMakeOWEAlpha(struct InfoOWE *info, s32 x, s32 y)
+     if (!gOWEDebugForceAlpha && (Random() % OWE_ALPHA_ODDS) != 0)
+         return;
+ 
++    if (!IsOWEAlphaTileReachable(x, y, water))
++        return; // issue #163: a normal Pokémon there, the visit's alpha comes later
++
+     for (i = 0; i < OWE_ALPHA_ROSTER_SIZE && roster[i] != SPECIES_NONE; i++)
+     {
+         if (IsAlphaSpeciesAvailableNow(headerId, water, roster[i]))
