@@ -351,6 +351,7 @@ Stima: **55-65 passi**. ROM: ~60 testi da ~60 byte + nomi di luogo già in
     **Fix**: centrale subito dopo lo sbarco, prima di Brock, più `JOURNEY_MISTY_DATE`
     ("Misty isn't at her Gym. Look / for her on Route 25.", `VAR_CERULEAN_CITY_STATE`
     ≥ 3 o la medaglia 10); tolto lo spostamento "in fondo / portata avanti" della fase 3.
+    Testo approvato dall'utente (11/12).
   - nit, lasciato: con lo stato a 1 (direttore appena sentito, poliziotto non ancora)
     il passo dice ancora "See the manager". Lo stato 1 dura fino all'uscita: il
     trigger del poliziotto è sulla porta (`Route10_PowerPlantEntrance_hns`, coord con
