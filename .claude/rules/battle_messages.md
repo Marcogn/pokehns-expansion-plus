@@ -108,8 +108,10 @@ trappole e invarianti.
 - Niente stampa durante l'animazione (SG ha
   `GetBattlerForConcurrentStatAnimMessage`, Hasep no): il flush aspetta
   `gBattleControllerExecFlags == 0`.
-- Il totem gioca ancora un'animazione per statistica, poi il messaggio unico
-  (come SG).
+- **Totem e alfa: un'animazione sola** (#169; SG ne fa una per statistica):
+  `BS_GetTotemBoost` mette in `sTotemBoostSameChangeStats` le statistiche in
+  coda con lo stesso valore (bit `1 << statId`), e il `statbuffchange` dopo
+  le usa se non ha il suo `stats`, poi le azzera.
 - **Esclusi di proposito**: Weakness Policy (stringa sua che il flush
   perderebbe; anche SG la lascia fuori), Intimidate (già un messaggio per
   bersaglio), Mirror Herb, mosse e oggetti a una statistica.

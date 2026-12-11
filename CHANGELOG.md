@@ -42,6 +42,10 @@ feature; [`README.md`](README.md) is the short tour for players.
   thrown in battle at a species already caught no longer shakes once in the
   air after a normal catch: the animation shows only when the critical roll
   came up (issue #150).
+- **Alpha Pokémon: one stat animation at the start of the battle.** When an
+  alpha's aura flares to life, its five stats now rise with a single
+  animation, as a move that raises several stats does, instead of one
+  animation per stat (the message was already one). (#169)
 
 <details><summary><b>Spoilers:</b> what The Journey covers</summary>
 

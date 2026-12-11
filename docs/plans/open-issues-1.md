@@ -1,6 +1,6 @@
 # Piano: issue aperte (dicembre)
 
-**Stato (11/12): fasi 1-4 fatte (#150, #159, #149, #170); la 5 (#163) è sospesa (§5.5); la 6 (#175) si lascia com'è (scelta dell'utente, §5.6); prossime la 7 e la 8. Aggiunte il 11/12 le
+**Stato (11/12): fasi 1-4 fatte (#150, #159, #149, #170); la 5 (#163) è sospesa (§5.5); la 6 (#175) si lascia com'è (scelta dell'utente, §5.6); la 7 (#169) fatta (§5.7); prossima la 8. Aggiunte il 11/12 le
 issue #165, #169, #170, #175 (fasi 4, 6, 7, 9) e #177 (fase 10). **In coda**: l'utente
 vuole prima [`story-quests.md`](story-quests.md), poi questo, poi
 [`elite-four-quests.md`](elite-four-quests.md). Branch: `plan/open-issues-1`
@@ -385,6 +385,37 @@ Niente codice in `plan/open-issues-1`; il lavoro fatto è in
   Surf ha la sua (`UpdateAlphaSurfMonSprites`).
 
 **Handoff per la fase 7 (Opus 5.5)**: fatta nella stessa sessione.
+
+### 5.7 Fase 7 (#169), com'è stata fatta (11/12)
+
+- **Riprodotto** con una ROM strumentata (contatore e id di ogni
+  `B_ANIM_STATS_CHANGE` emesso da `TryPlayStatChangeAnimation`), `.sav`
+  dell'utente, alfa forzato con `gOWEDebugForceAlpha` sulla Route 43:
+  Skarmory alfa, **5 animazioni**, id 0x0e-0x12 (`STAT_ANIM_PLUS1` + Atk,
+  Def, Vel, AtkSp, DifSp), poi il messaggio unico del batch.
+- **Causa**: `BS_GetTotemBoost` dà una statistica per giro e il
+  `statbuffchange` di `BattleScript_ApplyTotemVarBoost` non ha l'argomento
+  `stats`, quindi `TryPlayStatChangeAnimation` non sa che ne seguono altre e
+  sceglie l'animazione della singola statistica. Totem e alfa passano di
+  lì; Erbaspecchio e Opportunista no (`copyfoesstatincrease`, animazione già
+  unica con `setbyte sSTAT_ANIM_PLAYED, TRUE`): non toccati.
+- **Correzione** (`src/battle_script_commands.c`): `BS_GetTotemBoost` scrive
+  in `sTotemBoostSameChangeStats` (EWRAM) le statistiche ancora in coda con
+  lo **stesso** valore, come bit `1 << statId`; `Cmd_statbuffchange` le usa
+  se il suo `stats` è 0 e le azzera sempre, così nessun altro
+  `statbuffchange` le vede (il prossimo dopo `gettotemboost` è sempre quello
+  del boost, anche via `BattleScript_TotemFlaredToLife`). Azzerata anche in
+  `ResetStatBuffBatch` (inizio lotta). Valori diversi in coda (totem con +1
+  e +2) restano gruppi separati, un'animazione per gruppo.
+- **Verifica** (stessa ROM strumentata col fix, due lotte con alfa:
+  Flaaffy e Skarmory): **1 animazione, id 0x37 = `STAT_ANIM_MULTIPLE_PLUS1`**;
+  stadi del Flaaffy letti in `gBattleMons` (+0x18): PS 6, Atk-DifSp 7,
+  precisione ed elusione 6, cioè +1 sulle cinque; messaggio "The wild
+  SKARMORY's all stats rose!" dopo "aura flared to life" (screenshot).
+- **Non provati in emulatore**: Danza Spada e Dragodanza (la prima ha
+  `stats` 0 ma trova la maschera già azzerata, la seconda passa il suo
+  `stats`: il codice nuovo non cambia nulla per loro), Erbaspecchio e
+  Opportunista (altro comando). Restano da guardare nella fase 11.
 
 ## 6. Scartato, e perché
 
