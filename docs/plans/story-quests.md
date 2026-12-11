@@ -304,9 +304,11 @@ Stima: **55-65 passi**. ROM: ~60 testi da ~60 byte + nomi di luogo già in
   libero delle otto palestre (Surge prima di Brock → resta Brock), Janine/Sabrina,
   Blu a Cannella → Viridian (variante) → Red; Red sconfitto → completata, anche
   con le medaglie 9-16 azzerate (seconda traversata) e con Red e nient'altro.
-  **Non provato**: lo screenshot del libro con il testo nuovo (non c'è il `.sav`
-  dell'utente e una partita nuova costa ~4 minuti di intro); larghezza solo per
-  confronto (27 e 28 caratteri contro i 31 di "Take the Card Key to the Radio").
+  **Libro vero** (arrivato il `.sav` dell'utente, `Mark`, 6 medaglie): ROM
+  usa-e-getta con un byte in IWRAM letto da `OverworldCatch_Update` che alza le
+  condizioni dei passi fino al biglietto; The Journey in testa, "Location: Olivine
+  City", marinaio, le due righe del testo dentro il riquadro (la seconda finisce
+  a x≈167 su 240), intestazione 2/18.
 - **Testi da far approvare (D3)**: la fase 2 li aveva approvati; qui è nuovo solo
   `sText_JourneySsAqua` (sopra). I testi delle palestre di Kanto e `sText_JourneyDone`
   ("Red has fallen. Your journey is complete!") restano quelli della fase 2.
@@ -314,5 +316,5 @@ Stima: **55-65 passi**. ROM: ~60 testi da ~60 byte + nomi di luogo già in
   aggiornata (non più "Kanto ancora grezzo"); mancano FAQ (`docs/plus/FAQ.md`),
   `/code-review` medio sull'intero diff e il libro aperto in tutti e due i temi
   **col `.srm` dell'utente** (serve). Controllare che il testo del passo `SS_AQUA`
-  e la sua immagine (`OBJ_EVENT_GFX_SAILOR_HNS`) si vedano bene, ed eventualmente
-  se l'utente vuole la centrale come passo. `QUEST_BOOK_TEST_QUESTS` a 0.
+  (già visto in chiaro) si veda anche nel tema scuro, ed eventualmente se l'utente
+  vuole la centrale come passo. `QUEST_BOOK_TEST_QUESTS` a 0.
