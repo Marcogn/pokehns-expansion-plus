@@ -1,8 +1,7 @@
 # Piano: missione della storia nel quest book
 
-**Stato (11/12): piano scritto, nessuna fase fatta; ordine dell'utente
-arrivato (§2, D5). Branch: `plan/story-quests` (lo crea la prima `/next-phase` se
-manca). Ordine dei piani deciso dall'utente (11/12): prima questo, poi
+**Stato (11/12): fase 1 fatta (ordine di storia); restano le fasi 2-4.
+Branch: `plan/story-quests`. Ordine dei piani deciso dall'utente (11/12): prima questo, poi
 [`open-issues-1.md`](open-issues-1.md), poi
 [`elite-four-quests.md`](elite-four-quests.md).**
 
@@ -169,3 +168,30 @@ Stima: **55-65 passi**. ROM: ~60 testi da ~60 byte + nomi di luogo già in
   preferite e "NEW" (`constants/quests.h`): riordinarli sposterebbe quei
   bit sulle missioni sbagliate nei salvataggi esistenti.
 - **Sinjoh/Arceus nel Journey**: opzionale (D1); se serve, una missione a sé.
+
+## 7. Com'è andata
+
+### 7.1 Fase 1, com'è stata fatta (11/12)
+
+- `QUEST_STORY_ORDER(X)` (X-macro in `src/data/quests.h`) genera
+  `sQuestStoryOrder[]` e tre `STATIC_ASSERT`: `QUEST_COUNT < 32`, numero di
+  voci = `QUEST_COUNT`, maschera dei bit = tutti gli id. `QuestLog_GetStoryRank`
+  (`src/quest_log.c`) è la ricerca lineare usata dal `return` finale di
+  `QuestComesBefore` (`src/quest_book.c`). Id, salvataggio, testi: invariati.
+- L'ordine è quello di D5; le due missioni delle medaglie restano in testa
+  (le nasconde la fase 2), le due di test sono in coda sotto `QUEST_BOOK_TEST_QUESTS`.
+- **Verificato** (ROM 95,45 %, mGBA, `.sav` dell'utente: `Mark`, 6 medaglie,
+  ma solo 2 missioni su 19 aperte, quindi poco adatto a provare l'ordine):
+  il salvataggio si carica, libro con le sole 2 aperte e "NEW" sulle stesse
+  due (bit per id, il codice non li tocca). Per l'ordine una ROM usa-e-getta
+  con le missioni bloccate forzate ad `ACTIVE`: 19/19, ordine = D5 su cinque
+  schermate; Start → A-Z; Select su Egg Survey → in cima in tutti e due gli
+  ordini; filtro R "Active" 18/19. Con un id doppio (Eevee sostituito da Ninja)
+  la build fallisce su `QuestStoryOrderCoversAll`.
+- **Handoff per la fase 2 (Opus 5.5)**: aggiungere `QUEST_JOURNEY` (id 19)
+  **in testa** a `QUEST_STORY_ORDER` (e `QUEST_COUNT` 20: la maschera regge
+  fino a 31). Le missioni di test hanno id 19/20 con `QUEST_BOOK_TEST_QUESTS`:
+  vanno spostate a 20/21. Per nascondere gli id 0 e 1 basta toglierli dalla
+  lista **e** saltarli in `CollectQuests` e nel conteggio (`total = QUEST_COUNT`):
+  il `STATIC_ASSERT` oggi li pretende, va adattato. Il `.sav` dell'utente ha
+  poco progresso: per "Campione" e Kanto servono flag scritti via GDB.

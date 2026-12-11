@@ -124,7 +124,7 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
   uno di un frame non lo vede `ScriptContext_IsEnabled`), cattura, schiusa. Mai
   a ogni frame (G e L costano). Niente creazione in dissolvenza.
 - `CreateSpriteAtEnd` (dopo l'NPC: se no un frame indietro); oltre un confine sparisce.
-- Fumetto dei trainer: palette `0x5E51` come gli NPC (tinta di notte). Senza sprite o palette niente segno, niente assert.
+- Fumetto dei trainer: palette `0x5E51` come gli NPC. Senza sprite o palette niente segno.
 
 `quest_book.c` (PSF) legge `quest_log.c`; ricetta: `add-quest`.
 
@@ -137,7 +137,9 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
 - Entrate: icona Missioni della striscia (`strip_menu.md`); `questlog
   QUEST_LOG_OPEN` da script, seguito da `waitstate` (chiede `SCREFF_HARDWARE`).
 - `QUEST_BOOK_TEST_QUESTS`: a 0 prima del commit.
-- `questadded` (banner): ramo fatto una volta; F no.
+- **Ordine di storia** = `QUEST_STORY_ORDER` (X-macro, `data/quests.h`), non gli id
+  (che indicizzano i bit salvati). **Missione nuova: una voce lì**, o il
+  `STATIC_ASSERT` ferma la build.
 
 ## Testi
 
@@ -159,8 +161,7 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
   `menu_dark.pal` ridefinisce 1-12. Senza immagine 1 e 6 vanno al colore 10.
 - **Testo scuro**: pal 15 è `sDarkTextPalette`; il testo chiaro sta sulla entry
   10, **non** sulla 2 (glifi A e R). Intestazione e lista: `GetHeaderColors()`.
-- Righe: buffer da 48 byte, `StringAppendN`.
 
 ## mGBA
 
-SB1: `flags` +6540, `vars` +6844. Il libro legge lo stato all'apertura.
+SB1: `flags` +6540, `vars` +6844.

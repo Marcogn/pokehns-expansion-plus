@@ -468,7 +468,7 @@ static bool32 HasSubquestList(u32 quest)
 }
 
 // Favourites first; then A-Z (quests still locked last, so the order does not
-// give their names away) or in id order.
+// give their names away) or in story order.
 static bool32 QuestComesBefore(u32 a, u32 b)
 {
     bool32 favA = QuestLog_IsFavorite(a);
@@ -491,7 +491,7 @@ static bool32 QuestComesBefore(u32 a, u32 b)
                 return compare < 0;
         }
     }
-    return a < b;
+    return QuestLog_GetStoryRank(a) < QuestLog_GetStoryRank(b);
 }
 
 static u32 CollectQuests(void)
