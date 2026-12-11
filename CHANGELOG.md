@@ -20,6 +20,9 @@ feature; [`README.md`](README.md) is the short tour for players.
   the order they were written in. Favourites stay on top.
 
 ### Changed
+- **Catching on the map:** tapping L no longer switches to sending out a
+  Pokémon; L is only for the Balls (hold it to see the panel, L + Left/Right
+  to pick one). (#170)
 - **Surf:** with AUTORUN (SURF) on and OVERWORLD CATCH on, holding B while surfing
   is now a slow, silent glide, as B is on land with AUTORUN on: wild
   Pokémon on the water no longer hear you coming (they can still see you).

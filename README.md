@@ -69,8 +69,7 @@ shows it too: quote it when you report a bug.
   before.
 - **Throw Balls from the map.** **R** throws the selected Ball at the wild
   Pokémon in front of you, with a real throw: if it holds, the Pokémon is yours
-  without a battle. **L** switches to sending out a Pokémon instead, **L +
-  Left/Right** picks which. Catch it before it notices you and the odds
+  without a battle. **L + Left/Right** picks the Ball. Catch it before it notices you and the odds
   double: with `AUTORUN` on, hold **B** to creep.
 - **Alpha Pokémon** (with OVERWORLD CATCH on): now and then a wild Pokémon
   comes out half again as large, 10 levels higher and always aggressive. It

@@ -1,6 +1,6 @@
 # Piano: issue aperte (dicembre)
 
-**Stato (11/12): fasi 1-3 fatte (#150, #159, #149), prossima la 4 (#170). Aggiunte il 11/12 le
+**Stato (11/12): fasi 1-4 fatte (#150, #159, #149, #170), prossima la 5 (#163). Aggiunte il 11/12 le
 issue #165, #169, #170, #175 (fasi 4, 6, 7, 9) e #177 (fase 10). **In coda**: l'utente
 vuole prima [`story-quests.md`](story-quests.md), poi questo, poi
 [`elite-four-quests.md`](elite-four-quests.md). Branch: `plan/open-issues-1`
@@ -249,6 +249,28 @@ ON: va bene per la riproduzione del Surf. Il debug ha "PC/Bag → Access PC".
 `OverworldCatch_HandleLButton` (`src/overworld_catch.c:362`, tocco di L,
 `:399-404`) dietro un interruttore, senza cancellare il codice (D6). Non serve
 il `.sav`.
+
+### 5.4 Fase 4, com'è stata fatta (11/12)
+
+- **Modifica**: `THROW_MON_MODE` FALSE in testa a `src/overworld_catch.c`;
+  in `OverworldCatch_HandleLButton` il cambio di modalità al rilascio di L
+  è dentro `if (THROW_MON_MODE && ...)`. Il codice della modalità (lancio
+  del Pokémon, pannello, `ScrollMon`) compila ancora e resta intatto.
+  `sCatch` non è salvato: `monMode` resta FALSE. D17 spento scritto in
+  `overworld_catch.md` (Pannello). FAQ, README e CHANGELOG senza più "L
+  cambia modalità".
+- **Verifica** (`.sav` dell'utente, Route 43, OVERWORLD CATCH ON):
+  `sCatch` (`0x02033bc8`, 200 byte) letto prima e dopo **tre tocchi di L**:
+  identico. L tenuto: pannello "POKé BALL ×37"; L + destra: "PREMIER BALL
+  ×14" (byte +0xC3 cambia); R lancia la Premier Ball.
+- **Controllo** (stessa build con `THROW_MON_MODE` TRUE, stesso `.sav`): un
+  tocco di L mette a 1 il bit 0 del byte +0xC3 (`monMode`) e il pannello
+  diventa "VILEPLUME Lv. 38".
+- **Non rifatto in emulatore**: OVERWORLD CATCH spenta e BUTTON MODE L=A.
+  Entrambi escono da `OverworldCatch_HandleLButton` prima della riga
+  cambiata.
+
+**Handoff per la fase 5 (Opus 5.5)**: fatta nella stessa sessione.
 
 ## 6. Scartato, e perché
 

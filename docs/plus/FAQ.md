@@ -35,9 +35,6 @@ Pokémon stays in the Ball it is yours, no battle needed.
 
 - **Hold L** to see the panel at the bottom left; **L + Left/Right** picks
   the Ball.
-- **Press and release L** without scrolling to switch to sending out a
-  Pokémon instead: then R sends the chosen Pokémon and starts a normal
-  battle. Do the same again to go back to Balls.
 - It works on land, from the shore onto the water and while surfing, also
   from the Mach and Acro Bikes.
 - It needs **OVERWORLD CATCH** on (it is on in a new game).
@@ -817,8 +814,7 @@ Looker in Lavender Town, gives it to you.
 <details><summary><b>What does Janine's student want?</b></summary>
 
 Start **5 battles** by walking into a wild Pokémon that **has not noticed
-you** (creep with **B**). A Pokémon that runs into you, or one you send out
-with L, does not count. Prize: a **Focus Sash**.
+you** (creep with **B**). A Pokémon that runs into you does not count. Prize: a **Focus Sash**.
 </details>
 
 ### Safari Challenge
