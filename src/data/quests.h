@@ -315,7 +315,7 @@ static const struct JourneyDone sJourneyDone[JOURNEY_STEP_COUNT] =
     [JOURNEY_ROUTE_24]      = {{ J_VAR(VAR_KANTO_ROCKET_STORY_STATE, 5) }}, // the grunt beaten, Route24_hns
     [JOURNEY_MACHINE_PART]  = {{ J_VAR(VAR_KANTO_ROCKET_STORY_STATE, 6) }}, // found in the Cerulean Gym
     [JOURNEY_RETURN_PART]   = {{ J_VAR(VAR_KANTO_ROCKET_STORY_STATE, 7), J_FLAG(FLAG_RETURNED_MACHINE_PART) }},
-    [JOURNEY_MISTY_DATE]    = {{ J_VAR(VAR_CERULEAN_CITY_STATE, 3), J_FLAG(FLAG_BADGE10_GET) }}, // Route25_hns; nothing lowers it
+    [JOURNEY_MISTY_DATE]    = {{ J_VAR(VAR_CERULEAN_CITY_STATE, 3), J_FLAG(FLAG_BADGE10_GET) }}, // Route25_hns; the part return writes 2, but only before the date (once per save)
     [JOURNEY_RED]           = {{ J_FLAG(FLAG_DEFEATED_RED) }},
 };
 
