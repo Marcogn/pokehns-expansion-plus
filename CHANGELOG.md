@@ -22,6 +22,16 @@ feature; [`README.md`](README.md) is the short tour for players.
 ### Changed
 - **Quest Book:** "Johto Badges" and "Kanto Badges" are gone: The Journey
   has the same Gyms as its subquests.
+- **Critical captures** can now happen without the Catching Charm too, on
+  1 throw in 100, in battle and on the map; the charm makes them ten times
+  likelier (1 in 10). The chance is the same for every Pokémon, Ball and
+  Pokédex count, so they help the hard catches most: one shake decides the
+  catch instead of four. Before, they needed the charm, and depended on the
+  Pokédex count and on how easy the catch already was.
+- **The critical capture animation means a critical capture.** A Ball
+  thrown in battle at a species already caught no longer shakes once in the
+  air after a normal catch: the animation shows only when the critical roll
+  came up (issue #150).
 
 <details><summary><b>Spoilers:</b> what The Journey covers</summary>
 

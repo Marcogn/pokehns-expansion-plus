@@ -11414,36 +11414,43 @@ static u32 ComputeCaptureOdds(u32 wildMonBattler, u32 playerBattler)
 
 // Also rolled by the field throw (overworld_catch.c), so both ways of
 // catching agree on when a capture is critical.
+#if IS_HNS
+// HnS (issue #150, open-issues-1 plan D1): a flat chance for every throw,
+// whatever the species, Ball, HP or Pokedex, so a critical capture is a rare
+// event that helps the hard catches most (one shake to hold instead of four:
+// a legendary in an Ultra Ball at full HP goes from 0.8% to 30% when the roll
+// is critical). The Catching Charm, prize of the Throw Master side quest
+// (docs/plans/side-quests.md, D3), makes it ten times likelier. Values chosen
+// by the user from the probability table of the plan's phase 1. The game's
+// own formula scaled with the catch odds: about 10% on an easy catch and 0%
+// on a legendary, the opposite of rare.
+#define CRITICAL_CAPTURE_CHANCE         1   // %, without the Catching Charm
+#define CRITICAL_CAPTURE_CHANCE_CHARM   10  // %, with the Catching Charm in the bag
+
+bool32 CriticalCapture(u32 odds)
+{
+    u32 chance = CheckBagHasItem(ITEM_CATCHING_CHARM, 1) ? CRITICAL_CAPTURE_CHANCE_CHARM : CRITICAL_CAPTURE_CHANCE;
+
+    // A throw that cannot catch (odds 0: ARCEUS FORMULAS below 0, as in
+    // Arceus) would fail its single shake anyway: no critical animation on it.
+    if (odds == 0)
+        return FALSE;
+    return RandomUniform(RNG_BALLTHROW_CRITICAL, 0, 99) < chance;
+}
+#else
 bool32 CriticalCapture(u32 odds)
 {
     u32 numCaught;
     u32 totalDexCount;
     u32 charmBoost = 1;
 
-#if IS_HNS
-    // HnS: critical captures come with the Catching Charm, the Throw Master
-    // side quest's prize (docs/plans/side-quests.md, D3). Without it the game
-    // stays as it was, B_CRITICAL_CAPTURE off.
-    if (B_CRITICAL_CAPTURE == FALSE && !CheckBagHasItem(ITEM_CATCHING_CHARM, 1))
-        return FALSE;
-#else
     if (B_CRITICAL_CAPTURE == FALSE)
         return FALSE;
-#endif
 
-#if IS_HNS
-    // The same list GetNationalPokedexCount counts over: HnS's obtainable
-    // dex (Gen 1-3, their later evolutions, regional forms, the added
-    // legendaries), without its NONE entry. The Johto dex (283) against that
-    // count put the top tier at 262 caught, half of what can be caught (user,
-    // review of #89).
-    totalDexCount = OBTAINABLE_DEX_COUNT - 1;
-#else
     if (B_CRITICAL_CAPTURE_LOCAL_DEX == TRUE)
         totalDexCount = REGIONAL_DEX_COUNT;
     else
         totalDexCount = OBTAINABLE_DEX_COUNT;
-#endif
 
     if (CheckBagHasItem(ITEM_CATCHING_CHARM, 1))
         charmBoost = (100 + B_CATCHING_CHARM_BOOST) / 100;
@@ -11471,6 +11478,7 @@ bool32 CriticalCapture(u32 odds)
 
     return FALSE;
 }
+#endif // IS_HNS
 
 u32 ComputeBallShakeOdds(u32 odds)
 {

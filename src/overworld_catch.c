@@ -1121,8 +1121,9 @@ static u32 ComputeOverworldCaptureOdds(struct Pokemon *mon, const struct ObjectE
 
 // The same roll as Cmd_handleballthrow. Returns the number of shakes:
 // BALL_3_SHAKES_SUCCESS is a catch, anything less is where the Pokémon breaks
-// out (phase 4 animates it). A critical capture (only with the Catching Charm
-// in HnS, CriticalCapture) has a single shake to hold, as in a battle.
+// out (phase 4 animates it). A critical capture (CriticalCapture: 1% of the
+// throws, 10% with the Catching Charm in HnS) has a single shake to hold, as
+// in a battle.
 static u32 RollShakes(u32 odds, bool32 *critical)
 {
     u32 shakes, maxShakes;
