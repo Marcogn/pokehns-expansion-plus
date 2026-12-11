@@ -1,6 +1,6 @@
 # Piano: issue aperte (dicembre)
 
-**Stato (11/12): fasi 1-4 fatte (#150, #159, #149, #170); la 5 (#163) è sospesa (§5.5); la 6 (#175) si lascia com'è (scelta dell'utente, §5.6); la 7 (#169) e la 8 (#146, variante A scelta dall'utente) fatte (§5.7, §5.8); la 9 (#165, angolo sinistro scelto dall'utente) fatta (§5.9); prossima la 10. Aggiunte il 11/12 le
+**Stato (11/12): fasi 1-4 fatte (#150, #159, #149, #170); la 5 (#163) è sospesa (§5.5); la 6 (#175) si lascia com'è (scelta dell'utente, §5.6); la 7 (#169) e la 8 (#146, variante A scelta dall'utente) fatte (§5.7, §5.8); la 9 (#165, angolo sinistro scelto dall'utente) e la 10 (#177) fatte (§5.9, §5.10); prossima la 11 (revisione finale, serve il `.srm`). Aggiunte il 11/12 le
 issue #165, #169, #170, #175 (fasi 4, 6, 7, 9) e #177 (fase 10). **In coda**: l'utente
 vuole prima [`story-quests.md`](story-quests.md), poi questo, poi
 [`elite-four-quests.md`](elite-four-quests.md). Branch: `plan/open-issues-1`
@@ -499,6 +499,44 @@ Niente codice in `plan/open-issues-1`; il lavoro fatto è in
   acceso: +0x13 = 0x86): nessun segno. Il PC non ha codice del tema scuro
   (`IsDarkUiEnabled` assente nel file): un solo caso, provato col tema
   scuro acceso.
+
+### 5.10 Fase 10 (#177), com'è stata fatta (11/12)
+
+- **Riproduzione** (ROM di `HEAD` senza la correzione, `.sav` dell'utente,
+  Route 43): flag di BEN (111) e RON (113) spenti in RAM (flag
+  `0x500 + id`, SaveBlock1 +0x198C), i due spostati ai lati della casella
+  sotto il giocatore, rivolti verso di lui, e il TcloneR messo in borsa
+  (tasca strumenti chiave, `ITEM_TCLONER` = 903). Un passo: due frasi
+  d'ingresso, lotta doppia con `opponentA` = BEN (SLOWBRO, WARTORTLE) e
+  `opponentB` = RON (NIDOKING, CHARMELEON). Riserve a 0 PS, SLOWBRO KO,
+  NIDOKING catturato: **RON ci rivede subito** (frase e nuova lotta) e il
+  flag di BEN resta spento. Come nell'issue.
+- **Causa** (confermata): la sospensione guardava `opponentA` della lotta,
+  ma la vista confronta l'`opponentA` dello script di ogni allenatore; e il
+  ramo `B_OUTCOME_CAUGHT` saltava tutti i flag.
+- **Correzione** (`battle_setup.c`): `HandleTrainerMonCaughtEnd` per le due
+  uscite (lotta normale e rematch). Derubato = `sTrainerMonCaughtFrom`
+  (letto prima che `CountTrainerMonCaught` lo azzeri), vista sospesa. L'altro,
+  con la sua metà di `gEnemyParty` tutta esausta, prende flag, Match Call e
+  `SideQuests_OnTrainerDefeated(other, TRAINER_NONE)`; altrimenti, e sempre
+  nei rematch (la loro contabilità copre solo `opponentA`), vista sospesa
+  anche lui: `sSightSuspendedTrainers[2]`.
+- **Verifica** (ROM di questo commit, stessa preparazione):
+  - cattura da B (NIDOKING di RON): nessuno ci rivede; flag di BEN acceso,
+    di RON no, sospeso `0x71`; parlando, BEN dà la frase di dopo la lotta,
+    RON sfida;
+  - cattura da A (SLOWBRO di BEN, NIDOKING KO): flag di RON acceso, di BEN
+    no, sospeso `0x6f`; RON frase di dopo, BEN sfida;
+  - vittoria normale in doppio (tutti KO): entrambi i flag, nessuna
+    sospensione;
+  - un allenatore solo (BEN parlandogli, SLOWBRO catturato): niente flag,
+    sospeso `0x6f`, come prima.
+- **Non provati**: rematch a due allenatori per vista (raro; il codice
+  sospende entrambi) e il caso in cui l'altro allenatore ha ancora Pokémon
+  (con due Pokémon avversari in campo la Ball non parte,
+  `BALL_THROW_UNABLE_TWO_MONS`, quindi non dovrebbe capitare). Il cambio di
+  mappa azzera ancora tutto in `ClearTrainerSightSuspension` (stesso
+  chiamante, `event_data.c`). Il salvataggio non cambia.
 
 ## 6. Scartato, e perché
 

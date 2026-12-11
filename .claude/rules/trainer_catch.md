@@ -94,9 +94,17 @@ una copia della squadra, "thief" te la lascia).
   blocca `SINGLE_NO_INTRO_TEXT`, `TWO_TRAINERS_NO_INTRO` ed `EARLY_RIVAL`,
   tranne Leader/Leader Kanto/Elite Four/Champion. Accettato: i quattro
   allenatori finti della palestra di Fuchsia non si clonano.
-- **Vista sospesa fino al cambio mappa** (`sSightSuspendedTrainer`,
+- **Vista sospesa fino al cambio mappa** (`sSightSuspendedTrainers[2]`,
   `CheckTrainer` in `trainer_see.c`): senza, l'allenatore ti risfidava subito.
   La squadra si rigenera a ogni lotta e si può ricatturare: voluto.
+- **Due allenatori che ti vedono insieme** (#177, `HandleTrainerMonCaughtEnd`):
+  il derubato è `sTrainerMonCaughtFrom` (A o B), l'altro, se ha tutta la
+  squadra esausta (`IsTrainerTeamFainted`, metà di `gEnemyParty`), prende
+  flag, Match Call e missione K come in una vittoria; se no, o in un rematch,
+  anche lui ha la vista sospesa. Prima la sospensione guardava solo
+  `opponentA`, ma per la vista ogni allenatore è `opponentA` del **suo**
+  script: B derubato ti rivedeva subito. `trainerbattle_two_trainers` (un solo
+  script) è `TWO_TRAINERS_NO_INTRO`: niente cattura, non si pone.
 - **Il Pokémon catturato diventava un Bad Egg**: `SetMonData(MON_DATA_OT_ID)`
   scrive in chiaro ma l'OT ID è metà della chiave dei substruct
   (`personality ^ otId`). `SetMonOtIdRekeyed` (`pokemon.c`) decifra, scrive e
