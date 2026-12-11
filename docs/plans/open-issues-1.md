@@ -1,10 +1,10 @@
 # Piano: issue aperte (dicembre)
 
-**Stato (11/12): piano scritto, nessuna fase fatta; aggiunte il 11/12 le
+**Stato (11/12): fase 1 fatta (#150), prossima la 2 (#159). Aggiunte il 11/12 le
 issue #165, #169, #170, #175 (fasi 4, 6, 7, 9) e #177 (fase 10). **In coda**: l'utente
 vuole prima [`story-quests.md`](story-quests.md), poi questo, poi
 [`elite-four-quests.md`](elite-four-quests.md). Branch: `plan/open-issues-1`
-(lo crea la prima `/next-phase` se manca).**
+(creato l'11/12 dalla fase 1).**
 
 Raccoglie le issue aperte al 11/12 (ultima #177) **tranne** #160 (de-capitalizzazione,
 esclusa dall'utente) e #7 (ha già il suo piano,
@@ -132,6 +132,50 @@ fase aggiunge più di qualche KB. **Salvataggio: nessuna fase lo tocca**
 L'ordine mette prima le decisioni già prese e le fasi piccole, poi le tre
 fasi sugli alfa vicine (5-7: stesse regole e stessa ROM di prova), poi le
 due grafiche (8-9), poi il TcloneR (10, aggiunto dopo). Dalla 5 alla 10 sono indipendenti e si possono scambiare.
+
+### 5.1 Fase 1, com'è stata fatta (11/12)
+
+- **Scelta dell'utente** (D1, dalla tabella sotto): **probabilità fissa, 1%
+  dei lanci senza Catching Charm, 10% con**, uguale per ogni specie, Ball,
+  PS e Pokédex. La formula dei giochi (tiro su `odds`, fasce del Pokédex)
+  dava circa 10% su uno Swinub con Ultra Ball e 0% su un leggendario anche
+  col Charm: l'opposto di "rara". Bulbapedia (*Catch rate*) da qui risponde
+  403: le formule sono quelle del codice di expansion.
+- Tabella mostrata all'utente (formula classica, PS pieni, Ultra Ball;
+  cattura normale → con la critica, che lascia una scossa su quattro):
+  leggendario (tasso 3) 0,8% → 30%; tasso 45 12% → 59%; tasso 120 34% →
+  76%; Swinub (225) 62% → 89%. Con 1% / 10% la probabilità per lancio del
+  leggendario va da 0,8% a 1,1% senza Charm e 3,8% col Charm.
+- Codice: `CriticalCapture` (`src/battle_script_commands.c`) ha in HnS un
+  corpo suo (`CRITICAL_CAPTURE_CHANCE` 1, `_CHARM` 10, `RandomUniform` su
+  0-99); il ramo non HnS è tornato quello di expansion. Il lancio nel campo
+  usa la stessa funzione (`RollShakes`, `src/overworld_catch.c`).
+  `B_CRITICAL_CAPTURE_IF_OWNED` da `GEN_LATEST` a **`GEN_8`**
+  (`include/config/battle.h`): era la regola Gen 9 che accendeva
+  l'animazione in `FinalizeCapture` dopo ogni cattura di una specie
+  posseduta. FAQ, `CHANGELOG.md` (2.0.6.PLUS.16), `quest_book.md`. Testi
+  invariati e ancora giusti: descrizione del Charm ("raises the chance"),
+  `Route36_hns/scripts.inc:478` ("likelier").
+- **Verifica** (ROM strumentata usa-e-getta, partita nuova, dati in EWRAM
+  letti dallo stub GDB di mGBA): 10 000 tiri di `CriticalCapture` dal punto
+  di chiamata in `Cmd_handleballthrow`, in una lotta vera contro uno Swinub
+  già catturato: **106** senza Charm, **1 032** col Charm; 10 000
+  `RollShakes` del campo chiamate da un trucco: **110** senza, **1 014**
+  con (attesi 100 e 1 000, scarto di una deviazione standard). Il lancio
+  fisico nel campo non è stato rifatto: passa da `RollShakes`, come il
+  trucco. Animazione: `isCriticalCapture` letto in `FinalizeCapture` dopo
+  la cattura dello Swinub posseduto, **0** in 3 catture (una col Charm, due
+  senza); **ROM di controllo** con `GEN_LATEST` e stesso salvataggio: **1**
+  in 2 catture su 2 senza Charm (a 1% una critica vera vale 1 volta su 100).
+- ROM: `make hns` verde, nessun avviso nei file toccati.
+
+**Handoff per la fase 2 (Opus 5.5)**: niente da questa fase. Serve il
+`.srm` dell'utente (cancello della fase 2). Il trucco usato qui (byte in
+EWRAM letto da `OverworldCatch_Update` che dà Charm, Ball, Pokémon e avvia
+una lotta con `CreateScriptedWildMon` + `BattleSetup_StartScriptedWildBattle`)
+funziona anche durante la scena iniziale nella camera: non serve finire
+l'intro. `quest_book.md` è sopra gli 8 KB (8,3): da sfoltire alla prossima
+modifica.
 
 ## 6. Scartato, e perché
 

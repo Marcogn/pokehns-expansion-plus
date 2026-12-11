@@ -31,7 +31,7 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
   a OVERWORLD CATCH **spenta** lotta al primo turno con Poké/Great/Ultra, mai il
   TcloneR. "Da 5 caselle": `distance` del Pokémon **colpito**.
 - `sThrowMasterTasks` = `quests.h`; `giveitem` passa dal randomizer.
-- **Critica** (D3): `CriticalCapture`, solo con `ITEM_CATCHING_CHARM`; Master/**EASY CATCH** prima.
+- **Critica** (D3, poi #150): `CriticalCapture`, 1% dei lanci, 10% con `ITEM_CATCHING_CHARM`; Master/**EASY CATCH** prima. `B_CRITICAL_CAPTURE_IF_OWNED` è GEN_8: GEN_9 accendeva l'animazione dopo ogni cattura di una specie posseduta.
 
 ### B, C, J
 

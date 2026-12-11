@@ -88,9 +88,11 @@ Pokémon on the water. The **Master Ball** and `EASY CATCH` always catch.
 
 <details><summary><b>What does the Catching Charm do?</b></summary>
 
-It lets a Ball land a **critical capture**: now and then the Ball shakes once
-and the single shake decides the catch, which makes a catch more likely.
-It is the final prize of *Throw Master* (Route 36).
+It makes **critical captures** ten times likelier: 1 throw in 10 instead
+of 1 in 100. In a critical capture the Ball shakes once in the air and that
+single shake decides the catch (four in a normal one), so it helps most with
+the hard catches. The chance is the same for every Pokémon and Ball, in
+battle and on the map. It is the final prize of *Throw Master* (Route 36).
 </details>
 
 <details><summary><b>Where can't I throw Balls on the map?</b></summary>
