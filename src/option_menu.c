@@ -275,7 +275,9 @@ static const u8 *const sChoices_Gen3Gen4[] = {
 };
 
 // Deliberately OFF first, so that a save created before this option existed -
-// and therefore reads back a zeroed bit - starts with it switched off.
+// and therefore reads back a zeroed bit - starts with it switched off. The
+// value is the index, but the row is drawn as ON / OFF like sChoices_OnOff
+// (issue #159): see GetDisplayedChoices.
 static const u8 *const sChoices_OffOn[] = {
     COMPOUND_STRING("OFF"),
     COMPOUND_STRING("ON"),
@@ -1037,6 +1039,19 @@ static void OptionMenu_MoveCursorFunc(s32 itemIndex, bool8 onInit, struct ListMe
     DrawDescription();
 }
 
+// Every ON / OFF row shows ON on the left (issue #159). The rows whose stored
+// value is OFF first (sChoices_OffOn, for the save polarity) are drawn with
+// the two names swapped and the highlight on the other side: only the screen
+// changes, the stored index, the descriptions (indexed by value) and Left /
+// Right (both toggle a two-choice row) stay as they were.
+static const u8 *const *GetDisplayedChoices(const u8 *const *choices, u8 *sel)
+{
+    if (choices != sChoices_OffOn)
+        return choices;
+    *sel = 1 - *sel;
+    return sChoices_OnOff;
+}
+
 static void OptionMenu_ItemPrintFunc(u8 windowId, u32 itemId, u8 y)
 {
     const struct OptionMenuItem *items = GetCurrentTabItems();
@@ -1069,8 +1084,11 @@ static void OptionMenu_ItemPrintFunc(u8 windowId, u32 itemId, u8 y)
     switch (items[itemId].numChoices)
     {
     case 2:
-        DrawChoices_Two(items[itemId].choiceNames, sel, y, active);
+    {
+        const u8 *const *choices = GetDisplayedChoices(items[itemId].choiceNames, &sel);
+        DrawChoices_Two(choices, sel, y, active);
         break;
+    }
     case 3:
         DrawChoices_Three(items[itemId].choiceNames, sel, y, active);
         break;

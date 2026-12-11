@@ -64,6 +64,11 @@ zero viene prima nella lista di scelte** (`sChoices_OnOff` = ON per primo,
 `ENHANCED DEXNAV` è `basicDexNav` (1 = DexNav base), e `OVERWORLD CATCH` è
 `noOverworldCatch`, tutti e due messi a `FALSE` in `new_game.c`.
 
+**A schermo** ogni riga ON/OFF mostra ON a sinistra (#159): `GetDisplayedChoices`
+(in `option_menu.c` e in `challenge_menu.c`) disegna le righe `sChoices_OffOn`
+scambiate. Il valore salvato, le descrizioni (indicizzate per valore) e i blocchi
+del PC (confrontano valori) non cambiano; `gen_options_doc.py` fa lo stesso scambio.
+
 ## Un campo nuovo: le quattro cose
 
 1. In **fondo** alla struct (niente si sposta).
