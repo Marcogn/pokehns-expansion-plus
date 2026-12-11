@@ -1,7 +1,7 @@
 # Piano: missione della storia nel quest book
 
-**Stato (11/12): fasi 1-3 fatte (ordine di storia; The Journey da Johto a Red, con la
-centrale di Kanto; testi approvati); resta la fase 4.
+**Stato (11/12): chiuso, fasi 1-4 fatte (ordine di storia; The Journey da Elm a Red,
+con la centrale di Kanto; testi approvati). Resta la PR di chiusura `plan/story-quests` → `master`.
 Branch: `plan/story-quests`. Ordine dei piani deciso dall'utente (11/12): prima questo, poi
 [`open-issues-1.md`](open-issues-1.md), poi
 [`elite-four-quests.md`](elite-four-quests.md).**
@@ -43,7 +43,7 @@ Risposte dell'utente (10-11/12).
 | D4 | **L'ordine di storia sostituisce l'ordine id** (il tasto alterna A-Z e storia). Gli id restano quelli di oggi: **niente migrazione** (gli id indicizzano i bit salvati di preferite e "NEW"). |
 | D5 | **Ordine scelto dall'utente** (11/12, dall'artifact [Ordine del quest book](https://claude.ai/artifact/56Ny4usYdDooMYWjo6vXUm)), senza le due missioni delle medaglie (D6): The Journey, The Johto Pokédex, DexNav Census, The Strongest of All, Type Collector, Alpha Hunter, Unown Report, The TcloneR, Kurt's Balls, Egg Survey, Throw Master, Rocket Infiltrators, Hyper Training, Ninja School, Safari Challenge, Red's Path, Oak's Starters, Eevee in the Sun, poi Lorelei, Bruno, Agatha, Lance (`elite-four-quests.md`). |
 | D6 | **Johto Badges e Kanto Badges spariscono dal libro** (utente 11/12: senza premi e doppioni di The Journey). **Le 16 palestre diventano le sottomissioni di The Journey** (prima Johto, poi Kanto, con la spunta "Won", stessi testi e immagini di oggi: `sJohtoSubquests`, `sKantoSubquests`, `IsJohtoBadgeDone`). Gli id 0 e 1 **restano** (bit salvati di preferite e "NEW") ma non vengono mai elencati né contati. |
-| D7 | **Centrale di Kanto nel Journey** (utente 11/12, fase 3), benché facoltativa: in fondo, portata avanti quando è iniziata. Snorlax e telefonata di Oak restano fuori. |
+| D7 | **Centrale di Kanto nel Journey** (utente 11/12, fase 3). Creduta facoltativa, è **obbligatoria** (revisione della fase 4: Misty è nascosta finché il pezzo non torna, §7.4): sta subito dopo lo sbarco, prima delle palestre, con l'appuntamento di Misty al Percorso 25. Snorlax e telefonata di Oak restano fuori. |
 
 ## 3. Fatti verificati
 
@@ -334,3 +334,42 @@ Stima: **55-65 passi**. ROM: ~60 testi da ~60 byte + nomi di luogo già in
   **col `.srm` dell'utente** (serve). Controllare che il testo del passo `SS_AQUA`
   e della centrale (visti in chiaro) si vedano anche nel tema scuro; testi della
   centrale da far approvare se non è già successo. `QUEST_BOOK_TEST_QUESTS` a 0.
+
+### 7.4 Fase 4, com'è stata fatta (11/12)
+
+- Fatta nella stessa sessione della 3 e sullo stesso branch (PR #171, che copre
+  3 e 4). Testi della centrale approvati dall'utente.
+- **`/code-review` medio sull'intero diff** (`origin/master...HEAD`), quattro rilievi:
+  - **importante, vero**: la centrale **non è facoltativa**. Misty ha
+    `FLAG_HIDE_CERULEAN_GYM_TRAINERS`, che lo sbarco alza e solo l'appuntamento al
+    Percorso 25 abbassa (`Route25_hns`, `Route25_EventScript_Misty`); il trigger vuole
+    `VAR_CERULEAN_CITY_STATE` 2, scritta solo dal pezzo reso
+    (`Route10_PowerPlantBackRoom_hns:45`). Senza centrale niente Misty, niente Blue,
+    niente Red: la fase 3 aveva letto le guardie di Zafferanopoli e non gli oggetti
+    nascosti delle palestre. Controllati gli altri sei capi (Brock, Surge, Erika,
+    Janine, Sabrina senza flag; Blaine e Blue rimessi dallo sbarco e da Cinnabar).
+    **Fix**: centrale subito dopo lo sbarco, prima di Brock, più `JOURNEY_MISTY_DATE`
+    ("Misty isn't at her Gym. Look / for her on Route 25.", `VAR_CERULEAN_CITY_STATE`
+    ≥ 3 o la medaglia 10); tolto lo spostamento "in fondo / portata avanti" della fase 3.
+  - nit, lasciato: con lo stato a 1 (direttore appena sentito, poliziotto non ancora)
+    il passo dice ancora "See the manager". Lo stato 1 dura fino all'uscita: il
+    trigger del poliziotto è sulla porta (`Route10_PowerPlantEntrance_hns`, coord con
+    var 1) e da un edificio non si vola né si scava. Cambiare voleva toccare un testo approvato.
+  - nit, corretto nella FAQ: "saltato, il libro passa al successivo" era falso (resta
+    il primo non fatto).
+  - nit, corretto nella FAQ: una preferita su Johto/Kanto Badges si perde (gli id 0 e 1
+    non sono più elencati); spostarla su The Journey non vale una migrazione.
+- **Verificato** (mGBA, 11/12; ROM 95,47 %, sotto il 98 %):
+  - sonda in `AgbMain` rifatta sull'ordine nuovo: **26/26** (sbarco → centrale anche
+    con medaglie di Kanto già prese; stato 1 → centrale; 2-7; pezzo reso
+    → Percorso 25; poi Misty, Erika, Janine, Sabrina, Blaine, Blue a Cannella →
+    Viridian, Red; Red → completa anche con le medaglie azzerate; la medaglia 10 basta
+    per il Percorso 25).
+  - **libro col `.sav` dell'utente nei due temi** (il salvataggio ha il tema scuro:
+    `darkUi` è il byte 47 di SaveBlock3, bit 0x04, ricavato compilando una `const
+    struct`): stato vero (passo "Lake of Rage") in scuro e in chiaro; con la storia
+    forzata fino al pezzo reso, "Misty isn't at her Gym" in chiaro e in scuro, testo
+    dentro il riquadro. Il `.sav` non è stato riscritto (nessun salvataggio in gioco).
+- **Chiusura del piano** (CLAUDE.md §10): dopo il merge di #171 in `plan/story-quests`,
+  PR `plan/story-quests` → `master` con CI verde, `/pr-review` sull'intero diff e ROM
+  del branch del piano; merge con merge commit, lo fa l'utente.

@@ -23,7 +23,7 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
 - **Unown: la specie vince sulla personality**: `SideQuests_GetUnownLetter`.
 - `firstTurn` = `battleTurnCounter == 0`; `unnoticed` = `!IsOWEAwareOfPlayer`; `distance` in caselle.
 - Var `VAR_SQ_<MISSIONE>`; flag 0x498-0x4D3 (0x4CF PokeRide, `save.md`).
-  Sette var sono `VAR_GIFT_UNUSED_1..7`: Mystery Gift le azzera (`#error`).
+  Sette var sono `VAR_GIFT_UNUSED_1..7`: Mystery Gift le azzera.
 
 ### A, Maestro del lancio
 
@@ -82,8 +82,7 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
 - Visibilità di Al: nello script, **non** dallo special.
 - **Chiamata solo da cattura nuova** (`newDexEntry`; due catture senza passi
   perdono la prima chiamata, non il premio); `*dest = EOS` prima di comporre.
-- Le chiamate di L e K **aspettano la fine di Safari e Gara**: il `return`
-  salterebbe il contatore dei passi o il timer.
+- Chiamate di L e K **dopo Safari e Gara** (il `return` salterebbe passi o timer).
 
 ### K, The Strongest of All
 
@@ -126,7 +125,8 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
   (`VAR_LEAGUE_STATE` torna a 1: la copre `FLAG_IS_CHAMPION`).
 - **Kanto**: `JOURNEY_SS_AQUA` = `VAR_VERMILION_CITY_STATE` ≥ 1 (lo sbarco; **non**
   `VAR_SSAQUA_STATE`, riportata a 0 dalla Sala d'Onore). Snorlax e Oak: fuori.
-  Centrale (facoltativa, D7) **in fondo**, portata avanti da stato ≠ 0.
+  **Centrale obbligatoria**: Misty è nascosta (`FLAG_HIDE_CERULEAN_GYM_TRAINERS`,
+  sbarco) fino al Percorso 25 (`VAR_CERULEAN_CITY_STATE` 2 → 3, dal pezzo reso).
   `FLAG_DEFEATED_RED` chiude tutto (lo sbarco riazzera le medaglie 9-16).
 - Torre Radio = 7ª medaglia (`SetupElmRocketCall`, tre palestre), non Pryce.
 - Id 0, 1 nascosti (`QUEST_HIDDEN_QUESTS`, `QuestLog_IsListed`).
