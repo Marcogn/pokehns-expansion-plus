@@ -1,8 +1,7 @@
 # Piano: missione della storia nel quest book
 
-**Stato (11/12): piano scritto, nessuna fase fatta. Prima della fase 1
-serve l'ordine scelto dall'utente nell'artifact "Ordine del quest book"
-(§2, D5). Branch: `plan/story-quests` (lo crea la prima `/next-phase` se
+**Stato (11/12): piano scritto, nessuna fase fatta; ordine dell'utente
+arrivato (§2, D5). Branch: `plan/story-quests` (lo crea la prima `/next-phase` se
 manca). Ordine dei piani deciso dall'utente (11/12): prima questo, poi
 [`open-issues-1.md`](open-issues-1.md), poi
 [`elite-four-quests.md`](elite-four-quests.md).**
@@ -25,7 +24,9 @@ Due cose nel quest book, in quest'ordine:
    Monte Argento ("Sconfiggi Falkner a Violapoli", "Indaga sulle onde
    radio al Lago d'Ira", "Libera la Torre Radio", "Porta la medicina per
    Ampharos", "Diventa Campione"...). Non salva nulla: lo stato si legge
-   dalle var e dai flag che la storia di HnS già scrive.
+   dalle var e dai flag che la storia di HnS già scrive. Le sue
+   sottomissioni sono le **16 palestre**: Johto Badges e Kanto Badges,
+   doppioni senza premi, spariscono dal libro (D6).
 
 Le quattro missioni dei vecchi Superquattro, nate nella stessa richiesta,
 hanno il loro piano: [`elite-four-quests.md`](elite-four-quests.md).
@@ -40,7 +41,8 @@ Risposte dell'utente (10-11/12).
 | D2 | **Passi approfonditi vanno bene** (utente): un passo per evento obbligatorio, non uno per città. Gli eventi facoltativi (Rovine d'Alfa, Suicune, Monte Luna, Pozzo dei Desideri...) non sono passi. |
 | D3 | Testi del libro e dialoghi: **regola D1 di `side-quests.md`**. La sessione propone i testi in inglese, l'utente approva o riscrive. |
 | D4 | **L'ordine di storia sostituisce l'ordine id** (il tasto alterna A-Z e storia). Gli id restano quelli di oggi: **niente migrazione** (gli id indicizzano i bit salvati di preferite e "NEW"). |
-| D5 | **L'ordine lo sceglie l'utente** nell'artifact [Ordine del quest book](https://claude.ai/artifact/56Ny4usYdDooMYWjo6vXUm) e lo incolla in chat. La proposta di partenza dell'artifact è per apertura possibile (The Journey prima, poi Johto, Kanto, post-game). |
+| D5 | **Ordine scelto dall'utente** (11/12, dall'artifact [Ordine del quest book](https://claude.ai/artifact/56Ny4usYdDooMYWjo6vXUm)), senza le due missioni delle medaglie (D6): The Journey, The Johto Pokédex, DexNav Census, The Strongest of All, Type Collector, Alpha Hunter, Unown Report, The TcloneR, Kurt's Balls, Egg Survey, Throw Master, Rocket Infiltrators, Hyper Training, Ninja School, Safari Challenge, Red's Path, Oak's Starters, Eevee in the Sun, poi Lorelei, Bruno, Agatha, Lance (`elite-four-quests.md`). |
+| D6 | **Johto Badges e Kanto Badges spariscono dal libro** (utente 11/12: senza premi e doppioni di The Journey). **Le 16 palestre diventano le sottomissioni di The Journey** (prima Johto, poi Kanto, con la spunta "Won", stessi testi e immagini di oggi: `sJohtoSubquests`, `sKantoSubquests`, `IsJohtoBadgeDone`). Gli id 0 e 1 **restano** (bit salvati di preferite e "NEW") ma non vengono mai elencati né contati. |
 
 ## 3. Fatti verificati
 
@@ -62,6 +64,14 @@ Risposte dell'utente (10-11/12).
   Il tasto è a `src/quest_book.c:1013` (`sBook->alpha ^= TRUE`);
   l'ordine non A-Z non ha etichetta (l'intestazione aggiunge solo " A-Z",
   `sText_AlphaSuffix`, `:163`): nessun testo da cambiare.
+- **Missioni nascoste (D6)**: oggi ogni id da 0 a `QUEST_COUNT - 1` è
+  elencato da `CollectQuests` (`src/quest_book.c:497`) e contato
+  nell'intestazione (`total = QUEST_COUNT`, `:605`, e il ciclo dopo).
+  Serve un modo di saltare gli id 0 e 1 in tutti e due i punti (per
+  esempio rango "nascosta" nella stessa tabella d'ordine); preferite e
+  "NEW" di quegli id restano nel salvataggio, ignorati. Nessun altro
+  codice usa `QUEST_JOHTO_BADGES`/`QUEST_KANTO_BADGES` (grep, 11/12):
+  solo `src/data/quests.h:1565-1590`.
 - Una missione bloccata mostra "????": l'ordine di storia non deve rivelare
   nomi (oggi l'ordine id li mette comunque in fila; nessun problema nuovo).
 - Testi: nome ≤ ~20 caratteri, footer ≤ 2 righe (~38 caratteri a riga)
@@ -145,8 +155,8 @@ Stima: **55-65 passi**. ROM: ~60 testi da ~60 byte + nomi di luogo già in
 
 | # | Fase | Modello | Cancello per passare oltre |
 | --- | --- | --- | --- |
-| 1 | **Ordine di storia** (D4, D5): `sQuestStoryOrder` con `STATIC_ASSERT`, `QuestComesBefore`; gli id dei Superquattro li aggiunge il loro piano | **Sonnet 5.5** | build verde; screenshot del libro: ordine di storia, A-Z invariato, preferite sempre in cima, filtri per stato; un `.sav` vecchio apre con preferite e "NEW" sulle stesse missioni. **Utile il `.srm`** (molte missioni aperte) |
-| 2 | **The Journey, Johto** (D1, D2, D3): conferma della tabella §3.2 fino a "Campione" (traguardi che non tornano indietro), `QUEST_JOURNEY` (id 19) come `QUEST_SOURCE_FUNC`, testi approvati dall'utente, immagine per passo (NPC o oggetto) | **Opus 5.5** | build verde; per ogni traguardo: var/flag scritti in mGBA (`vars` SB1 +6844, `flags` +6540) → passo atteso nel libro, tabella dei risultati nel piano; il `.srm` dell'utente mostra il passo giusto. **Serve il `.srm`** |
+| 1 | **Ordine di storia** (D4, D5): `sQuestStoryOrder` con `STATIC_ASSERT`, `QuestComesBefore`; per ora le missioni di oggi nell'ordine di D5, con le due delle medaglie ancora visibili (le nasconde la fase 2, insieme alle palestre in The Journey: mai un libro senza elenco delle medaglie); gli id dei Superquattro li aggiunge il loro piano | **Sonnet 5.5** | build verde; screenshot del libro: ordine di storia, A-Z invariato, preferite sempre in cima, filtri per stato; un `.sav` vecchio apre con preferite e "NEW" sulle stesse missioni. **Utile il `.srm`** (molte missioni aperte) |
+| 2 | **The Journey, Johto** (D1, D2, D3): conferma della tabella §3.2 fino a "Campione" (traguardi che non tornano indietro), `QUEST_JOURNEY` (id 19) come `QUEST_SOURCE_FUNC`, in testa all'ordine; **le 16 palestre come sottomissioni e le due missioni delle medaglie nascoste** (D6, elenco e conteggi dell'intestazione), testi approvati dall'utente, immagine per passo (NPC o oggetto) | **Opus 5.5** | build verde; per ogni traguardo: var/flag scritti in mGBA (`vars` SB1 +6844, `flags` +6540) → passo atteso nel libro, tabella dei risultati nel piano; il `.srm` dell'utente mostra il passo giusto, le medaglie vinte spuntate e nessuna traccia di Johto/Kanto Badges (lista, filtri, contatore). **Serve il `.srm`** |
 | 3 | **The Journey, Kanto e Monte Argento**: passi dalla M/N Acqua a Red, compresi i riazzeramenti della Sala d'Onore e dello sbarco; testo `done` | **Sonnet 5.5** | build verde; le stesse prove della 2 sui traguardi di Kanto, più: dopo la seconda vittoria alla Lega e dopo lo sbarco il passo non torna indietro |
 | 4 | **Documenti e revisione finale**: `CHANGELOG.md`, `quest_book.md`, FAQ; `/code-review` medio sull'intero diff; ROM consegnata | **Opus 5.5** | CI verde, ROM sotto il 98 %; il libro aperto in tutti e due i temi col `.srm` dell'utente. **Serve il `.srm`** |
 
