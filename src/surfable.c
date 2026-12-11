@@ -6,6 +6,7 @@
 #include "field_player_avatar.h"
 #include "field_weather.h"
 #include "main.h"
+#include "option_menu.h"
 #include "party_menu.h"
 #include "sprite.h"
 #include "surfable.h"
@@ -309,7 +310,8 @@ void UpdateAlphaSurfMonSprites(void)
     mount = &gSprites[playerObj->fieldEffectSpriteId];
     if (!mount->inUse || mount->callback != UpdateSurfBlobFieldEffect)
         return; // diving, or the mount is not up yet
-    alpha = GetMonData(&gPlayerParty[VarGet(VAR_SURF_MON_SLOT)], MON_DATA_IS_ALPHA);
+    alpha = ArePartyAlphasBig() // ALPHA SIZE: NORMAL puts a DOUBLE mount back below
+         && GetMonData(&gPlayerParty[VarGet(VAR_SURF_MON_SLOT)], MON_DATA_IS_ALPHA);
     if (!alpha && mount->oam.affineMode != ST_OAM_AFFINE_DOUBLE)
         return;
 

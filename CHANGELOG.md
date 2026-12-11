@@ -18,6 +18,11 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **PC: alpha mark.** An alpha Pokémon now shows the same red mark as on
   its summary screen in the top-left corner of the picture on the left of the
   PC, in the boxes and in the party, also while you carry it. (#165)
+- **Options: ALPHA SIZE.** In the overworld tab, BIG (the default) or
+  NORMAL: your own alpha Pokémon, following you or carrying you (Surf and
+  the Ride Capsule, on land, swimming or flying), are drawn 1.5 times as big
+  or at their real size. Wild alphas on the map stay big. An alpha ridden
+  with the Ride Capsule is now drawn big too, with you sitting on its back.
 - **Quest Book: story order.** The second order of the Quest Book (START,
   next to A-Z) now follows the story, the way you meet the quests, instead of
   the order they were written in. Favourites stay on top.

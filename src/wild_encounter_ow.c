@@ -3207,6 +3207,8 @@ static bool32 ShouldFollowerBeAlpha(struct ObjectEvent *follower, struct Sprite 
       || follower->movementActionId == MOVEMENT_ACTION_EXIT_POKEBALL)
      && (follower->singleMovementActive || (follower->heldMovementActive && !follower->heldMovementFinished)))
         return FALSE;
+    if (!ArePartyAlphasBig())
+        return FALSE; // ALPHA SIZE: NORMAL, a DOUBLE sprite gives its matrix back
     mon = GetFirstLiveMon();
     return mon != NULL && GetMonData(mon, MON_DATA_IS_ALPHA)
         && OW_SPECIES(follower) == GetMonData(mon, MON_DATA_SPECIES);

@@ -63,6 +63,7 @@ enum {
 enum {
     ITEM_OVERWORLD_FOLLOWER,
     ITEM_OVERWORLD_LARGE_FOLLOWER,
+    ITEM_OVERWORLD_ALPHA_SIZE,
     ITEM_OVERWORLD_AUTORUN,
     ITEM_OVERWORLD_AUTORUN_SURF,
     ITEM_OVERWORLD_OW_SPEED,
@@ -283,6 +284,11 @@ static const u8 *const sChoices_OffOn[] = {
     COMPOUND_STRING("ON"),
 };
 
+// BIG first: zero, what saves older than the option read, keeps your alphas 1.5x.
+static const u8 *const sChoices_AlphaSize[] = {
+    COMPOUND_STRING("BIG"),
+    COMPOUND_STRING("NORMAL"),
+};
 static const u8 *const sChoices_LightDark[] = {
     COMPOUND_STRING("LIGHT"),
     COMPOUND_STRING("DARK"),
@@ -387,6 +393,10 @@ static const u8 *const sDesc_Follower[] = {
 static const u8 *const sDesc_LargeFollower[] = {
     COMPOUND_STRING("Enable large {PKMN} followers.\nCan cause graphical issues."),
     COMPOUND_STRING("Disable large {PKMN} followers.\nRecommended."),
+};
+static const u8 *const sDesc_AlphaSize[] = {
+    COMPOUND_STRING("Your alpha {PKMN} following you or\ncarrying you are drawn bigger."),
+    COMPOUND_STRING("Your alpha {PKMN} are drawn at their\nreal size. Wild ones stay big."),
 };
 static const u8 *const sDesc_Autorun[] = {
     COMPOUND_STRING("Run without pressing B."),
@@ -609,6 +619,12 @@ static const struct OptionMenuItem sTabItems_Overworld[] = {
         .descriptions = sDesc_LargeFollower,
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
+    },
+    [ITEM_OVERWORLD_ALPHA_SIZE] = {
+        .name         = COMPOUND_STRING("ALPHA SIZE"),
+        .descriptions = sDesc_AlphaSize,
+        .numChoices   = 2,
+        .choiceNames  = sChoices_AlphaSize,
     },
     [ITEM_OVERWORLD_AUTORUN] = {
         .name         = COMPOUND_STRING("AUTORUN"),
@@ -835,6 +851,15 @@ bool8 IsOverworldCatchEnabled(void)
 bool8 AreArceusFormulasEnabled(void)
 {
     return gSaveBlock3Ptr->extraOptions.arceusFormulas;
+}
+
+// The player's own alphas: the follower (ShouldFollowerBeAlpha), the surf
+// mount (UpdateAlphaSurfMonSprites) and the PokeRide mount
+// (UpdateAlphaRideMonSprite). Wild alphas on the map stay 1.5x whatever the
+// setting. Stored inverted: 0 = BIG.
+bool8 ArePartyAlphasBig(void)
+{
+    return !gSaveBlock3Ptr->extraOptions.normalSizePartyAlphas;
 }
 
 // Read by EndOrContinueWeather (battle_util.c).
@@ -1465,6 +1490,7 @@ static void Task_Save(u8 taskId)
     // LEVEL SCALING and EASY CATCH are in the challenge menu now.
 
     gSaveBlock3Ptr->extraOptions.fastWeather = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_FAST_WEATHER);
+    gSaveBlock3Ptr->extraOptions.normalSizePartyAlphas = *GetSelectionPtr(TAB_OVERWORLD, ITEM_OVERWORLD_ALPHA_SIZE);
 
     if (gSaveBlock3Ptr->extraOptions.arceusFormulas != *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_ARCEUS_FORMULAS))
     {
@@ -1591,6 +1617,7 @@ void CB2_InitOptionMenu(void)
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_RUN_TYPE)        = cs->runType;
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_ARCEUS_FORMULAS) = gSaveBlock3Ptr->extraOptions.arceusFormulas;
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_FAST_WEATHER)    = gSaveBlock3Ptr->extraOptions.fastWeather;
+        *GetSelectionPtr(TAB_OVERWORLD, ITEM_OVERWORLD_ALPHA_SIZE) = gSaveBlock3Ptr->extraOptions.normalSizePartyAlphas;
 
         *GetSelectionPtr(TAB_SOUND, ITEM_SOUND_MUSIC)      = cs->musicOnOff;
         *GetSelectionPtr(TAB_SOUND, ITEM_SOUND_BIKE_MUSIC) = cs->bikeMusic;

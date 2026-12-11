@@ -119,21 +119,22 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
   non deve essere grande, `UnscaleAlphaSprite` (anche per la cavalcatura):
   fuori dal modo affine i bit 3-4 di `matrixNum` sono i flip, quindi va
   azzerato e rimesso il flip del frame (con la 9 un frame specchiato a ogni
-  rientro nella Ball, misurato). Il cambio dal menu squadra non ci passa.
-- **Ombra**: `UpdateShadowFieldEffect` prende il `centerToCornerVecY` non
-  scalato (era 24 px sotto un 32x32).
-  Idem il **riflesso** (`UpdateObjectReflectionSprite`, NORMAL): coi
-  vettori DOUBLE finiva 16 px in alto a sinistra.
+  rientro nella Ball).
+- **ALPHA SIZE** (`ArePartyAlphasBig`, `ExtraOptions` bit 2, 0 = BIG):
+  NORMAL rimette a misura follower, Surf e PokeRide; gli alfa selvatici
+  restano 1,5x.
+- **PokeRide** (`UpdateAlphaRideMonSprite`, `pokeride.c`): alzato di un
+  quarto come i selvatici; il cavaliere si sposta di metà della sua
+  distanza dalla cavalcatura più il quarto (se no era coperto).
+- **Ombra** (`UpdateShadowFieldEffect`) e **riflesso** (NORMAL) prendono il
+  `centerToCornerVecY` non scalato (se no 24 e 16 px fuori posto).
 - **Surf** (`UpdateAlphaSurfMonSprites`, `surfable.c`): alfa nello slot di
-  `VAR_SURF_MON_SLOT` = cavalcatura e overlay (callback
-  `UpdateSurfBlobFieldEffect`/`UpdateSurfMonOverlay`) a 1,5x con una matrice
-  ciascuno, **senza alzare** (la schiena coprirebbe il giocatore). Chi
-  distrugge la cavalcatura libera la matrice (smonto, Volo dall'acqua,
-  overlay). Il blob di una specie senza sprite resta com'è.
+  `VAR_SURF_MON_SLOT` = cavalcatura e overlay a 1,5x, una matrice ciascuno,
+  **senza alzare** (la schiena coprirebbe il giocatore). Chi distrugge la
+  cavalcatura libera la matrice. Il blob senza sprite resta com'è.
 - **PC** (#165, `CreateAlphaMarkSprite`): lo stesso 8x8 in alto a sinistra
   del riquadro dell'immagine, (14,22). Niente palette propria (il box ne
-  carica fino a 15): presa la palette 1 delle icone, nibble 4→13 e 5→15.
-  `shownMonIsAlpha` segue l'immagine, non il cursore; spento per uova.
+  carica fino a 15): palette 1 delle icone, nibble 4→13 e 5→15.
 
 ## Prove
 
