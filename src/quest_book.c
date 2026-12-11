@@ -468,7 +468,7 @@ static bool32 HasSubquestList(u32 quest)
 }
 
 // Favourites first; then A-Z (quests still locked last, so the order does not
-// give their names away) or in id order.
+// give their names away) or in story order.
 static bool32 QuestComesBefore(u32 a, u32 b)
 {
     bool32 favA = QuestLog_IsFavorite(a);
@@ -491,7 +491,7 @@ static bool32 QuestComesBefore(u32 a, u32 b)
                 return compare < 0;
         }
     }
-    return a < b;
+    return QuestLog_GetStoryRank(a) < QuestLog_GetStoryRank(b);
 }
 
 static u32 CollectQuests(void)
@@ -500,6 +500,8 @@ static u32 CollectQuests(void)
 
     for (quest = 0; quest < QUEST_COUNT; quest++)
     {
+        if (!QuestLog_IsListed(quest))
+            continue;
         if (sBook->filter == FILTER_ALL || sBook->states[quest] == sFilterStates[sBook->filter])
             sBook->order[count++] = quest;
     }
@@ -602,12 +604,15 @@ static void PrintHeader(void)
     }
     else
     {
-        total = QUEST_COUNT;
+        total = 0;
         shown = 0;
         for (i = 0; i < QUEST_COUNT; i++)
         {
             u32 state = sBook->states[i];
 
+            if (!QuestLog_IsListed(i))
+                continue;
+            total++;
             if (sBook->filter == FILTER_ALL ? state != QUEST_STATE_LOCKED : state == sFilterStates[sBook->filter])
                 shown++;
         }

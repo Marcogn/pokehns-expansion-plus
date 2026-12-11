@@ -116,8 +116,9 @@ shows it too: quote it when you report a bug.
   DexNav, Party, Bag, Quests, Options) with the day and time; **Start**
   saves, **L** opens the Trainer Card, **R** the Pokégear, **Select** moves
   an icon.
-- **Quest book**: what to do next and where, for the Johto and Kanto badges
-  and the side quests below, with a picture for each. A banner tells you when a quest is added to it.
+- **Quest book**: what to do next and where, for the main story (*The
+  Journey*, with the sixteen Gyms) and the side quests below, with a picture
+  for each; START sorts it A-Z or in story order. A banner tells you when a quest is added to it.
 - **Dark UI**: a dark theme for battle, the bag, the summary, the party
   screen, and every message and menu outside battle.
 - **Sword/Shield-style party menu**, or the classic one, and **Soulgold's bag

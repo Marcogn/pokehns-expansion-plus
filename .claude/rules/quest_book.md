@@ -19,23 +19,19 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
 
 ## Missioni secondarie: fondamenta (`src/side_quests.c`)
 
-- **Ogni cattura passa da `SideQuests_OnCatch`** (lotta: `Cmd_givecaughtmon`
-  se non `MON_CANT_GIVE`; lancio: `GiveCaughtMon`), mai a vuoto.
-- **Unown: la specie vince sulla personality** (da un OWE la forma è la
-  specie): leggere sempre con `SideQuests_GetUnownLetter`.
-- `firstTurn` = `battleTurnCounter == 0`; `unnoticed` = `!IsOWEAwareOfPlayer`
-  all'impatto; `distance` in caselle.
+- **Ogni cattura passa da `SideQuests_OnCatch`** (`Cmd_givecaughtmon`, `GiveCaughtMon`).
+- **Unown: la specie vince sulla personality**: `SideQuests_GetUnownLetter`.
+- `firstTurn` = `battleTurnCounter == 0`; `unnoticed` = `!IsOWEAwareOfPlayer`; `distance` in caselle.
 - Var `VAR_SQ_<MISSIONE>`; flag 0x498-0x4D3 (0x4CF PokeRide, `save.md`).
-  Sette var sono `VAR_GIFT_UNUSED_1..7`: Mystery Gift le azzera (`#error`).
+  Sette var sono `VAR_GIFT_UNUSED_1..7`: Mystery Gift le azzera.
 
 ### A, Maestro del lancio
 
 - Var in `constants/side_quests.h`; conta da accettata. "Non notato" (D2): `unnoticed`;
   a OVERWORLD CATCH **spenta** lotta al primo turno con Poké/Great/Ultra, mai il
   TcloneR. "Da 5 caselle": `distance` del Pokémon **colpito**.
-- `sThrowMasterTasks` = `quests.h`; `giveitem` passa dal
-  randomizer (l'amuleto no).
-- **Critica** (D3): `CriticalCapture` pubblica, tira solo con `ITEM_CATCHING_CHARM`; Master/**EASY CATCH** escono prima.
+- `sThrowMasterTasks` = `quests.h`; `giveitem` passa dal randomizer.
+- **Critica** (D3): `CriticalCapture`, solo con `ITEM_CATCHING_CHARM`; Master/**EASY CATCH** prima.
 
 ### B, C, J
 
@@ -69,7 +65,7 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
 - **H**: conto = `SideQuests_CountUnownLetters` (retroattivo). Passo finale:
   il Tappo si segna appena dato; **niente `checkitemspace`** (non vede il
   randomizzato né due oggetti per tasca).
-- `giveitem` sovrascrive `gStringVar1` e 0x8006/0x8007: richiamare lo special.
+- `giveitem` sovrascrive `gStringVar1` e 0x8006/7: richiamare lo special.
 
 ### I, Egg Survey e M, Safari Challenge
 
@@ -83,26 +79,22 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
 - **Specie da `gWildMonHeaders`** (`sCensusMaps`, erba+acqua, tutte le fasce),
   mai a mano; randomizer: MAP BASED = per slot, senza `CENSUS_STATE_RANDOM`.
 - Ritiro tutto o niente: `DoesBagTakeAll` sugli id **già randomizzati**.
-- **Chiamata solo da cattura nuova** (`newDexEntry`, una specie in var: due
-  catture senza passi perdono la prima chiamata, non il premio); `*dest = EOS`
-  prima di comporre. Evoluzioni e scambi non chiamano.
-- Visibilità di Al: letta nello script, **non** dallo special (18 percorsi a ogni ingresso).
-- Le chiamate di L e K **aspettano la fine di Safari e Gara**: il `return`
-  salterebbe il contatore dei passi o il timer.
+- Visibilità di Al: nello script, **non** dallo special.
+- **Chiamata solo da cattura nuova** (`newDexEntry`; due catture senza passi
+  perdono la prima chiamata, non il premio); `*dest = EOS` prima di comporre.
+- Chiamate di L e K **dopo Safari e Gara** (il `return` salterebbe passi o timer).
 
 ### K, The Strongest of All
 
 - Cody (Cherrygrove, `FLAG_TEMP_1` senza Pokégear) e Cara (Vermilion):
   **stesso script**. Premio ritirato = `FLAG_SQ_ACE_PRIZE_START` + indice.
 - **Tabella generata** (`tools/gen_ace_trainer_routes.py`, `--check` in CI);
-  ordine 26, 27, 30-47, poi Kanto (**Percorso 30 = indice 2**) =
-  `sAcePrizes` = `sAceSubquests`. Battuto =
-  `HasTrainerBeenFought` (retroattivo).
+  ordine 26, 27, 30-47, Kanto (**Percorso 30 = indice 2**) = `sAcePrizes` =
+  `sAceSubquests`. Battuto = `HasTrainerBeenFought`.
 - Aggancio in `SetBattledTrainersFlags` **dopo** i `FlagSet`; `VAR_SQ_ACE_CALL`
   = 2 slot da 6 bit (indice + 1) **accodati**: un allenatore può attaccare
   prima del passo della chiamata. Caps in `VAR_0x8008`, premio segnato prima.
-- Vermilion nei testi solo con `FLAG_VISITED_VERMILION_CITY` (chiamata,
-  Pokégear via `STR_VAR_3`, passo `REWARD_KANTO`).
+- Vermilion nei testi solo con `FLAG_VISITED_VERMILION_CITY`.
 
 ### N, Alpha Hunter (`overworld-catch`, fase 14)
 
@@ -113,7 +105,7 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
 
 - Nessuno slot: stato dai `RocketInfiltrator_*`; riga *n* = flag allenatore 661+n. REWARD prima di COMPLETED.
 - **`QuestSubquestInfo.hint` ≠ NULL** (`include/quest_log.h:28`): riga non fatta con nome e luogo, mai immagine. Le altre missioni lo hanno NULL.
-- **Tag a destra: ≤ 6 caratteri** ("Unmasked" usciva dal riquadro).
+- **Tag a destra: ≤ 6 caratteri.**
 
 ### Punti esclamativi (`src/side_quest_marks.c`)
 
@@ -123,8 +115,20 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
 - Stato riletto **solo** da `ResumeMap`, fine di script (`ScriptContext_RunScript`;
   uno di un frame non lo vede `ScriptContext_IsEnabled`), cattura, schiusa. Mai
   a ogni frame (G e L costano). Niente creazione in dissolvenza.
-- `CreateSpriteAtEnd` (dopo l'NPC: se no un frame indietro); oltre un confine sparisce.
-- Fumetto dei trainer: palette `0x5E51` come gli NPC (tinta di notte). Senza sprite o palette niente segno, niente assert.
+- `CreateSpriteAtEnd` (dopo l'NPC); oltre un confine sparisce.
+- Fumetto dei trainer: palette `0x5E51`. Senza sprite o palette niente segno.
+
+### The Journey (`story-quests.md`)
+
+- Passo = **primo non fatto** di `sJourneyDone` (enum `JOURNEY_*`); varianti
+  (cond vuota) in `GetJourneyProgress`. **Condizioni che non tornano indietro**
+  (`VAR_LEAGUE_STATE` torna a 1: la copre `FLAG_IS_CHAMPION`).
+- **Kanto**: nave = `VAR_VERMILION_CITY_STATE` ≥ 1. **Centrale obbligatoria**:
+  Misty nascosta dallo sbarco fino al Percorso 25 (`VAR_CERULEAN_CITY_STATE` 3).
+  `FLAG_DEFEATED_RED` chiude tutto (lo sbarco riazzera le medaglie 9-16); la Sala
+  d'Onore di Kanto riabbassa `FLAG_HIDE_SUDOWOODO` (coperto da `FLAG_IS_CHAMPION`).
+- Torre Radio = 7ª medaglia (`SetupElmRocketCall`, tre palestre), non Pryce.
+- Id 0, 1 nascosti (`QUEST_HIDDEN_QUESTS`, `QuestLog_IsListed`).
 
 `quest_book.c` (PSF) legge `quest_log.c`; ricetta: `add-quest`.
 
@@ -137,30 +141,27 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
 - Entrate: icona Missioni della striscia (`strip_menu.md`); `questlog
   QUEST_LOG_OPEN` da script, seguito da `waitstate` (chiede `SCREFF_HARDWARE`).
 - `QUEST_BOOK_TEST_QUESTS`: a 0 prima del commit.
-- `questadded` (banner): ramo fatto una volta; F no.
+- **Ordine di storia** = `QUEST_STORY_ORDER` (X-macro, `data/quests.h`), non gli id
+  (che indicizzano i bit salvati). **Missione nuova: una voce lì**, o il
+  `STATIC_ASSERT` ferma la build.
 
 ## Testi
 
 - `done` = testo della missione completata (lo step lì è spesso lo 0);
   sottomissione non fatta = `??????`. `{STR_VAR_2}` = mappa dello step,
   `{STR_VAR_1}`/`{STR_VAR_3}` da `bufferText`. `map` NULL: niente "Location".
-- **Nomi di missione: non oltre ~20 caratteri** (a fianco il glifo A e
-  "NEW"; l'etichetta di stato parte a x=200). **Footer: massimo due righe**
-  (~38 caratteri; la terza esce dal riquadro).
-- `REWARD` con `desc` NULL: "Your reward is waiting. Return to {mappa}!".
-- **Kanto** si sblocca con `FLAG_IS_CHAMPION`. TcloneR: 12 sottomissioni = `sRewards`.
+- **Nomi: ≤ ~20 caratteri** (glifo A e "NEW" a fianco). **Footer: due righe**
+  (FONT_NARROW da x=40 su 240 px; la terza esce dal riquadro).
 
 ## Immagini e grafica
 
-- Immagini in due slot; **la stessa non si ricrea** (`DestroySpriteAndFreeResources`
-  libera foglio e palette condivisi); `ShowPicture` distrugge prima il vecchio.
+- Immagini in due slot; **la stessa non si ricrea** (libera foglio e palette condivisi).
 - Palette (indici contati sul `.png`): 1 e 6 = riquadro dell'immagine (**solo
   lì**), 2 carta, 3 righe, 4/5 cornice, 7/8 margine, 9-12 pannello blu;
   `menu_dark.pal` ridefinisce 1-12. Senza immagine 1 e 6 vanno al colore 10.
 - **Testo scuro**: pal 15 è `sDarkTextPalette`; il testo chiaro sta sulla entry
   10, **non** sulla 2 (glifi A e R). Intestazione e lista: `GetHeaderColors()`.
-- Righe: buffer da 48 byte, `StringAppendN`.
 
 ## mGBA
 
-SB1: `flags` +6540, `vars` +6844. Il libro legge lo stato all'apertura.
+SB1: `flags` +6540, `vars` +6844.

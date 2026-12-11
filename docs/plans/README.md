@@ -19,9 +19,8 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | [`side-quests.md`](side-quests.md) | punti aperti di §5.11 (prove di K: borsa piena, Cara, Cody senza Pokégear) | 30/11 |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 | [`test-suite.md`](test-suite.md) | tutto: far girare i test che servono a Hasep (`make check` oggi fallisce) | 23/11 |
-| [`story-quests.md`](story-quests.md) | **primo in coda** (utente 11/12): ordine di storia del quest book (ordine dell'utente arrivato) e missione principale "The Journey" (fino a Red, con le 16 palestre: Johto/Kanto Badges spariscono) | 11/12 |
-| [`open-issues-1.md`](open-issues-1.md) | **secondo**: issue #150, #159, #149, #163, #146 (escluse #160 e #7) | 11/12 |
-| [`elite-four-quests.md`](elite-four-quests.md) | **terzo**: quattro missioni dei vecchi Superquattro (Lorelei, Bruno, Agatha, Lance) | 11/12 |
+| [`open-issues-1.md`](open-issues-1.md) | **primo in coda**: issue #150, #159, #149, #163, #146 (escluse #160 e #7) | 11/12 |
+| [`elite-four-quests.md`](elite-four-quests.md) | **secondo**: quattro missioni dei vecchi Superquattro (Lorelei, Bruno, Agatha, Lance) | 11/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
 gioco: `/next-phase` non la propone da sola.
@@ -37,6 +36,7 @@ gioco: `/next-phase` non la propone da sola.
 
 | Piano | Chiuso | Regola dell'area |
 | --- | --- | --- |
+| [`story-quests.md`](story-quests.md) | 11/12, 4 fasi (ordine di storia del quest book; "The Journey" da Elm a Red con le 16 palestre come sottomissioni, Johto/Kanto Badges nascoste; centrale di Kanto obbligatoria); fasi in #167, #168, #171, unito in `master` con #172 | `quest_book.md` |
 | [`rocket-infiltrators.md`](rocket-infiltrators.md) | 10/12, 8 fasi (15 reclute Rocket sotto copertura a Kanto, missione di Bellocchio da Lavandonia, premi a 5/10/15, dialoghi dei 50 agenti); review della chiusura e caselle di Bellocchio in #162, unito in `master` con #161 | `rocket_infiltrators.md`, `quest_book.md` |
 | [`pokeride.md`](pokeride.md) | 10/12, 8 fasi (Ride Capsule, cavalcatura della squadra, sblocchi con le medaglie di Kanto, volo, sprite di Gold e Kris); correzioni della review e scena di Smeraldopoli rivista in #155, unito in `master` con #154 | `pokeride.md` (regola nuova) |
 | [`party-menu-dedup.md`](party-menu-dedup.md) | 08/12, 4 fasi (301 funzioni dei due menu squadra in `src/party_menu_shared.inc.c`, censimento delle 92 divergenze piccole, 7 fix portati); fase 1 entrata in `master` con #128, fasi 2-4 dal branch `plan/party-menu-dedup` | `party_menu.md` |

@@ -1,8 +1,8 @@
 # Piano: missione della storia nel quest book
 
-**Stato (11/12): piano scritto, nessuna fase fatta; ordine dell'utente
-arrivato (§2, D5). Branch: `plan/story-quests` (lo crea la prima `/next-phase` se
-manca). Ordine dei piani deciso dall'utente (11/12): prima questo, poi
+**Stato (11/12): completato. Fasi 1-4 fatte (ordine di storia; The Journey da Elm a
+Red, centrale di Kanto compresa; testi approvati dall'utente), unite in `master` con
+la PR di chiusura #172. Branch: `plan/story-quests`. Ordine dei piani deciso dall'utente (11/12): prima questo, poi
 [`open-issues-1.md`](open-issues-1.md), poi
 [`elite-four-quests.md`](elite-four-quests.md).**
 
@@ -43,6 +43,7 @@ Risposte dell'utente (10-11/12).
 | D4 | **L'ordine di storia sostituisce l'ordine id** (il tasto alterna A-Z e storia). Gli id restano quelli di oggi: **niente migrazione** (gli id indicizzano i bit salvati di preferite e "NEW"). |
 | D5 | **Ordine scelto dall'utente** (11/12, dall'artifact [Ordine del quest book](https://claude.ai/artifact/56Ny4usYdDooMYWjo6vXUm)), senza le due missioni delle medaglie (D6): The Journey, The Johto Pokédex, DexNav Census, The Strongest of All, Type Collector, Alpha Hunter, Unown Report, The TcloneR, Kurt's Balls, Egg Survey, Throw Master, Rocket Infiltrators, Hyper Training, Ninja School, Safari Challenge, Red's Path, Oak's Starters, Eevee in the Sun, poi Lorelei, Bruno, Agatha, Lance (`elite-four-quests.md`). |
 | D6 | **Johto Badges e Kanto Badges spariscono dal libro** (utente 11/12: senza premi e doppioni di The Journey). **Le 16 palestre diventano le sottomissioni di The Journey** (prima Johto, poi Kanto, con la spunta "Won", stessi testi e immagini di oggi: `sJohtoSubquests`, `sKantoSubquests`, `IsJohtoBadgeDone`). Gli id 0 e 1 **restano** (bit salvati di preferite e "NEW") ma non vengono mai elencati né contati. |
+| D7 | **Centrale di Kanto nel Journey** (utente 11/12, fase 3). Creduta facoltativa, è **obbligatoria** (revisione della fase 4: Misty è nascosta finché il pezzo non torna, §7.4): sta subito dopo lo sbarco, prima delle palestre, con l'appuntamento di Misty al Percorso 25. Snorlax e telefonata di Oak restano fuori. |
 
 ## 3. Fatti verificati
 
@@ -79,10 +80,10 @@ Risposte dell'utente (10-11/12).
 
 ### 3.2 The Journey: da dove si legge la storia (lettura degli script, 11/12)
 
-Tabella ricavata dai `setvar` delle mappe `_hns` (script di supporto:
-cerca `setvar VAR_X, N` per ogni var e riporta l'etichetta). **Da
-riconfermare in fase 2** passo per passo, perché alcune var vengono
-**riazzerate** più avanti (sotto, "Trappole").
+**Superata**: è la lettura di partenza. La lista vera dei passi e delle
+condizioni è `sJourneyDone` in `src/data/quests.h`; le correzioni sono in §7.2
+(Johto) e §7.4 (Kanto: la centrale e l'appuntamento di Misty sono obbligatori,
+lo Snorlax no).
 
 | Tratto | Evento (in ordine) | Dove si legge (valore dopo l'evento) |
 | --- | --- | --- |
@@ -169,3 +170,160 @@ Stima: **55-65 passi**. ROM: ~60 testi da ~60 byte + nomi di luogo già in
   preferite e "NEW" (`constants/quests.h`): riordinarli sposterebbe quei
   bit sulle missioni sbagliate nei salvataggi esistenti.
 - **Sinjoh/Arceus nel Journey**: opzionale (D1); se serve, una missione a sé.
+
+## 7. Com'è andata
+
+### 7.1 Fase 1, com'è stata fatta (11/12)
+
+- `QUEST_STORY_ORDER(X)` (X-macro in `src/data/quests.h`) genera
+  `sQuestStoryOrder[]` e tre `STATIC_ASSERT`: `QUEST_COUNT < 32`, numero di
+  voci = `QUEST_COUNT`, maschera dei bit = tutti gli id. `QuestLog_GetStoryRank`
+  (`src/quest_log.c`) è la ricerca lineare usata dal `return` finale di
+  `QuestComesBefore` (`src/quest_book.c`). Id, salvataggio, testi: invariati.
+- L'ordine è quello di D5; le due missioni delle medaglie restano in testa
+  (le nasconde la fase 2), le due di test sono in coda sotto `QUEST_BOOK_TEST_QUESTS`.
+- **Verificato** (ROM 95,45 %, mGBA, `.sav` dell'utente: `Mark`, 6 medaglie,
+  ma solo 2 missioni su 19 aperte, quindi poco adatto a provare l'ordine):
+  il salvataggio si carica, libro con le sole 2 aperte e "NEW" sulle stesse
+  due (bit per id, il codice non li tocca). Per l'ordine una ROM usa-e-getta
+  con le missioni bloccate forzate ad `ACTIVE`: 19/19, ordine = D5 su cinque
+  schermate; Start → A-Z; Select su Egg Survey → in cima in tutti e due gli
+  ordini; filtro R "Active" 18/19. Con un id doppio (Eevee sostituito da Ninja)
+  la build fallisce su `QuestStoryOrderCoversAll`.
+- **Handoff per la fase 2 (Opus 5.5)**: aggiungere `QUEST_JOURNEY` (id 19)
+  **in testa** a `QUEST_STORY_ORDER` (e `QUEST_COUNT` 20: la maschera regge
+  fino a 31). Le missioni di test hanno id 19/20 con `QUEST_BOOK_TEST_QUESTS`:
+  vanno spostate a 20/21. Per nascondere gli id 0 e 1 basta toglierli dalla
+  lista **e** saltarli in `CollectQuests` e nel conteggio (`total = QUEST_COUNT`):
+  il `STATIC_ASSERT` oggi li pretende, va adattato. Il `.sav` dell'utente ha
+  poco progresso: per "Campione" e Kanto servono flag scritti via GDB.
+
+### 7.2 Fase 2, com'è stata fatta (11/12)
+
+- **The Journey** = `QUEST_JOURNEY` (id 19, test spostati a 20/21), in testa a
+  `QUEST_STORY_ORDER`. Passi = enum `JOURNEY_*` + `sJourneyDone` (fino a due
+  condizioni in OR: flag, var ≥ N, oggetto in borsa) + `sJourneySteps`, tutti in
+  `src/data/quests.h`. Passo = **primo non fatto** nell'ordine della lista (le
+  palestre, Chuck e la medicina in ordine libero tornano a galla se saltati);
+  quattro varianti scelte in `GetJourneyProgress` (Whitney che piange, Clair →
+  Tana, Lugia, Blue a Smeraldopoli). Fatti e trappole: `quest_book.md`, "The Journey".
+- **D6**: sottomissioni = 16 palestre (`sGymSubquests`, Johto poi Kanto, stessi
+  testi e immagini). Id 0 e 1 restano (bit salvati) con voce vuota (bloccati),
+  fuori da `QUEST_STORY_ORDER`, elencati in `QUEST_HIDDEN_QUESTS` per lo
+  `STATIC_ASSERT`; `QuestLog_IsListed` li toglie da lista e contatore.
+- **Tabella §3.2 riconfermata e corretta** (letti gli script `_hns`):
+  - Ordine vero dei vincoli: la Torre Radio parte alla **7ª medaglia** (Elm chiama
+    entrando a Mogania/Olivinopoli/Fiorlisopoli, `SetupElmRocketCall` in tre
+    palestre); il venditore di Mogania blocca l'uscita est finché `MAHOGANY` < 17;
+    il varco della Lega vuole `THEATER` ≥ 8 (leggendario) **e** l'8ª medaglia.
+  - `LABSTATE` 7 lo scrive la **chiamata di Elm a Ebanopoli** (dopo la Tana),
+    non Elm; 8 = Master Ball; 9 = campana dalle Kimono; 10 = chiamata dopo la Lega;
+    11 = biglietto.
+  - Torre Radio: 6 presa, 7 Basement Key (falso direttore), 8-9 galleria e rivale,
+    la Card Key la dà il direttore vero **senza var** (`checkitem` nello script:
+    usata anche qui), 10 Archer, 11 NPC.
+  - Annaffiatoio solo con la 3ª medaglia; Sudowoodo catturato o battuto alza lo
+    stesso flag. `AZALEA` 8-10 = GS Ball/Celebi (facoltativi, fuori).
+    `ECRUTEAK` 4 lo scrive anche la palestra di Morty. Teatro: 1 Rocket, 2 battuto,
+    3 Surf. Ho-Oh/Lugia: scelta a `VAR_LUGIA_OR_HOOH` (Percorso 39, 1 Lugia, 2 Ho-Oh).
+  - Lega: il Centro Pokémon riporta `VAR_LEAGUE_STATE` a 1 a ogni ingresso
+    (sconfitta = si riparte da Will, il libro anche); Percorso 27 è a **ovest**.
+  - `EcruteakCity_Test_*` e `NewBarkTown_EventScript_TestMan*`: nessun riferimento
+    nelle mappe, irraggiungibili.
+- **Passi** (38 di Johto + biglietto): Elm, Mr. Pokémon, ritorno da Elm, mamma,
+  Falkner, Pozzo, Bugsy, Bosco di Lecci, Whitney (+piange), Annaffiatoio,
+  Sudowoodo, Torre Bruciata, Morty, Teatro, Faro, medicina, Chuck, Ampharos,
+  Jasmine, Lago d'Ira, Lance al lago, Lance al negozio, covo, Pryce, Torre Radio,
+  galleria, Archer, Clair (+Tana), Master Ball, Kimono, Ho-Oh/Lugia, Percorso 27,
+  Via Vittoria, Will, Koga, Bruno, Karen, Lance, biglietto. **Kanto provvisorio**:
+  le 8 palestre coi testi di Kanto Badges (Blue a Cannella/Smeraldopoli) e Red;
+  `done` provvisorio "Red has fallen".
+- **Verificato** (mGBA, 11/12; ROM 95,5 %):
+  - ROM usa-e-getta con una sonda in `OverworldCatch_Update` (stato e passo di
+    The Journey in IWRAM a ogni frame, più un byte per dare/togliere la Card Key)
+    e un client dello stub GDB: dal `.sav` dell'utente, var e flag della storia
+    azzerati e poi scritti traguardo per traguardo (SB1 `flags` +6540, `vars`
+    +6844). **64/64** casi col passo atteso, compresi: Chuck prima della medicina
+    e viceversa, Whitney 3/4, Card Key data e tolta, Lugia ↔ Ho-Oh, sconfitta alla
+    Lega (1 dopo 5 → Will), Campione con `VAR_LEAGUE_STATE` riportata a 1, Blue che
+    passa a Smeraldopoli, Red → `COMPLETED`.
+  - ROM vera col `.sav` dell'utente (6 medaglie, `MAHOGANY` 1): The Journey prima,
+    passo "Lake of Rage" con il Gyarados rosso; sottomissioni 6/16, 1-6 "Won",
+    7-16 `??????`; intestazione 2/18 (non più 20), filtri Active 1/18, Reward
+    1/18 (The Johto Pokédex), Completed 0/18; A-Z senza Johto/Kanto Badges.
+  - Larghezze: la riga più lunga ("Mr. Pokémon north of Cherrygrove.") misurata con
+    `gFontNarrowLatinGlyphWidths` resta dentro il footer (x=40 su 240 px).
+- **Testi approvati dall'utente** (11/12, D3), così come sono nel commit.
+- Palestra di Mogania: la porta (10,19) è chiusa dal pescatore (10,20,
+  `FLAG_HIDE_MAHOGANY_TOWN_FATMAN`), nascosto a fine covo (`RocketHideout_B2F_hns:522`):
+  Pryce viene davvero dopo il covo.
+- **Handoff per la fase 3 (Sonnet 5.5)**:
+  - Inserire i passi di Kanto **fra `JOURNEY_SS_TICKET` e `JOURNEY_BROCK`** (M/N
+    Acqua, centrale elettrica, Snorlax) e prima di `JOURNEY_RED` (chiamata di Oak,
+    Percorso 28); i testi delle palestre di Kanto e `sText_JourneyDone` sono
+    provvisori. Verificare per ogni nuova condizione i riazzeramenti noti
+    (`SSAqua_1F_hns`: `VAR_KANTO_ROCKET_STORY_STATE`, `VAR_MT_SILVER_STATE`,
+    `VAR_OAK_MT_SILVER_CALL`, `VAR_PALLETTOWN_LABSTATE`; Sala d'Onore:
+    `VAR_SSAQUA_STATE` 0): dove una var torna indietro serve una seconda condizione
+    in OR con un flag più avanti (es. una medaglia di Kanto).
+  - La sonda: 15 righe in coda a `src/quest_log.c` (`gJourneyProbe[3]`,
+    `gJourneyCheat`) e una chiamata in testa a `OverworldCatch_Update`; lo script
+    di prova scrive una lista di traguardi e confronta con l'enum letto da
+    `quests.h`. Rifarla per Kanto è mezz'ora.
+  - FAQ e screenshot: fase 4.
+
+### 7.3 Fase 3, com'è stata fatta (11/12)
+
+Fatta su Sonnet 5.5, nella stessa sessione della 4 (PR #171, che copre 3 e 4).
+La forma finale di Kanto è quella del §7.4; qui restano i fatti che valgono ancora.
+
+- **Nave** = `JOURNEY_SS_AQUA`, fatta con `VAR_VERMILION_CITY_STATE` ≥ 1: la scrive
+  solo lo sbarco (`SSAqua_1F_hns`, `LeaveBoat`) e nessuno la abbassa. Non
+  `VAR_SSAQUA_STATE`, che la prima Sala d'Onore riporta a 0.
+- **`FLAG_DEFEATED_RED` chiude il libro** (in testa a `GetJourneyProgress`): lo
+  sbarco azzera i flag delle medaglie 9-16, e senza questa riga una seconda
+  traversata riporterebbe il passo a Brock.
+- **Fuori dal libro** (D2, eventi facoltativi): lo Snorlax di Vermilion
+  (Zafferanopoli e Celestopoli si raggiungono dalla Via 6) e la telefonata di Oak
+  (scena automatica a Smeraldopoli, Monte Argento non la controlla). La fase 3 aveva
+  messo fuori anche la centrale, poi in fondo alla lista su richiesta dell'utente
+  (D7): **sbagliato**, vedi §7.4.
+- Testi approvati dall'utente: nave, i cinque della centrale, il Percorso 25.
+
+### 7.4 Fase 4, com'è stata fatta (11/12)
+
+- **La centrale è obbligatoria** (`/code-review` medio sull'intero diff). Misty ha
+  `FLAG_HIDE_CERULEAN_GYM_TRAINERS`: lo alza lo sbarco e lo abbassa solo
+  l'appuntamento al Percorso 25 (`Route25_EventScript_Misty`), il cui trigger vuole
+  `VAR_CERULEAN_CITY_STATE` 2, scritta solo dal pezzo reso
+  (`Route10_PowerPlantBackRoom_hns:45`). Senza centrale non ci sono Misty, Blue e Red.
+  Gli altri capi di Kanto non hanno blocchi simili (Brock, Surge, Erika, Janine e
+  Sabrina senza flag; Blaine e Blue rimessi dallo sbarco e da Cannella).
+- **Kanto, ordine finale**: nave; centrale in cinque passi su
+  `VAR_KANTO_ROCKET_STORY_STATE` (≥ 2 direttore e poliziotto, ≥ 3 palestra di
+  Celestopoli, ≥ 5 recluta del Percorso 24, ≥ 6 pezzo trovato, ≥ 7 o
+  `FLAG_RETURNED_MACHINE_PART` pezzo reso); `JOURNEY_MISTY_DATE`
+  (`VAR_CERULEAN_CITY_STATE` ≥ 3 o medaglia 10); le otto palestre in ordine libero;
+  Blue a Cannella e poi a Smeraldopoli; Red.
+- **Ritorni indietro**: la `/pr-review` della #171 ha trovato che la Sala d'Onore di
+  un Campione di Kanto (`SetGameClearFlags`) fa `clearflag FLAG_HIDE_SUDOWOODO`.
+  Fix: `JOURNEY_SUDOWOODO` accetta anche `FLAG_IS_CHAMPION`. Poi controllo a
+  tappeto di ogni `clearflag`/`setvar` più basso su flag e var letti dal libro: gli
+  altri sono inizializzazioni alla prima visita di una città, che vengono prima del
+  loro passo, e lo sbarco (coperto da `FLAG_DEFEATED_RED`).
+- **Lasciato**: con lo stato a 1 il passo dice ancora "See the manager". Dura fino
+  all'uscita dalla centrale (il trigger del poliziotto è sulla porta, e da un
+  edificio non si vola né si scava); il testo era già approvato.
+- **Documenti**: FAQ (The Journey, missioni delle medaglie, i due ordini), CHANGELOG
+  con i passi in un blocco *Spoilers*, README, regola `quest_book.md`.
+- **Verificato** (mGBA, 11/12; ROM 95,47 %):
+  - sonde usa-e-getta in `AgbMain` (flag e var scritti, passo letto con
+    `QuestLog_GetProgress`, risultati in EWRAM letti da GDB): Kanto **26/26**, più il
+    caso della Sala d'Onore di Kanto (Red con la correzione, Sudowoodo senza, sulla
+    stessa build);
+  - libro **col `.sav` dell'utente nei due temi**: stato vero ("Lake of Rage") e, con
+    la storia forzata da un byte in IWRAM letto da `OverworldCatch_Update`, i passi
+    della nave, della centrale e del Percorso 25, tutti dentro il riquadro. Il
+    salvataggio ha il tema scuro: `darkUi` è il byte 47 di SaveBlock3, bit 0x04
+    (ricavato compilando una `const struct`). Il `.sav` non è stato riscritto.
+- **Chiusura**: PR #172 `plan/story-quests` → `master`, con merge commit.

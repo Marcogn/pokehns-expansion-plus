@@ -207,6 +207,25 @@ u32 QuestLog_CountSubquestsDone(u32 quest)
     return count;
 }
 
+u32 QuestLog_GetStoryRank(u32 quest)
+{
+    u32 i;
+
+    for (i = 0; i < NELEMS(sQuestStoryOrder); i++)
+    {
+        if (sQuestStoryOrder[i] == quest)
+            return i;
+    }
+    return NELEMS(sQuestStoryOrder);
+}
+
+// A quest left out of the story order is never listed nor counted by the book
+// (the badge quests The Journey replaced: story-quests.md, D6).
+bool32 QuestLog_IsListed(u32 quest)
+{
+    return QuestLog_GetStoryRank(quest) < NELEMS(sQuestStoryOrder);
+}
+
 bool32 QuestLog_IsFavorite(u32 quest)
 {
     if (quest >= QUEST_COUNT)
