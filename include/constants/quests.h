@@ -17,8 +17,8 @@
 #define QUEST_BOOK_TEST_QUESTS 0
 #endif
 
-#define QUEST_JOHTO_BADGES 0
-#define QUEST_KANTO_BADGES 1
+#define QUEST_JOHTO_BADGES 0 // hidden: The Journey has the Gyms (story-quests.md, D6)
+#define QUEST_KANTO_BADGES 1 // hidden, as above
 #define QUEST_TCLONER      2
 #define QUEST_REDS_PATH    3
 #define QUEST_THROW_MASTER 4 // side quest A (docs/plans/side-quests.md)
@@ -36,13 +36,14 @@
 #define QUEST_ACE_TRAINERS   16 // side quest K
 #define QUEST_ALPHA_HUNT     17 // side quest N (docs/plans/overworld-catch.md, phase 14)
 #define QUEST_ROCKET_INFILTRATORS 18 // docs/plans/rocket-infiltrators.md, phase 6
+#define QUEST_JOURNEY        19 // the main story (docs/plans/story-quests.md)
 
 #if QUEST_BOOK_TEST_QUESTS
-#define QUEST_TEST_STEPS  19
-#define QUEST_TEST_BADGES 20
-#define QUEST_COUNT       21
+#define QUEST_TEST_STEPS  20
+#define QUEST_TEST_BADGES 21
+#define QUEST_COUNT       22
 #else
-#define QUEST_COUNT       19
+#define QUEST_COUNT       20
 #endif
 
 // Quests that keep their state in the quest book because the game has it
