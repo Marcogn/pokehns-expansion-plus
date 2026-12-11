@@ -1,6 +1,8 @@
 # Piano: issue aperte (dicembre)
 
-**Stato (11/12): piano scritto, nessuna fase fatta. Branch: `plan/open-issues-1`
+**Stato (11/12): piano scritto, nessuna fase fatta. **In coda**: l'utente
+vuole prima [`story-quests.md`](story-quests.md), poi questo, poi
+[`elite-four-quests.md`](elite-four-quests.md). Branch: `plan/open-issues-1`
 (lo crea la prima `/next-phase` se manca).**
 
 Raccoglie le issue aperte al 11/12 **tranne** #160 (de-capitalizzazione,
@@ -26,7 +28,7 @@ Risposte dell'utente (11/12).
 
 | # | Decisione |
 | --- | --- |
-| D1 | **#150: la cattura critica è sempre attiva**, con la probabilità che cresce coi Pokémon catturati (le fasce di `CriticalCapture`), e il **Catching Charm la rende più facile** (oggi ×2, `B_CATCHING_CHARM_BOOST` 100). Oggi invece in HnS la critica esiste **solo** col Charm. L'animazione "critica" deve corrispondere a una critica vera: la regola Gen 9 delle specie già catturate, che oggi la mostra senza cambiare l'esito, va tolta in HnS. Lotta e lancio nel campo devono coincidere (già condividono `CriticalCapture`). |
+| D1 | **#150: la cattura critica è sempre attiva, anche se rara**, e il **Catching Charm la rende molto più facile** (utente 11/12, esempio suo: 0,5 % senza, 10 % col Charm; numeri d'esempio, non decisi). Vale con EASY CATCH spenta (con EASY CATCH la cattura è già sicura). Oggi invece in HnS la critica esiste **solo** col Charm, che la moltiplica ×2 (`B_CATCHING_CHARM_BOOST` 100). **Quello che l'utente ha visto** (Victreebel alfa già catturato: la Ball trema una volta a mezz'aria e lo prende subito; Heracross e Aipom da Bottintesta, molte Ball) è la regola Gen 9 delle specie già catturate: un'animazione accesa **dopo** una cattura già riuscita, l'esito non cambia (§3). Va tolta in HnS: l'animazione deve voler dire una critica vera. Lotta e lancio nel campo devono coincidere (già condividono `CriticalCapture`). **Le percentuali le sceglie l'utente in fase 1** da una tabella delle probabilità reali (dipendono anche dal tasso di cattura della specie, dalla Ball e dal Pokédex, §3). |
 | D2 | **#159: ON / OFF**, ON a sinistra (la maggioranza delle righe di Opzioni). Cambia solo la posizione a schermo; il valore salvato e la polarità restano quelli di oggi. |
 | D3 | **#149: B sul Surf = silenzioso**, come la camminata lenta a terra (`creeping`), se la verifica conferma che oggi non lo è. |
 | D4 | **#163, #146**: nessuna scelta nuova; i punti aperti delle issue si decidono nella fase (per #146 l'utente sceglie fra i render). |
@@ -36,7 +38,11 @@ Risposte dell'utente (11/12).
 - **#150**: `CriticalCapture` (`src/battle_script_commands.c:11417`) in HnS
   esce subito senza Charm (`:11427`, `#if IS_HNS`); con il Charm il tiro
   vale solo da 30/650 del Pokédex ottenibile in su, in cinque fasce
-  (`:11449-11460`), poi `odds / 6`. La critica vera lascia **una sola
+  (`:11449-11460`: ×0,5 / 1 / 1,5 / 2 / 2,5 sul valore di cattura `odds`,
+  0-255, che già contiene tasso della specie, Ball, PS e stato), poi
+  `odds / 6`: probabilità della critica = `min(255, odds × fascia) / 6 / 256`.
+  Con `odds` basso (specie difficile, PS pieni) la critica è rarissima
+  anche col Charm: la tabella della fase 1 lo mostra in numeri. La critica vera lascia **una sola
   scossa** da superare (`maxShakes = BALL_1_SHAKE`, `:11539`).
   `FinalizeCapture` (`:10907`) accende `isCriticalCapture` anche per
   `B_CRITICAL_CAPTURE_IF_OWNED >= GEN_9` (oggi `GEN_LATEST`,
@@ -69,7 +75,7 @@ fase aggiunge più di qualche KB. **Salvataggio: nessuna fase lo tocca**
 
 | # | Fase | Modello | Cancello per passare oltre |
 | --- | --- | --- | --- |
-| 1 | **#150 cattura critica** (D1): togliere in HnS il blocco senza Charm e la regola Gen 9 delle specie possedute; Charm = moltiplicatore; FAQ e testi | **Sonnet 5.5** | build verde; ROM strumentata o GDB: senza Charm le critiche capitano (con un Pokédex sopra la prima fascia) e con il Charm circa il doppio, contate su molti lanci in lotta **e** nel campo; una specie già catturata senza tiro critico **non** mostra più l'animazione; con 0-30 specie nessuna critica |
+| 1 | **#150 cattura critica** (D1): tabella delle probabilità reali (tassi di cattura tipici × Ball × fasce del Pokédex, con e senza Charm) e scelta dell'utente di base e moltiplicatore; poi togliere in HnS il blocco senza Charm e la regola Gen 9 delle specie possedute; FAQ e testi | **Sonnet 5.5** | build verde; ROM strumentata o GDB: senza Charm le critiche capitano con la frequenza scelta e col Charm con quella scelta, contate su molti lanci in lotta **e** nel campo; una specie già catturata senza tiro critico **non** mostra più l'animazione |
 | 2 | **#159 ON / OFF** (D2): mappa posizione a schermo ↔ valore salvato, descrizioni in pari, confronti a indice grezzo, `OPTIONS.md` rigenerato | **Opus 5.5** | build e CI verdi; screenshot di ogni scheda di Opzioni e Sfide nei due temi; un `.sav` vecchio carica con **ogni** impostazione uguale (confronto dei byte di `ChallengeSettings` e delle opzioni prima/dopo); il blocco a senso unico delle Sfide dal PC segue il valore, non la posizione. **Serve il `.srm`** |
 | 3 | **#149 Surf silenzioso** (D3): prima la riproduzione (suono o vista?), poi andatura lenta del Surf con `creeping` | **Sonnet 5.5** | riproduzione documentata (chi nota il giocatore e quando, B tenuto e no, `autorunSurf` acceso e spento); dopo la modifica un Pokémon d'acqua a 3 caselle non si accorge col B tenuto; a terra e DexNav invariati |
 | 4 | **#163 alfa raggiungibili**: ricerca limitata al rettangolo di spawn, solo dopo il tiro dell'alfa riuscito | **Opus 5.5** | criteri dell'issue: decine di spawn forzati (`Toggle Force Alpha`) su una mappa con erba recintata, mai nella parte chiusa; spawn normali su terra e Surf; nessun picco di frame misurato su un percorso grande |

@@ -1,9 +1,11 @@
-# Piano: missioni di storia nel quest book
+# Piano: missione della storia nel quest book
 
 **Stato (11/12): piano scritto, nessuna fase fatta. Prima della fase 1
 serve l'ordine scelto dall'utente nell'artifact "Ordine del quest book"
-(§2, D6). Branch: `plan/story-quests` (lo crea la prima `/next-phase` se
-manca).**
+(§2, D5). Branch: `plan/story-quests` (lo crea la prima `/next-phase` se
+manca). Ordine dei piani deciso dall'utente (11/12): prima questo, poi
+[`open-issues-1.md`](open-issues-1.md), poi
+[`elite-four-quests.md`](elite-four-quests.md).**
 
 Missioni nuove, non un port. Prima di toccare il codice leggere
 `.claude/rules/quest_book.md`, la ricetta `/add-quest` e
@@ -11,7 +13,7 @@ Missioni nuove, non un port. Prima di toccare il codice leggere
 
 ## 1. Cosa si fa
 
-Tre cose nel quest book, in quest'ordine:
+Due cose nel quest book, in quest'ordine:
 
 1. **Ordine di storia.** Oggi il tasto del libro alterna A-Z e "ordine
    degli id" (l'ordine in cui sono state scritte le missioni, alla
@@ -24,10 +26,9 @@ Tre cose nel quest book, in quest'ordine:
    radio al Lago d'Ira", "Libera la Torre Radio", "Porta la medicina per
    Ampharos", "Diventa Campione"...). Non salva nulla: lo stato si legge
    dalle var e dai flag che la storia di HnS già scrive.
-3. **I vecchi Superquattro**: quattro missioni piccole, una per Lorelei,
-   Bruno, Agatha e Lance (la Lega di Kanto di Rosso/Blu), che si aprono
-   dopo le 16 medaglie e finiscono ognuna con una lotta contro di loro con
-   la squadra classica potenziata.
+
+Le quattro missioni dei vecchi Superquattro, nate nella stessa richiesta,
+hanno il loro piano: [`elite-four-quests.md`](elite-four-quests.md).
 
 ## 2. Decisioni prese
 
@@ -37,16 +38,9 @@ Risposte dell'utente (10-11/12).
 | --- | --- |
 | D1 | **The Journey arriva fino a Red** (Monte Argento). La trama di Sinjoh/Arceus (`VAR_SINJOH_STORYLINE`, 13 stati) resta fuori: è opzionale. |
 | D2 | **Passi approfonditi vanno bene** (utente): un passo per evento obbligatorio, non uno per città. Gli eventi facoltativi (Rovine d'Alfa, Suicune, Monte Luna, Pozzo dei Desideri...) non sono passi. |
-| D3 | **Missioni dei Superquattro aperte dopo le 16 medaglie**: soglia = `FLAG_BADGE16_GET` (Blue, stessa soglia della chiamata di Oak per il Monte Argento). |
-| D4 | **Squadre "classiche potenziate"**: le specie della loro squadra di Rosso/Blu/FRLG (riferimento nel repo: `src/data/trainers_frlg.party`), con mosse, strumenti, nature e livelli da post-game. |
-| D5 | **L'ordine di storia sostituisce l'ordine id** (il tasto alterna A-Z e storia). Gli id restano quelli di oggi: **niente migrazione** (gli id indicizzano i bit salvati di preferite e "NEW"). |
-| D6 | **L'ordine lo sceglie l'utente** nell'artifact [Ordine del quest book](https://claude.ai/artifact/56Ny4usYdDooMYWjo6vXUm) e lo incolla in chat. La proposta di partenza dell'artifact è per apertura possibile (The Journey prima, poi Johto, Kanto, post-game). |
-| D7 | Testi del libro e dialoghi: **regola D1 di `side-quests.md`**. La sessione propone i testi in inglese, l'utente approva o riscrive. |
-
-**Da decidere con l'utente nella fase 4** (prima del codice dei
-Superquattro): luogo e piccola trama di ognuno, premi, se Bruno e Lance
-(ancora in carica nella Lega di HnS) si presentano come "rivincita con la
-squadra della vecchia Lega". Proposta di partenza in §3.4.
+| D3 | Testi del libro e dialoghi: **regola D1 di `side-quests.md`**. La sessione propone i testi in inglese, l'utente approva o riscrive. |
+| D4 | **L'ordine di storia sostituisce l'ordine id** (il tasto alterna A-Z e storia). Gli id restano quelli di oggi: **niente migrazione** (gli id indicizzano i bit salvati di preferite e "NEW"). |
+| D5 | **L'ordine lo sceglie l'utente** nell'artifact [Ordine del quest book](https://claude.ai/artifact/56Ny4usYdDooMYWjo6vXUm) e lo incolla in chat. La proposta di partenza dell'artifact è per apertura possibile (The Journey prima, poi Johto, Kanto, post-game). |
 
 ## 3. Fatti verificati
 
@@ -57,7 +51,9 @@ squadra della vecchia Lega". Proposta di partenza in §3.4.
   **non salvato**: nessun limite di salvataggio sui passi. `QuestLog_GetProgress`
   (`src/quest_log.c:122`) taglia il passo a `numSteps - 1`.
 - Salvataggio del libro: `QUEST_SAVE_MAX_QUESTS 48` (`include/constants/quests.h`),
-  oggi `QUEST_COUNT 19`: 5 missioni nuove (24) ci stanno senza toccare la struct.
+  oggi `QUEST_COUNT 19`: The Journey è l'id 19; con i quattro dei
+  Superquattro (`elite-four-quests.md`) si arriva a 24, sempre senza
+  toccare la struct.
 - Ordine della lista: `QuestComesBefore` (`src/quest_book.c:472`):
   preferite prima, poi A-Z (le bloccate in fondo) se `sBook->alpha`,
   altrimenti `a < b` sugli id. **Il punto da cambiare è il `return a < b`
@@ -138,64 +134,21 @@ riconfermare in fase 2** passo per passo, perché alcune var vengono
 Stima: **55-65 passi**. ROM: ~60 testi da ~60 byte + nomi di luogo già in
 `quests.h` ≈ 5 KB.
 
-### 3.3 Superquattro: cosa c'è già (11/12)
-
-- Sprite in campo nella ROM: `OBJ_EVENT_GFX_LORELEI`, `OBJ_EVENT_GFX_AGATHA`
-  (grafica FRLG, `include/constants/event_objects.h:328-330`, puntatori in
-  `object_event_graphics_info_pointers.h:875-877`), `OBJ_EVENT_GFX_BRUNO_HNS`,
-  `OBJ_EVENT_GFX_LANCE_HNS`. **Da guardare** se lo stile FRLG di Lorelei e
-  Agatha stona accanto agli sprite HnS (render, CLAUDE.md §2).
-- Ritratti in lotta: `TRAINER_PIC_FRONT_ELITE_FOUR_LORELEI_FRLG`,
-  `..._AGATHA_FRLG` (`include/constants/trainers.h:154-156`, grafica in
-  ROM); Bruno e Lance hanno i loro di HnS.
-- Allenatori: `TRAINERS_COUNT_HNS` 676, `MAX_TRAINERS_COUNT_HNS` 864
-  (`opponents_hns.h:708-709`): **4 id nuovi da 676** senza toccare il
-  salvataggio. Da verificare che i flag "allenatore battuto" di quegli id
-  siano a zero in un `.sav` vecchio (come fatto per i Rocket, 661+).
-- Flag liberi e già a zero: **0x4D4-0x4FF** (44, `save.md`, passo 17).
-- Bruno (`TRAINER_BRUNO_*_HNS`) e Lance (`TRAINER_LANCE_*_HNS`) sono
-  ancora nella Lega di HnS, con rivincite `*_POSTOBC_HNS`.
-- Mappe: HnS **non** ha le Isole Sevii (casa di Lorelei a Four Island in
-  FRLG): niente mappe nuove, si usano mappe di Kanto/Johto esistenti.
-
-### 3.4 Lore e proposta di partenza (da approvare in fase 4)
-
-Fonte: Bulbapedia, [Agatha](https://bulbapedia.bulbagarden.net/wiki/Agatha)
-e [History of the Pokémon world](https://bulbapedia.bulbagarden.net/wiki/History_of_the_Pok%C3%A9mon_world)
-(letta il 11/12): dopo Rosso/Blu Lorelei torna a casa a Four Island e
-Agatha lascia la Lega senza spiegazioni in gioco; l'unico indizio è una
-vecchia foto **in casa di Kurt** con Agatha, Oak e Kurt giovani (da
-verificare se la casa di Kurt in HnS la mostra). Bruno resta nella Lega,
-Lance ne diventa il Campione.
-
-| Chi | Luogo proposto | Trama corta (2-3 passi) |
-| --- | --- | --- |
-| Lorelei (Ghiaccio) | Isole Spumarine | in visita a Kanto; chiede di vedere qualcosa legato al ghiaccio dell'isola, poi la lotta |
-| Bruno (Lotta) | Galleria Roccia o Dojo di Zafferanopoli | si allena "come ai tempi della vecchia Lega"; prova di forza, poi la lotta |
-| Agatha (Spettro) | Lavandonia | aggancio dalla foto di Kurt; ricordi di Oak, poi la lotta |
-| Lance (Drago) | Tana del Drago o Lago d'Ira | rivincita con la squadra di quando era nei Superquattro |
-
 ## 4. Spazio misurato
 
 - **ROM**: CI di `master` 5aaefb67 (11/12): 32 031 380 su 33 554 432 byte
   (**95,46 %**), 1 523 052 liberi; dalla soglia d'avviso del 98 % mancano
-  ~852 KB. Le quattro squadre e i testi (decine di KB al massimo) non
-  preoccupano; uno sprite nuovo sì, ma non ne servono.
-- **Salvataggio**: The Journey e l'ordine di storia **nessun byte**. I
-  Superquattro: flag dalla riserva 0x4D4-0x4FF (stima 3-4 per missione) e
-  i flag "battuto" dei 4 id nuovi (già nella tabella dei 864).
+  ~852 KB. ~5 KB di testi non preoccupano.
+- **Salvataggio**: The Journey e l'ordine di storia **nessun byte**.
 
 ## 5. Fasi
 
 | # | Fase | Modello | Cancello per passare oltre |
 | --- | --- | --- | --- |
-| 1 | **Ordine di storia** (D5, D6): `sQuestStoryOrder` con `STATIC_ASSERT`, `QuestComesBefore`, etichetta del tasto; posto già riservato agli id nuovi in fondo | **Sonnet 5.5** | build verde; screenshot del libro: ordine di storia, A-Z invariato, preferite sempre in cima, filtri per stato; un `.sav` vecchio apre con preferite e "NEW" sulle stesse missioni. **Utile il `.srm`** (molte missioni aperte) |
-| 2 | **The Journey, Johto** (D1, D2, D7): conferma della tabella §3.2 fino a "Campione" (traguardi che non tornano indietro), `QUEST_JOURNEY` (id 19) come `QUEST_SOURCE_FUNC`, testi approvati dall'utente, immagine per passo (NPC o oggetto) | **Opus 5.5** | build verde; per ogni traguardo: var/flag scritti in mGBA (`vars` SB1 +6844, `flags` +6540) → passo atteso nel libro, tabella dei risultati nel piano; il `.srm` dell'utente mostra il passo giusto. **Serve il `.srm`** |
+| 1 | **Ordine di storia** (D4, D5): `sQuestStoryOrder` con `STATIC_ASSERT`, `QuestComesBefore`; gli id dei Superquattro li aggiunge il loro piano | **Sonnet 5.5** | build verde; screenshot del libro: ordine di storia, A-Z invariato, preferite sempre in cima, filtri per stato; un `.sav` vecchio apre con preferite e "NEW" sulle stesse missioni. **Utile il `.srm`** (molte missioni aperte) |
+| 2 | **The Journey, Johto** (D1, D2, D3): conferma della tabella §3.2 fino a "Campione" (traguardi che non tornano indietro), `QUEST_JOURNEY` (id 19) come `QUEST_SOURCE_FUNC`, testi approvati dall'utente, immagine per passo (NPC o oggetto) | **Opus 5.5** | build verde; per ogni traguardo: var/flag scritti in mGBA (`vars` SB1 +6844, `flags` +6540) → passo atteso nel libro, tabella dei risultati nel piano; il `.srm` dell'utente mostra il passo giusto. **Serve il `.srm`** |
 | 3 | **The Journey, Kanto e Monte Argento**: passi dalla M/N Acqua a Red, compresi i riazzeramenti della Sala d'Onore e dello sbarco; testo `done` | **Sonnet 5.5** | build verde; le stesse prove della 2 sui traguardi di Kanto, più: dopo la seconda vittoria alla Lega e dopo lo sbarco il passo non torna indietro |
-| 4 | **Superquattro: progetto con l'utente** (niente codice): luogo, trama, premi, dialoghi (D7) e squadre (D4) di tutti e quattro; render degli sprite FRLG di Lorelei e Agatha accanto a uno HnS | **Sonnet 5.5** | §2 aggiornato con le scelte; dialoghi e squadre scritti nel piano; immagine dello sprite guardata |
-| 5 | **Superquattro: fondamenta + Lorelei e Agatha**: id allenatori 676-677, squadre, flag dalla riserva, `QUEST_E4_*` (id 20-23) nel libro e nell'ordine di storia, script e NPC nelle mappe, punti esclamativi (`side_quest_marks.c`) | **Sonnet 5.5** | build verde; in emulatore con 16 medaglie (debug): missione bloccata prima, aperta dopo, lotta vinta → completata, premio una volta; un `.sav` vecchio legge i flag nuovi a zero |
-| 6 | **Bruno e Lance** | **Sonnet 5.5** | come la 5 per i due nuovi; nessuna interferenza con le lotte della Lega di HnS (Bruno e Lance in Lega invariati) |
-| 7 | **Documenti e revisione finale**: `CHANGELOG.md`, `quest_book.md`, FAQ, `SOULGOLD_PORT_REPORT.md` se serve; `/code-review` medio sull'intero diff; ROM consegnata | **Opus 5.5** | CI verde, ROM sotto il 98 %; il libro aperto in tutti e due i temi col `.srm` dell'utente. **Serve il `.srm`** |
+| 4 | **Documenti e revisione finale**: `CHANGELOG.md`, `quest_book.md`, FAQ; `/code-review` medio sull'intero diff; ROM consegnata | **Opus 5.5** | CI verde, ROM sotto il 98 %; il libro aperto in tutti e due i temi col `.srm` dell'utente. **Serve il `.srm`** |
 
 ## 6. Scartato, e perché
 
@@ -206,5 +159,3 @@ Lance ne diventa il Campione.
   preferite e "NEW" (`constants/quests.h`): riordinarli sposterebbe quei
   bit sulle missioni sbagliate nei salvataggi esistenti.
 - **Sinjoh/Arceus nel Journey**: opzionale (D1); se serve, una missione a sé.
-- **Mappe nuove per Lorelei** (Four Island): spazio e lavoro sproporzionati
-  per una missione piccola.
