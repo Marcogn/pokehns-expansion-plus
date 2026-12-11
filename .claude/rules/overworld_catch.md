@@ -35,9 +35,11 @@ Piano: [`docs/plans/overworld-catch.md`](../../docs/plans/overworld-catch.md); p
   corrotto): i salvataggi tengono il loro valore, **anche una New Game sopra
   un salvataggio**; spento = niente passo lento (B corre, P20).
 - Passo lento = `PlayerWalkSlow` + `gPlayerAvatar.creeping`: B tenuto con
-  AUTORUN acceso, oppure B tenuto durante una ricerca DexNav (a terra e in
-  Surf) qualunque sia AUTORUN. **A non fa più il creeping.** Va provato
-  **prima** del blocco della corsa, che fa sempre `return` con AUTORUN acceso.
+  AUTORUN acceso (in Surf: `autorunSurf == 0`, #149) e OWC acceso, oppure B
+  tenuto durante una ricerca DexNav qualunque sia AUTORUN. Spento = B è la
+  velocità alta, niente passo lento. **A non fa più il creeping.** A terra va
+  provato **prima** del blocco della corsa, che fa sempre `return` con
+  AUTORUN acceso.
 - Il salto da una sporgenza spegne `creeping` (se no era muto).
 - `PLAYER_AVATAR_FLAG_DASH` resta acceso per tutto il passo di corsa
   (`npc_clear_strange_bits` lo spegne solo fra due passi).
@@ -72,7 +74,7 @@ Piano: [`docs/plans/overworld-catch.md`](../../docs/plans/overworld-catch.md); p
   `CAUGHT`/`BREAKOUT`; a vuoto `FLYING` → `FALLING` → `DROPPED`, poi la Ball
   torna. **Esito deciso in `ResolveImpact`** (D15), il resto è animazione.
   Timer fermi a controlli bloccati. **Start bloccato finché un record non è
-  libero** (`OverworldCatch_IsBallOut`), in silenzio.
+  libero** (`OverworldCatch_IsBallOut`).
 - **Bersaglio**: prima cosa sulla linea entro 5; il follower è saltato e
   rientra nella Ball (`SendFollowerIntoPokeball`). Muri, dislivelli, oggetti
   non-OWE fermano la Ball. **Acqua (1) = terreno (3)** (`GetThrowLevel`).
@@ -104,9 +106,8 @@ Piano: [`docs/plans/overworld-catch.md`](../../docs/plans/overworld-catch.md); p
 - **Foglietti, senza script**: il più nuovo è una finestra (BG0 da 92;
   DexNav 8-91), i vecchi 2 righe di tilemap ciascuno (cornice 3/4/5 + 6/7/8).
   **Il bordo 6/7/8 finisce con 1-2 righe trasparenti** (13 cornici su 20):
-  sopra ogni foglietto sotto va la giunzione (7 + carta 3/4/5,
-  `LoadPileJoinTiles`, BG0 0x23D-0x23F, dopo il popup del nome mappa e prima
-  della Pokégear 0x270; issue #82). Max 3, 180 frame, esce il più vecchio.
+  sopra ogni foglietto sotto va la giunzione (`LoadPileJoinTiles`, BG0
+  0x23D-0x23F, prima della Pokégear 0x270; #82). Max 3, 180 frame.
   Lotta, messaggio, menu o dissolvenza: nascosti (`pileHidden`), poi
   ridisegnati; il popup del nome mappa li cancella; in ricerca DexNav la pila
   scende. **Pal 14 caricata da noi** (`LoadCatchFrameGfx`): dopo il Continue
