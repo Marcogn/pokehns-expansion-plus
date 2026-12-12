@@ -317,3 +317,17 @@ numero da `data/maps/map_groups.json`, es. Violet Gym = 3/5).
   sfasano e GDB risponde "target is running" a tutto. Fermare il primo.
 - **`gSaveBlock1Ptr` cambia a ogni cambio di mappa**: ricalcolare l'indirizzo dei
   flag a ogni lettura (`*(unsigned int*)gSaveBlock1Ptr + offsetof(flags)`).
+
+## NPC che vagano fermati dalla RAM (side-quests, chiusura, 12/12)
+
+- **Fermare un NPC che vaga senza ROM strumentata**: in `gObjectEvents[i]`
+  (0x24 byte; grafica u16 a +4, `localId` a +8, coordinate a +0x10 con
+  `MAP_OFFSET`) il bit 0 del byte +1 è `frozen`: scriverlo a 1 lo ferma dov'è.
+  **Il `release` di fine dialogo lo sblocca**: per riparlarci va rifermato.
+  Cambiare `movementType` (+6) non serve: il callback del movimento è scelto
+  alla creazione dello sprite.
+- **R+START del debug è incostante** con tocchi corti: tenere R 0,6 s prima di
+  START e guardare lo schermo prima dei tasti dopo, se no le frecce muovono il
+  giocatore.
+- Un passo sicuro: `keydown` finché `currentCoords` del giocatore (oggetto 0,
+  +0x10) non cambia (`step.py` nella scratchpad della sessione), come sopra.
