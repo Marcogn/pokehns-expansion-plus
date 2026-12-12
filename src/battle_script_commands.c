@@ -2219,6 +2219,10 @@ static EWRAM_DATA struct
     enum BattlerId lastTarget;
 } sStatBuffTextBatch = {0};
 
+// Other queued totem/alpha stats with the same change as the one being
+// applied (bits 1 << statId); see BS_GetTotemBoost.
+static EWRAM_DATA u8 sTotemBoostSameChangeStats = 0;
+
 // The battler whose stat was already at its limit in the last ChangeStatBuffs
 // that set B_MSG_STAT_WONT_CHANGE, for Cmd_printfromtable (issue #123).
 static EWRAM_DATA enum BattlerId sStatWontChangeBattler = 0;
@@ -2309,6 +2313,7 @@ void ResetStatBuffBatch(void)
 {
     memset(&sStatBuffTextBatch, 0, sizeof(sStatBuffTextBatch));
     sStatWontChangeBattler = 0;
+    sTotemBoostSameChangeStats = 0;
 }
 
 static void AddStatBuffBatchBucket(enum BattlerId battler, enum Stat statId, bool32 goesDown, u16 modifierStringId)
@@ -8355,6 +8360,12 @@ static void Cmd_statbuffchange(void)
     u32 stats = cmd->stats;
     const u8 *ptrBefore = gBattlescriptCurrInstr;
     const u8 *failInstr = cmd->failInstr;
+
+    // Set by BS_GetTotemBoost for the statbuffchange right after it; read
+    // once and cleared, so no other statbuffchange can pick it up.
+    if (stats == 0)
+        stats = sTotemBoostSameChangeStats;
+    sTotemBoostSameChangeStats = 0;
 
     sStatBuffTextBatch.lastChangeWontChange = FALSE;
     // Only this change may ask for a forced flush: ChangeStatBuffs also runs
@@ -15370,6 +15381,33 @@ void BS_DestroyAbilityPopup(void)
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
 
+// TcloneR against two Trainers (issue #177): a catch that ends the battle
+// while the other Trainer's whole team has fainted beats that Trainer too,
+// and they are flagged as beaten when it ends (HandleTrainerMonCaughtEnd).
+// Pay their prize here, as getmoneyreward does after a win, since they cannot
+// be fought for it again. Jumps to the message when there is a prize.
+void BS_TryPayBeatenTrainerOnCatch(void)
+{
+    NATIVE_ARGS(const u8 *jumpInstr);
+    u16 beaten;
+    u32 money;
+
+    if ((gBattleTypeFlags & (BATTLE_TYPE_TRAINER | BATTLE_TYPE_TWO_OPPONENTS)) != (BATTLE_TYPE_TRAINER | BATTLE_TYPE_TWO_OPPONENTS)
+     || (beaten = GetTrainerBeatenBesideCatch()) == TRAINER_NONE)
+    {
+        gBattlescriptCurrInstr = cmd->nextInstr;
+        return;
+    }
+    money = GetTrainerMoneyToGive(beaten, beaten == TRAINER_BATTLE_PARAM.opponentB ? PARTY_SIZE / 2 : 0);
+    AddMoney(&gSaveBlock1Ptr->money, money);
+#if IS_HNS
+    if (Mom_IsSavingEnabled() && money / 4 > 0)
+        Mom_AutoDepositFromBattle(money / 4);
+#endif
+    PREPARE_WORD_NUMBER_BUFFER(gBattleTextBuff1, 5, money);
+    gBattlescriptCurrInstr = cmd->jumpInstr;
+}
+
 void BS_GetTotemBoost(void)
 {
     NATIVE_ARGS(const u8 *jumpInstr);
@@ -15390,6 +15428,25 @@ void BS_GetTotemBoost(void)
                     SET_STATCHANGER(i + 1, gQueuedStatBoosts[battler].statChanges[i], FALSE);
 
                 gQueuedStatBoosts[battler].stats &= ~(1 << i);
+                // Tell the statbuffchange this jumps to which queued stats
+                // still follow with the same change, so that it plays one
+                // STAT_ANIM_MULTIPLE_* for all of them instead of one
+                // animation per stat (issue #169). Bits are 1 << statId, as
+                // in statbuffchange's own stats argument. Only the run of
+                // queued stats right after this one: the stats it covers are
+                // still boosted one by one, silently, and the run ends the
+                // animation (statAnimPlayed). The run stops at the first
+                // different change, so +1, +2, +1 plays three animations: a
+                // run over the whole queue would have left the +2 without one.
+                sTotemBoostSameChangeStats = 0;
+                for (u32 j = i + 1; j < (NUM_BATTLE_STATS - 1); j++)
+                {
+                    if (!(gQueuedStatBoosts[battler].stats & (1 << j)))
+                        continue;
+                    if (gQueuedStatBoosts[battler].statChanges[j] != gQueuedStatBoosts[battler].statChanges[i])
+                        break;
+                    sTotemBoostSameChangeStats |= 1u << (j + 1);
+                }
                 gBattleScripting.battler = battler;
                 gBattlerTarget = battler;
                 if (gQueuedStatBoosts[battler].stats & 0x80)

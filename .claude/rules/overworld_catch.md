@@ -13,8 +13,8 @@ paths:
 
 # Cattura nell'overworld: andature, percezione, lancio
 
-Piano: [`docs/plans/overworld-catch.md`](../../docs/plans/overworld-catch.md); prove nel diario
-`docs/claude/overworld-catch-history.md`. OWE in generale: `overworld_encounters.md`.
+Piano: `docs/plans/overworld-catch.md`; diario: `docs/claude/overworld-catch-history.md`.
+OWE in generale: `overworld_encounters.md`.
 
 ## Interruttore OVERWORLD CATCH (D20, fase 9)
 
@@ -79,7 +79,7 @@ Piano: [`docs/plans/overworld-catch.md`](../../docs/plans/overworld-catch.md); p
   rientra nella Ball (`SendFollowerIntoPokeball`). Muri, dislivelli, oggetti
   non-OWE fermano la Ball. **Acqua (1) = terreno (3)** (`GetThrowLevel`).
   Colpito se all'arrivo `currentCoords` è `targetX/Y` (niente `y2`).
-- **Sprite: mai un assert**: senza sprite il volo prosegue invisibile.
+- **Sprite: mai un assert** (senza sprite il volo prosegue invisibile).
 - **Pokémon nella Ball** (`holdsOWE`): congelato e `invisible`, **riasserito
   a ogni frame** (`KeepOWEInBall`: il `release` di uno script scongela tutti);
   flag "non sparire" (`HoldOWEForThrow`), se no il ricambio riusa slot e
@@ -130,8 +130,8 @@ Piano: [`docs/plans/overworld-catch.md`](../../docs/plans/overworld-catch.md); p
   disegnano subito**: `OverworldCatch_ClearScreenForMenu()` prima di
   `ShowStartMenu`/`Debug_ShowMainMenu`, se no ci aprivano buchi.
 - Su con L tenuto o `panelTimer` (120 frame); giù a controlli bloccati, con
-  `L=A` o a cattura spenta. **Il rilascio di L senza scorrere cambia
-  modalità** (D1), anche in una prova.
+  `L=A` o a cattura spenta. **Modalità Pokémon (D17) spenta**:
+  `THROW_MON_MODE` FALSE (#170), `monMode` resta FALSE.
 
 ## Prove
 

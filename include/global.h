@@ -369,7 +369,8 @@ struct ExtraOptions
 {
     u8 arceusFormulas:1; // ARCEUS FORMULAS: 0 = off (default)
     u8 fastWeather:1;    // FAST WEATHER: 0 = off, the per-turn weather message plays (default)
-    u8 unused:6;         // zeroed by SAVE_VERSION 15, free without a new step
+    u8 normalSizePartyAlphas:1; // ALPHA SIZE: 0 = the player's alphas (follower, mounts) drawn 1.5x (default), 1 = at their real size; wild alphas always 1.5x
+    u8 unused:5;         // zeroed by SAVE_VERSION 15, free without a new step
 };
 
 // PokeRide state kept in SaveBlock3 (SAVE_VERSION 18). All zero is on foot.

@@ -23,5 +23,6 @@ bool32 IsNightCenterMusicEnabled(void);
 bool8 IsOverworldCatchEnabled(void);
 bool8 AreArceusFormulasEnabled(void);
 bool8 IsFastWeatherEnabled(void);
+bool8 ArePartyAlphasBig(void);
 
 #endif // GUARD_OPTION_MENU_H

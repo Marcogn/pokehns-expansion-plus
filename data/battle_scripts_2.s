@@ -216,8 +216,16 @@ BattleScript_TryNicknameCaughtMon::
 BattleScript_GiveCaughtMonEnd::
 	givecaughtmon BattleScript_SuccessBallThrowEnd
 BattleScript_SuccessBallThrowEnd::
+	@ TcloneR, two Trainers: the other one's prize, if the catch beat them (#177).
+	trypaybeatentraineroncatch BattleScript_SuccessBallThrowPrize
+BattleScript_SuccessBallThrowOutcome:
 	setbyte gBattleOutcome, B_OUTCOME_CAUGHT
 	finishturn
+
+BattleScript_SuccessBallThrowPrize:
+	printstring STRINGID_PLAYERGOTMONEY
+	waitmessage B_WAIT_TIME_LONG
+	goto BattleScript_SuccessBallThrowOutcome
 
 BattleScript_WallyBallThrow::
 	printstring STRINGID_GOTCHAPKMNCAUGHTWALLY

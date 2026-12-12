@@ -45,6 +45,7 @@ Walking around: followers, running, speed, wild Pokémon and the DexNav.
 | --- | --- | --- |
 | FOLLOWER | **ON** / OFF | ON: Let the first Pokémon in your party follow you.<br>OFF: Walk alone. |
 | BIG FOLLOWERS | **ON** / OFF | ON: Enable large Pokémon followers. Can cause graphical issues.<br>OFF: Disable large Pokémon followers. Recommended. |
+| ALPHA SIZE **(Plus)** | **BIG** / NORMAL | BIG: Your alpha Pokémon following you or carrying you are drawn bigger.<br>NORMAL: Your alpha Pokémon are drawn at their real size. Wild ones stay big. |
 | AUTORUN | **ON** / OFF | ON: Run without pressing B.<br>OFF: Press and hold B to run.<br>*On by default in Plus, so that holding B is the slow, quiet walk you use to sneak up on Pokémon.* |
 | AUTORUN (SURF) | ON / **OFF** | ON: Surf faster without pressing B.<br>OFF: Press and hold B to surf faster. |
 | OW SPEED **(Plus)** | **1x** / 2x / 3x / 4x | 1x: Move at the normal speed.<br>2x: Move at double speed.<br>3x: Move at triple speed.<br>4x: Move at quadruple speed. |

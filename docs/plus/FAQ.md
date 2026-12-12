@@ -35,9 +35,6 @@ Pokémon stays in the Ball it is yours, no battle needed.
 
 - **Hold L** to see the panel at the bottom left; **L + Left/Right** picks
   the Ball.
-- **Press and release L** without scrolling to switch to sending out a
-  Pokémon instead: then R sends the chosen Pokémon and starts a normal
-  battle. Do the same again to go back to Balls.
 - It works on land, from the shore onto the water and while surfing, also
   from the Mach and Acro Bikes.
 - It needs **OVERWORLD CATCH** on (it is on in a new game).
@@ -115,7 +112,9 @@ and hear you as in Heart & Soul.
 
 Yes, with the **TcloneR** in your bag (a Key Item from the *TcloneR* quest):
 a Ball thrown in a Trainer battle **always** catches, and you get a copy.
-The Trainer does not count as beaten. See [The TcloneR](#the-tcloner).
+The Trainer does not count as beaten. Against two Trainers at once, the
+one whose team you beat does count as beaten and pays you their prize; the
+other, whose Pokémon you caught, does not. See [The TcloneR](#the-tcloner).
 </details>
 
 <details><summary><b>Where do I buy Balls, and how much?</b></summary>
@@ -159,7 +158,8 @@ for you as soon as it notices you. In battle it starts like a totem, with
 
 Caught, it **stays an alpha**:
 
-- a red **α** next to its name in the summary;
+- a red **α** next to its name in the summary, and in the corner of its
+  picture in the PC;
 - its **Hidden Ability**, if its species has one;
 - **one extra move its species does not learn by level** (an Egg move, or a
   tutor move if it has none), in a free slot or in place of the fourth;
@@ -817,8 +817,7 @@ Looker in Lavender Town, gives it to you.
 <details><summary><b>What does Janine's student want?</b></summary>
 
 Start **5 battles** by walking into a wild Pokémon that **has not noticed
-you** (creep with **B**). A Pokémon that runs into you, or one you send out
-with L, does not count. Prize: a **Focus Sash**.
+you** (creep with **B**). A Pokémon that runs into you does not count. Prize: a **Focus Sash**.
 </details>
 
 ### Safari Challenge

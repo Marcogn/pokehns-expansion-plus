@@ -94,9 +94,24 @@ una copia della squadra, "thief" te la lascia).
   blocca `SINGLE_NO_INTRO_TEXT`, `TWO_TRAINERS_NO_INTRO` ed `EARLY_RIVAL`,
   tranne Leader/Leader Kanto/Elite Four/Champion. Accettato: i quattro
   allenatori finti della palestra di Fuchsia non si clonano.
-- **Vista sospesa fino al cambio mappa** (`sSightSuspendedTrainer`,
+- **Vista sospesa fino al cambio mappa** (`sSightSuspendedTrainers[2]`,
   `CheckTrainer` in `trainer_see.c`): senza, l'allenatore ti risfidava subito.
   La squadra si rigenera a ogni lotta e si può ricatturare: voluto.
+- **Due allenatori che ti vedono insieme** (#177, `HandleTrainerMonCaughtEnd`):
+  il derubato è `sTrainerMonCaughtFrom` (A o B), l'altro, se ha tutta la
+  squadra esausta (`GetTrainerBeatenBesideCatch`: metà di `gEnemyParty`, mai
+  nei rematch), prende flag, Match Call e missione K come in una vittoria;
+  se no anche lui ha la vista sospesa. **I suoi soldi si pagano in lotta**
+  (utente 11/12): `trypaybeatentraineroncatch` in coda a
+  `BattleScript_SuccessBallThrow`, stessa `GetTrainerMoneyToGive` (e
+  risparmi della mamma) di `getmoneyreward`, poi `STRINGID_PLAYERGOTMONEY`.
+  Col flag acceso non si potrebbe più rilottarci per averli. Prima la sospensione guardava solo
+  `opponentA`, ma per la vista ogni allenatore è `opponentA` del **suo**
+  script: B derubato ti rivedeva subito. `trainerbattle_two_trainers` (un solo
+  script) è `TWO_TRAINERS_NO_INTRO`: niente cattura, non si pone.
+  Nei rematch `opponentA` è l'id del rematch e lo script ha quello base:
+  la sospensione non combacia, ma è innocua finché `I_VS_SEEKER_CHARGING`
+  è 0 (un allenatore col flag non vede mai, `CheckTrainer`).
 - **Il Pokémon catturato diventava un Bad Egg**: `SetMonData(MON_DATA_OT_ID)`
   scrive in chiaro ma l'OT ID è metà della chiave dei substruct
   (`personality ^ otId`). `SetMonOtIdRekeyed` (`pokemon.c`) decifra, scrive e

@@ -2150,7 +2150,14 @@ static bool32 IsAnyOWEFromOtherArea(void)
         // every OWE_SPAWN_TIME_MINIMUM frames for as long as it stays.
         if (!IsOverworldWildEncounter(owe, OWE_GENERATED) || HasOWENoDespawnFlag(owe))
             continue;
-        if ((MetatileBehavior_IsSurfableWaterOrUnderwater(owe->currentMetatileBehavior) ? TRUE : FALSE) != playerInWater)
+        // The tile from the map, not owe->currentMetatileBehavior: that field
+        // is 0 (MB_NORMAL, land) until the object's first movement update,
+        // and SetNewOWESpawnCountdown runs right after a spawn. With the
+        // cached field every new water Pokémon read as a land one, so the
+        // countdown dropped to OWE_SPAWN_TIME_MINIMUM and the next spawn
+        // replaced a Pokémon every 30 frames for as long as the player surfed.
+        u32 behavior = MapGridGetMetatileBehaviorAt(owe->currentCoords.x, owe->currentCoords.y);
+        if ((MetatileBehavior_IsSurfableWaterOrUnderwater(behavior) ? TRUE : FALSE) != playerInWater)
             return TRUE;
     }
     return FALSE;
@@ -3002,8 +3009,10 @@ static bool32 IsAnyOWEAlpha(bool32 water)
     {
         struct ObjectEvent *owe = &gObjectEvents[i];
 
+        // The tile from the map: currentMetatileBehavior is 0 (land) until the
+        // object's first movement update, see IsAnyOWEFromOtherArea.
         if (IsOWEAlpha(owe)
-         && (MetatileBehavior_IsSurfableWaterOrUnderwater(owe->currentMetatileBehavior) ? TRUE : FALSE) == water)
+         && (MetatileBehavior_IsSurfableWaterOrUnderwater(MapGridGetMetatileBehaviorAt(owe->currentCoords.x, owe->currentCoords.y)) ? TRUE : FALSE) == water)
             return TRUE;
     }
     return FALSE;
@@ -3198,6 +3207,8 @@ static bool32 ShouldFollowerBeAlpha(struct ObjectEvent *follower, struct Sprite 
       || follower->movementActionId == MOVEMENT_ACTION_EXIT_POKEBALL)
      && (follower->singleMovementActive || (follower->heldMovementActive && !follower->heldMovementFinished)))
         return FALSE;
+    if (!ArePartyAlphasBig())
+        return FALSE; // ALPHA SIZE: NORMAL, a DOUBLE sprite gives its matrix back
     mon = GetFirstLiveMon();
     return mon != NULL && GetMonData(mon, MON_DATA_IS_ALPHA)
         && OW_SPECIES(follower) == GetMonData(mon, MON_DATA_SPECIES);

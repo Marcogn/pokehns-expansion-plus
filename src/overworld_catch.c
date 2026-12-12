@@ -56,6 +56,10 @@
 // only animation, driven by the record's state and timer.
 
 #define THROW_RANGE             5   // tiles, straight ahead (P2)
+// Pokémon mode (D17: R sends the chosen party Pokémon into battle instead of
+// a Ball) is off: tapping L no longer switches to it (issue #170). Its code
+// stays for the auto-battle idea (docs/plans/overworld-auto-battle.md).
+#define THROW_MON_MODE          FALSE
 #define THROW_MAX_PENDING       3   // Balls in the air, and catches waiting for their banner (D15)
 #define THROW_COOLDOWN          30  // frames between two throws, about half a second (D15)
 // Flight time in frames: base + per tile, 16 to 48. Longer than the cooldown
@@ -354,8 +358,9 @@ static void ScrollMon(s32 delta)
     }
 }
 
-// L pressed and released switches between Ball and Pokémon; L held with
-// Left/Right scrolls the Balls or the Pokémon (D1). Returns TRUE while L is
+// L pressed and released switches between Ball and Pokémon (only with
+// THROW_MON_MODE, off: issue #170); L held with Left/Right scrolls the Balls
+// or the Pokémon (D1). Returns TRUE while L is
 // held: the caller then keeps the player still. With BUTTON MODE on L=A the
 // L button is an A press (main.c) and none of this exists (P21): R still
 // throws whatever is selected.
@@ -393,7 +398,7 @@ bool32 OverworldCatch_HandleLButton(u16 newKeys, u16 heldKeys)
     if (sCatch.lHeld)
     {
         sCatch.lHeld = FALSE;
-        if (!sCatch.lScrolled)
+        if (THROW_MON_MODE && !sCatch.lScrolled)
         {
             // Pokémon mode needs somebody to send.
             if (sCatch.monMode || GetSelectedMonSlot() != PARTY_SIZE)

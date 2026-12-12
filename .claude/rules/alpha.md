@@ -10,7 +10,7 @@ paths:
 
 # Pokémon alfa sulla mappa (piano `overworld-catch`, fasi 12-14)
 
-Piano e decisioni (D23, P9-P12, P22-P24): [`docs/plans/overworld-catch.md`](../../docs/plans/overworld-catch.md).
+Piano e decisioni (D23, P9-P12, P22-P24): `docs/plans/overworld-catch.md`.
 OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
 
 ## Dati
@@ -49,15 +49,12 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
   `IsAnyOWEAlpha(water)` (tipo dal tile dell'alfa: gli OWE non passano fra
   terra e acqua, `WE_OWE_RESTRICT_METATILE`) e `sOWEAlphaVisitMap[2]` (mappa
   + 1, alzato allo spawn riuscito, azzerati da
-  `UpdateOverworldWildEncounter` quando la mappa del giocatore cambia).
-  EWRAM: dopo un riavvio la visita ricomincia (l'alfa salvato sulla mappa
-  conta comunque per "uno per volta").
-- Orario (P22): solo specie della tabella **dell'ora corrente**; in acqua
-  surf **e pesca**, **ognuna con la sua ora** (`GetTimeOfDayForEncounters`
-  per area: il surf può ricadere sul giorno mentre le canne hanno la notte).
-  Una fuori da ogni tabella esce sempre.
-- La specie cambia **prima** di `CheckCanLoadOWE`: un foglio che non entra
-  in VRAM fa saltare lo spawn come per gli altri (niente assert).
+  `UpdateOverworldWildEncounter` al cambio di mappa). EWRAM: dopo un
+  riavvio la visita ricomincia (l'alfa salvato conta per "uno per volta").
+- Orario (P22): solo specie della tabella **dell'ora corrente** (in acqua
+  surf **e pesca**, ognuna con la sua ora); fuori da ogni tabella: sempre.
+- La specie cambia **prima** di `CheckCanLoadOWE` (foglio fuori VRAM: lo
+  spawn salta, niente assert).
 - Debug: `Toggle Force Alpha` = `gOWEDebugForceAlpha` (EWRAM) salta solo il
   1 su 20. La ricerca DexNav lascia l'alfa (`WILD_KEEP_ALPHA`, utente 07/12).
 
@@ -70,20 +67,19 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
   TRUE (il motore non tocca la matrice). **Sottosprite spenti**: le due metà
   32x16 scalate separatamente si staccherebbero. `centerToCornerVecY` alzato
   di un quarto dell'altezza: piedi sulla casella.
+- **Tagliato dalle caselle vicine** (#175, si lascia, utente 11/12): BG1
+  copre gli oggetti; priorità 1 lo metterebbe sopra tetti e chiome.
 - **In modo affine non ci sono bit di flip**: est = matrice con `a` negativo,
   se `anims[ANIM_STD_FACE_EAST][0].frame.hFlip`.
-- **`RemoveObjectEventInternal` libera la matrice** (`FreeSpriteOamMatrix`):
-  `DestroySprite` non lo fa e sono 32. Senza matrice libera l'alfa resta
-  della misura normale. Non toccare uno sprite in `ST_OAM_AFFINE_ERASE`
+- **`RemoveObjectEventInternal` libera la matrice** (`FreeSpriteOamMatrix`,
+  `DestroySprite` no; sono 32). Senza matrice libera: misura normale. Non toccare uno sprite in `ST_OAM_AFFINE_ERASE`
   (nuoto) o già affine (Poké Ball del follower).
 - **In acqua** l'oggetto è in ERASE sotto lo sprite da nuoto (32x32): cresce
   quello (`GetOWESwimSprite`, `ScaleAlphaSprite`). `DestroyOWESwimSprite`
   ne libera la matrice; `SpriteCB_OWESwim` libera quella dell'oggetto prima
-  dell'ERASE (scriverci sopra la perderebbe). Senza sprite da nuoto
-  (Magikarp, Grimer, Muk, Golbat) cresce lo sprite normale.
-- **Chi rimette `affineMode` a OFF fa perdere una matrice per frame**
-  (`UpdateOWESwimSprites` lo faceva: le 32 finite in pochi secondi). Ora
-  annulla solo l'ERASE. Matrici 0-1 = riflessi.
+  dell'ERASE. Senza sprite da nuoto (Magikarp, Golbat…) cresce il normale.
+- **Chi rimette `affineMode` a OFF perde una matrice per frame** (le 32
+  finite in pochi secondi): si annulla solo l'ERASE. Matrici 0-1 = riflessi.
 
 ## In lotta e catturato (fase 13)
 
@@ -94,11 +90,11 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
 - **Un solo punto**: `CreateMonFromOWE` chiama `MakeMonAlpha` se
   `IsOWEAlpha(owe)`: vale per lotta (`gEnemyParty[0]`) e lancio. Bit, abilità
   nascosta solo se lo slot 2 della specie non è vuoto, mossa P14 da
-  `GetBoxMonEggMoves`, altrimenti `GetBoxMonTutorMoves` (`move_relearner.c`,
-  le stesse liste del ricorda mosse **senza** i flag pagati), in uno slot
-  libero o al posto della quarta. Usa `Random()`.
+  `GetBoxMonEggMoves`, se no `GetBoxMonTutorMoves` (liste del ricorda mosse
+  senza i flag pagati), in uno slot libero o al posto della quarta.
 - **P13**: `StartWildBattleWithOWE` riempie `gQueuedStatBoosts[1]` (5 stat
-  +1) come `settotemboost`. Un messaggio per statistica (issue #109).
+  +1) come `settotemboost`: un messaggio e un'animazione (#109, #169,
+  `battle_messages.md`).
 - **P11**: `IsAlphaCatchable(level)` = `level <= GetLevelScalingCap() +
   {0, 8, 12}` per 0-3 / 4-6 / 7+ medaglie (le 16, `CountAlphaBadges`), sempre
   con `FLAG_IS_CHAMPION`. **In lotta** `BALL_THROW_UNABLE_ALPHA` in
@@ -123,20 +119,24 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
   non deve essere grande, `UnscaleAlphaSprite` (anche per la cavalcatura):
   fuori dal modo affine i bit 3-4 di `matrixNum` sono i flip, quindi va
   azzerato e rimesso il flip del frame (con la 9 un frame specchiato a ogni
-  rientro nella Ball, misurato). Il cambio dal menu squadra non ci passa.
-- **Ombra**: `UpdateShadowFieldEffect` usa `centerToCornerVecY`; per uno
-  sprite DOUBLE prende quello non scalato (era 24 px sotto un 32x32).
-  Così anche il **riflesso** (`UpdateObjectReflectionSprite`, resta NORMAL a
-  misura normale): coi vettori DOUBLE finiva 16 px in alto a sinistra.
+  rientro nella Ball).
+- **ALPHA SIZE** (`ArePartyAlphasBig`, `ExtraOptions` bit 2, 0 = BIG):
+  NORMAL rimette a misura follower, Surf e PokeRide; gli alfa selvatici
+  restano 1,5x.
+- **PokeRide** (`UpdateAlphaRideMonSprite`, `pokeride.c`): alzato di un
+  quarto come i selvatici; il cavaliere si sposta di metà della sua
+  distanza dalla cavalcatura più il quarto (se no era coperto).
+- **Ombra** (`UpdateShadowFieldEffect`) e **riflesso** (NORMAL) prendono il
+  `centerToCornerVecY` non scalato (se no 24 e 16 px fuori posto).
 - **Surf** (`UpdateAlphaSurfMonSprites`, `surfable.c`): alfa nello slot di
-  `VAR_SURF_MON_SLOT` = cavalcatura e overlay (callback
-  `UpdateSurfBlobFieldEffect`/`UpdateSurfMonOverlay`) a 1,5x con una matrice
-  ciascuno, **senza alzare** (la schiena coprirebbe il giocatore). Chi
-  distrugge la cavalcatura libera la matrice (smonto, Volo dall'acqua,
-  overlay). Il blob di una specie senza sprite resta com'è.
+  `VAR_SURF_MON_SLOT` = cavalcatura e overlay a 1,5x, una matrice ciascuno,
+  **senza alzare** (la schiena coprirebbe il giocatore). Chi distrugge la
+  cavalcatura libera la matrice. Il blob senza sprite resta com'è.
+- **PC** (#165, `CreateAlphaMarkSprite`): lo stesso 8x8 in alto a sinistra
+  del riquadro dell'immagine, (14,22). Niente palette propria (il box ne
+  carica fino a 15): palette 1 delle icone, nibble 4→13 e 5→15.
 
 ## Prove
 
-Ricette e misure delle matrici (`gOamMatrixAllocBitmap`):
-`docs/claude/overworld-catch-history.md`, fasi 12-15. Un alfa aggressivo in
+Matrici (`gOamMatrixAllocBitmap`): `overworld-catch-history.md`, fasi 12-15. Un alfa aggressivo in
 un corridoio tocca il giocatore in pochi secondi: congelarlo.

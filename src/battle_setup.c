@@ -94,6 +94,7 @@ static bool32 IsPlayerDefeated(u32 battleOutcome);
 static u16 GetRematchTrainerId(u16 trainerId);
 #endif //FREE_MATCH_CALL
 static void RegisterTrainerInMatchCall(void);
+static u32 GetTrainerMatchCallFlag(u32 trainerId);
 static void HandleRematchVarsOnBattleEnd(void);
 static const u8 *GetIntroSpeechOfApproachingTrainer(void);
 static const u8 *GetTrainerCantBattleSpeech(void);
@@ -113,7 +114,9 @@ EWRAM_DATA static bool8 sTrainerMonCaught = FALSE;
 // the battle ends - an endless loop for anyone standing in their line of sight.
 // Their sight is switched off instead until the player leaves the map; talking
 // to them still starts the battle, so the player chooses when to take them on.
-EWRAM_DATA static u16 sSightSuspendedTrainer = TRAINER_NONE;
+// Two slots: a rematch against two Trainers who spotted the player together
+// suspends both (issue #177).
+EWRAM_DATA static u16 sSightSuspendedTrainers[2] = {TRAINER_NONE, TRAINER_NONE};
 // The Trainer the caught Pokemon belonged to, for the TcloneR count. Set when
 // the Ball catches, because by the time the battle has ended the battler data
 // that says whose Pokemon it was is gone.
@@ -1551,12 +1554,87 @@ static void CountTrainerMonCaught(void)
 bool32 IsTrainerSightSuspended(const u8 *data)
 {
     TrainerBattleParameter *temp = (TrainerBattleParameter*)(data + OPCODE_OFFSET);
-    return sSightSuspendedTrainer != TRAINER_NONE && temp->params.opponentA == sSightSuspendedTrainer;
+    u32 trainerId = temp->params.opponentA;
+
+    return trainerId != TRAINER_NONE
+        && (trainerId == sSightSuspendedTrainers[0] || trainerId == sSightSuspendedTrainers[1]);
 }
 
 void ClearTrainerSightSuspension(void)
 {
-    sSightSuspendedTrainer = TRAINER_NONE;
+    sSightSuspendedTrainers[0] = TRAINER_NONE;
+    sSightSuspendedTrainers[1] = TRAINER_NONE;
+}
+
+// With two Trainers the battle can end with a catch only when one Pokemon is
+// left on their side (BALL_THROW_UNABLE_TWO_MONS), so the other Trainer's team is
+// usually all fainted; this checks it rather than assuming it.
+static bool32 IsTrainerTeamFainted(bool32 secondTrainer)
+{
+    u32 i, start = secondTrainer ? PARTY_SIZE / 2 : 0;
+
+    for (i = start; i < start + PARTY_SIZE / 2; i++)
+    {
+        if (GetMonData(&gEnemyParty[i], MON_DATA_SPECIES) != SPECIES_NONE
+         && !GetMonData(&gEnemyParty[i], MON_DATA_IS_EGG)
+         && GetMonData(&gEnemyParty[i], MON_DATA_HP) != 0)
+            return FALSE;
+    }
+    return TRUE;
+}
+
+static u16 GetTrainerRobbedByCatch(void)
+{
+    return sTrainerMonCaughtFrom != TRAINER_NONE ? sTrainerMonCaughtFrom : TRAINER_BATTLE_PARAM.opponentA;
+}
+
+// With two Trainers, the one whose Pokemon was not caught, if the catch also
+// beat them: their whole team fainted (issue #177). TRAINER_NONE otherwise,
+// and in a rematch, whose bookkeeping (HandleRematchVarsOnBattleEnd) covers
+// opponentA only. Read in battle, to pay their prize, and when it ends.
+u16 GetTrainerBeatenBesideCatch(void)
+{
+    u16 other;
+
+    if (TRAINER_BATTLE_PARAM.opponentB == TRAINER_NONE || TRAINER_BATTLE_PARAM.isRematch)
+        return TRAINER_NONE;
+    other = (GetTrainerRobbedByCatch() == TRAINER_BATTLE_PARAM.opponentA) ? TRAINER_BATTLE_PARAM.opponentB
+                                                                          : TRAINER_BATTLE_PARAM.opponentA;
+    if (!IsTrainerTeamFainted(other == TRAINER_BATTLE_PARAM.opponentB))
+        return TRAINER_NONE;
+    return other;
+}
+
+// A TcloneR catch ended the battle (issue #177). The robbed Trainer was not
+// beaten: no flag, sight off until the map changes. With two Trainers, the
+// other one is beaten if their whole team fainted, and gets what a won battle
+// gives (the prize was paid in battle, BS_TryPayBeatenTrainerOnCatch; here
+// flag, Match Call, side quest K); if not, their sight is off too.
+static void HandleTrainerMonCaughtEnd(bool32 isRematch)
+{
+    u16 robbed = GetTrainerRobbedByCatch();
+    u16 beaten = isRematch ? TRAINER_NONE : GetTrainerBeatenBesideCatch();
+
+    CountTrainerMonCaught();
+    sSightSuspendedTrainers[0] = robbed;
+    sSightSuspendedTrainers[1] = TRAINER_NONE;
+    if (TRAINER_BATTLE_PARAM.opponentB == TRAINER_NONE)
+        return;
+
+    if (beaten == TRAINER_NONE)
+    {
+        sSightSuspendedTrainers[1] = (robbed == TRAINER_BATTLE_PARAM.opponentA) ? TRAINER_BATTLE_PARAM.opponentB
+                                                                                : TRAINER_BATTLE_PARAM.opponentA;
+        return;
+    }
+    FlagSet(TRAINER_FLAGS_START + beaten);
+    if (FlagGet(FLAG_HAS_MATCH_CALL))
+    {
+        u32 matchCallFlagId = GetTrainerMatchCallFlag(beaten);
+        if (matchCallFlagId != 0xFFFF)
+            FlagSet(matchCallFlagId);
+    }
+    SideQuests_OnTrainerDefeated(beaten, TRAINER_NONE);
 }
 
 bool32 GetTrainerFlagFromScriptPointer(const u8 *data)
@@ -1781,12 +1859,12 @@ static void CB2_EndTrainerBattle(void)
 
     if (gBattleOutcome == B_OUTCOME_CAUGHT)
     {
-        // Only the TcloneR gets here. The battle is over, but the Trainer was
-        // not beaten: no flag, no rematch bookkeeping, and the post-battle
-        // script is swapped for one that ends, so they challenge again.
-        CountTrainerMonCaught();
+        // Only the TcloneR gets here. The battle is over, but the robbed
+        // Trainer was not beaten: no flag, no rematch bookkeeping, and the
+        // post-battle script is swapped for one that ends, so they challenge
+        // again. A second Trainer whose team fainted counts as beaten.
+        HandleTrainerMonCaughtEnd(FALSE);
         sTrainerMonCaught = TRUE;
-        sSightSuspendedTrainer = TRAINER_BATTLE_PARAM.opponentA;
         DowngradeBadPoison();
         SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);
         return;
@@ -1852,8 +1930,7 @@ static void CB2_EndRematchBattle(void)
     {
         // TcloneR: a rematch script ends right after the battle, so only the
         // "beaten" bookkeeping needs skipping. The rematch stays pending.
-        CountTrainerMonCaught();
-        sSightSuspendedTrainer = TRAINER_BATTLE_PARAM.opponentA;
+        HandleTrainerMonCaughtEnd(TRUE);
         DowngradeBadPoison();
         SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);
         return;
