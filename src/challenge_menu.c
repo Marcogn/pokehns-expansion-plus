@@ -339,6 +339,8 @@ static const u16 sTextPal[] = INCBIN_U16("graphics/interface/option_menu_text_cu
 // Placeholder choice strings
 // =============================================================================
 
+// OFF first for the save polarity (zero = off), drawn as ON / OFF all the
+// same (issue #159): see GetDisplayedChoices.
 static const u8 *const sChoices_OffOn[] = {
     COMPOUND_STRING("OFF"),
     COMPOUND_STRING("ON"),
@@ -1476,6 +1478,19 @@ static void ChallengeMenu_MoveCursorFunc(s32 itemIndex, bool8 onInit, struct Lis
     DrawDescription();
 }
 
+// Every ON / OFF row shows ON on the left, as in the options menu (issue
+// #159). sChoices_OffOn rows are drawn swapped: the stored index, the
+// descriptions (indexed by value), the presets and the one-way locks of the
+// PC (they compare values) stay as they were. OFF / RANDOM and OFF / CHAOS
+// keep OFF first: they are not ON / OFF rows.
+static const u8 *const *GetDisplayedChoices(const u8 *const *choices, u8 *sel)
+{
+    if (choices != sChoices_OffOn)
+        return choices;
+    *sel = 1 - *sel;
+    return sChoices_OnOff;
+}
+
 static void ChallengeMenu_ItemPrintFunc(u8 windowId, u32 itemId, u8 y)
 {
     const struct ChallengeMenuItem *items = GetCurrentTabItems();
@@ -1524,7 +1539,8 @@ static void ChallengeMenu_ItemPrintFunc(u8 windowId, u32 itemId, u8 y)
     case 2:
     {
         int leftX = (sMenu->currentTab == TAB_MODE && itemId == ITEM_MODE_GAMEMODE) ? 74 : 104;
-        DrawChoices_Two(items[itemId].choiceNames, sel, y, active, leftX);
+        const u8 *const *choices = GetDisplayedChoices(items[itemId].choiceNames, &sel);
+        DrawChoices_Two(choices, sel, y, active, leftX);
         break;
     }
     case 3:

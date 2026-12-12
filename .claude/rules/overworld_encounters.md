@@ -48,7 +48,10 @@ Andature, udito e cono di vista (fase 2 di quel piano): `overworld_catch.md`. Al
   `TryRemoveOWEAboveCap`, che toglie il più vecchio non shiny ogni 30 frame.
   Con OWE dell'altra zona (acqua/terra) il ricambio scende a 30 frame
   (`IsAnyOWEFromOtherArea`), **shiny esclusi**: non vengono mai tolti, e
-  contarli farebbe girare gli altri ogni 30 frame finché restano. Lo stesso
+  contarli farebbe girare gli altri ogni 30 frame finché restano.
+  Il tile lo legge dalla mappa: `currentMetatileBehavior` è 0 (terra)
+  fino al primo aggiornamento, e in Surf ogni nuovo nato contava come
+  "di terra": un ricambio ogni 30 frame. Lo stesso
   flag "non sparire" lo prende un Pokémon dentro una Ball lanciata
   (`HoldOWEForThrow`, `overworld_catch.md`), finché esce: niente ricambio,
   niente rimozione sopra il tetto, fuori schermo o per il Repellente. `GetOWEBySpawnSlot(OWE_INVALID_SPAWN_SLOT)`

@@ -63,6 +63,7 @@ enum {
 enum {
     ITEM_OVERWORLD_FOLLOWER,
     ITEM_OVERWORLD_LARGE_FOLLOWER,
+    ITEM_OVERWORLD_ALPHA_SIZE,
     ITEM_OVERWORLD_AUTORUN,
     ITEM_OVERWORLD_AUTORUN_SURF,
     ITEM_OVERWORLD_OW_SPEED,
@@ -275,12 +276,19 @@ static const u8 *const sChoices_Gen3Gen4[] = {
 };
 
 // Deliberately OFF first, so that a save created before this option existed -
-// and therefore reads back a zeroed bit - starts with it switched off.
+// and therefore reads back a zeroed bit - starts with it switched off. The
+// value is the index, but the row is drawn as ON / OFF like sChoices_OnOff
+// (issue #159): see GetDisplayedChoices.
 static const u8 *const sChoices_OffOn[] = {
     COMPOUND_STRING("OFF"),
     COMPOUND_STRING("ON"),
 };
 
+// BIG first: zero, what saves older than the option read, keeps your alphas 1.5x.
+static const u8 *const sChoices_AlphaSize[] = {
+    COMPOUND_STRING("BIG"),
+    COMPOUND_STRING("NORMAL"),
+};
 static const u8 *const sChoices_LightDark[] = {
     COMPOUND_STRING("LIGHT"),
     COMPOUND_STRING("DARK"),
@@ -385,6 +393,10 @@ static const u8 *const sDesc_Follower[] = {
 static const u8 *const sDesc_LargeFollower[] = {
     COMPOUND_STRING("Enable large {PKMN} followers.\nCan cause graphical issues."),
     COMPOUND_STRING("Disable large {PKMN} followers.\nRecommended."),
+};
+static const u8 *const sDesc_AlphaSize[] = {
+    COMPOUND_STRING("Your alpha {PKMN} following you or\ncarrying you are drawn bigger."),
+    COMPOUND_STRING("Your alpha {PKMN} are drawn at their\nreal size. Wild ones stay big."),
 };
 static const u8 *const sDesc_Autorun[] = {
     COMPOUND_STRING("Run without pressing B."),
@@ -607,6 +619,12 @@ static const struct OptionMenuItem sTabItems_Overworld[] = {
         .descriptions = sDesc_LargeFollower,
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
+    },
+    [ITEM_OVERWORLD_ALPHA_SIZE] = {
+        .name         = COMPOUND_STRING("ALPHA SIZE"),
+        .descriptions = sDesc_AlphaSize,
+        .numChoices   = 2,
+        .choiceNames  = sChoices_AlphaSize,
     },
     [ITEM_OVERWORLD_AUTORUN] = {
         .name         = COMPOUND_STRING("AUTORUN"),
@@ -835,6 +853,15 @@ bool8 AreArceusFormulasEnabled(void)
     return gSaveBlock3Ptr->extraOptions.arceusFormulas;
 }
 
+// The player's own alphas: the follower (ShouldFollowerBeAlpha), the surf
+// mount (UpdateAlphaSurfMonSprites) and the PokeRide mount
+// (UpdateAlphaRideMonSprite). Wild alphas on the map stay 1.5x whatever the
+// setting. Stored inverted: 0 = BIG.
+bool8 ArePartyAlphasBig(void)
+{
+    return !gSaveBlock3Ptr->extraOptions.normalSizePartyAlphas;
+}
+
 // Read by EndOrContinueWeather (battle_util.c).
 bool8 IsFastWeatherEnabled(void)
 {
@@ -1037,6 +1064,19 @@ static void OptionMenu_MoveCursorFunc(s32 itemIndex, bool8 onInit, struct ListMe
     DrawDescription();
 }
 
+// Every ON / OFF row shows ON on the left (issue #159). The rows whose stored
+// value is OFF first (sChoices_OffOn, for the save polarity) are drawn with
+// the two names swapped and the highlight on the other side: only the screen
+// changes, the stored index, the descriptions (indexed by value) and Left /
+// Right (both toggle a two-choice row) stay as they were.
+static const u8 *const *GetDisplayedChoices(const u8 *const *choices, u8 *sel)
+{
+    if (choices != sChoices_OffOn)
+        return choices;
+    *sel = 1 - *sel;
+    return sChoices_OnOff;
+}
+
 static void OptionMenu_ItemPrintFunc(u8 windowId, u32 itemId, u8 y)
 {
     const struct OptionMenuItem *items = GetCurrentTabItems();
@@ -1069,8 +1109,11 @@ static void OptionMenu_ItemPrintFunc(u8 windowId, u32 itemId, u8 y)
     switch (items[itemId].numChoices)
     {
     case 2:
-        DrawChoices_Two(items[itemId].choiceNames, sel, y, active);
+    {
+        const u8 *const *choices = GetDisplayedChoices(items[itemId].choiceNames, &sel);
+        DrawChoices_Two(choices, sel, y, active);
         break;
+    }
     case 3:
         DrawChoices_Three(items[itemId].choiceNames, sel, y, active);
         break;
@@ -1447,6 +1490,7 @@ static void Task_Save(u8 taskId)
     // LEVEL SCALING and EASY CATCH are in the challenge menu now.
 
     gSaveBlock3Ptr->extraOptions.fastWeather = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_FAST_WEATHER);
+    gSaveBlock3Ptr->extraOptions.normalSizePartyAlphas = *GetSelectionPtr(TAB_OVERWORLD, ITEM_OVERWORLD_ALPHA_SIZE);
 
     if (gSaveBlock3Ptr->extraOptions.arceusFormulas != *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_ARCEUS_FORMULAS))
     {
@@ -1573,6 +1617,7 @@ void CB2_InitOptionMenu(void)
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_RUN_TYPE)        = cs->runType;
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_ARCEUS_FORMULAS) = gSaveBlock3Ptr->extraOptions.arceusFormulas;
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_FAST_WEATHER)    = gSaveBlock3Ptr->extraOptions.fastWeather;
+        *GetSelectionPtr(TAB_OVERWORLD, ITEM_OVERWORLD_ALPHA_SIZE) = gSaveBlock3Ptr->extraOptions.normalSizePartyAlphas;
 
         *GetSelectionPtr(TAB_SOUND, ITEM_SOUND_MUSIC)      = cs->musicOnOff;
         *GetSelectionPtr(TAB_SOUND, ITEM_SOUND_BIKE_MUSIC) = cs->bikeMusic;

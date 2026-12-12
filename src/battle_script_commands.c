@@ -2219,6 +2219,10 @@ static EWRAM_DATA struct
     enum BattlerId lastTarget;
 } sStatBuffTextBatch = {0};
 
+// Other queued totem/alpha stats with the same change as the one being
+// applied (bits 1 << statId); see BS_GetTotemBoost.
+static EWRAM_DATA u8 sTotemBoostSameChangeStats = 0;
+
 // The battler whose stat was already at its limit in the last ChangeStatBuffs
 // that set B_MSG_STAT_WONT_CHANGE, for Cmd_printfromtable (issue #123).
 static EWRAM_DATA enum BattlerId sStatWontChangeBattler = 0;
@@ -2309,6 +2313,7 @@ void ResetStatBuffBatch(void)
 {
     memset(&sStatBuffTextBatch, 0, sizeof(sStatBuffTextBatch));
     sStatWontChangeBattler = 0;
+    sTotemBoostSameChangeStats = 0;
 }
 
 static void AddStatBuffBatchBucket(enum BattlerId battler, enum Stat statId, bool32 goesDown, u16 modifierStringId)
@@ -8356,6 +8361,12 @@ static void Cmd_statbuffchange(void)
     const u8 *ptrBefore = gBattlescriptCurrInstr;
     const u8 *failInstr = cmd->failInstr;
 
+    // Set by BS_GetTotemBoost for the statbuffchange right after it; read
+    // once and cleared, so no other statbuffchange can pick it up.
+    if (stats == 0)
+        stats = sTotemBoostSameChangeStats;
+    sTotemBoostSameChangeStats = 0;
+
     sStatBuffTextBatch.lastChangeWontChange = FALSE;
     // Only this change may ask for a forced flush: ChangeStatBuffs also runs
     // outside statbuffchange (SetMoveEffect's stat drops) and would leave the
@@ -11414,36 +11425,43 @@ static u32 ComputeCaptureOdds(u32 wildMonBattler, u32 playerBattler)
 
 // Also rolled by the field throw (overworld_catch.c), so both ways of
 // catching agree on when a capture is critical.
+#if IS_HNS
+// HnS (issue #150, open-issues-1 plan D1): a flat chance for every throw,
+// whatever the species, Ball, HP or Pokedex, so a critical capture is a rare
+// event that helps the hard catches most (one shake to hold instead of four:
+// a legendary in an Ultra Ball at full HP goes from 0.8% to 30% when the roll
+// is critical). The Catching Charm, prize of the Throw Master side quest
+// (docs/plans/side-quests.md, D3), makes it ten times likelier. Values chosen
+// by the user from the probability table of the plan's phase 1. The game's
+// own formula scaled with the catch odds: about 10% on an easy catch and 0%
+// on a legendary, the opposite of rare.
+#define CRITICAL_CAPTURE_CHANCE         1   // %, without the Catching Charm
+#define CRITICAL_CAPTURE_CHANCE_CHARM   10  // %, with the Catching Charm in the bag
+
+bool32 CriticalCapture(u32 odds)
+{
+    u32 chance = CheckBagHasItem(ITEM_CATCHING_CHARM, 1) ? CRITICAL_CAPTURE_CHANCE_CHARM : CRITICAL_CAPTURE_CHANCE;
+
+    // A throw that cannot catch (odds 0: ARCEUS FORMULAS below 0, as in
+    // Arceus) would fail its single shake anyway: no critical animation on it.
+    if (odds == 0)
+        return FALSE;
+    return RandomUniform(RNG_BALLTHROW_CRITICAL, 0, 99) < chance;
+}
+#else
 bool32 CriticalCapture(u32 odds)
 {
     u32 numCaught;
     u32 totalDexCount;
     u32 charmBoost = 1;
 
-#if IS_HNS
-    // HnS: critical captures come with the Catching Charm, the Throw Master
-    // side quest's prize (docs/plans/side-quests.md, D3). Without it the game
-    // stays as it was, B_CRITICAL_CAPTURE off.
-    if (B_CRITICAL_CAPTURE == FALSE && !CheckBagHasItem(ITEM_CATCHING_CHARM, 1))
-        return FALSE;
-#else
     if (B_CRITICAL_CAPTURE == FALSE)
         return FALSE;
-#endif
 
-#if IS_HNS
-    // The same list GetNationalPokedexCount counts over: HnS's obtainable
-    // dex (Gen 1-3, their later evolutions, regional forms, the added
-    // legendaries), without its NONE entry. The Johto dex (283) against that
-    // count put the top tier at 262 caught, half of what can be caught (user,
-    // review of #89).
-    totalDexCount = OBTAINABLE_DEX_COUNT - 1;
-#else
     if (B_CRITICAL_CAPTURE_LOCAL_DEX == TRUE)
         totalDexCount = REGIONAL_DEX_COUNT;
     else
         totalDexCount = OBTAINABLE_DEX_COUNT;
-#endif
 
     if (CheckBagHasItem(ITEM_CATCHING_CHARM, 1))
         charmBoost = (100 + B_CATCHING_CHARM_BOOST) / 100;
@@ -11471,6 +11489,7 @@ bool32 CriticalCapture(u32 odds)
 
     return FALSE;
 }
+#endif // IS_HNS
 
 u32 ComputeBallShakeOdds(u32 odds)
 {
@@ -15362,6 +15381,33 @@ void BS_DestroyAbilityPopup(void)
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
 
+// TcloneR against two Trainers (issue #177): a catch that ends the battle
+// while the other Trainer's whole team has fainted beats that Trainer too,
+// and they are flagged as beaten when it ends (HandleTrainerMonCaughtEnd).
+// Pay their prize here, as getmoneyreward does after a win, since they cannot
+// be fought for it again. Jumps to the message when there is a prize.
+void BS_TryPayBeatenTrainerOnCatch(void)
+{
+    NATIVE_ARGS(const u8 *jumpInstr);
+    u16 beaten;
+    u32 money;
+
+    if ((gBattleTypeFlags & (BATTLE_TYPE_TRAINER | BATTLE_TYPE_TWO_OPPONENTS)) != (BATTLE_TYPE_TRAINER | BATTLE_TYPE_TWO_OPPONENTS)
+     || (beaten = GetTrainerBeatenBesideCatch()) == TRAINER_NONE)
+    {
+        gBattlescriptCurrInstr = cmd->nextInstr;
+        return;
+    }
+    money = GetTrainerMoneyToGive(beaten, beaten == TRAINER_BATTLE_PARAM.opponentB ? PARTY_SIZE / 2 : 0);
+    AddMoney(&gSaveBlock1Ptr->money, money);
+#if IS_HNS
+    if (Mom_IsSavingEnabled() && money / 4 > 0)
+        Mom_AutoDepositFromBattle(money / 4);
+#endif
+    PREPARE_WORD_NUMBER_BUFFER(gBattleTextBuff1, 5, money);
+    gBattlescriptCurrInstr = cmd->jumpInstr;
+}
+
 void BS_GetTotemBoost(void)
 {
     NATIVE_ARGS(const u8 *jumpInstr);
@@ -15382,6 +15428,25 @@ void BS_GetTotemBoost(void)
                     SET_STATCHANGER(i + 1, gQueuedStatBoosts[battler].statChanges[i], FALSE);
 
                 gQueuedStatBoosts[battler].stats &= ~(1 << i);
+                // Tell the statbuffchange this jumps to which queued stats
+                // still follow with the same change, so that it plays one
+                // STAT_ANIM_MULTIPLE_* for all of them instead of one
+                // animation per stat (issue #169). Bits are 1 << statId, as
+                // in statbuffchange's own stats argument. Only the run of
+                // queued stats right after this one: the stats it covers are
+                // still boosted one by one, silently, and the run ends the
+                // animation (statAnimPlayed). The run stops at the first
+                // different change, so +1, +2, +1 plays three animations: a
+                // run over the whole queue would have left the +2 without one.
+                sTotemBoostSameChangeStats = 0;
+                for (u32 j = i + 1; j < (NUM_BATTLE_STATS - 1); j++)
+                {
+                    if (!(gQueuedStatBoosts[battler].stats & (1 << j)))
+                        continue;
+                    if (gQueuedStatBoosts[battler].statChanges[j] != gQueuedStatBoosts[battler].statChanges[i])
+                        break;
+                    sTotemBoostSameChangeStats |= 1u << (j + 1);
+                }
                 gBattleScripting.battler = battler;
                 gBattlerTarget = battler;
                 if (gQueuedStatBoosts[battler].stats & 0x80)

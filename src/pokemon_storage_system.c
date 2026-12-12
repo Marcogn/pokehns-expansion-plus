@@ -285,7 +285,7 @@ enum {
     GFXTAG_14, // Unused
     GFXTAG_15, // Unused
     GFXTAG_MARKING_COMBO,
-    GFXTAG_17, // Unused
+    GFXTAG_ALPHA_MARK, // was GFXTAG_17, unused
     GFXTAG_MON_ICON,
 };
 
@@ -502,6 +502,8 @@ struct PokemonStorageSystemData
     u8 displayMonMarkings;
     u8 displayMonLevel;
     bool8 displayMonIsEgg;
+    bool8 displayMonIsAlpha;
+    bool8 shownMonIsAlpha;
     u8 displayMonName[POKEMON_NAME_LENGTH + 1];
     u8 displayMonNameText[36];
     u8 displayMonSpeciesName[36];
@@ -546,6 +548,7 @@ struct PokemonStorageSystemData
     u16 displayMonPalOffset;
     u16 *displayMonTilePtr;
     struct Sprite *displayMonSprite;
+    struct Sprite *alphaMarkSprite;
     u8 ALIGNED(4) tileBuffer[MON_PIC_SIZE * MAX_MON_PIC_FRAMES];
     u8 ALIGNED(4) itemIconBuffer[0x800];
     u8 wallpaperBgTilemapBuffer[0x1000];
@@ -859,6 +862,7 @@ static void ShowYesNoWindow(s8);
 static void UpdateCloseBoxButtonTilemap(bool8);
 static void PrintMessage(u8 id);
 static void LoadDisplayMonGfx(u16 species, u32 pid, bool32 isEgg);
+static void CreateAlphaMarkSprite(void);
 static void SpriteCB_DisplayMonMosaic(struct Sprite *);
 static void SetPartySlotTilemap(u8, bool8);
 
@@ -4678,6 +4682,7 @@ static void InitPalettesAndSprites(void)
 
     SetGpuReg(REG_OFFSET_BG1CNT, BGCNT_PRIORITY(1) | BGCNT_CHARBASE(1) | BGCNT_16COLOR | BGCNT_SCREENBASE(30));
     CreateDisplayMonSprite();
+    CreateAlphaMarkSprite();
     CreateMarkingComboSprite();
     CreateWaveformSprites();
     RefreshDisplayMonData();
@@ -4786,11 +4791,88 @@ static void CreateDisplayMonSprite(void)
     }
 }
 
+// Alpha mark on the picture panel (issue #165): the 8x8 mark of the summary
+// screen, in the top-left corner of the picture frame. It borrows the mon icon
+// palette 1, always loaded here, instead of a palette of its own: the box can
+// load up to 15 sprite palettes (icons, picture, box title, item icons, the
+// marking menu). The mark's two colours, heart.gbapal 4 (red) and 5 (dark),
+// map to entries 13 RGB(230,74,41) and 15 RGB(65,65,65) of icon palette 1.
+static const u8 sAlphaMark_Gfx[] = INCBIN_U8("graphics/summary_screen/alpha_icon.4bpp");
+#define ALPHA_MARK_PC_X 14
+#define ALPHA_MARK_PC_Y 22
+
+static void SpriteCB_AlphaMark(struct Sprite *sprite)
+{
+    sprite->invisible = !(sStorage->shownMonIsAlpha
+                       && sStorage->displayMonSprite != NULL
+                       && !sStorage->displayMonSprite->invisible);
+    // Pixelate with the picture during its mosaic transition: the mark is
+    // set up before StartDisplayMonMosaicEffect, and a sharp mark over the
+    // pixelated picture stood out.
+    if (sStorage->displayMonSprite != NULL)
+        sprite->oam.mosaic = sStorage->displayMonSprite->oam.mosaic;
+}
+
+static const struct OamData sOamData_AlphaMark =
+{
+    .shape = SPRITE_SHAPE(8x8),
+    .size = SPRITE_SIZE(8x8),
+    .priority = 0,
+};
+
+static void CreateAlphaMarkSprite(void)
+{
+    u8 tiles[sizeof(sAlphaMark_Gfx)];
+    struct SpriteSheet sheet = {tiles, sizeof(tiles), GFXTAG_ALPHA_MARK};
+    struct SpriteTemplate template =
+    {
+        .tileTag = GFXTAG_ALPHA_MARK,
+        .paletteTag = PALTAG_MON_ICON_1,
+        .oam = &sOamData_AlphaMark,
+        .anims = gDummySpriteAnimTable,
+        .images = NULL,
+        .affineAnims = gDummySpriteAffineAnimTable,
+        .callback = SpriteCB_AlphaMark,
+    };
+    u8 spriteId;
+
+    sStorage->alphaMarkSprite = NULL;
+    for (u32 i = 0; i < sizeof(tiles); i++)
+    {
+        u8 lo = sAlphaMark_Gfx[i] & 0xF, hi = sAlphaMark_Gfx[i] >> 4;
+        lo = (lo == 4) ? 13 : (lo == 5) ? 15 : lo;
+        hi = (hi == 4) ? 13 : (hi == 5) ? 15 : hi;
+        tiles[i] = lo | (hi << 4);
+    }
+    // LoadSpriteSheet returns TAG_NONE when sprite VRAM is full (0 is a
+    // valid tile start): no mark then, rather than one on unallocated tiles.
+    if (LoadSpriteSheet(&sheet) == TAG_NONE)
+        return;
+    // Same priority and subpriority (0) as the picture, which was created
+    // first: SortSprites then breaks the tie on the top edge, and the mark
+    // (top 18) is drawn over the picture (top 16) only because it is lower.
+    // Moving ALPHA_MARK_PC_Y up by 2 or more would hide it: on equal tops the
+    // sprite created first, the picture, wins.
+    // Unchecked: CreateSprite asserts (blue screen in make hns) when the
+    // sprite table is full, a state the box screen can reach.
+    spriteId = CreateSpriteUnchecked(&template, ALPHA_MARK_PC_X, ALPHA_MARK_PC_Y, 0);
+    if (spriteId == MAX_SPRITES)
+    {
+        FreeSpriteTilesByTag(GFXTAG_ALPHA_MARK);
+        return;
+    }
+    sStorage->alphaMarkSprite = &gSprites[spriteId];
+    sStorage->alphaMarkSprite->invisible = TRUE;
+}
+
 static void LoadDisplayMonGfx(u16 species, u32 pid, bool32 isEgg)
 {
     if (sStorage->displayMonSprite == NULL)
         return;
 
+    // The alpha mark follows the picture, not the cursor: SetDisplayMonData
+    // runs before the picture is redrawn.
+    sStorage->shownMonIsAlpha = (species != SPECIES_NONE && !isEgg && sStorage->displayMonIsAlpha);
     if (species != SPECIES_NONE)
     {
         LoadSpecialPokePicIsEgg(sStorage->tileBuffer, species, pid, TRUE, isEgg);
@@ -7826,6 +7908,7 @@ static void SetDisplayMonData(void *pokemon, u8 mode)
     bool8 sanityIsBadEgg;
 
     sStorage->displayMonItemId = ITEM_NONE;
+    sStorage->displayMonIsAlpha = FALSE;
     gender = MON_MALE;
     sanityIsBadEgg = FALSE;
     if (mode == MODE_PARTY)
@@ -7847,6 +7930,7 @@ static void SetDisplayMonData(void *pokemon, u8 mode)
             sStorage->displayMonMarkings = GetMonData(mon, MON_DATA_MARKINGS);
             sStorage->displayMonPersonality = GetMonData(mon, MON_DATA_PERSONALITY);
             sStorage->displayMonPalette = GetMonFrontSpritePal(mon);
+            sStorage->displayMonIsAlpha = GetMonData(mon, MON_DATA_IS_ALPHA);
             gender = GetMonGender(mon);
             sStorage->displayMonItemId = GetMonData(mon, MON_DATA_HELD_ITEM);
         }
@@ -7872,6 +7956,7 @@ static void SetDisplayMonData(void *pokemon, u8 mode)
             sStorage->displayMonPersonality = GetBoxMonData(boxMon, MON_DATA_PERSONALITY);
             sStorage->displayMonIsEgg = GetBoxMonData(boxMon, MON_DATA_IS_EGG);
             sStorage->displayMonPalette = GetMonSpritePalFromSpeciesAndPersonalityIsEgg(sStorage->displayMonSpecies, isShiny, sStorage->displayMonPersonality, sStorage->displayMonIsEgg);
+            sStorage->displayMonIsAlpha = GetBoxMonData(boxMon, MON_DATA_IS_ALPHA);
             gender = GetGenderFromSpeciesAndPersonality(sStorage->displayMonSpecies, sStorage->displayMonPersonality);
             sStorage->displayMonItemId = GetBoxMonData(boxMon, MON_DATA_HELD_ITEM);
         }

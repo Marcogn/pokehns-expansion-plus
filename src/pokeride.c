@@ -7,6 +7,7 @@
 #include "field_player_avatar.h"
 #include "fieldmap.h"
 #include "metatile_behavior.h"
+#include "option_menu.h"
 #include "pokemon.h"
 #include "pokeride.h"
 #include "sound.h"
@@ -84,6 +85,7 @@ static inline bool8 TestRideFlags(u16 species, u8 flags);
 static void UpdateRideMonSprites(struct PokeRideObjectEvent* rideObject);
 static void UpdateRideSpriteInternal(struct PokeRideObjectEvent* rideObject, const struct PokeRideInfo* rideInfo);
 static bool8 AdjustFlyingAnimation(struct PokeRideObjectEvent* rideObject);
+static void UpdateAlphaRideMonSprite(struct PokeRideObjectEvent* rideObject, struct Sprite* mountSprite, struct Sprite* riderSprite, const struct PokeRideSpriteInfo* rideSpriteInfo, s8 xFlip);
 static u16 GetCurrentRideMonSpecies();
 static const struct PokeRideInfo* GetPokeRideInfoForSpecies(u16 species);
 
@@ -974,6 +976,44 @@ static void UpdateRideSpriteInternal(struct PokeRideObjectEvent* rideObject, con
     {
         riderSprite->y2 -= rideObject->state.flyingHeight;
         mountSprite->y2 -= rideObject->state.flyingHeight;
+    }
+
+    UpdateAlphaRideMonSprite(rideObject, mountSprite, riderSprite, rideSpriteInfo, xFlip);
+}
+
+// Hasep: an alpha mount is drawn 1.5x like a wild alpha (ALPHA SIZE, plan
+// overworld-catch phase 14): double-size mode with its own matrix, raised by
+// a quarter of its height so its feet stay on the tile. Its back grows away
+// from its centre, so the rider, left where the data puts it on a normal
+// mount, ended up inside the bigger sprite and hidden behind it: it moves by
+// half its offset from the mount (1.5x - 1x) plus the same quarter lift.
+// Called every frame after the animation is chosen, so the matrix follows
+// the frame's flip (affine sprites have no flip bits). The mount is always
+// destroyed with DestroySpriteAndFreeResources, which frees the matrix.
+static void UpdateAlphaRideMonSprite(struct PokeRideObjectEvent* rideObject, struct Sprite* mountSprite, struct Sprite* riderSprite, const struct PokeRideSpriteInfo* rideSpriteInfo, s8 xFlip)
+{
+    const struct ObjectEventGraphicsInfo *graphicsInfo = GetObjectEventGraphicsInfo(rideObject->state.monGfxId);
+    struct Pokemon *mon = &gPlayerParty[sPokeRideData.recentRideIndex];
+    bool32 alpha = ArePartyAlphasBig()
+                && sPokeRideData.recentRideIndex < PARTY_SIZE
+                && GetMonData(mon, MON_DATA_IS_ALPHA)
+                && GetMonGraphicsId(mon) == rideObject->state.monGfxId;
+
+    if (alpha)
+    {
+        if (ScaleAlphaSprite(mountSprite, graphicsInfo->width, graphicsInfo->height,
+                             mountSprite->anims[mountSprite->animNum][0].frame.hFlip))
+        {
+            riderSprite->x2 += (rideSpriteInfo->playerX - rideSpriteInfo->monX) * xFlip / 2;
+            riderSprite->y2 += (rideSpriteInfo->playerY - rideSpriteInfo->monY) / 2 - (s32)graphicsInfo->height / 4;
+        }
+    }
+    else if (mountSprite->oam.affineMode == ST_OAM_AFFINE_DOUBLE)
+    {
+        // ALPHA SIZE turned to NORMAL, or another mount in the same sprite
+        UnscaleAlphaSprite(mountSprite);
+        mountSprite->centerToCornerVecX = -(graphicsInfo->width >> 1);
+        mountSprite->centerToCornerVecY = -(graphicsInfo->height >> 1);
     }
 }
 

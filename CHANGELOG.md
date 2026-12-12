@@ -15,13 +15,62 @@ feature; [`README.md`](README.md) is the short tour for players.
   and a picture (the steps: Spoilers below). It saves nothing: it reads how
   far the story is, so it is right on an old save too. Its subquests are the
   sixteen Gyms, Johto then Kanto, ticked as you win them.
+- **PC: alpha mark.** An alpha Pokémon now shows the same red mark as on
+  its summary screen in the top-left corner of the picture on the left of the
+  PC, in the boxes and in the party, also while you carry it. (#165)
+- **Options: ALPHA SIZE.** In the overworld tab, BIG (the default) or
+  NORMAL: your own alpha Pokémon, following you or carrying you (Surf and
+  the Ride Capsule, on land, swimming or flying), are drawn 1.5 times as big
+  or at their real size. Wild alphas on the map stay big. An alpha ridden
+  with the Ride Capsule is now drawn big too, with you sitting on its back.
 - **Quest Book: story order.** The second order of the Quest Book (START,
   next to A-Z) now follows the story, the way you meet the quests, instead of
   the order they were written in. Favourites stay on top.
 
 ### Changed
+- **Catching on the map:** tapping L no longer switches to sending out a
+  Pokémon; L is only for the Balls (hold it to see the panel, L + Left/Right
+  to pick one). (#170)
+- **Surf:** with AUTORUN (SURF) on and OVERWORLD CATCH on, holding B while surfing
+  is now a slow, silent glide, as B is on land with AUTORUN on: wild
+  Pokémon on the water no longer hear you coming (they can still see you).
+  With AUTORUN (SURF) off B is still the faster speed. (#149)
 - **Quest Book:** "Johto Badges" and "Kanto Badges" are gone: The Journey
   has the same Gyms as its subquests.
+- **Critical captures** can now happen without the Catching Charm too, on
+  1 throw in 100, in battle and on the map; the charm makes them ten times
+  likelier (1 in 10). The chance is the same for every Pokémon, Ball and
+  Pokédex count, so they help the hard catches most: one shake decides the
+  catch instead of four. Before, they needed the charm, and depended on the
+  Pokédex count and on how easy the catch already was.
+- **Options and Challenges: ON is always on the left.** Every ON / OFF row
+  now lists ON first and OFF second; about twenty rows showed OFF / ON. Only
+  the screen changes: your settings stay exactly as they were (issue #159).
+- **The critical capture animation means a critical capture.** A Ball
+  thrown in battle at a species already caught no longer shakes once in the
+  air after a normal catch: the animation shows only when the critical roll
+  came up (issue #150).
+- **Alpha Pokémon: one stat animation at the start of the battle.** When an
+  alpha's aura flares to life, its five stats now rise with a single
+  animation, as a move that raises several stats does, instead of one
+  animation per stat (the message was already one). (#169)
+- **Dark theme: a shiny Pokémon's HP box can be told apart again.** Its body
+  is now dark bronze under the gold border, instead of near-black with only
+  two thin gold lines; the text stays as readable. On the Gen 3 box the
+  diagonal tail is gold too. Normal boxes and the light theme are unchanged.
+  (#146)
+
+### Fixed
+- **Wild Pokémon on water popping in and out.** While surfing, one of the
+  Pokémon on the water was replaced about twice a second instead of every six
+  seconds, so they kept diving and resurfacing before you could get close.
+- **TcloneR against two Trainers at once.** When two Trainers spotted you
+  together and the battle ended with a TcloneR catch, the Trainer you robbed
+  spotted you again right away, and the one whose team you had beaten
+  battled again when talked to. Now the beaten one counts as beaten and pays
+  their prize money at the end of the battle, and the robbed one waits, as a
+  single robbed Trainer does: they challenge you again only if you talk to
+  them or after you leave the area. (#177)
 
 <details><summary><b>Spoilers:</b> what The Journey covers</summary>
 

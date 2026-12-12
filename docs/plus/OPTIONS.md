@@ -35,7 +35,7 @@ Text, menus and the look of the game.
 | DARK UI **(Plus)** | **LIGHT** / DARK | LIGHT: Use the normal light interface.<br>DARK: Darken battles, BAG, party, summary, menus and messages. |
 | FRAME | TYPE 1-20; default **TYPE 1** | Choose the frame surrounding the windows. |
 | CLOCK TYPE | **RTC** / FAKE RTC | RTC: Use vanilla Real Time Clock.<br>FAKE RTC: Use a fake Real Time Clock. 1h in real life = 1 day in-game.<br>*Moved here from the challenge menu in Plus.* |
-| ALT SHINY | **OFF** / ON | OFF: Original shiny color palette for all Pokémon. Default.<br>ON: Some shiny Pokémon have brand new color palettes.<br>*Moved here from the challenge menu in Plus.* |
+| ALT SHINY | ON / **OFF** | ON: Some shiny Pokémon have brand new color palettes.<br>OFF: Original shiny color palette for all Pokémon. Default.<br>*Moved here from the challenge menu in Plus.* |
 
 ### OVERWORLD
 
@@ -45,10 +45,11 @@ Walking around: followers, running, speed, wild Pokémon and the DexNav.
 | --- | --- | --- |
 | FOLLOWER | **ON** / OFF | ON: Let the first Pokémon in your party follow you.<br>OFF: Walk alone. |
 | BIG FOLLOWERS | **ON** / OFF | ON: Enable large Pokémon followers. Can cause graphical issues.<br>OFF: Disable large Pokémon followers. Recommended. |
+| ALPHA SIZE **(Plus)** | **BIG** / NORMAL | BIG: Your alpha Pokémon following you or carrying you are drawn bigger.<br>NORMAL: Your alpha Pokémon are drawn at their real size. Wild ones stay big. |
 | AUTORUN | **ON** / OFF | ON: Run without pressing B.<br>OFF: Press and hold B to run.<br>*On by default in Plus, so that holding B is the slow, quiet walk you use to sneak up on Pokémon.* |
 | AUTORUN (SURF) | ON / **OFF** | ON: Surf faster without pressing B.<br>OFF: Press and hold B to surf faster. |
 | OW SPEED **(Plus)** | **1x** / 2x / 3x / 4x | 1x: Move at the normal speed.<br>2x: Move at double speed.<br>3x: Move at triple speed.<br>4x: Move at quadruple speed. |
-| FAST HMS **(Plus)** | **OFF** / ON | OFF: Show the prompt and animation when using a field move.<br>ON: Skip the prompt and animation when using a field move.<br>*For example Cut, Rock Smash, Headbutt, Strength, Surf, Waterfall, Dive and Flash.* |
+| FAST HMS **(Plus)** | ON / **OFF** | ON: Skip the prompt and animation when using a field move.<br>OFF: Show the prompt and animation when using a field move.<br>*For example Cut, Rock Smash, Headbutt, Strength, Surf, Waterfall, Dive and Flash.* |
 | EASIER FISHING | **ON** / OFF | ON: Automatically reel while fishing.<br>OFF: Manually reel while fishing. Fish like you always fished! |
 | WILD BATTLES **(Plus)** | **ON** / OFF | ON: Wild Pokémon appear as usual.<br>OFF: No wild Pokémon at all: grass, caves, fishing, Rock Smash and Sweet Scent.<br>*OFF also removes the Pokémon walking on the map, alphas included.* |
 | ENHANCED DEXNAV **(Plus)** | **ON** / OFF | ON: SOULGOLD's search, and every Pokémon in the area is listed, seen or not.<br>OFF: HnS's search, and the DEXNAV hides Pokémon you have never seen. |
@@ -70,8 +71,8 @@ How battles look and play.
 | BALL PROMPT | **ON** / OFF | ON: Press R in battle to use Pokeballs. Hold L/R to swap Poké Balls.<br>OFF: Disables the prompt to use Poké Balls quickly. |
 | QUICK RUN | **NO** / L+R+A / B→A / B | NO: No quick running from battles.<br>L+R+A: Hold L+R, then A to run from battles before they start.<br>B→A: Press B to move the cursor to the RUN option after the battle started.<br>B: Press B to run from battles before they start. |
 | RUN PROMPT | **ON** / OFF | ON: Enables a prompt to show that you can run away from battles.<br>OFF: Disables said prompt to flee. Button combo still works. |
-| ARCEUS FORMULAS **(Plus)** | **OFF** / ON | OFF: Stats, damage and catch rates use the usual formulas.<br>ON: Stats, damage and overworld catches use the LEGENDS: ARCEUS formulas.<br>*The formulas: [FAQ, Formulas](FAQ.md#formulas). Switching it recalculates your party, PC and Day Care.* |
-| FAST WEATHER **(Plus)** | **OFF** / ON | OFF: Weather that goes on is shown with a message every turn.<br>ON: No message every turn while the weather goes on. Start and end stay. |
+| ARCEUS FORMULAS **(Plus)** | ON / **OFF** | ON: Stats, damage and overworld catches use the LEGENDS: ARCEUS formulas.<br>OFF: Stats, damage and catch rates use the usual formulas.<br>*The formulas: [FAQ, Formulas](FAQ.md#formulas). Switching it recalculates your party, PC and Day Care.* |
+| FAST WEATHER **(Plus)** | ON / **OFF** | ON: No message every turn while the weather goes on. Start and end stay.<br>OFF: Weather that goes on is shown with a message every turn. |
 
 ### SOUND
 
@@ -89,7 +90,8 @@ Music and sound.
 ## Challenges
 
 "Only leftwards" means that from the PC a row can only move to a choice further
-left in the list (usually off or the milder one), never back.
+left in the list (usually off or the milder one), never back; "only rightwards"
+the same towards the right (on an ON / OFF row, from ON to OFF).
 
 ### MODE
 
@@ -102,15 +104,15 @@ Game mechanics. With GAMEMODE on RECOMMENDED the rows below it are fixed to the 
 | SYNCHRONIZE | ORIGINAL / **MODERN** | ORIGINAL: SYNCHRONIZE works as in GEN III. 50% chance to copy nature.<br>MODERN: SYNCHRONIZE works as in GEN VIII+. 100% chance to copy nature. | any way |
 | STURDY | ORIGINAL / **MODERN** | ORIGINAL: STURDY works as in GEN III. Only negates OHKO moves (GUILLOTINE, etc.)<br>MODERN: STURDY works as in GEN V+. Pokémon survive lethal hits with 1HP. | any way |
 | SITRUS BERRY | ORIGINAL / **MODERN** | ORIGINAL: SITRUS BERRY restores 30HP. Same as GEN III.<br>MODERN: SITRUS BERRY restores 25% of total HP. Same as GEN IV and up. | any way |
-| ADD FAIRY TYPE | OFF / **ON** | OFF: FAIRY TYPE isn't added to Pokémon that got it in GEN VI.<br>ON: FAIRY TYPE is added / changed to certain Pokémon, as in GEN VI. | any way |
-| LEGEN. ABILITIES | OFF / **ON** | OFF: PRESSURE stays as the main ability of some legendaries.<br>ON: Legendaries have PRESSURE changed for a better ability. | any way |
-| REUSABLE TMS | OFF / **ON** | OFF: TMs are not reusable. Like in the original.<br>ON: TMs are reusable. | any way |
-| NATURE MINTS | OFF / **ON** | OFF: Mints are not available ingame until finishing the game.<br>ON: Mints can be bought at the FLOWER SHOP after the 3rd badge. | any way |
-| SURVIVE POISON | OFF / **ON** | OFF: Your Pokémon will faint if they are POISONED.<br>ON: Your Pokémon will survive the POISON status with 1HP. | any way |
-| PHYS/SP SPLIT | OFF / **ON** | OFF: PHYSICAL and SPECIAL MOVES depend on the Pokémon TYPE.<br>ON: PHYSICAL and SPECIAL MOVES are MOVE specific. | any way |
+| ADD FAIRY TYPE | **ON** / OFF | ON: FAIRY TYPE is added / changed to certain Pokémon, as in GEN VI.<br>OFF: FAIRY TYPE isn't added to Pokémon that got it in GEN VI. | any way |
+| LEGEN. ABILITIES | **ON** / OFF | ON: Legendaries have PRESSURE changed for a better ability.<br>OFF: PRESSURE stays as the main ability of some legendaries. | any way |
+| REUSABLE TMS | **ON** / OFF | ON: TMs are reusable.<br>OFF: TMs are not reusable. Like in the original. | any way |
+| NATURE MINTS | **ON** / OFF | ON: Mints can be bought at the FLOWER SHOP after the 3rd badge.<br>OFF: Mints are not available ingame until finishing the game. | any way |
+| SURVIVE POISON | **ON** / OFF | ON: Your Pokémon will survive the POISON status with 1HP.<br>OFF: Your Pokémon will faint if they are POISONED. | any way |
+| PHYS/SP SPLIT | **ON** / OFF | ON: PHYSICAL and SPECIAL MOVES are MOVE specific.<br>OFF: PHYSICAL and SPECIAL MOVES depend on the Pokémon TYPE. | any way |
 | RECHARGE MOVES | **GEN 3** / GEN 1 | GEN 3: RECHARGE MOVES like HYPER BEAM will always need to recharge after use.<br>GEN 1: If a RECHARGE MOVE KO's the opponent, no recharge turn is needed. | any way |
 | SHINY CHANCE | **8192** / 4096 / 2048 / 1024 / 512 | 8192: Very low chance of SHINY encounter. Default chance from Generation III.<br>4096: Low chance of SHINY encounter. Default chance from Generation VI+.<br>2048: Decent chance of SHINY encounter.<br>1024: High chance of SHINY encounter.<br>512: Very high chance of SHINY encounter. | any way |
-| ITEM DROP | **OFF** / ON | OFF: Wild Pokémon items will be only obtainable via capture or THIEF.<br>ON: Wild Pokémon will drop their hold item after defeating them. | any way |
+| ITEM DROP | ON / **OFF** | ON: Wild Pokémon will drop their hold item after defeating them.<br>OFF: Wild Pokémon items will be only obtainable via capture or THIEF. | any way |
 | FRONTIER BANS | **BAN** / UNBAN | BAN: Powerful legendary Pokémon are banned in the BATTLE FRONTIER. Default.<br>UNBAN: All legendaries are allowed to participate in the BATTLE FRONTIER. | any way |
 
 ### RANDOMIZER
@@ -122,11 +124,11 @@ Everything here is OFF unless RANDOMIZER is ON; some rows only appear when the r
 | RANDOMIZER | **OFF** / RANDOM | OFF: Game will not be randomized.<br>RANDOM: Play the game randomized. Settings below! | only leftwards |
 | STARTER Pokémon | **OFF** / RANDOM | OFF: Standard starter Pokémon.<br>RANDOM: Randomize starter Pokémon. | only leftwards |
 | WILD Pokémon | **OFF** / RANDOM | OFF: Same wild encounter as in the base game.<br>RANDOM: Randomize wild Pokémon. | only leftwards |
-| MAP SEEDED | OFF / **ON** | OFF: Wild encounters are fully random every time.<br>ON: Wild encounters are seeded per map. Same area always has the same Pokémon. | any way |
+| MAP SEEDED | **ON** / OFF | ON: Wild encounters are seeded per map. Same area always has the same Pokémon.<br>OFF: Wild encounters are fully random every time. | any way |
 | TRAINER | **OFF** / RANDOM | OFF: Trainer will have their expected party.<br>RANDOM: Randomize enemy trainer parties. | only leftwards |
 | STATIC Pokémon | **OFF** / RANDOM | OFF: Static encounters will be the same as in the base game.<br>RANDOM: Named Pokémon, casino Pokémon, roamers, and some other special Pokémon won't change. | only leftwards |
 | BALANCING | **ON** / OFF | ON: Pokémon replaced with similar tiered ones. Currently based on evo stages.<br>OFF: Distribution of Pokémon not balanced around their strength! | any way |
-| LEGENDARIES | **OFF** / ON | OFF: Legendary Pokémon will not be included and randomized.<br>ON: Include legendary Pokémon in randomization! | only leftwards |
+| LEGENDARIES | ON / **OFF** | ON: Include legendary Pokémon in randomization!<br>OFF: Legendary Pokémon will not be included and randomized. | only rightwards |
 | GEN SCOPE | GEN 1-9 / **GEN 1-3** | GEN 1-9: Randomize into Pokémon from every generation.<br>GEN 1-3: Only GEN 1-3 Pokémon and their cross-gen evolutions. | any way |
 | TYPE | **OFF** / RANDOM | OFF: Pokémon types stay the same as in the base game.<br>RANDOM: Randomize all Pokémon types. | only leftwards |
 | MOVES | **OFF** / RANDOM | OFF: Pokémon moves stay the same as in the base game.<br>RANDOM: Randomize all Pokémon moves. | only leftwards |
@@ -165,10 +167,10 @@ Difficulty knobs. Most of them make the game harder; EASY CATCH and LEVEL SCALIN
 | TRAINER IVs | **OFF** / SCALE / HARD | OFF: The Pokémon of enemy Trainer have the expected IVs.<br>SCALE: The IVs of Trainer Pokémon increase with gym badges!<br>HARD: All Trainer Pokémon have perfect IVs! | only leftwards |
 | PLAYER EVs | **YES** / NO | YES: The player's Pokémon gain effort values as expected.<br>NO: The player's Pokémon do NOT gain any effort values! | only leftwards |
 | TRAINER EVs | **OFF** / SCALE / HARD / EXTREM | OFF: The Pokémon of enemy Trainer have no EVs.<br>SCALE: The EVs of Trainer Pokémon increase with gym badges!<br>HARD: All Trainer Pokémon have high EVs!<br>EXTREM: All Trainer Pokémon have 252 EVs! Very Hard! | only leftwards |
-| LESS ESCAPES | **OFF** / ON | OFF: The player can easily run away from battles, as usual.<br>ON: The player can't easily run away from battles. Use repels! | only leftwards |
+| LESS ESCAPES | ON / **OFF** | ON: The player can't easily run away from battles. Use repels!<br>OFF: The player can easily run away from battles, as usual. | only rightwards |
 | ESC. ROPE / DIG | **YES** / NO | YES: ESCAPE ROPE and DIG can be used to exit dungeons.<br>NO: ESCAPE ROPE and DIG can't be used to exit dungeons. | only leftwards |
-| EASY CATCH **(Plus)** | **OFF** / ON | OFF: Wild Pokémon are caught at the normal rate.<br>ON: Every Ball catches a wild Pokémon without fail.<br>*Moved here from the options menu in Plus. Balls thrown on the map catch without fail too.* | any way |
-| LEVEL SCALING **(Plus)** | **OFF** / ON | OFF: Trainers and wild Pokémon keep the levels they always had.<br>ON: Trainers and wild Pokémon rise to your team's level, wild ones by 15 at most. | any way |
+| EASY CATCH **(Plus)** | ON / **OFF** | ON: Every Ball catches a wild Pokémon without fail.<br>OFF: Wild Pokémon are caught at the normal rate.<br>*Moved here from the options menu in Plus. Balls thrown on the map catch without fail too.* | any way |
+| LEVEL SCALING **(Plus)** | ON / **OFF** | ON: Trainers and wild Pokémon rise to your team's level, wild ones by 15 at most.<br>OFF: Trainers and wild Pokémon keep the levels they always had. | any way |
 
 ### CHALLENGES
 
@@ -181,5 +183,5 @@ Extra rules for challenge runs.
 | EVO LIMIT | **OFF** / FIRST / ALL | OFF: Pokémon evolve as expected.<br>FIRST: Pokémon can only evolve into their first evolution.<br>ALL: Pokémon can NOT evolve at all! | only leftwards |
 | ONE TYPE ONLY | NORMAL / FIGHTING / FLYING / POISON / GROUND / ROCK / BUG / GHOST / STEEL / FIRE / WATER / GRASS / ELECTRIC / PSYCHIC / ICE / DRAGON / DARK / FAIRY / RANDOM / **OFF** | Allow only one Pokémon type the player can capture and use. | any way |
 | BST EQUALIZER | **OFF** / 100 / 255 / 500 | OFF: All Pokémon have their original base stats.<br>100: Pokémon stats are calculated with 100 of each base stat.<br>255: Pokémon stats are calculated with 255 of each base stat.<br>500: Pokémon stats are calculated with 500 of each base stat. | only leftwards |
-| MIRROR MODE | **OFF** / ON | OFF: The player uses their own party.<br>ON: In Trainer battles, the player gets a copy of the enemy's party! | only leftwards |
-| MIRROR THIEF | **OFF** / ON | OFF: The player gets their own party back after battles.<br>ON: The player keeps the enemies party after battle! | only leftwards |
+| MIRROR MODE | ON / **OFF** | ON: In Trainer battles, the player gets a copy of the enemy's party!<br>OFF: The player uses their own party. | only rightwards |
+| MIRROR THIEF | ON / **OFF** | ON: The player keeps the enemies party after battle!<br>OFF: The player gets their own party back after battles. | only rightwards |
