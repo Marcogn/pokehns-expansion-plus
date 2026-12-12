@@ -4851,8 +4851,11 @@ static void CreateAlphaMarkSprite(void)
     // Same priority and subpriority (0) as the picture, which was created
     // first: SortSprites then breaks the tie on the top edge, and the mark
     // (top 18) is drawn over the picture (top 16) only because it is lower.
-    // Moving ALPHA_MARK_PC_Y up by 3 or more would hide it behind the picture.
-    spriteId = CreateSprite(&template, ALPHA_MARK_PC_X, ALPHA_MARK_PC_Y, 0);
+    // Moving ALPHA_MARK_PC_Y up by 2 or more would hide it: on equal tops the
+    // sprite created first, the picture, wins.
+    // Unchecked: CreateSprite asserts (blue screen in make hns) when the
+    // sprite table is full, a state the box screen can reach.
+    spriteId = CreateSpriteUnchecked(&template, ALPHA_MARK_PC_X, ALPHA_MARK_PC_Y, 0);
     if (spriteId == MAX_SPRITES)
     {
         FreeSpriteTilesByTag(GFXTAG_ALPHA_MARK);

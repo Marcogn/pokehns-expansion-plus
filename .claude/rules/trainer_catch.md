@@ -101,10 +101,15 @@ una copia della squadra, "thief" te la lascia).
   il derubato è `sTrainerMonCaughtFrom` (A o B), l'altro, se ha tutta la
   squadra esausta (`GetTrainerBeatenBesideCatch`: metà di `gEnemyParty`, mai
   nei rematch), prende flag, Match Call e missione K come in una vittoria;
-  se no anche lui ha la vista sospesa. Se il battuto è A, dopo la lotta
-  parte il suo script di fine lotta (`sTrainerBattleEndScript`, solo di A)
-  come dopo una vittoria; gli script "continue" (registrazione) di tutti e
-  due partono parlandogli, anche dopo una vittoria. **I suoi soldi si pagano in lotta**
+  se no anche lui ha la vista sospesa. Dopo la lotta il battuto riceve il
+  suo script "continue" (registrazione Pokégear): `sTrainerBeatenOnCatch`
+  (A o B) letto da `GetTrainerPostBattleScript` (`gotobeatenscript`), l'unico
+  momento in cui gira anche dopo una vittoria; parlandogli poi si passa da
+  `gotopostbattlescript`, che dà solo `sTrainerBattleEndScript`. Non
+  confondere i due comandi (errore della prima versione di #186). Provato
+  sulla Route 43 (Ron A derubato, Brent B battuto): "Registered POKéMANIAC
+  BRENT". Se subito dopo Brent risfida è la **rivincita** (`TRAINER_BRENT_2`,
+  stesso testo della sfida), pronta nel salvataggio, non un flag perso. **I suoi soldi si pagano in lotta**
   (utente 11/12): `trypaybeatentraineroncatch` in coda a
   `BattleScript_SuccessBallThrow`, stessa `GetTrainerMoneyToGive` (e
   risparmi della mamma) di `getmoneyreward`, poi `STRINGID_PLAYERGOTMONEY`.

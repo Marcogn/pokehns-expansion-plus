@@ -109,8 +109,9 @@ EWRAM_DATA static u8 sNoOfPossibleTrainerRetScripts = 0;
 // that is the badge - so the next post-battle lookup hands back a script that
 // just ends instead. See CanCatchTrainerMon.
 EWRAM_DATA static bool8 sTrainerMonCaught = FALSE;
-// TcloneR against two Trainers: the catch also beat Trainer A (issue #177).
-EWRAM_DATA static bool8 sTrainerABeatenBesideCatch = FALSE;
+// TcloneR against two Trainers: which one the catch also beat (issue #177).
+enum { BEATEN_ON_CATCH_NONE, BEATEN_ON_CATCH_A, BEATEN_ON_CATCH_B };
+EWRAM_DATA static u8 sTrainerBeatenOnCatch = BEATEN_ON_CATCH_NONE;
 // The Trainer whose Pokemon was just caught. They were not beaten, so their
 // flag stays clear and, left alone, they would spot the player again the moment
 // the battle ends - an endless loop for anyone standing in their line of sight.
@@ -1618,7 +1619,10 @@ static void HandleTrainerMonCaughtEnd(bool32 isRematch)
     u16 beaten = isRematch ? TRAINER_NONE : GetTrainerBeatenBesideCatch();
 
     CountTrainerMonCaught();
-    sTrainerABeatenBesideCatch = (beaten != TRAINER_NONE && beaten == TRAINER_BATTLE_PARAM.opponentA);
+    if (beaten == TRAINER_NONE)
+        sTrainerBeatenOnCatch = BEATEN_ON_CATCH_NONE;
+    else
+        sTrainerBeatenOnCatch = (beaten == TRAINER_BATTLE_PARAM.opponentA) ? BEATEN_ON_CATCH_A : BEATEN_ON_CATCH_B;
     sSightSuspendedTrainers[0] = robbed;
     sSightSuspendedTrainers[1] = TRAINER_NONE;
     if (TRAINER_BATTLE_PARAM.opponentB == TRAINER_NONE)
@@ -1719,7 +1723,7 @@ void ClearTrainerFlag(u16 trainerId)
 void BattleSetup_StartTrainerBattle(void)
 {
     sTrainerMonCaught = FALSE;
-    sTrainerABeatenBesideCatch = FALSE;
+    sTrainerBeatenOnCatch = BEATEN_ON_CATCH_NONE;
     sTrainerMonCaughtFrom = TRAINER_NONE;
     if (gNoOfApproachingTrainers == 2)
     {
@@ -1961,7 +1965,7 @@ static void CB2_EndRematchBattle(void)
 void BattleSetup_StartRematchBattle(void)
 {
     sTrainerMonCaught = FALSE;
-    sTrainerABeatenBesideCatch = FALSE;
+    sTrainerBeatenOnCatch = BEATEN_ON_CATCH_NONE;
     sTrainerMonCaughtFrom = TRAINER_NONE;
     gBattleTypeFlags = BATTLE_TYPE_TRAINER;
     gMain.savedCallback = CB2_EndRematchBattle;
@@ -2000,15 +2004,7 @@ const u8 *BattleSetup_GetScriptAddrAfterBattle(void)
     if (sTrainerMonCaught)
     {
         sTrainerMonCaught = FALSE;
-        // A won battle runs Trainer A's end script here (sTrainerBattleEndScript
-        // is A's, B's arguments never set it). When the catch robbed B and beat
-        // A, A gets it as after a win; B's own scripts run when talked to, as
-        // after a win too.
-        if (sTrainerABeatenBesideCatch && sTrainerBattleEndScript != NULL)
-        {
-            sTrainerABeatenBesideCatch = FALSE;
-            return sTrainerBattleEndScript;
-        }
+        sTrainerBeatenOnCatch = BEATEN_ON_CATCH_NONE;
         return EventScript_TrainerMonCaught;
     }
     if (sTrainerBattleEndScript != NULL)
@@ -2021,7 +2017,26 @@ const u8 *BattleSetup_GetTrainerPostBattleScript(void)
 {
     if (sTrainerMonCaught)
     {
+        // gotobeatenscript, after a battle started by sight. A won battle runs
+        // each Trainer's continue script here (a Match Call registration, an
+        // item), and only here: talked to later, a beaten Trainer gives the
+        // end script (gotopostbattlescript). So the Trainer the catch also
+        // beat gets theirs now, the robbed one none. Their script ends on
+        // its own, so the chain to the other Trainer's script never starts.
+        u8 beaten = sTrainerBeatenOnCatch;
+
         sTrainerMonCaught = FALSE;
+        sTrainerBeatenOnCatch = BEATEN_ON_CATCH_NONE;
+        if (beaten == BEATEN_ON_CATCH_A && TRAINER_BATTLE_PARAM.battleScriptRetAddrA != NULL)
+        {
+            gWhichTrainerToFaceAfterBattle = 0;
+            return TRAINER_BATTLE_PARAM.battleScriptRetAddrA;
+        }
+        if (beaten == BEATEN_ON_CATCH_B && TRAINER_BATTLE_PARAM.battleScriptRetAddrB != NULL)
+        {
+            gWhichTrainerToFaceAfterBattle = 1;
+            return TRAINER_BATTLE_PARAM.battleScriptRetAddrB;
+        }
         return EventScript_TrainerMonCaught;
     }
     if (sShouldCheckTrainerBScript)
