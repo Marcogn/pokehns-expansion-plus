@@ -19,8 +19,8 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | [`side-quests.md`](side-quests.md) | punti aperti di §5.11 (prove di K: borsa piena, Cara, Cody senza Pokégear) | 30/11 |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 | [`test-suite.md`](test-suite.md) | tutto: far girare i test che servono a Hasep (`make check` oggi fallisce) | 23/11 |
-| [`open-issues-1.md`](open-issues-1.md) | **in corso** (branch `plan/open-issues-1`): fatte le fasi 1-4 (#150, #159, #149, #170), sospesa la 5 (#163, §5.5), la 6 (#175) chiusa senza modifiche (§5.6), fatte le fasi 7-11 (#169, #146, #165, #177, revisione finale); resta la chiusura verso `master` (escluse #160 e #7) | 11/12 |
-| [`elite-four-quests.md`](elite-four-quests.md) | **secondo**: quattro missioni dei vecchi Superquattro (Lorelei, Bruno, Agatha, Lance) | 11/12 |
+| [`open-issues-1.md`](open-issues-1.md) | unito in `master` con #185 (12/12); resta solo la fase 5 (#163, alfa su caselle irraggiungibili) **sospesa**, §5.5 | 12/12 |
+| [`elite-four-quests.md`](elite-four-quests.md) | **prossimo**: quattro missioni dei vecchi Superquattro, tutte a Kanto, con il retroscena del ritiro; aperta D6 (TcloneR o ace in eredità) | 12/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
 gioco: `/next-phase` non la propone da sola.
