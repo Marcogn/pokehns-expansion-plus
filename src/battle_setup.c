@@ -109,6 +109,8 @@ EWRAM_DATA static u8 sNoOfPossibleTrainerRetScripts = 0;
 // that is the badge - so the next post-battle lookup hands back a script that
 // just ends instead. See CanCatchTrainerMon.
 EWRAM_DATA static bool8 sTrainerMonCaught = FALSE;
+// TcloneR against two Trainers: the catch also beat Trainer A (issue #177).
+EWRAM_DATA static bool8 sTrainerABeatenBesideCatch = FALSE;
 // The Trainer whose Pokemon was just caught. They were not beaten, so their
 // flag stays clear and, left alone, they would spot the player again the moment
 // the battle ends - an endless loop for anyone standing in their line of sight.
@@ -1616,6 +1618,7 @@ static void HandleTrainerMonCaughtEnd(bool32 isRematch)
     u16 beaten = isRematch ? TRAINER_NONE : GetTrainerBeatenBesideCatch();
 
     CountTrainerMonCaught();
+    sTrainerABeatenBesideCatch = (beaten != TRAINER_NONE && beaten == TRAINER_BATTLE_PARAM.opponentA);
     sSightSuspendedTrainers[0] = robbed;
     sSightSuspendedTrainers[1] = TRAINER_NONE;
     if (TRAINER_BATTLE_PARAM.opponentB == TRAINER_NONE)
@@ -1716,6 +1719,7 @@ void ClearTrainerFlag(u16 trainerId)
 void BattleSetup_StartTrainerBattle(void)
 {
     sTrainerMonCaught = FALSE;
+    sTrainerABeatenBesideCatch = FALSE;
     sTrainerMonCaughtFrom = TRAINER_NONE;
     if (gNoOfApproachingTrainers == 2)
     {
@@ -1957,6 +1961,7 @@ static void CB2_EndRematchBattle(void)
 void BattleSetup_StartRematchBattle(void)
 {
     sTrainerMonCaught = FALSE;
+    sTrainerABeatenBesideCatch = FALSE;
     sTrainerMonCaughtFrom = TRAINER_NONE;
     gBattleTypeFlags = BATTLE_TYPE_TRAINER;
     gMain.savedCallback = CB2_EndRematchBattle;
@@ -1995,6 +2000,15 @@ const u8 *BattleSetup_GetScriptAddrAfterBattle(void)
     if (sTrainerMonCaught)
     {
         sTrainerMonCaught = FALSE;
+        // A won battle runs Trainer A's end script here (sTrainerBattleEndScript
+        // is A's, B's arguments never set it). When the catch robbed B and beat
+        // A, A gets it as after a win; B's own scripts run when talked to, as
+        // after a win too.
+        if (sTrainerABeatenBesideCatch && sTrainerBattleEndScript != NULL)
+        {
+            sTrainerABeatenBesideCatch = FALSE;
+            return sTrainerBattleEndScript;
+        }
         return EventScript_TrainerMonCaught;
     }
     if (sTrainerBattleEndScript != NULL)

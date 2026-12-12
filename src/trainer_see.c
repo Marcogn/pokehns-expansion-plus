@@ -598,7 +598,7 @@ static u8 CheckTrainer(u8 objectEventId)
         // numTrainers 0xFF branch below) still run: they are often story.
         if (PokeRide_IsRideFlying())
             return 0;
-        // TRAINER CATCH: see sSightSuspendedTrainer in battle_setup.c.
+        // TRAINER CATCH: see sSightSuspendedTrainers in battle_setup.c.
         if (IsTrainerSightSuspended(trainerBattlePtr))
             return 0;
         if (GetTrainerFlagFromScriptPointer(trainerBattlePtr))

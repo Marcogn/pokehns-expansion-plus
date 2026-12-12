@@ -101,7 +101,10 @@ una copia della squadra, "thief" te la lascia).
   il derubato è `sTrainerMonCaughtFrom` (A o B), l'altro, se ha tutta la
   squadra esausta (`GetTrainerBeatenBesideCatch`: metà di `gEnemyParty`, mai
   nei rematch), prende flag, Match Call e missione K come in una vittoria;
-  se no anche lui ha la vista sospesa. **I suoi soldi si pagano in lotta**
+  se no anche lui ha la vista sospesa. Se il battuto è A, dopo la lotta
+  parte il suo script di fine lotta (`sTrainerBattleEndScript`, solo di A)
+  come dopo una vittoria; gli script "continue" (registrazione) di tutti e
+  due partono parlandogli, anche dopo una vittoria. **I suoi soldi si pagano in lotta**
   (utente 11/12): `trypaybeatentraineroncatch` in coda a
   `BattleScript_SuccessBallThrow`, stessa `GetTrainerMoneyToGive` (e
   risparmi della mamma) di `getmoneyreward`, poi `STRINGID_PLAYERGOTMONEY`.
