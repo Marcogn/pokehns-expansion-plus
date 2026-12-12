@@ -4806,6 +4806,11 @@ static void SpriteCB_AlphaMark(struct Sprite *sprite)
     sprite->invisible = !(sStorage->shownMonIsAlpha
                        && sStorage->displayMonSprite != NULL
                        && !sStorage->displayMonSprite->invisible);
+    // Pixelate with the picture during its mosaic transition: the mark is
+    // set up before StartDisplayMonMosaicEffect, and a sharp mark over the
+    // pixelated picture stood out.
+    if (sStorage->displayMonSprite != NULL)
+        sprite->oam.mosaic = sStorage->displayMonSprite->oam.mosaic;
 }
 
 static const struct OamData sOamData_AlphaMark =
@@ -4843,8 +4848,14 @@ static void CreateAlphaMarkSprite(void)
     // valid tile start): no mark then, rather than one on unallocated tiles.
     if (LoadSpriteSheet(&sheet) == TAG_NONE)
         return;
-    // Subpriority 0: drawn over the picture, which shares priority 0.
-    spriteId = CreateSprite(&template, ALPHA_MARK_PC_X, ALPHA_MARK_PC_Y, 0);
+    // Same priority and subpriority (0) as the picture, which was created
+    // first: SortSprites then breaks the tie on the top edge, and the mark
+    // (top 18) is drawn over the picture (top 16) only because it is lower.
+    // Moving ALPHA_MARK_PC_Y up by 2 or more would hide it: on equal tops the
+    // sprite created first, the picture, wins.
+    // Unchecked: CreateSprite asserts (blue screen in make hns) when the
+    // sprite table is full, a state the box screen can reach.
+    spriteId = CreateSpriteUnchecked(&template, ALPHA_MARK_PC_X, ALPHA_MARK_PC_Y, 0);
     if (spriteId == MAX_SPRITES)
     {
         FreeSpriteTilesByTag(GFXTAG_ALPHA_MARK);
