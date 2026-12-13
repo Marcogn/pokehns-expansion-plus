@@ -52,6 +52,7 @@
 #include "pokemon_summary_screen.h"
 #include "type_icons.h"
 #include "pokedex.h"
+#include "ui_theme.h"
 #include "test/battle.h"
 #include "test/test_runner_battle.h"
 
@@ -1775,7 +1776,11 @@ static void MoveSelectionDisplayMoveDescription(enum BattlerId battler)
     u8 cat_start[] = _("{CLEAR_TO 0x03}");
     u8 pwr_start[] = _("{CLEAR_TO 0x38}");
     u8 acc_start[] = _("{CLEAR_TO 0x6C}");
+    // The window prints with battle palette 5, whose fill the dark UI matches
+    // and COLOR does not touch yet: keep the frame on DEFAULT (plan ui-theme).
+    SuspendUiTheme(TRUE);
     LoadMessageBoxAndBorderGfx();
+    SuspendUiTheme(FALSE);
     DrawStdWindowFrame(B_WIN_MOVE_DESCRIPTION, FALSE);
     if (pwr < 2)
         StringCopy(pwr_num, gText_BattleSwitchWhich5);

@@ -6,6 +6,17 @@ tag `v2.0.6.PLUS.3`) as the release notes, and refuses to run without one:
 add the section before releasing. This file has the full detail of every
 feature; [`README.md`](README.md) is the short tour for players.
 
+## 2.0.6.PLUS.17
+
+### Added
+- **Options: COLOR.** In the general tab, right after DARK UI: DEFAULT (the
+  colors of today), GOLD, SILVER or CRYSTAL, each light or dark as DARK UI
+  says. So far it colors the message box and the name plate above it,
+  signposts, the YES/NO box, the save window, the debug menu and every menu
+  drawn with FRAME TYPE 1, including the small menus of the BAG and the
+  party; the other 19 frames keep their own colors and only their inside
+  follows the theme. The rest of the interface follows in the next updates.
+
 ## 2.0.6.PLUS.16
 
 ### Added

@@ -36,4 +36,10 @@ enum UiTheme GetUiTheme(void);
 // with DEFAULT: then every screen keeps the palettes it loads today.
 const u16 *GetUiThemeColors(void);
 
+// While suspended, GetUiThemeColors() answers as DEFAULT. For a caller that
+// loads the shared std frame around a window printed with its own palette
+// (the move description in battle prints with battle palette 5): a themed
+// frame interior would not match that window's fill.
+void SuspendUiTheme(bool32 suspend);
+
 #endif // GUARD_UI_THEME_H

@@ -1,6 +1,6 @@
 # Piano: tema dell'interfaccia Oro / Argento / Cristallo
 
-**Stato (13/12): fase 1 fatta (opzione COLOR e tabella dei colori), prossima la 2. Branch: `plan/ui-theme`.**
+**Stato (13/12): fasi 1-2 fatte (opzione COLOR; dialoghi, targhetta, cornice TYPE 1, Sì/No e menu), prossima la 3. Branch: `plan/ui-theme`.**
 
 ## 1. Cosa si fa
 
@@ -195,6 +195,123 @@ sotto `faketime`):
   fase scopre che non è vero per una schermata, va corretta.
 - CHANGELOG non toccato: l'opzione oggi non cambia nulla; la voce la scrive
   la fase 9 (o la 2, appena si vede qualcosa).
+
+### 5.2 Fase 2, com'è stata fatta (13/12)
+
+- **Funzioni del tema**: le quattro `ApplyDarkUi*Palette` di `text_window.c`
+  sono ora `ApplyUiTheme{Text,MessageBox,Signpost,WindowFrame}Palette`, con
+  gli stessi chiamanti (`menu.c`, borsa, squadra, banner della cattura).
+  Con un tema mettono i suoi ruoli sulle entry; con DEFAULT fanno quello che
+  faceva il tema scuro, riga per riga. Mappa delle entry in
+  `.claude/rules/dark_ui.md` §COLOR.
+- **Entry contate** sui `.4bpp` (render offline con le `.gbapal` vere):
+  - box `hns/message_box`: 13 bordo, 14 corpo, 11 rilievo, 12 fondo;
+  - targhetta `name_box`: 15 corpo (non la usa nessun'altra grafica di
+    finestra), 13 bordo; il nome è stampato con 1/2 (fondo/testo);
+  - cartello: 1 interno, 11 rilievo, 15 contorno;
+  - TYPE 1: 1 contorno, 2 linea d'ombra, 3 corpo, 4/5/6 tratti chiari,
+    7/8 bordo interno, 14 interno.
+
+  I ruoli sono 8 e le sfumature di TYPE 1 sono di più: 2 e 4-7 sono mescolate
+  fra due ruoli (`MixThemeColor`, in ottavi).
+- **Scelte fatte qui**:
+  - il corpo della targhetta è `ACCENT` (ruggine, blu, viola; chiaro in
+    scuro), così il nome stampato con fondo e testo si legge in tutti e 8 i
+    casi;
+  - il rilievo della box è `FRAME_LIGHT`, come nel mockup;
+  - testo 1/2/3 = `BG`/`TEXT`/`SHADOW`; le coppie colorate 4-9 restano
+    quelle di oggi in chiaro e quelle dello scuro in scuro.
+- **TYPE 2-20**: cambia solo l'interno (entry 14), come col tema scuro. La
+  entry 14 compare anche nelle tile del bordo, sul loro lato interno.
+- **Negozio, mappe, schiusa**: niente da fare. Ricaricano la pal 15 neutra e
+  non chiamano le funzioni del tema, quindi restano DEFAULT come restavano
+  chiare. Il menu COMPRA/VENDI, in campo, prende il tema.
+- **Review della #189**: i due commenti di `ui_theme.c` corretti; la riga a
+  quattro scelte ora decide misurando (`FourChoicesFit`), non dal puntatore.
+  TEXT SPEED e RUN TYPE restano affiancate.
+- Spazio: 32.035.940 byte (95,47 %), +976 sulla fase 1.
+
+**Verifica** (mGBA, `.srm` dell'utente con COLOR, DARK UI e FRAME scritti nel
+file e checksum ricalcolati: `mksav`, modello del checksum provato sul file
+originale):
+
+- 8 combinazioni (DEFAULT, Oro, Argento, Cristallo × chiaro/scuro) con
+  TYPE 1, ROM strumentata usa-e-getta (`Script 2` del debug =
+  `setspeaker` + `msgbox` Sì/No, perché oggi nel gioco la targhetta su pal 15
+  non compare mai: i `setspeaker` esistenti sono tutti chiamate del
+  Pokégear): targhetta, box, Sì/No, finestra del salvataggio, menu debug.
+  Tutto guardato; la targhetta si legge in tutti e 8.
+- **DEFAULT invariato**: stessi tasti su questa ROM e su quella della fase 1,
+  chiaro e scuro: **0 pixel diversi dentro le finestre** (dialogo del
+  salvataggio, `msgbox` dello `Script 4`); le differenze sono nell'overworld.
+- **TYPE 2, 11, 20** × 3 temi × chiaro/scuro: **0 pixel cambiati** fra quelli
+  coi colori delle entry di cornice (tutte tranne 14), contro DEFAULT nello
+  stesso modo.
+- Negozio di Blackthorn in Oro chiaro e Cristallo scuro: COMPRA/VENDI
+  tematizzato, schermata acquisti identica nei due (DEFAULT).
+- Borsa (menu USA/DAI) e squadra SwSh in Oro chiaro e Cristallo scuro: menu
+  col tema, nessun anello di colore sbagliato.
+- **Non visto in emulatore**: il cartello (codice uguale agli altri, entry
+  contate). E il menu START, che è il menu a striscia: non cambia, è della
+  fase 5.
+
+**Handoff per la fase 3 (Sonnet 5.5)**
+
+- Per TYPE 21 servono una voce in `sWindowFrames` e una grafica della box
+  "GBC". I colori vengono da `ApplyUiThemeWindowFramePalette`: oggi tratta
+  solo `optionsWindowFrameType == 0`. TYPE 21 va aggiunto lì, con le sue
+  entry contate sulla grafica nuova. Con DEFAULT serve un grigio neutro, ma
+  oggi DEFAULT non passa da quella funzione: va deciso dove caricarlo.
+- La box GBC: `LoadMessageBoxGfx` carica `gMessageBox_Gfx`. Con TYPE 21
+  carica l'altra grafica, che deve usare **le stesse entry** (11-14, 1-3)
+  perché `ApplyUiThemeMessageBoxPalette` la colori senza rami nuovi. Se usa
+  la 15, ricorda che è il corpo della targhetta.
+- Per provare: `mksav` (offset nella sezione 5.2: FRAME = SB2 byte 20, bit
+  3-7; DARK UI = SB3 byte 47 bit 2; COLOR = SB3 byte 96 bit 3-4) e lo
+  `Script 2` strumentato come sopra (da togliere prima del commit).
+- Dopo una chiamata del Pokégear, aprendo subito il menu (mentre la chiamata
+  finiva) le cornici del salvataggio avevano tile e palette della finestra
+  della chiamata, uguale nella ROM della fase 1: effetto della mia sequenza
+  di tasti, non provato come difetto del gioco.
+- CHANGELOG: sezione `2.0.6.PLUS.17` aperta (la PLUS.16 è già taggata). Alla
+  chiusura del piano ricontrollare il numero.
+
+### Da provare alla chiusura (fase 10)
+
+Quello che le fasi hanno lasciato non visto in emulatore, o visto solo in
+parte. La fase 10 lo spunta qui, invece di ricercarlo nelle sezioni. Ogni
+fase aggiunge le sue righe.
+
+- [ ] **Cartello** (`ApplyUiThemeSignpostPalette`) in 4 colori × 2: codice
+  uguale alle altre finestre, mai visto (fase 2).
+- [ ] **Targhetta del nome su una mappa vera**: provata solo con lo
+  `Script 2` strumentato. Oggi nessuno script la mostra su pal 15; la
+  porterà il piano `speaker-names` (fase 2). **Su un cartello** la
+  targhetta prende la entry 15 del cartello (`FRAME_DARK`), non `ACCENT`:
+  con un tema scuro il nome (glifo `BG`) sparisce. Oggi nessuno dei 1071
+  script dei cartelli usa `setspeaker` (review della #190); se
+  `speaker-names` ne mette uno, va sistemato.
+- [ ] **Descrizione della mossa in lotta** (`battle_controller_player.c`):
+  la cornice resta DEFAULT (`SuspendUiTheme`) perché la finestra stampa con
+  la pal 5 della lotta; da rivedere nella fase 4. Non vista in emulatore.
+- [ ] **Banner e pannello della cattura nell'overworld**
+  (`LoadCatchFrameGfx`): tema sull'interno della cornice ma non sulla pal
+  del testo; c'era già con lo scuro DEFAULT (review della #190), non visto.
+- [ ] **COLOR scelto dal titolo**, prima di una nuova partita: deve
+  sopravvivere a `NewGameInitData`. Visto solo sul codice: `extraOptions` è
+  ricopiato per intero (fase 1).
+- [ ] **FRAME TYPE 3-10 e 12-19** con un tema: provati solo TYPE 2, 11 e 20.
+  Per gli altri c'è solo il controllo sui file (fase 2).
+- [ ] **Negozio** in Argento chiaro e scuro, Oro scuro, Cristallo chiaro:
+  provati Oro chiaro e Cristallo scuro (fase 2).
+- [ ] **Squadra classica** (PARTY MENU = CLASSIC): i suoi menu chiamano le
+  funzioni del tema, provata solo la SwSh (fase 2).
+- [ ] **Chiamata del Pokégear e menu aperto subito dopo**: cornici del
+  salvataggio con la grafica della chiamata, uguale nella ROM della fase 1.
+  Rifarlo con calma, a chiamata finita, per capire se è un difetto del gioco
+  o della sequenza di tasti (fase 2).
+- [ ] **CHANGELOG**: la sezione `2.0.6.PLUS.17` è giusta solo se nel
+  frattempo non è uscita un'altra release (fase 2).
 
 ## 6. Scartato, e perché
 
