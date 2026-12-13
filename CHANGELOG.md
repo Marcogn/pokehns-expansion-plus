@@ -16,6 +16,10 @@ feature; [`README.md`](README.md) is the short tour for players.
   drawn with FRAME TYPE 1, including the small menus of the BAG and the
   party; the other 19 frames keep their own colors and only their inside
   follows the theme. The rest of the interface follows in the next updates.
+- **FRAME TYPE 21**, a nod to Game Boy Color Gold and Silver: a double square
+  line. It is the only frame that also changes the message box (same double
+  line). It takes the COLOR theme (lines and the gap between them) and, with
+  DEFAULT, neutral grays.
 
 ## 2.0.6.PLUS.16
 

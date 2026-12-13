@@ -1,9 +1,13 @@
 #ifndef GUARD_TEXT_WINDOW_H
 #define GUARD_TEXT_WINDOW_H
 
-#define WINDOW_FRAMES_COUNT 20
+#define WINDOW_FRAMES_COUNT 21
 
-// Every one of the 20 window frames in graphics/text_window/ fills its interior
+// FRAME TYPE 21 (index 20): double square line, a nod to Game Boy Color Gold
+// and Silver. The only frame that also changes the dialogue box (D4).
+#define WINDOW_FRAME_GBC (WINDOW_FRAMES_COUNT - 1)
+
+// Every one of the 21 window frames in graphics/text_window/ fills its interior
 // with entry 14, and in every one of them that entry is pure white.
 #define USER_WINDOW_FRAME_FILL_PAL_INDEX 14
 

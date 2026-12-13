@@ -32,6 +32,7 @@ static const u8 sTextWindowFrame17_Gfx[] = INCBIN_U8("graphics/text_window/17.4b
 static const u8 sTextWindowFrame18_Gfx[] = INCBIN_U8("graphics/text_window/18.4bpp");
 static const u8 sTextWindowFrame19_Gfx[] = INCBIN_U8("graphics/text_window/19.4bpp");
 static const u8 sTextWindowFrame20_Gfx[] = INCBIN_U8("graphics/text_window/20.4bpp");
+static const u8 sTextWindowFrame21_Gfx[] = INCBIN_U8("graphics/text_window/21.4bpp");
 
 const u16 gTextWindowFrame1_Pal[] = INCBIN_U16("graphics/text_window/1.gbapal");
 static const u16 sTextWindowFrame2_Pal[] = INCBIN_U16("graphics/text_window/2.gbapal");
@@ -53,6 +54,7 @@ static const u16 sTextWindowFrame17_Pal[] = INCBIN_U16("graphics/text_window/17.
 static const u16 sTextWindowFrame18_Pal[] = INCBIN_U16("graphics/text_window/18.gbapal");
 static const u16 sTextWindowFrame19_Pal[] = INCBIN_U16("graphics/text_window/19.gbapal");
 static const u16 sTextWindowFrame20_Pal[] = INCBIN_U16("graphics/text_window/20.gbapal");
+static const u16 sTextWindowFrame21_Pal[] = INCBIN_U16("graphics/text_window/21.gbapal");
 
 static const u16 sTextWindowPalettes[][16] =
 {
@@ -84,7 +86,8 @@ static const struct TilesPal sWindowFrames[WINDOW_FRAMES_COUNT] =
     {sTextWindowFrame17_Gfx, sTextWindowFrame17_Pal},
     {sTextWindowFrame18_Gfx, sTextWindowFrame18_Pal},
     {sTextWindowFrame19_Gfx, sTextWindowFrame19_Pal},
-    {sTextWindowFrame20_Gfx, sTextWindowFrame20_Pal}
+    {sTextWindowFrame20_Gfx, sTextWindowFrame20_Pal},
+    {sTextWindowFrame21_Gfx, sTextWindowFrame21_Pal}
 };
 
 static const u16 sTextWindowDexNavFrame[] = INCBIN_U16("graphics/text_window/dexnav_pal.gbapal");
@@ -265,7 +268,7 @@ void ApplyUiThemeSignpostPalette(u16 palOffset)
 }
 
 // The user's frame around a window printed with a themed text palette. Only
-// TYPE 1 takes the theme's colors (D3); every other frame keeps its own and
+// TYPE 1 and TYPE 21 (the GBC frame) take the theme's colors (D3); every other frame keeps its own and
 // only its interior follows the text background, as with the dark UI.
 void ApplyUiThemeWindowFramePalette(u16 palOffset)
 {
@@ -284,6 +287,12 @@ void ApplyUiThemeWindowFramePalette(u16 palOffset)
             LoadThemeEntry(MixThemeColor(THEME(FRAME), THEME(FRAME_LIGHT), 7), palOffset, 7); // was RGB(21, 23, 21)
             LoadThemeEntry(THEME(FRAME_LIGHT), palOffset, 8);                      // was RGB(27, 26, 27)
         }
+        else if (gSaveBlock2Ptr->optionsWindowFrameType == WINDOW_FRAME_GBC)
+        {
+            // 21.4bpp: entry 1 is both lines, entry 3 the gap between them.
+            LoadThemeEntry(THEME(FRAME_DARK), palOffset, 1);
+            LoadThemeEntry(THEME(FRAME), palOffset, 3);
+        }
         LoadThemeEntry(THEME(BG), palOffset, USER_WINDOW_FRAME_FILL_PAL_INDEX);
     }
     else if (IsDarkUiEnabled())
@@ -296,8 +305,17 @@ void ApplyUiThemeWindowFramePalette(u16 palOffset)
 
 void LoadMessageBoxGfx(u8 windowId, u16 destOffset, u8 palOffset)
 {
-    LoadBgTiles(GetWindowAttribute(windowId, WINDOW_BG), gMessageBox_Gfx, 0x1C0, destOffset);
+    bool32 gbc = gSaveBlock2Ptr->optionsWindowFrameType == WINDOW_FRAME_GBC;
+
+    LoadBgTiles(GetWindowAttribute(windowId, WINDOW_BG), gbc ? gMessageBoxGbc_Gfx : gMessageBox_Gfx, 0x1C0, destOffset);
     LoadPalette(GetOverworldTextboxPalettePtr(), palOffset, PLTT_SIZE_4BPP);
+    if (gbc)
+    {
+        // message_box_gbc.4bpp uses the same entries: 13 lines, 14 the gap.
+        // DEFAULT gets the neutral grays of 21.png (line = TYPE 1 outline).
+        LoadThemeEntry(RGB(5, 6, 6), palOffset, 13);
+        LoadThemeEntry(RGB(16, 16, 16), palOffset, 14);
+    }
 }
 
 void LoadStdWindowGfx(u8 windowId, u16 destOffset, u8 palOffset)

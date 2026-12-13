@@ -41,7 +41,10 @@ bordo, nome stampato con 1/2 (fondo/testo) su `ACCENT`, leggibile chiaro e
 scuro; cartello 11 e 15; **solo FRAME TYPE 1** entry 1-8 (2, 4-7 mescolate fra
 due ruoli con `MixThemeColor`), le altre cornici solo l'interno 14. Testo 1/2/3
 = `BG`/`TEXT`/`SHADOW`; coppie 4-9 come sono in chiaro, quelle dello scuro in
-scuro. Chi non chiama queste funzioni (menu acquisti, mappe, schiusa) resta
+scuro. **FRAME TYPE 21** (`WINDOW_FRAME_GBC`): cornice `21.png` (entry 1 filo, 3 spazio, 14
+interno) e box `hns/message_box_gbc` (13/14/12, stesse entry della box
+normale); con un tema `FRAME_DARK` e `FRAME`, con DEFAULT grigi neutri scritti
+da `LoadMessageBoxGfx` (che carica la box GBC per **ogni** chiamante). Chi non chiama queste funzioni (menu acquisti, mappe, schiusa) resta
 DEFAULT, come restava chiaro. Le chiamate del Pokégear usano la loro finestra
 (pal 14, `match_call.c`): fase 8.
 
