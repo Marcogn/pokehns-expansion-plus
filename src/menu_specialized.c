@@ -24,6 +24,7 @@
 #include "string_util.h"
 #include "text.h"
 #include "text_window.h"
+#include "ui_theme.h"
 #include "trig.h"
 #include "window.h"
 #include "constants/battle_move_effects.h"
@@ -725,6 +726,13 @@ void InitMoveRelearnerWindows(bool8 useContestWindow)
     DeactivateAllTextPrinters();
     LoadUserWindowBorderGfx(0, 1, BG_PLTT_ID(14));
     LoadPalette(gStandardMenuPalette, BG_PLTT_ID(15), PLTT_SIZE_4BPP);
+    // COLOR (plan ui-theme): frame and text from the theme; the black backdrop
+    // and the heart/arrow sprites stay. DEFAULT keeps today's look.
+    if (GetUiThemeColors() != NULL)
+    {
+        ApplyUiThemeWindowFramePalette(BG_PLTT_ID(14));
+        ApplyUiThemeTextPalette(BG_PLTT_ID(15));
+    }
 
     for (i = 0; i < ARRAY_COUNT(sMoveRelearnerWindowTemplates) - 1; i++)
         FillWindowPixelBuffer(i, PIXEL_FILL(1));

@@ -1,6 +1,6 @@
 # Piano: tema dell'interfaccia Oro / Argento / Cristallo
 
-**Stato (13/12): fasi 1-6 fatte (opzione COLOR; dialoghi, targhetta, cornice TYPE 1, Sì/No e menu; FRAME TYPE 21; lotta; menu a striscia, borsa, libro delle missioni; squadra e summary), prossima la 7. Branch: `plan/ui-theme`.**
+**Stato (13/12): fasi 1-7 fatte (opzione COLOR; dialoghi, targhetta, cornice TYPE 1, Sì/No e menu; FRAME TYPE 21; lotta; menu a striscia, borsa, libro delle missioni; squadra e summary; Pokédex, opzioni, ricorda mosse, DexNav), prossima la 8 (opzionale). Branch: `plan/ui-theme`.**
 
 ## 1. Cosa si fa
 
@@ -553,6 +553,81 @@ scura (contorno voluto).
 - Messaggi della squadra SwSh in chiaro (sprite `sSpritePal_MessageWindow`)
   non toccati: vedi sotto.
 
+### 5.7 Fase 7, com'è stata fatta (13/12)
+
+- **Pokédex HGSS** (`pokedex_plus_hgss.c`). `HGSS_DARK_MODE` non è più una
+  costante di compilazione: `#define HGSS_DARK_MODE IsDarkUiEnabled()` nel `.c`
+  (la riga è stata tolta da `config/pokedex_plus_hgss.h`), così gli indici
+  `[HGSS_DARK_MODE]` restano validi. Con DEFAULT lo scuro è quello che il
+  codice già aveva (testata e tasti da rosso a grigio, **corpo chiaro**):
+  non è un vero scuro, è la palette di upstream. Col tema (`ApplyDexTheme…`):
+  entry contate dipingendo una entry alla volta di magenta (pal 0; gli sprite
+  dell'interfaccia usano lo stesso schema): 1 fondo di finestre/pagina e
+  lettere bianche dei badge, 3 riga selezionata **e ombra del testo**, 2-5
+  rampa del pannello del ritratto (4 anche reticolo), 7/8/9 badge, tasti e
+  contorno, 6/10 rilievo, **15 testo** (`TEXT_DYNAMIC_COLOR_6`, 0xF: non 14),
+  11/12/13 restano (icone Ball). Le pagine INFO/STATS/EVO prendono il tema
+  dalla stessa pal 0 senza altro. Barre delle statistiche
+  (`sStatBarPalette`): solo traccia (1), etichetta (14) e ombra (15) col tema,
+  i riempimenti no (D10). Menu di ricerca (`palette_search_menu`, 4 pal
+  proprie): 1 testo **e** contorno dei riquadri, 2 reticolo, 3/4 fondo, 10/11
+  linguette, 15 testo; le righe grigie (pal 2/3) mescolate verso `SELECT`.
+- **Opzioni e sfide** (`ApplyUiThemeOptionMenuPalettes`, `ui_theme.c`, chiamata
+  dopo il caricamento della pal 1): sfondo = entry 0 di `sBgPal`, testo pal 1
+  (1 fondo, 2/3 testo e ombra, 4 spento, 5/6 nomi, 7/8 valore scelto, 13/14
+  valore scelto spento, 15 barra), cornice utente pal 7. **La barra in alto
+  stampa con le entry 9/10 (verdi, non usate da nessuna riga) quando c'è un
+  tema**: l'entry 1 non può essere insieme il fondo delle finestre e il
+  testo della barra se il fondo è scuro. Le righe grigie sono il fondo
+  scurito da `BLDCNT` della schermata: seguono `BG`. **I glifi dei tasti L/R/B
+  sono pallini pieni di entry 1** (fondo finestra): in scuro la barra non può
+  essere buia quanto il fondo, o i tasti spariscono (visto e corretto dopo
+  la prima consegna: barra `FRAME`→`FRAME_DARK` 3/8).
+- **Ricorda mosse** (`InitMoveRelearnerWindows`, `menu_specialized.c`): solo
+  cornice (pal 14) e testo (pal 15) dal tema; sfondo nero e sprite (cuori,
+  frecce) restano. Con DEFAULT, anche scuro, com'era.
+- **DexNav** (`ApplyDexNavGuiTheme`, `dexnav.c`): solo sfondo a strisce (4/5),
+  barre rosse (2) e riquadro HIDDEN (9/15); acqua, erba, SEARCH e pannelli
+  bianchi restano (portano informazione, il testo vi è stampato in nero).
+- **Review della #199**: l'anteprima delle cornici nelle opzioni ricaricava la
+  pal 7 grezza (cornice TYPE 1 senza tema dopo un ciclo: provato prima/dopo,
+  `ApplyUiThemeWindowFramePaletteForType`); la pagina della cattura ricaricava
+  ogni fotogramma la palette di upstream in pal 3 (ora dalla pal 0 col tema);
+  le frecce del verso (CRY) col tema scuro usano ruoli del tema (non viste).
+- **Barattolo**: nessuna schermata sua (finestre e messaggi standard, già
+  tematizzati), niente da fare.
+- Spazio: 32.041.028 byte (95,49 %), +1.680 sulla fase 6.
+
+**Verifica** (mGBA, banco di prova usa-e-getta `src/zz_harness.c` non
+committato: dal `.gba` salta alla schermata voluta con tema, DARK UI e FRAME
+scritti nei byte di una tabella in ROM, **senza ricompilare** per ogni caso):
+
+- Pokédex: lista in Oro/Argento/Cristallo × chiaro/scuro (6 fogli), pagine
+  INFO e STATS in Cristallo chiaro, Oro scuro e DEFAULT, ricerca in Oro e
+  Cristallo × 2; testo e ombra leggibili in tutti, riga selezionata distinta.
+- **DEFAULT invariato**: ROM di base e ROM della fase, stessi tasti: Pokédex
+  info, stats, ricerca, opzioni, sfide **0 pixel diversi**; lista 368, tutti
+  nella freccia animata in basso a sinistra.
+- Opzioni (3 temi × 2) e sfide (Oro chiaro, Cristallo scuro) guardate.
+- Ricorda mosse: finestre e cornice col tema in 4 casi (DEFAULT, Oro chiaro e
+  scuro, Cristallo scuro); la scena era a pezzi (VRAM non pulita dal banco di
+  prova): il colore è verificato, **la schermata intera no**.
+- DexNav: **solo render offline** (`gui_tiles.4bpp` + `gui_tilemap.bin` +
+  la lista del tema, 4 combinazioni). Non aperta in emulatore.
+
+**Trappola del banco di prova**: `make … | grep " error "` non vede
+`error:`: un errore di compilazione lasciava la ROM vecchia e le schermate
+nuove sembravano "nere". Filtrare con `grep -E "error|ROM:"`.
+
+**Handoff per la fase 8 (Sonnet 5.5, opzionale)**
+
+- La ROM sta al 95,49 %: c'è spazio per la fase 8 (soglia 98 %).
+- Pokédex: DEFAULT scuro = palette di upstream (corpo chiaro). Se si vuole un
+  vero scuro anche per DEFAULT servono i ruoli del tema neutri: non fatto.
+- Non visti (vedi "Da provare"): pagina EVO/FORMS/CRY/SIZE e AREA del
+  Pokédex, risultati di ricerca, pagina "nuova voce" (`LoadPokedexBgPalette`
+  fa girare la stessa lista), DexNav, ricorda mosse completo.
+
 ### Da provare alla chiusura (fase 10)
 
 Quello che le fasi hanno lasciato non visto in emulatore, o visto solo in
@@ -612,6 +687,11 @@ fase aggiunge le sue righe.
   (compagno), uovo e Pokémon esausto con un tema; squadra aperta dalla borsa
   e dalla lotta; pagina dell'uovo nel summary; selezione delle mosse nel
   summary (sprite del cursore, non toccato) (fase 6).
+- [ ] **Pokédex**: pagine EVO, FORMS, CRY, SIZE, AREA, risultati di ricerca e
+  pagina della cattura col tema; Pokédex aperto dalla squadra SwSh; DEFAULT
+  scuro (corpo chiaro, scelta di upstream) (fase 7).
+- [ ] **DexNav** (solo render offline) e **ricorda mosse** a schermata intera
+  col tema; opzioni/sfide dal titolo, prima di una nuova partita (fase 7).
 - [ ] **CHANGELOG**: la sezione `2.0.6.PLUS.17` è giusta solo se nel
   frattempo non è uscita un'altra release (fase 2).
 

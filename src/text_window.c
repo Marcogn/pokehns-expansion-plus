@@ -259,11 +259,18 @@ void ApplyUiThemeSignpostPalette(u16 palOffset)
 // only its interior follows the text background, as with the dark UI.
 void ApplyUiThemeWindowFramePalette(u16 palOffset)
 {
+    ApplyUiThemeWindowFramePaletteForType(palOffset, gSaveBlock2Ptr->optionsWindowFrameType);
+}
+
+// The same for a frame that is not the saved one yet (the OPTIONS menu previews
+// each FRAME TYPE as the player cycles through them).
+void ApplyUiThemeWindowFramePaletteForType(u16 palOffset, u8 frameType)
+{
     const u16 *theme = GetUiThemeColors();
 
     if (theme != NULL)
     {
-        if (gSaveBlock2Ptr->optionsWindowFrameType == 0)
+        if (frameType == 0)
         {
             // Four strokes between body and highlight: eighths keep entry 7,
             // the inner rim, apart from entry 6.
@@ -276,7 +283,7 @@ void ApplyUiThemeWindowFramePalette(u16 palOffset)
             LoadThemeEntry(MixUiThemeColor(THEME(FRAME), THEME(FRAME_LIGHT), 7), palOffset, 7); // was RGB(21, 23, 21)
             LoadThemeEntry(THEME(FRAME_LIGHT), palOffset, 8);                      // was RGB(27, 26, 27)
         }
-        else if (gSaveBlock2Ptr->optionsWindowFrameType == WINDOW_FRAME_GBC)
+        else if (frameType == WINDOW_FRAME_GBC)
         {
             // 21.4bpp: entry 1 is both lines, entry 3 the gap between them.
             LoadThemeEntry(THEME(FRAME_DARK), palOffset, 1);
