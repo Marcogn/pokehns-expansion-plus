@@ -1,6 +1,6 @@
 # Piano: tema dell'interfaccia Oro / Argento / Cristallo
 
-**Stato (13/12): scritto, nessuna fase fatta. Branch: `plan/ui-theme`.**
+**Stato (13/12): fase 1 fatta (opzione COLOR e tabella dei colori), prossima la 2. Branch: `plan/ui-theme`.**
 
 ## 1. Cosa si fa
 
@@ -137,6 +137,64 @@ nei 5 bit della FRAME).
 | 8 | **Opzionale: PC, Pokégear, mappa del Volo** (cornici e menu; non gli sfondi dei box né la Trainer Card). Si salta se dopo la fase 7 la ROM supera il 98 % (oggi 95,47 %, §4) | **Sonnet 5.5** | `make hns` verde e sotto il 98 %; screenshot in 3 temi × 2; gli sfondi dei box identici a DEFAULT |
 | 9 | **Documenti**: regola nuova `.claude/rules/ui_theme.md` (mappa del tema, trappole) e rimando da `dark_ui.md`/`battle_ui.md`, CHANGELOG, FAQ, `OPTIONS.md`, screenshot del README, riga in CLAUDE.md §7 | **Haiku 5.5** | testo ricontrollato sul codice (ogni file:riga esiste); CI verde |
 | 10 | **Chiusura** (CLAUDE.md §10): `/code-review` medium e `/pr-review` sull'intero diff `plan/ui-theme` → `master`, giro completo in emulatore con il salvataggio dell'utente in tutte le 8 combinazioni, ROM consegnata, merge con merge commit | **Opus 5.5** | CI verde; `.srm` dell'utente carica, ogni schermata del §1 aperta in almeno un tema chiaro e uno scuro; punti aperti chiusi o motivati. **Serve il `.srm`** |
+
+### 5.1 Fase 1, com'è stata fatta (13/12)
+
+- **Salvataggio**: `uiTheme:2` in `struct ExtraOptions` (`include/global.h`,
+  bit 3-4 di SB3 +96), `unused` scende a 3 bit. Nessun passo: i bit erano già
+  azzerati dal passo 15. Nel `.srm` dell'utente (PLUS.15 dopo Kingdra,
+  `saveVersion` 18, tutti e due gli slot) il byte vale `0x03`: COLOR legge 0.
+- **Accessori** in un file nuovo, `src/ui_theme.c` + `include/ui_theme.h`,
+  non in `item_menu.c` accanto a `IsDarkUiEnabled()` come diceva la tabella:
+  stanno con la tabella dei colori che leggono. `GetUiTheme()` restituisce
+  l'`enum UiTheme`; `GetUiThemeColors()` restituisce gli 8 colori del tema
+  nel modo chiaro/scuro corrente, o **`NULL` con DEFAULT** (la schermata
+  tiene la palette di oggi).
+- **Tabella** `sUiThemeColors[tema][scuro][ruolo]`: 8 ruoli
+  (`UI_COLOR_FRAME_DARK`, `FRAME`, `FRAME_LIGHT`, `BG`, `TEXT`, `SHADOW`,
+  `ACCENT`, `SELECT`) × 3 temi × 2, dai valori della tavola "Palette" del
+  canvas (hex nel commento accanto a ogni `RGB`). Un ruolo è un significato,
+  non una entry: la mappa ruolo → entry si conta sulle grafiche di ogni
+  schermata. Senza utenti il linker la scarta: oggi costa 0 byte.
+- **Menu**: `ITEM_GENERAL_UI_THEME` subito dopo DARK UI, nome COLOR, scelte
+  DEFAULT / GOLD / SILVER / CRYSTAL (DEFAULT prima, è lo zero). Le tre
+  scelte affiancate non stanno nei 94 px della colonna (DEFAULT GOLD SILVER
+  si sovrapponevano in emulatore): la riga usa `DrawChoices_Many`, solo la
+  scelta corrente fra `<` e `>`, come BATTLE MUSIC. Le stringhe sono senza
+  designatori perché `tools/gen_options_doc.py` legge liste semplici; due
+  `STATIC_ASSERT` sulla lunghezza. `OPTIONS.md` rigenerato.
+- **Titolo e nuova partita**: niente da aggiungere. `NewGameInitData`
+  ricopia `extraOptions` per intero; `oak_speech_hns.c` azzera e ricopia
+  solo `challengeSettings`.
+- Spazio: 32.034.964 byte (95,47 %), +464 su `master`.
+
+**Verifica** (ROM della fase e di `master` @ `a271c6b4`, che a
+`34f4247b` differisce solo nei documenti; stesso `.srm`, stessi tasti, mGBA
+sotto `faketime`):
+
+- borsa, menu dei comandi e menu delle mosse in lotta (debug, Try Battle):
+  **0 pixel diversi** su 240×160; dialogo di salvataggio con Sì/No: 107 pixel
+  diversi, tutti nell'overworld fra le finestre (fotogramma del Dragonite in
+  Surf), nessuno dentro una finestra;
+- COLOR cicla avanti (DEFAULT → GOLD → SILVER → CRYSTAL → DEFAULT) e
+  indietro, con la descrizione giusta;
+- salvato con SILVER: slot nuovo `ExtraOptions` = `0x13` (ARCEUS FORMULAS e
+  FAST WEATHER intatti, `uiTheme` 2, bit liberi 0); riavvio e ricarica:
+  la riga mostra SILVER.
+
+**Handoff per la fase 2 (Opus 5.5)**
+
+- Il tema si legge **solo** con `GetUiThemeColors()` (o `GetUiTheme()` dove
+  serve sapere quale): `NULL` = DEFAULT, nessun ramo nuovo per chi non usa
+  il tema. Il modo chiaro/scuro è già dentro: non ri-testare
+  `IsDarkUiEnabled()` per scegliere la riga.
+- I valori della tabella sono il **punto di partenza** del canvas: se sulla
+  box dei dialoghi un ruolo esce male (contrasto testo/ombra, cornice), si
+  corregge nella tabella, con il perché nel commento.
+- La descrizione dell'opzione dice già "DARK UI picks light or dark": se una
+  fase scopre che non è vero per una schermata, va corretta.
+- CHANGELOG non toccato: l'opzione oggi non cambia nulla; la voce la scrive
+  la fase 9 (o la 2, appena si vede qualcosa).
 
 ## 6. Scartato, e perché
 
