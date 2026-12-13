@@ -589,6 +589,11 @@ scura (contorno voluto).
 - **DexNav** (`ApplyDexNavGuiTheme`, `dexnav.c`): solo sfondo a strisce (4/5),
   barre rosse (2) e riquadro HIDDEN (9/15); acqua, erba, SEARCH e pannelli
   bianchi restano (portano informazione, il testo vi è stampato in nero).
+- **Review della #199**: l'anteprima delle cornici nelle opzioni ricaricava la
+  pal 7 grezza (cornice TYPE 1 senza tema dopo un ciclo: provato prima/dopo,
+  `ApplyUiThemeWindowFramePaletteForType`); la pagina della cattura ricaricava
+  ogni fotogramma la palette di upstream in pal 3 (ora dalla pal 0 col tema);
+  le frecce del verso (CRY) col tema scuro usano ruoli del tema (non viste).
 - **Barattolo**: nessuna schermata sua (finestre e messaggi standard, già
   tematizzati), niente da fare.
 - Spazio: 32.041.028 byte (95,49 %), +1.680 sulla fase 6.

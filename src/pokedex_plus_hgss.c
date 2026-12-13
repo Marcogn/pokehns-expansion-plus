@@ -1286,6 +1286,18 @@ static void ApplyDexThemeToSearchMenuPalettes(void)
     ApplyUiThemeToLoadedBgPalette(3, theme, sDexThemeSearchGrayed, ARRAY_COUNT(sDexThemeSearchGrayed));
 }
 
+// Pal 3 of the caught page is entries 1-7 of the interface palette; with a
+// theme those are the ones ApplyDexThemeToBgPalettes already put in pal 0.
+static void LoadDexCaughtPagePalette(void)
+{
+    if (GetUiThemeColors() != NULL)
+        LoadPalette(&gPlttBufferUnfaded[BG_PLTT_ID(0) + 1], BG_PLTT_ID(3) + 1, PLTT_SIZEOF(7));
+    else if (!HGSS_DARK_MODE)
+        LoadPalette(sPokedexPlusHGSS_Default_Pal + 1, BG_PLTT_ID(3) + 1, PLTT_SIZEOF(7));
+    else
+        LoadPalette(sPokedexPlusHGSS_Default_dark_Pal + 1, BG_PLTT_ID(3) + 1, PLTT_SIZEOF(7));
+}
+
 static void LoadDexInterfaceSpritePalette(void)
 {
     const u16 *theme = GetUiThemeColors();
@@ -4529,19 +4541,9 @@ static void Task_HandleCaughtMonPageInput(u8 taskId)
     }
     // Flicker caught screen color
     else if (++gTasks[taskId].tPalTimer & 16)
-    {
-        if (!HGSS_DARK_MODE)
-            LoadPalette(sPokedexPlusHGSS_Default_Pal + 1, BG_PLTT_ID(3) + 1, PLTT_SIZEOF(7));
-        else
-            LoadPalette(sPokedexPlusHGSS_Default_dark_Pal + 1, BG_PLTT_ID(3) + 1, PLTT_SIZEOF(7));
-    }
+        LoadDexCaughtPagePalette();
     else
-    {
-        if (!HGSS_DARK_MODE)
-            LoadPalette(sPokedexPlusHGSS_Default_Pal + 1, BG_PLTT_ID(3) + 1, PLTT_SIZEOF(7));
-        else
-            LoadPalette(sPokedexPlusHGSS_Default_dark_Pal + 1, BG_PLTT_ID(3) + 1, PLTT_SIZEOF(7));
-    }
+        LoadDexCaughtPagePalette();
 }
 
 static void Task_ExitCaughtMonPage(u8 taskId)
@@ -7889,8 +7891,14 @@ static void Task_LoadSizeScreen(u8 taskId)
 static void LoadPlayArrowPalette(bool8 cryPlaying)
 {
     u16 color;
+    const u16 *theme = GetUiThemeColors();
 
-    if (!HGSS_DARK_MODE)
+    // On a dark themed page the grays below vanish: use the theme's cursor and frame.
+    if (theme != NULL && IsDarkUiEnabled())
+    {
+        color = cryPlaying ? theme[UI_COLOR_ACCENT] : theme[UI_COLOR_FRAME];
+    }
+    else if (!HGSS_DARK_MODE)
     {
         if (cryPlaying)
             color = RGB(29, 9, 4);
@@ -9207,6 +9215,13 @@ static void TryLoadDarkModeArrowPalette(void)
     u32 index = IndexOfSpritePaletteTag(gSpritePalette_Arrow.tag);
     u32 colorArrow = RGB2GBA(72, 72, 72);
     u32 colorOutline = RGB2GBA(24, 24, 24);
+    const u16 *theme = GetUiThemeColors();
+
+    if (theme != NULL)
+    {
+        colorArrow = theme[UI_COLOR_FRAME_LIGHT];
+        colorOutline = theme[UI_COLOR_FRAME_DARK];
+    }
 
     LoadPalette(&colorArrow, OBJ_PLTT_ID(index) + 1, sizeof(colorArrow));
     LoadPalette(&colorOutline, OBJ_PLTT_ID(index) + 2, sizeof(colorOutline));
