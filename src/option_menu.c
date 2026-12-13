@@ -1252,7 +1252,11 @@ static void DestroyCurrentListMenu(void)
 
 static void DrawTopBar(void)
 {
-    const u8 color[3] = { TEXT_DYNAMIC_COLOR_6, TEXT_COLOR_OPTIONS_WHITE, TEXT_COLOR_OPTIONS_GRAY_FG };
+    // With a theme the bar text has its own entries (ApplyUiThemeOptionMenuPalettes).
+    bool8 themed = GetUiTheme() != UI_THEME_DEFAULT;
+    const u8 color[3] = { TEXT_DYNAMIC_COLOR_6,
+                          themed ? TEXT_COLOR_OPTIONS_GREEN_FG : TEXT_COLOR_OPTIONS_WHITE,
+                          themed ? TEXT_COLOR_OPTIONS_GREEN_SHADOW : TEXT_COLOR_OPTIONS_GRAY_FG };
     const u8 *tabName = sTabs[sMenu->currentTab].tabName;
     int width = GetStringWidth(FONT_SMALL, tabName, 0) / 2;
 
@@ -1622,6 +1626,7 @@ void CB2_InitOptionMenu(void)
         break;
     case 5:
         LoadPalette(sTextPal, 16, sizeof(sTextPal));
+        ApplyUiThemeOptionMenuPalettes();
         gMain.state++;
         break;
     case 6:

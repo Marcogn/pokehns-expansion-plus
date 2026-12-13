@@ -53,6 +53,13 @@
 #include "constants/songs.h"
 #include "config/pokedex_plus_hgss.h"
 #include "randomizer.h"
+#include "option_menu.h"
+#include "ui_theme.h"
+
+// Dark mode follows DARK UI at runtime (plan ui-theme, D7) instead of a
+// compile-time switch. Kept a macro so the existing [HGSS_DARK_MODE] indexes
+// into the interface palette table keep working (IsDarkUiEnabled() is 0/1).
+#define HGSS_DARK_MODE IsDarkUiEnabled()
 
 enum
 {
@@ -1160,6 +1167,142 @@ static const struct SpritePalette sInterfaceSpritePalette[] =
     {sPokedexPlusHGSS_Default_dark_Pal, TAG_DEX_INTERFACE},
     {0}
 };
+
+// COLOR option (docs/plans/ui-theme.md, phase 7). Entries counted on the
+// list screen by painting each one magenta (pal 0, the interface sprites use
+// the same layout): 1 window fill, page background and the white letters of
+// the badges; 2 unseen here; 3 selected row; 4 grid lines; 5 darkest stripe of
+// the portrait panel (2-5 are its ramp); 7/8/9 badge fill, button fill and
+// outline; 6/10 their highlight; 15 the text (TEXT_DYNAMIC_COLOR_6, shadow is
+// entry 3). 11 (Poke Ball icons), 12/13 stay: icons carry
+// information (D10). With DEFAULT the palettes above are loaded untouched.
+static const struct UiThemeEntry sDexThemeLight[] =
+{
+    UI_THEME_ENTRY(1, BG),
+    UI_THEME_MIX(2, BG, SELECT, 4),
+    UI_THEME_ENTRY(3, SELECT),
+    UI_THEME_MIX(4, SELECT, FRAME, 3),
+    UI_THEME_ENTRY(5, FRAME),
+    UI_THEME_ENTRY(6, FRAME_LIGHT),
+    UI_THEME_MIX(7, FRAME, FRAME_DARK, 3),
+    UI_THEME_MIX(8, FRAME, FRAME_DARK, 4),
+    UI_THEME_ENTRY(9, FRAME_DARK),
+    UI_THEME_ENTRY(10, FRAME_LIGHT),
+    UI_THEME_ENTRY(15, TEXT),
+};
+
+// Dark: the badge letters are entry 1, the dark window fill, so the badge has
+// to be the bright end of the frame colors.
+static const struct UiThemeEntry sDexThemeDark[] =
+{
+    UI_THEME_ENTRY(1, BG),
+    UI_THEME_MIX(2, BG, SELECT, 4),
+    UI_THEME_ENTRY(3, SELECT),
+    UI_THEME_MIX(4, SELECT, FRAME, 3),
+    UI_THEME_ENTRY(5, FRAME),
+    UI_THEME_ENTRY(6, FRAME_LIGHT),
+    UI_THEME_ENTRY(7, FRAME),
+    UI_THEME_MIX(8, FRAME, FRAME_DARK, 2),
+    UI_THEME_ENTRY(9, FRAME_DARK),
+    UI_THEME_ENTRY(10, FRAME_LIGHT),
+    UI_THEME_ENTRY(15, TEXT),
+};
+
+static void ApplyDexThemeToBgPalettes(void)
+{
+    const u16 *theme = GetUiThemeColors();
+
+    if (theme == NULL)
+        return;
+    if (IsDarkUiEnabled())
+        ApplyUiThemeToLoadedBgPalette(0, theme, sDexThemeDark, ARRAY_COUNT(sDexThemeDark));
+    else
+        ApplyUiThemeToLoadedBgPalette(0, theme, sDexThemeLight, ARRAY_COUNT(sDexThemeLight));
+    ApplyUiThemeTextPalette(BG_PLTT_ID(15));
+}
+
+// The stat bars keep their fill colors (they rate the stat, D10); the bar
+// track (COLOR_ID_BAR_WHITE) and the HP/AT/... label follow the theme.
+static const struct UiThemeEntry sDexThemeStatBar[] =
+{
+    UI_THEME_ENTRY(COLOR_ID_BAR_WHITE, BG),
+    UI_THEME_ENTRY(COLOR_ID_FONT, TEXT),
+    UI_THEME_ENTRY(COLOR_ID_FONT_SHADOW, SHADOW),
+};
+
+static void LoadDexStatBarSpritePalettes(void)
+{
+    const u16 *theme = GetUiThemeColors();
+    u16 pal[16];
+    struct SpritePalette spritePals[] = {
+        {pal, TAG_STAT_BAR},
+        {pal, TAG_STAT_BAR_BG},
+        {0}
+    };
+
+    if (theme == NULL)
+    {
+        LoadSpritePalettes(sStatBarSpritePal);
+        return;
+    }
+    CpuCopy16(sStatBarPalette, pal, sizeof(pal));
+    ApplyUiThemeEntries(pal, theme, sDexThemeStatBar, ARRAY_COUNT(sDexThemeStatBar));
+    LoadSpritePalettes(spritePals);
+}
+
+// Search menu (palette_search_menu.pal, its own 4 palettes): 1 is both the
+// text and the outline of the boxes, 2 the grid, 3/4 box fill and page; the
+// orange label tabs are 10 (fill) and 11 (edge); 8/9 the top buttons, 12/13
+// the OK button. Pals 0-1 are the live rows, 2-3 the grayed ones.
+static const struct UiThemeEntry sDexThemeSearchLive[] =
+{
+    UI_THEME_ENTRY(1, TEXT),
+    UI_THEME_ENTRY(2, SELECT),
+    UI_THEME_ENTRY(3, BG),
+    UI_THEME_ENTRY(4, BG),
+    UI_THEME_ENTRY(10, FRAME),
+    UI_THEME_ENTRY(11, FRAME_DARK),
+    UI_THEME_ENTRY(15, TEXT),
+};
+
+static const struct UiThemeEntry sDexThemeSearchGrayed[] =
+{
+    UI_THEME_ENTRY(15, TEXT),
+    UI_THEME_ENTRY(1, TEXT),
+    UI_THEME_ENTRY(2, SELECT),
+    UI_THEME_MIX(3, BG, SELECT, 4),
+    UI_THEME_MIX(4, BG, SELECT, 4),
+};
+
+static void ApplyDexThemeToSearchMenuPalettes(void)
+{
+    const u16 *theme = GetUiThemeColors();
+
+    if (theme == NULL)
+        return;
+    ApplyUiThemeToLoadedBgPalette(0, theme, sDexThemeSearchLive, ARRAY_COUNT(sDexThemeSearchLive));
+    ApplyUiThemeToLoadedBgPalette(1, theme, sDexThemeSearchLive, ARRAY_COUNT(sDexThemeSearchLive));
+    ApplyUiThemeToLoadedBgPalette(2, theme, sDexThemeSearchGrayed, ARRAY_COUNT(sDexThemeSearchGrayed));
+    ApplyUiThemeToLoadedBgPalette(3, theme, sDexThemeSearchGrayed, ARRAY_COUNT(sDexThemeSearchGrayed));
+}
+
+static void LoadDexInterfaceSpritePalette(void)
+{
+    const u16 *theme = GetUiThemeColors();
+    u16 pal[16];
+    struct SpritePalette spritePal = sInterfaceSpritePalette[HGSS_DARK_MODE];
+
+    if (theme != NULL)
+    {
+        CpuCopy16(spritePal.data, pal, sizeof(pal));
+        if (IsDarkUiEnabled())
+            ApplyUiThemeEntries(pal, theme, sDexThemeDark, ARRAY_COUNT(sDexThemeDark));
+        else
+            ApplyUiThemeEntries(pal, theme, sDexThemeLight, ARRAY_COUNT(sDexThemeLight));
+        spritePal.data = pal;
+    }
+    LoadSpritePalette(&spritePal);
+}
 
 // By scroll speed. Last element of each unused
 static const u8 sScrollMonIncrements[] = {4, 8, 16, 32, 32};
@@ -2358,6 +2501,7 @@ static void LoadPokedexBgPalette(bool8 isSearchResults)
     }
 
     LoadPalette(GetOverworldTextboxPalettePtr(), BG_PLTT_ID(15), PLTT_SIZE_4BPP);
+    ApplyDexThemeToBgPalettes();
 }
 
 
@@ -2413,8 +2557,8 @@ static bool8 LoadPokedexListPage(u8 page)
         FreeAllSpritePalettes();
         gReservedSpritePaletteCount = 8;
         LoadCompressedSpriteSheet(&sInterfaceSpriteSheet[HGSS_DECAPPED]);
-        LoadSpritePalette(&sInterfaceSpritePalette[HGSS_DARK_MODE]);
-        LoadSpritePalettes(sStatBarSpritePal);
+        LoadDexInterfaceSpritePalette();
+        LoadDexStatBarSpritePalettes();
         CreateInterfaceSprites(page);
         gMain.state++;
         break;
@@ -8247,13 +8391,14 @@ static void Task_LoadSearchMenu(u8 taskId)
                 LoadPalette(sPokedexPlusHGSS_MenuSearch_Pal + 1, BG_PLTT_ID(0) + 1, PLTT_SIZEOF(4 * 16 - 1));
             else
                 LoadPalette(sPokedexPlusHGSS_MenuSearch_dark_Pal + 1, BG_PLTT_ID(0) + 1, PLTT_SIZEOF(4 * 16 - 1));
+            ApplyDexThemeToSearchMenuPalettes();
             gMain.state = 1;
         }
         break;
     case 1:
         LoadCompressedSpriteSheet(&sInterfaceSpriteSheet[HGSS_DECAPPED]);
-        LoadSpritePalette(&sInterfaceSpritePalette[HGSS_DARK_MODE]);
-        LoadSpritePalettes(sStatBarSpritePal);
+        LoadDexInterfaceSpritePalette();
+        LoadDexStatBarSpritePalettes();
         CreateSearchParameterScrollArrows(taskId);
         for (i = 0; i < NUM_TASK_DATA; i++)
             gTasks[taskId].data[i] = 0;

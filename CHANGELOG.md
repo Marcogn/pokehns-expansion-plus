@@ -27,14 +27,20 @@ feature; [`README.md`](README.md) is the short tour for players.
   whose headers keep their own color so the pages are still easy to tell
   apart. With GOLD a
   shiny Pokémon's health box is ruby, since the normal ones are already
-  golden; with SILVER and CRYSTAL it stays gold. The rest of the interface
-  follows in the next updates.
+  golden; with SILVER and CRYSTAL it stays gold. The Pokédex (list, info,
+  stats, evolution and search pages), the OPTIONS and CHALLENGE menus, the
+  move relearner windows and the DexNav screen follow too. The rest of the
+  interface follows in the next updates.
 - **FRAME TYPE 21**, a nod to Game Boy Color Gold and Silver: a double square
   line. It is the only frame that also changes the message box (same double
   line). It takes the COLOR theme (lines and the gap between them) and, with
   DEFAULT, neutral grays.
 
 ### Changed
+- The HGSS **Pokédex** now follows DARK UI at runtime (before it was a
+  compile-time switch, always off). With DEFAULT it uses the dark palettes
+  the code already had: the red header and buttons turn gray, the page body
+  stays light.
 - **DARK UI** now also darkens the background of the CLASSIC party menu,
   which stayed light gray under a dark message box, and the portrait
   background of a shiny Pokémon in the summary, which stayed light.

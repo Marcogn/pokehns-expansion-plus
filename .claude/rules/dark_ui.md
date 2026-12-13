@@ -67,6 +67,15 @@ Switch nella classica (verde).
   dà al Pokémon scelto `PARTY_PAL_SELECTED`, come al cursore (anche in
   DEFAULT); la pal 10 (`PARTY_PAL_TO_SWITCH`) serve a Fusione e Soft-Boiled.
 
+**Pokédex e schermate piccole** (fase 7): `HGSS_DARK_MODE` = `IsDarkUiEnabled()`
+in `pokedex_plus_hgss.c` (DEFAULT scuro = palette di upstream: testata e tasti
+grigi, corpo **chiaro**). Col tema, pal 0 (BG e sprite dell'interfaccia): 1
+fondo, 3 riga **e ombra del testo**, 15 **testo** (`TEXT_DYNAMIC_COLOR_6` =
+0xF), 7/8/9 badge; barre statistiche: solo traccia/etichetta; ricerca: pal
+proprie, 1 = testo **e** contorni. Opzioni/sfide: `ApplyUiThemeOptionMenuPalettes`;
+la barra in alto stampa con le entry 9/10 col tema. Ricorda mosse: cornice
+pal 14, testo pal 15. DexNav: solo strisce, barre e riquadro HIDDEN.
+
 ## Trappole
 
 - **Una box è la cornice di una palette attorno a una finestra stampata con
