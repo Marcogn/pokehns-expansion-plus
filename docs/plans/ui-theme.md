@@ -579,7 +579,10 @@ scura (contorno voluto).
   stampa con le entry 9/10 (verdi, non usate da nessuna riga) quando c'è un
   tema**: l'entry 1 non può essere insieme il fondo delle finestre e il
   testo della barra se il fondo è scuro. Le righe grigie sono il fondo
-  scurito da `BLDCNT` della schermata: seguono `BG`.
+  scurito da `BLDCNT` della schermata: seguono `BG`. **I glifi dei tasti L/R/B
+  sono pallini pieni di entry 1** (fondo finestra): in scuro la barra non può
+  essere buia quanto il fondo, o i tasti spariscono (visto e corretto dopo
+  la prima consegna: barra `FRAME`→`FRAME_DARK` 3/8).
 - **Ricorda mosse** (`InitMoveRelearnerWindows`, `menu_specialized.c`): solo
   cornice (pal 14) e testo (pal 15) dal tema; sfondo nero e sprite (cuori,
   frecce) restano. Con DEFAULT, anche scuro, com'era.

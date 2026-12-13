@@ -164,7 +164,9 @@ static const struct UiThemeEntry sOptionMenuThemeDark[] =
     UI_THEME_ENTRY(10, FRAME_DARK),
     UI_THEME_MIX(13, ACCENT, BG, 4),
     UI_THEME_ENTRY(14, SHADOW),
-    UI_THEME_MIX(15, FRAME_DARK, FRAME, 2),
+    // Not darker than this: the L/R/B button glyphs are filled with entry 1
+    // (the dark window fill), so on a bar as dark as that they vanish.
+    UI_THEME_MIX(15, FRAME, FRAME_DARK, 3),
 };
 
 void ApplyUiThemeOptionMenuPalettes(void)
