@@ -16,11 +16,9 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 
 | Piano | Cosa resta | Fermo dal |
 | --- | --- | --- |
-| [`side-quests.md`](side-quests.md) | punti aperti di §5.11 (prove di K: borsa piena, Cara, Cody senza Pokégear) | 30/11 |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 | [`test-suite.md`](test-suite.md) | tutto: far girare i test che servono a Hasep (`make check` oggi fallisce) | 23/11 |
-| [`open-issues-1.md`](open-issues-1.md) | **in corso** (branch `plan/open-issues-1`): fatte le fasi 1-4 (#150, #159, #149, #170), sospesa la 5 (#163, §5.5), la 6 (#175) chiusa senza modifiche (§5.6), fatte le fasi 7-11 (#169, #146, #165, #177, revisione finale); resta la chiusura verso `master` (escluse #160 e #7) | 11/12 |
-| [`elite-four-quests.md`](elite-four-quests.md) | **secondo**: quattro missioni dei vecchi Superquattro (Lorelei, Bruno, Agatha, Lance) | 11/12 |
+| [`elite-four-quests.md`](elite-four-quests.md) | **prossimo**: quattro missioni dei vecchi Superquattro (2-3 NPC e strumenti ciascuna, lotta con la squadra di Rosso/Blu, uovo shiny dell'ace); in fase 1 si inventano l'assenza di Lorelei e Agatha e le spiegazioni delle uova | 12/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
 gioco: `/next-phase` non la propone da sola.
@@ -37,6 +35,8 @@ gioco: `/next-phase` non la propone da sola.
 
 | Piano | Chiuso | Regola dell'area |
 | --- | --- | --- |
+| [`side-quests.md`](side-quests.md) | 12/12, 11 fasi (missioni secondarie A-M e punti esclamativi); ultime prove di K (borsa piena, Cara, Cody senza Pokégear) in emulatore il 12/12, §5.11 | `quest_book.md` |
+| [`open-issues-1.md`](open-issues-1.md) | 12/12, 11 fasi (#150, #159, #149, #170, #169, #146, #165, #177; #175 lasciata com'è); **#163 sospesa** e ancora aperta (§5.5); unito in `master` con #185, review in #186 | `overworld_catch.md`, `alpha.md`, `trainer_catch.md` |
 | [`story-quests.md`](story-quests.md) | 11/12, 4 fasi (ordine di storia del quest book; "The Journey" da Elm a Red con le 16 palestre come sottomissioni, Johto/Kanto Badges nascoste; centrale di Kanto obbligatoria); fasi in #167, #168, #171, unito in `master` con #172 | `quest_book.md` |
 | [`rocket-infiltrators.md`](rocket-infiltrators.md) | 10/12, 8 fasi (15 reclute Rocket sotto copertura a Kanto, missione di Bellocchio da Lavandonia, premi a 5/10/15, dialoghi dei 50 agenti); review della chiusura e caselle di Bellocchio in #162, unito in `master` con #161 | `rocket_infiltrators.md`, `quest_book.md` |
 | [`pokeride.md`](pokeride.md) | 10/12, 8 fasi (Ride Capsule, cavalcatura della squadra, sblocchi con le medaglie di Kanto, volo, sprite di Gold e Kris); correzioni della review e scena di Smeraldopoli rivista in #155, unito in `master` con #154 | `pokeride.md` (regola nuova) |
