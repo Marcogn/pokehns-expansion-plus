@@ -740,7 +740,18 @@ fase aggiunge le sue righe.
   scuro (corpo chiaro, scelta di upstream) (fase 7).
 - [ ] **DexNav** (solo render offline) e **ricorda mosse** a schermata intera
   col tema; opzioni/sfide dal titolo, prima di una nuova partita (fase 7).
-- [ ] **PC** (fase 8): MOVE ITEMS, ricerca/ordina e TYPE 21 con un tema; Argento scuro; Pokégear/Volo restano fuori per scelta.
+- [ ] **PC** (fase 8, dalla review della #200), tutti da provare con un tema:
+  - **ricerca per nome** in un tema scuro: la scintilla dello shiny accanto
+    al contatore usa le entry 4-5 della pal 15, che il tema scuro scrive
+    (4-9) prima che la finestra dei risultati le ricarichi; controllare che
+    la scintilla abbia i suoi colori e che il testo `n/N` si legga;
+  - **multi-move** (selezione di più Pokémon) e **MOVE ITEMS**: il multi-move
+    ricarica la pal 13 con la palette standard; le cornici dei dialoghi
+    usano la 14, quindi non dovrebbe vedersi, ma non è stato aperto;
+  - **ordina** e il messaggio ALL con conferma;
+  - **FRAME TYPE 21** nel PC, e **Argento scuro** (provati Oro, Cristallo,
+    Argento chiaro);
+  - Pokégear/Volo restano fuori per scelta.
 - [ ] **CHANGELOG**: la sezione `2.0.6.PLUS.17` è giusta solo se nel
   frattempo non è uscita un'altra release (fase 2).
 
