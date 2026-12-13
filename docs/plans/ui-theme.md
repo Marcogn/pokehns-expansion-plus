@@ -276,6 +276,33 @@ originale):
 - CHANGELOG: sezione `2.0.6.PLUS.17` aperta (la PLUS.16 è già taggata). Alla
   chiusura del piano ricontrollare il numero.
 
+### Da provare alla chiusura (fase 10)
+
+Quello che le fasi hanno lasciato non visto in emulatore, o visto solo in
+parte. La fase 10 lo spunta qui, invece di ricercarlo nelle sezioni. Ogni
+fase aggiunge le sue righe.
+
+- [ ] **Cartello** (`ApplyUiThemeSignpostPalette`) in 4 colori × 2: codice
+  uguale alle altre finestre, mai visto (fase 2).
+- [ ] **Targhetta del nome su una mappa vera**: provata solo con lo
+  `Script 2` strumentato. Oggi nessuno script la mostra su pal 15; la
+  porterà il piano `speaker-names` (fase 2).
+- [ ] **COLOR scelto dal titolo**, prima di una nuova partita: deve
+  sopravvivere a `NewGameInitData`. Visto solo sul codice: `extraOptions` è
+  ricopiato per intero (fase 1).
+- [ ] **FRAME TYPE 3-10 e 12-19** con un tema: provati solo TYPE 2, 11 e 20.
+  Per gli altri c'è solo il controllo sui file (fase 2).
+- [ ] **Negozio** in Argento chiaro e scuro, Oro scuro, Cristallo chiaro:
+  provati Oro chiaro e Cristallo scuro (fase 2).
+- [ ] **Squadra classica** (PARTY MENU = CLASSIC): i suoi menu chiamano le
+  funzioni del tema, provata solo la SwSh (fase 2).
+- [ ] **Chiamata del Pokégear e menu aperto subito dopo**: cornici del
+  salvataggio con la grafica della chiamata, uguale nella ROM della fase 1.
+  Rifarlo con calma, a chiamata finita, per capire se è un difetto del gioco
+  o della sequenza di tasti (fase 2).
+- [ ] **CHANGELOG**: la sezione `2.0.6.PLUS.17` è giusta solo se nel
+  frattempo non è uscita un'altra release (fase 2).
+
 ## 6. Scartato, e perché
 
 - **Pulsanti colorati dei comandi** (rosso/giallo/verde/blu, stile touch
