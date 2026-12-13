@@ -51,4 +51,5 @@ Con un tema `LoadBagThemePalette` (`item_menu.c`) parte dalla palette
 sfondo della **pal 0** (1 pannelli, 2/3/6/8 stelle e linee, 4 bordi, 7/9
 contorni, 10 cielo). **Pal 1 (lista, testo, badge `SEL`/`HM`) e le entry 11-15
 non si toccano**: sono quelle di questa pagina. Gli indicatori di tasca del
-tema scuro (pal 10/11) prendono `BG` come entry 0 (`LoadDarkBagPocketIndicatorPalettes`).
+tema scuro (pal 10/11) restano com'erano: usano solo le entry 1 e 9, e la 0 di
+una palette BG diversa dalla 0 è sempre trasparente (scriverla non cambia nulla).

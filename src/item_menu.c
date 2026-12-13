@@ -557,22 +557,6 @@ static const u16 sDarkBagPocketIndicatorActivePalette[16] =
     [9] = RGB(31, 25, 10),
 };
 
-// The squares sit on the list panel, so with a theme their backdrop (entry 0)
-// follows the panel colour (BG) instead of DARK_BAG_BG_COLOR.
-static void LoadDarkBagPocketIndicatorPalettes(void)
-{
-    const u16 *theme = GetUiThemeColors();
-    u16 pal[PLTT_SIZE_4BPP / sizeof(u16)];
-
-    CpuCopy16(sDarkBagPocketIndicatorInactivePalette, pal, PLTT_SIZE_4BPP);
-    if (theme != NULL)
-        pal[0] = theme[UI_COLOR_BG];
-    LoadPalette(pal, BG_PLTT_ID(DARK_BAG_POCKET_INDICATOR_INACTIVE_PAL), PLTT_SIZE_4BPP);
-    CpuCopy16(sDarkBagPocketIndicatorActivePalette, pal, PLTT_SIZE_4BPP);
-    if (theme != NULL)
-        pal[0] = theme[UI_COLOR_BG];
-    LoadPalette(pal, BG_PLTT_ID(DARK_BAG_POCKET_INDICATOR_ACTIVE_PAL), PLTT_SIZE_4BPP);
-}
 #endif
 
 static const struct WindowTemplate sDefaultBagWindows[] =
@@ -1055,7 +1039,8 @@ static bool8 LoadBagMenu_Graphics(void)
                         BG_PLTT_ID(0), 2 * PLTT_SIZE_4BPP);
         if (IsDarkUiEnabled())
         {
-            LoadDarkBagPocketIndicatorPalettes();
+            LoadPalette(sDarkBagPocketIndicatorInactivePalette, BG_PLTT_ID(DARK_BAG_POCKET_INDICATOR_INACTIVE_PAL), PLTT_SIZE_4BPP);
+            LoadPalette(sDarkBagPocketIndicatorActivePalette, BG_PLTT_ID(DARK_BAG_POCKET_INDICATOR_ACTIVE_PAL), PLTT_SIZE_4BPP);
         }
 #else
         if (!IsWallysBag() && gSaveBlock2Ptr->playerGender != MALE)

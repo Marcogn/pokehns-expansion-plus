@@ -427,8 +427,9 @@ UI scritti in RAM via GDB dopo il caricamento, SB3 byte 96 bit 3-4, 47 bit 2,
   tondo e 9 contorni (1305) = `FRAME_DARK` (7 mescolata 2/8); 10 cielo (37901)
   = `FRAME_DARK`; 3/6/8 stelle spente = `FRAME_DARK` verso `FRAME` 5/8, 3/8,
   2/8. Pal 1 (lista, testo, badge) **non si tocca**: 11-15 restano. Gli
-  indicatori di tasca del tema scuro (pal 10/11) prendono `BG` come fondo
-  (entry 0), se no restava un quadratino `RGB(5,5,5)` sul pannello.
+  indicatori di tasca del tema scuro (pal 10/11) restano come sono: usano le
+  entry 1 e 9, la 0 è trasparente (review della #195: una prima versione
+  scriveva la entry 0, senza effetto).
 - **Libro delle missioni** (`quest_book.c`): la palette caricata sta ora in
   `sBookPalette` (EWRAM), che usa anche `SetPictureBoxVisible`, altrimenti
   senza immagine il riquadro riprendeva il colore del tema sbagliato. Entry
@@ -439,7 +440,7 @@ UI scritti in RAM via GDB dopo il caricamento, SB3 byte 96 bit 3-4, 47 bit 2,
   pannello, 12764 px; il testo è bianco, quindi resta scuro). **La entry 1
   (fondo dell'immagine) non si tema**: le immagini sono disegnate su fondo
   chiaro (anche `menu_dark.pal` la tiene chiara).
-- Spazio: 32.038.548 byte (95,48 %), +336 sulla fase 4.
+- Spazio: 32.038.468 byte (95,48 %), +256 sulla fase 4.
 
 **Verifica** (mGBA, nuova partita con COLOR da titolo, poi COLOR e DARK UI
 scritti in RAM via GDB, SB3 byte 96 bit 3-4 e 47 bit 2; `.srm` non usato):

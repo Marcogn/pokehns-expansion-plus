@@ -70,10 +70,3 @@ DEFAULT, come restava chiaro. Le chiamate del Pokégear usano la loro finestra
 - Restano chiari, coerenti come prima: PC dei box (pal 15 sua), Pokédex,
   schermata DexNav, opzioni, menu acquisti, Trainer Card, mappa del Volo,
   mappa della città, schiusa.
-
-## COLOR: libro delle missioni
-
-`sBookPalette` (EWRAM, `quest_book.c`) è la palette di pal 0 col tema già
-applicato: la usano sia il caricamento sia `SetPictureBoxVisible`. La entry 1
-(fondo dell'immagine) **non** si tema: le immagini sono su fondo chiaro anche
-in scuro. Il testo del piè di pagina è bianco: il pannello (10) resta scuro.
