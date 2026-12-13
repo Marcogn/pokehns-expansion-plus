@@ -68,6 +68,27 @@ anche l'ombra del testo scuro (`sDarkHealthBoxTextColorGen4`). Indici contati su
 indici diversi. Render fedele: dump di VRAM/OAM/palette in lotta ridisegnato con
 la palette da provare (coincide pixel per pixel con lo screenshot).
 
+## COLOR in lotta (piano `ui-theme`, fase 4)
+
+Sopra la palette del modo (chiaro o scuro), liste `UiThemeEntry` (entry → ruolo,
+`ApplyUiThemeEntries`, `ui_theme.c`): `battle_bg.c` (pal 0 box: 1 testo, 6 ombra,
+9/10/13/15 + angoli 11/12/14; pal 1 = `ApplyUiThemeWindowFramePalette`; pal 5
+solo le tre entry del modo, 14/13/15 o 8/14/13), healthbox in
+`battle_gfx_sfx_util.c` (buffer EWRAM ricostruiti a ogni
+`GetHealthBoxHealthBarPalettes`, quindi anche al level-up), popup e tab in
+`GetAbilityPopUpPal` (`battle_interface.c`). Barra HP: non toccata (D10).
+
+- **Cursore**: con un tema anche il chiaro lo disegna dalla pal 13
+  (`UseBattleCommandCursorPal`), perché la entry 1 della pal 0 diventa il
+  testo del tema. Una chiamata nuova che disegna il cursore usa quella.
+- **Gen 3 entry 6** è anche tutta l'ombra sotto l'avversario
+  (`enemy_mon_shadow.4bpp`): resta scura (`FRAME_DARK`→`FRAME` 3/8), mai
+  `FRAME` pieno (ombra chiara). Gen 4: l'ombra è la entry 1 (contorno).
+- Shiny: con Oro **rubino** (`sRubyShinyColors`, stesse liste della box
+  normale sulla base normale del modo); Argento e Cristallo = shiny di oggi.
+- Descrizione della mossa: niente più eccezione, la cornice (tema) e la pal 5
+  (tema) hanno lo stesso fondo.
+
 **Level-up (issue #80)**: l'animazione presta al box una copia della palette e
 `FreeHealthboxPalsForLevelUp` (`battle_anim_throw.c`) rimetteva sempre
 `TAG_HEALTHBOX_PAL`; ora `RestoreHealthboxPalette(battler)` ridà quella giusta.

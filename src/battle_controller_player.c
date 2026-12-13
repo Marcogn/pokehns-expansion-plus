@@ -52,7 +52,6 @@
 #include "pokemon_summary_screen.h"
 #include "type_icons.h"
 #include "pokedex.h"
-#include "ui_theme.h"
 #include "test/battle.h"
 #include "test/test_runner_battle.h"
 
@@ -1776,11 +1775,9 @@ static void MoveSelectionDisplayMoveDescription(enum BattlerId battler)
     u8 cat_start[] = _("{CLEAR_TO 0x03}");
     u8 pwr_start[] = _("{CLEAR_TO 0x38}");
     u8 acc_start[] = _("{CLEAR_TO 0x6C}");
-    // The window prints with battle palette 5, whose fill the dark UI matches
-    // and COLOR does not touch yet: keep the frame on DEFAULT (plan ui-theme).
-    SuspendUiTheme(TRUE);
+    // The window prints with battle palette 5, whose fill the dark UI and the
+    // COLOR theme set to the same background as this frame's interior.
     LoadMessageBoxAndBorderGfx();
-    SuspendUiTheme(FALSE);
     DrawStdWindowFrame(B_WIN_MOVE_DESCRIPTION, FALSE);
     if (pwr < 2)
         StringCopy(pwr_num, gText_BattleSwitchWhich5);
@@ -1816,7 +1813,7 @@ void MoveSelectionCreateCursorAt(u8 cursorPosition, u8 baseTileNum)
     src[0] = baseTileNum + 1;
     src[1] = baseTileNum + 2;
 
-    if (IsDarkUiEnabled())
+    if (UseBattleCommandCursorPal())
     {
         src[0] |= BATTLE_COMMAND_PAL_NUM << 12;
         src[1] |= BATTLE_COMMAND_PAL_NUM << 12;
@@ -1842,7 +1839,7 @@ void ActionSelectionCreateCursorAt(u8 cursorPosition, u8 baseTileNum)
     src[0] = 1;
     src[1] = 2;
 
-    if (IsDarkUiEnabled())
+    if (UseBattleCommandCursorPal())
     {
         src[0] |= BATTLE_COMMAND_PAL_NUM << 12;
         src[1] |= BATTLE_COMMAND_PAL_NUM << 12;

@@ -33,6 +33,7 @@
 #include "test_runner.h"
 #include "constants/battle_anim.h"
 #include "option_menu.h"
+#include "ui_theme.h"
 #include "constants/rgb.h"
 #include "constants/songs.h"
 #include "constants/items.h"
@@ -2890,12 +2891,90 @@ static const u16 sDarkAbilityPopUpPaletteGen4[16] =
     [15] = RGB( 8,  8,  8),
 };
 
+// COLOR option (docs/plans/ui-theme.md, phase 4), over the palette of the
+// current mode. Pop-up, counted on ability_pop_up.4bpp: 4 outline (and the inset
+// behind the R of the ball tab), 2 inner border, 5 the name strip, 6 the
+// divider, 7 the ability strip; text 7 or 9 on them, shadow 1. Tabs, counted on
+// move_info_window_*.4bpp and last_used_ball_*.4bpp: Gen 3 body 13, shading
+// 12/14, outline 15; Gen 4 body 8, shading 13/14, outline 12. In dark mode the
+// tabs' whites are already moved to 9 (RecolorTabWhitesForDarkUi), the text.
+static const struct UiThemeEntry sThemeAbilityPopUpEntries[2][7] =
+{
+    [FALSE] = {
+        UI_THEME_MIX(  1, SHADOW, FRAME, 4),
+        UI_THEME_ENTRY(2, FRAME),
+        UI_THEME_ENTRY(4, FRAME_DARK),
+        UI_THEME_MIX(  5, FRAME_DARK, FRAME, 3),
+        UI_THEME_ENTRY(6, FRAME_LIGHT),
+        UI_THEME_ENTRY(7, BG),
+        UI_THEME_ENTRY(9, TEXT),
+    },
+    [TRUE] = {
+        UI_THEME_ENTRY(1, FRAME_DARK),
+        UI_THEME_ENTRY(2, FRAME),
+        UI_THEME_ENTRY(4, FRAME_DARK), // stays dark: the R glyph (9) sits on it
+        UI_THEME_ENTRY(5, BG),
+        UI_THEME_ENTRY(6, FRAME_DARK),
+        UI_THEME_ENTRY(7, SELECT),
+        UI_THEME_ENTRY(9, TEXT),
+    },
+};
+
+static const struct UiThemeEntry sThemeTabEntriesGen3[2][4] =
+{
+    [FALSE] = {
+        UI_THEME_ENTRY(12, FRAME),
+        UI_THEME_ENTRY(13, SELECT),
+        UI_THEME_MIX(  14, SELECT, FRAME, 4),
+        UI_THEME_ENTRY(15, FRAME_DARK),
+    },
+    [TRUE] = {
+        UI_THEME_ENTRY(12, FRAME_DARK),
+        UI_THEME_ENTRY(13, SELECT),
+        UI_THEME_MIX(  14, SELECT, FRAME_DARK, 4),
+        UI_THEME_ENTRY(15, FRAME),
+    },
+};
+
+static const struct UiThemeEntry sThemeTabEntriesGen4[2][4] =
+{
+    [FALSE] = {
+        UI_THEME_ENTRY( 8, SELECT),
+        UI_THEME_ENTRY(12, FRAME_DARK),
+        UI_THEME_MIX(  13, SELECT, FRAME, 4),
+        UI_THEME_ENTRY(14, FRAME),
+    },
+    [TRUE] = {
+        UI_THEME_ENTRY( 8, SELECT),
+        UI_THEME_ENTRY(12, FRAME),
+        UI_THEME_MIX(  13, SELECT, FRAME_DARK, 4),
+        UI_THEME_MIX(  14, SELECT, FRAME_DARK, 6),
+    },
+};
+
+static EWRAM_DATA u16 sThemeAbilityPopUpPal[16] = {0};
+
 static const u16 *GetAbilityPopUpPal(void)
 {
+    const u16 *theme = GetUiThemeColors();
+    bool32 dark = IsDarkUiEnabled() ? TRUE : FALSE;
+    const u16 *base;
+
     if (UseGen4BattleUI())
-        return IsDarkUiEnabled() ? sDarkAbilityPopUpPaletteGen4 : sAbilityPopUpPaletteGen4;
+        base = dark ? sDarkAbilityPopUpPaletteGen4 : sAbilityPopUpPaletteGen4;
     else
-        return IsDarkUiEnabled() ? sDarkAbilityPopUpPaletteGen3 : sAbilityPopUpPaletteGen3;
+        base = dark ? sDarkAbilityPopUpPaletteGen3 : sAbilityPopUpPaletteGen3;
+
+    if (theme == NULL)
+        return base;
+
+    CpuCopy16(base, sThemeAbilityPopUpPal, sizeof(sThemeAbilityPopUpPal));
+    ApplyUiThemeEntries(sThemeAbilityPopUpPal, theme, sThemeAbilityPopUpEntries[dark], ARRAY_COUNT(sThemeAbilityPopUpEntries[dark]));
+    if (UseGen4BattleUI())
+        ApplyUiThemeEntries(sThemeAbilityPopUpPal, theme, sThemeTabEntriesGen4[dark], ARRAY_COUNT(sThemeTabEntriesGen4[dark]));
+    else
+        ApplyUiThemeEntries(sThemeAbilityPopUpPal, theme, sThemeTabEntriesGen3[dark], ARRAY_COUNT(sThemeTabEntriesGen3[dark]));
+    return sThemeAbilityPopUpPal;
 }
 
 static struct SpritePalette GetAbilityPopUpSpritePal(void)

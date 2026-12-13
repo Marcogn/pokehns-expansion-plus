@@ -11916,7 +11916,7 @@ void BattleCreateYesNoCursorAt(u8 cursorPosition)
     src[0] = 1;
     src[1] = 2;
 
-    if (IsDarkUiEnabled())
+    if (UseBattleCommandCursorPal())
     {
         src[0] |= BATTLE_COMMAND_PAL_NUM << 12;
         src[1] |= BATTLE_COMMAND_PAL_NUM << 12;

@@ -1,6 +1,6 @@
 # Piano: tema dell'interfaccia Oro / Argento / Cristallo
 
-**Stato (13/12): fasi 1-3 fatte (opzione COLOR; dialoghi, targhetta, cornice TYPE 1, Sì/No e menu; FRAME TYPE 21), prossima la 4. Branch: `plan/ui-theme`.**
+**Stato (13/12): fasi 1-4 fatte (opzione COLOR; dialoghi, targhetta, cornice TYPE 1, Sì/No e menu; FRAME TYPE 21; lotta), prossima la 5. Branch: `plan/ui-theme`.**
 
 ## 1. Cosa si fa
 
@@ -331,6 +331,83 @@ originale):
   nuova partita (le scelte restano), `R+START` → `Scripts` → `Script 4`
   per la box, `START` nel menu a striscia per salvataggio e Sì/No.
 
+### 5.4 Fase 4, com'è stata fatta (13/12)
+
+- **Aiuto comune** in `ui_theme.c`: `struct UiThemeEntry` (entry, ruolo, ruolo
+  di mescola, ottavi), `ApplyUiThemeEntries` e `MixUiThemeColor` (era
+  `MixThemeColor`, statica in `text_window.c`). Ogni schermata elenca le sue
+  entry → ruoli; il tema si applica **sopra la palette del modo** (chiaro o
+  scuro di oggi), quindi nessuna finestra cambia le entry che usa.
+- **Sfondo della lotta** (`battle_bg.c`, `ApplyUiThemeBattlePalettes`, da
+  `LoadBattleMenuWindowGfx`): box dei messaggi pal 0 (15 fondo, 13 bordo, 9
+  contorno, 10 anello interno, 11/12/14 angoli, testo 1 e ombra 6, contati su
+  `hns/textbox.4bpp` + `textbox_map.bin`); cornice pal 1 con
+  `ApplyUiThemeWindowFramePalette`; testo dei comandi pal 5, solo le tre
+  entry del modo (14/13/15 in chiaro, 8/14/13 in scuro). Il cursore ▶ con un
+  tema viene dalla pal 13 anche in chiaro (`UseBattleCommandCursorPal`, nei
+  tre punti che lo disegnano): la entry 1 della pal 0 ora è il testo.
+- **Healthbox** (`battle_gfx_sfx_util.c`): buffer EWRAM ricostruiti in
+  `GetHealthBoxHealthBarPalettes`, quindi validi anche per
+  `RestoreHealthboxPalette` (level-up). Entry contate sui `.4bpp`: Gen 3 1
+  testo, 2 corpo, 3 anello/ombra, 4 dettagli, 5/8 angoli, 6 bordo spesso e
+  coda, 7 contorno; Gen 4 1 contorno (e testo in chiaro), 2/3 corpo, 4 linea,
+  6 riflesso (e testo in scuro). Corpo chiaro = metà fra `BG` e `SELECT`
+  (la "tinta" del mockup). La barra HP non cambia (D10).
+- **Shiny**: con Oro rubino (`sRubyShinyColors`, valori del mockup "Shiny",
+  scuro con un corpo vinaccia saturo, non quasi nero: #146); Argento e
+  Cristallo tengono lo shiny di oggi. La stellina c'era già in entrambe le
+  skin.
+- **Popup abilità e tab** (`GetAbilityPopUpPal`, `battle_interface.c`):
+  popup 1/2/4/5/6/7/9; tab Gen 3 12-15, Gen 4 8/12/13/14 (contati su
+  `ability_pop_up.4bpp`, `move_info_window_*`, `last_used_ball_*`). In scuro
+  la 4 resta scura: è il fondo della R del tab.
+- **Trovato in emulatore**: la entry 6 della Gen 3 è anche **tutta l'ombra
+  sotto l'avversario**; con `FRAME` pieno l'ombra diventava chiara (azzurra in
+  Cristallo). Ora è `FRAME_DARK`→`FRAME` 3/8, scura come il verde-grigio di
+  oggi.
+- **`SuspendUiTheme` tolta**: la descrizione della mossa ora ha cornice e
+  fondo dal tema (pal 5 tematizzata).
+- Spazio: 32.038.212 byte (95,48 %), +832 sulla fase 3. Mappa e trappole in
+  `.claude/rules/battle_ui.md` §COLOR.
+
+**Verifica** (mGBA, nuova partita salvata una volta; COLOR, DARK UI e BATTLE
+UI scritti in RAM via GDB dopo il caricamento, SB3 byte 96 bit 3-4, 47 bit 2,
+**17 bit 5**; debug → Trainers → MITCH (id 3) → Try Battle):
+
+- 12 combinazioni (Gen 3/Gen 4 × Oro, Argento, Cristallo × chiaro/scuro),
+  menu azione e menu mosse, guardate tutte; in ognuna la box shiny (Bulbasaur
+  del debug) si distingue da quella normale dell'avversario. Doppia (2 contro
+  1) in Argento chiaro Gen 3, Cristallo scuro Gen 4, Oro chiaro Gen 4: box
+  shiny e normale affiancate, distinguibili.
+- **DEFAULT invariato**: ROM di base (`plan/ui-theme` @ `b0b8321f`, ricompilata
+  identica) e ROM della fase, stessi tasti: **0 pixel diversi** su 8
+  schermate intere (Gen 3/Gen 4 × chiaro/scuro × menu azione/mosse).
+- **Level-up** (Oro chiaro Gen 3, Bulbasaur shiny Lv 9 → 13, PS e Velocità di
+  Electrode messi a 1 via GDB): 50 fotogrammi fra il KO e la finestra delle
+  statistiche, **0** col corpo normale del tema o con lo shiny di DEFAULT,
+  tutti rubino. La finestra delle statistiche prende il tema.
+- **Palette in memoria**: dump della palette OBJ (GDB): le entry 1-8 della box
+  shiny sono esattamente i valori calcolati dal rubino chiaro; i colori della
+  box sullo schermo sono quelli.
+- Descrizione della mossa (START) e popup di Prepotenza (Gyarados del debug
+  che entra in campo) in Cristallo scuro Gen 3 e Oro chiaro Gen 4: leggibili,
+  cornice e fondo uguali.
+
+**Handoff per la fase 5 (Sonnet 5.5)**
+
+- Per una schermata nuova: una lista `UiThemeEntry` per le entry contate e
+  `ApplyUiThemeEntries` sulla palette del modo (esempi: `battle_bg.c`,
+  `GetAbilityPopUpPal`). Se la palette è `const` e passa da una
+  `SpritePalette`, un buffer EWRAM come in `battle_gfx_sfx_util.c`.
+- Il corpo chiaro "tinta" del mockup non è un ruolo: `UI_THEME_MIX(i, BG,
+  SELECT, 4)`.
+- Prima di tematizzare una entry, cerca **ogni sprite** che usa la stessa
+  palette (l'ombra dell'avversario stava sulla palette della healthbox):
+  guardare la schermata intera, non solo la finestra.
+- Per provare in fretta senza menu: `setopt.py` della sezione (GDB, byte di
+  SB3 sopra) dopo il caricamento della partita; l'indirizzo di `gSaveblock3`
+  cambia a ogni build (`nm`).
+
 ### Da provare alla chiusura (fase 10)
 
 Quello che le fasi hanno lasciato non visto in emulatore, o visto solo in
@@ -346,9 +423,13 @@ fase aggiunge le sue righe.
   con un tema scuro il nome (glifo `BG`) sparisce. Oggi nessuno dei 1071
   script dei cartelli usa `setspeaker` (review della #190); se
   `speaker-names` ne mette uno, va sistemato.
-- [ ] **Descrizione della mossa in lotta** (`battle_controller_player.c`):
-  la cornice resta DEFAULT (`SuspendUiTheme`) perché la finestra stampa con
-  la pal 5 della lotta; da rivedere nella fase 4. Non vista in emulatore.
+- [x] **Descrizione della mossa in lotta**: tematizzata nella fase 4
+  (`SuspendUiTheme` tolta), vista in Cristallo scuro e Oro chiaro.
+- [ ] **Sì/No in lotta** (`BattleCreateYesNoCursorAt`, cursore dalla pal 13
+  col tema) e lotta dell'Arena (arbitro, pal 7): non visti (fase 4).
+- [ ] **Healthbox del Safari** e popup abilità in Argento: stesse liste, non
+  visti (fase 4).
+- [ ] **Lotta con FRAME TYPE 2-21** e un tema: provata solo TYPE 1 (fase 4).
 - [ ] **Banner e pannello della cattura nell'overworld**
   (`LoadCatchFrameGfx`): tema sull'interno della cornice ma non sulla pal
   del testo; c'era già con lo scuro DEFAULT (review della #190), non visto.

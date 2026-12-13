@@ -189,19 +189,6 @@ static void LoadDarkEntries(const struct DarkTextboxEntry *entries, u32 count, u
 
 #define THEME(role) (theme[UI_COLOR_##role])
 
-// Channel-wise mix a + (b - a) * num / 8, for the frame shades the eight
-// roles do not name (TYPE 1 has four strokes between body and highlight:
-// eighths keep entry 7, the inner rim, apart from entry 6).
-static u16 MixThemeColor(u16 a, u16 b, u32 num)
-{
-    s32 ra = a & 31, ga = (a >> 5) & 31, ba = (a >> 10) & 31;
-    s32 rb = b & 31, gb = (b >> 5) & 31, bb = (b >> 10) & 31;
-
-    return RGB(ra + (rb - ra) * (s32)num / 8,
-               ga + (gb - ga) * (s32)num / 8,
-               ba + (bb - ba) * (s32)num / 8);
-}
-
 static void LoadThemeEntry(u16 color, u16 palOffset, u32 index)
 {
     LoadPalette(&color, palOffset + index, PLTT_SIZEOF(1));
@@ -278,13 +265,15 @@ void ApplyUiThemeWindowFramePalette(u16 palOffset)
     {
         if (gSaveBlock2Ptr->optionsWindowFrameType == 0)
         {
+            // Four strokes between body and highlight: eighths keep entry 7,
+            // the inner rim, apart from entry 6.
             LoadThemeEntry(THEME(FRAME_DARK), palOffset, 1);                       // was RGB(5, 6, 6)
-            LoadThemeEntry(MixThemeColor(THEME(FRAME_DARK), THEME(FRAME), 4), palOffset, 2); // was RGB(9, 9, 13)
+            LoadThemeEntry(MixUiThemeColor(THEME(FRAME_DARK), THEME(FRAME), 4), palOffset, 2); // was RGB(9, 9, 13)
             LoadThemeEntry(THEME(FRAME), palOffset, 3);                            // was RGB(14, 13, 16)
-            LoadThemeEntry(MixThemeColor(THEME(FRAME), THEME(FRAME_LIGHT), 2), palOffset, 4); // was RGB(12, 12, 18)
-            LoadThemeEntry(MixThemeColor(THEME(FRAME), THEME(FRAME_LIGHT), 4), palOffset, 5); // was RGB(14, 14, 21)
-            LoadThemeEntry(MixThemeColor(THEME(FRAME), THEME(FRAME_LIGHT), 6), palOffset, 6); // was RGB(17, 17, 25)
-            LoadThemeEntry(MixThemeColor(THEME(FRAME), THEME(FRAME_LIGHT), 7), palOffset, 7); // was RGB(21, 23, 21)
+            LoadThemeEntry(MixUiThemeColor(THEME(FRAME), THEME(FRAME_LIGHT), 2), palOffset, 4); // was RGB(12, 12, 18)
+            LoadThemeEntry(MixUiThemeColor(THEME(FRAME), THEME(FRAME_LIGHT), 4), palOffset, 5); // was RGB(14, 14, 21)
+            LoadThemeEntry(MixUiThemeColor(THEME(FRAME), THEME(FRAME_LIGHT), 6), palOffset, 6); // was RGB(17, 17, 25)
+            LoadThemeEntry(MixUiThemeColor(THEME(FRAME), THEME(FRAME_LIGHT), 7), palOffset, 7); // was RGB(21, 23, 21)
             LoadThemeEntry(THEME(FRAME_LIGHT), palOffset, 8);                      // was RGB(27, 26, 27)
         }
         else if (gSaveBlock2Ptr->optionsWindowFrameType == WINDOW_FRAME_GBC)
