@@ -341,42 +341,44 @@ static const u16 sDarkHealthbarPalGen4[16] =
 static const struct UiThemeEntry sThemeHealthboxEntriesGen3[2][8] =
 {
     [FALSE] = {
-        UI_THEME_ENTRY(1, TEXT),
-        UI_THEME_MIX(  2, BG, SELECT, 4),
-        UI_THEME_ENTRY(3, SHADOW),
-        UI_THEME_MIX(  4, SHADOW, FRAME, 4),
-        UI_THEME_MIX(  5, FRAME_DARK, FRAME, 6),
-        UI_THEME_MIX(  6, FRAME_DARK, FRAME, 3),
-        UI_THEME_ENTRY(7, FRAME_DARK),
-        UI_THEME_MIX(  8, FRAME_DARK, FRAME, 3),
+        UI_THEME_ENTRY(1, TEXT),                  // was RGB(8, 8, 8)
+        UI_THEME_MIX(  2, BG, SELECT, 4),         // was RGB(31, 31, 31)
+        UI_THEME_ENTRY(3, SHADOW),                // was RGB(27, 26, 27)
+        UI_THEME_MIX(  4, SHADOW, FRAME, 4),      // was RGB(23, 23, 23)
+        UI_THEME_MIX(  5, FRAME_DARK, FRAME, 6),  // was RGB(15, 18, 16)
+        UI_THEME_MIX(  6, FRAME_DARK, FRAME, 3),  // was RGB(10, 13, 12)
+        UI_THEME_ENTRY(7, FRAME_DARK),            // was RGB(4, 7, 0)
+        UI_THEME_MIX(  8, FRAME_DARK, FRAME, 3),  // was RGB(7, 10, 8)
     },
     [TRUE] = {
-        UI_THEME_ENTRY(1, TEXT),
-        UI_THEME_ENTRY(2, BG),
-        UI_THEME_ENTRY(3, FRAME_DARK),
-        UI_THEME_MIX(  4, BG, FRAME_DARK, 4),
-        UI_THEME_ENTRY(5, FRAME_LIGHT),
-        UI_THEME_MIX(  6, FRAME_DARK, FRAME, 3),
-        UI_THEME_ENTRY(7, FRAME),
-        UI_THEME_MIX(  8, FRAME, FRAME_DARK, 3),
+        UI_THEME_ENTRY(1, TEXT),                  // was RGB(31, 31, 31)
+        UI_THEME_ENTRY(2, BG),                    // was RGB(5, 5, 5)
+        UI_THEME_ENTRY(3, FRAME_DARK),            // was RGB(2, 2, 2)
+        UI_THEME_MIX(  4, BG, FRAME_DARK, 4),     // was RGB(3, 3, 3)
+        UI_THEME_ENTRY(5, FRAME_LIGHT),           // was RGB(15, 18, 16)
+        UI_THEME_MIX(  6, FRAME_DARK, FRAME, 3),  // was RGB(10, 13, 12)
+        UI_THEME_ENTRY(7, FRAME),                 // was RGB(4, 7, 0)
+        UI_THEME_MIX(  8, FRAME, FRAME_DARK, 3),  // was RGB(7, 10, 8)
     },
 };
 
+// Entry 7 is left as it is: three 2-pixel notches on the left diagonal, a
+// dark grey in every mode, as the default skin has them.
 static const struct UiThemeEntry sThemeHealthboxEntriesGen4[2][5] =
 {
     [FALSE] = {
-        UI_THEME_ENTRY(1, FRAME_DARK),
-        UI_THEME_MIX(  2, BG, SELECT, 4),
-        UI_THEME_ENTRY(3, SELECT),
-        UI_THEME_ENTRY(4, FRAME),
-        UI_THEME_ENTRY(6, FRAME_LIGHT),
+        UI_THEME_ENTRY(1, FRAME_DARK),            // was RGB(8, 8, 8)
+        UI_THEME_MIX(  2, BG, SELECT, 4),         // was RGB(28, 28, 28)
+        UI_THEME_ENTRY(3, SELECT),                // was RGB(23, 23, 23)
+        UI_THEME_ENTRY(4, FRAME),                 // was RGB(19, 19, 19)
+        UI_THEME_ENTRY(6, FRAME_LIGHT),           // was RGB(31, 31, 31)
     },
     [TRUE] = {
-        UI_THEME_ENTRY(1, FRAME_DARK),
-        UI_THEME_ENTRY(2, BG),
-        UI_THEME_ENTRY(3, SELECT),
-        UI_THEME_ENTRY(4, FRAME),
-        UI_THEME_ENTRY(6, TEXT),
+        UI_THEME_ENTRY(1, FRAME_DARK),            // was RGB(2, 2, 2)
+        UI_THEME_ENTRY(2, BG),                    // was RGB(5, 5, 5)
+        UI_THEME_ENTRY(3, SELECT),                // was RGB(4, 4, 4)
+        UI_THEME_ENTRY(4, FRAME),                 // was RGB(3, 3, 3)
+        UI_THEME_ENTRY(6, TEXT),                  // was RGB(31, 31, 31)
     },
 };
 

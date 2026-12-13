@@ -2895,60 +2895,67 @@ static const u16 sDarkAbilityPopUpPaletteGen4[16] =
 // current mode. Pop-up, counted on ability_pop_up.4bpp: 4 outline (and the inset
 // behind the R of the ball tab), 2 inner border, 5 the name strip, 6 the
 // divider, 7 the ability strip; text 7 or 9 on them, shadow 1. Tabs, counted on
-// move_info_window_*.4bpp and last_used_ball_*.4bpp: Gen 3 body 13, shading
-// 12/14, outline 15; Gen 4 body 8, shading 13/14, outline 12. In dark mode the
-// tabs' whites are already moved to 9 (RecolorTabWhitesForDarkUi), the text.
+// move_info_window_*.4bpp and last_used_ball_*.4bpp. Gen 3: both tabs body 13,
+// shading 12/14, outline 15. Gen 4: the ball tab has body 8, the lower band 13
+// (under the arrows: ArrowsChangeColorLastBallCycle hides them with 13), corners
+// 14 and the outline 4/7 of the pop-up list; MOVE INFO is the same art on both
+// skins (body 13, shading 12/14, outline 15), so 15 follows the ball tab's
+// outline. In dark mode the tabs' whites are already moved to 9
+// (RecolorTabWhitesForDarkUi), the text. The base value of each entry is
+// noted as light Gen 3 / light Gen 4 (dark: Gen 3 / Gen 4).
 static const struct UiThemeEntry sThemeAbilityPopUpEntries[2][7] =
 {
     [FALSE] = {
-        UI_THEME_MIX(  1, SHADOW, FRAME, 4),
-        UI_THEME_ENTRY(2, FRAME),
-        UI_THEME_ENTRY(4, FRAME_DARK),
-        UI_THEME_MIX(  5, FRAME_DARK, FRAME, 3),
-        UI_THEME_ENTRY(6, FRAME_LIGHT),
-        UI_THEME_ENTRY(7, BG),
-        UI_THEME_ENTRY(9, TEXT),
+        UI_THEME_MIX(  1, SHADOW, FRAME, 4),      // text shadow, outer border, was RGB(17, 16, 18) / RGB(23, 23, 23)
+        UI_THEME_ENTRY(2, FRAME),                 // inner border, was RGB(12, 11, 13) / RGB(18, 18, 18)
+        UI_THEME_ENTRY(4, FRAME_DARK),            // outline, inset behind R, was RGB(7, 3, 10) / RGB(8, 8, 8)
+        UI_THEME_MIX(  5, FRAME_DARK, FRAME, 3),  // name strip, was RGB(12, 11, 13) / RGB(14, 14, 14)
+        UI_THEME_ENTRY(6, FRAME_LIGHT),           // divider, was RGB(28, 29, 30) / RGB(19, 19, 19)
+        UI_THEME_ENTRY(7, BG),                    // ability strip, R glyph, was RGB(31, 31, 31)
+        UI_THEME_ENTRY(9, TEXT),                  // text, was RGB(9, 8, 10) / RGB(8, 8, 8)
     },
     [TRUE] = {
-        UI_THEME_ENTRY(1, FRAME_DARK),
-        UI_THEME_ENTRY(2, FRAME),
-        UI_THEME_ENTRY(4, FRAME_DARK), // stays dark: the R glyph (9) sits on it
-        UI_THEME_ENTRY(5, BG),
-        UI_THEME_ENTRY(6, FRAME_DARK),
-        UI_THEME_ENTRY(7, SELECT),
-        UI_THEME_ENTRY(9, TEXT),
+        UI_THEME_ENTRY(1, FRAME_DARK),            // was RGB(2, 2, 2)
+        UI_THEME_ENTRY(2, FRAME),                 // was RGB(3, 3, 3)
+        UI_THEME_ENTRY(4, FRAME_DARK),            // stays dark: the R glyph (9) sits on it, was RGB(2, 1, 2) / RGB(2, 2, 2)
+        UI_THEME_ENTRY(5, BG),                    // was RGB(4, 4, 4)
+        UI_THEME_ENTRY(6, FRAME_DARK),            // was RGB(3, 3, 3)
+        UI_THEME_ENTRY(7, SELECT),                // was RGB(9, 9, 9)
+        UI_THEME_ENTRY(9, TEXT),                  // was RGB(31, 31, 31)
     },
 };
 
 static const struct UiThemeEntry sThemeTabEntriesGen3[2][4] =
 {
     [FALSE] = {
-        UI_THEME_ENTRY(12, FRAME),
-        UI_THEME_ENTRY(13, SELECT),
-        UI_THEME_MIX(  14, SELECT, FRAME, 4),
-        UI_THEME_ENTRY(15, FRAME_DARK),
+        UI_THEME_ENTRY(12, FRAME),                // shading, was RGB(13, 14, 14)
+        UI_THEME_ENTRY(13, SELECT),               // body, was RGB(26, 26, 25)
+        UI_THEME_MIX(  14, SELECT, FRAME, 4),     // shading, was RGB(16, 17, 17)
+        UI_THEME_ENTRY(15, FRAME_DARK),           // outline, was RGB(9, 8, 10)
     },
     [TRUE] = {
-        UI_THEME_ENTRY(12, FRAME_DARK),
-        UI_THEME_ENTRY(13, SELECT),
-        UI_THEME_MIX(  14, SELECT, FRAME_DARK, 4),
-        UI_THEME_ENTRY(15, FRAME),
+        UI_THEME_ENTRY(12, FRAME_DARK),           // was RGB(4, 4, 4)
+        UI_THEME_ENTRY(13, SELECT),               // was RGB(8, 8, 8)
+        UI_THEME_MIX(  14, SELECT, FRAME_DARK, 4), // was RGB(5, 5, 5)
+        UI_THEME_ENTRY(15, FRAME),                // was RGB(9, 8, 10)
     },
 };
 
-static const struct UiThemeEntry sThemeTabEntriesGen4[2][4] =
+static const struct UiThemeEntry sThemeTabEntriesGen4[2][5] =
 {
     [FALSE] = {
-        UI_THEME_ENTRY( 8, SELECT),
-        UI_THEME_ENTRY(12, FRAME_DARK),
-        UI_THEME_MIX(  13, SELECT, FRAME, 4),
-        UI_THEME_ENTRY(14, FRAME),
+        UI_THEME_ENTRY( 8, SELECT),               // ball tab body, was RGB(26, 26, 25)
+        UI_THEME_ENTRY(12, FRAME_DARK),           // MOVE INFO corners, was RGB(6, 6, 6)
+        UI_THEME_MIX(  13, SELECT, FRAME, 4),     // ball tab band, MOVE INFO body, was RGB(23, 23, 23)
+        UI_THEME_ENTRY(14, FRAME),                // shading, was RGB(19, 19, 19)
+        UI_THEME_ENTRY(15, FRAME_DARK),           // MOVE INFO outline, as the ball tab's 4, was RGB(8, 8, 8)
     },
     [TRUE] = {
-        UI_THEME_ENTRY( 8, SELECT),
-        UI_THEME_ENTRY(12, FRAME),
-        UI_THEME_MIX(  13, SELECT, FRAME_DARK, 4),
-        UI_THEME_MIX(  14, SELECT, FRAME_DARK, 6),
+        UI_THEME_ENTRY( 8, SELECT),               // was RGB(8, 8, 8)
+        UI_THEME_ENTRY(12, FRAME),                // was RGB(2, 2, 2)
+        UI_THEME_MIX(  13, SELECT, FRAME_DARK, 4), // was RGB(7, 7, 7)
+        UI_THEME_MIX(  14, SELECT, FRAME_DARK, 6), // was RGB(6, 6, 6)
+        UI_THEME_ENTRY(15, FRAME_DARK),           // as the ball tab's 4, was RGB(8, 8, 8)
     },
 };
 

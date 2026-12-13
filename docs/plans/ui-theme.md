@@ -430,6 +430,13 @@ fase aggiunge le sue righe.
 - [ ] **Healthbox del Safari** e popup abilità in Argento: stesse liste, non
   visti (fase 4).
 - [ ] **Lotta con FRAME TYPE 2-21** e un tema: provata solo TYPE 1 (fase 4).
+- [ ] **Esito della lotta in link** (WIN/LOSE/DRAW, `B_WIN_VS_OUTCOME_*`):
+  stampa con la pal 0, fg 1 e ombra 6, senza fondo. Col tema chiaro diventa
+  `TEXT` scuro con ombra chiara sopra la scena; non visto (review della #194).
+- [ ] **Icone di stato in Gen 4** col tema: lettere sulla 2 (corpo), angoli
+  4, fondo 12 (colore dello stato); seguono la box come in DEFAULT, non
+  viste. Contorno di MOVE INFO in Gen 4 (entry 15) visto solo nel render
+  offline (review della #194).
 - [ ] **Banner e pannello della cattura nell'overworld**
   (`LoadCatchFrameGfx`): tema sull'interno della cornice ma non sulla pal
   del testo; c'era già con lo scuro DEFAULT (review della #190), non visto.
