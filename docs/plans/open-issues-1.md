@@ -1,10 +1,10 @@
 # Piano: issue aperte (dicembre)
 
-**Stato (11/12): fasi 1-4 fatte (#150, #159, #149, #170); la 5 (#163) è sospesa (§5.5); la 6 (#175) si lascia com'è (scelta dell'utente, §5.6); la 7 (#169) e la 8 (#146, variante A scelta dall'utente) fatte (§5.7, §5.8); la 9 (#165, angolo sinistro scelto dall'utente) e la 10 (#177) fatte (§5.9, §5.10); la 11, revisione finale, fatta (§5.11). Resta la chiusura: PR `plan/open-issues-1` → `master`. Aggiunte il 11/12 le
-issue #165, #169, #170, #175 (fasi 4, 6, 7, 9) e #177 (fase 10). **In coda**: l'utente
-vuole prima [`story-quests.md`](story-quests.md), poi questo, poi
-[`elite-four-quests.md`](elite-four-quests.md). Branch: `plan/open-issues-1`
-(creato l'11/12 dalla fase 1).**
+**Stato (12/12): chiuso.** Fasi 1-4 (#150, #159, #149, #170), 7-11 (#169, #146,
+#165, #177, revisione finale) fatte; la 6 (#175) chiusa senza modifiche (§5.6);
+la 5 (#163) **sospesa** (§5.5): l'issue resta aperta su GitHub, fuori da questo
+piano. Unito in `master` con #185 (merge commit), correzioni della review in
+#186. Branch `plan/open-issues-1`: non serve più.
 
 Raccoglie le issue aperte al 11/12 (ultima #177) **tranne** #160 (de-capitalizzazione,
 esclusa dall'utente) e #7 (ha già il suo piano,

@@ -1,6 +1,6 @@
 # Piano: missioni secondarie (13 missioni del quest book)
 
-**Stato (30/11): tutte le fasi fatte (10 e 11 insieme, §5.11). Restano i punti aperti di §5.11.**
+**Stato (12/12): chiuso.** Tutte le fasi fatte (10 e 11 insieme, §5.11); gli ultimi punti aperti di K provati in emulatore il 12/12 (§5.11, "Chiusura").
 
 Missioni scelte dall'utente il 27/11 da una proposta di 15 (numeri della
 proposta tra parentesi, tenuti per riferimento). Il "giardino di Bill"
@@ -425,9 +425,8 @@ segnato dopo i Tappi (`DoesBagTakeAll` controlla prima).
 
 - Battuta "non ancora" di I: tolto "Hmm, good!" ("Let me see..." e il
   conteggio). Confermato dall'utente (30/11).
-- K: provato l'ultimo premio col Tappo d'Oro. Non provati ancora: borsa piena
-  di K (stessa `DoesBagTakeAll` di L, provata in fase 8), dialogo con Cara
-  (stesso script di Cody), Cody nascosto senza Pokégear.
+- K: provato l'ultimo premio col Tappo d'Oro; borsa piena, Cara e Cody senza
+  Pokégear provati il 12/12 (sotto, "Chiusura").
 - Evoluzioni e scambi non fanno chiamare Al (il premio e il libro sì):
   lasciato così, scritto in `quest_book.md` §L.
 
@@ -442,6 +441,23 @@ port). CLAUDE.md §7: nessuna regola nuova.
 dell'utente, prima e dopo aver accettato tutto; rosso che sparisce
 all'accettazione, blu che compare e sparisce col ritiro; quest book con le 13
 missioni nei due temi; ultimo premio di K. ROM 95,25%.
+
+**Chiusura (12/12, emulatore, ROM di `master` a271c6b4, partita nuova)**:
+stato messo con flag scritti in RAM (stub GDB) e il menu debug.
+
+- **Cody senza Pokégear**: a Ciliegiopoli con `FLAG_SYS_POKENAV_GET` (0x892) a
+  0 nessun oggetto con la grafica di Cody (414) fra quelli attivi; acceso il
+  flag e rientrati dal Centro, Cody c'è a (52,10) con il "!" rosso.
+- **Borsa piena**: Wade battuto (0x5A8, unico allenatore del Percorso 31),
+  tasca Strumenti riempita (debug *Fill Pocket Items*). Accettata la missione:
+  dopo la registrazione il premio arretrato parte da solo e Cody dice "Oh, looks
+  like your BAG is full. / Come back later, I'll be waiting right here!"; il
+  flag del premio (0x4AC) resta a 0 e il segno diventa blu. Riparlato: stesso
+  esito. Svuotata la borsa (*Clear Bag*): "Here's the prize for Route 31", Wide
+  Lens, 0x4AC a 1, segno sparito, "You still have 170 TRAINERS left".
+- **Cara** (Aranciopoli, (34,18), stesso script): Anthony battuto (0x602,
+  Percorso 33): "!" blu, "Here's the prize for Route 33", Binding Band, 0x4AE a
+  1, "169 TRAINERS left".
 
 ## 6. Scartato, e perché
 

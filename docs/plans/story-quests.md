@@ -54,8 +54,8 @@ Risposte dell'utente (10-11/12).
   **non salvato**: nessun limite di salvataggio sui passi. `QuestLog_GetProgress`
   (`src/quest_log.c:122`) taglia il passo a `numSteps - 1`.
 - Salvataggio del libro: `QUEST_SAVE_MAX_QUESTS 48` (`include/constants/quests.h`),
-  oggi `QUEST_COUNT 19`: The Journey è l'id 19; con i quattro dei
-  Superquattro (`elite-four-quests.md`) si arriva a 24, sempre senza
+  `QUEST_COUNT` era 19 allora, oggi **20** (The Journey è l'id 19); con i
+  quattro dei Superquattro (`elite-four-quests.md`) si arriva a **24**, sempre senza
   toccare la struct.
 - Ordine della lista: `QuestComesBefore` (`src/quest_book.c:472`):
   preferite prima, poi A-Z (le bloccate in fondo) se `sBook->alpha`,
