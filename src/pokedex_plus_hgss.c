@@ -9213,8 +9213,10 @@ static void TryLoadDarkModeArrowPalette(void)
         return;
 
     u32 index = IndexOfSpritePaletteTag(gSpritePalette_Arrow.tag);
-    u32 colorArrow = RGB2GBA(72, 72, 72);
-    u32 colorOutline = RGB2GBA(24, 24, 24);
+    // u16, not u32: LoadPalette copies sizeof() bytes, and a u32 also wrote
+    // zero into the next entry (dead code while HGSS_DARK_MODE was FALSE).
+    u16 colorArrow = RGB2GBA(72, 72, 72);
+    u16 colorOutline = RGB2GBA(24, 24, 24);
     const u16 *theme = GetUiThemeColors();
 
     if (theme != NULL)
