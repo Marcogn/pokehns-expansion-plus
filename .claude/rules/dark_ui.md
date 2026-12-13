@@ -95,6 +95,8 @@ pal 14, testo pal 15. DexNav: solo strisce, barre e riquadro HIDDEN.
   `gStandardMenuPalette`). Ora è su pal 7, coppia 3/4 che il tema non tocca.
 - Nel summary la entry 8 della pal 6 è **sia** un colore del testo (`{COLOR}{08}`)
   **sia** l'ombra del glifo 7 (♂): resta il valore originale, che va per entrambi.
-- Restano chiari, coerenti come prima: PC dei box (pal 15 sua), menu acquisti,
+- Restano chiari, coerenti come prima: PC dei box (con DARK UI e DEFAULT; col tema COLOR i suoi dialoghi lo seguono, `pc_box.md`), menu acquisti,
   Trainer Card, mappa del Volo, mappa della città, schiusa. Opzioni, sfide,
   ricorda mosse e DexNav seguono solo il tema COLOR (DEFAULT: com'era).
+
+Il tema COLOR (Oro/Argento/Cristallo) ha la sua mappa in `ui_theme.md`.

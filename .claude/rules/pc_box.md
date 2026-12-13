@@ -55,3 +55,16 @@ Pokémon in mano, in multi-move e in MOVE ITEMS (`CanSortOrSearchBoxes`).
 `GFXTAG_ALPHA_MARK` (era `GFXTAG_17`, inutilizzato); niente palette propria,
 perché il box carica 11 palette OBJ a riposo (misurate in
 `sSpritePaletteTags`) e 3 + 1 con MOVE ITEMS e il menu dei segni: 15 su 16. Il PC non ha tema scuro: un solo caso.
+
+## Tema COLOR (ui-theme, fase 8)
+
+Solo i **dialoghi** della schermata dei box, non sfondi né pannelli:
+`ApplyStorageUiThemeText` (pal 15: testo di messaggio, menu contestuale,
+Sì/No, risultati di ricerca **e pannello del nome**, che stampa sulle stesse
+entry 1-3) e `ApplyStorageUiThemeFrame` (cornice utente in pal 13 e 14, dopo
+ogni `LoadUserWindowBorderGfx`). **Con DEFAULT non toccano nulla, nemmeno con
+DARK UI** (provato: 0 pixel diversi): il PC non ha mai avuto un look scuro. Le
+entry 4-5 di pal 15 (scintilla della ricerca) si ricaricano a ogni risultato,
+quindi il tema scuro che scrive 4-9 non le lascia sbagliate. Il PC da campo
+(`player_pc.c`) passa da `LoadMessageBoxAndBorderGfx` ed è già del tema.
+Pokégear e mappa del Volo: esclusi per scelta dell'utente.

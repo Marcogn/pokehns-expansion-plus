@@ -132,3 +132,5 @@ sovrappone alla box finisce *dietro* e non si vede.
 - **Un diff vuoto fra due estratti vuoti non è una verifica**: l'`awk` con un nome
   inesistente stampava nulla da entrambe le parti. Controlla che l'estratto non
   sia vuoto.
+
+Il tema COLOR (Oro/Argento/Cristallo) ha la sua mappa in `ui_theme.md`.

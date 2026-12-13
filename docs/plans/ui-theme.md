@@ -1,6 +1,6 @@
 # Piano: tema dell'interfaccia Oro / Argento / Cristallo
 
-**Stato (13/12): fasi 1-7 fatte (opzione COLOR; dialoghi, targhetta, cornice TYPE 1, Sì/No e menu; FRAME TYPE 21; lotta; menu a striscia, borsa, libro delle missioni; squadra e summary; Pokédex, opzioni, ricorda mosse, DexNav), prossima la 8 (opzionale). Branch: `plan/ui-theme`.**
+**Stato (13/12): fasi 1-8 fatte (opzione COLOR; dialoghi, targhetta, cornice TYPE 1, Sì/No e menu; FRAME TYPE 21; lotta; menu a striscia, borsa, libro delle missioni; squadra e summary; Pokédex, opzioni, ricorda mosse, DexNav; dialoghi del PC; documenti), prossima la 10 (chiusura, serve il `.srm`). Branch: `plan/ui-theme`.**
 
 ## 1. Cosa si fa
 
@@ -628,6 +628,54 @@ nuove sembravano "nere". Filtrare con `grep -E "error|ROM:"`.
   Pokédex, risultati di ricerca, pagina "nuova voce" (`LoadPokedexBgPalette`
   fa girare la stessa lista), DexNav, ricorda mosse completo.
 
+### 5.8 Fase 8, com'è stata fatta (13/12)
+
+**Ridotta dall'utente**: niente Pokégear né mappa del Volo, del PC solo i
+dialoghi. Gli sfondi dei box non si toccano (D8/D10).
+
+- **PC da campo** (`player_pc.c`, menu, deposito oggetti, messaggi): già
+  tematizzato dalla fase 2, passa da `LoadMessageBoxAndBorderGfx`. Niente da fare.
+- **Schermata dei box** (`pokemon_storage_system.c`): `ApplyStorageUiThemeText`
+  (pal 15, dopo `sTextWindows_Pal`) e `ApplyStorageUiThemeFrame` (pal 13 e 14,
+  dopo i due `LoadUserWindowBorderGfx`). **Con DEFAULT non fanno nulla**, anche
+  con DARK UI. Il pannello del nome stampa sulla pal 15: segue il tema, non si
+  può separare senza spostare palette. Dettagli in `pc_box.md`.
+- Spazio: 32.041.284 byte (95,49 %), +256 sulla fase 7.
+
+**Verifica** (mGBA, banco di prova usa-e-getta non committato: dal `.gba` apre
+la schermata dei box con tema, DARK UI e FRAME scritti in byte della ROM,
+senza ricompilare). Trappola: `const u8` letto dal codice viene ripiegato dal
+compilatore al suo valore di partenza, la patch dei byte non arriva; serve
+`const volatile`.
+- Menu contestuale e messaggio in Oro chiaro, Cristallo scuro; RELEASE con
+  Sì/No in Argento chiaro, Oro scuro; Cristallo chiaro con **FRAME TYPE 2**
+  (cornice sua, solo l'interno col tema, D3). Tutto leggibile, cursore ▶ visibile.
+- **DEFAULT**: chiaro e con DARK UI, menu e messaggio, **0 pixel diversi**.
+- Non visti: tema con TYPE 21 nel PC, MOVE ITEMS, ricerca/ordina (la scintilla
+  usa le entry 4-5 di pal 15), Argento scuro, Cristallo chiaro con TYPE 1.
+
+**Handoff per la fase 9 (Haiku 5.5)**: documenti. La regola nuova
+`ui_theme.md` deve riassumere le sezioni 5.1-5.8 (mappa schermata → funzione →
+ruoli, trappole già scritte nelle regole di area: rimandare, non copiare).
+
+### 5.9 Fase 9, com'è stata fatta (13/12)
+
+- Regola nuova `.claude/rules/ui_theme.md` (3,7 KB): accessori, tabella dei
+  ruoli, mappa schermata → funzione → regola d'area, trappole. Ogni
+  `file:riga` è stato riletto sul codice. Rimandi da `dark_ui.md` e
+  `battle_ui.md`; riga in CLAUDE.md §7 e nota in §5; `dark_ui.md` corretto
+  (il PC non resta più "tutto chiaro": i suoi dialoghi seguono COLOR).
+- FAQ: sezione "Interface colors" (3 domande). `OPTIONS.md`: già in pari col
+  generatore (nessuna differenza). CHANGELOG: voce COLOR aggiornata con il PC
+  e con Pokégear/Volo esclusi.
+- **Non fatto**: gli screenshot del README (servono le 8 combinazioni dal
+  gioco; li prende la fase 10 con il giro in emulatore).
+
+**Handoff per la fase 10 (Opus 5.5)**: serve il `.srm`. Spuntare "Da provare
+alla chiusura" qui sotto; `/code-review` medium e `/pr-review` su
+`plan/ui-theme` → `master`; controllare il numero della sezione CHANGELOG
+(`2.0.6.PLUS.17`, ultimo tag `v2.0.6.PLUS.16` al 13/12).
+
 ### Da provare alla chiusura (fase 10)
 
 Quello che le fasi hanno lasciato non visto in emulatore, o visto solo in
@@ -692,6 +740,18 @@ fase aggiunge le sue righe.
   scuro (corpo chiaro, scelta di upstream) (fase 7).
 - [ ] **DexNav** (solo render offline) e **ricorda mosse** a schermata intera
   col tema; opzioni/sfide dal titolo, prima di una nuova partita (fase 7).
+- [ ] **PC** (fase 8, dalla review della #200), tutti da provare con un tema:
+  - **ricerca per nome** in un tema scuro: la scintilla dello shiny accanto
+    al contatore usa le entry 4-5 della pal 15, che il tema scuro scrive
+    (4-9) prima che la finestra dei risultati le ricarichi; controllare che
+    la scintilla abbia i suoi colori e che il testo `n/N` si legga;
+  - **multi-move** (selezione di più Pokémon) e **MOVE ITEMS**: il multi-move
+    ricarica la pal 13 con la palette standard; le cornici dei dialoghi
+    usano la 14, quindi non dovrebbe vedersi, ma non è stato aperto;
+  - **ordina** e il messaggio ALL con conferma;
+  - **FRAME TYPE 21** nel PC, e **Argento scuro** (provati Oro, Cristallo,
+    Argento chiaro);
+  - Pokégear/Volo restano fuori per scelta.
 - [ ] **CHANGELOG**: la sezione `2.0.6.PLUS.17` è giusta solo se nel
   frattempo non è uscita un'altra release (fase 2).
 

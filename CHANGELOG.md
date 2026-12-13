@@ -29,8 +29,10 @@ feature; [`README.md`](README.md) is the short tour for players.
   shiny Pokémon's health box is ruby, since the normal ones are already
   golden; with SILVER and CRYSTAL it stays gold. The Pokédex (list, info,
   stats, evolution and search pages), the OPTIONS and CHALLENGE menus, the
-  move relearner windows and the DexNav screen follow too. The rest of the
-  interface follows in the next updates.
+  move relearner windows and the DexNav screen follow too, and so do the
+  dialogs of the PC (the pop-up menu, the messages and YES/NO of the box
+  screen; the box wallpapers and panels keep their colors). The Pokégear
+  and the Fly map keep their own look.
 - **FRAME TYPE 21**, a nod to Game Boy Color Gold and Silver: a double square
   line. It is the only frame that also changes the message box (same double
   line). It takes the COLOR theme (lines and the gap between them) and, with
