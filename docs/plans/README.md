@@ -21,6 +21,8 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | [`test-suite.md`](test-suite.md) | tutto: far girare i test che servono a Hasep (`make check` oggi fallisce) | 23/11 |
 | [`open-issues-1.md`](open-issues-1.md) | **in corso** (branch `plan/open-issues-1`): fatte le fasi 1-4 (#150, #159, #149, #170), sospesa la 5 (#163, §5.5), la 6 (#175) chiusa senza modifiche (§5.6), fatte le fasi 7-11 (#169, #146, #165, #177, revisione finale); resta la chiusura verso `master` (escluse #160 e #7) | 11/12 |
 | [`elite-four-quests.md`](elite-four-quests.md) | **secondo**: quattro missioni dei vecchi Superquattro (Lorelei, Bruno, Agatha, Lance) | 11/12 |
+| [`ui-theme.md`](ui-theme.md) | tutto: opzione COLOR (Oro/Argento/Cristallo, chiaro e scuro) su tutta l'interfaccia, FRAME TYPE 21 (GBC), shiny rubino con Oro; 10 fasi, la 8 opzionale | 13/12 |
+| [`speaker-names.md`](speaker-names.md) | tutto: targhette del nome ovunque (aggancio automatico per i passanti, nomi degli allenatori, `setspeaker` sui personaggi); dopo la fase 2 di `ui-theme` | 13/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
 gioco: `/next-phase` non la propone da sola.

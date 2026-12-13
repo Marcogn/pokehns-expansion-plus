@@ -1,0 +1,154 @@
+# Piano: tema dell'interfaccia Oro / Argento / Cristallo
+
+**Stato (13/12): scritto, nessuna fase fatta. Branch: `plan/ui-theme`.**
+
+## 1. Cosa si fa
+
+Un'opzione nuova, **COLOR: DEFAULT / GOLD / SILVER / CRYSTAL**, che dà a
+tutta l'interfaccia i colori di Oro, Argento e Cristallo in stile
+HeartGold/SoulSilver. Si combina con DARK UI (chiaro/scuro) e con BATTLE UI
+(Gen 3/Gen 4): 4 × 2 combinazioni di colore, ognuna con le due skin della
+lotta. DEFAULT è l'aspetto di oggi, schermata per schermata.
+
+Copre: box dei dialoghi e targhetta del nome, cornice FRAME TYPE 1, Sì/No e
+menu, lotta (box, comandi, healthbox, shiny, popup abilità), menu a striscia,
+borsa, libro delle missioni, squadra (SwSh e classica), summary, Pokédex,
+opzioni, ricorda mosse, DexNav, barattolo. In più una cornice nuova,
+**FRAME TYPE 21**, omaggio a Oro/Argento su Game Boy Color, che cambia anche
+la box dei dialoghi.
+
+Mockup e varianti scartate: canvas
+<https://claude.ai/artifact/PP646wypBcbjaAexPnMvYG> (palette, dialoghi,
+lotta, menu, borsa e missioni, squadra, shiny, inventario delle schermate).
+
+## 2. Decisioni prese (utente, 13/12)
+
+| # | Decisione |
+| --- | --- |
+| D1 | Tre colori, Oro / Argento / Cristallo, ognuno chiaro e scuro (DARK UI resta l'opzione che sceglie fra i due). Più DEFAULT = com'è oggi. |
+| D2 | **Il tema sostituisce il colore per genere della borsa** (blu/rosa). Con DEFAULT il genere resta. |
+| D3 | Il tema ricolora la **box dei dialoghi sempre** e, fra le 20 cornici della FRAME, **solo il TYPE 1**. TYPE 2-20 restano come oggi. |
+| D4 | **FRAME TYPE 21**: doppio filo squadrato (omaggio GBC), colori dal tema; quando è scelto cambia **anche la box dei dialoghi** (eccezione voluta alla D3). |
+| D5 | **Shiny**: con Oro la healthbox shiny è **rubino** (le normali sono già dorate); con Argento e Cristallo resta l'oro di oggi. Stellina accanto al nome in tutti i temi. |
+| D6 | Comandi di lotta: **classici tematizzati** (riquadro e cursore ▶). I pulsanti colorati stile touch screen sono scartati. |
+| D7 | Pokédex HGSS: **segue DARK UI** a runtime (oggi lo decide `HGSS_DARK_MODE` in compilazione) e prende il tema. |
+| D8 | PC (cornici e menu, non gli sfondi dei box), Pokégear/Pokénav e mappa del Volo: **ultima fase, opzionale**, si salta se manca spazio in ROM. **Trainer Card esclusa** (il colore dice le stelle). |
+| D9 | Targhette del nome **ovunque**: piano separato, [`speaker-names.md`](speaker-names.md). Qui si tematizza solo la grafica della targhetta. |
+| D10 | Restano fissi i colori che portano informazione: barre HP ed EXP, tipi, genere, icone, sprite, sfondi dei box. |
+
+## 3. Fatti verificati
+
+### 3.1 Opzione e salvataggio
+
+- `struct ExtraOptions` (`include/global.h:368`, SB3 +96): 3 bit usati, **5
+  liberi già azzerati** dal passo 15 (`.claude/rules/save.md`). COLOR prende
+  **2 bit**: nessun passo di migrazione. Polarità (CLAUDE.md §4): 0 =
+  DEFAULT, prima nella lista.
+- `IsDarkUiEnabled()` è in `src/item_menu.c:936` (legge
+  `challengeSettings.darkUi`), dichiarata in `include/option_menu.h:9`.
+  L'accessore nuovo (`GetUiTheme()`) va accanto; nessuna schermata legge il
+  bit da sé.
+- DARK UI è `ITEM_GENERAL_DARK_UI` in `src/option_menu.c:584`; salvataggio a
+  `:1458`. `docs/plus/OPTIONS.md` è generato (`tools/gen_options_doc.py`, la
+  CI lo controlla).
+- Un'opzione del titolo va anche in `oak_speech_hns.c` **e** in
+  `NewGameInitData` (CLAUDE.md §4): da verificare se le voci GENERAL ci
+  passano.
+- FRAME: `optionsWindowFrameType:5` (`include/global.h:789`) tiene fino a 32
+  valori; `WINDOW_FRAMES_COUNT 20` in `include/text_window.h:4`. TYPE 21 entra
+  **senza migrazione**.
+
+### 3.2 Dove si carica oggi il colore (dove s'aggancia il tema)
+
+| Schermata | Punto | Note |
+| --- | --- | --- |
+| Box dei messaggi, cornici, Sì/No, cartello | `ApplyDarkUi{Text,MessageBox,Signpost,WindowFrame}Palette` (`src/text_window.c:168-192`) | entry e trappole in `.claude/rules/dark_ui.md` |
+| Grafica della box dei dialoghi | `gMessageBox_Gfx` (`src/graphics.c:2219`, `graphics/text_window/hns/message_box`), `LoadMessageBoxGfx` (`text_window.c:198`) | **non** è una delle 20 FRAME |
+| Targhetta del nome | `sNameBoxDefaultGfx` (`src/field_name_box.c:23`, `graphics/text_window/name_box`) | colori testo `OW_NAME_BOX_FOREGROUND/SHADOW_COLOR` (`include/config/name_box.h`) |
+| Lotta: box e comandi | `ApplyDarkBattleUiPalettes` (`src/battle_bg.c:96`, chiamata a `:1117`) | mappa in `.claude/rules/battle_ui.md` |
+| Healthbox, barra HP | `sShinyHealthboxPalGen3/Gen4`, `sDark*` (`src/battle_gfx_sfx_util.c:139-331`) | oggi 4 palette per skin; shiny = corpo oro (entry 2-4) |
+| Menu a striscia | `sStripBgPal` / `sStripBgPalDark` (`src/strip_start_menu.c:114-115`, caricate a `:340`) | |
+| Borsa | `gBagScreen{Male,Female}{,Dark}_Pal` (`src/graphics.c:1828-1831`, caricate in `src/item_menu.c:1001-1015`) | BG pal 0, 2 palette |
+| Libro delle missioni | `sQuestBookPalette{,Dark}` (`src/quest_book.c:126-127`, `:390-396`; riquadro immagine `:863-870`) | |
+| Squadra SwSh | `ApplyDarkPartyMenuColors` (`src/swsh_party_menu.c:365`, `:1266`) | |
+| Squadra classica | `gPartyMenuBg_Pal` (`src/graphics.c:1784`, `graphics/party_menu/hns/bg`) | oggi non scurita |
+| Summary | `LoadDarkSummaryPalettes` (`src/pokemon_summary_screen.c:1657`) | |
+| Pokédex HGSS | `sPokedexPlusHGSS_*_dark_Pal` (`src/pokedex_plus_hgss.c:241-244`), scelte da `HGSS_DARK_MODE` (`include/config/pokedex_plus_hgss.h:6`, FALSE) | ignora DARK UI |
+| Opzioni e sfide | `option_menu_text_custom.gbapal` (`option_menu.c:205`, `challenge_menu.c:310`) | |
+| Ricorda mosse, DexNav | `ui_learn_move.gbapal` (`move_relearner.c:213`), `dexnav/gui.gbapal` (`dexnav.c:187`) | |
+
+### 3.3 Entry misurate sulle grafiche (render offline, 13/12)
+
+Ridisegnate fuori dal gioco tile + tilemap + palette vere; con le palette di
+oggi il render coincide con `docs/screenshots/bag.png` e `quest_book.png`.
+
+- **Borsa** (`graphics/bag/soulgold/menu.png`, solo BG pal 0): `menu.bin` usa
+  le entry 1 (pannelli, 27130 px), 2, 4, 7, 9; `scrolling_bg.bin` usa 10
+  (cielo, 37903 px), 3, 6, 8, 2, 1. **La entry 2 è sia la striscia in alto
+  sia alcune stelle.** Le entry 13-15 della pal 0 e la pal 1 (lista, testo)
+  non sono dello sfondo: vedi `.claude/rules/bag.md`.
+- **Libro delle missioni** (`graphics/quest_book/menu.png`): entry 2 carta
+  (13753 px), 10 pannello blu (12764), 4 bordo esterno, 5 filo della cornice,
+  3 righe, 7/8 margine, 9/11/12 pannello, 1 e 6 riquadro immagine (cambiano a
+  runtime). In scuro la 4 è una grande area: va scura, non chiara.
+- I colori di partenza di ogni tema (8 ruoli × 3 × 2, già a 15 bit) sono
+  nella tavola "Palette" del canvas; le mappe entry → ruolo per borsa e
+  missioni sono nello script di render (da rifare nella fase, non copiare
+  valori da altri giochi: CLAUDE.md §2).
+
+### 3.4 Trappole già note che il tema eredita
+
+- Entry a due significati: barra HP entry 2 (binario e ball), Gen 4 entry 1
+  (contorno e ombra del testo), popup abilità (tre disegni), summary pal 6
+  entry 8 (testo e ombra del ♂): `.claude/rules/battle_ui.md`, `dark_ui.md`.
+- Una box è la cornice di una palette attorno a una finestra di un'altra:
+  il tema va applicato da chi carica **entrambe** le metà (`dark_ui.md`).
+- Schermate che usano la pal 15 senza caricarla (negozio, schiusa, mappe):
+  devono ricaricare quella del tema.
+- `LoadPalette` a schermo nero lo riaccende (`strip_menu.md`).
+- Level-up: `RestoreHealthboxPalette(battler)` deve ridare la palette del
+  tema, non quella di base (`battle_ui.md`, issue #80).
+
+## 4. Spazio misurato
+
+Da `make hns` su `master` @ `a271c6b4` (13/12), misura di `build.yml`:
+**32.034.500 byte su 33.554.432 (95,47 %), 1.519.932 liberi**; prima
+dell'avviso del 98 % restano **~849 KB**.
+
+Stima del costo: una palette da 16 colori sono 32 byte. Circa 15 schermate ×
+6 varianti (3 temi × 2) × 1-4 palette ≈ 3-12 KB; tile della cornice TYPE 21 e
+della box GBC < 2 KB. Margine ampio: anche le fasi opzionali (PC, Pokégear,
+mappa: decine di palette ciascuna) stanno nell'ordine delle decine di KB.
+
+Salvataggio: **zero byte** in più (2 bit liberi di `ExtraOptions`; TYPE 21 sta
+nei 5 bit della FRAME).
+
+## 5. Fasi
+
+| # | Fase | Modello | Cancello per passare oltre |
+| --- | --- | --- | --- |
+| 1 | **Fondamenta**: 2 bit `uiTheme` in `ExtraOptions`, accessore `GetUiTheme()` accanto a `IsDarkUiEnabled()`, voce COLOR in GENERAL subito dopo DARK UI (DEFAULT prima), titolo/`oak_speech_hns.c`/`NewGameInitData` se le voci GENERAL ci passano, `OPTIONS.md` rigenerato. Tabella dei colori dei temi (8 ruoli × 3 × 2) in un header nuovo, ancora senza utenti | **Opus 5.5** | `make hns` verde; `.srm` dell'utente: COLOR legge DEFAULT e il gioco è identico a prima (screenshot di dialogo, borsa, lotta confrontati pixel per pixel con `master`); la voce cicla e resta dopo salvataggio e ricarica. **Serve il `.srm`** |
+| 2 | **Dialoghi, cornici, menu**: box dei dialoghi, targhetta del nome, cartello, cornice TYPE 1, Sì/No, menu di pausa e debug; generalizzare `ApplyDarkUi*Palette` in funzioni del tema; schermate che ricaricano la pal 15 (negozio, schiusa, mappe) | **Opus 5.5** | `make hns` verde; screenshot dei 6 temi + DEFAULT chiaro/scuro di: dialogo con targhetta (`setspeaker` esistente, es. Violet City), Sì/No, menu START, negozio; TYPE 2-20 identici a DEFAULT con ogni tema (pixel misurati). Non serve il `.srm` (nuova partita + debug) |
+| 3 | **FRAME TYPE 21 (GBC)**: tile della cornice a doppio filo e seconda grafica della box dei dialoghi, colori dal tema (con DEFAULT: grigio neutro da derivare); `WINDOW_FRAMES_COUNT` 21; con TYPE 21 `LoadMessageBoxGfx` carica la box GBC | **Sonnet 5.5** | `make hns` verde; FRAME cicla 20 → 21 → 1; dialogo, Sì/No e menu con TYPE 21 in 4 colori × 2; salva con 21, ricarica e lo trova. Non serve il `.srm` |
+| 4 | **Lotta**: box messaggio e comandi (`battle_bg.c`), healthbox e barra HP Gen 3/Gen 4 per tema (normale, shiny, scura, shiny scura; shiny **rubino** con Oro), popup abilità e tab R/MOVE INFO, ripristino al level-up | **Opus 5.5** | `make hns` verde; in lotta (debug) screenshot di Gen 3 e Gen 4 × 3 temi × chiaro/scuro, singola e doppia; uno shiny (debug) in ogni tema si distingue dal normale; level-up senza palette sbagliata (8 campioni fra Lv 9 e 10, come #80); render della palette dal dump di VRAM coincide con lo screenshot. Non serve il `.srm` |
+| 5 | **Menu a striscia, borsa, libro delle missioni**: palette nuove derivate dalle entry di §3.3 (render offline prima, poi in gioco); con un tema la borsa ignora il genere | **Sonnet 5.5** | `make hns` verde; screenshot dei tre in 3 temi × 2 + DEFAULT maschio e femmina invariati; badge `SEL` e `HM` della borsa leggibili in tutti (`bag.md`); riquadro immagine delle missioni con e senza immagine. Non serve il `.srm` |
+| 6 | **Squadra e summary**: SwSh (riquadri, pannello, `palBuffer`), classica (oggi senza scuro: entra anche lo scuro), summary (pal 0-4, 6-8), messaggi della squadra | **Opus 5.5** | `make hns` verde; screenshot delle due squadre e delle pagine del summary in 3 temi × 2; riquadro selezionato e scelto per Switch distinguibili; ♂/♀ e PP leggibili. Non serve il `.srm` |
+| 7 | **Pokédex, opzioni, schermate piccole**: Pokédex segue DARK UI a runtime e prende il tema; opzioni e sfide, ricorda mosse, DexNav, barattolo | **Sonnet 5.5** | `make hns` verde; Pokédex (lista, pagina, ricerca) in DEFAULT chiaro e scuro e nei 3 temi; le altre in 3 temi × 2. Non serve il `.srm` |
+| 8 | **Opzionale: PC, Pokégear, mappa del Volo** (cornici e menu; non gli sfondi dei box né la Trainer Card). Si salta se dopo la fase 7 la ROM supera il 98 % (oggi 95,47 %, §4) | **Sonnet 5.5** | `make hns` verde e sotto il 98 %; screenshot in 3 temi × 2; gli sfondi dei box identici a DEFAULT |
+| 9 | **Documenti**: regola nuova `.claude/rules/ui_theme.md` (mappa del tema, trappole) e rimando da `dark_ui.md`/`battle_ui.md`, CHANGELOG, FAQ, `OPTIONS.md`, screenshot del README, riga in CLAUDE.md §7 | **Haiku 5.5** | testo ricontrollato sul codice (ogni file:riga esiste); CI verde |
+| 10 | **Chiusura** (CLAUDE.md §10): `/code-review` medium e `/pr-review` sull'intero diff `plan/ui-theme` → `master`, giro completo in emulatore con il salvataggio dell'utente in tutte le 8 combinazioni, ROM consegnata, merge con merge commit | **Opus 5.5** | CI verde; `.srm` dell'utente carica, ogni schermata del §1 aperta in almeno un tema chiaro e uno scuro; punti aperti chiusi o motivati. **Serve il `.srm`** |
+
+## 6. Scartato, e perché
+
+- **Pulsanti colorati dei comandi** (rosso/giallo/verde/blu, stile touch
+  screen): grafica e tilemap nuove per un'unica schermata; scelta D6.
+- **Box dei dialoghi con forma diversa per ogni tema**: la forma resta una
+  (arrotondata), cambia la palette; l'unica forma nuova è quella GBC di
+  TYPE 21.
+- **Shiny verde** per il tema Oro: si confonde con la barra HP. **Ametista**:
+  proposta, scelto il rubino (D5).
+- **Ricolorare tutte e 20 le FRAME**: toglierebbe senso all'opzione (D3).
+- **Trainer Card**: il colore dice il numero di stelle (D8).
+- **Copiare i colori da HGSS**: i colori sono disegnati qui, ispirati ai
+  colori delle tre versioni; le entry si derivano dalle grafiche di questo
+  repo (CLAUDE.md §2).
