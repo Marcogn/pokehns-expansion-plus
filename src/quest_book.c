@@ -14,6 +14,7 @@
 #include "menu.h"
 #include "menu_helpers.h"
 #include "option_menu.h"
+#include "ui_theme.h"
 #include "overworld.h"
 #include "palette.h"
 #include "pokemon_icon.h"
@@ -132,6 +133,32 @@ static const u16 sQuestBookPaletteDark[] = INCBIN_U16("graphics/quest_book/menu_
 #define PICTURE_BOX_FILL    1
 #define PICTURE_BOX_BORDER  6
 #define FOOTER_FILL         10
+
+// COLOR theme, on top of the light/dark palette. Entries counted on menu.png +
+// menu.bin (the visible 30x20 cells): 2 paper (13753 px), 3 ruled lines, 4 the
+// band around the paper (3918), 5 the thin line around the two paper panels,
+// 7/8 outer margin and ring, 9-12 the footer panel from its top highlight (9)
+// to its darkest edges (12), 10 the panel itself (12764), 6 picture box rim.
+// 1 (picture box fill) is not themed: pictures are drawn for a light backdrop
+// in both modes (menu_dark.pal keeps it light). The footer text is white, so
+// the panel stays a dark mix of FRAME_DARK and FRAME.
+static const struct UiThemeEntry sQuestThemeEntries[] =
+{
+    UI_THEME_ENTRY(2, SELECT),
+    UI_THEME_ENTRY(3, SHADOW),
+    UI_THEME_MIX(4, SELECT, FRAME, 3),
+    UI_THEME_ENTRY(5, FRAME),
+    UI_THEME_ENTRY(6, FRAME),
+    UI_THEME_MIX(7, FRAME_DARK, FRAME, 3),
+    UI_THEME_ENTRY(8, FRAME_DARK),
+    UI_THEME_MIX(9, FRAME_DARK, FRAME, 5),
+    UI_THEME_MIX(10, FRAME_DARK, FRAME, 3),
+    UI_THEME_MIX(11, FRAME_DARK, FRAME, 2),
+    UI_THEME_MIX(12, FRAME_DARK, FRAME, 1),
+};
+
+// The palette the book loaded into BG palette 0, kept for SetPictureBoxVisible.
+static EWRAM_DATA u16 sBookPalette[PLTT_SIZE_4BPP / sizeof(u16)] = {0};
 
 // Text colours for the dark theme, on palette 15. The standard menu palette
 // has dark grey text for a light page; the page here is near black. The light
@@ -385,14 +412,17 @@ static void QuestBook_Setup(void)
             return;
         CopyToBgTilemapBuffer(1, sQuestBookTilemap, 0, 0);
         // The windows print on palette 15; it holds the text colours.
+        CpuCopy16(IsDarkUiEnabled() ? sQuestBookPaletteDark : sQuestBookPalette, sBookPalette, PLTT_SIZE_4BPP);
+        if (GetUiThemeColors() != NULL)
+            ApplyUiThemeEntries(sBookPalette, GetUiThemeColors(), sQuestThemeEntries, ARRAY_COUNT(sQuestThemeEntries));
         if (IsDarkUiEnabled())
         {
-            LoadPalette(sQuestBookPaletteDark, BG_PLTT_ID(0), PLTT_SIZE_4BPP);
+            LoadPalette(sBookPalette, BG_PLTT_ID(0), PLTT_SIZE_4BPP);
             LoadPalette(sDarkTextPalette, BG_PLTT_ID(15), PLTT_SIZE_4BPP);
         }
         else
         {
-            LoadPalette(sQuestBookPalette, BG_PLTT_ID(0), PLTT_SIZE_4BPP);
+            LoadPalette(sBookPalette, BG_PLTT_ID(0), PLTT_SIZE_4BPP);
             LoadPalette(gStandardMenuPalette, BG_PLTT_ID(15), PLTT_SIZE_4BPP);
         }
         SetPictureBoxVisible(FALSE);
@@ -860,7 +890,7 @@ static const u8 *GetHeaderColors(void)
 
 static void SetPictureBoxVisible(bool32 visible)
 {
-    const u16 *pal = IsDarkUiEnabled() ? sQuestBookPaletteDark : sQuestBookPalette;
+    const u16 *pal = sBookPalette;
     u16 colors[2];
 
     colors[0] = pal[visible ? PICTURE_BOX_FILL : FOOTER_FILL];

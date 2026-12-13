@@ -1,6 +1,6 @@
 # Piano: tema dell'interfaccia Oro / Argento / Cristallo
 
-**Stato (13/12): fasi 1-4 fatte (opzione COLOR; dialoghi, targhetta, cornice TYPE 1, Sì/No e menu; FRAME TYPE 21; lotta), prossima la 5. Branch: `plan/ui-theme`.**
+**Stato (13/12): fasi 1-5 fatte (opzione COLOR; dialoghi, targhetta, cornice TYPE 1, Sì/No e menu; FRAME TYPE 21; lotta; menu a striscia, borsa, libro delle missioni), prossima la 6. Branch: `plan/ui-theme`.**
 
 ## 1. Cosa si fa
 
@@ -408,6 +408,74 @@ UI scritti in RAM via GDB dopo il caricamento, SB3 byte 96 bit 3-4, 47 bit 2,
   SB3 sopra) dopo il caricamento della partita; l'indirizzo di `gSaveblock3`
   cambia a ogni build (`nm`).
 
+### 5.5 Fase 5, com'è stata fatta (13/12)
+
+- **Menu a striscia** (`strip_start_menu.c`, `StripMenu_LoadBg`): palette del
+  modo copiata in un buffer locale, poi `ApplyUiThemeEntries`. Entry contate
+  su `tiles.png` + `map.bin` (30x20 visibili): 10 barra e base (3972 px) =
+  `FRAME_DARK`; 11 linguetta del nome = `FRAME_DARK`→`FRAME` 2/8; 12/13 fascia
+  (4537/2128) = `FRAME` verso `FRAME_DARK` 4/8 e 2/8; 14 bordo della linguetta
+  dell'orologio (210) = `FRAME`; 15 linguetta dell'orologio (1480) = `SELECT`
+  (il testo dell'orologio già si inverte con DARK UI, come `SELECT`). 1-9
+  restano (testo/stati). La fascia tira verso `FRAME_DARK` perché nei temi
+  scuri è quasi nero: così la fascia è più scura anche lì.
+- **Borsa** (`item_menu.c`, `LoadBagThemePalette`): con un tema la pal 0 parte
+  dalla palette **maschile** del modo (il genere non conta, D2) e riceve le
+  entry di sfondo contate su `menu.png` + `menu.bin`/`scrolling_bg.bin`: 1
+  pannelli (27311 px) = `BG`; 2 linee della striscia e stelle chiare =
+  `FRAME_LIGHT`; 4 bordi dei pannelli = `FRAME`; 7 bordo interno del riquadro
+  tondo e 9 contorni (1305) = `FRAME_DARK` (7 mescolata 2/8); 10 cielo (37901)
+  = `FRAME_DARK`; 3/6/8 stelle spente = `FRAME_DARK` verso `FRAME` 5/8, 3/8,
+  2/8. Pal 1 (lista, testo, badge) **non si tocca**: 11-15 restano. Gli
+  indicatori di tasca del tema scuro (pal 10/11) prendono `BG` come fondo
+  (entry 0), se no restava un quadratino `RGB(5,5,5)` sul pannello.
+- **Libro delle missioni** (`quest_book.c`): la palette caricata sta ora in
+  `sBookPalette` (EWRAM), che usa anche `SetPictureBoxVisible`, altrimenti
+  senza immagine il riquadro riprendeva il colore del tema sbagliato. Entry
+  contate su `menu.png`: 2 carta (13753 px) = `SELECT`; 3 righe = `SHADOW`; 4
+  fascia attorno (3918) = `SELECT`→`FRAME` 3/8; 5 filo e 6 bordo del riquadro =
+  `FRAME`; 7/8 margine = `FRAME_DARK`→`FRAME` 3/8 e `FRAME_DARK`; 9-12
+  pannello del piè di pagina da `FRAME_DARK`→`FRAME` 5/8 a 1/8 (10 è il
+  pannello, 12764 px; il testo è bianco, quindi resta scuro). **La entry 1
+  (fondo dell'immagine) non si tema**: le immagini sono disegnate su fondo
+  chiaro (anche `menu_dark.pal` la tiene chiara).
+- Spazio: 32.038.548 byte (95,48 %), +336 sulla fase 4.
+
+**Verifica** (mGBA, nuova partita con COLOR da titolo, poi COLOR e DARK UI
+scritti in RAM via GDB, SB3 byte 96 bit 3-4 e 47 bit 2; `.srm` non usato):
+
+- 3 temi × chiaro/scuro: strip, borsa e libro guardati uno per uno (6 fogli
+  di 3). Letti: testo bianco del piè di pagina, testo di lista, carta,
+  "ITEMS", orologio, freccia arancione; nulla di illeggibile.
+- **DEFAULT invariato**: ROM di base (stessa fase senza le modifiche,
+  ricompilata dal `git stash`) e ROM della fase, stessi tasti, chiaro e
+  scuro: **0 pixel diversi** nella fascia (strip, sotto l'orologio), nella
+  borsa e nel libro; l'unica differenza (52 px a (221-235, 72-82)) è la
+  freccia arancione animata del libro. **Non provata** la borsa DEFAULT
+  femminile: il suo ramo di codice è invariato (`else if` identico a prima).
+- Con un tema: TM e HM nella borsa (Crystal scuro, Oro chiaro, Argento
+  chiaro, Oro scuro): il badge `HM` (viola, entry fisse) e il testo si
+  leggono; il badge `SEL` non è stato aperto (pal 1, non toccata).
+- Libro: con un'immagine (riquadro chiaro, Oro) e senza (riquadro che si
+  fonde col piè di pagina, Oro chiaro e Crystal scuro).
+
+**Handoff per la fase 6 (Opus 5.5)**
+
+- Aiuti pronti: `UiThemeEntry`/`ApplyUiThemeEntries` (`ui_theme.c`), buffer
+  locale se la palette è `const`. Per la squadra classica la palette è
+  `gPartyMenuBg_Pal` (nessuna versione scura oggi: per lo scuro serve prima
+  una base, come il libro).
+- **Una opzione cambiata in RAM dopo l'apertura non cambia lo schermo**: il
+  menu a striscia aperto prima di `setopt` teneva i colori di prima (non è un
+  difetto: carica a ogni apertura). Chiudi e riapri.
+- Per provare in fretta: `start.sh` (restart con `mgba -g` + demone GDB
+  `gdbd.py` + `ram.py`/`setopt.sh` per i byte di SB3, indirizzo da `nm`
+  `gSaveblock3`; sono nella scratchpad della sessione, non nel repo). Item
+  da debug: R+START → Give X → Give item, id decimale (TM01 582, HM01 682);
+  nel campo id Destra/Sinistra cambia il passo, e il passo successivo chiede
+  la quantità.
+- Non visti, aggiunti sotto in "Da provare alla chiusura".
+
 ### Da provare alla chiusura (fase 10)
 
 Quello che le fasi hanno lasciato non visto in emulatore, o visto solo in
@@ -455,6 +523,11 @@ fase aggiunge le sue righe.
   o della sequenza di tasti (fase 2).
 - [ ] **FRAME TYPE 21**: box GBC in lotta Arena, borsa e squadra; targhetta
   del nome sopra la box GBC; TYPE 2-20 con un tema dopo la fase 3 (fase 3).
+- [ ] **Borsa**: badge `SEL` in un tema; borsa **femminile** in DEFAULT
+  (ramo invariato, non provato); borsa di Wally e Vendita/Deposito con un
+  tema; libro con quest in stato REWARD/COMPLETED con un'immagine (fase 5).
+- [ ] **Menu a striscia in Flash/Pokégear**: icone non provate con un tema
+  (solo fascia e tab; icone invariate, D10) (fase 5).
 - [ ] **CHANGELOG**: la sezione `2.0.6.PLUS.17` è giusta solo se nel
   frattempo non è uscita un'altra release (fase 2).
 

@@ -74,7 +74,10 @@ riga col Pokégear fa 188 px (a 24 tile restava 1 px).
 `graphics/strip_start_menu/`: fascia e icone di Pokédex, Squadra, Borsa e
 Opzioni sono di `pollythadon`; `dexnav.png` (radar) e `quests.png` (libro,
 15x19) sono disegnati qui, 32x32 per stato (metà alta non selezionata, bassa
-selezionata), stessa `icons.pal` (contorno bianco = entry 15). Tema scuro:
+selezionata), stessa `icons.pal` (contorno bianco = entry 15). COLOR (piano `ui-theme`): `StripMenu_LoadBg` applica sopra la palette del modo le
+entry 10-15 (`sStripThemeEntries`: 10 base, 11 linguetta nome, 12/13 fascia,
+14 bordo e 15 linguetta dell'orologio = `SELECT`); 1-9 e il testo non si toccano.
+Tema scuro:
 `bg_dark.pal`, stessi indici di `bg.pal`; cambiano le entry 10 (barra), 11
 (linguetta nome), 12/13 (fascia rossa), 14 (bordo), 15 (linguetta orologio); le
 1-3 (testo) restano e l'orologio usa `sTextColorLight`. I valori esatti sono

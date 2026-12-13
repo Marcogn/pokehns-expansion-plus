@@ -19,7 +19,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 | [`test-suite.md`](test-suite.md) | tutto: far girare i test che servono a Hasep (`make check` oggi fallisce) | 23/11 |
 | [`elite-four-quests.md`](elite-four-quests.md) | **prossimo**: quattro missioni dei vecchi Superquattro (2-3 NPC e strumenti ciascuna, lotta con la squadra di Rosso/Blu, uovo shiny dell'ace); in fase 1 si inventano l'assenza di Lorelei e Agatha e le spiegazioni delle uova | 12/12 |
-| [`ui-theme.md`](ui-theme.md) | fasi 1-4 fatte (opzione COLOR; dialoghi, targhetta, cornice TYPE 1, Sì/No e menu; FRAME TYPE 21; lotta); da fare: le altre schermate (5-8), documenti, chiusura. Piano: opzione COLOR (Oro/Argento/Cristallo, chiaro e scuro) su tutta l'interfaccia, FRAME TYPE 21 (GBC), shiny rubino con Oro; 10 fasi, la 8 opzionale | 13/12 (fase 4) |
+| [`ui-theme.md`](ui-theme.md) | fasi 1-5 fatte (opzione COLOR; dialoghi, targhetta, cornice TYPE 1, Sì/No e menu; FRAME TYPE 21; lotta; menu a striscia, borsa, libro delle missioni); da fare: squadra e summary (6), Pokédex e schermate piccole (7), PC (8, opzionale), documenti, chiusura. Piano: opzione COLOR (Oro/Argento/Cristallo, chiaro e scuro) su tutta l'interfaccia, FRAME TYPE 21 (GBC), shiny rubino con Oro; 10 fasi, la 8 opzionale | 13/12 (fase 5) |
 | [`speaker-names.md`](speaker-names.md) | tutto: targhette del nome ovunque (aggancio automatico per i passanti, nomi degli allenatori, `setspeaker` sui personaggi); dopo la fase 2 di `ui-theme` | 13/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
