@@ -18,7 +18,10 @@ feature; [`README.md`](README.md) is the short tour for players.
   follows the theme. In battle it colors the message box, the command and
   move boxes and their cursor, the move description, the level-up box, the
   ability pop-up, the MOVE INFO and last-ball tabs and the health boxes of
-  both BATTLE UI skins; the HP and EXP bars keep their colors. With GOLD a
+  both BATTLE UI skins; the HP and EXP bars keep their colors. The pause
+  menu strip, the BAG screen (with a theme it no longer follows the player's
+  gender: pink and blue give way to the theme) and the Quest Book follow
+  too. With GOLD a
   shiny Pokémon's health box is ruby, since the normal ones are already
   golden; with SILVER and CRYSTAL it stays gold. The rest of the interface
   follows in the next updates.

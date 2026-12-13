@@ -40,6 +40,7 @@
 #include "strip_start_menu.h"
 #include "task.h"
 #include "text.h"
+#include "ui_theme.h"
 #include "window.h"
 #include "constants/characters.h"
 #include "constants/songs.h"
@@ -330,14 +331,38 @@ static void Task_StripMenu_WaitFadeIn(u8 taskId)
     }
 }
 
+// Entries of the band palette, counted on tiles.png + map.bin (the visible
+// 30x20 cells): 10 the bar and the base (3972 px), 11 the name tab and its
+// diagonal (2921), 12/13 the band, darker right part and lit left part
+// (4537/2128), 14 the clock tab's rim (210), 15 the clock tab (1480). The band
+// is FRAME pulled towards FRAME_DARK (almost black in the dark modes, so the
+// band is darker there too). 1-9 are
+// text/state colours and stay as they are. The clock tab takes SELECT because
+// its text already flips with DARK UI (sTextColorLight), like SELECT does.
+static const struct UiThemeEntry sStripThemeEntries[] =
+{
+    UI_THEME_ENTRY(10, FRAME_DARK),
+    UI_THEME_MIX(11, FRAME_DARK, FRAME, 2),
+    UI_THEME_MIX(12, FRAME, FRAME_DARK, 4),
+    UI_THEME_MIX(13, FRAME, FRAME_DARK, 2),
+    UI_THEME_ENTRY(14, FRAME),
+    UI_THEME_ENTRY(15, SELECT),
+};
+
 static void StripMenu_LoadBg(void)
 {
+    const u16 *theme = GetUiThemeColors();
+    u16 pal[PLTT_SIZE_4BPP / sizeof(u16)];
+
     void *tilemap = GetBgTilemapBuffer(0);
 
     CpuFastFill(0, tilemap, BG_SCREEN_SIZE);
     DecompressAndLoadBgGfxUsingHeap(0, sStripBgTiles, 0, 0, 0);
     DecompressDataWithHeaderWram(sStripBgTilemap, tilemap);
-    LoadPalette(IsDarkUiEnabled() ? sStripBgPalDark : sStripBgPal, BG_PLTT_ID(STRIP_BG_PAL), PLTT_SIZE_4BPP);
+    CpuCopy16(IsDarkUiEnabled() ? sStripBgPalDark : sStripBgPal, pal, PLTT_SIZE_4BPP);
+    if (theme != NULL)
+        ApplyUiThemeEntries(pal, theme, sStripThemeEntries, ARRAY_COUNT(sStripThemeEntries));
+    LoadPalette(pal, BG_PLTT_ID(STRIP_BG_PAL), PLTT_SIZE_4BPP);
     LoadPalette(gStandardMenuPalette, BG_PLTT_ID(15), PLTT_SIZE_4BPP);
     ScheduleBgCopyTilemapToVram(0);
 }

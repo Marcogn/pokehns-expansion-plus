@@ -79,3 +79,7 @@ selezionata), stessa `icons.pal` (contorno bianco = entry 15). Tema scuro:
 (linguetta nome), 12/13 (fascia rossa), 14 (bordo), 15 (linguetta orologio); le
 1-3 (testo) restano e l'orologio usa `sTextColorLight`. I valori esatti sono
 nell'appendice del piano.
+
+COLOR (piano `ui-theme`): `StripMenu_LoadBg` applica sopra la palette del modo
+le entry 10-15 (`sStripThemeEntries`: 10 base, 11 linguetta nome, 12/13 fascia,
+14 bordo, 15 linguetta dell'orologio = `SELECT`); 1-9 e il testo non si toccano.
