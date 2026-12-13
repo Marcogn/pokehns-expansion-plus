@@ -1,8 +1,8 @@
 # Piano: missioni dei vecchi Superquattro
 
-**Stato (12/12): decisioni dell'utente del 12/12 prese (§2); nessuna fase
-fatta. Restano da inventare le ragioni dell'assenza di Lorelei e Agatha e le
-spiegazioni delle uova (fase 1). Branch: `plan/elite-four-quests` (non esiste
+**Stato (13/12): decisioni dell'utente del 12/12-13/12 prese (§2, uova approvate
+e non randomizzate); nessuna fase fatta. Si passa alla fase 1 in una sessione futura. Restano da inventare, in fase 1, le ragioni dell'assenza di Lorelei e Agatha e
+le quattro spiegazioni delle uova. Branch: `plan/elite-four-quests` (non esiste
 ancora: lo crea la prima `/next-phase`).**
 
 Missioni nuove, non un port. Prima di toccare il codice leggere
@@ -35,7 +35,7 @@ Risposte dell'utente (10-12/12). Il 12/12 l'utente ha annullato l'idea del
 | D5 | **Nessun luogo nuovo**: solo mappe `_hns` già nel gioco. **Luoghi approvati** (12/12): Lorelei alle Isole Spumarine, Bruno al Dojo di Zafferanopoli, Agatha a Lavandonia, **Lance alla Tana del Drago** (è a Johto, ma va bene per la sua doppia natura Kanto-Johto: unica eccezione a "tutte a Kanto"). |
 | D6 | **Chi è in pensione** (12/12): **Bruno e Lance no**, sono ancora nella Lega di HnS e restano lì invariati; sono solo i protagonisti della missione. **Lorelei e Agatha hanno una piccola spiegazione** della loro assenza dalla Lega: **da inventare** (fase 1, con l'utente). |
 | D7 | **TcloneR spento** sui 4 id nuovi (12/12), come per Rocket e Red's Path: nessun byte nuovo nel salvataggio (§3.3). |
-| D8 | **Premio: uno shiny base dell'ace di ognuno**, nella forma che l'utente ha proposto: **un uovo sicuramente shiny** (12/12, da confermare in fase 1): Lorelei **Lapras**, Bruno **Machop**, Agatha **Gastly**, Lance **Dratini**. Quattro uova shiny da quattro allenatori fortissimi vogliono **quattro spiegazioni diverse** (fase 1, §3.4). |
+| D8 | **Premio: uno shiny base dell'ace di ognuno**, nella forma che l'utente ha proposto: **un uovo sicuramente shiny, approvato dall'utente il 13/12**, **non randomizzato** (la specie resta quella dell'ace): Lorelei **Lapras**, Bruno **Machop**, Agatha **Gastly**, Lance **Dratini**. Quattro uova shiny da quattro allenatori fortissimi vogliono **quattro spiegazioni diverse** (fase 1, §3.4). |
 
 ## 3. Fatti verificati
 
@@ -113,9 +113,11 @@ squadra.
   shiny sopravviva alla schiusa (la schiusa non deve rigenerare la personality).
 - **Conta per l'Egg Survey** (missione I, `SideQuests_OnEggHatched`): è un
   effetto collaterale innocuo, da scrivere in `quest_book.md`.
-- **Randomizzatore**: i doni fissi passano da `RandomizeMon` (`Oak_GiveStarter`,
-  `src/side_quests.c:547`). Da decidere se l'uovo si randomizza come gli altri
-  doni (coerenza) o resta della specie dell'ace (senso della storia).
+- **Randomizzatore: decisione dell'utente (13/12), le uova NON si
+  randomizzano.** Gli altri doni fissi passano da `RandomizeMon`
+  (`Oak_GiveStarter`, `src/side_quests.c:547`); qui no, perché la specie è parte
+  della storia. Lo special dell'uovo non chiama `RandomizeMon`; da scrivere in
+  `quest_book.md` come eccezione.
 - **Le quattro spiegazioni** (D8): vanno inventate con l'utente in fase 1. Un
   uovo regge meglio di un Pokémon adulto: non danno via il loro compagno, ma
   un figlio della sua linea. Lo shiny resta da giustificare ognuno a modo suo.

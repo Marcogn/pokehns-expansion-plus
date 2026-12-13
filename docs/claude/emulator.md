@@ -322,10 +322,9 @@ numero da `data/maps/map_groups.json`, es. Violet Gym = 3/5).
 
 - **Fermare un NPC che vaga senza ROM strumentata**: in `gObjectEvents[i]`
   (0x24 byte; grafica u16 a +4, `localId` a +8, coordinate a +0x10 con
-  `MAP_OFFSET`) il bit 0 del byte +1 è `frozen`: scriverlo a 1 lo ferma dov'è.
-  **Il `release` di fine dialogo lo sblocca**: per riparlarci va rifermato.
-  Cambiare `movementType` (+6) non serve: il callback del movimento è scelto
-  alla creazione dello sprite.
+  `MAP_OFFSET`) scrivere 1 nel bit 0 del byte +1 ferma l'NPC dov'è (provato:
+  fermo per 8 s dopo la scrittura). Dopo un dialogo tornava a vagare:
+  per riparlarci va rifermato (la causa, `release`, non è stata isolata).
 - **R+START del debug è incostante** con tocchi corti: tenere R 0,6 s prima di
   START e guardare lo schermo prima dei tasti dopo, se no le frecce muovono il
   giocatore.
