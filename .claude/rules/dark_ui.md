@@ -25,12 +25,25 @@ dice "in SG è scuro", controlla prima quale opzione e quale schermata.
 
 | Cosa | Dove | Note |
 | --- | --- | --- |
-| Box dei messaggi, cornici, Sì/No, scelte, salvataggio, menu debug | `ApplyDarkUi*Palette` in `text_window.c`, da `LoadMessageBoxAndBorderGfx`, `LoadSignPostWindowFrameGfx`, `LoadMessageBoxAndFrameGfx` (`menu.c`) | testo 1/2/3 e coppie 4/5, 6/7, 8/9; box 11/12; cartello 11; cornice entry 14 |
+| Box dei messaggi, cornici, Sì/No, scelte, salvataggio, menu debug | `ApplyUiTheme*Palette` in `text_window.c` (tema scuro **e** COLOR: con un tema i suoi ruoli, con DEFAULT lo scuro di sempre), da `LoadMessageBoxAndBorderGfx`, `LoadSignPostWindowFrameGfx`, `LoadMessageBoxAndFrameGfx` (`menu.c`) | testo 1/2/3 e coppie 4/5, 6/7, 8/9; box 11/12; cartello 11; cornice entry 14 |
 | Menu della borsa | `LoadBagMenuTextWindows` (`item_menu.c`) | cornice pal 14, box pal 13, testo pal 15 |
 | Menu e messaggi della squadra (entrambe le varianti) | dopo il caricamento di pal 13/14/15 | |
 | Messaggi della squadra SwSh | `PrintMessage` (`swsh_party_menu.c`) | con il tema scuro niente sprite SwSh (box grigio senza cornice, sparito sullo sfondo scuro): cornice dell'utente pal 13 (tile 0x63) e colori standard del dialogo sulla pal 14, come la squadra classica. Bianco 1 rimappato al fondo: stampare `WHITE` su quel box dava un testo "vuoto" (issue #79). Ogni chiusura usa già `ClearStdWindowAndFrameToTransparent` |
 | Squadra SwSh | `ApplyDarkPartyMenuColors` (`swsh_party_menu.c`) | sfondo = solo pal 0; testo pannello destro pal 1 (12/7); riquadri da `palBuffer` (selezionato pal 6, scelto per Switch pal 10) |
 | Summary | `LoadDarkSummaryPalettes` (`pokemon_summary_screen.c`, solo `IS_HNS`) | pagine pal 0..3 (5 pannello, 12 pannello colorato, 13 bordo, 14/15 cornice e fondo), pal 4 barra, pal 6/7 testo, pal 8 PP = `gDarkPPTextPalette` |
+
+## COLOR (piano `ui-theme`)
+
+Le stesse quattro `ApplyUiTheme*Palette` mettono i ruoli di `GetUiThemeColors()`
+(`ui_theme.c`) sulle entry contate: box 13 bordo, 14 corpo, 11 rilievo, 12
+fondo; **targhetta 15 corpo** (nessun'altra grafica di finestra la usa) e 13
+bordo, nome stampato con 1/2 (fondo/testo) su `ACCENT`, leggibile chiaro e
+scuro; cartello 11 e 15; **solo FRAME TYPE 1** entry 1-8 (2, 4-7 mescolate fra
+due ruoli con `MixThemeColor`), le altre cornici solo l'interno 14. Testo 1/2/3
+= `BG`/`TEXT`/`SHADOW`; coppie 4-9 come sono in chiaro, quelle dello scuro in
+scuro. Chi non chiama queste funzioni (menu acquisti, mappe, schiusa) resta
+DEFAULT, come restava chiaro. Le chiamate del Pokégear usano la loro finestra
+(pal 14, `match_call.c`): fase 8.
 
 ## Trappole
 
