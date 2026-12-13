@@ -1,6 +1,6 @@
 # Piano: tema dell'interfaccia Oro / Argento / Cristallo
 
-**Stato (13/12): fasi 1-8 fatte (opzione COLOR; dialoghi, targhetta, cornice TYPE 1, Sì/No e menu; FRAME TYPE 21; lotta; menu a striscia, borsa, libro delle missioni; squadra e summary; Pokédex, opzioni, ricorda mosse, DexNav; dialoghi del PC), prossima la 9. Branch: `plan/ui-theme`.**
+**Stato (13/12): fasi 1-8 fatte (opzione COLOR; dialoghi, targhetta, cornice TYPE 1, Sì/No e menu; FRAME TYPE 21; lotta; menu a striscia, borsa, libro delle missioni; squadra e summary; Pokédex, opzioni, ricorda mosse, DexNav; dialoghi del PC; documenti), prossima la 10 (chiusura, serve il `.srm`). Branch: `plan/ui-theme`.**
 
 ## 1. Cosa si fa
 
@@ -657,6 +657,24 @@ compilatore al suo valore di partenza, la patch dei byte non arriva; serve
 **Handoff per la fase 9 (Haiku 5.5)**: documenti. La regola nuova
 `ui_theme.md` deve riassumere le sezioni 5.1-5.8 (mappa schermata → funzione →
 ruoli, trappole già scritte nelle regole di area: rimandare, non copiare).
+
+### 5.9 Fase 9, com'è stata fatta (13/12)
+
+- Regola nuova `.claude/rules/ui_theme.md` (3,7 KB): accessori, tabella dei
+  ruoli, mappa schermata → funzione → regola d'area, trappole. Ogni
+  `file:riga` è stato riletto sul codice. Rimandi da `dark_ui.md` e
+  `battle_ui.md`; riga in CLAUDE.md §7 e nota in §5; `dark_ui.md` corretto
+  (il PC non resta più "tutto chiaro": i suoi dialoghi seguono COLOR).
+- FAQ: sezione "Interface colors" (3 domande). `OPTIONS.md`: già in pari col
+  generatore (nessuna differenza). CHANGELOG: voce COLOR aggiornata con il PC
+  e con Pokégear/Volo esclusi.
+- **Non fatto**: gli screenshot del README (servono le 8 combinazioni dal
+  gioco; li prende la fase 10 con il giro in emulatore).
+
+**Handoff per la fase 10 (Opus 5.5)**: serve il `.srm`. Spuntare "Da provare
+alla chiusura" qui sotto; `/code-review` medium e `/pr-review` su
+`plan/ui-theme` → `master`; controllare il numero della sezione CHANGELOG
+(`2.0.6.PLUS.17`, ultimo tag `v2.0.6.PLUS.16` al 13/12).
 
 ### Da provare alla chiusura (fase 10)
 
