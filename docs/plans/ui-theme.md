@@ -1,6 +1,6 @@
 # Piano: tema dell'interfaccia Oro / Argento / Cristallo
 
-**Stato (13/12): fasi 1-2 fatte (opzione COLOR; dialoghi, targhetta, cornice TYPE 1, Sì/No e menu), prossima la 3. Branch: `plan/ui-theme`.**
+**Stato (13/12): fasi 1-3 fatte (opzione COLOR; dialoghi, targhetta, cornice TYPE 1, Sì/No e menu; FRAME TYPE 21), prossima la 4. Branch: `plan/ui-theme`.**
 
 ## 1. Cosa si fa
 
@@ -276,6 +276,61 @@ originale):
 - CHANGELOG: sezione `2.0.6.PLUS.17` aperta (la PLUS.16 è già taggata). Alla
   chiusura del piano ricontrollare il numero.
 
+### 5.3 Fase 3, com'è stata fatta (13/12)
+
+- **Cornice** `graphics/text_window/21.png` (24x24, generata da script, non
+  ritoccata a mano): a distanza 0 dal bordo esterno entry 1 (filo), 1 entry 3
+  (spazio fra i fili), 2 entry 1, poi 14 (interno, bianco come in tutte le
+  altre). Angoli squadrati, nessun pixel trasparente (quindi
+  `LoadPileJoinTiles` del cattura-foglietti non ha righe trasparenti da
+  riempire). `WINDOW_FRAMES_COUNT` 21, `WINDOW_FRAME_GBC` = indice 20.
+- **Box dei dialoghi** `hns/message_box_gbc.png`, stessi 14 tile e stesse
+  posizioni di `message_box` (usati 1, 3-7, 9, 10): filo 13, spazio 14,
+  filo 13, interno 12. Le entry sono le stesse della box normale, quindi
+  `ApplyUiThemeMessageBoxPalette` non ha rami nuovi. `LoadMessageBoxGfx`
+  carica questa grafica con TYPE 21 (vale per **tutti** i chiamanti: oak
+  speech, borsa, squadra, lotta Arena).
+- **Colori**: con un tema `ApplyUiThemeWindowFramePalette` mette `FRAME_DARK`
+  sulla 1 e `FRAME` sulla 3; la box prende gli stessi ruoli da 13/14. Con
+  DEFAULT, filo `RGB(5, 6, 6)` (contorno di TYPE 1, entry 1) e spazio
+  `RGB(16, 16, 16)` (punto medio fra quel contorno e il bordo interno di
+  TYPE 1, `RGB(27, 26, 27)`: grigio neutro); stesso valore in `21.gbapal` e,
+  per la box, scritto da `LoadMessageBoxGfx` (il `.gbapal` della box è uno
+  solo, condiviso). Nei temi scuri `FRAME_DARK` è quasi il fondo: il filo
+  esterno si perde e il doppio filo si legge come linea colorata con ombra.
+- **Non cambiato**: targhetta del nome (resta arrotondata, entry 13/15), lotta
+  (la box della lotta non passa da `LoadMessageBoxGfx` salvo l'arbitro
+  dell'Arena).
+- Spazio: la ROM resta 32 MB; i dati nuovi sono 288 + 448 byte più due
+  palette (`21.gbapal` 32 byte).
+
+**Verifica** (mGBA, nuova partita, ROM `make hns` pulita, niente `.srm` dell'utente):
+
+- Opzioni: FRAME cicla 1 → 21 (Sinistra dal 1); la cornice dell'anteprima è a
+  doppio filo; salvato con 21, Continue la ritrova (menu del titolo con la
+  cornice nuova).
+- TYPE 21 × (DEFAULT chiaro e scuro, Oro, Argento, Cristallo × chiaro/scuro):
+  finestra del salvataggio, Sì/No e box dei dialoghi (salvataggio, `Script 4`
+  del debug) guardati; DEFAULT chiaro anche con il dialogo dell'intro.
+- Misurato sullo schermo (Sì/No, Cristallo scuro): filo quasi nero, spazio
+  azzurro, filo quasi nero, interno scuro.
+- **Non visto**: TYPE 2-20 non ricontrollati in questa fase (il solo ramo che
+  li tocca è `optionsWindowFrameType == 20`); box GBC in lotta Arena e nella
+  borsa/squadra; targhetta del nome sopra la box GBC.
+
+**Handoff per la fase 4 (Opus 5.5)**
+
+- La lotta non usa la box GBC (carica `gBattleTextboxPalette` suo). Con TYPE
+  21 la finestra di menu della lotta usa la cornice 21 (palette 1 della
+  lotta, `LoadBattleMenuWindowGfx`): da guardare con la lotta tematizzata.
+- Il frame 21 ha solo le entry 1, 3 e 14: nessun'altra va caricata.
+- La targhetta arrotondata sopra una box squadrata non è stata provata: se
+  stona, serve una `name_box_gbc` e la scelta in `GetNameboxGraphics`
+  (`field_name_box.c:119`).
+- Per provare senza `.srm`: opzioni del titolo → FRAME/COLOR/DARK UI, poi
+  nuova partita (le scelte restano), `R+START` → `Scripts` → `Script 4`
+  per la box, `START` nel menu a striscia per salvataggio e Sì/No.
+
 ### Da provare alla chiusura (fase 10)
 
 Quello che le fasi hanno lasciato non visto in emulatore, o visto solo in
@@ -310,6 +365,8 @@ fase aggiunge le sue righe.
   salvataggio con la grafica della chiamata, uguale nella ROM della fase 1.
   Rifarlo con calma, a chiamata finita, per capire se è un difetto del gioco
   o della sequenza di tasti (fase 2).
+- [ ] **FRAME TYPE 21**: box GBC in lotta Arena, borsa e squadra; targhetta
+  del nome sopra la box GBC; TYPE 2-20 con un tema dopo la fase 3 (fase 3).
 - [ ] **CHANGELOG**: la sezione `2.0.6.PLUS.17` è giusta solo se nel
   frattempo non è uscita un'altra release (fase 2).
 
