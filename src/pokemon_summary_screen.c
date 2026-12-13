@@ -5,6 +5,7 @@
 #include "frontier_util.h"
 #include "battle_message.h"
 #include "option_menu.h"
+#include "ui_theme.h"
 #include "text_window.h"
 #include "battle_tent.h"
 #include "battle_factory.h"
@@ -1643,6 +1644,11 @@ static const struct DarkSummaryEntry sDarkSummaryColors[] =
     { SUMMARY_PAL(4, 7),  RGB(9, 9, 9)      },  // was RGB(22, 22, 22)
     { SUMMARY_PAL(4, 8),  DARK_UI_BG_COLOR  },  // was RGB(30, 30, 31)
     { SUMMARY_PAL(4, 9),  RGB(6, 6, 7)      },  // was RGB(28, 28, 29)
+    // Shiny portrait: SetMonPicBackgroundPalette puts the 8x8 portrait on
+    // palette 5, which paints it with 3 and 4 as palette 0 does (counted on
+    // page_info.bin, plus 4 pixels of 12). 4 keeps its warmer shiny tint.
+    { SUMMARY_PAL(5, 3),  RGB(9, 9, 10)     },  // was RGB(27, 28, 30)
+    { SUMMARY_PAL(5, 4),  RGB(9, 9, 6)      },  // was RGB(30, 30, 27)
     // Text
     { SUMMARY_PAL(6, 1),  RGB(28, 28, 28)   },  // was RGB(0, 0, 0)
     { SUMMARY_PAL(6, 2),  RGB(3, 3, 3)      },  // was RGB(26, 26, 25)
@@ -1663,6 +1669,84 @@ static void LoadDarkSummaryPalettes(void)
     // The PP column is palette 8, loaded from the battle PP colours; the battle
     // dark theme already has a version of them for a dark background.
     LoadPalette(gDarkPPTextPalette, BG_PLTT_ID(8) + 1, PLTT_SIZEOF(8));
+}
+
+// COLOR (docs/plans/ui-theme.md, phase 6): the same entries as the dark mode
+// above, painted over the light or dark palette. Each page keeps its header
+// (1, 2, 6-11), so the pages can still be told apart; the panels, border and
+// frame take the theme. Text sits on 5, 12, 14 and 15 and follows the mode
+// (palettes 6 and 7 are not touched), so those stay light in light mode and
+// dark in dark mode: built from BG and SELECT, tinted towards FRAME.
+static const struct UiThemeEntry sThemeSummaryPageEntries[2][5] =
+{
+    [FALSE] = {
+        UI_THEME_ENTRY(5, BG),                  // panel behind the text
+        UI_THEME_ENTRY(12, SELECT),             // tinted panel
+        UI_THEME_MIX(13, SELECT, FRAME, 3),     // panel border
+        UI_THEME_MIX(14, FRAME_LIGHT, FRAME, 4),// page frame
+        UI_THEME_ENTRY(15, FRAME),              // page background
+    },
+    [TRUE] = {
+        UI_THEME_ENTRY(5, BG),
+        UI_THEME_ENTRY(12, SELECT),
+        UI_THEME_MIX(13, BG, FRAME, 3),
+        UI_THEME_MIX(14, SELECT, FRAME, 3),
+        UI_THEME_MIX(15, SELECT, FRAME, 2),
+    },
+};
+
+// Palette 0 also paints the portrait background in stripes of 3 and 4.
+static const struct UiThemeEntry sThemeSummaryPortraitEntries[2][2] =
+{
+    [FALSE] = {
+        UI_THEME_MIX(3, BG, SELECT, 4),
+        UI_THEME_ENTRY(4, SELECT),
+    },
+    [TRUE] = {
+        UI_THEME_ENTRY(3, SELECT),
+        UI_THEME_MIX(4, BG, SELECT, 4),
+    },
+};
+
+static const struct UiThemeEntry sThemeSummaryShinyEntries[2][1] =
+{
+    [FALSE] = { UI_THEME_MIX(4, SELECT, ACCENT, 1) },
+    [TRUE]  = { UI_THEME_MIX(4, BG, ACCENT, 1) },
+};
+
+// Palette 4, the top bar: 3 under the white page title, 8 under the button
+// prompt (dark text in light, light in dark), 6, 7 and 9 around the dots.
+static const struct UiThemeEntry sThemeSummaryTopBarEntries[2][5] =
+{
+    [FALSE] = {
+        UI_THEME_MIX(3, FRAME_DARK, FRAME, 4),
+        UI_THEME_MIX(6, SELECT, FRAME, 3),
+        UI_THEME_MIX(7, SELECT, FRAME, 4),
+        UI_THEME_ENTRY(8, BG),
+        UI_THEME_ENTRY(9, SELECT),
+    },
+    [TRUE] = {
+        UI_THEME_MIX(3, FRAME_DARK, FRAME, 2),
+        UI_THEME_MIX(6, SELECT, FRAME, 1),
+        UI_THEME_ENTRY(7, SELECT),
+        UI_THEME_ENTRY(8, BG),
+        UI_THEME_ENTRY(9, BG),
+    },
+};
+
+static void LoadUiThemeSummaryPalettes(const u16 *theme)
+{
+    u32 dark = IsDarkUiEnabled() ? TRUE : FALSE;
+    u32 page;
+
+    for (page = 0; page < 4; page++)
+        ApplyUiThemeToLoadedBgPalette(page, theme, sThemeSummaryPageEntries[dark], ARRAY_COUNT(sThemeSummaryPageEntries[dark]));
+    ApplyUiThemeToLoadedBgPalette(0, theme, sThemeSummaryPortraitEntries[dark], ARRAY_COUNT(sThemeSummaryPortraitEntries[dark]));
+    // The shiny portrait (palette 5, same stripes): its entry 4 is then tinted
+    // towards the cursor colour, as DEFAULT tints it warmer.
+    ApplyUiThemeToLoadedBgPalette(5, theme, sThemeSummaryPortraitEntries[dark], ARRAY_COUNT(sThemeSummaryPortraitEntries[dark]));
+    ApplyUiThemeToLoadedBgPalette(5, theme, sThemeSummaryShinyEntries[dark], ARRAY_COUNT(sThemeSummaryShinyEntries[dark]));
+    ApplyUiThemeToLoadedBgPalette(4, theme, sThemeSummaryTopBarEntries[dark], ARRAY_COUNT(sThemeSummaryTopBarEntries[dark]));
 }
 #endif // IS_HNS
 
@@ -1704,6 +1788,8 @@ static bool8 DecompressGraphics(void)
 #if IS_HNS
         if (IsDarkUiEnabled())
             LoadDarkSummaryPalettes();
+        if (GetUiThemeColors() != NULL)
+            LoadUiThemeSummaryPalettes(GetUiThemeColors());
 #endif
         sMonSummaryScreen->switchCounter++;
         break;

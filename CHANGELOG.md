@@ -21,7 +21,11 @@ feature; [`README.md`](README.md) is the short tour for players.
   both BATTLE UI skins; the HP and EXP bars keep their colors. The pause
   menu strip, the BAG screen (with a theme it no longer follows the player's
   gender: pink and blue give way to the theme) and the Quest Book follow
-  too. With GOLD a
+  too, and so do both PARTY MENU styles (background, panels and the
+  Pokémon's boxes; fainted boxes stay red and, in the CLASSIC menu, the
+  partner and "picked for Switch" boxes keep their colors too) and the four pages of the Pokémon summary,
+  whose headers keep their own color so the pages are still easy to tell
+  apart. With GOLD a
   shiny Pokémon's health box is ruby, since the normal ones are already
   golden; with SILVER and CRYSTAL it stays gold. The rest of the interface
   follows in the next updates.
@@ -29,6 +33,11 @@ feature; [`README.md`](README.md) is the short tour for players.
   line. It is the only frame that also changes the message box (same double
   line). It takes the COLOR theme (lines and the gap between them) and, with
   DEFAULT, neutral grays.
+
+### Changed
+- **DARK UI** now also darkens the background of the CLASSIC party menu,
+  which stayed light gray under a dark message box, and the portrait
+  background of a shiny Pokémon in the summary, which stayed light.
 
 ## 2.0.6.PLUS.16
 
