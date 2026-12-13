@@ -86,11 +86,20 @@ enum UiTheme GetUiTheme(void)
     return gSaveBlock3Ptr->extraOptions.uiTheme;
 }
 
+// Battle windows are themed in phase 4 of the plan; until then the battle
+// asks for DEFAULT while it loads the shared frame (see SuspendUiTheme).
+static EWRAM_DATA bool8 sUiThemeSuspended = FALSE;
+
+void SuspendUiTheme(bool32 suspend)
+{
+    sUiThemeSuspended = suspend;
+}
+
 const u16 *GetUiThemeColors(void)
 {
     enum UiTheme theme = GetUiTheme();
 
-    if (theme == UI_THEME_DEFAULT)
+    if (theme == UI_THEME_DEFAULT || sUiThemeSuspended)
         return NULL;
     return sUiThemeColors[theme][IsDarkUiEnabled() ? TRUE : FALSE];
 }

@@ -213,7 +213,7 @@ sotto `faketime`):
     7/8 bordo interno, 14 interno.
 
   I ruoli sono 8 e le sfumature di TYPE 1 sono di più: 2 e 4-7 sono mescolate
-  fra due ruoli (`MixThemeColor`, in quarti).
+  fra due ruoli (`MixThemeColor`, in ottavi).
 - **Scelte fatte qui**:
   - il corpo della targhetta è `ACCENT` (ruggine, blu, viola; chiaro in
     scuro), così il nome stampato con fondo e testo si legge in tutti e 8 i
@@ -286,7 +286,17 @@ fase aggiunge le sue righe.
   uguale alle altre finestre, mai visto (fase 2).
 - [ ] **Targhetta del nome su una mappa vera**: provata solo con lo
   `Script 2` strumentato. Oggi nessuno script la mostra su pal 15; la
-  porterà il piano `speaker-names` (fase 2).
+  porterà il piano `speaker-names` (fase 2). **Su un cartello** la
+  targhetta prende la entry 15 del cartello (`FRAME_DARK`), non `ACCENT`:
+  con un tema scuro il nome (glifo `BG`) sparisce. Oggi nessuno dei 1071
+  script dei cartelli usa `setspeaker` (review della #190); se
+  `speaker-names` ne mette uno, va sistemato.
+- [ ] **Descrizione della mossa in lotta** (`battle_controller_player.c`):
+  la cornice resta DEFAULT (`SuspendUiTheme`) perché la finestra stampa con
+  la pal 5 della lotta; da rivedere nella fase 4. Non vista in emulatore.
+- [ ] **Banner e pannello della cattura nell'overworld**
+  (`LoadCatchFrameGfx`): tema sull'interno della cornice ma non sulla pal
+  del testo; c'era già con lo scuro DEFAULT (review della #190), non visto.
 - [ ] **COLOR scelto dal titolo**, prima di una nuova partita: deve
   sopravvivere a `NewGameInitData`. Visto solo sul codice: `extraOptions` è
   ricopiato per intero (fase 1).
