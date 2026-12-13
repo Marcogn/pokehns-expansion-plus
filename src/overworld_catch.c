@@ -1498,7 +1498,7 @@ static void LoadCatchFrameGfx(void)
     if (FlagGet(DN_FLAG_SEARCHING))
         return;
     LoadUserWindowBorderGfxOnBg(0, BANNER_FRAME_TILE, BG_PLTT_ID(BANNER_FRAME_PAL));
-    ApplyDarkUiWindowFramePalette(BG_PLTT_ID(BANNER_FRAME_PAL));
+    ApplyUiThemeWindowFramePalette(BG_PLTT_ID(BANNER_FRAME_PAL));
 }
 
 static void HideCatchBanners(void);

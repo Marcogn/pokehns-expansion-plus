@@ -1040,6 +1040,23 @@ static void DrawChoices_Four(const u8 *const *strings, int selection, int y, boo
     DrawRightSideChoiceText(strings[order[2]], GetStringRightAlignXOffset(FONT_NORMAL, strings[order[2]], 198), y + 1, selection == order[2], active);
 }
 
+// DrawChoices_Four shows the names of choices 0-2 or 1-3 between x 104 and
+// 198 with at least a few pixels between them.
+static bool32 FourChoicesFit(const u8 *const *strings)
+{
+    u32 i;
+
+    for (i = 0; i < 2; i++)
+    {
+        u32 width = GetStringWidth(FONT_NORMAL, strings[i], 0)
+                  + GetStringWidth(FONT_NORMAL, strings[i + 1], 0)
+                  + GetStringWidth(FONT_NORMAL, strings[i + 2], 0);
+        if (width + 2 * 4 > 198 - 104)
+            return FALSE;
+    }
+    return TRUE;
+}
+
 // More than four choices do not fit side by side: show only the current one,
 // centred between "<" and ">" (the same cue Soulgold uses for BATTLE MUSIC).
 static void DrawChoices_Many(const u8 *const *strings, int selection, int y, bool8 active)
@@ -1131,10 +1148,10 @@ static void OptionMenu_ItemPrintFunc(u8 windowId, u32 itemId, u8 y)
     if (sel >= items[itemId].numChoices)
         sel = 0;
 
-    // Three of the COLOR names side by side are wider than the 94 pixels of
-    // the choice column (DEFAULT GOLD SILVER overlapped in the emulator):
-    // show only the current one, like the rows with more than four choices.
-    if (items[itemId].choiceNames == sChoices_UiTheme)
+    // A four-choice row shows three names side by side; when they are wider
+    // than the choice column (COLOR: DEFAULT GOLD SILVER overlapped in the
+    // emulator), show only the current one, like the longer rows.
+    if (items[itemId].numChoices == 4 && !FourChoicesFit(items[itemId].choiceNames))
     {
         DrawChoices_Many(items[itemId].choiceNames, sel, y, active);
         return;

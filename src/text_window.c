@@ -7,6 +7,7 @@
 #include "graphics.h"
 #include "menu.h"
 #include "option_menu.h"
+#include "ui_theme.h"
 #include "constants/rgb.h"
 
 static const u16 sStdTextWindow_Gfx[]  = INCBIN_U16("graphics/text_window/std.4bpp");
@@ -165,35 +166,132 @@ static void LoadDarkEntries(const struct DarkTextboxEntry *entries, u32 count, u
         LoadPalette(&entries[i].color, palOffset + entries[i].index, PLTT_SIZEOF(1));
 }
 
-void ApplyDarkUiTextPalette(u16 palOffset)
+// ---------------------------------------------------------------------------
+// COLOR option (docs/plans/ui-theme.md): the same loaders, with the theme's
+// eight roles instead of the dark colors. With DEFAULT, GetUiThemeColors()
+// is NULL and every function below does exactly what the dark UI did.
+// The roles land on the entries counted on this repo's .4bpp files:
+//
+//  - hns/message_box.4bpp: 13 outer border, 14 frame body, 11 inner bevel,
+//    12 behind the text (and 1, two pixels of it).
+//  - name_box.4bpp, drawn with the message box palette: 15 body (used by no
+//    other window graphic), 13 border, 14 and 11 where it joins the box. Its
+//    name is printed with entries 1 and 2, the text background and glyph:
+//    on the theme's ACCENT both halves read in light and dark themes.
+//  - signpost.4bpp: 1 interior, 11 inner bevel, 15 outline.
+//  - 1.4bpp (FRAME TYPE 1, the only frame the theme recolors, D3): 1 outline,
+//    2 inner shadow line, 3 body, 4/5/6 the lighter top and corner strokes,
+//    7/8 the rim next to the interior, 14 interior.
+// ---------------------------------------------------------------------------
+
+#define THEME(role) (theme[UI_COLOR_##role])
+
+// Channel-wise mix a + (b - a) * num / 4, for the frame shades the eight
+// roles do not name (TYPE 1 has three strokes between body and highlight).
+static u16 MixThemeColor(u16 a, u16 b, u32 num)
 {
+    s32 ra = a & 31, ga = (a >> 5) & 31, ba = (a >> 10) & 31;
+    s32 rb = b & 31, gb = (b >> 5) & 31, bb = (b >> 10) & 31;
+
+    return RGB(ra + (rb - ra) * (s32)num / 4,
+               ga + (gb - ga) * (s32)num / 4,
+               ba + (bb - ba) * (s32)num / 4);
+}
+
+static void LoadThemeEntry(u16 color, u16 palOffset, u32 index)
+{
+    LoadPalette(&color, palOffset + index, PLTT_SIZEOF(1));
+}
+
+// Text background, glyph and shadow from the theme. The colored glyph/shadow
+// pairs 4/5, 6/7 and 8/9 keep their meaning: as they are on a light theme,
+// re-picked as the dark UI does on a dark one (the pairs are the entries
+// after the first three of sDarkTextColors).
+static void LoadThemeTextEntries(const u16 *theme, u16 palOffset)
+{
+    LoadThemeEntry(THEME(BG), palOffset, TEXT_COLOR_WHITE);
+    LoadThemeEntry(THEME(TEXT), palOffset, TEXT_COLOR_DARK_GRAY);
+    LoadThemeEntry(THEME(SHADOW), palOffset, TEXT_COLOR_LIGHT_GRAY);
     if (IsDarkUiEnabled())
+        LoadDarkEntries(&sDarkTextColors[3], ARRAY_COUNT(sDarkTextColors) - 3, palOffset);
+}
+
+void ApplyUiThemeTextPalette(u16 palOffset)
+{
+    const u16 *theme = GetUiThemeColors();
+
+    if (theme != NULL)
+        LoadThemeTextEntries(theme, palOffset);
+    else if (IsDarkUiEnabled())
         LoadDarkEntries(sDarkTextColors, ARRAY_COUNT(sDarkTextColors), palOffset);
 }
 
-void ApplyDarkUiMessageBoxPalette(u16 palOffset)
+void ApplyUiThemeMessageBoxPalette(u16 palOffset)
 {
-    if (IsDarkUiEnabled())
+    const u16 *theme = GetUiThemeColors();
+
+    if (theme != NULL)
+    {
+        LoadThemeTextEntries(theme, palOffset);
+        LoadThemeEntry(THEME(FRAME_LIGHT), palOffset, 11);
+        LoadThemeEntry(THEME(BG), palOffset, 12);
+        LoadThemeEntry(THEME(FRAME_DARK), palOffset, 13);
+        LoadThemeEntry(THEME(FRAME), palOffset, 14);
+        LoadThemeEntry(THEME(ACCENT), palOffset, 15); // name box body
+    }
+    else if (IsDarkUiEnabled())
     {
         LoadDarkEntries(sDarkTextColors, ARRAY_COUNT(sDarkTextColors), palOffset);
         LoadDarkEntries(sDarkMessageBoxColors, ARRAY_COUNT(sDarkMessageBoxColors), palOffset);
     }
 }
 
-void ApplyDarkUiSignpostPalette(u16 palOffset)
+void ApplyUiThemeSignpostPalette(u16 palOffset)
 {
-    if (IsDarkUiEnabled())
+    const u16 *theme = GetUiThemeColors();
+
+    if (theme != NULL)
+    {
+        LoadThemeTextEntries(theme, palOffset);
+        LoadThemeEntry(THEME(FRAME_LIGHT), palOffset, 11);
+        LoadThemeEntry(THEME(FRAME_DARK), palOffset, 15);
+    }
+    else if (IsDarkUiEnabled())
     {
         LoadDarkEntries(sDarkTextColors, ARRAY_COUNT(sDarkTextColors), palOffset);
         LoadDarkEntries(sDarkSignpostColors, ARRAY_COUNT(sDarkSignpostColors), palOffset);
     }
 }
 
-void ApplyDarkUiWindowFramePalette(u16 palOffset)
+// The user's frame around a window printed with a themed text palette. Only
+// TYPE 1 takes the theme's colors (D3); every other frame keeps its own and
+// only its interior follows the text background, as with the dark UI.
+void ApplyUiThemeWindowFramePalette(u16 palOffset)
 {
-    if (IsDarkUiEnabled())
+    const u16 *theme = GetUiThemeColors();
+
+    if (theme != NULL)
+    {
+        if (gSaveBlock2Ptr->optionsWindowFrameType == 0)
+        {
+            LoadThemeEntry(THEME(FRAME_DARK), palOffset, 1);                       // was RGB(5, 6, 6)
+            LoadThemeEntry(MixThemeColor(THEME(FRAME_DARK), THEME(FRAME), 2), palOffset, 2); // was RGB(9, 9, 13)
+            LoadThemeEntry(THEME(FRAME), palOffset, 3);                            // was RGB(14, 13, 16)
+            LoadThemeEntry(MixThemeColor(THEME(FRAME), THEME(FRAME_LIGHT), 1), palOffset, 4); // was RGB(12, 12, 18)
+            LoadThemeEntry(MixThemeColor(THEME(FRAME), THEME(FRAME_LIGHT), 2), palOffset, 5); // was RGB(14, 14, 21)
+            LoadThemeEntry(MixThemeColor(THEME(FRAME), THEME(FRAME_LIGHT), 3), palOffset, 6); // was RGB(17, 17, 25)
+            LoadThemeEntry(MixThemeColor(THEME(FRAME), THEME(FRAME_LIGHT), 3), palOffset, 7); // was RGB(21, 23, 21)
+            LoadThemeEntry(THEME(FRAME_LIGHT), palOffset, 8);                      // was RGB(27, 26, 27)
+        }
+        LoadThemeEntry(THEME(BG), palOffset, USER_WINDOW_FRAME_FILL_PAL_INDEX);
+    }
+    else if (IsDarkUiEnabled())
+    {
         LoadPalette(&sDarkUiBgColor, palOffset + USER_WINDOW_FRAME_FILL_PAL_INDEX, PLTT_SIZEOF(1));
+    }
 }
+
+#undef THEME
 
 void LoadMessageBoxGfx(u8 windowId, u16 destOffset, u8 palOffset)
 {

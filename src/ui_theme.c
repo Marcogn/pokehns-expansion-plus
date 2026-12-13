@@ -5,8 +5,9 @@
 
 // Starting colors drawn for this game in the plan's mockup (the "Palette"
 // board of the canvas linked in docs/plans/ui-theme.md), inspired by the
-// three versions, not copied from them. Already 15-bit: the hex in each
-// comment is the mockup value, every channel a multiple of 8.
+// three versions, not copied from them. The hex in each comment is the
+// mockup value; every channel but one is a multiple of 8, so RGB() is exact
+// (Silver dark BG is the exception, noted on its line).
 // Indexed [theme][dark]; DEFAULT has no row, it is today's look.
 static const u16 sUiThemeColors[UI_THEME_COUNT][2][UI_COLOR_COUNT] =
 {
@@ -47,7 +48,7 @@ static const u16 sUiThemeColors[UI_THEME_COUNT][2][UI_COLOR_COUNT] =
             [UI_COLOR_FRAME_DARK]  = RGB(2, 2, 3),    // #101018
             [UI_COLOR_FRAME]       = RGB(17, 18, 21), // #8890A8
             [UI_COLOR_FRAME_LIGHT] = RGB(25, 26, 28), // #C8D0E0
-            [UI_COLOR_BG]          = RGB(5, 5, 7),    // #282C38
+            [UI_COLOR_BG]          = RGB(5, 5, 7),    // #282838 (mockup #282C38: G 0x2C is not a multiple of 8)
             [UI_COLOR_TEXT]        = RGB(30, 30, 31), // #F0F0F8
             [UI_COLOR_SHADOW]      = RGB(10, 11, 13), // #505868
             [UI_COLOR_ACCENT]      = RGB(18, 22, 30), // #90B0F0
@@ -78,8 +79,8 @@ static const u16 sUiThemeColors[UI_THEME_COUNT][2][UI_COLOR_COUNT] =
     },
 };
 
-// Single accessor for the COLOR option, next to IsDarkUiEnabled(): no screen
-// reads the save bits itself.
+// Single accessor for the COLOR option, the counterpart of IsDarkUiEnabled()
+// (src/item_menu.c): no screen reads the save bits itself.
 enum UiTheme GetUiTheme(void)
 {
     return gSaveBlock3Ptr->extraOptions.uiTheme;
