@@ -22,8 +22,8 @@ feature; [`README.md`](README.md) is the short tour for players.
   menu strip, the BAG screen (with a theme it no longer follows the player's
   gender: pink and blue give way to the theme) and the Quest Book follow
   too, and so do both PARTY MENU styles (background, panels and the
-  Pokémon's boxes; fainted, partner and "picked for Switch" boxes keep the
-  colors that tell them apart) and the four pages of the Pokémon summary,
+  Pokémon's boxes; fainted boxes stay red and, in the CLASSIC menu, the
+  partner and "picked for Switch" boxes keep their colors too) and the four pages of the Pokémon summary,
   whose headers keep their own color so the pages are still easy to tell
   apart. With GOLD a
   shiny Pokémon's health box is ruby, since the normal ones are already
@@ -36,7 +36,8 @@ feature; [`README.md`](README.md) is the short tour for players.
 
 ### Changed
 - **DARK UI** now also darkens the background of the CLASSIC party menu,
-  which stayed light gray under a dark message box.
+  which stayed light gray under a dark message box, and the portrait
+  background of a shiny Pokémon in the summary, which stayed light.
 
 ## 2.0.6.PLUS.16
 

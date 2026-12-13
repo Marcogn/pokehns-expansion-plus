@@ -1644,6 +1644,11 @@ static const struct DarkSummaryEntry sDarkSummaryColors[] =
     { SUMMARY_PAL(4, 7),  RGB(9, 9, 9)      },  // was RGB(22, 22, 22)
     { SUMMARY_PAL(4, 8),  DARK_UI_BG_COLOR  },  // was RGB(30, 30, 31)
     { SUMMARY_PAL(4, 9),  RGB(6, 6, 7)      },  // was RGB(28, 28, 29)
+    // Shiny portrait: SetMonPicBackgroundPalette puts the 8x8 portrait on
+    // palette 5, which paints it with 3 and 4 as palette 0 does (counted on
+    // page_info.bin, plus 4 pixels of 12). 4 keeps its warmer shiny tint.
+    { SUMMARY_PAL(5, 3),  RGB(9, 9, 10)     },  // was RGB(27, 28, 30)
+    { SUMMARY_PAL(5, 4),  RGB(9, 9, 6)      },  // was RGB(30, 30, 27)
     // Text
     { SUMMARY_PAL(6, 1),  RGB(28, 28, 28)   },  // was RGB(0, 0, 0)
     { SUMMARY_PAL(6, 2),  RGB(3, 3, 3)      },  // was RGB(26, 26, 25)
@@ -1703,6 +1708,12 @@ static const struct UiThemeEntry sThemeSummaryPortraitEntries[2][2] =
     },
 };
 
+static const struct UiThemeEntry sThemeSummaryShinyEntries[2][1] =
+{
+    [FALSE] = { UI_THEME_MIX(4, SELECT, ACCENT, 1) },
+    [TRUE]  = { UI_THEME_MIX(4, BG, ACCENT, 1) },
+};
+
 // Palette 4, the top bar: 3 under the white page title, 8 under the button
 // prompt (dark text in light, light in dark), 6, 7 and 9 around the dots.
 static const struct UiThemeEntry sThemeSummaryTopBarEntries[2][5] =
@@ -1731,6 +1742,10 @@ static void LoadUiThemeSummaryPalettes(const u16 *theme)
     for (page = 0; page < 4; page++)
         ApplyUiThemeToLoadedBgPalette(page, theme, sThemeSummaryPageEntries[dark], ARRAY_COUNT(sThemeSummaryPageEntries[dark]));
     ApplyUiThemeToLoadedBgPalette(0, theme, sThemeSummaryPortraitEntries[dark], ARRAY_COUNT(sThemeSummaryPortraitEntries[dark]));
+    // The shiny portrait (palette 5, same stripes): its entry 4 is then tinted
+    // towards the cursor colour, as DEFAULT tints it warmer.
+    ApplyUiThemeToLoadedBgPalette(5, theme, sThemeSummaryPortraitEntries[dark], ARRAY_COUNT(sThemeSummaryPortraitEntries[dark]));
+    ApplyUiThemeToLoadedBgPalette(5, theme, sThemeSummaryShinyEntries[dark], ARRAY_COUNT(sThemeSummaryShinyEntries[dark]));
     ApplyUiThemeToLoadedBgPalette(4, theme, sThemeSummaryTopBarEntries[dark], ARRAY_COUNT(sThemeSummaryTopBarEntries[dark]));
 }
 #endif // IS_HNS

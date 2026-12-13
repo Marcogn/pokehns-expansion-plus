@@ -532,6 +532,16 @@ DARK UI e PARTY MENU scritti in RAM via GDB: SB3 byte 96 bit 3-4, byte 47 bit
   pixel, tutti sulle icone animate dei Pokémon (maschera guardata). Classica
   scura diversa per intero: è la base scura nuova, voluta.
 
+**Review della #196** (code-review medium + `/pr-review`), corretto:
+ritratto dello **shiny** nel summary (pal 5, entry 3/4 contate su
+`page_info.bin`) restava chiaro in scuro (anche in DEFAULT, preesistente) e
+fuori dal tema; **esausto selezionato** nella SwSh scura con un tema: glifo
+`FRAME_DARK` su fascia `SELECT` scura, illeggibile (ora l'id 115 si tema
+solo in chiaro). Visti in Cristallo scuro, DEFAULT scuro, Oro chiaro con
+`shinyModifier` acceso via GDB e PS a 0. Scartate: riquadro vuoto della
+SwSh (tile 0 trasparente, nulla da tematizzare), entry 15 della classica
+scura (contorno voluto).
+
 **Handoff per la fase 7 (Sonnet 5.5)**
 
 - `ApplyUiThemeToLoadedBgPalette` per le schermate che caricano la palette e

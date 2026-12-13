@@ -1444,8 +1444,10 @@ static void ApplyDarkPartyMenuColors(void)
 //    which is also the shadow of the text (glyph 2, sFontColorTable[0]). The
 //    values come from palBuffer by state (LoadPartyBoxPalette): unselected
 //    49/50/51, selected fill 97/103/104 with text 51/115 in light and 50/51
-//    in dark, picked for Switch fill 161/167/168 with text 98/99. Fainted
-//    (red) keeps its colour: it says something (D10).
+//    in dark, picked for Soft-Boiled or Fusion fill 161/167/168 with text
+//    98/99 (Switch marks the picked slot as selected, see
+//    GetPartyBoxPaletteFlags). Fainted (red) keeps its colour: it says
+//    something (D10). The empty slot draws only tile 0, all transparent.
 // ---------------------------------------------------------------------------
 
 #define PARTY_PAL(pal, entry) ((pal) * 16 + (entry))
@@ -1473,11 +1475,6 @@ static const struct UiThemeEntry sThemePartySlotOutlineEntries[] =
 // palBuffer entries, by palette. The unselected slot stays dark under its
 // light glyph (entry 2, untouched) in both modes; its band is also the glyph
 // of the light selected slot, so FRAME_DARK reads on SELECT too.
-static const struct UiThemeEntry sThemePartySlotPal1Entries[] =
-{
-    UI_THEME_MIX(1, FRAME_DARK, FRAME, 2),      // no mon: fill
-};
-
 static const struct UiThemeEntry sThemePartySlotPal3Entries[] =
 {
     UI_THEME_MIX(1, FRAME_DARK, FRAME, 2),      // unselected fill
@@ -1506,9 +1503,13 @@ static const struct UiThemeEntry sThemePartySelectedEntries[2][3] =
     },
 };
 
+// Pal 7 entry 3 (id 115): the light selected band and shadow. In dark mode the
+// selected slot prints with 50/51 instead, and 115 is left only to the
+// selected fainted slot (sPartyBoxCurrSelectionFaintedPalIds3 {51, 115}, both
+// modes): there it stays white under the dark glyph 51, as in DEFAULT.
 static const struct UiThemeEntry sThemePartySelectedBandEntries[] =
 {
-    UI_THEME_ENTRY(3, SELECT),                  // pal 7: light selected band and shadow
+    UI_THEME_ENTRY(3, SELECT),
 };
 
 // Picked for Switch or Soft-Boiled: a tint of the cursor colour, text in the
@@ -1545,12 +1546,12 @@ static void ApplyUiThemePartyMenuColors(void)
     ApplyUiThemeToLoadedBgPalette(0, theme, sThemePartyBgEntries, ARRAY_COUNT(sThemePartyBgEntries));
     ApplyUiThemeToLoadedBgPalette(3, theme, sThemePartySlotOutlineEntries, ARRAY_COUNT(sThemePartySlotOutlineEntries));
 
-    ApplyUiThemeEntries(&buf[PARTY_PAL(1, 0)], theme, sThemePartySlotPal1Entries, ARRAY_COUNT(sThemePartySlotPal1Entries));
     ApplyUiThemeEntries(&buf[PARTY_PAL(3, 0)], theme, sThemePartySlotPal3Entries, ARRAY_COUNT(sThemePartySlotPal3Entries));
     ApplyUiThemeEntries(&buf[PARTY_PAL(4, 0)], theme, sThemePartySlotPal4Entries, ARRAY_COUNT(sThemePartySlotPal4Entries));
     ApplyUiThemeEntries(&buf[PARTY_PAL(6, 0)], theme, sThemePartySelectedEntries[dark], ARRAY_COUNT(sThemePartySelectedEntries[dark]));
     ApplyUiThemeEntries(&buf[PARTY_PAL(6, 0)], theme, sThemePartyPickedTextEntries, ARRAY_COUNT(sThemePartyPickedTextEntries));
-    ApplyUiThemeEntries(&buf[PARTY_PAL(7, 0)], theme, sThemePartySelectedBandEntries, ARRAY_COUNT(sThemePartySelectedBandEntries));
+    if (!dark)
+        ApplyUiThemeEntries(&buf[PARTY_PAL(7, 0)], theme, sThemePartySelectedBandEntries, ARRAY_COUNT(sThemePartySelectedBandEntries));
     ApplyUiThemeEntries(&buf[PARTY_PAL(10, 0)], theme, sThemePartyPickedEntries[dark], ARRAY_COUNT(sThemePartyPickedEntries[dark]));
 }
 

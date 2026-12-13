@@ -32,7 +32,7 @@ dice "in SG è scuro", controlla prima quale opzione e quale schermata.
 | Messaggi della squadra SwSh | `PrintMessage` (`swsh_party_menu.c`) | con il tema scuro niente sprite SwSh (box grigio senza cornice, sparito sullo sfondo scuro): cornice dell'utente pal 13 (tile 0x63) e colori standard del dialogo sulla pal 14, come la squadra classica. Bianco 1 rimappato al fondo: stampare `WHITE` su quel box dava un testo "vuoto" (issue #79). Ogni chiusura usa già `ClearStdWindowAndFrameToTransparent` |
 | Squadra SwSh | `ApplyDarkPartyMenuColors` (`swsh_party_menu.c`) | sfondo = solo pal 0; testo pannello destro pal 1 (12/7); riquadri da `palBuffer` (selezionato pal 6, scelto per Switch pal 10) |
 | Squadra classica | `ApplyPartyMenuBgColors` (`party_menu.c`, solo `IS_HNS`) | scuro = solo lo sfondo, pal 1 entry 3 cornice, 4/5 strisce (prima restava chiaro); i riquadri azzurri restano |
-| Summary | `LoadDarkSummaryPalettes` (`pokemon_summary_screen.c`, solo `IS_HNS`) | pagine pal 0..3 (5 pannello, 12 pannello colorato, 13 bordo, 14/15 cornice e fondo), pal 4 barra, pal 6/7 testo, pal 8 PP = `gDarkPPTextPalette` |
+| Summary | `LoadDarkSummaryPalettes` (`pokemon_summary_screen.c`, solo `IS_HNS`) | pagine pal 0..3 (5 pannello, 12 pannello colorato, 13 bordo, 14/15 cornice e fondo), pal 4 barra, **pal 5 ritratto dello shiny** (3/4, `SetMonPicBackgroundPalette`), pal 6/7 testo, pal 8 PP = `gDarkPPTextPalette` |
 
 ## COLOR (piano `ui-theme`)
 
@@ -60,7 +60,7 @@ fondo, 3 fascia **e** ombra del glifo 2. Classica (`ApplyPartyMenuBgColors`):
 pal 1 e `palBuffer` (riquadro 1 contorno, 7/8 filo interno, 5 fondo, 4 fascia;
 glifo bianco 3 fisso). Summary (`LoadUiThemeSummaryPalettes`): pal 0-3 entry 5,
 12-15, ritratto 3/4, barra pal 4 3/6-9; le testate (1, 2, 6-11) restano, le
-pagine si distinguono. Fissi: esausto (rosso), compagno (giallo), scelto per
+pagine si distinguono; ritratto dello shiny pal 5 (3/4, la 4 tinta verso `ACCENT`). Nella SwSh l'id 115 (fascia del selezionato chiaro) si tema solo in chiaro: in scuro lo usa l'esausto selezionato sotto il glifo scuro 51. Fissi: esausto (rosso), compagno (giallo), scelto per
 Switch nella classica (verde).
 
 - **Nella SwSh lo Switch non ha un colore suo**: `GetPartyBoxPaletteFlags`
