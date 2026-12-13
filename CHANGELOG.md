@@ -15,7 +15,13 @@ feature; [`README.md`](README.md) is the short tour for players.
   signposts, the YES/NO box, the save window, the debug menu and every menu
   drawn with FRAME TYPE 1, including the small menus of the BAG and the
   party; the other 19 frames keep their own colors and only their inside
-  follows the theme. The rest of the interface follows in the next updates.
+  follows the theme. In battle it colors the message box, the command and
+  move boxes and their cursor, the move description, the level-up box, the
+  ability pop-up, the MOVE INFO and last-ball tabs and the health boxes of
+  both BATTLE UI skins; the HP and EXP bars keep their colors. With GOLD a
+  shiny Pokémon's health box is ruby, since the normal ones are already
+  golden; with SILVER and CRYSTAL it stays gold. The rest of the interface
+  follows in the next updates.
 - **FRAME TYPE 21**, a nod to Game Boy Color Gold and Silver: a double square
   line. It is the only frame that also changes the message box (same double
   line). It takes the COLOR theme (lines and the gap between them) and, with

@@ -28,6 +28,7 @@
 #include "trainer_pokemon_sprites.h"
 #include "constants/songs.h"
 #include "option_menu.h"
+#include "ui_theme.h"
 #include "constants/rgb.h"
 #include "constants/battle_palace.h"
 #include "constants/battle_move_effects.h"
@@ -320,6 +321,123 @@ static const u16 sDarkHealthbarPalGen4[16] =
     [15] = RGB(21,  6,  7),
 };
 
+// ---------------------------------------------------------------------------
+// COLOR option (docs/plans/ui-theme.md, phase 4). The theme repaints the box on
+// top of the palette of the current mode (light or dark above), on the entries
+// counted on the .4bpp files of each skin (singles, doubles and safari share
+// them); the HP and exp colors, the shiny star and the bar sprite stay.
+//
+// Gen 3 (hns/): 2 body, 3 inner ring and text shadow, 4 the dotted exp track
+// and small details, 6 the thick edge and the tail, 7 the outline, 5 and 8 its
+// corners; the text is 1 (no artwork uses it). Entry 6 is also the whole of
+// enemy_mon_shadow.4bpp, the shadow under the opponent: it stays a dark shade
+// (today a dark green-gray, the box's own hue), never the bright FRAME. Gen 4: 1 outline, and the text
+// in light mode; 2 upper and 3 lower body (3 is also the light text shadow),
+// 4 the thin line under the top edge, 6 the highlight along the outline and
+// the dark text. Light bodies are a tint between BG and SELECT, as in the
+// mockup; dark ones are BG.
+// ---------------------------------------------------------------------------
+
+static const struct UiThemeEntry sThemeHealthboxEntriesGen3[2][8] =
+{
+    [FALSE] = {
+        UI_THEME_ENTRY(1, TEXT),                  // was RGB(8, 8, 8)
+        UI_THEME_MIX(  2, BG, SELECT, 4),         // was RGB(31, 31, 31)
+        UI_THEME_ENTRY(3, SHADOW),                // was RGB(27, 26, 27)
+        UI_THEME_MIX(  4, SHADOW, FRAME, 4),      // was RGB(23, 23, 23)
+        UI_THEME_MIX(  5, FRAME_DARK, FRAME, 6),  // was RGB(15, 18, 16)
+        UI_THEME_MIX(  6, FRAME_DARK, FRAME, 3),  // was RGB(10, 13, 12)
+        UI_THEME_ENTRY(7, FRAME_DARK),            // was RGB(4, 7, 0)
+        UI_THEME_MIX(  8, FRAME_DARK, FRAME, 3),  // was RGB(7, 10, 8)
+    },
+    [TRUE] = {
+        UI_THEME_ENTRY(1, TEXT),                  // was RGB(31, 31, 31)
+        UI_THEME_ENTRY(2, BG),                    // was RGB(5, 5, 5)
+        UI_THEME_ENTRY(3, FRAME_DARK),            // was RGB(2, 2, 2)
+        UI_THEME_MIX(  4, BG, FRAME_DARK, 4),     // was RGB(3, 3, 3)
+        UI_THEME_ENTRY(5, FRAME_LIGHT),           // was RGB(15, 18, 16)
+        UI_THEME_MIX(  6, FRAME_DARK, FRAME, 3),  // was RGB(10, 13, 12)
+        UI_THEME_ENTRY(7, FRAME),                 // was RGB(4, 7, 0)
+        UI_THEME_MIX(  8, FRAME, FRAME_DARK, 3),  // was RGB(7, 10, 8)
+    },
+};
+
+// Entry 7 is left as it is: three 2-pixel notches on the left diagonal, a
+// dark grey in every mode, as the default skin has them.
+static const struct UiThemeEntry sThemeHealthboxEntriesGen4[2][5] =
+{
+    [FALSE] = {
+        UI_THEME_ENTRY(1, FRAME_DARK),            // was RGB(8, 8, 8)
+        UI_THEME_MIX(  2, BG, SELECT, 4),         // was RGB(28, 28, 28)
+        UI_THEME_ENTRY(3, SELECT),                // was RGB(23, 23, 23)
+        UI_THEME_ENTRY(4, FRAME),                 // was RGB(19, 19, 19)
+        UI_THEME_ENTRY(6, FRAME_LIGHT),           // was RGB(31, 31, 31)
+    },
+    [TRUE] = {
+        UI_THEME_ENTRY(1, FRAME_DARK),            // was RGB(2, 2, 2)
+        UI_THEME_ENTRY(2, BG),                    // was RGB(5, 5, 5)
+        UI_THEME_ENTRY(3, SELECT),                // was RGB(4, 4, 4)
+        UI_THEME_ENTRY(4, FRAME),                 // was RGB(3, 3, 3)
+        UI_THEME_ENTRY(6, TEXT),                  // was RGB(31, 31, 31)
+    },
+};
+
+// With GOLD the normal boxes are gold already, so a shiny one is ruby (D5);
+// SILVER and CRYSTAL keep today's gold shiny box. Drawn for this game in the
+// plan's mockup ("Shiny" board), hex beside each value.
+static const u16 sRubyShinyColors[2][UI_COLOR_COUNT] =
+{
+    [FALSE] = {
+        [UI_COLOR_FRAME_DARK]  = RGB(18, 4, 7),   // #902038
+        [UI_COLOR_FRAME]       = RGB(28, 11, 14), // #E05870
+        [UI_COLOR_FRAME_LIGHT] = RGB(31, 25, 26), // #F8C8D0
+        [UI_COLOR_BG]          = RGB(31, 30, 30), // #F8F0F0
+        [UI_COLOR_TEXT]        = RGB(9, 2, 4),    // #481020
+        [UI_COLOR_SHADOW]      = RGB(29, 18, 20), // #E890A0
+        [UI_COLOR_ACCENT]      = RGB(28, 11, 14), // #E05870
+        [UI_COLOR_SELECT]      = RGB(29, 18, 20), // #E890A0
+    },
+    [TRUE] = {
+        // A saturated wine body, not a near-black one: issue #146 showed that
+        // a dark shiny box too close to the normal one is not noticed.
+        [UI_COLOR_FRAME_DARK]  = RGB(4, 1, 2),    // #200810
+        [UI_COLOR_FRAME]       = RGB(28, 11, 14), // #E05870
+        [UI_COLOR_FRAME_LIGHT] = RGB(31, 20, 22), // #F8A0B0
+        [UI_COLOR_BG]          = RGB(11, 3, 5),   // #581828
+        [UI_COLOR_TEXT]        = RGB(31, 29, 29), // #F8E8E8
+        [UI_COLOR_SHADOW]      = RGB(5, 1, 2),    // #280810
+        [UI_COLOR_ACCENT]      = RGB(28, 11, 14), // #E05870
+        [UI_COLOR_SELECT]      = RGB(15, 4, 7),   // #782038
+    },
+};
+
+static EWRAM_DATA u16 sThemeHealthboxPal[2][16] = {0};
+
+static const u16 *GetThemedHealthboxPal(u32 slot, const u16 *base, const u16 *theme)
+{
+    bool32 dark = IsDarkUiEnabled() ? TRUE : FALSE;
+
+    CpuCopy16(base, sThemeHealthboxPal[slot], sizeof(sThemeHealthboxPal[slot]));
+    if (UseGen4BattleUI())
+        ApplyUiThemeEntries(sThemeHealthboxPal[slot], theme, sThemeHealthboxEntriesGen4[dark], ARRAY_COUNT(sThemeHealthboxEntriesGen4[dark]));
+    else
+        ApplyUiThemeEntries(sThemeHealthboxPal[slot], theme, sThemeHealthboxEntriesGen3[dark], ARRAY_COUNT(sThemeHealthboxEntriesGen3[dark]));
+    return sThemeHealthboxPal[slot];
+}
+
+static void ApplyUiThemeHealthboxPalettes(struct SpritePalette out[3])
+{
+    const u16 *theme = GetUiThemeColors();
+
+    if (theme == NULL)
+        return;
+    // The ruby box is the normal box of the mode with the ruby roles: every
+    // entry the box art uses is rewritten, so the base only gives the rest.
+    if (GetUiTheme() == UI_THEME_GOLD)
+        out[2].data = GetThemedHealthboxPal(1, out[0].data, sRubyShinyColors[IsDarkUiEnabled() ? TRUE : FALSE]);
+    out[0].data = GetThemedHealthboxPal(0, out[0].data, theme);
+}
+
 void GetHealthBoxHealthBarPalettes(struct SpritePalette out[3])
 {
     bool8 dark = IsDarkUiEnabled();
@@ -336,6 +454,7 @@ void GetHealthBoxHealthBarPalettes(struct SpritePalette out[3])
         out[1] = (struct SpritePalette){ dark ? sDarkHealthbarPalGen3 : gBattleInterface_BallDisplayPalGen3, TAG_HEALTHBAR_PAL };
         out[2] = (struct SpritePalette){ dark ? sDarkShinyHealthboxPalGen3 : sShinyHealthboxPalGen3, TAG_HEALTHBOX_SHINY_PAL };
     }
+    ApplyUiThemeHealthboxPalettes(out);
 }
 
 struct CompressedSpriteSheet GetEnemyShadowSheet(void)
