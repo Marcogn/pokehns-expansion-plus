@@ -95,6 +95,7 @@
 #include "constants/pokemon_icon.h"
 #include "constants/rgb.h"
 #include "constants/songs.h"
+#include "ui_theme.h"
 
 #if SWSH_PARTY_MENU || PARTY_MENU_STYLE_OPTION
 
@@ -363,6 +364,7 @@ static void RunMonAnimTimer(void);
 static void PartyPaletteBufferCopy(u8);
 static void ApplyFaintedPartyBoxFrameColors(void);
 static void ApplyDarkPartyMenuColors(void);
+static void ApplyUiThemePartyMenuColors(void);
 static void DisplayPartyPokemonDataForMultiBattle(u8);
 static void LoadPartyBoxPalette(struct PartyMenuBox *, u8);
 static void DrawEmptySlot(u8 windowId);
@@ -1264,6 +1266,7 @@ static bool8 DecompressGraphics(void)
         CpuCopy16(gPlttBufferUnfaded, sPartyMenuInternal->palBuffer, 11 * PLTT_SIZE_4BPP);
         ApplyFaintedPartyBoxFrameColors();
         ApplyDarkPartyMenuColors();
+        ApplyUiThemePartyMenuColors();
         sPartyMenuInternal->switchCounter++;
         break;
     case 4:
@@ -1422,6 +1425,133 @@ static void ApplyDarkPartyMenuColors(void)
         LoadPalette(&sDarkPartyBgColors[i].color, BG_PLTT_ID(0) + sDarkPartyBgColors[i].offset, PLTT_SIZEOF(1));
     for (i = 0; i < ARRAY_COUNT(sDarkPartySelectedSlotColors); i++)
         sPartyMenuInternal->palBuffer[sDarkPartySelectedSlotColors[i].offset] = sDarkPartySelectedSlotColors[i].color;
+}
+
+// ---------------------------------------------------------------------------
+// COLOR (docs/plans/ui-theme.md, phase 6)
+//
+// Painted over the light or dark palette above, on the entries counted on
+// tiles.png with tiles.bin and slot.bin (remapped by RemapPartyMenuTile_SwSh):
+//
+//  - Palette 0: 4 and 5 the stripes of the left panel, 6, 8 and 10 its border
+//    and 9 its outer rim; 1 the right panel, 2 the Poke Ball emblem, 3 and 7
+//    the strips under the species name and "Held Item", 11 the outline of
+//    those two boxes. The strips carry light text in both modes, so they stay
+//    mid to dark; the panel carries palette 1's text, which follows the mode.
+//  - Palette 3 entry 12 is the slot outline: it is copied to the slot window
+//    palettes 4-8 after this runs (PartyPaletteBufferCopy).
+//  - A slot draws its fill with entry 1 and its lower band with entry 3,
+//    which is also the shadow of the text (glyph 2, sFontColorTable[0]). The
+//    values come from palBuffer by state (LoadPartyBoxPalette): unselected
+//    49/50/51, selected fill 97/103/104 with text 51/115 in light and 50/51
+//    in dark, picked for Switch fill 161/167/168 with text 98/99. Fainted
+//    (red) keeps its colour: it says something (D10).
+// ---------------------------------------------------------------------------
+
+#define PARTY_PAL(pal, entry) ((pal) * 16 + (entry))
+
+static const struct UiThemeEntry sThemePartyBgEntries[] =
+{
+    UI_THEME_ENTRY(1, BG),                      // right panel
+    UI_THEME_MIX(2, BG, FRAME, 2),              // emblem
+    UI_THEME_MIX(3, FRAME_DARK, FRAME, 4),      // species strip, white text
+    UI_THEME_ENTRY(4, SELECT),                  // stripes
+    UI_THEME_MIX(5, SELECT, FRAME, 1),
+    UI_THEME_ENTRY(6, FRAME),                   // border
+    UI_THEME_MIX(7, FRAME_DARK, FRAME, 3),      // held item strip, white text
+    UI_THEME_MIX(8, FRAME, FRAME_DARK, 2),
+    UI_THEME_ENTRY(9, FRAME_DARK),              // outer rim
+    UI_THEME_MIX(10, FRAME, FRAME_DARK, 4),
+    UI_THEME_ENTRY(11, FRAME_DARK),             // box outline
+};
+
+static const struct UiThemeEntry sThemePartySlotOutlineEntries[] =
+{
+    UI_THEME_ENTRY(12, FRAME_DARK),
+};
+
+// palBuffer entries, by palette. The unselected slot stays dark under its
+// light glyph (entry 2, untouched) in both modes; its band is also the glyph
+// of the light selected slot, so FRAME_DARK reads on SELECT too.
+static const struct UiThemeEntry sThemePartySlotPal1Entries[] =
+{
+    UI_THEME_MIX(1, FRAME_DARK, FRAME, 2),      // no mon: fill
+};
+
+static const struct UiThemeEntry sThemePartySlotPal3Entries[] =
+{
+    UI_THEME_MIX(1, FRAME_DARK, FRAME, 2),      // unselected fill
+    UI_THEME_ENTRY(3, FRAME_DARK),              // band and shadow; light selected glyph
+};
+
+static const struct UiThemeEntry sThemePartySlotPal4Entries[] =
+{
+    UI_THEME_MIX(1, FRAME_DARK, FRAME, 2),      // multi battle partner: as unselected
+    UI_THEME_ENTRY(3, FRAME_DARK),
+};
+
+// Selected slot: light fill with dark text in light, a lighter fill than the
+// unselected slot with light text in dark.
+static const struct UiThemeEntry sThemePartySelectedEntries[2][3] =
+{
+    [FALSE] = {
+        UI_THEME_ENTRY(1, BG),
+        UI_THEME_ENTRY(7, BG),
+        UI_THEME_ENTRY(8, BG),
+    },
+    [TRUE] = {
+        UI_THEME_MIX(1, SELECT, FRAME, 3),
+        UI_THEME_MIX(7, SELECT, FRAME, 3),
+        UI_THEME_MIX(8, SELECT, FRAME, 3),
+    },
+};
+
+static const struct UiThemeEntry sThemePartySelectedBandEntries[] =
+{
+    UI_THEME_ENTRY(3, SELECT),                  // pal 7: light selected band and shadow
+};
+
+// Picked for Switch or Soft-Boiled: a tint of the cursor colour, text in the
+// theme's own text pair (TEXT and SHADOW follow the mode).
+static const struct UiThemeEntry sThemePartyPickedTextEntries[] =
+{
+    UI_THEME_ENTRY(2, TEXT),
+    UI_THEME_ENTRY(3, SHADOW),
+};
+
+static const struct UiThemeEntry sThemePartyPickedEntries[2][3] =
+{
+    [FALSE] = {
+        UI_THEME_MIX(1, BG, ACCENT, 2),
+        UI_THEME_MIX(7, BG, ACCENT, 2),
+        UI_THEME_MIX(8, BG, ACCENT, 2),
+    },
+    [TRUE] = {
+        UI_THEME_MIX(1, SELECT, ACCENT, 3),
+        UI_THEME_MIX(7, SELECT, ACCENT, 3),
+        UI_THEME_MIX(8, SELECT, ACCENT, 3),
+    },
+};
+
+static void ApplyUiThemePartyMenuColors(void)
+{
+    const u16 *theme = GetUiThemeColors();
+    u16 *buf = sPartyMenuInternal->palBuffer;
+    u32 dark = IsDarkUiEnabled() ? TRUE : FALSE;
+
+    if (theme == NULL)
+        return;
+
+    ApplyUiThemeToLoadedBgPalette(0, theme, sThemePartyBgEntries, ARRAY_COUNT(sThemePartyBgEntries));
+    ApplyUiThemeToLoadedBgPalette(3, theme, sThemePartySlotOutlineEntries, ARRAY_COUNT(sThemePartySlotOutlineEntries));
+
+    ApplyUiThemeEntries(&buf[PARTY_PAL(1, 0)], theme, sThemePartySlotPal1Entries, ARRAY_COUNT(sThemePartySlotPal1Entries));
+    ApplyUiThemeEntries(&buf[PARTY_PAL(3, 0)], theme, sThemePartySlotPal3Entries, ARRAY_COUNT(sThemePartySlotPal3Entries));
+    ApplyUiThemeEntries(&buf[PARTY_PAL(4, 0)], theme, sThemePartySlotPal4Entries, ARRAY_COUNT(sThemePartySlotPal4Entries));
+    ApplyUiThemeEntries(&buf[PARTY_PAL(6, 0)], theme, sThemePartySelectedEntries[dark], ARRAY_COUNT(sThemePartySelectedEntries[dark]));
+    ApplyUiThemeEntries(&buf[PARTY_PAL(6, 0)], theme, sThemePartyPickedTextEntries, ARRAY_COUNT(sThemePartyPickedTextEntries));
+    ApplyUiThemeEntries(&buf[PARTY_PAL(7, 0)], theme, sThemePartySelectedBandEntries, ARRAY_COUNT(sThemePartySelectedBandEntries));
+    ApplyUiThemeEntries(&buf[PARTY_PAL(10, 0)], theme, sThemePartyPickedEntries[dark], ARRAY_COUNT(sThemePartyPickedEntries[dark]));
 }
 
 static void FreePartyPointers(void)

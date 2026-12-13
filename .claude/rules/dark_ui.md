@@ -9,6 +9,7 @@ paths:
   - "src/trainer_card.c"
   - "src/pokemon_summary_screen.c"
   - "src/swsh_party_menu.c"
+  - "src/party_menu.c"
   - "include/option_menu.h"
 ---
 
@@ -30,6 +31,7 @@ dice "in SG è scuro", controlla prima quale opzione e quale schermata.
 | Menu e messaggi della squadra (entrambe le varianti) | dopo il caricamento di pal 13/14/15 | |
 | Messaggi della squadra SwSh | `PrintMessage` (`swsh_party_menu.c`) | con il tema scuro niente sprite SwSh (box grigio senza cornice, sparito sullo sfondo scuro): cornice dell'utente pal 13 (tile 0x63) e colori standard del dialogo sulla pal 14, come la squadra classica. Bianco 1 rimappato al fondo: stampare `WHITE` su quel box dava un testo "vuoto" (issue #79). Ogni chiusura usa già `ClearStdWindowAndFrameToTransparent` |
 | Squadra SwSh | `ApplyDarkPartyMenuColors` (`swsh_party_menu.c`) | sfondo = solo pal 0; testo pannello destro pal 1 (12/7); riquadri da `palBuffer` (selezionato pal 6, scelto per Switch pal 10) |
+| Squadra classica | `ApplyPartyMenuBgColors` (`party_menu.c`, solo `IS_HNS`) | scuro = solo lo sfondo, pal 1 entry 3 cornice, 4/5 strisce (prima restava chiaro); i riquadri azzurri restano |
 | Summary | `LoadDarkSummaryPalettes` (`pokemon_summary_screen.c`, solo `IS_HNS`) | pagine pal 0..3 (5 pannello, 12 pannello colorato, 13 bordo, 14/15 cornice e fondo), pal 4 barra, pal 6/7 testo, pal 8 PP = `gDarkPPTextPalette` |
 
 ## COLOR (piano `ui-theme`)
@@ -47,6 +49,23 @@ normale); con un tema `FRAME_DARK` e `FRAME`, con DEFAULT grigi neutri scritti
 da `LoadMessageBoxGfx` (che carica la box GBC per **ogni** chiamante). Chi non chiama queste funzioni (menu acquisti, mappe, schiusa) resta
 DEFAULT, come restava chiaro. Le chiamate del Pokégear usano la loro finestra
 (pal 14, `match_call.c`): fase 8.
+
+**Squadra e summary** (fase 6): il tema va **sopra** la palette del modo e
+non tocca le entry del testo, quindi una superficie con testo resta chiara in
+chiaro e scura in scuro (`BG`/`SELECT`, tirati verso `FRAME`); dove i due
+modi vogliono ruoli diversi c'è una lista `[dark]`. SwSh
+(`ApplyUiThemePartyMenuColors`): pal 0 dello sfondo, pal 3 entry 12
+(contorno, copiato poi sulle pal 4-8) e `palBuffer` per stato; nel riquadro 1
+fondo, 3 fascia **e** ombra del glifo 2. Classica (`ApplyPartyMenuBgColors`):
+pal 1 e `palBuffer` (riquadro 1 contorno, 7/8 filo interno, 5 fondo, 4 fascia;
+glifo bianco 3 fisso). Summary (`LoadUiThemeSummaryPalettes`): pal 0-3 entry 5,
+12-15, ritratto 3/4, barra pal 4 3/6-9; le testate (1, 2, 6-11) restano, le
+pagine si distinguono. Fissi: esausto (rosso), compagno (giallo), scelto per
+Switch nella classica (verde).
+
+- **Nella SwSh lo Switch non ha un colore suo**: `GetPartyBoxPaletteFlags`
+  dà al Pokémon scelto `PARTY_PAL_SELECTED`, come al cursore (anche in
+  DEFAULT); la pal 10 (`PARTY_PAL_TO_SWITCH`) serve a Fusione e Soft-Boiled.
 
 ## Trappole
 

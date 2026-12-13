@@ -1,6 +1,7 @@
 #include "global.h"
 #include "constants/rgb.h"
 #include "option_menu.h"
+#include "palette.h"
 #include "ui_theme.h"
 
 // Starting colors drawn for this game in the plan's mockup (the "Palette"
@@ -111,4 +112,13 @@ void ApplyUiThemeEntries(u16 *palette, const u16 *theme, const struct UiThemeEnt
 
     for (i = 0; i < count; i++)
         palette[entries[i].index] = MixUiThemeColor(theme[entries[i].role], theme[entries[i].mixRole], entries[i].mix);
+}
+
+void ApplyUiThemeToLoadedBgPalette(u32 palNum, const u16 *theme, const struct UiThemeEntry *entries, u32 count)
+{
+    u16 pal[PLTT_SIZE_4BPP / sizeof(u16)];
+
+    CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(palNum)], pal, sizeof(pal));
+    ApplyUiThemeEntries(pal, theme, entries, count);
+    LoadPalette(pal, BG_PLTT_ID(palNum), sizeof(pal));
 }

@@ -58,4 +58,9 @@ struct UiThemeEntry
 // GetUiThemeColors(), or any table of UI_COLOR_COUNT colors).
 void ApplyUiThemeEntries(u16 *palette, const u16 *theme, const struct UiThemeEntry *entries, u32 count);
 
+// The same on a BG palette already loaded with LoadPalette: reads it back from
+// gPlttBufferUnfaded and loads it again, for screens that patch the palette
+// they loaded instead of loading a whole new one.
+void ApplyUiThemeToLoadedBgPalette(u32 palNum, const u16 *theme, const struct UiThemeEntry *entries, u32 count);
+
 #endif // GUARD_UI_THEME_H

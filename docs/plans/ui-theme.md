@@ -1,6 +1,6 @@
 # Piano: tema dell'interfaccia Oro / Argento / Cristallo
 
-**Stato (13/12): fasi 1-5 fatte (opzione COLOR; dialoghi, targhetta, cornice TYPE 1, Sì/No e menu; FRAME TYPE 21; lotta; menu a striscia, borsa, libro delle missioni), prossima la 6. Branch: `plan/ui-theme`.**
+**Stato (13/12): fasi 1-6 fatte (opzione COLOR; dialoghi, targhetta, cornice TYPE 1, Sì/No e menu; FRAME TYPE 21; lotta; menu a striscia, borsa, libro delle missioni; squadra e summary), prossima la 7. Branch: `plan/ui-theme`.**
 
 ## 1. Cosa si fa
 
@@ -477,6 +477,72 @@ scritti in RAM via GDB, SB3 byte 96 bit 3-4 e 47 bit 2; `.srm` non usato):
   la quantità.
 - Non visti, aggiunti sotto in "Da provare alla chiusura".
 
+### 5.6 Fase 6, com'è stata fatta (13/12)
+
+- **Aiuto nuovo** in `ui_theme.c`: `ApplyUiThemeToLoadedBgPalette(pal, ...)`
+  rilegge una palette BG già caricata da `gPlttBufferUnfaded`, applica la
+  lista e la ricarica: per le schermate che correggono la palette caricata
+  (squadra, summary) invece di caricarne una intera.
+- **Regola delle superfici con testo**: il tema non tocca le entry del testo,
+  che seguono il modo; quindi dove c'è testo la superficie resta chiara in
+  chiaro e scura in scuro (`BG`, `SELECT`, mescolati verso `FRAME`). Dove i due
+  modi vogliono ruoli diversi la lista è doppia `[dark]` (riquadro
+  selezionato della SwSh, pagine e barra del summary).
+- **Squadra SwSh** (`ApplyUiThemePartyMenuColors`, dopo lo scuro). Contate su
+  `tiles.png` + `tiles.bin` e `slot.bin` (rimappato da
+  `RemapPartyMenuTile_SwSh`, tile 10-22 → 0x40-0x4C), render a falsi colori:
+  pal 0 entry 4/5 strisce, 6/8/10 bordo, 9 orlo esterno, 1 pannello destro, 2
+  emblema, 3/7 fasce sotto specie e "Held Item" (testo bianco: restano
+  medio-scure), 11 contorno di quei due riquadri. Il riquadro usa solo 1
+  fondo, 3 fascia bassa (**anche ombra** del glifo 2) e 12 contorno (pal 3,
+  copiata poi sulle 4-8 da `PartyPaletteBufferCopy`). Non selezionato: fondo
+  `FRAME_DARK`→`FRAME` 2/8, fascia `FRAME_DARK` (che è anche il glifo del
+  selezionato in chiaro); selezionato: `BG` con fascia `SELECT` in chiaro,
+  `SELECT`→`FRAME` 3/8 in scuro. Pal 10 (Fusione, Soft-Boiled) tinta di
+  `ACCENT`. Esausto e compagno di lotta multipla restano.
+- **Squadra classica** (`ApplyPartyMenuBgColors`, `party_menu.c`, solo
+  `IS_HNS`). Lo **scuro non c'era**: ora la pal 1 dello sfondo (3 cornice, 4/5
+  strisce) va scura, i riquadri azzurri restano come in chiaro. Col tema:
+  sfondo come la SwSh, riquadri (contati su `slot_main.bin`,
+  `slot_wide.bin`, `slot_wide_empty.bin`: 1 contorno, 7/8 filo interno, 5
+  fondo, 4 fascia, 6 fascia scura; 2/3 testo e barra) in `FRAME` medio-scuro
+  sotto il glifo bianco, selezionato più chiaro col bordo `ACCENT` (era
+  arancione). Scelto per Switch (verde), compagno (giallo) ed esausto restano.
+- **Summary** (`LoadUiThemeSummaryPalettes`): le entry dello scuro, pal 0-3 5
+  pannello, 12 pannello colorato, 13 bordo, 14/15 cornice e fondo; ritratto
+  3/4; barra pal 4 3/6/7/8/9. Le testate (1, 2, 6-11) tengono il colore della
+  pagina. Testo (pal 6/7) e PP (pal 8) non si toccano.
+- **Nella SwSh lo Switch non ha un colore**: `GetPartyBoxPaletteFlags` dà al
+  Pokémon scelto `PARTY_PAL_SELECTED`, come al cursore, anche in DEFAULT
+  (palette della finestra letta in RAM: identica a quella del selezionato).
+  Si distinguono per la freccia, come prima: non è del tema.
+- Spazio: 32.039.348 byte (95,48 %), +880 sulla fase 5.
+
+**Verifica** (mGBA, nuova partita con 5 Pokémon dal debug, salvata; COLOR,
+DARK UI e PARTY MENU scritti in RAM via GDB: SB3 byte 96 bit 3-4, byte 47 bit
+2 e bit 0-1; uno script fa squadra, Switch e le 4 pagine del summary):
+
+- 3 temi × chiaro/scuro × SwSh/classica: 12 fogli guardati; testo dei
+  riquadri, del pannello e del summary leggibile in tutti (nome nel summary
+  di Cristallo chiaro misurato: sta su `SELECT` #CEF7FF). Selezionato e non
+  selezionato distinguibili in tutti, anche in Oro scuro.
+- **DEFAULT invariato**: ROM di base (`plan/ui-theme` @ `72beb855`) e ROM
+  della fase, stessi tasti: summary **0 pixel diversi** in chiaro e scuro con
+  tutte e due le squadre; SwSh scura 0; SwSh chiara e classica chiara ~800
+  pixel, tutti sulle icone animate dei Pokémon (maschera guardata). Classica
+  scura diversa per intero: è la base scura nuova, voluta.
+
+**Handoff per la fase 7 (Sonnet 5.5)**
+
+- `ApplyUiThemeToLoadedBgPalette` per le schermate che caricano la palette e
+  poi la correggono (opzioni, ricorda mosse, DexNav): niente buffer da
+  dichiarare.
+- Se una superficie porta testo, conta prima chi la stampa e con che coppia:
+  il ruolo segue il modo solo per `BG`, `SELECT`, `TEXT`, `SHADOW`; `FRAME*`
+  non cambiano di luminosità fra chiaro e scuro.
+- Messaggi della squadra SwSh in chiaro (sprite `sSpritePal_MessageWindow`)
+  non toccati: vedi sotto.
+
 ### Da provare alla chiusura (fase 10)
 
 Quello che le fasi hanno lasciato non visto in emulatore, o visto solo in
@@ -529,6 +595,13 @@ fase aggiunge le sue righe.
   tema; libro con quest in stato REWARD/COMPLETED con un'immagine (fase 5).
 - [ ] **Menu a striscia in Flash/Pokégear**: icone non provate con un tema
   (solo fascia e tab; icone invariate, D10) (fase 5).
+- [ ] **Messaggi della squadra SwSh in chiaro**: la finestra è uno sprite
+  (`sSpritePal_MessageWindow`, grigio), non tematizzata; in scuro usa la box
+  standard, che segue il tema. Decidere se tematizzare lo sprite (fase 6).
+- [ ] **Squadra**: Soft-Boiled e Fusione (pal 10 SwSh), lotta multipla
+  (compagno), uovo e Pokémon esausto con un tema; squadra aperta dalla borsa
+  e dalla lotta; pagina dell'uovo nel summary; selezione delle mosse nel
+  summary (sprite del cursore, non toccato) (fase 6).
 - [ ] **CHANGELOG**: la sezione `2.0.6.PLUS.17` è giusta solo se nel
   frattempo non è uscita un'altra release (fase 2).
 
