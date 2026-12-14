@@ -19,7 +19,6 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 | [`test-suite.md`](test-suite.md) | tutto: far girare i test che servono a Hasep (`make check` oggi fallisce) | 23/11 |
 | [`elite-four-quests.md`](elite-four-quests.md) | **prossimo**: quattro missioni dei vecchi Superquattro (2-3 NPC e strumenti ciascuna, lotta con la squadra di Rosso/Blu, uovo shiny dell'ace); in fase 1 si inventano l'assenza di Lorelei e Agatha e le spiegazioni delle uova | 12/12 |
-| [`ui-theme.md`](ui-theme.md) | fasi 1-10 fatte (opzione COLOR; dialoghi, targhetta, cornice TYPE 1, Sì/No e menu; FRAME TYPE 21; lotta; menu a striscia, borsa, libro delle missioni; squadra e summary; Pokédex, opzioni, ricorda mosse, DexNav; dialoghi del PC, senza Pokégear e Volo; chiusura); da fare: merge di `plan/ui-theme` in `master`. Piano: opzione COLOR (Oro/Argento/Cristallo, chiaro e scuro) su tutta l'interfaccia, FRAME TYPE 21 (GBC), shiny rubino con Oro | 13/12 (fase 10) |
 | [`speaker-names.md`](speaker-names.md) | tutto: targhette del nome ovunque (aggancio automatico per i passanti, nomi degli allenatori, `setspeaker` sui personaggi); dopo la fase 2 di `ui-theme` | 13/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
@@ -37,6 +36,7 @@ gioco: `/next-phase` non la propone da sola.
 
 | Piano | Chiuso | Regola dell'area |
 | --- | --- | --- |
+| [`ui-theme.md`](ui-theme.md) | 14/12, 10 fasi (opzione COLOR Oro/Argento/Cristallo, chiaro e scuro, su tutta l'interfaccia; FRAME TYPE 21 GBC; shiny rubino con Oro); fase 10 e correzioni dalle prove dell'utente in #201, unito in `master` con #202 | `ui_theme.md`, `dark_ui.md`, `battle_ui.md` |
 | [`side-quests.md`](side-quests.md) | 12/12, 11 fasi (missioni secondarie A-M e punti esclamativi); ultime prove di K (borsa piena, Cara, Cody senza Pokégear) in emulatore il 12/12, §5.11 | `quest_book.md` |
 | [`open-issues-1.md`](open-issues-1.md) | 12/12, 11 fasi (#150, #159, #149, #170, #169, #146, #165, #177; #175 lasciata com'è); **#163 sospesa** e ancora aperta (§5.5); unito in `master` con #185, review in #186 | `overworld_catch.md`, `alpha.md`, `trainer_catch.md` |
 | [`story-quests.md`](story-quests.md) | 11/12, 4 fasi (ordine di storia del quest book; "The Journey" da Elm a Red con le 16 palestre come sottomissioni, Johto/Kanto Badges nascoste; centrale di Kanto obbligatoria); fasi in #167, #168, #171, unito in `master` con #172 | `quest_book.md` |

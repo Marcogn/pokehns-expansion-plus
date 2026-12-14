@@ -1,6 +1,6 @@
 # Piano: tema dell'interfaccia Oro / Argento / Cristallo
 
-**Stato (13/12): fasi 1-10 fatte (opzione COLOR; dialoghi, targhetta, cornice TYPE 1, Sì/No e menu; FRAME TYPE 21; lotta; menu a striscia, borsa, libro delle missioni; squadra e summary; Pokédex, opzioni, ricorda mosse, DexNav; dialoghi del PC; documenti; chiusura). Resta il merge di `plan/ui-theme` in `master` (merge commit). Branch: `plan/ui-theme`.**
+**Stato (14/12): chiuso, unito in `master` con #202 (merge commit). Fasi 1-10 fatte (opzione COLOR; dialoghi, targhetta, cornice TYPE 1, Sì/No e menu; FRAME TYPE 21; lotta; menu a striscia, borsa, libro delle missioni; squadra e summary; Pokédex, opzioni, ricorda mosse, DexNav; dialoghi del PC; documenti; chiusura). Branch: `plan/ui-theme`.**
 
 ## 1. Cosa si fa
 
