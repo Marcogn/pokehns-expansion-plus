@@ -56,8 +56,9 @@ feature; [`README.md`](README.md) is the short tour for players.
   there. It now shows only on the battle moves page.
 - **Catching on the map:** throwing a Ball while the name of the place was
   still on screen (right after leaving a house) recolored the name's pop-up
-  until it went away. The pop-up now closes when the Ball panel opens, as it
-  already did for the catch note.
+  until it went away. The pop-up now waits while the Ball panel is open and
+  comes when the panel closes, also when you cross into a new place while
+  throwing.
 
 ## 2.0.6.PLUS.16
 

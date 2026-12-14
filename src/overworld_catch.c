@@ -210,6 +210,7 @@ struct OverworldCatch
     u8 pileHidden:1;    // notes kept but not drawn: a battle, a message or a menu is up
     u8 panelWindowId;   // valid only while panelUp (zeroed EWRAM is window 0)
     u8 panelUp:1;
+    u8 popupDeferred:1; // a map name pop-up was closed for the panel: shown when it goes
     u8 panelTimer;      // frames the panel stays up after a change or a throw
     u32 panelKey;       // what the window shows now, to redraw only on a change
 };
@@ -1579,6 +1580,16 @@ static void UpdatePanel(void)
     if (!show)
     {
         HidePanel();
+        // The name the panel closed (below) comes now: closing it for good
+        // lost it, and throwing on across a map border never showed it
+        // (user, 14/12). A lock or a fade means a warp or a script: a warp
+        // shows its own name, a script keeps the screen.
+        if (sCatch.popupDeferred)
+        {
+            sCatch.popupDeferred = FALSE;
+            if (!ArePlayerFieldControlsLocked() && !gPaletteFade.active)
+                ShowMapNamePopup();
+        }
         return;
     }
 
@@ -1593,12 +1604,14 @@ static void UpdatePanel(void)
         // scrolls all of BG0 while it slides: with both up, the one drawn
         // last recoloured the other (user, 13/12: leave a house, throw while
         // the name shows). The panel wins, as the catch banner does
-        // (AddBanner): the player is using it. A pop-up that came with the
-        // panel already up (a map border crossed with the controls free) has
-        // overwritten the palette, so it is loaded again.
+        // (AddBanner): the player is using it, and the name waits for it to
+        // go (popupDeferred). A pop-up that came with the panel already up (a
+        // map border crossed with the controls free) has overwritten the
+        // palette, so it is loaded again.
         if (IsMapNamePopupShown())
         {
             HideMapNamePopUpWindow();
+            sCatch.popupDeferred = TRUE;
             if (sCatch.panelUp)
                 LoadCatchFrameGfx();
         }

@@ -749,7 +749,10 @@ tutti corretti e rivisti in emulatore col suo `.srm`:
 - **Popup del nome mappa ricolorato dal pannello della Ball**: non dipende
   dal tema (riprodotto con DEFAULT sulla ROM senza correzione, uscendo dal
   Centro di Azalea e premendo R); pal 14 condivisa. Corretto e rivisto con
-  la stessa sequenza. Non visto: popup che arriva col pannello già su.
+  la stessa sequenza. Poi (14/12, utente) il nome si perdeva: chiuso per il
+  pannello e mai più mostrato, anche attraversando un confine lanciando. Ora
+  è rimandato e compare quando il pannello si chiude; visto uscendo dal
+  Centro di Azalea e sul confine Azalea → Route 33 lanciando di continuo.
 
 ### Da provare alla chiusura (fase 10)
 

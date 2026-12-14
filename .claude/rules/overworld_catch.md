@@ -133,8 +133,10 @@ OWE in generale: `overworld_encounters.md`.
   `L=A` o a cattura spenta. **Modalità Pokémon (D17) spenta**:
   `THROW_MON_MODE` FALSE (#170), `monMode` resta FALSE.
 - **Popup del nome mappa**: stessa pal 14 e scorre tutto il BG0. Col
-  pannello su il popup si chiude (`IsMapNamePopupShown`), e se è arrivato dopo
-  la cornice si ricarica; prima lo ricolorava (13/12, uscendo da una casa).
+  pannello su il popup si chiude (`IsMapNamePopupShown`, cornice ricaricata) e
+  **torna quando il pannello va giù** (`popupDeferred`; non se a controlli
+  bloccati o in dissolvenza). Visto: uscita dal Centro di Azalea e confine
+  Azalea → Route 33 lanciando di continuo (14/12).
 
 ## Prove
 
