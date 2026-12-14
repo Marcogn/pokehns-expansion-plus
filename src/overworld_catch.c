@@ -1589,6 +1589,20 @@ static void UpdatePanel(void)
         u32 key = sCatch.monMode ? (1 | slot << 1 | (slot < PARTY_SIZE ? GetMonData(&gPlayerParty[slot], MON_DATA_LEVEL) : 0) << 8)
                                  : (ball << 1 | CountTotalItemQuantityInBag(ball) << 16);
 
+        // The map name pop-up loads BG0 palette 14, the panel's frame, and
+        // scrolls all of BG0 while it slides: with both up, the one drawn
+        // last recoloured the other (user, 13/12: leave a house, throw while
+        // the name shows). The panel wins, as the catch banner does
+        // (AddBanner): the player is using it. A pop-up that came with the
+        // panel already up (a map border crossed with the controls free) has
+        // overwritten the palette, so it is loaded again.
+        if (IsMapNamePopupShown())
+        {
+            HideMapNamePopUpWindow();
+            if (sCatch.panelUp)
+                LoadCatchFrameGfx();
+        }
+
         if (!sCatch.panelUp)
         {
             struct WindowTemplate template;

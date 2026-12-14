@@ -132,6 +132,9 @@ OWE in generale: `overworld_encounters.md`.
 - Su con L tenuto o `panelTimer` (120 frame); giù a controlli bloccati, con
   `L=A` o a cattura spenta. **Modalità Pokémon (D17) spenta**:
   `THROW_MON_MODE` FALSE (#170), `monMode` resta FALSE.
+- **Popup del nome mappa**: stessa pal 14 e scorre tutto il BG0. Col
+  pannello su il popup si chiude (`IsMapNamePopupShown`), e se è arrivato dopo
+  la cornice si ricarica; prima lo ricolorava (13/12, uscendo da una casa).
 
 ## Prove
 

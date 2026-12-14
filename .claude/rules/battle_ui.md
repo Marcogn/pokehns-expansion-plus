@@ -86,6 +86,9 @@ solo le tre entry del modo, 14/13/15 o 8/14/13), healthbox in
   `FRAME` pieno (ombra chiara). Gen 4: l'ombra è la entry 1 (contorno).
 - Shiny: con Oro **rubino** (`sRubyShinyColors`, stesse liste della box
   normale sulla base normale del modo); Argento e Cristallo = shiny di oggi.
+  In scuro il corpo è `RGB(17,4,8)`/`(14,3,6)`, luminanza ~3 volte il
+  `#302818` del box Oro scuro (13/12: con `#581828` l'utente non li
+  distingueva; stessa lezione di #146), testo 7,6:1.
 - Descrizione della mossa: niente più eccezione, la cornice (tema) e la pal 5
   (tema) hanno lo stesso fondo.
 

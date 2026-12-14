@@ -664,6 +664,12 @@ static void Task_MapNamePopUpWindow(u8 taskId)
         SetGpuReg(REG_OFFSET_BG0VOFS, task->tYOffset);
 }
 
+// Hasep: the overworld catch panel shares BG0 palette 14 with the pop-up.
+bool32 IsMapNamePopupShown(void)
+{
+    return FuncIsActiveTask(Task_MapNamePopUpWindow);
+}
+
 void HideMapNamePopUpWindow(void)
 {
     if (FuncIsActiveTask(Task_MapNamePopUpWindow))

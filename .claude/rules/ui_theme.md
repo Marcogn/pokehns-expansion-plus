@@ -57,6 +57,13 @@ box, barre HP/EXP, tipi, genere, icone, sprite.
   1-15. In pal 0 la 0 è lo sfondo, e il Pokédex HGSS carica da 1: riscriverla
   dal buffer rimetteva il magenta del file nelle lettere "VU" della pagina
   CRY (trovato alla chiusura).
+- **Pokédex CRY e AREA** (13/12, utente): il tasto A e il riquadro play della
+  CRY usano entry 7/9/11 della pal 0, che servono anche alle fasce della
+  testata: col tema le celle del tasto (BG3, x 11-16, y 9-10) passano alla
+  **pal 6**, copia della 0 (`ApplyCryButtonTheme`). Le etichette DAY/NIGHT
+  dell'AREA stampano su pal 0 con la croce del D-pad (indici 1/2/4 di
+  `keypad_icons.png`): col tema finestra su **pal 11**
+  (`LoadAreaLabelThemePalette`). Con DEFAULT nessuna delle due carica niente.
 - **Una box è la cornice di una palette attorno a una finestra di un'altra**:
   il tema lo applica chi carica *entrambe* le metà.
 - **Con un tema la borsa ignora il genere** (D2); con DEFAULT il genere resta.

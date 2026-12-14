@@ -92,7 +92,13 @@ pal 14, testo pal 15. DexNav: solo strisce, barre e riquadro HIDDEN.
   Lo stesso vale per una **finestra** su pal 15 in una schermata che non la
   carica: il tag "START RELEARN" del summary la ereditava (lettere vuote col
   tema scuro aprendo dal menu, giuste tornando dal relearner, che carica
-  `gStandardMenuPalette`). Ora è su pal 7, coppia 3/4 che il tema non tocca.
+  `gStandardMenuPalette`). Ora è su **pal 9** (`RELEARN_PROMPT_PAL`, il summary
+  carica solo 0-8): copia della 7 (testo 3/4, che il tema non tocca) con
+  1/2 = entry 6/2 della pal 2, il grigio e il bianco dei badge START/L/R della
+  pagina statistiche (13/12, utente: era nero). L'ombra dell'icona usa la 2
+  come le lettere: `ShowRelearnPrompt` la cancella a mano. Esce solo dove START
+  apre il relearner (`ShowRelearnPrompt` anche da `CloseMoveSelectMode`: prima
+  compariva sulle mosse gara dopo A/B).
 - Nel summary la entry 8 della pal 6 è **sia** un colore del testo (`{COLOR}{08}`)
   **sia** l'ombra del glifo 7 (♂): resta il valore originale, che va per entrambi.
 - Restano chiari, coerenti come prima: PC dei box (con DARK UI e DEFAULT; col tema COLOR i suoi dialoghi lo seguono, `pc_box.md`), menu acquisti,

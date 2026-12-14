@@ -46,6 +46,18 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **DARK UI** now also darkens the background of the CLASSIC party menu,
   which stayed light gray under a dark message box, and the portrait
   background of a shiny Pokémon in the summary, which stayed light.
+- **Summary:** the START badge of the move relearner tag ("START RELEARN",
+  battle moves page) is now gray with white letters, like the START, L and R
+  badges of the skills page, instead of black and white.
+
+### Fixed
+- **Summary:** on the contest moves page, opening a move with A and closing
+  it with B showed the "START RELEARN" tag, although START does nothing
+  there. It now shows only on the battle moves page.
+- **Catching on the map:** throwing a Ball while the name of the place was
+  still on screen (right after leaving a house) recolored the name's pop-up
+  until it went away. The pop-up now closes when the Ball panel opens, as it
+  already did for the catch note.
 
 ## 2.0.6.PLUS.16
 

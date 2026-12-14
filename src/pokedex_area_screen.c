@@ -23,6 +23,8 @@
 #include "trig.h"
 #include "pokedex_area_region_map.h"
 #include "wild_encounter.h"
+#include "option_menu.h"
+#include "ui_theme.h"
 #include "window.h"
 #include "constants/region_map_sections.h"
 #include "constants/rgb.h"
@@ -62,6 +64,7 @@
 #define GLOW_CORNER_BR (1 << 7)
 
 #define GLOW_PALETTE 10
+#define AREA_LABEL_THEME_PALETTE 11
 
 #define TAG_AREA_MARKER 2
 #define TAG_AREA_UNKNOWN 3
@@ -140,6 +143,7 @@ static void ShowEncounterInfoLabel(void);
 static void ShowAreaUnknownLabel(void);
 static void PrintAreaLabelText(const u8 *text, enum PokedexAreaLabels labelId, int textXPos);
 static void ClearAreaWindowLabel(enum PokedexAreaLabels labelId);
+static void LoadAreaLabelThemePalette(void);
 
 bool32 ShouldShowAreaUnknownLabel(void);
 
@@ -679,11 +683,38 @@ static void AddTimeOfDayLabels(void)
     // clear the background before adding any more windows
     RemoveAllWindowsOnBg(LABEL_WINDOW_BG);
 
+    LoadAreaLabelThemePalette();
     for (i = 0; i < NUM_LABEL_WINDOWS; i ++)
     {
-        sPokedexAreaScreen->areaScreenLabelIds[i] = AddWindow(&sTimeOfDayWindowLabelTemplates[i]);
+        struct WindowTemplate template = sTimeOfDayWindowLabelTemplates[i];
+
+        if (GetUiThemeColors() != NULL)
+            template.paletteNum = AREA_LABEL_THEME_PALETTE;
+        sPokedexAreaScreen->areaScreenLabelIds[i] = AddWindow(&template);
         FillWindowPixelBuffer(sPokedexAreaScreen->areaScreenLabelIds[i], PIXEL_FILL(0));
     }
+}
+
+// COLOR (docs/plans/ui-theme.md): the labels print on pal 0, the Pokedex's,
+// which the theme recolors. {DPAD_UPDOWN} is copied with its own pixels:
+// body 1, shadow 2, arrows 4 (graphics/fonts/keypad_icons.png). On pal 0 the
+// three are the theme's BG and two shades next to it, so the D-pad was a flat
+// blob; with a dark theme entry 1, the text too, was dark on the bar. With a
+// theme the labels use a copy of pal 0 in a free slot (7-9 region map, 10
+// glow, 13 tab bar, 15 text) with those entries apart. DEFAULT keeps pal 0.
+static void LoadAreaLabelThemePalette(void)
+{
+    const u16 *theme = GetUiThemeColors();
+    u16 pal[16];
+
+    if (theme == NULL)
+        return;
+    CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(0)], pal, sizeof(pal));
+    if (IsDarkUiEnabled())
+        pal[1] = theme[UI_COLOR_TEXT];
+    pal[2] = theme[UI_COLOR_FRAME_DARK];
+    pal[4] = theme[UI_COLOR_FRAME_DARK];
+    LoadPalette(pal + 1, BG_PLTT_ID(AREA_LABEL_THEME_PALETTE) + 1, sizeof(pal) - PLTT_SIZEOF(1));
 }
 
 static void ShowEncounterInfoLabel(void)

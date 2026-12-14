@@ -726,6 +726,31 @@ giocatore.
 Punti della lista qui sotto ancora aperti: non visti, nessuno con un difetto
 noto; restano come verifiche per chi tocca quelle schermate.
 
+**Prove dell'utente sulla ROM di `c9b279f6`** (13/12), cinque difetti,
+tutti corretti e rivisti in emulatore col suo `.srm`:
+
+- **Pokédex CRY**: tasto A poco visibile in ogni tema e modo. Le sue entry
+  (7 lettera, 9 disco, 11 riquadro play) sono anche delle fasce della
+  testata: col tema le celle del tasto vanno sulla pal 6, copia della 0
+  (lettera `BG`, disco `ACCENT`/mescolato, in scuro contorno `FRAME_DARK`).
+  Visto: Oro scuro (disco arancio, A scura, play più chiaro mentre suona),
+  Argento chiaro (disco blu, A bianca).
+- **Pokédex AREA**: la croce del D-pad accanto a DAY/NIGHT era nera. La
+  finestra passa alla pal 11 col tema (corpo = testo, frecce `FRAME_DARK`).
+  Visto in Oro scuro e Argento chiaro: croce chiara, frecce scure.
+- **Shiny in Oro scuro**: rubino `#581828` indistinguibile dal box Oro
+  scuro `#302818` (stessa luminanza). Ora `#882040`/`#701830`, testo 7,6:1.
+  Visto in lotta Gen 4 (Electivire contro il box normale).
+- **Tag START RELEARN**: nero; ora grigio con lettere bianche come i badge
+  della pagina statistiche, in ogni modo (anche DEFAULT, su richiesta).
+  E dopo A/B sulle mosse gara compariva senza che START facesse niente
+  (`CloseMoveSelectMode` non guardava la pagina): visto che non compare più,
+  e che sulle mosse di lotta resta.
+- **Popup del nome mappa ricolorato dal pannello della Ball**: non dipende
+  dal tema (riprodotto con DEFAULT sulla ROM senza correzione, uscendo dal
+  Centro di Azalea e premendo R); pal 14 condivisa. Corretto e rivisto con
+  la stessa sequenza. Non visto: popup che arriva col pannello già su.
+
 ### Da provare alla chiusura (fase 10)
 
 Quello che le fasi hanno lasciato non visto in emulatore, o visto solo in

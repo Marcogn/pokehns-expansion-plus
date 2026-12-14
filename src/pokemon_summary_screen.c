@@ -90,6 +90,10 @@
 #define PSS_LABEL_WINDOW_PORTRAIT_SPECIES 19 // The lower name
 #define PSS_LABEL_WINDOW_END 20
 
+// BG palette of the START RELEARN tag: the summary loads 0-8 and nothing
+// above, so 9 is its alone (LoadRelearnPromptPalette).
+#define RELEARN_PROMPT_PAL 9
+
 // Dynamic fields for the Pokémon Info page
 #define PSS_DATA_WINDOW_INFO_ORIGINAL_TRAINER 0
 #define PSS_DATA_WINDOW_INFO_ID 1
@@ -601,9 +605,11 @@ static const struct WindowTemplate sSummaryTemplate[] =
         .height = 2,
         // was 15, which the summary never loads: the tag took whatever the
         // previous screen left there (the dark message box from the menu, the
-        // standard menu palette from the relearner). 7 is the other prompts';
-        // ShowRelearnPrompt prints with its theme-proof white/grey pair.
-        .paletteNum = 7,
+        // standard menu palette from the relearner). Then 7, whose black/white
+        // pair drew the START icon black (user, 13/12: the bar's own START, L
+        // and R badges are grey with white letters). Its own palette now:
+        // LoadRelearnPromptPalette.
+        .paletteNum = RELEARN_PROMPT_PAL,
         .baseBlock = 800,
     },
     [PSS_LABEL_WINDOW_PORTRAIT_DEX_NUMBER] = {
@@ -1750,6 +1756,23 @@ static void LoadUiThemeSummaryPalettes(const u16 *theme)
 }
 #endif // IS_HNS
 
+// The tag's text keeps palette 7's white/grey pair (entries 3/4, which no
+// theme touches). The START icon is drawn with its own pixel indices, body 1
+// and letters/shadow 2 (keypad_icons.png): those two take the colours of the
+// START/L/R badges drawn in the skills page's bar, page palette 2 entries 6
+// (body) and 2 (letters), measured on page_skills.bin tiles 172-175. Neither
+// the dark theme nor COLOR changes those two entries, so the badges match in
+// every mode.
+static void LoadRelearnPromptPalette(void)
+{
+    u16 pal[16];
+
+    CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(7)], pal, sizeof(pal));
+    pal[1] = gPlttBufferUnfaded[BG_PLTT_ID(2) + 6];
+    pal[2] = gPlttBufferUnfaded[BG_PLTT_ID(2) + 2];
+    LoadPalette(pal, BG_PLTT_ID(RELEARN_PROMPT_PAL), sizeof(pal));
+}
+
 static bool8 DecompressGraphics(void)
 {
     switch (sMonSummaryScreen->switchCounter)
@@ -1791,6 +1814,7 @@ static bool8 DecompressGraphics(void)
         if (GetUiThemeColors() != NULL)
             LoadUiThemeSummaryPalettes(GetUiThemeColors());
 #endif
+        LoadRelearnPromptPalette();
         sMonSummaryScreen->switchCounter++;
         break;
     case 7:
@@ -2994,8 +3018,9 @@ static void ChangeSelectedMove(s16 *taskData, s8 direction, u8 *moveIndexPtr)
 static void CloseMoveSelectMode(u8 taskId)
 {
     DestroyMoveSelectorSprites(SPRITE_ARR_ID_MOVE_SELECTOR1);
-    if (ShouldShowMoveRelearner())
-        PutWindowTilemap(PSS_LABEL_WINDOW_PROMPT_RELEARN);
+    // Was PutWindowTilemap whenever the relearner exists: closing a move's
+    // details on the contest page showed a START tag that did nothing.
+    ShowRelearnPrompt();
 
     ShowUtilityPrompt(SUMMARY_MODE_NORMAL);
     PrintMoveDetails(0);
@@ -3908,8 +3933,8 @@ static void PutPageWindowTilemaps(u8 page)
         }
         else
         {
-            if (ShouldShowMoveRelearner())
-                PutWindowTilemap(PSS_LABEL_WINDOW_PROMPT_RELEARN);
+            // Same rule as everywhere else: ShowRelearnPrompt decides.
+            ShowRelearnPrompt();
         }
         break;
     case PSS_PAGE_CONTEST_MOVES:
@@ -3919,11 +3944,8 @@ static void PutPageWindowTilemaps(u8 page)
             if (sMonSummaryScreen->newMove != MOVE_NONE || sMonSummaryScreen->firstMoveIndex != MAX_MON_MOVES)
                 PutWindowTilemap(PSS_LABEL_WINDOW_MOVES_APPEAL_JAM);
         }
-        else
-        {
-            if (ShouldShowMoveRelearner())
-                PutWindowTilemap(PSS_LABEL_WINDOW_PROMPT_RELEARN);
-        }
+        // No relearn tag here: START opens the relearner only from the
+        // battle moves page (IsOnRelearnerMovesPage).
         break;
     }
 
@@ -5364,9 +5386,22 @@ static void ShowRelearnPrompt(void)
 
     FillWindowPixelBuffer(PSS_LABEL_WINDOW_PROMPT_RELEARN, PIXEL_FILL(0));
     PutWindowTilemap(PSS_LABEL_WINDOW_PROMPT_RELEARN);
-    // Colour 1 = palette 7 entries 3/4, white on dark grey, which the dark
-    // theme leaves alone: the tag sits on the purple bar in both themes.
+    // Colour 1 = entries 3/4, white on dark grey, which the dark theme leaves
+    // alone: the tag sits on the coloured bar in every theme.
     PrintTextOnWindowWithFont(PSS_LABEL_WINDOW_PROMPT_RELEARN, relearnText, relearnTextXPos, 4, 0, 1, FONT_SMALL);
+
+    // The START icon (24x12, drawn at the text's origin) shades its right
+    // column and bottom row with index 2, the same as its letters: now that
+    // 2 is white (LoadRelearnPromptPalette) that shadow was a white rim.
+    // Clear it so the bar shows through and the badge has four rounded
+    // corners, like the ones in the skills page's bar. Pixel map from
+    // graphics/fonts/keypad_icons.png, tile 0x06 (sKeypadIcons in text.c).
+    FillWindowPixelRect(PSS_LABEL_WINDOW_PROMPT_RELEARN, PIXEL_FILL(0), relearnTextXPos + 23, 4 + 4, 1, 7);
+    FillWindowPixelRect(PSS_LABEL_WINDOW_PROMPT_RELEARN, PIXEL_FILL(0), relearnTextXPos + 22, 4 + 4, 1, 1);
+    FillWindowPixelRect(PSS_LABEL_WINDOW_PROMPT_RELEARN, PIXEL_FILL(0), relearnTextXPos + 22, 4 + 10, 1, 1);
+    FillWindowPixelRect(PSS_LABEL_WINDOW_PROMPT_RELEARN, PIXEL_FILL(0), relearnTextXPos + 1, 4 + 10, 1, 1);
+    FillWindowPixelRect(PSS_LABEL_WINDOW_PROMPT_RELEARN, PIXEL_FILL(0), relearnTextXPos + 1, 4 + 11, 22, 1);
+    CopyWindowToVram(PSS_LABEL_WINDOW_PROMPT_RELEARN, COPYWIN_GFX);
 }
 
 static inline bool32 ShouldShowRename(void)
