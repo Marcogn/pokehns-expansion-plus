@@ -1,6 +1,6 @@
 # Piano: tema dell'interfaccia Oro / Argento / Cristallo
 
-**Stato (13/12): fasi 1-8 fatte (opzione COLOR; dialoghi, targhetta, cornice TYPE 1, Sì/No e menu; FRAME TYPE 21; lotta; menu a striscia, borsa, libro delle missioni; squadra e summary; Pokédex, opzioni, ricorda mosse, DexNav; dialoghi del PC; documenti), prossima la 10 (chiusura, serve il `.srm`). Branch: `plan/ui-theme`.**
+**Stato (13/12): fasi 1-10 fatte (opzione COLOR; dialoghi, targhetta, cornice TYPE 1, Sì/No e menu; FRAME TYPE 21; lotta; menu a striscia, borsa, libro delle missioni; squadra e summary; Pokédex, opzioni, ricorda mosse, DexNav; dialoghi del PC; documenti; chiusura). Resta il merge di `plan/ui-theme` in `master` (merge commit). Branch: `plan/ui-theme`.**
 
 ## 1. Cosa si fa
 
@@ -676,6 +676,84 @@ alla chiusura" qui sotto; `/code-review` medium e `/pr-review` su
 `plan/ui-theme` → `master`; controllare il numero della sezione CHANGELOG
 (`2.0.6.PLUS.17`, ultimo tag `v2.0.6.PLUS.16` al 13/12).
 
+### 5.10 Fase 10, com'è stata fatta (13/12)
+
+**Review** (`/code-review` medium sull'intero diff `master...plan/ui-theme`, più
+i controlli di `/pr-review`): `#if`/`#endif` bilanciati, niente `assertf`,
+`volatile` o interruttori di prova, `uiTheme` nei bit liberi con zero =
+DEFAULT, CHANGELOG `2.0.6.PLUS.17` giusto. Quattro rilievi, tutti tenuti:
+- **Anteprima di FRAME nelle opzioni** (`option_menu.c:1395`): con DEFAULT +
+  DARK UI scuriva l'interno della cornice, che all'apertura resta chiaro.
+  Ora chiama il tema solo se `GetUiThemeColors() != NULL`, come
+  `ApplyUiThemeOptionMenuPalettes`. Caso che fallisce senza la modifica:
+  ROM usa-e-getta con `if (TRUE)`, salvataggio dell'utente (DEFAULT scuro),
+  TYPE 2 → banda scura dentro la cornice; con la modifica resta chiara e il
+  ritorno a TYPE 1 dà 0 pixel diversi.
+- **Freccia del Pokédex** (`TryLoadDarkModeArrowPalette`): `u32` passati a
+  `LoadPalette` con `sizeof` scrivevano anche la entry dopo. Era codice
+  morto finché `HGSS_DARK_MODE` era FALSE; ora è vivo, quindi `u16`.
+- `ui_theme.md`: eccezioni volute a "DEFAULT = gioco di prima" (Pokédex D7,
+  squadra CLASSIC) e targhetta con TYPE 21 (grigi GBC anche in DEFAULT).
+
+**Trovato in emulatore**, fuori dalla review: con un tema le lettere "VU"
+della pagina CRY del Pokédex erano **magenta** (255,0,255) invece che nere.
+Misura: sono pixel trasparenti che mostrano lo sfondo (pal 0 entry 0);
+`LoadPokedexBgPalette` carica da 1, e `ApplyUiThemeToLoadedBgPalette`
+riscriveva tutta la palette dal buffer, dove la 0 è il magenta del file.
+Ora scrive 1-15 (nessuna tabella tematizza la 0). Verificato: Oro chiaro,
+"VU" nero come in DEFAULT; squadra SwSh e summary in Oro chiaro uguali a
+prima (summary 0 pixel, squadra solo i fotogrammi delle icone animate).
+
+**Giro in emulatore** col `.srm` dell'utente (2.0.6.PLUS.15, Dragon's Den, 7
+medaglie): carica, COLOR legge DEFAULT. In tutte le 8 combinazioni: menu a
+striscia, salvataggio con Sì/No, borsa, squadra SwSh e suo menu, summary
+(3 pagine), ricorda mosse, Pokédex (lista, info, ricerca), libro delle
+missioni, opzioni. In più: lotta Gen 4 in Oro scuro (comandi, mosse,
+descrizione, MOVE INFO, shiny **rubino**, squadra e borsa dalla lotta,
+esausto), lotta Gen 3 in Argento chiaro (shiny **oro**, D5), squadra CLASSIC
+in Argento chiaro, DexNav in Oro scuro e Cristallo chiaro, barattolo in
+Cristallo chiaro, menu di debug, PC in Argento scuro con TYPE 21, opzioni dal
+titolo. **DEFAULT contro `master`** sul salvataggio dell'utente, stessi
+tasti: titolo, striscia, salvataggio, borsa, squadra, menu della squadra,
+comandi e mosse in lotta **0 pixel diversi**; il resto era già stato
+confrontato fase per fase (5.1-5.8).
+
+**README**: riga sulle opzioni COLOR e FRAME TYPE 21, voce nella tabella, tre
+screenshot (`docs/screenshots/color_*.png`: Oro scuro in lotta, Argento
+chiaro nel summary, Cristallo scuro nella squadra), senza il nome del
+giocatore.
+
+Punti della lista qui sotto ancora aperti: non visti, nessuno con un difetto
+noto; restano come verifiche per chi tocca quelle schermate.
+
+**Prove dell'utente sulla ROM di `c9b279f6`** (13/12), cinque difetti,
+tutti corretti e rivisti in emulatore col suo `.srm`:
+
+- **Pokédex CRY**: tasto A poco visibile in ogni tema e modo. Le sue entry
+  (7 lettera, 9 disco, 11 riquadro play) sono anche delle fasce della
+  testata: col tema le celle del tasto vanno sulla pal 6, copia della 0
+  (lettera `BG`, disco `ACCENT`/mescolato, in scuro contorno `FRAME_DARK`).
+  Visto: Oro scuro (disco arancio, A scura, play più chiaro mentre suona),
+  Argento chiaro (disco blu, A bianca).
+- **Pokédex AREA**: la croce del D-pad accanto a DAY/NIGHT era nera. La
+  finestra passa alla pal 11 col tema (corpo = testo, frecce `FRAME_DARK`).
+  Visto in Oro scuro e Argento chiaro: croce chiara, frecce scure.
+- **Shiny in Oro scuro**: rubino `#581828` indistinguibile dal box Oro
+  scuro `#302818` (stessa luminanza). Ora `#882040`/`#701830`, testo 7,6:1.
+  Visto in lotta Gen 4 (Electivire contro il box normale).
+- **Tag START RELEARN**: nero; ora grigio con lettere bianche come i badge
+  della pagina statistiche, in ogni modo (anche DEFAULT, su richiesta).
+  E dopo A/B sulle mosse gara compariva senza che START facesse niente
+  (`CloseMoveSelectMode` non guardava la pagina): visto che non compare più,
+  e che sulle mosse di lotta resta.
+- **Popup del nome mappa ricolorato dal pannello della Ball**: non dipende
+  dal tema (riprodotto con DEFAULT sulla ROM senza correzione, uscendo dal
+  Centro di Azalea e premendo R); pal 14 condivisa. Corretto e rivisto con
+  la stessa sequenza. Poi (14/12, utente) il nome si perdeva: chiuso per il
+  pannello e mai più mostrato, anche attraversando un confine lanciando. Ora
+  è rimandato e compare quando il pannello si chiude; visto uscendo dal
+  Centro di Azalea e sul confine Azalea → Route 33 lanciando di continuo.
+
 ### Da provare alla chiusura (fase 10)
 
 Quello che le fasi hanno lasciato non visto in emulatore, o visto solo in
@@ -691,6 +769,7 @@ fase aggiunge le sue righe.
   con un tema scuro il nome (glifo `BG`) sparisce. Oggi nessuno dei 1071
   script dei cartelli usa `setspeaker` (review della #190); se
   `speaker-names` ne mette uno, va sistemato.
+  **Fase 10:** resta al piano `speaker-names`. Con TYPE 21 la targhetta prende i grigi GBC anche in DEFAULT (entry 13-14 condivise), scritto in `ui_theme.md`.
 - [x] **Descrizione della mossa in lotta**: tematizzata nella fase 4
   (`SuspendUiTheme` tolta), vista in Cristallo scuro e Oro chiaro.
 - [ ] **Sì/No in lotta** (`BattleCreateYesNoCursorAt`, cursore dalla pal 13
@@ -708,24 +787,28 @@ fase aggiunge le sue righe.
 - [ ] **Banner e pannello della cattura nell'overworld**
   (`LoadCatchFrameGfx`): tema sull'interno della cornice ma non sulla pal
   del testo; c'era già con lo scuro DEFAULT (review della #190), non visto.
-- [ ] **COLOR scelto dal titolo**, prima di una nuova partita: deve
+- [x] **COLOR scelto dal titolo**, prima di una nuova partita: deve
   sopravvivere a `NewGameInitData`. Visto solo sul codice: `extraOptions` è
   ricopiato per intero (fase 1).
+  **Fase 10:** scelto dal titolo con un salvataggio esistente e poi CONTINUE: il tema c'è (Oro chiaro, Cristallo chiaro). Nuova partita non provata; il codice copia `extraOptions` per intero.
 - [ ] **FRAME TYPE 3-10 e 12-19** con un tema: provati solo TYPE 2, 11 e 20.
   Per gli altri c'è solo il controllo sui file (fase 2).
 - [ ] **Negozio** in Argento chiaro e scuro, Oro scuro, Cristallo chiaro:
   provati Oro chiaro e Cristallo scuro (fase 2).
-- [ ] **Squadra classica** (PARTY MENU = CLASSIC): i suoi menu chiamano le
+- [x] **Squadra classica** (PARTY MENU = CLASSIC): i suoi menu chiamano le
   funzioni del tema, provata solo la SwSh (fase 2).
+  **Fase 10:** vista in Argento chiaro: fondo, riquadri, menu e slot esausto (rosso) giusti.
 - [ ] **Chiamata del Pokégear e menu aperto subito dopo**: cornici del
   salvataggio con la grafica della chiamata, uguale nella ROM della fase 1.
   Rifarlo con calma, a chiamata finita, per capire se è un difetto del gioco
   o della sequenza di tasti (fase 2).
 - [ ] **FRAME TYPE 21**: box GBC in lotta Arena, borsa e squadra; targhetta
   del nome sopra la box GBC; TYPE 2-20 con un tema dopo la fase 3 (fase 3).
+  **Fase 10:** TYPE 21 visto in Argento chiaro (anteprima delle opzioni) e Argento scuro (menu di debug, dialogo, PC); lotta Arena, borsa e squadra no.
 - [ ] **Borsa**: badge `SEL` in un tema; borsa **femminile** in DEFAULT
   (ramo invariato, non provato); borsa di Wally e Vendita/Deposito con un
   tema; libro con quest in stato REWARD/COMPLETED con un'immagine (fase 5).
+  **Fase 10:** `SEL` leggibile in Cristallo chiaro (Strumenti chiave); borsa femminile, Wally, Vendita/Deposito e libro REWARD con immagine non visti (REWARD senza immagine visto in Oro chiaro).
 - [ ] **Menu a striscia in Flash/Pokégear**: icone non provate con un tema
   (solo fascia e tab; icone invariate, D10) (fase 5).
 - [ ] **Messaggi della squadra SwSh in chiaro**: la finestra è uno sprite
@@ -735,11 +818,14 @@ fase aggiunge le sue righe.
   (compagno), uovo e Pokémon esausto con un tema; squadra aperta dalla borsa
   e dalla lotta; pagina dell'uovo nel summary; selezione delle mosse nel
   summary (sprite del cursore, non toccato) (fase 6).
-- [ ] **Pokédex**: pagine EVO, FORMS, CRY, SIZE, AREA, risultati di ricerca e
+  **Fase 10:** esausto con un tema (Oro scuro, SwSh) e squadra e borsa aperte dalla lotta (Oro scuro) viste; il resto no. Nel cambio forzato dopo l'esausto il riquadro dell'oggetto tenuto era vuoto per lo slot esausto: non confrontato con DEFAULT.
+- [x] **Pokédex**: pagine EVO, FORMS, CRY, SIZE, AREA, risultati di ricerca e
   pagina della cattura col tema; Pokédex aperto dalla squadra SwSh; DEFAULT
   scuro (corpo chiaro, scelta di upstream) (fase 7).
-- [ ] **DexNav** (solo render offline) e **ricorda mosse** a schermata intera
+  **Fase 10:** INFO, AREA, STATS, EVO, FORMS, CRY, SIZE in Oro chiaro, aperto dalla squadra SwSh; lista/info/ricerca in tutte le 8 combinazioni; DEFAULT scuro visto (testata grigia, D7). **Trovato e corretto**: con un tema le lettere "VU" della pagina CRY erano magenta (entry 0 di pal 0 riscritta dal buffer, vedi 5.10).
+- [x] **DexNav** (solo render offline) e **ricorda mosse** a schermata intera
   col tema; opzioni/sfide dal titolo, prima di una nuova partita (fase 7).
+  **Fase 10:** DexNav in Oro scuro e Cristallo chiaro, ricorda mosse in tutte le 8 combinazioni, opzioni dal titolo. Sfide dal titolo non viste.
 - [ ] **PC** (fase 8, dalla review della #200), tutti da provare con un tema:
   - **ricerca per nome** in un tema scuro: la scintilla dello shiny accanto
     al contatore usa le entry 4-5 della pal 15, che il tema scuro scrive
@@ -752,8 +838,10 @@ fase aggiunge le sue righe.
   - **FRAME TYPE 21** nel PC, e **Argento scuro** (provati Oro, Cristallo,
     Argento chiaro);
   - Pokégear/Volo restano fuori per scelta.
-- [ ] **CHANGELOG**: la sezione `2.0.6.PLUS.17` è giusta solo se nel
+  **Fase 10:** Argento scuro con FRAME TYPE 21: menu contestuale, messaggi, menu del box, ricerca (`1/3` leggibile). La scintilla non vista (nessuno shiny fra i risultati); multi-move, MOVE ITEMS e ordina non aperti.
+- [x] **CHANGELOG**: la sezione `2.0.6.PLUS.17` è giusta solo se nel
   frattempo non è uscita un'altra release (fase 2).
+  **Fase 10:** ultimo tag `v2.0.6.PLUS.16`, la sezione `2.0.6.PLUS.17` è giusta.
 
 ## 6. Scartato, e perché
 

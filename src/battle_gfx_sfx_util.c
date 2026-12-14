@@ -399,15 +399,19 @@ static const u16 sRubyShinyColors[2][UI_COLOR_COUNT] =
     },
     [TRUE] = {
         // A saturated wine body, not a near-black one: issue #146 showed that
-        // a dark shiny box too close to the normal one is not noticed.
+        // a dark shiny box too close to the normal one is not noticed. The
+        // first body (#581828, lower body #782038) was still too close to
+        // Gold dark's #302818 (user, 13/12, Gen 4): same lightness, and at
+        // that lightness the hue does not show. Now about the dark bronze
+        // DEFAULT uses (#146), with the light text still near 8:1.
         [UI_COLOR_FRAME_DARK]  = RGB(4, 1, 2),    // #200810
         [UI_COLOR_FRAME]       = RGB(28, 11, 14), // #E05870
         [UI_COLOR_FRAME_LIGHT] = RGB(31, 20, 22), // #F8A0B0
-        [UI_COLOR_BG]          = RGB(11, 3, 5),   // #581828
+        [UI_COLOR_BG]          = RGB(17, 4, 8),   // #882040, was RGB(11, 3, 5)
         [UI_COLOR_TEXT]        = RGB(31, 29, 29), // #F8E8E8
         [UI_COLOR_SHADOW]      = RGB(5, 1, 2),    // #280810
         [UI_COLOR_ACCENT]      = RGB(28, 11, 14), // #E05870
-        [UI_COLOR_SELECT]      = RGB(15, 4, 7),   // #782038
+        [UI_COLOR_SELECT]      = RGB(14, 3, 6),   // #701830, was RGB(15, 4, 7)
     },
 };
 

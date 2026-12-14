@@ -21,6 +21,10 @@
   <img src="docs/screenshots/party_swsh.png" width="260" alt="The Sword/Shield-style party menu, dark">
   <img src="docs/screenshots/bag.png" width="260" alt="Soulgold's bag screen, dark">
   <img src="docs/screenshots/options.png" width="260" alt="The OVERWORLD tab of the options">
+  <br>
+  <img src="docs/screenshots/color_gold_dark.png" width="260" alt="A battle with COLOR on GOLD and the dark UI">
+  <img src="docs/screenshots/color_silver_light.png" width="260" alt="The summary with COLOR on SILVER, light">
+  <img src="docs/screenshots/color_crystal_dark.png" width="260" alt="The party menu with COLOR on CRYSTAL and the dark UI">
 </p>
 
 **Pokémon Heart & Soul +** is an unofficial fan game built on
@@ -120,6 +124,10 @@ shows it too: quote it when you report a bug.
   for each; START sorts it A-Z or in story order. A banner tells you when a quest is added to it.
 - **Dark UI**: a dark theme for battle, the bag, the summary, the party
   screen, and every message and menu outside battle.
+- **Interface colors**: COLOR gives the whole interface the colors of Gold,
+  Silver or Crystal, light or dark as DARK UI says (DEFAULT keeps Heart &
+  Soul's); with Gold a shiny's health box is ruby. **FRAME TYPE 21** is a
+  double line in the style of the Game Boy Color games.
 - **Sword/Shield-style party menu**, or the classic one, and **Soulgold's bag
   screen**.
 - **PC boxes**: sort a box or all of them by Pokédex number or name, and
@@ -180,6 +188,7 @@ with what each choice does: [OPTIONS](docs/plus/OPTIONS.md).
 | Option | Where | Values |
 | --- | --- | --- |
 | `DARK UI` | Options · GENERAL | **LIGHT** / DARK |
+| `COLOR` | Options · GENERAL | **DEFAULT** / GOLD / SILVER / CRYSTAL |
 | `PARTY MENU` | Options · GENERAL | CLASSIC / **SWSH** |
 | `NICKNAMES` | Options · GENERAL | **ON** / OFF |
 | `OW SPEED` | Options · OVERWORLD | **1x** / 2x / 3x / 4x |

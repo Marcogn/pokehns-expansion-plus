@@ -1392,7 +1392,11 @@ static void ProcessLeftRight(void)
         {
             LoadBgTiles(1, GetWindowFrameTilesPal(*sel)->tiles, 0x120, 0x1A2);
             LoadPalette(GetWindowFrameTilesPal(*sel)->pal, 0x70, 0x20);
-            ApplyUiThemeWindowFramePaletteForType(0x70, *sel);
+            // Same rule as on opening (ApplyUiThemeOptionMenuPalettes): with
+            // DEFAULT this menu has no dark look, so the preview must not
+            // darken the frame's inside either.
+            if (GetUiThemeColors() != NULL)
+                ApplyUiThemeWindowFramePaletteForType(0x70, *sel);
             PlaySE(SE_SELECT);
             RedrawListMenu(sMenu->listTaskId);
             HighlightRow();

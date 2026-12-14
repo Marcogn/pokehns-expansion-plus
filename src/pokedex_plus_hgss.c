@@ -520,6 +520,7 @@ static void Task_LoadCryScreen(u8);
 static void Task_HandleCryScreenInput(u8);
 static void Task_SwitchScreensFromCryScreen(u8);
 static void LoadPlayArrowPalette(bool8);
+static void ApplyCryButtonTheme(void);
 static void Task_LoadSizeScreen(u8);
 static void Task_HandleSizeScreenInput(u8);
 static void Task_SwitchScreensFromSizeScreen(u8);
@@ -7633,6 +7634,7 @@ static void Task_LoadCryScreen(u8 taskId)
     case 2:
         LoadScreenSelectBarMain(0xD);
         LoadPokedexBgPalette(sPokedexView->isSearchResults);
+        ApplyCryButtonTheme();
         gMain.state++;
         break;
     case 3:
@@ -7888,15 +7890,59 @@ static void Task_LoadSizeScreen(u8 taskId)
     }
 }
 
+// With a theme the CRY page's A button and play box (cells 11-16 x 9-10 of
+// tilemap_cry_screen.bin) get a palette of their own. In pal 0 the disc is
+// entry 9 and the "A" entry 7, the colors of the page's header bands, which
+// the theme turns into two close shades of the frame: the "A" vanished.
+// Pal 6 is free on the CRY page (0-5 Pokedex, 8/9 cry windows, 13 tab bar,
+// 15 text). The disc and the box take ACCENT, the role that stands for
+// DEFAULT's red; the "A" (black outline, entry 14) takes BG.
+#define CRY_BUTTON_THEME_PAL 6
+
+static u16 GetCryButtonThemeColor(const u16 *theme, bool8 cryPlaying)
+{
+    if (IsDarkUiEnabled())
+        return cryPlaying ? theme[UI_COLOR_FRAME_LIGHT] : theme[UI_COLOR_ACCENT];
+    return cryPlaying ? theme[UI_COLOR_ACCENT] : MixUiThemeColor(theme[UI_COLOR_ACCENT], theme[UI_COLOR_FRAME_DARK], 3);
+}
+
+// After LoadPokedexBgPalette (pal 0 already themed) and before the BG 3
+// tilemap goes to VRAM.
+static void ApplyCryButtonTheme(void)
+{
+    const u16 *theme = GetUiThemeColors();
+    u16 *tilemap = GetBgTilemapBuffer(3);
+    u16 pal[16];
+    u32 x, y;
+
+    if (theme == NULL)
+        return;
+    CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(0)], pal, sizeof(pal));
+    pal[7] = theme[UI_COLOR_BG];
+    pal[9] = GetCryButtonThemeColor(theme, FALSE);
+    pal[11] = pal[9]; // LoadPlayArrowPalette keeps it in step
+    // 4 is the box's edge and the play arrow's fill; in a dark theme it was
+    // a mid gold on the bright box.
+    if (IsDarkUiEnabled())
+        pal[4] = theme[UI_COLOR_FRAME_DARK];
+    LoadPalette(pal + 1, BG_PLTT_ID(CRY_BUTTON_THEME_PAL) + 1, sizeof(pal) - PLTT_SIZEOF(1));
+    for (y = 9; y <= 10; y++)
+    {
+        for (x = 11; x <= 16; x++)
+            tilemap[y * 32 + x] = (tilemap[y * 32 + x] & 0x0FFF) | (CRY_BUTTON_THEME_PAL << 12);
+    }
+}
+
 static void LoadPlayArrowPalette(bool8 cryPlaying)
 {
     u16 color;
     const u16 *theme = GetUiThemeColors();
 
-    // On a dark themed page the grays below vanish: use the theme's cursor and frame.
-    if (theme != NULL && IsDarkUiEnabled())
+    if (theme != NULL)
     {
-        color = cryPlaying ? theme[UI_COLOR_ACCENT] : theme[UI_COLOR_FRAME];
+        color = GetCryButtonThemeColor(theme, cryPlaying);
+        LoadPalette(&color, BG_PLTT_ID(CRY_BUTTON_THEME_PAL) + 11, PLTT_SIZEOF(1));
+        return;
     }
     else if (!HGSS_DARK_MODE)
     {
@@ -9213,8 +9259,10 @@ static void TryLoadDarkModeArrowPalette(void)
         return;
 
     u32 index = IndexOfSpritePaletteTag(gSpritePalette_Arrow.tag);
-    u32 colorArrow = RGB2GBA(72, 72, 72);
-    u32 colorOutline = RGB2GBA(24, 24, 24);
+    // u16, not u32: LoadPalette copies sizeof() bytes, and a u32 also wrote
+    // zero into the next entry (dead code while HGSS_DARK_MODE was FALSE).
+    u16 colorArrow = RGB2GBA(72, 72, 72);
+    u16 colorOutline = RGB2GBA(24, 24, 24);
     const u16 *theme = GetUiThemeColors();
 
     if (theme != NULL)

@@ -121,7 +121,11 @@ void ApplyUiThemeToLoadedBgPalette(u32 palNum, const u16 *theme, const struct Ui
 
     CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(palNum)], pal, sizeof(pal));
     ApplyUiThemeEntries(pal, theme, entries, count);
-    LoadPalette(pal, BG_PLTT_ID(palNum), sizeof(pal));
+    // Entry 0 is left alone: no table themes it, and in pal 0 it is the
+    // backdrop. The HGSS Pokedex loads its palettes from entry 1 on, so the
+    // unfaded buffer still holds the file's magenta there; writing it back
+    // showed through the "VU" letters of the CRY page.
+    LoadPalette(pal + 1, BG_PLTT_ID(palNum) + 1, sizeof(pal) - PLTT_SIZEOF(1));
 }
 
 // Options and challenge menus (same palette, option_menu_text_custom.pal, loaded
