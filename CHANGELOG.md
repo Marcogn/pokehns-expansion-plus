@@ -6,6 +6,18 @@ tag `v2.0.6.PLUS.3`) as the release notes, and refuses to run without one:
 add the section before releasing. This file has the full detail of every
 feature; [`README.md`](README.md) is the short tour for players.
 
+## 2.0.6.PLUS.18
+
+### Added
+- **Name plates for passers-by and Trainers** (first step). Talking to a
+  passer-by shows their role in the plate above the message box (so far
+  FISHERMAN, LASS, YOUNGSTER, OLD MAN, SCIENTIST and BUG CATCHER; the rest
+  of the roles come next), on every line of the conversation. Trainers show
+  their name only (JOEY, not YOUNGSTER JOEY) when they challenge you, after
+  the battle and when you talk to them again. PROF. ELM shows his name in
+  his lab. Signs, items on the ground, Pokémon and lines like "obtained the
+  item" or "registered in the POKéGEAR" have no plate.
+
 ## 2.0.6.PLUS.17
 
 ### Added

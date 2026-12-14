@@ -67,6 +67,7 @@ NewBarkTown_EventScript_Aide2Testimony::
 NewBarkTown_Lab_EventScript_Elm::
 	lock
 	faceplayer
+	setspeaker NewBarkTown_Text_ElmName
 	@ Side quest F first, as a call: whatever Elm says next is what he said
 	@ before the quest existed. Not after the story branches below: they end
 	@ the script, and states 8 and 9 last for hours, while the quest book

@@ -1,4 +1,6 @@
 EventScript_StartTrainerApproach::
+	@ Hasep (speaker-names): the lines after the battle are this Trainer's.
+	callnative ScriptSpeakerTrainerApproach
 	selectapproachingtrainer
 	lockfortrainer
 EventScript_TrainerApproach::

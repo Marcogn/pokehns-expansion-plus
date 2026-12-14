@@ -131,6 +131,7 @@ cui una feature è spenta senza che nessun flag lo dica.
 | `rocket_infiltrators` | Rocket infiltrati a Kanto: 15 reclute, Bellocchio, premi a 5/10/15 (libro: `quest_book` §O) |
 | `arceus` | ARCEUS FORMULAS: statistiche, cattura, danno e cure di Leggende Arceus |
 | `battle_messages` | messaggio unico per più statistiche (batch di SG), FAST WEATHER |
+| `speaker_names` | targhette del nome: parlante della conversazione, ruoli per aspetto, allenatori, `speakeroff` |
 | `hasep_symbols` | tabella `HASEPSYM` per il fork di PokeDaisy |
 
 **Skill** (`/<nome>`): `upstream-sync`, `next-phase`, `new-plan`, `add-quest`,

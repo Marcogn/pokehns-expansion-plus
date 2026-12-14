@@ -1999,6 +1999,20 @@ void ShowTrainerIntroSpeech(void)
     }
 }
 
+// Hasep (speaker-names): the lines after a battle (continue script, "after"
+// text) are the Trainer's, under their name only (D3). gSpeakerName covers the
+// intro alone and dies with the box; this lasts for the rest of the script.
+void SetScriptSpeakerToTrainer(bool32 trainerB)
+{
+    u16 trainerId = trainerB ? TRAINER_BATTLE_PARAM.opponentB : TRAINER_BATTLE_PARAM.opponentA;
+
+    if (!OW_NAME_BOX_NPC_TRAINER || !SpeakerName_ScriptTalksToObject()
+     || trainerId == TRAINER_NONE || trainerId == TRAINER_SECRET_BASE
+     || CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE || InTrainerHillChallenge())
+        return;
+    SpeakerName_SetScriptSpeaker(GetTrainerNameFromId(trainerId));
+}
+
 const u8 *BattleSetup_GetScriptAddrAfterBattle(void)
 {
     if (sTrainerMonCaught)
@@ -2030,11 +2044,13 @@ const u8 *BattleSetup_GetTrainerPostBattleScript(void)
         if (beaten == BEATEN_ON_CATCH_A && TRAINER_BATTLE_PARAM.battleScriptRetAddrA != NULL)
         {
             gWhichTrainerToFaceAfterBattle = 0;
+            SetScriptSpeakerToTrainer(FALSE);
             return TRAINER_BATTLE_PARAM.battleScriptRetAddrA;
         }
         if (beaten == BEATEN_ON_CATCH_B && TRAINER_BATTLE_PARAM.battleScriptRetAddrB != NULL)
         {
             gWhichTrainerToFaceAfterBattle = 1;
+            SetScriptSpeakerToTrainer(TRUE);
             return TRAINER_BATTLE_PARAM.battleScriptRetAddrB;
         }
         return EventScript_TrainerMonCaught;
@@ -2045,6 +2061,7 @@ const u8 *BattleSetup_GetTrainerPostBattleScript(void)
         if (TRAINER_BATTLE_PARAM.battleScriptRetAddrB != NULL)
         {
             gWhichTrainerToFaceAfterBattle = 1;
+            SetScriptSpeakerToTrainer(TRUE);
             return TRAINER_BATTLE_PARAM.battleScriptRetAddrB;
         }
     }
@@ -2053,6 +2070,7 @@ const u8 *BattleSetup_GetTrainerPostBattleScript(void)
         if (TRAINER_BATTLE_PARAM.battleScriptRetAddrA != NULL)
         {
             gWhichTrainerToFaceAfterBattle = 0;
+            SetScriptSpeakerToTrainer(FALSE);
             return TRAINER_BATTLE_PARAM.battleScriptRetAddrA;
         }
     }
