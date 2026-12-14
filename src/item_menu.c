@@ -1,6 +1,7 @@
 #include "global.h"
 #include "item_menu.h"
 #include "option_menu.h"
+#include "ui_theme.h"
 #include "load_save.h"
 #include "battle.h"
 #include "battle_partner.h"
@@ -507,6 +508,36 @@ static const u16 sDarkBagMessageBoxColors[] =
 static const u16 sDarkBagTmHmTextAndIconColor = RGB_WHITE;
 static const u16 sDarkBagTmHmTextAndIconShadowColor = RGB(1, 1, 1);
 
+// COLOR theme for the soulgold bag background, BG palette 0 only (palette 1 is
+// the list and its text, see .claude/rules/bag.md). Counted on menu.png with
+// menu.bin and scrolling_bg.bin, visible 30x20 cells: menu 1 the panels
+// (27311 px), 2 the thin lines of the top strip, 4 the panel borders (1333),
+// 7 the inner edge of the rounded box (490), 9 the outlines (1305); scrolling
+// 10 the sky (37901), 3/6/8 the dim stars (257/86/62), 2 and 1 the bright ones.
+// The theme replaces the gender colour (decision D2), so it paints over the
+// male palette; 11-15 are not background and stay as they are.
+static const struct UiThemeEntry sBagThemeEntries[] =
+{
+    UI_THEME_ENTRY(1, BG),
+    UI_THEME_ENTRY(2, FRAME_LIGHT),
+    UI_THEME_MIX(3, FRAME_DARK, FRAME, 5),
+    UI_THEME_ENTRY(4, FRAME),
+    UI_THEME_MIX(6, FRAME_DARK, FRAME, 3),
+    UI_THEME_MIX(7, FRAME_DARK, FRAME, 2),
+    UI_THEME_MIX(8, FRAME_DARK, FRAME, 2),
+    UI_THEME_ENTRY(9, FRAME_DARK),
+    UI_THEME_ENTRY(10, FRAME_DARK),
+};
+
+static void LoadBagThemePalette(const u16 *theme)
+{
+    u16 pal[2 * PLTT_SIZE_4BPP / sizeof(u16)];
+
+    CpuCopy16(IsDarkUiEnabled() ? gBagScreenDarkMale_Pal : gBagScreenMale_Pal, pal, sizeof(pal));
+    ApplyUiThemeEntries(pal, theme, sBagThemeEntries, ARRAY_COUNT(sBagThemeEntries));
+    LoadPalette(pal, BG_PLTT_ID(0), sizeof(pal));
+}
+
 static const u16 sDarkBagPocketArrowPalette[16] =
 {
     [1] = RGB(31, 31, 25),
@@ -525,6 +556,7 @@ static const u16 sDarkBagPocketIndicatorActivePalette[16] =
     [1] = RGB_WHITE,
     [9] = RGB(31, 25, 10),
 };
+
 #endif
 
 static const struct WindowTemplate sDefaultBagWindows[] =
@@ -997,7 +1029,9 @@ static bool8 LoadBagMenu_Graphics(void)
     case 2:
 #endif
 #if BAG_SCREEN_SOULGOLD
-        if (!IsWallysBag() && gSaveBlock2Ptr->playerGender != MALE)
+        if (GetUiThemeColors() != NULL)
+            LoadBagThemePalette(GetUiThemeColors());
+        else if (!IsWallysBag() && gSaveBlock2Ptr->playerGender != MALE)
             LoadPalette(IsDarkUiEnabled() ? gBagScreenDarkFemale_Pal : gBagScreenFemale_Pal,
                         BG_PLTT_ID(0), 2 * PLTT_SIZE_4BPP);
         else
@@ -2892,9 +2926,9 @@ static void LoadBagMenuTextWindows(void)
     LoadPalette(&gStandardMenuPalette, BG_PLTT_ID(15), PLTT_SIZE_4BPP);
     // The context menus and messages are framed by palettes 14 and 13 but
     // printed with palette 15, so all three go dark together.
-    ApplyDarkUiWindowFramePalette(BG_PLTT_ID(14));
-    ApplyDarkUiMessageBoxPalette(BG_PLTT_ID(13));
-    ApplyDarkUiTextPalette(BG_PLTT_ID(15));
+    ApplyUiThemeWindowFramePalette(BG_PLTT_ID(14));
+    ApplyUiThemeMessageBoxPalette(BG_PLTT_ID(13));
+    ApplyUiThemeTextPalette(BG_PLTT_ID(15));
     for (i = 0; i <= WIN_POCKET_NAME; i++)
     {
         FillWindowPixelBuffer(i, PIXEL_FILL(0));

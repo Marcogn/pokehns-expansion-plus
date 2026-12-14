@@ -63,7 +63,7 @@ dell'utente si copia come `pokehns.sav` accanto alla ROM, mai nel git.
 Layout, polarità, migrazioni: `.claude/rules/save.md`.
 
 - `ChallengeSettings` (32 byte) e `soundAndFieldOptions` sono **pieni**. Una
-  nuova opzione va nei **5 bit liberi di `ExtraOptions`** (SB3 +96, già
+  nuova opzione va nei **3 bit liberi di `ExtraOptions`** (SB3 +96, già
   azzerati dal passo 15: niente passo nuovo); poi un flag o un campo in coda.
 - **Polarità**: un salvataggio vecchio legge zero, quindi zero = comportamento
   di prima; l'etichetta del valore zero viene prima nella lista.
@@ -75,7 +75,7 @@ Layout, polarità, migrazioni: `.claude/rules/save.md`.
 
 ## 5. Tema scuro
 
-Accessore `IsDarkUiEnabled()`; mappa in `battle_ui.md` (lotta, borsa) e
+Accessore `IsDarkUiEnabled()`; tema COLOR sopra: `GetUiThemeColors()`, mappa in `ui_theme.md`; mappa in `battle_ui.md` (lotta, borsa) e
 `dark_ui.md` (dialoghi, menu, summary, squadra). In SG l'opzione copre solo
 lotta e borsa: il resto non è un port.
 
@@ -123,6 +123,7 @@ cui una feature è spenta senza che nessun flag lo dica.
 | `release`, `title_screen` | patch BPS, base Emerald, note; "+" e versione |
 | `save` | layout, polarità, migrazioni |
 | `battle_ui`, `dark_ui` | palette in lotta, icone dei tipi; tema scuro fuori dalla lotta |
+| `ui_theme` | opzione COLOR (Oro/Argento/Cristallo): accessori, mappa delle schermate, trappole |
 | `dexnav`, `relearner`, `candy_jar`, `pc_box`, `bag`, `music`, `megas`, `pokeride` | una per feature |
 | `party_menu`, `pokedex`, `strip_menu`, `quest_book` | menu e schermate |
 | `field` | script MN `_hns`, negozi, nickname, descrizione oggetto, Testata |

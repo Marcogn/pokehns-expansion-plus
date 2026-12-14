@@ -13,6 +13,7 @@ Back to the [README](../../README.md) · [Options](OPTIONS.md) · [Changelog](..
 3. [Side quests](#side-quests)
 4. [Riding Pokémon](#riding-pokémon)
 5. [Formulas](#formulas)
+6. [Interface colors](#interface-colors)
 
 A few words used below:
 
@@ -1037,4 +1038,30 @@ and the alphas use the NORMAL row even when LEVEL CAP is off.
 It replaces freezing, as in Legends: Arceus: no more turns lost, but the
 Pokémon deals **half damage with special moves** and loses **1/8 of its
 HP** every turn.
+</details>
+
+---
+
+## Interface colors
+
+<details><summary><b>How do I get the Gold, Silver or Crystal look?</b></summary>
+
+In the options, general tab, **COLOR** (right after DARK UI): DEFAULT, GOLD,
+SILVER or CRYSTAL. DARK UI picks the light or the dark version of each. It
+colors the dialogs, menus, battle boxes, bag, party, summary, Pokédex, quest
+book, options and the dialogs of the PC.
+</details>
+
+<details><summary><b>Why do some colors never change?</b></summary>
+
+The ones that carry information stay: HP and EXP bars, types, gender, icons,
+sprites and the box wallpapers. The Trainer Card (its color is your stars), the
+Pokégear and the Fly map keep their own look.
+</details>
+
+<details><summary><b>Why does my FRAME look the same with a theme?</b></summary>
+
+Only FRAME TYPE 1 takes the theme (and TYPE 21, a double-line nod to Game Boy
+Color Gold and Silver, which also changes the dialog box). TYPE 2-20 keep
+their colors; only their inside follows the theme.
 </details>

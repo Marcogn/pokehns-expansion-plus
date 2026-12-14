@@ -2218,9 +2218,11 @@ const u16 gTradeMenuMonBox_Tilemap[] = INCBIN_U16("graphics/trade/menu_mon_box.b
 #if IS_HNS
 const u16 gMessageBox_Pal[] = INCBIN_U16("graphics/text_window/hns/message_box.gbapal");
 const u8 gMessageBox_Gfx[] = INCBIN_U8("graphics/text_window/hns/message_box.4bpp");
+const u8 gMessageBoxGbc_Gfx[] = INCBIN_U8("graphics/text_window/hns/message_box_gbc.4bpp");
 #else
 const u16 gMessageBox_Pal[] = INCBIN_U16("graphics/text_window/message_box.gbapal");
 const u8 gMessageBox_Gfx[] = INCBIN_U8("graphics/text_window/message_box.4bpp");
+const u8 gMessageBoxGbc_Gfx[] = INCBIN_U8("graphics/text_window/message_box.4bpp");
 #endif
 const u8 gSignpostWindow_Gfx[] = INCBIN_U8("graphics/text_window/signpost.4bpp");
 

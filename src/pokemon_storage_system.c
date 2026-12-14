@@ -34,6 +34,7 @@
 #include "strings.h"
 #include "text.h"
 #include "text_window.h"
+#include "ui_theme.h"
 #include "trig.h"
 #include "walda_phrase.h"
 #include "window.h"
@@ -976,6 +977,25 @@ static const u16 sWaveform_Pal[]             = INCBIN_U16("graphics/pokemon_stor
 static const u32 sWaveform_Gfx[]             = INCBIN_U32("graphics/pokemon_storage/waveform.4bpp");
 static const u16 sUnused_Pal[]               = INCBIN_U16("graphics/pokemon_storage/unused.gbapal");
 static const u16 sTextWindows_Pal[]          = INCBIN_U16("graphics/pokemon_storage/text_windows.gbapal");
+
+// COLOR option (docs/plans/ui-theme.md, phase 8): only the dialogs of this
+// screen, not its backgrounds or panels. Pal 15 is the text of every window
+// (message, search result, context menu, yes/no, and the mon's name panel, which
+// prints on the same entries 1-3); pal 13/14 hold the user frame around them.
+// Entries 4-5 of pal 15 are the search sparkle, reloaded when it is shown.
+// With DEFAULT nothing is touched, not even with DARK UI: the PC has never
+// had a dark look and DEFAULT is the look of before the option.
+static void ApplyStorageUiThemeText(void)
+{
+    if (GetUiTheme() != UI_THEME_DEFAULT)
+        ApplyUiThemeTextPalette(BG_PLTT_ID(15));
+}
+
+static void ApplyStorageUiThemeFrame(u16 palOffset)
+{
+    if (GetUiTheme() != UI_THEME_DEFAULT)
+        ApplyUiThemeWindowFramePalette(palOffset);
+}
 
 static const struct WindowTemplate sWindowTemplates[] =
 {
@@ -2181,6 +2201,7 @@ static void Task_InitPokeStorage(u8 taskId)
         ClearWindowTilemap(WIN_MESSAGE);
         CpuFill32(0, (void *)VRAM, 0x200);
         LoadUserWindowBorderGfx(WIN_MESSAGE, 0xB, BG_PLTT_ID(14));
+        ApplyStorageUiThemeFrame(BG_PLTT_ID(14));
         break;
     case 3:
         ResetAllBgCoords();
@@ -4675,6 +4696,7 @@ static void InitPalettesAndSprites(void)
     LoadPalette(sInterface_Pal, BG_PLTT_ID(0), sizeof(sInterface_Pal));
     LoadPalette(sPkmnDataGray_Pal, BG_PLTT_ID(2), sizeof(sPkmnDataGray_Pal));
     LoadPalette(sTextWindows_Pal, BG_PLTT_ID(15), sizeof(sTextWindows_Pal));
+    ApplyStorageUiThemeText();
     if (sStorage->boxOption != OPTION_MOVE_ITEMS)
         LoadPalette(sScrollingBg_Pal, BG_PLTT_ID(3), sizeof(sScrollingBg_Pal));
     else
@@ -5165,6 +5187,7 @@ static void InitPokeStorageBg0(void)
 {
     SetGpuReg(REG_OFFSET_BG0CNT, BGCNT_PRIORITY(0) | BGCNT_CHARBASE(0) | BGCNT_SCREENBASE(29));
     LoadUserWindowBorderGfx(WIN_MESSAGE, 2, BG_PLTT_ID(13));
+    ApplyStorageUiThemeFrame(BG_PLTT_ID(13));
     FillBgTilemapBufferRect(0, 0, 0, 0, 32, 20, 17);
     CopyBgTilemapBufferToVram(0);
 }

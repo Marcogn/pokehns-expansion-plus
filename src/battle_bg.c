@@ -32,6 +32,7 @@
 #include "constants/battle_partner.h"
 #include "rtc.h"
 #include "option_menu.h"
+#include "ui_theme.h"
 #include "data/battle_environment.h"
 
 // .rodata
@@ -103,6 +104,87 @@ static void ApplyDarkBattleUiPalettes(void)
     LoadPalette(&sDarkBattleUiBgColor, BG_PLTT_ID(1) + USER_WINDOW_FRAME_FILL_PAL_INDEX, PLTT_SIZEOF(1));
     LoadPalette(&sDarkBattleUiBgColor, BG_PLTT_ID(5) + BATTLE_WINDOW_DARK_BG_PAL_INDEX, PLTT_SIZEOF(1));
     LoadPalette(sDarkBattleCursorPalette, BG_PLTT_ID(BATTLE_COMMAND_PAL_NUM), PLTT_SIZE_4BPP);
+}
+
+// ---------------------------------------------------------------------------
+// COLOR option (docs/plans/ui-theme.md, phase 4): the same four palettes take
+// the theme's roles, on the entries listed above.
+//
+//  - BG palette 0, the message box and action prompt: 15 interior, 13 border,
+//    9 outline, 10 inner ring, 11/12/14 the corner pixels between them; the
+//    message text is printed with 1 on 15, shadow 6. Entry 1 is also the
+//    background of the cursor tiles, so with a theme the cursor is drawn from
+//    BATTLE_COMMAND_PAL_NUM in light mode too (UseBattleCommandCursorPal).
+//  - BG palette 1: ApplyUiThemeWindowFramePalette, as for every other frame
+//    (TYPE 1 and 21 take the theme, the others only their interior).
+//  - BG palette 5: the light windows print 13 on 14 with shadow 15, the dark
+//    ones 14 on 8 with shadow 13 (sDarkBattleCommandTextColor); the move
+//    description and the level-up box use the same entries. Only the three of
+//    the current mode are written, so no window changes which entries it uses.
+// ---------------------------------------------------------------------------
+
+static const struct UiThemeEntry sThemeBattleTextboxEntries[] =
+{
+    UI_THEME_ENTRY( 1, TEXT),                         // message text, was RGB(31, 31, 31)
+    UI_THEME_ENTRY( 6, SHADOW),                       // its shadow, was RGB(12, 10, 13)
+    UI_THEME_ENTRY( 9, FRAME_DARK),                   // outline, was RGB(4, 5, 5)
+    UI_THEME_ENTRY(10, FRAME_LIGHT),                  // inner ring, was RGB(15, 15, 16)
+    UI_THEME_MIX(  11, FRAME_DARK, FRAME, 4),         // outer corners, was RGB(13, 13, 13)
+    UI_THEME_MIX(  12, FRAME_LIGHT, BG, 4),           // inner corners, was RGB(17, 18, 18)
+    UI_THEME_ENTRY(13, FRAME),                        // border, was RGB(20, 20, 20)
+    UI_THEME_MIX(  14, FRAME_DARK, FRAME, 4),         // top corners, was RGB(17, 17, 17)
+    UI_THEME_ENTRY(15, BG),                           // interior, was RGB(11, 11, 13)
+};
+
+static const struct UiThemeEntry sThemeBattleWindowTextEntries[2][3] =
+{
+    [FALSE] = {
+        UI_THEME_ENTRY(14, BG),      // was RGB(31, 31, 31)
+        UI_THEME_ENTRY(13, TEXT),    // was RGB(8, 8, 8)
+        UI_THEME_ENTRY(15, SHADOW),  // was RGB(25, 25, 24)
+    },
+    [TRUE] = {
+        UI_THEME_ENTRY(BATTLE_WINDOW_DARK_BG_PAL_INDEX, BG),
+        UI_THEME_ENTRY(BATTLE_WINDOW_DARK_FG_PAL_INDEX, TEXT),
+        UI_THEME_ENTRY(BATTLE_WINDOW_DARK_SHADOW_PAL_INDEX, SHADOW),
+    },
+};
+
+// The cursor tiles: 1 their background (the command box interior), 9 the
+// arrow, 7 its edge. The arrow is the theme's ACCENT, as in the menus.
+static const struct UiThemeEntry sThemeBattleCursorEntries[] =
+{
+    UI_THEME_ENTRY(1, BG),
+    UI_THEME_ENTRY(7, SHADOW),
+    UI_THEME_ENTRY(9, ACCENT),
+};
+
+static void LoadThemeEntries(const u16 *theme, const struct UiThemeEntry *entries, u32 count, u32 palNum)
+{
+    u16 palette[16];
+
+    CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(palNum)], palette, sizeof(palette));
+    ApplyUiThemeEntries(palette, theme, entries, count);
+    LoadPalette(palette, BG_PLTT_ID(palNum), PLTT_SIZE_4BPP);
+}
+
+static void ApplyUiThemeBattlePalettes(const u16 *theme)
+{
+    u16 cursor[16] = {0};
+
+    LoadThemeEntries(theme, sThemeBattleTextboxEntries, ARRAY_COUNT(sThemeBattleTextboxEntries), 0);
+    ApplyUiThemeWindowFramePalette(BG_PLTT_ID(1));
+    LoadThemeEntries(theme, sThemeBattleWindowTextEntries[IsDarkUiEnabled() ? TRUE : FALSE], 3, 5);
+    ApplyUiThemeEntries(cursor, theme, sThemeBattleCursorEntries, ARRAY_COUNT(sThemeBattleCursorEntries));
+    LoadPalette(cursor, BG_PLTT_ID(BATTLE_COMMAND_PAL_NUM), PLTT_SIZE_4BPP);
+}
+
+// The cursor tiles' background is BG palette 0 entry 1, white for the message
+// text in the light default; the dark UI and every theme repaint it, so they
+// draw the cursor from its own palette.
+bool32 UseBattleCommandCursorPal(void)
+{
+    return IsDarkUiEnabled() || GetUiThemeColors() != NULL;
 }
 
 static const struct OamData sVsLetter_V_OamData =
@@ -1113,7 +1195,9 @@ void LoadBattleMenuWindowGfx(void)
 
     // Every site that reloads gBattleTextboxPalette into BG palette 0 calls
     // this function straight afterwards, so the overrides only need to live here.
-    if (IsDarkUiEnabled())
+    if (GetUiThemeColors() != NULL)
+        ApplyUiThemeBattlePalettes(GetUiThemeColors());
+    else if (IsDarkUiEnabled())
         ApplyDarkBattleUiPalettes();
 
     if ((gBattleTypeFlags & (BATTLE_TYPE_ARENA | BATTLE_TYPE_POKEDUDE))

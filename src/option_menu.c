@@ -25,6 +25,7 @@
 #include "constants/songs.h"
 #include "event_data.h"
 #include "constants/flags.h"
+#include "ui_theme.h"
 
 // =============================================================================
 // Tab definitions
@@ -54,6 +55,7 @@ enum {
     ITEM_GENERAL_PARTY_MENU,
     ITEM_GENERAL_NICKNAMES,
     ITEM_GENERAL_DARK_UI,
+    ITEM_GENERAL_UI_THEME,
     ITEM_GENERAL_FRAMETYPE,
     ITEM_GENERAL_RTC_TYPE,
     ITEM_GENERAL_SHINY_COLOR,
@@ -293,6 +295,15 @@ static const u8 *const sChoices_LightDark[] = {
     COMPOUND_STRING("LIGHT"),
     COMPOUND_STRING("DARK"),
 };
+// DEFAULT first: zero, what saves older than the option read, is today's look.
+// In enum UiTheme order, without designators: tools/gen_options_doc.py reads
+// these arrays as plain lists.
+static const u8 *const sChoices_UiTheme[] = {
+    COMPOUND_STRING("DEFAULT"),
+    COMPOUND_STRING("GOLD"),
+    COMPOUND_STRING("SILVER"),
+    COMPOUND_STRING("CRYSTAL"),
+};
 
 static const u8 *const sChoices_BattleSpeed[] = {
     COMPOUND_STRING("1x"),
@@ -460,6 +471,14 @@ static const u8 *const sDesc_DarkUi[] = {
     COMPOUND_STRING("Use the normal light interface."),
     COMPOUND_STRING("Darken battles, BAG, party,\nsummary, menus and messages."),
 };
+static const u8 *const sDesc_UiTheme[] = {
+    COMPOUND_STRING("The interface colors of\nHEART and SOUL."),
+    COMPOUND_STRING("Gold interface colors.\nDARK UI picks light or dark."),
+    COMPOUND_STRING("Silver interface colors.\nDARK UI picks light or dark."),
+    COMPOUND_STRING("Crystal interface colors.\nDARK UI picks light or dark."),
+};
+STATIC_ASSERT(ARRAY_COUNT(sChoices_UiTheme) == UI_THEME_COUNT, UiThemeChoicesCount);
+STATIC_ASSERT(ARRAY_COUNT(sDesc_UiTheme) == UI_THEME_COUNT, UiThemeDescCount);
 static const u8 *const sDesc_BallPrompt[] = {
     COMPOUND_STRING("Press {R_BUTTON} in battle to use Pokeballs.\nHold {L_BUTTON}/{R_BUTTON} to swap {PKMN}BALLS."),
     COMPOUND_STRING("Disables the prompt to use\n{PKMN}BALLS quickly."),
@@ -586,6 +605,12 @@ static const struct OptionMenuItem sTabItems_General[] = {
         .descriptions = sDesc_DarkUi,
         .numChoices   = 2,
         .choiceNames  = sChoices_LightDark,
+    },
+    [ITEM_GENERAL_UI_THEME] = {
+        .name         = COMPOUND_STRING("COLOR"),
+        .descriptions = sDesc_UiTheme,
+        .numChoices   = UI_THEME_COUNT,
+        .choiceNames  = sChoices_UiTheme,
     },
     [ITEM_GENERAL_FRAMETYPE] = {
         .name         = COMPOUND_STRING("FRAME"),
@@ -1015,6 +1040,23 @@ static void DrawChoices_Four(const u8 *const *strings, int selection, int y, boo
     DrawRightSideChoiceText(strings[order[2]], GetStringRightAlignXOffset(FONT_NORMAL, strings[order[2]], 198), y + 1, selection == order[2], active);
 }
 
+// DrawChoices_Four shows the names of choices 0-2 or 1-3 between x 104 and
+// 198 with at least a few pixels between them.
+static bool32 FourChoicesFit(const u8 *const *strings)
+{
+    u32 i;
+
+    for (i = 0; i < 2; i++)
+    {
+        u32 width = GetStringWidth(FONT_NORMAL, strings[i], 0)
+                  + GetStringWidth(FONT_NORMAL, strings[i + 1], 0)
+                  + GetStringWidth(FONT_NORMAL, strings[i + 2], 0);
+        if (width + 2 * 4 > 198 - 104)
+            return FALSE;
+    }
+    return TRUE;
+}
+
 // More than four choices do not fit side by side: show only the current one,
 // centred between "<" and ">" (the same cue Soulgold uses for BATTLE MUSIC).
 static void DrawChoices_Many(const u8 *const *strings, int selection, int y, bool8 active)
@@ -1105,6 +1147,15 @@ static void OptionMenu_ItemPrintFunc(u8 windowId, u32 itemId, u8 y)
     u8 sel = *GetSelectionPtr(sMenu->currentTab, itemId);
     if (sel >= items[itemId].numChoices)
         sel = 0;
+
+    // A four-choice row shows three names side by side; when they are wider
+    // than the choice column (COLOR: DEFAULT GOLD SILVER overlapped in the
+    // emulator), show only the current one, like the longer rows.
+    if (items[itemId].numChoices == 4 && !FourChoicesFit(items[itemId].choiceNames))
+    {
+        DrawChoices_Many(items[itemId].choiceNames, sel, y, active);
+        return;
+    }
 
     switch (items[itemId].numChoices)
     {
@@ -1201,7 +1252,11 @@ static void DestroyCurrentListMenu(void)
 
 static void DrawTopBar(void)
 {
-    const u8 color[3] = { TEXT_DYNAMIC_COLOR_6, TEXT_COLOR_OPTIONS_WHITE, TEXT_COLOR_OPTIONS_GRAY_FG };
+    // With a theme the bar text has its own entries (ApplyUiThemeOptionMenuPalettes).
+    bool8 themed = GetUiTheme() != UI_THEME_DEFAULT;
+    const u8 color[3] = { TEXT_DYNAMIC_COLOR_6,
+                          themed ? TEXT_COLOR_OPTIONS_GREEN_FG : TEXT_COLOR_OPTIONS_WHITE,
+                          themed ? TEXT_COLOR_OPTIONS_GREEN_SHADOW : TEXT_COLOR_OPTIONS_GRAY_FG };
     const u8 *tabName = sTabs[sMenu->currentTab].tabName;
     int width = GetStringWidth(FONT_SMALL, tabName, 0) / 2;
 
@@ -1337,6 +1392,11 @@ static void ProcessLeftRight(void)
         {
             LoadBgTiles(1, GetWindowFrameTilesPal(*sel)->tiles, 0x120, 0x1A2);
             LoadPalette(GetWindowFrameTilesPal(*sel)->pal, 0x70, 0x20);
+            // Same rule as on opening (ApplyUiThemeOptionMenuPalettes): with
+            // DEFAULT this menu has no dark look, so the preview must not
+            // darken the frame's inside either.
+            if (GetUiThemeColors() != NULL)
+                ApplyUiThemeWindowFramePaletteForType(0x70, *sel);
             PlaySE(SE_SELECT);
             RedrawListMenu(sMenu->listTaskId);
             HighlightRow();
@@ -1491,6 +1551,7 @@ static void Task_Save(u8 taskId)
 
     gSaveBlock3Ptr->extraOptions.fastWeather = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_FAST_WEATHER);
     gSaveBlock3Ptr->extraOptions.normalSizePartyAlphas = *GetSelectionPtr(TAB_OVERWORLD, ITEM_OVERWORLD_ALPHA_SIZE);
+    gSaveBlock3Ptr->extraOptions.uiTheme = *GetSelectionPtr(TAB_GENERAL, ITEM_GENERAL_UI_THEME);
 
     if (gSaveBlock3Ptr->extraOptions.arceusFormulas != *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_ARCEUS_FORMULAS))
     {
@@ -1570,6 +1631,7 @@ void CB2_InitOptionMenu(void)
         break;
     case 5:
         LoadPalette(sTextPal, 16, sizeof(sTextPal));
+        ApplyUiThemeOptionMenuPalettes();
         gMain.state++;
         break;
     case 6:
@@ -1604,6 +1666,7 @@ void CB2_InitOptionMenu(void)
         *GetSelectionPtr(TAB_GENERAL, ITEM_GENERAL_MATCHCALL)   = cs->disableMatchCall;
         *GetSelectionPtr(TAB_GENERAL, ITEM_GENERAL_NICKNAMES)   = cs->skipNicknamePrompt;
         *GetSelectionPtr(TAB_GENERAL, ITEM_GENERAL_DARK_UI)     = cs->darkUi;
+        *GetSelectionPtr(TAB_GENERAL, ITEM_GENERAL_UI_THEME)    = gSaveBlock3Ptr->extraOptions.uiTheme;
         *GetSelectionPtr(TAB_GENERAL, ITEM_GENERAL_RTC_TYPE)    = cs->tx_Features_RTCType;
         *GetSelectionPtr(TAB_GENERAL, ITEM_GENERAL_SHINY_COLOR) = cs->tx_Features_ShinyColors;
 

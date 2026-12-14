@@ -4,7 +4,7 @@
 // BG palettes 12..15 are unused during a battle (0/1 textbox, 2..4 environment,
 // 5 window text, 6 VS frame and level-up banner, 7 arena referee, 8..11 the
 // battlers' BG effect palettes), so the dark UI takes 13 for the redrawn
-// selection cursor.
+// selection cursor; the COLOR themes use it too (UseBattleCommandCursorPal).
 #define BATTLE_COMMAND_PAL_NUM 13
 
 // Colour slots the dark UI uses inside gBattleWindowTextPalette (BG palette 5).
@@ -29,6 +29,7 @@ struct BattleBackgroundEntry
 void BattleInitBgsAndWindows(void);
 void InitBattleBgsVideo(void);
 void LoadBattleMenuWindowGfx(void);
+bool32 UseBattleCommandCursorPal(void);
 void DrawMainBattleBackground(void);
 void LoadBattleTextboxAndBackground(void);
 void InitLinkBattleVsScreen(u8 taskId);
