@@ -44,10 +44,11 @@ Per ogni messaggio di campo (`ExpandStringAndStartDrawFieldMessage`), in ordine:
 ## Righe di sistema: `speakeroff` / `speakeron`
 
 Bool, non contatore. Già in `EventScript_ObtainedItem`, `Std_ReceivedItem`,
-`Std_RegisteredInMatchCall`, `asknickname`. Un "PLAYER received X" o
+`Std_RegisteredInMatchCall`, `asknickname`, `Common_EventScript_ShowBagIsFull`
+(qui senza `speakeron`: lo script finisce subito). Un "PLAYER received X" o
 "Registered ELM" scritto **dentro uno script di mappa** prende il nome del
-parlante: va chiuso fra `speakeroff`/`speakeron` (Lab di Elm,
-`NewBarkTown_Lab_Text_RegisteredElm`).
+parlante: va chiuso fra `speakeroff`/`speakeron` (fatto per
+`NewBarkTown_Lab_Text_RegisteredElm`, review di #203).
 
 ## Trappole
 

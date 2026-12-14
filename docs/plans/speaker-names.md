@@ -148,9 +148,11 @@ byte di salvataggio.
 
 - Testi col nome nel testo ("TUSCANY: …", "ELM: …", "OAK: …"): con la
   targhetta il prefisso va tolto.
-- Righe di sistema **dentro script di mappa** (es. `NewBarkTown_Lab_Text_RegisteredElm`,
-  "PLAYER received CYNDAQUIL"): prendono il nome del parlante, vanno chiuse
-  fra `speakeroff`/`speakeron`.
+- Righe di sistema **dentro script di mappa** ("PLAYER received CYNDAQUIL",
+  "Registered …"): prendono il nome del parlante, vanno chiuse fra
+  `speakeroff`/`speakeron`. Fatto nella review di #203 per
+  `NewBarkTown_Lab_Text_RegisteredElm` (si vedeva "PROF.ELM") e per
+  `Common_EventScript_ShowBagIsFull`.
 - Le scene (trigger di coordinate, `map_script_2`) non hanno parlante: lì
   serve `setspeaker`.
 

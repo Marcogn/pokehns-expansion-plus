@@ -302,7 +302,10 @@ NewBarkTown_Lab_EventScript_MrPokemon::
 	setvar VAR_NEWBARK_TOWN_STATE, 3
 	msgbox NewBarkTown_Lab_Text_ElmDirections1_Register, MSGBOX_DEFAULT
 	playfanfare MUS_REGISTER_MATCH_CALL
+	@ A system line: no PROF.ELM plate (setspeaker at the top of the script).
+	speakeroff
 	msgbox NewBarkTown_Lab_Text_RegisteredElm, MSGBOX_DEFAULT
+	speakeron
 	waitfanfare
 	setflag FLAG_ENABLE_PROF_BIRCH_MATCH_CALL
 	msgbox NewBarkTown_Lab_Text_ElmDirections2, MSGBOX_DEFAULT
