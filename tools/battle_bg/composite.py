@@ -48,9 +48,65 @@ def relight(rgb, ref, lit):
     return np.clip(out, 0, 255).reshape(rgb.shape)
 
 
+def to_ycc(c):
+    y = c @ [0.299, 0.587, 0.114]
+    return y, (c[..., 2] - y) * 0.564, (c[..., 0] - y) * 0.713
+
+
+def from_ycc(y, cb, cr):
+    r = y + cr / 0.713; b = y + cb / 0.564
+    g = (y - 0.299 * r - 0.114 * b) / 0.587
+    return np.clip(np.stack([r, g, b], -1), 0, 255)
+
+
+def dilate(m, n):
+    out = m.copy()
+    for _ in range(n):
+        o = out.copy()
+        o[1:] |= out[:-1]; o[:-1] |= out[1:]; o[:, 1:] |= out[:, :-1]; o[:, :-1] |= out[:, 1:]
+        out = o
+    return out
+
+
+def harmonize(rgb, mask, scene, chroma, light):
+    """Pull each platform toward the ground right around it.
+
+    The platform keeps its own light and shade (luminance offsets from its
+    mean) and its outline, but its mean brightness moves `light` of the way to
+    the ground's, and its color (chroma) is replaced by `chroma` of the way by
+    the ground's mean color plus a reduced copy of its own variation.
+    """
+    out = rgb.copy()
+    H = mask.shape[0]
+    for part in (np.arange(H) < 88, np.arange(H) >= 88):   # enemy, player
+        pm = mask & part[:, None]
+        if not pm.any():
+            continue
+        ring = dilate(pm, 6) & ~mask
+        ring[:30] = False   # never learn from sky
+        if ring.sum() < 20:
+            continue
+        gy, gcb, gcr = to_ycc(scene[ring])
+        py, pcb, pcr = to_ycc(rgb[pm])
+        # The darkest pixels are the outline: keep them dark, or on bright sand
+        # they lighten into the ground and the outline breaks into dashes.
+        lo, mid = np.percentile(py, 12), np.median(py)
+        w = np.clip((py - lo) / max(mid - lo, 1), 0, 1)
+        y = py + w * light * (np.median(gy) - py.mean())
+        cb = (1 - chroma) * pcb + chroma * (np.median(gcb) + 0.35 * (pcb - pcb.mean()))
+        cr = (1 - chroma) * pcr + chroma * (np.median(gcr) + 0.35 * (pcr - pcr.mean()))
+        out[pm] = from_ycc(y, cb, cr)
+    return out
+
+
 MODE = 'affine' if '--affine' in sys.argv else 'lookup'
 GRAY = '--gray' in sys.argv
-sys.argv = [a for a in sys.argv if a not in ('--affine', '--gray')]
+HARM = None
+for a in sys.argv:
+    if a.startswith('--harmonize='):
+        c, l = a.split('=')[1].split(',')
+        HARM = (float(c), float(l))
+sys.argv = [a for a in sys.argv if a not in ('--affine', '--gray') and not a.startswith('--harmonize=')]
 scene = np.asarray(Image.open(sys.argv[1]).convert('RGB')).astype(float)
 plat = np.asarray(Image.open(sys.argv[2]).convert('RGBA')).astype(float)
 rgb = plat[..., :3]
@@ -65,5 +121,7 @@ if len(sys.argv) > 5:
     rgb = (relight_affine if MODE == 'affine' else relight)(rgb, ref[40:], lit[40:])
 out = scene.copy()
 m = plat[..., 3] > 127
+if HARM:
+    rgb = harmonize(rgb, m, scene, *HARM)
 out[m] = rgb[m]
 Image.fromarray(out.round().astype(np.uint8)).save(sys.argv[3])

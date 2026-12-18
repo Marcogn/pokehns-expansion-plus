@@ -91,7 +91,10 @@ with tempfile.TemporaryDirectory() as tmp:
         extract_platform(env, plats[env])
     for name, (scene, plat, rel) in JOBS.items():
         comp = os.path.join(tmp, name + '.png')
-        cmd = PY + [os.path.join(HERE, 'composite.py'), cdrx(scene), plats[plat], comp]
+        # Pull each platform 75% toward the color and 50% toward the brightness
+        # of the ground around it: PurrfectDoodle's palettes were made for
+        # flat Emerald backdrops and stood out on the painted scenes.
+        cmd = PY + [os.path.join(HERE, 'composite.py'), '--harmonize=0.75,0.5', cdrx(scene), plats[plat], comp]
         if rel:
             cmd += [cdrx(rel[0]), cdrx(rel[1])] + rel[2]
         subprocess.run(cmd, check=True)

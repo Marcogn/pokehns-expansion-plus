@@ -16,7 +16,8 @@ feature; [`README.md`](README.md) is the short tour for players.
   a stream. Kanto's mountain routes (3, 4, 9 and 10), whose rock is gray
   rather than Johto's brown, get the gray mountain. The Pokémon stand on the
   platforms of PurrfectDoodle's battle backgrounds (Team Aqua's Asset Repo),
-  taken out of their own backdrops and pasted into each scene. Most scenes
+  taken out of their own backdrops, recolored toward the ground around them
+  so they do not stand out, and pasted into each scene. Most scenes
   follow the time of day with their own night picture (stars, aurora,
   fireflies), and beach and path also have a sunset one, platforms relit to
   match; the rest show the day picture at sunset. Buildings, gyms, stadiums,

@@ -28,6 +28,14 @@ convertiti sì, in `graphics/battle_environment/plus/`. Rigenerarli:
   neve; **affine** (minimi quadrati, liscio) per spiaggia e montagna, dove il
   lookup rigava le dune. Grotta marrone: pedana grigia desaturata e passata
   CAVE NIGHT→CAVE.
+- **Armonizzate** col terreno (`composite.py --harmonize=0.75,0.5`, in tutti i
+  JOBS): in YCbCr, nemico e giocatore a parte, si campiona un anello di 6 px
+  attorno alla pedana (righe ≥ 30). Croma tirata al mediano dell'anello
+  tenendo il 35% del contrasto; luminanza spostata del 50% verso il mediano,
+  ma **pesata**: i pixel sotto il 12° percentile (il contorno) restano scuri,
+  sennò sulla sabbia chiara il contorno si schiariva e si spezzava a trattini.
+  Scelto a vista fra 0/0, 0.5/0.3, 0.75/0.5 (richiesta utente: "un pugno
+  nell'occhio").
 - Abbinamenti: erba alta→long_grass, sentiero→grassy_plains, spiaggia e
   montagna marrone→sand, mare→water, lago→pond_water, neve→snow, grotte e
   montagna grigia→cave, sott'acqua→underwater.
@@ -55,7 +63,7 @@ convertiti sì, in `graphics/battle_environment/plus/`. Rigenerarli:
 ## Formato (vincoli GBA verificati)
 
 - BG3, char base 2 (0x8000) fino alla map base 24 di BG0 (0xC000): **512 tile**.
-  Il massimo convertito è 401 compresa la tile vuota (PATH NIGHT, con pedane).
+  Il massimo convertito è 402 compresa la tile vuota (PATH NIGHT, con pedane).
 - Palette BG **2-4** (3×15 colori, la 0 è trasparente): le 0, 1, 5, 6 e 13 sono della UI
   (`battle_ui.md`). Quantizzazione per tile (`tools/battle_bg/quantize.py`):
   ogni tile sceglie una delle 3 palette. Errore medio massimo 3,6 (UNDERWATER
@@ -75,3 +83,6 @@ più BUILDING e CAVE_WATER (restano HnS). Ore con `faketime` + savestate
 differenze nelle zone senza sprite, di giorno e di notte. ROM 95,49% → 95,81%.
 Con pedane e montagna grigia (stesso metodo, posizione scritta via GDB su
 percorso 9): pedane sotto gli sprite, tutte le ore; ROM 95,89%.
+Armonizzazione (stesso giorno): ricontrollati in lotta di giorno sabbia,
+mare, lago, montagna, sentiero, grotta e di notte spiaggia, lago, montagna;
+max 402 tile (PATH NIGHT); ROM 95,89%.
