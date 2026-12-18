@@ -76,6 +76,17 @@ convertiti sì, in `graphics/battle_environment/plus/`. Rigenerarli:
   palestra solo con quei due ambienti. Ebanopoli e Spumarine restano
   VOLCANO_CAVE; Sandra 1 e Blaine hanno la grotta per id. Gli altri sfondi
   CFRU (Indoor, Spooky) sono piatti come quelli di Smeraldo: non usati.
+- **Superquattro, Campione, Torre Lotta**: la stessa palestra con il rosso
+  (pareti e pedane: tinta < 0.04 o > 0.93, saturazione > 0.35) ritinto
+  (`retint.py`) verso l'accento della palestra HnS della stanza: il colore più
+  saturo con valore > 0.25 di `stadium_modern/{will,koga,bruno,karen,lance}.pal`
+  e `building_modern/battle_frontier.pal`. Luminosità invariata; pavimento,
+  bianco e finestra intatti. Lance va su CHAMPION (la sua stanza e la classe).
+- **Interni HnS** (BUILDING giallo, BLUE_BUILDING blu): tile e tilemap del
+  Vanilla+ di RavePossum (tilemap identiche byte per byte, palette HnS); anche
+  `sky_modern` e `stadium_modern` vengono da lì. Nel repo Team Aqua non c'è un
+  interno dipinto: Ruki, RavePossum e Chairry sono a righe, `building_2` di
+  Leob0505 è roccia in stile Zelda.
 - **Cielo (Torre Campana, RAYQUAZA): resta HnS.** HnS, PurrfectDoodle `sky` e
   ShinyDragonHunter `RayquazaBattle` sono tutti a righe piatte con la stessa
   ellisse; un cielo composto dalla fascia di nuvole di BEACH (righe 0-15) dava
@@ -116,3 +127,5 @@ precedente crasha (PC 0x4) dopo una ricompilazione: nuova partita.
 Palestra (stesso giorno): LEADER forzato; BUILDING e BLUE_BUILDING con la
 posizione scritta via GDB sulla palestra di Violapoli (gruppo 3, mappa 5) →
 palestra, e a casa → HnS. ROM 95,95%.
+Lega (stesso giorno): WILL/KOGA/BRUNO/KAREN (27-30), CHAMPION (19),
+FRONTIER (10) forzati in lotta; ROM 96,00%.

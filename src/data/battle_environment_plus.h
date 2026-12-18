@@ -86,6 +86,25 @@ static const u16 sPlusBgPalette_CaveIce[] = INCBIN_U16("graphics/battle_environm
 static const u32 sPlusBgTiles_Gym[] = INCBIN_U32("graphics/battle_environment/plus/gym/tiles.4bpp.smol");
 static const u32 sPlusBgTilemap_Gym[] = INCBIN_U32("graphics/battle_environment/plus/gym/map.bin.smolTM");
 static const u16 sPlusBgPalette_Gym[] = INCBIN_U16("graphics/battle_environment/plus/gym/palette.gbapal");
+// The gym retinted to each HnS Elite Four, Champion and Battle Tower accent (retint.py).
+static const u32 sPlusBgTiles_GymWill[] = INCBIN_U32("graphics/battle_environment/plus/gym_will/tiles.4bpp.smol");
+static const u32 sPlusBgTilemap_GymWill[] = INCBIN_U32("graphics/battle_environment/plus/gym_will/map.bin.smolTM");
+static const u16 sPlusBgPalette_GymWill[] = INCBIN_U16("graphics/battle_environment/plus/gym_will/palette.gbapal");
+static const u32 sPlusBgTiles_GymKoga[] = INCBIN_U32("graphics/battle_environment/plus/gym_koga/tiles.4bpp.smol");
+static const u32 sPlusBgTilemap_GymKoga[] = INCBIN_U32("graphics/battle_environment/plus/gym_koga/map.bin.smolTM");
+static const u16 sPlusBgPalette_GymKoga[] = INCBIN_U16("graphics/battle_environment/plus/gym_koga/palette.gbapal");
+static const u32 sPlusBgTiles_GymBruno[] = INCBIN_U32("graphics/battle_environment/plus/gym_bruno/tiles.4bpp.smol");
+static const u32 sPlusBgTilemap_GymBruno[] = INCBIN_U32("graphics/battle_environment/plus/gym_bruno/map.bin.smolTM");
+static const u16 sPlusBgPalette_GymBruno[] = INCBIN_U16("graphics/battle_environment/plus/gym_bruno/palette.gbapal");
+static const u32 sPlusBgTiles_GymKaren[] = INCBIN_U32("graphics/battle_environment/plus/gym_karen/tiles.4bpp.smol");
+static const u32 sPlusBgTilemap_GymKaren[] = INCBIN_U32("graphics/battle_environment/plus/gym_karen/map.bin.smolTM");
+static const u16 sPlusBgPalette_GymKaren[] = INCBIN_U16("graphics/battle_environment/plus/gym_karen/palette.gbapal");
+static const u32 sPlusBgTiles_GymLance[] = INCBIN_U32("graphics/battle_environment/plus/gym_lance/tiles.4bpp.smol");
+static const u32 sPlusBgTilemap_GymLance[] = INCBIN_U32("graphics/battle_environment/plus/gym_lance/map.bin.smolTM");
+static const u16 sPlusBgPalette_GymLance[] = INCBIN_U16("graphics/battle_environment/plus/gym_lance/palette.gbapal");
+static const u32 sPlusBgTiles_GymFrontier[] = INCBIN_U32("graphics/battle_environment/plus/gym_frontier/tiles.4bpp.smol");
+static const u32 sPlusBgTilemap_GymFrontier[] = INCBIN_U32("graphics/battle_environment/plus/gym_frontier/map.bin.smolTM");
+static const u16 sPlusBgPalette_GymFrontier[] = INCBIN_U16("graphics/battle_environment/plus/gym_frontier/palette.gbapal");
 
 // The platforms are part of the scene in BG3, so nothing slides in over them.
 static const u32 sPlusBgEntryTiles_Blank[] = INCBIN_U32("graphics/battle_environment/plus/blank_entry/anim_tiles.4bpp.smol");
@@ -107,7 +126,7 @@ struct PlusBattleGfx
 #define PLUS_SCENE(Name) { sPlusBgTiles_##Name, sPlusBgTilemap_##Name, sPlusBgPalette_##Name }
 
 // Only consulted when "New backgrounds" is on; environments missing here keep
-// the HnS modern art (buildings, Elite Four, champion, sky...).
+// the HnS modern art (buildings, sky...).
 static const struct PlusBattleGfx sPlusBattleGfx[BATTLE_ENVIRONMENT_COUNT] =
 {
     [BATTLE_ENVIRONMENT_GRASS]           = {{ PLUS_SCENE(GrassDay), {0}, PLUS_SCENE(GrassNight) }},
@@ -126,6 +145,12 @@ static const struct PlusBattleGfx sPlusBattleGfx[BATTLE_ENVIRONMENT_COUNT] =
     [BATTLE_ENVIRONMENT_SNOW_CAVE]       = {{ PLUS_SCENE(CaveIce) }},
     [BATTLE_ENVIRONMENT_GYM]             = {{ PLUS_SCENE(Gym) }},
     [BATTLE_ENVIRONMENT_LEADER]          = {{ PLUS_SCENE(Gym) }},
+    [BATTLE_ENVIRONMENT_WILL_HNS]        = {{ PLUS_SCENE(GymWill) }},
+    [BATTLE_ENVIRONMENT_KOGA_HNS]        = {{ PLUS_SCENE(GymKoga) }},
+    [BATTLE_ENVIRONMENT_BRUNO_HNS]       = {{ PLUS_SCENE(GymBruno) }},
+    [BATTLE_ENVIRONMENT_KAREN_HNS]       = {{ PLUS_SCENE(GymKaren) }},
+    [BATTLE_ENVIRONMENT_CHAMPION]        = {{ PLUS_SCENE(GymLance) }},
+    [BATTLE_ENVIRONMENT_FRONTIER]        = {{ PLUS_SCENE(GymFrontier) }},
     [BATTLE_ENVIRONMENT_ROCK_SNOW]       = {{ PLUS_SCENE(SnowDay), {0}, PLUS_SCENE(SnowNight) }},
     [BATTLE_ENVIRONMENT_MOUNTAIN_SNOW]   = {{ PLUS_SCENE(SnowDay), {0}, PLUS_SCENE(SnowNight) }},
 };

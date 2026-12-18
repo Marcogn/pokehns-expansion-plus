@@ -119,6 +119,17 @@ with tempfile.TemporaryDirectory() as tmp:
     gym = os.path.join(tmp, 'gym.png')
     Image.open(os.path.join(CFRU, 'BG_Gym.png')).convert('RGB').crop((0, 0, 240, 112)).save(gym)
     subprocess.run(PY + [os.path.join(HERE, 'quantize.py'), gym, '--out', os.path.join(DST, 'gym')], check=True)
+    # The same gym for the Elite Four, the Champion and the Battle Tower, its
+    # red retinted to the accent of the HnS palette of each (retint.py).
+    for name, pal in (('gym_will', 'stadium_modern/will.pal'),
+                      ('gym_koga', 'stadium_modern/koga.pal'),
+                      ('gym_bruno', 'stadium_modern/bruno.pal'),
+                      ('gym_karen', 'stadium_modern/karen.pal'),
+                      ('gym_lance', 'stadium_modern/lance.pal'),
+                      ('gym_frontier', 'building_modern/battle_frontier.pal')):
+        tinted = os.path.join(tmp, name + '.png')
+        subprocess.run(PY + [os.path.join(HERE, 'retint.py'), gym, os.path.join(DST, '..', pal), tinted], check=True)
+        subprocess.run(PY + [os.path.join(HERE, 'quantize.py'), tinted, '--out', os.path.join(DST, name)], check=True)
     plats = {}
     for env in sorted({j[1] for j in JOBS.values()}):
         plats[env] = os.path.join(tmp, 'plat_' + env + '.png')

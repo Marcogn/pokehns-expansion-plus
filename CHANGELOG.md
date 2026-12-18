@@ -25,7 +25,10 @@ feature; [`README.md`](README.md) is the short tour for players.
   caves recolored (the last two toward the colors of the HnS ones). Gym
   leaders, and every trainer inside a gym, fight in CFRU's gym (red walls,
   Poké Ball platforms); Blackthorn and the Seafoam Islands keep their volcano
-  cave. Other buildings, the Elite Four, the Champion and the sky keep the HnS
+  cave. The Elite Four, the Champion and the Battle Tower fight in the same
+  gym, tinted to the color HnS gives each room (purple for Will, green for
+  Koga, yellow for Bruno, teal for Karen, deep purple for Lance, lilac gray
+  for the Battle Tower). Other buildings and the sky keep the HnS
   backgrounds. OLD still shows the original ones.
 
 ## 2.0.6.PLUS.17
