@@ -36,9 +36,11 @@ SaffronCity_Gym_EventScript_Sabrina::
 	goto_if_set FLAG_DEFEATED_SAFFRON_GYM, SaffronCity_Gym_EventScript_Sabrina_Defeated
 	msgbox SaffronCity_Gym_Text_SabrinaIntro, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_SABRINA_HNS, SaffronCity_Gym_Text_SabrinaWinLoss
+	speakeroff
 	message SaffronCity_Gym_Text_ReceivedMarshBadge
 	waitmessage
 	call Common_EventScript_PlayGymBadgeFanfare
+	speakeron
 	msgbox SaffronCity_Gym_Text_MarshBadgeInfo, MSGBOX_DEFAULT
 	msgbox SaffronCity_Gym_Text_Sabrina_GiveTM, MSGBOX_DEFAULT
 	giveitem ITEM_TM_SKILL_SWAP
@@ -60,7 +62,7 @@ SaffronCity_Gym_EventScript_Sabrina_Defeated::
 	end
 
 SaffronCity_Gym_Text_SabrinaIntro:
-	.string "SABRINA: I knew you were coming…\p"
+	.string "I knew you were coming…\p"
 	.string "Three years ago I had a vision\n"
 	.string "of your arrival.\p"
 	.string "You're after my BADGE.\p"
@@ -83,7 +85,7 @@ SaffronCity_Gym_Text_ReceivedMarshBadge:
 	.string "{PLAYER} received MARSHBADGE.$"
 
 SaffronCity_Gym_Text_MarshBadgeInfo:
-	.string "SABRINA: MARSHBADGE draws out\n"
+	.string "MARSHBADGE draws out\n"
 	.string "your subliminal powers…\p"
 	.string "Although I failed to accurately\n"
 	.string "predict your power, this much I\l"
@@ -101,7 +103,7 @@ SaffronCity_Gym_Text_Sabrina_ExplainTM:
 	.string "Use it wisely...$"
 
 SaffronCity_Gym_Text_SabrinaPostBattle:
-	.string "SABRINA: Your love for your\n"
+	.string "Your love for your\n"
 	.string "POKéMON overwhelmed my psychic\l"
 	.string "power…\p"
 	.string "The power of love, I think, is\n"

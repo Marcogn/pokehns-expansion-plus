@@ -191,6 +191,7 @@ RocketHideout_B2F_Trigger_Ariana::
 	addobject LOCALID_ROCKETHIDEOUT2_ARIANA
 	addobject LOCALID_ROCKETHIDEOUT2_GRUNT
 	delay 20
+	setspeaker SP_NAME_ARIANA
 	msgbox RocketHideout_B2F_Text_ArianaHoldIt, MSGBOX_AUTOCLOSE
 	playse SE_PIN
 	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_ExclamationMark
@@ -203,6 +204,7 @@ RocketHideout_B2F_Trigger_Ariana::
 	delay 20
 	applymovement LOCALID_ROCKETHIDEOUT2_GRUNT, RocketHideout_B2F_Movement_Ariana
 	waitmovement LOCALID_ROCKETHIDEOUT2_GRUNT
+	setspeaker SP_NAME_ARIANA
 	msgbox RocketHideout_B2F_Text_ArianaChallenge, MSGBOX_DEFAULT
 	closemessage
 	clearflag FLAG_HIDE_ROCKETHIDEOUT2_LANCE_DRAGONITE
@@ -212,9 +214,11 @@ RocketHideout_B2F_Trigger_Ariana::
 	delay 20
 	applymovement LOCALID_ROCKETHIDEOUT2_DRAGONITE, RocketHideout_B2F_Movement_Lance
 	waitmovement 0
+	setspeaker SP_NAME_LANCE
 	msgbox RocketHideout_B2F_Text_LanceInterrupt, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_ROCKETHIDEOUT2_ARIANA, Common_Movement_WalkInPlaceFasterUp
+	setspeaker SP_NAME_ARIANA
 	msgbox RocketHideout_B2F_Text_ArianaOutraged
 	closemessage
 	goto RocketHideout_B2F_EventScript_ReadyForBattlePrompt
@@ -248,10 +252,10 @@ RocketHideout_B2F_Movement_Lance:
 	step_end
 
 RocketHideout_B2F_Text_ArianaHoldIt:
-    .string "ARIANA: Hold it right there!$"
+    .string "Hold it right there!$"
 
 RocketHideout_B2F_Text_ArianaChallenge:
-    .string "ARIANA: We can't let a brat like you\n"
+    .string "We can't let a brat like you\n"
     .string "do as you please forever.\p"
     .string "It'll hurt Team Rocket's pride over\n"
     .string "and over again. Making it lessen,\l"
@@ -265,7 +269,7 @@ RocketHideout_B2F_Text_ArianaChallenge:
     .string "Now, get ready to be thrashed.$"
 
 RocketHideout_B2F_Text_LanceInterrupt:
-    .string "LANCE: Hold it!\n"
+    .string "Hold it!\n"
     .string "A two-on-one battle?\p"
     .string "That is so unfair!\n"
     .string "Typical of Team Rocket to be so\l"
@@ -273,17 +277,18 @@ RocketHideout_B2F_Text_LanceInterrupt:
     .string "Allow me to join the battle!$"
 
 RocketHideout_B2F_Text_ArianaOutraged:
-    .string "ARIANA: What? You had an accomplice?\n"
+    .string "What? You had an accomplice?\n"
     .string "Where is your sense of dignity?\p"
     .string "As interim boss in place of GIOVANNI,\n"
     .string "I'll show you how wrong it is to meddle\l"
     .string "with Team Rocket!$"
 
 RocketHideout_B2F_Text_LanceChooseMons:
-    .string "LANCE: Quickly {PLAYER}, choose\n"
+    .string "Quickly {PLAYER}, choose\n"
 	.string "your POKéMON!$"
 
 RocketHideout_B2F_EventScript_ReadyForBattlePrompt::
+	setspeaker SP_NAME_LANCE
 	msgbox RocketHideout_B2F_Text_LanceChooseMons, MSGBOX_DEFAULT
 	goto RocketHideout_B2F_EventScript_ChoosePartyForMultiBattle
 	end
@@ -322,6 +327,7 @@ RocketHideout_B2F_EventScript_DoLanceMultiBattle::
 
 RocketHideout_B2F_EventScript_DefeatedAriana::
 	clearflag FLAG_ROCKETHIDEOUT2_BATTLE
+	setspeaker SP_NAME_ARIANA
 	msgbox RocketHideout_Text_ArianaRetreat, MSGBOX_DEFAULT
 	closemessage
 	fadescreenswapbuffers FADE_TO_BLACK
@@ -337,6 +343,7 @@ RocketHideout_B2F_EventScript_DefeatedAriana::
 	removeobject LOCALID_ROCKETHIDEOUT2_GRUNT
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_WEST
 	fadescreenswapbuffers FADE_FROM_BLACK
+	setspeaker SP_NAME_LANCE
 	msgbox RocketHideout_Text_LanceStepBack, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_ROCKETHIDEOUT2_LANCE, RocketHideout_B2F_Movement_LanceWalkToGenerator
@@ -351,6 +358,7 @@ RocketHideout_B2F_EventScript_DefeatedAriana::
 	playmoncry SPECIES_DRAGONITE, CRY_MODE_NORMAL
 	waitmovement LOCALID_ROCKETHIDEOUT2_DRAGONITE
 	waitmovement LOCALID_ROCKETHIDEOUT2_LANCE
+	setspeaker SP_NAME_LANCE
 	msgbox RocketHideout_B2F_Text_LanceElectrodeFaint, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_ROCKETHIDEOUT2_LANCE, RocketHideout_B2F_Movement_LanceWalkToElectrode
@@ -448,6 +456,7 @@ RocketHideout_B2F_Trigger_Electrode::
 	lock
 	goto_if_eq VAR_ELECTRODES_FAINTED, 3, RocketHideout_B2F_EventScript_ElectrodeDone
 	turnobject LOCALID_ROCKETHIDEOUT2_LANCE, DIR_WEST
+	setspeaker SP_NAME_LANCE
 	msgbox RocketHideout_B2F_Text_LanceSide, MSGBOX_DEFAULT
 	closemessage
 	turnobject LOCALID_ROCKETHIDEOUT2_LANCE, DIR_NORTH
@@ -498,6 +507,7 @@ RocketHideout_B2F_EventScript_ElectrodeDone::
 	turnobject LOCALID_ROCKETHIDEOUT2_LANCE DIR_WEST
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_EAST
 	delay 30
+	setspeaker SP_NAME_LANCE
 	msgbox RocketHideout_B2F_Text_LanceElectrodeDone, MSGBOX_DEFAULT
 	giveitem ITEM_HM_WHIRLPOOL
 	msgbox RocketHideout_B2F_Text_LanceWhirlpool, MSGBOX_DEFAULT
@@ -595,7 +605,7 @@ RocketHideout_B2F_Text_ArianaLoss:
     .string "you could become an Executive.$"
 
 RocketHideout_Text_ArianaRetreat:
-    .string "ARIANA: But that's fine.\n"
+    .string "But that's fine.\n"
     .string "The broadcast experiment was a\l"
     .string "total success.\p"
     .string "It doesn't matter what happens to\n"
@@ -627,10 +637,10 @@ RocketHideout_B2F_Text_LanceElectrodeFaint:
     .string "{PLAYER}, let's split the job.$"
 
 RocketHideout_B2F_Text_LanceSide:
-    .string "LANCE: Leave this side to me.$"
+    .string "Leave this side to me.$"
 
 RocketHideout_B2F_Text_LanceElectrodeDone:
-    .string "LANCE: That odd signal has\n"
+    .string "That odd signal has\n"
     .string "finally stopped.\p"
     .string "The LAKE should be back to\n"
     .string "normal.\p"
@@ -698,9 +708,11 @@ RocketHideout_B2F_EventScript_Lance::
 	lock
 	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_WalkUp1
 	waitmovement 0
+	setspeaker SP_NAME_LANCE
 	msgbox RocketHideout_B2F_Text_LanceHeals1, MSGBOX_DEFAULT
 	closemessage
 	call Common_EventScript_OutOfCenterPartyHeal
+	setspeaker SP_NAME_LANCE
 	msgbox RocketHideout_B2F_Text_LanceHeals2, MSGBOX_DEFAULT
 	closemessage
 	applymovement2 LOCALID_ROCKETHIDEOUT2_LANCE, RocketHideout_B2F_Movement_LanceGoDeeper
@@ -755,13 +767,13 @@ RocketHideout_B2F_Movement_DragoniteGoDeeper:
 	step_end
 
 RocketHideout_B2F_Text_LanceHeals1:
-    .string "LANCE: Are you all right?\p"
+    .string "Are you all right?\p"
     .string "Your POKéMON are hurt and tired.\p"
     .string "Here, give them some of my\n"
     .string "medicine.$"
 
 RocketHideout_B2F_Text_LanceHeals2:
-    .string "LANCE: {PLAYER}, let's give it\n"
+    .string "{PLAYER}, let's give it\n"
     .string "our best for POKéMON.$"
 
 RocketHideout_B2F_Text_GruntM17Seen:

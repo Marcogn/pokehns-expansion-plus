@@ -48,7 +48,9 @@ VioletCity_PokemonCenter_EventScript_Aide_Accepted::
 	goto_if_eq VAR_RESULT, VAR_0x8004, VioletCity_PokemonCenter_EventScript_Aide_FullParty
 VioletCity_PokemonCenter_EventScript_Aide_GiveEgg::
 	playfanfare MUS_OBTAIN_ITEM
+	speakeroff
 	message LavaridgeTown_Text_ReceivedTheEgg
+	speakeron
 	waitfanfare
 	msgbox VioletCity_PokeCenter_Text_ElmsAideGiveEgg, MSGBOX_DEFAULT
 	closemessage

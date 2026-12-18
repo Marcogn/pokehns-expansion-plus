@@ -1220,6 +1220,9 @@ EventScript_CancelMessageBox::
 	end
 
 Common_EventScript_ShowBagIsFull::
+	@ Hasep (speaker-names): narration, not the giver's line. The script ends
+	@ here, which turns the plate back on for the next one.
+	speakeroff
 	msgbox gText_TooBadBagIsFull, MSGBOX_DEFAULT
 	release
 	end
@@ -1367,10 +1370,13 @@ Common_EventScript_GiftMon::
 	return
 
 Common_EventScript_RecieveMonParty::
+	@ A system line: no name plate, even inside a conversation.
+	speakeroff
 	playfanfare MUS_OBTAIN_ITEM
 	message Common_Text_ReceivedMon
 	waitmessage
 	waitfanfare
+	speakeron
 	specialvar VAR_RESULT, IsNuzlockeNicknamingActive
 	goto_if_eq VAR_RESULT, TRUE, Common_EventScript_ForceNameReceivedPartyMon
 	asknickname gText_NicknameThisPokemon
@@ -1384,10 +1390,13 @@ Common_EventScript_ForceNameReceivedPartyMon::
 	return
 
 Common_EventScript_ReceiveMonPC::
+	@ A system line: no name plate, even inside a conversation.
+	speakeroff
 	playfanfare MUS_OBTAIN_ITEM
 	message Common_Text_ReceivedMon
 	waitmessage
 	waitfanfare
+	speakeron
 	specialvar VAR_RESULT, IsNuzlockeNicknamingActive
 	goto_if_eq VAR_RESULT, TRUE, Common_EventScript_ForceNameReceivedBoxMon
 	asknickname gText_NicknameThisPokemon
@@ -1417,10 +1426,13 @@ Common_EventScript_GiftMonNamed::
 	return
 
 Common_EventScript_RecieveMonPartyNamed::
+	@ A system line: no name plate, even inside a conversation.
+	speakeroff
 	playfanfare MUS_OBTAIN_ITEM
 	message Common_Text_ReceivedMon
 	waitmessage
 	waitfanfare
+	speakeron
 	return
 
 Common_EventScript_PartyIsFull::

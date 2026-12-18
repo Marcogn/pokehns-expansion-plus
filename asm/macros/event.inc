@@ -2048,7 +2048,9 @@
 	.macro asknickname text:req
 	specialvar VAR_RESULT, ShouldSkipNicknamePrompt
 	goto_if_eq VAR_RESULT, TRUE, .Lasknickname_\@_skip
+	speakeroff
 	msgbox \text, MSGBOX_YESNO
+	speakeron
 	goto .Lasknickname_\@_done
 .Lasknickname_\@_skip:
 	setvar VAR_RESULT, 0
@@ -2875,6 +2877,24 @@
 	.macro setspeaker name:req
 	callnative SetSpeaker
 	.4byte \name
+	.endm
+
+	@ Hasep (speaker-names): from here on the name box shows the name of this
+	@ Trainer (for an NPC with a passer-by look whose battle starts from a script).
+	.macro setspeakertrainer trainer:req
+	callnative SetSpeakerTrainer
+	.2byte \trainer
+	.endm
+
+	@ Hasep (speaker-names): the messages until speakeron are nobody's lines
+	@ (an item obtained, a number registered): no namebox, even inside a
+	@ conversation. The conversation's speaker comes back with speakeron.
+	.macro speakeroff
+	callnative ScriptSpeakerOff
+	.endm
+
+	.macro speakeron
+	callnative ScriptSpeakerOn
 	.endm
 
 @ VS Seeker

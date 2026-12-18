@@ -123,7 +123,7 @@ Route40_Text_StandingYoungster:
 	.string "you shouldn't do badly at all.$"
 
 Route40_Text_Monica:
-	.string "MONICA: Glad to meet you.\n"
+	.string "Glad to meet you.\n"
 	.string "I'm MONICA of the WEEKDAY FAMILY.\p"
 	.string "I bet you can't guess my favorite\n"
 	.string "day of the week!$"
@@ -134,13 +134,13 @@ Route40_Text_MonicaGivesGift:
 	.string "I have a gift for you!$"
 
 Route40_Text_MonicaGaveGift:
-	.string "MONICA: It's an item that raises\n"
+	.string "It's an item that raises\n"
 	.string "the power of FLYING-type moves.\p"
 	.string "You should equip a bird\n"
 	.string "POKéMON with that item.$"
 
 Route40_Text_MonicaMonday:
-	.string "MONICA: My brothers and\n"
+	.string "My brothers and\n"
 	.string "sisters are all over the place.\p"
 	.string "See if you could find\n"
 	.string "them all!$"
@@ -156,6 +156,7 @@ Rotue40_EventScript_Monica::
 	lock
 	faceplayer
 	goto_if_set FLAG_GOT_SHARP_BEAK, Rotue40_EventScript_MonicaCompleted
+	setspeaker Route40_Text_MonicaName
 	msgbox Route40_Text_Monica, MSGBOX_DEFAULT
 	closemessage
 	multichoice 20, 0, MULTI_DAYS_OF_WEEK, FALSE
@@ -177,6 +178,7 @@ Rotue40_EventScript_MonicaYes::
 	giveitem ITEM_SHARP_BEAK
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_GOT_SHARP_BEAK
+	setspeaker Route40_Text_MonicaName
 	msgbox Route40_Text_MonicaGaveGift, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -191,7 +193,11 @@ Rotue40_EventScript_MonicaCancel::
 	release
 	end
 Rotue40_EventScript_MonicaCompleted::
+	setspeaker Route40_Text_MonicaName
 	msgbox Route40_Text_MonicaMonday, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
+
+Route40_Text_MonicaName:
+	.string "MONICA$"

@@ -73,6 +73,12 @@ Reuse existing C logic for progress (e.g. `RedsPath_GetAideState`,
    A side quest accepted from an NPC gets `questadded QUEST_<NAME>` right
    after the acceptance, on a path taken once (the "added to the Quest
    Book" banner).
+   **Name the speakers** (`.claude/rules/speaker_names.md`): a character
+   with a name gets `setspeaker SP_NAME_<X>` (or a local label
+   `<Map>_Text_<Name>Name: .string "NAME$"`) at the top of the script and
+   again when someone else speaks; no "NAME:" prefix in the text. In a
+   trigger or cutscene nobody is named by default. "Received"/"obtained"
+   lines written in the map script go between `speakeroff`/`speakeron`.
 4. Two quests whose pictures share a palette are fine (`ShowPicture`
    destroys the old one first); do not change that order.
 
@@ -81,6 +87,7 @@ Reuse existing C logic for progress (e.g. `RedsPath_GetAideState`,
 - `make hns -j$(nproc) -O`.
 - **A case that fails without the change**: the quest is `??????` before the
   unlock condition, appears with NEW after it.
+- The plate of every new line: the character's name, none on system lines.
 - Every state the quest can be in: locked, active (each step text fits),
   reward if any, completed (shows `done`), subquest lines. Screenshot each,
   **light and dark theme** (dark via GDB: rule, "Tema via GDB").

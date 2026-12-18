@@ -33,6 +33,7 @@ LavenderTown_EventScript_LookerMission::
 	setvar VAR_TEMP_3, LOCALID_LAVENDER_TOWN_ABRA
 	call RocketInfiltrator_EventScript_LookerArrives
 	goto_if_eq VAR_TEMP_4, 0, LavenderTown_EventScript_LookerMissionEnd
+	setspeaker SP_NAME_LOOKER
 	msgbox LavenderTown_Text_LookerMission, MSGBOX_DEFAULT
 	setflag FLAG_ROCKET_INFILTRATORS_ACCEPTED
 	questadded QUEST_ROCKET_INFILTRATORS
@@ -54,6 +55,7 @@ LavenderTown_EventScript_LookerOwesPrize::
 	setvar VAR_TEMP_3, LOCALID_LAVENDER_TOWN_ABRA
 	call RocketInfiltrator_EventScript_LookerArrives
 	goto_if_eq VAR_TEMP_4, 0, LavenderTown_EventScript_LookerMissionEnd
+	setspeaker SP_NAME_LOOKER
 	msgbox LavenderTown_Text_LookerOwesPrize, MSGBOX_DEFAULT
 	call RocketInfiltrator_EventScript_PayPrizes
 	call_if_eq VAR_TEMP_6, TRUE, LavenderTown_EventScript_LookerBagStillFull
@@ -69,17 +71,17 @@ LavenderTown_EventScript_LookerBagStillFull::
 
 @ Placeholder text accepted by the user (10/12).
 LavenderTown_Text_LookerBagStillFull:
-	.string "LOOKER: Your BAG is full, there is\n"
+	.string "Your BAG is full, there is\n"
 	.string "more for you. Come back for it.$"
 
 @ Placeholder text accepted by the user (10/12).
 LavenderTown_Text_LookerOwesPrize:
-	.string "LOOKER: There you are! I still\n"
+	.string "There you are! I still\n"
 	.string "owe you something.$"
 
 @ Written by the user (10/12), translated by the session. "Eight" is sLookerCaught[0].
 LavenderTown_Text_LookerMission:
-	.string "LOOKER: Psst... Hey... Trainer!\n"
+	.string "Psst... Hey... Trainer!\n"
 	.string "Listen to me.\p"
 	.string "You're {PLAYER}, aren't you?\n"
 	.string "The reigning CHAMPION?\p"

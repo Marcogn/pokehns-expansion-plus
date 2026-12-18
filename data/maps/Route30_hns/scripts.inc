@@ -244,7 +244,7 @@ Route30_Text_ElmName:
 	.string "PROF.ELM$"
 
 Route30_Text_Elm_Disaster:
-	.string "PROF.ELM: H-hello? {PLAYER}? It's\n"
+	.string "H-hello? {PLAYER}? It's\n"
 	.string "a disaster!\p"
 	.string "Uh, um, it's just terrible!\p"
 	.string "What should I do? It…\n"

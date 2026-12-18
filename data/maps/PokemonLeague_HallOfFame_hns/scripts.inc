@@ -13,6 +13,7 @@ PokemonLeague_HallOfFame_EventScript_Cutscene::
 	applymovement OBJ_EVENT_ID_PLAYER, PokemonLeague_HallOfFame_Movement_PlayerEnter
 	waitmovement OBJ_EVENT_ID_PLAYER
 	waitmovement LOCALID_HALLOFFAME_LANCE
+	setspeaker SP_NAME_LANCE
 	msgbox PokemonLeague_HallOfFame_LanceText, MSGBOX_DEFAULT
 	closemessage
 	special GivePartyMonChampionRibbon
@@ -36,6 +37,7 @@ PokemonLeague_HallOfFame_EventScript_CutsceneKantoChamp::
 	applymovement OBJ_EVENT_ID_PLAYER, PokemonLeague_HallOfFame_Movement_PlayerEnter
 	waitmovement OBJ_EVENT_ID_PLAYER
 	waitmovement LOCALID_HALLOFFAME_LANCE
+	setspeaker SP_NAME_LANCE
 	msgbox PokemonLeague_HallOfFame_Rematch_LanceText, MSGBOX_DEFAULT
 	closemessage
 	special GivePartyMonChampionRibbon
@@ -179,7 +181,7 @@ PokemonLeague_HallOfFame_Movement_PlayerEnter:
 	step_end
 
 PokemonLeague_HallOfFame_LanceText:
-    .string "LANCE: It's been a long time since I\n"
+    .string "It's been a long time since I\n"
     .string "last came here.\p"
     .string "This is where we honor the LEAGUE\n"
     .string "CHAMPIONS for all eternity.\p"
@@ -197,7 +199,7 @@ PokemonLeague_HallOfFame_LanceText:
     .string "and your partners as CHAMPIONS!$"
 
 PokemonLeague_HallOfFame_Rematch_LanceText:
-    .string "LANCE: I remember, it wasn't long ago\n"
+    .string "I remember, it wasn't long ago\n"
     .string "I stood here, welcoming you as\p"
     .string "the CHAMPION of JOHTO.\p"
     .string "And now, here we are again, in this\n"

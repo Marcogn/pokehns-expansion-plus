@@ -1,6 +1,7 @@
 #include "global.h"
 #include "hasep_symbols.h"
 #include "script.h"
+#include "field_name_box.h"
 #include "side_quests.h"
 #include "event_data.h"
 #include "field_screen_effect.h"
@@ -272,6 +273,9 @@ bool8 ScriptContext_RunScript(void)
     if (!RunScriptCommand(&sGlobalScriptContext))
     {
         sGlobalScriptContextStatus = CONTEXT_SHUTDOWN;
+        // Hasep (speaker-names): a message drawn by C code after the script
+        // (a field item use) is nobody's line.
+        SpeakerName_ResetForScript();
         UnlockPlayerFieldControls();
         // Hasep: a script can change any quest's state (side_quest_marks.c).
         SideQuestMarks_SetDirty();
@@ -286,6 +290,7 @@ void ScriptContext_SetupScript(const u8 *ptr)
 {
     InitScriptContext(&sGlobalScriptContext, gScriptCmdTable, gScriptCmdTableEnd);
     SetupBytecodeScript(&sGlobalScriptContext, ptr);
+    SpeakerName_ResetForScript();
     LockPlayerFieldControls();
     if (OW_FOLLOWERS_SCRIPT_MOVEMENT)
         FlagSet(FLAG_SAFE_FOLLOWER_MOVEMENT);

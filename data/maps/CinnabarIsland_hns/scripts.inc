@@ -23,7 +23,7 @@ CinnabarIsland_EventScript_Blaine::
     end
 
 CinnabarIsland_Text_Blaine:
-    .string "BLAINE: I'll never give up\n"
+    .string "I'll never give up\n"
 	.string "until the day I've rebuilt\l"
 	.string "CINNABAR GYM!\p"
 	.string "I'll be at the FIGHTING DOJO\n"

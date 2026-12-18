@@ -138,6 +138,7 @@ VermilionCity_EventScript_SuicuneEpisode::
 	playse SE_LEDGE
 	delay 30
 	waitmovement 0
+	setspeaker SP_NAME_EUSINE
 	msgbox VermilionCity_Text_Eusine, MSGBOX_DEFAULT
 	turnobject LOCALID_VERMILION_EUSINE, DIR_SOUTH
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_NORTH
@@ -310,7 +311,7 @@ VermilionCity_Movement_EusineLeave:
 	step_end
 
 VermilionCity_Text_Eusine:
-	.string "EUSINE: That was so close!\n"
+	.string "That was so close!\n"
 	.string "I though I could corner it by\l"
 	.string "ambushing it here.\p"
 	.string "But running on the water is beyond\n"
@@ -480,6 +481,7 @@ VermilionCity_EventScript_TriggerStevenRight::
 VermilionCity_EventScript_LatiChoice::
 	applymovement2 LOCALID_VERMILIONCITY_STEVEN, VermilionCity_Movement_StevenWalkToPlayer
 	waitmovement LOCALID_VERMILIONCITY_STEVEN
+	setspeaker SP_NAME_STEVEN
 	msgbox VermilionCity_Text_StevenIntro, MSGBOX_DEFAULT
 	multichoice 20, 8, MULTI_TV_LATI, TRUE
 	@goto_if_eq VAR_RESULT, MULTI_B_PRESSED, VermilionCity_EventScript_LatiCancel
@@ -540,6 +542,7 @@ VermilionCity_EventScript_TriggerSamson::
 	applymovement LOCALID_PLAYER, VermilionCity_Movement_PlayerSlideback
 	waitmovement LOCALID_VERMILION_CITY_SAMSON
 	waitmovement LOCALID_PLAYER
+	setspeaker SP_NAME_SAMSON
 	msgbox VermilionCity_Text_Samson, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_VERMILION_CITY_SAMSON, VermilionCity_Movement_SamsonLeave

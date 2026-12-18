@@ -9,9 +9,11 @@ ViridianCity_Gym_EventScript_Blue::
 	goto_if_set FLAG_DEFEATED_VIRIDIAN_GYM, ViridianCity_Gym_EventScript_Blue_Defeated
 	msgbox ViridianCity_Gym_Text_LeaderBlue_Before, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_BLUE_HNS, ViridianCity_Gym_Text_LeaderBlue_Win
+	speakeroff
 	message ViridianCity_Gym_Text_ReceivedEarthBadge
 	waitmessage
 	call Common_EventScript_PlayGymBadgeFanfare
+	speakeron
 	msgbox ViridianCity_Gym_Text_LeaderBlue_After, MSGBOX_DEFAULT
 	msgbox ViridianCity_Gym_Text_LeaderBlue_GiveTM, MSGBOX_DEFAULT
 	giveitem ITEM_TM_TRICK_ROOM
@@ -43,7 +45,7 @@ ViridianCity_Gym_EventScript_BlueGotoDojo::
 	end
 
 ViridianCity_Gym_Text_BlueGotoDojo:
-	.string "BLUE: Back for more already?\p"
+	.string "Back for more already?\p"
 	.string "If you want another shot at me,\n"
 	.string "come to the FIGHTING DOJO!$"
 
@@ -54,7 +56,7 @@ ViridianCity_Gym_EventScript_BlueAtDojo::
 	end
 
 ViridianCity_Gym_Text_LeaderBlue_Before:
-	.string "BLUE: Yo! Finally got here, huh?\p"
+	.string "Yo! Finally got here, huh?\p"
 	.string "I wasn't in the mood at CINNABAR,\p"
 	.string "but now I'm ready to battle you.\p"
 	.string "…\p"
@@ -78,7 +80,7 @@ ViridianCity_Gym_Text_ReceivedEarthBadge:
 	.string "{PLAYER} received EARTHBADGE.$"
 
 ViridianCity_Gym_Text_LeaderBlue_After:
-	.string "BLUE: …\p"
+	.string "…\p"
 	.string "All right, I was wrong. You're the\n"
 	.string "real deal. You are a good trainer.\p"
 	.string "But I'm going to beat you someday.\p"
@@ -94,7 +96,7 @@ ViridianCity_Gym_Text_LeaderBlue_ExplainTM:
 	.string "Use it to turn a battle on its head.$"
 
 ViridianCity_Gym_Text_LeaderBlue_Epilogue:
-	.string "BLUE: Listen, you.\p"
+	.string "Listen, you.\p"
 	.string "You'd better not lose until I beat\n"
 	.string "you. Got it?$"
 

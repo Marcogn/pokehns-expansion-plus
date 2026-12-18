@@ -22,6 +22,7 @@ NewBarkTown_PlayersHouse_1F_EventScript_Mom::
 	faceplayer
 	goto_if_set FLAG_MOM_VISITED, NewBarkTown_PlayersHouse_1F_EventScript_Mom_Regular
 	goto_if_set FLAG_ADVENTURE_STARTED, NewBarkTown_PlayersHouse_1F_MomEventScript_GoodLuck
+	setspeaker SP_NAME_MOM
 	msgbox NewBarkTown_PlayersHouse_1F_Text_MomHurryUpElmIsWaiting, MSGBOX_DEFAULT
 	applymovement LOCALID_MOM, NewBarkTown_PlayersHouse_1F_MovementFaceLeft
 	waitmovement 0
@@ -39,6 +40,7 @@ NewBarkTown_PlayersHouse_1F_EventScript_MomsFriend::
 
 NewBarkTown_PlayersHouse_1F_MomEventScript_GoodLuck::
 	playbgm MUS_HG_FOLLOW_ME_1, FALSE
+	setspeaker SP_NAME_MOM
 	msgbox NewBarkTown_PlayersHouse_1F_Text_MomLeaving, MSGBOX_DEFAULT
 	setflag FLAG_MOM_VISITED
 	clearflag FLAG_HIDE_ROUTE_30_NPCS
@@ -52,6 +54,7 @@ NewBarkTown_PlayersHouse_1F_EventScript_Mom_Regular::
 	playbgm MUS_HG_FOLLOW_ME_1, FALSE
 	specialvar VAR_RESULT, IsPokecenterChallengeActivated
 	goto_if_eq VAR_RESULT, TRUE, NewBarkTown_PlayersHouse_1F_EventScript_Mom_PokecenterChallenge
+	setspeaker SP_NAME_MOM
 	msgbox PlayersHouse_1F_Text_YouShouldRestABit, MSGBOX_DEFAULT
 	closemessage
 	call Common_EventScript_OutOfCenterPartyHeal
@@ -62,6 +65,7 @@ NewBarkTown_PlayersHouse_1F_EventScript_Mom_Regular::
 	end
 
 NewBarkTown_PlayersHouse_1F_EventScript_Mom_PokecenterChallenge::
+	setspeaker SP_NAME_MOM
 	msgbox PlayersHouse_1F_Text_YouShouldRestABit_PokecenterChallenge, MSGBOX_DEFAULT
 	call NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu
 	fadedefaultbgm
@@ -96,11 +100,13 @@ NewBarkTown_PlayersHouse_1F_EventScript_Deposit::
 	waitstate
 	compare VAR_0x8000, 0
 	goto_if_eq NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu
+	setspeaker SP_NAME_MOM
 	msgbox NewBarkTown_PlayersHouse_1F_Text_DepositSuccess, MSGBOX_DEFAULT
 	goto NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu
 	end
 
 NewBarkTown_PlayersHouse_1F_EventScript_DepositFailed::
+	setspeaker SP_NAME_MOM
 	msgbox NewBarkTown_PlayersHouse_1F_Text_NoMoneyToDeposit, MSGBOX_DEFAULT
 	goto NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu
 	end
@@ -114,11 +120,13 @@ NewBarkTown_PlayersHouse_1F_EventScript_Withdraw::
 	waitstate
 	compare VAR_0x8000, 0
 	goto_if_eq NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu
+	setspeaker SP_NAME_MOM
 	msgbox NewBarkTown_PlayersHouse_1F_Text_WithdrawSuccess, MSGBOX_DEFAULT
 	goto NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu
 	end
 
 NewBarkTown_PlayersHouse_1F_EventScript_WithdrawFailed::
+	setspeaker SP_NAME_MOM
 	msgbox NewBarkTown_PlayersHouse_1F_Text_NoMoneyToWithdraw, MSGBOX_DEFAULT
 	goto NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu
 	end
@@ -183,18 +191,18 @@ NewBarkTown_PlayersHouse_1F_Text_Goodbye:
 	.string "Take care, sweetie!$"
 
 NewBarkTown_PlayersHouse_1F_Text_DepositSuccess:
-	.string "MOM: Sounds good! I'll put that in\n"
+	.string "Sounds good! I'll put that in\n"
 	.string "savings for you.$"
 
 NewBarkTown_PlayersHouse_1F_Text_WithdrawSuccess:
-	.string "MOM: Here you go!$"
+	.string "Here you go!$"
 
 NewBarkTown_PlayersHouse_1F_Text_NoMoneyToDeposit:
-	.string "MOM: You don't have any money to\n"
+	.string "You don't have any money to\n"
 	.string "deposit right now, sweetie.$"
 
 NewBarkTown_PlayersHouse_1F_Text_NoMoneyToWithdraw:
-	.string "MOM: I haven't saved any money\n"
+	.string "I haven't saved any money\n"
 	.string "for you yet, honey.$"
 
 NewBarkTown_PlayersHouse_1F_EventScript_MomsIntroTrigger1::
@@ -220,6 +228,7 @@ NewBarkTown_PlayersHouse_1F_EventScript_MomsIntro::
 	waitmovement LOCALID_MOM
 	applymovement LOCALID_MOM, NewBarkTown_PlayersHouse_1F_MomMovement_1
 	waitmovement 0
+	setspeaker SP_NAME_MOM
 	msgbox NewBarkTown_PlayersHouse_1F_Text_ElmsLookingForYou, MSGBOX_DEFAULT
 	call NewBarkTown_PlayersHouse_1F_EventScript_GivePokeGear
 	call NewBarkTown_PlayersHouse_1F_EventScript_GiveRunningShoes
@@ -240,13 +249,16 @@ NewBarkTown_PlayersHouse_1F_EventScript_MomsIntro::
 
 NewBarkTown_PlayersHouse_1F_EventScript_GivePokeGear::
 	playfanfare MUS_REGISTER_MATCH_CALL
+	speakeroff
 	message NewBarkTown_PlayersHouse_1F_Text_ObtainedPokeGear
 	waitfanfare
+	speakeron
 	setflag FLAG_SYS_POKENAV_GET
 	setflag FLAG_HAS_MATCH_CALL
 	setflag FLAG_RECEIVED_POKENAV
 	setflag FLAG_ADDED_MATCH_CALL_TO_POKENAV
 	setflag FLAG_REGISTER_RIVAL_POKENAV
+	setspeaker SP_NAME_MOM
 	msgbox NewBarkTown_PlayersHouse_1F_Text_ExplainPokeGear, MSGBOX_DEFAULT
 	closemessage
 	delay 30
@@ -257,11 +269,14 @@ NewBarkTown_PlayersHouse_1F_EventScript_GiveRunningShoes::
 	waitmessage
 	closemessage
 	playfanfare MUS_OBTAIN_ITEM
+	speakeroff
 	msgbox NewBarkTown_PlayersHouse_1F_Text_SwitchShoesWithRunningShoes, MSGBOX_DEFAULT
 	waitfanfare
+	speakeron
 	closemessage
 	setflag FLAG_RECEIVED_RUNNING_SHOES
 	setflag FLAG_SYS_B_DASH
+	setspeaker SP_NAME_MOM
 	msgbox NewBarkTown_PlayersHouse_1F_Text_ExplainRunningShoes, MSGBOX_DEFAULT
 	closemessage
 	delay 30
@@ -315,7 +330,7 @@ NewBarkTown_PlayersHouse_1F_Text_ObtainedPokeGear:
 	.string "{PLAYER} obtained the POKéGEAR.$"
 
 NewBarkTown_PlayersHouse_1F_Text_ExplainPokeGear:
-	.string "MOM: Phone numbers are stored\n"
+	.string "Phone numbers are stored\n"
 	.string "in memory.\p"
 	.string "Just choose a name you want to call.\n"
 	.string "I've already registered my number.\p"
@@ -330,11 +345,11 @@ NewBarkTown_PlayersHouse_1F_Text_SwitchShoesWithRunningShoes:
 	.string "RUNNING SHOES.$"
 
 NewBarkTown_PlayersHouse_1F_Text_ExplainRunningShoes:
-	.string "MOM: {PLAYER}, press the B Button\n"
+	.string "{PLAYER}, press the B Button\n"
 	.string "while wearing these to run fast!$"
 
 NewBarkTown_PlayersHouse_1F_Text_MomHurryUpElmIsWaiting:
-	.string "MOM: PROF.ELM is waiting for you.\p"
+	.string "PROF.ELM is waiting for you.\p"
 	.string "Hurry up, baby!$"
 
 NewBarkTown_PlayersHouse_1F_Text_MomsFriend:
@@ -346,7 +361,7 @@ NewBarkTown_PlayersHouse_1F_Text_MomsFriend:
 	.string "She really loves POKéMON!$"
 
 NewBarkTown_PlayersHouse_1F_Text_MomLeaving:
-	.string "MOM: Wow, that's a cute POKéMON.\n"
+	.string "Wow, that's a cute POKéMON.\n"
 	.string "Where did you get it?\p"
 	.string "…\p"
 	.string "So, you're leaving on an adventure...\n"

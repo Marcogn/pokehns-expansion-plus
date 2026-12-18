@@ -51,6 +51,7 @@ FuchsiaCity_SafariZoneEntrance_EventScript_MeetSteven::
 	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_WalkUp1
 	waitmovement LOCALID_SAFARIZONEFUCHSIA_STEVEN
 
+	setspeaker SP_NAME_STEVEN
 	msgbox FuchsiaCity_SafariZoneEntrance_Text_StevenWelcome, MSGBOX_DEFAULT
 	closemessage
 	checkitem ITEM_POKEBLOCK_CASE

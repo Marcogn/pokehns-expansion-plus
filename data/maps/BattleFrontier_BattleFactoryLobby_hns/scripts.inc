@@ -51,7 +51,9 @@ BattleFrontier_BattleFactoryLobby_EventScript_DefeatedFactoryHead_hns::
 BattleFrontier_BattleFactoryLobby_EventScript_GiveBattlePoints_hns::
 	msgbox BattleFrontier_BattleFactoryLobby_Text_AwardBattlePoints_hns, MSGBOX_DEFAULT
 	frontier_givepoints
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_GETPOINTS
+	speakeron
 	message BattleFrontier_BattleFactoryLobby_Text_ExchangeMonsAndSave_hns
 	waitmessage
 	frontier_checkairshow

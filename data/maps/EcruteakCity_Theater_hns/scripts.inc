@@ -31,10 +31,13 @@ EcruteakCity_Theater_EventScript_RocketEventTrigger::
 	special SpawnCameraObject
 	applymovement OBJ_EVENT_ID_CAMERA, EcruteakCity_Theater_Movement_CameraPanUp
 	waitmovement 0
+	setspeaker EcruteakCity_Theater_Text_RocketName
 	msgbox EcruteakCity_Theater_Text_Rocket1, MSGBOX_DEFAULT
 	closemessage
+	setspeaker EcruteakCity_Theater_Text_KimonoGirlName
 	msgbox EcruteakCity_Theater_Text_KimonoRocket1, MSGBOX_DEFAULT
 	closemessage
+	setspeaker EcruteakCity_Theater_Text_RocketName
 	msgbox EcruteakCity_Theater_Text_Rocket2, MSGBOX_DEFAULT
 	applymovement LOCALID_ECRUTEAK_ZUKI, EcruteakCity_Theater_Movement_KimonoGirlMoveBack
 	waitmovement 0
@@ -106,16 +109,16 @@ EcruteakCity_Theater_Movement_KimonoGirlMoveBack:
 	step_end
 
 EcruteakCity_Theater_Text_Rocket1:
-	.string "ROCKET: Stop dancing such a serious\n"
+	.string "Stop dancing such a serious\n"
 	.string "dance! Show me something like\l"
 	.string "a hula dance!$"
 
 EcruteakCity_Theater_Text_KimonoRocket1:
-	.string "KIMONO GIRL: ...You mustn't push\n"
+	.string "...You mustn't push\n"
 	.string "such a request on me.$"
 
 EcruteakCity_Theater_Text_Rocket2:
-	.string "ROCKET: Huh?\p"
+	.string "Huh?\p"
 	.string "Are you telling me you don't\n"
 	.string "respect what the customer\l"
 	.string "wants?$"
@@ -127,6 +130,7 @@ EcruteakCity_Theater_Text_Rocket3:
 	.string "Wahahaha!$"
 
 EcruteakCity_Theater_EventScript_Rocket::
+	setspeakertrainer TRAINER_GRUNT_33_HNS
 	lock
 	faceplayer
 	msgbox EcruteakCity_Theater_Text_RocketSeen, MSGBOX_DEFAULT
@@ -141,6 +145,7 @@ EcruteakCity_Theater_EventScript_Rocket::
 	call_if_eq VAR_FACING, DIR_WEST, EcruteakCity_Theater_EventScript_PostRocketRight
 	call_if_eq VAR_FACING, DIR_SOUTH, EcruteakCity_Theater_EventScript_PostRocketTop
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_NORTH
+	setspeaker EcruteakCity_Theater_Text_KimonoGirlName
 	msgbox EcruteakCity_Theater_Text_KimonoRocket3, MSGBOX_DEFAULT
 	closemessage	
 	setvar VAR_ECRUTEAK_CITY_THEATER, 2
@@ -222,6 +227,7 @@ EcruteakCity_Theater_EventScript_KimonoGirlDuringEvent::
 
 
 EcruteakCity_Theater_EventScript_Zuki::
+	setspeaker SP_NAME_ZUKI
 	lock
 	faceplayer
 	goto_if_ge VAR_ECRUTEAK_CITY_THEATER, 8, EcruteakCity_Theater_EventScript_ZukiAfterLegendary
@@ -683,6 +689,7 @@ EcruteakCity_Theater_EventScript_HoohBuffer::
 EcruteakCity_Theater_EventScript_LegendaryCutscene::
 	call_if_eq VAR_LUGIA_OR_HOOH, 1, EcruteakCity_Theater_EventScript_LugiaBuffer
 	call_if_eq VAR_LUGIA_OR_HOOH, 2, EcruteakCity_Theater_EventScript_HoohBuffer 
+	setspeaker SP_NAME_ZUKI
 	msgbox EcruteakCity_Theater_Text_ZukiSeen, MSGBOX_DEFAULT
 	closemessage
 	delay 20
@@ -691,6 +698,7 @@ EcruteakCity_Theater_EventScript_LegendaryCutscene::
 	waitmovement 0
 	setvar VAR_ECRUTEAK_CITY_THEATER, 6
 EcruteakCity_Theater_EventScript_ZukiBattle::
+	setspeaker SP_NAME_ZUKI
 	msgbox EcruteakCity_Theater_Text_ZukiSeenAgain, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, FALSE, EcruteakCity_Theater_EventScript_LegendaryDenied
 	call_if_eq VAR_FACING, DIR_SOUTH, EcruteakCity_Theater_Movement_SouthCorrection
@@ -706,6 +714,7 @@ EcruteakCity_Theater_EventScript_NaokoBattle::
 	waitmovement 0
 	applymovement2 LOCALID_ECRUTEAK_NAOKO, EcruteakCity_Theater_Movement_NaokoWalkToPlayer
 	waitmovement 0
+	setspeaker SP_NAME_NAOKO
 	msgbox EcruteakCity_Theater_Text_NaokoSeen, MSGBOX_DEFAULT
 	settotemboost B_POSITION_OPPONENT_LEFT, 0, 1, 0, 1, 1, 0
 	trainerbattle_no_intro TRAINER_NAOKO_HNS, EcruteakCity_Theater_Text_KimonoGirlBeaten
@@ -717,6 +726,7 @@ EcruteakCity_Theater_EventScript_MikiBattle::
 	waitmovement 0
 	applymovement2 LOCALID_ECRUTEAK_MIKI, EcruteakCity_Theater_Movement_MikiWalkToPlayer
 	waitmovement 0
+	setspeaker SP_NAME_MIKI
 	msgbox EcruteakCity_Theater_Text_MikiSeen, MSGBOX_DEFAULT
 	settotemboost B_POSITION_OPPONENT_LEFT, 0, 0, 0, 1, 2, 0
 	trainerbattle_no_intro TRAINER_MIKI_HNS, EcruteakCity_Theater_Text_KimonoGirlBeaten
@@ -728,6 +738,7 @@ EcruteakCity_Theater_EventScript_SayoBattle::
 	waitmovement 0
 	applymovement2 LOCALID_ECRUTEAK_SAYO, EcruteakCity_Theater_Movement_SayoWalkToPlayer
 	waitmovement 0
+	setspeaker SP_NAME_SAYO
 	msgbox EcruteakCity_Theater_Text_SayoSeen, MSGBOX_DEFAULT
 	settotemboost B_POSITION_OPPONENT_LEFT, 0, 0, 2, 1, 0, 0
 	trainerbattle_no_intro TRAINER_SAYO_HNS, EcruteakCity_Theater_Text_KimonoGirlBeaten
@@ -739,6 +750,7 @@ EcruteakCity_Theater_EventScript_KuniBattle::
 	waitmovement 0
 	applymovement2 LOCALID_ECRUTEAK_KUNI, EcruteakCity_Theater_Movement_KuniWalkToPlayer
 	waitmovement 0
+	setspeaker SP_NAME_KUNI
 	msgbox EcruteakCity_Theater_Text_KuniSeen, MSGBOX_DEFAULT
 	settotemboost B_POSITION_OPPONENT_LEFT, 0, 2, 0, 0, 1, 0
 	trainerbattle_no_intro TRAINER_KUNI_HNS, EcruteakCity_Theater_Text_KimonoGirlBeaten
@@ -747,6 +759,7 @@ EcruteakCity_Theater_EventScript_KuniBattle::
 EcruteakCity_Theater_EventScript_BeatGauntlet::
 	applymovement2 LOCALID_ECRUTEAK_ZUKI, Common_Movement_WalkDown1
 	waitmovement 0
+	setspeaker SP_NAME_ZUKI
 	msgbox EcruteakCity_Theater_Text_ZukiDone, MSGBOX_DEFAULT
 	goto_if_eq VAR_LUGIA_OR_HOOH, 1, EcruteakCity_Theater_EventScript_Lugia
 	goto_if_eq VAR_LUGIA_OR_HOOH, 2, EcruteakCity_Theater_EventScript_Hooh
@@ -796,6 +809,7 @@ EcruteakCity_Theater_EventScript_Lugia::
 	applymovement2 LOCALID_ECRUTEAK_SISTER, EcruteakCity_Theater_Movement_Sister
 	waitmovement 0
 	turnobject LOCALID_ECRUTEAK_ZUKI, DIR_WEST
+	setspeaker EcruteakCity_Theater_Text_TwinName
 	msgbox EcruteakCity_Theater_Text_GirlLugia, MSGBOX_DEFAULT
 	closemessage
 	playse SE_PIN
@@ -803,6 +817,7 @@ EcruteakCity_Theater_EventScript_Lugia::
 	delay 55
 	waitmovement LOCALID_ECRUTEAK_ZUKI
 	turnobject LOCALID_ECRUTEAK_ZUKI, DIR_SOUTH
+	setspeaker SP_NAME_ZUKI
 	msgbox EcruteakCity_Theater_Text_ZukiLugia, MSGBOX_DEFAULT
 	closemessage
 	fadescreenswapbuffers FADE_TO_BLACK
@@ -842,6 +857,7 @@ EcruteakCity_Theater_EventScript_Hooh::
 	addobject LOCALID_ECRUTEAK_SISTER
 	applymovement2 LOCALID_ECRUTEAK_SISTER, EcruteakCity_Theater_Movement_Sister
 	waitmovement 0
+	setspeaker EcruteakCity_Theater_Text_TwinName
 	msgbox EcruteakCity_Theater_Text_GirlHooh, MSGBOX_DEFAULT
 	closemessage
 	playse SE_PIN
@@ -849,6 +865,7 @@ EcruteakCity_Theater_EventScript_Hooh::
 	delay 55
 	waitmovement LOCALID_ECRUTEAK_ZUKI
 	turnobject LOCALID_ECRUTEAK_ZUKI, DIR_SOUTH
+	setspeaker SP_NAME_ZUKI
 	msgbox EcruteakCity_Theater_Text_ZukiHooh, MSGBOX_DEFAULT
 	closemessage
 	fadescreenswapbuffers FADE_TO_BLACK
@@ -1056,12 +1073,12 @@ EcruteakCity_Theater_Text_GirlLugia:
 	.string "It could be...$"
 
 EcruteakCity_Theater_Text_ZukiHooh:
-	.string "ZUKI: {PLAYER}!\n"
+	.string "{PLAYER}!\n"
 	.string "We'll be at the TIN TOWER.\n"
 	.string "See you there!$"
 
 EcruteakCity_Theater_Text_ZukiLugia:
-	.string "ZUKI: {PLAYER}!\n"
+	.string "{PLAYER}!\n"
 	.string "We'll be at the WHIRL ISLANDS.\l"
 	.string "See you there!$"
 
@@ -1083,3 +1100,11 @@ EcruteakCity_Theater_Text_KimonoGirlsBeforeBattle:
 	.string "Talk to ZUKI in the middle\n"
 	.string "when you are ready.$"
 
+EcruteakCity_Theater_Text_RocketName:
+	.string "ROCKET$"
+
+EcruteakCity_Theater_Text_KimonoGirlName:
+	.string "KIMONO GIRL$"
+
+EcruteakCity_Theater_Text_TwinName:
+	.string "TWIN$"

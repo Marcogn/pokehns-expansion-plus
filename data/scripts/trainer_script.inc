@@ -4,7 +4,9 @@ Std_RegisteredInMatchCall::
 	closemessage
 	delay 30
 	playfanfare MUS_REGISTER_MATCH_CALL
+	speakeroff
 	msgbox gText_RegisteredTrainerinPokeNav, MSGBOX_DEFAULT
+	speakeron
 	waitfanfare
 	closemessage
 	delay 30

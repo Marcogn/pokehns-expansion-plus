@@ -49,8 +49,10 @@ FallarborTown_BattleTentBattleRoom_hns_EventScript_NextOpponentEnter::
 	playse SE_M_BELLY_DRUM
 	waitse
 	waitmovement 0
+	setspeaker BattleFrontier_BattleArenaBattleRoom_Text_RefereeName
 	msgbox BattleFrontier_BattleArenaBattleRoom_Text_SetKOTourneyBegin, MSGBOX_DEFAULT
 	battletent_getopponentintro
+	setspeaker SP_NAME_NONE
 	msgbox gStringVar4, MSGBOX_DEFAULT
 	waitmessage
 	call BattleFrontier_BattleArenaBattleRoom_EventScript_DoArenaBattle
@@ -61,6 +63,7 @@ FallarborTown_BattleTentBattleRoom_hns_EventScript_NextOpponentEnter::
 	waitse
 	waitmovement 0
 	fallarbortent_getopponentname
+	setspeaker BattleFrontier_BattleArenaBattleRoom_Text_RefereeName
 	msgbox BattleFrontier_BattleArenaBattleRoom_Text_WinnerIsOpponent, MSGBOX_DEFAULT
 FallarborTown_BattleTentBattleRoom_hns_EventScript_WarpToLobbyLost::
 	frontier_set FRONTIER_DATA_CHALLENGE_STATUS, CHALLENGE_STATUS_LOST
@@ -73,6 +76,7 @@ FallarborTown_BattleTentBattleRoom_hns_EventScript_DefeatedOpponent::
 	playse SE_BANG
 	waitse
 	waitmovement 0
+	setspeaker BattleFrontier_BattleArenaBattleRoom_Text_RefereeName
 	msgbox BattleFrontier_BattleArenaBattleRoom_Text_WinnerIsPlayer, MSGBOX_DEFAULT
 	closemessage
 FallarborTown_BattleTentBattleRoom_hns_EventScript_IncrementBattleNum::
@@ -236,4 +240,3 @@ FallarborTown_BattleTentBattleRoom_hns_EventScript_SetUpObjects::
 	removeobject LOCALID_FALLARBOR_TENT_BATTLE_HNS_OPPONENT
 	setvar VAR_TEMP_1, 1
 	end
-

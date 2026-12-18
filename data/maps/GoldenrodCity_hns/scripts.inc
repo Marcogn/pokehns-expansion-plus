@@ -324,7 +324,7 @@ GoldenrodCity_Text_ElmName:
 	.string "PROF.ELM$"
 
 GoldenrodCity_Text_ElmCall:
-	.string "PROF.ELM: Hello, {PLAYER}?\n"
+	.string "Hello, {PLAYER}?\n"
 	.string "Has that EGG hatched yet?\p"
 	.string "Once it hatches, don't forget to\n"
 	.string "bring it by the lab! I need to\l"

@@ -329,6 +329,7 @@ SinjohRuins_ArceusRoom_TriggerSteven::
 	addobject LOCALID_SINJOHRUINS_ARCEUSROOM_STEVEN
 	applymovement2 LOCALID_SINJOHRUINS_ARCEUSROOM_STEVEN, SinjohRuins_ArceusRoom_Movement_StevenWalkUp
 	waitmovement 0
+	setspeaker SP_NAME_STEVEN
 	msgbox SinjohRuins_ArceusRoom_Text_StevenCongrats, MSGBOX_AUTOCLOSE
 	applymovement2 LOCALID_SINJOHRUINS_ARCEUSROOM_STEVEN, SinjohRuins_ArceusRoom_Movement_StevenWalkDown
 	waitmovement 0
@@ -358,7 +359,7 @@ SinjohRuins_ArceusRoom_Movement_StevenWalkDown:
 	step_end
 
 SinjohRuins_ArceusRoom_Text_StevenCongrats:
-    .string "STEVEN: You did it, {PLAYER}!\p"
+    .string "You did it, {PLAYER}!\p"
 	.string "That battle was breathtaking.\p"
 	.string "Seeing your power made me realize.\p"
 	.string "The KIMONO GIRLS didn't send you\n"

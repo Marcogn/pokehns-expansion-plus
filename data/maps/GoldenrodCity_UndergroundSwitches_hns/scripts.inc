@@ -359,6 +359,7 @@ GoldenrodCity_UndergroundSwitches_EventScript_SilverTriggerTop::
 	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_WalkRight1
 	waitmovement 0
 	waitmovement 0
+	setspeaker SP_NAME_RIVAL
 	msgbox GoldenrodUnderground_Text_SilverBefore, MSGBOX_DEFAULT
 	closemessage
 	call_if_eq VAR_STARTER_MON, 0, GoldenrodCity_UndergroundSwitches_EventScript_Cyndaquil
@@ -392,6 +393,7 @@ GoldenrodCity_UndergroundSwitches_EventScript_SilverTriggerBot::
 	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_WalkRight1
 	waitmovement 0
 	waitmovement 0
+	setspeaker SP_NAME_RIVAL
 	msgbox GoldenrodUnderground_Text_SilverBefore, MSGBOX_DEFAULT
 	closemessage
 	call_if_eq VAR_STARTER_MON, 0, GoldenrodCity_UndergroundSwitches_EventScript_Cyndaquil

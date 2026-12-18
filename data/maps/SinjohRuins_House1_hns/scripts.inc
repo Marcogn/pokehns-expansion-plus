@@ -19,6 +19,7 @@ SinjohRuins_Lab_EventScript_TriggerIntroTop::
 	applymovement2 LOCALID_SINJOHRUINS_LAB_STEVEN, Common_Movement_ExclamationMark
 	delay 55
 	waitmovement LOCALID_SINJOHRUINS_LAB_STEVEN
+	setspeaker SP_NAME_STEVEN
 	msgbox SinjohRuins_Lab_Text_StevenIntroCutscene1, MSGBOX_DEFAULT
 	closemessage
 	applymovement2 LOCALID_PLAYER, Common_Movement_WalkDown1
@@ -33,6 +34,7 @@ SinjohRuins_Lab_EventScript_TriggerIntroMid::
 	applymovement2 LOCALID_SINJOHRUINS_LAB_STEVEN, Common_Movement_ExclamationMark
 	delay 55
 	waitmovement LOCALID_SINJOHRUINS_LAB_STEVEN
+	setspeaker SP_NAME_STEVEN
 	msgbox SinjohRuins_Lab_Text_StevenIntroCutscene1, MSGBOX_DEFAULT
 	closemessage
 	applymovement2 LOCALID_SINJOHRUINS_LAB_STEVEN, SinjohRuins_Lab_Movement_StevenMeetPlayer
@@ -45,6 +47,7 @@ SinjohRuins_Lab_EventScript_TriggerIntroBot::
 	applymovement2 LOCALID_SINJOHRUINS_LAB_STEVEN, Common_Movement_ExclamationMark
 	delay 55
 	waitmovement LOCALID_SINJOHRUINS_LAB_STEVEN
+	setspeaker SP_NAME_STEVEN
 	msgbox SinjohRuins_Lab_Text_StevenIntroCutscene1, MSGBOX_DEFAULT
 	closemessage
 	applymovement2 LOCALID_PLAYER, Common_Movement_WalkUp1
@@ -72,12 +75,14 @@ SinjohRuins_Lab_EventScript_TriggerIntro::
 	delay 10
 	applymovement2 LOCALID_NEWSINJOH_LAB_LINGUIST, Common_Movement_WalkInPlaceDown
 	waitmovement 0
+	setspeaker SinjohRuins_Lab_Text_LinguistName
 	msgbox SinjohRuins_Lab_Text_StevenIntroCutscene4, MSGBOX_DEFAULT
 	closemessage
 	delay 10
 	applymovement LOCALID_NEWSINJOH_LAB_LINGUIST, SinjohRuins_Lab_Movement_LinguistWalkUp
 	applymovement2 LOCALID_SINJOHRUINS_LAB_STEVEN, Common_Movement_WalkInPlaceRight
 	waitmovement 0
+	setspeaker SP_NAME_STEVEN
 	msgbox SinjohRuins_Lab_Text_StevenIntroCutscene5, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, TRUE, SinjohRuins_Lab_EventScript_IntroChoseYes
 SinjohRuins_Lab_EventScript_IntroChoice::
@@ -150,10 +155,10 @@ SinjohRuins_Lab_Movement_LinguistWalkUp:
 
 
 SinjohRuins_Lab_Text_StevenIntroCutscene1:
-   	.string "STEVEN: Hm?$"
+   	.string "Hm?$"
 
 SinjohRuins_Lab_Text_StevenIntroCutscene2:
-	.string "STEVEN: {PLAYER}!\p"
+	.string "{PLAYER}!\p"
 	.string "I'd recognize those eyes anywhere.\p"
 	.string "What brings you this far north?\p"
 	.string ".............\p"
@@ -164,7 +169,7 @@ SinjohRuins_Lab_Text_StevenIntroCutscene2:
 	.string "up to speed.$"
 
 SinjohRuins_Lab_Text_StevenIntroCutscene3:
-	.string "STEVEN: When I first heard about\n"
+	.string "When I first heard about\n"
 	.string "these ruins, I had to come see\l"
 	.string "them for myself.\p"
 	.string "I assembled a team from DEVON CORP.\n"
@@ -175,8 +180,11 @@ SinjohRuins_Lab_Text_StevenIntroCutscene3:
 	.string "We've learned quite a lot\n"
 	.string "already.$"
 
+SinjohRuins_Lab_Text_LinguistName:
+	.string "LINGUIST$"
+
 SinjohRuins_Lab_Text_StevenIntroCutscene4:
-	.string "LINGUIST: While the full translation\n"
+	.string "While the full translation\n"
 	.string "of the glyphs found around the ruins\l"
 	.string "still eludes me, I've been able\l"
 	.string "to make out some aspects.\p"
@@ -189,7 +197,7 @@ SinjohRuins_Lab_Text_StevenIntroCutscene4:
 	.string "awesome power.$"
 
 SinjohRuins_Lab_Text_StevenIntroCutscene5:
-	.string "STEVEN: That's the story, {PLAYER}.\p"
+	.string "That's the story, {PLAYER}.\p"
 	.string "The NOBLE POKéMON that guard the\n"
 	.string "remaining PLATES are too strong\l"
 	.string "for my team, I'm afraid.\p"
@@ -223,6 +231,7 @@ SinjohRuins_Lab_SetupFinalPlateScene::
 	return
 
 SinjohRuins_Lab_FinalPlateScene::
+	setspeaker SP_NAME_STEVEN
 	lock
 	applymovement LOCALID_PLAYER, Common_Movement_WalkUp1
 	waitmovement 0
@@ -266,7 +275,7 @@ SinjohRuins_Lab_FinalPlateScene::
 	end
 
 SinjohRuins_Lab_Text_FinalPlateScene1:
-	.string "STEVEN: {PLAYER}!\p"
+	.string "{PLAYER}!\p"
 	.string "I think I know what's going to\n"
 	.string "happen we bring together all 17 of\l"
 	.string "the PLATES.\p"
@@ -274,7 +283,7 @@ SinjohRuins_Lab_Text_FinalPlateScene1:
 	.string ".....................$"
 
 SinjohRuins_Lab_Text_FinalPlateScene2:
-	.string "STEVEN: I need to see this for\n"
+	.string "I need to see this for\n"
 	.string "myself!\p"
 	.string "Outside, {PLAYER}!$" 
 
@@ -337,7 +346,7 @@ SinjohRuins_Lab_EventScript_StevenAfterAllPlates::
 	end
 
 SinjohRuins_Lab_Text_StevenFindPlates:
-	.string "STEVEN: Ah, {PLAYER}.\p"
+	.string "Ah, {PLAYER}.\p"
 	.string "{STR_VAR_1} PLATES so far.\n"
 	.string "Not bad at all.\p"
 	.string "I have to admit, I'm curious\n"
@@ -346,7 +355,7 @@ SinjohRuins_Lab_Text_StevenFindPlates:
 	.string "Well, let's see what you find.$"
 
 SinjohRuins_Lab_Text_StevenFindPlates3:
-	.string "STEVEN: Ah, {PLAYER}.\p"
+	.string "Ah, {PLAYER}.\p"
 	.string "{STR_VAR_1} PLATES so far.\n"
 	.string "Not bad at all.\p"
 	.string "Have you investigated that\n"
@@ -354,7 +363,7 @@ SinjohRuins_Lab_Text_StevenFindPlates3:
 	.string "It's all quite mysterious.$"
 
 SinjohRuins_Lab_Text_StevenFindPlates9:
-	.string "STEVEN: Ah, {PLAYER}.\p"
+	.string "Ah, {PLAYER}.\p"
 	.string "{STR_VAR_1} PLATES so far.\n"
 	.string "Making great progress.\p"
 	.string "The chambers that have opened\n"
@@ -369,7 +378,7 @@ SinjohRuins_Lab_Text_StevenFindPlates9:
 	.string "Who knows what we'll find next.$"
 
 SinjohRuins_Lab_Text_StevenAfterAll:
-	.string "STEVEN: {PLAYER}!\p"
+	.string "{PLAYER}!\p"
 	.string "This expedition has been the\n"
 	.string "experience of a lifetime.\p"
 	.string "Ever since I heard about these ruins,\n"

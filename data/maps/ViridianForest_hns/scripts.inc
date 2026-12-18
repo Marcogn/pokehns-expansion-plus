@@ -57,6 +57,7 @@ ViridianForest_EventScript_Doug::
 ViridianForest_EventScript_Bugsy::
 	lock
 	faceplayer
+	setspeaker SP_NAME_BUGSY
 	msgbox ViridianForest_Text_Bugsy, MSGBOX_DEFAULT
 	closemessage
 	fadescreenswapbuffers FADE_TO_BLACK
@@ -68,7 +69,7 @@ ViridianForest_EventScript_Bugsy::
 	end
 
 ViridianForest_Text_Bugsy:
-	.string "BUGSY: I came to KANTO to look for\n"
+	.string "I came to KANTO to look for\n"
 	.string "BUG-TYPE POKéMON, so I can become\l"
 	.string "a stronger BUG-TYPE POKéMON\l"
 	.string "TRAINER!\p"

@@ -102,6 +102,7 @@ TohjoFalls_EventScript_GiovanniScene::
 	delay 55
 	waitmovement LOCALID_TOHJOFALLS_GIOVANNI
 	turnobject LOCALID_TOHJOFALLS_GIOVANNI, DIR_SOUTH
+	setspeaker SP_NAME_GIOVANNI
 	msgbox TohjoFalls_GiovanniRoom_Text_GiovanniIntro, MSGBOX_DEFAULT
 	applymovement2 LOCALID_TOHJOFALLS_GIOVANNI, Common_Movement_WalkDown1
 	waitmovement 0
@@ -199,7 +200,7 @@ TohjoFalls_GiovanniRoom_Text_Radio:
 	.string "Is he listening?$"
 
 TohjoFalls_GiovanniRoom_Text_GiovanniIntro:
-	.string "GIOVANNI: ...\p"
+	.string "...\p"
 	.string "I don't know why you have come\n"
 	.string "here.\p"
 	.string "Anyway, I have to warn you that\n"
@@ -223,7 +224,7 @@ TohjoFalls_GiovanniRoom_Text_GiovanniDefeat:
 	.string "What in the world are you?$"
 
 TohjoFalls_GiovanniRoom_Text_GiovanniAfter:
-	.string "GIOVANNI: How is this possible...?\n"
+	.string "How is this possible...?\n"
 	.string "The past three years have been a\l"
 	.string "waste...?\p"
 	.string "How can a kid like you manage to\n"

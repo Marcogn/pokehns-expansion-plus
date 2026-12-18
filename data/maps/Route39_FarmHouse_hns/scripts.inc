@@ -53,7 +53,9 @@ Route39_FarmHouse_EventScript_FarmerMBuyMilk::
 	msgbox Route39_Text_FarmerMGotMilk, MSGBOX_DEFAULT
 	closemessage
 	playse MUS_OBTAIN_ITEM
+	speakeroff
 	msgbox Route39_Text_GotMilk, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	hidemoneybox
 	release

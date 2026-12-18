@@ -75,6 +75,7 @@ BattleFrontier_BattleFactoryBattleRoom_EventScript_BattleOpponent_hns::
 	goto_if_ne VAR_TEMP_F, FRONTIER_BRAIN_NOT_READY, BattleFrontier_BattleFactoryBattleRoom_EventScript_BattleNoland_hns
 	palace_getopponentintro
 	lockall
+	setspeaker SP_NAME_NONE
 	msgbox gStringVar4, MSGBOX_DEFAULT
 	waitmessage
 	closemessage
@@ -116,9 +117,11 @@ BattleFrontier_BattleFactoryBattleRoom_EventScript_BattleNoland_hns::
 	case FRONTIER_BRAIN_STREAK_LONG, BattleFrontier_BattleFactoryBattleRoom_EventScript_BattleNoland_hnsGold_hns
 	frontier_get FRONTIER_DATA_HEARD_BRAIN_SPEECH
 	goto_if_ne VAR_RESULT, FALSE, BattleFrontier_BattleFactoryBattleRoom_EventScript_BattleNoland_hnsSilver_hns
+	setspeaker BattleFrontier_BattleFactoryBattleRoom_Text_NolandName
 	msgbox BattleFrontier_BattleFactoryBattleRoom_Text_NolandImFactoryHead_hns, MSGBOX_DEFAULT
 	frontier_set FRONTIER_DATA_HEARD_BRAIN_SPEECH
 BattleFrontier_BattleFactoryBattleRoom_EventScript_BattleNoland_hnsSilver_hns::
+	setspeaker BattleFrontier_BattleFactoryBattleRoom_Text_NolandName
 	msgbox BattleFrontier_BattleFactoryBattleRoom_Text_ShakeOutKnowledgeBringItOn_hns, MSGBOX_DEFAULT
 	call BattleFrontier_BattleFactoryBattleRoom_EventScript_DoNolandBattle_hns
 	goto_if_eq VAR_RESULT, 1, BattleFrontier_BattleFactoryBattleRoom_EventScript_DefeatedNoland_hnsSilver_hns
@@ -127,12 +130,15 @@ BattleFrontier_BattleFactoryBattleRoom_EventScript_BattleNoland_hnsSilver_hns::
 BattleFrontier_BattleFactoryBattleRoom_EventScript_DefeatedNoland_hnsSilver_hns::
 	frontier_getsymbols
 	goto_if_ne VAR_RESULT, 0, BattleFrontier_BattleFactoryBattleRoom_EventScript_DefeatedNoland_hns
+	setspeaker BattleFrontier_BattleFactoryBattleRoom_Text_NolandName
 	msgbox BattleFrontier_BattleFactoryBattleRoom_Text_NolandLetsSeeFrontierPass_hns, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_FACTORY_BATTLE_PLAYER, BattleFrontier_BattleFactoryBattleRoom_Movement_PlayerApproachNoland_hns
 	waitmovement 0
 	playfanfare MUS_OBTAIN_SYMBOL
+	speakeroff
 	message BattleFrontier_BattleFactoryBattleRoom_Text_ReceivedKnowledgeSymbol_hns
+	speakeron
 	waitmessage
 	waitfanfare
 	frontier_givesymbol
@@ -142,9 +148,11 @@ BattleFrontier_BattleFactoryBattleRoom_EventScript_DefeatedNoland_hnsSilver_hns:
 BattleFrontier_BattleFactoryBattleRoom_EventScript_IntroNolandGold_hns::
 	frontier_get FRONTIER_DATA_HEARD_BRAIN_SPEECH
 	goto_if_ne VAR_RESULT, FALSE, BattleFrontier_BattleFactoryBattleRoom_EventScript_BattleNoland_hnsGold_hns
+	setspeaker BattleFrontier_BattleFactoryBattleRoom_Text_NolandName
 	msgbox BattleFrontier_BattleFactoryBattleRoom_Text_HarderLookThanLastTime_hns, MSGBOX_DEFAULT
 	frontier_set FRONTIER_DATA_HEARD_BRAIN_SPEECH
 BattleFrontier_BattleFactoryBattleRoom_EventScript_BattleNoland_hnsGold_hns::
+	setspeaker BattleFrontier_BattleFactoryBattleRoom_Text_NolandName
 	msgbox BattleFrontier_BattleFactoryBattleRoom_Text_AllRightBringItOn_hns, MSGBOX_DEFAULT
 	call BattleFrontier_BattleFactoryBattleRoom_EventScript_DoNolandBattle_hns
 	goto_if_eq VAR_RESULT, 1, BattleFrontier_BattleFactoryBattleRoom_EventScript_DefeatedNoland_hnsGold_hns
@@ -153,12 +161,15 @@ BattleFrontier_BattleFactoryBattleRoom_EventScript_BattleNoland_hnsGold_hns::
 BattleFrontier_BattleFactoryBattleRoom_EventScript_DefeatedNoland_hnsGold_hns::
 	frontier_getsymbols
 	goto_if_eq VAR_RESULT, 2, BattleFrontier_BattleFactoryBattleRoom_EventScript_DefeatedNoland_hns
+	setspeaker BattleFrontier_BattleFactoryBattleRoom_Text_NolandName
 	msgbox BattleFrontier_BattleFactoryBattleRoom_Text_OutOfMyLeagueLetsSeePass_hns, MSGBOX_DEFAULT
 	waitmessage
 	applymovement LOCALID_FACTORY_BATTLE_PLAYER, BattleFrontier_BattleFactoryBattleRoom_Movement_PlayerApproachNoland_hns
 	waitmovement 0
 	playfanfare MUS_OBTAIN_SYMBOL
+	speakeroff
 	message BattleFrontier_BattleFactoryBattleRoom_Text_KnowledgeSymbolTookGoldenShine_hns
+	speakeron
 	waitmessage
 	waitfanfare
 	frontier_givesymbol
@@ -265,7 +276,7 @@ BattleFrontier_BattleFactoryBattleRoom_Text_ShakeOutKnowledgeBringItOn_hns:
 	.string "knowledge and bring it on!$"
 
 BattleFrontier_BattleFactoryBattleRoom_Text_NolandLetsSeeFrontierPass_hns:
-	.string "NOLAND: Smart going!\n"
+	.string "Smart going!\n"
 	.string "Let's see your FRONTIER PASS.$"
 
 BattleFrontier_BattleFactoryBattleRoom_Text_ReceivedKnowledgeSymbol_hns:
@@ -280,7 +291,7 @@ BattleFrontier_BattleFactoryBattleRoom_Text_NextTimeNoHoldsBarred_hns:
 	.string "You keep up your studies!$"
 
 BattleFrontier_BattleFactoryBattleRoom_Text_HarderLookThanLastTime_hns:
-	.string "NOLAND: Hey, hey! How's it going?\n"
+	.string "Hey, hey! How's it going?\n"
 	.string "You keeping up with your studies?\p"
 	.string "…Oh?\p"
 	.string "You've taken on a harder look than\n"
@@ -293,7 +304,7 @@ BattleFrontier_BattleFactoryBattleRoom_Text_AllRightBringItOn_hns:
 	.string "Bring it on!$"
 
 BattleFrontier_BattleFactoryBattleRoom_Text_OutOfMyLeagueLetsSeePass_hns:
-	.string "NOLAND: What the…\n"
+	.string "What the…\n"
 	.string "You're getting out of my league!\p"
 	.string "Sheesh!\n"
 	.string "Let's see that FRONTIER PASS!$"
@@ -308,3 +319,5 @@ BattleFrontier_BattleFactoryBattleRoom_Text_LastTimeILoseToYou_hns:
 	.string "I lose to you!\p"
 	.string "We have to do this again, hey?$"
 
+BattleFrontier_BattleFactoryBattleRoom_Text_NolandName:
+	.string "NOLAND$"

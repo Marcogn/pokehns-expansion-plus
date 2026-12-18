@@ -10,6 +10,7 @@ NewSinjoh_HotSprings_EventScript_Item_LavaCookie::
     end
 
 NewSinjoh_HotSprings_EventScript_Mualani::
+	setspeakertrainer TRAINER_MUALANI_HNS
 	goto_if_defeated TRAINER_MUALANI_HNS, NewSinjoh_HotSprings_EventScript_MualaniAfter
 	msgbox NewSinjoh_HotSprings_Text_MualaniBefore, MSGBOX_NPC
 	goto_if_not_defeated TRAINER_MUALANI_HNS, NewSinjoh_HotSprings_EventScript_TryMualaniBattle

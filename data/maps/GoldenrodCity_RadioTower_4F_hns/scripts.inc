@@ -27,6 +27,7 @@ GoldenrodRaidoTower4_EventScript_Grunt9::
 
 GoldenrodRaidoTower4_EventScript_Proton::
 	trainerbattle_single TRAINER_PROTON_2_HNS, GoldenrodCity_RadioTower_4F4_Text_Proton_Seen, GoldenrodCity_RadioTower_4F4_Text_Proton_Beaten
+	setspeaker SP_NAME_PROTON
 	msgbox GoldenrodCity_RadioTower_4F4_Text_Proton_After, MSGBOX_AUTOCLOSE
 	end
 
@@ -46,6 +47,7 @@ GoldenrodCity_RadioTower_4F4_EventScript_Scientist::
 
 
 GoldenrodCity_RadioTower_4F4_EventScript_Mary::
+	setspeaker SP_NAME_MARY
 	lock
 	faceplayer
 	goto_if_eq VAR_GOLDENROD_CITY_STATE, 6, GoldenrodCity_RadioTower_4F4_EventScript_Mary2
@@ -102,7 +104,7 @@ GoldenrodCity_RadioTower_4F4_Text_Proton_Beaten:
 	.string "Phew...$"
 
 GoldenrodCity_RadioTower_4F4_Text_Proton_After:
-	.string "PROTON: You may have won this\n"
+	.string "You may have won this\n"
 	.string "time... But all you did was make\p"
 	.string "TEAM ROCKET's wrath grow.$"
 
@@ -112,20 +114,20 @@ GoldenrodCity_RadioTower_4F4_Text_Fisher:
 	.string "I heard a strange broadcast there.$"
 
 GoldenrodCity_RadioTower_4F4_Text_DJMary:
-	.string "MARY: Why? Why do I have to suffer\n"
+	.string "Why? Why do I have to suffer\n"
 	.string "through this?\p"
 	.string "MEOWTH, help me!$"
 
 GoldenrodCity_RadioTower_4F4_Text_DJMaryCleared:
-	.string "MARY: Oh! You're my little savior!\p"
+	.string "Oh! You're my little savior!\p"
 	.string "Will you take this as my thanks?$"
 
 GoldenrodCity_RadioTower_4F4_Text_DJMaryPinkBow:
-	.string "MARY: It's good for dodging the\n"
+	.string "It's good for dodging the\n"
 	.string "enemy's attacks.$"
 
 GoldenrodCity_RadioTower_4F4_Text_DJMaryAfter:
-	.string "MARY: Please tune into me on PROF.\n"
+	.string "Please tune into me on PROF.\n"
 	.string "OAK'S POKéMON TALK show!$"
 
 GoldenrodCity_RadioTower_4F4_Text_Meowth:

@@ -17,6 +17,7 @@ NationalPark_BugContest_OnFrame::
 NationalPark_BugContest_EventScript_BC1::
 	lock
 	faceplayer
+	setspeaker NationalParkBugContest_Text_ShaunName
 	msgbox NationalParkBugContest_Text_ContestantShaun, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -25,6 +26,7 @@ NationalPark_BugContest_EventScript_BC1::
 NationalPark_BugContest_EventScript_BC2::
 	lock
 	faceplayer
+	setspeaker NationalParkBugContest_Text_EdName
 	msgbox NationalParkBugContest_Text_Contestant2A, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -33,6 +35,7 @@ NationalPark_BugContest_EventScript_BC2::
 NationalPark_BugContest_EventScript_Belinda::
 	lock
 	faceplayer
+	setspeaker NationalParkBugContest_Text_BelindaName
 	msgbox NationalParkBugContest_Text_ContestantBelinda, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -41,6 +44,7 @@ NationalPark_BugContest_EventScript_Belinda::
 NationalPark_BugContest_EventScript_Boy::
 	lock
 	faceplayer
+	setspeaker NationalParkBugContest_Text_BarryName
 	msgbox NationalParkBugContest_Text_Contestant6A, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -107,6 +111,7 @@ NationalPark_BugContest_EventScript_Enter::
 	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_WalkUp1
 	waitmovement 0
 	setvar VAR_BUG_CONTEST_STATE, 2
+	setspeaker NationlParkBugContest_Text_AttendantName
 	msgbox NationlParkBugContest_Text_EnjoyTheContest, MSGBOX_DEFAULT
 	closemessage
 	releaseall
@@ -124,6 +129,7 @@ NationalPark_BugContest_EventScript_EnterSide::
 	addobject LOCALID_BUGCONTEST_ATTENDANT_SIDE
 	setvar VAR_TEMP_1, 1
 	setvar VAR_BUG_CONTEST_STATE, 2
+	setspeaker NationlParkBugContest_Text_AttendantName
 	msgbox NationlParkBugContest_Text_EnjoyTheContest, MSGBOX_DEFAULT
 	closemessage
 	releaseall
@@ -136,16 +142,20 @@ NationalPark_BugContest_EventScript_Trigger::
 NationalPark_BugContest_EventScript_Attendant::
 	lock
 	faceplayer
+	setspeaker NationalParkBugContest_Text_AttendantName
 	msgbox NationalParkBugContest_Text_Attendant, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, TRUE, BugContest_EventScript_TimesUp
+	setspeaker NationlParkBugContest_Text_AttendantName
 	msgbox NationlParkBugContest_Text_EnjoyTheContest, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
 
 NationalPark_BugContest_EventScript_RetireChoice::
+	setspeaker NationalParkBugContest_Text_AttendantName
 	msgbox NationalParkBugContest_Text_Attendant, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, TRUE, BugContest_EventScript_TimesUp
+	setspeaker NationlParkBugContest_Text_AttendantName
 	msgbox NationlParkBugContest_Text_EnjoyTheContest, MSGBOX_DEFAULT
 	closemessage
 	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_WalkUp1
@@ -161,27 +171,27 @@ NationalPark_BugContest_Text_Trash:
 	.string "Nothing here.$"
 
 NationlParkBugContest_Text_EnjoyTheContest:
-	.string "ATTENDANT: Enjoy the Contest!$"
+	.string "Enjoy the Contest!$"
 
 NationalParkBugContest_Text_Attendant:
-	.string "ATTENDANT: Would you like to end\n"
+	.string "Would you like to end\n"
 	.string "the contest?$"
 
 NationalParkBugContest_Text_ContestantBelinda:
-	.string "BELINDA: I'm going to win!\n"
+	.string "I'm going to win!\n"
 	.string "Don't bother me.$"
 
 NationalParkBugContest_Text_Contestant2A:
-	.string "ED: My PARASECT puts POKéMON to\n"
+	.string "My PARASECT puts POKéMON to\n"
 	.string "sleep with SPORE.$"
 
 NationalParkBugContest_Text_ContestantShaun:
-	.string "SHAUN: I'm not concerned about\n"
+	.string "I'm not concerned about\n"
 	.string "winning.\p"
 	.string "I'm just looking for rare POKéMON.$"
 
 NationalParkBugContest_Text_Contestant6A:
-	.string "BARRY: You should weaken bug\n"
+	.string "You should weaken bug\n"
 	.string "POKéMON first,\p"
 	.string "then throw a BALL.$"
 
@@ -217,3 +227,20 @@ NationalParkBugContest_Text_TrainerTips:
 	.string "POKéMON during the BUG-CATCHING\l"
 	.string "CONTEST.$"
 
+NationalParkBugContest_Text_AttendantName:
+	.string "ATTENDANT$"
+
+NationalParkBugContest_Text_EdName:
+	.string "ED$"
+
+NationalParkBugContest_Text_BarryName:
+	.string "BARRY$"
+
+NationalParkBugContest_Text_BelindaName:
+	.string "BELINDA$"
+
+NationalParkBugContest_Text_ShaunName:
+	.string "SHAUN$"
+
+NationlParkBugContest_Text_AttendantName:
+	.string "ATTENDANT$"

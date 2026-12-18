@@ -73,6 +73,7 @@ BattleFrontier_BattleDomeBattleRoom_EventScript_BattleOpponent_hns::
 	applymovement LOCALID_DOME_OPPONENT, BattleFrontier_BattleDomeBattleRoom_Movement_OpponentStepForward_hns
 	waitmovement 0
 	tower_getopponentintro 0
+	setspeaker SP_NAME_NONE
 	msgbox gStringVar4, MSGBOX_DEFAULT
 	closemessage
 	dome_initopponentparty
@@ -84,6 +85,7 @@ BattleFrontier_BattleDomeBattleRoom_EventScript_BattleOpponent_hns::
 	case B_OUTCOME_FORFEITED, BattleFrontier_BattleDomeBattleRoom_EventScript_LostToOpponent_hns
 	setvar VAR_TEMP_2, DRAW_TRAINER
 BattleFrontier_BattleDomeBattleRoom_EventScript_Draw_hns::
+	setspeaker SP_NAME_NONE
 	msgbox BattleFrontier_BattleDomeBattleRoom_Text_RefereeDecisionPleaseWait_hns, MSGBOX_DEFAULT
 	closemessage
 	playse SE_M_ENCORE2
@@ -118,17 +120,20 @@ BattleFrontier_BattleDomeBattleRoom_EventScript_WarpToLobby_hnsLost_hns::
 
 BattleFrontier_BattleDomeBattleRoom_EventScript_OpponentWon_hns::
 	frontier_gettrainername STR_VAR_2
+	setspeaker SP_NAME_NONE
 	message BattleFrontier_BattleDomeBattleRoom_Text_TrainerIsWinner_hns
 	waitmessage
 	return
 
 BattleFrontier_BattleDomeBattleRoom_EventScript_OpponentWon_hnsDraw_hns::
 	frontier_gettrainername STR_VAR_1
+	setspeaker SP_NAME_NONE
 	message BattleFrontier_BattleDomeBattleRoom_Text_RefereesDecidedWinnerTrainer_hns
 	waitmessage
 	return
 
 BattleFrontier_BattleDomeBattleRoom_EventScript_TuckerWonDraw_hns::
+	setspeaker SP_NAME_NONE
 	message BattleFrontier_BattleDomeBattleRoom_Text_RefereesDecidedWinnerTucker_hns
 	waitmessage
 	return
@@ -158,10 +163,12 @@ BattleFrontier_BattleDomeBattleRoom_EventScript_WonTourney_hns::
 	frontier_get FRONTIER_DATA_LVL_MODE
 	switch VAR_RESULT
 	case FRONTIER_LVL_OPEN, BattleFrontier_BattleDomeBattleRoom_EventScript_WonLvOpenTourney_hns
+	setspeaker SP_NAME_NONE
 	msgbox BattleFrontier_BattleDomeBattleRoom_Text_PlayerIsLv50Champ_hns, MSGBOX_DEFAULT
 	goto BattleFrontier_BattleDomeBattleRoom_EventScript_CelebrateWin_hns
 
 BattleFrontier_BattleDomeBattleRoom_EventScript_WonLvOpenTourney_hns::
+	setspeaker SP_NAME_NONE
 	msgbox BattleFrontier_BattleDomeBattleRoom_Text_PlayerIsLvOpenChamp_hns, MSGBOX_DEFAULT
 BattleFrontier_BattleDomeBattleRoom_EventScript_CelebrateWin_hns::
 	special DoDomeConfetti
@@ -172,10 +179,12 @@ BattleFrontier_BattleDomeBattleRoom_EventScript_CelebrateWin_hns::
 	goto BattleFrontier_BattleDomeBattleRoom_EventScript_WarpToLobby_hns
 
 BattleFrontier_BattleDomeBattleRoom_EventScript_PlayerWon_hns::
+	setspeaker SP_NAME_NONE
 	msgbox BattleFrontier_BattleDomeBattleRoom_Text_PlayerIsWinner_hns, MSGBOX_DEFAULT
 	return
 
 BattleFrontier_BattleDomeBattleRoom_EventScript_PlayerWon_hnsDraw_hns::
+	setspeaker SP_NAME_NONE
 	msgbox BattleFrontier_BattleDomeBattleRoom_Text_RefereesDecidedWinnerPlayer_hns, MSGBOX_DEFAULT
 	return
 
@@ -369,15 +378,18 @@ BattleFrontier_BattleDomeBattleRoom_EventScript_TuckerEnter_hns::
 	case FRONTIER_BRAIN_STREAK_LONG, BattleFrontier_BattleDomeBattleRoom_EventScript_BattleTuckerGold_hns
 	frontier_get FRONTIER_DATA_HEARD_BRAIN_SPEECH
 	goto_if_ne VAR_RESULT, FALSE, BattleFrontier_BattleDomeBattleRoom_EventScript_BattleTuckerSilver_hns
+	setspeaker BattleFrontier_BattleDomeBattleRoom_Text_TuckerName
 	msgbox BattleFrontier_BattleDomeBattleRoom_Text_TuckerSilverIntro_hns, MSGBOX_DEFAULT
 	frontier_set FRONTIER_DATA_HEARD_BRAIN_SPEECH
 BattleFrontier_BattleDomeBattleRoom_EventScript_BattleTuckerSilver_hns::
+	setspeaker BattleFrontier_BattleDomeBattleRoom_Text_TuckerName
 	msgbox BattleFrontier_BattleDomeBattleRoom_Text_LetsSeeYourStrategy_hns, MSGBOX_DEFAULT
 	call BattleFrontier_BattleDomeBattleRoom_EventScript_DoTuckerBattle_hns
 	switch VAR_RESULT
 	case B_OUTCOME_LOST, BattleFrontier_BattleDomeBattleRoom_EventScript_LostToTucker_hns
 	case B_OUTCOME_FORFEITED, BattleFrontier_BattleDomeBattleRoom_EventScript_LostToTucker_hns
 	case B_OUTCOME_DREW, BattleFrontier_BattleDomeBattleRoom_EventScript_TuckerDraw_hns
+	setspeaker SP_NAME_NONE
 	msgbox BattleFrontier_BattleDomeBattleRoom_Text_IncredibleVictorIsPlayer_hns, MSGBOX_DEFAULT
 	dome_resolvewinners DOME_PLAYER_WON_MATCH
 	frontier_getsymbols
@@ -385,9 +397,12 @@ BattleFrontier_BattleDomeBattleRoom_EventScript_BattleTuckerSilver_hns::
 	closemessage
 	applymovement LOCALID_DOME_OPPONENT, BattleFrontier_BattleDomeBattleRoom_Movement_TuckerApproachPlayer_hns
 	waitmovement 0
+	setspeaker BattleFrontier_BattleDomeBattleRoom_Text_TuckerName
 	msgbox BattleFrontier_BattleDomeBattleRoom_Text_SeeYourFrontierPass_hns, MSGBOX_DEFAULT
 	playfanfare MUS_OBTAIN_SYMBOL
+	speakeroff
 	message BattleFrontier_BattleDomeBattleRoom_Text_ReceivedTacticsSymbol_hns
+	speakeron
 	waitmessage
 	waitfanfare
 	frontier_givesymbol
@@ -397,15 +412,18 @@ BattleFrontier_BattleDomeBattleRoom_EventScript_BattleTuckerSilver_hns::
 BattleFrontier_BattleDomeBattleRoom_EventScript_TuckerGoldIntro_hns::
 	frontier_get FRONTIER_DATA_HEARD_BRAIN_SPEECH
 	goto_if_ne VAR_RESULT, FALSE, BattleFrontier_BattleDomeBattleRoom_EventScript_BattleTuckerGold_hns
+	setspeaker BattleFrontier_BattleDomeBattleRoom_Text_TuckerName
 	msgbox BattleFrontier_BattleDomeBattleRoom_Text_TuckerGoldIntro_hns, MSGBOX_DEFAULT
 	frontier_set FRONTIER_DATA_HEARD_BRAIN_SPEECH
 BattleFrontier_BattleDomeBattleRoom_EventScript_BattleTuckerGold_hns::
+	setspeaker BattleFrontier_BattleDomeBattleRoom_Text_TuckerName
 	msgbox BattleFrontier_BattleDomeBattleRoom_Text_UnleashAllPowerIPossess_hns, MSGBOX_DEFAULT
 	call BattleFrontier_BattleDomeBattleRoom_EventScript_DoTuckerBattle_hns
 	switch VAR_RESULT
 	case B_OUTCOME_LOST, BattleFrontier_BattleDomeBattleRoom_EventScript_LostToTucker_hns
 	case B_OUTCOME_FORFEITED, BattleFrontier_BattleDomeBattleRoom_EventScript_LostToTucker_hns
 	case B_OUTCOME_DREW, BattleFrontier_BattleDomeBattleRoom_EventScript_TuckerDraw_hns
+	setspeaker SP_NAME_NONE
 	msgbox BattleFrontier_BattleDomeBattleRoom_Text_IncredibleVictorIsPlayer_hns, MSGBOX_DEFAULT
 	dome_resolvewinners DOME_PLAYER_WON_MATCH
 	frontier_getsymbols
@@ -413,9 +431,12 @@ BattleFrontier_BattleDomeBattleRoom_EventScript_BattleTuckerGold_hns::
 	closemessage
 	applymovement LOCALID_DOME_OPPONENT, BattleFrontier_BattleDomeBattleRoom_Movement_TuckerApproachPlayer_hns
 	waitmovement 0
+	setspeaker BattleFrontier_BattleDomeBattleRoom_Text_TuckerName
 	msgbox BattleFrontier_BattleDomeBattleRoom_Text_NeverLostWhenPowerUnleashed_hns, MSGBOX_DEFAULT
 	playfanfare MUS_OBTAIN_SYMBOL
+	speakeroff
 	message BattleFrontier_BattleDomeBattleRoom_Text_TacticsSymbolTookGoldenShine_hns
+	speakeron
 	waitmessage
 	waitfanfare
 	frontier_givesymbol
@@ -423,6 +444,7 @@ BattleFrontier_BattleDomeBattleRoom_EventScript_BattleTuckerGold_hns::
 	goto BattleFrontier_BattleDomeBattleRoom_EventScript_WonTourney_hns
 
 BattleFrontier_BattleDomeBattleRoom_EventScript_DoTuckerBattle_hns::
+	setspeaker SP_NAME_NONE
 	msgbox BattleFrontier_BattleDomeBattleRoom_Text_PlayerVersusTucker_hns, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_DOME_PLAYER, BattleFrontier_BattleDomeBattleRoom_Movement_PlayerStepForward_hns2_hns
@@ -432,6 +454,7 @@ BattleFrontier_BattleDomeBattleRoom_EventScript_DoTuckerBattle_hns::
 	return
 
 BattleFrontier_BattleDomeBattleRoom_EventScript_LostToTucker_hns::
+	setspeaker SP_NAME_NONE
 	msgbox BattleFrontier_BattleDomeBattleRoom_Text_WinnerIsTucker_hns, MSGBOX_DEFAULT
 	playse SE_M_ENCORE2
 	call BattleFrontier_BattleDomeBattleRoom_EventScript_AudienceLookAround_hns
@@ -1065,7 +1088,7 @@ BattleFrontier_BattleDomeBattleRoom_Text_SpectatorTuckerChant_hns:
 	.string "TUCKER! TUCKER! TUCKER!$"
 
 BattleFrontier_BattleDomeBattleRoom_Text_TuckerSilverIntro_hns:
-	.string "TUCKER: Ahahah!\p"
+	.string "Ahahah!\p"
 	.string "Do you hear it? This crowd!\n"
 	.string "They're all itching to see our match!\p"
 	.string "Ahahah!\p"
@@ -1090,7 +1113,7 @@ BattleFrontier_BattleDomeBattleRoom_Text_WinnerIsTucker_hns:
 	.string "Congratulations, TUCKER!$"
 
 BattleFrontier_BattleDomeBattleRoom_Text_SeeYourFrontierPass_hns:
-	.string "TUCKER: Rules are rules!\n"
+	.string "Rules are rules!\n"
 	.string "Let me see your FRONTIER PASS.$"
 
 BattleFrontier_BattleDomeBattleRoom_Text_ReceivedTacticsSymbol_hns:
@@ -1116,7 +1139,7 @@ BattleFrontier_BattleDomeBattleRoom_Text_LegendHasReturnedDomeAceTucker_hns:
 	.string "It's none other than TUCKER!$"
 
 BattleFrontier_BattleDomeBattleRoom_Text_TuckerGoldIntro_hns:
-	.string "TUCKER: Ah…\n"
+	.string "Ah…\n"
 	.string "The pummeling roar of the crowd…\l"
 	.string "Their furnace-like heat of excitement…\l"
 	.string "This is a wonderful place…\p"
@@ -1132,7 +1155,7 @@ BattleFrontier_BattleDomeBattleRoom_Text_UnleashAllPowerIPossess_hns:
 	.string "I possess! Right here and now!$"
 
 BattleFrontier_BattleDomeBattleRoom_Text_NeverLostWhenPowerUnleashed_hns:
-	.string "TUCKER: You're genuinely fantastic!\p"
+	.string "You're genuinely fantastic!\p"
 	.string "Never before! I haven't ever lost in the\n"
 	.string "times I've had to unleash my power.\p"
 	.string "Yes, quite fantastic!\n"
@@ -1176,3 +1199,6 @@ BattleFrontier_BattleDomeBattleRoom_Text_RefereesDecidedWinnerTucker_hns:
 	.string "It's TUCKER!\p"
 	.string "Congratulations! And thank you!\n"
 	.string "Let's hear it for the DOME ACE, TUCKER!$"
+
+BattleFrontier_BattleDomeBattleRoom_Text_TuckerName:
+	.string "TUCKER$"

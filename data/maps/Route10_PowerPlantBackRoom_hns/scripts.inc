@@ -13,12 +13,14 @@ Route10_PowerPlantBackRoom_EventScript_Manager::
 	goto_if_eq VAR_KANTO_ROCKET_STORY_STATE, 5, Route10_PowerPlantBackRoom_EventScript_ManagerDuringRocket
 	goto_if_eq VAR_KANTO_ROCKET_STORY_STATE, 6, Route10_PowerPlantBackRoom_EventScript_ManagerCheckPart
 	goto_if_ge VAR_KANTO_ROCKET_STORY_STATE, 7, Route10_PowerPlantBackRoom_EventScript_ManagerDone
+	setspeaker Route10_PowerPlantBackRoom_Text_ManagerName
 	msgbox Route10_PowerPlantBackRoom_Text_ManagerMyBelovedGenerator, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
 
 Route10_PowerPlantBackRoom_EventScript_ManagerInitial::
+	setspeaker Route10_PowerPlantBackRoom_Text_ManagerName
 	msgbox Route10_PowerPlantBackRoom_Text_ManagerWhoWouldRuinMyGenerator, MSGBOX_DEFAULT
 	closemessage
 	setvar VAR_KANTO_ROCKET_STORY_STATE, 1
@@ -26,6 +28,7 @@ Route10_PowerPlantBackRoom_EventScript_ManagerInitial::
 	end
 
 Route10_PowerPlantBackRoom_EventScript_ManagerDuringRocket::
+	setspeaker Route10_PowerPlantBackRoom_Text_ManagerName
 	msgbox Route10_PowerPlantBackRoom_Text_ManagerIWontForgiveCulprit, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -35,9 +38,11 @@ Route10_PowerPlantBackRoom_EventScript_ManagerCheckPart::
 	checkitem ITEM_MACHINE_PART
 	goto_if_eq VAR_RESULT, FALSE, Route10_PowerPlantBackRoom_EventScript_ManagerDuringRocket
 	removeitem ITEM_MACHINE_PART
+	setspeaker Route10_PowerPlantBackRoom_Text_ManagerName
 	msgbox Route10_PowerPlantBackRoom_Text_ManagerThatsThePart, MSGBOX_DEFAULT
 	msgbox Route10_PowerPlantBackRoom_Text_ManagerTakeThisTM, MSGBOX_DEFAULT
 	giveitem ITEM_TM_THUNDER
+	setspeaker Route10_PowerPlantBackRoom_Text_ManagerName
 	msgbox Route10_PowerPlantBackRoom_Text_ManagerTM07IsZapCannon, MSGBOX_DEFAULT
 	closemessage
 	setvar VAR_KANTO_ROCKET_STORY_STATE, 7
@@ -50,6 +55,7 @@ Route10_PowerPlantBackRoom_EventScript_ManagerCheckPart::
 	end
 
 Route10_PowerPlantBackRoom_EventScript_ManagerDone::
+	setspeaker Route10_PowerPlantBackRoom_Text_ManagerName
 	msgbox Route10_PowerPlantBackRoom_Text_ManagerMyBelovedGenerator, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -60,7 +66,7 @@ Route10_PowerPlantBackRoom_EventScript_Engineer::
 	end
 
 Route10_PowerPlantBackRoom_Text_ManagerWhoWouldRuinMyGenerator:
-	.string "MANAGER: I, I, I'm ready to blast\n"
+	.string "I, I, I'm ready to blast\n"
 	.string "someone!\p"
 	.string "Who would dare ruin my\n"
 	.string "generator?\p"
@@ -69,14 +75,14 @@ Route10_PowerPlantBackRoom_Text_ManagerWhoWouldRuinMyGenerator:
 	.string "get a taste of my ZAP CANNON!$"
 
 Route10_PowerPlantBackRoom_Text_ManagerIWontForgiveCulprit:
-	.string "MANAGER: I won't forgive him!\p"
+	.string "I won't forgive him!\p"
 	.string "The culprit can cry and\n"
 	.string "apologize,\p"
 	.string "but I'll still hammer him!\p"
 	.string "Gahahahah!$"
 
 Route10_PowerPlantBackRoom_Text_ManagerThatsThePart:
-	.string "MANAGER: Ah! Yeah!\p"
+	.string "Ah! Yeah!\p"
 	.string "That's the missing PART from my\n"
 	.string "beloved generator! You found it?$"
 
@@ -85,16 +91,18 @@ Route10_PowerPlantBackRoom_Text_ManagerTakeThisTM:
 	.string "Here! Take this TM as a reward!$"
 
 Route10_PowerPlantBackRoom_Text_ManagerTM07IsZapCannon:
-	.string "MANAGER: That TM is THUNDER.\p"
+	.string "That TM is THUNDER.\p"
 	.string "It's a powerful technique!\p"
 	.string "It's not what anyone would\n"
 	.string "consider accurate, but it packs a\l"
 	.string "wallop!$"
 
 Route10_PowerPlantBackRoom_Text_ManagerMyBelovedGenerator:
-	.string "MANAGER: My beloved generator!\p"
+	.string "My beloved generator!\p"
 	.string "Keep pumping the electricity out!$"
 
 Route10_PowerPlantBackRoom_Text_Engineer:
 	.string "This door is unsafe without power.$"
 
+Route10_PowerPlantBackRoom_Text_ManagerName:
+	.string "MANAGER$"

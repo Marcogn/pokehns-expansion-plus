@@ -44,6 +44,7 @@ Route36_EventScript_Arthur::
 	lock
 	faceplayer
 	goto_if_set FLAG_GOT_HARD_STONE, Route36_EventScript_ArthurCompleted
+	setspeaker Route36_Text_ArthurName
 	msgbox Route36_Text_MeetArthur, MSGBOX_DEFAULT
 	closemessage
 	multichoice 20, 0, MULTI_DAYS_OF_WEEK, FALSE
@@ -65,6 +66,7 @@ Route36_EventScript_ArthurYes::
 	giveitem ITEM_HARD_STONE
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_GOT_HARD_STONE
+	setspeaker Route36_Text_ArthurName
 	msgbox Route36_Text_ArthurGaveGift, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -79,6 +81,7 @@ Route36_EventScript_ArthurCancel::
 	release
 	end
 Route36_EventScript_ArthurCompleted::
+	setspeaker Route36_Text_ArthurName
 	msgbox Route36_Text_ArthurThursday, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -299,7 +302,7 @@ Route36_Text_SchoolboyAlanAfter:
 	.string "reading books.$"
 
 Route36_Text_MeetArthur:
-	.string "ARTHUR: Who are you?\n"
+	.string "Who are you?\n"
 	.string "I'm ARTHUR of the WEEKDAY FAMILY.\p"
 	.string "If you can guess my favorite day,\n"
 	.string "I'll give you a reward.$"
@@ -311,12 +314,12 @@ Route36_Text_ArthurGivesGift:
 	.string "Here. You can have this.$"
 
 Route36_Text_ArthurGaveGift:
-	.string "ARTHUR: A POKéMON that uses ROCK-\n"
+	.string "A POKéMON that uses ROCK-\n"
 	.string "type moves should hold on to that.\p"
 	.string "It pumps up ROCK-type attacks.$"
 
 Route36_Text_ArthurThursday:
-	.string "ARTHUR: I'm ARTHUR of Thursday.\n"
+	.string "I'm ARTHUR of Thursday.\n"
 	.string "I'm the fifth son out of seven.$"
 
 Route36_Text_Sign:
@@ -533,3 +536,6 @@ Route36_Text_ThrowMasterCharmExplained:
 
 Route36_Text_ThrowMasterAfter:
 	.string "See you at the next challenge!$"
+
+Route36_Text_ArthurName:
+	.string "ARTHUR$"
