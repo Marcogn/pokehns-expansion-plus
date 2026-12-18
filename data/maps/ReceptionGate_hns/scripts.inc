@@ -2,6 +2,7 @@ ReceptionGate_hns_MapScripts::
 	.byte 0
 
 ReceptionGate_EventScript_Janine::
+	setspeaker SP_NAME_JANINE
     lock
     faceplayer
     msgbox ReceptionGate_Text_Janine, MSGBOX_DEFAULT
@@ -15,7 +16,7 @@ ReceptionGate_EventScript_Janine::
     end
 
 ReceptionGate_Text_Janine:
-    .string "JANINE: I'm on the way to my dad's\n"
+    .string "I'm on the way to my dad's\n"
     .string "house to give him his lunch.\p"
     .string "The ELITE FOUR has no time to rest\n"
     .string "day or night. It's such hard work,\l"

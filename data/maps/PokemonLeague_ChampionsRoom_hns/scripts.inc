@@ -99,6 +99,7 @@ PokemonLeague_WillsRoom_EventScript_LanceOnDefeatJohto::
 	addobject LOCALID_LEAGUE_OAK
 	applymovement LOCALID_LEAGUE_MARY, PokemonLeague_ChampionsRoom_Movement_MaryEnter
 	waitmovement 0
+	setspeaker SP_NAME_MARY
 	msgbox PokemonLeague_ChampionsRoom_Text_MaryOhNoOak, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_LEAGUE_OAK, PokemonLeague_ChampionsRoom_Movement_OakEnter
@@ -110,7 +111,7 @@ PokemonLeague_WillsRoom_EventScript_LanceOnDefeatJohto::
 	msgbox PokemonLeague_ChampionsRoom_Text_OakCongratulations, MSGBOX_DEFAULT
 	applymovement LOCALID_LEAGUE_MARY, PokemonLeague_ChampionsRoom_Movement_MaryInterview
 	waitmovement 0
-	setspeaker SP_NAME_NONE
+	setspeaker SP_NAME_MARY
 	msgbox PokemonLeague_ChampionsRoom_Text_MaryInterview, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_LEAGUE_LANCE, PokemonLeague_ChampionsRoom_Movement_LanceAnxious
@@ -137,7 +138,7 @@ PokemonLeague_WillsRoom_EventScript_LanceOnDefeatJohto::
 	applymovement LOCALID_LEAGUE_MARY, Common_Movement_ExclamationMark
 	delay 55
 	waitmovement LOCALID_LEAGUE_MARY
-	setspeaker SP_NAME_NONE
+	setspeaker SP_NAME_MARY
 	msgbox PokemonLeague_ChampionsRoom_Text_MaryNoInterview, MSGBOX_DEFAULT
 	closemessage
 	setvar VAR_LEAGUE_STATE, 6
@@ -173,6 +174,7 @@ PokemonLeague_WillsRoom_EventScript_LanceOnDefeatKanto::
 	addobject LOCALID_LEAGUE_OAK
 	applymovement LOCALID_LEAGUE_MARY, PokemonLeague_ChampionsRoom_Movement_MaryEnter
 	waitmovement 0
+	setspeaker SP_NAME_MARY
 	msgbox PokemonLeague_ChampionsRoom_Text_MaryOhNoOak, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_LEAGUE_OAK, PokemonLeague_ChampionsRoom_Movement_OakEnter
@@ -184,7 +186,7 @@ PokemonLeague_WillsRoom_EventScript_LanceOnDefeatKanto::
 	msgbox PokemonLeague_ChampionsRoom_Text_RematchOakCongratulations, MSGBOX_DEFAULT
 	applymovement LOCALID_LEAGUE_MARY, PokemonLeague_ChampionsRoom_Movement_MaryInterview
 	waitmovement 0
-	setspeaker SP_NAME_NONE
+	setspeaker SP_NAME_MARY
 	msgbox PokemonLeague_ChampionsRoom_Text_RematchMaryInterview, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_LEAGUE_LANCE, PokemonLeague_ChampionsRoom_Movement_LanceAnxious
@@ -211,7 +213,7 @@ PokemonLeague_WillsRoom_EventScript_LanceOnDefeatKanto::
 	applymovement LOCALID_LEAGUE_MARY, Common_Movement_ExclamationMark
 	delay 55
 	waitmovement LOCALID_LEAGUE_MARY
-	setspeaker SP_NAME_NONE
+	setspeaker SP_NAME_MARY
 	msgbox PokemonLeague_ChampionsRoom_Text_RematchMaryNoInterview, MSGBOX_DEFAULT
 	closemessage
 	setvar VAR_LEAGUE_STATE, 6
@@ -384,7 +386,7 @@ PokemonLeague_ChampionsRoom_Text_BattleAfter:
     .string "grow strong with your POKéMON.$"
 
 PokemonLeague_ChampionsRoom_Text_MaryOhNoOak:
-    .string "MARY: Oh, no! It's all over!\p"
+    .string "Oh, no! It's all over!\p"
     .string "PROF.OAK, if you weren't so slow…$"
 
 PokemonLeague_ChampionsRoom_Text_OakCongratulations:
@@ -420,11 +422,11 @@ PokemonLeague_ChampionsRoom_Text_RematchOakCongratulations:
     .string "{PLAYER}!$"
 
 PokemonLeague_ChampionsRoom_Text_MaryInterview:
-    .string "MARY: Let's interview the brand new\n"
+    .string "Let's interview the brand new\n"
     .string "JOHTO CHAMPION!$"
 
 PokemonLeague_ChampionsRoom_Text_RematchMaryInterview:
-    .string "MARY: Let's interview the brand new\n"
+    .string "Let's interview the brand new\n"
     .string "KANTO CHAMPION!$"
 
 PokemonLeague_ChampionsRoom_Text_Noisy:
@@ -433,10 +435,10 @@ PokemonLeague_ChampionsRoom_Text_Noisy:
     .string "{PLAYER}, could you come with me?$"
 
 PokemonLeague_ChampionsRoom_Text_MaryNoInterview:
-    .string "MARY: Oh, wait! We haven't done\n"
+    .string "Oh, wait! We haven't done\n"
     .string "the interview!$"
 
 PokemonLeague_ChampionsRoom_Text_RematchMaryNoInterview:
-    .string "MARY: Come on! You can't blow off\n"
+    .string "Come on! You can't blow off\n"
     .string "the interview AGAIN!$"
 

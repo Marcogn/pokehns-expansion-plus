@@ -241,6 +241,7 @@ FallarborTown_BattleTentLobby_hns_EventScript_Lass::
 	end
 
 FallarborTown_BattleTentLobby_hns_EventScript_Scott::
+	setspeaker SP_NAME_SCOTT
 	lock
 	faceplayer
 	goto_if_set FLAG_MET_SCOTT_IN_FALLARBOR, FallarborTown_BattleTentLobby_hns_EventScript_ScottAlreadySpokenTo
@@ -329,7 +330,7 @@ FallarborTown_BattleTentLobby_hns_Text_CameToCampOut:
 	.string "my hand at battling!$"
 
 FallarborTown_BattleTentLobby_hns_Text_ScottLookingForSomeone:
-	.string "SCOTT: Hi, {PLAYER}{KUN}!\n"
+	.string "Hi, {PLAYER}{KUN}!\n"
 	.string "So you came out to this BATTLE TENT!\p"
 	.string "The people in these parts tend to be\n"
 	.string "easygoing and laid-back.\p"
@@ -344,7 +345,7 @@ FallarborTown_BattleTentLobby_hns_Text_ScottLookingForSomeone:
 	.string "Keep working at it!$"
 
 FallarborTown_BattleTentLobby_hns_Text_ScottMakeChallenge:
-	.string "SCOTT: Instead of wasting your\n"
+	.string "Instead of wasting your\n"
 	.string "time with the likes of me, why not\l"
 	.string "make a challenge?$"
 

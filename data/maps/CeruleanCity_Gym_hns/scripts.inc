@@ -185,9 +185,11 @@ CeruleanCity_Gym_EventScript_Misty::
 	goto_if_set FLAG_DEFEATED_CERULEAN_GYM, CeruleanCity_Gym_EventScript_Misty_Defeated
 	msgbox CeruleanGym_Text_MistyIntro, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_MISTY_HNS, CeruleanGym_Text_MistyWinLoss
+	speakeroff
 	message CeruleanGym_Text_ReceivedBadge
 	waitmessage
 	call Common_EventScript_PlayGymBadgeFanfare
+	speakeron
 	setflag FLAG_BADGE10_GET
 	setflag FLAG_DEFEATED_CERULEAN_GYM
 	addvar VAR_NUM_BADGES, 1
@@ -238,7 +240,7 @@ CeruleanGym_Text_Note1:
 	.string "too. GYM TRAINERS$"
 
 CeruleanGym_Text_MistyIntro:
-	.string "MISTY: I was expecting you, you\n"
+	.string "I was expecting you, you\n"
 	.string "pest!\p"
 	.string "You may have a lot of JOHTO GYM\n"
 	.string "BADGES, but you'd better not\l"
@@ -255,7 +257,7 @@ CeruleanGym_Text_ReceivedBadge:
 	.string "{PLAYER} received CASCADEBADGE.$"
 
 CeruleanGym_Text_MistyFightDone:
-	.string "MISTY: Are there many strong\n"
+	.string "Are there many strong\n"
 	.string "trainers in JOHTO? Like you, I\l"
 	.string "mean.\p"
 	.string "I'm going to travel one day, so\n"

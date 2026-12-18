@@ -53,9 +53,11 @@ CianwoodGym_EventScript_Chuck::
 	goto CianwoodGym_EventScript_Chuck_Battle1
 
 CianwoodGym_EventScript_ChuckVictory::
+	speakeroff
 	message CianwoodGym_Text_GetStormBadge
 	waitmessage
 	call Common_EventScript_PlayGymBadgeFanfare
+	speakeron
 	msgbox CianwoodGym_Text_ChuckBadgeSpeech, MSGBOX_DEFAULT
 	setflag FLAG_BADGE05_GET
 	setflag FLAG_DEFEATED_CIANWOOD_GYM

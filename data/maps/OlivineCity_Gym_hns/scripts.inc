@@ -228,9 +228,11 @@ OlivineCity_Gym_EventScript_Jasmine::
 	goto OlivineCity_Gym_EventScript_Jasmine_Battle1
 
 OlivineCity_Gym_EventScript_JasmineVictory::
+	speakeroff
 	message OlivineCity_Gym_Text_ReceivedMineralBadge
 	waitmessage
 	call Common_EventScript_PlayGymBadgeFanfare
+	speakeron
 	msgbox OlivineCity_Gym_Text_JasmineBadgeSpeech, MSGBOX_DEFAULT
 	setflag FLAG_BADGE06_GET
 	setflag FLAG_DEFEATED_OLIVINE_CITY_GYM

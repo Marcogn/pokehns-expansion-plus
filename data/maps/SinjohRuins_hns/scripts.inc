@@ -134,6 +134,7 @@ SinjohRuins_StairsScene::
     applymovement OBJ_EVENT_ID_CAMERA, SinjohRuins_Movement_CameraPanDown
     waitmovement 0
     special RemoveCameraObject
+    setspeaker SP_NAME_STEVEN
     msgbox SinjohRuins_Text_StevenGotoStairs1, MSGBOX_AUTOCLOSE
     turnobject LOCALID_SINJOHRUINS_STEVEN, DIR_EAST
     delay 10
@@ -154,7 +155,7 @@ SinjohRuins_StairsScene::
     end
 
 SinjohRuins_Text_StevenGotoStairs1:
-    .string "STEVEN: This could only mean one thing.$"
+    .string "This could only mean one thing.$"
 
 SinjohRuins_Text_StevenGotoStairs2:
     .string "{PLAYER}. We were able to decipher\n"
@@ -247,6 +248,7 @@ SinjohRuins_Movement_PlayerWalkRight:
 SinjohRuins_EventScript_TriggerStevenBattleRight::
     lock
     turnobject LOCALID_SINJOHRUINS_STEVEN, DIR_EAST
+    setspeaker SP_NAME_STEVEN
     msgbox SinjohRuins_Text_StevenReadytoBattle, MSGBOX_YESNO
     goto_if_eq VAR_RESULT, FALSE, SinjohRuins_EventScript_TriggerPlayerLeaveRight
     call SinjohRuins_EventScript_StevenBattle
@@ -262,6 +264,7 @@ SinjohRuins_EventScript_TriggerPlayerLeaveRight::
 SinjohRuins_EventScript_TriggerStevenBattleLeft::
     lock
     turnobject LOCALID_SINJOHRUINS_STEVEN, DIR_WEST
+    setspeaker SP_NAME_STEVEN
     msgbox SinjohRuins_Text_StevenReadytoBattle, MSGBOX_YESNO
     goto_if_eq VAR_RESULT, FALSE, SinjohRuins_EventScript_TriggerPlayerLeaveLeft
     call SinjohRuins_EventScript_StevenBattle
@@ -321,21 +324,21 @@ SinjohRuins_EventScript_StevenBattle::
     return
 
 SinjohRuins_Text_HealParty::
-    .string "STEVEN: Let me heal your POKéMON\n"
+    .string "Let me heal your POKéMON\n"
     .string "before you go.$"
 
 SinjohRuins_Text_StevenAfterPlate:
-    .string "STEVEN: Good luck, {PLAYER}\p"
+    .string "Good luck, {PLAYER}\p"
     .string "Go on, I'm right behind you.$"
 
 SinjohRuins_Text_StevenAfterBattle:
-	.string "STEVEN: To think, another trainer \n"
+	.string "To think, another trainer \n"
 	.string "would defeat me like this.\p"
     .string "Incredible.\p"
 	.string "Take this, it's the final plate.$"
 
 SinjohRuins_Text_StevenReadytoBattle:
-    .string "STEVEN: {PLAYER}.\p"
+    .string "{PLAYER}.\p"
     .string "Ever since I first saw the\n"
     .string "determination in your eyes,\l"
     .string "I felt it would lead to this.\p"

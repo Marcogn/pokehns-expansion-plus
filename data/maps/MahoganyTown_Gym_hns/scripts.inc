@@ -74,9 +74,11 @@ MahoganyTown_Gym_EventScript_Pryce::
 	goto MahoganyTown_Gym_EventScript_Pryce_Battle1
 
 MahoganyTown_Gym_EventScript_PryceVictory::
+	speakeroff
 	message MahoganyTown_Gym_Text_ReceivedBadge
 	waitmessage
 	call Common_EventScript_PlayGymBadgeFanfare
+	speakeron
 	msgbox MahoganyTown_Gym_Text_GlacierBadgeSpeech, MSGBOX_DEFAULT
 	setflag FLAG_BADGE07_GET
 	setflag FLAG_DEFEATED_MAHOGANY_TOWN_GYM

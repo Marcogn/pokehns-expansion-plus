@@ -256,9 +256,11 @@ DragonsDen_Shrine_EventScript_ClairEnter::
 	waitmovement 0
 	msgbox DragonsDen_Shrine_Text_HereRisingBadge, MSGBOX_DEFAULT
 
+	speakeroff
 	message DragonsDen_Shrine_Text_PlayerReceivedRisingBadge
 	waitmessage
 	call Common_EventScript_PlayGymBadgeFanfare
+	speakeron
 	msgbox DragonsDen_Shrine_Text_RisingBadgeExplanation, MSGBOX_DEFAULT
 	setflag FLAG_BADGE08_GET
 	addvar VAR_NUM_BADGES, 1

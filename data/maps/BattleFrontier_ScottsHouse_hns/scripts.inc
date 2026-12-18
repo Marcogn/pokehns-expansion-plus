@@ -182,7 +182,9 @@ BattleFrontier_ScottsHouse_EventScript_Give1BattlePoint_hns::
 
 BattleFrontier_ScottsHouse_EventScript_GiveBattlePoints_hns::
 	special GiveFrontierBattlePoints
+	speakeroff
 	msgbox BattleFrontier_ScottsHouse_Text_ObtainedXBattlePoints_hns, MSGBOX_GETPOINTS
+	speakeron
 	msgbox BattleFrontier_ScottsHouse_Text_ExplainBattlePoints_hns, MSGBOX_DEFAULT
 	setflag FLAG_SCOTT_GIVES_BATTLE_POINTS
 	setflag FLAG_TEMP_2
@@ -210,7 +212,7 @@ BattleFrontier_ScottsHouse_EventScript_Scott_hnsFaceAwayWest_hns::
 	return
 
 BattleFrontier_ScottsHouse_Text_WelcomeToBattleFrontier_hns:
-	.string "SCOTT: Well, hello and welcome!\n"
+	.string "Well, hello and welcome!\n"
 	.string "Heheh… Sorry about the cramped space.\p"
 	.string "Anyway, {PLAYER}{KUN}, let me formally\n"
 	.string "welcome you to the BATTLE FRONTIER.\p"
@@ -240,7 +242,7 @@ BattleFrontier_ScottsHouse_Text_ObtainedXBattlePoints_hns:
 	.string "{STR_VAR_1} Battle Point(s).$"
 
 BattleFrontier_ScottsHouse_Text_ExplainBattlePoints_hns:
-	.string "SCOTT: You can check your Battle\n"
+	.string "You can check your Battle\n"
 	.string "Points on your FRONTIER PASS.\p"
 	.string "The more success you have here at\n"
 	.string "the BATTLE FRONTIER, the more Battle\l"
@@ -252,7 +254,7 @@ BattleFrontier_ScottsHouse_Text_ExpectingGreatThings_hns:
 	.string "I'm expecting great things from you!$"
 
 BattleFrontier_ScottsHouse_Text_WhyIGoSeekingTrainers_hns:
-	.string "SCOTT: Every TRAINER is an individual.\n"
+	.string "Every TRAINER is an individual.\n"
 	.string "They all lead lives of their own.\p"
 	.string "But when they're in a battle,\n"
 	.string "it doesn't matter who they are.\p"
@@ -264,7 +266,7 @@ BattleFrontier_ScottsHouse_Text_WhyIGoSeekingTrainers_hns:
 	.string "battling, and invite them here.$"
 
 BattleFrontier_ScottsHouse_Text_HaveYouMetFrontierBrain_hns:
-	.string "SCOTT: Have you met any of\n"
+	.string "Have you met any of\n"
 	.string "the FRONTIER BRAINS?\p"
 	.string "Better yet, have you obtained any\n"
 	.string "symbols from them?\p"
@@ -274,7 +276,7 @@ BattleFrontier_ScottsHouse_Text_HaveYouMetFrontierBrain_hns:
 	.string "you are will startle even them!$"
 
 BattleFrontier_ScottsHouse_Text_MayFindWildMonsInFrontier_hns:
-	.string "SCOTT: You don't just train for battle,\n"
+	.string "You don't just train for battle,\n"
 	.string "right?\p"
 	.string "I think I remember you working on\n"
 	.string "a POKéDEX as well.\p"
@@ -284,7 +286,7 @@ BattleFrontier_ScottsHouse_Text_MayFindWildMonsInFrontier_hns:
 	.string "Fufufu!$"
 
 BattleFrontier_ScottsHouse_Text_YouveCollectedAllSilverSymbols_hns:
-	.string "SCOTT: Are you enjoying things in\n"
+	.string "Are you enjoying things in\n"
 	.string "the BATTLE FRONTIER?\p"
 	.string "…Wait a second…\n"
 	.string "Oh!\p"
@@ -299,7 +301,7 @@ BattleFrontier_ScottsHouse_Text_YouveCollectedAllSilverSymbols_hns:
 	.string "I'm sure you can put it to proper use.$"
 
 BattleFrontier_ScottsHouse_Text_YouveCollectedAllGoldSymbols_hns:
-	.string "SCOTT: I hope you're enjoying\n"
+	.string "I hope you're enjoying\n"
 	.string "everything in the BATTLE FRONTIER.\p"
 	.string "…Wait a second…\n"
 	.string "Oh, my disbelieving eyes!\p"
@@ -324,14 +326,14 @@ BattleFrontier_ScottsHouse_Text_BerryPocketStuffed_hns:
 	.string "be stuffed.$"
 
 BattleFrontier_ScottsHouse_Text_Beat50TrainersInARow_hns:
-	.string "SCOTT: Oh, I heard about you!\n"
+	.string "Oh, I heard about you!\n"
 	.string "How you ruled the BATTLE TOWER!\l"
 	.string "You beat over 50 TRAINERS in a row?\p"
 	.string "That's fantastic!\n"
 	.string "I want you to have this!$"
 
 BattleFrontier_ScottsHouse_Text_Beat100TrainersInARow_hns:
-	.string "SCOTT: Oh, my! I heard about you!\n"
+	.string "Oh, my! I heard about you!\n"
 	.string "How you overwhelmed the BATTLE TOWER!\l"
 	.string "You beat over 100 TRAINERS in a row?\p"
 	.string "That's ridiculously spectacular!\n"

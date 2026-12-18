@@ -27,7 +27,7 @@ Route25_EventScript_MistyRematch::
     end
 
 Route25_Text_Misty:
-    .string "MISTY: I love the sunset here!\n"
+    .string "I love the sunset here!\n"
 	.string "It gives me the courage to go on,\l"
 	.string "you know?\p"
 	.string "Right!\p"
@@ -122,6 +122,7 @@ Route25_Trigger_MistyLeft::
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_EAST
 	goto Route25_EventScript_Misty
 Route25_EventScript_Misty::
+	setspeaker SP_NAME_MISTY
 	msgbox Route25_Text_MistyDate, MSGBOX_DEFAULT
 	closemessage
 	applymovement2 LOCALID_ROUTE25_MISTY, Route25_Movement_MistyLeave
@@ -387,7 +388,7 @@ Route25_Movement_MistyWalkToPlayerLeft:
 	step_end
 
 Route25_Text_MistyDate:
-	.string "MISTY: Aww! Why did you have to\n"
+	.string "Aww! Why did you have to\n"
 	.string "show up and bug us now?\p"
 	.string "Do you know what they call\n"
 	.string "people like you?\p"

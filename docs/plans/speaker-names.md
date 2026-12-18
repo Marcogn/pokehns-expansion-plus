@@ -1,12 +1,9 @@
 # Piano: targhette del nome ovunque
 
-**Stato (18/12): fasi 1-2 fatte (aggancio automatico, allenatori,
-`speakeroff`; tabella dei ruoli generata); fase 3 fatta in gran parte
-(personaggi di Johto: tabella aspetto→nome, scene del rivale, Elm, Mom, Kurt,
-Kimono), con un elenco di residui nel §5.3; prossima la 4 (Kanto e post-game,
-Sonnet 5.5). Branch:
-`plan/speaker-names`. `ui-theme` è chiuso: la targhetta prende già i colori
-del tema.**
+**Stato (18/12): fasi 1-4 fatte (aggancio automatico, allenatori, tabella dei
+ruoli, Johto, Kanto e post-game; residui nel §5.3 e §5.5); prossima la 5
+(documenti, Haiku 5.5). Branch: `plan/speaker-names`. `ui-theme` è chiuso: la
+targhetta prende già i colori del tema.**
 
 ## 1. Cosa si fa
 
@@ -270,6 +267,54 @@ byte di salvataggio.
 - Warp di debug: `Utilities → Warp to map warp`; il warp 1 della Stanza di Will
   mette dentro la parete: usare il warp 0. Una lotta con l'allenatore parte se
   si preme A di troppo: aprire il menu con R+START solo a dialogo chiuso.
+
+### 5.5 Fase 4, com'è stata fatta (18/12)
+
+- **Per aspetto** (`NAMES`): Brock, Misty, Surge ("LT.SURGE"), Erika, Sabrina,
+  Blaine, Blue, Giovanni, Steven, Scott, Samson (`ALOLA_OAK_HNS`), Kurt nel
+  Pozzo (`KURT_LYING_DOWN_HNS`). **`setspeaker`** dove l'aspetto è condiviso o
+  lo script è una scena: Janine (Cancello di Indigo, Palestra di Fuchsia), Red
+  (Mt. Silver), Daisy (aspetto GIRL_1, vince sul ruolo), Mr. Fuji (SAGE_ELDER),
+  Mary (Torre Radio 4F, Stanza del Campione: prima `SP_NAME_NONE` + prefisso),
+  Scott (Verdanturf/Fallarbor, Cancello della Frontiera), Bellocchio
+  (`LavenderTown_EventScript_Looker*`, `RocketInfiltrator_EventScript_Beaten`),
+  Giovanni (Route 22, Cascate Tohjo), rivale (Route 22), Steven (laboratorio e
+  rovine di Sinjoh, Stanza di Arceus), Copycat, Samson/Aide (scena PokeRide a
+  Biancavilla; `SP_NAME_AIDE`). Nuove costanti: `SP_NAME_BROCK…COPYCAT`, `AIDE`,
+  `RED` (charmap in coda, stesso ordine).
+- **Prefissi tolti** con script usa-e-getta: solo testi riferiti **solo** da
+  `msgbox`/`message` (88+16 righe in 33 file). Tenuti: `trainerbattle_*`,
+  `pokenavcall`, `ingame_trade` (scambio di Brock) e `Gift` di Samson
+  ("AIDE:" a metà testo: un solo nome per box). Testi con etichetta `::` non
+  vengono visti dallo script (ne restano fuori Route 39/47, Tin Tower: non
+  Kanto).
+- **Righe di sistema**: la riga "received X BADGE" di **tutte** le palestre
+  (Johto incluse, residuo della fase 3) sta fra `speakeroff`/`speakeron`; così
+  "obtained N Battle Points" nella casa di Scott.
+- **Non fatto**: staff della Battle Frontier con nome nel testo (Spenser,
+  Tucker, Noland, Greta, Lucy, Anabel, Brandon: ~25 righe), non in elenco dal
+  piano; gli otto "MC/JUDGE" del Concorso; Looker nei 5 `Claim` delle reclute
+  (testi di reclute, non di Looker). Ruoli delle reclute non toccati.
+- **Verificato in mGBA** (nuova partita, ROM usa-e-getta con
+  `Debug_EventScript_Script_1..3` che fanno `warp`; debug.inc ripristinato):
+  Brock (palestra di Pewter, per aspetto) → "BROCK" su due box, senza
+  "BROCK:", in lotta nessuna targhetta (D4); Daisy (casa di Pallet) → "DAISY"
+  e non "GIRL"; Janine (Cancello di Indigo, `setspeaker`) → "JANINE". `make
+  hns` verde, `gen_speaker_roles.py --check` verde.
+- **Non visto** (aggiunto al §5.4): scene di Route 22 e Cascate Tohjo, laboratorio
+  di Sinjoh, Looker (Lavandonia e dopo ogni recluta), Mary, Scott, Samson/Aide,
+  Red, Copycat, badge senza targhetta in una palestra.
+
+**Handoff per la fase 5 (Haiku 5.5)**
+
+- Regola `.claude/rules/speaker_names.md`: già scritta in gran parte; la fase 5
+  la rivede sul codice e aggiunge (a) la tabella `NAMES` ora anche per Kanto,
+  (b) `speakeroff` per i badge, (c) come si aggiunge una costante (enum +
+  `speaker_names.h` + `charmap.txt` nello stesso ordine; `NAME_COUNT` in coda).
+- Skill `add-quest`: far dare il nome ai personaggi delle missioni con
+  `setspeaker SP_NAME_*` (o testo come `SinjohRuins_Lab_Text_LinguistName`).
+- Un `setspeaker` con una **stringa di etichetta** funziona (Linguist,
+  pokenavcall di Steven): non serve una costante per un comprimario.
 
 ### 5.4 Prove non fatte, da fare alla chiusura (fase 6)
 

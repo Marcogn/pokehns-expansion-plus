@@ -252,6 +252,7 @@ VerdanturfTown_BattleTentLobby_hns_EventScript_Boy2::
 	end
 
 VerdanturfTown_BattleTentLobby_hns_EventScript_Scott::
+	setspeaker SP_NAME_SCOTT
 	lock
 	faceplayer
 	goto_if_set FLAG_MET_SCOTT_IN_VERDANTURF, VerdanturfTown_BattleTentLobby_hns_EventScript_ScottAlreadySpokenTo
@@ -370,7 +371,7 @@ VerdanturfTown_BattleTentLobby_hns_Text_TaughtWhatKindsOfMoves:
 	.string "heal or protect themselves.$"
 
 VerdanturfTown_BattleTentLobby_hns_Text_ScottCanMeetToughTrainers:
-	.string "SCOTT: Hey there, {PLAYER}{KUN}!\n"
+	.string "Hey there, {PLAYER}{KUN}!\n"
 	.string "I thought I might see you here.\p"
 	.string "A BATTLE TENT's a place where\n"
 	.string "you can meet tough TRAINERS.\p"
@@ -380,6 +381,6 @@ VerdanturfTown_BattleTentLobby_hns_Text_ScottCanMeetToughTrainers:
 	.string "the best you can!$"
 
 VerdanturfTown_BattleTentLobby_hns_Text_ScottVisitRegularly:
-	.string "SCOTT: I visit here regularly in hopes\n"
+	.string "I visit here regularly in hopes\n"
 	.string "of seeing tough TRAINERS in action\l"
 	.string "in whatever the situation.$"
