@@ -98,6 +98,11 @@ shows it too: quote it when you report a bug.
 ### Battling
 
 - **Battle speed-up** up to 3x, animations kept intact.
+- **New battle backgrounds**: painted scenes for grass, beach, sea, lake,
+  mountain, path, snow, underwater and every kind of cave, with their own night
+  (and, on beach and path, sunset) versions, platforms that match the ground,
+  and a real gym for Gym Leaders, the Elite Four, the Champion and the Battle
+  Tower. `BATTLE TERRAIN` brings the old ones back.
 - **One message for several stats**: "Gyarados's ATTACK and SPEED rose!"
   instead of one line per stat, alphas and totems included.
 - **Fast weather** (optional): no weather message every turn while it lasts.
@@ -196,6 +201,7 @@ with what each choice does: [OPTIONS](docs/plus/OPTIONS.md).
 | `ENHANCED DEXNAV` | Options · OVERWORLD | **ON** / OFF |
 | `OVERWORLD CATCH` | Options · OVERWORLD | **ON** / OFF: off brings back R for the DexNav, the classic sight and hearing and more Pokémon on the map |
 | `WILD BATTLES` | Options · OVERWORLD | **ON** / OFF: off means no wild Pokémon at all |
+| `BATTLE TERRAIN` | Options · BATTLE | OLD / **MODERN**: MODERN has the new backgrounds |
 | `BATTLE SPEED` | Options · BATTLE | 1x / **2x** / 3x |
 | `ARCEUS FORMULAS` | Options · BATTLE | **OFF** / ON |
 | `FAST WEATHER` | Options · BATTLE | **OFF** / ON |
