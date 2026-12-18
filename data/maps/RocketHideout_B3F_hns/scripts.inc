@@ -33,6 +33,7 @@ RocketHideout_B3F_EventScript_LancePassword::
 	delay 55
 	waitmovement LOCALID_ROCKETHIDEOUT3_LANCE
 	applymovement LOCALID_ROCKETHIDEOUT3_LANCE, Common_Movement_WalkRight1
+	setspeaker SP_NAME_LANCE
 	msgbox RocketHideout_B3F_Text_LanceGetPassword, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_ROCKETHIDEOUT3_LANCE, RocketHideout_B3F_Movement_LanceLeave
@@ -82,7 +83,7 @@ RocketHideout_B3F_Movement_DragoniteLeave:
 	step_end
 
 RocketHideout_B3F_Text_LanceGetPassword:
-    .string "LANCE: It takes two passwords\n"
+    .string "It takes two passwords\n"
     .string "to get into the boss' quarters.\p"
     .string "Those passwords are known only\n"
     .string "to a few ROCKETS.\p"
@@ -108,6 +109,7 @@ RocketHideout_B3F_Trigger_MurkrowStairs::
 	applymovement LOCALID_ROCKETHIDEOUT3_MURKROWSTAIRS, RocketHideout_B3F_Movement_MurkrowStairs1
 	waitmovement 0
 	playmoncry SPECIES_MURKROW, CRY_MODE_NORMAL
+	setspeaker SP_NAME_NONE
 	msgbox RocketHideout_B3F_Text_MurkrowSpeak1, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_ROCKETHIDEOUT3_MURKROWSTAIRS, RocketHideout_B3F_Movement_MurkrowStairs2
@@ -150,6 +152,7 @@ RocketHideout_B3F_Trigger_Silver::
 	applymovement LOCALID_ROCKETHIDEOUT3_SILVER, RocketHideout_B3F_Movement_SilverEnter
 	waitmovement 0
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_WEST
+	setspeaker SP_NAME_RIVAL
 	msgbox RocketHideout_B3F_Text_Rival, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_ROCKETHIDEOUT3_SILVER, RocketHideout_B3F_Movement_SilverLeave
@@ -320,8 +323,10 @@ RocketHideout_B3F_EventScript_Giovanni::
 	waitmovement 0
 	call_if_eq VAR_FACING, DIR_EAST, RocketHideout_B3F_EventScript_FacingEast
 	call_if_eq VAR_FACING, DIR_WEST, RocketHideout_B3F_EventScript_FacingWest
+	setspeaker SP_NAME_PETREL
 	msgbox RocketHideout_B3F_Text_PetrelReveal, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_PETREL_1_HNS, RocketHideout_B3F_Text_PetrelBeaten
+	setspeaker SP_NAME_PETREL
 	msgbox RocketHideout_B3F_Text_PetrelAfterBattle, MSGBOX_DEFAULT
 	closemessage
 	call_if_eq VAR_FACING, DIR_EAST, RocketHideout_B3F_EventScript_LeaveEast
@@ -341,7 +346,9 @@ RocketHideout_B3F_EventScript_Giovanni::
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_SOUTH
 	waitmovement LOCALID_ROCKETHIDEOUT3_MURKROW
 	playmoncry SPECIES_MURKROW, CRY_MODE_NORMAL
+	setspeaker SP_NAME_NONE
 	msgbox RocketHideout_B3F_Text_MurkrowSpeak1, MSGBOX_DEFAULT
+	setspeaker SP_NAME_NONE
 	msgbox RocketHideout_B3F_Text_MurkrowMimic, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_ROCKETHIDEOUT3_MURKROW, RocketHideout_B3F_Movement_Murkrow2
@@ -577,7 +584,7 @@ RocketHideout_B3F_Text_PetrelDisbelief:
     .string "to mimic him!$"
 
 RocketHideout_B3F_Text_PetrelReveal:
-    .string "PETREL: I am a Team Rocket\n"
+    .string "I am a Team Rocket\n"
     .string "Executive!\p"
     .string "You must be trying to sneak into\n"
     .string "the radio-transmitter room.\p"
@@ -597,7 +604,7 @@ RocketHideout_B3F_Text_PetrelBeaten:
     .string "GIOVANNI, please forgive me…$"
 
 RocketHideout_B3F_Text_PetrelAfterBattle:
-    .string "PETREL: Since disbanding Team\n"
+    .string "Since disbanding Team\n"
     .string "Rocket three years ago, our\l"
     .string "GIOVANNI has been missing.\p"
     .string "But we're certain he's been\n"
@@ -613,6 +620,7 @@ RocketHideout_B3F_EventScript_Murkrow::
 	faceplayer
 	waitse
 	playmoncry SPECIES_MURKROW, CRY_MODE_NORMAL
+	setspeaker SP_NAME_NONE
 	msgbox RocketHideout_B3F_Text_MurkrowSpeak1, MSGBOX_DEFAULT
 	waitmoncry
 	release

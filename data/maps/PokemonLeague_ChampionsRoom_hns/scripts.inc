@@ -45,6 +45,7 @@ PokemonLeague_WillsRoom_EventScript_Lance::
 	call_if_eq VAR_FACING, DIR_WEST, PokemonLeague_ChampionsRoom_EventScript_AdjustPlayerFacingWest
 	faceplayer
 	goto_if_set FLAG_IS_CHAMPION, PokemonLeague_WillsRoom_EventScript_LanceRematch
+	setspeaker SP_NAME_LANCE
 	msgbox PokemonLeague_ChampionsRoom_Text_BattleIntro, MSGBOX_DEFAULT
 	setflag FLAG_TEMP_3
 	setflag FLAG_TEMP_5
@@ -56,6 +57,7 @@ PokemonLeague_WillsRoom_EventScript_LanceRematch::
 	goto_if_ge VAR_SINJOH_STORYLINE, 13, PokemonLeague_WillsRoom_EventScript_LanceRematchPostOBC
 
 PokemonLeague_WillsRoom_EventScript_LanceRematchStandard::
+	setspeaker SP_NAME_LANCE
 	msgbox PokemonLeague_ChampionsRoom_Text_RematchBattleIntro, MSGBOX_DEFAULT
 	setflag FLAG_TEMP_3
 	setflag FLAG_TEMP_5
@@ -63,6 +65,7 @@ PokemonLeague_WillsRoom_EventScript_LanceRematchStandard::
 	goto PokemonLeague_WillsRoom_EventScript_LanceOnDefeatKanto
 
 PokemonLeague_WillsRoom_EventScript_LanceRematchPostOBC::
+	setspeaker SP_NAME_LANCE
 	msgbox PokemonLeague_ChampionsRoom_Text_RematchBattleIntro, MSGBOX_DEFAULT
 	setflag FLAG_TEMP_3
 	setflag FLAG_TEMP_5
@@ -103,13 +106,16 @@ PokemonLeague_WillsRoom_EventScript_LanceOnDefeatJohto::
 	applymovement LOCALID_LEAGUE_MARY, PokemonLeague_ChampionsRoom_Movement_MaryMoveOver
 	waitmovement LOCALID_LEAGUE_MARY
 	waitmovement LOCALID_LEAGUE_OAK
+	setspeaker SP_NAME_OAK
 	msgbox PokemonLeague_ChampionsRoom_Text_OakCongratulations, MSGBOX_DEFAULT
 	applymovement LOCALID_LEAGUE_MARY, PokemonLeague_ChampionsRoom_Movement_MaryInterview
 	waitmovement 0
+	setspeaker SP_NAME_NONE
 	msgbox PokemonLeague_ChampionsRoom_Text_MaryInterview, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_LEAGUE_LANCE, PokemonLeague_ChampionsRoom_Movement_LanceAnxious
 	waitmovement 0
+	setspeaker SP_NAME_LANCE
 	msgbox PokemonLeague_ChampionsRoom_Text_Noisy, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_LEAGUE_LANCE, PokemonLeague_ChampionsRoom_Movement_LanceLeave
@@ -131,6 +137,7 @@ PokemonLeague_WillsRoom_EventScript_LanceOnDefeatJohto::
 	applymovement LOCALID_LEAGUE_MARY, Common_Movement_ExclamationMark
 	delay 55
 	waitmovement LOCALID_LEAGUE_MARY
+	setspeaker SP_NAME_NONE
 	msgbox PokemonLeague_ChampionsRoom_Text_MaryNoInterview, MSGBOX_DEFAULT
 	closemessage
 	setvar VAR_LEAGUE_STATE, 6
@@ -173,13 +180,16 @@ PokemonLeague_WillsRoom_EventScript_LanceOnDefeatKanto::
 	applymovement LOCALID_LEAGUE_MARY, PokemonLeague_ChampionsRoom_Movement_MaryMoveOver
 	waitmovement LOCALID_LEAGUE_MARY
 	waitmovement LOCALID_LEAGUE_OAK
+	setspeaker SP_NAME_OAK
 	msgbox PokemonLeague_ChampionsRoom_Text_RematchOakCongratulations, MSGBOX_DEFAULT
 	applymovement LOCALID_LEAGUE_MARY, PokemonLeague_ChampionsRoom_Movement_MaryInterview
 	waitmovement 0
+	setspeaker SP_NAME_NONE
 	msgbox PokemonLeague_ChampionsRoom_Text_RematchMaryInterview, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_LEAGUE_LANCE, PokemonLeague_ChampionsRoom_Movement_LanceAnxious
 	waitmovement 0
+	setspeaker SP_NAME_LANCE
 	msgbox PokemonLeague_ChampionsRoom_Text_Noisy, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_LEAGUE_LANCE, PokemonLeague_ChampionsRoom_Movement_LanceLeave
@@ -201,6 +211,7 @@ PokemonLeague_WillsRoom_EventScript_LanceOnDefeatKanto::
 	applymovement LOCALID_LEAGUE_MARY, Common_Movement_ExclamationMark
 	delay 55
 	waitmovement LOCALID_LEAGUE_MARY
+	setspeaker SP_NAME_NONE
 	msgbox PokemonLeague_ChampionsRoom_Text_RematchMaryNoInterview, MSGBOX_DEFAULT
 	closemessage
 	setvar VAR_LEAGUE_STATE, 6
@@ -321,7 +332,7 @@ PokemonLeague_ChampionsRoom_Movement_MaryLeft:
 	step_end
 
 PokemonLeague_ChampionsRoom_Text_RematchBattleIntro:
-    .string "LANCE: Welcome back!\p"
+    .string "Welcome back!\p"
     .string "You've proven yourself in JOHTO,\p"
     .string "acquiring all 8 badges and even\n"
     .string "besting me once.\p"
@@ -343,7 +354,7 @@ PokemonLeague_ChampionsRoom_Text_RematchBattleIntro:
     .string "conquered JOHTO, CHAMPION.$"
 
 PokemonLeague_ChampionsRoom_Text_BattleIntro:
-    .string "LANCE: I've been waiting for you.\p"
+    .string "I've been waiting for you.\p"
     .string "{PLAYER}!\p"
     .string "I knew that you, with your skills,\n"
     .string "would eventually reach me here.\p"
@@ -377,7 +388,7 @@ PokemonLeague_ChampionsRoom_Text_MaryOhNoOak:
     .string "PROF.OAK, if you weren't so slow…$"
 
 PokemonLeague_ChampionsRoom_Text_OakCongratulations:
-    .string "PROF.OAK: Ah, {PLAYER}!\p"
+    .string "Ah, {PLAYER}!\p"
     .string "It's been a long while.\p"
     .string "You certainly look more impressive.\p"
     .string "Your conquest of the JOHTO LEAGUE\n"
@@ -390,7 +401,7 @@ PokemonLeague_ChampionsRoom_Text_OakCongratulations:
     .string "Congratulations, {PLAYER}!$"
 
 PokemonLeague_ChampionsRoom_Text_RematchOakCongratulations:
-    .string "PROF.OAK: Ah, {PLAYER}!\p"
+    .string "Ah, {PLAYER}!\p"
     .string "I've been following your progress\n"
     .string "since PROF.ELM sent you on your\l"
     .string "way.\p"
@@ -417,7 +428,7 @@ PokemonLeague_ChampionsRoom_Text_RematchMaryInterview:
     .string "KANTO CHAMPION!$"
 
 PokemonLeague_ChampionsRoom_Text_Noisy:
-    .string "LANCE: This is getting to be a bit\n"
+    .string "This is getting to be a bit\n"
     .string "too noisy…\p"
     .string "{PLAYER}, could you come with me?$"
 

@@ -232,14 +232,23 @@ void SpeakerName_SetScriptSpeaker(const u8 *speaker)
     sScriptSpeaker = speaker;
 }
 
-// The role of a passer-by comes from its look (sSpeakerRoles): a look with no
-// role (Poke Ball, sign, tree, Pokemon) gets no box.
+// A named character comes from its look (sSpeakerNamedLooks), a passer-by's role
+// from its look too (sSpeakerRoles): a look with neither (Poke Ball, sign, tree,
+// Pokemon) gets no box.
 void SpeakerName_SetFromObjectEvent(u32 objectEventId)
 {
     u32 graphicsId = gObjectEvents[objectEventId].graphicsId;
 
     sScriptTalksToObject = TRUE;
     sScriptSpeaker = NULL;
+    for (u32 i = 0; i < ARRAY_COUNT(sSpeakerNamedLooks); i++)
+    {
+        if (sSpeakerNamedLooks[i].graphicsId == graphicsId)
+        {
+            sScriptSpeaker = gSpeakerNamesTable[sSpeakerNamedLooks[i].name];
+            return;
+        }
+    }
     for (u32 i = 0; i < ARRAY_COUNT(sSpeakerRoles); i++)
     {
         if (sSpeakerRoles[i].graphicsId == graphicsId)

@@ -29,6 +29,7 @@ BurnedTower_1F_EventScript_MeetEusine::
 	waitmovement LOCALID_BURNED_TOWER_EUSINE
 	applymovement LOCALID_BURNED_TOWER_EUSINE, BurnedTower_Movement_Eusine1
 	waitmovement 0
+	setspeaker SP_NAME_EUSINE
 	msgbox BurnedTower_1FEusineIntroText, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_BURNED_TOWER_EUSINE, BurnedTower_Movement_Eusine2
@@ -49,7 +50,7 @@ BurnedTower_Movement_Eusine2:
 
 
 BurnedTower_1FEusineIntroText:
-	.string "EUSINE: My name's EUSINE.\p"
+	.string "My name's EUSINE.\p"
 	.string "I'm on the trail of a POKéMON\n"
 	.string "called SUICUNE.\p"
 	.string "And you are...?\p"
@@ -70,6 +71,7 @@ BurnedTower_1F_EventScript_Item_Ether::
 BurnedTower_1F_EventScript_Eusine::
 	lock
 	faceplayer
+	setspeaker SP_NAME_EUSINE
 	msgbox BurnedTower_1FEusineText, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -78,19 +80,20 @@ BurnedTower_1F_EventScript_Eusine::
 BurnedTower_1F_EventScript_Morty::
 	lock
 	faceplayer
+	setspeaker SP_NAME_MORTY
 	msgbox BurnedTower_1FMortyText, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
 
 BurnedTower_1FEusineText:
-	.string "EUSINE: I heard SUICUNE might\n"
+	.string "I heard SUICUNE might\n"
 	.string "be in this BURNED TOWER, so I\l"
 	.string "came to check it out.\p"
 	.string "But where exactly could it be?$"
 
 BurnedTower_1FMortyText:
-	.string "MORTY: ECRUTEAK's GYM LEADER\n"
+	.string "ECRUTEAK's GYM LEADER\n"
 	.string "has to study what are said to\l"
 	.string "be the legendary POKéMON--\l"
 	.string "SUICUNE, ENTEI and RAIKOU.\p"
@@ -108,6 +111,7 @@ BurnedTower_1F_EventScript_Silver::
 	applymovement LOCALID_BURNED_TOWER_SILVER, Common_Movement_WalkLeft1
 	waitmovement 0
 	waitmovement 0
+	setspeaker SP_NAME_RIVAL
 	msgbox BurnedTowerSilver_BeforeText, MSGBOX_DEFAULT
 	call_if_eq VAR_STARTER_MON, 0, BurnedTower_1F_Silver_Battle_Cyndaquil
 	call_if_eq VAR_STARTER_MON, 1, BurnedTower_1F_Silver_Battle_Totodile

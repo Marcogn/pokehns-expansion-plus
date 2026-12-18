@@ -226,6 +226,8 @@ CherryGroveCity_EventScript_TriggerSilver_Bottom::
 
 CherryGroveCity_EventScript_TriggerSilver::
 	lock
+	@ The rival does not give his name until he drops the TRAINER CARD.
+	setspeaker SP_NAME_UNKNOWN
 	playbgm MUS_HG_ENCOUNTER_RIVAL, FALSE
 	applymovement LOCALID_CHERRYGROVE_SILVER, CherryGroveCity_Movement_Silver_Enter
 	waitmovement 0
@@ -267,6 +269,7 @@ CherryGroveCity_Silver_AfterBattle::
 	delay 30
 	applymovement LOCALID_CHERRYGROVE_SILVER, CherryGroveCity_Movement_Silver_Return
 	waitmovement 0
+	setspeaker SP_NAME_RIVAL
 	msgbox CherrygroveCity_Text_RivalID, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_CHERRYGROVE_SILVER, CherryGroveCity_Movement_Silver_Leave2

@@ -59,6 +59,8 @@ EcruteakCity_EventScript_Trigger::
 	end
 
 EcruteakCity_Trigger_Silver::
+	@ "THUD!!" is a sound, not a line: no plate until the rival speaks.
+	setspeaker SP_NAME_NONE
 	lockall
 	opendoor 39, 40
 	waitdooranim
@@ -76,6 +78,7 @@ EcruteakCity_Trigger_Silver::
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_NORTH
 	closedoor 39, 40
 	waitdooranim
+	setspeaker SP_NAME_RIVAL
 	msgbox EcruteakCity_Text_Silver2, MSGBOX_DEFAULT
 	closemessage
 	playse SE_PIN
@@ -121,12 +124,12 @@ EcruteakCity_Text_Silver1:
 	.string "THUD!!$"
 
 EcruteakCity_Text_Silver2:
-	.string "{RIVAL}: How...? How is this\n"
+	.string "How...? How is this\n"
 	.string "possible? How can I lose to mere\l"
 	.string "KIMONO GIRLS...?$"
 
 EcruteakCity_Text_Silver3:
-	.string "{RIVAL}: You were watching me,\n"
+	.string "You were watching me,\n"
 	.string "{PLAYER}...\p"
 	.string "Yeah, that's right!\p"
 	.string "I never thought defeating five\n"

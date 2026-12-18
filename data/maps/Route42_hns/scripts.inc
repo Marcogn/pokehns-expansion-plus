@@ -61,6 +61,7 @@ Route42_EventScript_Suicune_Trigger::
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_EAST
 	applymovement LOCALID_ROUTE42_EUSINE, Route42_Movement_Eusine1
 	waitmovement 0
+	setspeaker SP_NAME_EUSINE
 	msgbox Route42_Text_EusineAdmireSuicune, MSGBOX_DEFAULT
 	closemessage
 	turnobject LOCALID_ROUTE42_EUSINE, DIR_WEST
@@ -132,7 +133,7 @@ Route42_Movement_Eusine2:
 	step_end
 
 Route42_Text_EusineAdmireSuicune:
-	.string "EUSINE: SUICUNE...\n"
+	.string "SUICUNE...\n"
 	.string "How brave it is!\p"
 	.string "How refreshing it is!\n"
 	.string "How beautiful it is!\p"

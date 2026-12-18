@@ -21,6 +21,7 @@ MahoganyTown_Shop_EventScript_Raid::
 	playse SE_PIN
 	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_ExclamationMark
 	waitmovement OBJ_EVENT_ID_PLAYER
+	setspeaker SP_NAME_LANCE
 	msgbox MahoganyMart1F_Text_Lance_HyperBeam, MSGBOX_DEFAULT
 	closemessage
 	playse SE_M_HYPER_BEAM
@@ -78,6 +79,7 @@ MahoganyTown_Shop_EventScript_Raid::
 	turnobject LOCALID_MAHOGANYSHOP_DRAGONITE, DIR_EAST
 
 	turnobject LOCALID_MAHOGANYSHOP_LANCE, DIR_SOUTH
+	setspeaker SP_NAME_LANCE
 	msgbox MahoganyMart1F_Text_Lance_SplitUp, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_MAHOGANYSHOP_DRAGONITE, Common_Movement_WalkRight1
@@ -246,7 +248,7 @@ MahoganyMart1F_Text_BlackBelt_Lance:
     .string "That guy's POKéMON are tough…$"
 
 MahoganyMart1F_Text_Lance_HyperBeam:
-    .string "LANCE: DRAGONITE, HYPER BEAM.$"
+    .string "DRAGONITE, HYPER BEAM.$"
 
 MahoganyMart1F_Text_Lance_Radio:
     .string "What took you, {PLAYER}?\p"
@@ -258,6 +260,6 @@ MahoganyMart1F_Text_Lance_Stairs:
 	.string "DRAGONITE!$"
 
 MahoganyMart1F_Text_Lance_SplitUp:
-    .string "LANCE: {PLAYER}, we should split up\n"
+    .string "{PLAYER}, we should split up\n"
     .string "to check this place.\p"
     .string "I'll go first.$"

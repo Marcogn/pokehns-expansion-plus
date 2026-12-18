@@ -152,6 +152,7 @@ AzaleaTown_EventScript_AzaleaSign::
 
 AzaleaTown_EventScript_SilverTriggerTop::
 	lock
+	setspeaker SP_NAME_RIVAL
 	clearflag FLAG_HIDE_AZALEA_TOWN_SILVER
 	addobject LOCALID_AZALEA_TOWN_SILVER
 	playbgm MUS_HG_ENCOUNTER_RIVAL, FALSE
@@ -179,6 +180,7 @@ AzaleaTown_EventScript_SilverTriggerTop::
 
 AzaleaTown_EventScript_SilverTriggerBot::
 	lock
+	setspeaker SP_NAME_RIVAL
 	clearflag FLAG_HIDE_AZALEA_TOWN_SILVER
 	addobject LOCALID_AZALEA_TOWN_SILVER
 	playbgm MUS_HG_ENCOUNTER_RIVAL, FALSE

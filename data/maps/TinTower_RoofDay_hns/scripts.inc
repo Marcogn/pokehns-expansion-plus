@@ -242,7 +242,9 @@ TinTower_RoofDay_EventScript_RanFromHoOh::
 	end
 
 TinTower_RoofDay_EventScript_Zuki::
+	setspeaker SP_NAME_ZUKI
 	goto_if_eq VAR_COMPLETED_HO_OH, 3, TinTower_RoofDay_EventScript_ZukiAfter
+	setspeaker SP_NAME_ZUKI
 	msgbox TinTower_RoofDay_Text_Zuki_Before, MSGBOX_NPC
 	end
 TinTower_RoofDay_EventScript_ZukiAfter::
@@ -254,7 +256,9 @@ TinTower_RoofDay_EventScript_ZukiAfterNotCaught::
 	end
 
 TinTower_RoofDay_EventScript_Naoko::
+	setspeaker SP_NAME_NAOKO
 	goto_if_eq VAR_COMPLETED_HO_OH, 3, TinTower_RoofDay_EventScript_NaokoAfter
+	setspeaker SP_NAME_NAOKO
 	msgbox TinTower_RoofDay_Text_Naoko_Before, MSGBOX_NPC
 	end
 TinTower_RoofDay_EventScript_NaokoAfter::
@@ -262,7 +266,9 @@ TinTower_RoofDay_EventScript_NaokoAfter::
 	end
 
 TinTower_RoofDay_EventScript_Miki::
+	setspeaker SP_NAME_MIKI
 	goto_if_eq VAR_COMPLETED_HO_OH, 3, TinTower_RoofDay_EventScript_MikiAfter
+	setspeaker SP_NAME_MIKI
 	msgbox TinTower_RoofDay_Text_Miki_Before, MSGBOX_NPC
 	end
 TinTower_RoofDay_EventScript_MikiAfter::
@@ -270,7 +276,9 @@ TinTower_RoofDay_EventScript_MikiAfter::
 	end
 
 TinTower_RoofDay_EventScript_Sayo::
+	setspeaker SP_NAME_SAYO
 	goto_if_eq VAR_COMPLETED_HO_OH, 3, TinTower_RoofDay_EventScript_SayoAfter
+	setspeaker SP_NAME_SAYO
 	msgbox TinTower_RoofDay_Text_Sayo_Before, MSGBOX_NPC
 	end
 TinTower_RoofDay_EventScript_SayoAfter::
@@ -278,7 +286,9 @@ TinTower_RoofDay_EventScript_SayoAfter::
 	end
 
 TinTower_RoofDay_EventScript_Kuni::
+	setspeaker SP_NAME_KUNI
 	goto_if_eq VAR_COMPLETED_HO_OH, 3, TinTower_RoofDay_EventScript_KuniAfter
+	setspeaker SP_NAME_KUNI
 	msgbox TinTower_RoofDay_Text_Kuni_Before, MSGBOX_NPC
 	end
 TinTower_RoofDay_EventScript_KuniAfter::
@@ -554,15 +564,15 @@ TinTower_RoofDay_Movement_Kimono_Dance_Shift_Right2:
 	step_end
 
 TinTower_RoofDay_Text_Zuki_Before::
-	.string "ZUKI: Go, face HO-OH. $"
+	.string "Go, face HO-OH. $"
 TinTower_RoofDay_Text_Naoko_Before::
-	.string "NAOKO: Go, face HO-OH. $"
+	.string "Go, face HO-OH. $"
 TinTower_RoofDay_Text_Miki_Before::
-	.string "MIKI: Go, face HO-OH. $"
+	.string "Go, face HO-OH. $"
 TinTower_RoofDay_Text_Sayo_Before::
-	.string "SAYO: Go, face HO-OH. $"
+	.string "Go, face HO-OH. $"
 TinTower_RoofDay_Text_Kuni_Before::
-	.string "KUNI: Go, face HO-OH. $"
+	.string "Go, face HO-OH. $"
 
 TinTower_RoofDay_Text_Kimono_Opening::
 	.string "KIMONO GIRL: That's right.\n"

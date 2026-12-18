@@ -27,6 +27,7 @@ GoldenrodRaidoTower4_EventScript_Grunt9::
 
 GoldenrodRaidoTower4_EventScript_Proton::
 	trainerbattle_single TRAINER_PROTON_2_HNS, GoldenrodCity_RadioTower_4F4_Text_Proton_Seen, GoldenrodCity_RadioTower_4F4_Text_Proton_Beaten
+	setspeaker SP_NAME_PROTON
 	msgbox GoldenrodCity_RadioTower_4F4_Text_Proton_After, MSGBOX_AUTOCLOSE
 	end
 
@@ -102,7 +103,7 @@ GoldenrodCity_RadioTower_4F4_Text_Proton_Beaten:
 	.string "Phew...$"
 
 GoldenrodCity_RadioTower_4F4_Text_Proton_After:
-	.string "PROTON: You may have won this\n"
+	.string "You may have won this\n"
 	.string "time... But all you did was make\p"
 	.string "TEAM ROCKET's wrath grow.$"
 

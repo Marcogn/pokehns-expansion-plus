@@ -222,6 +222,7 @@ EcruteakCity_Theater_EventScript_KimonoGirlDuringEvent::
 
 
 EcruteakCity_Theater_EventScript_Zuki::
+	setspeaker SP_NAME_ZUKI
 	lock
 	faceplayer
 	goto_if_ge VAR_ECRUTEAK_CITY_THEATER, 8, EcruteakCity_Theater_EventScript_ZukiAfterLegendary
@@ -803,6 +804,7 @@ EcruteakCity_Theater_EventScript_Lugia::
 	delay 55
 	waitmovement LOCALID_ECRUTEAK_ZUKI
 	turnobject LOCALID_ECRUTEAK_ZUKI, DIR_SOUTH
+	setspeaker SP_NAME_ZUKI
 	msgbox EcruteakCity_Theater_Text_ZukiLugia, MSGBOX_DEFAULT
 	closemessage
 	fadescreenswapbuffers FADE_TO_BLACK
@@ -849,6 +851,7 @@ EcruteakCity_Theater_EventScript_Hooh::
 	delay 55
 	waitmovement LOCALID_ECRUTEAK_ZUKI
 	turnobject LOCALID_ECRUTEAK_ZUKI, DIR_SOUTH
+	setspeaker SP_NAME_ZUKI
 	msgbox EcruteakCity_Theater_Text_ZukiHooh, MSGBOX_DEFAULT
 	closemessage
 	fadescreenswapbuffers FADE_TO_BLACK
@@ -1056,12 +1059,12 @@ EcruteakCity_Theater_Text_GirlLugia:
 	.string "It could be...$"
 
 EcruteakCity_Theater_Text_ZukiHooh:
-	.string "ZUKI: {PLAYER}!\n"
+	.string "{PLAYER}!\n"
 	.string "We'll be at the TIN TOWER.\n"
 	.string "See you there!$"
 
 EcruteakCity_Theater_Text_ZukiLugia:
-	.string "ZUKI: {PLAYER}!\n"
+	.string "{PLAYER}!\n"
 	.string "We'll be at the WHIRL ISLANDS.\l"
 	.string "See you there!$"
 

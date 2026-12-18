@@ -13,6 +13,7 @@ PalletTown_Lab_EventScript_Oak::
 	call PalletTown_Lab_EventScript_OakStarters
 	goto_if_eq VAR_PALLETTOWN_LABSTATE, 1, PalletTown_Lab_EventScript_OakBadgeCheck
 	goto_if_eq VAR_PALLETTOWN_LABSTATE, 2, PalletTown_Lab_EventScript_OakDex
+	setspeaker SP_NAME_OAK
 	msgbox PalletTown_Lab_Text_OakWelcomeKanto, MSGBOX_DEFAULT
 	msgbox PalletTown_Lab_Text_OakLabGoodbye, MSGBOX_DEFAULT
 	setvar VAR_PALLETTOWN_LABSTATE, 1
@@ -40,32 +41,38 @@ PalletTown_Lab_EventScript_OakStartersOffer::
 
 PalletTown_Lab_EventScript_OakBulbasaur::
 	goto_if_eq VAR_0x8005, TRUE, PalletTown_Lab_EventScript_OakBulbasaurAsk
+	setspeaker SP_NAME_OAK
 	msgbox PalletTown_Lab_Text_OakBulbasaurStory, MSGBOX_DEFAULT
 	special Oak_MarkStoryTold
 	questadded QUEST_OAK_STARTERS
 PalletTown_Lab_EventScript_OakBulbasaurAsk::
 	msgbox PalletTown_Lab_Text_OakBulbasaurAsk, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, YES, PalletTown_Lab_EventScript_OakGiveStarter
+	setspeaker SP_NAME_OAK
 	msgbox PalletTown_Lab_Text_OakStarterNo, MSGBOX_DEFAULT
 	return
 
 PalletTown_Lab_EventScript_OakSquirtle::
 	goto_if_eq VAR_0x8005, TRUE, PalletTown_Lab_EventScript_OakSquirtleAsk
+	setspeaker SP_NAME_OAK
 	msgbox PalletTown_Lab_Text_OakSquirtleStory, MSGBOX_DEFAULT
 	special Oak_MarkStoryTold
 PalletTown_Lab_EventScript_OakSquirtleAsk::
 	msgbox PalletTown_Lab_Text_OakSquirtleAsk, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, YES, PalletTown_Lab_EventScript_OakGiveStarter
+	setspeaker SP_NAME_OAK
 	msgbox PalletTown_Lab_Text_OakStarterNo, MSGBOX_DEFAULT
 	return
 
 PalletTown_Lab_EventScript_OakCharmander::
 	goto_if_eq VAR_0x8005, TRUE, PalletTown_Lab_EventScript_OakCharmanderAsk
+	setspeaker SP_NAME_OAK
 	msgbox PalletTown_Lab_Text_OakCharmanderStory, MSGBOX_DEFAULT
 	special Oak_MarkStoryTold
 PalletTown_Lab_EventScript_OakCharmanderAsk::
 	msgbox PalletTown_Lab_Text_OakCharmanderAsk, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, YES, PalletTown_Lab_EventScript_OakGiveStarter
+	setspeaker SP_NAME_OAK
 	msgbox PalletTown_Lab_Text_OakStarterNo, MSGBOX_DEFAULT
 	return
 
@@ -75,6 +82,7 @@ PalletTown_Lab_EventScript_OakGiveStarter::
 	goto_if_eq VAR_RESULT, MON_CANT_GIVE, PalletTown_Lab_EventScript_OakStarterNoRoom
 	@ msgbox leaves its own value in VAR_RESULT, which GiftMon reads.
 	copyvar VAR_0x8006, VAR_RESULT
+	setspeaker SP_NAME_OAK
 	msgbox PalletTown_Lab_Text_OakStarterThanks, MSGBOX_DEFAULT
 	copyvar VAR_RESULT, VAR_0x8006
 	call Common_EventScript_GiftMon
@@ -82,6 +90,7 @@ PalletTown_Lab_EventScript_OakGiveStarter::
 
 @ Party and every PC box full: nothing given, he offers it again next time.
 PalletTown_Lab_EventScript_OakStarterNoRoom::
+	setspeaker SP_NAME_OAK
 	msgbox PalletTown_Lab_Text_OakStarterNoRoom, MSGBOX_DEFAULT
 	return
 
@@ -93,12 +102,14 @@ PalletTown_Lab_EventScript_OakGiveNatDex_ForPlaytesters::
 PalletTown_Lab_EventScript_OakBadgeCheck::
 	goto_if_ge VAR_NUM_BADGES, 16, PalletTown_Lab_EventScript_Oak16Badges
 	goto_if_ge VAR_NUM_BADGES, 9, PalletTown_Lab_EventScript_Oak9Badges
+	setspeaker SP_NAME_OAK
 	msgbox PalletTown_Lab_Text_OakNoKantoBadges, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
 
 PalletTown_Lab_EventScript_Oak16Badges::
+	setspeaker SP_NAME_OAK
 	msgbox PalletTown_Lab_Text_OakOpenMtSilver, MSGBOX_DEFAULT
 	closemessage
 	setflag FLAG_INDIGOJUNCTION_HIDE_SILVER_GUARD
@@ -114,6 +125,7 @@ PalletTown_Lab_EventScript_OakKantoLeague::
 	return
 
 PalletTown_Lab_EventScript_Oak9Badges::
+	setspeaker SP_NAME_OAK
 	msgbox PalletTown_Lab_Text_OakYesKantoBadges, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -142,7 +154,7 @@ PalletTown_Lab_EventScript_PC::
 	end
 
 PalletTown_Lab_Text_OakBulbasaurStory:
-	.string "OAK: Ah, {PLAYER}! I have a story\n"
+	.string "Ah, {PLAYER}! I have a story\n"
 	.string "about RED for you.\p"
 	.string "When RED became KANTO's CHAMPION,\n"
 	.string "he asked me to look after the\l"
@@ -165,7 +177,7 @@ PalletTown_Lab_Text_OakBulbasaurAsk:
 	.string "BULBASAUR?$"
 
 PalletTown_Lab_Text_OakSquirtleStory:
-	.string "OAK: {PLAYER}, I remembered another\n"
+	.string "{PLAYER}, I remembered another\n"
 	.string "story about RED.\p"
 	.string "He once fought a gang of\n"
 	.string "rough trainers who mistreated\l"
@@ -189,7 +201,7 @@ PalletTown_Lab_Text_OakSquirtleAsk:
 	.string "Would you be that TRAINER?$"
 
 PalletTown_Lab_Text_OakCharmanderStory:
-	.string "OAK: {PLAYER}, tell me: what was\n"
+	.string "{PLAYER}, tell me: what was\n"
 	.string "your first POKéMON?\p"
 	.string "It reminds me of the day I gave\n"
 	.string "CHARMANDER to RED.\p"
@@ -210,23 +222,23 @@ PalletTown_Lab_Text_OakCharmanderAsk:
 	.string "Would you be that TRAINER?$"
 
 PalletTown_Lab_Text_OakStarterNo:
-	.string "OAK: I see. Come back whenever\n"
+	.string "I see. Come back whenever\n"
 	.string "you change your mind.$"
 
 PalletTown_Lab_Text_OakStarterNoRoom:
-	.string "OAK: Oh! Your party and your PC\n"
+	.string "Oh! Your party and your PC\n"
 	.string "are full. Make some room and come\l"
 	.string "back to see me.$"
 
 PalletTown_Lab_Text_OakStarterThanks:
-	.string "OAK: Thank you, {PLAYER}!\n"
+	.string "Thank you, {PLAYER}!\n"
 	.string "Take good care of it.$"
 
 PalletTown_Lab_Text_OakLabDexCheck:
 	.string "How is your POKéDEX coming?$"
 
 PalletTown_Lab_Text_OakWelcomeKanto:
-	.string "OAK: Ah, {PLAYER}!\n"
+	.string "Ah, {PLAYER}!\n"
 	.string "It's good of you to come all this\l"
 	.string "way to KANTO.\p"
 	.string "What do you think of the trainers\n"
@@ -237,7 +249,7 @@ PalletTown_Lab_Text_OakLabGoodbye:
 	.string "come visit again.$"
 
 PalletTown_Lab_Text_OakOpenMtSilver:
-	.string "OAK: Wow! That's excellent!\p"
+	.string "Wow! That's excellent!\p"
 	.string "You collected the BADGES of GYMS\n"
 	.string "in KANTO. Well done!\p"
 	.string "I was right in my assessment of\n"
@@ -266,14 +278,14 @@ PalletTown_Lab_Text_OakOpenIndigoPlateau:
 	.string "Good luck, {PLAYER}!$"
 
 PalletTown_Lab_Text_OakNoKantoBadges:
-	.string "OAK: Hmm? You're not collecting\n"
+	.string "Hmm? You're not collecting\n"
 	.string "KANTO GYM BADGES?\p"
 	.string "The GYM LEADERS in KANTO are as\n"
 	.string "tough as any you battled in JOHTO.\p"
 	.string "I recommend that you challenge them.$"
 
 PalletTown_Lab_Text_OakYesKantoBadges:
-	.string "OAK: Ah, you're collecting KANTO\n"
+	.string "Ah, you're collecting KANTO\n"
 	.string "GYM BADGES.\p"
 	.string "I imagine that it's hard, but the\n"
 	.string "experience is sure to help you.\p"

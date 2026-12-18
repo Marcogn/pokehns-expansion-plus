@@ -1,8 +1,10 @@
 # Piano: targhette del nome ovunque
 
 **Stato (18/12): fasi 1-2 fatte (aggancio automatico, allenatori,
-`speakeroff`; tabella dei ruoli generata); prossima la 3 (personaggi di
-Johto, Sonnet 5.5). Branch:
+`speakeroff`; tabella dei ruoli generata); fase 3 fatta in gran parte
+(personaggi di Johto: tabella aspetto→nome, scene del rivale, Elm, Mom, Kurt,
+Kimono), con un elenco di residui nel §5.3; prossima la 4 (Kanto e post-game,
+Sonnet 5.5). Branch:
 `plan/speaker-names`. `ui-theme` è chiuso: la targhetta prende già i colori
 del tema.**
 
@@ -201,6 +203,62 @@ byte di salvataggio.
 - Container nuovo: `apt-get update`, poi `gcc-arm-none-eabi
   binutils-arm-none-eabi libnewlib-arm-none-eabi libpng-dev`; `faketime` non
   c'è.
+
+### 5.3 Fase 3, com'è stata fatta (18/12)
+
+- **Scelta**: invece di un `setspeaker` a mano in ~85 script, una tabella
+  **aspetto → nome** (`NAMES` nel generatore, `sSpeakerNamedLooks`): parlando con
+  l'oggetto il nome arriva da solo. `setspeaker` resta per scene, Kurt, Kimono
+  e dove cambia il parlante. Dettagli e trappole: `.claude/rules/speaker_names.md`.
+- **Nomi in tabella** (`SP_NAME_*`): PROF.ELM, PROF.OAK, rivale (`{RIVAL}`), "???",
+  capipalestra di Johto, Superquattro e Campione (Will, Koga, Bruno, Karen,
+  Lance), Eusine, Kurt, Bill, Ariana, Proton, Petrel, Archer (non agganciato),
+  8 Kimono (Zuki, Naoko, Miki, Sayo, Kuni, Shizuko, Youko, Miharu); MOM per aspetto.
+- **Prefissi tolti** dove la riga passa da `msgbox`/`message`, con `setspeaker`
+  prima (script di conversione usa-e-getta, poi rivisto a mano riga per riga:
+  righe di sistema in `speakeroff`, Mary, Murkrow e Amphy senza nome). Mappe:
+  Lab e casa di New Bark, Violet, Goldenrod, Mahogany, Blackthorn, Route 30/25/
+  14/42, Azalea (casa di Kurt, rivale), Cherrygrove, Ecruteak (rivale, Teatro),
+  Olivine (Faro, Porto, rivale), Cianwood, Burned Tower, Lago di Rage, Drago's
+  Den, Rocket Hideout B2F/B3F, Lega, Torre di Latta, Isole Whirl, New Sinjoh
+  (Kimono), Sprout Tower, Underground, Mt. Moon, Victory Road, Vermilion, casa
+  di Bill, Radio Tower, Pallet (Oak).
+- **Verificato in mGBA** (nuova partita, warp di debug): casa di Kurt → "KURT"
+  (script con `setspeaker`); Stanza di Will → "WILL" su tre box di fila (per
+  aspetto, senza `setspeaker`); scena d'ingresso del Lab (trigger) → "PROF.ELM"
+  su tre box, senza "ELM:" nel testo. `make hns` verde,
+  `gen_speaker_roles.py --check` verde. **Cancello solo in parte**: 3
+  personaggi fotografati su 5 richiesti; il rivale ("???"/{RIVAL}), Mom, i
+  Kimono e le scene di Silver sono **non provati in emulatore** (stessa
+  meccanica di Kurt/Elm, ma non vista).
+
+**Residui della fase 3 (da chiudere in 4 o in una fase 3b)**
+
+- Non provati in emulatore: rivale (Cherrygrove "???"→{RIVAL}, Azalea, Ecruteak,
+  Olivine, Sprout, Burned Tower, Underground, Mt. Moon, Victory Road), Mom, Kimono.
+- Scene di Eusine, Lance e Whitney senza prefisso nel testo (Cianwood
+  `SuicuneTrigger`, Torre di Latta, Route 25/42, Vermilion) hanno il nome solo
+  se partono da un oggetto o hanno avuto `setspeaker` dalla conversione.
+- Parlanti diversi dentro uno stesso script (Rocket B2F: Ariana/Lance; Lega:
+  Oak/Mary/Lance) sistemati dove visti, **non** controllati su tutti i rami.
+- Testi con prefisso fuori da `msgbox` (Gym di Johto in `trainerbattle`) restano
+  col prefisso, voluto. `ReceivedItem` ecc. dentro script di personaggi con nome
+  non rivisti uno per uno.
+
+**Handoff per la fase 4 (Sonnet 5.5)**
+
+- Il meccanismo c'è: Kanto = aggiungere aspetti a `NAMES` (Brock, Misty, Surge,
+  Erika, Sabrina, Blaine, Blue, Giovanni, Steven, Scott, Red, Janine con
+  l'eccezione dello studente ninja) e costanti `SP_NAME_*` (+ `charmap.txt`),
+  togliere i prefissi con la stessa logica (solo righe da `msgbox`/`message`,
+  mai quelle in `trainerbattle`/`pokenavcall`) e rivedere i rami a mano.
+- Rilancia il controllo "msgbox senza setspeaker dopo un setspeaker nello stesso
+  script": è il difetto tipico (parlante vecchio su una riga di un altro).
+- Route22 (rivale con `{RIVAL}:` nel testo) e `PalletTown_Lab` (Oak, già fatto)
+  restano da riguardare: Route22 non è stato toccato.
+- Warp di debug: `Utilities → Warp to map warp`; il warp 1 della Stanza di Will
+  mette dentro la parete: usare il warp 0. Una lotta con l'allenatore parte se
+  si preme A di troppo: aprire il menu con R+START solo a dialogo chiuso.
 
 ## 6. Scartato, e perché
 

@@ -37,6 +37,7 @@ static const struct SpeakerRole sSpeakerRoles[] =
     { OBJ_EVENT_GFX_HIKER_HNS,                       COMPOUND_STRING("HIKER") },
     { OBJ_EVENT_GFX_HOT_SPRINGS_OLD_WOMAN,           COMPOUND_STRING("OLD WOMAN") },
     { OBJ_EVENT_GFX_JUGGLER_HNS,                     COMPOUND_STRING("JUGGLER") },
+    { OBJ_EVENT_GFX_KIMONO_HNS,                      COMPOUND_STRING("KIMONO GIRL") },
     { OBJ_EVENT_GFX_LASS_HNS,                        COMPOUND_STRING("LASS") },
     { OBJ_EVENT_GFX_LINK_RECEPTIONIST_HNS,           COMPOUND_STRING("RECEPTIONIST") },
     { OBJ_EVENT_GFX_LITTLE_BOY_HNS,                  COMPOUND_STRING("LITTLE BOY") },
@@ -73,4 +74,35 @@ static const struct SpeakerRole sSpeakerRoles[] =
     { OBJ_EVENT_GFX_WORKER_F_HNS,                    COMPOUND_STRING("WORKER") },
     { OBJ_EVENT_GFX_WORKER_M_HNS,                    COMPOUND_STRING("WORKER") },
     { OBJ_EVENT_GFX_YOUNGSTER_HNS,                   COMPOUND_STRING("YOUNGSTER") },
+};
+
+// Looks that always mean one named character: an entry of gSpeakerNamesTable.
+static const struct SpeakerNamedLook
+{
+    u16 graphicsId;
+    u8 name;
+} sSpeakerNamedLooks[] =
+{
+    { OBJ_EVENT_GFX_ARIANA_HNS,                  SP_NAME_ARIANA },
+    { OBJ_EVENT_GFX_BILL_HNS,                    SP_NAME_BILL },
+    { OBJ_EVENT_GFX_BRUNO_HNS,                   SP_NAME_BRUNO },
+    { OBJ_EVENT_GFX_BUGSY_HNS,                   SP_NAME_BUGSY },
+    { OBJ_EVENT_GFX_CHUCK_HNS,                   SP_NAME_CHUCK },
+    { OBJ_EVENT_GFX_CLAIR_HNS,                   SP_NAME_CLAIR },
+    { OBJ_EVENT_GFX_ELM_HNS,                     SP_NAME_ELM },
+    { OBJ_EVENT_GFX_EUSINE_HNS,                  SP_NAME_EUSINE },
+    { OBJ_EVENT_GFX_FALKNER_HNS,                 SP_NAME_FALKNER },
+    { OBJ_EVENT_GFX_JASMINE_HNS,                 SP_NAME_JASMINE },
+    { OBJ_EVENT_GFX_KAREN_HNS,                   SP_NAME_KAREN },
+    { OBJ_EVENT_GFX_KOGA_HNS,                    SP_NAME_KOGA },
+    { OBJ_EVENT_GFX_LANCE_HNS,                   SP_NAME_LANCE },
+    { OBJ_EVENT_GFX_MOM_HNS,                     SP_NAME_MOM },
+    { OBJ_EVENT_GFX_MORTY_HNS,                   SP_NAME_MORTY },
+    { OBJ_EVENT_GFX_PETREL_HNS,                  SP_NAME_PETREL },
+    { OBJ_EVENT_GFX_PROF_OAK_HNS,                SP_NAME_OAK },
+    { OBJ_EVENT_GFX_PROTON_HNS,                  SP_NAME_PROTON },
+    { OBJ_EVENT_GFX_PRYCE_HNS,                   SP_NAME_PRYCE },
+    { OBJ_EVENT_GFX_SILVER_HNS,                  SP_NAME_RIVAL },
+    { OBJ_EVENT_GFX_WHITNEY_HNS,                 SP_NAME_WHITNEY },
+    { OBJ_EVENT_GFX_WILL_HNS,                    SP_NAME_WILL },
 };

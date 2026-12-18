@@ -89,6 +89,7 @@ DragonsDen_Cavern_Trigger_ClairRight::
 
 DragonsDen_Cavern_EventScript_Clair::
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_WEST
+	setspeaker SP_NAME_CLAIR
 	msgbox DragonsDen_Cavern_Text_Clair_GiveTM, MSGBOX_DEFAULT
 	giveitem ITEM_TM_DRAGON_PULSE
 	msgbox DragonsDen_Cavern_Text_Clair_ExplainTM, MSGBOX_DEFAULT
@@ -142,7 +143,7 @@ DragonsDen_Cavern_Movement_ClairLeaveRight:
 	step_end
 
 DragonsDen_Cavern_Text_Clair_GiveTM:
-    .string "CLAIR: WAIT!\p"
+    .string "WAIT!\p"
 	.string "I'm sorry about this.\n"
     .string "Here, take this as my apology.$"
 

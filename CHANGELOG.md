@@ -17,6 +17,12 @@ feature; [`README.md`](README.md) is the short tour for players.
   the battle and when you talk to them again. PROF.ELM shows his name in
   his lab. Signs, items on the ground, Pokémon and lines like "obtained the
   item" or "registered in the POKéGEAR" have no plate.
+- **Name plates for the Johto characters.** PROF.ELM, PROF.OAK, the rival
+  (with the name you gave him, and "???" until he shows his TRAINER CARD),
+  the eight Gym Leaders, the Elite Four and the Champion, EUSINE, KURT, BILL,
+  MOM, the Team Rocket executives and the Kimono Girls show their name on
+  every line, in cutscenes too. The "NAME:" written in front of their lines
+  is gone, since the plate says it.
 
 ## 2.0.6.PLUS.17
 
