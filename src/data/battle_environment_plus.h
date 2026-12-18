@@ -71,6 +71,17 @@ static const u16 sPlusBgPalette_CaveGray[] = INCBIN_U16("graphics/battle_environ
 static const u32 sPlusBgTiles_CaveStream[] = INCBIN_U32("graphics/battle_environment/plus/cave_stream/tiles.4bpp.smol");
 static const u32 sPlusBgTilemap_CaveStream[] = INCBIN_U32("graphics/battle_environment/plus/cave_stream/map.bin.smolTM");
 static const u16 sPlusBgPalette_CaveStream[] = INCBIN_U16("graphics/battle_environment/plus/cave_stream/palette.gbapal");
+// Not in the pack: recolored from its caves (tools/battle_bg/recolor.py), the
+// volcano and ice ones toward the HnS backgrounds they replace.
+static const u32 sPlusBgTiles_CaveStreamBrown[] = INCBIN_U32("graphics/battle_environment/plus/cave_stream_brown/tiles.4bpp.smol");
+static const u32 sPlusBgTilemap_CaveStreamBrown[] = INCBIN_U32("graphics/battle_environment/plus/cave_stream_brown/map.bin.smolTM");
+static const u16 sPlusBgPalette_CaveStreamBrown[] = INCBIN_U16("graphics/battle_environment/plus/cave_stream_brown/palette.gbapal");
+static const u32 sPlusBgTiles_CaveVolcano[] = INCBIN_U32("graphics/battle_environment/plus/cave_volcano/tiles.4bpp.smol");
+static const u32 sPlusBgTilemap_CaveVolcano[] = INCBIN_U32("graphics/battle_environment/plus/cave_volcano/map.bin.smolTM");
+static const u16 sPlusBgPalette_CaveVolcano[] = INCBIN_U16("graphics/battle_environment/plus/cave_volcano/palette.gbapal");
+static const u32 sPlusBgTiles_CaveIce[] = INCBIN_U32("graphics/battle_environment/plus/cave_ice/tiles.4bpp.smol");
+static const u32 sPlusBgTilemap_CaveIce[] = INCBIN_U32("graphics/battle_environment/plus/cave_ice/map.bin.smolTM");
+static const u16 sPlusBgPalette_CaveIce[] = INCBIN_U16("graphics/battle_environment/plus/cave_ice/palette.gbapal");
 
 // The platforms are part of the scene in BG3, so nothing slides in over them.
 static const u32 sPlusBgEntryTiles_Blank[] = INCBIN_U32("graphics/battle_environment/plus/blank_entry/anim_tiles.4bpp.smol");
@@ -106,6 +117,9 @@ static const struct PlusBattleGfx sPlusBattleGfx[BATTLE_ENVIRONMENT_COUNT] =
     [BATTLE_ENVIRONMENT_CAVE]            = {{ PLUS_SCENE(Cave) }},
     [BATTLE_ENVIRONMENT_GRAY_CAVE]       = {{ PLUS_SCENE(CaveGray) }},
     [BATTLE_ENVIRONMENT_GRAY_CAVE_WATER] = {{ PLUS_SCENE(CaveStream) }},
+    [BATTLE_ENVIRONMENT_CAVE_WATER]      = {{ PLUS_SCENE(CaveStreamBrown) }},
+    [BATTLE_ENVIRONMENT_VOLCANO_CAVE]    = {{ PLUS_SCENE(CaveVolcano) }},
+    [BATTLE_ENVIRONMENT_SNOW_CAVE]       = {{ PLUS_SCENE(CaveIce) }},
     [BATTLE_ENVIRONMENT_ROCK_SNOW]       = {{ PLUS_SCENE(SnowDay), {0}, PLUS_SCENE(SnowNight) }},
     [BATTLE_ENVIRONMENT_MOUNTAIN_SNOW]   = {{ PLUS_SCENE(SnowDay), {0}, PLUS_SCENE(SnowNight) }},
 };

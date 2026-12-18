@@ -20,9 +20,11 @@ feature; [`README.md`](README.md) is the short tour for players.
   so they do not stand out, and pasted into each scene. Most scenes
   follow the time of day with their own night picture (stars, aurora,
   fireflies), and beach and path also have a sunset one, platforms relit to
-  match; the rest show the day picture at sunset. Buildings, gyms, stadiums,
-  the Elite Four, the volcano, snowy caves and the brown cave with a lake
-  keep the HnS backgrounds. OLD still shows the original ones.
+  match; the rest show the day picture at sunset. The brown cave with water,
+  the volcano cave and the ice cave, which the pack does not have, are its
+  caves recolored (the last two toward the colors of the HnS ones). Buildings,
+  gyms, stadiums, the Elite Four and the sky keep the HnS backgrounds. OLD
+  still shows the original ones.
 
 ## 2.0.6.PLUS.17
 

@@ -56,6 +56,21 @@ convertiti sì, in `graphics/battle_environment/plus/`. Rigenerarli:
 - **Montagna grigia**: MOUNTAIN 2 sui percorsi 3, 4, 9, 10 (`sPlusGrayMountainMaps`),
   roccia di Kanto `RGB(189,148,139)` contro `RGB(192,168,120)` di Johto, campionata
   da un render offline delle mappe. Notte: MOUNTAIN NIGHT come la marrone.
+- **Grotte ricolorate** (`recolor.py`, passo `RECOLOR` di `build_plus.py`): il
+  pacchetto non ha grotta marrone con acqua, vulcanica e di ghiaccio.
+  Trasferimento per rango di luminanza in YCbCr (Y del riferimento allo stesso
+  rango, croma mediano del riferimento attorno a quel rango, 30% del contrasto
+  di croma proprio). **Rango per colore, non per pixel**: con i pareggi rotti
+  in ordine di scansione un'area piatta diventava a righe orizzontali.
+  CAVE_WATER = CAVE 2 verso CAVE (acqua lasciata com'è: è un ruscello, non il
+  lago di HnS); VOLCANO_CAVE = CAVE verso `volcano_modern`; SNOW_CAVE = CAVE
+  NIGHT verso `snow_cave_modern`, pedana snow. I due riferimenti HnS sono
+  `BG_Cave_Scalding` e `BG_Cave_TormaDepths` di CFRU (Team Aqua's Asset Repo),
+  identici a 5 bit: se ne prendono solo i colori.
+- **Cielo (Torre Campana, RAYQUAZA): resta HnS.** HnS, PurrfectDoodle `sky` e
+  ShinyDragonHunter `RayquazaBattle` sono tutti a righe piatte con la stessa
+  ellisse; un cielo composto dalla fascia di nuvole di BEACH (righe 0-15) dava
+  nuvole tagliate dritte e righe di colore piatte: scartato (18/12).
 - Non usate: DESERT e DESERT NIGHT (niente deserti a Johto/Kanto).
 - **Offset di `location` in SaveBlock1 è +8**, non lo 0x04 del commento: letto
   dal disassemblato (`ldrsb [r3, #8]`). Per scrivere la mappa via GDB.
@@ -86,3 +101,6 @@ percorso 9): pedane sotto gli sprite, tutte le ore; ROM 95,89%.
 Armonizzazione (stesso giorno): ricontrollati in lotta di giorno sabbia,
 mare, lago, montagna, sentiero, grotta e di notte spiaggia, lago, montagna;
 max 402 tile (PATH NIGHT); ROM 95,89%.
+Grotte ricolorate (stesso giorno): CAVE_WATER (25), VOLCANO_CAVE (33),
+SNOW_CAVE (34) forzate in lotta; ROM 95,94%. Un savestate di una ROM
+precedente crasha (PC 0x4) dopo una ricompilazione: nuova partita.

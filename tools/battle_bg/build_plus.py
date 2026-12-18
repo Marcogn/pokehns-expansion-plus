@@ -23,8 +23,21 @@ CDRX, PD, DST = sys.argv[1], sys.argv[2], sys.argv[3]
 PY = [sys.executable, '-I']
 
 
+DERIVED = {}
+
+
 def cdrx(name):
-    return os.path.join(CDRX, name + '.png')
+    return DERIVED.get(name, os.path.join(CDRX, name + '.png'))
+
+
+# Scenes the pack does not have, recolored from its caves (recolor.py). The
+# volcano and ice caves take their colors from the HnS backgrounds they
+# replace (CFRU's Cave_Scalding and Cave_TormaDepths), rendered from this repo.
+RECOLOR = {
+    'CAVE 2 BROWN':  ('CAVE 2', 'CAVE', ['--keep-water']),
+    'CAVE VOLCANO':  ('CAVE', 'volcano_modern', []),
+    'CAVE ICE':      ('CAVE NIGHT', 'snow_cave_modern', []),
+}
 
 
 def extract_platform(env, out):
@@ -82,9 +95,22 @@ JOBS = {
     'cave':           ('CAVE', 'cave', ('CAVE NIGHT', 'CAVE', ['--affine', '--gray'])),
     'cave_gray':      ('CAVE NIGHT', 'cave', None),
     'cave_stream':    ('CAVE 2', 'cave', None),
+    'cave_stream_brown': ('CAVE 2 BROWN', 'cave', ('CAVE NIGHT', 'CAVE', ['--affine', '--gray'])),
+    'cave_volcano':   ('CAVE VOLCANO', 'cave', None),
+    'cave_ice':       ('CAVE ICE', 'snow', None),
 }
 
 with tempfile.TemporaryDirectory() as tmp:
+    for name, (scene, ref, flags) in RECOLOR.items():
+        if not ref.isupper():
+            hns = os.path.join(tmp, ref + '.png')
+            subprocess.run(PY + [os.path.join(HERE, 'render.py'),
+                                 os.path.join(DST, '..', ref), hns], check=True)
+            ref = hns
+        else:
+            ref = cdrx(ref)
+        DERIVED[name] = os.path.join(tmp, name + '.png')
+        subprocess.run(PY + [os.path.join(HERE, 'recolor.py'), cdrx(scene), ref, DERIVED[name]] + flags, check=True)
     plats = {}
     for env in sorted({j[1] for j in JOBS.values()}):
         plats[env] = os.path.join(tmp, 'plat_' + env + '.png')
