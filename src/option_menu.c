@@ -461,7 +461,7 @@ static const u8 *const sDesc_BattleSpeed[] = {
 };
 static const u8 *const sDesc_NewBackgrounds[] = {
     COMPOUND_STRING("Original battle terrain backgrounds."),
-    COMPOUND_STRING("Modernized battle terrain\nbackgrounds, from HnS."),
+    COMPOUND_STRING("Modern backgrounds: outdoor scenes\nby CDRX73, the rest from HnS."),
 };
 static const u8 *const sDesc_NewBattleUI[] = {
     COMPOUND_STRING("Original GEN III Battle UI."),

@@ -289,6 +289,9 @@ reading on their own: see the
 - [**Mont**](https://github.com/montmoguri/pokeemerald-expansion/) - the SwSh
   party menu, which reached this fork by way of Soulgold.
 
+- **CDRX73** - the outdoor and cave battle backgrounds, shared free to use as
+  "Usable Battle background" on r/PokemonROMhacks.
+
 **Heart & Soul and pokeemerald-expansion.** The DexNav, the HGSS Pokédex, the
 in-battle type icon code, the move relearner and the wild Pokémon on the map
 (by **Bivurnum** and **HashtagMarky**, who credit Pokabbie's *Emerald Rogue*)

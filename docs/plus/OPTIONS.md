@@ -67,7 +67,7 @@ How battles look and play.
 | FAST INTRO | ON / **OFF** | ON: Skip the sliding animation and enter battles faster.<br>OFF: Battles load at the usual speed. |
 | FAST BATTLES | **ON** / OFF | ON: Skips all delays in battles, which makes them faster.<br>OFF: Manual delay skipping. You can press A or B to skip delays. |
 | BATTLE SPEED **(Plus)** | 1x / **2x** / 3x | 1x: Play battles at the normal speed.<br>2x: Play battles at double speed. Hold L for normal speed.<br>3x: Play battles at triple speed. Hold L for normal speed. |
-| BATTLE TERRAIN | OLD / **MODERN** | OLD: Original battle terrain backgrounds.<br>MODERN: Modernized battle terrain backgrounds, from HnS. |
+| BATTLE TERRAIN | OLD / **MODERN** | OLD: Original battle terrain backgrounds.<br>MODERN: Modern backgrounds: outdoor scenes by CDRX73, the rest from HnS. |
 | BATTLE UI | **GEN 3** / GEN 4 | GEN 3: Original GEN III Battle UI.<br>GEN 4: Modernized GEN IV Battle UI. |
 | BALL PROMPT | **ON** / OFF | ON: Press R in battle to use Pokeballs. Hold L/R to swap Poké Balls.<br>OFF: Disables the prompt to use Poké Balls quickly. |
 | QUICK RUN | **NO** / L+R+A / B→A / B | NO: No quick running from battles.<br>L+R+A: Hold L+R, then A to run from battles before they start.<br>B→A: Press B to move the cursor to the RUN option after the battle started.<br>B: Press B to run from battles before they start. |

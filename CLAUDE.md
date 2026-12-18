@@ -123,6 +123,7 @@ cui una feature è spenta senza che nessun flag lo dica.
 | `release`, `title_screen` | patch BPS, base Emerald, note; "+" e versione |
 | `save` | layout, polarità, migrazioni |
 | `battle_ui`, `dark_ui` | palette in lotta, icone dei tipi; tema scuro fuori dalla lotta |
+| `battle_backgrounds` | sfondi di lotta Plus (CDRX73): tabella, ore del giorno, conversione |
 | `ui_theme` | opzione COLOR (Oro/Argento/Cristallo): accessori, mappa delle schermate, trappole |
 | `dexnav`, `relearner`, `candy_jar`, `pc_box`, `bag`, `music`, `megas`, `pokeride` | una per feature |
 | `party_menu`, `pokedex`, `strip_menu`, `quest_book` | menu e schermate |

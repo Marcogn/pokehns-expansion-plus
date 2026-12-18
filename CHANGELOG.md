@@ -6,6 +6,20 @@ tag `v2.0.6.PLUS.3`) as the release notes, and refuses to run without one:
 add the section before releasing. This file has the full detail of every
 feature; [`README.md`](README.md) is the short tour for players.
 
+## 2.0.6.PLUS.18
+
+### Added
+- **New battle backgrounds.** With BATTLE TERRAIN on MODERN, outdoor and cave
+  battles use the full-scene art that CDRX73 shared, free to use, as "Usable
+  Battle background" on r/PokemonROMhacks: tall grass, beach, sea, lake,
+  mountain, path, snow, underwater, brown cave, gray cave and a gray cave with
+  a stream. Most of them follow the time of day with their own night picture
+  (stars, aurora, fireflies), and beach and path also have a sunset one; the
+  rest show the day picture at sunset. The scenes have no platforms, so the
+  Pokémon stand on the ground of the picture. Buildings, gyms, stadiums, the
+  Elite Four, the volcano, snowy caves and the brown cave with a lake keep
+  the HnS backgrounds. OLD still shows the original ones.
+
 ## 2.0.6.PLUS.17
 
 ### Added

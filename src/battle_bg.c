@@ -34,6 +34,7 @@
 #include "option_menu.h"
 #include "ui_theme.h"
 #include "data/battle_environment.h"
+#include "data/battle_environment_plus.h"
 
 // .rodata
 
@@ -1046,6 +1047,24 @@ static u32 GetBattleTerrainTimeOfDay(void)
     }
 }
 
+// The Plus scene for this environment at the current time of day, or NULL
+// when the environment keeps the HnS modern art.
+static const struct PlusBattleScene *GetPlusBattleScene(u16 environment)
+{
+    const struct PlusBattleGfx *plus;
+    u32 terrainTime;
+
+    if (environment >= NELEMS(sPlusBattleGfx))
+        return NULL;
+    plus = &sPlusBattleGfx[environment];
+    if (plus->scene[BATTLE_TERRAIN_TIME_DAY].tileset == NULL)
+        return NULL;
+    terrainTime = GetBattleTerrainTimeOfDay();
+    if (plus->scene[terrainTime].tileset == NULL)
+        terrainTime = BATTLE_TERRAIN_TIME_DAY;
+    return &plus->scene[terrainTime];
+}
+
 static void LoadBattleEnvironmentGfx(u16 environment)
 {
     const void *tileset, *tilemap, *palette;
@@ -1057,7 +1076,14 @@ static void LoadBattleEnvironmentGfx(u16 environment)
     tilemap = gBattleEnvironmentInfo[environment].background.tilemap;
     palette = gBattleEnvironmentInfo[environment].palette;
 
-    if (UseModernBattleEnvironment())
+    if (UseModernBattleEnvironment() && GetPlusBattleScene(environment) != NULL)
+    {
+        const struct PlusBattleScene *scene = GetPlusBattleScene(environment);
+        tileset = scene->tileset;
+        tilemap = scene->tilemap;
+        palette = scene->palette;
+    }
+    else if (UseModernBattleEnvironment())
     {
         const struct ModernBattleGfx *modern = &sModernBattleGfx[environment];
         if (modern->background.tileset)
@@ -1090,7 +1116,12 @@ static void LoadBattleEnvironmentEntryGfx(u16 environment)
     tileset = gBattleEnvironmentInfo[environment].entry.tileset;
     tilemap = gBattleEnvironmentInfo[environment].entry.tilemap;
 
-    if (UseModernBattleEnvironment())
+    if (UseModernBattleEnvironment() && GetPlusBattleScene(environment) != NULL)
+    {
+        tileset = sPlusBgEntryTiles_Blank;
+        tilemap = sPlusBgEntryTilemap_Blank;
+    }
+    else if (UseModernBattleEnvironment())
     {
         const struct ModernBattleGfx *modern = &sModernBattleGfx[environment];
         if (modern->entry.tileset)
