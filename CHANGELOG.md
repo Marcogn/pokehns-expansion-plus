@@ -30,7 +30,42 @@ feature; [`README.md`](README.md) is the short tour for players.
   gym, tinted to the color HnS gives each room (purple for Will, green for
   Koga, yellow for Bruno, teal for Karen, deep purple for Lance, lilac gray
   for the Battle Tower). Other buildings and the sky keep the HnS
-  backgrounds. OLD still shows the original ones.
+  backgrounds. OLD still shows the original ones. Credits: CDRX73 (scenes),
+  PurrfectDoodle with Zatsu and Guille, from RavePossum and Ruki (platforms),
+  and the Complete-Fire-Red-Upgrade team, Skeli789 and the CFRU-expansion
+  contributors (gym).
+- **Name plates for passers-by and Trainers** (first step). Talking to a
+  passer-by shows their role in the plate above the message box (45 roles:
+  FISHERMAN, LASS, NURSE, CLERK, OLD MAN, SCIENTIST, BUG CATCHER, ROCKET…),
+  on every line of the conversation. Trainers show
+  their name only (JOEY, not YOUNGSTER JOEY) when they challenge you, after
+  the battle and when you talk to them again. PROF.ELM shows his name in
+  his lab. Signs, items on the ground, Pokémon and lines like "obtained the
+  item" or "registered in the POKéGEAR" have no plate.
+- **Name plates for the Johto characters.** PROF.ELM, PROF.OAK, the rival
+  (with the name you gave him, and "???" until he shows his TRAINER CARD),
+  the eight Gym Leaders, the Elite Four and the Champion, EUSINE, KURT, BILL,
+  MOM, the Team Rocket executives and the Kimono Girls show their name on
+  every line, in cutscenes too. The "NAME:" written in front of their lines
+  is gone, since the plate says it.
+- **Name plates for Kanto and the post-game.** BROCK, MISTY, LT.SURGE, ERIKA,
+  SABRINA, BLAINE, BLUE, GIOVANNI, JANINE, STEVEN, SCOTT, DAISY, MR.FUJI,
+  SAMSON, LOOKER, MARY, RED and the COPYCAT show their name on every line,
+  in cutscenes too (Route 22, Tohjo Falls, the Sinjoh lab, the Rocket
+  infiltrators' prize scene). The "NAME:" in front of their lines is gone.
+  The "received the BADGE" line of every Gym (Johto too) has no plate.
+- **Name plates, last round.** BUENA, the Radio Tower DIRECTOR, BEN, the
+  Kimono Girls of the Ecruteak dance theater (ZUKI, NAOKO, MIKI, SAYO, KUNI),
+  the twins and the couples of the Gyms, the weekday siblings (MONICA,
+  TUSCANY, WESLEY, ARTHUR, FRIEDA, SANTOS, SUNNY), the Bug-Catching
+  Contest, the Battle Frontier staff and brains, CLAIR and the ELDER in the
+  Dragon's Den, STEVEN, SAMSON and EUSINE in their scenes show their name.
+  Trainers who challenge you from a script of their own (KEVIN, TULLY…)
+  show their name and not their class before the battle.
+- Fixed: "received the Pokémon", "transferred to the PC", Battle Frontier
+  prizes, Battle Points and symbols, and "registered" lines no longer carry
+  the name of whoever was talking; the Theater and Radio Tower 5F lines
+  after a battle no longer show the name of the beaten Grunt.
 
 ## 2.0.6.PLUS.17
 

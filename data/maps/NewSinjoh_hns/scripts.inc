@@ -37,7 +37,7 @@ NewSinjoh_EventScript_Steven::
 	end
 
 NewSinjoh_Text_Steven:
-	.string "STEVEN: Ma'am, may I help you to\n"
+	.string "Ma'am, may I help you to\n"
 	.string "the spring over there?\p"
 	.string "It seems there is plenty of room.$"
 
@@ -68,7 +68,9 @@ NewSinjoh_EventScript_MilkMan_BuyMilk::
 	msgbox NewSinjoh_MilkMan_GotMilk, MSGBOX_DEFAULT
 	closemessage
 	playse MUS_OBTAIN_ITEM
+	speakeroff
 	msgbox NewSinjoh_Text_GotMilk, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	hidemoneybox
 	release

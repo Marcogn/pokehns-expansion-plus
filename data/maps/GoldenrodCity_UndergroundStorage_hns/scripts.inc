@@ -6,9 +6,11 @@ GoldenrodCity_UndergroundStorage_EventScript_Director::
     faceplayer
     checkitem ITEM_CARD_KEY
     goto_if_eq VAR_RESULT, TRUE, GoldenrodCity_UndergroundStorage_EventScript_Director2
+    setspeaker RadioTowerBasement_Text_DirectorName
     msgbox RadioTowerBasement_Text_DirectorIntro, MSGBOX_DEFAULT
     closemessage
     giveitem ITEM_CARD_KEY
+    setspeaker RadioTowerBasement_Text_DirectorName
     msgbox RadioTowerBasement_Text_DirectorCardKey, MSGBOX_DEFAULT
     closemessage
     release
@@ -88,7 +90,7 @@ RadioTowerBasement_Text_GruntM15After:
     .string "I'll remember you!$"
 
 RadioTowerBasement_Text_DirectorIntro:
-    .string "DIRECTOR: Who? What? You came to\n"
+    .string "Who? What? You came to\n"
     .string "rescue me?\p"
     .string "Thank you!\p"
     .string "The RADIO TOWER!\p"
@@ -97,7 +99,7 @@ RadioTowerBasement_Text_DirectorIntro:
     .string "Here. Take this CARD KEY.$"
 
 RadioTowerBasement_Text_DirectorCardKey:
-    .string "DIRECTOR: Use that to open the\n"
+    .string "Use that to open the\n"
     .string "shutters on 3F.$"
 
 RadioTowerBasement_Text_DirectorAfter:
@@ -109,3 +111,6 @@ RadioTowerBasement_Text_DirectorAfter:
     .string "You're the only one I can call on.\p"
     .string "Please save the RADIO TOWER…\p"
     .string "And all the POKéMON nationwide!$"
+
+RadioTowerBasement_Text_DirectorName:
+	.string "DIRECTOR$"

@@ -107,6 +107,7 @@ BurnedTower_B1F_EventScript_ReleaseBeasts::
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_EAST
 	applymovement LOCALID_BURNEDTOWER2_EUSINE, BurnedTower_B1F_Movement_EusineEnter
 	waitmovement 0
+	setspeaker SP_NAME_EUSINE
 	msgbox BurnedTowerB1FEusineText, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_BURNEDTOWER2_EUSINE, BurnedTower_B1F_Movement_EusineLeave
@@ -184,7 +185,7 @@ BurnedTower_B1F_Movement_EusineLeave:
 	step_end
 
 BurnedTowerB1FEusineText:
-	.string "EUSINE: I'm shocked!\p"
+	.string "I'm shocked!\p"
 	.string "SUICUNE raced by like a blur,\n"
 	.string "right in front of my eyes!\p"
 	.string "For ten years I chased\n"

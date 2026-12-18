@@ -2,6 +2,7 @@ GoldenrodCity_RadioTower_1F_hns_MapScripts::
 	.byte 0
 
 RadioTower1F_EventScript_Grunt::
+	setspeakertrainer TRAINER_GRUNT_2_HNS
 	lock
 	faceplayer
 	msgbox RadioTower1F_Text_GruntM3Seen, MSGBOX_DEFAULT
@@ -39,6 +40,7 @@ RadioTower1F_EventScript_Youngster::
 RadioTower1F_EventScript_Whitney::
 	lock
 	faceplayer
+	setspeaker SP_NAME_WHITNEY
 	msgbox RadioTower1F_Text_Whitney1, MSGBOX_DEFAULT
 	closemessage
 	turnobject LOCALID_GOLDENROD_RADIOTOWER_WHITNEY, DIR_SOUTH
@@ -46,7 +48,7 @@ RadioTower1F_EventScript_Whitney::
 	end
 
 RadioTower1F_Text_Whitney1::
-	.string "WHITNEY: Hi!\p"
+	.string "Hi!\p"
 	.string "My name is WHITNEY!\p"
 	.string "I heard about the QUIZ to win a\n"
 	.string "RADIO CARD, so I came here to get\l"
@@ -54,7 +56,7 @@ RadioTower1F_Text_Whitney1::
 	.string "But this QUIZ is so hard!$"
 
 RadioTower1F_Text_Whitney2::
-	.string "WHITNEY: Wow, you did it!\p"
+	.string "Wow, you did it!\p"
 	.string "I thought the answer to the third\n"
 	.string "question was surely apricorns!\l"
 	.string "Oops!\p"
@@ -133,6 +135,7 @@ RadioTower1F_EventScript_ReceptionGiveRadio::
 	turnobject LOCALID_GOLDENROD_RADIOTOWER_WHITNEY, DIR_EAST
 	delay 20
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_WEST
+	setspeaker SP_NAME_WHITNEY
 	msgbox RadioTower1F_Text_Whitney2, MSGBOX_DEFAULT
 	closemessage
 	applymovement2 LOCALID_GOLDENROD_RADIOTOWER_WHITNEY, GoldenrodCity_RadioTower_4F_Movement_WhitneyLeave

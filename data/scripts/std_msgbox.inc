@@ -31,6 +31,7 @@ Std_MsgboxYesNo:
 
 Std_ReceivedItem::
 	textcolor NPC_TEXT_COLOR_NEUTRAL
+	speakeroff
 	call_if_eq VAR_0x8002, MUS_LEVEL_UP, EventScript_ReceivedItemFanfare1
 	call_if_eq VAR_0x8002, MUS_RG_OBTAIN_KEY_ITEM, EventScript_ReceivedItemFanfare2
 	message 0x0
@@ -38,6 +39,7 @@ Std_ReceivedItem::
 	waitfanfare
 	call_if_eq VAR_0x8002, MUS_LEVEL_UP, EventScript_ReceivedItemWaitFanfare
 	putitemaway VAR_0x8000, VAR_0x8001
+	speakeron
 	call EventScript_RestorePrevTextColor
 	return
 

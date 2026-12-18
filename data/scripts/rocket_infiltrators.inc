@@ -81,6 +81,7 @@ RocketInfiltrator_Movement_Spin:
 RocketInfiltrator_EventScript_Beaten::
 	call RocketInfiltrator_EventScript_LookerArrives
 	goto_if_eq VAR_TEMP_4, 0, RocketInfiltrator_EventScript_BeatenNoLooker
+	setspeaker SP_NAME_LOOKER
 	msgbox RocketInfiltrator_Text_LookerTakesGrunt, MSGBOX_DEFAULT
 	call RocketInfiltrator_EventScript_TellCount
 	call RocketInfiltrator_EventScript_PayPrizes
@@ -190,7 +191,7 @@ RocketInfiltrator_EventScript_BagFullAfterGrunt::
 
 @ Looker's texts: written by the user (10/12), translated by the session.
 RocketInfiltrator_Text_LookerTakesGrunt:
-	.string "LOOKER: Excellent work.\n"
+	.string "Excellent work.\n"
 	.string "We'll take it from here. Thanks.$"
 
 RocketInfiltrator_Text_Count:
@@ -208,13 +209,13 @@ RocketInfiltrator_Text_CountLast:
 	.string "KANTO owes you, {PLAYER}.$"
 
 RocketInfiltrator_Text_LookerPrize:
-	.string "LOOKER: Take this as thanks.$"
+	.string "Take this as thanks.$"
 
 RocketInfiltrator_Text_BagFull:
-	.string "LOOKER: Your BAG is full. I'll give\n"
+	.string "Your BAG is full. I'll give\n"
 	.string "it to you next time.\p"
 	.string "You can also find me in\n"
 	.string "LAVENDER TOWN.$"
 
 RocketInfiltrator_Text_LookerTeleports:
-	.string "LOOKER: ABRA, TELEPORT!$"
+	.string "ABRA, TELEPORT!$"

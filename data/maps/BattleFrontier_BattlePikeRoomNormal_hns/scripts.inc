@@ -27,6 +27,7 @@ BattleFrontier_BattlePikeRoomNormal_EventScript_EnterSingleBattleRoom_hns::
 	applymovement LOCALID_PIKE_ROOM_NPC_1, BattleFrontier_BattlePikeRoomNormal_Movement_ApproachPlayer_hns
 	waitmovement 0
 	pike_gettrainerintro 0
+	setspeaker SP_NAME_NONE
 	msgbox gStringVar4, MSGBOX_DEFAULT
 	waitmessage
 	closemessage
@@ -55,6 +56,7 @@ BattleFrontier_BattlePikeRoomNormal_EventScript_EnterHardBattleRoom_hns::
 	applymovement LOCALID_PIKE_ROOM_NPC_1, BattleFrontier_BattlePikeRoomNormal_Movement_ApproachPlayer_hns
 	waitmovement 0
 	pike_gettrainerintro 0
+	setspeaker SP_NAME_NONE
 	msgbox gStringVar4, MSGBOX_DEFAULT
 	waitmessage
 	closemessage
@@ -129,9 +131,11 @@ BattleFrontier_BattlePikeRoomNormal_EventScript_LucyEnter_hns::
 	case FRONTIER_BRAIN_STREAK_LONG, BattleFrontier_BattlePikeRoomNormal_EventScript_BattleLucyGold_hns
 	frontier_get FRONTIER_DATA_HEARD_BRAIN_SPEECH
 	goto_if_ne VAR_RESULT, FALSE, BattleFrontier_BattlePikeRoomNormal_EventScript_BattleLucySilver_hns
+	setspeaker BattleFrontier_BattlePikeRoomNormal_Text_LucyName
 	msgbox BattleFrontier_BattlePikeRoomNormal_Text_ImThePikeQueen_hns, MSGBOX_DEFAULT
 	frontier_set FRONTIER_DATA_HEARD_BRAIN_SPEECH
 BattleFrontier_BattlePikeRoomNormal_EventScript_BattleLucySilver_hns::
+	setspeaker BattleFrontier_BattlePikeRoomNormal_Text_LucyName
 	msgbox BattleFrontier_BattlePikeRoomNormal_Text_HopeYouDidntUseUpLuck_hns, MSGBOX_DEFAULT
 	call BattleFrontier_BattlePikeRoomNormal_EventScript_DoPikeQueenBattle_hns
 	goto_if_eq VAR_RESULT, 1, BattleFrontier_BattlePikeRoomNormal_EventScript_DefeatedLucy_hnsSilver_hns
@@ -140,10 +144,13 @@ BattleFrontier_BattlePikeRoomNormal_EventScript_BattleLucySilver_hns::
 BattleFrontier_BattlePikeRoomNormal_EventScript_DefeatedLucy_hnsSilver_hns::
 	frontier_getsymbols
 	goto_if_ne VAR_RESULT, 0, BattleFrontier_BattlePikeRoomNormal_EventScript_DefeatedLucy_hns
+	setspeaker BattleFrontier_BattlePikeRoomNormal_Text_LucyName
 	msgbox BattleFrontier_BattlePikeRoomNormal_Text_LucyShowMeFrontierPass_hns, MSGBOX_DEFAULT
 	waitmessage
 	playfanfare MUS_OBTAIN_SYMBOL
+	speakeroff
 	message BattleFrontier_BattlePikeRoomNormal_Text_ReceivedLuckSymbol_hns
+	speakeron
 	waitmessage
 	waitfanfare
 	frontier_givesymbol
@@ -154,9 +161,11 @@ BattleFrontier_BattlePikeRoomNormal_EventScript_DefeatedLucy_hnsSilver_hns::
 BattleFrontier_BattlePikeRoomNormal_EventScript_IntroLucyGold_hns::
 	frontier_get FRONTIER_DATA_HEARD_BRAIN_SPEECH
 	goto_if_ne VAR_RESULT, FALSE, BattleFrontier_BattlePikeRoomNormal_EventScript_BattleLucyGold_hns
+	setspeaker BattleFrontier_BattlePikeRoomNormal_Text_LucyName
 	msgbox BattleFrontier_BattlePikeRoomNormal_Text_LucyYouAgain_hns, MSGBOX_DEFAULT
 	frontier_set FRONTIER_DATA_HEARD_BRAIN_SPEECH
 BattleFrontier_BattlePikeRoomNormal_EventScript_BattleLucyGold_hns::
+	setspeaker BattleFrontier_BattlePikeRoomNormal_Text_LucyName
 	msgbox BattleFrontier_BattlePikeRoomNormal_Text_NowComeOn_hns, MSGBOX_DEFAULT
 	call BattleFrontier_BattlePikeRoomNormal_EventScript_DoPikeQueenBattle_hns
 	goto_if_eq VAR_RESULT, 1, BattleFrontier_BattlePikeRoomNormal_EventScript_DefeatedLucy_hnsGold_hns
@@ -165,10 +174,13 @@ BattleFrontier_BattlePikeRoomNormal_EventScript_BattleLucyGold_hns::
 BattleFrontier_BattlePikeRoomNormal_EventScript_DefeatedLucy_hnsGold_hns::
 	frontier_getsymbols
 	goto_if_eq VAR_RESULT, 2, BattleFrontier_BattlePikeRoomNormal_EventScript_DefeatedLucy_hns
+	setspeaker BattleFrontier_BattlePikeRoomNormal_Text_LucyName
 	msgbox BattleFrontier_BattlePikeRoomNormal_Text_LucyFrontierPass_hns, MSGBOX_DEFAULT
 	waitmessage
 	playfanfare MUS_OBTAIN_SYMBOL
+	speakeroff
 	message BattleFrontier_BattlePikeRoomNormal_Text_LuckSymbolTookGoldenShine_hns
+	speakeron
 	waitmessage
 	waitfanfare
 	frontier_givesymbol
@@ -240,12 +252,14 @@ BattleFrontier_BattlePikeRoomNormal_EventScript_EnterDoubleBattleRoom_hns::
 	applymovement LOCALID_PLAYER, BattleFrontier_BattlePikeRoomNormal_Movement_PlayerFaceTrainer1_hns
 	waitmovement 0
 	pike_gettrainerintro 0
+	setspeaker SP_NAME_NONE
 	msgbox gStringVar4, MSGBOX_DEFAULT
 	closemessage
 	delay 16
 	applymovement LOCALID_PLAYER, BattleFrontier_BattlePikeRoomNormal_Movement_PlayerFaceTrainer2_hns
 	waitmovement 0
 	pike_gettrainerintro 1
+	setspeaker SP_NAME_NONE
 	msgbox gStringVar4, MSGBOX_DEFAULT
 	closemessage
 	dofacilitytrainerbattle FACILITY_BATTLE_PIKE_DOUBLE
@@ -526,6 +540,7 @@ BattleFrontier_BattlePikeRoomNormal_EventScript_NormalNPC_hns::
 	lock
 	faceplayer
 	pike_getnpcmsg
+	setspeaker SP_NAME_NONE
 	msgbox gStringVar4, MSGBOX_DEFAULT
 	waitmessage
 	closemessage
@@ -765,7 +780,7 @@ BattleFrontier_BattlePikeRoomNormal_Text_HopeYouDidntUseUpLuck_hns:
 	.string "I hope you didn't use it all up here…$"
 
 BattleFrontier_BattlePikeRoomNormal_Text_LucyShowMeFrontierPass_hns:
-	.string "LUCY: … … … … … …\n"
+	.string "… … … … … …\n"
 	.string "Show me your FRONTIER PASS…$"
 
 BattleFrontier_BattlePikeRoomNormal_Text_ReceivedLuckSymbol_hns:
@@ -777,7 +792,7 @@ BattleFrontier_BattlePikeRoomNormal_Text_AllThereIsDisappear_hns:
 	.string "Disappear already…$"
 
 BattleFrontier_BattlePikeRoomNormal_Text_LucyYouAgain_hns:
-	.string "LUCY: …You again…\p"
+	.string "…You again…\p"
 	.string "… … … … … …\p"
 	.string "…I've trampled flowers and braved\n"
 	.string "storms to get to where I am…\p"
@@ -791,7 +806,7 @@ BattleFrontier_BattlePikeRoomNormal_Text_NowComeOn_hns:
 	.string "Come on!$"
 
 BattleFrontier_BattlePikeRoomNormal_Text_LucyFrontierPass_hns:
-	.string "LUCY: … … … … … …\p"
+	.string "… … … … … …\p"
 	.string "…FRONTIER PASS…$"
 
 BattleFrontier_BattlePikeRoomNormal_Text_LuckSymbolTookGoldenShine_hns:
@@ -836,3 +851,5 @@ BattleFrontier_BattlePikeRoomNormal_Text_WillRestoreTwoMons_hns:
 	.string "I will restore two of your POKéMON\n"
 	.string "to full health!$"
 
+BattleFrontier_BattlePikeRoomNormal_Text_LucyName:
+	.string "LUCY$"

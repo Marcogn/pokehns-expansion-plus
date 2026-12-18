@@ -79,6 +79,12 @@ jobs:
         # leave the players' reference wrong.
         run: python3 tools/gen_options_doc.py --check
 
+      - name: Name plate roles cover every NPC look
+        # src/data/speaker_roles.h is generated from the map.json files: a
+        # new NPC look with no role (and not listed as plate-less) fails here
+        # (docs/plans/speaker-names.md).
+        run: python3 tools/gen_speaker_roles.py --check
+
       - name: ROM (HnS)
         run: make hns -j$(nproc) -O
 

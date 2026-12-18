@@ -150,6 +150,7 @@ NewBarkTown_EventScript_FatManState2::
 
 NewBarkTown_EventScript_Silver::
 	lock
+	setspeaker SP_NAME_UNKNOWN
 	msgbox NewBarkTown_Text_Silver1, MSGBOX_DEFAULT
 	delay 60
 	playse SE_PIN
@@ -174,7 +175,9 @@ NewBarkTown_EventScript_Door::
 
 NewBarkTown_EventScript_TestMan1::
 	givebp 4
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_GETPOINTS
+	speakeron
 	end
 
 NewBarkTown_EventScript_TestMan2::
@@ -331,7 +334,9 @@ NewBarkTown_EventScript_CensusAideIntro::
 	closemessage
 	delay 30
 	playfanfare MUS_REGISTER_MATCH_CALL
+	speakeroff
 	msgbox NewBarkTown_Text_CensusAideRegistered, MSGBOX_DEFAULT
+	speakeron
 	waitfanfare
 	questadded QUEST_DEXNAV_CENSUS
 	goto NewBarkTown_EventScript_CensusAideEnd

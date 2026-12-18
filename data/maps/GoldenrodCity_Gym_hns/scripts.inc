@@ -65,9 +65,11 @@ GoldenrodCity_Gym_EventScript_WhitneyBadge::
 	faceplayer
 	msgbox GoldenrodCity_Gym_Text_WhitneyWhatDoYouWant, MSGBOX_DEFAULT
 	closemessage
+	speakeroff
 	message GoldenrodCity_Gym_Text_PlayerReceivedPlainBadge
 	waitmessage
 	call Common_EventScript_PlayGymBadgeFanfare
+	speakeron
 	msgbox GoldenrodCity_Gym_Text_WhitneyPlainBadge, MSGBOX_DEFAULT
 	setflag FLAG_BADGE03_GET
 	setflag FLAG_DEFEATED_GOLDENROD_CITY_GYM

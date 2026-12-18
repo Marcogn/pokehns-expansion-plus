@@ -127,7 +127,9 @@ Route34_DayCare_EventScript_Clerk_GaveEgg::
 	delay 30
 	setflag FLAG_RECEIVED_ODD_EGG
 	playfanfare MUS_RG_OBTAIN_KEY_ITEM
+	speakeroff
 	message Route34_DayCare_Text_ReceivedOddEgg
+	speakeron
 	waitfanfare
 	closemessage
 	release
@@ -234,7 +236,9 @@ Route34_EventScript_DaycareAcceptEgg::
 	end
 
 Route34_EventScript_DaycareReceiveEgg::
+	speakeroff
 	message Route34_Text_ReceivedEgg
+	speakeron
 	playfanfare MUS_HG_OBTAIN_EGG
 	waitfanfare
 	waitbuttonpress
@@ -413,7 +417,9 @@ Route34_DayCare_EventScript_RetrieveMon::
 	msgbox Route34_DayCare_Text_HeresYourMon, MSGBOX_DEFAULT
 	waitse
 	playmoncry VAR_RESULT, CRY_MODE_NORMAL
+	speakeroff
 	msgbox Route34_DayCare_Text_TookBackMon, MSGBOX_DEFAULT
+	speakeron
 	waitmoncry
 	specialvar VAR_RESULT, GetDaycareState
 	goto_if_eq VAR_RESULT, DAYCARE_ONE_MON, Route34_DayCare_EventScript_AskRetrieveOtherMon

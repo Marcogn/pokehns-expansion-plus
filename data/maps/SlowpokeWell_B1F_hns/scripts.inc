@@ -19,6 +19,7 @@ SlowpokeWell_B1F_EventScript_Item_Full_Heal::
 
 SlowpokeWell_B1F_EventScript_Kurt::
 	lock
+	setspeaker SP_NAME_KURT
 	msgbox SlowpokeWell_B1F_Text_KurtIntro, MSGBOX_DEFAULT
 	closemessage
 	end
@@ -59,6 +60,7 @@ SlowpokeWell_B1F_EventScript_Proton::
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_SOUTH
 	applymovement LOCALID_WELL_KURT, SlowpokeWell_B1F_Movement_Kurt
 	waitmovement 0
+	setspeaker SP_NAME_KURT
 	msgbox SlowpokeWell_B1F_Text_KurtAfter, MSGBOX_DEFAULT
 	closemessage
 	fadescreen FADE_TO_BLACK
@@ -81,7 +83,7 @@ SlowpokeWell_B1F_Movement_Kurt:
 	step_end
 
 SlowpokeWell_B1F_Text_KurtIntro:
-	.string "KURT: Hey there, {PLAYER}!\p"
+	.string "Hey there, {PLAYER}!\p"
 	.string "The guard up top took off when\n"
 	.string "I shouted at him.\p"
 	.string "But then I took a tumble down\n"
@@ -95,7 +97,7 @@ SlowpokeWell_B1F_Text_KurtIntro:
 	.string "you are in my place!$"
 
 SlowpokeWell_B1F_Text_KurtAfter:
-	.string "KURT: Way to go, {PLAYER}!\p"
+	.string "Way to go, {PLAYER}!\p"
 	.string "TEAM ROCKET has taken off.\p"
 	.string "My back's better too.\n"
 	.string "Let's get out of here.$"

@@ -27,7 +27,7 @@ Route25_EventScript_MistyRematch::
     end
 
 Route25_Text_Misty:
-    .string "MISTY: I love the sunset here!\n"
+    .string "I love the sunset here!\n"
 	.string "It gives me the courage to go on,\l"
 	.string "you know?\p"
 	.string "Right!\p"
@@ -70,6 +70,7 @@ Route25_EventScript_Pat::
 	end
 
 Route25_EventScript_Kevin::
+	setspeakertrainer TRAINER_KEVIN_HNS
 	lock
 	faceplayer
 	goto_if_set FLAG_ROUTE25_GOT_NUGGET, Route25_EventScript_KevinAfter
@@ -122,6 +123,7 @@ Route25_Trigger_MistyLeft::
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_EAST
 	goto Route25_EventScript_Misty
 Route25_EventScript_Misty::
+	setspeaker SP_NAME_MISTY
 	msgbox Route25_Text_MistyDate, MSGBOX_DEFAULT
 	closemessage
 	applymovement2 LOCALID_ROUTE25_MISTY, Route25_Movement_MistyLeave
@@ -169,6 +171,7 @@ Route25_EventScript_SuicuneMerge::
 	applymovement LOCALID_ROUTE25_EUSINE, Route25_Movement_EusineEnter
 	waitmovement 0
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_SOUTH
+	setspeaker SP_NAME_EUSINE
 	msgbox Route25_Text_Eusine1, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_ROUTE25_EUSINE, Route25_Movement_EusineSide
@@ -192,7 +195,7 @@ Route25_Trigger_SuicuneLeftLeft::
 	goto Route25_Trigger_SuicuneLeft
 
 Route25_Text_Eusine1:
-	.string "EUSINE: Puff, puff...\n"
+	.string "Puff, puff...\n"
 	.string "I am... no match for you.\p"
 	.string "...As I predicted.\n"
 	.string "..........................\l"
@@ -248,6 +251,7 @@ Route25_EventScript_Suicune::
 	call_if_eq VAR_TEMP_0, 100, Route25_AdjustPlayerTwice
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_SOUTH
 	turnobject LOCALID_ROUTE25_EUSINE, DIR_NORTH
+	setspeaker SP_NAME_EUSINE
 	msgbox Route25_Text_Eusine3, MSGBOX_DEFAULT
 	closemessage
 	applymovement2 LOCALID_ROUTE25_EUSINE, Route25_Movement_EusineLeave
@@ -386,7 +390,7 @@ Route25_Movement_MistyWalkToPlayerLeft:
 	step_end
 
 Route25_Text_MistyDate:
-	.string "MISTY: Aww! Why did you have to\n"
+	.string "Aww! Why did you have to\n"
 	.string "show up and bug us now?\p"
 	.string "Do you know what they call\n"
 	.string "people like you?\p"

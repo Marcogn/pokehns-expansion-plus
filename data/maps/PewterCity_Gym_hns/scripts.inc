@@ -14,9 +14,11 @@ PewterCity_Gym_EventScript_Brock::
 	goto_if_set FLAG_DEFEATED_PEWTER_GYM, PewterCity_Gym_EventScript_Brock_Defeated
 	msgbox PewterCity_Gym_Text_Brock_Intro, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_BROCK_HNS, PewterCity_Gym_Text_Brock_WinLoss
+	speakeroff
 	message PewterCity_Gym_Text_ReceivedBoulderBadge
 	waitmessage
 	call Common_EventScript_PlayGymBadgeFanfare
+	speakeron
 	msgbox PewterCity_Gym_Text_Brock_GiveTM, MSGBOX_DEFAULT
 	giveitem ITEM_TM_ROCK_SLIDE
 	msgbox PewterCity_Gym_Text_Brock_ExplainTM, MSGBOX_DEFAULT
@@ -39,7 +41,7 @@ PewterCity_Gym_EventScript_Brock_Defeated::
 
 
 PewterCity_Gym_Text_Brock_Intro:
-	.string "BROCK: Wow, it's not often that we get a\n"
+	.string "Wow, it's not often that we get a\n"
 	.string "challenger from JOHTO.\p"
 	.string "I'm BROCK, the PEWTER GYM LEADER.\p"
 	.string "I'm an expert on ROCK-type POKéMON.\p"
@@ -74,7 +76,7 @@ PewterCity_Gym_Text_Brock_BoulderBadge:
 	.string "POKéMON even more powerful.$"
 
 PewterCity_Gym_Text_Brock_FightDone:
-	.string "BROCK: The world is huge. There are\n"
+	.string "The world is huge. There are\n"
 	.string "still many strong trainers like you.\p"
 	.string "Just wait and see. I'm going to become\n"
 	.string "a lot stronger too.$"
@@ -179,15 +181,15 @@ PewterCity_Gym_Text_BrockTakeCare:
 	.string "WOODY for me!$"
 
 PewterCity_Gym_Text_BrockDeclineTrade:
-	.string "BROCK: No? That's okay.\n"
+	.string "No? That's okay.\n"
 	.string "WOODY and I will keep training.$"
 
 PewterCity_Gym_Text_BrockNotRequestedMon:
-	.string "BROCK: That's not a {STR_VAR_1}.\n"
+	.string "That's not a {STR_VAR_1}.\n"
 	.string "That's not what I'm after.$"
 
 PewterCity_Gym_Text_BrockTradeCompleted:
-	.string "BROCK: How's WOODY doing?\n"
+	.string "How's WOODY doing?\n"
 	.string "BONSLY are tougher than they look!$"
 
 @ Red's Path (data/scripts/reds_path.inc): challenge 0.

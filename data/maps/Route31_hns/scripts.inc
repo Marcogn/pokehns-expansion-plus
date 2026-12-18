@@ -68,7 +68,9 @@ Route31_EventScript_SleepyMan_AskForKenya::
 Route31_EventScript_SleepyMan_GiveKenya::
 	removenamedmon 1
 	goto_if_eq VAR_RESULT, MON_CANT_GIVE, Route31_EventScript_SleepyMan_Fail
+	speakeroff
 	msgbox Route31_Text_HandOverMailMon, MSGBOX_DEFAULT
+	speakeron
 	delay 55
 	callnative UpdateFollowingPokemon
 	msgbox Route31_Text_ReadingMail, MSGBOX_DEFAULT

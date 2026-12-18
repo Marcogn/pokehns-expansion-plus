@@ -38,7 +38,9 @@ CianwoodCity_EventScript_KirkReturnShuckie::
 	goto_if_eq VAR_RESULT, 3, CianwoodCity_EventScript_KirkKeepShuckie
 	playse MUS_OBTAIN_ITEM
 	callnative UpdateFollowingPokemon
+	speakeroff
 	msgbox CianwoodCity_Text_ManiacReturnedMon, MSGBOX_DEFAULT
+	speakeron
 	waitse
 	msgbox CianwoodCity_Text_ManiacThankYou, MSGBOX_DEFAULT
 	setvar VAR_SHUCKIE, 3

@@ -28,14 +28,17 @@ GoldenrodCity_BillsHouse_EventScript_Bill::
 	lock
 	faceplayer
 	goto_if_unset FLAG_GOT_EEVEE, GoldenrodCity_BillsHouse_EventScript_Bill_Eevee
+	setspeaker SP_NAME_BILL
 	msgbox BillHouse_Text_PopWontWork, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
 
 GoldenrodCity_BillsHouse_EventScript_Bill_Eevee::
+	setspeaker SP_NAME_BILL
 	msgbox BillHouse_Text_TakeThisEevee, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, FALSE, GoldenrodCity_BillsHouse_EventScript_Bill_Refused
+	setspeaker SP_NAME_BILL
 	msgbox BillHouse_Text_CountingOnYou, MSGBOX_DEFAULT
 
 	@HnS named gift pokemon setup
@@ -47,6 +50,7 @@ GoldenrodCity_BillsHouse_EventScript_Bill_Eevee::
     
 
 	setflag FLAG_GOT_EEVEE
+	setspeaker SP_NAME_BILL
 	msgbox BillHouse_Text_EeveeMayEvolve, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -60,7 +64,7 @@ GoldenrodCity_BillsHouse_EventScript_Bill_Refused::
 	end
 
 BillHouse_Text_TakeThisEevee:
-    .string "BILL: Hi, {PLAYER}! Do us a favor and\n"
+    .string "Hi, {PLAYER}! Do us a favor and\n"
     .string "take this EEVEE.\p"
     .string "It was left in our care while\n"
     .string "I was away working on my system.\p"
@@ -70,7 +74,7 @@ BillHouse_Text_TakeThisEevee:
     .string "{PLAYER}?$"
 
 BillHouse_Text_CountingOnYou:
-    .string "BILL: I knew you'd come through!\p"
+    .string "I knew you'd come through!\p"
     .string "Way to go! You're the real deal!\p"
     .string "OK, I'm counting on you.\p"
     .string "Take good care of it!$"
@@ -79,7 +83,7 @@ BillHouse_Text_ReceivedEevee:
     .string "{PLAYER} received EEVEE!$"
 
 BillHouse_Text_EeveeMayEvolve:
-    .string "BILL: PROF.ELM claims EEVEE may\n"
+    .string "PROF.ELM claims EEVEE may\n"
     .string "evolve in new and unknown ways.$"
 
 BillHouse_Text_PartyFull:
@@ -90,7 +94,7 @@ BillHouse_Text_NoEevee:
     .string "Oh… Now what to do?$"
 
 BillHouse_Text_PopWontWork:
-    .string "BILL: My pop, he won't work. All he\n"
+    .string "My pop, he won't work. All he\n"
     .string "does is goof off all day long.\p"
     .string "He's getting to be a real headache…$"
 

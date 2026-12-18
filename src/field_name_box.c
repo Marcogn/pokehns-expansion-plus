@@ -15,10 +15,28 @@
 #include "match_call.h"
 #include "malloc.h"
 #include "constants/speaker_names.h"
+#include "event_object_movement.h"
+#include "constants/event_objects.h"
+#include "data.h"
+#include "battle_message.h"
 #include "data/speaker_names.h"
+#include "data/speaker_roles.h"
 
 static EWRAM_INIT u8 sNameboxWindowId = WINDOW_NONE;
 EWRAM_DATA const u8 *gSpeakerName = NULL;
+// Hasep (speaker-names): who is talking for the rest of the running script.
+// gSpeakerName dies with the box (DestroyNamebox, i.e. every closemessage), so
+// a conversation that closes the box between two lines would lose its name;
+// this one lasts until the next script starts or the current one ends.
+static EWRAM_DATA const u8 *sScriptSpeaker = NULL;
+// Set by speakeroff for system lines inside a conversation ("obtained the
+// item", "registered in the POKeGEAR"): no box until speakeron.
+static EWRAM_DATA bool8 sScriptSpeakerOff = FALSE;
+// The running script began by talking to an object, or is a Trainer's sight
+// approach: only then do a Trainer's battle commands name the conversation.
+// A cutscene battle (the rival) leaves it alone, since someone else may speak
+// after it.
+static EWRAM_DATA bool8 sScriptTalksToObject = FALSE;
 
 static const u32 sNameBoxDefaultGfx[] = INCBIN_U32("graphics/text_window/name_box.4bpp");
 static const u32 sNameBoxPokenavGfx[] = INCBIN_U32("graphics/pokenav/name_box.4bpp");
@@ -186,6 +204,108 @@ void SetSpeaker(struct ScriptContext *ctx)
         speaker = (const u8 *)arg;
 
     gSpeakerName = speaker;
+    // Hasep: the name also holds for the lines after a closemessage, and wins
+    // over the role of the object's look (SP_NAME_NONE: no box from here on).
+    sScriptSpeaker = speaker;
+}
+
+// Hasep (speaker-names). Every script starts with no speaker: only talking to
+// an object (SpeakerName_SetFromObjectEvent) or a trainer gives one.
+void SpeakerName_ResetForScript(void)
+{
+    sScriptSpeaker = NULL;
+    sScriptSpeakerOff = FALSE;
+    sScriptTalksToObject = FALSE;
+}
+
+bool32 SpeakerName_ScriptTalksToObject(void)
+{
+    return sScriptTalksToObject;
+}
+
+// EventScript_StartTrainerApproach: the Trainer who saw the player talks.
+void ScriptSpeakerTrainerApproach(struct ScriptContext *ctx)
+{
+    sScriptTalksToObject = TRUE;
+}
+
+// setspeakertrainer TRAINER_X: the script of an NPC with a passer-by look who
+// is a Trainer (no sight, battle started from the script) speaks under the
+// Trainer's name from the first line, as after the battle (D3), not under
+// the role of the look.
+// Hasep (speaker-names): a Trainer's name as a plate. The rival's Trainers
+// are named "{B_RIVAL_NAME}", a battle-only placeholder that expands to an
+// empty string in the field (review of #209): use the rival's plate instead.
+// Any other placeholder name gives no plate (NULL).
+const u8 *SpeakerName_FromTrainer(u16 trainerId)
+{
+    const u8 *name = GetTrainerNameFromId(trainerId);
+
+    if (name[0] != PLACEHOLDER_BEGIN)
+        return name;
+    if (name[1] == B_TXT_RIVAL_NAME)
+        return gSpeakerNamesTable[SP_NAME_RIVAL];
+    return NULL;
+}
+
+void SetSpeakerTrainer(struct ScriptContext *ctx)
+{
+    const u8 *speaker = SpeakerName_FromTrainer(ScriptReadHalfword(ctx));
+
+    gSpeakerName = speaker;
+    sScriptSpeaker = speaker;
+}
+
+void SpeakerName_SetScriptSpeaker(const u8 *speaker)
+{
+    sScriptSpeaker = speaker;
+}
+
+// A named character comes from its look (sSpeakerNamedLooks), a passer-by's role
+// from its look too (sSpeakerRoles): a look with neither (Poke Ball, sign, tree,
+// Pokemon) gets no box.
+void SpeakerName_SetFromObjectEvent(u32 objectEventId)
+{
+    u32 graphicsId = gObjectEvents[objectEventId].graphicsId;
+
+    sScriptTalksToObject = TRUE;
+    sScriptSpeaker = NULL;
+    for (u32 i = 0; i < ARRAY_COUNT(sSpeakerNamedLooks); i++)
+    {
+        if (sSpeakerNamedLooks[i].graphicsId == graphicsId)
+        {
+            sScriptSpeaker = gSpeakerNamesTable[sSpeakerNamedLooks[i].name];
+            return;
+        }
+    }
+    for (u32 i = 0; i < ARRAY_COUNT(sSpeakerRoles); i++)
+    {
+        if (sSpeakerRoles[i].graphicsId == graphicsId)
+        {
+            sScriptSpeaker = sSpeakerRoles[i].role;
+            break;
+        }
+    }
+}
+
+// The name for the field message about to be drawn: a name set for this box
+// (setspeaker, a trainer's intro) first, then the conversation's.
+void SpeakerName_ResolveForMessage(void)
+{
+    if (sScriptSpeakerOff)
+        gSpeakerName = NULL;
+    else if (gSpeakerName == NULL)
+        gSpeakerName = sScriptSpeaker;
+}
+
+void ScriptSpeakerOff(struct ScriptContext *ctx)
+{
+    sScriptSpeakerOff = TRUE;
+}
+
+void ScriptSpeakerOn(struct ScriptContext *ctx)
+{
+    sScriptSpeakerOff = FALSE;
 }
 
 // useful for other context e.g. match call

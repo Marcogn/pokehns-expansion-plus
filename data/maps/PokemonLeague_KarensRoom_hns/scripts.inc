@@ -25,6 +25,7 @@ PokemonLeague_KarensRoom_EventScript_KarenRematch::
 	goto_if_ge VAR_SINJOH_STORYLINE, 13, PokemonLeague_KarensRoom_EventScript_KarenRematchPostOBC
 
 PokemonLeague_KarensRoom_EventScript_KarenRematchStandard::
+	setspeaker SP_NAME_KAREN
 	msgbox PokemonLeague_KarensRoom_Text_RematchBefore, MSGBOX_DEFAULT
 	setflag FLAG_TEMP_3
 	setflag FLAG_TEMP_5
@@ -32,6 +33,7 @@ PokemonLeague_KarensRoom_EventScript_KarenRematchStandard::
 	goto PokemonLeague_KarensRoom_EventScript_KarenOnDefeat
 
 PokemonLeague_KarensRoom_EventScript_KarenRematchPostOBC::
+	setspeaker SP_NAME_KAREN
 	msgbox PokemonLeague_KarensRoom_Text_RematchBefore, MSGBOX_DEFAULT
 	setflag FLAG_TEMP_3
 	setflag FLAG_TEMP_5
@@ -63,7 +65,7 @@ PokemonLeague_KarensRoom_EventScript_KarenDefeated::
 	end
 
 PokemonLeague_KarensRoom_Text_RematchBefore:
-    .string "KAREN: Ah, it's you again.\p"
+    .string "Ah, it's you again.\p"
     .string "I trust you haven't forgotten\n"
     .string "my belief:\p"
     .string "True strength arises from trust\n"

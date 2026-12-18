@@ -81,6 +81,7 @@ Route29_EventScript_Tuscany::
 	lock
 	faceplayer
 	goto_if_set FLAG_GOT_SILK_SCARF, Route29_EventScript_TuscanyCompleted
+	setspeaker Route29_Text_TuscanyName
 	msgbox Route29_Text_MeetTuscany, MSGBOX_DEFAULT
 	closemessage
 	multichoice 20, 0, MULTI_DAYS_OF_WEEK, FALSE
@@ -102,6 +103,7 @@ Route29_EventScript_TuscanyYes::
 	giveitem ITEM_SILK_SCARF
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_GOT_SILK_SCARF
+	setspeaker Route29_Text_TuscanyName
 	msgbox Route29_Text_TuscanyGaveGift, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -116,6 +118,7 @@ Route29_EventScript_TuscanyCancel::
 	release
 	end
 Route29_EventScript_TuscanyCompleted::
+	setspeaker Route29_Text_TuscanyName
 	msgbox Route29_Text_TuscanyTuesday, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -212,7 +215,7 @@ Route29_Text_Boy_WaitingForNight:
 	.string "appear only at night.$"
 
 Route29_Text_MeetTuscany:
-	.string "TUSCANY: I do believe that this\n"
+	.string "I do believe that this\n"
 	.string "is the first time we've met?\p"
 	.string "I'm TUSCANY of the WEEKDAY FAMILY.\p"
 	.string "If you can guess my favorite day,\n"
@@ -227,14 +230,14 @@ Route29_Text_TuscanyGivesGift:
 	.string "SCARF.$"
 
 Route29_Text_TuscanyGaveGift:
-	.string "TUSCANY: Wouldn't you agree\n"
+	.string "Wouldn't you agree\n"
 	.string "that it is most adorable?\p"
 	.string "It strengthens NORMAL-type\n"
 	.string "moves.\p"
 	.string "I am certain it will be of use.$"
 
 Route29_Text_TuscanyTuesday:
-	.string "TUSCANY: Have you met MONICA,\n"
+	.string "Have you met MONICA,\n"
 	.string "my older sister?\p"
 	.string "Or my younger brother, WESLEY?\p"
 	.string "I am the third of seven\n"
@@ -244,3 +247,5 @@ Route29_Text_Sign1:
 	.string "ROUTE 29\p"
 	.string "CHERRYGROVE CITY - NEW BARK TOWN$"
 
+Route29_Text_TuscanyName:
+	.string "TUSCANY$"

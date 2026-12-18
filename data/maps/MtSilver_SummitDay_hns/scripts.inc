@@ -27,6 +27,7 @@ MtSilver_SummitDay_EventScript_SetDay::
 	return
 
 MtSilver_SummitDay_EventScript_Red::
+	setspeaker SP_NAME_RED
 	lock
 	faceplayer
 	msgbox MtSilver_SummitDay_Text_Red, MSGBOX_DEFAULT

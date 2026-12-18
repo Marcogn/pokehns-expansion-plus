@@ -28,7 +28,9 @@ TrainerHill_Roof_hns_EventScript_GivePrize::
 TrainerHill_Roof_hns_EventScript_ReceivePrize::
 	msgbox TrainerHill_Roof_hns_Text_HaveTheMostMarvelousGift, MSGBOX_DEFAULT
 	playfanfare MUS_LEVEL_UP
+	speakeroff
 	message gText_ObtainedTheItem
+	speakeron
 	waitfanfare
 	waitmessage
 	goto TrainerHill_Roof_hns_EventScript_CheckFinalTime

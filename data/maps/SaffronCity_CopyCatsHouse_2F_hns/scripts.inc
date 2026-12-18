@@ -26,6 +26,7 @@ SaffronCity_CopyCatsHouse_2F_EventScript_Dolls::
 	end
 
 SaffronCity_CopyCatsHouse_2F_EventScript_Copycat::
+	setspeaker SP_NAME_COPYCAT
 	lock
 	faceplayer
 	goto_if_ge VAR_FAN_CLUB_CLEFAIRY, 3, SaffronCity_CopyCatsHouse_2F_EventScript_CopycatAfterDollReturned
@@ -214,7 +215,7 @@ Copycat_Text_Male_1:
 	.string "{PLAYER}: Huh? You're strange!$"
 
 Copycat_Text_QuickMimicking:
-	.string "COPYCAT: Hmm? Quit mimicking?\p"
+	.string "Hmm? Quit mimicking?\p"
 	.string "But that's my favorite hobby!$"
 
 Copycat_Text_Male_2:
@@ -227,14 +228,14 @@ Copycat_Text_Male_2:
 	.string "went to VERMILION CITY?$"
 
 Copycat_Text_Worried:
-	.string "COPYCAT: Pardon?\p"
+	.string "Pardon?\p"
 	.string "I shouldn't decide what you\n"
 	.string "should do?\p"
 	.string "But I'm really worried… What if\n"
 	.string "someone finds it?$"
 
 Copycat_Text_GiveDoll:
-	.string "COPYCAT: Yay! That's my CLEFAIRY\n"
+	.string "Yay! That's my CLEFAIRY\n"
 	.string "POKé DOLL!\p"
 	.string "See the tear where the right leg\n"
 	.string "is sewn on? That's proof!$"
@@ -244,7 +245,7 @@ Copycat_Text_GivePass:
 	.string "like I promised!$"
 
 Copycat_Text_ExplainPass:
-	.string "COPYCAT: That's the PASS for the\n"
+	.string "That's the PASS for the\n"
 	.string "MAGNET TRAIN.\p"
 	.string "The rail company man gave me\n"
 	.string "that when they tore down our old\l"
@@ -258,7 +259,7 @@ Copycat_Text_Male_3:
 	.string "my every move?$"
 
 Copycat_Text_ItsAScream:
-	.string "COPYCAT: You bet! It's a scream!$"
+	.string "You bet! It's a scream!$"
 
 Copycat_Text_Dodrio1:
 	.string "DODRIO: Gii giii!$"

@@ -58,6 +58,7 @@ BattleFrontier_BattleArenaBattleRoom_EventScript_AnnounceTrainers_hns::
 	playse SE_M_BELLY_DRUM
 	waitse
 	waitmovement 0
+	setspeaker BattleFrontier_BattleArenaBattleRoom_Text_RefereeName
 	msgbox BattleFrontier_BattleArenaBattleRoom_Text_PlayerStepForward_hns, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_ARENA_BATTLE_PLAYER, BattleFrontier_BattleArenaBattleRoom_Movement_PlayerStepForward_hns
@@ -67,6 +68,7 @@ BattleFrontier_BattleArenaBattleRoom_EventScript_AnnounceTrainers_hns::
 	waitse
 	waitmovement 0
 	arena_gettrainername
+	setspeaker BattleFrontier_BattleArenaBattleRoom_Text_RefereeName
 	msgbox BattleFrontier_BattleArenaBattleRoom_Text_OpponentStepForward_hns, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_ARENA_BATTLE_OPPONENT, BattleFrontier_BattleArenaBattleRoom_Movement_OpponentStepForward_hns
@@ -75,12 +77,14 @@ BattleFrontier_BattleArenaBattleRoom_EventScript_AnnounceTrainers_hns::
 	playse SE_M_BELLY_DRUM
 	waitse
 	waitmovement 0
+	setspeaker BattleFrontier_BattleArenaBattleRoom_Text_RefereeName
 	msgbox BattleFrontier_BattleArenaBattleRoom_Text_SetKOTourneyBegin_hns, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_ARENA_BATTLE_PLAYER, BattleFrontier_BattleArenaBattleRoom_Movement_PlayerStepForward_hns
 	applymovement LOCALID_ARENA_BATTLE_OPPONENT, BattleFrontier_BattleArenaBattleRoom_Movement_OpponentStepForward_hns
 	waitmovement 0
 	palace_getopponentintro
+	setspeaker SP_NAME_NONE
 	msgbox gStringVar4, MSGBOX_DEFAULT
 	waitmessage
 	call BattleFrontier_BattleArenaBattleRoom_EventScript_DoArenaBattle_hns
@@ -96,6 +100,7 @@ BattleFrontier_BattleArenaBattleRoom_EventScript_DeclareOpponentWinner_hns::
 	waitse
 	waitmovement 0
 	arena_gettrainername
+	setspeaker BattleFrontier_BattleArenaBattleRoom_Text_RefereeName
 	msgbox BattleFrontier_BattleArenaBattleRoom_Text_WinnerIsOpponent_hns, MSGBOX_DEFAULT
 BattleFrontier_BattleArenaBattleRoom_EventScript_WarpToLobbyLost_hns::
 	frontier_set FRONTIER_DATA_CHALLENGE_STATUS, CHALLENGE_STATUS_LOST
@@ -268,6 +273,7 @@ BattleFrontier_BattleArenaBattleRoom_EventScript_BattleGreta_hns::
 	playse SE_M_BELLY_DRUM
 	waitse
 	waitmovement 0
+	setspeaker BattleFrontier_BattleArenaBattleRoom_Text_RefereeName
 	msgbox BattleFrontier_BattleArenaBattleRoom_Text_PlayerStepForward_hns, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_ARENA_BATTLE_PLAYER, BattleFrontier_BattleArenaBattleRoom_Movement_PlayerStepForward_hnsLong_hns
@@ -276,6 +282,7 @@ BattleFrontier_BattleArenaBattleRoom_EventScript_BattleGreta_hns::
 	playse SE_M_BELLY_DRUM
 	waitse
 	waitmovement 0
+	setspeaker BattleFrontier_BattleArenaBattleRoom_Text_RefereeName
 	msgbox BattleFrontier_BattleArenaBattleRoom_Text_MakeWayForGreta_hns, MSGBOX_DEFAULT
 	closemessage
 	addobject LOCALID_ARENA_BATTLE_OPPONENT
@@ -289,6 +296,7 @@ BattleFrontier_BattleArenaBattleRoom_EventScript_BattleGreta_hns::
 	case FRONTIER_BRAIN_STREAK_LONG, BattleFrontier_BattleArenaBattleRoom_EventScript_BattleGreta_hnsGold_hns
 	frontier_get FRONTIER_DATA_HEARD_BRAIN_SPEECH
 	goto_if_ne VAR_RESULT, FALSE, BattleFrontier_BattleArenaBattleRoom_EventScript_BattleGreta_hnsSilver_hns
+	setspeaker BattleFrontier_BattleArenaBattleRoom_Text_GretaName
 	msgbox BattleFrontier_BattleArenaBattleRoom_Text_GretaYoureChallenger_hns, MSGBOX_DEFAULT
 	closemessage
 	frontier_set FRONTIER_DATA_HEARD_BRAIN_SPEECH
@@ -300,6 +308,7 @@ BattleFrontier_BattleArenaBattleRoom_EventScript_BattleGreta_hns::
 	waitmovement 0
 	msgbox BattleFrontier_BattleArenaBattleRoom_Text_YouLookWeakTakeThingsEasy_hns, MSGBOX_DEFAULT
 BattleFrontier_BattleArenaBattleRoom_EventScript_BattleGreta_hnsSilver_hns::
+	setspeaker BattleFrontier_BattleArenaBattleRoom_Text_GretaName
 	msgbox BattleFrontier_BattleArenaBattleRoom_Text_IgniteMyPassionForBattle_hns, MSGBOX_DEFAULT
 	call BattleFrontier_BattleArenaBattleRoom_EventScript_StartArenaBattle_hns
 	goto_if_eq VAR_RESULT, 1, BattleFrontier_BattleArenaBattleRoom_EventScript_DefeatedGretaSilver_hns
@@ -311,9 +320,12 @@ BattleFrontier_BattleArenaBattleRoom_EventScript_DefeatedGretaSilver_hns::
 	goto_if_ne VAR_RESULT, 0, BattleFrontier_BattleArenaBattleRoom_EventScript_ReturnToLobbyWon_hns
 	applymovement LOCALID_ARENA_BATTLE_OPPONENT, BattleFrontier_BattleArenaBattleRoom_Movement_OpponentStepForward_hnsLong_hns
 	waitmovement 0
+	setspeaker BattleFrontier_BattleArenaBattleRoom_Text_GretaName
 	msgbox BattleFrontier_BattleArenaBattleRoom_Text_GretaYoureToughAfterAll_hns, MSGBOX_DEFAULT
 	playfanfare MUS_OBTAIN_SYMBOL
+	speakeroff
 	message BattleFrontier_BattleArenaBattleRoom_Text_ReceivedGutsSymbol_hns
+	speakeron
 	waitmessage
 	waitfanfare
 	frontier_givesymbol
@@ -323,6 +335,7 @@ BattleFrontier_BattleArenaBattleRoom_EventScript_DefeatedGretaSilver_hns::
 BattleFrontier_BattleArenaBattleRoom_EventScript_IntroGretaGold_hns::
 	frontier_get FRONTIER_DATA_HEARD_BRAIN_SPEECH
 	goto_if_ne VAR_RESULT, FALSE, BattleFrontier_BattleArenaBattleRoom_EventScript_BattleGreta_hnsGold_hns
+	setspeaker BattleFrontier_BattleArenaBattleRoom_Text_GretaName
 	msgbox BattleFrontier_BattleArenaBattleRoom_Text_GretaLookingForwardToSeeingAgain_hns, MSGBOX_DEFAULT
 	closemessage
 	frontier_set FRONTIER_DATA_HEARD_BRAIN_SPEECH
@@ -334,6 +347,7 @@ BattleFrontier_BattleArenaBattleRoom_EventScript_IntroGretaGold_hns::
 	waitmovement 0
 	msgbox BattleFrontier_BattleArenaBattleRoom_Text_WontAllowHalfheartedEffort_hns, MSGBOX_DEFAULT
 BattleFrontier_BattleArenaBattleRoom_EventScript_BattleGreta_hnsGold_hns::
+	setspeaker BattleFrontier_BattleArenaBattleRoom_Text_GretaName
 	msgbox BattleFrontier_BattleArenaBattleRoom_Text_LetsGetThisStarted_hns, MSGBOX_DEFAULT
 	call BattleFrontier_BattleArenaBattleRoom_EventScript_StartArenaBattle_hns
 	goto_if_eq VAR_RESULT, 1, BattleFrontier_BattleArenaBattleRoom_EventScript_DefeatedGretaGold_hns
@@ -345,9 +359,12 @@ BattleFrontier_BattleArenaBattleRoom_EventScript_DefeatedGretaGold_hns::
 	goto_if_eq VAR_RESULT, 2, BattleFrontier_BattleArenaBattleRoom_EventScript_ReturnToLobbyWon_hns
 	applymovement LOCALID_ARENA_BATTLE_OPPONENT, BattleFrontier_BattleArenaBattleRoom_Movement_OpponentStepForward_hnsLong_hns
 	waitmovement 0
+	setspeaker BattleFrontier_BattleArenaBattleRoom_Text_GretaName
 	msgbox BattleFrontier_BattleArenaBattleRoom_Text_GretaBlownAway_hns, MSGBOX_DEFAULT
 	playfanfare MUS_OBTAIN_SYMBOL
+	speakeroff
 	message BattleFrontier_BattleArenaBattleRoom_Text_GutsSymbolTookGoldenShine_hns
+	speakeron
 	waitmessage
 	waitfanfare
 	frontier_givesymbol
@@ -355,6 +372,7 @@ BattleFrontier_BattleArenaBattleRoom_EventScript_DefeatedGretaGold_hns::
 	goto BattleFrontier_BattleArenaBattleRoom_EventScript_ReturnToLobbyWon_hns
 
 BattleFrontier_BattleArenaBattleRoom_EventScript_StartArenaBattle_hns::
+	setspeaker BattleFrontier_BattleArenaBattleRoom_Text_RefereeName
 	msgbox BattleFrontier_BattleArenaBattleRoom_Text_SetKOTourneyBegin_hns, MSGBOX_DEFAULT
 	call BattleFrontier_BattleArenaBattleRoom_EventScript_DoArenaBattle_hns
 	return
@@ -380,6 +398,7 @@ BattleFrontier_BattleArenaBattleRoom_EventScript_DeclarePlayerWinner_hns::
 	playse SE_BANG
 	waitse
 	waitmovement 0
+	setspeaker BattleFrontier_BattleArenaBattleRoom_Text_RefereeName
 	msgbox BattleFrontier_BattleArenaBattleRoom_Text_WinnerIsPlayer_hns, MSGBOX_DEFAULT
 	closemessage
 	call BattleFrontier_EventScript_IncrementWinStreak
@@ -484,22 +503,22 @@ BattleFrontier_BattleArenaBattleRoom_Movement_GretaWalkBackToCenter_hns:
 	step_end
 
 BattleFrontier_BattleArenaBattleRoom_Text_PlayerStepForward_hns:
-	.string "REFEREE: TRAINER {PLAYER}!\n"
+	.string "TRAINER {PLAYER}!\n"
 	.string "Step forward, please!$"
 
 BattleFrontier_BattleArenaBattleRoom_Text_OpponentStepForward_hns:
-	.string "REFEREE: TRAINER {STR_VAR_1}!\n"
+	.string "TRAINER {STR_VAR_1}!\n"
 	.string "Step forward, please!$"
 
 BattleFrontier_BattleArenaBattleRoom_Text_SetKOTourneyBegin_hns:
-	.string "REFEREE: Set KO Tourney!\n"
+	.string "Set KO Tourney!\n"
 	.string "Begin!$"
 
 BattleFrontier_BattleArenaBattleRoom_Text_WinnerIsPlayer_hns:
-	.string "REFEREE: The winner is {PLAYER}!$"
+	.string "The winner is {PLAYER}!$"
 
 BattleFrontier_BattleArenaBattleRoom_Text_WinnerIsOpponent_hns:
-	.string "REFEREE: The winner is {STR_VAR_1}!$"
+	.string "The winner is {STR_VAR_1}!$"
 
 BattleFrontier_BattleArenaBattleRoom_Text_MonsWillBeRestored_hns:
 	.string "Your POKéMON will be restored to\n"
@@ -556,11 +575,11 @@ BattleFrontier_BattleArenaBattleRoom_Text_PreparedForTycoon_hns:
 	.string "Are you prepared?$"
 
 BattleFrontier_BattleArenaBattleRoom_Text_MakeWayForGreta_hns:
-	.string "REFEREE: The ARENA TYCOON!\n"
+	.string "The ARENA TYCOON!\n"
 	.string "Make way for GRETA!$"
 
 BattleFrontier_BattleArenaBattleRoom_Text_GretaYoureChallenger_hns:
-	.string "GRETA: Hey!\n"
+	.string "Hey!\n"
 	.string "Howdy!\p"
 	.string "…Wait, are you the challenger?$"
 
@@ -581,7 +600,7 @@ BattleFrontier_BattleArenaBattleRoom_Text_IgniteMyPassionForBattle_hns:
 	.string "for battle!$"
 
 BattleFrontier_BattleArenaBattleRoom_Text_GretaYoureToughAfterAll_hns:
-	.string "GRETA: Ow, wait a second!\n"
+	.string "Ow, wait a second!\n"
 	.string "You are tough after all!\p"
 	.string "I like you!\n"
 	.string "Let's see your FRONTIER PASS.$"
@@ -596,7 +615,7 @@ BattleFrontier_BattleArenaBattleRoom_Text_GoingToBeFunNextTime_hns:
 	.string "I'm looking forward to it!$"
 
 BattleFrontier_BattleArenaBattleRoom_Text_GretaLookingForwardToSeeingAgain_hns:
-	.string "GRETA: Hey! Howdy!\n"
+	.string "Hey! Howdy!\n"
 	.string "You finally won your way up to me!\p"
 	.string "I was getting worried waiting for you!\n"
 	.string "I was really looking forward to seeing\l"
@@ -615,7 +634,7 @@ BattleFrontier_BattleArenaBattleRoom_Text_LetsGetThisStarted_hns:
 	.string "Let's get this started!$"
 
 BattleFrontier_BattleArenaBattleRoom_Text_GretaBlownAway_hns:
-	.string "GRETA: Gaaah! Blown away!\n"
+	.string "Gaaah! Blown away!\n"
 	.string "Let's see your FRONTIER PASS!$"
 
 BattleFrontier_BattleArenaBattleRoom_Text_GutsSymbolTookGoldenShine_hns:
@@ -627,3 +646,9 @@ BattleFrontier_BattleArenaBattleRoom_Text_IfWeBattleAgainWontLose_hns:
 	.string "This is so infuriating!\p"
 	.string "If we ever battle again, I won't lose!\n"
 	.string "Don't you forget it! Bye-bye!$"
+
+BattleFrontier_BattleArenaBattleRoom_Text_GretaName:
+	.string "GRETA$"
+
+BattleFrontier_BattleArenaBattleRoom_Text_RefereeName:
+	.string "REFEREE$"

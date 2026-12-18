@@ -257,6 +257,7 @@ OlivineLighthouse_EventScript_Jasmine::
 	faceplayer
 	goto_if_eq VAR_OLIVINE_CITY_STATE, 3, OlivineLighthouse_EventScript_JasmineGoGetPotion
 	goto_if_eq VAR_OLIVINE_CITY_STATE, 4, OlivineLighthouse_EventScript_JasmineDeliverPotion
+	setspeaker SP_NAME_JASMINE
 	msgbox OlivineLighthouse_Text_JasmineCianwoodPharmacy, MSGBOX_DEFAULT
 	msgbox OlivineLighthouse_Text_JasmineGetMedicine, MSGBOX_DEFAULT
 	closemessage
@@ -278,6 +279,7 @@ OlivineLighthouse_EventScript_Ampharos::
 	waitse
 	fadescreen FADE_FROM_WHITE
 	playmoncry SPECIES_AMPHAROS, CRY_MODE_NORMAL
+	setspeaker SP_NAME_NONE
 	msgbox OlivineLighthouse_Text_AmphyPaluPalulu, MSGBOX_DEFAULT
 	waitmoncry
 	setflag FLAG_AMPHAROS_HEALED
@@ -294,7 +296,7 @@ OlivineLighthouse_EventScript_AmpharosSick::
 	end
 
 OlivineLighthouse_Text_JasmineCianwoodPharmacy:
-	.string "JASMINE: …This POKéMON always kept\n"
+	.string "…This POKéMON always kept\n"
 	.string "the sea lit at night.\p"
 	.string "…But it suddenly got sick… It's\n"
 	.string "gasping for air…\p"
@@ -316,17 +318,21 @@ OlivineLighthouse_Text_JasmineGetMedicine2:
 	.string "for me? Please?$"
 
 OlivineLighthouse_Text_JasmineCureAmphy:
-	.string "JASMINE: …Will that medicine cure\n"
+	.string "…Will that medicine cure\n"
 	.string "AMPHY?$"
 
 
 OlivineLighthouse_EventScript_JasmineDeliverPotion::
+	setspeaker SP_NAME_JASMINE
 	msgbox OlivineLighthouse_Text_JasmineCureAmphy, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, FALSE, OlivineLighthouse_EventScript_JasmineRefuse
 	playse SE_USE_ITEM
 	removeitem ITEM_SECRET_POTION
+	speakeroff
 	msgbox OlivineLighthouse_Text_PlayerHandedSecretpotion, MSGBOX_DEFAULT
+	speakeron
 	waitse
+	setspeaker SP_NAME_JASMINE
 	msgbox OlivineLighthouse_Text_JasmineDontBeOffended, MSGBOX_DEFAULT
 	closemessage
 	turnobject LOCALID_LIGHTHOUSE_JASMINE, DIR_NORTH
@@ -334,18 +340,21 @@ OlivineLighthouse_EventScript_JasmineDeliverPotion::
 	turnobject LOCALID_LIGHTHOUSE_AMPHAROS, DIR_SOUTH
 	playfanfare MUS_HEAL
 	waitfanfare
+	setspeaker SP_NAME_JASMINE
 	msgbox OlivineLighthouse_Text_JasmineAmphyHowFeeling, MSGBOX_DEFAULT
 	fadescreen FADE_TO_WHITE
 	playse SE_M_THUNDERBOLT2
 	waitse
 	fadescreen FADE_FROM_WHITE
 	playmoncry SPECIES_AMPHAROS, CRY_MODE_NORMAL
+	setspeaker SP_NAME_NONE
 	msgbox OlivineLighthouse_Text_AmphyPaluPalulu, MSGBOX_DEFAULT
 	waitmoncry
 	closemessage
 	applymovement LOCALID_LIGHTHOUSE_AMPHAROS, OlivineLighthouse_Movement_Amphy
 	waitmovement 0
 	applymovement LOCALID_LIGHTHOUSE_JASMINE, OlivineLighthouse_Movement_Jasmine
+	setspeaker SP_NAME_JASMINE
 	msgbox OlivineLighthouse_Text_JasmineThankYou, MSGBOX_DEFAULT
 	closemessage
 
@@ -378,6 +387,7 @@ OlivineLighthouse_Movement_Amphy:
 
 
 OlivineLighthouse_EventScript_JasmineRefuse::
+	setspeaker SP_NAME_JASMINE
 	msgbox OlivineLighthouse_Text_JasmineISee, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -388,17 +398,17 @@ OlivineLighthouse_Text_PlayerHandedSecretpotion:
 	.string "JASMINE.$"
 
 OlivineLighthouse_Text_JasmineDontBeOffended:
-	.string "JASMINE: …Um, please don't be\n"
+	.string "…Um, please don't be\n"
 	.string "offended…\p"
 	.string "…AMPHY will not take anything from\n"
 	.string "anyone but me…$"
 
 OlivineLighthouse_Text_JasmineAmphyHowFeeling:
-	.string "JASMINE: …\p"
+	.string "…\p"
 	.string "AMPHY, how are you feeling?$"
 
 OlivineLighthouse_Text_JasmineThankYou:
-	.string "JASMINE: …Oh, I'm so relieved…\p"
+	.string "…Oh, I'm so relieved…\p"
 	.string "This is just so wonderful…\p"
 	.string "Thank you so very, very much.\p"
 	.string "…I will return to the GYM…\p"
@@ -406,7 +416,7 @@ OlivineLighthouse_Text_JasmineThankYou:
 	.string "are powerful.$"
 
 OlivineLighthouse_Text_JasmineISee:
-	.string "JASMINE: …I see…\n"
+	.string "…I see…\n"
 	.string "…AMPHY, hang on!$"
 
 OlivineLighthouse_Text_AmphyPalPaloo:

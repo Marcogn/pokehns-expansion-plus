@@ -14,6 +14,7 @@
 #include "event_scripts.h"
 #include "fieldmap.h"
 #include "field_control_avatar.h"
+#include "field_name_box.h"
 #include "field_message_box.h"
 #include "field_move.h"
 #include "field_effect.h"
@@ -381,8 +382,12 @@ static u16 GetPlayerCurMetatileBehavior(int runningState)
     return MapGridGetMetatileBehaviorAt(x, y);
 }
 
+// Hasep (speaker-names): the object the interaction script talks to, if any.
+static EWRAM_DATA u8 sInteractedObjectEventId = 0;
+
 static bool8 TryStartInteractionScript(struct MapPosition *position, u16 metatileBehavior, enum Direction direction)
 {
+    sInteractedObjectEventId = OBJECT_EVENTS_COUNT;
     const u8 *script = GetInteractionScript(position, metatileBehavior, direction);
     if (script == NULL || Script_HasNoEffect(script))
         return FALSE;
@@ -400,6 +405,9 @@ static bool8 TryStartInteractionScript(struct MapPosition *position, u16 metatil
         PlaySE(SE_SELECT);
 
     ScriptContext_SetupScript(script);
+    // After the setup, which clears the speaker of the last script.
+    if (sInteractedObjectEventId != OBJECT_EVENTS_COUNT)
+        SpeakerName_SetFromObjectEvent(sInteractedObjectEventId);
     return TRUE;
 }
 
@@ -407,7 +415,10 @@ static const u8 *GetInteractionScript(struct MapPosition *position, u8 metatileB
 {
     const u8 *script = GetInteractedObjectEventScript(position, metatileBehavior, direction);
     if (script != NULL)
+    {
+        sInteractedObjectEventId = gSelectedObjectEvent;
         return script;
+    }
 
     script = GetInteractedBackgroundEventScript(position, metatileBehavior, direction);
     if (script != NULL)

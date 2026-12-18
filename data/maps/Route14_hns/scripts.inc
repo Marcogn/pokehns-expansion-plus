@@ -100,6 +100,7 @@ Route14_EventScript_Suicune::
 	delay 60
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_WEST
 	waitmovement 0
+	setspeaker SP_NAME_EUSINE
 	msgbox Route14_Text_Eusine, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_ROUTE14_EUSINE, Route14_Movement_EusineLeave
@@ -223,7 +224,7 @@ Route14_EventScript_RematchTrevorTryGiveItem::
 
 
 Route14_Text_Eusine:
-	.string "EUSINE: {PLAYER}! Not again!\n"
+	.string "{PLAYER}! Not again!\n"
 	.string "I'll be there first next time!\p"
 	.string "Having followed it here, I'm\n"
 	.string "starting to understand what SUICUNE\l"
