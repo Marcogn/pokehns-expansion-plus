@@ -122,6 +122,7 @@ Route25_Trigger_MistyLeft::
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_EAST
 	goto Route25_EventScript_Misty
 Route25_EventScript_Misty::
+	setspeaker SP_NAME_MISTY
 	msgbox Route25_Text_MistyDate, MSGBOX_DEFAULT
 	closemessage
 	applymovement2 LOCALID_ROUTE25_MISTY, Route25_Movement_MistyLeave

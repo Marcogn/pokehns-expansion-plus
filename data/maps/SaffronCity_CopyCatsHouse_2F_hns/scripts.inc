@@ -26,6 +26,7 @@ SaffronCity_CopyCatsHouse_2F_EventScript_Dolls::
 	end
 
 SaffronCity_CopyCatsHouse_2F_EventScript_Copycat::
+	setspeaker SP_NAME_COPYCAT
 	lock
 	faceplayer
 	goto_if_ge VAR_FAN_CLUB_CLEFAIRY, 3, SaffronCity_CopyCatsHouse_2F_EventScript_CopycatAfterDollReturned
