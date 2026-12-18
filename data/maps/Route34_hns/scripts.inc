@@ -76,16 +76,19 @@ Route34_EventScript_PokefanMBrandon::
 
 Route34_EventScript_Irene::
 	trainerbattle_single TRAINER_IRENE_HNS, Route34_Text_CooltrainerIrene_Seen, Route34_Text_CooltrainerIrene_Beaten
+	setspeaker Route34_Text_IreneName
 	msgbox Route34_Text_CooltrainerIrene_After2, MSGBOX_AUTOCLOSE
 	end
 
 Route34_EventScript_Jenn::
 	trainerbattle_single TRAINER_JENN_HNS, Route34_Text_CooltrainerJenn_Seen, Route34_Text_CooltrainerJenn_Beaten
+	setspeaker Route34_Text_JennName
 	msgbox Route34_Text_CooltrainerJenn_After2, MSGBOX_AUTOCLOSE
 	end
 
 Route34_EventScript_Kate::
 	trainerbattle_single TRAINER_KATE_HNS, Route34_Text_CooltrainerKate_Seen, Route34_Text_CooltrainerKate_Beaten
+	setspeaker Route34_Text_KateName
 	msgbox Route34_Text_CooltrainerKate_After, MSGBOX_AUTOCLOSE
 	end
 
@@ -242,7 +245,7 @@ Route34_Text_CooltrainerIrene_After1:
 	.string "for this!$"
 
 Route34_Text_CooltrainerIrene_After2:
-	.string "IRENE: Isn't this beach great?\p"
+	.string "Isn't this beach great?\p"
 	.string "It's our secret little getaway!$"
 
 Route34_Text_CooltrainerJenn_Seen:
@@ -257,7 +260,7 @@ Route34_Text_CooltrainerJenn_After1:
 	.string "KATE is tough!$"
 
 Route34_Text_CooltrainerJenn_After2:
-	.string "JENN: Sunlight makes your body\n"
+	.string "Sunlight makes your body\n"
 	.string "stronger.$"
 
 Route34_Text_CooltrainerKate_Seen:
@@ -273,7 +276,7 @@ Route34_Text_CooltrainerKate_GiveSoftSand:
 	.string "Here, take this!$"
 
 Route34_Text_CooltrainerKate_After:
-	.string "KATE: I'm sorry we jumped you.\p"
+	.string "I'm sorry we jumped you.\p"
 	.string "We never expected anyone to find\n"
 	.string "us here. You sure startled us.$"
 
@@ -281,3 +284,12 @@ Route34_Text_CooltrainerKate_After:
 Route34_Text_Sign_DayCare:
 	.string "DAY-CARE\p"
 	.string "LET US RAISE YOUR POKéMON FOR YOU!$"
+
+Route34_Text_IreneName:
+	.string "IRENE$"
+
+Route34_Text_JennName:
+	.string "JENN$"
+
+Route34_Text_KateName:
+	.string "KATE$"

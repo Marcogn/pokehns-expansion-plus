@@ -29,6 +29,7 @@ IcePath_1F_EventScript_KimonoGirl::
 
 IcePath_1F_Trigger_KimonoGirl::
 	lock
+	setspeaker IcePath_1F_Text_KimonoGirlName
 	msgbox IcePath_1F_Text_Leave, MSGBOX_DEFAULT
 	closemessage
 	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_WalkUp1
@@ -88,7 +89,7 @@ IcePath_Movement_KimonoLeave:
 	step_end
 
 IcePath_1F_Text_Leave:
-	.string "KIMONO GIRL: .....................$"
+	.string ".....................$"
 
 IcePath_1F_Text_Stuck1:
     .string "Me oh my... Is that you, {PLAYER}?\n"
@@ -123,3 +124,6 @@ IcePath_1F_Text_Cruel:
 IcePath_1F_Text_Thanks:
     .string "You really are kind.\n"
     .string "Thank you so much!$"
+
+IcePath_1F_Text_KimonoGirlName:
+	.string "KIMONO GIRL$"

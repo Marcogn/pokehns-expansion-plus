@@ -137,6 +137,7 @@ BlackthornCity_EventScript_Santos::
 	lock
 	faceplayer
 	goto_if_set FLAG_GOT_SPELL_TAG, BlackthornCity_EventScript_SantosCompleted
+	setspeaker BlackthornCity_Text_SantosName
 	msgbox BlackthornCity_MeetSantosText, MSGBOX_DEFAULT
 	closemessage
 	multichoice 20, 0, MULTI_DAYS_OF_WEEK, FALSE
@@ -158,11 +159,13 @@ BlackthornCity_EventScript_SantosYes::
 	giveitem ITEM_SPELL_TAG
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_GOT_SPELL_TAG
+	setspeaker BlackthornCity_Text_SantosName
 	msgbox BlackthornCity_SantosGaveGiftText, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
 BlackthornCity_EventScript_SantosNope::
+	setspeaker BlackthornCity_Text_SantosName
 	msgbox BlackthornCity_SantosNopeText, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -172,6 +175,7 @@ BlackthornCity_EventScript_SantosCancel::
 	release
 	end
 BlackthornCity_EventScript_SantosCompleted::
+	setspeaker BlackthornCity_Text_SantosName
 	msgbox BlackthornCity_SantosSaturdayText, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -219,7 +223,7 @@ BlackthornYoungsterText:
 	.string "of BLACKTHORN.$"
 
 BlackthornCity_MeetSantosText:
-	.string "SANTOS: …\p"
+	.string "…\p"
 	.string "I'm SANTOS of the weekday family.\p"
 	.string "Take a guess.$"
 
@@ -227,18 +231,18 @@ BlackthornCity_SantosGivesGiftText:
 	.string "You can have this…$"
 
 BlackthornCity_SantosGaveGiftText:
-	.string "SANTOS: …\p"
+	.string "…\p"
 	.string "SPELL TAG…\p"
 	.string "GHOST-type moves get stronger…\p"
 	.string "It will frighten you…$"
 
 BlackthornCity_SantosSaturdayText:
-	.string "SANTOS: …\p"
+	.string "…\p"
 	.string "See you again on another Saturday…\p"
 	.string "I won't have any more gifts…$"
 
 BlackthornCity_SantosNopeText:
-	.string "SANTOS: No.$"
+	.string "No.$"
 
 BlackthornCooltrainerF2Text:
 	.string "Wow, you came through the ICE PATH?\p"
@@ -259,3 +263,5 @@ BlackthornCity_Text_MoveDeletersHouseSign:
 BlackthornCity_Text_DragonDenSign:
 	.string "DRAGON'S DEN AHEAD$"
 
+BlackthornCity_Text_SantosName:
+	.string "SANTOS$"

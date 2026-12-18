@@ -511,6 +511,7 @@ AzaleaTown_Gym_EventScript_Benny::
 AzaleaTown_Gym_EventScript_Amy::
 	trainerbattle_double TRAINER_AMY_AND_MAY_HNS, AzaleaTown_Gym_Text_TwinsAmyMay1Seen, AzaleaTown_Gym_Text_TwinsAmyMay1Beaten, Route104_Text_GinaNotEnoughMons
 	special GetPlayerBigGuyGirlString
+	setspeaker AzaleaTown_Gym_Text_AmyName
 	msgbox AzaleaTown_Gym_Text_TwinsAmyMay1After, MSGBOX_DEFAULT
 	release
 	end
@@ -518,6 +519,7 @@ AzaleaTown_Gym_EventScript_Amy::
 AzaleaTown_Gym_EventScript_May::
 	trainerbattle_double TRAINER_AMY_AND_MAY_HNS, AzaleaTown_Gym_Text_TwinsAmyMay2Seen, AzaleaTown_Gym_Text_TwinsAmyMay2Beaten, Route104_Text_GinaNotEnoughMons
 	special GetPlayerBigGuyGirlString
+	setspeaker AzaleaTown_Gym_Text_MayName
 	msgbox AzaleaTown_Gym_Text_TwinsAmyMay2After, MSGBOX_DEFAULT
 	release
 	end
@@ -769,7 +771,7 @@ AzaleaTown_Gym_Text_TwinsAmyMay1Beaten:
 	.string "goodness!$"
 
 AzaleaTown_Gym_Text_TwinsAmyMay1After:
-	.string "AMY: You're really strong!\p"
+	.string "You're really strong!\p"
 	.string "But BUGSY's even stronger!\n"
 	.string "His SCYTHER's CUT almost\l"
 	.string "always makes critical hits!$"
@@ -786,7 +788,7 @@ AzaleaTown_Gym_Text_TwinsAmyMay2Beaten:
 	.string "goodness!$"
 
 AzaleaTown_Gym_Text_TwinsAmyMay2After:
-	.string "MAY: Our bug POKéMON lost!\n"
+	.string "Our bug POKéMON lost!\n"
 	.string "Oh, what a shame.\p"
 	.string "BUGSY's won't lose though!\p"
 	.string "His PINECO makes short work\n"
@@ -809,3 +811,9 @@ AzaleaTown_Gym_Text_GymGuideWin:
 	.string "clash of talented young trainers.\p"
 	.string "With people like you, the\n"
 	.string "future of POKéMON is bright!$"
+
+AzaleaTown_Gym_Text_AmyName:
+	.string "AMY$"
+
+AzaleaTown_Gym_Text_MayName:
+	.string "MAY$"

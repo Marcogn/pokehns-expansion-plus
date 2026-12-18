@@ -43,6 +43,7 @@ SproutTower_3F_EventScript_TriggerSceneLeft::
 	playbgm MUS_HG_ENCOUNTER_RIVAL, FALSE
 	applymovement LOCALID_SPROUT_TOWER_SILVER, SproutTower_3F_Movement_Silver1
 	waitmovement 0
+	setspeaker SproutTower_Text_ElderName
 	msgbox SproutTower_Text_ElderLecturesRival, MSGBOX_DEFAULT
 	closemessage
 	playse SE_PIN
@@ -75,6 +76,7 @@ SproutTower_3F_EventScript_TriggerSceneRight::
 	playbgm MUS_HG_ENCOUNTER_RIVAL, FALSE
 	applymovement LOCALID_SPROUT_TOWER_SILVER, SproutTower_3F_Movement_Silver1
 	waitmovement 0
+	setspeaker SproutTower_Text_ElderName
 	msgbox SproutTower_Text_ElderLecturesRival, MSGBOX_DEFAULT
 	closemessage
 	playse SE_PIN
@@ -103,6 +105,7 @@ SproutTower_3F_EventScript_TriggerSceneRight::
 	end
 
 SproutTower_3F_EventScript_SageLi::
+	setspeakertrainer TRAINER_LI_HNS
 	lock
 	faceplayer
 	goto_if_set FLAG_RECEIVED_HM_FLASH, SproutTower_3F_EventScript_SageLi_Beaten
@@ -163,7 +166,7 @@ SproutTower_3F_Movement_EscapeRope:
 	step_end
 
 SproutTower_Text_ElderLecturesRival:
-	.string "ELDER: You are indeed skilled\n"
+	.string "You are indeed skilled\n"
 	.string "as a trainer.\p"
 	.string "As promised, here is your HM.\p"
 	.string "But let me say this: You should\n"
@@ -255,3 +258,6 @@ SproutTower_Text_SageNeal_AfterBattle:
 SproutTower_Text_3F_Painting:
 	.string "It's a powerful painting of a\n"
 	.string "BELLSPROUT.$"
+
+SproutTower_Text_ElderName:
+	.string "ELDER$"

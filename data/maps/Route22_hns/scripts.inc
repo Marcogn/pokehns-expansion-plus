@@ -302,7 +302,7 @@ Route22_Text_Silver1:
 
 Route22_Text_Giovanni1:
 	.string "....................\p"
-	.string "GIOVANNI: One must acknowledge one's\n"
+	.string "One must acknowledge one's\n"
 	.string "defeat before he can move on...\p"
 	.string "I will go solo... for now...\p"
 	.string "So that one day I will form a\n"
@@ -331,7 +331,7 @@ Route22_Text_Silver3:
 
 Route22_Text_Giovanni3:
 	.string ".......................\p"
-	.string "GIOVANNI: One day you will\n"
+	.string "One day you will\n"
 	.string "understand.$"
 
 Route22_Text_Silver4:

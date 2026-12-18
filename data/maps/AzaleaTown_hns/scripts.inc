@@ -234,6 +234,7 @@ AzaleaTown_EventScript_GSBall::
 	applymovement LOCALID_AZALEA_TOWN_KURT_GS, AzaleaTown_Movement_Kurt2
 	playse SE_M_PETAL_DANCE
 	waitmovement 0
+	setspeaker SP_NAME_KURT
 	msgbox AzaleaTown_Text_Kurt1, MSGBOX_DEFAULT
 	closemessage
 	playse SE_M_PETAL_DANCE

@@ -73,6 +73,7 @@ Route24_Movement_WomanMove:
 	step_end
 
 Route24_EventScript_Grunt::
+	setspeakertrainer TRAINER_GRUNT_31_HNS
 	lock
 	faceplayer
 	msgbox Route24_Text_RocketSeen, MSGBOX_DEFAULT

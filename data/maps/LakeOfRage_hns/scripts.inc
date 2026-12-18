@@ -366,6 +366,7 @@ LakeOfRage_EventScript_Wesley::
 	lock
 	faceplayer
 	goto_if_set FLAG_GOT_BLACK_BELT, LakeOfRage_EventScript_WesleyCompleted
+	setspeaker LakeOfRage_Text_WesleyName
 	msgbox LakeOfRage_Text_MeetWesley, MSGBOX_DEFAULT
 	closemessage
 	multichoice 20, 0, MULTI_DAYS_OF_WEEK, FALSE
@@ -387,11 +388,13 @@ LakeOfRage_EventScript_WesleyYes::
 	giveitem ITEM_BLACK_BELT
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_GOT_BLACK_BELT
+	setspeaker LakeOfRage_Text_WesleyName
 	msgbox LakeOfRage_Text_WesleyGaveGift, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
 LakeOfRage_EventScript_WesleyNope::
+	setspeaker LakeOfRage_Text_WesleyName
 	msgbox LakeOfRage_Text_WesleyNotWednesday, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -401,13 +404,14 @@ LakeOfRage_EventScript_WesleyCancel::
 	release
 	end
 LakeOfRage_EventScript_WesleyCompleted::
+	setspeaker LakeOfRage_Text_WesleyName
 	msgbox LakeOfRage_Text_WesleyWednesday, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
 
 LakeOfRage_Text_MeetWesley:
-    .string "WESLEY: Well, how do you do?\p"
+    .string "Well, how do you do?\p"
     .string "I'm a member of the WEEKDAY family!\n"
 	.string "Can you guess my favorite day?$"
 
@@ -416,17 +420,17 @@ LakeOfRage_Text_WesleyGivesGift:
     .string "souvenir.$"
 
 LakeOfRage_Text_WesleyGaveGift:
-    .string "WESLEY: BLACK BELT beefs up the\n"
+    .string "BLACK BELT beefs up the\n"
     .string "power of fighting moves.$"
 
 LakeOfRage_Text_WesleyWednesday:
-    .string "WESLEY: Since you found me, you\n"
+    .string "Since you found me, you\n"
     .string "must have met my brothers and\l"
     .string "sisters.\p"
     .string "Or did you just get lucky?$"
 
 LakeOfRage_Text_WesleyNotWednesday:
-    .string "WESLEY: Not exactly...$"
+    .string "Not exactly...$"
 
 LakeOfRage_EventScript_Sign1::
 	msgbox LakeOfRage_Text_Sign, MSGBOX_SIGN
@@ -442,3 +446,6 @@ LakeOfRage_Text_Sign:
 
 LakeOfRage_Text_FishingGuruSign:
     .string "FISHING GURU'S HOUSE$"
+
+LakeOfRage_Text_WesleyName:
+	.string "WESLEY$"

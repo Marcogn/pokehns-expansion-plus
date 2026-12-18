@@ -37,6 +37,7 @@ BattleFrontier_ReceptionGate_EventScript_ScottScene_hns::
 	msgbox BattleFrontier_ReceptionGate_Text_PlacedTrainerCardInFrontierPass_hns, MSGBOX_DEFAULT
 	setflag FLAG_SYS_FRONTIER_PASS
 	msgbox BattleFrontier_ReceptionGate_Text_EnjoyBattleFrontier_hns, MSGBOX_DEFAULT
+	setspeaker SP_NAME_UNKNOWN
 	msgbox BattleFrontier_ReceptionGate_Text_IfItIsntPlayerYouCame_hns, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_FRONTIER_RECEPTION_GREETER, Common_Movement_WalkInPlaceFasterUp
@@ -49,6 +50,7 @@ BattleFrontier_ReceptionGate_EventScript_ScottScene_hns::
 	applymovement LOCALID_PLAYER, Common_Movement_ExclamationMark
 	delay 55
 	waitmovement LOCALID_PLAYER
+	setspeaker BattleFrontier_ReceptionGate_Text_GuideName
 	msgbox BattleFrontier_ReceptionGate_Text_OhMrScottGoodDay_hns, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_FRONTIER_RECEPTION_GREETER, BattleFrontier_ReceptionGate_Movement_GreeterFaceScott_hns
@@ -325,11 +327,11 @@ BattleFrontier_ReceptionGate_Text_EnjoyBattleFrontier_hns:
 	.string "FRONTIER has to offer!$"
 
 BattleFrontier_ReceptionGate_Text_IfItIsntPlayerYouCame_hns:
-	.string "???: Well, if it isn't {PLAYER}{KUN}!\n"
+	.string "Well, if it isn't {PLAYER}{KUN}!\n"
 	.string "You came out here!$"
 
 BattleFrontier_ReceptionGate_Text_OhMrScottGoodDay_hns:
-	.string "GUIDE: Oh! MR. SCOTT, sir!\n"
+	.string "Oh! MR. SCOTT, sir!\n"
 	.string "Good day to you, sir!$"
 
 BattleFrontier_ReceptionGate_Text_ScottGreatToSeeYouHere_hns:
@@ -507,3 +509,5 @@ BattleFrontier_ReceptionGate_Text_BattlePointsInfo_hns:
 	.string "for prizes at the EXCHANGE SERVICE\l"
 	.string "CORNER.$"
 
+BattleFrontier_ReceptionGate_Text_GuideName:
+	.string "GUIDE$"

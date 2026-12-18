@@ -11,7 +11,7 @@ paths:
 
 # Targhette del nome (piano `speaker-names`)
 
-Piano: `docs/plans/speaker-names.md`. Questa regola la completa la fase 5.
+Piano (chiuso 18/12): `docs/plans/speaker-names.md`.
 
 ## Chi decide il nome di una riga (`SpeakerName_ResolveForMessage`)
 
@@ -72,6 +72,23 @@ Per ogni messaggio di campo (`ExpandStringAndStartDrawFieldMessage`), in ordine:
   La riga "received X BADGE" delle palestre sta fra `speakeroff`/`speakeron`.
   Un testo con etichetta `::` non è visto dallo script di conversione.
 
+- **Allenatori generici in uno script proprio** (NPC con `trainerbattle`
+  dentro uno script personale, non `EventScript_StartTrainerApproach`):
+  l'aspetto darebbe il ruolo prima della lotta. `setspeakertrainer TRAINER_X`
+  (`SetSpeakerTrainer`, `field_name_box.c`) in cima mette il nome della
+  tabella allenatori (Kevin a Route 25, Tully, Grunt della Radio Tower).
+- **Etichetta di un comprimario**: `<Prefisso>_Text_<Nome>Name: .string
+  "NAME$"` nello stesso file; il **nome è globale**: due mappe con la stessa
+  etichetta non linkano (tenerne una, l'altra la usa).
+- **Costante nuova**: `SP_NAME_*` (enum), stringa in `speaker_names.h`,
+  `NAME_*` in `charmap.txt`, **stesso ordine**, `SP_NAME_COUNT` in coda;
+  conviene solo per chi parla in più mappe.
+- **Frontiera**: le presentazioni degli avversari (`msgbox gStringVar4`) e
+  l'annunciatore del Dome hanno `setspeaker SP_NAME_NONE` davanti, perché il
+  parlante della sala (Tucker, Greta…) durerebbe fino a fine script.
+  Il nome del Brain sta **anche sull'etichetta** `…Silver_hns`/`…Gold_hns`:
+  ci si arriva saltando l'intro (discorso già sentito, serie), review di #208.
+
 ## Tabella dei ruoli (generata)
 
 `src/data/speaker_roles.h` non si edita: si cambia `ROLES`/`NO_PLATE` in
@@ -88,10 +105,21 @@ Bool, non contatore. Già in `EventScript_ObtainedItem`, `Std_ReceivedItem`,
 (qui senza `speakeron`: lo script finisce subito). Un "PLAYER received X" o
 "Registered ELM" scritto **dentro uno script di mappa** prende il nome del
 parlante: va chiuso fra `speakeroff`/`speakeron` (fatto per
-`NewBarkTown_Lab_Text_RegisteredElm`, review di #203).
+`NewBarkTown_Lab_Text_RegisteredElm`, review di #203). Comuni (fase 6):
+`Common_EventScript_RecieveMon*`/`ReceiveMonPC` ("received X!" e fanfara;
+`speakeron` **prima** di `asknickname`), `Common_EventScript_TransferredToPC`,
+premi e punti della Frontiera, simboli, "registered".
+- **Trappola del bool**: un `speakeron` dentro un blocco `speakeroff` (per
+  esempio uno script comune chiamato in mezzo) lo riapre per le righe dopo.
+  Prima di avvolgere una riga controlla che non ci sia già un blocco attorno
+  (`obtain_item.inc`).
 
 ## Trappole
 
+- **Residui noti** (nessuna targhetta, come prima): Kimono nei trigger di
+  Ilex, Violet, Sotterraneo, Cancello della Via Vittoria, Route 49 e New
+  Sinjoh (quale delle otto non è scritto); Bridget e la moglie di Chuck
+  (trigger senza costante); cartelli.
 - Molti testi HnS hanno il nome **nel testo** ("TUSCANY: …", "ELM: …"): con
   la targhetta va tolto il prefisso (fasi 3-4).
 - `pokenavcall` usa `TrySpawnAndShowNamebox(gSpeakerName)`, non il

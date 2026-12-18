@@ -28,6 +28,7 @@ MtMortar_B1F_EventScript_Item_MaxRevive::
     end
 
 MountMortar4_EventScript_Kiyo::
+	setspeakertrainer TRAINER_KIYO_HNS
 	lock
 	faceplayer
 	goto_if_set FLAG_GOT_TYROGUE, MountMortar4_EventScript_KiyoAfter

@@ -175,7 +175,9 @@ NewBarkTown_EventScript_Door::
 
 NewBarkTown_EventScript_TestMan1::
 	givebp 4
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_GETPOINTS
+	speakeron
 	end
 
 NewBarkTown_EventScript_TestMan2::
@@ -332,7 +334,9 @@ NewBarkTown_EventScript_CensusAideIntro::
 	closemessage
 	delay 30
 	playfanfare MUS_REGISTER_MATCH_CALL
+	speakeroff
 	msgbox NewBarkTown_Text_CensusAideRegistered, MSGBOX_DEFAULT
+	speakeron
 	waitfanfare
 	questadded QUEST_DEXNAV_CENSUS
 	goto NewBarkTown_EventScript_CensusAideEnd

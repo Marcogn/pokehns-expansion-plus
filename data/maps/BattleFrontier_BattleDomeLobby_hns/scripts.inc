@@ -54,7 +54,9 @@ BattleFrontier_BattleDomeLobby_EventScript_DefeatedAce_hns::
 BattleFrontier_BattleDomeLobby_EventScript_GiveBattlePoints_hns::
 	msgbox BattleFrontier_BattleDomeLobby_Text_AwardTheseBattlePoints_hns, MSGBOX_DEFAULT
 	frontier_givepoints
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_GETPOINTS
+	speakeron
 	message BattleFrontier_BattleDomeLobby_Text_RecordWillBeSaved_hns
 	waitmessage
 	special LoadPlayerParty

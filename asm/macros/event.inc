@@ -2879,6 +2879,13 @@
 	.4byte \name
 	.endm
 
+	@ Hasep (speaker-names): from here on the name box shows the name of this
+	@ Trainer (for an NPC with a passer-by look whose battle starts from a script).
+	.macro setspeakertrainer trainer:req
+	callnative SetSpeakerTrainer
+	.2byte \trainer
+	.endm
+
 	@ Hasep (speaker-names): the messages until speakeron are nobody's lines
 	@ (an item obtained, a number registered): no namebox, even inside a
 	@ conversation. The conversation's speaker comes back with speakeron.

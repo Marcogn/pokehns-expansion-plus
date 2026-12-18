@@ -12,6 +12,7 @@ Route37_OnTransition:
 Route37_EventScript_TwinAnn::
 	trainerbattle_double TRAINER_ANN_AND_ANNE_HNS, Route37_Text_TwinsAnnAndAnne1_Seen, Route37_Text_TwinsAnnAndAnne1_Beaten, Route104_Text_GinaNotEnoughMons
 	special GetPlayerBigGuyGirlString
+	setspeaker Route37_Text_AnnName
 	msgbox Route37_Text_TwinsAnnAndAnne1_After, MSGBOX_DEFAULT
 	release
 	end
@@ -19,6 +20,7 @@ Route37_EventScript_TwinAnn::
 Route37_EventScript_TwinAnne::
 	trainerbattle_double TRAINER_ANN_AND_ANNE_HNS, Route37_Text_TwinsAnnAndAnne2_Seen, Route37_Text_TwinsAnnAndAnne2_Beaten, Route104_Text_GinaNotEnoughMons
 	special GetPlayerBigGuyGirlString
+	setspeaker Route37_Text_AnneName
 	msgbox Route37_Text_TwinsAnnAndAnne2_After, MSGBOX_DEFAULT
 	release
 	end
@@ -33,6 +35,7 @@ Route37_EventScript_Sunny::
 	lock
 	faceplayer
 	goto_if_set FLAG_GOT_MAGNET, Route37_EventScript_SunnyCompleted
+	setspeaker Route37_Text_SunnyName
 	msgbox Route37_Text_Sunny_Meet, MSGBOX_DEFAULT
 	closemessage
 	multichoice 20, 0, MULTI_DAYS_OF_WEEK, FALSE
@@ -54,6 +57,7 @@ Route37_EventScript_SunnyYes::
 	giveitem ITEM_MAGNET
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_GOT_MAGNET
+	setspeaker Route37_Text_SunnyName
 	msgbox Route37_Text_Sunny_GaveGift, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -68,6 +72,7 @@ Route37_EventScript_SunnyCancel::
 	release
 	end
 Route37_EventScript_SunnyCompleted::
+	setspeaker Route37_Text_SunnyName
 	msgbox Route37_Text_Sunny_Sunday, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -89,7 +94,7 @@ Route37_Text_TwinsAnnAndAnne1_Beaten:
 	.string "strong.$"
 
 Route37_Text_TwinsAnnAndAnne1_After:
-	.string "ANN: I can tell what my sister and\n"
+	.string "I can tell what my sister and\n"
 	.string "my POKéMON are thinking.$"
 
 Route37_Text_TwinsAnnAndAnne2_Seen:
@@ -101,7 +106,7 @@ Route37_Text_TwinsAnnAndAnne2_Beaten:
 	.string "strong.$"
 
 Route37_Text_TwinsAnnAndAnne2_After:
-	.string "ANNE: We share the same feelings as\n"
+	.string "We share the same feelings as\n"
 	.string "our POKéMON.$"
 
 Route37_Text_PsychicGreg_Seen:
@@ -117,7 +122,7 @@ Route37_Text_PsychicGreg_After:
 	.string "ing them are good battle techniques.$"
 
 Route37_Text_Sunny_Meet:
-	.string "SUNNY: Hi!\p"
+	.string "Hi!\p"
 	.string "I'm SUNNY of the WEEKDAY family!\p"
 	.string "If you can guess my favorite day,\n"
 	.string "I'll give you a reward.$"
@@ -131,7 +136,7 @@ Route37_Text_Sunny_GiveGift2:
 	.string "you!$"
 
 Route37_Text_Sunny_GaveGift:
-	.string "SUNNY: That thing…\p"
+	.string "That thing…\p"
 	.string "Um…\p"
 	.string "… What was it now…\p"
 	.string "…\p"
@@ -142,7 +147,7 @@ Route37_Text_Sunny_GaveGift:
 	.string "electric moves!$"
 
 Route37_Text_Sunny_Sunday:
-	.string "SUNNY: My sisters and brothers are\n"
+	.string "My sisters and brothers are\n"
 	.string "MONICA, TUSCANY, WESLEY, ARTHUR,\l"
 	.string "FRIEDA and SANTOS.\p"
 	.string "They're all older than me!$"
@@ -154,3 +159,12 @@ Route37_Text_Sunny_NotSunday:
 Route37_Text_Sign:
 	.string "ROUTE 37\n"
 	.string "ECRUTEAK CITY AHEAD$"
+
+Route37_Text_SunnyName:
+	.string "SUNNY$"
+
+Route37_Text_AnnName:
+	.string "ANN$"
+
+Route37_Text_AnneName:
+	.string "ANNE$"

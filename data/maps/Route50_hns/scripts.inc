@@ -22,6 +22,7 @@ Route50_Text_BlackBelt2::
   
 
 Route50_EventScript_Wessel::
+	setspeakertrainer TRAINER_WESSEL_HNS
 	goto_if_defeated TRAINER_WESSEL_HNS, Route50_EventScript_WesselAfter
 	msgbox Route50_Text_WesselBefore, MSGBOX_NPC
 	goto_if_not_defeated TRAINER_WESSEL_HNS, Route50_EventScript_TryWesselBattle
@@ -72,6 +73,7 @@ Route50_Text_WesselAfter:
 	.string "talk about it.$"
 
 Route50_EventScript_Finley::
+	setspeakertrainer TRAINER_FINLEY_HNS
 	goto_if_defeated TRAINER_FINLEY_HNS, Route50_EventScript_FinleyAfter
 	msgbox Route50_Text_FinleyBefore, MSGBOX_NPC
 	goto_if_not_defeated TRAINER_FINLEY_HNS, Route50_EventScript_TryFinleyBattle

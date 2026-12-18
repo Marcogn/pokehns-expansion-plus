@@ -47,7 +47,9 @@ SaffronCity_FightingDojoVIP_EventScript_Falkner_Rematch::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -57,7 +59,9 @@ SaffronCity_FightingDojoVIP_EventScript_Falkner_PostOBC::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -76,7 +80,9 @@ SaffronCity_FightingDojoVIP_EventScript_Bugsy_Rematch::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -86,7 +92,9 @@ SaffronCity_FightingDojoVIP_EventScript_Bugsy_PostOBC::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -105,7 +113,9 @@ SaffronCity_FightingDojoVIP_EventScript_Whitney_Rematch::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -115,7 +125,9 @@ SaffronCity_FightingDojoVIP_EventScript_Whitney_PostOBC::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -134,7 +146,9 @@ SaffronCity_FightingDojoVIP_EventScript_Morty_Rematch::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -144,7 +158,9 @@ SaffronCity_FightingDojoVIP_EventScript_Morty_PostOBC::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -163,7 +179,9 @@ SaffronCity_FightingDojoVIP_EventScript_Chuck_Rematch::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -173,7 +191,9 @@ SaffronCity_FightingDojoVIP_EventScript_Chuck_PostOBC::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -192,7 +212,9 @@ SaffronCity_FightingDojoVIP_EventScript_Jasmine_Rematch::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -202,7 +224,9 @@ SaffronCity_FightingDojoVIP_EventScript_Jasmine_PostOBC::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -221,7 +245,9 @@ SaffronCity_FightingDojoVIP_EventScript_Pryce_Rematch::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -231,7 +257,9 @@ SaffronCity_FightingDojoVIP_EventScript_Pryce_PostOBC::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -250,7 +278,9 @@ SaffronCity_FightingDojoVIP_EventScript_Clair_Rematch::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -260,7 +290,9 @@ SaffronCity_FightingDojoVIP_EventScript_Clair_PostOBC::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -279,7 +311,9 @@ SaffronCity_FightingDojoVIP_EventScript_Brock_Rematch::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -289,7 +323,9 @@ SaffronCity_FightingDojoVIP_EventScript_Brock_PostOBC::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -308,7 +344,9 @@ SaffronCity_FightingDojoVIP_EventScript_Misty_Rematch::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -318,7 +356,9 @@ SaffronCity_FightingDojoVIP_EventScript_Misty_PostOBC::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -337,7 +377,9 @@ SaffronCity_FightingDojoVIP_EventScript_Surge_Rematch::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -347,7 +389,9 @@ SaffronCity_FightingDojoVIP_EventScript_Surge_PostOBC::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -366,7 +410,9 @@ SaffronCity_FightingDojoVIP_EventScript_Erika_Rematch::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -376,7 +422,9 @@ SaffronCity_FightingDojoVIP_EventScript_Erika_PostOBC::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -384,6 +432,7 @@ SaffronCity_FightingDojoVIP_EventScript_Erika_PostOBC::
 SaffronCity_FightingDojoVIP_EventScript_Janine::
 	lock
 	faceplayer
+	setspeaker SP_NAME_JANINE
 	msgbox SaffronCity_FightingDojoVIP_Text_Janine_Rematch, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, FALSE, SaffronCity_FightingDojoVIP_EventScript_Declined
 	closemessage
@@ -395,7 +444,9 @@ SaffronCity_FightingDojoVIP_EventScript_Janine_Rematch::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -405,7 +456,9 @@ SaffronCity_FightingDojoVIP_EventScript_Janine_PostOBC::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -424,7 +477,9 @@ SaffronCity_FightingDojoVIP_EventScript_Sabrina_Rematch::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -434,7 +489,9 @@ SaffronCity_FightingDojoVIP_EventScript_Sabrina_PostOBC::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -453,7 +510,9 @@ SaffronCity_FightingDojoVIP_EventScript_Blaine_Rematch::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -463,7 +522,9 @@ SaffronCity_FightingDojoVIP_EventScript_Blaine_PostOBC::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -482,7 +543,9 @@ SaffronCity_FightingDojoVIP_EventScript_Blue_Rematch::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end
@@ -492,7 +555,9 @@ SaffronCity_FightingDojoVIP_EventScript_Blue_PostOBC::
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	givebp 10
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	release
 	end

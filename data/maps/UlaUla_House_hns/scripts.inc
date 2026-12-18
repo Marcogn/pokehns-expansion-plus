@@ -40,7 +40,9 @@ Alola_Ulaula_House_Phant_27:
 Alola_Ulaula_House_Phant_32:
 	giveegg SPECIES_NOIBAT
 	playfanfare MUS_HG_OBTAIN_EGG
+	speakeroff
 	msgbox Alola_Ulaula_House_Phant_Text_4
+	speakeron
 	waitfanfare
 	msgbox Alola_Ulaula_House_Phant_Text_5, MSGBOX_AUTOCLOSE
 	release

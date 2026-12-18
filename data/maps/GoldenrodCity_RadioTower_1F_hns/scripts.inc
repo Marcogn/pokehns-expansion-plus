@@ -2,6 +2,7 @@ GoldenrodCity_RadioTower_1F_hns_MapScripts::
 	.byte 0
 
 RadioTower1F_EventScript_Grunt::
+	setspeakertrainer TRAINER_GRUNT_2_HNS
 	lock
 	faceplayer
 	msgbox RadioTower1F_Text_GruntM3Seen, MSGBOX_DEFAULT

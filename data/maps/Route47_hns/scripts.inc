@@ -40,12 +40,14 @@ Route47_Text_CamperAfter::
 Route47_EventScript_Thom::
 	trainerbattle_double TRAINER_THOM_AND_KAE_HNS, Route47_Text_Couple1Seen, Route47_Text_Couple1Beaten, Route104_Text_GinaNotEnoughMons
 	special GetPlayerBigGuyGirlString
+	setspeaker Route47_Text_ThomName
 	msgbox Route47_Text_Couple1After1, MSGBOX_AUTOCLOSE
 	end
 
 Route47_EventScript_Kae::
 	trainerbattle_double TRAINER_THOM_AND_KAE_HNS, Route47_Text_Couple1Seen, Route47_Text_Couple1Beaten, Route104_Text_GinaNotEnoughMons
 	special GetPlayerBigGuyGirlString
+	setspeaker Route47_Text_KaeName
 	msgbox Route47_Text_Couple1After2, MSGBOX_AUTOCLOSE
 	end
 
@@ -61,21 +63,23 @@ Route47_Text_Couple1Beaten::
 	.string "KAE: You're unusual too!$"
 
 Route47_Text_Couple1After1::
-	.string "THOM: It seems your power is\n"
+	.string "It seems your power is\n"
 	.string "impossible to predict!$"
 
 Route47_Text_Couple1After2::
-	.string "KAE: I figured you were an ordinary\n"
+	.string "I figured you were an ordinary\n"
 	.string "lone trainer. Boy was I wrong!$"
 
 Route47_EventScript_Duff::
 	trainerbattle_double TRAINER_DUFF_AND_EDA_HNS, Route47_Text_Couple2Seen, Route47_Text_Couple2Beaten, Route104_Text_GinaNotEnoughMons
 	special GetPlayerBigGuyGirlString
+	setspeaker Route47_Text_DuffName
 	msgbox Route47_Text_Couple2After1, MSGBOX_AUTOCLOSE
 	end
 
 Route47_EventScript_Eda::
 	trainerbattle_double TRAINER_DUFF_AND_EDA_HNS, Route47_Text_Couple2Seen, Route47_Text_Couple2Beaten, Route104_Text_GinaNotEnoughMons
+	setspeaker Route47_Text_EdaName
 	msgbox Route47_Text_Couple2After2, MSGBOX_AUTOCLOSE
 	end
 
@@ -91,11 +95,11 @@ Route47_Text_Couple2Beaten::
 	.string "EDA: You are really something...$"
 
 Route47_Text_Couple2After1::
-	.string "DUFF: Thank you for the awe-\n"
+	.string "Thank you for the awe-\n"
 	.string "inspiring battle! Bye!$"
 
 Route47_Text_Couple2After2::
-	.string "EDA: You should really find a\n"
+	.string "You should really find a\n"
 	.string "wonderful partner, too!$"
 
 Route47_EventScript_Sage::
@@ -159,3 +163,15 @@ Route47_EventScript_Chinchou::
 
 Route47_Text_Chinchou:
 	.string "CHINCHOU: Chou!$"
+
+Route47_Text_ThomName:
+	.string "THOM$"
+
+Route47_Text_KaeName:
+	.string "KAE$"
+
+Route47_Text_DuffName:
+	.string "DUFF$"
+
+Route47_Text_EdaName:
+	.string "EDA$"

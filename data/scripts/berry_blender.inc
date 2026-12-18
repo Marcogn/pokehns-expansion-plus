@@ -252,13 +252,14 @@ BerryBlender_EventScript_BerryBlender1::
 	end
 
 BerryBlender_EventScript_TooWeakToBlend::
+	setspeaker BerryBlender_Text_BlendMasterName
 	msgbox BerryBlender_Text_TooWeakToBlend, MSGBOX_DEFAULT
 	closemessage
 	releaseall
 	end
 
 BerryBlender_Text_TooWeakToBlend::
-	.string "BLEND MASTER: Hmmm! So, you wish to\n"
+	.string "Hmmm! So, you wish to\n"
 	.string "see my mastery in action?\p"
 	.string "Sorry, but my blending is far too\n"
 	.string "advanced for a rookie like yourself.\p"
@@ -455,6 +456,7 @@ BerryBlender_EventScript_Blender3NoCase:
 BerryBlender_EventScript_BlendMasterPresent:
 	lockall
 	setvar NUM_OPPONENTS, 1
+	setspeaker BerryBlender_Text_BlendMasterName
 	msgbox BerryBlender_Text_SeeMyMasteryInAction, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, YES, BerryBlender_EventScript_TryBlendWithBlendMaster
 	msgbox BerryBlender_Text_TooBusyNowIsee, MSGBOX_DEFAULT
@@ -720,3 +722,6 @@ BerryBlender_EventScript_TryJoinLinkGroup:
 BerryBlender_EventScript_LinkLeaderDecided:
 	goto BerryBlender_EventScript_SpawnLinkPartners
 	end
+
+BerryBlender_Text_BlendMasterName:
+	.string "BLEND MASTER$"

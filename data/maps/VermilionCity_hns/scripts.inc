@@ -481,6 +481,7 @@ VermilionCity_EventScript_TriggerStevenRight::
 VermilionCity_EventScript_LatiChoice::
 	applymovement2 LOCALID_VERMILIONCITY_STEVEN, VermilionCity_Movement_StevenWalkToPlayer
 	waitmovement LOCALID_VERMILIONCITY_STEVEN
+	setspeaker SP_NAME_STEVEN
 	msgbox VermilionCity_Text_StevenIntro, MSGBOX_DEFAULT
 	multichoice 20, 8, MULTI_TV_LATI, TRUE
 	@goto_if_eq VAR_RESULT, MULTI_B_PRESSED, VermilionCity_EventScript_LatiCancel
@@ -541,6 +542,7 @@ VermilionCity_EventScript_TriggerSamson::
 	applymovement LOCALID_PLAYER, VermilionCity_Movement_PlayerSlideback
 	waitmovement LOCALID_VERMILION_CITY_SAMSON
 	waitmovement LOCALID_PLAYER
+	setspeaker SP_NAME_SAMSON
 	msgbox VermilionCity_Text_Samson, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_VERMILION_CITY_SAMSON, VermilionCity_Movement_SamsonLeave

@@ -238,6 +238,7 @@ DragonsDen_Shrine_EventScript_ClairEnter::
 	turnobject LOCALID_DRAGONSDEN3_ELDER, DIR_WEST	
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_WEST
 	turnobject OBJ_EVENT_ID_FOLLOWER, DIR_NORTH
+	setspeaker SP_NAME_CLAIR
 	msgbox DragonsDen_Shrine_Text_ClairYouPassed, MSGBOX_DEFAULT
 	applymovement2 LOCALID_DRAGONSDEN3_CLAIR, DragonsDen_Shrine_Movement_ClairBackup1
 	waitmovement 0
@@ -248,9 +249,11 @@ DragonsDen_Shrine_EventScript_ClairEnter::
 	applymovement2 LOCALID_DRAGONSDEN3_ELDER, DragonsDen_Shrine_Movement_ElderWalkToClair
 	waitmovement 0
 	turnobject LOCALID_DRAGONSDEN3_CLAIR, DIR_NORTH
+	setspeaker DragonsDen_Shrine_Text_ElderName
 	msgbox DragonsDen_Shrine_Text_MustIInformLance, MSGBOX_DEFAULT
 	playse SE_PIN
 	applymovement2 LOCALID_DRAGONSDEN3_CLAIR, Common_Movement_ExclamationMark
+	setspeaker SP_NAME_CLAIR
 	msgbox DragonsDen_Shrine_Text_IUnderstand, MSGBOX_DEFAULT
 	applymovement2 LOCALID_DRAGONSDEN3_CLAIR, DragonsDen_Shrine_Movement_ClairReturnToPlayer
 	waitmovement 0
@@ -269,9 +272,11 @@ DragonsDen_Shrine_EventScript_ClairEnter::
 	waitmovement 0
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_NORTH
 	turnobject LOCALID_DRAGONSDEN3_CLAIR, DIR_NORTH
+	setspeaker DragonsDen_Shrine_Text_ElderName
 	msgbox DragonsDen_Shrine_Text_ElderScoldsClair, MSGBOX_DEFAULT
 	closemessage
 	delay 20
+	setspeaker SP_NAME_CLAIR
 	msgbox DragonsDen_Shrine_Text_Speechless, MSGBOX_DEFAULT
 	closemessage
 	applymovement2 LOCALID_DRAGONSDEN3_CLAIR, DragonsDen_Shrine_Movement_ClairLeave
@@ -468,3 +473,6 @@ DragonsDen_Shrine_Text_ClairsGrandfather:
     .string "CLAIR appears to have learned an\n"
     .string "invaluable lesson from you.\p"
     .string "I thank you as her grandfather.$"
+
+DragonsDen_Shrine_Text_ElderName:
+	.string "ELDER$"

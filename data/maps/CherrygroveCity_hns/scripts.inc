@@ -617,7 +617,9 @@ CherrygroveCity_EventScript_AceTrainerIntro::
 	closemessage
 	delay 30
 	playfanfare MUS_REGISTER_MATCH_CALL
+	speakeroff
 	msgbox CherrygroveCity_Text_AceTrainerRegistered, MSGBOX_DEFAULT
+	speakeron
 	waitfanfare
 	questadded QUEST_ACE_TRAINERS
 	special AceTrainers_GetScriptState

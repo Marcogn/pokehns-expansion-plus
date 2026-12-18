@@ -36,6 +36,7 @@ TinTower_RoofDay_MapScript_HoohPostStoryEncounter::
 TinTower_RoofDay_EventScript_TalkToKimono::
 	lockall
 	playbgm MUS_HG_KIMONO_GIRL_DANCE, FALSE
+	setspeaker TinTower_RoofDay_Text_KimonoGirlName
 	msgbox TinTower_RoofDay_Text_Kimono_Opening, MSGBOX_DEFAULT
 	closemessage
 
@@ -575,7 +576,7 @@ TinTower_RoofDay_Text_Kuni_Before::
 	.string "Go, face HO-OH. $"
 
 TinTower_RoofDay_Text_Kimono_Opening::
-	.string "KIMONO GIRL: That's right.\n"
+	.string "That's right.\n"
 	.string "This is where we welcome HO-OH.\p"
 	.string "When the dance we practiced many\n"
 	.string "days becomes one with the sound of the\p"
@@ -600,3 +601,6 @@ TinTower_RoofDay_Text_Kimono_Closing1::
 TinTower_RoofDay_Text_Kimono_After::
 	.string "You have done a great job.\n"
 	.string "Say hello to PROF.ELM for us.$"
+
+TinTower_RoofDay_Text_KimonoGirlName:
+	.string "KIMONO GIRL$"

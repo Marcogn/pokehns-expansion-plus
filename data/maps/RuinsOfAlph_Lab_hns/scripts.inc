@@ -430,7 +430,9 @@ RuinsOfAlph_Lab_EventScript_TransferLileepToPC::
 RuinsOfAlph_Lab_EventScript_ReceivedLileepFanfare::
 	bufferspeciesname STR_VAR_2, SPECIES_LILEEP
 	playfanfare MUS_OBTAIN_ITEM
+	speakeroff
 	message RuinsOfAlph_Lab_Text_ReceivedMonFromResearcher
+	speakeron
 	waitmessage
 	waitfanfare
 	bufferspeciesname STR_VAR_1, SPECIES_LILEEP
@@ -475,7 +477,9 @@ RuinsOfAlph_Lab_EventScript_TransferAnorithToPC::
 RuinsOfAlph_Lab_EventScript_ReceivedAnorithFanfare::
 	bufferspeciesname STR_VAR_2, SPECIES_ANORITH
 	playfanfare MUS_OBTAIN_ITEM
+	speakeroff
 	message RuinsOfAlph_Lab_Text_ReceivedMonFromResearcher
+	speakeron
 	waitmessage
 	waitfanfare
 	bufferspeciesname STR_VAR_1, SPECIES_ANORITH
@@ -535,7 +539,9 @@ RuinsOfAlph_Lab_EventScript_TransferOmanyteToPC::
 RuinsOfAlph_Lab_EventScript_ReceivedOmanyteFanfare::
 	bufferspeciesname STR_VAR_2, SPECIES_OMANYTE
 	playfanfare MUS_OBTAIN_ITEM
+	speakeroff
 	message RuinsOfAlph_Lab_Text_ReceivedMonFromResearcher
+	speakeron
 	waitmessage
 	waitfanfare
 	bufferspeciesname STR_VAR_1, SPECIES_OMANYTE
@@ -604,7 +610,9 @@ RuinsOfAlph_Lab_EventScript_TransferKabutoToPC::
 RuinsOfAlph_Lab_EventScript_ReceivedKabutoFanfare::
 	bufferspeciesname STR_VAR_2, SPECIES_KABUTO
 	playfanfare MUS_OBTAIN_ITEM
+	speakeroff
 	message RuinsOfAlph_Lab_Text_ReceivedMonFromResearcher
+	speakeron
 	waitmessage
 	waitfanfare
 	bufferspeciesname STR_VAR_1, SPECIES_KABUTO
@@ -664,7 +672,9 @@ RuinsOfAlph_Lab_EventScript_TransferAeroToPC::
 RuinsOfAlph_Lab_EventScript_ReceivedAeroFanfare::
 	bufferspeciesname STR_VAR_2, SPECIES_AERODACTYL
 	playfanfare MUS_OBTAIN_ITEM
+	speakeroff
 	message RuinsOfAlph_Lab_Text_ReceivedMonFromResearcher
+	speakeron
 	waitmessage
 	waitfanfare
 	bufferspeciesname STR_VAR_1, SPECIES_AERODACTYL

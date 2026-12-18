@@ -135,11 +135,15 @@ BattleFrontier_EventScript_SaveBattle_hns::
 	frontier_savebattle
 	goto_if_eq VAR_RESULT, FALSE, BattleFrontier_EventScript_BattleSaveFailed_hns
 	playse SE_SAVE
+	speakeroff
 	msgbox BattleFrontier_BattleTowerLobby_Text_BattleRecordedOnPass, MSGBOX_DEFAULT
+	speakeron
 	goto BattleFrontier_BattleTowerLobby_EventScript_EndSaveBattle_hns
 
 BattleFrontier_EventScript_BattleSaveFailed_hns::
+	speakeroff
 	msgbox BattleFrontier_BattleTowerBattleRoom_Text_RecordCouldntBeSaved, MSGBOX_DEFAULT
+	speakeron
 BattleFrontier_BattleTowerLobby_EventScript_EndSaveBattle_hns::
 	return
 

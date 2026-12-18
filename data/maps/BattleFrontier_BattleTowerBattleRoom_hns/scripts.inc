@@ -36,6 +36,7 @@ BattleFrontier_BattleTowerBattleRoom_EventScript_OpponentEnter_hns::
 	applymovement LOCALID_TOWER_BATTLE_OPPONENT, BattleFrontier_BattleTowerBattleRoom_Movement_OpponentEnter_hns
 	waitmovement 0
 	tower_getopponentintro 0
+	setspeaker SP_NAME_NONE
 	msgbox gStringVar4, MSGBOX_DEFAULT
 	waitmessage
 	call BattleFrontier_BattleTowerBattleRoom_EventScript_DoTowerBattle_hns
@@ -247,9 +248,11 @@ BattleFrontier_BattleTowerBattleRoom_EventScript_BattleAnabel_hns::
 	case FRONTIER_BRAIN_STREAK_LONG, BattleFrontier_BattleTowerBattleRoom_EventScript_BattleAnabel_hnsGold_hns
 	frontier_get FRONTIER_DATA_HEARD_BRAIN_SPEECH
 	goto_if_ne VAR_RESULT, FALSE, BattleFrontier_BattleTowerBattleRoom_EventScript_BattleAnabel_hnsSilver_hns
+	setspeaker BattleFrontier_BattleTowerBattleRoom_Text_AnabelName
 	msgbox BattleFrontier_BattleTowerBattleRoom_Text_GreetingsImAnabel_hns, MSGBOX_DEFAULT
 	frontier_set FRONTIER_DATA_HEARD_BRAIN_SPEECH
 BattleFrontier_BattleTowerBattleRoom_EventScript_BattleAnabel_hnsSilver_hns::
+	setspeaker BattleFrontier_BattleTowerBattleRoom_Text_AnabelName
 	msgbox BattleFrontier_BattleTowerBattleRoom_Text_LetMeSeeYourTalent_hns, MSGBOX_DEFAULT
 	call BattleFrontier_BattleTowerBattleRoom_EventScript_DoTowerBattle_hns
 	goto_if_eq VAR_RESULT, B_OUTCOME_WON, BattleFrontier_BattleTowerBattleRoom_EventScript_DefeatedAnabelSilver_hns
@@ -259,9 +262,12 @@ BattleFrontier_BattleTowerBattleRoom_EventScript_DefeatedAnabelSilver_hns::
 	call BattleFrontier_EventScript_IncrementWinStreak_hns
 	frontier_getsymbols
 	goto_if_ne VAR_RESULT, 0, BattleFrontier_BattleTowerBattleRoom_EventScript_WarpToLobby_hnsWon_hns
+	setspeaker BattleFrontier_BattleTowerBattleRoom_Text_AnabelName
 	msgbox BattleFrontier_BattleTowerBattleRoom_Text_AnabelTalentShallBeRecognized_hns, MSGBOX_DEFAULT
 	playfanfare MUS_OBTAIN_SYMBOL
+	speakeroff
 	message BattleFrontier_BattleTowerBattleRoom_Text_ReceivedAbilitySymbol_hns
+	speakeron
 	waitmessage
 	waitfanfare
 	frontier_givesymbol
@@ -271,9 +277,11 @@ BattleFrontier_BattleTowerBattleRoom_EventScript_DefeatedAnabelSilver_hns::
 BattleFrontier_BattleTowerBattleRoom_EventScript_AnabelGoldIntro_hns::
 	frontier_get FRONTIER_DATA_HEARD_BRAIN_SPEECH
 	goto_if_ne VAR_RESULT, FALSE, BattleFrontier_BattleTowerBattleRoom_EventScript_BattleAnabel_hnsGold_hns
+	setspeaker BattleFrontier_BattleTowerBattleRoom_Text_AnabelName
 	msgbox BattleFrontier_BattleTowerBattleRoom_Text_AnabelYouCameBack_hns, MSGBOX_DEFAULT
 	frontier_set FRONTIER_DATA_HEARD_BRAIN_SPEECH
 BattleFrontier_BattleTowerBattleRoom_EventScript_BattleAnabel_hnsGold_hns::
+	setspeaker BattleFrontier_BattleTowerBattleRoom_Text_AnabelName
 	msgbox BattleFrontier_BattleTowerBattleRoom_Text_LetsBeginShallWe_hns, MSGBOX_DEFAULT
 	call BattleFrontier_BattleTowerBattleRoom_EventScript_DoTowerBattle_hns
 	goto_if_eq VAR_RESULT, B_OUTCOME_WON, BattleFrontier_BattleTowerBattleRoom_EventScript_DefeatedAnabelGold_hns
@@ -283,9 +291,12 @@ BattleFrontier_BattleTowerBattleRoom_EventScript_DefeatedAnabelGold_hns::
 	call BattleFrontier_EventScript_IncrementWinStreak_hns
 	frontier_getsymbols
 	goto_if_eq VAR_RESULT, 2, BattleFrontier_BattleTowerBattleRoom_EventScript_WarpToLobby_hnsWon_hns
+	setspeaker BattleFrontier_BattleTowerBattleRoom_Text_AnabelName
 	msgbox BattleFrontier_BattleTowerBattleRoom_Text_AnabelCongratsYourPassPlease_hns, MSGBOX_DEFAULT
 	playfanfare MUS_OBTAIN_SYMBOL
+	speakeroff
 	message BattleFrontier_BattleTowerBattleRoom_Text_AbilitySymbolTookGoldenShine_hns
+	speakeron
 	waitmessage
 	waitfanfare
 	frontier_givesymbol
@@ -516,7 +527,7 @@ BattleFrontier_BattleTowerBattleRoom_Text_LetMeSeeYourTalent_hns:
 	.string "its entirety…$"
 
 BattleFrontier_BattleTowerBattleRoom_Text_AnabelTalentShallBeRecognized_hns:
-	.string "ANABEL: Fufufu, nicely done…\p"
+	.string "Fufufu, nicely done…\p"
 	.string "Your FRONTIER PASS, please…\n"
 	.string "Your talent shall be recognized.$"
 
@@ -534,7 +545,7 @@ BattleFrontier_BattleTowerBattleRoom_Text_UntilNextTime_hns:
 	.string "Until the next time we meet…$"
 
 BattleFrontier_BattleTowerBattleRoom_Text_AnabelYouCameBack_hns:
-	.string "ANABEL: You really did come back to\n"
+	.string "You really did come back to\n"
 	.string "see me…\p"
 	.string "… … … … … …\p"
 	.string "You've won straight matches to see me…\n"
@@ -547,7 +558,7 @@ BattleFrontier_BattleTowerBattleRoom_Text_LetsBeginShallWe_hns:
 	.string "Let's begin, shall we?$"
 
 BattleFrontier_BattleTowerBattleRoom_Text_AnabelCongratsYourPassPlease_hns:
-	.string "ANABEL: Fufu, congratulations…\n"
+	.string "Fufu, congratulations…\n"
 	.string "Your FRONTIER PASS, please…$"
 
 BattleFrontier_BattleTowerBattleRoom_Text_AbilitySymbolTookGoldenShine_hns:
@@ -560,3 +571,5 @@ BattleFrontier_BattleTowerBattleRoom_Text_WishICouldBattleYouAgain_hns:
 	.string "so enjoyable before…\p"
 	.string "I wish I could battle with you again…$"
 
+BattleFrontier_BattleTowerBattleRoom_Text_AnabelName:
+	.string "ANABEL$"

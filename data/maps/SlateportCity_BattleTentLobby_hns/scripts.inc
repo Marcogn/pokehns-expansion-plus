@@ -50,7 +50,9 @@ SlateportCity_BattleTentLobby_hns_EventScript_GivePrize::
 	switch VAR_RESULT
 	case FALSE, SlateportCity_BattleTentLobby_hns_EventScript_NoRoomForPrize
 	frontier_set FRONTIER_DATA_CHALLENGE_STATUS, 0
+	speakeroff
 	message BattleFrontier_BattleTowerLobby_Text_ReceivedPrize  @ Odd that it uses Tower's instead of Factory's or its own
+	speakeron
 	waitmessage
 	playfanfare MUS_OBTAIN_ITEM
 	waitfanfare
