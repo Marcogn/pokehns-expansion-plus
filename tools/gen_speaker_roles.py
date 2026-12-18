@@ -131,18 +131,14 @@ NO_PLATE = {
     # Named characters not mapped by look: Kanto and post-game ones (plan
     # phase 4), and looks shared with other people (see NAMES above).
     "ALOLA_OAK_HNS": "named", "ARCHER_HNS": "named (also the Whirlpool dummy)",
-    "BLAINE_HNS": "named",
-    "BLUE_HNS": "named", "BROCK_HNS": "named", 
-    
-    "ERIKA_HNS": "named", 
-    "GIOVANNI_HNS": "named", "JANINE_HNS": "named",
-    "KURT_HNS": "named (also Union Room attendants), setspeaker", "KURT_LYING_DOWN_HNS": "named",
-    "MISTY_HNS": "named", 
-    
-    "RED_NORMAL_HNS": "named",
-    "SABRINA_HNS": "named", "SCOTT_HNS": "named", 
-    "STEVEN_HNS": "named", "SURGE_HNS": "named", 
-    
+    "BLAINE_HNS": "named", "BLUE_HNS": "named", "BROCK_HNS": "named",
+    "ERIKA_HNS": "named", "GIOVANNI_HNS": "named",
+    "JANINE_HNS": "named (also a ninja student)",
+    "KURT_HNS": "named (also Union Room attendants): setspeaker",
+    "KURT_LYING_DOWN_HNS": "named", "MISTY_HNS": "named",
+    "RED_NORMAL_HNS": "named (also Union Room attendants)",
+    "SABRINA_HNS": "named", "SCOTT_HNS": "named", "STEVEN_HNS": "named",
+    "SURGE_HNS": "named",
     # Not people: items, scenery, props, a swimming Pokemon drawn as an object.
     "BERRY_TREE": "scenery", "BREAKABLE_ROCK_HNS": "scenery",
     "CUTTABLE_TREE_HNS": "scenery", "PUSHABLE_BOULDER_HNS": "scenery",
@@ -253,6 +249,11 @@ def main():
             if px > 64:
                 print(f"error: speaker name {name} is {px}px, the plate holds 64")
                 ok = False
+    # {PLAYER} and {RIVAL} are chosen by the player: measure 7 of the widest letters.
+    px = small_font_width("W" * 7)
+    if px > 64:
+        print(f"error: a 7-letter {{RIVAL}}/{{PLAYER}} name can be {px}px, the plate holds 64")
+        ok = False
     widest = max(set(ROLES.values()), key=small_font_width)
     text = render()
     if check:
