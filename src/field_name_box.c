@@ -18,6 +18,7 @@
 #include "event_object_movement.h"
 #include "constants/event_objects.h"
 #include "data.h"
+#include "battle_message.h"
 #include "data/speaker_names.h"
 #include "data/speaker_roles.h"
 
@@ -232,9 +233,24 @@ void ScriptSpeakerTrainerApproach(struct ScriptContext *ctx)
 // is a Trainer (no sight, battle started from the script) speaks under the
 // Trainer's name from the first line, as after the battle (D3), not under
 // the role of the look.
+// Hasep (speaker-names): a Trainer's name as a plate. The rival's Trainers
+// are named "{B_RIVAL_NAME}", a battle-only placeholder that expands to an
+// empty string in the field (review of #209): use the rival's plate instead.
+// Any other placeholder name gives no plate (NULL).
+const u8 *SpeakerName_FromTrainer(u16 trainerId)
+{
+    const u8 *name = GetTrainerNameFromId(trainerId);
+
+    if (name[0] != PLACEHOLDER_BEGIN)
+        return name;
+    if (name[1] == B_TXT_RIVAL_NAME)
+        return gSpeakerNamesTable[SP_NAME_RIVAL];
+    return NULL;
+}
+
 void SetSpeakerTrainer(struct ScriptContext *ctx)
 {
-    const u8 *speaker = GetTrainerNameFromId(ScriptReadHalfword(ctx));
+    const u8 *speaker = SpeakerName_FromTrainer(ScriptReadHalfword(ctx));
 
     gSpeakerName = speaker;
     sScriptSpeaker = speaker;

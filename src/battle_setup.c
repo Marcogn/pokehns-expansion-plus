@@ -2005,12 +2005,15 @@ void ShowTrainerIntroSpeech(void)
 void SetScriptSpeakerToTrainer(bool32 trainerB)
 {
     u16 trainerId = trainerB ? TRAINER_BATTLE_PARAM.opponentB : TRAINER_BATTLE_PARAM.opponentA;
+    const u8 *name;
 
     if (!OW_NAME_BOX_NPC_TRAINER || !SpeakerName_ScriptTalksToObject()
      || trainerId == TRAINER_NONE || trainerId == TRAINER_SECRET_BASE
      || CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE || InTrainerHillChallenge())
         return;
-    SpeakerName_SetScriptSpeaker(GetTrainerNameFromId(trainerId));
+    name = SpeakerName_FromTrainer(trainerId);
+    if (name != NULL)
+        SpeakerName_SetScriptSpeaker(name);
 }
 
 const u8 *BattleSetup_GetScriptAddrAfterBattle(void)
@@ -2198,14 +2201,14 @@ static const u8 *GetIntroSpeechOfApproachingTrainer(void)
     if (gApproachingTrainerId == 0)
     {
         if (OW_NAME_BOX_NPC_TRAINER)
-            gSpeakerName = GetTrainerNameFromId(TRAINER_BATTLE_PARAM.opponentA);
+            gSpeakerName = SpeakerName_FromTrainer(TRAINER_BATTLE_PARAM.opponentA);
 
         return ReturnEmptyStringIfNull(TRAINER_BATTLE_PARAM.introTextA);
     }
     else
     {
         if (OW_NAME_BOX_NPC_TRAINER)
-            gSpeakerName = GetTrainerNameFromId(TRAINER_BATTLE_PARAM.opponentB);
+            gSpeakerName = SpeakerName_FromTrainer(TRAINER_BATTLE_PARAM.opponentB);
 
         return ReturnEmptyStringIfNull(TRAINER_BATTLE_PARAM.introTextB);
     }

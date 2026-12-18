@@ -177,6 +177,7 @@ NewBarkTown_Lab_EventScript_ChikoritaBall::
 	end
 
 NewBarkTown_Lab_EventScript_ChikoritaBall_Choice::
+	setspeaker SP_NAME_ELM @ the balls have no plate; these are ELM's lines
 	@callnative DisableStaticRandomizer
 	setvar VAR_STARTER_MON, 0
 	setvar PLAYER_STARTER_SPECIES, SPECIES_CHIKORITA
@@ -199,6 +200,7 @@ NewBarkTown_Lab_EventScript_CyndaquilBall::
 	end
 
 NewBarkTown_Lab_EventScript_CyndaquilBall_Choice::
+	setspeaker SP_NAME_ELM @ the balls have no plate; these are ELM's lines
 	@callnative DisableStaticRandomizer
 	setvar VAR_STARTER_MON, 1
 	setvar PLAYER_STARTER_SPECIES, SPECIES_CYNDAQUIL
@@ -221,6 +223,7 @@ NewBarkTown_Lab_EventScript_TotodileBall::
 	end
 
 NewBarkTown_Lab_EventScript_TotodileBall_Choice::
+	setspeaker SP_NAME_ELM @ the balls have no plate; these are ELM's lines
 	@callnative DisableStaticRandomizer
 	setvar VAR_STARTER_MON, 2
 	setvar PLAYER_STARTER_SPECIES, SPECIES_TOTODILE
@@ -252,8 +255,10 @@ NewBarkTown_Lab_EventScript_ChoseStarter::
 	setflag FLAG_SYS_POKEMON_GET
 	playfanfare MUS_OBTAIN_ITEM
 	bufferspeciesname STR_VAR_1, PLAYER_STARTER_SPECIES
+	speakeroff
 	message NewBarkTown_Lab_Text_ReceivedStarter
 	waitfanfare
+	speakeron
 	specialvar VAR_RESULT, IsNuzlockeNicknamingActive
 	goto_if_eq VAR_RESULT, TRUE, NewBarkTown_Lab_EventScript_ChoseStarter_NicknameStarter_Nuzlocke
 	asknickname NewBarkTown_Lab_Text_Nickname
@@ -292,6 +297,7 @@ NewBarkTown_Lab_EventScript_NicknameStarter::
 	end
 
 NewBarkTown_Lab_EventScript_ChoseStarter_NicknameStarter_Nuzlocke::
+	speakeroff
 	message NewBarkTown_Lab_Text_Nickname
 	waitmessage
 	setvar VAR_0x8004, 0
