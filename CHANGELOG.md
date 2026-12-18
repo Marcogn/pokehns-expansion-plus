@@ -29,6 +29,18 @@ feature; [`README.md`](README.md) is the short tour for players.
   in cutscenes too (Route 22, Tohjo Falls, the Sinjoh lab, the Rocket
   infiltrators' prize scene). The "NAME:" in front of their lines is gone.
   The "received the BADGE" line of every Gym (Johto too) has no plate.
+- **Name plates, last round.** BUENA, the Radio Tower DIRECTOR, BEN, the
+  Kimono Girls of the Ecruteak dance theater (ZUKI, NAOKO, MIKI, SAYO, KUNI),
+  the twins and the couples of the Gyms, the weekday siblings (MONICA,
+  TUSCANY, WESLEY, ARTHUR, FRIEDA, SANTOS, SUNNY), the Bug-Catching
+  Contest, the Battle Frontier staff and brains, CLAIR and the ELDER in the
+  Dragon's Den, STEVEN, SAMSON and EUSINE in their scenes show their name.
+  Trainers who challenge you from a script of their own (KEVIN, TULLY…)
+  show their name and not their class before the battle.
+- Fixed: "received the Pokémon", "transferred to the PC", Battle Frontier
+  prizes, Battle Points and symbols, and "registered" lines no longer carry
+  the name of whoever was talking; the Theater and Radio Tower 5F lines
+  after a battle no longer show the name of the beaten Grunt.
 
 ## 2.0.6.PLUS.17
 

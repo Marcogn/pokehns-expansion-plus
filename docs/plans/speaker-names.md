@@ -1,9 +1,9 @@
 # Piano: targhette del nome ovunque
 
-**Stato (18/12): fasi 1-4 fatte (aggancio automatico, allenatori, tabella dei
-ruoli, Johto, Kanto e post-game; residui nel §5.3 e §5.5); prossima la 5
-(documenti, Haiku 5.5). Branch: `plan/speaker-names`. `ui-theme` è chiuso: la
-targhetta prende già i colori del tema.**
+**Stato (18/12): chiuso. Fasi 1-6 fatte (la 6, verifica, prima della 5,
+documenti, su richiesta dell'utente, in una sessione). Regola:
+`.claude/rules/speaker_names.md`. Branch: `plan/speaker-names`, verso
+`master` con la PR di chiusura.**
 
 ## 1. Cosa si fa
 
@@ -315,6 +315,51 @@ byte di salvataggio.
   `setspeaker SP_NAME_*` (o testo come `SinjohRuins_Lab_Text_LinguistName`).
 - Un `setspeaker` con una **stringa di etichetta** funziona (Linguist,
   pokenavcall di Steven): non serve una costante per un comprimario.
+
+### 5.6 Fasi 6 e 5, com'è stata fatta (18/12)
+
+Unite in una sessione (decisione dell'utente): prima la verifica, poi i
+documenti.
+
+- **Audit statico**: uno script (simulatore degli script di campo, fuori dal
+  repo) percorre i 4.282 punti d'ingresso (oggetti, trigger, `map_script_2`,
+  cartelli) con `call`/`return` veri e scrive la targhetta di ogni
+  `msgbox`/`message`. Ha trovato quello che le fasi 3-4 non avevano visto:
+  righe di sistema col nome del parlante, ruolo più prefisso "NAME:",
+  parlante sbagliato dopo `trainerbattle` in una scena (Teatro, Radio 5F),
+  allenatori generici col ruolo prima della lotta. Ogni modifica è stata
+  confrontata col simulatore prima/dopo (diff riga per riga).
+- **Codice**: `setspeakertrainer` (nuovo, `SetSpeakerTrainer` in
+  `field_name_box.c`); `speakeroff` negli script comuni dei Pokémon ricevuti
+  e del PC, nei premi/punti/simboli della Frontiera, nelle registrazioni;
+  nomi a Teatro, Radio Tower, gemelle e coppie, fratelli dei giorni,
+  Concorso Coleotteri, Frontiera, Kimono, Clair/Anziano, Steven, Samson,
+  Eusine, Janine; `SP_NAME_NONE` sulle presentazioni degli avversari della
+  Frontiera e sull'annunciatore del Dome. Dettagli nella regola.
+- **Visto in mGBA, ROM vera, salvataggio dell'utente** (6 medaglie): Goldenrod
+  (Boy "BOY", Buena "BUENA" senza prefisso, Bill "BILL"), Ecruteak (Gramps
+  "OLD MAN"), Violet (Camper "CAMPER"); Route 32 (Frieda di venerdì),
+  Route 36 (Arthur), Route 37 (Ann), Route 42 (Tully), Route 25 (Kevin col
+  nome prima della lotta, righe degli strumenti senza targhetta), allenatore
+  a vista BRENT prima e dopo la lotta. Nessuna targhetta sbagliata o vuota.
+- **Visto con ROM strumentata** (`debug.inc` usa-e-getta, ripristinato):
+  regalo di Bill con box piena ("received EEVEE", "transferred to BOX" senza
+  targhetta, "BILL" dopo); scena dei Rocket al Teatro (ROCKET / KIMONO GIRL
+  senza prefissi); sfida delle Kimono (ZUKI su ogni riga, NAOKO dopo la
+  prima lotta, vinta con HP=1 via GDB).
+- **Solo statico** (simulatore, non in emulatore): Frontiera e Dome,
+  Direttore della Radio 5F, Mom, gli altri fratelli dei giorni, le scene di
+  Clair/Steven/Samson/Eusine aggiunte alla fine. Le voci del §5.4 non
+  elencate qui restano non viste in emulatore; il simulatore le copre tutte.
+- **Documenti**: regola aggiornata (comandi nuovi, script comuni, trappola
+  del bool, etichette globali, costanti, Frontiera, residui), skill
+  `add-quest` (nominare i parlanti, controllo della targhetta), CHANGELOG.
+
+**Residui** (nessuna targhetta, come prima del piano): Kimono nei trigger di
+Ilex, Violet, Sotterraneo, Cancello della Via Vittoria, Route 49 e New Sinjoh
+(il testo non dice quale delle otto); Bridget nella palestra di Whitney e la
+moglie di Chuck (trigger). Si sistemano con un `setspeaker` quando qualcuno
+saprà chi sono.
 
 ### 5.4 Prove non fatte, da fare alla chiusura (fase 6)
 
