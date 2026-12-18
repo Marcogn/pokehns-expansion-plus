@@ -13,12 +13,15 @@ feature; [`README.md`](README.md) is the short tour for players.
   battles use the full-scene art that CDRX73 shared, free to use, as "Usable
   Battle background" on r/PokemonROMhacks: tall grass, beach, sea, lake,
   mountain, path, snow, underwater, brown cave, gray cave and a gray cave with
-  a stream. Most of them follow the time of day with their own night picture
-  (stars, aurora, fireflies), and beach and path also have a sunset one; the
-  rest show the day picture at sunset. The scenes have no platforms, so the
-  Pokémon stand on the ground of the picture. Buildings, gyms, stadiums, the
-  Elite Four, the volcano, snowy caves and the brown cave with a lake keep
-  the HnS backgrounds. OLD still shows the original ones.
+  a stream. Kanto's mountain routes (3, 4, 9 and 10), whose rock is gray
+  rather than Johto's brown, get the gray mountain. The Pokémon stand on the
+  platforms of PurrfectDoodle's battle backgrounds (Team Aqua's Asset Repo),
+  taken out of their own backdrops and pasted into each scene. Most scenes
+  follow the time of day with their own night picture (stars, aurora,
+  fireflies), and beach and path also have a sunset one, platforms relit to
+  match; the rest show the day picture at sunset. Buildings, gyms, stadiums,
+  the Elite Four, the volcano, snowy caves and the brown cave with a lake
+  keep the HnS backgrounds. OLD still shows the original ones.
 
 ## 2.0.6.PLUS.17
 

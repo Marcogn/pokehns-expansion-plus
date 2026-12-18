@@ -6,11 +6,31 @@ paths:
   - "tools/battle_bg/**"
 ---
 
-# Sfondi di lotta Plus (CDRX73)
+# Sfondi di lotta Plus (CDRX73 + pedane PurrfectDoodle)
 
-Pacchetto "Usable Battle background" di u/CDRX73 (r/PokemonROMhacks, "Free-to-use
-for everyone"): 23 PNG 240×112 a scena intera, senza pedane. Il RAR non è nel
-repo; i file convertiti sì, in `graphics/battle_environment/plus/`.
+Scene: "Usable Battle background" di u/CDRX73 (r/PokemonROMhacks, "Free-to-use
+for everyone"), 23 PNG 240×112 senza pedane. Pedane: `Battle Backgrounds/
+PurrfectDoodle` del Team Aqua's Asset Repo (crediti: PurrfectDoodle/Eva, Zatsu,
+Guille, RavePossum, Ruki). Nessuno dei due pacchetti è nel repo; i file
+convertiti sì, in `graphics/battle_environment/plus/`. Rigenerarli:
+`tools/battle_bg/build_plus.py <cartella CDRX73> <cartella PurrfectDoodle> <dst>`.
+
+## Pedane
+
+- Ritagliate dagli sfondi PurrfectDoodle (fondo a righe piatte): flood fill dal
+  bordo alto sui colori dell'angolo in alto a sinistra; il resto è pedana.
+  Posizioni già quelle di Emerald (nemico x 112-238 y 40-79, giocatore x 0-126
+  y 90-111): combaciano con gli sprite senza spostarle.
+- Incollate **prima** della quantizzazione, quindi stanno in BG3 come la scena.
+- Notte/tramonto: ricolorate imparando la luce dalla scena stessa (giorno vs
+  notte, righe 40-111). Due metodi, scelti a vista per scena: **lookup**
+  (colore più vicino → suo colore di notte) per erba, sentiero, mare, lago,
+  neve; **affine** (minimi quadrati, liscio) per spiaggia e montagna, dove il
+  lookup rigava le dune. Grotta marrone: pedana grigia desaturata e passata
+  CAVE NIGHT→CAVE.
+- Abbinamenti: erba alta→long_grass, sentiero→grassy_plains, spiaggia e
+  montagna marrone→sand, mare→water, lago→pond_water, neve→snow, grotte e
+  montagna grigia→cave, sott'acqua→underwater.
 
 ## Come entrano
 
@@ -23,17 +43,22 @@ repo; i file convertiti sì, in `graphics/battle_environment/plus/`.
   uno) e MOUNTAIN→MOUNTAIN 2, ogni coppia giorno/notte ha colori del giorno che
   vanno su più colori della notte (DESERT 32 su 33): sono pixel ridisegnati.
 - Slot vuoto → giorno. Le grotte non cambiano con l'ora.
-- **Entry vuota** (`blank_entry`): le scene non hanno pedane da far scorrere;
-  con l'entry HnS sarebbero passate le ellissi vecchie sopra la scena nuova.
-- Non usate: DESERT e DESERT NIGHT (niente deserti a Johto/Kanto), MOUNTAIN 2.
+- **Entry vuota** (`blank_entry`): le pedane sono già in BG3; con l'entry HnS
+  sarebbero passate le ellissi vecchie sopra la scena nuova.
+- **Montagna grigia**: MOUNTAIN 2 sui percorsi 3, 4, 9, 10 (`sPlusGrayMountainMaps`),
+  roccia di Kanto `RGB(189,148,139)` contro `RGB(192,168,120)` di Johto, campionata
+  da un render offline delle mappe. Notte: MOUNTAIN NIGHT come la marrone.
+- Non usate: DESERT e DESERT NIGHT (niente deserti a Johto/Kanto).
+- **Offset di `location` in SaveBlock1 è +8**, non lo 0x04 del commento: letto
+  dal disassemblato (`ldrsb [r3, #8]`). Per scrivere la mappa via GDB.
 
 ## Formato (vincoli GBA verificati)
 
 - BG3, char base 2 (0x8000) fino alla map base 24 di BG0 (0xC000): **512 tile**.
-  Il massimo convertito è 383 compresa la tile vuota (UNDERWATER).
+  Il massimo convertito è 401 compresa la tile vuota (PATH NIGHT, con pedane).
 - Palette BG **2-4** (3×15 colori, la 0 è trasparente): le 0, 1, 5, 6 e 13 sono della UI
   (`battle_ui.md`). Quantizzazione per tile (`tools/battle_bg/quantize.py`):
-  ogni tile sceglie una delle 3 palette. Errore medio massimo 2,5 (UNDERWATER
+  ogni tile sceglie una delle 3 palette. Errore medio massimo 3,6 (UNDERWATER
   533 colori, LAKE NIGHT 152); a schermo non si distingue.
 - Tilemap 64×32 (`screenSize = 1`): fuori dall'immagine (colonne 30-63, righe
   14-31) è **specchiata**, per le animazioni che scorrono BG3.
@@ -48,3 +73,5 @@ Borsa aperta e chiusa per ricaricare lo sfondo: tutti gli ambienti coperti
 più BUILDING e CAVE_WATER (restano HnS). Ore con `faketime` + savestate
 (12:00, 18:30, 02:00). Pixel a schermo contro il PNG originale (a 5 bit): 0
 differenze nelle zone senza sprite, di giorno e di notte. ROM 95,49% → 95,81%.
+Con pedane e montagna grigia (stesso metodo, posizione scritta via GDB su
+percorso 9): pedane sotto gli sprite, tutte le ore; ROM 95,89%.

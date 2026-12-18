@@ -12,7 +12,7 @@ th, tw = tiles.shape[0] // 8, tiles.shape[1] // 8
 tl = tiles.reshape(th, 8, tw, 8).transpose(0, 2, 1, 3).reshape(-1, 8, 8) & 0xF
 lines = open(os.path.join(d, palname)).read().split()
 n = int(lines[2]); pal = np.array([int(x) for x in lines[3:3 + 3 * n]]).reshape(-1, 3)
-full = np.zeros((256, 3), int); full[32:32 + len(pal)] = pal
+full = np.zeros((256, 3), int); full[32:32 + min(len(pal), 224)] = pal[:224]
 m = np.fromfile(os.path.join(d, 'map.bin'), dtype='<u2')
 mw = 32
 img = np.zeros((160, 240, 3), np.uint8)

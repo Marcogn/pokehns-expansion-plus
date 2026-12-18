@@ -1057,6 +1057,16 @@ static const struct PlusBattleScene *GetPlusBattleScene(u16 environment)
     if (environment >= NELEMS(sPlusBattleGfx))
         return NULL;
     plus = &sPlusBattleGfx[environment];
+    if (environment == BATTLE_ENVIRONMENT_MOUNTAIN)
+    {
+        u32 i;
+        u16 map = (gSaveBlock1Ptr->location.mapGroup << 8) | gSaveBlock1Ptr->location.mapNum;
+        for (i = 0; i < ARRAY_COUNT(sPlusGrayMountainMaps); i++)
+        {
+            if (sPlusGrayMountainMaps[i] == map)
+                plus = &sPlusBattleGfxGrayMountain;
+        }
+    }
     if (plus->scene[BATTLE_TERRAIN_TIME_DAY].tileset == NULL)
         return NULL;
     terrainTime = GetBattleTerrainTimeOfDay();

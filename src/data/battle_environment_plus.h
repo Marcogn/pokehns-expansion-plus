@@ -1,5 +1,7 @@
 // Plus battle backgrounds: full-scene 240x112 art by CDRX73, shared as
-// "Usable Battle background" on r/PokemonROMhacks, free to use for everyone.
+// "Usable Battle background" on r/PokemonROMhacks, free to use for everyone,
+// with the platforms of PurrfectDoodle's backgrounds (Team Aqua's Asset Repo)
+// pasted in and relit to each scene's sunset or night (tools/battle_bg).
 // Converted with a tile-aware quantizer to 3 palettes of 15 colors (BG pal
 // 2-4, the slots the environment palette always used) and a 64x32 tilemap
 // whose off-screen part mirrors the image, for animations that scroll BG3.
@@ -36,6 +38,9 @@ static const u16 sPlusBgPalette_LakeNight[] = INCBIN_U16("graphics/battle_enviro
 static const u32 sPlusBgTiles_MountainDay[] = INCBIN_U32("graphics/battle_environment/plus/mountain_day/tiles.4bpp.smol");
 static const u32 sPlusBgTilemap_MountainDay[] = INCBIN_U32("graphics/battle_environment/plus/mountain_day/map.bin.smolTM");
 static const u16 sPlusBgPalette_MountainDay[] = INCBIN_U16("graphics/battle_environment/plus/mountain_day/palette.gbapal");
+static const u32 sPlusBgTiles_MountainGray[] = INCBIN_U32("graphics/battle_environment/plus/mountain_gray/tiles.4bpp.smol");
+static const u32 sPlusBgTilemap_MountainGray[] = INCBIN_U32("graphics/battle_environment/plus/mountain_gray/map.bin.smolTM");
+static const u16 sPlusBgPalette_MountainGray[] = INCBIN_U16("graphics/battle_environment/plus/mountain_gray/palette.gbapal");
 static const u32 sPlusBgTiles_MountainNight[] = INCBIN_U32("graphics/battle_environment/plus/mountain_night/tiles.4bpp.smol");
 static const u32 sPlusBgTilemap_MountainNight[] = INCBIN_U32("graphics/battle_environment/plus/mountain_night/map.bin.smolTM");
 static const u16 sPlusBgPalette_MountainNight[] = INCBIN_U16("graphics/battle_environment/plus/mountain_night/palette.gbapal");
@@ -60,13 +65,14 @@ static const u16 sPlusBgPalette_Underwater[] = INCBIN_U16("graphics/battle_envir
 static const u32 sPlusBgTiles_Cave[] = INCBIN_U32("graphics/battle_environment/plus/cave/tiles.4bpp.smol");
 static const u32 sPlusBgTilemap_Cave[] = INCBIN_U32("graphics/battle_environment/plus/cave/map.bin.smolTM");
 static const u16 sPlusBgPalette_Cave[] = INCBIN_U16("graphics/battle_environment/plus/cave/palette.gbapal");
+static const u32 sPlusBgTiles_CaveGray[] = INCBIN_U32("graphics/battle_environment/plus/cave_gray/tiles.4bpp.smol");
+static const u32 sPlusBgTilemap_CaveGray[] = INCBIN_U32("graphics/battle_environment/plus/cave_gray/map.bin.smolTM");
+static const u16 sPlusBgPalette_CaveGray[] = INCBIN_U16("graphics/battle_environment/plus/cave_gray/palette.gbapal");
 static const u32 sPlusBgTiles_CaveStream[] = INCBIN_U32("graphics/battle_environment/plus/cave_stream/tiles.4bpp.smol");
 static const u32 sPlusBgTilemap_CaveStream[] = INCBIN_U32("graphics/battle_environment/plus/cave_stream/map.bin.smolTM");
 static const u16 sPlusBgPalette_CaveStream[] = INCBIN_U16("graphics/battle_environment/plus/cave_stream/palette.gbapal");
-// CAVE NIGHT in the pack is CAVE with its 8 colors swapped one for one: same tiles.
-static const u16 sPlusBgPalette_CaveGray[] = INCBIN_U16("graphics/battle_environment/plus/cave/palette_gray.gbapal");
 
-// The scenes have no platforms of their own, so nothing slides in over them.
+// The platforms are part of the scene in BG3, so nothing slides in over them.
 static const u32 sPlusBgEntryTiles_Blank[] = INCBIN_U32("graphics/battle_environment/plus/blank_entry/anim_tiles.4bpp.smol");
 static const u32 sPlusBgEntryTilemap_Blank[] = INCBIN_U32("graphics/battle_environment/plus/blank_entry/anim_map.bin.smolTM");
 
@@ -84,7 +90,6 @@ struct PlusBattleGfx
 };
 
 #define PLUS_SCENE(Name) { sPlusBgTiles_##Name, sPlusBgTilemap_##Name, sPlusBgPalette_##Name }
-#define PLUS_SCENE_PAL(Name, Pal) { sPlusBgTiles_##Name, sPlusBgTilemap_##Name, sPlusBgPalette_##Pal }
 
 // Only consulted when "New backgrounds" is on; environments missing here keep
 // the HnS modern art (buildings, stadiums, Elite Four, volcano, sky...).
@@ -99,11 +104,23 @@ static const struct PlusBattleGfx sPlusBattleGfx[BATTLE_ENVIRONMENT_COUNT] =
     [BATTLE_ENVIRONMENT_MOUNTAIN]        = {{ PLUS_SCENE(MountainDay), {0}, PLUS_SCENE(MountainNight) }},
     [BATTLE_ENVIRONMENT_PLAIN]           = {{ PLUS_SCENE(PathDay), PLUS_SCENE(PathTwilight), PLUS_SCENE(PathNight) }},
     [BATTLE_ENVIRONMENT_CAVE]            = {{ PLUS_SCENE(Cave) }},
-    [BATTLE_ENVIRONMENT_GRAY_CAVE]       = {{ PLUS_SCENE_PAL(Cave, CaveGray) }},
+    [BATTLE_ENVIRONMENT_GRAY_CAVE]       = {{ PLUS_SCENE(CaveGray) }},
     [BATTLE_ENVIRONMENT_GRAY_CAVE_WATER] = {{ PLUS_SCENE(CaveStream) }},
     [BATTLE_ENVIRONMENT_ROCK_SNOW]       = {{ PLUS_SCENE(SnowDay), {0}, PLUS_SCENE(SnowNight) }},
     [BATTLE_ENVIRONMENT_MOUNTAIN_SNOW]   = {{ PLUS_SCENE(SnowDay), {0}, PLUS_SCENE(SnowNight) }},
 };
 
+// Kanto's mountain routes have mauve-gray rock, not Johto's brown:
+// sampled RGB(189,148,139) on Route 9 against RGB(192,168,120) on Route 45.
+static const struct PlusBattleGfx sPlusBattleGfxGrayMountain =
+    {{ PLUS_SCENE(MountainGray), {0}, PLUS_SCENE(MountainNight) }};
+
+static const u16 sPlusGrayMountainMaps[] =
+{
+    MAP_ROUTE3_HNS,
+    MAP_ROUTE4_HNS,
+    MAP_ROUTE9_HNS,
+    MAP_ROUTE10_HNS,
+};
+
 #undef PLUS_SCENE
-#undef PLUS_SCENE_PAL

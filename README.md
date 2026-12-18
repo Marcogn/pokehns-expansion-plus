@@ -291,6 +291,10 @@ reading on their own: see the
 
 - **CDRX73** - the outdoor and cave battle backgrounds, shared free to use as
   "Usable Battle background" on r/PokemonROMhacks.
+- **PurrfectDoodle (Eva)** - the battle platforms, from her backgrounds in
+  [Team Aqua's Asset Repo](https://github.com/TeamAquasHideout/Team-Aquas-Asset-Repo),
+  commissioned and opened to everyone by **Zatsu** and **Guille**, and based
+  on the Vanilla+ backgrounds of **RavePossum** and **Ruki**.
 
 **Heart & Soul and pokeemerald-expansion.** The DexNav, the HGSS Pokédex, the
 in-battle type icon code, the move relearner and the wild Pokémon on the map
