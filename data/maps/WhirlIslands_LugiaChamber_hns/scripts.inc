@@ -245,7 +245,9 @@ WhirlIslands_LugiaChamber_EventScript_RanFromLugia::
 	end
 
 WhirlIslands_LugiaChamber_EventScript_Zuki::
+	setspeaker SP_NAME_ZUKI
 	goto_if_eq VAR_COMPLETED_LUGIA, 3, WhirlIslands_LugiaChamber_EventScript_ZukiAfter
+	setspeaker SP_NAME_ZUKI
 	msgbox WhirlIslands_LugiaChamber_Text_Zuki_Before, MSGBOX_NPC
 	end
 WhirlIslands_LugiaChamber_EventScript_ZukiAfter::
@@ -257,7 +259,9 @@ WhirlIslands_LugiaChamber_EventScript_ZukiAfterNotCaught::
 	end
 
 WhirlIslands_LugiaChamber_EventScript_Naoko::
+	setspeaker SP_NAME_NAOKO
 	goto_if_eq VAR_COMPLETED_LUGIA, 3, WhirlIslands_LugiaChamber_EventScript_NaokoAfter
+	setspeaker SP_NAME_NAOKO
 	msgbox WhirlIslands_LugiaChamber_Text_Naoko_Before, MSGBOX_NPC
 	end
 WhirlIslands_LugiaChamber_EventScript_NaokoAfter::
@@ -265,7 +269,9 @@ WhirlIslands_LugiaChamber_EventScript_NaokoAfter::
 	end
 
 WhirlIslands_LugiaChamber_EventScript_Miki::
+	setspeaker SP_NAME_MIKI
 	goto_if_eq VAR_COMPLETED_LUGIA, 3, WhirlIslands_LugiaChamber_EventScript_MikiAfter
+	setspeaker SP_NAME_MIKI
 	msgbox WhirlIslands_LugiaChamber_Text_Miki_Before, MSGBOX_NPC
 	end
 WhirlIslands_LugiaChamber_EventScript_MikiAfter::
@@ -273,7 +279,9 @@ WhirlIslands_LugiaChamber_EventScript_MikiAfter::
 	end
 
 WhirlIslands_LugiaChamber_EventScript_Sayo::
+	setspeaker SP_NAME_SAYO
 	goto_if_eq VAR_COMPLETED_LUGIA, 3, WhirlIslands_LugiaChamber_EventScript_SayoAfter
+	setspeaker SP_NAME_SAYO
 	msgbox WhirlIslands_LugiaChamber_Text_Sayo_Before, MSGBOX_NPC
 	end
 WhirlIslands_LugiaChamber_EventScript_SayoAfter::
@@ -281,7 +289,9 @@ WhirlIslands_LugiaChamber_EventScript_SayoAfter::
 	end
 
 WhirlIslands_LugiaChamber_EventScript_Kuni::
+	setspeaker SP_NAME_KUNI
 	goto_if_eq VAR_COMPLETED_LUGIA, 3, WhirlIslands_LugiaChamber_EventScript_KuniAfter
+	setspeaker SP_NAME_KUNI
 	msgbox WhirlIslands_LugiaChamber_Text_Kuni_Before, MSGBOX_NPC
 	end
 WhirlIslands_LugiaChamber_EventScript_KuniAfter::
@@ -560,15 +570,15 @@ WhirlIslands_LugiaChamber_Movement_Kimono_Dance_Shift_Right2:
 	step_end
 
 WhirlIslands_LugiaChamber_Text_Zuki_Before::
-	.string "ZUKI: Go, face LUGIA. $"
+	.string "Go, face LUGIA. $"
 WhirlIslands_LugiaChamber_Text_Naoko_Before::
-	.string "NAOKO: Go, face LUGIA. $"
+	.string "Go, face LUGIA. $"
 WhirlIslands_LugiaChamber_Text_Miki_Before::
-	.string "MIKI: Go, face LUGIA. $"
+	.string "Go, face LUGIA. $"
 WhirlIslands_LugiaChamber_Text_Sayo_Before::
-	.string "SAYO: Go, face LUGIA. $"
+	.string "Go, face LUGIA. $"
 WhirlIslands_LugiaChamber_Text_Kuni_Before::
-	.string "KUNI: Go, face LUGIA. $"
+	.string "Go, face LUGIA. $"
 
 WhirlIslands_LugiaChamber_Text_Kimono_Opening::
 	.string "KIMONO GIRL: That's right.\n"

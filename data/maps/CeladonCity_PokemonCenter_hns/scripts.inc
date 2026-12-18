@@ -15,6 +15,7 @@ CeladonCity_PokemonCenter_EventScript_Pharmacist::
 	end
 
 CeladonCity_PokemonCenter_EventScript_Eusine::
+	setspeaker SP_NAME_EUSINE
 	msgbox Celadon_Text_Eusine1, MSGBOX_NPC
 	end
 
@@ -31,7 +32,7 @@ CeladonCity_PokemonCenter1F_Text_Pharmacist:
 	.string "ago.$"
 
 Celadon_Text_Eusine1:
-	.string "EUSINE: Hi!\p"
+	.string "Hi!\p"
 	.string "I'm back visiting my hometown.\p"
 	.string "It's been quite a while.$"
 

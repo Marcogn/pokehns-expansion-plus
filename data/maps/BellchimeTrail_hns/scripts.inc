@@ -5,6 +5,7 @@ BellchimeTrail_hns_MapScripts::
 BellchimeTrail_EventScript_Morty::
 	lock
 	faceplayer
+	setspeaker SP_NAME_MORTY
 	msgbox BellchimeTrail_Text_Morty, MSGBOX_DEFAULT
 	closemessage
 	fadescreenswapbuffers FADE_TO_BLACK
@@ -16,7 +17,7 @@ BellchimeTrail_EventScript_Morty::
 	end
 
 BellchimeTrail_Text_Morty:
-	.string "MORTY: The legendary POKéMON\n"
+	.string "The legendary POKéMON\n"
 	.string "did not choose me...\p"
 	.string "But that does not mean that I\n"
 	.string "have lost out on my future.\p"

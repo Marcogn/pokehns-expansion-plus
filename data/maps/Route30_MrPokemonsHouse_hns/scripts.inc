@@ -30,11 +30,14 @@ MrPokemonHouse_EventScript_GiveEgg::
 	applymovement LOCALID_ROUTE30_OAK, MrPokemonHouse_Movement_OakToPlayer
 	waitmovement 0 
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_EAST
+	setspeaker SP_NAME_OAK
 	msgbox MrPokemonHouse_Text_OakIntro, MSGBOX_DEFAULT
 	
 
 	playfanfare MUS_OBTAIN_ITEM
+	speakeroff
 	message MrPokemonHouse_Text_GetDex
+	speakeron
 	waitfanfare
 
 	
@@ -192,7 +195,7 @@ MrPokemonHouse_Text_AlwaysNewDiscoveries:
 	.string "Always, new discoveries to be made.$"
 
 MrPokemonHouse_Text_OakIntro:
-	.string "OAK: Aha! So you're {PLAYER}!\p"
+	.string "Aha! So you're {PLAYER}!\p"
 	.string "I'm OAK! A POKéMON researcher.\p"
 	.string "I was just visiting my old friend\n"
 	.string "MR. POKéMON.\p"

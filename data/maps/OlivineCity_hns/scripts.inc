@@ -68,6 +68,7 @@ OlivineCity_EventScript_CityTrigger:: @FLAGHEAP
 
 OlivineCity_EventScript_SilverTrigger::
 	lock
+	setspeaker SP_NAME_RIVAL
 	clearflag FLAG_HIDE_OLIVINE_SILVER
 	opendoor 11, 27
 	addobject LOCALID_OLIVINE_SILVER

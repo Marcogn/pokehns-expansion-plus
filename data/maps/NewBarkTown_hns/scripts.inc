@@ -150,6 +150,7 @@ NewBarkTown_EventScript_FatManState2::
 
 NewBarkTown_EventScript_Silver::
 	lock
+	setspeaker SP_NAME_UNKNOWN
 	msgbox NewBarkTown_Text_Silver1, MSGBOX_DEFAULT
 	delay 60
 	playse SE_PIN

@@ -169,6 +169,7 @@ Route25_EventScript_SuicuneMerge::
 	applymovement LOCALID_ROUTE25_EUSINE, Route25_Movement_EusineEnter
 	waitmovement 0
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_SOUTH
+	setspeaker SP_NAME_EUSINE
 	msgbox Route25_Text_Eusine1, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_ROUTE25_EUSINE, Route25_Movement_EusineSide
@@ -192,7 +193,7 @@ Route25_Trigger_SuicuneLeftLeft::
 	goto Route25_Trigger_SuicuneLeft
 
 Route25_Text_Eusine1:
-	.string "EUSINE: Puff, puff...\n"
+	.string "Puff, puff...\n"
 	.string "I am... no match for you.\p"
 	.string "...As I predicted.\n"
 	.string "..........................\l"

@@ -18,6 +18,7 @@ NewSinjoh_KimonoHideout_EventScript_PlayerMeetsKimonos::
 	playse SE_M_PETAL_DANCE
 	applymovement LOCALID_NEWSINJOH_KIMONOHIDEOUT_MIHARU, NewSinjoh_KimonoHideout_Movement_KimonoWalksDown
 	waitmovement 0
+	setspeaker SP_NAME_MIHARU
 	msgbox NewSinjoh_KimonoHideout_Text_PlayerMeetsMiharu, MSGBOX_AUTOCLOSE
 	playse SE_M_PETAL_DANCE
 	applymovement LOCALID_NEWSINJOH_KIMONOHIDEOUT_MIHARU, NewSinjoh_KimonoHideout_Movement_KimonoWalksUp
@@ -26,6 +27,7 @@ NewSinjoh_KimonoHideout_EventScript_PlayerMeetsKimonos::
 	playse SE_M_PETAL_DANCE
 	applymovement LOCALID_NEWSINJOH_KIMONOHIDEOUT_SHIZUKO, NewSinjoh_KimonoHideout_Movement_KimonoWalksDown
 	waitmovement 0
+	setspeaker SP_NAME_SHIZUKO
 	msgbox NewSinjoh_KimonoHideout_Text_PlayerMeetsShizuko, MSGBOX_AUTOCLOSE
 	playse SE_M_PETAL_DANCE
 	applymovement LOCALID_NEWSINJOH_KIMONOHIDEOUT_SHIZUKO, NewSinjoh_KimonoHideout_Movement_KimonoWalksUp
@@ -34,6 +36,7 @@ NewSinjoh_KimonoHideout_EventScript_PlayerMeetsKimonos::
 	playse SE_M_PETAL_DANCE
 	applymovement LOCALID_NEWSINJOH_KIMONOHIDEOUT_YOUKO, NewSinjoh_KimonoHideout_Movement_KimonoWalksDown
 	waitmovement 0
+	setspeaker SP_NAME_YOUKO
 	msgbox NewSinjoh_KimonoHideout_Text_PlayerMeetsYouko, MSGBOX_AUTOCLOSE
 	playse SE_M_PETAL_DANCE
 	applymovement LOCALID_NEWSINJOH_KIMONOHIDEOUT_YOUKO, NewSinjoh_KimonoHideout_Movement_KimonoWalksUp
@@ -94,7 +97,7 @@ NewSinjoh_KimonoHideout_Text_PlayerMeetsKimonos:
 	.string "Please, approach.$"
 
 NewSinjoh_KimonoHideout_Text_PlayerMeetsMiharu:
-    .string "MIHARU: Welcome to NEW SINJOH, \n"
+    .string "Welcome to NEW SINJOH, \n"
 	.string "{PLAYER}.\p"
 	.string "For generations, this village has\n"
 	.string "peacefully coexisted with immensely\l"
@@ -107,7 +110,7 @@ NewSinjoh_KimonoHideout_Text_PlayerMeetsMiharu:
 	.string "protected.$"
 
 NewSinjoh_KimonoHideout_Text_PlayerMeetsShizuko:
-	.string "SHIZUKO: Our cousins in ECRUTEAK\n"
+	.string "Our cousins in ECRUTEAK\n"
 	.string "CITY made us aware of your\l"
 	.string "connection to the LEGENDARY POKéMON\l"
 	.string "of the JOHTO REGION, and your\l"
@@ -116,7 +119,7 @@ NewSinjoh_KimonoHideout_Text_PlayerMeetsShizuko:
 	.string "trying times.$"
 
 NewSinjoh_KimonoHideout_Text_PlayerMeetsYouko:
-	.string "YOUKO: Go to the SINJOH RUINS, to\n"
+	.string "Go to the SINJOH RUINS, to\n"
 	.string "the north of ROUTE 50.\p"
 	.string "Meet with the scientists there, and\n"
 	.string "investigate the events that invoked\l"
@@ -129,10 +132,12 @@ NewSinjoh_KimonoHideout_Text_PlayerMeetsYouko:
 @ ============KIMONO GIRL NPCs=====================================================================================
 
 NewSinjoh_KimonoHideout_EventScript_Miharu::
+	setspeaker SP_NAME_MIHARU
 	lock
 	faceplayer
 	goto_if_ge VAR_SINJOH_STORYLINE, 13, NewSinjoh_KimonoHideout_EventScript_MiharuFinal
 	goto_if_defeated TRAINER_MIHARU_HNS, NewSinjoh_KimonoHideout_EventScript_MiharuAfter
+	setspeaker SP_NAME_MIHARU
 	msgbox NewSinjoh_KimonoHideout_Text_PlayerMeetsMiharu, MSGBOX_AUTOCLOSE
 	goto_if_not_defeated TRAINER_MIHARU_HNS, NewSinjoh_KimonoHideout_EventScript_TryMiharuBattle
 	release
@@ -142,12 +147,14 @@ NewSinjoh_KimonoHideout_EventScript_TryMiharuBattle::
 	release
 	end
 NewSinjoh_KimonoHideout_EventScript_MiharuBattle::
+	setspeaker SP_NAME_MIHARU
 	msgbox NewSinjoh_KimonoHideout_Text_MiharuBeforeBattle, MSGBOX_DEFAULT
 	closemessage
 	settotemboost B_POSITION_OPPONENT_LEFT, 2, 2, 0, 0, 2, 0
 	trainerbattle_no_intro TRAINER_MIHARU_HNS, EcruteakCity_Theater_Text_KimonoGirlBeaten
 	giveitem ITEM_MEADOW_PLATE
 	addvar VAR_PLATECOUNTER, 1
+	setspeaker SP_NAME_MIHARU
 	msgbox NewSinjoh_KimonoHideout_Text_MiharuAfter, MSGBOX_DEFAULT
 	closemessage
 	call_if_eq VAR_PLATECOUNTER, 3, SinjohRuins_Lab_EventScript_3Plates
@@ -159,12 +166,13 @@ NewSinjoh_KimonoHideout_EventScript_MiharuBattle::
 	release
 	end
 NewSinjoh_KimonoHideout_EventScript_MiharuAfter::
+	setspeaker SP_NAME_MIHARU
 	msgbox NewSinjoh_KimonoHideout_Text_MiharuAfter, MSGBOX_AUTOCLOSE
 	release
 	end
 
 NewSinjoh_KimonoHideout_Text_MiharuBeforeBattle:
-	.string "MIHARU: Just as we predicted.\p"
+	.string "Just as we predicted.\p"
 	.string "The champion of stone sent you\n"
 	.string "to collect the PLATES.\p"
 	.string "Our order has guarded these\n"
@@ -173,22 +181,25 @@ NewSinjoh_KimonoHideout_Text_MiharuBeforeBattle:
 	.string "readily.$"
 
 NewSinjoh_KimonoHideout_Text_MiharuAfter:
-	.string "MIHARU: You are worthy.$"
+	.string "You are worthy.$"
 
 NewSinjoh_KimonoHideout_EventScript_MiharuFinal::
+	setspeaker SP_NAME_MIHARU
 	msgbox NewSinjoh_KimonoHideout_Text_MiharuFinal, MSGBOX_AUTOCLOSE
 	end
 
 NewSinjoh_KimonoHideout_Text_MiharuFinal:
-	.string "MIHARU: You have done our village\n"
+	.string "You have done our village\n"
 	.string "a great service, {PLAYER}.\p"
 	.string "We will not forget this.$"
 
 NewSinjoh_KimonoHideout_EventScript_Youko::
+	setspeaker SP_NAME_YOUKO
 	lock
 	faceplayer
 	goto_if_ge VAR_SINJOH_STORYLINE, 13, NewSinjoh_KimonoHideout_EventScript_YoukoFinal
 	goto_if_defeated TRAINER_YOUKO_HNS, NewSinjoh_KimonoHideout_EventScript_YoukoAfter
+	setspeaker SP_NAME_YOUKO
 	msgbox NewSinjoh_KimonoHideout_Text_PlayerMeetsYouko, MSGBOX_AUTOCLOSE
 	goto_if_not_defeated TRAINER_YOUKO_HNS, NewSinjoh_KimonoHideout_EventScript_TryYoukoBattle
 	release
@@ -198,12 +209,14 @@ NewSinjoh_KimonoHideout_EventScript_TryYoukoBattle::
 	release
 	end
 NewSinjoh_KimonoHideout_EventScript_YoukoBattle::
+	setspeaker SP_NAME_YOUKO
 	msgbox NewSinjoh_KimonoHideout_Text_YoukoBeforeBattle, MSGBOX_DEFAULT
 	closemessage
 	settotemboost B_POSITION_OPPONENT_LEFT, 0, 2, 1, 2, 2, 2
 	trainerbattle_no_intro TRAINER_YOUKO_HNS, EcruteakCity_Theater_Text_KimonoGirlBeaten
 	giveitem ITEM_ICICLE_PLATE
 	addvar VAR_PLATECOUNTER, 1
+	setspeaker SP_NAME_YOUKO
 	msgbox NewSinjoh_KimonoHideout_Text_YoukoAfter, MSGBOX_DEFAULT
 	closemessage
 	call_if_eq VAR_PLATECOUNTER, 3, SinjohRuins_Lab_EventScript_3Plates
@@ -215,34 +228,38 @@ NewSinjoh_KimonoHideout_EventScript_YoukoBattle::
 	release
 	end
 NewSinjoh_KimonoHideout_EventScript_YoukoAfter::
+	setspeaker SP_NAME_YOUKO
 	msgbox NewSinjoh_KimonoHideout_Text_YoukoAfter, MSGBOX_AUTOCLOSE
 	release
 	end
 
 NewSinjoh_KimonoHideout_Text_YoukoBeforeBattle:
-	.string "YOUKO: Our cousins speak so\n"
+	.string "Our cousins speak so\n"
 	.string "highly of you.\p"
 	.string "Is it true?\p"
 	.string "I will find out.$"
 
 NewSinjoh_KimonoHideout_Text_YoukoAfter:
-	.string "YOUKO: Our cousins were right\n"
+	.string "Our cousins were right\n"
 	.string "about you.$"
 
 NewSinjoh_KimonoHideout_EventScript_YoukoFinal::
+	setspeaker SP_NAME_YOUKO
 	msgbox NewSinjoh_KimonoHideout_Text_YoukoFinal, MSGBOX_AUTOCLOSE
 	end
 
 NewSinjoh_KimonoHideout_Text_YoukoFinal:
-	.string "YOUKO: I had my doubts, at first.\p"
+	.string "I had my doubts, at first.\p"
 	.string "But after what you've done, it\n"
 	.string "cannot be denied.$"
 
 NewSinjoh_KimonoHideout_EventScript_Shizuko::
+	setspeaker SP_NAME_SHIZUKO
 	lock
 	faceplayer
 	goto_if_ge VAR_SINJOH_STORYLINE, 13, NewSinjoh_KimonoHideout_EventScript_ShizukoFinal
 	goto_if_defeated TRAINER_SHIZUKO_HNS, NewSinjoh_KimonoHideout_EventScript_ShizukoAfter
+	setspeaker SP_NAME_SHIZUKO
 	msgbox NewSinjoh_KimonoHideout_Text_PlayerMeetsShizuko, MSGBOX_AUTOCLOSE
 	goto_if_not_defeated TRAINER_SHIZUKO_HNS, NewSinjoh_KimonoHideout_EventScript_TryShizukoBattle
 	release
@@ -252,12 +269,14 @@ NewSinjoh_KimonoHideout_EventScript_TryShizukoBattle::
 	release
 	end
 NewSinjoh_KimonoHideout_EventScript_ShizukoBattle::
+	setspeaker SP_NAME_SHIZUKO
 	msgbox NewSinjoh_KimonoHideout_Text_ShizukoBeforeBattle, MSGBOX_DEFAULT
 	closemessage
 	settotemboost B_POSITION_OPPONENT_LEFT, 2, 1, 0, 0, 1, 0
 	trainerbattle_no_intro TRAINER_SHIZUKO_HNS, EcruteakCity_Theater_Text_KimonoGirlBeaten
 	giveitem ITEM_PIXIE_PLATE
 	addvar VAR_PLATECOUNTER, 1
+	setspeaker SP_NAME_SHIZUKO
 	msgbox NewSinjoh_KimonoHideout_Text_ShizukoAfter, MSGBOX_DEFAULT
 	closemessage
 	call_if_eq VAR_PLATECOUNTER, 3, SinjohRuins_Lab_EventScript_3Plates
@@ -269,27 +288,29 @@ NewSinjoh_KimonoHideout_EventScript_ShizukoBattle::
 	release
 	end
 NewSinjoh_KimonoHideout_EventScript_ShizukoAfter::
+	setspeaker SP_NAME_SHIZUKO
 	msgbox NewSinjoh_KimonoHideout_Text_ShizukoAfter, MSGBOX_AUTOCLOSE
 	release
 	end
 
 NewSinjoh_KimonoHideout_Text_ShizukoBeforeBattle:
-	.string "SHIZUKO: We are trained in\n"
+	.string "We are trained in\n"
 	.string "battle as well as dance.\p"
 	.string "Obtaining the PLATEs will\n"
 	.string "require strength and determination.$"
 
 NewSinjoh_KimonoHideout_Text_ShizukoAfter:
-	.string "SHIZUKO: The bond you share\n"
+	.string "The bond you share\n"
 	.string "with your POKéMON is quite strong.\p"
 	.string "You have earned this PLATE.$"
 
 NewSinjoh_KimonoHideout_EventScript_ShizukoFinal::
+	setspeaker SP_NAME_SHIZUKO
 	msgbox NewSinjoh_KimonoHideout_Text_ShizukoFinal, MSGBOX_AUTOCLOSE
 	end
 
 NewSinjoh_KimonoHideout_Text_ShizukoFinal:
-	.string "SHIZUKO: Few trainers in all\n"
+	.string "Few trainers in all\n"
 	.string "of SINJOH's storied history have\l"
 	.string "managed what you've just done.\p"
 	.string "Quite impressive, {PLAYER}.$"

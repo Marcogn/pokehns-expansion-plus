@@ -201,6 +201,7 @@ CianwoodCity_EventScript_SuicuneTrigger::
 	delay 55
 	applymovement LOCALID_CIANWOOD_EUSINE, CianwoodCity_Movement_Eusine2
 	waitmovement 0 
+	setspeaker SP_NAME_EUSINE
 	msgbox CianwoodCity_Text_EusineSuicune, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_EUSINE_HNS, CianwoodCity_Text_EusineBeaten
 	playbgm MUS_HG_EUSINE, FALSE
@@ -271,7 +272,7 @@ CianwoodCity_Movement_Eusine3:
 	step_end
 
 CianwoodCity_Text_EusineSuicune:
-	.string "EUSINE: Yo, {PLAYER}.\p"
+	.string "Yo, {PLAYER}.\p"
 	.string "Wasn't that SUICUNE just now?\p"
 	.string "I only caught a quick glimpse, but\n"
 	.string "I thought I saw SUICUNE running on\l"

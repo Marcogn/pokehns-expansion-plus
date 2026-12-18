@@ -26,8 +26,8 @@ import sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "src", "data", "speaker_roles.h")
 
-# Looks of people with no name of their own. Named characters (the Gym
-# Leaders, ELM, SILVER...) are NOT here: they get setspeaker (plan phases 3-4).
+# Looks of people with no name of their own. Named characters are in NAMES
+# (Johto) or get setspeaker (plan phases 3-4).
 ROLES = {
     "ARTIST": "ARTIST",
     "ATTENDANT_F_HNS": "ATTENDANT",
@@ -56,6 +56,7 @@ ROLES = {
     "HIKER_HNS": "HIKER",
     "HOT_SPRINGS_OLD_WOMAN": "OLD WOMAN",
     "JUGGLER_HNS": "JUGGLER",
+    "KIMONO_HNS": "KIMONO GIRL",  # the named ones call setspeaker
     "LASS_HNS": "LASS",
     "LINK_RECEPTIONIST_HNS": "RECEPTIONIST",
     "LITTLE_BOY_HNS": "LITTLE BOY",
@@ -94,24 +95,50 @@ ROLES = {
     "YOUNGSTER_HNS": "YOUNGSTER",
 }
 
+# Looks that always mean one named character (Johto, plan phase 3): the plate
+# shows that name by itself when the player talks to the object. A look that
+# is also used for someone else (KURT_HNS and RED_NORMAL_HNS stand in for the
+# Union Room attendants, KIMONO_HNS has several names, JANINE_HNS is also a
+# ninja student) is NOT here: its scripts call setspeaker.
+NAMES = {
+    "ELM_HNS": "ELM",
+    "PROF_OAK_HNS": "OAK",
+    "SILVER_HNS": "RIVAL",
+    "FALKNER_HNS": "FALKNER",
+    "BUGSY_HNS": "BUGSY",
+    "WHITNEY_HNS": "WHITNEY",
+    "MORTY_HNS": "MORTY",
+    "CHUCK_HNS": "CHUCK",
+    "JASMINE_HNS": "JASMINE",
+    "PRYCE_HNS": "PRYCE",
+    "CLAIR_HNS": "CLAIR",
+    "WILL_HNS": "WILL",
+    "KOGA_HNS": "KOGA",
+    "BRUNO_HNS": "BRUNO",
+    "KAREN_HNS": "KAREN",
+    "LANCE_HNS": "LANCE",
+    "EUSINE_HNS": "EUSINE",
+    "BILL_HNS": "BILL",
+    "ARIANA_HNS": "ARIANA",
+    "PROTON_HNS": "PROTON",
+    "PETREL_HNS": "PETREL",
+    "MOM_HNS": "MOM",
+}
+
 # Looks that get no plate. Anything not in ROLES and not here (and not a
 # Pokemon or a runtime variable look, handled by prefix below) fails the run.
 NO_PLATE = {
-    # Named characters: setspeaker, plan phases 3-4.
+    # Named characters not mapped by look: Kanto and post-game ones (plan
+    # phase 4), and looks shared with other people (see NAMES above).
     "ALOLA_OAK_HNS": "named", "ARCHER_HNS": "named (also the Whirlpool dummy)",
-    "ARIANA_HNS": "named", "BILL_HNS": "named", "BLAINE_HNS": "named",
-    "BLUE_HNS": "named", "BROCK_HNS": "named", "BRUNO_HNS": "named",
-    "BUGSY_HNS": "named", "CHUCK_HNS": "named", "CLAIR_HNS": "named",
-    "ELM_HNS": "named", "ERIKA_HNS": "named", "EUSINE_HNS": "named",
-    "FALKNER_HNS": "named", "GIOVANNI_HNS": "named", "JANINE_HNS": "named",
-    "JASMINE_HNS": "named", "KAREN_HNS": "named", "KIMONO_HNS": "named",
-    "KOGA_HNS": "named", "KURT_HNS": "named", "KURT_LYING_DOWN_HNS": "named",
-    "LANCE_HNS": "named", "MISTY_HNS": "named", "MOM_HNS": "named",
-    "MORTY_HNS": "named", "PETREL_HNS": "named", "PROF_OAK_HNS": "named",
-    "PROTON_HNS": "named", "PRYCE_HNS": "named", "RED_NORMAL_HNS": "named",
-    "SABRINA_HNS": "named", "SCOTT_HNS": "named", "SILVER_HNS": "named",
-    "STEVEN_HNS": "named", "SURGE_HNS": "named", "WHITNEY_HNS": "named",
-    "WILL_HNS": "named",
+    "BLAINE_HNS": "named", "BLUE_HNS": "named", "BROCK_HNS": "named",
+    "ERIKA_HNS": "named", "GIOVANNI_HNS": "named",
+    "JANINE_HNS": "named (also a ninja student)",
+    "KURT_HNS": "named (also Union Room attendants): setspeaker",
+    "KURT_LYING_DOWN_HNS": "named", "MISTY_HNS": "named",
+    "RED_NORMAL_HNS": "named (also Union Room attendants)",
+    "SABRINA_HNS": "named", "SCOTT_HNS": "named", "STEVEN_HNS": "named",
+    "SURGE_HNS": "named",
     # Not people: items, scenery, props, a swimming Pokemon drawn as an object.
     "BERRY_TREE": "scenery", "BREAKABLE_ROCK_HNS": "scenery",
     "CUTTABLE_TREE_HNS": "scenery", "PUSHABLE_BOULDER_HNS": "scenery",
@@ -182,6 +209,19 @@ def render():
     for look, role in sorted(ROLES.items()):
         lines.append(f'    {{ OBJ_EVENT_GFX_{look + ",":<32} COMPOUND_STRING("{role}") }},')
     lines.append("};")
+    lines += [
+        "",
+        "// Looks that always mean one named character: an entry of gSpeakerNamesTable.",
+        "static const struct SpeakerNamedLook",
+        "{",
+        "    u16 graphicsId;",
+        "    u8 name;",
+        "} sSpeakerNamedLooks[] =",
+        "{",
+    ]
+    for look, name in sorted(NAMES.items()):
+        lines.append(f"    {{ OBJ_EVENT_GFX_{look + ',':<28} SP_NAME_{name} }},")
+    lines.append("};")
     return "\n".join(lines) + "\n"
 
 
@@ -190,19 +230,30 @@ def main():
     looks = talked_to_looks()
     ok = True
     for look, m in sorted(looks.items()):
-        if look in ROLES or look in NO_PLATE or look.startswith(SKIPPED_PREFIXES):
+        if look in ROLES or look in NO_PLATE or look in NAMES or look.startswith(SKIPPED_PREFIXES):
             continue
         print(f"error: look {look} (e.g. {m}) has neither a role nor a NO_PLATE entry")
         ok = False
-    for look in sorted(set(ROLES) | set(NO_PLATE)):
-        if look in ROLES and look in NO_PLATE:
-            print(f"error: {look} is both a role and NO_PLATE")
+    for look in sorted(set(ROLES) | set(NO_PLATE) | set(NAMES)):
+        if (look in ROLES) + (look in NO_PLATE) + (look in NAMES) > 1:
+            print(f"error: {look} is in more than one of ROLES, NO_PLATE, NAMES")
             ok = False
     for role in sorted(set(ROLES.values())):
         px = small_font_width(role)
         if px > 64:
             print(f"error: role {role} is {px}px, the plate holds 64")
             ok = False
+    with open(os.path.join(ROOT, "src/data/speaker_names.h")) as f:
+        for name in re.findall(r'COMPOUND_STRING\("([^"{}]+)"\)', f.read()):
+            px = small_font_width(name)
+            if px > 64:
+                print(f"error: speaker name {name} is {px}px, the plate holds 64")
+                ok = False
+    # {PLAYER} and {RIVAL} are chosen by the player: measure 7 of the widest letters.
+    px = small_font_width("W" * 7)
+    if px > 64:
+        print(f"error: a 7-letter {{RIVAL}}/{{PLAYER}} name can be {px}px, the plate holds 64")
+        ok = False
     widest = max(set(ROLES.values()), key=small_font_width)
     text = render()
     if check:

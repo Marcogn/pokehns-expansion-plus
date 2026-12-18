@@ -51,6 +51,7 @@ SproutTower_3F_EventScript_TriggerSceneLeft::
 	waitmovement LOCALID_SPROUT_TOWER_SILVER
 	applymovement LOCALID_SPROUT_TOWER_SILVER, SproutTower_3F_Movement_SilverLeft
 	waitmovement 0
+	setspeaker SP_NAME_RIVAL
 	msgbox SproutTower_Text_RivalOnlyCaresStrong, MSGBOX_DEFAULT
 	delay 30
 	msgbox SproutTower_Text_RivalUsedEscapeRope, MSGBOX_DEFAULT
@@ -83,6 +84,7 @@ SproutTower_3F_EventScript_TriggerSceneRight::
 	applymovement LOCALID_SPROUT_TOWER_SILVER, SproutTower_3F_Movement_SilverRight
 	waitmovement 0
 	waitmovement 0
+	setspeaker SP_NAME_RIVAL
 	msgbox SproutTower_Text_RivalOnlyCaresStrong, MSGBOX_DEFAULT
 	msgbox SproutTower_Text_RivalUsedEscapeRope, MSGBOX_DEFAULT
 	applymovement LOCALID_SPROUT_TOWER_SILVER SproutTower_3F_Movement_EscapeRope

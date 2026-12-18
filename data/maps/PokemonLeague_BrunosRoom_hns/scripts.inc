@@ -25,6 +25,7 @@ PokemonLeague_BrunosRoom_EventScript_BrunoRematch::
 	goto_if_ge VAR_SINJOH_STORYLINE, 13, PokemonLeague_BrunosRoom_EventScript_BrunoRematchPostOBC
 
 PokemonLeague_BrunosRoom_EventScript_BrunoRematchStandard::
+	setspeaker SP_NAME_BRUNO
 	msgbox PokemonLeague_BrunosRoom_Text_RematchBefore, MSGBOX_DEFAULT
 	setflag FLAG_TEMP_3
 	setflag FLAG_TEMP_5
@@ -32,6 +33,7 @@ PokemonLeague_BrunosRoom_EventScript_BrunoRematchStandard::
 	goto PokemonLeague_BrunosRoom_EventScript_BrunoOnDefeat
 
 PokemonLeague_BrunosRoom_EventScript_BrunoRematchPostOBC::
+	setspeaker SP_NAME_BRUNO
 	msgbox PokemonLeague_BrunosRoom_Text_RematchBefore, MSGBOX_DEFAULT
 	setflag FLAG_TEMP_3
 	setflag FLAG_TEMP_5
@@ -63,7 +65,7 @@ PokemonLeague_BrunosRoom_EventScript_BrunoDefeated::
 	end
 
 PokemonLeague_BrunosRoom_Text_RematchBefore:
-    .string "BRUNO: Welcome back, young\n"
+    .string "Welcome back, young\n"
     .string "warrior.\p"
     .string "Through rigorous training, we have\n"
     .string "grown stronger.\p"

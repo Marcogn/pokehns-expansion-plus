@@ -42,6 +42,28 @@ Per ogni messaggio di campo (`ExpandStringAndStartDrawFieldMessage`), in ordine:
   nessuna targhetta, per scelta (D4). **Le righe in overworld dopo la lotta
   devono averla**: dopo una lotta partita da una scena serve `setspeaker`.
 
+## Personaggi con nome (fase 3)
+
+- **Per aspetto**: `NAMES` in `tools/gen_speaker_roles.py` → `sSpeakerNamedLooks`
+  (generata), cercata **prima** dei ruoli in `SpeakerName_SetFromObjectEvent`.
+  Solo aspetti che significano sempre una persona. **Non** ci stanno:
+  `KURT_HNS`/`RED_NORMAL_HNS` (segnaposto degli inservienti della Union Room),
+  `KIMONO_HNS` (8 nomi: ruolo "KIMONO GIRL", i nomi con `setspeaker` negli
+  script di Zuki, Sayo…), `JANINE_HNS` (anche lo studente ninja), `ARCHER_HNS`
+  (segnaposto dei gorghi). Kurt: `setspeaker SP_NAME_KURT` in cima agli script.
+- **Costanti**: `SP_NAME_*` in `include/constants/speaker_names.h`, stringhe in
+  `src/data/speaker_names.h`, **e** `NAME_*` in `charmap.txt` (stesso ordine).
+  Il rivale è `{RIVAL}` (nome scelto dal giocatore), "???" (`SP_NAME_UNKNOWN`)
+  finché non vede la sua TRAINER CARD (Cherrygrove, Rovine di New Bark).
+- **Scene** (trigger, `map_script_2`, lotte-scena): nessun parlante da solo,
+  `setspeaker` in cima o prima della riga. **Il parlante dura fino a fine
+  script**: se un altro parla dopo, un `setspeaker` nuovo (o
+  `SP_NAME_NONE`); le righe di sistema ("obtained", "handed over") fra
+  `speakeroff`/`speakeron`.
+- **Prefissi "NAME: " nel testo**: tolti dove la riga passa da `msgbox`/`message`
+  di campo. **Tenuti** dove il testo va in lotta (`trainerbattle` intro/sconfitta:
+  nessuna targhetta lì) o in `pokenavcall`.
+
 ## Tabella dei ruoli (generata)
 
 `src/data/speaker_roles.h` non si edita: si cambia `ROLES`/`NO_PLATE` in
@@ -49,6 +71,7 @@ Per ogni messaggio di campo (`ExpandStringAndStartDrawFieldMessage`), in ordine:
 usato da un NPC con script fa fallire lo script finché non è classificato;
 un ruolo oltre 64 px (FONT_SMALL) idem. Personaggi con nome ma aspetto
 generico (Earl, Tuscany) mostrano il ruolo finché non hanno `setspeaker`.
+Lo script controlla anche che ogni nome di `speaker_names.h` stia in 64 px.
 
 ## Righe di sistema: `speakeroff` / `speakeron`
 

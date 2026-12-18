@@ -67,6 +67,7 @@ PokemonLeague_WillsRoom_EventScript_WillRematch::
 	goto_if_ge VAR_SINJOH_STORYLINE, 13, PokemonLeague_WillsRoom_EventScript_WillRematchPostOBC
 
 PokemonLeague_WillsRoom_EventScript_WillRematchStandard::
+	setspeaker SP_NAME_WILL
 	msgbox PokemonLeague_WillsRoom_Text_RematchBefore, MSGBOX_DEFAULT
 	setflag FLAG_TEMP_3
 	setflag FLAG_TEMP_5
@@ -74,6 +75,7 @@ PokemonLeague_WillsRoom_EventScript_WillRematchStandard::
 	goto PokemonLeague_WillsRoom_EventScript_WillOnDefeat
 
 PokemonLeague_WillsRoom_EventScript_WillRematchPostOBC::
+	setspeaker SP_NAME_WILL
 	msgbox PokemonLeague_WillsRoom_Text_RematchBefore, MSGBOX_DEFAULT
 	setflag FLAG_TEMP_3
 	setflag FLAG_TEMP_5
@@ -130,7 +132,7 @@ PokemonLeague_WillsRoom_Text_Defeat:
     .string "the ELITE FOUR.$"
 
 PokemonLeague_WillsRoom_Text_RematchBefore:
-    .string "WILL: Ah, welcome back.\p"
+    .string "Ah, welcome back.\p"
     .string "I have foreseen this encounter.\p"
     .string "My psychic POKéMON and\n"
     .string "I have evolved, developing\l"

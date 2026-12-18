@@ -13,6 +13,7 @@ AzaleaTown_KurtsHouse_OnFrame::
 
 AzaleaTown_KurtsHouse_EventScript_KurtBefore::
 	lock
+	setspeaker SP_NAME_KURT
 	faceplayer
 	msgbox KurtsHouse_Text_KurtMakingBallsMustWait, MSGBOX_DEFAULT
 	closemessage
@@ -86,9 +87,11 @@ AzaleaTown_KurtsHouse_EventScript_ReturnFromWellSetup::
 AzaleaTown_KurtsHouse_EventScript_ReturnFromWell::
 	lock
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_NORTH
+	setspeaker SP_NAME_KURT
 	msgbox KurtsHouse_Text_KurtHonoredToMakeBalls, MSGBOX_DEFAULT
 	giveitem ITEM_FAST_BALL
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_BagIsFull
+	setspeaker SP_NAME_KURT
 	msgbox KurtsHouse_Text_KurtBallsFromApricorns, MSGBOX_DEFAULT
 	closemessage
 	turnobject LOCALID_AZALEA_TOWN_KURT, DIR_NORTH
@@ -103,10 +106,12 @@ AzaleaTown_KurtsHouse_EventScript_KurtCheckGSBall::
 
 AzaleaTown_KurtsHouse_EventScript_Kurt::
 	lock
+	setspeaker SP_NAME_KURT
 	faceplayer
 	call AzaleaTown_KurtsHouse_EventScript_KurtBalls
 	goto_if_eq VAR_AZALEA_TOWN_STATE, 8, AzaleaTown_KurtsHouse_EventScript_KurtGsBall2
 	goto_if_eq VAR_AZALEA_TOWN_STATE, 9, AzaleaTown_KurtsHouse_EventScript_KurtGsBall3
+	setspeaker SP_NAME_KURT
 	msgbox KurtsHouse_Text_KurtAskYouHaveAnApricorn, MSGBOX_DEFAULT
 	closemessage
 	call_if_unset FLAG_CAUGHT_CELEBI, AzaleaTown_KurtsHouse_EventScript_KurtCheckGSBall
@@ -126,12 +131,16 @@ AzaleaTown_KurtsHouse_EventScript_Kurt2::
 	goto_if_eq VAR_0x8005, 1, AzaleaTown_KurtsHouse_EventScript_SingularBall
 	bufferitemname STR_VAR_1, VAR_0x8004
 	buffernumberstring STR_VAR_2, VAR_0x8005
+	setspeaker SP_NAME_KURT
 	msgbox KurtsHouse_Text_KurtFinishedPlural, MSGBOX_DEFAULT
+	speakeroff
 	message KurtsHouse_Text_KurtObtainedPlural
+	speakeron
 	waitmessage
 	playfanfare MUS_OBTAIN_ITEM
 	waitfanfare
 	additem VAR_0x8004, VAR_0x8005
+	setspeaker SP_NAME_KURT
 	msgbox KurtsHouse_Text_KurtTurnedOutGreat, MSGBOX_DEFAULT
 	closemessage
 	turnobject LOCALID_AZALEA_TOWN_KURT, DIR_NORTH
@@ -151,12 +160,16 @@ AzaleaTown_KurtsHouse_EventScript_TurnEast::
 
 AzaleaTown_KurtsHouse_EventScript_SingularBall::
 	bufferitemname STR_VAR_1, VAR_0x8004
+	setspeaker SP_NAME_KURT
 	msgbox KurtsHouse_Text_KurtFinishedSingular, MSGBOX_DEFAULT
+	speakeroff
 	message KurtsHouse_Text_KurtObtainedSingular
+	speakeron
 	waitmessage
 	playfanfare MUS_OBTAIN_ITEM
 	waitfanfare
 	additem VAR_0x8004, VAR_0x8005
+	setspeaker SP_NAME_KURT
 	msgbox KurtsHouse_Text_KurtTurnedOutGreat, MSGBOX_DEFAULT
 	closemessage
 	turnobject LOCALID_AZALEA_TOWN_KURT, DIR_NORTH
@@ -262,7 +275,7 @@ AzaleaTown_KurtsHouse_Movement_KurtWalkDown:
 	step_end
 
 KurtsHouse_Text_KurtGetStarted:
-	.string "KURT: I'll get started right now!$"
+	.string "I'll get started right now!$"
 
 KurtsHouse_Text_KurtMakingBallsMustWait:
 	.string "Hm? Who are you?\p"
@@ -284,7 +297,7 @@ KurtsHouse_Text_KurtMakingBallsMustWait:
 	.string "is on his way!$"
 
 KurtsHouse_Text_KurtHonoredToMakeBalls:
-	.string "KURT: Hi, {PLAYER}!\p"
+	.string "Hi, {PLAYER}!\p"
 	.string "You handled yourself like a\n"
 	.string "real hero at the WELL.\p"
 	.string "I like your style!\p"
@@ -294,20 +307,20 @@ KurtsHouse_Text_KurtHonoredToMakeBalls:
 	.string "but take it.$"
 
 KurtsHouse_Text_KurtBallsFromApricorns:
-	.string "KURT: I make BALLS from BERRIES.\p"
+	.string "I make BALLS from BERRIES.\p"
 	.string "Collect them from trees and bring\n"
 	.string "'em to me.\p"
 	.string "I'll make POKé BALLS out of them.$"
 
 KurtsHouse_Text_KurtAskYouHaveAnApricorn:
-	.string "KURT: You have BERRIES for me?\p"
+	.string "You have BERRIES for me?\p"
 	.string "Fine! I'll turn them into POKé BALLS.$"
 
 KurtsHouse_Text_KurtThatsALetdown:
-	.string "KURT: I don't see any {STR_VAR_1}s!$"
+	.string "I don't see any {STR_VAR_1}s!$"
 
 KurtsHouse_Text_KurtFinishedPlural:
-	.string "KURT: {PLAYER}!\n"
+	.string "{PLAYER}!\n"
 	.string "Your {STR_VAR_1}s are done. Here!$"
 
 KurtsHouse_Text_KurtObtainedPlural:
@@ -315,7 +328,7 @@ KurtsHouse_Text_KurtObtainedPlural:
 	.string "{STR_VAR_2} {STR_VAR_1}s!$"
 
 KurtsHouse_Text_KurtFinishedSingular:
-	.string "KURT: {PLAYER}!\n"
+	.string "{PLAYER}!\n"
 	.string "Your {STR_VAR_1} is done. Here!$"
 
 KurtsHouse_Text_KurtObtainedSingular:
@@ -323,7 +336,7 @@ KurtsHouse_Text_KurtObtainedSingular:
 	.string "the {STR_VAR_1}!$"
 
 KurtsHouse_Text_KurtTurnedOutGreat:
-	.string "KURT: That turned out great.\p"
+	.string "That turned out great.\p"
 	.string "Try catching POKéMON with it.$"
 
 KurtsHouse_Text_KurtWhatIsThat:

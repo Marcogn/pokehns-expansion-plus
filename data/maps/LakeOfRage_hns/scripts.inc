@@ -150,6 +150,7 @@ LakeOfRage_EventScript_Lance::
 	goto_if_eq VAR_RESULT, FALSE, LakeOfRage_EventScript_LancDeclined
 LakeOfRage_EventScript_LanceAccept::
 	lock
+	setspeaker SP_NAME_LANCE
 	msgbox LakeOfRage_Text_LanceRadioSignal, MSGBOX_DEFAULT
 	closemessage
 	goto_if_eq VAR_FACING, DIR_NORTH, LakeOfRage_EventScript_LanceDragoniteLeaveNorth
@@ -169,6 +170,7 @@ LakeOfRage_EventScript_EndScene::
 LakeOfRage_EventScript_Lance_Return::
 	lock
 	faceplayer
+	setspeaker SP_NAME_LANCE
 	msgbox LakeOfRage_Text_LanceAskHelp, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, TRUE, LakeOfRage_EventScript_LanceAccept
 	goto_if_eq VAR_RESULT, FALSE, LakeOfRage_EventScript_LancDeclined
@@ -267,7 +269,7 @@ LakeOfRage_Text_LanceIntro3:
     .string "us investigate?$"
 
 LakeOfRage_Text_LanceRadioSignal:
-    .string "LANCE: Excellent!\p"
+    .string "Excellent!\p"
     .string "It seems that the LAKE's MAGIKARP\n"
     .string "are being forced to evolve.\p"
     .string "A mysterious radio broadcast\n"
@@ -280,7 +282,7 @@ LakeOfRage_Text_LanceRefused:
     .string "please help us.$"
 
 LakeOfRage_Text_LanceAskHelp:
-    .string "LANCE: Hm? Are you going to help\n"
+    .string "Hm? Are you going to help\n"
     .string "us?$"
 
 LakeOfRage_Text_GyaradosCry:

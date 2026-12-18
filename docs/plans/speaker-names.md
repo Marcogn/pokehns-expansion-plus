@@ -1,8 +1,10 @@
 # Piano: targhette del nome ovunque
 
 **Stato (18/12): fasi 1-2 fatte (aggancio automatico, allenatori,
-`speakeroff`; tabella dei ruoli generata); prossima la 3 (personaggi di
-Johto, Sonnet 5.5). Branch:
+`speakeroff`; tabella dei ruoli generata); fase 3 fatta in gran parte
+(personaggi di Johto: tabella aspetto→nome, scene del rivale, Elm, Mom, Kurt,
+Kimono), con un elenco di residui nel §5.3; prossima la 4 (Kanto e post-game,
+Sonnet 5.5). Branch:
 `plan/speaker-names`. `ui-theme` è chiuso: la targhetta prende già i colori
 del tema.**
 
@@ -74,7 +76,7 @@ byte di salvataggio.
 | 3 | **Personaggi di Johto**: `setspeaker` (o `SP_NAME_*` per chi torna spesso) su professori, rivale, capipalestra, Superquattro, Kimono, Rocket con nome, comprimari delle missioni | **Sonnet 5.5** | `make hns` verde; elenco dei personaggi e delle mappe toccate nel piano; screenshot di 5 personaggi; un dialogo lungo (più box) col nome fisso |
 | 4 | **Personaggi di Kanto e post-game** (Red's Path, Rocket infiltrati, Bellocchio, missioni) | **Sonnet 5.5** | come la fase 3 |
 | 5 | **Documenti**: regola nuova `.claude/rules/speaker_names.md` (come si dà un nome, l'aggancio automatico, le eccezioni), skill `add-quest` aggiornata (le missioni nuove danno il nome), CHANGELOG | **Haiku 5.5** | testo ricontrollato sul codice; CI verde |
-| 6 | **Chiusura**: `/pr-review` sull'intero diff `plan/speaker-names` → `master`, giro in emulatore col salvataggio dell'utente in 3 città e 2 percorsi, ROM consegnata, merge con merge commit | **Opus 5.5** | CI verde; nessuna targhetta sbagliata o vuota nel giro. **Serve il `.srm`** |
+| 6 | **Chiusura** (le prove arretrate sono al §5.4): `/pr-review` sull'intero diff `plan/speaker-names` → `master`, giro in emulatore col salvataggio dell'utente in 3 città e 2 percorsi, ROM consegnata, merge con merge commit | **Opus 5.5** | CI verde; nessuna targhetta sbagliata o vuota nel giro. **Serve il `.srm`** |
 
 ### 5.1 Fase 1, com'è stata fatta (14/12)
 
@@ -201,6 +203,122 @@ byte di salvataggio.
 - Container nuovo: `apt-get update`, poi `gcc-arm-none-eabi
   binutils-arm-none-eabi libnewlib-arm-none-eabi libpng-dev`; `faketime` non
   c'è.
+
+### 5.3 Fase 3, com'è stata fatta (18/12)
+
+- **Scelta**: invece di un `setspeaker` a mano in ~85 script, una tabella
+  **aspetto → nome** (`NAMES` nel generatore, `sSpeakerNamedLooks`): parlando con
+  l'oggetto il nome arriva da solo. `setspeaker` resta per scene, Kurt, Kimono
+  e dove cambia il parlante. Dettagli e trappole: `.claude/rules/speaker_names.md`.
+- **Nomi in tabella** (`SP_NAME_*`): PROF.ELM, PROF.OAK, rivale (`{RIVAL}`), "???",
+  capipalestra di Johto, Superquattro e Campione (Will, Koga, Bruno, Karen,
+  Lance), Eusine, Kurt, Bill, Ariana, Proton, Petrel, Archer (non agganciato),
+  8 Kimono (Zuki, Naoko, Miki, Sayo, Kuni, Shizuko, Youko, Miharu); MOM per aspetto.
+- **Prefissi tolti** dove la riga passa da `msgbox`/`message`, con `setspeaker`
+  prima (script di conversione usa-e-getta, poi rivisto a mano riga per riga:
+  righe di sistema in `speakeroff`, Mary, Murkrow e Amphy senza nome). Mappe:
+  Lab e casa di New Bark, Violet, Goldenrod, Mahogany, Blackthorn, Route 30/25/
+  14/42, Azalea (casa di Kurt, rivale), Cherrygrove, Ecruteak (rivale, Teatro),
+  Olivine (Faro, Porto, rivale), Cianwood, Burned Tower, Lago di Rage, Drago's
+  Den, Rocket Hideout B2F/B3F, Lega, Torre di Latta, Isole Whirl, New Sinjoh
+  (Kimono), Sprout Tower, Underground, Mt. Moon, Victory Road, Vermilion, casa
+  di Bill, Radio Tower, Pallet (Oak).
+- **Verificato in mGBA** (nuova partita, warp di debug): casa di Kurt → "KURT"
+  (script con `setspeaker`); Stanza di Will → "WILL" su tre box di fila (per
+  aspetto, senza `setspeaker`); scena d'ingresso del Lab (trigger) → "PROF.ELM"
+  su tre box, senza "ELM:" nel testo. `make hns` verde,
+  `gen_speaker_roles.py --check` verde.
+- **Secondo giro (18/12, stessa data)**: Mom, rivale e Kimono. Mom: scena
+  d'ingresso (`VAR_NEWBARK_TOWN_STATE` = 1, warp alle scale) → "MOM" su tutte
+  le righe, **senza** targhetta su "obtained the POKéGEAR" e "switched shoes";
+  parlandole al tavolo "MOM" senza "MOM:". Rivale (Cherrygrove, state 3): "???"
+  nelle righe prima e subito dopo la lotta, "SILVER" (= `{RIVAL}` col nome di
+  default) da "Give it back!". Kimono: Shizuko nel rifugio di New Sinjoh →
+  "SHIZUKO", senza "SHIZUKO:". Cancello: 6 personaggi fotografati.
+  Per arrivarci: ROM usa-e-getta con `Debug_EventScript_Script_1..3` che
+  fanno `setvar` + `warp MAP, x, y` accanto all'NPC (debug.inc ripristinato,
+  non committato).
+- **Ancora non visti**: le altre scene del rivale (Azalea, Ecruteak, Olivine,
+  Sprout Tower, Burned Tower, Underground, Mt. Moon, Victory Road), Zuki al
+  Teatro (non ho trovato come salire sul palco), i Kimono della Tin Tower.
+
+**Residui della fase 3 (da chiudere in 4 o in una fase 3b)**
+
+- Non provati in emulatore: le scene del rivale tranne Cherrygrove (Azalea,
+  Ecruteak, Olivine, Sprout, Burned Tower, Underground, Mt. Moon, Victory Road),
+  Zuki e i Kimono della Tin Tower.
+- Scene di Eusine, Lance e Whitney senza prefisso nel testo (Cianwood
+  `SuicuneTrigger`, Torre di Latta, Route 25/42, Vermilion) hanno il nome solo
+  se partono da un oggetto o hanno avuto `setspeaker` dalla conversione.
+- Parlanti diversi dentro uno stesso script (Rocket B2F: Ariana/Lance; Lega:
+  Oak/Mary/Lance) sistemati dove visti, **non** controllati su tutti i rami.
+- Testi con prefisso fuori da `msgbox` (Gym di Johto in `trainerbattle`) restano
+  col prefisso, voluto. `ReceivedItem` ecc. dentro script di personaggi con nome
+  non rivisti uno per uno.
+
+**Handoff per la fase 4 (Sonnet 5.5)**
+
+- Il meccanismo c'è: Kanto = aggiungere aspetti a `NAMES` (Brock, Misty, Surge,
+  Erika, Sabrina, Blaine, Blue, Giovanni, Steven, Scott, Red, Janine con
+  l'eccezione dello studente ninja) e costanti `SP_NAME_*` (+ `charmap.txt`),
+  togliere i prefissi con la stessa logica (solo righe da `msgbox`/`message`,
+  mai quelle in `trainerbattle`/`pokenavcall`) e rivedere i rami a mano.
+- Rilancia il controllo "msgbox senza setspeaker dopo un setspeaker nello stesso
+  script": è il difetto tipico (parlante vecchio su una riga di un altro).
+- Route22 (rivale con `{RIVAL}:` nel testo) e `PalletTown_Lab` (Oak, già fatto)
+  restano da riguardare: Route22 non è stato toccato.
+- Warp di debug: `Utilities → Warp to map warp`; il warp 1 della Stanza di Will
+  mette dentro la parete: usare il warp 0. Una lotta con l'allenatore parte se
+  si preme A di troppo: aprire il menu con R+START solo a dialogo chiuso.
+
+### 5.4 Prove non fatte, da fare alla chiusura (fase 6)
+
+Tutto ciò che le fasi 1-3 **non** hanno visto in emulatore (elenco tenuto qui:
+chi chiude non deve riscoprirlo). Ogni voce si prova col salvataggio
+dell'utente o con warp di debug + `setvar` (vedi la fase 3, §5.3).
+
+- **Rivale** (`setspeaker SP_NAME_RIVAL`/`UNKNOWN`): Azalea (due trigger),
+  Ecruteak (con "THUD!!" senza targhetta), Olivine, Sprout Tower 3F (sinistra
+  e destra), Burned Tower, Goldenrod Underground (alto e basso), Mt. Moon,
+  Rocket Hideout B3F, Victory Road; **Rovine di New Bark** ("???" prima della
+  TRAINER CARD) e **Indigo Plateau**. Visto solo Cherrygrove.
+- **Rivale con nome scelto dal giocatore**: la targhetta mostra `{RIVAL}`, mai
+  provata con un nome diverso da SILVER; con 7 lettere larghe il generatore dà
+  ≤ 64 px (calcolo, non screenshot).
+- **Kimono**: Zuki al Teatro di Ecruteak (non ho trovato come salire sul
+  palco), Torre di Latta (tetto, giorno e notte), Isole Whirl, Youko e
+  Miharu a New Sinjoh, Kimono di Violet, Ilex, Ice Path, Route 49 (ruolo
+  "KIMONO GIRL"). Visto solo Shizuko.
+- **Capipalestra e Superquattro**: solo Will fotografato. Da vedere: Falkner,
+  Bugsy, Whitney, Morty, Chuck, Jasmine, Pryce, Clair (intro, dopo la
+  lotta, rivincita), Koga, Bruno, Karen, Lance (Campione) e la scena di Mary
+  nella Stanza del Campione.
+- **Eusine, Lance, Ariana, Proton, Petrel**: le scene (Cianwood
+  `SuicuneTrigger`, Route 25/42, Vermilion, Rocket Hideout B2F/B3F, Radio Tower
+  4F/5F) non viste; in B2F controllare che dopo Ariana le righe di Lance
+  abbiano "LANCE" e non "ARIANA".
+- **Bill, Oak, Jasmine al Faro**: righe di sistema fra `speakeroff`/`speakeron`
+  (Faro "handed the SECRET POTION", Porto "upgraded… NATIONAL MODE", casa di
+  Mr. Pokémon "received POKéDEX") non viste.
+- **Elm**: tutte le altre scene del Lab (furto, `TriggerReturnPlayer`, Togepi,
+  Johto dex) e le città dove chiama (Violet, Goldenrod, Mahogany, Blackthorn,
+  Route 30); in Lab la scena del poliziotto ("OFFICER" poi "PROF.ELM").
+- **Kurt**: provato solo l'inizio del dialogo; le righe "obtained BALLs" (senza
+  targhetta) e il pozzo (Slowpoke Well) non viste.
+- **Mom**: provate la scena d'ingresso e il dialogo al tavolo; non visti il
+  risparmio (deposito/prelievo, `Text_DepositSuccess` ecc.) e i due rami
+  "Mom_Regular"/"PokecenterChallenge".
+- **Fase 1, residui**: nessuna targhetta sulle righe di sistema dentro gli
+  script dei personaggi con nome; larghezza della targhetta con "PROF.ELM" e
+  "{RIVAL}" a 7 lettere in schermata.
+- **Regressioni** (nessun personaggio con nome ha cambiato testo dove la
+  targhetta non c'è): lotte con prefisso tenuto (intro/sconfitta di Falkner,
+  Chuck, Proton) e `pokenavcall` di Oak/Elm: verificare che il testo in lotta
+  abbia ancora il nome.
+- **Fasi 4-5** (quando fatte): tutto quanto sopra per Kanto/post-game e per le
+  missioni nuove; skill `add-quest` che dà il nome.
+- **Giro finale col `.srm`**: 3 città e 2 percorsi, cercando targhette
+  sbagliate (nome di un altro, ruolo su un personaggio con nome) o vuote.
 
 ## 6. Scartato, e perché
 

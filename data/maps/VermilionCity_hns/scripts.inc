@@ -138,6 +138,7 @@ VermilionCity_EventScript_SuicuneEpisode::
 	playse SE_LEDGE
 	delay 30
 	waitmovement 0
+	setspeaker SP_NAME_EUSINE
 	msgbox VermilionCity_Text_Eusine, MSGBOX_DEFAULT
 	turnobject LOCALID_VERMILION_EUSINE, DIR_SOUTH
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_NORTH
@@ -310,7 +311,7 @@ VermilionCity_Movement_EusineLeave:
 	step_end
 
 VermilionCity_Text_Eusine:
-	.string "EUSINE: That was so close!\n"
+	.string "That was so close!\n"
 	.string "I though I could corner it by\l"
 	.string "ambushing it here.\p"
 	.string "But running on the water is beyond\n"
