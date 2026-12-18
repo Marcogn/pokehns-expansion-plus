@@ -110,6 +110,7 @@ BattleFrontier_BattlePyramidTop_EventScript_BattleBrandon_hns::
 	special SpawnCameraObject
 	applymovement LOCALID_CAMERA, BattleFrontier_BattlePyramidTop_Movement_CameraPanUp_hns
 	waitmovement 0
+	setspeaker BattleFrontier_BattlePyramidTop_Text_BrandonName
 	msgbox BattleFrontier_BattlePyramidTop_Text_ExplorationsAreGrandestAdventure_hns, MSGBOX_DEFAULT
 	closemessage
 	frontier_set FRONTIER_DATA_HEARD_BRAIN_SPEECH
@@ -120,6 +121,7 @@ BattleFrontier_BattlePyramidTop_EventScript_BattleBrandon_hns::
 	end
 
 BattleFrontier_BattlePyramidTop_EventScript_BrandonHeardSilverSpeech_hns::
+	setspeaker BattleFrontier_BattlePyramidTop_Text_BrandonName
 	applymovement LOCALID_BRANDON, BattleFrontier_BattlePyramidTop_Movement_BrandonApproachPlayer_hns
 	waitmovement 0
 BattleFrontier_BattlePyramidTop_EventScript_BattleBrandon_hnsSilver_hns::
@@ -161,6 +163,7 @@ BattleFrontier_BattlePyramidTop_EventScript_BrandonIntroGold_hns::
 	end
 
 BattleFrontier_BattlePyramidTop_EventScript_BrandonHeardGoldSpeech_hns::
+	setspeaker BattleFrontier_BattlePyramidTop_Text_BrandonName
 	applymovement LOCALID_BRANDON, BattleFrontier_BattlePyramidTop_Movement_BrandonApproachPlayer_hns
 	waitmovement 0
 BattleFrontier_BattlePyramidTop_EventScript_BattleBrandon_hnsGold_hns::

@@ -86,6 +86,8 @@ Per ogni messaggio di campo (`ExpandStringAndStartDrawFieldMessage`), in ordine:
 - **Frontiera**: le presentazioni degli avversari (`msgbox gStringVar4`) e
   l'annunciatore del Dome hanno `setspeaker SP_NAME_NONE` davanti, perché il
   parlante della sala (Tucker, Greta…) durerebbe fino a fine script.
+  Il nome del Brain sta **anche sull'etichetta** `…Silver_hns`/`…Gold_hns`:
+  ci si arriva saltando l'intro (discorso già sentito, serie), review di #208.
 
 ## Tabella dei ruoli (generata)
 
