@@ -253,9 +253,11 @@ VermilionCity_Gym_EventScript_Surge::
 	goto_if_set FLAG_DEFEATED_VERMILION_GYM, VermilionCity_Gym_EventScript_Surge_Defeated
 	msgbox VermilionGym_Text_LtSurgeIntro, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_LTSURGE_HNS, VermilionGym_Text_LtSurgeWinLoss
+	speakeroff
 	message VermilionGym_Text_ReceivedThunderBadge
 	waitmessage
 	call Common_EventScript_PlayGymBadgeFanfare
+	speakeron
 	msgbox VermilionGym_Text_ThunderBadgeInfo, MSGBOX_DEFAULT
 	setflag FLAG_BADGE11_GET
 	setflag FLAG_DEFEATED_VERMILION_GYM
@@ -288,7 +290,7 @@ VermilionCity_Gym_EventScript_Surge_Defeated::
 	end
 
 VermilionGym_Text_LtSurgeIntro:
-	.string "SURGE: Hey, you little tyke!\p"
+	.string "Hey, you little tyke!\p"
 	.string "I have to hand it to you.\n"
 	.string "It may not be very smart to\l"
 	.string "challenge me, but it takes guts!\p"
@@ -307,7 +309,7 @@ VermilionGym_Text_ReceivedThunderBadge:
 	.string "{PLAYER} received THUNDERBADGE.$"
 
 VermilionGym_Text_ThunderBadgeInfo:
-	.string "SURGE: THUNDERBADGE increases\n"
+	.string "THUNDERBADGE increases\n"
 	.string "POKéMON's speed.\p"
 	.string "Consider it proof that you\n"
 	.string "defeated me.\p"
@@ -328,7 +330,7 @@ VermilionGym_Text_LtSurgeThunderstone:
 
 
 VermilionGym_Text_LtSurgePostBattle:
-	.string "SURGE: Hey, kid! Still slugging\n"
+	.string "Hey, kid! Still slugging\n"
 	.string "and chugging away?\p"
 	.string "My POKéMON and I are still at it!$"
 

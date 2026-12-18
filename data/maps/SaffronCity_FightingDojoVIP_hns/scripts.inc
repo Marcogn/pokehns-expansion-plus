@@ -824,7 +824,7 @@ SaffronCity_FightingDojoVIP_Text_Clair_RematchDefeat:
 	.string "be some mistake…$"
 
 SaffronCity_FightingDojoVIP_Text_Brock_Rematch:
-	.string "BROCK: Hey there, {PLAYER}!\p"
+	.string "Hey there, {PLAYER}!\p"
 	.string "I heard you are now the KANTO\n"
 	.string "CHAMPION.\p"
 	.string "That's incredible!\p"
@@ -836,7 +836,7 @@ SaffronCity_FightingDojoVIP_Text_Brock_RematchDefeat:
 	.string "overcame my rock-hard defense…$"
 
 SaffronCity_FightingDojoVIP_Text_Misty_Rematch:
-	.string "MISTY: Wow, you're the KANTO\n"
+	.string "Wow, you're the KANTO\n"
 	.string "CHAMPION now!\p"
 	.string "That's amazing! You've come a\n"
 	.string "long way, {PLAYER}.\p"
@@ -847,7 +847,7 @@ SaffronCity_FightingDojoVIP_Text_Misty_RematchDefeat:
 	.string "MISTY: You really are good…$"
 
 SaffronCity_FightingDojoVIP_Text_Surge_Rematch:
-	.string "SURGE: So, you're now KANTO\n"
+	.string "So, you're now KANTO\n"
 	.string "CHAMPION!\p"
 	.string "Impressive work, kid! But don't\n"
 	.string "think I'm done!\p"
@@ -858,7 +858,7 @@ SaffronCity_FightingDojoVIP_Text_Surge_RematchDefeat:
 	.string "as strong!$"
 
 SaffronCity_FightingDojoVIP_Text_Erika_Rematch:
-	.string "ERIKA: Oh, hello.\p"
+	.string "Oh, hello.\p"
 	.string "What a surprise, CHAMPION!\p"
 	.string "It's so lovely to see you again.\p"
 	.string "Your journey must have been so\n"
@@ -873,7 +873,7 @@ SaffronCity_FightingDojoVIP_Text_Erika_RematchDefeat:
 	.string "trainers spurs me to do better…$"
 
 SaffronCity_FightingDojoVIP_Text_Sabrina_Rematch:
-	.string "SABRINA: Ah, the CHAMPION.\p"
+	.string "Ah, the CHAMPION.\p"
 	.string "I sensed your return.\p"
 	.string "Your power has grown immensely.\p"
 	.string "Even now, I feel your aura.\p"
@@ -898,7 +898,7 @@ SaffronCity_FightingDojoVIP_Text_Janine_RematchDefeat:
 	.string "You definitely won…$"
 
 SaffronCity_FightingDojoVIP_Text_Blaine_Rematch:
-	.string "BLAINE: Whoa!\p"
+	.string "Whoa!\p"
 	.string "I see you've become the KANTO\n"
 	.string "CHAMPION!\p"
 	.string "That's blazing!\p"
@@ -913,7 +913,7 @@ SaffronCity_FightingDojoVIP_Text_Blaine_RematchDefeat:
 	.string "defenses.$"
 
 SaffronCity_FightingDojoVIP_Text_Blue_Rematch:
-	.string "BLUE: Well, well. CHAMPION!\p"
+	.string "Well, well. CHAMPION!\p"
 	.string "Looks like you've come a long way.\p"
 	.string "I used to have that title too,\n"
 	.string "you know. But I won't go easy.\p"

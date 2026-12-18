@@ -8,9 +8,11 @@ CeladonCity_Gym_EventScript_Erika::
 	goto_if_set FLAG_DEFEATED_CELADON_GYM, CeladonCity_Gym_EventScript_Erika_Defeated
 	msgbox CeladonCity_Gym_Text_ErikaBeforeBattle, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_ERIKA_HNS, CeladonCity_Gym_Text_ErikaBeaten
+	speakeroff
 	message CeladonCity_Gym_Text_PlayerReceivedRainbowBadge
 	waitmessage
 	call Common_EventScript_PlayGymBadgeFanfare
+	speakeron
 	msgbox CeladonCity_Gym_Text_Erika_GiveTM, MSGBOX_DEFAULT
 	giveitem ITEM_TM_GIGA_DRAIN
 	msgbox CeladonCity_Gym_Text_Erika_ExplainTM, MSGBOX_DEFAULT
@@ -31,7 +33,7 @@ CeladonCity_Gym_EventScript_Erika_Defeated::
 	end
 
 CeladonCity_Gym_Text_ErikaBeforeBattle:
-	.string "ERIKA: Hello… Lovely weather,\n"
+	.string "Hello… Lovely weather,\n"
 	.string "isn't it? It's so pleasant…\p"
 	.string "…I'm afraid I may doze off…\p"
 	.string "My name is ERIKA. I am the LEADER\n"
@@ -51,7 +53,7 @@ CeladonCity_Gym_Text_PlayerReceivedRainbowBadge:
 	.string "{PLAYER} received RAINBOWBADGE.$"
 
 CeladonCity_Gym_Text_Erika_GiveTM:
-	.string "ERIKA: That was a delightful\n"
+	.string "That was a delightful\n"
 	.string "match.\p"
 	.string "I felt inspired. Please, I wish\n"
 	.string "you to have this TM.$"
@@ -64,7 +66,7 @@ CeladonCity_Gym_Text_Erika_ExplainTM:
 	.string "Please use it if it pleases you…$"
 
 CeladonCity_Gym_Text_ErikaAfterBattle:
-	.string "ERIKA: Losing leaves a bitter\n"
+	.string "Losing leaves a bitter\n"
 	.string "aftertaste…\p"
 	.string "But knowing that there are strong\n"
 	.string "trainers spurs me to do better…$"

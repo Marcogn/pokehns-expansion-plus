@@ -12,9 +12,11 @@ SeafoamIslands_Gym_EventScript_Blaine::
 	goto_if_set FLAG_DEFEATED_CINNABAR_ISLAND_GYM, SeafoamIslands_Gym_EventScript_Blaine_Defeated
 	msgbox SeafoamIslands_Gym_Text_BlaineIntro, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_BLAINE_HNS, SeafoamIslands_Gym_Text_BlaineWinLoss
+	speakeroff
 	message SeafoamIslands_Gym_Text_ReceivedVolcanoBadge
 	waitmessage
 	call Common_EventScript_PlayGymBadgeFanfare
+	speakeron
 	msgbox SeafoamIslands_Gym_Text_Blaine_GiveTM, MSGBOX_DEFAULT
 	giveitem ITEM_TM_OVERHEAT
 	msgbox SeafoamIslands_Gym_Text_Blaine_ExplainTM, MSGBOX_DEFAULT
@@ -79,7 +81,7 @@ SeafoamIslands_Gym_Text_Blaine_ExplainTM:
 	.string "extra BURN HEAL! Waaah!$"
 
 SeafoamIslands_Gym_Text_BlaineIntro:
-	.string "BLAINE: Waaah!\p"
+	.string "Waaah!\p"
 	.string "My GYM in CINNABAR burned down.\p"
 	.string "My fire-breathing POKéMON and I are\n"
 	.string "homeless because of the volcano.\p"
@@ -98,7 +100,7 @@ SeafoamIslands_Gym_Text_ReceivedVolcanoBadge:
 	.string "{PLAYER} received VOLCANOBADGE.$"
 
 SeafoamIslands_Gym_Text_BlaineAfterBattle:
-	.string "BLAINE: I did lose this time, but\n"
+	.string "I did lose this time, but\n"
 	.string "I'm going to win the next time.\p"
 	.string "When I rebuild my CINNABAR GYM,\n"
 	.string "we'll have to have a rematch.$"

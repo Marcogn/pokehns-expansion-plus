@@ -86,41 +86,49 @@ Route22_EventScript_Scene::
 	delay 30
 	applymovement2 LOCALID_ROUTE22_SILVER, Common_Movement_WalkLeft1
 	waitmovement 0
+	setspeaker SP_NAME_RIVAL
 	msgbox Route22_Text_Silver1, MSGBOX_DEFAULT
 	closemessage
 	delay 30
 	applymovement2 LOCALID_ROUTE22_GIOVANNI, Route22_Movement_WalkInPlaceRight
 	waitmovement 0
+	setspeaker SP_NAME_GIOVANNI
 	msgbox Route22_Text_Giovanni1, MSGBOX_DEFAULT
 	closemessage
 	delay 30
 	applymovement2 LOCALID_ROUTE22_SILVER, Route22_Movement_WalkInPlaceLeft
 	waitmovement 0
+	setspeaker SP_NAME_RIVAL
 	msgbox Route22_Text_Silver2, MSGBOX_DEFAULT
 	closemessage
 	delay 30
 	applymovement2 LOCALID_ROUTE22_GIOVANNI, Route22_Movement_WalkInPlaceRight
 	waitmovement 0
+	setspeaker SP_NAME_GIOVANNI
 	msgbox Route22_Text_Giovanni2, MSGBOX_DEFAULT
 	closemessage
 	delay 10
 	applymovement2 LOCALID_ROUTE22_SILVER, Common_Movement_WalkLeft1
 	waitmovement 0
+	setspeaker SP_NAME_RIVAL
 	msgbox Route22_Text_Silver3, MSGBOX_DEFAULT
 	closemessage
 	delay 30
 	applymovement2 LOCALID_ROUTE22_GIOVANNI, Route22_Movement_WalkInPlaceLeft
 	waitmovement 0
+	setspeaker SP_NAME_GIOVANNI
 	msgbox Route22_Text_Giovanni3, MSGBOX_DEFAULT
 	closemessage
 	delay 30
 	applymovement2 LOCALID_ROUTE22_GIOVANNI, Route22_Movement_GiovanniLeave
 	waitmovement 0
+	setspeaker SP_NAME_RIVAL
 	msgbox Route22_Text_Silver4, MSGBOX_DEFAULT
 	closemessage
 	delay 30
 	applymovement2 LOCALID_ROUTE22_SILVER, Common_Movement_WalkLeft1
 	waitmovement 0
+	setspeaker SP_NAME_RIVAL
 	msgbox Route22_Text_Silver5, MSGBOX_DEFAULT
 	closemessage
 	delay 20
@@ -135,6 +143,7 @@ Route22_EventScript_Scene::
 	applymovement2 LOCALID_ROUTE22_SILVER, Common_Movement_ExclamationMark
 	delay 55
 	waitmovement LOCALID_ROUTE22_SILVER
+	setspeaker SP_NAME_RIVAL
 	msgbox Route22_Text_Silver6, MSGBOX_DEFAULT
 	closemessage
 	applymovement2 LOCALID_ROUTE22_SILVER, Common_Movement_WalkRight1
@@ -285,7 +294,7 @@ Route22_Movement_CelebiPush:
 
 
 Route22_Text_Silver1:
-	.string "{RIVAL}: You told me...\n"
+	.string "You told me...\n"
 	.string "you were the number one in the whole\l"
 	.string "world!\p"
 	.string "Are you gonna quit?\p"
@@ -300,13 +309,13 @@ Route22_Text_Giovanni1:
 	.string "stronger organization!$"
 
 Route22_Text_Silver2:
-	.string "{RIVAL}: What aspect of you was\n"
+	.string "What aspect of you was\n"
 	.string "number one?\p"
 	.string "Gathering so many only to be\n"
 	.string "defeated by a mere child!$"
 
 Route22_Text_Giovanni2:
-	.string "GIOVANNI: Putting together the\n"
+	.string "Putting together the\n"
 	.string "potential of many is how you\l"
 	.string "produce a huge power...\l"
 	.string "That's what an organization is...\l"
@@ -317,7 +326,7 @@ Route22_Text_Giovanni2:
 	.string "revival of me and my TEAM ROCKET!$"
 
 Route22_Text_Silver3:
-	.string "{RIVAL}: I don't understand you!\p"
+	.string "I don't understand you!\p"
 	.string "You don't make any sense!$"
 
 Route22_Text_Giovanni3:
@@ -326,7 +335,7 @@ Route22_Text_Giovanni3:
 	.string "understand.$"
 
 Route22_Text_Silver4:
-	.string "{RIVAL}: I don't want to\n"
+	.string "I don't want to\n"
 	.string "understand you!\p"
 	.string "I will never become someone like\n"
 	.string "you.\p"
@@ -341,7 +350,7 @@ Route22_Text_Silver5:
 	.string "ALL BY MYSELF!$"
 
 Route22_Text_Silver6:
-	.string "{RIVAL}: ... What are you staring at?$"
+	.string "... What are you staring at?$"
 
 @ Looker's mission: a Rocket grunt in disguise (docs/plans/rocket-infiltrators.md).
 Route22_EventScript_RocketInfiltrator14::

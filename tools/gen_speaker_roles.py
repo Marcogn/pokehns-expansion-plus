@@ -123,22 +123,30 @@ NAMES = {
     "PROTON_HNS": "PROTON",
     "PETREL_HNS": "PETREL",
     "MOM_HNS": "MOM",
+    # Kanto and post-game (phase 4)
+    "BROCK_HNS": "BROCK",
+    "MISTY_HNS": "MISTY",
+    "SURGE_HNS": "SURGE",
+    "ERIKA_HNS": "ERIKA",
+    "SABRINA_HNS": "SABRINA",
+    "BLAINE_HNS": "BLAINE",
+    "BLUE_HNS": "BLUE",
+    "GIOVANNI_HNS": "GIOVANNI",
+    "STEVEN_HNS": "STEVEN",
+    "SCOTT_HNS": "SCOTT",
+    "ALOLA_OAK_HNS": "SAMSON",
+    "KURT_LYING_DOWN_HNS": "KURT",
 }
 
 # Looks that get no plate. Anything not in ROLES and not here (and not a
 # Pokemon or a runtime variable look, handled by prefix below) fails the run.
 NO_PLATE = {
-    # Named characters not mapped by look: Kanto and post-game ones (plan
-    # phase 4), and looks shared with other people (see NAMES above).
-    "ALOLA_OAK_HNS": "named", "ARCHER_HNS": "named (also the Whirlpool dummy)",
-    "BLAINE_HNS": "named", "BLUE_HNS": "named", "BROCK_HNS": "named",
-    "ERIKA_HNS": "named", "GIOVANNI_HNS": "named",
-    "JANINE_HNS": "named (also a ninja student)",
+    # Named characters not mapped by look: the look is shared with other
+    # people, so their scripts call setspeaker (see NAMES above).
+    "ARCHER_HNS": "named (also the Whirlpool dummy)",
+    "JANINE_HNS": "named (also a ninja student): setspeaker",
     "KURT_HNS": "named (also Union Room attendants): setspeaker",
-    "KURT_LYING_DOWN_HNS": "named", "MISTY_HNS": "named",
-    "RED_NORMAL_HNS": "named (also Union Room attendants)",
-    "SABRINA_HNS": "named", "SCOTT_HNS": "named", "STEVEN_HNS": "named",
-    "SURGE_HNS": "named",
+    "RED_NORMAL_HNS": "named (also Union Room attendants): setspeaker",
     # Not people: items, scenery, props, a swimming Pokemon drawn as an object.
     "BERRY_TREE": "scenery", "BREAKABLE_ROCK_HNS": "scenery",
     "CUTTABLE_TREE_HNS": "scenery", "PUSHABLE_BOULDER_HNS": "scenery",

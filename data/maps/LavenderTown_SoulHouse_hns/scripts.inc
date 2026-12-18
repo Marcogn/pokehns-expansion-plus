@@ -2,6 +2,7 @@ LavenderTown_SoulHouse_hns_MapScripts::
 	.byte 0
 
 LavenderTownSoulHouse_EventScript_MrFuji::
+	setspeaker SP_NAME_FUJI
 	msgbox MrFuji_Text_Main, MSGBOX_NPC
 	end
 LavenderTownSoulHouse_EventScript_Lass::
@@ -15,7 +16,7 @@ LavenderTownSoulHouse_EventScript_Granny::
 	end
 
 MrFuji_Text_Main:
-	.string "MR.FUJI: Welcome.\p"
+	.string "Welcome.\p"
 	.string "Hmm… You appear to be raising\n"
 	.string "your POKéMON in a kind and\l"
 	.string "loving manner.\p"

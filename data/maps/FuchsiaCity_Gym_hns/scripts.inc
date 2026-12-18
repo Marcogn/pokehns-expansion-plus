@@ -42,14 +42,17 @@ FuchsiaCity_Gym_DefeatedBarry::
 	return
 
 FuchsiaCity_Gym_EventScript_Janine::
+	setspeaker SP_NAME_JANINE
 	lock
 	faceplayer
 	goto_if_set FLAG_DEFEATED_FUCHSIA_GYM, FuchsiaCity_Gym_EventScript_Janine_Defeated
 	msgbox FuchsiaCity_Gym_Text_Janine_DisappointYou, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_JANINE_HNS, FuchsiaCity_Gym_Text_Janine_ToughOne
+	speakeroff
 	message FuchsiaCity_Gym_Text_ReceivedSoulBadge
 	waitmessage
 	call Common_EventScript_PlayGymBadgeFanfare
+	speakeron
 	msgbox FuchsiaCity_Gym_Text_Janine_GiveTM, MSGBOX_DEFAULT
 	giveitem ITEM_TM_POISON_JAB
 	msgbox FuchsiaCity_Gym_Text_Janine_ExplainTM, MSGBOX_DEFAULT
@@ -101,7 +104,7 @@ FuchsiaCity_Gym_Text_ReceivedSoulBadge:
 	.string "{PLAYER} received SOULBADGE.$"
 
 FuchsiaCity_Gym_Text_Janine_GiveTM:
-	.string "JANINE: You're so tough! I have a\n"
+	.string "You're so tough! I have a\n"
 	.string "special gift!$"
 
 FuchsiaCity_Gym_Text_Janine_ExplainTM:
@@ -109,7 +112,7 @@ FuchsiaCity_Gym_Text_Janine_ExplainTM:
 	.string "move that may poison its victim.$"
 
 FuchsiaCity_Gym_Text_Janine_ApplyMyself:
-	.string "JANINE: I'm going to really apply\n"
+	.string "I'm going to really apply\n"
 	.string "myself and improve my skills.\p"
 	.string "I want to become better than both\n"
 	.string "Father and you!$"

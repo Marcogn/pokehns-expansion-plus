@@ -64,6 +64,14 @@ Per ogni messaggio di campo (`ExpandStringAndStartDrawFieldMessage`), in ordine:
   di campo. **Tenuti** dove il testo va in lotta (`trainerbattle` intro/sconfitta:
   nessuna targhetta lì) o in `pokenavcall`.
 
+- **Kanto (fase 4)**: stessa tabella (Brock, Misty, Surge, Erika, Sabrina,
+  Blaine, Blue, Giovanni, Steven, Scott, Samson, Kurt nel Pozzo). Con
+  `setspeaker`: Janine, Red, Daisy, Mr. Fuji, Mary, Bellocchio, Copycat, Aide,
+  scene di Giovanni/Steven/rivale. `setspeaker` accetta anche una **stringa
+  locale** (`SinjohRuins_Lab_Text_LinguistName`) per un comprimario.
+  La riga "received X BADGE" delle palestre sta fra `speakeroff`/`speakeron`.
+  Un testo con etichetta `::` non è visto dallo script di conversione.
+
 ## Tabella dei ruoli (generata)
 
 `src/data/speaker_roles.h` non si edita: si cambia `ROLES`/`NO_PLATE` in

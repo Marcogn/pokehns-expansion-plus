@@ -23,6 +23,12 @@ feature; [`README.md`](README.md) is the short tour for players.
   MOM, the Team Rocket executives and the Kimono Girls show their name on
   every line, in cutscenes too. The "NAME:" written in front of their lines
   is gone, since the plate says it.
+- **Name plates for Kanto and the post-game.** BROCK, MISTY, LT.SURGE, ERIKA,
+  SABRINA, BLAINE, BLUE, GIOVANNI, JANINE, STEVEN, SCOTT, DAISY, MR.FUJI,
+  SAMSON, LOOKER, MARY, RED and the COPYCAT show their name on every line,
+  in cutscenes too (Route 22, Tohjo Falls, the Sinjoh lab, the Rocket
+  infiltrators' prize scene). The "NAME:" in front of their lines is gone.
+  The "received the BADGE" line of every Gym (Johto too) has no plate.
 
 ## 2.0.6.PLUS.17
 

@@ -64,6 +64,7 @@ ViridianCity_EventScript_PokeRideScene::
 	playse SE_PIN
 	applymovement LOCALID_VIRIDIAN_SAMSON, Common_Movement_ExclamationMark
 	waitmovement 0
+	setspeaker SP_NAME_SAMSON
 	msgbox ViridianCity_Text_PokeRideMeet, MSGBOX_DEFAULT
 	@ In the Bag only through the debug menu: skip the hand-over, keep the rest.
 	checkitem ITEM_RIDE_CAPSULE
@@ -72,7 +73,9 @@ ViridianCity_EventScript_PokeRideScene::
 	giveitem ITEM_RIDE_CAPSULE
 	goto_if_eq VAR_RESULT, FALSE, ViridianCity_EventScript_PokeRideNoRoom
 ViridianCity_EventScript_PokeRideExplain::
+	setspeaker SP_NAME_AIDE
 	msgbox ViridianCity_Text_PokeRideHowItWorks, MSGBOX_DEFAULT
+	setspeaker SP_NAME_SAMSON
 	msgbox ViridianCity_Text_PokeRideBadges, MSGBOX_DEFAULT
 	msgbox ViridianCity_Text_PokeRideFarewell, MSGBOX_DEFAULT
 	closemessage
@@ -83,6 +86,7 @@ ViridianCity_EventScript_PokeRideExplain::
 @ a safeguard): they leave all the same, the flag stays clear, and the scene
 @ runs again the next time the player walks into town.
 ViridianCity_EventScript_PokeRideNoRoom::
+	setspeaker SP_NAME_AIDE
 	msgbox ViridianCity_Text_PokeRideNoRoom, MSGBOX_DEFAULT
 	closemessage
 ViridianCity_EventScript_PokeRideLeave::
@@ -609,7 +613,7 @@ ViridianCity_Text_PokeRideGift:
 	.string "AIDE: Here! Please take this.$"
 
 ViridianCity_Text_PokeRideHowItWorks:
-	.string "AIDE: It's a RIDE CAPSULE.\p"
+	.string "It's a RIDE CAPSULE.\p"
 	.string "In ALOLA, people travel on the backs\n"
 	.string "of POKéMON. Use it from your BAG and\l"
 	.string "you will ride one from your party.\p"
@@ -618,7 +622,7 @@ ViridianCity_Text_PokeRideHowItWorks:
 	.string "mount.$"
 
 ViridianCity_Text_PokeRideBadges:
-	.string "SAMSON: And the more you travel in\n"
+	.string "And the more you travel in\n"
 	.string "KANTO, the more your mounts can do!\p"
 	.string "The CAPSULE's capabilities are\n"
 	.string "unlocked with KANTO BADGES.\p"
@@ -636,6 +640,6 @@ ViridianCity_Text_PokeRideFarewell:
 	.string "ALOLA, and safe travels!$"
 
 ViridianCity_Text_PokeRideNoRoom:
-	.string "AIDE: Oh, your KEY ITEMS pocket is\n"
+	.string "Oh, your KEY ITEMS pocket is\n"
 	.string "full! Make some room, and we will\l"
 	.string "find you again in VIRIDIAN CITY.$"
