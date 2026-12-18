@@ -2,6 +2,8 @@
 // "Usable Battle background" on r/PokemonROMhacks, free to use for everyone,
 // with the platforms of PurrfectDoodle's backgrounds (Team Aqua's Asset Repo)
 // pasted in and relit to each scene's sunset or night (tools/battle_bg).
+// Gyms, Elite Four, Champion and Battle Tower: the gym of the CFRU folder of
+// the same repo (Complete-Fire-Red-Upgrade team), retinted per room.
 // Converted with a tile-aware quantizer to 3 palettes of 15 colors (BG pal
 // 2-4, the slots the environment palette always used) and a 64x32 tilemap
 // whose off-screen part mirrors the image, for animations that scroll BG3.

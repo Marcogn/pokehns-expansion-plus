@@ -295,8 +295,10 @@ reading on their own: see the
   [Team Aqua's Asset Repo](https://github.com/TeamAquasHideout/Team-Aquas-Asset-Repo),
   commissioned and opened to everyone by **Zatsu** and **Guille**, and based
   on the Vanilla+ backgrounds of **RavePossum** and **Ruki**.
-- **The Complete-Fire-Red-Upgrade team** - the gym battle background (CFRU
-  folder of Team Aqua's Asset Repo).
+- **The Complete-Fire-Red-Upgrade team** ([Skeli789](https://github.com/Skeli789/Complete-Fire-Red-Upgrade)
+  and the [CFRU-expansion](https://github.com/Shiny-Miner/CFRU-expansion/tree/Experiments)
+  contributors) - the gym battle background, also retinted for the Elite Four,
+  the Champion and the Battle Tower (CFRU folder of Team Aqua's Asset Repo).
 
 **Heart & Soul and pokeemerald-expansion.** The DexNav, the HGSS Pokédex, the
 in-battle type icon code, the move relearner and the wild Pokémon on the map
