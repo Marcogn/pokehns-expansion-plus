@@ -52,7 +52,14 @@ convertiti sì, in `graphics/battle_environment/plus/`. Rigenerarli:
   vanno su più colori della notte (DESERT 32 su 33): sono pixel ridisegnati.
 - Slot vuoto → giorno. Le grotte non cambiano con l'ora.
 - **Entry vuota** (`blank_entry`): le pedane sono già in BG3; con l'entry HnS
-  sarebbero passate le ellissi vecchie sopra la scena nuova.
+  sarebbero passate le ellissi vecchie sopra la scena nuova. **Si decide sullo
+  sfondo disegnato** (`GetPlusBattleScene(GetBattleEnvironmentOverride())`),
+  non sull'ambiente passato a `LoadBattleEnvironmentEntryGfx`: Superquattro,
+  Lance (classi `_HNS`, non nel controllo LEADER/CHAMPION di
+  `DrawBattleEntryBackground`) e Torre Lotta (entry fissa BUILDING) avevano
+  l'entry di BUILDING e le sue ellissi scorrevano sulla palestra (review di
+  #207, riprodotto e corretto a fotogrammi). Le copie di pedane ai lati durante
+  l'ingresso sono BG3 che scorre sulla tilemap specchiata: volute.
 - **Montagna grigia**: MOUNTAIN 2 sui percorsi 3, 4, 9, 10 (`sPlusGrayMountainMaps`, `IsPlayerOnPlusMap`),
   roccia di Kanto `RGB(189,148,139)` contro `RGB(192,168,120)` di Johto, campionata
   da un render offline delle mappe. Notte: MOUNTAIN NIGHT come la marrone.

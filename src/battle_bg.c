@@ -1127,6 +1127,8 @@ static void LoadBattleEnvironmentGfx(u16 environment)
     LoadPalette(palette, BG_PLTT_ID(2), 3 * PLTT_SIZE_4BPP);
 }
 
+static u8 GetBattleEnvironmentOverride(void);
+
 static void LoadBattleEnvironmentEntryGfx(u16 environment)
 {
     const void *tileset, *tilemap;
@@ -1137,7 +1139,12 @@ static void LoadBattleEnvironmentEntryGfx(u16 environment)
     tileset = gBattleEnvironmentInfo[environment].entry.tileset;
     tilemap = gBattleEnvironmentInfo[environment].entry.tilemap;
 
-    if (UseModernBattleEnvironment() && GetPlusBattleScene(environment) != NULL)
+    // A Plus scene has its platforms in BG3, so nothing may slide in over it.
+    // Decided on the background actually drawn (DrawMainBattleBackground uses
+    // the override), not on the environment passed here: the Elite Four, the
+    // HnS Champion and the Battle Tower get BUILDING as entry environment, and
+    // the HnS building ellipses slid in over the gym.
+    if (UseModernBattleEnvironment() && GetPlusBattleScene(GetBattleEnvironmentOverride()) != NULL)
     {
         tileset = sPlusBgEntryTiles_Blank;
         tilemap = sPlusBgEntryTilemap_Blank;
