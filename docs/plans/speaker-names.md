@@ -20,6 +20,7 @@ che non parla.
 | D1 | Targhette **ovunque**: personaggi, allenatori, NPC generici. Piano separato dal tema. |
 | D2 | **NPC generici: il ruolo** (es. FISHERMAN), ricavato dall'aspetto dell'NPC. |
 | D3 | **Allenatori: solo il nome** (es. JOEY), non classe + nome. |
+| D4 | (18/12) **In lotta niente targhetta** (la sconfitta resta nella box della lotta); **le righe in overworld dopo la lotta devono averla**, anche quelle delle lotte dentro una scena. |
 
 ## 3. Fatti verificati
 
@@ -120,11 +121,10 @@ byte di salvataggio.
     SCIENTIST (che ha un ruolo) resta "PROF.ELM".
   - La scena d'ingresso del laboratorio (trigger di coordinate): nessuna
     targhetta, come previsto (i personaggi delle scene sono la fase 3).
-- **Cancello: passato, con una differenza dalla tabella.** La "sconfitta"
-  dell'allenatore si legge **in lotta** (box della lotta, col suo sprite e
-  "BUG CATCHER DON sent out…" prima), non in una box di campo: lì la
-  targhetta di campo non esiste. Non l'ho aggiunta: sarebbe una finestra
-  nuova nel BG della lotta. Decisione da chiedere all'utente se la vuole.
+- **Cancello: passato.** La "sconfitta" dell'allenatore si legge **in
+  lotta** (box della lotta), dove la targhetta di campo non esiste: l'utente
+  ha deciso di lasciarla così (D4, 18/12); le righe in overworld dopo la
+  lotta hanno il nome.
 - Il caso che fallisce senza la modifica: prima della fase nessun oggetto
   parlato dava un nome (solo le 12 `pokenavcall` con `setspeaker`); Tuscany
   con l'aspetto originale mostra che senza ruolo non c'è targhetta.
@@ -155,6 +155,14 @@ byte di salvataggio.
   `Common_EventScript_ShowBagIsFull`.
 - Le scene (trigger di coordinate, `map_script_2`) non hanno parlante: lì
   serve `setspeaker`.
+- **D4, lotte dentro una scena**: dopo un `trainerbattle` partito da un
+  trigger il nome non passa da solo (`sScriptTalksToObject` falso, per non
+  darlo a chi parla dopo). Le righe dopo la lotta vanno coperte a mano con
+  `setspeaker`: il rivale (7 incontri × 3 starter: Cherrygrove, Azalea, Torre
+  Bruciata, Sotterranei di Goldenrod, Mt. Moon, Altopiano Blu…), Eusine a
+  Cianwood (`CianwoodCity_EventScript_SuicuneTrigger`), i Rocket delle statue
+  del Covo (`RocketHideout_B1F_Trigger_StatueGrunt*`). Capipalestra,
+  Superquattro e rivincite partono parlando con l'allenatore: hanno già il nome.
 
 ## 6. Scartato, e perché
 

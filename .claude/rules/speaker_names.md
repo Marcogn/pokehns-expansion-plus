@@ -39,7 +39,8 @@ Per ogni messaggio di campo (`ExpandStringAndStartDrawFieldMessage`), in ordine:
   parlato o `EventScript_StartTrainerApproach`): una lotta dentro una scena
   (il rivale) non dà il nome al resto della scena.
 - La **sconfitta** si legge in lotta (box della lotta, non di campo): lì
-  nessuna targhetta.
+  nessuna targhetta, per scelta (D4). **Le righe in overworld dopo la lotta
+  devono averla**: dopo una lotta partita da una scena serve `setspeaker`.
 
 ## Righe di sistema: `speakeroff` / `speakeron`
 
