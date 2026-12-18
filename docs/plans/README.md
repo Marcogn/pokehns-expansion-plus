@@ -19,7 +19,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 | [`test-suite.md`](test-suite.md) | tutto: far girare i test che servono a Hasep (`make check` oggi fallisce) | 23/11 |
 | [`elite-four-quests.md`](elite-four-quests.md) | **prossimo**: quattro missioni dei vecchi Superquattro (2-3 NPC e strumenti ciascuna, lotta con la squadra di Rosso/Blu, uovo shiny dell'ace); in fase 1 si inventano l'assenza di Lorelei e Agatha e le spiegazioni delle uova | 12/12 |
-| [`speaker-names.md`](speaker-names.md) | fasi 2-6: tabella completa dei ruoli (fase 2, Sonnet), personaggi di Johto e Kanto, documenti, chiusura; fase 1 (aggancio automatico, allenatori) fatta | 14/12 |
+| [`speaker-names.md`](speaker-names.md) | fasi 3-6: personaggi di Johto e Kanto, documenti, chiusura; fasi 1 (aggancio, allenatori) e 2 (tabella dei ruoli generata) fatte | 18/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
 gioco: `/next-phase` non la propone da sola.

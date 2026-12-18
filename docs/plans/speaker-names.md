@@ -1,7 +1,8 @@
 # Piano: targhette del nome ovunque
 
-**Stato (14/12): fase 1 fatta (aggancio automatico, allenatori,
-`speakeroff`); prossima la 2 (tabella dei ruoli, Sonnet 5.5). Branch:
+**Stato (18/12): fasi 1-2 fatte (aggancio automatico, allenatori,
+`speakeroff`; tabella dei ruoli generata); prossima la 3 (personaggi di
+Johto, Sonnet 5.5). Branch:
 `plan/speaker-names`. `ui-theme` è chiuso: la targhetta prende già i colori
 del tema.**
 
@@ -163,6 +164,43 @@ byte di salvataggio.
   Cianwood (`CianwoodCity_EventScript_SuicuneTrigger`), i Rocket delle statue
   del Covo (`RocketHideout_B1F_Trigger_StatueGrunt*`). Capipalestra,
   Superquattro e rivincite partono parlando con l'allenatore: hanno già il nome.
+
+### 5.2 Fase 2, com'è stata fatta (18/12)
+
+- **`tools/gen_speaker_roles.py`** legge i `map.json` delle 544 mappe dei
+  gruppi `*_Hns`, prende gli oggetti con script e senza allenatore (254
+  aspetti distinti) e genera `src/data/speaker_roles.h`. Ruoli (`ROLES`, 63
+  aspetti → 45 ruoli) e aspetti senza targhetta (`NO_PLATE`: personaggi con
+  nome, scenari, oggetti, Pokémon) sono scritti a mano nello script, che
+  **fallisce** se un aspetto non è in nessuno dei due (`--check` in
+  `build.yml`). Pokémon (`MON_BASE+`, `SPECIES(`) e `VAR_n` saltati per
+  prefisso.
+- **Larghezza**: lo script somma i glifi di `gFontSmallLatinGlyphWidths`
+  (`src/fonts.c`) e fallisce oltre 64 px. Il più largo è RECEPTIONIST, 56 px
+  (poi COOLTRAINER 53, BUG CATCHER 52).
+- **Scelte**: FAT_MAN/BALDING_MAN/MAN → MAN; Gen 2 per gli altri nomi
+  (CLERK, GAMER, ATTENDANT anche per il fattorino dei cancelli).
+  ARCHER_HNS escluso: è un personaggio, ma anche il segnaposto dei gorghi.
+- **Verificato in mGBA** (nuova partita, Cheat start, `sWarpDestination` via
+  GDB a Violet City): Earl (SUPER_NERD) → "SUPER NERD"; con l'aspetto
+  cambiato in RAM in LINK_RECEPTIONIST (`gObjectEvents[2]+4` = 426) →
+  "RECEPTIONIST", testo ~57 px dentro la targhetta da 64 senza tagli; con
+  POKE_BALL (239) nessuna targhetta. `make hns` verde.
+
+**Handoff per la fase 3 (Sonnet 5.5)**
+
+- Personaggi con nome ma aspetto generico oggi mostrano il **ruolo** finché
+  non hanno `setspeaker`: Earl ("SUPER NERD"), Tuscany ("MAN"), e simili.
+  Cercarli nei `map.json` (script con nome proprio) oltre agli aspetti in
+  `NO_PLATE` marcati "named".
+- Per provare un dialogo: in mGBA, `break *<DoWarp&~1>`, debug → Utilities →
+  Warp, poi scrivere `sWarpDestination` (vedi `emulator.md`). **Il giocatore
+  deve stare a terra**: parlando dall'acqua (Surf) l'altezza non coincide e
+  l'NPC non risponde. In `gdbw` aspettare il "SIGINT" nel log prima di
+  scrivere.
+- Container nuovo: `apt-get update`, poi `gcc-arm-none-eabi
+  binutils-arm-none-eabi libnewlib-arm-none-eabi libpng-dev`; `faketime` non
+  c'è.
 
 ## 6. Scartato, e perché
 
