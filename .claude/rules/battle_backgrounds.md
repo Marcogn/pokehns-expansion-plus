@@ -13,7 +13,7 @@ for everyone"), 23 PNG 240×112 senza pedane. Pedane: `Battle Backgrounds/
 PurrfectDoodle` del Team Aqua's Asset Repo (crediti: PurrfectDoodle/Eva, Zatsu,
 Guille, RavePossum, Ruki). Nessuno dei due pacchetti è nel repo; i file
 convertiti sì, in `graphics/battle_environment/plus/`. Rigenerarli:
-`tools/battle_bg/build_plus.py <cartella CDRX73> <cartella PurrfectDoodle> <dst>`.
+`tools/battle_bg/build_plus.py <cartella CDRX73> <cartella PurrfectDoodle> <dst> <cartella CFRU>`.
 
 ## Pedane
 
@@ -53,7 +53,7 @@ convertiti sì, in `graphics/battle_environment/plus/`. Rigenerarli:
 - Slot vuoto → giorno. Le grotte non cambiano con l'ora.
 - **Entry vuota** (`blank_entry`): le pedane sono già in BG3; con l'entry HnS
   sarebbero passate le ellissi vecchie sopra la scena nuova.
-- **Montagna grigia**: MOUNTAIN 2 sui percorsi 3, 4, 9, 10 (`sPlusGrayMountainMaps`),
+- **Montagna grigia**: MOUNTAIN 2 sui percorsi 3, 4, 9, 10 (`sPlusGrayMountainMaps`, `IsPlayerOnPlusMap`),
   roccia di Kanto `RGB(189,148,139)` contro `RGB(192,168,120)` di Johto, campionata
   da un render offline delle mappe. Notte: MOUNTAIN NIGHT come la marrone.
 - **Grotte ricolorate** (`recolor.py`, passo `RECOLOR` di `build_plus.py`): il
@@ -67,6 +67,15 @@ convertiti sì, in `graphics/battle_environment/plus/`. Rigenerarli:
   NIGHT verso `snow_cave_modern`, pedana snow. I due riferimenti HnS sono
   `BG_Cave_Scalding` e `BG_Cave_TormaDepths` di CFRU (Team Aqua's Asset Repo),
   identici a 5 bit: se ne prendono solo i colori.
+- **Palestra**: `BG_Gym.png` di CFRU (Team Aqua's Asset Repo, cartella CFRU,
+  crediti al team di Complete-Fire-Red-Upgrade), 64×32 intero con le sue
+  pedane: se ne prende il 240×112 visibile (errore 0, 225 tile). Va su LEADER
+  e GYM; in HnS però i capipalestra hanno LEADER **per classe**, mentre gli
+  altri allenatori delle palestre lottano in BLUE_BUILDING (lista di
+  `battle_setup.c`) o BUILDING (interno): `sPlusGymMaps` li porta sulla
+  palestra solo con quei due ambienti. Ebanopoli e Spumarine restano
+  VOLCANO_CAVE; Sandra 1 e Blaine hanno la grotta per id. Gli altri sfondi
+  CFRU (Indoor, Spooky) sono piatti come quelli di Smeraldo: non usati.
 - **Cielo (Torre Campana, RAYQUAZA): resta HnS.** HnS, PurrfectDoodle `sky` e
   ShinyDragonHunter `RayquazaBattle` sono tutti a righe piatte con la stessa
   ellisse; un cielo composto dalla fascia di nuvole di BEACH (righe 0-15) dava
@@ -104,3 +113,6 @@ max 402 tile (PATH NIGHT); ROM 95,89%.
 Grotte ricolorate (stesso giorno): CAVE_WATER (25), VOLCANO_CAVE (33),
 SNOW_CAVE (34) forzate in lotta; ROM 95,94%. Un savestate di una ROM
 precedente crasha (PC 0x4) dopo una ricompilazione: nuova partita.
+Palestra (stesso giorno): LEADER forzato; BUILDING e BLUE_BUILDING con la
+posizione scritta via GDB sulla palestra di Violapoli (gruppo 3, mappa 5) →
+palestra, e a casa → HnS. ROM 95,95%.

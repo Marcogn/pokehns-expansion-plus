@@ -2,7 +2,7 @@
 """Build graphics/battle_environment/plus/ from two third-party packs.
 
 Usage:
-  python3 -I tools/battle_bg/build_plus.py <CDRX73 folder> <PurrfectDoodle folder> graphics/battle_environment/plus
+  python3 -I tools/battle_bg/build_plus.py <CDRX73 folder> <PurrfectDoodle folder> graphics/battle_environment/plus <CFRU folder>
 
 - <CDRX73 folder>: the PNGs of BATTLE_BACK.rar ("Usable Battle background",
   r/PokemonROMhacks, free to use): full 240x112 scenes without platforms.
@@ -11,7 +11,11 @@ Usage:
   platforms are used: each is cut out of its flat striped backdrop and pasted
   over a scene, relit to the scene's sunset or night when there is one.
 
-Neither pack is in the repo: the converted files are.
+- <CFRU folder>: "Battle Backgrounds/CFRU" of the same repo (credit: the
+  Complete-Fire-Red-Upgrade team). BG_Gym.png is a whole 64x32 background
+  with its own platforms: its visible 240x112 is used as is.
+
+None of the packs is in the repo: the converted files are.
 """
 import os, subprocess, sys, tempfile
 from collections import deque
@@ -19,7 +23,7 @@ import numpy as np
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CDRX, PD, DST = sys.argv[1], sys.argv[2], sys.argv[3]
+CDRX, PD, DST, CFRU = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
 PY = [sys.executable, '-I']
 
 
@@ -111,6 +115,10 @@ with tempfile.TemporaryDirectory() as tmp:
             ref = cdrx(ref)
         DERIVED[name] = os.path.join(tmp, name + '.png')
         subprocess.run(PY + [os.path.join(HERE, 'recolor.py'), cdrx(scene), ref, DERIVED[name]] + flags, check=True)
+    # CFRU's gym: platforms already drawn at Emerald's positions.
+    gym = os.path.join(tmp, 'gym.png')
+    Image.open(os.path.join(CFRU, 'BG_Gym.png')).convert('RGB').crop((0, 0, 240, 112)).save(gym)
+    subprocess.run(PY + [os.path.join(HERE, 'quantize.py'), gym, '--out', os.path.join(DST, 'gym')], check=True)
     plats = {}
     for env in sorted({j[1] for j in JOBS.values()}):
         plats[env] = os.path.join(tmp, 'plat_' + env + '.png')

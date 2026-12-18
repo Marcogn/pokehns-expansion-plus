@@ -22,9 +22,11 @@ feature; [`README.md`](README.md) is the short tour for players.
   fireflies), and beach and path also have a sunset one, platforms relit to
   match; the rest show the day picture at sunset. The brown cave with water,
   the volcano cave and the ice cave, which the pack does not have, are its
-  caves recolored (the last two toward the colors of the HnS ones). Buildings,
-  gyms, stadiums, the Elite Four and the sky keep the HnS backgrounds. OLD
-  still shows the original ones.
+  caves recolored (the last two toward the colors of the HnS ones). Gym
+  leaders, and every trainer inside a gym, fight in CFRU's gym (red walls,
+  Poké Ball platforms); Blackthorn and the Seafoam Islands keep their volcano
+  cave. Other buildings, the Elite Four, the Champion and the sky keep the HnS
+  backgrounds. OLD still shows the original ones.
 
 ## 2.0.6.PLUS.17
 

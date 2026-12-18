@@ -295,6 +295,8 @@ reading on their own: see the
   [Team Aqua's Asset Repo](https://github.com/TeamAquasHideout/Team-Aquas-Asset-Repo),
   commissioned and opened to everyone by **Zatsu** and **Guille**, and based
   on the Vanilla+ backgrounds of **RavePossum** and **Ruki**.
+- **The Complete-Fire-Red-Upgrade team** - the gym battle background (CFRU
+  folder of Team Aqua's Asset Repo).
 
 **Heart & Soul and pokeemerald-expansion.** The DexNav, the HGSS Pokédex, the
 in-battle type icon code, the move relearner and the wild Pokémon on the map

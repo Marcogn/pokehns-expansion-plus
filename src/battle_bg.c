@@ -1049,6 +1049,19 @@ static u32 GetBattleTerrainTimeOfDay(void)
 
 // The Plus scene for this environment at the current time of day, or NULL
 // when the environment keeps the HnS modern art.
+static bool32 IsPlayerOnPlusMap(const u16 *maps, u32 count)
+{
+    u32 i;
+    u16 map = (gSaveBlock1Ptr->location.mapGroup << 8) | gSaveBlock1Ptr->location.mapNum;
+
+    for (i = 0; i < count; i++)
+    {
+        if (maps[i] == map)
+            return TRUE;
+    }
+    return FALSE;
+}
+
 static const struct PlusBattleScene *GetPlusBattleScene(u16 environment)
 {
     const struct PlusBattleGfx *plus;
@@ -1057,16 +1070,14 @@ static const struct PlusBattleScene *GetPlusBattleScene(u16 environment)
     if (environment >= NELEMS(sPlusBattleGfx))
         return NULL;
     plus = &sPlusBattleGfx[environment];
-    if (environment == BATTLE_ENVIRONMENT_MOUNTAIN)
-    {
-        u32 i;
-        u16 map = (gSaveBlock1Ptr->location.mapGroup << 8) | gSaveBlock1Ptr->location.mapNum;
-        for (i = 0; i < ARRAY_COUNT(sPlusGrayMountainMaps); i++)
-        {
-            if (sPlusGrayMountainMaps[i] == map)
-                plus = &sPlusBattleGfxGrayMountain;
-        }
-    }
+    if (environment == BATTLE_ENVIRONMENT_MOUNTAIN
+     && IsPlayerOnPlusMap(sPlusGrayMountainMaps, ARRAY_COUNT(sPlusGrayMountainMaps)))
+        plus = &sPlusBattleGfxGrayMountain;
+    // Gym trainers fight in BUILDING or BLUE_BUILDING (the leader alone gets
+    // LEADER, by trainer class): on these maps they get the gym too.
+    if ((environment == BATTLE_ENVIRONMENT_BUILDING || environment == BATTLE_ENVIRONMENT_BLUE_BUILDING)
+     && IsPlayerOnPlusMap(sPlusGymMaps, ARRAY_COUNT(sPlusGymMaps)))
+        plus = &sPlusBattleGfx[BATTLE_ENVIRONMENT_GYM];
     if (plus->scene[BATTLE_TERRAIN_TIME_DAY].tileset == NULL)
         return NULL;
     terrainTime = GetBattleTerrainTimeOfDay();

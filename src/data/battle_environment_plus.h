@@ -82,6 +82,10 @@ static const u16 sPlusBgPalette_CaveVolcano[] = INCBIN_U16("graphics/battle_envi
 static const u32 sPlusBgTiles_CaveIce[] = INCBIN_U32("graphics/battle_environment/plus/cave_ice/tiles.4bpp.smol");
 static const u32 sPlusBgTilemap_CaveIce[] = INCBIN_U32("graphics/battle_environment/plus/cave_ice/map.bin.smolTM");
 static const u16 sPlusBgPalette_CaveIce[] = INCBIN_U16("graphics/battle_environment/plus/cave_ice/palette.gbapal");
+// CFRU's gym (Team Aqua's Asset Repo, "Battle Backgrounds/CFRU"), with its own platforms.
+static const u32 sPlusBgTiles_Gym[] = INCBIN_U32("graphics/battle_environment/plus/gym/tiles.4bpp.smol");
+static const u32 sPlusBgTilemap_Gym[] = INCBIN_U32("graphics/battle_environment/plus/gym/map.bin.smolTM");
+static const u16 sPlusBgPalette_Gym[] = INCBIN_U16("graphics/battle_environment/plus/gym/palette.gbapal");
 
 // The platforms are part of the scene in BG3, so nothing slides in over them.
 static const u32 sPlusBgEntryTiles_Blank[] = INCBIN_U32("graphics/battle_environment/plus/blank_entry/anim_tiles.4bpp.smol");
@@ -103,7 +107,7 @@ struct PlusBattleGfx
 #define PLUS_SCENE(Name) { sPlusBgTiles_##Name, sPlusBgTilemap_##Name, sPlusBgPalette_##Name }
 
 // Only consulted when "New backgrounds" is on; environments missing here keep
-// the HnS modern art (buildings, stadiums, Elite Four, volcano, sky...).
+// the HnS modern art (buildings, Elite Four, champion, sky...).
 static const struct PlusBattleGfx sPlusBattleGfx[BATTLE_ENVIRONMENT_COUNT] =
 {
     [BATTLE_ENVIRONMENT_GRASS]           = {{ PLUS_SCENE(GrassDay), {0}, PLUS_SCENE(GrassNight) }},
@@ -120,6 +124,8 @@ static const struct PlusBattleGfx sPlusBattleGfx[BATTLE_ENVIRONMENT_COUNT] =
     [BATTLE_ENVIRONMENT_CAVE_WATER]      = {{ PLUS_SCENE(CaveStreamBrown) }},
     [BATTLE_ENVIRONMENT_VOLCANO_CAVE]    = {{ PLUS_SCENE(CaveVolcano) }},
     [BATTLE_ENVIRONMENT_SNOW_CAVE]       = {{ PLUS_SCENE(CaveIce) }},
+    [BATTLE_ENVIRONMENT_GYM]             = {{ PLUS_SCENE(Gym) }},
+    [BATTLE_ENVIRONMENT_LEADER]          = {{ PLUS_SCENE(Gym) }},
     [BATTLE_ENVIRONMENT_ROCK_SNOW]       = {{ PLUS_SCENE(SnowDay), {0}, PLUS_SCENE(SnowNight) }},
     [BATTLE_ENVIRONMENT_MOUNTAIN_SNOW]   = {{ PLUS_SCENE(SnowDay), {0}, PLUS_SCENE(SnowNight) }},
 };
@@ -135,6 +141,26 @@ static const u16 sPlusGrayMountainMaps[] =
     MAP_ROUTE4_HNS,
     MAP_ROUTE9_HNS,
     MAP_ROUTE10_HNS,
+};
+
+// HnS gyms whose trainers would otherwise fight in a plain building. Blackthorn
+// and the Seafoam Islands gym are VOLCANO_CAVE on purpose and stay so.
+static const u16 sPlusGymMaps[] =
+{
+    MAP_AZALEA_TOWN_GYM_HNS,
+    MAP_CELADON_CITY_GYM_HNS,
+    MAP_CERULEAN_CITY_GYM_HNS,
+    MAP_CIANWOOD_GYM_HNS,
+    MAP_ECRUTEAK_CITY_GYM_HNS,
+    MAP_FUCHSIA_CITY_GYM_HNS,
+    MAP_GOLDENROD_CITY_GYM_HNS,
+    MAP_MAHOGANY_TOWN_GYM_HNS,
+    MAP_OLIVINE_CITY_GYM_HNS,
+    MAP_PEWTER_CITY_GYM_HNS,
+    MAP_SAFFRON_CITY_GYM_HNS,
+    MAP_VERMILION_CITY_GYM_HNS,
+    MAP_VIOLET_CITY_GYM_HNS,
+    MAP_VIRIDIAN_CITY_GYM_HNS,
 };
 
 #undef PLUS_SCENE
