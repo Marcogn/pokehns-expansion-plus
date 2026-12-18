@@ -10,9 +10,9 @@ feature; [`README.md`](README.md) is the short tour for players.
 
 ### Added
 - **Name plates for passers-by and Trainers** (first step). Talking to a
-  passer-by shows their role in the plate above the message box (so far
-  FISHERMAN, LASS, YOUNGSTER, OLD MAN, SCIENTIST and BUG CATCHER; the rest
-  of the roles come next), on every line of the conversation. Trainers show
+  passer-by shows their role in the plate above the message box (45 roles:
+  FISHERMAN, LASS, NURSE, CLERK, OLD MAN, SCIENTIST, BUG CATCHER, ROCKET…),
+  on every line of the conversation. Trainers show
   their name only (JOEY, not YOUNGSTER JOEY) when they challenge you, after
   the battle and when you talk to them again. PROF.ELM shows his name in
   his lab. Signs, items on the ground, Pokémon and lines like "obtained the

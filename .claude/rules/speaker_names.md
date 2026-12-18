@@ -42,6 +42,14 @@ Per ogni messaggio di campo (`ExpandStringAndStartDrawFieldMessage`), in ordine:
   nessuna targhetta, per scelta (D4). **Le righe in overworld dopo la lotta
   devono averla**: dopo una lotta partita da una scena serve `setspeaker`.
 
+## Tabella dei ruoli (generata)
+
+`src/data/speaker_roles.h` non si edita: si cambia `ROLES`/`NO_PLATE` in
+`tools/gen_speaker_roles.py` e si rilancia (CI: `--check`). Un aspetto nuovo
+usato da un NPC con script fa fallire lo script finché non è classificato;
+un ruolo oltre 64 px (FONT_SMALL) idem. Personaggi con nome ma aspetto
+generico (Earl, Tuscany) mostrano il ruolo finché non hanno `setspeaker`.
+
 ## Righe di sistema: `speakeroff` / `speakeron`
 
 Bool, non contatore. Già in `EventScript_ObtainedItem`, `Std_ReceivedItem`,
