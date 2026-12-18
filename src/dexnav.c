@@ -51,6 +51,8 @@
 #include "task.h"
 #include "text.h"
 #include "text_window.h"
+#include "option_menu.h"
+#include "ui_theme.h"
 #include "wild_encounter.h"
 #include "window.h"
 #include "constants/species.h"
@@ -185,6 +187,41 @@ static void RevealHiddenMon(void);
 static const u32 sDexNavGuiTiles[] = INCBIN_U32("graphics/dexnav/gui_tiles.4bpp.smol");
 static const u32 sDexNavGuiTilemap[] = INCBIN_U32("graphics/dexnav/gui_tilemap.bin.smolTM");
 static const u32 sDexNavGuiPal[] = INCBIN_U32("graphics/dexnav/gui.gbapal");
+
+// COLOR option (docs/plans/ui-theme.md). Counted on gui_tiles.4bpp through
+// gui_tilemap.bin: 4/5 the striped backdrop, 2 the red label bars, 9/15 the
+// HIDDEN box frame and its shadow. The rest carries information and stays
+// (D10): water 8/13/14, land 6/10/12, the SEARCH button, the white panels
+// whose text is printed in black. Dark only darkens the backdrop.
+static const struct UiThemeEntry sDexNavThemeLight[] =
+{
+    UI_THEME_MIX(2, FRAME, FRAME_DARK, 4),
+    UI_THEME_MIX(4, FRAME, FRAME_DARK, 4),
+    UI_THEME_ENTRY(5, FRAME),
+    UI_THEME_MIX(9, FRAME, FRAME_DARK, 6),
+    UI_THEME_ENTRY(15, FRAME_DARK),
+};
+
+static const struct UiThemeEntry sDexNavThemeDark[] =
+{
+    UI_THEME_MIX(2, FRAME, FRAME_DARK, 4),
+    UI_THEME_ENTRY(4, FRAME_DARK),
+    UI_THEME_MIX(5, FRAME_DARK, FRAME, 3),
+    UI_THEME_MIX(9, FRAME, FRAME_DARK, 6),
+    UI_THEME_ENTRY(15, FRAME_DARK),
+};
+
+static void ApplyDexNavGuiTheme(void)
+{
+    const u16 *theme = GetUiThemeColors();
+
+    if (theme == NULL)
+        return;
+    if (IsDarkUiEnabled())
+        ApplyUiThemeToLoadedBgPalette(0, theme, sDexNavThemeDark, ARRAY_COUNT(sDexNavThemeDark));
+    else
+        ApplyUiThemeToLoadedBgPalette(0, theme, sDexNavThemeLight, ARRAY_COUNT(sDexNavThemeLight));
+}
 
 static const u32 sSelectionCursorGfx[] = INCBIN_U32("graphics/dexnav/cursor.4bpp.smol");
 static const u16 sSelectionCursorPal[] = INCBIN_U16("graphics/dexnav/cursor.gbapal");
@@ -1893,6 +1930,7 @@ static bool8 DexNav_LoadGraphics(void)
         break;
     case 2:
         LoadPalette(sDexNavGuiPal, BG_PLTT_ID(0), PLTT_SIZE_4BPP);
+        ApplyDexNavGuiTheme();
         sDexNavUiDataPtr->state++;
         break;
     default:

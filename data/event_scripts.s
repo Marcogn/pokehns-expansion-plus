@@ -1220,6 +1220,9 @@ EventScript_CancelMessageBox::
 	end
 
 Common_EventScript_ShowBagIsFull::
+	@ Hasep (speaker-names): narration, not the giver's line. The script ends
+	@ here, which turns the plate back on for the next one.
+	speakeroff
 	msgbox gText_TooBadBagIsFull, MSGBOX_DEFAULT
 	release
 	end

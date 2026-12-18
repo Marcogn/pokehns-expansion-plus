@@ -7,5 +7,6 @@
 
 // Exported ROM declarations
 void HideMapNamePopUpWindow(void);
+bool32 IsMapNamePopupShown(void);
 void ShowMapNamePopup(void);
 #endif //GUARD_MAP_NAME_POPUP_H

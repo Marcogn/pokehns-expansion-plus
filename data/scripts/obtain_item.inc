@@ -74,6 +74,7 @@ EventScript_BufferTreasuresPocket::
 	return
 
 EventScript_ObtainedItem::
+	speakeroff
 	compare VAR_0x8001, TRUE
 	goto_if_eq EventScript_ObtainedItemMessage
 	buffernumberstring 0, VAR_0x8001
@@ -87,6 +88,7 @@ EventScript_ContinueObtainedItem:
 	waitfanfare
 	msgbox gText_PutItemInPocket, MSGBOX_DEFAULT
 	hideitemdescription
+	speakeron
 	setvar VAR_RESULT, TRUE
 	return
 

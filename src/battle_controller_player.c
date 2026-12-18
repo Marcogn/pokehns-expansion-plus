@@ -1775,6 +1775,8 @@ static void MoveSelectionDisplayMoveDescription(enum BattlerId battler)
     u8 cat_start[] = _("{CLEAR_TO 0x03}");
     u8 pwr_start[] = _("{CLEAR_TO 0x38}");
     u8 acc_start[] = _("{CLEAR_TO 0x6C}");
+    // The window prints with battle palette 5, whose fill the dark UI and the
+    // COLOR theme set to the same background as this frame's interior.
     LoadMessageBoxAndBorderGfx();
     DrawStdWindowFrame(B_WIN_MOVE_DESCRIPTION, FALSE);
     if (pwr < 2)
@@ -1811,7 +1813,7 @@ void MoveSelectionCreateCursorAt(u8 cursorPosition, u8 baseTileNum)
     src[0] = baseTileNum + 1;
     src[1] = baseTileNum + 2;
 
-    if (IsDarkUiEnabled())
+    if (UseBattleCommandCursorPal())
     {
         src[0] |= BATTLE_COMMAND_PAL_NUM << 12;
         src[1] |= BATTLE_COMMAND_PAL_NUM << 12;
@@ -1837,7 +1839,7 @@ void ActionSelectionCreateCursorAt(u8 cursorPosition, u8 baseTileNum)
     src[0] = 1;
     src[1] = 2;
 
-    if (IsDarkUiEnabled())
+    if (UseBattleCommandCursorPal())
     {
         src[0] |= BATTLE_COMMAND_PAL_NUM << 12;
         src[1] |= BATTLE_COMMAND_PAL_NUM << 12;

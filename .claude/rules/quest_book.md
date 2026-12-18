@@ -159,6 +159,8 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
 - Palette (indici contati sul `.png`): 1 e 6 = riquadro dell'immagine (**solo
   lì**), 2 carta, 3 righe, 4/5 cornice, 7/8 margine, 9-12 pannello blu;
   `menu_dark.pal` ridefinisce 1-12. Senza immagine 1 e 6 vanno al colore 10.
+- **COLOR**: `sBookPalette` (EWRAM) è la pal 0 col tema già applicato, letta
+  anche da `SetPictureBoxVisible`. La 1 **non** si tema (immagini su fondo chiaro).
 - **Testo scuro**: pal 15 è `sDarkTextPalette`; il testo chiaro sta sulla entry
   10, **non** sulla 2 (glifi A e R). Intestazione e lista: `GetHeaderColors()`.
 

@@ -3292,6 +3292,9 @@ bool8 ScrCmd_trainerbattle(struct ScriptContext *ctx)
 
     TrainerBattleLoadArgs(ctx->scriptPtr);
     ctx->scriptPtr = BattleSetup_ConfigureTrainerBattle(ctx->scriptPtr);
+    // Hasep (speaker-names): a Trainer the player talked to speaks with their
+    // name (D3), not the role of their look, also once beaten.
+    SetScriptSpeakerToTrainer(FALSE);
     return FALSE;
 }
 

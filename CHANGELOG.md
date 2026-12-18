@@ -6,6 +6,72 @@ tag `v2.0.6.PLUS.3`) as the release notes, and refuses to run without one:
 add the section before releasing. This file has the full detail of every
 feature; [`README.md`](README.md) is the short tour for players.
 
+## 2.0.6.PLUS.18
+
+### Added
+- **Name plates for passers-by and Trainers** (first step). Talking to a
+  passer-by shows their role in the plate above the message box (so far
+  FISHERMAN, LASS, YOUNGSTER, OLD MAN, SCIENTIST and BUG CATCHER; the rest
+  of the roles come next), on every line of the conversation. Trainers show
+  their name only (JOEY, not YOUNGSTER JOEY) when they challenge you, after
+  the battle and when you talk to them again. PROF.ELM shows his name in
+  his lab. Signs, items on the ground, Pokémon and lines like "obtained the
+  item" or "registered in the POKéGEAR" have no plate.
+
+## 2.0.6.PLUS.17
+
+### Added
+- **Options: COLOR.** In the general tab, right after DARK UI: DEFAULT (the
+  colors of today), GOLD, SILVER or CRYSTAL, each light or dark as DARK UI
+  says. So far it colors the message box and the name plate above it,
+  signposts, the YES/NO box, the save window, the debug menu and every menu
+  drawn with FRAME TYPE 1, including the small menus of the BAG and the
+  party; the other 19 frames keep their own colors and only their inside
+  follows the theme. In battle it colors the message box, the command and
+  move boxes and their cursor, the move description, the level-up box, the
+  ability pop-up, the MOVE INFO and last-ball tabs and the health boxes of
+  both BATTLE UI skins; the HP and EXP bars keep their colors. The pause
+  menu strip, the BAG screen (with a theme it no longer follows the player's
+  gender: pink and blue give way to the theme) and the Quest Book follow
+  too, and so do both PARTY MENU styles (background, panels and the
+  Pokémon's boxes; fainted boxes stay red and, in the CLASSIC menu, the
+  partner and "picked for Switch" boxes keep their colors too) and the four pages of the Pokémon summary,
+  whose headers keep their own color so the pages are still easy to tell
+  apart. With GOLD a
+  shiny Pokémon's health box is ruby, since the normal ones are already
+  golden; with SILVER and CRYSTAL it stays gold. The Pokédex (list, info,
+  stats, evolution and search pages), the OPTIONS and CHALLENGE menus, the
+  move relearner windows and the DexNav screen follow too, and so do the
+  dialogs of the PC (the pop-up menu, the messages and YES/NO of the box
+  screen; the box wallpapers and panels keep their colors). The Pokégear
+  and the Fly map keep their own look.
+- **FRAME TYPE 21**, a nod to Game Boy Color Gold and Silver: a double square
+  line. It is the only frame that also changes the message box (same double
+  line). It takes the COLOR theme (lines and the gap between them) and, with
+  DEFAULT, neutral grays.
+
+### Changed
+- The HGSS **Pokédex** now follows DARK UI at runtime (before it was a
+  compile-time switch, always off). With DEFAULT it uses the dark palettes
+  the code already had: the red header and buttons turn gray, the page body
+  stays light.
+- **DARK UI** now also darkens the background of the CLASSIC party menu,
+  which stayed light gray under a dark message box, and the portrait
+  background of a shiny Pokémon in the summary, which stayed light.
+- **Summary:** the START badge of the move relearner tag ("START RELEARN",
+  battle moves page) is now gray with white letters, like the START, L and R
+  badges of the skills page, instead of black and white.
+
+### Fixed
+- **Summary:** on the contest moves page, opening a move with A and closing
+  it with B showed the "START RELEARN" tag, although START does nothing
+  there. It now shows only on the battle moves page.
+- **Catching on the map:** throwing a Ball while the name of the place was
+  still on screen (right after leaving a house) recolored the name's pop-up
+  until it went away. The pop-up now waits while the Ball panel is open and
+  comes when the panel closes, also when you cross into a new place while
+  throwing.
+
 ## 2.0.6.PLUS.16
 
 ### Added

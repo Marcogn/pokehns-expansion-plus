@@ -18,5 +18,10 @@ void DrawNamebox(u32 windowId, u32 tileNum, bool32 copyToVram);
 void ClearNamebox(u32 windowId, bool32 copyToVram);
 u32 GetNameboxWidth(void);
 void TrySpawnAndShowNamebox(const u8 *speaker, u32 tileNum);
+void SpeakerName_ResetForScript(void);
+void SpeakerName_SetScriptSpeaker(const u8 *speaker);
+void SpeakerName_SetFromObjectEvent(u32 objectEventId);
+void SpeakerName_ResolveForMessage(void);
+bool32 SpeakerName_ScriptTalksToObject(void);
 
 #endif // GUARD_FIELD_NAME_BOX_H

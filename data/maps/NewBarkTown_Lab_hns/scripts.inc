@@ -67,6 +67,7 @@ NewBarkTown_EventScript_Aide2Testimony::
 NewBarkTown_Lab_EventScript_Elm::
 	lock
 	faceplayer
+	setspeaker NewBarkTown_Text_ElmName
 	@ Side quest F first, as a call: whatever Elm says next is what he said
 	@ before the quest existed. Not after the story branches below: they end
 	@ the script, and states 8 and 9 last for hours, while the quest book
@@ -301,7 +302,10 @@ NewBarkTown_Lab_EventScript_MrPokemon::
 	setvar VAR_NEWBARK_TOWN_STATE, 3
 	msgbox NewBarkTown_Lab_Text_ElmDirections1_Register, MSGBOX_DEFAULT
 	playfanfare MUS_REGISTER_MATCH_CALL
+	@ A system line: no PROF.ELM plate (setspeaker at the top of the script).
+	speakeroff
 	msgbox NewBarkTown_Lab_Text_RegisteredElm, MSGBOX_DEFAULT
+	speakeron
 	waitfanfare
 	setflag FLAG_ENABLE_PROF_BIRCH_MATCH_CALL
 	msgbox NewBarkTown_Lab_Text_ElmDirections2, MSGBOX_DEFAULT

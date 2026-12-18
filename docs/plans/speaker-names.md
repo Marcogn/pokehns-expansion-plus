@@ -1,9 +1,9 @@
 # Piano: targhette del nome ovunque
 
-**Stato (13/12): scritto, nessuna fase fatta. Branch: `plan/speaker-names`.
-Va fatto dopo la fase 2 di [`ui-theme.md`](ui-theme.md) (la targhetta prende
-i colori del tema) o in parallelo, se si accetta che la targhetta resti del
-colore di oggi fino a quella fase.**
+**Stato (14/12): fase 1 fatta (aggancio automatico, allenatori,
+`speakeroff`); prossima la 2 (tabella dei ruoli, Sonnet 5.5). Branch:
+`plan/speaker-names`. `ui-theme` è chiuso: la targhetta prende già i colori
+del tema.**
 
 ## 1. Cosa si fa
 
@@ -20,6 +20,7 @@ che non parla.
 | D1 | Targhette **ovunque**: personaggi, allenatori, NPC generici. Piano separato dal tema. |
 | D2 | **NPC generici: il ruolo** (es. FISHERMAN), ricavato dall'aspetto dell'NPC. |
 | D3 | **Allenatori: solo il nome** (es. JOEY), non classe + nome. |
+| D4 | (18/12) **In lotta niente targhetta** (la sconfitta resta nella box della lotta); **le righe in overworld dopo la lotta devono averla**, anche quelle delle lotte dentro una scena. |
 
 ## 3. Fatti verificati
 
@@ -73,6 +74,95 @@ byte di salvataggio.
 | 4 | **Personaggi di Kanto e post-game** (Red's Path, Rocket infiltrati, Bellocchio, missioni) | **Sonnet 5.5** | come la fase 3 |
 | 5 | **Documenti**: regola nuova `.claude/rules/speaker_names.md` (come si dà un nome, l'aggancio automatico, le eccezioni), skill `add-quest` aggiornata (le missioni nuove danno il nome), CHANGELOG | **Haiku 5.5** | testo ricontrollato sul codice; CI verde |
 | 6 | **Chiusura**: `/pr-review` sull'intero diff `plan/speaker-names` → `master`, giro in emulatore col salvataggio dell'utente in 3 città e 2 percorsi, ROM consegnata, merge con merge commit | **Opus 5.5** | CI verde; nessuna targhetta sbagliata o vuota nel giro. **Serve il `.srm`** |
+
+### 5.1 Fase 1, com'è stata fatta (14/12)
+
+- **Parlante della conversazione** (`sScriptSpeaker`, `src/field_name_box.c`):
+  dura per tutto lo script, sopravvive a `closemessage`; azzerato all'inizio
+  (`ScriptContext_SetupScript`) e alla fine (`ScriptContext_RunScript`) di ogni
+  script. Ordine per riga in `SpeakerName_ResolveForMessage`: `speakeroff` →
+  `gSpeakerName` → parlante della conversazione. Dettagli e trappole:
+  `.claude/rules/speaker_names.md` (regola nuova; la fase 5 la completa).
+- **Persistenza misurata prima di scrivere** (lettura del codice, poi
+  emulatore): `gSpeakerName` resta su più `msgbox` di fila (la box non si
+  chiude), ma `DestroyNamebox` lo azzera a ogni `closemessage`/`release`.
+  Per questo il parlante sta in una variabile a parte.
+- **Ruolo dall'aspetto**: `SpeakerName_SetFromObjectEvent` da
+  `TryStartInteractionScript` (solo oggetti parlati, dopo il setup dello
+  script). Tabella `src/data/speaker_roles.h`, lista `{graphicsId, ruolo}`,
+  6 ruoli di prova: FISHERMAN, LASS, YOUNGSTER, OLD MAN, SCIENTIST (M),
+  BUG CATCHER (tutti `_HNS`).
+- **`setspeaker` vale per il resto dello script** (scrive anche il parlante
+  della conversazione) e vince sul ruolo. ELM nel suo laboratorio ha ora
+  `setspeaker NewBarkTown_Text_ElmName` ("PROF.ELM") in cima allo script.
+- **Allenatori (D3)**: `OW_NAME_BOX_NPC_TRAINER` TRUE (intro);
+  `SetScriptSpeakerToTrainer` (`battle_setup.c`) in `ScrCmd_trainerbattle` e
+  in `BattleSetup_GetTrainerPostBattleScript` (A o B), **solo se lo script
+  parla con un oggetto** (oggetto parlato o `EventScript_StartTrainerApproach`,
+  che chiama `ScriptSpeakerTrainerApproach`): un `trainerbattle` dentro una
+  scena non dà il nome del rivale a chi parla dopo.
+- **Righe di sistema**: macro `speakeroff`/`speakeron` (`asm/macros/event.inc`),
+  messe in `EventScript_ObtainedItem`, `Std_ReceivedItem`,
+  `Std_RegisteredInMatchCall` e `asknickname`.
+- **Verificato in mGBA** (nuova partita, Cheat start del debug, teletrasporti):
+  - LASS (Percorso 29): "LASS" su entrambe le pagine.
+  - Tuscany (aspetto FAT MAN, non in tabella): nessuna targhetta. Con
+    l'aspetto cambiato in RAM in LASS (`gObjectEvents[9]+4` = 425): "LASS"
+    prima, e dopo `closemessage` + scelta del giorno; "put away the SILK
+    SCARF" senza targhetta (`speakeroff`); di nuovo "LASS" sulla riga dopo.
+  - Cartello del Percorso 29 (due pagine) e Ball a terra (Tin Tower 4F,
+    Escape Rope): nessuna targhetta.
+  - DON (vista, BUG CATCHER in tabella): "DON" in sfida e parlandoci dopo la
+    lotta, mai "BUG CATCHER". MIKEY (parlato da dietro): "MIKEY" in sfida e
+    dopo. JOEY (vista, `FLAG_HIDE_ROUTE_30_NPCS` tolto in RAM): "JOEY" in
+    sfida, su tutto lo script di continuazione, "Registered YOUNGSTER JOEY in
+    the POKéGEAR" senza targhetta, "JOEY" riparlandoci.
+  - ELM: "PROF.ELM" su tutte le righe; con l'aspetto cambiato in RAM in
+    SCIENTIST (che ha un ruolo) resta "PROF.ELM".
+  - La scena d'ingresso del laboratorio (trigger di coordinate): nessuna
+    targhetta, come previsto (i personaggi delle scene sono la fase 3).
+- **Cancello: passato.** La "sconfitta" dell'allenatore si legge **in
+  lotta** (box della lotta), dove la targhetta di campo non esiste: l'utente
+  ha deciso di lasciarla così (D4, 18/12); le righe in overworld dopo la
+  lotta hanno il nome.
+- Il caso che fallisce senza la modifica: prima della fase nessun oggetto
+  parlato dava un nome (solo le 12 `pokenavcall` con `setspeaker`); Tuscany
+  con l'aspetto originale mostra che senza ruolo non c'è targhetta.
+
+**Handoff per la fase 2 (Sonnet 5.5)**
+
+- La tabella è una lista lineare (`sSpeakerRoles`) cercata una volta per
+  interazione: va bene anche con qualche centinaio di righe. Generarla da
+  script (dai `map.json`: aspetti di oggetti con script e `trainer_type`
+  NONE; gli allenatori prendono il nome, non il ruolo).
+- Escludere gli aspetti dei personaggi con nome (ELM_HNS, SILVER_HNS, …: li
+  copre `setspeaker` nelle fasi 3-4) e quelli non di persona (POKE_BALL,
+  CUTTABLE_TREE, BERRY_TREE, `OBJ_EVENT_GFX_MON_BASE+…`).
+- Larghezza: `OW_NAME_BOX_DEFAULT_WIDTH` 8 tile (64 px) con `FONT_SMALL`;
+  "BUG CATCHER" sta, i ruoli più lunghi vanno misurati.
+- Per provare un ruolo senza camminare: scrivere in RAM il `graphicsId`
+  dell'oggetto (`gObjectEvents` + 36·slot + 4) e parlargli; la logica usa
+  quel campo.
+
+**Punti aperti per le fasi 3-4**
+
+- Testi col nome nel testo ("TUSCANY: …", "ELM: …", "OAK: …"): con la
+  targhetta il prefisso va tolto.
+- Righe di sistema **dentro script di mappa** ("PLAYER received CYNDAQUIL",
+  "Registered …"): prendono il nome del parlante, vanno chiuse fra
+  `speakeroff`/`speakeron`. Fatto nella review di #203 per
+  `NewBarkTown_Lab_Text_RegisteredElm` (si vedeva "PROF.ELM") e per
+  `Common_EventScript_ShowBagIsFull`.
+- Le scene (trigger di coordinate, `map_script_2`) non hanno parlante: lì
+  serve `setspeaker`.
+- **D4, lotte dentro una scena**: dopo un `trainerbattle` partito da un
+  trigger il nome non passa da solo (`sScriptTalksToObject` falso, per non
+  darlo a chi parla dopo). Le righe dopo la lotta vanno coperte a mano con
+  `setspeaker`: il rivale (7 incontri × 3 starter: Cherrygrove, Azalea, Torre
+  Bruciata, Sotterranei di Goldenrod, Mt. Moon, Altopiano Blu…), Eusine a
+  Cianwood (`CianwoodCity_EventScript_SuicuneTrigger`), i Rocket delle statue
+  del Covo (`RocketHideout_B1F_Trigger_StatueGrunt*`). Capipalestra,
+  Superquattro e rivincite partono parlando con l'allenatore: hanno già il nome.
 
 ## 6. Scartato, e perché
 

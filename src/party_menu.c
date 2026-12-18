@@ -89,6 +89,8 @@
 #include "constants/party_menu.h"
 #include "constants/rgb.h"
 #include "constants/songs.h"
+#include "option_menu.h"
+#include "ui_theme.h"
 
 enum {
     MENU_SUMMARY,
@@ -273,6 +275,7 @@ static void SetPartyMonsAllowedInMinigame(void);
 static void ExitPartyMenu(void);
 static bool8 AllocPartyMenuBg(void);
 static bool8 AllocPartyMenuBgGfx(void);
+static void ApplyPartyMenuBgColors(void);
 static void InitPartyMenuWindows(u8);
 static void LoadPartyMenuWindows(void);
 static void InitPartyMenuBoxes(u8);
@@ -955,6 +958,7 @@ static bool8 AllocPartyMenuBgGfx(void)
     case 2:
         LoadPalette(gPartyMenuBg_Pal, BG_PLTT_ID(0), 11 * PLTT_SIZE_4BPP);
         CpuCopy16(gPlttBufferUnfaded, sPartyMenuInternal->palBuffer, 11 * PLTT_SIZE_4BPP);
+        ApplyPartyMenuBgColors();
         sPartyMenuInternal->data[0]++;
         break;
     case 3:
@@ -981,6 +985,105 @@ static bool8 AllocPartyMenuBgGfx(void)
         return TRUE;
     }
     return FALSE;
+}
+
+// ---------------------------------------------------------------------------
+// Dark UI and COLOR (docs/plans/ui-theme.md, phase 6)
+//
+// Entries counted on graphics/party_menu/hns/bg.png with bg.bin and the slot
+// tilemaps (slot_main.bin, slot_wide.bin, slot_wide_empty.bin):
+//
+//  - The background is palette 1 only: 4 and 5 the stripes, 3 the frame
+//    around them, 1 the "SEL ORDER" label outline, 15 the box at the bottom
+//    right. Nothing is printed on it, so the dark mode only darkens it.
+//  - A slot: 1 outline, 7 and 8 the inner border (light and dark side), 5 the
+//    fill, 4 the lower band, 6 the darker band of the main slot; 2 and 3 the
+//    HP bar frame and the text (glyph 3 white, shadow 2, sFontColorTable[0]):
+//    those stay, so the fill and band stay mid-dark under a white glyph.
+//    palBuffer by state (LoadPartyBoxPalette): unselected 49/52-56, selected
+//    116-118 (band, fill, dark band) with the outline 97/103/104, empty slot
+//    17/27/28 (palette 1 entries 1, 11, 12). Multi partner (yellow), fainted
+//    (red) and picked for Switch (green) keep their colour: they say
+//    something (D10).
+// ---------------------------------------------------------------------------
+
+#if IS_HNS
+struct DarkPartyBgEntry
+{
+    u8 index;
+    u16 color;
+};
+
+static const struct DarkPartyBgEntry sDarkPartyBgColors[] =
+{
+    { 3, RGB(3, 3, 4) },    // was RGB(13, 13, 13)
+    { 4, RGB(7, 7, 8) },    // was RGB(24, 24, 24)
+    { 5, RGB(6, 6, 7) },    // was RGB(21, 21, 21)
+};
+
+static const struct UiThemeEntry sThemePartyBgEntries[] =
+{
+    UI_THEME_ENTRY(1, FRAME_DARK),
+    UI_THEME_MIX(3, FRAME_DARK, FRAME, 3),
+    UI_THEME_ENTRY(4, SELECT),
+    UI_THEME_MIX(5, SELECT, FRAME, 1),
+    UI_THEME_ENTRY(15, FRAME),
+};
+
+// Slots: the same in both modes, the slot was blue on light and on dark.
+static const struct UiThemeEntry sThemePartySlotPal1Entries[] =
+{
+    UI_THEME_ENTRY(1, FRAME_DARK),              // empty slot
+    UI_THEME_MIX(11, FRAME, FRAME_LIGHT, 2),
+    UI_THEME_MIX(12, FRAME, FRAME_DARK, 3),
+};
+
+static const struct UiThemeEntry sThemePartySlotPal3Entries[] =
+{
+    UI_THEME_ENTRY(1, FRAME_DARK),              // unselected
+    UI_THEME_ENTRY(4, FRAME),
+    UI_THEME_MIX(5, FRAME, FRAME_DARK, 3),
+    UI_THEME_MIX(6, FRAME, FRAME_DARK, 5),
+    UI_THEME_MIX(7, FRAME, FRAME_LIGHT, 4),
+    UI_THEME_MIX(8, FRAME, FRAME_DARK, 5),
+};
+
+static const struct UiThemeEntry sThemePartySlotPal6Entries[] =
+{
+    UI_THEME_ENTRY(1, ACCENT),                  // selected: outline, was orange
+    UI_THEME_ENTRY(7, ACCENT),
+    UI_THEME_ENTRY(8, ACCENT),
+};
+
+static const struct UiThemeEntry sThemePartySlotPal7Entries[] =
+{
+    UI_THEME_MIX(4, FRAME, FRAME_LIGHT, 3),     // selected: brighter than unselected
+    UI_THEME_ENTRY(5, FRAME),
+    UI_THEME_MIX(6, FRAME, FRAME_DARK, 3),
+};
+#endif // IS_HNS
+
+static void ApplyPartyMenuBgColors(void)
+{
+#if IS_HNS
+    const u16 *theme = GetUiThemeColors();
+    u16 *buf = sPartyMenuInternal->palBuffer;
+    u32 i;
+
+    if (IsDarkUiEnabled())
+    {
+        for (i = 0; i < ARRAY_COUNT(sDarkPartyBgColors); i++)
+            LoadPalette(&sDarkPartyBgColors[i].color, BG_PLTT_ID(1) + sDarkPartyBgColors[i].index, PLTT_SIZEOF(1));
+    }
+    if (theme == NULL)
+        return;
+
+    ApplyUiThemeToLoadedBgPalette(1, theme, sThemePartyBgEntries, ARRAY_COUNT(sThemePartyBgEntries));
+    ApplyUiThemeEntries(&buf[BG_PLTT_ID(1)], theme, sThemePartySlotPal1Entries, ARRAY_COUNT(sThemePartySlotPal1Entries));
+    ApplyUiThemeEntries(&buf[BG_PLTT_ID(3)], theme, sThemePartySlotPal3Entries, ARRAY_COUNT(sThemePartySlotPal3Entries));
+    ApplyUiThemeEntries(&buf[BG_PLTT_ID(6)], theme, sThemePartySlotPal6Entries, ARRAY_COUNT(sThemePartySlotPal6Entries));
+    ApplyUiThemeEntries(&buf[BG_PLTT_ID(7)], theme, sThemePartySlotPal7Entries, ARRAY_COUNT(sThemePartySlotPal7Entries));
+#endif
 }
 
 static void FreePartyPointers(void)
@@ -1838,9 +1941,9 @@ static void LoadPartyMenuWindows(void)
     LoadPalette(gStandardMenuPalette, BG_PLTT_ID(15), PLTT_SIZE_4BPP);
     // Every window printed with palette 14 or 15 sits inside a frame drawn
     // with palette 13, so the three go dark together.
-    ApplyDarkUiWindowFramePalette(BG_PLTT_ID(13));
-    ApplyDarkUiMessageBoxPalette(BG_PLTT_ID(14));
-    ApplyDarkUiTextPalette(BG_PLTT_ID(15));
+    ApplyUiThemeWindowFramePalette(BG_PLTT_ID(13));
+    ApplyUiThemeMessageBoxPalette(BG_PLTT_ID(14));
+    ApplyUiThemeTextPalette(BG_PLTT_ID(15));
 }
 
 static void CreateCancelConfirmWindows(bool8 chooseHalf)
