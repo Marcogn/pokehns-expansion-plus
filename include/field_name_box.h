@@ -23,5 +23,6 @@ void SpeakerName_SetScriptSpeaker(const u8 *speaker);
 void SpeakerName_SetFromObjectEvent(u32 objectEventId);
 void SpeakerName_ResolveForMessage(void);
 bool32 SpeakerName_ScriptTalksToObject(void);
+const u8 *SpeakerName_FromTrainer(u16 trainerId);
 
 #endif // GUARD_FIELD_NAME_BOX_H
