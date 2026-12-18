@@ -9,6 +9,31 @@ feature; [`README.md`](README.md) is the short tour for players.
 ## 2.0.6.PLUS.18
 
 ### Added
+- **New battle backgrounds.** With BATTLE TERRAIN on MODERN, outdoor and cave
+  battles use the full-scene art that CDRX73 shared, free to use, as "Usable
+  Battle background" on r/PokemonROMhacks: tall grass, beach, sea, lake,
+  mountain, path, snow, underwater, brown cave, gray cave and a gray cave with
+  a stream. Kanto's mountain routes (3, 4, 9 and 10), whose rock is gray
+  rather than Johto's brown, get the gray mountain. The Pokémon stand on the
+  platforms of PurrfectDoodle's battle backgrounds (Team Aqua's Asset Repo),
+  taken out of their own backdrops, recolored toward the ground around them
+  so they do not stand out, and pasted into each scene. Most scenes
+  follow the time of day with their own night picture (stars, aurora,
+  fireflies), and beach and path also have a sunset one, platforms relit to
+  match; the rest show the day picture at sunset. The brown cave with water,
+  the volcano cave and the ice cave, which the pack does not have, are its
+  caves recolored (the last two toward the colors of the HnS ones). Gym
+  leaders, and every trainer inside a gym, fight in the gym of the
+  Complete-Fire-Red-Upgrade team (CFRU, via Team Aqua's Asset Repo; red
+  walls, Poké Ball platforms); Blackthorn and the Seafoam Islands keep their
+  volcano cave. The Elite Four, the Champion and the Battle Tower fight in the same
+  gym, tinted to the color HnS gives each room (purple for Will, green for
+  Koga, yellow for Bruno, teal for Karen, deep purple for Lance, lilac gray
+  for the Battle Tower). Other buildings and the sky keep the HnS
+  backgrounds. OLD still shows the original ones. Credits: CDRX73 (scenes),
+  PurrfectDoodle with Zatsu and Guille, from RavePossum and Ruki (platforms),
+  and the Complete-Fire-Red-Upgrade team, Skeli789 and the CFRU-expansion
+  contributors (gym).
 - **Name plates for passers-by and Trainers** (first step). Talking to a
   passer-by shows their role in the plate above the message box (45 roles:
   FISHERMAN, LASS, NURSE, CLERK, OLD MAN, SCIENTIST, BUG CATCHER, ROCKET…),

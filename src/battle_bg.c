@@ -34,6 +34,7 @@
 #include "option_menu.h"
 #include "ui_theme.h"
 #include "data/battle_environment.h"
+#include "data/battle_environment_plus.h"
 
 // .rodata
 
@@ -1046,6 +1047,45 @@ static u32 GetBattleTerrainTimeOfDay(void)
     }
 }
 
+// The Plus scene for this environment at the current time of day, or NULL
+// when the environment keeps the HnS modern art.
+static bool32 IsPlayerOnPlusMap(const u16 *maps, u32 count)
+{
+    u32 i;
+    u16 map = (gSaveBlock1Ptr->location.mapGroup << 8) | gSaveBlock1Ptr->location.mapNum;
+
+    for (i = 0; i < count; i++)
+    {
+        if (maps[i] == map)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+static const struct PlusBattleScene *GetPlusBattleScene(u16 environment)
+{
+    const struct PlusBattleGfx *plus;
+    u32 terrainTime;
+
+    if (environment >= NELEMS(sPlusBattleGfx))
+        return NULL;
+    plus = &sPlusBattleGfx[environment];
+    if (environment == BATTLE_ENVIRONMENT_MOUNTAIN
+     && IsPlayerOnPlusMap(sPlusGrayMountainMaps, ARRAY_COUNT(sPlusGrayMountainMaps)))
+        plus = &sPlusBattleGfxGrayMountain;
+    // Gym trainers fight in BUILDING or BLUE_BUILDING (the leader alone gets
+    // LEADER, by trainer class): on these maps they get the gym too.
+    if ((environment == BATTLE_ENVIRONMENT_BUILDING || environment == BATTLE_ENVIRONMENT_BLUE_BUILDING)
+     && IsPlayerOnPlusMap(sPlusGymMaps, ARRAY_COUNT(sPlusGymMaps)))
+        plus = &sPlusBattleGfx[BATTLE_ENVIRONMENT_GYM];
+    if (plus->scene[BATTLE_TERRAIN_TIME_DAY].tileset == NULL)
+        return NULL;
+    terrainTime = GetBattleTerrainTimeOfDay();
+    if (plus->scene[terrainTime].tileset == NULL)
+        terrainTime = BATTLE_TERRAIN_TIME_DAY;
+    return &plus->scene[terrainTime];
+}
+
 static void LoadBattleEnvironmentGfx(u16 environment)
 {
     const void *tileset, *tilemap, *palette;
@@ -1057,7 +1097,14 @@ static void LoadBattleEnvironmentGfx(u16 environment)
     tilemap = gBattleEnvironmentInfo[environment].background.tilemap;
     palette = gBattleEnvironmentInfo[environment].palette;
 
-    if (UseModernBattleEnvironment())
+    if (UseModernBattleEnvironment() && GetPlusBattleScene(environment) != NULL)
+    {
+        const struct PlusBattleScene *scene = GetPlusBattleScene(environment);
+        tileset = scene->tileset;
+        tilemap = scene->tilemap;
+        palette = scene->palette;
+    }
+    else if (UseModernBattleEnvironment())
     {
         const struct ModernBattleGfx *modern = &sModernBattleGfx[environment];
         if (modern->background.tileset)
@@ -1080,6 +1127,8 @@ static void LoadBattleEnvironmentGfx(u16 environment)
     LoadPalette(palette, BG_PLTT_ID(2), 3 * PLTT_SIZE_4BPP);
 }
 
+static u8 GetBattleEnvironmentOverride(void);
+
 static void LoadBattleEnvironmentEntryGfx(u16 environment)
 {
     const void *tileset, *tilemap;
@@ -1090,7 +1139,17 @@ static void LoadBattleEnvironmentEntryGfx(u16 environment)
     tileset = gBattleEnvironmentInfo[environment].entry.tileset;
     tilemap = gBattleEnvironmentInfo[environment].entry.tilemap;
 
-    if (UseModernBattleEnvironment())
+    // A Plus scene has its platforms in BG3, so nothing may slide in over it.
+    // Decided on the background actually drawn (DrawMainBattleBackground uses
+    // the override), not on the environment passed here: the Elite Four, the
+    // HnS Champion and the Battle Tower get BUILDING as entry environment, and
+    // the HnS building ellipses slid in over the gym.
+    if (UseModernBattleEnvironment() && GetPlusBattleScene(GetBattleEnvironmentOverride()) != NULL)
+    {
+        tileset = sPlusBgEntryTiles_Blank;
+        tilemap = sPlusBgEntryTilemap_Blank;
+    }
+    else if (UseModernBattleEnvironment())
     {
         const struct ModernBattleGfx *modern = &sModernBattleGfx[environment];
         if (modern->entry.tileset)

@@ -289,6 +289,17 @@ reading on their own: see the
 - [**Mont**](https://github.com/montmoguri/pokeemerald-expansion/) - the SwSh
   party menu, which reached this fork by way of Soulgold.
 
+- **CDRX73** - the outdoor and cave battle backgrounds, shared free to use as
+  "Usable Battle background" on r/PokemonROMhacks.
+- **PurrfectDoodle (Eva)** - the battle platforms, from her backgrounds in
+  [Team Aqua's Asset Repo](https://github.com/TeamAquasHideout/Team-Aquas-Asset-Repo),
+  commissioned and opened to everyone by **Zatsu** and **Guille**, and based
+  on the Vanilla+ backgrounds of **RavePossum** and **Ruki**.
+- **The Complete-Fire-Red-Upgrade team** ([Skeli789](https://github.com/Skeli789/Complete-Fire-Red-Upgrade)
+  and the [CFRU-expansion](https://github.com/Shiny-Miner/CFRU-expansion/tree/Experiments)
+  contributors) - the gym battle background, also retinted for the Elite Four,
+  the Champion and the Battle Tower (CFRU folder of Team Aqua's Asset Repo).
+
 **Heart & Soul and pokeemerald-expansion.** The DexNav, the HGSS Pokédex, the
 in-battle type icon code, the move relearner and the wild Pokémon on the map
 (by **Bivurnum** and **HashtagMarky**, who credit Pokabbie's *Emerald Rogue*)
