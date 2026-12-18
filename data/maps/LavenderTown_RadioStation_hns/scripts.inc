@@ -23,7 +23,9 @@ LavenderTown_RadioStation_EventScript_Director::
 LavenderTown_RadioStation_EventScript_DirectorReturnedMachinePart::
 	msgbox LavenderTown_RadioStation_Text_Gentleman_ReturnedMachinePart, MSGBOX_DEFAULT
 	playfanfare MUS_OBTAIN_ITEM
+	speakeroff
 	msgbox LavendertownRadioStation_Text_Upgraded_Radio, MSGBOX_DEFAULT
+	speakeron
 	waitfanfare
 	msgbox LavenderTown_RadioStation_Text_Gentleman_GotExpnCard, MSGBOX_DEFAULT
 	closemessage

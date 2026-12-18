@@ -553,6 +553,7 @@ LilycoveCity_ContestLobby_EventScript_LinkContestResults_hns::
 LilycoveCity_ContestLobby_EventScript_BlendMaster_hns::
 	lock
 	faceplayer
+	setspeaker BerryBlender_Text_BlendMasterName
 	msgbox BerryBlender_Text_BlendWithTheBlendMaster, MSGBOX_DEFAULT
 	goto LilycoveCity_ContestLobby_EventScript_FaceOriginalDirection_hns
 	end
@@ -1069,4 +1070,3 @@ LilycoveCity_ContestLobby_Text_MadePokeblocksWithFamily_hns:
 	.string "Big Sister. They turned out great!\p"
 	.string "I bet you can make smoother, better\n"
 	.string "{POKEBLOCK}S if you have more people.$"
-

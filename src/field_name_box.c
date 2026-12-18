@@ -17,6 +17,7 @@
 #include "constants/speaker_names.h"
 #include "event_object_movement.h"
 #include "constants/event_objects.h"
+#include "data.h"
 #include "data/speaker_names.h"
 #include "data/speaker_roles.h"
 
@@ -225,6 +226,18 @@ bool32 SpeakerName_ScriptTalksToObject(void)
 void ScriptSpeakerTrainerApproach(struct ScriptContext *ctx)
 {
     sScriptTalksToObject = TRUE;
+}
+
+// setspeakertrainer TRAINER_X: the script of an NPC with a passer-by look who
+// is a Trainer (no sight, battle started from the script) speaks under the
+// Trainer's name from the first line, as after the battle (D3), not under
+// the role of the look.
+void SetSpeakerTrainer(struct ScriptContext *ctx)
+{
+    const u8 *speaker = GetTrainerNameFromId(ScriptReadHalfword(ctx));
+
+    gSpeakerName = speaker;
+    sScriptSpeaker = speaker;
 }
 
 void SpeakerName_SetScriptSpeaker(const u8 *speaker)

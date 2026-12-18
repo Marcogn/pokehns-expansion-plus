@@ -54,6 +54,7 @@ NewBarkTown_PlayersHouse_1F_EventScript_Mom_Regular::
 	playbgm MUS_HG_FOLLOW_ME_1, FALSE
 	specialvar VAR_RESULT, IsPokecenterChallengeActivated
 	goto_if_eq VAR_RESULT, TRUE, NewBarkTown_PlayersHouse_1F_EventScript_Mom_PokecenterChallenge
+	setspeaker SP_NAME_MOM
 	msgbox PlayersHouse_1F_Text_YouShouldRestABit, MSGBOX_DEFAULT
 	closemessage
 	call Common_EventScript_OutOfCenterPartyHeal
@@ -64,6 +65,7 @@ NewBarkTown_PlayersHouse_1F_EventScript_Mom_Regular::
 	end
 
 NewBarkTown_PlayersHouse_1F_EventScript_Mom_PokecenterChallenge::
+	setspeaker SP_NAME_MOM
 	msgbox PlayersHouse_1F_Text_YouShouldRestABit_PokecenterChallenge, MSGBOX_DEFAULT
 	call NewBarkTown_PlayersHouse_1F_EventScript_MomSavingsMenu
 	fadedefaultbgm

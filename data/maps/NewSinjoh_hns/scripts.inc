@@ -68,7 +68,9 @@ NewSinjoh_EventScript_MilkMan_BuyMilk::
 	msgbox NewSinjoh_MilkMan_GotMilk, MSGBOX_DEFAULT
 	closemessage
 	playse MUS_OBTAIN_ITEM
+	speakeroff
 	msgbox NewSinjoh_Text_GotMilk, MSGBOX_DEFAULT
+	speakeron
 	closemessage
 	hidemoneybox
 	release

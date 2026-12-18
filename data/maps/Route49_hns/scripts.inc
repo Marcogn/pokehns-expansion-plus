@@ -7,6 +7,7 @@ Route49_hns_OnFrame::
 	.2byte 0
 
 Route49_EventScript_Skylar::
+	setspeakertrainer TRAINER_SKYLAR_HNS
 	goto_if_defeated TRAINER_SKYLAR_HNS, Route49_EventScript_SkylarAfter
 	msgbox Route49_Text_SkylarBefore, MSGBOX_NPC
 	goto_if_not_defeated TRAINER_SKYLAR_HNS, Route49_EventScript_TrySkylarBattle

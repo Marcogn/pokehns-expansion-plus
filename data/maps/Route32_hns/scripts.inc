@@ -182,6 +182,7 @@ Route32_EventScript_Frieda::
 	lock
 	faceplayer
 	goto_if_set FLAG_GOT_POISON_BARB, Route32_EventScript_FriedaCompleted
+	setspeaker Route32_Text_FriedaName
 	msgbox Route32_Text_MeetFrieda, MSGBOX_DEFAULT
 	closemessage
 	multichoice 20, 0, MULTI_DAYS_OF_WEEK, FALSE
@@ -203,11 +204,13 @@ Route32_EventScript_FriedaYes::
 	giveitem ITEM_POISON_BARB
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_GOT_POISON_BARB
+	setspeaker Route32_Text_FriedaName
 	msgbox Route32_Text_FriedaGaveGift, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
 Route32_EventScript_FriedaNope::
+	setspeaker Route32_Text_FriedaName
 	msgbox Route32_Text_FriedaNope, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -217,6 +220,7 @@ Route32_EventScript_FriedaCancel::
 	release
 	end
 Route32_EventScript_FriedaCompleted::
+	setspeaker Route32_Text_FriedaName
 	msgbox Route32_Text_FriedaFriday, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -548,7 +552,7 @@ Route32_Text_RoarOutro:
 	.string "ROAR!$"
 
 Route32_Text_MeetFrieda:
-	.string "FRIEDA: Yahoo!\p"
+	.string "Yahoo!\p"
 	.string "I'm FRIEDA of the WEEKDAY FAMILY!\n"
 	.string "Nice to meet you!\p"
 	.string "If you can guess my favorite day,\n"
@@ -558,7 +562,7 @@ Route32_Text_FriedaGivesGift:
 	.string "Here's a POISON BARB for you!$"
 
 Route32_Text_FriedaGaveGift:
-	.string "FRIEDA: Give it to a POKéMON\n"
+	.string "Give it to a POKéMON\n"
 	.string "that has POISON-type moves.\p"
 	.string "Oh!\p"
 	.string "It's wicked!\p"
@@ -566,14 +570,14 @@ Route32_Text_FriedaGaveGift:
 	.string "makes poison moves!$"
 
 Route32_Text_FriedaFriday:
-	.string "FRIEDA: Hiya! What day do\n"
+	.string "Hiya! What day do\n"
 	.string "you like?\p"
 	.string "I love Friday. No doubt about\n"
 	.string "it!\p"
 	.string "Don't you think it's great too?$"
 
 Route32_Text_FriedaNope:
-	.string "FRIEDA: Not that one!$"
+	.string "Not that one!$"
 
 Route32_Text_Sign1:
 	.string "ROUTE 32\p"
@@ -586,3 +590,6 @@ Route32_Text_Sign2:
 Route32_Text_Sign3:
 	.string "UNION CAVE\n"
 	.string "AHEAD$"
+
+Route32_Text_FriedaName:
+	.string "FRIEDA$"

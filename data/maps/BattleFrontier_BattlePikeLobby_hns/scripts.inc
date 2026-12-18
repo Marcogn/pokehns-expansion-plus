@@ -50,7 +50,9 @@ BattleFrontier_BattlePikeLobby_EventScript_DefeatedQueen_hns::
 BattleFrontier_BattlePikeLobby_EventScript_GiveBattlePoints_hns::
 	msgbox BattleFrontier_BattlePikeLobby_Text_AwardYouTheseBattlePoints_hns, MSGBOX_DEFAULT
 	frontier_givepoints
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_GETPOINTS
+	speakeron
 	frontier_checkairshow
 	pike_get PIKE_DATA_TOTAL_STREAKS
 	addvar VAR_RESULT, 1

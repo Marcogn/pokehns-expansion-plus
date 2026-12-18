@@ -41,6 +41,7 @@ Route39_EventScript_LegendaryTrigger::
 	turnobject LOCALID_R39_BAOBA DIR_EAST
 	turnobject OBJ_EVENT_ID_PLAYER DIR_WEST
 Route39_EventScript_ChooseLegend::
+	setspeaker Route39_Text_BaobaName
 	msgbox Route39_Text_ChooseLegend, MSGBOX_DEFAULT
 	multichoice 20, 8, MULTI_GOLDSILVER, FALSE
 	switch VAR_RESULT
@@ -121,8 +122,11 @@ Route39_EventScript_LegendaryTriggerSilver::
 Route39_EventScript_BaobaIntro::
 	msgbox Route39_Text_BaobaIntro, MSGBOX_DEFAULT
 	playfanfare MUS_REGISTER_MATCH_CALL
+	speakeroff
 	msgbox Route39_Text_Registered, MSGBOX_DEFAULT
+	speakeron
 	waitfanfare
+	setspeaker Route39_Text_BaobaName
 	msgbox Route39_Text_WillCall, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_R39_BAOBA, Route39_Movement_BaobaLeave
@@ -133,7 +137,7 @@ Route39_EventScript_BaobaIntro::
 	end
 
 Route39_Text_ChooseLegend::
-	.string "BAOBA: GOOD HEAVENS! Did that\n"
+	.string "GOOD HEAVENS! Did that\n"
 	.string "shadow belong to a POKéMON?\p"
 	.string "Did you get a good look at it?\n"
 	.string "I can't tell what color it was...$"
@@ -167,7 +171,7 @@ Route39_Text_Registered:
 
 
 Route39_Text_WillCall:
-	.string "BAOBA: I'll let you know\n"
+	.string "I'll let you know\n"
 	.string "on the POKéGEAR soon!$"
 
 Route39_Movement_BaobaLeave:
@@ -416,3 +420,6 @@ Route39_Text_DerekGaveItem:
 Route39_Text_DerekNoRoom:
 	.string "Hmm, your BAG is full.\p"
 	.string "Come back when you have room.$"
+
+Route39_Text_BaobaName:
+	.string "BAOBA$"

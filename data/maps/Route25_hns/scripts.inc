@@ -70,6 +70,7 @@ Route25_EventScript_Pat::
 	end
 
 Route25_EventScript_Kevin::
+	setspeakertrainer TRAINER_KEVIN_HNS
 	lock
 	faceplayer
 	goto_if_set FLAG_ROUTE25_GOT_NUGGET, Route25_EventScript_KevinAfter
@@ -250,6 +251,7 @@ Route25_EventScript_Suicune::
 	call_if_eq VAR_TEMP_0, 100, Route25_AdjustPlayerTwice
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_SOUTH
 	turnobject LOCALID_ROUTE25_EUSINE, DIR_NORTH
+	setspeaker SP_NAME_EUSINE
 	msgbox Route25_Text_Eusine3, MSGBOX_DEFAULT
 	closemessage
 	applymovement2 LOCALID_ROUTE25_EUSINE, Route25_Movement_EusineLeave

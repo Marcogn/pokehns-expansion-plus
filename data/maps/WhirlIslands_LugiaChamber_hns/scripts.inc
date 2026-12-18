@@ -26,6 +26,7 @@ WhirlIslands_LugiaChamber_MapScript_LugiaPostStoryEncounter::
 WhirlIslands_LugiaChamber_EventScript_TalkToKimono::
 	lockall
 	playbgm MUS_HG_KIMONO_GIRL_DANCE, FALSE
+	setspeaker WhirlIslands_LugiaChamber_Text_KimonoGirlName
 	msgbox WhirlIslands_LugiaChamber_Text_Kimono_Opening, MSGBOX_DEFAULT
 	closemessage
 
@@ -581,7 +582,7 @@ WhirlIslands_LugiaChamber_Text_Kuni_Before::
 	.string "Go, face LUGIA. $"
 
 WhirlIslands_LugiaChamber_Text_Kimono_Opening::
-	.string "KIMONO GIRL: That's right.\n"
+	.string "That's right.\n"
 	.string "This is where we welcome LUGIA.\p"
 	.string "When the dance we practiced many\n"
 	.string "days becomes one with the sound of the\l"
@@ -604,5 +605,8 @@ WhirlIslands_LugiaChamber_Text_Kimono_Closing1::
 	.string "Wouldn't you agree? $"
 
 WhirlIslands_LugiaChamber_Text_Kimono_After::
-	.string "KIMONO GIRL: You've proven yourself\n"
+	.string "You've proven yourself\n"
 	.string "today, {PLAYER}.$"
+
+WhirlIslands_LugiaChamber_Text_KimonoGirlName:
+	.string "KIMONO GIRL$"

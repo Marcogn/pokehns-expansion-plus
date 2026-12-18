@@ -160,7 +160,9 @@ GoldenrodCity_GameCorner_PrizeRoom_EventScript_ReceivedMonParty::
 	updatecoinsbox 1, 1
 	bufferspeciesname STR_VAR_1, VAR_TEMP_1
 	playfanfare MUS_LEVEL_UP
+	speakeroff
 	message GoldenrodCity_GameCorner_Text_PlayerObtainedTheMon
+	speakeron
 	waitmessage
 	waitfanfare
 	specialvar VAR_RESULT, IsNuzlockeNicknamingActive
@@ -176,7 +178,9 @@ GoldenrodCity_GameCorner_PrizeRoom_EventScript_ReceivedMonPC::
 	updatecoinsbox 1, 1
 	bufferspeciesname STR_VAR_1, VAR_TEMP_1
 	playfanfare MUS_LEVEL_UP
+	speakeroff
 	message GoldenrodCity_GameCorner_Text_PlayerObtainedTheMon
+	speakeron
 	waitmessage
 	waitfanfare
 	goto GoldenrodCity_GameCorner_PrizeRoom_EventScript_TransferredToPC

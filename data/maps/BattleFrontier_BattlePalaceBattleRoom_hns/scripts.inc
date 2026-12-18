@@ -55,6 +55,7 @@ BattleFrontier_BattlePalaceBattleRoom_EventScript_NextOpponentEnter_hns::
 	applymovement LOCALID_PALACE_BATTLE_OPPONENT, BattleFrontier_BattlePalaceBattleRoom_Movement_OpponentEnter_hns
 	waitmovement 0
 	palace_getopponentintro
+	setspeaker SP_NAME_NONE
 	msgbox gStringVar4, MSGBOX_DEFAULT
 	waitmessage
 	call BattleFrontier_BattlePalaceBattleRoom_EventScript_DoPalaceBattle_hns
@@ -208,6 +209,7 @@ BattleFrontier_BattlePalaceBattleRoom_EventScript_BattleSpenser_hns::
 	case FRONTIER_BRAIN_STREAK_LONG, BattleFrontier_BattlePalaceBattleRoom_EventScript_BattleSpenser_hnsGold_hns
 	frontier_get FRONTIER_DATA_HEARD_BRAIN_SPEECH
 	goto_if_ne VAR_RESULT, FALSE, BattleFrontier_BattlePalaceBattleRoom_EventScript_BattleSpenser_hnsSilver_hns
+	setspeaker BattleFrontier_BattlePalaceBattleRoom_Text_SpenserName
 	msgbox BattleFrontier_BattlePalaceBattleRoom_Text_SpenserFirstIntro_hns, MSGBOX_DEFAULT
 	frontier_set FRONTIER_DATA_HEARD_BRAIN_SPEECH
 BattleFrontier_BattlePalaceBattleRoom_EventScript_BattleSpenser_hnsSilver_hns::
@@ -220,12 +222,15 @@ BattleFrontier_BattlePalaceBattleRoom_EventScript_DefeatedSpenserSilver_hns::
 	palace_incrementstreak
 	frontier_getsymbols
 	goto_if_ne VAR_RESULT, 0, BattleFrontier_BattlePalaceBattleRoom_EventScript_WarpToLobby_hnsWon_hns
+	setspeaker BattleFrontier_BattlePalaceBattleRoom_Text_SpenserName
 	msgbox BattleFrontier_BattlePalaceBattleRoom_Text_SpenserPostSilverBattle_hns, MSGBOX_DEFAULT
 	applymovement LOCALID_PALACE_BATTLE_PLAYER, BattleFrontier_BattlePalaceBattleRoom_Movement_FaceUp_hns
 	applymovement LOCALID_PALACE_BATTLE_ATTENDANT, BattleFrontier_BattlePalaceBattleRoom_Movement_FaceDown_hns
 	msgbox BattleFrontier_BattlePalaceBattleRoom_Text_LetsSeeFrontierPass_hns, MSGBOX_DEFAULT
 	playfanfare MUS_OBTAIN_SYMBOL
+	speakeroff
 	message BattleFrontier_BattlePalaceBattleRoom_Text_ReceivedSpiritsSymbol_hns
+	speakeron
 	waitmessage
 	waitfanfare
 	frontier_givesymbol
@@ -234,12 +239,14 @@ BattleFrontier_BattlePalaceBattleRoom_EventScript_DefeatedSpenserSilver_hns::
 	applymovement LOCALID_PALACE_BATTLE_PLAYER, Common_Movement_WalkInPlaceFasterRight
 	applymovement LOCALID_PALACE_BATTLE_ATTENDANT, Common_Movement_WalkInPlaceFasterRight
 	waitmovement 0
+	setspeaker BattleFrontier_BattlePalaceBattleRoom_Text_SpenserName
 	msgbox BattleFrontier_BattlePalaceBattleRoom_Text_SpenserAwaitNextTime_hns, MSGBOX_DEFAULT
 	goto BattleFrontier_BattlePalaceBattleRoom_EventScript_WarpToLobby_hnsWon_hns
 
 BattleFrontier_BattlePalaceBattleRoom_EventScript_IntroSpenserGold_hns::
 	frontier_get FRONTIER_DATA_HEARD_BRAIN_SPEECH
 	goto_if_ne VAR_RESULT, FALSE, BattleFrontier_BattlePalaceBattleRoom_EventScript_BattleSpenser_hnsGold_hns
+	setspeaker BattleFrontier_BattlePalaceBattleRoom_Text_SpenserName
 	msgbox BattleFrontier_BattlePalaceBattleRoom_Text_SpenserThisTimeWontHoldBack_hns, MSGBOX_DEFAULT
 	frontier_set FRONTIER_DATA_HEARD_BRAIN_SPEECH
 BattleFrontier_BattlePalaceBattleRoom_EventScript_BattleSpenser_hnsGold_hns::
@@ -252,12 +259,15 @@ BattleFrontier_BattlePalaceBattleRoom_EventScript_DefeatedSpenserGold_hns::
 	palace_incrementstreak
 	frontier_getsymbols
 	goto_if_eq VAR_RESULT, 2, BattleFrontier_BattlePalaceBattleRoom_EventScript_WarpToLobby_hnsWon_hns
+	setspeaker BattleFrontier_BattlePalaceBattleRoom_Text_SpenserName
 	msgbox BattleFrontier_BattlePalaceBattleRoom_Text_SpenserYourTeamIsAdmirable_hns, MSGBOX_DEFAULT
 	applymovement LOCALID_PALACE_BATTLE_PLAYER, BattleFrontier_BattlePalaceBattleRoom_Movement_FaceUp_hns
 	applymovement LOCALID_PALACE_BATTLE_ATTENDANT, BattleFrontier_BattlePalaceBattleRoom_Movement_FaceDown_hns
 	msgbox BattleFrontier_BattlePalaceBattleRoom_Text_HurryWithFrontierPass_hns, MSGBOX_DEFAULT
 	playfanfare MUS_OBTAIN_SYMBOL
+	speakeroff
 	message BattleFrontier_BattlePalaceBattleRoom_Text_SpiritsSymbolTookGoldenShine_hns
+	speakeron
 	waitmessage
 	waitfanfare
 	frontier_givesymbol
@@ -266,6 +276,7 @@ BattleFrontier_BattlePalaceBattleRoom_EventScript_DefeatedSpenserGold_hns::
 	applymovement LOCALID_PALACE_BATTLE_PLAYER, Common_Movement_WalkInPlaceFasterRight
 	applymovement LOCALID_PALACE_BATTLE_ATTENDANT, Common_Movement_WalkInPlaceFasterRight
 	waitmovement 0
+	setspeaker BattleFrontier_BattlePalaceBattleRoom_Text_SpenserName
 	msgbox BattleFrontier_BattlePalaceBattleRoom_Text_SpenserComeSeeMeAgain_hns, MSGBOX_DEFAULT
 	goto BattleFrontier_BattlePalaceBattleRoom_EventScript_WarpToLobby_hnsWon_hns
 
@@ -498,7 +509,7 @@ BattleFrontier_BattlePalaceBattleRoom_Text_AnnounceArrivalOfSpenser_hns:
 	.string "of the PALACE MAVEN, SPENSER!$"
 
 BattleFrontier_BattlePalaceBattleRoom_Text_SpenserFirstIntro_hns:
-	.string "SPENSER: My physical being is with\n"
+	.string "My physical being is with\n"
 	.string "POKéMON always!\p"
 	.string "My heart beats as one with\n"
 	.string "POKéMON always!\p"
@@ -514,7 +525,7 @@ BattleFrontier_BattlePalaceBattleRoom_Text_ProveYourBondWithMons_hns:
 	.string "Prove it to me here!$"
 
 BattleFrontier_BattlePalaceBattleRoom_Text_SpenserPostSilverBattle_hns:
-	.string "SPENSER: Gwahahah!\p"
+	.string "Gwahahah!\p"
 	.string "Hah, you never fell for my bluster!\n"
 	.string "Sorry for trying that stunt!\p"
 	.string "Here!\n"
@@ -531,13 +542,13 @@ BattleFrontier_BattlePalaceBattleRoom_Text_ReceivedSpiritsSymbol_hns:
 	.string "the FRONTIER PASS!$"
 
 BattleFrontier_BattlePalaceBattleRoom_Text_SpenserAwaitNextTime_hns:
-	.string "SPENSER: Your POKéMON's eyes are \n"
+	.string "Your POKéMON's eyes are \n"
 	.string "truly clear and unclouded.\p"
 	.string "I will eagerly await the next\n"
 	.string "opportunity to see you.$"
 
 BattleFrontier_BattlePalaceBattleRoom_Text_SpenserThisTimeWontHoldBack_hns:
-	.string "SPENSER: Gwahahah!\n"
+	.string "Gwahahah!\n"
 	.string "You've battled your way up again?\p"
 	.string "You must have developed a truly\n"
 	.string "formidable bond with your POKéMON.\p"
@@ -551,7 +562,7 @@ BattleFrontier_BattlePalaceBattleRoom_Text_Kaaah_hns:
 	.string "… … …Kaaah!$"
 
 BattleFrontier_BattlePalaceBattleRoom_Text_SpenserYourTeamIsAdmirable_hns:
-	.string "SPENSER: Well, that was some display!\n"
+	.string "Well, that was some display!\n"
 	.string "Even fully unleashed, my brethren\l"
 	.string "could not overpower you.\p"
 	.string "Your team spirit is truly admirable!\p"
@@ -569,6 +580,9 @@ BattleFrontier_BattlePalaceBattleRoom_Text_SpiritsSymbolTookGoldenShine_hns:
 	.string "a golden shine!$"
 
 BattleFrontier_BattlePalaceBattleRoom_Text_SpenserComeSeeMeAgain_hns:
-	.string "SPENSER: Gwahahah!\p"
+	.string "Gwahahah!\p"
 	.string "Come see me time and again!\n"
 	.string "My brethren and I will be waiting!$"
+
+BattleFrontier_BattlePalaceBattleRoom_Text_SpenserName:
+	.string "SPENSER$"

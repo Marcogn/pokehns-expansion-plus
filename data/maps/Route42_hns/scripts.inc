@@ -160,6 +160,7 @@ Route42_Text_EusineWontGiveUp:
 
 
 Route42_EventScript_Tully::
+	setspeakertrainer TRAINER_TULLY_HNS
 	trainerbattle_single TRAINER_TULLY_HNS, Route42_Text_FisherTullySeen, Route42_Text_FisherTullyBeaten, Route42_EventScript_RegisterTully
 	goto_if_set FLAG_TULLY_HAS_ITEM_HNS, Route42_EventScript_TullyGiveItem
 	specialvar VAR_RESULT, ShouldTryRematchBattle

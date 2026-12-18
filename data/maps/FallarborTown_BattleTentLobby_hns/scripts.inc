@@ -52,7 +52,9 @@ FallarborTown_BattleTentLobby_hns_EventScript_GivePrize::
 	switch VAR_RESULT
 	case FALSE, FallarborTown_BattleTentLobby_hns_EventScript_NoRoomForPrize
 	frontier_set FRONTIER_DATA_CHALLENGE_STATUS, 0
+	speakeroff
 	message FallarborTown_BattleTentLobby_Text_ReceivedPrize
+	speakeron
 	waitmessage
 	playfanfare MUS_OBTAIN_ITEM
 	waitfanfare

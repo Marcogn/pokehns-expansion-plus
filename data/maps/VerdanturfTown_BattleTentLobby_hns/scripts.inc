@@ -52,7 +52,9 @@ VerdanturfTown_BattleTentLobby_hns_EventScript_GivePrize::
 	switch VAR_RESULT
 	case FALSE, VerdanturfTown_BattleTentLobby_hns_EventScript_NoRoomForPrize
 	frontier_set FRONTIER_DATA_CHALLENGE_STATUS, 0
+	speakeroff
 	message BattleFrontier_BattleDomeLobby_Text_ReceivedPrize  @ Odd that it used Dome's copy instead of Palace's
+	speakeron
 	waitmessage
 	playfanfare MUS_OBTAIN_ITEM
 	waitfanfare

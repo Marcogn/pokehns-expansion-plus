@@ -132,9 +132,12 @@ BattleFrontier_BattlePyramidTop_EventScript_BattleBrandon_hnsSilver_hns::
 BattleFrontier_BattlePyramidTop_EventScript_DefeatedBrandonSilver_hns::
 	frontier_getsymbols
 	goto_if_ne VAR_RESULT, 0, BattleFrontier_BattlePyramidTop_EventScript_WarpToLobbyWon_hns
+	setspeaker BattleFrontier_BattlePyramidTop_Text_BrandonName
 	msgbox BattleFrontier_BattlePyramidTop_Text_BrandonFrontierPassPlease_hns, MSGBOX_DEFAULT
 	playfanfare MUS_OBTAIN_SYMBOL
+	speakeroff
 	message BattleFrontier_BattlePyramidTop_Text_ReceivedBraveSymbol_hns
+	speakeron
 	waitmessage
 	waitfanfare
 	frontier_givesymbol
@@ -147,6 +150,7 @@ BattleFrontier_BattlePyramidTop_EventScript_BrandonIntroGold_hns::
 	special SpawnCameraObject
 	applymovement LOCALID_CAMERA, BattleFrontier_BattlePyramidTop_Movement_CameraPanUp_hns
 	waitmovement 0
+	setspeaker BattleFrontier_BattlePyramidTop_Text_BrandonName
 	msgbox BattleFrontier_BattlePyramidTop_Text_BrandonYouveReturned_hns, MSGBOX_DEFAULT
 	closemessage
 	frontier_set FRONTIER_DATA_HEARD_BRAIN_SPEECH
@@ -169,9 +173,12 @@ BattleFrontier_BattlePyramidTop_EventScript_BattleBrandon_hnsGold_hns::
 BattleFrontier_BattlePyramidTop_EventScript_DefeatedBrandonGold_hns::
 	frontier_getsymbols
 	goto_if_eq VAR_RESULT, 2, BattleFrontier_BattlePyramidTop_EventScript_WarpToLobbyWon_hns
+	setspeaker BattleFrontier_BattlePyramidTop_Text_BrandonName
 	msgbox BattleFrontier_BattlePyramidTop_Text_BrandonRemarkableHaveThis_hns, MSGBOX_DEFAULT
 	playfanfare MUS_OBTAIN_SYMBOL
+	speakeroff
 	message BattleFrontier_BattlePyramidTop_Text_BraveSymbolTookGoldenShine_hns
+	speakeron
 	waitmessage
 	waitfanfare
 	frontier_givesymbol
@@ -269,7 +276,7 @@ BattleFrontier_BattlePyramidTop_Text_BringCourageToOurBattle_hns:
 	.string "Bring your courage to our battle!$"
 
 BattleFrontier_BattlePyramidTop_Text_BrandonFrontierPassPlease_hns:
-	.string "BRANDON: Hahahah! Grand it was!\n"
+	.string "Hahahah! Grand it was!\n"
 	.string "Grand, yes, indeed!\p"
 	.string "Well done! You've earned recognition!\n"
 	.string "Your FRONTIER PASS, please!$"
@@ -283,7 +290,7 @@ BattleFrontier_BattlePyramidTop_Text_LookForwardToNextMeeting_hns:
 	.string "I look forward to our next meeting!$"
 
 BattleFrontier_BattlePyramidTop_Text_BrandonYouveReturned_hns:
-	.string "BRANDON: …You've finally returned,\n"
+	.string "…You've finally returned,\n"
 	.string "young explorer…\p"
 	.string "Your love of adventure seems to come\n"
 	.string "deep from within your heart…\p"
@@ -306,7 +313,7 @@ BattleFrontier_BattlePyramidTop_Text_EverythingYouHave_hns:
 	.string "I'm braced for it all!$"
 
 BattleFrontier_BattlePyramidTop_Text_BrandonRemarkableHaveThis_hns:
-	.string "BRANDON: Hahahah!\n"
+	.string "Hahahah!\n"
 	.string "Remarkable!\l"
 	.string "Yes, it's grand, indeed!\p"
 	.string "Young explorer!\p"
@@ -327,3 +334,5 @@ BattleFrontier_BattlePyramidTop_Text_StepForwardWhenReady_hns:
 	.string "Now, when you are ready, take courage\n"
 	.string "and step forward.$"
 
+BattleFrontier_BattlePyramidTop_Text_BrandonName:
+	.string "BRANDON$"

@@ -63,7 +63,9 @@ BattleFrontier_BattlePyramidLobby_EventScript_GiveBattlePoints_hns::
 	waitse
 	msgbox BattleFrontier_BattlePyramidLobby_Text_GiveYouTheseBattlePoints_hns, MSGBOX_DEFAULT
 	frontier_givepoints
+	speakeroff
 	msgbox BattleFrontier_Text_ObtainedXBattlePoints, MSGBOX_GETPOINTS
+	speakeron
 	message BattleFrontier_BattlePyramidLobby_Text_RecordResultsWait_hns
 	waitmessage
 	pyramid_setprize
@@ -383,7 +385,9 @@ BattleFrontier_BattlePyramidLobby_EventScript_WalkToPanelAndReceiveBag_hns::
 BattleFrontier_BattlePyramidLobby_EventScript_ReceiveNewBattleBag_hns::
 	msgbox BattleFrontier_BattlePyramidLobby_Text_PleaseTakeThisBattleBag_hns, MSGBOX_DEFAULT
 BattleFrontier_BattlePyramidLobby_EventScript_ReceiveBattleBag_hns::
+	speakeroff
 	message BattleFrontier_BattlePyramidLobby_Text_ExchangedBagForBattleBag_hns
+	speakeron
 	waitmessage
 	playse SE_EXP_MAX
 	waitse

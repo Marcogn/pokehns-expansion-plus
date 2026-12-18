@@ -19,6 +19,7 @@ GoldenrodCity_RadioTower_5F_EventScript_Petrel::
 	goto_if_ge VAR_GOLDENROD_CITY_STATE, 10, GoldenrodCity_RadioTower_5F_EventScript_Director
 	goto_if_eq VAR_FACING, DIR_SOUTH, GoldenrodCity_RadioTower_5F_EventScript_PetrelNorth
 	faceplayer
+	setspeaker GoldenrodCity_RadioTower_5F_Text_DirectorName
 	msgbox GoldenrodCity_RadioTower_5F_Text_FakeDirector1, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_DIRECTOR_OFFICE, GoldenrodCity_RadioTower_5F_Movement_Spin
@@ -29,6 +30,7 @@ GoldenrodCity_RadioTower_5F_EventScript_Petrel::
 	addobject LOCALID_PETREL_OFFICE
 	applymovement LOCALID_PETREL_OFFICE, GoldenrodCity_RadioTower_5F_Movement_Spin2
 	waitmovement 0
+	setspeaker SP_NAME_PETREL
 	msgbox GoldenrodCity_RadioTower_5F_Text_FakeDirector2, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_PETREL_2_HNS, GoldenrodCity_RadioTower_5F_Text_FakeDirectorWin
 	msgbox GoldenrodCity_RadioTower_5F_Text_FakeDirectorAfter, MSGBOX_DEFAULT
@@ -53,6 +55,7 @@ GoldenrodCity_RadioTower_5F_EventScript_Petrel2::
 GoldenrodCity_RadioTower_5F_EventScript_Director::
 	lock
 	faceplayer
+	setspeaker GoldenrodCity_RadioTower_5F_Text_DirectorName
 	msgbox GoldenrodCity_RadioTower_5F_Text_DirectorIntro, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -136,6 +139,7 @@ GoldenrodCity_RadioTower_5F_Text_FakeDirectorAfter2:
 GoldenrodCity_RadioTower_5F_EventScript_Ben::
 	lock
 	faceplayer
+	setspeaker GoldenrodCity_RadioTower_5F_Text_BenName
 	msgbox GoldenrodCity_RadioTower_5F_Text_Ben, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -177,6 +181,7 @@ GoldenrodCity_RadioTower_5F_EventScript_WingTop::
 	applymovement LOCALID_DIRECTOR_STUDIO, GoldenrodCity_RadioTower_5F_Movement_WalkToPlayerTop
 	waitmovement 0
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_EAST
+	setspeaker GoldenrodCity_RadioTower_5F_Text_DirectorName
 	msgbox GoldenrodCity_RadioTower_5F_Text_DirectorThanks, MSGBOX_DEFAULT
 	closemessage
 	call_if_eq VAR_LUGIA_OR_HOOH, 1,  GoldenrodCity_RadioTower_5F_EventScript_GiveTidalWing
@@ -190,6 +195,7 @@ GoldenrodCity_RadioTower_5F_EventScript_WingMid::
 	applymovement LOCALID_DIRECTOR_STUDIO, GoldenrodCity_RadioTower_5F_Movement_WalkToPlayerMid
 	waitmovement 0
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_EAST
+	setspeaker GoldenrodCity_RadioTower_5F_Text_DirectorName
 	msgbox GoldenrodCity_RadioTower_5F_Text_DirectorThanks, MSGBOX_DEFAULT
 	closemessage
 	call_if_eq VAR_LUGIA_OR_HOOH, 1,  GoldenrodCity_RadioTower_5F_EventScript_GiveTidalWing
@@ -203,6 +209,7 @@ GoldenrodCity_RadioTower_5F_EventScript_WingBot::
 	applymovement LOCALID_DIRECTOR_STUDIO, GoldenrodCity_RadioTower_5F_Movement_WalkToPlayerBot
 	waitmovement 0
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_EAST
+	setspeaker GoldenrodCity_RadioTower_5F_Text_DirectorName
 	msgbox GoldenrodCity_RadioTower_5F_Text_DirectorThanks, MSGBOX_DEFAULT
 	closemessage
 	call_if_eq VAR_LUGIA_OR_HOOH, 1,  GoldenrodCity_RadioTower_5F_EventScript_GiveTidalWing
@@ -364,7 +371,7 @@ GoldenrodCity_RadioTower_5F_Text_RocketBossAfter:
 	.string "Farewell.$"
 
 GoldenrodCity_RadioTower_5F_Text_DirectorThanks:
-	.string "DIRECTOR: {PLAYER}, thank you!\p"
+	.string "{PLAYER}, thank you!\p"
 	.string "Your courageous actions have saved\n"
 	.string "POKéMON nationwide.\p"
 	.string "I know it's not much, but please\n"
@@ -420,7 +427,7 @@ GoldenrodCity_RadioTower_5F_Text_DirectorFakeout:
 	.string "this time. See ya!$"
 
 GoldenrodCity_RadioTower_5F_Text_DirectorIntro:
-	.string "DIRECTOR: Hello, {PLAYER}!\p"
+	.string "Hello, {PLAYER}!\p"
 	.string "You know, I love POKéMON.\p"
 	.string "I built this RADIO TOWER so I could\n"
 	.string "express my love of POKéMON.\p"
@@ -428,10 +435,16 @@ GoldenrodCity_RadioTower_5F_Text_DirectorIntro:
 	.string "our programs.$"
 
 GoldenrodCity_RadioTower_5F_Text_Ben:
-	.string "BEN: Do you listen to our music?$"
+	.string "Do you listen to our music?$"
 
 GoldenrodCity_RadioTower_5F_Text_DirectorOfficeSign:
 	.string "5F DIRECTOR'S   OFFICE$"
 
 GoldenrodCity_RadioTower_5F_Text_Studio1Sign:
 	.string "5F STUDIO 1$"
+
+GoldenrodCity_RadioTower_5F_Text_DirectorName:
+	.string "DIRECTOR$"
+
+GoldenrodCity_RadioTower_5F_Text_BenName:
+	.string "BEN$"
