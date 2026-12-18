@@ -227,15 +227,26 @@ byte di salvataggio.
   (script con `setspeaker`); Stanza di Will → "WILL" su tre box di fila (per
   aspetto, senza `setspeaker`); scena d'ingresso del Lab (trigger) → "PROF.ELM"
   su tre box, senza "ELM:" nel testo. `make hns` verde,
-  `gen_speaker_roles.py --check` verde. **Cancello solo in parte**: 3
-  personaggi fotografati su 5 richiesti; il rivale ("???"/{RIVAL}), Mom, i
-  Kimono e le scene di Silver sono **non provati in emulatore** (stessa
-  meccanica di Kurt/Elm, ma non vista).
+  `gen_speaker_roles.py --check` verde.
+- **Secondo giro (18/12, stessa data)**: Mom, rivale e Kimono. Mom: scena
+  d'ingresso (`VAR_NEWBARK_TOWN_STATE` = 1, warp alle scale) → "MOM" su tutte
+  le righe, **senza** targhetta su "obtained the POKéGEAR" e "switched shoes";
+  parlandole al tavolo "MOM" senza "MOM:". Rivale (Cherrygrove, state 3): "???"
+  nelle righe prima e subito dopo la lotta, "SILVER" (= `{RIVAL}` col nome di
+  default) da "Give it back!". Kimono: Shizuko nel rifugio di New Sinjoh →
+  "SHIZUKO", senza "SHIZUKO:". Cancello: 6 personaggi fotografati.
+  Per arrivarci: ROM usa-e-getta con `Debug_EventScript_Script_1..3` che
+  fanno `setvar` + `warp MAP, x, y` accanto all'NPC (debug.inc ripristinato,
+  non committato).
+- **Ancora non visti**: le altre scene del rivale (Azalea, Ecruteak, Olivine,
+  Sprout Tower, Burned Tower, Underground, Mt. Moon, Victory Road), Zuki al
+  Teatro (non ho trovato come salire sul palco), i Kimono della Tin Tower.
 
 **Residui della fase 3 (da chiudere in 4 o in una fase 3b)**
 
-- Non provati in emulatore: rivale (Cherrygrove "???"→{RIVAL}, Azalea, Ecruteak,
-  Olivine, Sprout, Burned Tower, Underground, Mt. Moon, Victory Road), Mom, Kimono.
+- Non provati in emulatore: le scene del rivale tranne Cherrygrove (Azalea,
+  Ecruteak, Olivine, Sprout, Burned Tower, Underground, Mt. Moon, Victory Road),
+  Zuki e i Kimono della Tin Tower.
 - Scene di Eusine, Lance e Whitney senza prefisso nel testo (Cianwood
   `SuicuneTrigger`, Torre di Latta, Route 25/42, Vermilion) hanno il nome solo
   se partono da un oggetto o hanno avuto `setspeaker` dalla conversione.
