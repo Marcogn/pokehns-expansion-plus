@@ -1,0 +1,162 @@
+# Piano: issue aperte (#191-#226)
+
+**Stato (19/12): scritto, nessuna fase fatta. Prossima: fase 1.** Branch:
+`plan/open-issues-2` (lo crea la prima `/next-phase` se non c'è).
+
+Raccoglie le issue aperte al 19/12 fra #191 e #226 **tranne** #223
+(censimento DexNav di Kanto, grotte e percorsi extra) e #214 (simboli dei
+tipi Gen 8): per decisione dell'utente avranno un piano loro (D1). Ogni
+issue ha contesto, piano e criteri di accettazione già scritti su GitHub:
+qui solo decisioni, fatti ricontrollati, ordine e modelli. Ogni fase chiude
+le sue issue (`Closes #N` nella PR della fase verso `plan/open-issues-2`;
+le issue si chiudono col merge finale in `master`).
+
+## 1. Cosa si fa
+
+| Issue | Cosa |
+| --- | --- |
+| #191 | Throw Master: con più compiti fatti insieme, il messaggio "hai finito una sfida" una volta sola |
+| #192 | Alpha Hunter: il campeggiatore di Violapoli si deve trovare |
+| #197 | Ricorda mosse aperto dal riassunto: al ritorno lo stesso Pokémon, niente uovo o schermata blu |
+| #198 | Tana del Drago: il follower torna dopo la scena di Sandra |
+| #212 | Borsa: puntini di scorrimento visibili col tema chiaro e COLOR Cristallo (e Oro/Argento) |
+| #213 | Targhette del nome: leggibili nel tema scuro, **colore per classe di allenatore** (D4) |
+| #215 | CANDY JAR: tutte le caramelle create, non solo la prima |
+| #216 | FAST INTRO: lo scorrimento d'entrata saltato sempre, **solo quello** (D5) |
+| #218 | Crediti finali: prima pagina con nome dell'hack, autore e fonti (testo deciso in fase, D6) |
+| #219 | Animazioni che scuriscono lo sfondo (Forza Lunare, Lucelunare, Scarica): niente bande colorate |
+| #220 | Shiny nel campo: scintilla sopra finché non c'è la lotta o non spariscono (riuso di `shiny_sparkle`, D3) |
+| #221 | Lotte con allenatori, TcloneR in borsa: indicatore "già catturato" tenue (D7) |
+| #222 | Sfondo di lotta specchiato dopo la pagina del Pokédex di una cattura nuova |
+| #224 | Surf: anche il Pokémon cavalcato ha il riflesso sull'acqua |
+| #225 | DexNav con OVERWORLD CATCH: **L+R** avvia la ricerca della specie registrata (D2) |
+| #226 | Menu squadra SwSh: via la striscia grigia in alto a destra |
+
+## 2. Decisioni prese
+
+Risposte dell'utente (19/12).
+
+| # | Decisione |
+| --- | --- |
+| D1 | **#223 e #214 fuori da questo piano**, ciascuna in un piano suo da scrivere con `/new-plan` (#223 rifà il layout del censimento nel salvataggio, §3; #214 è ancora una valutazione: dove, sorgente, licenza). |
+| D2 | **#225: L tenuto + R avvia la ricerca DexNav** della specie registrata con OVERWORLD CATCH accesa; R da solo continua a lanciare. OVERWORLD CATCH spenta: invariata (R = ricerca). Schermata del DexNav, FAQ e `CHANGELOG.md` dicono il tasto. Da verificare in fase che L+R non sia già usato nel campo (L scorre le Ball solo con sinistra/destra, `overworld_catch.md`). |
+| D3 | **#220: si riusa `graphics/field_effects/pics/shiny_sparkle.png`** (già in ROM, `gFieldEffectObjectTemplate_ShinySparkle`) in loop leggero sopra il Pokémon; niente grafica nuova. Sempre attiva, nessuna opzione né bit di salvataggio; shiny selvatici **e** statici (decisioni già nell'issue). |
+| D4 | **#213: leggibilità nel tema scuro e colore della targhetta per classe di allenatore.** I passanti e i personaggi senza classe tengono il colore del tema. La tabella classe → colore la propone la fase (render) e la sceglie l'utente. |
+| D5 | **#216: FAST INTRO salta solo lo scorrimento d'entrata**, come dice la sua descrizione; i testi d'inizio lotta restano a FAST BATTLES / `B_FAST_INTRO_PKMN_TEXT`. Si corregge il "funziona solo a volte". |
+| D6 | **#218: il testo della pagina lo decide l'utente in fase**: la fase prepara nome, autore e fonti da `README.md` §Credits e `CREDITS.md` (controllati sul codice in ROM) e li mostra prima di scriverli. |
+| D7 | **#221: l'indicatore tenue compare col TcloneR in borsa e la specie già catturata, solo nelle lotte in cui il TcloneR può catturare** (`CanCatchTrainerMon`, `trainer_catch.md`); altrove nulla. |
+| D8 | **#191**: la riga per il 2° e 3° premio (o la scelta di saltare il messaggio) la approva l'utente in fase: i testi del Throw Master sono suoi (`side-quests.md` D1). |
+
+## 3. Fatti verificati (19/12, `master` dc1349eb)
+
+I riferimenti delle issue sono stati ricontrollati dove una fase ci si
+appoggia; il resto (righe esatte) va riletto all'inizio della fase.
+
+- **#191**: `Route36_EventScript_ThrowMasterTaskPrize`
+  (`data/maps/Route36_hns/scripts.inc:440`) apre con `msgbox
+  Route36_Text_ThrowMasterTaskDone` e a `:447` torna alla stessa etichetta
+  finché lo stato è `THROW_MASTER_STATE_REWARD`: il messaggio si ripete.
+- **#198**: `DragonsDen_Cavern_Trigger_ClairLeft`
+  (`data/maps/DragonsDen_Cavern_hns/scripts.inc:28`) fa `setflag
+  FLAG_TEMP_HIDE_FOLLOWER` a `:30` e arriva a `releaseall` (`:47`) senza
+  `clearflag`; `ClairMid` (`:50`) e `ClairRight` (`:69`) non lo toccano.
+- **#215**: `sText_CandyJarMadeCandy` (`src/item_use.c:98`) =
+  `"The CANDY JAR created:\n{STR_VAR_1}{PAUSE_UNTIL_PRESS}"`; l'elenco in
+  `gStringVar1` è unito con `\n` (riquadro di due righe).
+- **#216**: valore salvato `challengeSettings.fastIntro` (1 bit,
+  `include/global.h:265`): **0 = salta** lo scorrimento (`!fastIntro` in
+  `src/battle_controllers.c:2503`, `src/battle_intro.c:190/277/392`;
+  `fastIntro` in `src/battle_main.c:604/643/2907/2920/2940`); partita nuova
+  = 1 (`src/new_game.c:132`), cioè OFF, coerente con `OPTIONS.md` (ON /
+  **OFF**). La polarità quindi torna: il "solo a volte" va cercato con una
+  ROM strumentata (punti di lettura, valore nel `.sav`, ripristino in
+  `src/oak_speech_hns.c:631` e `src/option_menu.c:1526/1673`).
+- **#219**: `GetBattlePalettesMask` (`src/battle_anim_mons.c:1335`) dà
+  per lo sfondo `0xe` (palette BG 1-3); le scene Plus usano le palette BG
+  **2-4** (`.claude/rules/battle_backgrounds.md`, "Formato"): la 4 resta
+  fuori da ogni `F_PAL_BG`. Ipotesi dell'issue, non riprodotta.
+- **#222**: `gBattle_BG3_X = 256` in `src/battle_script_commands.c:11846`
+  (stato 3 di `Cmd_displaydexinfo`) e in `src/evolution_scene.c:240, 346,
+  408, 526`. Nelle scene Plus la metà destra della mappa di BG3 è lo
+  specchio dell'immagine (`tools/battle_bg/quantize.py`); misure dei
+  tilemap nell'issue. #219 e #222 toccano gli stessi sfondi: stessa fase.
+- **#225**: `src/field_control_avatar.c:330-331`: R chiama
+  `IsOverworldCatchEnabled() ? OverworldCatch_TryThrow() :
+  TryStartDexNavSearch()`; `TryStartDexNavSearch` non ha altri chiamanti.
+- **#197**: `MENU_STATE_RETURN_TO_FIELD` (`src/move_relearner.c:786`) e i
+  due azzeramenti di `gRelearnMode` (`:772`, `:817`); sospetti nell'issue,
+  **nessuno verificato**: va strumentato, non dedotto.
+- **#221**: `TryAddPokeballIconToHealthbox` esce per
+  `BATTLE_TYPE_TRAINER` a `src/battle_interface.c:1991`; il precedente di
+  rimappatura dei pixel del riquadro è `CopyBallCaughtIndicatorGfx`
+  (tema scuro).
+- **#213**: la targhetta stampa con i colori fissi 1 e 2
+  (`include/config/name_box.h:14-15`) sulla palette della finestra di
+  dialogo (`DLG_WINDOW_PALETTE_NUM`), condivisa con i dialoghi: un colore
+  per classe non può riscrivere quelle entry senza cambiare anche il
+  testo del dialogo (trappola da chiudere in fase: palette propria della
+  targhetta o tinta a runtime solo delle sue entry).
+- **#224**: `src/surfable.c` non ha codice di riflesso; la sovrimpressione
+  del Pokémon è uno sprite semplice, non un oggetto. Precedente: il
+  riflesso della cavalcatura del Poké Ride (`.claude/rules/pokeride.md`).
+  `STATIC_ASSERT` sui tag di palette del Surf rispetto a
+  `PAL_RAW_REFLECTION_OFFSET` a `surfable.c:49-50`.
+- **#218**: `PAGE_INTERVAL = PAGE_COUNT / 9` (`src/credits_hns.c:812`)
+  colloca le 9 scene: pagine in più spostano tutte le scene.
+- **#192, #212, #220, #226**: riferimenti nelle issue, non ricontrollati
+  qui; #226 è già stata decodificata offline (tile `0x09-0x0B` della riga 0
+  di `graphics/party_menu/swsh/tiles.bin`, usate solo lì).
+
+## 4. Spazio misurato
+
+- **ROM**: 96,02 %, 1 335 996 byte liberi (CI di `master` dc1349eb, run
+  50495518959). Nessuna fase aggiunge più di qualche KB (#218: stringhe;
+  #220 riusa una grafica già in ROM; #213: una tabella e forse una
+  palette).
+- **Salvataggio: nessuna fase lo tocca.** #216 legge il bit che c'è,
+  #221 e #220 non salvano nulla (D3, D7), #225 usa `DN_VAR_SPECIES` già
+  esistente. (Per il piano di #223: flag 0x4D4-0x4FF, **44, liberi e già a
+  zero**, `save.md`; i percorsi di Kanto più grotte e percorsi extra di
+  Johto superano i 44 se ognuno ha un flag: da contare là.)
+- **VRAM / sprite**: #220 e #224 aggiungono sprite nel campo: con
+  `OW_GFX_COMPRESS` ci sono 10 tile libere su 1024 nel Safari
+  (`overworld_encounters.md`); se lo sprite non si crea, niente scintilla
+  o niente riflesso, mai un errore o uno script fermo.
+
+## 5. Fasi
+
+| # | Fase | Modello | Cancello per passare oltre |
+| --- | --- | --- | --- |
+| 1 | **Script e testi piccoli: #198, #191, #215**. #198: `clearflag FLAG_TEMP_HIDE_FOLLOWER` dopo la scena, controllo di `ClairMid`/`ClairRight`. #191: messaggio solo al primo premio, riga per i successivi **approvata dall'utente** (D8). #215: le caramelle su più pagine o in due righe, un solo `{PAUSE_UNTIL_PRESS}` | **Sonnet 5.5** | build verde; in emulatore: follower visibile dopo ciascuno dei tre trigger di Sandra senza cambiare mappa; Throw Master con 1, 2 e 3 compiti fatti insieme e borsa piena a metà; CANDY JAR con 1, 2, 3 e 4 tipi di caramella (screenshot). `.srm` non serve (stati forzati con trucchi o GDB) |
+| 2 | **Grafica dei menu: #226, #212**. #226: righe 0-1 delle tile `0x09-0x0B` di `tiles.png` all'entry dello sfondo, indice contato sul `.4bpp` (CLAUDE.md §2). #212: quali puntini, quale palette, render con i `.gbapal` veri in chiaro × Oro/Argento/Cristallo, poi la correzione senza toccare entry condivise | **Sonnet 5.5** | screenshot del menu squadra SwSh e della borsa in chiaro, scuro e COLOR (tre colori); pixel misurati: striscia sparita, resto del menu identico; puntini con contrasto misurato; tema scuro e COLOR spento invariati |
+| 3 | **Sfondi di lotta: #222, #219**. Riproduzione (cattura di una specie nuova, lotta selvatica e con TcloneR; Forza Lunare, Lucelunare, Scarica, una dissolvenza al bianco), lettura di BG3_X e della palette BG 4 durante l'animazione; poi correzione (BG3 a 0 dopo il Pokédex per le scene Plus senza cambiare le HnS; palette 4 dentro la maschera o quantizzatore su 2-3, scelta dopo aver visto cosa vive nella 4) | **Opus 5.5** | in emulatore, scene Plus di un percorso, una grotta, una palestra e una sala dei Superquattro, più BATTLE TERRAIN OLD: sfondo non specchiato dopo la pagina del Pokédex (confronto pixel con prima della pagina) e sfondo tutto scuro/bianco nelle quattro animazioni; lotte normali e sfondi a riposo identici al pixel; `evolution_scene.c` controllata |
+| 4 | **#197 ricorda mosse dal riassunto**: riproduzione (squadra e PC, mossa imparata, B, mossa dimenticata), ROM strumentata su `MENU_STATE_RETURN_TO_FIELD`, correzione e guardia sull'indice fuori intervallo | **Opus 5.5** | il riassunto riapre lo stesso Pokémon sulla stessa pagina in tutti i casi provati, nessuna schermata blu (screenshot dopo ogni passo). **Serve il `.srm` solo se il caso non si riproduce da una partita nuova**: l'issue dice che un salvataggio dell'utente lo riproduce |
+| 5 | **#216 FAST INTRO** (D5): ROM strumentata sui punti che leggono `fastIntro` (valore letto, tipo di lotta, chi chiama), il valore nel salvataggio e il suo ripristino dopo Opzioni e dopo l'Oak speech; poi correzione | **Opus 5.5** | con ON lo scorrimento è saltato in **ogni** lotta provata (selvatica, allenatore, doppia, dopo salva-carica e dopo aver aperto Opzioni); con OFF scorre sempre; testi d'inizio invariati; byte di `ChallengeSettings` uguali prima/dopo su un `.sav` vecchio. **Serve il `.srm`** (il caso dell'utente funziona "solo a volte") |
+| 6 | **#225 DexNav con L+R** (D2): controllare che L+R sia libero nel campo (`overworld_catch.md`, BUTTON MODE L=A), poi la ricerca della specie registrata su L tenuto + R; testi della schermata del DexNav, FAQ | **Sonnet 5.5** | in emulatore con OVERWORLD CATCH accesa: L+R con specie registrata apre la finestra di ricerca, R da solo lancia ancora, L+sinistra/destra scorre ancora le Ball, L+R senza specie registrata non fa nulla di strano; OVERWORLD CATCH spenta e BUTTON MODE L=A invariati |
+| 7 | **#192 campeggiatore di Violapoli**: raggiungibilità di (13,48) da tutte e due le entrate, sprite creato, "!" visibile; poi spostarlo o precisare il luogo nel quest book | **Sonnet 5.5** | percorso dal lato del Percorso 31 e del 32 registrato con screenshot; NPC trovato e parlato con la missione N attiva; un `.sav` vecchio carica con la missione invariata. **Serve il `.srm`** se l'NPC si vede da una partita nuova (per capire cosa manca all'utente) |
+| 8 | **#224 riflesso del Pokémon in Surf**: riproduzione sul Percorso 35, poi una copia riflessa della sovrimpressione come per il Poké Ride; shiny, alfa 1,5×, ponti, ghiaccio, immersione | **Opus 5.5** | screenshot nelle quattro direzioni su due laghi; Poké Ride che riflette ancora; shiny e alfa con palette e scala giuste; niente riflesso dove l'acqua non riflette; Safari con molti nuotatori: niente errori se lo sprite non si crea |
+| 9 | **#220 scintilla persistente** (D3): sprite legato all'OWE shiny (posizione, priorità, visibilità), distrutto a despawn, cambio mappa, inizio lotta, Ball lanciata (`HoldOWEForThrow`); shiny statici letti nel codice; dopo l'animazione di spawn | **Opus 5.5** | Force Shiny: scintilla dalla comparsa fino a lotta / cambio mappa / despawn (screenshot in più momenti); nessuna scintilla rimasta dopo cattura o fuga; più shiny insieme nel Safari a tabella oggetti piena: niente out of memory né script fermi; non shiny e follower invariati |
+| 10 | **#221 indicatore tenue col TcloneR** (D7): condizione (`ITEM_TCLONER` in borsa, `CanCatchTrainerMon`, specie catturata), resa tenue (rimappatura su un'entry più chiara o retino), indici contati sui `.4bpp` per skin e tema | **Opus 5.5** | screenshot Gen 3 e Gen 4, chiaro/scuro/COLOR: specie catturata = palla tenue, non catturata = nulla, senza TcloneR = come prima; doppia e due allenatori per avversario; stella shiny e stato non si sovrappongono; lotte selvatiche identiche al pixel. L'utente sceglie quanto tenue dagli screenshot |
+| 11 | **#213 targhette, leggibilità e meccanismo del colore** (D4): render della targhetta in ogni tema, ombra corretta nel tema scuro; palette o tinta propria della targhetta così che un colore per classe non tocchi i dialoghi; un colore di prova su una classe | **Opus 5.5** | contrasto misurato nel tema scuro (e invariato o migliore negli altri); testo dei dialoghi identico al pixel con la targhetta colorata accanto; build verde |
+| 12 | **#213 tabella dei colori per classe**: proposta di colori per classe (render), scelta dell'utente, tabella compilata; i passanti tengono il colore del tema | **Sonnet 5.5** | screenshot di 6-8 classi diverse nei temi chiaro e scuro, scelte dall'utente; un passante e un personaggio di storia invariati; `speaker_names.md` aggiornata |
+| 13 | **#218 pagina dei crediti** (D6): testo preparato e **approvato dall'utente**, nuove pagine prima di `PAGE_HNS_DIRECTOR`, larghezza misurata, scene ricollocate | **Sonnet 5.5** | screenshot di ogni pagina nuova, nessuna riga tagliata; le 9 scene (bici e intermezzi) ancora in ordine; fonti uguali a `README.md` §Credits |
+| 14 | **Revisione finale**: `/code-review` medio sull'intero diff, `CHANGELOG.md`, regole toccate (`relearner.md`, `battle_backgrounds.md`, `battle_ui.md`, `bag.md`, `party_menu.md`, `dexnav.md`, `overworld_catch.md`, `overworld_encounters.md`, `pokeride.md`, `trainer_catch.md`, `speaker_names.md`, `candy_jar.md`, `quest_book.md`), ROM consegnata | **Opus 5.5** | CI verde; ROM provata in emulatore col `.srm` dell'utente (opzioni invariate, una lotta con FAST INTRO, una cattura nuova, un Surf). **Serve il `.srm`** |
+
+L'ordine mette prima le fasi piccole e già decise (1-2), poi i bug che
+rompono qualcosa (3-5), poi le comodità (6-7), poi le tre sprite/palette
+nuove (8-10) e le targhette (11-12), per ultimo i crediti. Le fasi 3-13 sono
+indipendenti e si possono scambiare; la 12 dipende dalla 11.
+
+## 6. Scartato, e perché
+
+- **#223 e #214 in questo piano** (D1): troppo grandi per una fase; il
+  censimento ha decisioni sue (mappe, premi, salvataggio) e i simboli dei
+  tipi sono ancora una valutazione.
+- **#225: registrazione tolta, o ricerca su SELECT**: l'utente ha scelto
+  L+R (D2).
+- **#216: saltare anche i testi d'inizio lotta**: l'utente vuole solo lo
+  scorrimento (D5).
+- **#220: emote nuova in stile HGSS**: grafica da disegnare; si riusa la
+  scintilla che c'è (D3).
+- **#213: colore per tipo della squadra o per singolo allenatore**:
+  scelta la classe (D4).
