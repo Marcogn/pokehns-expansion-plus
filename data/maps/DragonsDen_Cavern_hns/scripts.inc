@@ -44,6 +44,9 @@ DragonsDen_Cavern_Trigger_ClairLeft::
 	fadedefaultbgm
 	setvar VAR_BLACKTHORN_CITY_STATE, 4
 	setrespawn HEAL_LOCATION_BLACKTHORN_CITY_HNS
+	@ Temp flags only clear on map load: without this the follower stayed
+	@ hidden until the player left the cavern (#198).
+	clearflag FLAG_TEMP_HIDE_FOLLOWER
 	releaseall
 	end
 

@@ -101,3 +101,12 @@ paths:
   sottomenu Ricorda mosse del menu squadra è spento
   (`P_PARTY_MOVE_RELEARNER` FALSE): `SetPartyMonLearnMoveSelectionActions`
   non si vede in gioco.
+
+- **Striscia grigia in alto a destra della SwSh** (#226): le tile `0x09-0x0B` di
+  `graphics/party_menu/swsh/tiles.png` (solo riga 0 della mappa, colonne 19-31)
+  avevano due righe di pixel sull'indice 3 (grigio 149) sopra il riquadro; ora
+  sono sull'indice 1 (sfondo). Il `.png` e il `.4bpp` hanno gli stessi indici
+  (verificato). Misurato in emulatore: differenza di 172 px (2 righe × 86),
+  resto uguale, in chiaro, scuro e COLOR. La tile `0x0A` è anche quella che
+  `RemapPartyMenuTile_SwSh` redirige a `0x40` per le finestre di testo: è la
+  mappa di BG1 che si è toccata, non quella delle finestre.

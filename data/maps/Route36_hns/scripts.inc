@@ -439,12 +439,16 @@ Route36_EventScript_ThrowMasterGoodLuck::
 @ writes 0x8000, 0x8001, 0x8006 and 0x8007.
 Route36_EventScript_ThrowMasterTaskPrize::
 	msgbox Route36_Text_ThrowMasterTaskDone, MSGBOX_DEFAULT
+Route36_EventScript_ThrowMasterTaskPrizeNext::
+	@ The loop below re-enters here, not above: the "you finished a
+	@ challenge" line is said once per batch (#191). Bag full: nothing is
+	@ marked given, the next talk starts again from the top.
 	giveitem VAR_0x8005, VAR_0x8006
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	special ThrowMaster_MarkRewardGiven
 	@ Another task may be done too, or all three.
 	special ThrowMaster_GetScriptState
-	goto_if_eq VAR_RESULT, THROW_MASTER_STATE_REWARD, Route36_EventScript_ThrowMasterTaskPrize
+	goto_if_eq VAR_RESULT, THROW_MASTER_STATE_REWARD, Route36_EventScript_ThrowMasterTaskPrizeNext
 	goto_if_eq VAR_RESULT, THROW_MASTER_STATE_CHARM, Route36_EventScript_ThrowMasterCharm
 	closemessage
 	release

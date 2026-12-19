@@ -6,6 +6,23 @@ tag `v2.0.6.PLUS.3`) as the release notes, and refuses to run without one:
 add the section before releasing. This file has the full detail of every
 feature; [`README.md`](README.md) is the short tour for players.
 
+## 2.0.6.PLUS.19
+
+### Fixed
+- **Dragon's Den:** after Clair gives you the TM in the cavern, your follower
+  Pokémon no longer disappears until you change map (it came back only after a
+  step in some cases, and not at all after opening a menu or a battle).
+- **Throw Master:** with two or three challenges done at once he says "you've
+  finished a challenge" once, then hands over every prize.
+- **CANDY JAR:** when it creates more than one kind of candy, all of them are
+  shown (one page for the first, two per page after that) instead of only the
+  first.
+- **Party menu (SwSh style):** the grey strip at the top right of the screen is
+  gone.
+- **Bag:** with the light theme and a COLOR (Gold, Silver, Crystal), the dots
+  that show the pocket are visible again (they had the same color as the sky
+  behind them). Light without COLOR and the dark theme are unchanged.
+
 ## 2.0.6.PLUS.18
 
 ### Added
