@@ -27,7 +27,7 @@ La missione J ("Allenamento Hyper", `side-quests.md`) ha oggi un solo traguardo:
 - La modifica applica `SetMonData` + `CalculateMonStats` e **mantiene i PS persi** quando cambia l'EV dei PS: va tenuta.
 
 **Questo repo**
-- NPC: `SaffronCity_EventScript_HyperTrainer` (`data/maps/SaffronCity_hns/scripts.inc:192`), `LOCALID_SAFFRON_HYPER_TRAINER`; stati `HYPER_STATE_*` (`include/constants/side_quests.h:62-65`), `Hyper_GetState` (`src/side_quests.c:585`) che rilegge **a ogni dialogo** `PLAYER IVs ≠ 0` e rifiuta (D8 di `side-quests.md`).
+- NPC: `SaffronCity_EventScript_HyperTrainer` (`data/maps/SaffronCity_hns/scripts.inc:192`), `LOCALID_SAFFRON_HYPER_TRAINER`; stati `HYPER_STATE_*` (`include/constants/side_quests.h:62-65`), `Hyper_GetState` (`src/side_quests.c:585`) che rilegge **a ogni dialogo** l'opzione di sfida PLAYER IVs (`tx_Challenges_MaxPartyIVs`, `include/global.h:316`: 0 = normale, IV casuali; 1 = tutti 31; 2 = 30-31, `src/pokemon.c:3270-3290`) e rifiuta se è **diversa da Normale** (D8 di `side-quests.md`). Non riguarda i valori degli IV di un Pokémon: ogni IV casuale va da 0 a 31 e può essere 0, quindi l'editor deve mostrare e accettare anche lo 0.
 - Missione: `QUEST_HYPER`; **lo stato "completata" è derivato da `FLAG_SQ_HYPER_DONE`** (`src/data/quests.h:943-952`), non salvato a parte; un solo passo (`sHyperSteps`) e un `done`. Flag `FLAG_SQ_HYPER_ACCEPTED/DONE/FREE_USED` = `SIDE_QUEST_FLAGS_START + 2..4` (`include/constants/flags_hns.h:1204-1206`); nel pool 0x498-0x4D3 l'ultimo usato è +15, quindi il pagamento ha un flag libero da **verificare a zero** (`save.md`).
 - **Il Hyper Training di qui non cambia gli IV**: imposta `MON_DATA_HYPER_TRAINED_*`, e `CalculateMonStats` (`src/pokemon.c:3831`) usa **31** quando il flag è acceso. L'editor scrive invece gli IV grezzi: **trappola** (§6).
 - Servizio attuale: `SaffronCity_EventScript_HyperService` (primo gratis, poi Tappo/Tappo d'Oro); l'NPC non vende Tappi (D5 di `side-quests.md`, li vende il montanaro a Via Vittoria).
@@ -53,7 +53,7 @@ La missione J ("Allenamento Hyper", `side-quests.md`) ha oggi un solo traguardo:
 ## 6. Aperti, trappole e scartato
 
 **Da decidere con l'utente (con la mia proposta):**
-- **PLAYER IVs ≠ 0**: oggi il Tizio rifiuta tutto (D8). L'editor tocca gli IV, quindi *proposta*: stesso rifiuto per tutto, nessun ramo nuovo; l'alternativa è lasciare solo gli EV con l'opzione attiva.
+- **Opzione PLAYER IVs diversa da Normale**: oggi il Tizio rifiuta tutto (D8). L'editor tocca gli IV, quindi *proposta*: stesso rifiuto per tutto, nessun ramo nuovo; l'alternativa è lasciare solo gli EV con l'opzione attiva.
 - **Livello 100**: l'Hyper Training lo richiedeva; *proposta*: l'editor **no**, perché si paga 100.000 ₽.
 - **Giocatori che hanno già pagato Tappi**: nessun rimborso; i Pokémon già Hyper Trained mantengono lo stato finché non si edita lo IV (*proposta*: modificare uno IV spegne il flag Hyper Trained di quella statistica, da provare in fase 2).
 - **Chiusura del Hyper Training**: dopo il pagamento sparisce del tutto, anche con Tappi in borsa (che restano utili come oggetti).
