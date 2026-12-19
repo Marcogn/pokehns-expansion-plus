@@ -53,3 +53,15 @@ contorni, 10 cielo). **Pal 1 (lista, testo, badge `SEL`/`HM`) e le entry 11-15
 non si toccano**: sono quelle di questa pagina. Gli indicatori di tasca del
 tema scuro (pal 10/11) restano com'erano: usano solo le entry 1 e 9, e la 0 di
 una palette BG diversa dalla 0 è sempre trasparente (scriverla non cambia nulla).
+
+- **Puntini di tasca in chiaro + COLOR** (#212, `LoadBagThemedPocketIndicatorPalettes`
+  in `item_menu.c`): sono celle di tilemap sulla **pal 0** (tile `0xC`/`0x34`,
+  inchiostro = entry 9, centro dell'attivo = entry 1) sopra il cielo (entry 10).
+  Il tema COLOR ritinge 9 e 10 con lo stesso colore (`FRAME_DARK`): puntini
+  invisibili (misurato in emulatore: inchiostro == cielo). Ora usano le pal
+  10/11 del tema scuro (nessun'altra cella le usa), qui tinte da `FRAME` (inattivo)
+  e `FRAME_LIGHT`/`BG` (attivo): contrasto 3,6-4,9 sul cielo. Chiaro senza COLOR
+  resta sulla pal 0 (contrasto basso ma voluto da prima), scuro invariato.
+  `DrawPocketIndicatorSquare` sceglie la palette con `IsDarkUiEnabled() ||
+  GetUiThemeColors() != NULL`: le due condizioni vanno tenute uguali a quelle
+  del caricamento in `LoadBagMenu_Graphics`.

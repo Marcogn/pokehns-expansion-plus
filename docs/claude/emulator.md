@@ -330,3 +330,30 @@ numero da `data/maps/map_groups.json`, es. Violet Gym = 3/5).
   giocatore.
 - Un passo sicuro: `keydown` finché `currentCoords` del giocatore (oggetto 0,
   +0x10) non cambia (`step.py` nella scratchpad della sessione), come sopra.
+
+## ROM a scenari: nuova partita che salta l'intro (open-issues-2 fase 1-2, 19/12)
+
+Per provare uno stato preciso (una scena, una mappa, un tema) senza i 4 minuti
+dell'intro e senza `.sav`: una build **usa-e-getta**, mai nel commit
+(`git checkout` dei due file e `rm include/dbg_cfg.h` prima di committare, poi
+ricompila la ROM vera).
+
+- `include/dbg_cfg.h` con `DBG_SCEN`, `DBG_THEME`, `DBG_DARK`, `DBG_STYLE`;
+  cambiarlo ricompila solo i file che lo includono (~40 s a ROM).
+- `StartNewGameSceneHns` (`oak_speech_hns.c`): `SetMainCallback2(CB2_NewGame);
+  return;` in cima. In `CB2_NewGame` (`overworld.c`), dopo `NewGameInitData()`:
+  una `DbgSetup()` che scrive nome, squadra, opzioni, var/flag, oggetti e chiude
+  con `SetWarpDestination(MAP_GROUP(m), MAP_NUM(m), WARP_ID_NONE, x, y);
+  WarpIntoMap();`.
+- **Trappole trovate**: `CreateMon` lascia gli HP a 0 (squadra "KO", il follower
+  non esce): `CalculateMonStats` + `SetMonData(MON_DATA_HP)`. L'icona Squadra
+  della striscia compare solo con `FLAG_SYS_POKEMON_GET`. **`followerEnable ==
+  1` spegne il follower** (polarità inversa, `save.md`): per averlo, 0. Un
+  `ScriptGiveMon` in questo punto non ha lasciato nessun Pokémon in squadra.
+- Pilotaggio: avvio `Xvfb :99` e `mgba rom.gba`, 25 s di attesa, 3×Invio, `x`
+  per "Nuova partita"; poi i tasti come sopra. Una ROM per scenario, copiata
+  su `rom.gba` prima di ogni avvio (il `.sav` accanto si cancella).
+- **Misurare**: crop 240×160 a `+280+220` della finestra a 1× (`import` +
+  `convert -crop`), confronto con `PIL.ImageChops.difference`. Le celle
+  animate (cielo scorrevole, sprite) danno differenze: confrontare solo la
+  regione che interessa.

@@ -86,7 +86,7 @@ static void ItemUseOnFieldCB_Honey(u8 taskId);
 static bool32 IsValidLocationForVsSeeker(void);
 static void CloseCandyJarMessage(u8 taskId);
 static u32 ConvertCandyJarExpToCandies(u8 *summaryDst);
-static bool8 AppendCandyJarRewardLine(u8 *summaryDst, enum Item itemId, u32 count);
+static bool8 AppendCandyJarRewardLine(u8 *summaryDst, enum Item itemId, u32 count, u32 lineIndex);
 
 static const u8 sText_CantDismountBike[] = _("You can't dismount your BIKE here.{PAUSE_UNTIL_PRESS}");
 static const u8 sText_ItemFinderNearby[] = _("Huh?\nThe ITEMFINDER's responding!\pThere's an item buried around here!{PAUSE_UNTIL_PRESS}");
@@ -920,6 +920,7 @@ static u32 ConvertCandyJarExpToCandies(u8 *summaryDst)
     };
 
     u32 remainingExp = GetCandyJarExp();
+    u32 lineIndex = 0;
 
     summaryDst[0] = EOS;
 
@@ -936,20 +937,23 @@ static u32 ConvertCandyJarExpToCandies(u8 *summaryDst)
 
         AddBagItem(sCandyInfo[i].itemId, countToAdd);
         remainingExp -= countToAdd * sCandyInfo[i].expYield;
-        AppendCandyJarRewardLine(summaryDst, sCandyInfo[i].itemId, countToAdd);
+        AppendCandyJarRewardLine(summaryDst, sCandyInfo[i].itemId, countToAdd, lineIndex++);
     }
 
     TakeCandyJarExp(GetCandyJarExp() - remainingExp);
     return remainingExp;
 }
 
-static bool8 AppendCandyJarRewardLine(u8 *summaryDst, enum Item itemId, u32 count)
+// The message box holds two lines and the header takes the first: page 1 is
+// header + candy 0, then two candies per page (lines 1-2, 3-4...). Joining
+// them all with "\n" scrolled past the box at {PAUSE_UNTIL_PRESS} (#215).
+static bool8 AppendCandyJarRewardLine(u8 *summaryDst, enum Item itemId, u32 count, u32 lineIndex)
 {
     u8 countText[8];
     u8 itemName[ITEM_NAME_LENGTH + 10];
 
-    if (summaryDst[0] != EOS)
-        StringAppend(summaryDst, COMPOUND_STRING("\n"));
+    if (lineIndex != 0)
+        StringAppend(summaryDst, (lineIndex & 1) ? COMPOUND_STRING("\p") : COMPOUND_STRING("\n"));
 
     ConvertIntToDecimalStringN(countText, count, STR_CONV_MODE_LEFT_ALIGN, 3);
     CopyItemNameHandlePlural(itemId, itemName, count);

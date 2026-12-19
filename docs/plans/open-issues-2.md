@@ -1,7 +1,7 @@
 # Piano: issue aperte (#191-#226)
 
-**Stato (19/12): scritto, nessuna fase fatta. Prossima: fase 1.** Branch:
-`plan/open-issues-2` (lo crea la prima `/next-phase` se non c'è).
+**Stato (19/12): fasi 1 e 2 fatte (#198, #191, #215, #226, #212). Prossima:
+fase 3 (#222, #219, Opus 5.5).** Branch: `plan/open-issues-2`.
 
 Raccoglie le issue aperte al 19/12 fra #191 e #226 **tranne** #223
 (censimento DexNav di Kanto, grotte e percorsi extra) e #214 (simboli dei
@@ -146,6 +146,55 @@ L'ordine mette prima le fasi piccole e già decise (1-2), poi i bug che
 rompono qualcosa (3-5), poi le comodità (6-7), poi le tre sprite/palette
 nuove (8-10) e le targhette (11-12), per ultimo i crediti. Le fasi 3-13 sono
 indipendenti e si possono scambiare; la 12 dipende dalla 11.
+
+### 5.1 Fase 1, com'è stata fatta (19/12)
+
+- **#198**: `clearflag FLAG_TEMP_HIDE_FOLLOWER` prima di `releaseall` in
+  `DragonsDen_Cavern_Trigger_ClairLeft`. `ClairMid`/`ClairRight` non alzano il
+  flag e non servono modifiche. Dettagli e trappola in `field.md`.
+- **#191** (D8, scelta dell'utente: **nessuna riga nuova**): il ciclo dei premi
+  rientra in `Route36_EventScript_ThrowMasterTaskPrizeNext`, dopo il `msgbox`.
+- **#215**: `AppendCandyJarRewardLine` ha un indice di riga; separatori `\p`/`\n`
+  alternati (`candy_jar.md`).
+- **Verifica** (mGBA con ROM di prova a scenari, vedi `emulator.md`, "ROM a
+  scenari"): Sandra, tre trigger; **senza** la correzione il follower sparisce
+  dopo un giro nel menu squadra (screenshot a confronto), con la correzione
+  resta; Throw Master con 1, 2, 3 compiti (messaggio una volta, premi uno per
+  uno, poi il Talismano); CANDY JAR con 1, 2, 3, 4 tipi (schermate in sequenza,
+  tutte le caramelle, un solo A finale; percorso dell'oggetto registrato su
+  SELECT: quello da menu usa lo stesso testo).
+- **Non provato**: Throw Master con la borsa piena a metà. Non si riesce a
+  riempire la tasca Ball (39 posti, un oggetto per tipo; un Ultra Ball a 999
+  viene aggiunto lo stesso); il ramo è codice invariato
+  (`Common_EventScript_ShowBagIsFull` chiude lo script, il premio non è
+  segnato finché `giveitem` non riesce).
+
+### 5.2 Fase 2, com'è stata fatta (19/12)
+
+- **#226**: righe 0-1 delle tile `0x09-0x0B` di `tiles.png`: indice 3 (grigio
+  149) → 1 (sfondo 231); 44 px. Indici verificati uguali nel `.4bpp`.
+  Misurato: differenza confinata a 172 px (2 righe × 86) in chiaro e COLOR
+  Cristallo; scuro senza striscia. Classico non toccato (altra tilemap).
+- **#212**: i puntini sono le celle di tilemap `0xC`/`0x34` sulla pal 0;
+  con COLOR chiaro inchiostro (entry 9) e cielo (entry 10) diventano lo stesso
+  colore (`FRAME_DARK`). Palette proprie 10/11 tinte dal tema
+  (`bag.md`). Contrasto misurato sul cielo: Oro 4,9, Argento 4,3, Cristallo
+  3,6. Chiaro senza COLOR e scuro (con e senza COLOR) **uguali al pixel** sulle
+  celle dei puntini.
+- `CHANGELOG.md`: sezione `## 2.0.6.PLUS.19` (la PLUS.18 è già taggata).
+
+**Handoff per la fase 3 (Opus 5.5)**
+- Toolchain nel container: `apt-get update` e `gcc-arm-none-eabi
+  binutils-arm-none-eabi libnewlib-arm-none-eabi libpng-dev mgba-sdl xvfb
+  xdotool imagemagick`. **`make hns` in locale chiede `UNUSED_ERROR=0`** (la CI
+  lo passa già): senza, 7 `-Wunused-function` di `berry.c` fermano la build.
+- Per le prove in emulatore c'è una ricetta rapida di ROM a scenari in
+  `docs/claude/emulator.md` ("ROM a scenari"): salta l'intro, parte da una
+  mappa e uno stato a scelta. Per #222/#219 serve una lotta: aggiungi allo
+  scenario una chiamata a `BattleSetup_StartWildBattle`-like o usa il menu
+  debug (R+START → Trainers → Try Battle).
+- Resta in piedi tutta la fase 3 come da tabella (BG3_X e palette BG 4);
+  #212 e #226 sono chiuse, non riaprirle.
 
 ## 6. Scartato, e perché
 

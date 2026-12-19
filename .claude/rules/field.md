@@ -103,3 +103,16 @@ salvataggio (`FIRST_TIME` vorrebbe 113 byte, vedi il piano).
   `small-features-1`, §5.2).
 - Gli "alberelli con i puntini rossi" di Route 43 sono alberi da Testata, non
   alberi di bacche.
+
+- **Follower e `FLAG_TEMP_HIDE_FOLLOWER`** (#198): `setflag` non nasconde il
+  follower subito; agisce alla prossima `UpdateFollowingPokemon` (ritorno da
+  menu, lotta, warp), e i temp flag si azzerano solo al caricamento di una mappa
+  o al passaggio di una **connessione** (`LoadMapFromCameraTransition`). Uno
+  script che lo alza deve abbassarlo prima di `release` (Tana del Drago, scena
+  di Sandra): senza, il follower sparisce dopo il primo menu. Prova: dopo la
+  scena apri e chiudi la squadra, poi un passo; **non** camminare verso Sud,
+  attraversa la connessione e azzera il flag.
+- **Throw Master** (#191): `Route36_EventScript_ThrowMasterTaskPrize` mostra
+  "hai finito una sfida" una volta; il ciclo dei premi rientra in
+  `..._TaskPrizeNext`. Col sacco pieno nulla è segnato come dato: il discorso
+  dopo riparte da capo (stesso messaggio, premio mancante).
