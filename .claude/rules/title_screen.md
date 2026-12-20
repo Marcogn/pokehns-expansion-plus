@@ -9,24 +9,26 @@ paths:
 
 # Schermata del titolo: il "+" e la versione
 
-La scritta "HEART & SOUL" è uno sprite 8bpp da 64×64
-(`graphics/title_screen/hns/emerald_version.png`), usato come due sprite da
-64×32 affiancati: metà sinistra = righe 0-31, metà destra = righe 32-63.
-Indici: 0 trasparente, 4 nero (bordo), 7 grigio scuro (fondo), 15 bianco
-(lettere); testo sulle righe 43-53 della metà destra, punta della pillola
-alla colonna 29.
+La scritta "HEART & SOUL" con sotto la pillola dorata **PLUS** fra due Poké
+Ball (scelta dell'utente del 20/12, da un suo mockup; prima c'era un "+" a
+destra della pillola, e "PLUS" dentro l'ovale non gli piaceva) è uno sprite
+8bpp (`graphics/title_screen/hns/emerald_version.png`, **64×128**) usato come
+due sprite da **64×64** affiancati: metà sinistra = righe 0-63, metà destra =
+righe 64-127 (`VERSION_BANNER_*` sotto `#if IS_HNS` in `src/title_screen.c`:
+forma, offset delle tile 128, foglio 0x2000). Le 32 righe originali stanno in
+cima a ogni metà, per questo Y (inizio e arrivo) è +16: la pillola nera resta
+dov'era. La pillola PLUS è alle righe 27-41 del disegno combinato 128×64.
 
-Il "+" sta **fuori** dalla pillola, che resta identica all'originale. È una
-scelta dell'utente: dentro l'ovale, sia "+" sia "PLUS" nel font del banner
-non stavano bene. Nero (indice 4), 9×9 a tratto 3, contorno bianco di 1 px
-(indice 15, sugli 8 vicini): 11×11, righe 43-53, colonne 32-42, cioè 2
-colonne trasparenti dopo la punta.
+**Palette** (OBJ 0, solo di questo sprite: `gReservedSpritePaletteCount = 9`,
+PRESS START va nella 9): 0 trasparente, 4 nero (bordi), 7 grigio scuro
+(fondo dell'ovale), 15 bianco (lettere). Le entry 1-3, 5, 6, 8, 9 erano
+grigi mai usati dai pixel: ora oro (1 chiaro, 2, 3, 5 scuro), rosso 6 e 8,
+grigio 9 delle Ball. Restano libere 10-14.
 
-**Centrato sul logo, non sullo schermo.** HnS allinea titolo e versione al
-logo: misurato in mGBA, logo (giallo + contorno blu) x 42-190, centro 116.
-Pillola + "+" senza spostamento: x 76-172, centro 124; per questo le due X
-in `src/title_screen.c` scendono di **8** (misurato dopo: x 68-164, centro
-116). Se si cambia la larghezza del "+", si rifà questa misura.
+**Centrato sul logo, non sullo schermo.** Logo misurato in mGBA: x 42-190,
+centro 116. Le pillole sono centrate a x 52 del disegno combinato: X = 98-2
+e 162-2. Misurato dopo: ovale x 75-156, Ball x 78-152 (centro 115,5). La
+pillola PLUS copre la parte alta della lanterna del faro (sfondo).
 
 **Versione sotto PRESS START** (`press_start.png`, stesso file del testo
 PRESS START): è una striscia di 20 tile = 160×8 px, disposta nel foglio come

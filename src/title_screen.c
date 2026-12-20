@@ -29,21 +29,30 @@ enum {
     TAG_LOGO_SHINE,
 };
 
-#define VERSION_BANNER_RIGHT_TILEOFFSET 64
 #if IS_HNS
-// The "+" after the pill widens the banner to the right. HnS centres it on
-// the logo, not the screen (logo measured in mGBA at x 42-190, centre 116),
-// so the pill plus the "+" (x 76-172 unshifted, centre 124) move 8 px left.
-#define VERSION_BANNER_LEFT_X (98 - 8)
-#define VERSION_BANNER_RIGHT_X (162 - 8)
+// Plus draws a gold PLUS pill with two Poke Balls under the HEART & SOUL
+// pill, so each half of the banner is 64x64 instead of 64x32 (left half =
+// rows 0-63 of emerald_version.png, right half = rows 64-127). The old
+// 32 rows sit at the top of each half: Y moves down 16 so the pill stays
+// where it was. HnS centres the banner on the logo, not the screen (logo
+// measured in mGBA at x 42-190, centre 116); the pills are centred at x 118
+// unshifted, hence 2 px left.
+#define VERSION_BANNER_OAM_SHAPE SPRITE_SHAPE(64x64)
+#define VERSION_BANNER_OAM_SIZE SPRITE_SIZE(64x64)
+#define VERSION_BANNER_RIGHT_TILEOFFSET 128
+#define VERSION_BANNER_GFX_SIZE 0x2000
+#define VERSION_BANNER_LEFT_X (98 - 2)
+#define VERSION_BANNER_RIGHT_X (162 - 2)
+#define VERSION_BANNER_Y (2 + 16)
+#define VERSION_BANNER_Y_GOAL (58 + 16)
 #else
+#define VERSION_BANNER_OAM_SHAPE SPRITE_SHAPE(64x32)
+#define VERSION_BANNER_OAM_SIZE SPRITE_SIZE(64x32)
+#define VERSION_BANNER_RIGHT_TILEOFFSET 64
+#define VERSION_BANNER_GFX_SIZE 0x1000
 #define VERSION_BANNER_LEFT_X 98
 #define VERSION_BANNER_RIGHT_X 162
-#endif
 #define VERSION_BANNER_Y 2
-#if IS_HNS
-#define VERSION_BANNER_Y_GOAL 58
-#else
 #define VERSION_BANNER_Y_GOAL 66
 #endif
 #define START_BANNER_X 128
@@ -131,10 +140,10 @@ static const struct OamData sVersionBannerLeftOamData =
     .objMode = ST_OAM_OBJ_NORMAL,
     .mosaic = FALSE,
     .bpp = ST_OAM_8BPP,
-    .shape = SPRITE_SHAPE(64x32),
+    .shape = VERSION_BANNER_OAM_SHAPE,
     .x = 0,
     .matrixNum = 0,
-    .size = SPRITE_SIZE(64x32),
+    .size = VERSION_BANNER_OAM_SIZE,
     .tileNum = 0,
     .priority = 0,
     .paletteNum = 0,
@@ -148,10 +157,10 @@ static const struct OamData sVersionBannerRightOamData =
     .objMode = ST_OAM_OBJ_NORMAL,
     .mosaic = FALSE,
     .bpp = ST_OAM_8BPP,
-    .shape = SPRITE_SHAPE(64x32),
+    .shape = VERSION_BANNER_OAM_SHAPE,
     .x = 0,
     .matrixNum = 0,
-    .size = SPRITE_SIZE(64x32),
+    .size = VERSION_BANNER_OAM_SIZE,
     .tileNum = 0,
     .priority = 0,
     .paletteNum = 0,
@@ -202,7 +211,7 @@ static const struct CompressedSpriteSheet sSpriteSheet_EmeraldVersion[] =
 {
     {
         .data = gTitleScreenEmeraldVersionGfx,
-        .size = 0x1000,
+        .size = VERSION_BANNER_GFX_SIZE,
         .tag = TAG_VERSION
     },
     {},

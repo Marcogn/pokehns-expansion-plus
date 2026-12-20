@@ -35,6 +35,9 @@ feature; [`README.md`](README.md) is the short tour for players.
   Silver, Lucky Capybara) and the wild Pokémon on the map (Bivurnum,
   HashtagMarky, YoDrehDenSwagAuf). Near the end, one page says Claude was used
   to develop the new parts of Plus only, not Heart & Soul or the credited work.
+- **Title screen:** under the HEART & SOUL pill there is now a gold **PLUS**
+  pill between two Poké Balls, in place of the "+" beside it. The version
+  under PRESS START is unchanged.
 
 ### Fixed
 - **Crash with wild Pokémon on the map:** where many effects share the screen
