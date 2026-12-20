@@ -100,6 +100,9 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
 
 - Campeggiatore a Violapoli (13,48): `VAR_SQ_ALPHA_HUNT` conta **ogni** alfa
   catturato (`SideQuestCatch.alpha`, lotta e lancio); `sAlphaHuntPrizes` = `quests.h`.
+  Posto nel libro: `sText_VioletCamper` ("south-west corner", #192): l'NPC sta in
+  una tasca dell'angolo SO, raggiungibile da Route 32 (ingresso sud, ~8 passi) e dal
+  cancello di Route 31 (stessa componente connessa di `map.bin`).
 
 ### O, Rocket infiltrati (`rocket_infiltrators.md`)
 
