@@ -69,6 +69,7 @@ OWE in generale: `overworld_encounters.md`.
   L = `OverworldCatch_HandleLButton` da `DoCB1_Overworld` (toglie il D-pad
   finché è tenuto); L tenuto attraverso un blocco conta come usato.
   Con `L=A` main.c **aggiunge** A ma lascia L: l'opzione va letta.
+  **L tenuto + R = ricerca DexNav** (#225), non lancio; non con `L=A`.
 - **Un lancio è un record** (`sCatch.throws`, 3): `FLYING` → `OPENING` →
   `CLOSING` (cattura: qui l'OWE è tolto) → `FALLING` → `SHAKING` →
   `CAUGHT`/`BREAKOUT`; a vuoto `FLYING` → `FALLING` → `DROPPED`, poi la Ball

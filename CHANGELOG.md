@@ -19,8 +19,14 @@ feature; [`README.md`](README.md) is the short tour for players.
   opponent's health box (the full ball of wild battles, at half strength), so
   you can tell which ones you still lack. Without the TcloneR, trainer battles
   look as before.
+- **DexNav with OVERWORLD CATCH on:** hold **L** and press **R** to start the
+  search for the registered species (R alone still throws a Ball). Off the
+  bike and not on `L=A`; with OVERWORLD CATCH off, R alone searches as before.
 
 ### Fixed
+- **Alpha Hunter:** the quest book now says where the camper is: the
+  south-west corner of Violet City, in the pocket by the road to Route 32
+  (it only said "Violet City").
 - **Dragon's Den:** after Clair gives you the TM in the cavern, your follower
   Pokémon no longer disappears until you change map (it came back only after a
   step in some cases, and not at all after opening a menu or a battle).
