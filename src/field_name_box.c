@@ -196,7 +196,9 @@ void TrySpawnNamebox(u32 tileNum)
 
     u8 colors[3] = {TEXT_COLOR_TRANSPARENT, OW_NAME_BOX_FOREGROUND_COLOR, OW_NAME_BOX_SHADOW_COLOR};
     int strX = GetStringCenterAlignXOffset(fontId, strbuf, (winWidth * 8));
-    if (!matchCall)
+    // A signpost loads its own palette on pal 15 (entry 15 is its outline):
+    // there the plate keeps its old colors and writes no entry (review of #233).
+    if (!matchCall && !gMsgIsSignPost)
     {
         if (SetPlateColors(gSpeakerName))
         {
@@ -209,7 +211,7 @@ void TrySpawnNamebox(u32 tileNum)
             colors[2] = PLATE_BODY_INDEX;
         }
     }
-    else
+    else if (matchCall)
     {
         colors[1] = 1;
         colors[2] = 0;
@@ -281,7 +283,7 @@ void DrawNamebox(u32 windowId, u32 tileNum, bool32 copyToVram)
     LoadBgTiles(GetWindowAttribute(sNameboxWindowId, WINDOW_BG), GetNameboxGraphics(), size, tileNum);
     // After the message box palette, which Task_DrawFieldMessage loads once
     // the plate has been printed (TrySpawnNamebox picked these two colors).
-    if (w->paletteNum == DLG_WINDOW_PALETTE_NUM)
+    if (w->paletteNum == DLG_WINDOW_PALETTE_NUM && !gMsgIsSignPost)
     {
         LoadPalette(&sPlateGlyphColor, BG_PLTT_ID(DLG_WINDOW_PALETTE_NUM) + PLATE_GLYPH_INDEX, PLTT_SIZEOF(1));
         LoadPalette(&sPlateBodyColor, BG_PLTT_ID(DLG_WINDOW_PALETTE_NUM) + PLATE_BODY_INDEX, PLTT_SIZEOF(1));
