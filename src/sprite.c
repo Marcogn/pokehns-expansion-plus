@@ -263,6 +263,8 @@ EWRAM_DATA static bool8 sShouldProcessSpriteCopyRequests = 0;
 EWRAM_DATA static u8 sSpriteCopyRequestCount = 0;
 EWRAM_DATA static struct SpriteCopyRequest sSpriteCopyRequests[MAX_SPRITES] = {0};
 EWRAM_DATA u8 gOamLimit = 0;
+// Hasep: set while LoadSpritePalette despawns OWEs to free a slot (below).
+EWRAM_DATA static bool8 sFreeingPaletteFromOWE = FALSE;
 static EWRAM_DATA u8 sOamDummyIndex = 0;
 EWRAM_DATA u16 gReservedSpriteTileCount = 0;
 EWRAM_DATA static u8 sSpriteTileAllocBitmap[128] = {0};
@@ -1654,17 +1656,28 @@ u32 LoadSpritePalette(const struct SpritePalette *palette)
 
     if (index == 0xFF)
     {
-        if (gMain.callback2 == CB2_Overworld)
+        // Hasep: removing an OWE starts its despawn animation, which loads a
+        // palette of its own while the OWE is still active (RemoveObjectEvent
+        // calls OnOverworldWildEncounterDespawn first). With every slot taken
+        // that call came back here, picked the same OWE as the oldest and
+        // removed it again, until the stack ran into IWRAM and the game jumped
+        // into EWRAM ("Illegal opcode", Violet City pond: plan open-issues-2
+        // 5.10b). A nested call now fails instead: the despawn animation is
+        // skipped, then the removed OWE frees its slot for this one.
+        if (gMain.callback2 == CB2_Overworld && !sFreeingPaletteFromOWE)
         {
             u32 count = GetNumberOfActiveOWEs(OWE_GENERATED);
 
+            sFreeingPaletteFromOWE = TRUE;
             for (; count > 0; count--)
             {
-                RemoveOldestGeneratedOWE();
+                if (RemoveOldestGeneratedOWE() == OBJECT_EVENTS_COUNT)
+                    break;
                 index = IndexOfSpritePaletteTag(TAG_NONE);
                 if (index != 0xFF)
                     break;
             }
+            sFreeingPaletteFromOWE = FALSE;
         }
         
         if (index == 0xFF)

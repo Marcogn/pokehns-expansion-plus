@@ -15,6 +15,7 @@
 #include "fieldmap.h"
 #include "field_effect.h"
 #include "field_player_avatar.h"
+#include "field_weather.h"
 #include "follower_npc.h"
 #include "metatile_behavior.h"
 #include "move_relearner.h"
@@ -2112,6 +2113,9 @@ u32 RemoveOldestGeneratedOWE(void)
         return OBJECT_EVENTS_COUNT;
 
     u32 objectEventId = GetObjectEventIdByLocalId(GetLocalIdByOWESpawnSlot(oldestSlot));
+    // Not found is OBJECT_EVENTS_COUNT: one past the end of gObjectEvents
+    if (objectEventId >= OBJECT_EVENTS_COUNT)
+        return OBJECT_EVENTS_COUNT;
     RemoveObjectEvent(&gObjectEvents[objectEventId]);
     return objectEventId;
 }
@@ -3141,7 +3145,6 @@ static void TryMakeOWEAlpha(struct InfoOWE *info, s32 x, s32 y)
 // the sprite is recreated whenever the object scrolls back on screen or the
 // field reloads, and the object code may reset its subsprite mode. If all 32
 // matrices are taken the alpha is drawn at its normal size.
-#define OWE_ALPHA_MATRIX_SCALE  0xAB    // 0x100 / 1.5: an OAM matrix maps screen to texture
 
 // Puts one sprite in double-size mode with its own matrix at 1.5x; FALSE if
 // it is in another affine mode or no matrix is free.
@@ -3275,3 +3278,179 @@ void UpdateAlphaOWESprites(void)
                          owe->facingDirection == DIR_EAST && sprite->anims[ANIM_STD_FACE_EAST][0].frame.hFlip);
     }
 }
+
+// ---------------------------------------------------------------------------
+// Shiny sparkle (#220, plan open-issues-2 phase 9)
+// ---------------------------------------------------------------------------
+// A shiny OWE keeps the spawn sparkle (FLDEFFOBJ_SHINY_SPARKLE, a star that
+// rises and fades) above its head, looping with a pause, until it is gone:
+// battle, capture, despawn, map change. Static encounters are not objects
+// that know they are shiny (the roll happens in CreateMon when the battle
+// starts), so only OWEs get it. Nothing is saved: after a reload the sparkle
+// comes back by itself. A sparkle that cannot be created (no sprite, no
+// tiles past the headroom kept for emotes, no palette) is simply not there.
+
+#define sSparkleObjectId    data[0]
+#define sSparkleLocalId     data[1]
+#define sSparklePause       data[2]
+
+#define OWE_SHINY_SPARKLE_PAUSE  60 // frames between two stars
+#define OWE_SHINY_SPARKLE_FIRST_DELAY 40
+#define OWE_SHINY_SPARKLE_TILES  8  // one 16x32 frame (TAG_NONE: tiles per sprite)
+
+static EWRAM_DATA u8 sOWEShinySparkleIds[OBJECT_EVENTS_COUNT] = {0}; // spriteId + 1, 0 = none
+
+static void SpriteCB_OWEShinySparkle(struct Sprite *sprite)
+{
+    if (sprite->sSparklePause != 0)
+    {
+        if (--sprite->sSparklePause == 0)
+            StartSpriteAnim(sprite, 0);
+    }
+    else if (sprite->animEnded)
+    {
+        sprite->sSparklePause = OWE_SHINY_SPARKLE_PAUSE;
+    }
+}
+
+static struct Sprite *GetOWEShinySparkle(u32 objectEventId)
+{
+    u32 id = sOWEShinySparkleIds[objectEventId];
+    struct Sprite *sprite;
+
+    if (id == 0 || id > MAX_SPRITES)
+        return NULL;
+    sprite = &gSprites[id - 1];
+    // A field reload (ResetSpriteData) or a reused slot leaves a stale id
+    if (!sprite->inUse || sprite->callback != SpriteCB_OWEShinySparkle
+     || sprite->sSparkleObjectId != objectEventId)
+    {
+        sOWEShinySparkleIds[objectEventId] = 0;
+        return NULL;
+    }
+    return sprite;
+}
+
+static void DestroyOWEShinySparkle(u32 objectEventId)
+{
+    struct Sprite *sprite = GetOWEShinySparkle(objectEventId);
+
+    if (sprite != NULL)
+    {
+        u8 paletteNum = sprite->oam.paletteNum;
+
+        DestroySprite(sprite);
+        FieldEffectFreePaletteIfUnused(paletteNum);
+    }
+    sOWEShinySparkleIds[objectEventId] = 0;
+}
+
+static struct Sprite *CreateOWEShinySparkle(u32 objectEventId, struct ObjectEvent *owe)
+{
+    // Static, not on the stack: the sprite keeps a pointer to its template
+    // (DestroySpriteAndFreeResources reads it).
+    static EWRAM_DATA struct SpriteTemplate sTemplate = {0};
+    u8 paletteNum;
+    u8 spriteId;
+
+    sTemplate = *gFieldEffectObjectTemplatePointers[FLDEFFOBJ_SHINY_SPARKLE];
+    sTemplate.callback = SpriteCB_OWEShinySparkle;
+    paletteNum = IndexOfSpritePaletteTag(sTemplate.paletteTag);
+
+    if (!CanAllocSpriteTiles(OWE_SHINY_SPARKLE_TILES + OWE_SPRITE_TILE_HEADROOM))
+        return NULL;
+    if (paletteNum == 0xFF)
+    {
+        // Only into a free slot: with all 16 taken LoadSpritePalette would
+        // despawn the oldest OWE (maybe this shiny) for a cosmetic star.
+        if (IndexOfSpritePaletteTag(TAG_NONE) == 0xFF)
+            return NULL;
+        paletteNum = LoadSpritePalette(&gSpritePalette_GeneralFieldEffect0);
+        if (paletteNum == 0xFF)
+            return NULL;
+        UpdateSpritePaletteWithWeather(paletteNum, TRUE);
+    }
+    // Unchecked: CreateSprite stops the game on a full table (assertf).
+    spriteId = CreateSpriteUnchecked(&sTemplate, 0, 0, 0);
+    if (spriteId >= MAX_SPRITES)
+    {
+        FieldEffectFreePaletteIfUnused(paletteNum);
+        return NULL;
+    }
+    gSprites[spriteId].coordOffsetEnabled = TRUE;
+    gSprites[spriteId].sSparkleObjectId = objectEventId;
+    gSprites[spriteId].sSparkleLocalId = owe->localId;
+    // First star after the one-shot spawn sparkle (36 frames). The active
+    // list cannot tell: FLDEFF_OW_ENCOUNTER_SPAWN_ANIM never leaves it.
+    gSprites[spriteId].sSparklePause = OWE_SHINY_SPARKLE_FIRST_DELAY;
+    gSprites[spriteId].invisible = TRUE;
+    sOWEShinySparkleIds[objectEventId] = spriteId + 1;
+    return &gSprites[spriteId];
+}
+
+// The sprite the player sees: on water the object is erased under its swim
+// sprite. Its top, in screen space: a 1.5x alpha (DOUBLE, corner raised by a
+// quarter of its height) reaches up to its full height above the centre.
+static struct Sprite *GetOWEVisibleSprite(u32 objectEventId, struct ObjectEvent *owe, s32 *top)
+{
+    struct Sprite *sprite = &gSprites[owe->spriteId];
+
+    if (sprite->oam.affineMode == ST_OAM_AFFINE_ERASE)
+    {
+        sprite = GetOWESwimSprite(objectEventId);
+        if (sprite == NULL)
+            return NULL;
+    }
+    if (sprite->oam.affineMode == ST_OAM_AFFINE_DOUBLE)
+        *top = sprite->y + sprite->y2 + sprite->centerToCornerVecY * 4 / 5;
+    else
+        *top = sprite->y + sprite->y2 + sprite->centerToCornerVecY;
+    return sprite;
+}
+
+static bool32 ShouldOWEHaveShinySparkle(struct ObjectEvent *owe)
+{
+    return IsOverworldWildEncounter(owe, OWE_ANY) && OW_SHINY(owe)
+        && owe->spriteId < MAX_SPRITES && gSprites[owe->spriteId].inUse;
+}
+
+void UpdateOWEShinySparkles(void)
+{
+    for (u32 i = 0; i < OBJECT_EVENTS_COUNT; i++)
+    {
+        struct ObjectEvent *owe = &gObjectEvents[i];
+        struct Sprite *sparkle = GetOWEShinySparkle(i);
+        struct Sprite *monSprite;
+        s32 top;
+
+        if (!ShouldOWEHaveShinySparkle(owe)
+         || (sparkle != NULL && sparkle->sSparkleLocalId != owe->localId))
+        {
+            DestroyOWEShinySparkle(i);
+            continue;
+        }
+        if (sparkle == NULL)
+        {
+            sparkle = CreateOWEShinySparkle(i, owe);
+            if (sparkle == NULL)
+                continue;
+        }
+
+        monSprite = GetOWEVisibleSprite(i, owe, &top);
+        if (monSprite == NULL)
+        {
+            sparkle->invisible = TRUE;
+            continue;
+        }
+        // Held in a thrown Ball, or hidden by a script: hidden with it.
+        sparkle->invisible = gSprites[owe->spriteId].invisible || owe->invisible || sparkle->sSparklePause != 0;
+        sparkle->x = monSprite->x + monSprite->x2;
+        sparkle->y = top - 12; // the star starts at the bottom of its 16x32 frame
+        sparkle->oam.priority = monSprite->oam.priority;
+        sparkle->subpriority = monSprite->subpriority > 0 ? monSprite->subpriority - 1 : 0;
+    }
+}
+
+#undef sSparkleObjectId
+#undef sSparkleLocalId
+#undef sSparklePause

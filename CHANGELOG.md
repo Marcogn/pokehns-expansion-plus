@@ -9,6 +9,16 @@ feature; [`README.md`](README.md) is the short tour for players.
 ## 2.0.6.PLUS.19
 
 ### Added
+- **Shiny Pokémon on the map** keep sparkling: after the sparkle they appear
+  with, a small star rises above their head every second or so, until you
+  battle or catch them, they leave or you change map. It follows them in the
+  water and grows with an alpha's size; it hides while the Pokémon is inside a
+  thrown Ball.
+- **TcloneR:** with it in your bag, in the trainer battles where it can take
+  Pokémon, a species you have already caught shows a faint ball on the
+  opponent's health box (the full ball of wild battles, at half strength), so
+  you can tell which ones you still lack. Without the TcloneR, trainer battles
+  look as before.
 - **DexNav with OVERWORLD CATCH on:** hold **L** and press **R** to start the
   search for the registered species (R alone still throws a Ball). Off the
   bike and not on `L=A`; with OVERWORLD CATCH off, R alone searches as before.
@@ -19,6 +29,11 @@ feature; [`README.md`](README.md) is the short tour for players.
   Frontier Brains) keep the theme's plate, before and after the battle.
 
 ### Fixed
+- **Crash with wild Pokémon on the map:** where many effects share the screen
+  (surfing in the Violet City pond, with reflections, ripples and Pokémon in
+  the water) the game could freeze when a wild Pokémon disappeared to make
+  room for an effect. It no longer does; at worst that Pokémon leaves without
+  its splash.
 - **Name plates in the dark theme:** the name is white with a dark shadow
   again (it was near-black with a white shadow, hard to read). With a dark
   COLOR theme, whose plate is light, the name is dark without a shadow.
@@ -55,6 +70,10 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **Battle animations:** Moonblast, Moonlight, Discharge and the other moves
   that fade the scenery to black or white now cover the whole new background;
   part of it stayed lit as colored bands.
+- **Surf:** the Pokémon you surf on is now reflected in ponds and lakes, as
+  the trainer already was (shiny colors and the larger size of an alpha
+  included). Water that never reflected, such as the Lake of Rage, still
+  does not.
 
 ## 2.0.6.PLUS.18
 

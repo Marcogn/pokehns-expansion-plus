@@ -125,5 +125,10 @@ una copia della squadra, "thief" te la lascia).
   (`personality ^ otId`). `SetMonOtIdRekeyed` (`pokemon.c`) decifra, scrive e
   ricifra, e conserva la shininess (relativa all'OT ID). **Lezione: il prodotto
   della feature va guardato, apri la squadra dopo la cattura.**
+- **Palla "già catturato" tenue** (#221, `battle_interface.c`): nelle lotte
+  in cui `CanCatchTrainerMon()` è vero, specie con `FLAG_GET_CAUGHT` = palla a
+  retino nella tile 8 della barra; specie non catturata o stato = tile a 0
+  (il foglio è `gBlankGfx`: un cambio di Pokémon non lascia la palla vecchia).
+  Senza TcloneR la tile non si tocca. Niente indicatore Nuzlocke qui.
 - Icona: arte dello Scanner con `graphics/items/icon_palettes/tcloner.pal`
   (originali nel commento di `src/data/graphics/items.h`).

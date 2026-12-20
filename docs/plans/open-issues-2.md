@@ -1,8 +1,8 @@
 # Piano: issue aperte (#191-#226)
 
-**Stato (20/12): fasi 1-7, 11 e 12 fatte (#198, #191, #215, #226, #212, #222,
-#219, #197, #216, #225, #192, #213). Prossima: fase 8 (#224, Opus 5.5); le
-fasi 8-10 e 13 sono in lavorazione in altre sessioni.** Branch:
+**Stato (20/12): fasi 1-12 fatte (#198, #191, #215, #226, #212, #222, #219,
+#197, #216, #225, #192, #224, #220, #221, #213), più il crash dello stagno di
+Violapoli (5.10b). Prossima: fase 13 (#218, Sonnet 5.5).** Branch:
 `plan/open-issues-2`.
 
 Raccoglie le issue aperte al 19/12 fra #191 e #226 **tranne** #223
@@ -359,7 +359,189 @@ indipendenti e si possono scambiare; la 12 dipende dalla 11.
   mappa 2 = Violapoli) si riscrive `sWarpDestination` con coordinate a scelta.
   **`gSaveBlock1Ptr` cambia a ogni mappa**: indirizzo delle var da ricalcolare
   (`vars` = SB1 + 6844).
-- Restano le fasi 8-14 come in tabella.
+- Restano le fasi 8-14 come in tabella (le 8-10 fatte in parallelo, sotto).
+
+### 5.8 Fase 8, com'è stata fatta (20/12)
+
+Fatte in parallelo con le 6-7 (altra sessione): l'utente ha chiesto le 8-10.
+
+- **Causa (#224)**: `GroundEffect_WaterReflection` riflette lo sprite del
+  giocatore e, per il Poké Ride, la cavalcatura; per il Surf nulla. Riprodotto
+  sul Percorso 35 col `.sav` dell'utente (Surf con Poliwrath).
+- **Correzione**: `enum ReflectionSource` (oggetto, Poké Ride, cavalcatura del
+  Surf, sovrimpressione) al posto di `isPokeRide`; `GetSurfMonSpriteId` e
+  `GetSurfMonOverlaySpriteId` in `surfable.c` (controllo sulla callback: dopo
+  un ricaricamento o un'immersione gli id cambiano). I due riflessi li crea
+  il riflesso del giocatore quando mancano (`TrySetUpSurfMonReflections`): il
+  suo effetto a terra scatta una volta, spesso prima del Surf. Specchiati
+  sulla stessa linea del giocatore, sotto (cavalcatura) e sopra
+  (sovrimpressione) il suo riflesso come gli sprite veri. Alfa: matrice propria
+  in DOUBLE (1,5× capovolta), liberata da `DestroyReflectionSprite`. Due
+  guardie generali: `SetUpReflection` esce se la tabella sprite è piena (prima
+  scriveva in `gSprites[MAX_SPRITES]`) e un riflesso senza palette libera
+  sparisce invece di prendere la 15. Regola `overworld_encounters.md`.
+- **Verifica** (mGBA, ROM con trucchi in RAM, scenari in scratchpad): ROM
+  vecchia contro nuova sul Percorso 35 col Tyranitar della segnalazione,
+  quattro direzioni (prima solo il giocatore, dopo anche il Tyranitar);
+  Poliwrath sul Percorso 35 e sullo stagno di Violapoli (secondo lago); shiny
+  (palette 9 = palette 2 del Tyranitar shiny col filtro dello stagno); alfa
+  (cavalcatura, sovrimpressione e riflessi in DOUBLE; le "matrici 18-19"
+  annotate qui erano 2-3 della cavalcatura più `VFLIP`: corretto nella review
+  di #232, ora riflessi 5-6, bitmap `0x7f` stabile); Poké Ride
+  a nuoto su Poliwrath riflette ancora; Lago d'Ira (`MB_OCEAN_WATER`) nessun
+  riflesso; tabella sprite piena (trucco) e riflesso chiesto: nessun crash,
+  `gSprites[MAX_SPRITES]` identico byte per byte.
+- **Non provato**: ponti (nessuna mappa HnS ha ponti su acqua da Surf: i
+  comportamenti "ponte" stanno in cinque interni), ghiaccio (niente Surf),
+  immersione (per costruzione: sott'acqua il flag è `UNDERWATER`, la
+  cavalcatura non ha la callback del Surf e i riflessi si distruggono).
+- **Da far scegliere all'utente**: lo sprite della cavalcatura contiene
+  l'anello d'increspatura bianco, che si specchia anch'esso (due anelli).
+- **Visto per caso, non di questa fase**: surfando nello stagno di Violapoli il
+  gioco è andato in crash due volte (`Jumped to invalid address`), **anche
+  con la ROM senza modifiche**; non si è ripetuto a comando e potrebbe venire
+  dallo stub GDB che ferma il gioco a ogni lettura. Da riprovare senza stub.
+  **Causa trovata e corretta: 5.10b** (non lo stub: palette piene).
+
+### 5.9 Fase 9, com'è stata fatta (20/12)
+
+- **Cosa (#220)**: `UpdateOWEShinySparkles` (`wild_encounter_ow.c`, chiamata
+  in `OverworldBasic` dopo `UpdateAlphaOWESprites`, prima di
+  `BuildOamBuffer`): per ogni oggetto OWE shiny uno sprite con la grafica di
+  `FLDEFFOBJ_SHINY_SPARKLE` e una callback propria che ripete l'animazione
+  con 60 frame di pausa. Posizione ricalcolata ogni frame sulla testa dello
+  sprite visibile (quello da nuoto in acqua; alfa in DOUBLE: cima = `vecY *
+  4/5`), priorità dell'OWE, sottopriorità −1. Nascosta con l'oggetto
+  (`invisible` di sprite o oggetto: Ball lanciata, script). Distrutta quando
+  l'oggetto non è più un OWE shiny o il `localId` cambia (ricambio nello
+  stesso slot); dopo un ricaricamento (`ResetSpriteData`) l'id salvato non
+  passa il controllo su callback e oggetto e la scintilla rinasce. Niente
+  nel salvataggio.
+- **Guardie**: `CanAllocSpriteTiles(8 + OWE_SPRITE_TILE_HEADROOM)`, palette
+  `GeneralFieldEffect0` caricata se manca (col meteo), `CreateSpriteUnchecked`
+  (il `CreateSprite` ha un `assertf` a tabella piena). Template statico: lo
+  sprite ne tiene il puntatore.
+- **Trappola trovata**: `FLDEFF_OW_ENCOUNTER_SPAWN_ANIM` (0x51) non esce mai
+  da `sActiveList` (preesistente: la lista si riempie di 0x51), quindi
+  `FieldEffectActiveListContains` è sempre vero. Prima stella dopo 40 frame
+  invece di aspettare la fine dello spawn. Il leak è corretto in 5.10b.
+- **Shiny statici** (letti nel codice): leggendari e regali tirano lo shiny in
+  `CreateMon` all'inizio della lotta; gli unici oggetti shiny sulle mappe
+  sono decorativi (Rattata del Percorso 1, Magikarp del 20, `trainer_type`
+  NONE): niente scintilla, come deciso (D3).
+- **Verifica** (mGBA, `.sav` dell'utente sul Percorso 43, Force Shiny da
+  trucco in RAM): scintille su tutti gli OWE shiny (anche Entei vagante), in
+  loop sopra la testa (sequenza di 80 fotogrammi guardata); nascosta durante
+  il lancio della Ball, sparita dopo la cattura; lotta con Girafarig shiny:
+  resta fino alla transizione, dopo la fuga Girafarig e scintilla spariti e
+  le altre ricreate; warp al Percorso 35: array vuoto. Safari Low Mid con
+  OWE aggressivi: nessun crash (solo 6 oggetti attivi: tabella oggetti piena
+  non raggiunta). VRAM esaurita a mano (bitmap delle tile tutta occupata) e
+  scintille distrutte: non rinascono, nessun blocco, gli OWE si
+  muovono ancora. Tabella sprite piena: provata solo col trucco (il
+  `CreateSprite` del trucco ha dato la schermata blu "OUT OF SPRITE SLOTS",
+  da cui `CreateSpriteUnchecked`); per la scintilla vale per costruzione.
+  Follower e OWE non shiny: nessuno sprite in più (`sOWEShinySparkleIds`
+  solo sugli slot shiny).
+- **Non provato**: alfa shiny (a terra e in acqua), solo per costruzione (cima
+  calcolata: −h per un alfa alzato di un quarto e scalato 1,5×).
+
+### 5.10 Fase 10, com'è stata fatta (20/12)
+
+- **Cosa (#221, D7)**: `TryAddTClonerCaughtIndicator` (`battle_interface.c`),
+  chiamata da `TryAddPokeballIconToHealthbox` al posto del `return` per
+  `BATTLE_TYPE_TRAINER`. Lato avversario e `CanCatchTrainerMon()` vero:
+  specie con `FLAG_GET_CAUGHT` e nessuno stato = palla tenue nella tile 8
+  della barra; altrimenti tile a 0 (il foglio è `gBlankGfx`, così il Pokémon
+  dopo non eredita la palla). Senza TcloneR la tile non si tocca: lotte con
+  allenatori identiche a prima. Niente indicatore Nuzlocke e niente stella
+  shiny nelle lotte con allenatori (la stella non c'è mai stata lì, preesistente:
+  non toccato).
+- **Tenue = retino** (`FadeBallCaughtRow`): pixel alterni a scacchiera, gli
+  altri trasparenti, così si vede il box sotto. Nessuna entry di palette,
+  quindi vale da sé per le due skin, chiaro, scuro e COLOR; il bianco del tema
+  scuro è rimappato come per la palla piena. Lotte selvatiche: stesso codice
+  con `faint` FALSE.
+- **Scelta dell'utente**: `docs/plans/open-issues-2-221/styles.png` mette a
+  confronto tre stili sulle due skin in chiaro e scuro: 1 retino (quello
+  messo), 2 solo contorno (in Gen 3 il contorno, entry 5, disegna anche la
+  banda: esce una "G"; in scuro quasi invisibile), 3 contorno pieno e retino
+  dentro (quasi la palla piena). Cambiare stile = cambiare la maschera in
+  `FadeBallCaughtRow`.
+- **Trappola trovata**: la skin di default dei salvataggi recenti è quella
+  che il codice chiama Gen 4 (`newBattleUI` 1): la palla in VRAM è
+  `gen4/ball_caught_indicator.4bpp` (indici 1, F, 2), non quella di `hns/`.
+  Prima di contare indici, leggi la tile in VRAM.
+- **Verifica** (mGBA, `.sav` dell'utente, ROM con trucchi in RAM per lotta
+  con allenatore, TcloneR, opzioni e Pokédex; casi in
+  `docs/plans/open-issues-2-221/cases.png`): Brent (Lickitung catturato) nelle
+  due skin × chiaro/scuro × stile; COLOR Oro in Gen 4 scuro e Gen 3 chiaro;
+  senza TcloneR niente palla; doppia di Brent con il bit di Ivysaur tolto:
+  Lickitung tenue, Ivysaur niente; Brent + Ron (Gen 3 scuro): Lickitung e
+  Nidoking tenui; Polverevelenosa: PSN al posto della palla, nessuna
+  sovrapposizione; Lickitung KO → Ivysaur non catturato: tile vuota.
+  Lotta selvatica con Lickitung catturato: tile in VRAM uguale byte per byte
+  alla palla piena attesa (bianco 2→9 del tema scuro).
+- **Non provato**: palla tenue con uno stato tolto in lotta (la tile torna
+  dallo stesso codice delle selvatiche); Gen 3 scuro con COLOR (provato Gen 4
+  scuro e Gen 3 chiaro).
+- **Note per le fasi successive**: le fasi 8-10 non toccano targhette,
+  dialoghi né crediti. Da sapere per le prove: un trucco in RAM agganciato a
+  `OverworldCatch_UpdatePanel` (variabile EWRAM letta e azzerata a ogni
+  frame) avvia lotte, dà oggetti e cambia opzioni senza menu; `CreateSprite`
+  in `make hns` ha un `assertf` (schermata blu) a tabella piena, nei trucchi
+  usare `CreateSpriteUnchecked`. Restano aperti, non di queste fasi: crash
+  dello stagno di Violapoli e leak di `sActiveList`: corretti in 5.10b.
+  Scelte dell'utente (20/12): stile 1 per la palla tenue (le palle diverse
+  fra chiaro e scuro non gli piacciono molto: da rivedere a parte), due
+  anelli d'increspatura per ora, scintilla così ma forse da cambiare.
+
+### 5.10b Crash dello stagno di Violapoli (fuori tabella, 20/12)
+
+Chiesto dall'utente dopo la fase 10 ("controlla bene il crash").
+
+- **Riproduzione**: stato dell'emulatore in Surf nello stagno (ROM del branch
+  dopo il merge delle fasi 6-7). Senza debugger un avvio su due si bloccava
+  (`Illegal opcode 0000ea00` in ciclo); con lo stub GDB fermo, schermo
+  congelato con un "?" spurio: **non era lo stub**. Registri al blocco: PC 4,
+  modo UND, LR_und `0x0200199c` = istruzione in EWRAM (`gObjectEvents`).
+- **Causa** (stack IWRAM letto, sei livelli identici fino a sfondarlo):
+  `GroundEffect_Ripple` → `LoadSpritePalette` senza slot liberi (nello stagno
+  sono **già tutti e 16 occupati**: riflessi, increspature, OWE in acqua con 2
+  palette) → `RemoveOldestGeneratedOWE` → `RemoveObjectEvent` →
+  `OnOverworldWildEncounterDespawn` (chiamata **prima** di `active = FALSE`)
+  → `FldEff_OWE_SpawnAnim` → `LoadSpritePalette` → di nuovo lo **stesso** OWE.
+  Codice dello svuotamento palette venuto col port degli OWE (`sprite.c`).
+- **Correzione**: `sFreeingPaletteFromOWE` in `LoadSpritePalette` (una
+  richiesta annidata fallisce: l'animazione di sparizione salta, poi l'OWE
+  tolto libera lo slot); `FieldEffect_LoadFadedPalette` e
+  `FieldEffectScript_LoadFadedPalette` non usano `0xFF` come palette
+  (`UpdateSpritePaletteWithWeather(0xFF)` scriveva ben oltre il buffer);
+  `RemoveOldestGeneratedOWE` non indicizza `gObjectEvents[16]`. In più il
+  leak della 5.9: `FldEff_OWE_SpawnAnim` si toglie da `sActiveList` e gli
+  sprite "a salto" fermano il loro effetto, non lo 0 (il "!" degli
+  allenatori).
+- **Verifica**: stesso stato, slot liberi riempiti da GDB e una camminata:
+  ROM di prima **5 blocchi su 6** (PC 4, UND), ROM corretta **5 vive su 5**,
+  un OWE tolto e il suo slot di nuovo `ffff`, NPC parlato dopo, colori
+  normali. Stress casuale senza debugger, stesso stato: ROM corretta 3 prove
+  da 3 minuti senza blocchi (la ROM di prima si era bloccata in 1 avvio su 7
+  di quel tipo: il caso forzato è la prova vera).
+- **Revisione della PR #232** (fasi 8-10 e crash, `/code-review` medio),
+  quattro difetti veri, corretti:
+  1. riflesso della cavalcatura alfa: `UpdateObjectReflectionSprite`
+     rimetteva ogni frame `matrixNum` = matrice della cavalcatura | `VFLIP`
+     (2 → 18): la matrice allocata restava persa e `SetOamMatrix` scriveva
+     su una non allocata. Ora la matrice propria resta;
+  2. la scintilla shiny caricava la palette con le 16 piene, cioè togliendo
+     l'OWE più vecchio (magari lo shiny stesso): ora solo in uno slot libero;
+  3. i tre `Load*ReflectionPalette` passavano 0xFF a
+     `UpdateSpritePaletteWithWeather` (scrittura fuori da `gPlttBufferFaded`):
+     ora `SetUpReflection` distrugge il riflesso;
+  4. il riflesso senza palette usciva senza liberare la matrice dell'alfa.
+  Verifica: `tyralpha.sav` (Tyranitar alfa a nuoto, stagno del Percorso 35):
+  cavalcatura 2, sovrimpressione 3, riflessi 5 e 6, bitmap `0x7f` stabile
+  dopo otto cambi di direzione (prima 18-19 e una matrice persa per riflesso).
 
 ### 5.11 Fase 11, com'è stata fatta (20/12)
 
