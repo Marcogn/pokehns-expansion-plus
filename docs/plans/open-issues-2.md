@@ -224,6 +224,10 @@ indipendenti e si possono scambiare; la 12 dipende dalla 11.
 - La causa è che il luogo del libro era solo "Violet City" e l'NPC sta in una
   tasca dell'angolo SO: ora `sText_VioletCamper` ("Violet City, south-west
   corner", 369 px su 480 a 2×, entra) in tutti i passi della missione. Non spostato.
+- **Seguito (20/12)**: l'utente segnalò che il campeggiatore «sparisce» dopo il
+  cambio mappa; non riprodotto (ricompensa dovuta, warp, ingresso dal Percorso
+  32, salva e ricarica: sempre presente) e poi l'utente ha trovato che era un
+  suo errore. Nessun bug nell'NPC; resta utile il luogo nel libro.
 - **Non provato in emulatore**: la camminata dal cancello di Percorso 31
   (solo BFS statica sul `map.bin`, collisioni; i salti e le MN non ci sono).
   Un salvataggio fatto *dentro* Violapoli prima dell'aggiunta del camper non
