@@ -1,7 +1,8 @@
 # Piano: issue aperte (#191-#226)
 
-**Stato (20/12): fasi 1-7 fatte (#198, #191, #215, #226, #212, #222, #219,
-#197, #216, #225, #192). Prossima: fase 8 (#224, Opus 5.5).** Branch:
+**Stato (20/12): fasi 1-7, 11 e 12 fatte (#198, #191, #215, #226, #212, #222,
+#219, #197, #216, #225, #192, #213). Prossima: fase 8 (#224, Opus 5.5); le
+fasi 8-10 e 13 sono in lavorazione in altre sessioni.** Branch:
 `plan/open-issues-2`.
 
 Raccoglie le issue aperte al 19/12 fra #191 e #226 **tranne** #223
@@ -359,6 +360,60 @@ indipendenti e si possono scambiare; la 12 dipende dalla 11.
   **`gSaveBlock1Ptr` cambia a ogni mappa**: indirizzo delle var da ricalcolare
   (`vars` = SB1 + 6844).
 - Restano le fasi 8-14 come in tabella.
+
+### 5.11 Fase 11, com'è stata fatta (20/12)
+
+- **Causa (#213)**: il nome era stampato con le entry 1/2 della pal 15 (fondo
+  e lettera del dialogo); lo scuro le inverte, quindi nome RGB(5,5,5) con
+  ombra RGB(28,28,28) sul corpo blu (9,14,20). Coi temi COLOR scuri (ACCENT
+  chiaro) stessa inversione: lettera scura e ombra chiara.
+- **Meccanismo**: lettera sulla **entry 10** (in campo nessuna grafica della
+  pal 15 la usa: `message_box.4bpp` 0/1/11-14, `name_box.4bpp` 0/1/11/13-15,
+  testi 1-9, nessun `{COLOR DYNAMIC}` nei testi di campo), ombra sulla 13
+  (bordo), corpo sulla 15. Lettera chiara o scura scelta per contrasto WCAG
+  (`SetPlateColors`); le entry si scrivono in `DrawNamebox`, perché
+  `Task_DrawFieldMessage` carica la palette della box dopo lo spawn.
+  Classe dal puntatore del nome (`GetSpeakerTrainer`). Regola
+  `speaker_names.md` §Colore.
+- **Verifica** (mGBA, **`.sav` dell'utente**, Percorso 43, savestate davanti a
+  Brent, tema scritto in RAM: SB3 +47 bit 0x04, +96 bit 3-4): 8 temi × 3 ROM
+  (prima, nuova senza colore di classe, nuova con Pokémaniaco viola di prova).
+  Contrasto lettera/corpo: chiaro DEFAULT 4,9 invariato (Oro 4,97, Argento
+  6,6, Cristallo 5,83, invariati: ombra da (12,12,12) a (9,8,11)); **scuro
+  DEFAULT 2,97 → 4,9**; scuri Oro/Argento/Cristallo 7,33/6,94/6,94 con ombra
+  chiara → 9,6/9,21/8,26 senza ombra. **Dialogo identico al pixel** alla ROM
+  di prima nelle 16 combinazioni (righe 119-160 e bordo a destra della
+  targhetta; escluse le celle di mappa con sprite che si muovono).
+
+### 5.12 Fase 12, com'è stata fatta (20/12)
+
+- Tabella `src/data/speaker_plate_colors.h`: 40 classi HnS in 9 famiglie
+  (acqua, aperto, ragazzi, combattenti, mistici, appassionati, eleganti, duri,
+  altri), **scelta dall'utente** dai fogli renderizzati (ricolorando la
+  targhetta vera dell'emulatore). Tutte ≥ 4,5:1 con la loro lettera; Sciatore,
+  Gemelle e Ombrellino chiari, lettera scura.
+- **Decisione dell'utente**: classi di storia (capipalestra Johto e Kanto,
+  Superquattro, Campione, rivale, admin Rocket, Frontier Brain, professore)
+  senza colore. Prima della lotta parlano col nome `SP_NAME_*` dall'aspetto;
+  dopo, `SetScriptSpeakerToTrainer` dà il nome della tabella allenatori: con
+  una voce cambierebbero colore a metà dialogo.
+- **Verifica**: ROM usa-e-getta con un byte in EWRAM che forza la classe,
+  Brent dal savestate, chiaro e scuro: Pokémaniaco, Nuotatrice, Montanaro,
+  Sciatore, Ragazzo, Gemelle, Karateka, Team Rocket, Ombrellino = colori dei
+  fogli; Capopalestra = blu del tema. ROM finale: passante "ROCKET" nel
+  cancello del Percorso 43 e personaggio con nome ("LANCE", aspetto scritto
+  in RAM sul Rocket) col corpo del tema (74,115,165), lettere bianche.
+- `speaker_names.md` aggiornata (Kanto della fase 4 spostato in
+  `docs/claude/speaker-names-history.md`: la regola superava 8 KB).
+- **Non provato**: FRAME TYPE 21 (entry 13 = grigio GBC (5,6,6), ombra un po'
+  più scura; per il colore della lettera non cambia nulla); i compagni della
+  Torre Lotta (`gBattlePartners`, stesso codice).
+
+**Handoff per la fase 13 (Sonnet 5.5)**
+- Nessun legame con le targhette. Strumenti di questa sessione (savestate
+  F1/Shift+F1 su `mgba -g`, demone GDB a socket, `trainerType` a 0 in
+  `gObjectEvents` +7 per passare davanti a un allenatore senza lotta) in
+  `docs/claude/emulator.md`.
 
 ## 6. Scartato, e perché
 
