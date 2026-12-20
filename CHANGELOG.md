@@ -14,6 +14,11 @@ feature; [`README.md`](README.md) is the short tour for players.
   battle or catch them, they leave or you change map. It follows them in the
   water and grows with an alpha's size; it hides while the Pokémon is inside a
   thrown Ball.
+- **TcloneR:** with it in your bag, in the trainer battles where it can take
+  Pokémon, a species you have already caught shows a faint ball on the
+  opponent's health box (the full ball of wild battles, at half strength), so
+  you can tell which ones you still lack. Without the TcloneR, trainer battles
+  look as before.
 
 ### Fixed
 - **Dragon's Den:** after Clair gives you the TM in the cavern, your follower

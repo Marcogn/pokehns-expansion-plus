@@ -1963,22 +1963,62 @@ static u32 GetBallCaughtWhiteIndex(void)
     return UseGen4BattleUI() ? 9 : 1;
 }
 
-static void CopyBallCaughtIndicatorGfx(const void *src, void *dest)
+// Faint version for trainer battles with the TcloneR (#221): a checkerboard
+// of the ball's pixels, the others transparent, so the health box shows
+// through and the ball reads at about half its contrast on every skin, theme
+// and COLOR without a palette entry of its own. One u32 is one row of eight
+// 4bpp pixels, the leftmost in the low nibble: even rows keep the even
+// pixels, odd rows the odd ones. (Tried and set aside: the outline alone,
+// which on Gen 3 becomes a "G" because the band across the ball uses the
+// outline's entry; the outline whole and a checkerboard inside, close to
+// the full ball.)
+static u32 FadeBallCaughtRow(u32 pixels, u32 row)
+{
+    return pixels & ((row & 1) ? 0xF0F0F0F0 : 0x0F0F0F0F);
+}
+
+static void CopyBallCaughtIndicatorGfx(const void *src, void *dest, bool32 faint)
 {
     const u32 *src32 = src;
     u32 buffer[TILE_SIZE_4BPP / sizeof(u32)];
     u32 i;
 
-    if (!IsDarkUiEnabled())
+    if (!IsDarkUiEnabled() && !faint)
     {
         CpuCopy32(src, dest, TILE_SIZE_4BPP);
         return;
     }
 
     for (i = 0; i < ARRAY_COUNT(buffer); i++)
-        buffer[i] = RemapPixelIndex(src32[i], BALL_CAUGHT_WHITE_SRC_PAL_INDEX, GetBallCaughtWhiteIndex());
+    {
+        buffer[i] = src32[i];
+        if (faint)
+            buffer[i] = FadeBallCaughtRow(buffer[i], i);
+        if (IsDarkUiEnabled())
+            buffer[i] = RemapPixelIndex(buffer[i], BALL_CAUGHT_WHITE_SRC_PAL_INDEX, GetBallCaughtWhiteIndex());
+    }
 
     CpuCopy32(buffer, dest, TILE_SIZE_4BPP);
+}
+
+// Trainer battles (#221, plan open-issues-2 D7): with the TcloneR able to take
+// this trainer's Pokemon, a species already caught gets the faint ball. Nothing
+// else changes there: no Nuzlocke indicator, no shiny star (trainer battles
+// never drew one), and without the TcloneR the tile is not touched at all.
+static void TryAddTClonerCaughtIndicator(u8 healthboxSpriteId, bool8 noStatus)
+{
+    enum BattlerId battler = gSprites[healthboxSpriteId].hMain_Battler;
+    u8 healthBarSpriteId = gSprites[healthboxSpriteId].hMain_HealthBarSpriteId;
+    void *dest;
+
+    if (IsOnPlayerSide(battler) || !CanCatchTrainerMon())
+        return;
+
+    dest = (void *)(OBJ_VRAM0 + (gSprites[healthBarSpriteId].oam.tileNum + 8) * TILE_SIZE_4BPP);
+    if (noStatus && GetSetPokedexFlag(SpeciesToNationalPokedexNum(GetMonData(GetBattlerMon(battler), MON_DATA_SPECIES)), FLAG_GET_CAUGHT))
+        CopyBallCaughtIndicatorGfx(GetHealthboxElementGfxPtr(HEALTHBOX_GFX_STATUS_BALL_CAUGHT), dest, TRUE);
+    else // a status icon, or the next Pokemon sent out is not caught: the tile is blank again
+        CpuFill32(0, dest, TILE_SIZE_4BPP);
 }
 
 void TryAddPokeballIconToHealthbox(u8 healthboxSpriteId, bool8 noStatus)
@@ -1989,7 +2029,10 @@ void TryAddPokeballIconToHealthbox(u8 healthboxSpriteId, bool8 noStatus)
     if (gBattleTypeFlags & BATTLE_TYPE_CATCH_TUTORIAL)
         return;
     if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+    {
+        TryAddTClonerCaughtIndicator(healthboxSpriteId, noStatus);
         return;
+    }
 
     battler = gSprites[healthboxSpriteId].hMain_Battler;
     if (IsOnPlayerSide(battler))
@@ -2029,7 +2072,7 @@ void TryAddPokeballIconToHealthbox(u8 healthboxSpriteId, bool8 noStatus)
     }
 
     if (noStatus)
-        CopyBallCaughtIndicatorGfx(GetHealthboxElementGfxPtr(HEALTHBOX_GFX_STATUS_BALL_CAUGHT), (void *)(OBJ_VRAM0 + (gSprites[healthBarSpriteId].oam.tileNum + 8) * TILE_SIZE_4BPP));
+        CopyBallCaughtIndicatorGfx(GetHealthboxElementGfxPtr(HEALTHBOX_GFX_STATUS_BALL_CAUGHT), (void *)(OBJ_VRAM0 + (gSprites[healthBarSpriteId].oam.tileNum + 8) * TILE_SIZE_4BPP), FALSE);
     else
         CpuFill32(0, (void *)(OBJ_VRAM0 + (gSprites[healthBarSpriteId].oam.tileNum + 8) * TILE_SIZE_4BPP), 32);
 }

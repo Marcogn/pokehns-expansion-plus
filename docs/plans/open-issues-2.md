@@ -1,7 +1,8 @@
 # Piano: issue aperte (#191-#226)
 
-**Stato (20/12): fasi 1-5 fatte (#198, #191, #215, #226, #212, #222, #219,
-#197, #216). Prossima: fase 6 (#225, Sonnet 5.5).** Branch: `plan/open-issues-2`.
+**Stato (20/12): fasi 1-5 e 8-10 fatte (#198, #191, #215, #226, #212, #222,
+#219, #197, #216, #224, #220, #221). Prossima: fase 6 (#225, Sonnet 5.5),
+poi 7 e 11.** Branch: `plan/open-issues-2`.
 
 Raccoglie le issue aperte al 19/12 fra #191 e #226 **tranne** #223
 (censimento DexNav di Kanto, grotte e percorsi extra) e #214 (simboli dei
@@ -385,12 +386,63 @@ Fasi 6 e 7 ancora da fare: l'utente ha chiesto le 8-10 (indipendenti, §5).
   OWE aggressivi: nessun crash (solo 6 oggetti attivi: tabella oggetti piena
   non raggiunta). VRAM esaurita a mano (bitmap delle tile tutta occupata) e
   scintille distrutte: non rinascono, nessun blocco, gli OWE si
-  muovono ancora. Tabella sprite piena: `CreateSpriteUnchecked` restituisce
-  `MAX_SPRITES`, nessuna schermata blu (prima prova col `CreateSprite`).
+  muovono ancora. Tabella sprite piena: provata solo col trucco (il
+  `CreateSprite` del trucco ha dato la schermata blu "OUT OF SPRITE SLOTS",
+  da cui `CreateSpriteUnchecked`); per la scintilla vale per costruzione.
   Follower e OWE non shiny: nessuno sprite in più (`sOWEShinySparkleIds`
   solo sugli slot shiny).
 - **Non provato**: alfa shiny (a terra e in acqua), solo per costruzione (cima
   calcolata: −h per un alfa alzato di un quarto e scalato 1,5×).
+
+### 5.10 Fase 10, com'è stata fatta (20/12)
+
+- **Cosa (#221, D7)**: `TryAddTClonerCaughtIndicator` (`battle_interface.c`),
+  chiamata da `TryAddPokeballIconToHealthbox` al posto del `return` per
+  `BATTLE_TYPE_TRAINER`. Lato avversario e `CanCatchTrainerMon()` vero:
+  specie con `FLAG_GET_CAUGHT` e nessuno stato = palla tenue nella tile 8
+  della barra; altrimenti tile a 0 (il foglio è `gBlankGfx`, così il Pokémon
+  dopo non eredita la palla). Senza TcloneR la tile non si tocca: lotte con
+  allenatori identiche a prima. Niente indicatore Nuzlocke e niente stella
+  shiny nelle lotte con allenatori (la stella non c'è mai stata lì, preesistente:
+  non toccato).
+- **Tenue = retino** (`FadeBallCaughtRow`): pixel alterni a scacchiera, gli
+  altri trasparenti, così si vede il box sotto. Nessuna entry di palette,
+  quindi vale da sé per le due skin, chiaro, scuro e COLOR; il bianco del tema
+  scuro è rimappato come per la palla piena. Lotte selvatiche: stesso codice
+  con `faint` FALSE.
+- **Scelta dell'utente**: `docs/plans/open-issues-2-221/styles.png` mette a
+  confronto tre stili sulle due skin in chiaro e scuro: 1 retino (quello
+  messo), 2 solo contorno (in Gen 3 il contorno, entry 5, disegna anche la
+  banda: esce una "G"; in scuro quasi invisibile), 3 contorno pieno e retino
+  dentro (quasi la palla piena). Cambiare stile = cambiare la maschera in
+  `FadeBallCaughtRow`.
+- **Trappola trovata**: la skin di default dei salvataggi recenti è quella
+  che il codice chiama Gen 4 (`newBattleUI` 1): la palla in VRAM è
+  `gen4/ball_caught_indicator.4bpp` (indici 1, F, 2), non quella di `hns/`.
+  Prima di contare indici, leggi la tile in VRAM.
+- **Verifica** (mGBA, `.sav` dell'utente, ROM con trucchi in RAM per lotta
+  con allenatore, TcloneR, opzioni e Pokédex; casi in
+  `docs/plans/open-issues-2-221/cases.png`): Brent (Lickitung catturato) nelle
+  due skin × chiaro/scuro × stile; COLOR Oro in Gen 4 scuro e Gen 3 chiaro;
+  senza TcloneR niente palla; doppia di Brent con il bit di Ivysaur tolto:
+  Lickitung tenue, Ivysaur niente; Brent + Ron (Gen 3 scuro): Lickitung e
+  Nidoking tenui; Polverevelenosa: PSN al posto della palla, nessuna
+  sovrapposizione; Lickitung KO → Ivysaur non catturato: tile vuota.
+  Lotta selvatica con Lickitung catturato: tile in VRAM uguale byte per byte
+  alla palla piena attesa (bianco 2→9 del tema scuro).
+- **Non provato**: palla tenue con uno stato tolto in lotta (la tile torna
+  dallo stesso codice delle selvatiche); Gen 3 scuro con COLOR (provato Gen 4
+  scuro e Gen 3 chiaro).
+- **Handoff per la fase 6 (Sonnet 5.5)**: le fasi 8-10 non toccano DexNav
+  né tasti. Da sapere per le prove: un trucco in RAM agganciato a
+  `OverworldCatch_UpdatePanel` (variabile EWRAM letta e azzerata a ogni
+  frame) avvia lotte, dà oggetti e cambia opzioni senza menu; `CreateSprite`
+  in `make hns` ha un `assertf` (schermata blu) a tabella piena, nei trucchi
+  usare `CreateSpriteUnchecked`. Restano aperti, non di queste fasi: crash
+  visto due volte nello stagno di Violapoli (5.8), il leak di
+  `FLDEFF_OW_ENCOUNTER_SPAWN_ANIM` in `sActiveList` (5.9), la scelta
+  dell'anello d'increspatura riflesso (5.8) e dello stile della palla tenue
+  (sopra).
 
 ## 6. Scartato, e perché
 

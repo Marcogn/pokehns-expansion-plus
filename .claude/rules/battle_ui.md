@@ -31,6 +31,10 @@ Succede di continuo. Esempi reali trovati in questo repo:
 
 Prima di scurire/schiarire una entry, controlla **tutti** i disegni che la usano.
 
+**Palla tenue col TcloneR** (#221, `TryAddTClonerCaughtIndicator`): retino sui
+pixel (`FadeBallCaughtRow`), nessuna entry nuova; in lotta con allenatori la
+stella shiny non c'è mai stata. Dettagli: `trainer_catch.md`.
+
 ## Mappa del tema scuro
 
 Per non ri-scoprirla. Accessore unico: `IsDarkUiEnabled()` (`include/option_menu.h`).
@@ -115,9 +119,6 @@ sempre spenta ha dati posizionali di default di expansion (`sTypeIconPositions`
 era così). La healthbox ha subpriority **1**, le icone **255**: ciò che si
 sovrappone alla box finisce *dietro* e non si vede.
 
-- **Leggi la segnalazione come una misura, non come un sintomo**: «esce e rientra
-  dalla hpbox» descriveva l'animazione che funzionava; l'unico bug era
-  `tHideIconTimer` mai azzerato.
 - Misura: `import` + `convert -sample 240x160!` dà il framebuffer 1:1, `txt:-`
   stampa i pixel. In singola il bordo sinistro della box è a **x 12**, il destro
   a **x 101**; lo sprite è largo 8 e la x è il **centro** (riposo 7).
