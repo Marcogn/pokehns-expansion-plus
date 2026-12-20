@@ -7,7 +7,7 @@ paths:
   - "graphics_file_rules.mk"
 ---
 
-# Schermata del titolo: il "+" e la versione
+# Schermata del titolo: pillola PLUS, centratura e versione
 
 La scritta "HEART & SOUL" con sotto la pillola dorata **PLUS** fra due Poké
 Ball (scelta dell'utente del 20/12, da un suo mockup; prima c'era un "+" a

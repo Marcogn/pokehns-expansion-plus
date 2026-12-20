@@ -24,9 +24,8 @@ OWE in generale: `overworld_encounters.md`.
   niente copertura); B con AUTORUN acceso = camminata (il passo lento resta
   nella ricerca DexNav); R = `TryStartDexNavSearch`; L, pannello e
   `OverworldCatch_TryThrow` spenti.
-- Si cambia dal menu Start, chiuso con una Ball fuori o banner in coda:
-  nessun lancio vivo al cambio. Riaccesa, `TryRemoveOWEAboveCap` toglie
-  l'eccesso. **A cattura spenta R+START del debug avvia prima il DexNav.**
+- Si cambia dal menu Start, chiuso con una Ball fuori o banner in coda.
+  Riaccesa, `TryRemoveOWEAboveCap` toglie l'eccesso. **A cattura spenta R+START del debug avvia prima il DexNav.**
 
 ## Andature (`PlayerNotOnBikeMoving`, `src/field_player_avatar.c`)
 
@@ -80,28 +79,27 @@ OWE in generale: `overworld_encounters.md`.
   rientra nella Ball (`SendFollowerIntoPokeball`). Muri, dislivelli, oggetti
   non-OWE fermano la Ball. **Acqua (1) = terreno (3)** (`GetThrowLevel`).
   Colpito se all'arrivo `currentCoords` è `targetX/Y` (niente `y2`).
-- **Sprite: mai un assert** (senza sprite il volo prosegue invisibile).
+- **Sprite: mai un assert** (senza sprite il volo va avanti invisibile).
 - **Pokémon nella Ball** (`holdsOWE`): congelato e `invisible`, **riasserito
-  a ogni frame** (`KeepOWEInBall`: il `release` di uno script scongela tutti);
-  flag "non sparire" (`HoldOWEForThrow`), se no il ricambio riusa slot e
-  `localId`. Non è bersaglio né contatto: **una seconda Ball verso di lui è
-  un lancio a vuoto** (se no veniva dato due volte).
-- **Lotta che parte** (`OverworldCatch_OnBattleStart`): le Ball a terra
-  finiscono prima (chi è dentro esce), quelle in volo atterrano dopo.
-- **Posa**: tenuta da `DELAY_16`; `ClearHeldMovementIfFinished` prima di
-  `ObjectEventSetHeldMovement` (un'azione finita e non tolta dà occupato).
+  a ogni frame** (`KeepOWEInBall`: un `release` scongela tutti); "non
+  sparire" (`HoldOWEForThrow`: il ricambio riusa slot e `localId`). Non è
+  bersaglio né contatto: **una seconda Ball è un lancio a vuoto**.
+- **Lotta che parte** (`OverworldCatch_OnBattleStart`): Ball a terra finite
+  prima (chi è dentro esce), quelle in volo atterrano dopo.
+- **Posa**: `DELAY_16`; `ClearHeldMovementIfFinished` prima di
+  `ObjectEventSetHeldMovement` (un'azione finita non tolta = occupato).
 - **Il Pokémon nasce sullo stack** (`CreateMonFromOWE`), **mai in
-  `gEnemyParty`**: lo spawn lo usa nello stesso frame.
+  `gEnemyParty`** (lo usa lo spawn nello stesso frame).
 - **Formula**: `ComputeCaptureOddsFromParams` (`battle_script_commands.c`;
   ARCEUS FORMULAS: `arceus.md`). ×2 se `!IsOWEAwareOfPlayer`; Quick Ball
   solo se non allertato; Timer mai.
   Sfida: `GetCaptureChallengeChecks`. **Nuzlocke: solo una cattura riuscita
   segna la zona** (P3).
 - **Fallito**: `ForceOWEToNoticePlayer`, **mai su un OWE già allertato o
-  "vaga"** (il "vaga" tiene il ×2). Usa il livello del lancio (acqua ≠ riva).
+  "vaga"** (il "vaga" tiene il ×2); livello del lancio (acqua ≠ riva).
 - **Ball tolta solo a cattura riuscita** (`GiveCaughtMon`): al lancio la
-  borsa deve averne più di quelle in volo; all'impatto, se non c'è più (usata
-  in una lotta partita durante il volo), è un lancio a vuoto.
+  borsa ne ha più di quelle in volo; all'impatto, se non c'è più (usata in
+  una lotta), è un lancio a vuoto.
 - **Ball a terra = ostacolo** (`OverworldCatch_IsBallOnGroundAt` in
   `GetVanillaCollision`): `landX/Y` della mappa del lancio, da `OPENING`.
 - **Foglietti, senza script**: il più nuovo è una finestra (BG0 da 92;
@@ -136,8 +134,7 @@ OWE in generale: `overworld_encounters.md`.
 - **Popup del nome mappa**: stessa pal 14 e scorre tutto il BG0. Col
   pannello su il popup si chiude (`IsMapNamePopupShown`, cornice ricaricata) e
   **torna quando il pannello va giù** (`popupDeferred`; non se a controlli
-  bloccati o in dissolvenza). Visto: uscita dal Centro di Azalea e confine
-  Azalea → Route 33 lanciando di continuo (14/12).
+  bloccati o in dissolvenza).
 
 ## Prove
 
