@@ -612,7 +612,7 @@ Chiesto dall'utente dopo la fase 10 ("controlla bene il crash").
   Director di H&S (sviluppatore e tester, Soulgold, sfondi di lotta, Team
   Aqua's Asset Repo, menu, Ride System, Pokémon selvatici); `PAGE_PLUS_AI`
   ("About This Hack") dopo l'ultimo playtester, prima dei crediti di Emerald.
-  `PAGE_COUNT` passa da 56 a 65: `PAGE_INTERVAL = PAGE_COUNT / 9` ricolloca le
+  `PAGE_COUNT` passa da 56 a 64: `PAGE_INTERVAL = PAGE_COUNT / 9` ricolloca le
   9 scene da sola (controllato: scene bici e mostri ancora alternate).
 - **Larghezza**: la riga più larga ("Director and Lead Developer", "Skeli789
   and the CFRU team", "credited here are not covered.") sta nei 240 px;
