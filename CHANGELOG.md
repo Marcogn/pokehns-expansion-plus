@@ -8,6 +8,11 @@ feature; [`README.md`](README.md) is the short tour for players.
 
 ## 2.0.6.PLUS.19
 
+### Added
+- **DexNav with OVERWORLD CATCH on:** hold **L** and press **R** to start the
+  search for the registered species (R alone still throws a Ball). Off the
+  bike and not on `L=A`; with OVERWORLD CATCH off, R alone searches as before.
+
 ### Fixed
 - **Dragon's Den:** after Clair gives you the TM in the cavern, your follower
   Pokémon no longer disappears until you change map (it came back only after a

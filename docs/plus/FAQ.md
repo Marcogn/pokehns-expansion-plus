@@ -39,6 +39,10 @@ Pokémon stays in the Ball it is yours, no battle needed.
 - It works on land, from the shore onto the water and while surfing, also
   from the Mach and Acro Bikes.
 - It needs **OVERWORLD CATCH** on (it is on in a new game).
+- **L + R** starts the DexNav search for the species you registered (R alone
+  still throws). With OVERWORLD CATCH off, R alone starts the search. With
+  BUTTON MODE `L=A`, L is also an A press, so the shortcut does not exist: use
+  the DexNav from the Start menu.
 </details>
 
 <details><summary><b>Is a Ball lost when the Pokémon breaks out or I miss?</b></summary>
