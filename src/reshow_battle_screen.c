@@ -1,6 +1,7 @@
 #include "global.h"
 #include "reshow_battle_screen.h"
 #include "battle.h"
+#include "battle_bg.h"
 #include "palette.h"
 #include "pokemon.h"
 #include "main.h"
@@ -204,7 +205,9 @@ static void CB2_ReshowBlankBattleScreenAfterMenu(void)
         gBattle_BG1_Y = 0;
         gBattle_BG2_X = 0;
         gBattle_BG2_Y = 0;
-        gBattle_BG3_X = 255;
+        // The backdrop without platforms (right half of BG3), but a Plus scene
+        // has its mirror there (#222, as in Cmd_displaydexinfo).
+        gBattle_BG3_X = IsPlusBattleSceneDrawn() ? 0 : 255;
         gBattle_BG3_Y = 0;
         break;
     case 1:

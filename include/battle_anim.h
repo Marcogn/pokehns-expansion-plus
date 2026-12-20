@@ -62,6 +62,14 @@ struct LinkBattleAnim
 
 #define ANIM_ARGS_COUNT 8
 
+// BG palettes of the battle background, for the animations that blend the
+// scenery (F_PAL_BG). Vanilla had 0xE (1-3), but the environment is loaded
+// into 2-4 (battle_bg.c, 3 * PLTT_SIZE_4BPP) and the Plus scenes put tiles on
+// all three: the ones on 4 stayed lit while the rest went black or white
+// (#219). Nothing else lives in BG palette 4 during a battle (UI 0, 1, 5, 6,
+// 7, 13; animation backgrounds 8, 9). 1 is the window frame, as in vanilla.
+#define BATTLE_BG_PALETTES_MASK 0x1E
+
 extern void (*gAnimScriptCallback)(void);
 extern bool8 gAnimScriptActive;
 extern u8 gAnimVisualTaskCount;
@@ -101,6 +109,7 @@ void LoadMoveBg(u16 bgId);
 void SetAnimBgAttribute(u8 bgId, u8 attributeId, u8 value);
 void DrawBattlerOnBg(int bgId, u8 x, u8 y, enum BattlerPosition battlerPosition, u8 paletteId, u8 *tiles, u16 *tilemap, u16 tilesOffset);
 void HandleIntroSlide(u8 environment);
+bool32 IsBattleIntroSlideSkipped(void);
 void BattleIntroSlide1(u8 taskId);
 void BattleIntroSlide2(u8 taskId);
 void BattleIntroSlide3(u8 taskId);

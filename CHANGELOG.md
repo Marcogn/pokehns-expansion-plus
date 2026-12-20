@@ -22,6 +22,22 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **Bag:** with the light theme and a COLOR (Gold, Silver, Crystal), the dots
   that show the pocket are visible again (they had the same color as the sky
   behind them). Light without COLOR and the dark theme are unchanged.
+- **Move relearner from the summary:** for a Pokémon in a PC box, coming back
+  from the relearner (after learning a move or pressing B) shows the same
+  Pokémon again, instead of an egg, a Pokémon with random moves or a blue
+  error screen.
+- **Battle backgrounds:** after the Pokédex page of a newly caught species
+  (and after the party menu that follows when your party is full), the new
+  backgrounds are no longer shown flipped left to right; the evolution scene
+  shows them the right way round too. The old (HnS) backgrounds are unchanged.
+- **FAST INTRO:** in the Battle Tower multi battles with a partner, the option
+  is now honoured too: with it on, the battle opens like every other one
+  instead of showing black bands across the scene. Every other battle already
+  skipped the slide: checked on wild, trainer, double and story multi battles,
+  after changing the option and after saving and loading.
+- **Battle animations:** Moonblast, Moonlight, Discharge and the other moves
+  that fade the scenery to black or white now cover the whole new background;
+  part of it stayed lit as colored bands.
 
 ## 2.0.6.PLUS.18
 
