@@ -1,4 +1,5 @@
 #include "global.h"
+#include "battle_bg.h"
 #include "malloc.h"
 #include "battle.h"
 #include "challenge_menu.h"
@@ -237,7 +238,8 @@ void EvolutionScene(struct Pokemon *mon, u16 postEvoSpecies, bool8 canStopEvo, u
     gBattle_BG1_Y = 0;
     gBattle_BG2_X = 0;
     gBattle_BG2_Y = 0;
-    gBattle_BG3_X = 256;
+    // The backdrop without platforms; a Plus scene has its mirror there (#222).
+    gBattle_BG3_X = IsPlusBattleSceneDrawn() ? 0 : 256;
     gBattle_BG3_Y = 0;
 
     gBattleEnvironment = BATTLE_ENVIRONMENT_PLAIN;
@@ -343,7 +345,8 @@ static void CB2_EvolutionSceneLoadGraphics(void)
     gBattle_BG1_Y = 0;
     gBattle_BG2_X = 0;
     gBattle_BG2_Y = 0;
-    gBattle_BG3_X = 256;
+    // The backdrop without platforms; a Plus scene has its mirror there (#222).
+    gBattle_BG3_X = IsPlusBattleSceneDrawn() ? 0 : 256;
     gBattle_BG3_Y = 0;
 
     gBattleEnvironment = BATTLE_ENVIRONMENT_PLAIN;

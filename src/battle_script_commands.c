@@ -11843,7 +11843,10 @@ static void Cmd_displaydexinfo(void)
     case 3:
         InitBattleBgsVideo();
         LoadBattleTextboxAndBackground();
-        gBattle_BG3_X = 256;
+        // 256 is the right half of the 64x32 BG3 map: the HnS backdrop without
+        // platforms. A Plus scene has its mirror there and came back flipped
+        // (#222): it stays at 0, the view the battle had before the page.
+        gBattle_BG3_X = IsPlusBattleSceneDrawn() ? 0 : 256;
         gBattleCommunication[0]++;
         break;
     case 4:

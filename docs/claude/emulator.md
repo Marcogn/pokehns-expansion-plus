@@ -357,3 +357,23 @@ ricompila la ROM vera).
   `convert -crop`), confronto con `PIL.ImageChops.difference`. Le celle
   animate (cielo scorrevole, sprite) danno differenze: confrontare solo la
   regione che interessa.
+
+## Raffiche e stub (open-issues-2 fase 3, 20/12)
+
+- **Animazioni di lotta**: una "raffica" di `import -window root -crop
+  240x160+280+220` ogni 0,08-0,12 s subito dopo il tasto, poi `montage` in un
+  foglio; il fotogramma più scuro si misura (pixel non neri in una fascia
+  senza sprite). Lucelunare a PS pieni **fallisce senza animazione** (consuma
+  il PP): abbassare i PS del giocatore (`gBattleMons[0]` +42) prima.
+- **Stub GDB a socket**: un demone Python tiene l'unica connessione e serve
+  `r addr len` / `w addr hex`; la risposta a `M` è `OK`, che **non** va
+  scartata come output della console (`O...`): il client restava appeso 10 s
+  a ogni scrittura. Il demone si può chiudere e riaprire: mGBA accetta una
+  nuova connessione.
+- Il menu a strisce: un secondo START dentro il menu **salva** (sul `.sav`
+  accanto alla ROM: usare sempre una copia del file dell'utente).
+- La borsa in lotta riapre su Strumenti in ogni lotta nuova; la cattura con
+  EASY CATCH: dopo "Gotcha!" cinque A arrivano a "Aggiungere alla squadra?",
+  una sesta apre il menu squadra (squadra piena).
+- Savestate (Shift+F1 / F1) per ripetere la stessa lotta: con la stessa ROM
+  esce lo stesso Pokémon.

@@ -1,7 +1,7 @@
 # Piano: issue aperte (#191-#226)
 
-**Stato (19/12): fasi 1 e 2 fatte (#198, #191, #215, #226, #212). Prossima:
-fase 3 (#222, #219, Opus 5.5).** Branch: `plan/open-issues-2`.
+**Stato (20/12): fasi 1-3 fatte (#198, #191, #215, #226, #212, #222, #219).
+Prossima: fase 4 (#197, Opus 5.5).** Branch: `plan/open-issues-2`.
 
 Raccoglie le issue aperte al 19/12 fra #191 e #226 **tranne** #223
 (censimento DexNav di Kanto, grotte e percorsi extra) e #214 (simboli dei
@@ -195,6 +195,39 @@ indipendenti e si possono scambiare; la 12 dipende dalla 11.
   debug (R+START → Trainers → Try Battle).
 - Resta in piedi tutta la fase 3 come da tabella (BG3_X e palette BG 4);
   #212 e #226 sono chiuse, non riaprirle.
+
+### 5.3 Fase 3, com'è stata fatta (20/12)
+
+- **#222**: la metà destra della tilemap di BG3 (scorrimento a 256) è in HnS lo
+  sfondo senza pedane, nelle scene Plus lo specchio. Si vedeva in **tre**
+  punti, non uno: pagina del Pokédex (`Cmd_displaydexinfo`), lotta ridisegnata
+  dopo il menu squadra a squadra piena (`CB2_ReshowBlankBattleScreenAfterMenu`,
+  255) ed evoluzione (`evolution_scene.c`, le due scene che caricano lo
+  sfondo; quelle di scambio no). Ovunque `IsPlusBattleSceneDrawn() ? 0 : 256`
+  (`battle_bg.c`): **HnS invariato**, anche il modern (`tall_grass_modern` ha
+  a destra alberi specchiati: è arte di HnS, non toccata).
+- **#219**: ipotesi dell'issue confermata. `BATTLE_BG_PALETTES_MASK` = `0x1E`
+  (`include/battle_anim.h`) in `GetBattlePalettesMask` e nel `0xE` di
+  `AnimTask_BlendColorCycleExclude` (con le gare resta `0xE`). Prima di
+  allargare: contati gli usi della pal BG 4 in lotta (nessuno: UI 0, 1, 5, 6,
+  7, 13; sfondi animati 8, 9; tilemap HnS solo 2-3). Quantizzatore non toccato.
+- Regola `battle_backgrounds.md` (diario spostato in
+  `docs/claude/battle-backgrounds-history.md`, la regola superava 8 KB).
+- **Verifica** (`.sav` dell'utente, Percorso 43 di notte, ROM strumentata con
+  ambiente forzato e mosse scritte; dettagli nel diario): ROM senza correzione
+  = specchio (BG3_X 0x100) e bande accese (1040 px); con la correzione pagina
+  del Pokédex identica a prima nelle prime 12 righe in montagna, palestra,
+  Karen, erba; squadra piena e B: dritta; OLD: 256 come prima; evoluzione da
+  Caramella Rara: dritta. Forza Lunare, Lucelunare, Scarica e Giudizio tutto
+  nero/bianco in grotta, palestra, Karen, erba, montagna, OLD. Sfondo a riposo
+  identico al pixel fra le due ROM.
+- **Non provato**: cattura col TcloneR in una lotta con allenatore (stesso
+  comando `displaydexinfo`, stesso codice); Dark Void (al posto di Giudizio per
+  il bianco).
+
+**Handoff per la fase 4 (Opus 5.5)**
+- Strumenti di sessione (stub GDB a socket, pressione tasti, raffiche di
+  screenshot) descritti in `docs/claude/emulator.md`, "Raffiche e stub".
 
 ## 6. Scartato, e perché
 
