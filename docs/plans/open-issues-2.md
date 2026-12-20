@@ -1,7 +1,8 @@
 # Piano: issue aperte (#191-#226)
 
-**Stato (20/12): fasi 1-5 fatte (#198, #191, #215, #226, #212, #222, #219,
-#197, #216). Prossima: fase 6 (#225, Sonnet 5.5).** Branch: `plan/open-issues-2`.
+**Stato (20/12): fasi 1-7 fatte (#198, #191, #215, #226, #212, #222, #219,
+#197, #216, #225, #192). Prossima: fase 8 (#224, Opus 5.5).** Branch:
+`plan/open-issues-2`.
 
 Raccoglie le issue aperte al 19/12 fra #191 e #226 **tranne** #223
 (censimento DexNav di Kanto, grotte e percorsi extra) e #214 (simboli dei
@@ -310,6 +311,54 @@ indipendenti e si possono scambiare; la 12 dipende dalla 11.
 - Nessun legame con le fasi 3-5. Il `.sav` dell'utente (PLUS.11, Percorso 43,
   OVERWORLD CATCH: il bit è 1 nel file, ma la migrazione lo riporta a ON al
   caricamento) va bene per provare L+R.
+
+### 5.6 Fase 6, com'è stata fatta (20/12)
+
+- **#225**: `IsDexNavSearchCombo()` in `field_control_avatar.c`: con OVERWORLD
+  CATCH acceso, R con **L tenuto** chiama `TryStartDexNavSearch`, R da solo
+  lancia. Esclusi `L=A` (L è anche un A: parlerebbe all'NPC davanti) e la sella
+  del Poké Ride (L/R cambiano cavalcatura). Con OWC spento invariato (R = ricerca).
+  Regole: `dexnav.md`, `overworld_catch.md`; FAQ e `CHANGELOG.md` dicono il tasto.
+  Non toccate le descrizioni dell'opzione (due righe già piene).
+- **Verifica** (mGBA, ROM di questa fase, **`.sav` dell'utente**, Percorso 43,
+  specie scritta in `VAR_DEXNAV_SPECIES` via GDB): OWC acceso, Oddish (non
+  qui) registrato: R da solo niente messaggio, L+R "It couldn't be found
+  nearby"; Venonat registrato: L+R apre la finestra di ricerca; L+Destra mostra
+  il pannello delle Ball e scorre (PREMIER BALL); OWC spento (SB3 +0x2F bit 7):
+  R da solo avvia la ricerca come prima, L non fa più il pannello.
+- **Non provato**: `L=A` (ramo escluso dal codice) e il Poké Ride.
+
+### 5.7 Fase 7, com'è stata fatta (20/12)
+
+- **#192**: l'NPC **c'è, si vede e si raggiunge**. `map.bin`: (13,48) sta nella
+  stessa componente connessa (888 caselle) dell'ingresso sud (Percorso 32, x 16-19
+  y 54), del cancello di Percorso 31 (49,46) e del lato ovest (Percorso 36);
+  in emulatore, col `.sav` dell'utente, warp a (17,53): salito di ~5 passi, "!"
+  rosso visibile, dialogo d'introduzione, missione aggiunta. Il `.sav` (alla
+  Route 43, Alpha Hunter mai accettata) carica con la missione invariata.
+- La causa è che il luogo del libro era solo "Violet City" e l'NPC sta in una
+  tasca dell'angolo SO: ora `sText_VioletCamper` ("Violet City, south-west
+  corner", 369 px su 480 a 2×, entra) in tutti i passi della missione. Non spostato.
+- **Seguito (20/12)**: l'utente segnalò che il campeggiatore «sparisce» dopo il
+  cambio mappa; non riprodotto (ricompensa dovuta, warp, ingresso dal Percorso
+  32, salva e ricarica: sempre presente) e poi l'utente ha trovato che era un
+  suo errore. Nessun bug nell'NPC; resta utile il luogo nel libro.
+- **Non provato in emulatore**: la camminata dal cancello di Percorso 31
+  (solo BFS statica sul `map.bin`, collisioni; i salti e le MN non ci sono).
+  Un salvataggio fatto *dentro* Violapoli prima dell'aggiunta del camper non
+  avrebbe l'oggetto (`field.md`, template dal salvataggio): non provabile col
+  `.sav` ricevuto, che è a Percorso 43.
+
+**Handoff per la fase 8 (Opus 5.5)**
+- Ricetta di prova di questa sessione: `mgba -g` con `SDL_AUDIODRIVER=dummy`
+  (senza, lo schermo resta nero), un solo `mgba` vivo (`pkill -9 -x mgba`
+  prima di riavviare: altrimenti la porta 2345 è del vecchio). Un demone Python
+  tiene la connessione GDB e legge/scrive la RAM da una fifo; `warp` aggiunto:
+  breakpoint su `DoWarp`, dal debug `Utilities → Warp to map warp` (gruppo 0,
+  mappa 2 = Violapoli) si riscrive `sWarpDestination` con coordinate a scelta.
+  **`gSaveBlock1Ptr` cambia a ogni mappa**: indirizzo delle var da ricalcolare
+  (`vars` = SB1 + 6844).
+- Restano le fasi 8-14 come in tabella.
 
 ## 6. Scartato, e perché
 
