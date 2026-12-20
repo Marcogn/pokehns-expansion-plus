@@ -1,8 +1,8 @@
 # Piano: issue aperte (#191-#226)
 
-**Stato (20/12): fasi 1, 2, 6 e 7 fatte (#198, #191, #215, #226, #212, #225,
-#192; le 6 e 7 fuori ordine per scelta dell'utente). Prossima: fase 3 (#222,
-#219, Opus 5.5).** Branch: `plan/open-issues-2`.
+**Stato (20/12): fasi 1-7 fatte (#198, #191, #215, #226, #212, #222, #219,
+#197, #216, #225, #192). Prossima: fase 8 (#224, Opus 5.5).** Branch:
+`plan/open-issues-2`.
 
 Raccoglie le issue aperte al 19/12 fra #191 e #226 **tranne** #223
 (censimento DexNav di Kanto, grotte e percorsi extra) e #214 (simboli dei
@@ -184,7 +184,7 @@ indipendenti e si possono scambiare; la 12 dipende dalla 11.
   celle dei puntini.
 - `CHANGELOG.md`: sezione `## 2.0.6.PLUS.19` (la PLUS.18 è già taggata).
 
-**Handoff per la fase 3 (Opus 5.5)**
+**Handoff per la fase 8 (Opus 5.5)**
 - Toolchain nel container: `apt-get update` e `gcc-arm-none-eabi
   binutils-arm-none-eabi libnewlib-arm-none-eabi libpng-dev mgba-sdl xvfb
   xdotool imagemagick`. **`make hns` in locale chiede `UNUSED_ERROR=0`** (la CI
@@ -196,6 +196,121 @@ indipendenti e si possono scambiare; la 12 dipende dalla 11.
   debug (R+START → Trainers → Try Battle).
 - Resta in piedi tutta la fase 3 come da tabella (BG3_X e palette BG 4);
   #212 e #226 sono chiuse, non riaprirle.
+
+### 5.3 Fase 3, com'è stata fatta (20/12)
+
+- **#222**: la metà destra della tilemap di BG3 (scorrimento a 256) è in HnS lo
+  sfondo senza pedane, nelle scene Plus lo specchio. Si vedeva in **tre**
+  punti, non uno: pagina del Pokédex (`Cmd_displaydexinfo`), lotta ridisegnata
+  dopo il menu squadra a squadra piena (`CB2_ReshowBlankBattleScreenAfterMenu`,
+  255) ed evoluzione (`evolution_scene.c`, le due scene che caricano lo
+  sfondo; quelle di scambio no). Ovunque `IsPlusBattleSceneDrawn() ? 0 : 256`
+  (`battle_bg.c`): **HnS invariato**, anche il modern (`tall_grass_modern` ha
+  a destra alberi specchiati: è arte di HnS, non toccata).
+- **#219**: ipotesi dell'issue confermata. `BATTLE_BG_PALETTES_MASK` = `0x1E`
+  (`include/battle_anim.h`) in `GetBattlePalettesMask` e nel `0xE` di
+  `AnimTask_BlendColorCycleExclude` (con le gare resta `0xE`). Prima di
+  allargare: contati gli usi della pal BG 4 in lotta (nessuno: UI 0, 1, 5, 6,
+  7, 13; sfondi animati 8, 9; tilemap HnS solo 2-3). Quantizzatore non toccato.
+- Regola `battle_backgrounds.md` (diario spostato in
+  `docs/claude/battle-backgrounds-history.md`, la regola superava 8 KB).
+- **Verifica** (`.sav` dell'utente, Percorso 43 di notte, ROM strumentata con
+  ambiente forzato e mosse scritte; dettagli nel diario): ROM senza correzione
+  = specchio (BG3_X 0x100) e bande accese (1040 px); con la correzione pagina
+  del Pokédex identica a prima nelle prime 12 righe in montagna, palestra,
+  Karen, erba; squadra piena e B: dritta; OLD: 256 come prima; evoluzione da
+  Caramella Rara: dritta. Forza Lunare, Lucelunare, Scarica e Giudizio tutto
+  nero/bianco in grotta, palestra, Karen, erba, montagna, OLD. Sfondo a riposo
+  identico al pixel fra le due ROM.
+- **Non provato**: cattura col TcloneR in una lotta con allenatore (stesso
+  comando `displaydexinfo`, stesso codice); Dark Void (al posto di Giudizio per
+  il bianco).
+
+**Handoff per la fase 4 (Opus 5.5)**
+- Strumenti di sessione (stub GDB a socket, pressione tasti, raffiche di
+  screenshot) descritti in `docs/claude/emulator.md`, "Raffiche e stub".
+
+### 5.4 Fase 4, com'è stata fatta (20/12)
+
+- **Causa (#197), misurata con una ROM strumentata** (byte in IWRAM scritti in
+  `MENU_STATE_RETURN_TO_FIELD` e in `ShowPokemonSummaryScreen`): per un Pokémon
+  del box il ritorno passava `GetBoxedMonPtr(box, 0)` e la posizione come
+  indice nudo con `SUMMARY_MODE_RELEARNER_BATTLE`; `isBoxMon` lo alzano solo
+  `SUMMARY_MODE_BOX` e `PC_MON_CHOSEN`, quindi restava 0 e il box (80 byte a
+  Pokémon) era letto come squadra (100 byte). Letti: modo 5, `partyMon` 0xFE,
+  posizione 7, box 3, riassunto riaperto con `isBoxMon` 0. Nessuno dei sospetti
+  dell'issue sulla squadra: lì i valori erano giusti.
+- **Correzione**: i due rami del box passano `PC_MON_CHOSEN` (la funzione legge
+  da sola box e posizione); guardia sull'indice di squadra fuori intervallo
+  (→ 0) e `PC_MON_CHOSEN` mai passato come indice di squadra nel ramo `default`.
+  Regola `relearner.md`.
+- **Verifica** (`.sav` dell'utente, PC dal menu debug): ROM senza correzione,
+  Shellder al posto 7 del box 4, START → B → "Sì" = schermata blu `INVALID MOVE:
+  1855` (screenshot). Con la correzione, screenshot dopo ogni passo: box con B
+  (stesso Shellder, stessa pagina), box imparando TACKLE al posto di
+  SUPERSONIC passando dal riassunto "dimentica" (torna lo stesso Shellder con
+  TACKLE), squadra dal PC (Electivire, B), squadra dal menu (Togetic,
+  imparata MAGICAL LEAF dimenticando una mossa). All'uscita il PC rimette il
+  cursore sul Shellder.
+- **Non provato**: squadra con un uovo dentro (la causa era il box, non la
+  squadra); la scheda gare (non raggiungibile dal riassunto: START solo sulla
+  pagina mosse di lotta).
+
+**Handoff per la fase 5 (Opus 5.5)**
+- Il `.sav` dell'utente (caricato il 19/12, nome PLUS.11, `saveVersion` 8 come
+  quello noto) ha `fastIntro` = 0, cioè ON (salta). Nella fase 3 le lotte
+  selvatiche sul Percorso 43 sono partite senza scorrimento visibile: da
+  confermare con la ROM strumentata.
+
+### 5.5 Fase 5, com'è stata fatta (20/12)
+
+- **"Funziona solo a volte" non riprodotto.** ROM strumentata (array in IWRAM
+  scritto da `HandleIntroSlide`, dai tre `BattleIntroSlide*`, da
+  `BtlController_HandleDrawTrainerPic` e da `SpriteCB_WildMon`: valore letto,
+  ambiente, `gBattleTypeFlags`, task scelto, callback degli sprite) e raffiche
+  di screenshot, sul `.sav` dell'utente (`fastIntro` 0 = ON): selvatica
+  (Percorso 43, Slide1 → `BattleIntroNoSlide`, nessuno scorrimento), allenatore
+  (Pokémaniaco Brent: sprite con `SpriteCB_TrainerSpawn`), doppia (menu debug
+  Trainers, flag 0x0D), multi con Lance (script di debug: Lance è un partner
+  **sopra** `TRAINER_PARTNER(PARTNER_NONE)` e passa dalla via normale), dopo
+  aver messo OFF e poi ON in Opzioni, dopo salva + reset + continua. Con OFF
+  (da Opzioni) allenatore e giocatore scorrono come prima. Il valore e
+  l'etichetta coincidono (`sChoices_OnOff`, ON = 0 = salta).
+- **L'unico buco trovato**: la multi della Torre Lotta con un compagno (id di
+  un allenatore del Frontier, **sotto** `TRAINER_PARTNER(PARTNER_NONE)`) usava
+  `BattleIntroSlidePartner` senza guardare l'opzione, su livelli che
+  `DrawBattleEntryBackground` con l'opzione ON non carica: bande nere sulla
+  scena. Ora con ON prende la via senza scorrimento (`HandleIntroSlide` e la
+  finestra in `CB2_InitBattleInternal`, helper `IsBattleIntroSlideSkipped`).
+  Provato forzando `gPartnerTrainerId` a 5 via GDB nella multi con Lance: ROM
+  vecchia = bande nere (screenshot), ROM nuova = apertura normale; il compagno
+  ha uno sprite a caso, effetto dell'id finto. Con OFF il codice non cambia.
+- **Testi d'inizio** invariati (D5). Le lotte **in link** ignorano ancora
+  l'opzione (`BattleIntroSlideLink`): non provabili qui, lasciate.
+- **Salvataggio**: `ChallengeSettings` riletta dal `.sav` salvato dopo il
+  giro: identica all'originale tranne il bit 7 del byte 31
+  (`noOverworldCatch`), che il passo 15 della migrazione (`saveVersion` 8 → 18)
+  azzera di suo: non è questa fase. Fatti in `save.md` (Polarità).
+- **Da chiedere all'utente**: il `.sav` di chi ha segnalato #216, se il
+  problema torna; qui l'opzione funziona in ogni lotta provata. "Intro" può
+  voler dire anche la transizione dal campo (la Poké Ball che copre lo
+  schermo), che l'opzione non ha mai toccato.
+
+- **Revisione della PR #229** (`/code-review` medio): in `evolution_scene.c`
+  il controllo della fase 3 stava **prima** di `gBattleEnvironment =
+  BATTLE_ENVIRONMENT_PLAIN` e guardava l'ambiente dell'ultima lotta. Provato
+  con `gBattleEnvironment` = BUILDING (8, senza scena Plus sul Percorso 43)
+  scritto via GDB prima della Caramella Rara su Quilava: ROM della fase 3 =
+  BG3_X 256, sentiero specchiato (cartello a sinistra); spostato dopo
+  l'assegnazione = BG3_X 0, dritto (cartello a destra); con GRASS dritto in
+  tutte e due. La verifica della fase 3 era passata perché erba e PLAIN hanno
+  entrambe la scena Plus. FAQ: nuova sezione *Battles* su cosa salta FAST
+  INTRO (non la transizione dal campo), nota in `OPTIONS.md`.
+
+**Handoff per la fase 6 (Sonnet 5.5)**
+- Nessun legame con le fasi 3-5. Il `.sav` dell'utente (PLUS.11, Percorso 43,
+  OVERWORLD CATCH: il bit è 1 nel file, ma la migrazione lo riporta a ON al
+  caricamento) va bene per provare L+R.
 
 ### 5.6 Fase 6, com'è stata fatta (20/12)
 
@@ -234,7 +349,7 @@ indipendenti e si possono scambiare; la 12 dipende dalla 11.
   avrebbe l'oggetto (`field.md`, template dal salvataggio): non provabile col
   `.sav` ricevuto, che è a Percorso 43.
 
-**Handoff per la fase 3 (Opus 5.5)**
+**Handoff per la fase 8 (Opus 5.5)**
 - Ricetta di prova di questa sessione: `mgba -g` con `SDL_AUDIODRIVER=dummy`
   (senza, lo schermo resta nero), un solo `mgba` vivo (`pkill -9 -x mgba`
   prima di riavviare: altrimenti la porta 2345 è del vecchio). Un demone Python
@@ -243,7 +358,7 @@ indipendenti e si possono scambiare; la 12 dipende dalla 11.
   mappa 2 = Violapoli) si riscrive `sWarpDestination` con coordinate a scelta.
   **`gSaveBlock1Ptr` cambia a ogni mappa**: indirizzo delle var da ricalcolare
   (`vars` = SB1 + 6844).
-- Fasi 3, 4, 5 restano come in tabella; 8-14 invariate.
+- Restano le fasi 8-14 come in tabella.
 
 ## 6. Scartato, e perché
 

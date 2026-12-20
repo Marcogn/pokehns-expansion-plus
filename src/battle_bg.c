@@ -1270,6 +1270,15 @@ void LoadBattleMenuWindowGfx(void)
     }
 }
 
+// TRUE when BG3 holds a Plus scene. Their 64x32 tilemap keeps the horizontal
+// mirror of the picture in the right half (tools/battle_bg/quantize.py), so a
+// screen that scrolls BG3 to 256 to get the HnS backdrop without platforms
+// shows them flipped instead (#222).
+bool32 IsPlusBattleSceneDrawn(void)
+{
+    return UseModernBattleEnvironment() && GetPlusBattleScene(GetBattleEnvironmentOverride()) != NULL;
+}
+
 void DrawMainBattleBackground(void)
 {
     LoadBattleEnvironmentGfx(GetBattleEnvironmentOverride());

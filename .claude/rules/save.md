@@ -63,6 +63,12 @@ zero viene prima nella lista di scelte** (`sChoices_OnOff` = ON per primo,
 `noWildEncounters` 0 = incontri attivi. Vale anche quando il default è ON:
 `ENHANCED DEXNAV` è `basicDexNav` (1 = DexNav base), e `OVERWORLD CATCH` è
 `noOverworldCatch`, tutti e due messi a `FALSE` in `new_game.c`.
+`fastIntro` (FAST INTRO) è al contrario del nome: **0 = ON = salta** lo
+scorrimento (`sChoices_OnOff`), 1 = OFF, default di una partita nuova. Chi lo
+legge passa da `IsBattleIntroSlideSkipped()` (`battle_intro.c`) o dalla stessa
+espressione (`battle_main.c`, `battle_controllers.c`): una lettura senza `!`
+inverte l'opzione. Misurato col `.sav` dell'utente (#216): salta in ogni lotta,
+dopo Opzioni e dopo salva-carica; restano fuori solo le lotte in link.
 
 **A schermo** ogni riga ON/OFF mostra ON a sinistra (#159): `GetDisplayedChoices`
 (in `option_menu.c` e in `challenge_menu.c`) disegna le righe `sChoices_OffOn`

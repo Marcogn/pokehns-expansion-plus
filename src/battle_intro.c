@@ -89,11 +89,25 @@ int GetAnimBgAttribute(u8 bgId, u8 attributeId)
 #define tState data[0]
 #define tEnvironment data[1]
 
+// FAST INTRO (challengeSettings.fastIntro, stored inverted: 0 = ON = skip).
+bool32 IsBattleIntroSlideSkipped(void)
+{
+    return B_FAST_INTRO_NO_SLIDE || gTestRunnerHeadless || !gSaveBlock3Ptr->challengeSettings.fastIntro;
+}
+
 void HandleIntroSlide(u8 environment)
 {
     u8 taskId;
 
-    if ((gBattleTypeFlags & BATTLE_TYPE_INGAME_PARTNER) && gPartnerTrainerId < TRAINER_PARTNER(PARTNER_NONE))
+    // The multi battle intro with a Battle Tower partner (a frontier trainer,
+    // id below TRAINER_PARTNER(PARTNER_NONE); the story partners, Lance and
+    // Silver, are above it and never came here) ignored FAST INTRO: it ran over
+    // layers DrawBattleEntryBackground had not loaded with the option on, and
+    // showed black bands across the scene (#216). With the option on it now
+    // takes the no-slide path like every other battle; CB2_InitBattleInternal
+    // sets its window up to match.
+    if ((gBattleTypeFlags & BATTLE_TYPE_INGAME_PARTNER) && gPartnerTrainerId < TRAINER_PARTNER(PARTNER_NONE)
+     && !IsBattleIntroSlideSkipped())
     {
         taskId = CreateTask(BattleIntroSlidePartner, 0);
     }
