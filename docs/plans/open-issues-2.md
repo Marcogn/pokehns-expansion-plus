@@ -184,7 +184,7 @@ indipendenti e si possono scambiare; la 12 dipende dalla 11.
   celle dei puntini.
 - `CHANGELOG.md`: sezione `## 2.0.6.PLUS.19` (la PLUS.18 è già taggata).
 
-**Handoff per la fase 8 (Opus 5.5)**
+**Handoff per la fase 3 (Opus 5.5)**
 - Toolchain nel container: `apt-get update` e `gcc-arm-none-eabi
   binutils-arm-none-eabi libnewlib-arm-none-eabi libpng-dev mgba-sdl xvfb
   xdotool imagemagick`. **`make hns` in locale chiede `UNUSED_ERROR=0`** (la CI
