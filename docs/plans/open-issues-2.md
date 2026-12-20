@@ -398,6 +398,7 @@ Fatte in parallelo con le 6-7 (altra sessione): l'utente ha chiesto le 8-10.
   gioco è andato in crash due volte (`Jumped to invalid address`), **anche
   con la ROM senza modifiche**; non si è ripetuto a comando e potrebbe venire
   dallo stub GDB che ferma il gioco a ogni lettura. Da riprovare senza stub.
+  **Causa trovata e corretta: 5.11** (non lo stub: palette piene).
 
 ### 5.9 Fase 9, com'è stata fatta (20/12)
 
@@ -420,7 +421,7 @@ Fatte in parallelo con le 6-7 (altra sessione): l'utente ha chiesto le 8-10.
 - **Trappola trovata**: `FLDEFF_OW_ENCOUNTER_SPAWN_ANIM` (0x51) non esce mai
   da `sActiveList` (preesistente: la lista si riempie di 0x51), quindi
   `FieldEffectActiveListContains` è sempre vero. Prima stella dopo 40 frame
-  invece di aspettare la fine dello spawn. Il leak non è corretto qui.
+  invece di aspettare la fine dello spawn. Il leak è corretto in 5.11.
 - **Shiny statici** (letti nel codice): leggendari e regali tirano lo shiny in
   `CreateMon` all'inizio della lotta; gli unici oggetti shiny sulle mappe
   sono decorativi (Rattata del Percorso 1, Magikarp del 20, `trainer_type`
@@ -487,10 +488,42 @@ Fatte in parallelo con le 6-7 (altra sessione): l'utente ha chiesto le 8-10.
   frame) avvia lotte, dà oggetti e cambia opzioni senza menu; `CreateSprite`
   in `make hns` ha un `assertf` (schermata blu) a tabella piena, nei trucchi
   usare `CreateSpriteUnchecked`. Restano aperti, non di queste fasi: crash
-  visto due volte nello stagno di Violapoli (5.8), il leak di
-  `FLDEFF_OW_ENCOUNTER_SPAWN_ANIM` in `sActiveList` (5.9), la scelta
-  dell'anello d'increspatura riflesso (5.8) e dello stile della palla tenue
-  (sopra).
+  dello stagno di Violapoli e leak di `sActiveList`: corretti in 5.11.
+  Scelte dell'utente (20/12): stile 1 per la palla tenue (le palle diverse
+  fra chiaro e scuro non gli piacciono molto: da rivedere a parte), due
+  anelli d'increspatura per ora, scintilla così ma forse da cambiare.
+
+### 5.11 Crash dello stagno di Violapoli (fuori tabella, 20/12)
+
+Chiesto dall'utente dopo la fase 10 ("controlla bene il crash").
+
+- **Riproduzione**: stato dell'emulatore in Surf nello stagno (ROM del branch
+  dopo il merge delle fasi 6-7). Senza debugger un avvio su due si bloccava
+  (`Illegal opcode 0000ea00` in ciclo); con lo stub GDB fermo, schermo
+  congelato con un "?" spurio: **non era lo stub**. Registri al blocco: PC 4,
+  modo UND, LR_und `0x0200199c` = istruzione in EWRAM (`gObjectEvents`).
+- **Causa** (stack IWRAM letto, sei livelli identici fino a sfondarlo):
+  `GroundEffect_Ripple` → `LoadSpritePalette` senza slot liberi (nello stagno
+  sono **già tutti e 16 occupati**: riflessi, increspature, OWE in acqua con 2
+  palette) → `RemoveOldestGeneratedOWE` → `RemoveObjectEvent` →
+  `OnOverworldWildEncounterDespawn` (chiamata **prima** di `active = FALSE`)
+  → `FldEff_OWE_SpawnAnim` → `LoadSpritePalette` → di nuovo lo **stesso** OWE.
+  Codice dello svuotamento palette venuto col port degli OWE (`sprite.c`).
+- **Correzione**: `sFreeingPaletteFromOWE` in `LoadSpritePalette` (una
+  richiesta annidata fallisce: l'animazione di sparizione salta, poi l'OWE
+  tolto libera lo slot); `FieldEffect_LoadFadedPalette` e
+  `FieldEffectScript_LoadFadedPalette` non usano `0xFF` come palette
+  (`UpdateSpritePaletteWithWeather(0xFF)` scriveva ben oltre il buffer);
+  `RemoveOldestGeneratedOWE` non indicizza `gObjectEvents[16]`. In più il
+  leak della 5.9: `FldEff_OWE_SpawnAnim` si toglie da `sActiveList` e gli
+  sprite "a salto" fermano il loro effetto, non lo 0 (il "!" degli
+  allenatori).
+- **Verifica**: stesso stato, slot liberi riempiti da GDB e una camminata:
+  ROM di prima **5 blocchi su 6** (PC 4, UND), ROM corretta **5 vive su 5**,
+  un OWE tolto e il suo slot di nuovo `ffff`, NPC parlato dopo, colori
+  normali. Stress casuale senza debugger, stesso stato: ROM corretta 3 prove
+  da 3 minuti senza blocchi (la ROM di prima si era bloccata in 1 avvio su 7
+  di quel tipo: il caso forzato è la prova vera).
 
 ## 6. Scartato, e perché
 

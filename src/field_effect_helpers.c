@@ -2110,7 +2110,16 @@ u32 FldEff_OWE_SpawnAnim(void)
     s16 yOffset = gOverworldWildEncounterFieldEffectInfo[spawnAnim].yOffset;
     struct SpritePalette palette = GetOWESpawnDespawnAnimFldEffPalette(spawnAnim);
 
-    FieldEffect_LoadFadedPalette(&palette, COLOR_MAP_DARK_CONTRAST);
+    // Hasep: fire and forget, nothing waits for it. The visuals borrowed here
+    // stop other effects when they end (UpdateJumpImpactEffect stops
+    // sJumpFldEff, 0 = FLDEFF_EXCLAMATION_MARK_ICON unless set; the bubbles
+    // stop FLDEFF_BUBBLES), so this one stayed in sActiveList for good and
+    // filled it up.
+    FieldEffectActiveListRemove(FLDEFF_OW_ENCOUNTER_SPAWN_ANIM);
+    // No free palette (LoadSpritePalette is freeing one by despawning an
+    // OWE, whose despawn animation this is): no animation.
+    if (FieldEffect_LoadFadedPalette(&palette, COLOR_MAP_DARK_CONTRAST) == 0xFF)
+        return MAX_SPRITES;
     SetSpritePosToOffsetMapCoords((s16 *)&gFieldEffectArguments[0], (s16 *)&gFieldEffectArguments[1], 8, 0);
     spriteId = CreateSpriteAtEnd(gFieldEffectObjectTemplatePointers[visual], gFieldEffectArguments[0] + xOffset, gFieldEffectArguments[1] + yOffset, 0);
     if (spriteId != MAX_SPRITES)
@@ -2118,6 +2127,8 @@ u32 FldEff_OWE_SpawnAnim(void)
         struct Sprite *sprite = &gSprites[spriteId];
         sprite->coordOffsetEnabled = TRUE;
         sprite->oam.priority = 2;
+        if (sprite->callback == UpdateJumpImpactEffect)
+            sprite->sJumpFldEff = FLDEFF_OW_ENCOUNTER_SPAWN_ANIM;
     }
     return spriteId;
 }

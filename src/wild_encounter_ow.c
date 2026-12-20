@@ -2113,6 +2113,9 @@ u32 RemoveOldestGeneratedOWE(void)
         return OBJECT_EVENTS_COUNT;
 
     u32 objectEventId = GetObjectEventIdByLocalId(GetLocalIdByOWESpawnSlot(oldestSlot));
+    // Not found is OBJECT_EVENTS_COUNT: one past the end of gObjectEvents
+    if (objectEventId >= OBJECT_EVENTS_COUNT)
+        return OBJECT_EVENTS_COUNT;
     RemoveObjectEvent(&gObjectEvents[objectEventId]);
     return objectEventId;
 }

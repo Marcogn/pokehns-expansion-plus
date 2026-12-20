@@ -87,8 +87,6 @@ Andature, udito e cono di vista (fase 2 di quel piano): `overworld_catch.md`. Al
   spenti `TryAndDespawnOldestGeneratedOWE_ToFreeObject` deve fare `return TRUE`.
   Non prendere il refactor 1.16.4 di `GetAvailableObjectEventId` (cambia la
   firma e l'ordine degli slot).
-- **Gli hunk entrati "con fuzz" vanno riletti** (`patch -F3` ha messo una
-  funzione dentro uno `switch`): compilano comunque.
 - **Despawn "entrando in città"**: `TryDespawnOWEsCrossingMapConnection` gira a
   ogni passo e upstream toglie tutto in `MAP_TYPE_CITY/TOWN`, ma 15 città di
   HnS hanno selvatici. Si tolgono solo gli OWE di un'altra mappa.
@@ -101,11 +99,12 @@ Andature, udito e cono di vista (fase 2 di quel piano): `overworld_catch.md`. Al
   riflesso del giocatore** quando mancano: il suo effetto a terra parte prima
   del Surf e non dopo un ricaricamento. Alfa: matrice propria (DOUBLE),
   liberata da `DestroyReflectionSprite`. Il blob senza specie no.
-- **Scintilla shiny** (#220, `UpdateOWEShinySparkles` dopo gli alfa): sprite
-  per oggetto, id in `sOWEShinySparkleIds` (validato su callback e oggetto),
-  template **statico** (lo sprite tiene il puntatore). Prima stella dopo 40
-  frame: `FLDEFF_OW_ENCOUNTER_SPAWN_ANIM` **non esce mai da `sActiveList`**
-  (`FieldEffectActiveListContains` sempre vero).
+- **Scintilla shiny** (#220, `UpdateOWEShinySparkles`): sprite per oggetto,
+  id validato su callback e oggetto, template **statico**.
+- **Palette piene** (crash di Violapoli, open-issues-2 5.11): `LoadSpritePalette`
+  toglie l'OWE più vecchio, la cui animazione di sparizione chiede una palette
+  **con l'OWE ancora attivo**: senza `sFreeingPaletteFromOWE`, ricorsione
+  infinita. Un caricamento fallito (`0xFF`) non è mai un indice.
 - **OWE in acqua**: sprite da nuoto (`UpdateOWESwimSprites`) con lo sprite
   vero nascosto da `ST_OAM_AFFINE_ERASE`, **non** `invisible` (`facetogether`
   salta gli invisibili). Un ricambio riusa slot e `localId`: confronta anche

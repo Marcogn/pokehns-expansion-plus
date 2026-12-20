@@ -24,6 +24,11 @@ feature; [`README.md`](README.md) is the short tour for players.
   bike and not on `L=A`; with OVERWORLD CATCH off, R alone searches as before.
 
 ### Fixed
+- **Crash with wild Pokémon on the map:** where many effects share the screen
+  (surfing in the Violet City pond, with reflections, ripples and Pokémon in
+  the water) the game could freeze when a wild Pokémon disappeared to make
+  room for an effect. It no longer does; at worst that Pokémon leaves without
+  its splash.
 - **Alpha Hunter:** the quest book now says where the camper is: the
   south-west corner of Violet City, in the pocket by the road to Route 32
   (it only said "Violet City").
