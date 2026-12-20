@@ -1,7 +1,7 @@
 # Piano: issue aperte (#191-#226)
 
-**Stato (20/12): fasi 1-4 fatte (#198, #191, #215, #226, #212, #222, #219,
-#197). Prossima: fase 5 (#216, Opus 5.5).** Branch: `plan/open-issues-2`.
+**Stato (20/12): fasi 1-5 fatte (#198, #191, #215, #226, #212, #222, #219,
+#197, #216). Prossima: fase 6 (#225, Sonnet 5.5).** Branch: `plan/open-issues-2`.
 
 Raccoglie le issue aperte al 19/12 fra #191 e #226 **tranne** #223
 (censimento DexNav di Kanto, grotte e percorsi extra) e #214 (simboli dei
@@ -260,6 +260,45 @@ indipendenti e si possono scambiare; la 12 dipende dalla 11.
   quello noto) ha `fastIntro` = 0, cioè ON (salta). Nella fase 3 le lotte
   selvatiche sul Percorso 43 sono partite senza scorrimento visibile: da
   confermare con la ROM strumentata.
+
+### 5.5 Fase 5, com'è stata fatta (20/12)
+
+- **"Funziona solo a volte" non riprodotto.** ROM strumentata (array in IWRAM
+  scritto da `HandleIntroSlide`, dai tre `BattleIntroSlide*`, da
+  `BtlController_HandleDrawTrainerPic` e da `SpriteCB_WildMon`: valore letto,
+  ambiente, `gBattleTypeFlags`, task scelto, callback degli sprite) e raffiche
+  di screenshot, sul `.sav` dell'utente (`fastIntro` 0 = ON): selvatica
+  (Percorso 43, Slide1 → `BattleIntroNoSlide`, nessuno scorrimento), allenatore
+  (Pokémaniaco Brent: sprite con `SpriteCB_TrainerSpawn`), doppia (menu debug
+  Trainers, flag 0x0D), multi con Lance (script di debug: Lance è un partner
+  **sopra** `TRAINER_PARTNER(PARTNER_NONE)` e passa dalla via normale), dopo
+  aver messo OFF e poi ON in Opzioni, dopo salva + reset + continua. Con OFF
+  (da Opzioni) allenatore e giocatore scorrono come prima. Il valore e
+  l'etichetta coincidono (`sChoices_OnOff`, ON = 0 = salta).
+- **L'unico buco trovato**: la multi della Torre Lotta con un compagno (id di
+  un allenatore del Frontier, **sotto** `TRAINER_PARTNER(PARTNER_NONE)`) usava
+  `BattleIntroSlidePartner` senza guardare l'opzione, su livelli che
+  `DrawBattleEntryBackground` con l'opzione ON non carica: bande nere sulla
+  scena. Ora con ON prende la via senza scorrimento (`HandleIntroSlide` e la
+  finestra in `CB2_InitBattleInternal`, helper `IsBattleIntroSlideSkipped`).
+  Provato forzando `gPartnerTrainerId` a 5 via GDB nella multi con Lance: ROM
+  vecchia = bande nere (screenshot), ROM nuova = apertura normale; il compagno
+  ha uno sprite a caso, effetto dell'id finto. Con OFF il codice non cambia.
+- **Testi d'inizio** invariati (D5). Le lotte **in link** ignorano ancora
+  l'opzione (`BattleIntroSlideLink`): non provabili qui, lasciate.
+- **Salvataggio**: `ChallengeSettings` riletta dal `.sav` salvato dopo il
+  giro: identica all'originale tranne il bit 7 del byte 31
+  (`noOverworldCatch`), che il passo 15 della migrazione (`saveVersion` 8 → 18)
+  azzera di suo: non è questa fase. Fatti in `save.md` (Polarità).
+- **Da chiedere all'utente**: il `.sav` di chi ha segnalato #216, se il
+  problema torna; qui l'opzione funziona in ogni lotta provata. "Intro" può
+  voler dire anche la transizione dal campo (la Poké Ball che copre lo
+  schermo), che l'opzione non ha mai toccato.
+
+**Handoff per la fase 6 (Sonnet 5.5)**
+- Nessun legame con le fasi 3-5. Il `.sav` dell'utente (PLUS.11, Percorso 43,
+  OVERWORLD CATCH: il bit è 1 nel file, ma la migrazione lo riporta a ON al
+  caricamento) va bene per provare L+R.
 
 ## 6. Scartato, e perché
 
