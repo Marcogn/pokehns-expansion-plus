@@ -25,17 +25,23 @@ PRESS START va nella 9): 0 trasparente, 4 nero (bordi), 7 grigio scuro
 grigi mai usati dai pixel: ora oro (1 chiaro, 2, 3, 5 scuro), rosso 6 e 8,
 grigio 9 delle Ball. Restano libere 10-14.
 
-**Centrato sul logo, non sullo schermo.** Logo misurato in mGBA: x 42-190,
-centro 116. Le pillole sono centrate a x 52 del disegno combinato: X = 98-2
-e 162-2. Misurato dopo: ovale x 75-156, Ball x 78-152 (centro 115,5). La
-pillola PLUS copre la parte alta della lanterna del faro (sfondo).
+**Tutto centrato sul faro, cioè sullo schermo** (decisione dell'utente del
+20/12: HnS centrava titolo e versione sul logo, a x 116, e il blocco
+sembrava storto rispetto alla lanterna). Misurato in mGBA: faro x 100-139
+(lanterna 105-134), centro 119,5; PRESS START 76-163, già centrato. Il logo è
+BG2 affine: `BG2X` -33 invece di -29 di HnS (`#if IS_HNS`), x 50-190, centro
+120. Le pillole sono centrate a x 52 del disegno combinato: X = 98+2 e
+162+2, ovale x 79-160 (119,5). La pillola PLUS copre la parte alta della
+lanterna del faro.
 
 **Versione sotto PRESS START** (`press_start.png`, stesso file del testo
 PRESS START): è una striscia di 20 tile = 160×8 px, disposta nel foglio come
 riga 1 x40-127 seguita da riga 2 x0-71 (sono 5 sprite 32×8, tile 21-40).
 Una colonna x della striscia è la x 48+x a schermo. Il font ha **solo
 maiuscole e cifre**: per questo la versione è `v2.0.6.PLUS.1` e non "plus".
-Testo centrato su 116 come il logo: x 79-153.
+Testo centrato su 120 (`CENTRE_X`), come faro e logo: `v2.0.6.PLUS.18` x 79-161.
+La striscia di riserva disegnata nel PNG (build senza tag, come la CI) resta
+centrata sul vecchio 116.
 
 **La striscia si genera in build** (`tools/version_strip.py`, regola in
 `graphics_file_rules.mk`): gbagfx fa il `.4bpp` dal PNG e lo script ci
@@ -52,7 +58,7 @@ per pixel**: è il test da rifare se si tocca la tabella); 3 4 5 7 8 9
 disegnati poi nello stesso schema (7 righe: contorno, corpo colorato per
 riga 5, 5, 4, 3, 3 con il 2 sugli angoli arrotondati, contorno). Glifi
 adiacenti condividono la colonna di contorno; il punto ha la sua.
-Spazio: 160 px di striscia, ma centrata su 116 ne stanno **137**. Oltre, lo
+Spazio: 160 px di striscia (x 48-207); centrata su 120 ne stanno **144**. Oltre, lo
 script la sposta per restare dentro (verificato in mGBA con
 `1234.5678.9.PLUS.PLUS`, 147 px, x 48-194); oltre 160 si ferma.
 R, E, T e A di PRESS START non sono nella tabella: T e A hanno larghezze

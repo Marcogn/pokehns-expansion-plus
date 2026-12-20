@@ -626,8 +626,9 @@ Chiesto dall'utente dopo la fase 10 ("controlla bene il crash").
 - **Fuori tabella, chiesto dall'utente nella stessa sessione**: title screen
   col nome "Heart & Soul Plus" da un suo mockup: pillola dorata PLUS fra due
   Poké Ball sotto l'ovale, al posto del "+". Sprite 64×64 per metà, palette
-  e misure in `title_screen.md`. Visto in mGBA: pillole centrate a 115,5-116
-  (logo 116), animazione d'entrata uguale; la pillola copre la cima della
+  e misure in `title_screen.md`. Poi, su richiesta, logo, pillole e versione
+  centrati sul faro (x 119,5; HnS li aveva a 116): visto in mGBA, logo 120,
+  ovale 119,5, versione 79-161, animazione d'entrata uguale; la pillola copre la cima della
   lanterna del faro.
 
 **Handoff per la fase 14 (Opus 5.5)**
