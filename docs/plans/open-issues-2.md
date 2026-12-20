@@ -295,6 +295,17 @@ indipendenti e si possono scambiare; la 12 dipende dalla 11.
   voler dire anche la transizione dal campo (la Poké Ball che copre lo
   schermo), che l'opzione non ha mai toccato.
 
+- **Revisione della PR #229** (`/code-review` medio): in `evolution_scene.c`
+  il controllo della fase 3 stava **prima** di `gBattleEnvironment =
+  BATTLE_ENVIRONMENT_PLAIN` e guardava l'ambiente dell'ultima lotta. Provato
+  con `gBattleEnvironment` = BUILDING (8, senza scena Plus sul Percorso 43)
+  scritto via GDB prima della Caramella Rara su Quilava: ROM della fase 3 =
+  BG3_X 256, sentiero specchiato (cartello a sinistra); spostato dopo
+  l'assegnazione = BG3_X 0, dritto (cartello a destra); con GRASS dritto in
+  tutte e due. La verifica della fase 3 era passata perché erba e PLAIN hanno
+  entrambe la scena Plus. FAQ: nuova sezione *Battles* su cosa salta FAST
+  INTRO (non la transizione dal campo), nota in `OPTIONS.md`.
+
 **Handoff per la fase 6 (Sonnet 5.5)**
 - Nessun legame con le fasi 3-5. Il `.sav` dell'utente (PLUS.11, Percorso 43,
   OVERWORLD CATCH: il bit è 1 nel file, ma la migrazione lo riporta a ON al

@@ -238,11 +238,12 @@ void EvolutionScene(struct Pokemon *mon, u16 postEvoSpecies, bool8 canStopEvo, u
     gBattle_BG1_Y = 0;
     gBattle_BG2_X = 0;
     gBattle_BG2_Y = 0;
-    // The backdrop without platforms; a Plus scene has its mirror there (#222).
-    gBattle_BG3_X = IsPlusBattleSceneDrawn() ? 0 : 256;
     gBattle_BG3_Y = 0;
 
     gBattleEnvironment = BATTLE_ENVIRONMENT_PLAIN;
+    // The backdrop without platforms; a Plus scene has its mirror there (#222).
+    // After the environment is set: it decides which background gets drawn.
+    gBattle_BG3_X = IsPlusBattleSceneDrawn() ? 0 : 256;
 
     InitBattleBgsVideo();
     LoadBattleTextboxAndBackground();
@@ -345,11 +346,12 @@ static void CB2_EvolutionSceneLoadGraphics(void)
     gBattle_BG1_Y = 0;
     gBattle_BG2_X = 0;
     gBattle_BG2_Y = 0;
-    // The backdrop without platforms; a Plus scene has its mirror there (#222).
-    gBattle_BG3_X = IsPlusBattleSceneDrawn() ? 0 : 256;
     gBattle_BG3_Y = 0;
 
     gBattleEnvironment = BATTLE_ENVIRONMENT_PLAIN;
+    // The backdrop without platforms; a Plus scene has its mirror there (#222).
+    // After the environment is set: it decides which background gets drawn.
+    gBattle_BG3_X = IsPlusBattleSceneDrawn() ? 0 : 256;
 
     InitBattleBgsVideo();
     LoadBattleTextboxAndBackground();

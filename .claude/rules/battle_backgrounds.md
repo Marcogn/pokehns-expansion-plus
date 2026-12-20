@@ -113,7 +113,8 @@ convertiti sì, in `graphics/battle_environment/plus/`. Rigenerarli:
 - **Metà destra a schermo** (#222): pagina del Pokédex, lotta ridisegnata a
   squadra piena (`CB2_ReshowBlankBattleScreenAfterMenu`) ed evoluzione scorrono
   BG3 a 256 per lo sfondo HnS senza pedane; una scena Plus lì è specchiata:
-  `IsPlusBattleSceneDrawn() ? 0 : 256`. HnS invariato.
+  `IsPlusBattleSceneDrawn() ? 0 : 256`, in evoluzione **dopo** `= PLAIN`
+  (prima vale l'ambiente dell'ultima lotta). HnS invariato.
 - **Dissolvenze dello sfondo** (#219): `F_PAL_BG` = `BATTLE_BG_PALETTES_MASK`
   (`0x1E`, era `0xE`): le scene Plus hanno tile sulla pal 4. In lotta la 4 non
   ha altri usi (UI 0, 1, 5-7, 13; animazioni 8, 9).
