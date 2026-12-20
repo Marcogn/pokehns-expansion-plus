@@ -49,9 +49,8 @@ Andature, udito e cono di vista (fase 2 di quel piano): `overworld_catch.md`. Al
   Con OWE dell'altra zona (acqua/terra) il ricambio scende a 30 frame
   (`IsAnyOWEFromOtherArea`), **shiny esclusi**: non vengono mai tolti, e
   contarli farebbe girare gli altri ogni 30 frame finché restano.
-  Il tile lo legge dalla mappa: `currentMetatileBehavior` è 0 (terra)
-  fino al primo aggiornamento, e in Surf ogni nuovo nato contava come
-  "di terra": un ricambio ogni 30 frame. Lo stesso
+  Il tile si legge dalla mappa: `currentMetatileBehavior` è 0 (terra)
+  fino al primo aggiornamento (in Surf: un ricambio ogni 30 frame). Lo stesso
   flag "non sparire" lo prende un Pokémon dentro una Ball lanciata
   (`HoldOWEForThrow`, `overworld_catch.md`), finché esce: niente ricambio,
   niente rimozione sopra il tetto, fuori schermo o per il Repellente. `GetOWEBySpawnSlot(OWE_INVALID_SPAWN_SLOT)`
@@ -69,14 +68,14 @@ Andature, udito e cono di vista (fase 2 di quel piano): `overworld_catch.md`. Al
   `trainerType` 0, `localId` bassi: la Grotta dell'Unione 1F ne ha 16). Non
   sono OWE, non contano nei tetti, ma **occupano slot di oggetti e VRAM** e
   stanno sul percorso di un lancio: da distinguere con `IsOverworldWildEncounter`.
-- Contare gli OWE da GDB: `docs/claude/overworld-catch-history.md` (fase 1).
+- Contare gli OWE da GDB: `overworld-catch-history.md` (fase 1).
 - **Un `assertf` su una condizione che il gioco può raggiungere è una schermata
   blu** (`make hns` non è RELEASE). VRAM/palette piene o tabella oggetti piena
   sono `if` che saltano lo spawn (`CheckCanLoadOWE`). Con `OW_GFX_COMPRESS`
   ogni oggetto tiene in VRAM tutto il suo foglio: nel Safari Low Mid restavano
   10 tile su 1024; `OWE_SPRITE_TILE_HEADROOM` 32 le riserva a icone ed effetti.
-- **Uno sprite di icona che non si crea blocca lo script del follower**:
-  `waitfieldeffect FLDEFF_EMOTE` non finisce mai. `IconSpriteNotCreated()`
+- **Uno sprite di icona che non si crea blocca lo script del follower**
+  (`waitfieldeffect FLDEFF_EMOTE` non finisce). `IconSpriteNotCreated()`
   (`trainer_see.c`) toglie l'effetto dalla lista; vale per tutte le icone.
 - **Lo spawn usa `gEnemyParty[0]`** e poi `ZeroEnemyPartyMons()`: ogni
   percorso che crea un selvatico e **sblocca i controlli prima che la lotta
@@ -96,9 +95,10 @@ Andature, udito e cono di vista (fase 2 di quel piano): `overworld_catch.md`. Al
 - **Riflesso della cavalcatura del Surf** (#224, `enum ReflectionSource`):
   cavalcatura e sovrimpressione non sono oggetti (`GetSurfMonSpriteId`,
   `GetSurfMonOverlaySpriteId`, controllo sulla callback). Li crea **il
-  riflesso del giocatore** quando mancano: il suo effetto a terra parte prima
-  del Surf e non dopo un ricaricamento. Alfa: matrice propria (DOUBLE, non
-  sovrascriverla col `| VFLIP`), liberata da `DestroyReflectionSprite`. Il blob senza specie no.
+  riflesso del giocatore** quando mancano (il suo effetto a terra parte prima
+  del Surf). Alfa: matrice propria (DOUBLE, niente `| VFLIP`); **solo questi
+  la liberano** (`OwnsOamMatrix`). Riflesso fermo (ghiaccio) di uno sprite
+  affine: OFF + `VFLIP`, flip dal frame (fase 14). Il blob senza specie no.
 - **Scintilla shiny** (#220, `UpdateOWEShinySparkles`): palette solo in uno slot libero, sprite per oggetto,
   id validato su callback e oggetto, template **statico**.
 - **Palette piene** (crash di Violapoli, open-issues-2 5.10b): `LoadSpritePalette`
@@ -113,8 +113,8 @@ Andature, udito e cono di vista (fase 2 di quel piano): `overworld_catch.md`. Al
 - **`trainer_type` dei massi di HnS**: il campo ospita un flag (Ice Path B1F,
   `0x2F7-0x2FA`) ma `trainerType` è `u8` e un OWE è `0xFF`: un flag nuovo
   `0x?FF` usato così diventa un selvatico.
-- Comparsa su una casella in uscita: `IsTileBeingLeftByObject` guarda anche
-  le `previousCoords`. Un NPC che cammina su un OWE lo fa sparire.
+- Comparsa su una casella in uscita: `IsTileBeingLeftByObject` guarda le
+  `previousCoords`. Un NPC che cammina su un OWE lo fa sparire.
 - La lotta con un OWE usa `PickWildMonNature` (Sincronismo e Pokéblock) e
   `TryApplyPokeblockBonus`, come `CreateWildMon`.
 - `UpdateOverworldWildEncounter` gira ogni frame anche a feature spenta.
@@ -122,6 +122,6 @@ Andature, udito e cono di vista (fase 2 di quel piano): `overworld_catch.md`. Al
   SHINY CHANCE del challenge menu sparirebbe. Le sei `MOVEMENT_TYPE_*_OWE`
   partono da `0x54` (`0x53` è `TOWER_BEAM` di HnS).
 - `tools/owe_temperaments.py` **si rilancia a mano** dopo ogni modifica di
-  `temperaments.json`; il file generato è nel git.
-- Force Shiny resta nel salvataggio e gli shiny occupano i posti; uscire dal
+  `temperaments.json` (il generato è nel git).
+- Force Shiny resta nel salvataggio (gli shiny occupano i posti); uscire dal
   Safari col warp di debug lascia `FLAG_SYS_SAFARI_MODE` acceso.

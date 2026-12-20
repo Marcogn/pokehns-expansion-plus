@@ -120,7 +120,7 @@ cui una feature è spenta senza che nessun flag lo dica.
 
 | Regola | Area |
 | --- | --- |
-| `release`, `title_screen` | patch BPS, base Emerald, note; "+" e versione |
+| `release`, `title_screen` | patch BPS, base Emerald, note; pillola PLUS, centratura e versione |
 | `save` | layout, polarità, migrazioni |
 | `battle_ui`, `dark_ui` | palette in lotta, icone dei tipi; tema scuro fuori dalla lotta |
 | `battle_backgrounds` | sfondi di lotta Plus (CDRX73): tabella, ore del giorno, conversione |

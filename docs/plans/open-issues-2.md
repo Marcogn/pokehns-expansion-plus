@@ -1,8 +1,9 @@
 # Piano: issue aperte (#191-#226)
 
-**Stato (20/12): fasi 1-13 fatte (#198, #191, #215, #226, #212, #222, #219,
+**Stato (20/12): fasi 1-14 fatte (#198, #191, #215, #226, #212, #222, #219,
 #197, #216, #225, #192, #224, #220, #221, #213, #218), più il crash dello
-stagno di Violapoli (5.10b). Prossima: fase 14 (revisione finale, Opus 5.5).** Branch:
+stagno di Violapoli (5.10b). Piano chiuso: resta il merge della PR di chiusura
+`plan/open-issues-2` → `master` (utente, merge commit).** Branch:
 `plan/open-issues-2`.
 
 Raccoglie le issue aperte al 19/12 fra #191 e #226 **tranne** #223
@@ -637,6 +638,57 @@ Chiesto dall'utente dopo la fase 10 ("controlla bene il crash").
   in `docs/claude/emulator.md`. Il toolchain non c'era in questa sessione:
   `apt-get update` poi `gcc-arm-none-eabi binutils-arm-none-eabi
   libnewlib-arm-none-eabi`.
+
+### 5.14 Fase 14, com'è stata fatta (20/12)
+
+- **`/code-review` medio sull'intero diff** (`origin/master...plan`): due
+  rilievi, tutti e due nei riflessi degli alfa (fase 8), verificati nel codice
+  prima di correggerli. Un riflesso **fermo** (ghiaccio) copiava modalità DOUBLE
+  e matrice dello sprite riflesso, e `UpdateObjectReflectionSprite` ci metteva
+  `matrice | VFLIP` = un'altra matrice (2 → 18); da questo piano
+  `DestroyReflectionSprite` liberava ogni riflesso DOUBLE, quindi anche quella
+  matrice non sua (azzerata a identità). Il secondo (riflesso fermo di una
+  cavalcatura alfa del Surf) in HnS non si raggiunge: niente Surf sul ghiaccio
+  (5.8).
+- **Correzione** (`src/field_effect_helpers.c`): `SetUpReflection` mette un
+  riflesso fermo di uno sprite affine in OFF con `matrixNum` 0; solo i riflessi
+  di cavalcatura e sovrimpressione del Surf liberano una matrice
+  (`OwnsOamMatrix`); il verso del riflesso di uno sprite affine viene dal
+  frame (`IsReflectedSpriteHFlipped`), non dal bit 3 dell'indice di matrice.
+  Quest'ultimo valeva anche per il riflesso sull'acqua di un follower alfa
+  rivolto a est (preesistente, dal piano `overworld-catch`): **non visto in
+  emulatore**, nessun punto trovato con acqua che riflette sotto un follower.
+  Regola `overworld_encounters.md`.
+- **Verifica della correzione** (mGBA + GDB, salvataggio dell'utente con il
+  bit alfa del Vileplume in testa alzato in RAM, byte 0x13): Grotta Gelata
+  B1F, striscia x=26 a destra del ghiaccio (il controllo del riflesso guarda
+  x±1). Riflesso del follower: OFF, `matrixNum` 16 (solo VFLIP), `still` 1;
+  follower DOUBLE con matrice 2; `gOamMatrixAllocBitmap` 0x7. Sul ghiaccio
+  (follower nascosto) riflesso distrutto, bitmap 0xb = riflessi 0-1 più la 3
+  di un alfa selvatico vivo: nessuna matrice liberata per sbaglio.
+- **Cancello, col `.srm` dell'utente** (PLUS.11, ROM del branch più la
+  correzione): carica (Mark, 120, 6 medaglie); **opzioni** lette e coerenti
+  (Generale, Overworld, Lotta: FAST INTRO ON, GEN 4, DARK); **FAST INTRO**:
+  tre lotte selvatiche con OWE sul Percorso 43, già al primo screenshot dopo
+  il nero Pokémon e riquadri fermi; **cattura nuova**: copia del salvataggio
+  con il bit "catturato" di Flaaffy e Girafarig tolto (checksum ricalcolato,
+  Pokédex 118), Flaaffy preso con la Ball rapida, pagina del Pokédex, poi
+  sfondo uguale al pixel a prima della pagina sulle 14 righe alte (0 pixel
+  diversi; specchiato: 4619); **Surf**: mare del Percorso 40 e stagno del
+  Percorso 35, riflessi di giocatore e cavalcatura nelle quattro direzioni,
+  verso giusto a est. Visto di passaggio: menu squadra SwSh senza striscia
+  grigia (#226), titolo con la pillola PLUS.
+- **Documenti**: titolo di `title_screen.md` e indice di `CLAUDE.md`
+  ("pillola PLUS, centratura e versione"), voce del `CHANGELOG.md` sulla
+  centratura sul faro (le due note opzionali della review di #234);
+  `quest_book.md` e `overworld_catch.md`, già sopra gli 8 KB su `master`,
+  riportate sotto senza togliere fatti; `CHANGELOG.md` con la correzione del
+  riflesso; piano spostato fra i chiusi in `README.md`.
+- **CI**: vedi le PR di questa fase e di chiusura.
+
+**Handoff (dopo il piano)**
+- La PR di chiusura `plan/open-issues-2` → `master` si unisce con un merge
+  commit. #223 e #214 restano da pianificare (D1).
 
 ## 6. Scartato, e perché
 

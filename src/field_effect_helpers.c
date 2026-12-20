@@ -109,7 +109,18 @@ void SetUpReflection(struct ObjectEvent *objectEvent, struct Sprite *sprite, boo
     }
 
     if (!stillReflection)
+    {
         reflectionSprite->oam.affineMode = ST_OAM_AFFINE_NORMAL;
+    }
+    else if (reflectionSprite->oam.affineMode != ST_OAM_AFFINE_OFF)
+    {
+        // A copy of an affine sprite (an alpha at 1.5x, a follower in its
+        // Poke Ball effect) would keep using that sprite's matrix: freed with
+        // the reflection, or flipped by the VFLIP bit. A still reflection is
+        // drawn without a matrix, like the sprites vanilla reflects.
+        reflectionSprite->oam.affineMode = ST_OAM_AFFINE_OFF;
+        reflectionSprite->oam.matrixNum = 0;
+    }
 }
 
 static s16 GetReflectionVerticalOffset(struct ObjectEvent *objectEvent)
@@ -227,11 +238,29 @@ static bool32 LoadObjectHighBridgeReflectionPalette(struct ObjectEvent *objectEv
     return TRUE;
 }
 
+// Only an alpha surf mount's reflection has a matrix of its own
+// (UpdateSurfMonReflectionScale): the others use the shared reflection
+// matrices 0-1, never freed, or none.
+static bool32 OwnsOamMatrix(struct Sprite *reflectionSprite)
+{
+    return (reflectionSprite->sReflectionSource == REFLECTION_SURF_MON
+         || reflectionSprite->sReflectionSource == REFLECTION_SURF_MON_OVERLAY)
+        && reflectionSprite->oam.affineMode == ST_OAM_AFFINE_DOUBLE;
+}
+
+// Whether the reflected sprite is mirrored. An affine sprite (an alpha at
+// 1.5x) has no flip bits: its matrixNum is a matrix index, and it mirrors
+// through the matrix by the frame's hFlip (ScaleAlphaSprite).
+static bool32 IsReflectedSpriteHFlipped(const struct Sprite *mainSprite)
+{
+    if (mainSprite->oam.affineMode != ST_OAM_AFFINE_OFF)
+        return mainSprite->anims[mainSprite->animNum][0].frame.hFlip;
+    return (mainSprite->oam.matrixNum & ST_OAM_HFLIP) != 0;
+}
+
 static void DestroyReflectionSprite(struct Sprite *reflectionSprite)
 {
-    // Only an alpha surf mount's reflection has a matrix of its own: the
-    // others use the shared reflection matrices 0-1, never freed.
-    if (reflectionSprite->oam.affineMode == ST_OAM_AFFINE_DOUBLE)
+    if (OwnsOamMatrix(reflectionSprite))
         FreeSpriteOamMatrix(reflectionSprite);
     reflectionSprite->inUse = FALSE;
     FieldEffectFreePaletteIfUnused(reflectionSprite->oam.paletteNum);
@@ -359,7 +388,7 @@ static void UpdateObjectReflectionSprite(struct Sprite *reflectionSprite)
                 // All 16 palettes in use: no reflection rather than palette 15
                 // (the 4-bit field keeps the low bits of 0xFF). Its old
                 // palette is released above; an alpha mount's matrix too.
-                if (reflectionSprite->oam.affineMode == ST_OAM_AFFINE_DOUBLE)
+                if (OwnsOamMatrix(reflectionSprite))
                     FreeSpriteOamMatrix(reflectionSprite);
                 reflectionSprite->inUse = FALSE;
                 return;
@@ -374,7 +403,7 @@ static void UpdateObjectReflectionSprite(struct Sprite *reflectionSprite)
     // (UpdateSurfMonReflectionScale): the mount's matrixNum + VFLIP (16) would
     // be another sprite's matrix, and the allocated one would leak.
     if (!(isSurfMon && reflectionSprite->oam.affineMode == ST_OAM_AFFINE_DOUBLE))
-        reflectionSprite->oam.matrixNum = mainSprite->oam.matrixNum | ST_OAM_VFLIP;
+        reflectionSprite->oam.matrixNum = ST_OAM_VFLIP | (IsReflectedSpriteHFlipped(mainSprite) ? ST_OAM_HFLIP : 0);
     reflectionSprite->oam.tileNum = mainSprite->oam.tileNum;
     // Rider and mount reflections overlap: both follow their sprite's drawing
     // order. Other reflections keep the subpriority they were created with.
@@ -450,7 +479,7 @@ static void UpdateObjectReflectionSprite(struct Sprite *reflectionSprite)
         // Sets the reflection sprite's rot/scale matrix to the correct
         // water reflection matrix based on the main sprite's facing direction.
         // If the sprite is facing east, then it's flipped, and its matrixNum is 1.
-        reflectionSprite->oam.matrixNum = (mainSprite->oam.matrixNum & ST_OAM_HFLIP) ? 1 : 0;
+        reflectionSprite->oam.matrixNum = IsReflectedSpriteHFlipped(mainSprite) ? 1 : 0;
     }
 }
 
