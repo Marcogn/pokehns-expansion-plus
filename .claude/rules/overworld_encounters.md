@@ -97,9 +97,9 @@ Andature, udito e cono di vista (fase 2 di quel piano): `overworld_catch.md`. Al
   cavalcatura e sovrimpressione non sono oggetti (`GetSurfMonSpriteId`,
   `GetSurfMonOverlaySpriteId`, controllo sulla callback). Li crea **il
   riflesso del giocatore** quando mancano: il suo effetto a terra parte prima
-  del Surf e non dopo un ricaricamento. Alfa: matrice propria (DOUBLE),
-  liberata da `DestroyReflectionSprite`. Il blob senza specie no.
-- **Scintilla shiny** (#220, `UpdateOWEShinySparkles`): sprite per oggetto,
+  del Surf e non dopo un ricaricamento. Alfa: matrice propria (DOUBLE, non
+  sovrascriverla col `| VFLIP`), liberata da `DestroyReflectionSprite`. Il blob senza specie no.
+- **Scintilla shiny** (#220, `UpdateOWEShinySparkles`): palette solo in uno slot libero, sprite per oggetto,
   id validato su callback e oggetto, template **statico**.
 - **Palette piene** (crash di Violapoli, open-issues-2 5.10b): `LoadSpritePalette`
   toglie l'OWE più vecchio, la cui animazione di sparizione chiede una palette

@@ -385,7 +385,9 @@ Fatte in parallelo con le 6-7 (altra sessione): l'utente ha chiesto le 8-10.
   quattro direzioni (prima solo il giocatore, dopo anche il Tyranitar);
   Poliwrath sul Percorso 35 e sullo stagno di Violapoli (secondo lago); shiny
   (palette 9 = palette 2 del Tyranitar shiny col filtro dello stagno); alfa
-  (cavalcatura, sovrimpressione e riflessi in DOUBLE, matrici 18-19); Poké Ride
+  (cavalcatura, sovrimpressione e riflessi in DOUBLE; le "matrici 18-19"
+  annotate qui erano 2-3 della cavalcatura più `VFLIP`: corretto nella review
+  di #232, ora riflessi 5-6, bitmap `0x7f` stabile); Poké Ride
   a nuoto su Poliwrath riflette ancora; Lago d'Ira (`MB_OCEAN_WATER`) nessun
   riflesso; tabella sprite piena (trucco) e riflesso chiesto: nessun crash,
   `gSprites[MAX_SPRITES]` identico byte per byte.
@@ -525,6 +527,21 @@ Chiesto dall'utente dopo la fase 10 ("controlla bene il crash").
   normali. Stress casuale senza debugger, stesso stato: ROM corretta 3 prove
   da 3 minuti senza blocchi (la ROM di prima si era bloccata in 1 avvio su 7
   di quel tipo: il caso forzato è la prova vera).
+- **Revisione della PR #232** (fasi 8-10 e crash, `/code-review` medio),
+  quattro difetti veri, corretti:
+  1. riflesso della cavalcatura alfa: `UpdateObjectReflectionSprite`
+     rimetteva ogni frame `matrixNum` = matrice della cavalcatura | `VFLIP`
+     (2 → 18): la matrice allocata restava persa e `SetOamMatrix` scriveva
+     su una non allocata. Ora la matrice propria resta;
+  2. la scintilla shiny caricava la palette con le 16 piene, cioè togliendo
+     l'OWE più vecchio (magari lo shiny stesso): ora solo in uno slot libero;
+  3. i tre `Load*ReflectionPalette` passavano 0xFF a
+     `UpdateSpritePaletteWithWeather` (scrittura fuori da `gPlttBufferFaded`):
+     ora `SetUpReflection` distrugge il riflesso;
+  4. il riflesso senza palette usciva senza liberare la matrice dell'alfa.
+  Verifica: `tyralpha.sav` (Tyranitar alfa a nuoto, stagno del Percorso 35):
+  cavalcatura 2, sovrimpressione 3, riflessi 5 e 6, bitmap `0x7f` stabile
+  dopo otto cambi di direzione (prima 18-19 e una matrice persa per riflesso).
 
 ### 5.11 Fase 11, com'è stata fatta (20/12)
 

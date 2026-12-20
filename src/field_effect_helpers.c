@@ -31,9 +31,9 @@ STATIC_ASSERT(NUM_SPECIES <= PAL_TAG_REFLECTION_OFFSET, TooManySpeciesForReflect
 #define REFLECTION_SUBPRIORITY 152 // what a reflection is created with
 
 static void UpdateObjectReflectionSprite(struct Sprite *);
-static void LoadObjectReflectionPalette(struct ObjectEvent *objectEvent, const struct Sprite *mainSprite, struct Sprite *sprite);
-static void LoadObjectHighBridgeReflectionPalette(struct ObjectEvent *, struct Sprite *sprite);
-static void LoadObjectRegularReflectionPalette(const struct Sprite *mainSprite, struct Sprite *);
+static bool32 LoadObjectReflectionPalette(struct ObjectEvent *objectEvent, const struct Sprite *mainSprite, struct Sprite *sprite);
+static bool32 LoadObjectHighBridgeReflectionPalette(struct ObjectEvent *, struct Sprite *sprite);
+static bool32 LoadObjectRegularReflectionPalette(const struct Sprite *mainSprite, struct Sprite *);
 
 static void UpdateGrassFieldEffectSubpriority(struct Sprite *, u8, u8);
 static void FadeFootprintsTireTracks_Step0(struct Sprite *);
@@ -101,7 +101,12 @@ void SetUpReflection(struct ObjectEvent *objectEvent, struct Sprite *sprite, boo
     reflectionSprite->sReflectionObjEventLocalId = objectEvent->localId;
     reflectionSprite->sReflectionSource = source;
     reflectionSprite->sIsStillReflection = stillReflection;
-    LoadObjectReflectionPalette(objectEvent, sprite, reflectionSprite);
+    if (!LoadObjectReflectionPalette(objectEvent, sprite, reflectionSprite))
+    {
+        // All 16 palettes in use: no reflection (usingSheet: no tiles to free)
+        DestroySprite(reflectionSprite);
+        return;
+    }
 
     if (!stillReflection)
         reflectionSprite->oam.affineMode = ST_OAM_AFFINE_NORMAL;
@@ -112,7 +117,10 @@ static s16 GetReflectionVerticalOffset(struct ObjectEvent *objectEvent)
     return GetObjectEventGraphicsInfo(objectEvent->graphicsId)->height - 2;
 }
 
-static void LoadObjectReflectionPalette(struct ObjectEvent *objectEvent, const struct Sprite *mainSprite, struct Sprite *reflectionSprite)
+// FALSE when no palette slot is free: the 0xFF that LoadSpritePalette
+// returns then is not a palette (UpdateSpritePaletteWithWeather would write
+// far past gPlttBufferFaded with it).
+static bool32 LoadObjectReflectionPalette(struct ObjectEvent *objectEvent, const struct Sprite *mainSprite, struct Sprite *reflectionSprite)
 {
     u8 bridgeType;
     u16 bridgeReflectionVerticalOffsets[] = {
@@ -125,12 +133,9 @@ static void LoadObjectReflectionPalette(struct ObjectEvent *objectEvent, const s
         || (bridgeType = MetatileBehavior_GetBridgeType(objectEvent->currentMetatileBehavior)))
     {
         reflectionSprite->sReflectionVerticalOffset = bridgeReflectionVerticalOffsets[bridgeType - 1];
-        LoadObjectHighBridgeReflectionPalette(objectEvent, reflectionSprite);
+        return LoadObjectHighBridgeReflectionPalette(objectEvent, reflectionSprite);
     }
-    else
-    {
-        LoadObjectRegularReflectionPalette(mainSprite, reflectionSprite);
-    }
+    return LoadObjectRegularReflectionPalette(mainSprite, reflectionSprite);
 }
 
 // Apply a blue tint effect to a palette
@@ -181,7 +186,7 @@ static void ApplyIceFilter(u8 paletteNum, u16 *dest)
 
 // mainSprite is the sprite being reflected: a mount's has its own palette,
 // not the rider's.
-static void LoadObjectRegularReflectionPalette(const struct Sprite *mainSprite, struct Sprite *sprite)
+static bool32 LoadObjectRegularReflectionPalette(const struct Sprite *mainSprite, struct Sprite *sprite)
 {
     u16 baseTag = GetSpritePaletteTagByPaletteNum(mainSprite->oam.paletteNum);
     u16 paletteTag = REFLECTION_PAL_TAG(baseTag, mainSprite->oam.paletteNum);
@@ -196,21 +201,30 @@ static void LoadObjectRegularReflectionPalette(const struct Sprite *mainSprite, 
         else
             ApplyIceFilter(mainSprite->oam.paletteNum, filteredData);
         paletteNum = LoadSpritePalette(&filteredPal);
+        if (paletteNum == 0xFF)
+            return FALSE;
         UpdateSpritePaletteWithWeather(paletteNum, TRUE);
     }
     sprite->oam.paletteNum = paletteNum;
     sprite->oam.objMode = ST_OAM_OBJ_BLEND;
+    return TRUE;
 }
 
 // When walking on a bridge high above water (Route 120), the reflection is a solid dark blue color.
 // This is so the sprite blends in with the dark water metatile underneath the bridge.
-static void LoadObjectHighBridgeReflectionPalette(struct ObjectEvent *objectEvent, struct Sprite *sprite)
+static bool32 LoadObjectHighBridgeReflectionPalette(struct ObjectEvent *objectEvent, struct Sprite *sprite)
 {
     u16 blueData[16];
     struct SpritePalette bluePalette = {.tag = HIGH_BRIDGE_PAL_TAG, .data = blueData};
+    u32 paletteNum;
+
     CpuFill16(0x55C9, blueData, PLTT_SIZE_4BPP);
-    sprite->oam.paletteNum = LoadSpritePalette(&bluePalette);
-    UpdateSpritePaletteWithWeather(sprite->oam.paletteNum, TRUE);
+    paletteNum = LoadSpritePalette(&bluePalette);
+    if (paletteNum == 0xFF)
+        return FALSE;
+    sprite->oam.paletteNum = paletteNum;
+    UpdateSpritePaletteWithWeather(paletteNum, TRUE);
+    return TRUE;
 }
 
 static void DestroyReflectionSprite(struct Sprite *reflectionSprite)
@@ -343,7 +357,10 @@ static void UpdateObjectReflectionSprite(struct Sprite *reflectionSprite)
             if (paletteNum == 0xFF)
             {
                 // All 16 palettes in use: no reflection rather than palette 15
-                // (the 4-bit field keeps the low bits of 0xFF).
+                // (the 4-bit field keeps the low bits of 0xFF). Its old
+                // palette is released above; an alpha mount's matrix too.
+                if (reflectionSprite->oam.affineMode == ST_OAM_AFFINE_DOUBLE)
+                    FreeSpriteOamMatrix(reflectionSprite);
                 reflectionSprite->inUse = FALSE;
                 return;
             }
@@ -353,7 +370,11 @@ static void UpdateObjectReflectionSprite(struct Sprite *reflectionSprite)
     }
     reflectionSprite->oam.shape = mainSprite->oam.shape;
     reflectionSprite->oam.size = mainSprite->oam.size;
-    reflectionSprite->oam.matrixNum = mainSprite->oam.matrixNum | ST_OAM_VFLIP;
+    // A scaled surf mount reflection keeps the matrix it allocated
+    // (UpdateSurfMonReflectionScale): the mount's matrixNum + VFLIP (16) would
+    // be another sprite's matrix, and the allocated one would leak.
+    if (!(isSurfMon && reflectionSprite->oam.affineMode == ST_OAM_AFFINE_DOUBLE))
+        reflectionSprite->oam.matrixNum = mainSprite->oam.matrixNum | ST_OAM_VFLIP;
     reflectionSprite->oam.tileNum = mainSprite->oam.tileNum;
     // Rider and mount reflections overlap: both follow their sprite's drawing
     // order. Other reflections keep the subpriority they were created with.

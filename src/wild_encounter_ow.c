@@ -3361,6 +3361,10 @@ static struct Sprite *CreateOWEShinySparkle(u32 objectEventId, struct ObjectEven
         return NULL;
     if (paletteNum == 0xFF)
     {
+        // Only into a free slot: with all 16 taken LoadSpritePalette would
+        // despawn the oldest OWE (maybe this shiny) for a cosmetic star.
+        if (IndexOfSpritePaletteTag(TAG_NONE) == 0xFF)
+            return NULL;
         paletteNum = LoadSpritePalette(&gSpritePalette_GeneralFieldEffect0);
         if (paletteNum == 0xFF)
             return NULL;
