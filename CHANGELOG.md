@@ -27,6 +27,14 @@ feature; [`README.md`](README.md) is the short tour for players.
   on for 40 classes), in every theme. Passers-by, named characters and the
   story classes (Gym Leaders, Elite Four, Champion, rival, Rocket Admins,
   Frontier Brains) keep the theme's plate, before and after the battle.
+- **End credits:** they now open with "Pokémon Heart & Soul PLUS" and seven
+  pages for this hack: Marcogn as director, lead developer and playtester,
+  Soulgold and Eemeliri, the battle backgrounds (CDRX73, PurrfectDoodle, Ruki,
+  Skeli789 and the CFRU team), Team Aqua's Asset Repo (Zatsu, Guille), the
+  menus (Mont, pollythadon, PokemonSanFran), the Ride System (Pokabbie, Aio
+  Silver, Lucky Capybara) and the wild Pokémon on the map (Bivurnum,
+  HashtagMarky, YoDrehDenSwagAuf). Near the end, one page says Claude was used
+  to develop the new parts of Plus only, not Heart & Soul or the credited work.
 
 ### Fixed
 - **Crash with wild Pokémon on the map:** where many effects share the screen
