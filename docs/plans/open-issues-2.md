@@ -1,8 +1,8 @@
 # Piano: issue aperte (#191-#226)
 
-**Stato (20/12): fasi 1-12 fatte (#198, #191, #215, #226, #212, #222, #219,
-#197, #216, #225, #192, #224, #220, #221, #213), più il crash dello stagno di
-Violapoli (5.10b). Prossima: fase 13 (#218, Sonnet 5.5).** Branch:
+**Stato (20/12): fasi 1-13 fatte (#198, #191, #215, #226, #212, #222, #219,
+#197, #216, #225, #192, #224, #220, #221, #213, #218), più il crash dello
+stagno di Violapoli (5.10b). Prossima: fase 14 (revisione finale, Opus 5.5).** Branch:
 `plan/open-issues-2`.
 
 Raccoglie le issue aperte al 19/12 fra #191 e #226 **tranne** #223
@@ -596,6 +596,47 @@ Chiesto dall'utente dopo la fase 10 ("controlla bene il crash").
   F1/Shift+F1 su `mgba -g`, demone GDB a socket, `trainerType` a 0 in
   `gObjectEvents` +7 per passare davanti a un allenatore senza lotta) in
   `docs/claude/emulator.md`.
+
+### 5.13 Fase 13, com'è stata fatta (20/12)
+
+- **Testo deciso dall'utente** (D6), dopo che la prima bozza è stata
+  rifiutata: nome dell'hack "Heart and Soul Plus"; lui è direttore e
+  sviluppatore principale **e** playtester (non solo TcloneR); crediti di
+  tutte le fonti del `README.md` §Credits **senza duplicare** chi è già nei
+  crediti di H&S (RavePossum, Phantonomy, Grintoul, Pokeemerald Expansion);
+  una pagina **verso la fine** che dice che Claude è stato usato per le sole
+  parti nuove di Plus, non per Heart & Soul né per il lavoro accreditato.
+  Tutto in inglese.
+- `src/data/credits_hns.h`: `PAGE_HNS_TITLE` ora ha "POKéMON HEART & SOUL" /
+  "PLUS" / "Credits"; 7 pagine nuove `PAGE_PLUS_*` fra il titolo e il
+  Director di H&S (sviluppatore e tester, Soulgold, sfondi di lotta, Team
+  Aqua's Asset Repo, menu, Ride System, Pokémon selvatici); `PAGE_PLUS_AI`
+  ("About This Hack") dopo l'ultimo playtester, prima dei crediti di Emerald.
+  `PAGE_COUNT` passa da 56 a 64: `PAGE_INTERVAL = PAGE_COUNT / 9` ricolloca le
+  9 scene da sola (controllato: scene bici e mostri ancora alternate).
+- **Larghezza**: la riga più larga ("Director and Lead Developer", "Skeli789
+  and the CFRU team", "credited here are not covered.") sta nei 240 px;
+  centrate con `GetStringCenterAlignXOffsetWithLetterSpacing`.
+- **Verifica**: ROM usa-e-getta con `SetMainCallback2(CB2_StartCreditsSequence)`
+  all'inizio di `CB2_InitTitleScreen` (non committata), screenshot ogni
+  secondo per 7 minuti: tutte le pagine nuove viste, nessuna riga tagliata,
+  la pagina AI fra l'ultimo playtester e i crediti di Emerald, poi THE END e
+  il giro ricomincia. ROM finale ricostruita senza lo strumento.
+- `.srm` non serve. `CHANGELOG.md` aggiornato.
+- **Fuori tabella, chiesto dall'utente nella stessa sessione**: title screen
+  col nome "Heart & Soul Plus" da un suo mockup: pillola dorata PLUS fra due
+  Poké Ball sotto l'ovale, al posto del "+". Sprite 64×64 per metà, palette
+  e misure in `title_screen.md`. Poi, su richiesta, logo, pillole e versione
+  centrati sul faro (x 119,5; HnS li aveva a 116): visto in mGBA, logo 120,
+  ovale 119,5, versione 79-161, animazione d'entrata uguale; la pillola copre la cima della
+  lanterna del faro.
+
+**Handoff per la fase 14 (Opus 5.5)**
+- Nessun legame con i crediti. Strumenti dell'emulatore (savestate F1/Shift+F1
+  su `mgba -g`, demone GDB a socket, `trainerType` a 0 in `gObjectEvents` +7)
+  in `docs/claude/emulator.md`. Il toolchain non c'era in questa sessione:
+  `apt-get update` poi `gcc-arm-none-eabi binutils-arm-none-eabi
+  libnewlib-arm-none-eabi`.
 
 ## 6. Scartato, e perché
 
