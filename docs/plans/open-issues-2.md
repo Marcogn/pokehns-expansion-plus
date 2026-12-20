@@ -350,6 +350,48 @@ Fasi 6 e 7 ancora da fare: l'utente ha chiesto le 8-10 (indipendenti, §5).
   con la ROM senza modifiche**; non si è ripetuto a comando e potrebbe venire
   dallo stub GDB che ferma il gioco a ogni lettura. Da riprovare senza stub.
 
+### 5.9 Fase 9, com'è stata fatta (20/12)
+
+- **Cosa (#220)**: `UpdateOWEShinySparkles` (`wild_encounter_ow.c`, chiamata
+  in `OverworldBasic` dopo `UpdateAlphaOWESprites`, prima di
+  `BuildOamBuffer`): per ogni oggetto OWE shiny uno sprite con la grafica di
+  `FLDEFFOBJ_SHINY_SPARKLE` e una callback propria che ripete l'animazione
+  con 60 frame di pausa. Posizione ricalcolata ogni frame sulla testa dello
+  sprite visibile (quello da nuoto in acqua; alfa in DOUBLE: cima = `vecY *
+  4/5`), priorità dell'OWE, sottopriorità −1. Nascosta con l'oggetto
+  (`invisible` di sprite o oggetto: Ball lanciata, script). Distrutta quando
+  l'oggetto non è più un OWE shiny o il `localId` cambia (ricambio nello
+  stesso slot); dopo un ricaricamento (`ResetSpriteData`) l'id salvato non
+  passa il controllo su callback e oggetto e la scintilla rinasce. Niente
+  nel salvataggio.
+- **Guardie**: `CanAllocSpriteTiles(8 + OWE_SPRITE_TILE_HEADROOM)`, palette
+  `GeneralFieldEffect0` caricata se manca (col meteo), `CreateSpriteUnchecked`
+  (il `CreateSprite` ha un `assertf` a tabella piena). Template statico: lo
+  sprite ne tiene il puntatore.
+- **Trappola trovata**: `FLDEFF_OW_ENCOUNTER_SPAWN_ANIM` (0x51) non esce mai
+  da `sActiveList` (preesistente: la lista si riempie di 0x51), quindi
+  `FieldEffectActiveListContains` è sempre vero. Prima stella dopo 40 frame
+  invece di aspettare la fine dello spawn. Il leak non è corretto qui.
+- **Shiny statici** (letti nel codice): leggendari e regali tirano lo shiny in
+  `CreateMon` all'inizio della lotta; gli unici oggetti shiny sulle mappe
+  sono decorativi (Rattata del Percorso 1, Magikarp del 20, `trainer_type`
+  NONE): niente scintilla, come deciso (D3).
+- **Verifica** (mGBA, `.sav` dell'utente sul Percorso 43, Force Shiny da
+  trucco in RAM): scintille su tutti gli OWE shiny (anche Entei vagante), in
+  loop sopra la testa (sequenza di 80 fotogrammi guardata); nascosta durante
+  il lancio della Ball, sparita dopo la cattura; lotta con Girafarig shiny:
+  resta fino alla transizione, dopo la fuga Girafarig e scintilla spariti e
+  le altre ricreate; warp al Percorso 35: array vuoto. Safari Low Mid con
+  OWE aggressivi: nessun crash (solo 6 oggetti attivi: tabella oggetti piena
+  non raggiunta). VRAM esaurita a mano (bitmap delle tile tutta occupata) e
+  scintille distrutte: non rinascono, nessun blocco, gli OWE si
+  muovono ancora. Tabella sprite piena: `CreateSpriteUnchecked` restituisce
+  `MAX_SPRITES`, nessuna schermata blu (prima prova col `CreateSprite`).
+  Follower e OWE non shiny: nessuno sprite in più (`sOWEShinySparkleIds`
+  solo sugli slot shiny).
+- **Non provato**: alfa shiny (a terra e in acqua), solo per costruzione (cima
+  calcolata: −h per un alfa alzato di un quarto e scalato 1,5×).
+
 ## 6. Scartato, e perché
 
 - **#223 e #214 in questo piano** (D1): troppo grandi per una fase; il

@@ -63,9 +63,8 @@ Andature, udito e cono di vista (fase 2 di quel piano): `overworld_catch.md`. Al
 
 ## Trappole
 
-- **Il conto alla rovescia dello spawn è `u16`** (`sOWESpawnCountdown`) e il
-  segnale "nessun incontro" è `0xFFFF`: con `u8` e `0xFF` 480 frame non ci
-  stanno (errore `-Woverflow`) e il massimo sarebbe 254.
+- **Il conto alla rovescia dello spawn è `u16`** (`sOWESpawnCountdown`),
+  "nessun incontro" = `0xFFFF`: in un `u8` 480 frame non ci stanno.
 - **Le mappe di HnS hanno Pokémon decorativi** (`OBJ_EVENT_GFX_MON_BASE+…`,
   `trainerType` 0, `localId` bassi: la Grotta dell'Unione 1F ne ha 16). Non
   sono OWE, non contano nei tetti, ma **occupano slot di oggetti e VRAM** e
@@ -102,6 +101,11 @@ Andature, udito e cono di vista (fase 2 di quel piano): `overworld_catch.md`. Al
   riflesso del giocatore** quando mancano: il suo effetto a terra parte prima
   del Surf e non dopo un ricaricamento. Alfa: matrice propria (DOUBLE),
   liberata da `DestroyReflectionSprite`. Il blob senza specie no.
+- **Scintilla shiny** (#220, `UpdateOWEShinySparkles` dopo gli alfa): sprite
+  per oggetto, id in `sOWEShinySparkleIds` (validato su callback e oggetto),
+  template **statico** (lo sprite tiene il puntatore). Prima stella dopo 40
+  frame: `FLDEFF_OW_ENCOUNTER_SPAWN_ANIM` **non esce mai da `sActiveList`**
+  (`FieldEffectActiveListContains` sempre vero).
 - **OWE in acqua**: sprite da nuoto (`UpdateOWESwimSprites`) con lo sprite
   vero nascosto da `ST_OAM_AFFINE_ERASE`, **non** `invisible` (`facetogether`
   salta gli invisibili). Un ricambio riusa slot e `localId`: confronta anche
@@ -110,8 +114,6 @@ Andature, udito e cono di vista (fase 2 di quel piano): `overworld_catch.md`. Al
 - **`trainer_type` dei massi di HnS**: il campo ospita un flag (Ice Path B1F,
   `0x2F7-0x2FA`) ma `trainerType` è `u8` e un OWE è `0xFF`: un flag nuovo
   `0x?FF` usato così diventa un selvatico.
-- `GetAvailableObjectEventId` a tabella piena con un `localId` di OWE cade su
-  `*objectEventId = 16` e restituisce `FALSE`: tienilo presente se cambi lo spawn.
 - Comparsa su una casella in uscita: `IsTileBeingLeftByObject` guarda anche
   le `previousCoords`. Un NPC che cammina su un OWE lo fa sparire.
 - La lotta con un OWE usa `PickWildMonNature` (Sincronismo e Pokéblock) e

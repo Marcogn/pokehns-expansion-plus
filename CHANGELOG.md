@@ -8,6 +8,13 @@ feature; [`README.md`](README.md) is the short tour for players.
 
 ## 2.0.6.PLUS.19
 
+### Added
+- **Shiny Pokémon on the map** keep sparkling: after the sparkle they appear
+  with, a small star rises above their head every second or so, until you
+  battle or catch them, they leave or you change map. It follows them in the
+  water and grows with an alpha's size; it hides while the Pokémon is inside a
+  thrown Ball.
+
 ### Fixed
 - **Dragon's Den:** after Clair gives you the TM in the cavern, your follower
   Pokémon no longer disappears until you change map (it came back only after a
