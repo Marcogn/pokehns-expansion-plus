@@ -20,7 +20,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | [`test-suite.md`](test-suite.md) | tutto: far girare i test che servono a Hasep (`make check` oggi fallisce) | 23/11 |
 | [`elite-four-quests.md`](elite-four-quests.md) | **prossimo**: quattro missioni dei vecchi Superquattro (2-3 NPC e strumenti ciascuna, lotta con la squadra di Rosso/Blu, uovo shiny dell'ace); in fase 1 si inventano l'assenza di Lorelei e Agatha e le spiegazioni delle uova | 12/12 |
 | [`ev-editor.md`](ev-editor.md) | tutto: editor di IV ed EV (da Team Aqua's Hideout) dal Tizio di Zafferanopoli, sbloccato a 100.000 ₽ dalla missione J; fase 1 prossima | 19/12 |
-| [`open-issues-2.md`](open-issues-2.md) | fasi 1-3 fatte (#198, #191, #215, #226, #212, #222, #219); resta dalla 4 (16 issue fra #191 e #226, 14 fasi: fix di script, grafica dei menu, sfondi di lotta, ricorda mosse, FAST INTRO, DexNav L+R, riflesso del Surf, scintilla shiny, indicatore TcloneR, targhette per classe, crediti); fase 4 prossima | 20/12 |
+| [`open-issues-2.md`](open-issues-2.md) | fasi 1-4 fatte (#198, #191, #215, #226, #212, #222, #219, #197); resta dalla 5 (16 issue fra #191 e #226, 14 fasi: fix di script, grafica dei menu, sfondi di lotta, ricorda mosse, FAST INTRO, DexNav L+R, riflesso del Surf, scintilla shiny, indicatore TcloneR, targhette per classe, crediti); fase 5 prossima | 20/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
 gioco: `/next-phase` non la propone da sola.

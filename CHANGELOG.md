@@ -22,6 +22,10 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **Bag:** with the light theme and a COLOR (Gold, Silver, Crystal), the dots
   that show the pocket are visible again (they had the same color as the sky
   behind them). Light without COLOR and the dark theme are unchanged.
+- **Move relearner from the summary:** for a Pokémon in a PC box, coming back
+  from the relearner (after learning a move or pressing B) shows the same
+  Pokémon again, instead of an egg, a Pokémon with random moves or a blue
+  error screen.
 - **Battle backgrounds:** after the Pokédex page of a newly caught species
   (and after the party menu that follows when your party is full), the new
   backgrounds are no longer shown flipped left to right; the evolution scene

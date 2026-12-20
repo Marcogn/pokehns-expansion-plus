@@ -1,7 +1,7 @@
 # Piano: issue aperte (#191-#226)
 
-**Stato (20/12): fasi 1-3 fatte (#198, #191, #215, #226, #212, #222, #219).
-Prossima: fase 4 (#197, Opus 5.5).** Branch: `plan/open-issues-2`.
+**Stato (20/12): fasi 1-4 fatte (#198, #191, #215, #226, #212, #222, #219,
+#197). Prossima: fase 5 (#216, Opus 5.5).** Branch: `plan/open-issues-2`.
 
 Raccoglie le issue aperte al 19/12 fra #191 e #226 **tranne** #223
 (censimento DexNav di Kanto, grotte e percorsi extra) e #214 (simboli dei
@@ -228,6 +228,38 @@ indipendenti e si possono scambiare; la 12 dipende dalla 11.
 **Handoff per la fase 4 (Opus 5.5)**
 - Strumenti di sessione (stub GDB a socket, pressione tasti, raffiche di
   screenshot) descritti in `docs/claude/emulator.md`, "Raffiche e stub".
+
+### 5.4 Fase 4, com'è stata fatta (20/12)
+
+- **Causa (#197), misurata con una ROM strumentata** (byte in IWRAM scritti in
+  `MENU_STATE_RETURN_TO_FIELD` e in `ShowPokemonSummaryScreen`): per un Pokémon
+  del box il ritorno passava `GetBoxedMonPtr(box, 0)` e la posizione come
+  indice nudo con `SUMMARY_MODE_RELEARNER_BATTLE`; `isBoxMon` lo alzano solo
+  `SUMMARY_MODE_BOX` e `PC_MON_CHOSEN`, quindi restava 0 e il box (80 byte a
+  Pokémon) era letto come squadra (100 byte). Letti: modo 5, `partyMon` 0xFE,
+  posizione 7, box 3, riassunto riaperto con `isBoxMon` 0. Nessuno dei sospetti
+  dell'issue sulla squadra: lì i valori erano giusti.
+- **Correzione**: i due rami del box passano `PC_MON_CHOSEN` (la funzione legge
+  da sola box e posizione); guardia sull'indice di squadra fuori intervallo
+  (→ 0) e `PC_MON_CHOSEN` mai passato come indice di squadra nel ramo `default`.
+  Regola `relearner.md`.
+- **Verifica** (`.sav` dell'utente, PC dal menu debug): ROM senza correzione,
+  Shellder al posto 7 del box 4, START → B → "Sì" = schermata blu `INVALID MOVE:
+  1855` (screenshot). Con la correzione, screenshot dopo ogni passo: box con B
+  (stesso Shellder, stessa pagina), box imparando TACKLE al posto di
+  SUPERSONIC passando dal riassunto "dimentica" (torna lo stesso Shellder con
+  TACKLE), squadra dal PC (Electivire, B), squadra dal menu (Togetic,
+  imparata MAGICAL LEAF dimenticando una mossa). All'uscita il PC rimette il
+  cursore sul Shellder.
+- **Non provato**: squadra con un uovo dentro (la causa era il box, non la
+  squadra); la scheda gare (non raggiungibile dal riassunto: START solo sulla
+  pagina mosse di lotta).
+
+**Handoff per la fase 5 (Opus 5.5)**
+- Il `.sav` dell'utente (caricato il 19/12, nome PLUS.11, `saveVersion` 8 come
+  quello noto) ha `fastIntro` = 0, cioè ON (salta). Nella fase 3 le lotte
+  selvatiche sul Percorso 43 sono partite senza scorrimento visibile: da
+  confermare con la ROM strumentata.
 
 ## 6. Scartato, e perché
 
