@@ -377,3 +377,17 @@ ricompila la ROM vera).
   una sesta apre il menu squadra (squadra piena).
 - Savestate (Shift+F1 / F1) per ripetere la stessa lotta: con la stessa ROM
   esce lo stesso Pokémon.
+
+## Savestate e allenatori senza lotta (open-issues-2 fasi 11-12, 20/12)
+
+- **Savestate con `mgba -g`**: Shift+F1 salva lo slot 1 (`rom.ss1` accanto
+  alla ROM), F1 lo ricarica. Si scrive la RAM (tema: SB3 +47 bit 0x04, +96
+  bit 3-4) **dopo** il caricamento e poi si apre il dialogo: la palette della
+  box si ricarica a ogni messaggio. Un savestate vale solo per la ROM che l'ha
+  fatto (indirizzi diversi): uno per ROM.
+- **Passare davanti a un allenatore senza lotta**: `trainerType` a 0
+  (`gObjectEvents[i]` +7). **Cambiare chi parla senza cercarlo**: `graphicsId`
+  (+4) con l'aspetto di un personaggio con nome, poi A: lo sprite resta, la
+  targhetta segue l'aspetto scritto.
+- Una classe da provare senza trovarne l'allenatore: ROM usa-e-getta con una
+  `volatile EWRAM_DATA u8` che la forza, scritta da GDB.

@@ -21,6 +21,12 @@
 #include "battle_message.h"
 #include "data/speaker_names.h"
 #include "data/speaker_roles.h"
+#include "palette.h"
+#include "text_window.h"
+#include "ui_theme.h"
+#include "option_menu.h"
+#include "constants/rgb.h"
+#include "data/speaker_plate_colors.h"
 
 static EWRAM_INIT u8 sNameboxWindowId = WINDOW_NONE;
 EWRAM_DATA const u8 *gSpeakerName = NULL;
@@ -41,8 +47,105 @@ static EWRAM_DATA bool8 sScriptTalksToObject = FALSE;
 static const u32 sNameBoxDefaultGfx[] = INCBIN_U32("graphics/text_window/name_box.4bpp");
 static const u32 sNameBoxPokenavGfx[] = INCBIN_U32("graphics/pokenav/name_box.4bpp");
 
+// Hasep (#213): the plate's own colors on the message box palette. The name
+// used to be printed with entries 1 and 2, the dialogue's text background and
+// glyph: the dark UI swaps those two, so the name came out near-black with a
+// white shadow. Its glyph now sits on entry 10 (no field drawing on that
+// palette uses it: message_box.4bpp, name_box.4bpp and the field text only
+// use 1-9 and 11-15), its shadow on 13 (the plate's own dark border), and its
+// body stays on 15 (used by no other dialogue graphic), which a trainer class
+// may tint without touching the dialogue's text.
+#define PLATE_GLYPH_INDEX   10
+#define PLATE_BORDER_INDEX  13
+#define PLATE_BODY_INDEX    15
+
+static EWRAM_DATA u16 sPlateBodyColor = 0;
+static EWRAM_DATA u16 sPlateGlyphColor = 0;
+
 static void WindowFunc_DrawNamebox(u32, u32, u32, u32, u32, u32, u32);
 static void WindowFunc_ClearNamebox(u8, u8, u8, u8, u8, u8);
+
+// Relative luminance (WCAG 2.x) of each 5-bit channel value, x10000:
+// round(10000 * ((v / 31) linearized with the sRGB curve)).
+static const u16 sChannelLinear[32] =
+{
+       0,   25,   54,   95,  151,  223,  311,  417,  542,  685,  849, 1034,
+    1240, 1468, 1720, 1994, 2293, 2616, 2964, 3338, 3738, 4165, 4619, 5100,
+    5610, 6148, 6715, 7312, 7938, 8595, 9282, 10000,
+};
+
+static u32 GetPlateLuminance(u16 color)
+{
+    u32 r = sChannelLinear[color & 31];
+    u32 g = sChannelLinear[(color >> 5) & 31];
+    u32 b = sChannelLinear[(color >> 10) & 31];
+
+    return (2126 * r + 7152 * g + 722 * b) / 10000;
+}
+
+// Contrast ratio x100, (lighter + 0.05) / (darker + 0.05).
+static u32 GetPlateContrast(u16 a, u16 b)
+{
+    u32 la = GetPlateLuminance(a) + 500;
+    u32 lb = GetPlateLuminance(b) + 500;
+
+    return la > lb ? la * 100 / lb : lb * 100 / la;
+}
+
+// The trainer whose name the speaker string is, if it is one: trainer names
+// are arrays inside struct Trainer, so the color follows the very string on
+// the plate, whoever set it (intro, after-battle lines, setspeakertrainer).
+static const struct Trainer *GetSpeakerTrainer(const u8 *speaker)
+{
+    const struct Trainer *tables[] = {&gTrainers[0][0], &gBattlePartners[0][0]};
+    const u32 counts[] = {DIFFICULTY_COUNT * TRAINERS_COUNT, DIFFICULTY_COUNT * PARTNER_COUNT};
+
+    for (u32 i = 0; i < ARRAY_COUNT(tables); i++)
+    {
+        uintptr_t start = (uintptr_t)tables[i];
+        uintptr_t addr = (uintptr_t)speaker;
+
+        if (addr >= start && addr < start + counts[i] * sizeof(struct Trainer))
+        {
+            const struct Trainer *trainer = &tables[i][(addr - start) / sizeof(struct Trainer)];
+
+            if (speaker == trainer->trainerName)
+                return trainer;
+        }
+    }
+    return NULL;
+}
+
+// Body: the trainer class's color (sPlateClassColors), else the theme's
+// accent, else the file's blue. Glyph: whichever of the theme's light text
+// and the plate's dark border reads better on that body; with the dark one
+// there is no shadow (the shadow would be the glyph's own color).
+static bool32 SetPlateColors(const u8 *speaker)
+{
+    const u16 *theme = GetUiThemeColors();
+    const struct Trainer *trainer = GetSpeakerTrainer(speaker);
+    u16 body, light, dark;
+
+    if (theme != NULL)
+    {
+        body = theme[UI_COLOR_ACCENT];
+        light = IsDarkUiEnabled() ? theme[UI_COLOR_TEXT] : theme[UI_COLOR_BG];
+        dark = theme[UI_COLOR_FRAME_DARK];
+    }
+    else
+    {
+        body = GetOverworldTextboxPalettePtr()[PLATE_BODY_INDEX];
+        light = RGB_WHITE;
+        dark = GetOverworldTextboxPalettePtr()[PLATE_BORDER_INDEX];
+    }
+    if (trainer != NULL && trainer->trainerClass < ARRAY_COUNT(sPlateClassColors)
+     && sPlateClassColors[trainer->trainerClass] & PLATE_COLOR_SET)
+        body = sPlateClassColors[trainer->trainerClass] & ~PLATE_COLOR_SET;
+
+    sPlateBodyColor = body;
+    sPlateGlyphColor = light;
+    return GetPlateContrast(light, body) >= GetPlateContrast(dark, body);
+}
 
 void TrySpawnNamebox(u32 tileNum)
 {
@@ -93,7 +196,20 @@ void TrySpawnNamebox(u32 tileNum)
 
     u8 colors[3] = {TEXT_COLOR_TRANSPARENT, OW_NAME_BOX_FOREGROUND_COLOR, OW_NAME_BOX_SHADOW_COLOR};
     int strX = GetStringCenterAlignXOffset(fontId, strbuf, (winWidth * 8));
-    if (matchCall)
+    if (!matchCall)
+    {
+        if (SetPlateColors(gSpeakerName))
+        {
+            colors[1] = PLATE_GLYPH_INDEX;
+            colors[2] = PLATE_BORDER_INDEX;
+        }
+        else
+        {
+            colors[1] = PLATE_BORDER_INDEX;
+            colors[2] = PLATE_BODY_INDEX;
+        }
+    }
+    else
     {
         colors[1] = 1;
         colors[2] = 0;
@@ -163,6 +279,13 @@ void DrawNamebox(u32 windowId, u32 tileNum, bool32 copyToVram)
     u32 size = TILE_OFFSET_4BPP(NAME_BOX_BASE_TILES_TOTAL);
 
     LoadBgTiles(GetWindowAttribute(sNameboxWindowId, WINDOW_BG), GetNameboxGraphics(), size, tileNum);
+    // After the message box palette, which Task_DrawFieldMessage loads once
+    // the plate has been printed (TrySpawnNamebox picked these two colors).
+    if (w->paletteNum == DLG_WINDOW_PALETTE_NUM)
+    {
+        LoadPalette(&sPlateGlyphColor, BG_PLTT_ID(DLG_WINDOW_PALETTE_NUM) + PLATE_GLYPH_INDEX, PLTT_SIZEOF(1));
+        LoadPalette(&sPlateBodyColor, BG_PLTT_ID(DLG_WINDOW_PALETTE_NUM) + PLATE_BODY_INDEX, PLTT_SIZEOF(1));
+    }
     WindowFunc_DrawNamebox(w->bg, w->tilemapLeft, w->tilemapTop, w->width, w->height, w->paletteNum, tileNum);
     PutWindowTilemap(windowId);
     if (copyToVram == TRUE)
