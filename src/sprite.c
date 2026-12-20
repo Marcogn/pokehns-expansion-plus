@@ -1662,7 +1662,7 @@ u32 LoadSpritePalette(const struct SpritePalette *palette)
         // that call came back here, picked the same OWE as the oldest and
         // removed it again, until the stack ran into IWRAM and the game jumped
         // into EWRAM ("Illegal opcode", Violet City pond: plan open-issues-2
-        // 5.11). A nested call now fails instead: the despawn animation is
+        // 5.10b). A nested call now fails instead: the despawn animation is
         // skipped, then the removed OWE frees its slot for this one.
         if (gMain.callback2 == CB2_Overworld && !sFreeingPaletteFromOWE)
         {

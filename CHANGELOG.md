@@ -22,6 +22,11 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **DexNav with OVERWORLD CATCH on:** hold **L** and press **R** to start the
   search for the registered species (R alone still throws a Ball). Off the
   bike and not on `L=A`; with OVERWORLD CATCH off, R alone searches as before.
+- **Name plates by trainer class:** a trainer's name plate takes the color of
+  their class (swimmers sea blue, hikers brown, Team Rocket dark red, and so
+  on for 40 classes), in every theme. Passers-by, named characters and the
+  story classes (Gym Leaders, Elite Four, Champion, rival, Rocket Admins,
+  Frontier Brains) keep the theme's plate, before and after the battle.
 
 ### Fixed
 - **Crash with wild Pokémon on the map:** where many effects share the screen
@@ -29,6 +34,10 @@ feature; [`README.md`](README.md) is the short tour for players.
   the water) the game could freeze when a wild Pokémon disappeared to make
   room for an effect. It no longer does; at worst that Pokémon leaves without
   its splash.
+- **Name plates in the dark theme:** the name is white with a dark shadow
+  again (it was near-black with a white shadow, hard to read). With a dark
+  COLOR theme, whose plate is light, the name is dark without a shadow.
+  Light themes look the same, and the dialogue text is unchanged.
 - **Alpha Hunter:** the quest book now says where the camper is: the
   south-west corner of Violet City, in the pocket by the road to Route 32
   (it only said "Violet City").

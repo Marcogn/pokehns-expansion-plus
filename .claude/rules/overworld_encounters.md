@@ -101,7 +101,7 @@ Andature, udito e cono di vista (fase 2 di quel piano): `overworld_catch.md`. Al
   liberata da `DestroyReflectionSprite`. Il blob senza specie no.
 - **Scintilla shiny** (#220, `UpdateOWEShinySparkles`): sprite per oggetto,
   id validato su callback e oggetto, template **statico**.
-- **Palette piene** (crash di Violapoli, open-issues-2 5.11): `LoadSpritePalette`
+- **Palette piene** (crash di Violapoli, open-issues-2 5.10b): `LoadSpritePalette`
   toglie l'OWE più vecchio, la cui animazione di sparizione chiede una palette
   **con l'OWE ancora attivo**: senza `sFreeingPaletteFromOWE`, ricorsione
   infinita. Un caricamento fallito (`0xFF`) non è mai un indice.
