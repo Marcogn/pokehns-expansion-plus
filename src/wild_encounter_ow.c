@@ -3141,7 +3141,6 @@ static void TryMakeOWEAlpha(struct InfoOWE *info, s32 x, s32 y)
 // the sprite is recreated whenever the object scrolls back on screen or the
 // field reloads, and the object code may reset its subsprite mode. If all 32
 // matrices are taken the alpha is drawn at its normal size.
-#define OWE_ALPHA_MATRIX_SCALE  0xAB    // 0x100 / 1.5: an OAM matrix maps screen to texture
 
 // Puts one sprite in double-size mode with its own matrix at 1.5x; FALSE if
 // it is in another affine mode or no matrix is free.

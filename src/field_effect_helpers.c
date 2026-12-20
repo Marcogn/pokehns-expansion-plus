@@ -11,6 +11,7 @@
 #include "pokeride.h"
 #include "sound.h"
 #include "sprite.h"
+#include "surfable.h"
 #include "tilesets.h"
 #include "trig.h"
 #include "wild_encounter_ow.h"
@@ -30,9 +31,9 @@ STATIC_ASSERT(NUM_SPECIES <= PAL_TAG_REFLECTION_OFFSET, TooManySpeciesForReflect
 #define REFLECTION_SUBPRIORITY 152 // what a reflection is created with
 
 static void UpdateObjectReflectionSprite(struct Sprite *);
-static void LoadObjectReflectionPalette(struct ObjectEvent *objectEvent, struct Sprite *sprite);
+static void LoadObjectReflectionPalette(struct ObjectEvent *objectEvent, const struct Sprite *mainSprite, struct Sprite *sprite);
 static void LoadObjectHighBridgeReflectionPalette(struct ObjectEvent *, struct Sprite *sprite);
-static void LoadObjectRegularReflectionPalette(struct ObjectEvent *, struct Sprite *);
+static void LoadObjectRegularReflectionPalette(const struct Sprite *mainSprite, struct Sprite *);
 
 static void UpdateGrassFieldEffectSubpriority(struct Sprite *, u8, u8);
 static void FadeFootprintsTireTracks_Step0(struct Sprite *);
@@ -58,7 +59,7 @@ u32 FldEff_Shadow(void);
 #define sReflectionObjEventId       data[0]
 #define sReflectionObjEventLocalId  data[1]
 #define sReflectionVerticalOffset   data[2]
-#define sIsPokeRide                 data[3]
+#define sReflectionSource           data[3] // enum ReflectionSource
 #define sIsStillReflection          data[7]
 
 void SetUpShadow(struct ObjectEvent *objectEvent)
@@ -69,14 +70,19 @@ void SetUpShadow(struct ObjectEvent *objectEvent)
     FldEff_Shadow();
 }
 
-void SetUpReflection(struct ObjectEvent *objectEvent, struct Sprite *sprite, bool8 stillReflection, bool8 isPokeRide)
+void SetUpReflection(struct ObjectEvent *objectEvent, struct Sprite *sprite, bool8 stillReflection, enum ReflectionSource source)
 {
     if (IsOverworldWildEncounter(objectEvent, OWE_GENERATED))
         return;
     
     struct Sprite *reflectionSprite;
+    u8 spriteId = CreateCopySpriteAt(sprite, sprite->x, sprite->y, REFLECTION_SUBPRIORITY);
 
-    reflectionSprite = &gSprites[CreateCopySpriteAt(sprite, sprite->x, sprite->y, REFLECTION_SUBPRIORITY)];
+    // A full sprite table: no reflection, rather than writing over the
+    // dummy sprite at gSprites[MAX_SPRITES].
+    if (spriteId == MAX_SPRITES)
+        return;
+    reflectionSprite = &gSprites[spriteId];
     reflectionSprite->callback = UpdateObjectReflectionSprite;
     reflectionSprite->oam.priority = 3;
     reflectionSprite->usingSheet = TRUE;
@@ -86,16 +92,16 @@ void SetUpReflection(struct ObjectEvent *objectEvent, struct Sprite *sprite, boo
     reflectionSprite->affineAnimBeginning = TRUE;
     reflectionSprite->subspriteMode = SUBSPRITES_IGNORE_PRIORITY;
     reflectionSprite->subspriteTableNum = 0;
-    // The mount's sprite is not an object event sprite: its data[0] is not an
+    // A mount's sprite is not an object event sprite: its data[0] is not an
     // object event id, so the rider's own id is used.
-    if (isPokeRide)
+    if (source != REFLECTION_OBJECT)
         reflectionSprite->sReflectionObjEventId = objectEvent - gObjectEvents;
     else
         reflectionSprite->sReflectionObjEventId = sprite->sReflectionObjEventId;
     reflectionSprite->sReflectionObjEventLocalId = objectEvent->localId;
-    reflectionSprite->sIsPokeRide = isPokeRide;
+    reflectionSprite->sReflectionSource = source;
     reflectionSprite->sIsStillReflection = stillReflection;
-    LoadObjectReflectionPalette(objectEvent, reflectionSprite);
+    LoadObjectReflectionPalette(objectEvent, sprite, reflectionSprite);
 
     if (!stillReflection)
         reflectionSprite->oam.affineMode = ST_OAM_AFFINE_NORMAL;
@@ -106,7 +112,7 @@ static s16 GetReflectionVerticalOffset(struct ObjectEvent *objectEvent)
     return GetObjectEventGraphicsInfo(objectEvent->graphicsId)->height - 2;
 }
 
-static void LoadObjectReflectionPalette(struct ObjectEvent *objectEvent, struct Sprite *reflectionSprite)
+static void LoadObjectReflectionPalette(struct ObjectEvent *objectEvent, const struct Sprite *mainSprite, struct Sprite *reflectionSprite)
 {
     u8 bridgeType;
     u16 bridgeReflectionVerticalOffsets[] = {
@@ -123,7 +129,7 @@ static void LoadObjectReflectionPalette(struct ObjectEvent *objectEvent, struct 
     }
     else
     {
-        LoadObjectRegularReflectionPalette(objectEvent, reflectionSprite);
+        LoadObjectRegularReflectionPalette(mainSprite, reflectionSprite);
     }
 }
 
@@ -173,9 +179,10 @@ static void ApplyIceFilter(u8 paletteNum, u16 *dest)
     }
 }
 
-static void LoadObjectRegularReflectionPalette(struct ObjectEvent *objectEvent, struct Sprite *sprite)
+// mainSprite is the sprite being reflected: a mount's has its own palette,
+// not the rider's.
+static void LoadObjectRegularReflectionPalette(const struct Sprite *mainSprite, struct Sprite *sprite)
 {
-    const struct Sprite *mainSprite = &gSprites[objectEvent->spriteId];
     u16 baseTag = GetSpritePaletteTagByPaletteNum(mainSprite->oam.paletteNum);
     u16 paletteTag = REFLECTION_PAL_TAG(baseTag, mainSprite->oam.paletteNum);
     u8 paletteNum = IndexOfSpritePaletteTag(paletteTag);
@@ -206,29 +213,111 @@ static void LoadObjectHighBridgeReflectionPalette(struct ObjectEvent *objectEven
     UpdateSpritePaletteWithWeather(sprite->oam.paletteNum, TRUE);
 }
 
+static void DestroyReflectionSprite(struct Sprite *reflectionSprite)
+{
+    // Only an alpha surf mount's reflection has a matrix of its own: the
+    // others use the shared reflection matrices 0-1, never freed.
+    if (reflectionSprite->oam.affineMode == ST_OAM_AFFINE_DOUBLE)
+        FreeSpriteOamMatrix(reflectionSprite);
+    reflectionSprite->inUse = FALSE;
+    FieldEffectFreePaletteIfUnused(reflectionSprite->oam.paletteNum);
+}
+
+// The sprite a reflection copies, or SPRITE_NONE once it is gone.
+static u8 GetReflectedSpriteId(struct Sprite *reflectionSprite, struct ObjectEvent *objectEvent)
+{
+    switch (reflectionSprite->sReflectionSource)
+    {
+    case REFLECTION_POKERIDE_MON:
+        return PokeRide_GetMonSpriteId(objectEvent);
+    case REFLECTION_SURF_MON:
+        return GetSurfMonSpriteId();
+    case REFLECTION_SURF_MON_OVERLAY:
+        return GetSurfMonOverlaySpriteId();
+    default:
+        return objectEvent->spriteId;
+    }
+}
+
+static bool32 IsReflectionOf(enum ReflectionSource source)
+{
+    u32 i;
+
+    for (i = 0; i < MAX_SPRITES; i++)
+    {
+        if (gSprites[i].inUse && gSprites[i].callback == UpdateObjectReflectionSprite
+         && gSprites[i].sReflectionSource == source)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+// Hasep (#224): the surf mount and its overlay are plain sprites, so the
+// ground effect that reflects the player never sees them; and the player's
+// reflection starts before the mount exists (on the shore) or outlives a
+// field reload that recreates it. The player's reflection brings them in
+// whenever they are missing; each goes away by itself with the mount.
+static void TrySetUpSurfMonReflections(struct ObjectEvent *playerObj, struct Sprite *playerReflection)
+{
+    u8 spriteId;
+
+    if (!(gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_SURFING))
+        return;
+    spriteId = GetSurfMonSpriteId();
+    if (spriteId != SPRITE_NONE && !IsReflectionOf(REFLECTION_SURF_MON))
+        SetUpReflection(playerObj, &gSprites[spriteId], playerReflection->sIsStillReflection, REFLECTION_SURF_MON);
+    spriteId = GetSurfMonOverlaySpriteId();
+    if (spriteId != SPRITE_NONE && !IsReflectionOf(REFLECTION_SURF_MON_OVERLAY))
+        SetUpReflection(playerObj, &gSprites[spriteId], playerReflection->sIsStillReflection, REFLECTION_SURF_MON_OVERLAY);
+}
+
+// An alpha surf mount is drawn at 1.5x in DOUBLE mode (UpdateAlphaSurfMonSprites):
+// its reflection gets a matrix of its own, the same scale turned upside down.
+// Returns FALSE (normal size) when no matrix is free or the mount is normal.
+static bool32 UpdateSurfMonReflectionScale(struct Sprite *reflectionSprite, struct Sprite *mainSprite)
+{
+    if (mainSprite->oam.affineMode != ST_OAM_AFFINE_DOUBLE)
+    {
+        if (reflectionSprite->oam.affineMode == ST_OAM_AFFINE_DOUBLE)
+        {
+            // ALPHA SIZE set to NORMAL, or the party reordered while surfing
+            FreeSpriteOamMatrix(reflectionSprite);
+            reflectionSprite->oam.affineMode = reflectionSprite->sIsStillReflection ? ST_OAM_AFFINE_OFF : ST_OAM_AFFINE_NORMAL;
+        }
+        return FALSE;
+    }
+    if (reflectionSprite->oam.affineMode != ST_OAM_AFFINE_DOUBLE)
+    {
+        u8 matrixNum = AllocOamMatrix();
+
+        if (matrixNum == 0xFF)
+            return FALSE;
+        reflectionSprite->oam.affineMode = ST_OAM_AFFINE_DOUBLE;
+        reflectionSprite->oam.matrixNum = matrixNum;
+    }
+    SetOamMatrix(reflectionSprite->oam.matrixNum,
+                 mainSprite->anims[mainSprite->animNum][0].frame.hFlip ? -OWE_ALPHA_MATRIX_SCALE : OWE_ALPHA_MATRIX_SCALE,
+                 0, 0, -OWE_ALPHA_MATRIX_SCALE);
+    reflectionSprite->centerToCornerVecX = mainSprite->centerToCornerVecX;
+    reflectionSprite->centerToCornerVecY = mainSprite->centerToCornerVecY;
+    return TRUE;
+}
+
 static void UpdateObjectReflectionSprite(struct Sprite *reflectionSprite)
 {
     struct ObjectEvent *objectEvent = &gObjectEvents[reflectionSprite->sReflectionObjEventId];
+    enum ReflectionSource source = reflectionSprite->sReflectionSource;
+    bool32 isSurfMon = (source == REFLECTION_SURF_MON || source == REFLECTION_SURF_MON_OVERLAY);
     struct Sprite *mainSprite;
+    u8 mainSpriteId = GetReflectedSpriteId(reflectionSprite, objectEvent);
 
-    if (reflectionSprite->sIsPokeRide && PokeRide_GetMonSpriteId(objectEvent) == SPRITE_NONE)
+    if (mainSpriteId == SPRITE_NONE
+     || !objectEvent->active || !objectEvent->hasReflection || objectEvent->localId != reflectionSprite->sReflectionObjEventLocalId)
     {
-        reflectionSprite->inUse = FALSE;
-        FieldEffectFreePaletteIfUnused(reflectionSprite->oam.paletteNum);
+        DestroyReflectionSprite(reflectionSprite);
         return;
     }
-
-    if (reflectionSprite->sIsPokeRide)
-       mainSprite = &gSprites[PokeRide_GetMonSpriteId(objectEvent)];
-    else
-       mainSprite = &gSprites[objectEvent->spriteId];
-
-    if (!objectEvent->active || !objectEvent->hasReflection || objectEvent->localId != reflectionSprite->sReflectionObjEventLocalId)
-    {
-        reflectionSprite->inUse = FALSE;
-        FieldEffectFreePaletteIfUnused(reflectionSprite->oam.paletteNum);
-        return;
-    }
+    mainSprite = &gSprites[mainSpriteId];
 
     // Only filter palette if not using the high bridge blue palette
     // This is basically a copy of LoadObjectRegularReflectionPalette
@@ -251,6 +340,13 @@ static void UpdateObjectReflectionSprite(struct Sprite *reflectionSprite)
             else
                 ApplyIceFilter(mainSprite->oam.paletteNum, filteredData);
             paletteNum = LoadSpritePalette(&filteredPal);
+            if (paletteNum == 0xFF)
+            {
+                // All 16 palettes in use: no reflection rather than palette 15
+                // (the 4-bit field keeps the low bits of 0xFF).
+                reflectionSprite->inUse = FALSE;
+                return;
+            }
             UpdateSpritePaletteWithWeather(paletteNum, TRUE);
         }
         reflectionSprite->oam.paletteNum = paletteNum;
@@ -261,7 +357,11 @@ static void UpdateObjectReflectionSprite(struct Sprite *reflectionSprite)
     reflectionSprite->oam.tileNum = mainSprite->oam.tileNum;
     // Rider and mount reflections overlap: both follow their sprite's drawing
     // order. Other reflections keep the subpriority they were created with.
-    if (reflectionSprite->sIsPokeRide || (objectEvent->isPlayer && PokeRide_IsRideActive()))
+    if (source == REFLECTION_SURF_MON)
+        reflectionSprite->subpriority = REFLECTION_SUBPRIORITY + 1; // the mount is under the rider
+    else if (source == REFLECTION_SURF_MON_OVERLAY)
+        reflectionSprite->subpriority = REFLECTION_SUBPRIORITY - 1; // and the overlay over them
+    else if (source == REFLECTION_POKERIDE_MON || (objectEvent->isPlayer && PokeRide_IsRideActive()))
         reflectionSprite->subpriority = mainSprite->subpriority;
     else if (objectEvent->isPlayer)
         reflectionSprite->subpriority = REFLECTION_SUBPRIORITY; // back on foot
@@ -269,12 +369,24 @@ static void UpdateObjectReflectionSprite(struct Sprite *reflectionSprite)
     reflectionSprite->invisible = mainSprite->invisible;
     reflectionSprite->x = mainSprite->x;
     // sReflectionVerticalOffset is only set for high bridges
-    reflectionSprite->y = mainSprite->y + GetReflectionVerticalOffset(objectEvent) + reflectionSprite->sReflectionVerticalOffset;
+    if (isSurfMon)
+    {
+        // Mirrored about the line the rider is mirrored about (the rider's
+        // y plus half its offset), so the mount's reflection lines up with
+        // the rider's at any mount height.
+        struct Sprite *riderSprite = &gSprites[objectEvent->spriteId];
+        reflectionSprite->y = 2 * riderSprite->y + GetReflectionVerticalOffset(objectEvent) - mainSprite->y + reflectionSprite->sReflectionVerticalOffset;
+    }
+    else
+    {
+        reflectionSprite->y = mainSprite->y + GetReflectionVerticalOffset(objectEvent) + reflectionSprite->sReflectionVerticalOffset;
+    }
     if (mainSprite->oam.affineMode == ST_OAM_AFFINE_DOUBLE)
     {
         // An alpha follower is drawn at 1.5x in DOUBLE mode, with doubled
         // and raised corner vectors; the reflection stays NORMAL at the
         // regular size, so those vectors put it 16 px up and to the left.
+        // A surf mount's are reset below, if its reflection is not scaled.
         const struct ObjectEventGraphicsInfo *graphicsInfo = GetObjectEventGraphicsInfo(objectEvent->graphicsId);
         reflectionSprite->centerToCornerVecX = -(graphicsInfo->width >> 1);
         reflectionSprite->centerToCornerVecY = -(graphicsInfo->height >> 1);
@@ -290,6 +402,21 @@ static void UpdateObjectReflectionSprite(struct Sprite *reflectionSprite)
 
     if (objectEvent->hideReflection == TRUE)
         reflectionSprite->invisible = TRUE;
+
+    if (source == REFLECTION_OBJECT && objectEvent->isPlayer)
+        TrySetUpSurfMonReflections(objectEvent, reflectionSprite);
+
+    if (isSurfMon)
+    {
+        if (UpdateSurfMonReflectionScale(reflectionSprite, mainSprite))
+            return;
+        if (mainSprite->oam.affineMode == ST_OAM_AFFINE_DOUBLE)
+        {
+            // An alpha mount without a free matrix: normal size (32x32)
+            reflectionSprite->centerToCornerVecX = -16;
+            reflectionSprite->centerToCornerVecY = -16;
+        }
+    }
 
     // Support "virtual" sprites which can't be rotated via affines
     if (reflectionSprite->subspriteTables[0].subsprites)
@@ -309,7 +436,7 @@ static void UpdateObjectReflectionSprite(struct Sprite *reflectionSprite)
 #undef sReflectionObjEventId
 #undef sReflectionObjEventLocalId
 #undef sReflectionVerticalOffset
-#undef sIsPokeRide
+#undef sReflectionSource
 #undef sIsStillReflection
 
 extern const struct SpriteTemplate *const gFieldEffectObjectTemplatePointers[];

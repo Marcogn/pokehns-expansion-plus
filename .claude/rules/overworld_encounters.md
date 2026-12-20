@@ -58,8 +58,6 @@ Andature, udito e cono di vista (fase 2 di quel piano): `overworld_catch.md`. Al
   **punta al follower** (252 - 0xFF = 253 in `u8`): controlla lo slot prima.
 - `localId` degli OWE: da `LOCALID_OW_ENCOUNTER_END` (252) in giù, 6 posti =
   247-252, sotto il follower (253). Le mappe HnS arrivano a 64 oggetti.
-- **Misurare in frame, non con l'orologio** (`gMain.vblankCounter1`): ogni
-  lettura GDB ferma il gioco ~0,7 s.
 - La ricerca DexNav despawna gli OWE tranne l'alfa (`InitDexNavSearch`, `WILD_KEEP_ALPHA`). R non la avvia
   più (lancia la Ball, `overworld_catch.md`): R + START del debug non li tocca.
 
@@ -72,11 +70,7 @@ Andature, udito e cono di vista (fase 2 di quel piano): `overworld_catch.md`. Al
   `trainerType` 0, `localId` bassi: la Grotta dell'Unione 1F ne ha 16). Non
   sono OWE, non contano nei tetti, ma **occupano slot di oggetti e VRAM** e
   stanno sul percorso di un lancio: da distinguere con `IsOverworldWildEncounter`.
-- **Contare gli OWE da GDB**: `gObjectEvents`
-  da `nm`, 16 oggetti da 0x24 byte, `active` = bit 0 del byte 0,
-  `trainerType` a +7 (0xFF = OWE), `localId` a +8 (generati = 247-252),
-  `gMain` + 0x20 = `vblankCounter1`. Dettagli e ricetta nell'appendice di
-  `docs/claude/overworld-catch-history.md` (fase 1).
+- Contare gli OWE da GDB: `docs/claude/overworld-catch-history.md` (fase 1).
 - **Un `assertf` su una condizione che il gioco può raggiungere è una schermata
   blu** (`make hns` non è RELEASE). VRAM/palette piene o tabella oggetti piena
   sono `if` che saltano lo spawn (`CheckCanLoadOWE`). Con `OW_GFX_COMPRESS`
@@ -99,10 +93,15 @@ Andature, udito e cono di vista (fase 2 di quel piano): `overworld_catch.md`. Al
 - **Despawn "entrando in città"**: `TryDespawnOWEsCrossingMapConnection` gira a
   ogni passo e upstream toglie tutto in `MAP_TYPE_CITY/TOWN`, ma 15 città di
   HnS hanno selvatici. Si tolgono solo gli OWE di un'altra mappa.
-- **Tag di palette e riflessi**: i tag del Surf vanno da `0x3001` a `0x308B`;
-  `PAL_RAW_REFLECTION_OFFSET` è `0x3100` (`STATIC_ASSERT` in `surfable.c`);
-  riflesso `0x0800`, shiny `+0x200`. Il vecchio `HIGH_BRIDGE_PAL_TAG 0x4010`
-  collideva con la palette di Pidgey.
+- **Tag di palette e riflessi**: tag del Surf `0x3001`-`0x308B`,
+  `PAL_RAW_REFLECTION_OFFSET` `0x3100` (`STATIC_ASSERT` in `surfable.c`),
+  riflesso `+0x800`, shiny `+0x200` (`HIGH_BRIDGE_PAL_TAG 0x4010` collideva con Pidgey).
+- **Riflesso della cavalcatura del Surf** (#224, `enum ReflectionSource`):
+  cavalcatura e sovrimpressione non sono oggetti (`GetSurfMonSpriteId`,
+  `GetSurfMonOverlaySpriteId`, controllo sulla callback). Li crea **il
+  riflesso del giocatore** quando mancano: il suo effetto a terra parte prima
+  del Surf e non dopo un ricaricamento. Alfa: matrice propria (DOUBLE),
+  liberata da `DestroyReflectionSprite`. Il blob senza specie no.
 - **OWE in acqua**: sprite da nuoto (`UpdateOWESwimSprites`) con lo sprite
   vero nascosto da `ST_OAM_AFFINE_ERASE`, **non** `invisible` (`facetogether`
   salta gli invisibili). Un ricambio riusa slot e `localId`: confronta anche
@@ -117,8 +116,7 @@ Andature, udito e cono di vista (fase 2 di quel piano): `overworld_catch.md`. Al
   le `previousCoords`. Un NPC che cammina su un OWE lo fa sparire.
 - La lotta con un OWE usa `PickWildMonNature` (Sincronismo e Pokéblock) e
   `TryApplyPokeblockBonus`, come `CreateWildMon`.
-- `UpdateOverworldWildEncounter` (ogni frame) costa anche a feature spenta:
-  primo sospetto se il frame rate cala.
+- `UpdateOverworldWildEncounter` gira ogni frame anche a feature spenta.
 - `ComputePlayerShinyOdds()` usa `GetShinyOdds()`, non `SHINY_ODDS`: senza,
   SHINY CHANCE del challenge menu sparirebbe. Le sei `MOVEMENT_TYPE_*_OWE`
   partono da `0x54` (`0x53` è `TOWER_BEAM` di HnS).

@@ -311,6 +311,45 @@ indipendenti e si possono scambiare; la 12 dipende dalla 11.
   OVERWORLD CATCH: il bit è 1 nel file, ma la migrazione lo riporta a ON al
   caricamento) va bene per provare L+R.
 
+### 5.8 Fase 8, com'è stata fatta (20/12)
+
+Fasi 6 e 7 ancora da fare: l'utente ha chiesto le 8-10 (indipendenti, §5).
+
+- **Causa (#224)**: `GroundEffect_WaterReflection` riflette lo sprite del
+  giocatore e, per il Poké Ride, la cavalcatura; per il Surf nulla. Riprodotto
+  sul Percorso 35 col `.sav` dell'utente (Surf con Poliwrath).
+- **Correzione**: `enum ReflectionSource` (oggetto, Poké Ride, cavalcatura del
+  Surf, sovrimpressione) al posto di `isPokeRide`; `GetSurfMonSpriteId` e
+  `GetSurfMonOverlaySpriteId` in `surfable.c` (controllo sulla callback: dopo
+  un ricaricamento o un'immersione gli id cambiano). I due riflessi li crea
+  il riflesso del giocatore quando mancano (`TrySetUpSurfMonReflections`): il
+  suo effetto a terra scatta una volta, spesso prima del Surf. Specchiati
+  sulla stessa linea del giocatore, sotto (cavalcatura) e sopra
+  (sovrimpressione) il suo riflesso come gli sprite veri. Alfa: matrice propria
+  in DOUBLE (1,5× capovolta), liberata da `DestroyReflectionSprite`. Due
+  guardie generali: `SetUpReflection` esce se la tabella sprite è piena (prima
+  scriveva in `gSprites[MAX_SPRITES]`) e un riflesso senza palette libera
+  sparisce invece di prendere la 15. Regola `overworld_encounters.md`.
+- **Verifica** (mGBA, ROM con trucchi in RAM, scenari in scratchpad): ROM
+  vecchia contro nuova sul Percorso 35 col Tyranitar della segnalazione,
+  quattro direzioni (prima solo il giocatore, dopo anche il Tyranitar);
+  Poliwrath sul Percorso 35 e sullo stagno di Violapoli (secondo lago); shiny
+  (palette 9 = palette 2 del Tyranitar shiny col filtro dello stagno); alfa
+  (cavalcatura, sovrimpressione e riflessi in DOUBLE, matrici 18-19); Poké Ride
+  a nuoto su Poliwrath riflette ancora; Lago d'Ira (`MB_OCEAN_WATER`) nessun
+  riflesso; tabella sprite piena (trucco) e riflesso chiesto: nessun crash,
+  `gSprites[MAX_SPRITES]` identico byte per byte.
+- **Non provato**: ponti (nessuna mappa HnS ha ponti su acqua da Surf: i
+  comportamenti "ponte" stanno in cinque interni), ghiaccio (niente Surf),
+  immersione (per costruzione: sott'acqua il flag è `UNDERWATER`, la
+  cavalcatura non ha la callback del Surf e i riflessi si distruggono).
+- **Da far scegliere all'utente**: lo sprite della cavalcatura contiene
+  l'anello d'increspatura bianco, che si specchia anch'esso (due anelli).
+- **Visto per caso, non di questa fase**: surfando nello stagno di Violapoli il
+  gioco è andato in crash due volte (`Jumped to invalid address`), **anche
+  con la ROM senza modifiche**; non si è ripetuto a comando e potrebbe venire
+  dallo stub GDB che ferma il gioco a ogni lettura. Da riprovare senza stub.
+
 ## 6. Scartato, e perché
 
 - **#223 e #214 in questo piano** (D1): troppo grandi per una fase; il

@@ -38,6 +38,10 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **Battle animations:** Moonblast, Moonlight, Discharge and the other moves
   that fade the scenery to black or white now cover the whole new background;
   part of it stayed lit as colored bands.
+- **Surf:** the Pokémon you surf on is now reflected in ponds and lakes, as
+  the trainer already was (shiny colors and the larger size of an alpha
+  included). Water that never reflected, such as the Lake of Rage, still
+  does not.
 
 ## 2.0.6.PLUS.18
 
