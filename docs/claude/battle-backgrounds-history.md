@@ -42,3 +42,27 @@ avversaria), `.sav` dell'utente sul Percorso 43 di notte, EASY CATCH acceso.
   la luna). Nero e bianco uniformi con Forza Lunare, Lucelunare, Scarica,
   Giudizio in grotta, palestra, Karen, erba di notte e HnS OLD.
 - Sfondo a riposo identico al pixel fra le due ROM (stessa scena).
+
+## Lampo della Ball (21/12)
+
+Segnalazione dell'utente: lanciando una Ball sull'acqua, nel lampo bianco la
+scena restava visibile a blocchi. Causa: `LaunchBallFadeMonTask` riceveva il
+`14` letterale (pal 1-3), sfuggito al fix di #219; le tile Plus sulla pal 4
+restavano accese.
+
+ROM usa-e-getta: intro saltata, Blissey Lv 100 e 99 Poké Ball, una lotta
+selvatica (Magikarp Lv 5) avviata da sola a ogni ritorno in campo, ambiente
+e ora da una lista di 32 scene (`GetBattleEnvironmentOverride`,
+`GetBattleTerrainTimeOfDay`, montagna grigia forzata) che avanza a ogni
+`DrawMainBattleBackground`, cattura sempre fallita (probabilità 1). Lancio
+con R, raffica di 90 `import`; misura: pixel della scena (y < 112, fuori da
+healthbox, Blissey e icona R) identici al fotogramma prima del lancio e non
+bianchi, nel fotogramma più bianco.
+
+- Senza fix, mare di notte: **1634** px accesi al picco del lancio, **624**
+  alla mandata in campo (Magikarp escluso).
+- Con fix: **0** in tutte le 33 lotte (mare, lago, sott'acqua, erba,
+  spiaggia, montagna marrone e grigia, sentiero, sei grotte, palestra,
+  Superquattro, Lance, Torre Lotta, neve; giorno, tramonto, notte), compreso
+  il secondo lampo quando il Pokémon si libera; 0 alla mandata in campo sul
+  mare di notte e sul lago.

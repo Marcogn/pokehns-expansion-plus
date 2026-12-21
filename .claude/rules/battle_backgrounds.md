@@ -117,7 +117,11 @@ convertiti sì, in `graphics/battle_environment/plus/`. Rigenerarli:
   (prima vale l'ambiente dell'ultima lotta). HnS invariato.
 - **Dissolvenze dello sfondo** (#219): `F_PAL_BG` = `BATTLE_BG_PALETTES_MASK`
   (`0x1E`, era `0xE`): le scene Plus hanno tile sulla pal 4. In lotta la 4 non
-  ha altri usi (UI 0, 1, 5-7, 13; animazioni 8, 9).
+  ha altri usi (UI 0, 1, 5-7, 13; animazioni 8, 9). **Lampo della Ball**:
+  `LaunchBallFadeMonTask` riceveva un `14` letterale (4 chiamate:
+  `battle_anim_throw.c` cattura/uscita, `pokeball.c` lancio e mandata in
+  campo), sfuggito a #219: ora `BALL_FADE_BG_PALETTES`. Una maschera BG
+  nuova in lotta passa da `BATTLE_BG_PALETTES_MASK`, mai da un numero.
 - `LoadChosenBattleElement` casi 3-5 caricano lo sfondo vanilla ma non sono
   chiamati (solo 0 e 1): il ricaricamento dopo Borsa/Squadra passa da
   `DrawMainBattleBackground`, che usa la tabella Plus.
