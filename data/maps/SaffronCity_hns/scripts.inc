@@ -213,6 +213,8 @@ SaffronCity_EventScript_HyperEditorFull::
 	goto SaffronCity_EventScript_HyperEditorChoose
 
 SaffronCity_EventScript_HyperEditorEv::
+	special Hyper_CanEditAnything
+	goto_if_eq VAR_RESULT, FALSE, SaffronCity_EventScript_HyperEditorLocked
 	msgbox SaffronCity_Text_HyperEditorWhoEv, MSGBOX_DEFAULT
 	goto SaffronCity_EventScript_HyperEditorChoose
 
@@ -227,10 +229,18 @@ SaffronCity_EventScript_HyperEditorChoose::
 	msgbox SaffronCity_Text_HyperIvsUnlocked, MSGBOX_DEFAULT
 SaffronCity_EventScript_HyperEditorOpen::
 	special Hyper_PrepareEditor
-	goto_if_eq VAR_RESULT, FALSE, SaffronCity_EventScript_HyperEditorEgg
+	goto_if_eq VAR_RESULT, HYPER_EDITOR_EGG, SaffronCity_EventScript_HyperEditorEgg
+	goto_if_eq VAR_RESULT, HYPER_EDITOR_LOCKED, SaffronCity_EventScript_HyperEditorLocked
 	special OpenStatEditor
 	waitstate
 	msgbox SaffronCity_Text_HyperEditorBye, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+@ PLAYER EVs = NO before Red, with the IVs locked too: nothing to edit.
+SaffronCity_EventScript_HyperEditorLocked::
+	msgbox SaffronCity_Text_HyperEditorLocked, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
@@ -503,6 +513,12 @@ SaffronCity_Text_HyperIvsUnlocked:
 
 SaffronCity_Text_HyperEditorBye:
 	.string "Hu-ah! Come back any time!$"
+
+SaffronCity_Text_HyperEditorLocked:
+	.string "Hu-ah! Your challenge forbids\n"
+	.string "EV training until you beat RED!\p"
+	.string "And the IVs aren't mine to touch.\n"
+	.string "Nothing to train for now!$"
 
 SaffronCity_Text_HyperEditorEgg:
 	.string "Hu-ah! That is an EGG!\n"

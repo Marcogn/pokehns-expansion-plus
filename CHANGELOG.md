@@ -22,7 +22,9 @@ feature; [`README.md`](README.md) is the short tour for players.
   him a Lv. 100 Pokémon once (no cap this time) and the IVs open too. A
   stat that was Hyper Trained shows its IV as 31 in blue, and editing it turns
   the Hyper Training of that stat off. With the editor handling IVs the Bottle
-  Caps are useless, and he says so (they sell for 10,000 and 30,000).
+  Caps are useless, and he says so (they sell for 10,000 and 30,000). The
+  **PLAYER EVs = NO** challenge holds here too: until Red is beaten the EV
+  column is locked (IVs only), and with the IVs locked as well he turns you away.
   The editor is ported from Team Aqua's Hideout's *EV / IV Stat Editor UI*
   (`sandbox` branch of `TeamAquasHideout/pokeemerald`), with the ±10 step from
   Legacy Enhanced's version; the screen has no graphics of its own and follows

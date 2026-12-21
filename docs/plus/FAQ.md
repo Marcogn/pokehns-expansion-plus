@@ -861,6 +861,8 @@ sellable junk (10,000 each, 30,000 for the Gold ones).
 With `PLAYER IVs` on (not normal) he skips the Lv. 100 step, asks for the
 100,000 at once and edits **EVs only**. Put the option back to normal after
 paying and show him a **Lv. 100** Pokémon once to unlock the IVs too.
+With `PLAYER EVs` on NO the EVs stay locked in the editor too, until you beat
+Red.
 </details>
 
 ---

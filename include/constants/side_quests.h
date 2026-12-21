@@ -68,6 +68,10 @@
 #define HYPER_STATE_EDITOR_EV 6 // paid, PLAYER IVs active: EVs only
 #define HYPER_STATE_LATE      7 // paid, PLAYER IVs normal again, IVs still locked: Lv. 100 needed
 #define HYPER_EDITOR_PRICE    100000
+// Hyper_PrepareEditor's VAR_RESULT
+#define HYPER_EDITOR_EGG      0
+#define HYPER_EDITOR_OK       1
+#define HYPER_EDITOR_LOCKED   2 // IVs and EVs both locked by the challenge options
 
 // ---- D: Oak's Starters (Professor Oak, Pallet Town lab) ----
 //

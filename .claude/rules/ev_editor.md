@@ -14,7 +14,9 @@ Team Aqua's Hideout (`sandbox`, `969279d`) + salto di 10 di Legacy Enhanced
 ## Come si apre
 
 - `special OpenStatEditor` + `waitstate`: `VAR_0x8004` = slot (da
-  `ChoosePartyMon`), `VAR_0x8005` = `TRUE` per il modo **solo EV** (D6).
+  `ChoosePartyMon`), `VAR_0x8005` = bit `STAT_EDITOR_LOCK_IVS` (1 = `TRUE`,
+  modo **solo EV**, D6) e `STAT_EDITOR_LOCK_EVS` (2, modo **solo IV**)
+  (`include/ui_stat_editor.h`). Colonna bloccata = grigia, cursore escluso.
   Dissolvenza, schermata, ritorno con `CB2_ReturnToField` +
   `FieldCB_ContinueScriptHandleMusic` (come il ricorda mosse).
 - Uno slot vuoto o un **Uovo** non si rifiuta: si passa al primo Pokémon
@@ -42,6 +44,12 @@ Team Aqua's Hideout (`sandbox`, `969279d`) + salto di 10 di Legacy Enhanced
   MAX_TOTAL_EVS - altri cinque)`.
 
 ## Trappole
+
+- **PLAYER EVs = NO** (`tx_Challenges_NoEVs` e `FLAG_DEFEATED_RED` spento)
+  blocca gli EV anche nell'editor (D10), come lotte (`pokemon.c:8052`) e
+  vitamine (`party_menu.c:3228`). Con IV e EV entrambi bloccati il Tizio
+  rifiuta (`Hyper_CanEditAnything` prima della scelta, `HYPER_EDITOR_LOCKED`
+  dopo). Una nuova sfida che tocca IV o EV va controllata anche qui.
 
 - Il modo solo EV scrive "IVs: PLAYER IVs" anche nel ramo tardivo (opzione
   Normale, IV ancora chiusi finché non si mostra un Lv 100): etichetta
