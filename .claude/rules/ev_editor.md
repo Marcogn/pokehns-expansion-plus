@@ -7,22 +7,24 @@ paths:
 
 # Editor di IV ed EV (piano `ev-editor`)
 
-Piano, decisioni (D1-D9) e verifiche: `docs/plans/ev-editor.md`. Sorgente:
+Piano, decisioni (D1-D10) e verifiche: `docs/plans/ev-editor.md`. Sorgente:
 Team Aqua's Hideout (`sandbox`, `969279d`) + salto di 10 di Legacy Enhanced
 (`e967f8b`); crediti in testa a `src/ui_stat_editor.c`.
 
 ## Come si apre
 
 - `special OpenStatEditor` + `waitstate`: `VAR_0x8004` = slot (da
-  `ChoosePartyMon`), `VAR_0x8005` = `TRUE` per il modo **solo EV** (D6).
+  `ChoosePartyMon`), `VAR_0x8005` = bit `STAT_EDITOR_LOCK_IVS` (1 = `TRUE`,
+  modo **solo EV**, D6) e `STAT_EDITOR_LOCK_EVS` (2, modo **solo IV**)
+  (`include/ui_stat_editor.h`). Colonna bloccata = grigia, cursore escluso.
   Dissolvenza, schermata, ritorno con `CB2_ReturnToField` +
   `FieldCB_ContinueScriptHandleMusic` (come il ricorda mosse).
 - Uno slot vuoto o un **Uovo** non si rifiuta: si passa al primo Pokémon
   modificabile. Il rifiuto con messaggio è compito dello script.
 - **Il Tizio** (`SaffronCity_EventScript_HyperRoute`, `data/maps/SaffronCity_hns/scripts.inc`):
   `Hyper_GetState` (`src/side_quests.c`) → `HYPER_STATE_*`; `ChoosePartyMon` →
-  `Hyper_TryUnlockIvs` → `Hyper_PrepareEditor` (VAR_RESULT FALSE = Uovo/slot
-  vuoto; scrive `VAR_0x8005`) → `OpenStatEditor` + `waitstate`. Flag
+  `Hyper_TryUnlockIvs` → `Hyper_PrepareEditor` (VAR_RESULT `HYPER_EDITOR_*`;
+  scrive `VAR_0x8005`) → `OpenStatEditor` + `waitstate`. Flag
   `FLAG_SQ_HYPER_PAID` 0x4D4 e `_IV_UNLOCKED` 0x4D5 (`flags_hns.h`).
 - Da debug: `Party → Edit Pokemon → Stat Editor / Stat Editor (EVs) /
   Hyper Train All` (`data/scripts/debug.inc`, stesso percorso del Tizio).
@@ -43,6 +45,11 @@ Team Aqua's Hideout (`sandbox`, `969279d`) + salto di 10 di Legacy Enhanced
 
 ## Trappole
 
+- **PLAYER EVs = NO** (`tx_Challenges_NoEVs` e `FLAG_DEFEATED_RED` spento)
+  blocca gli EV anche nell'editor (D10), come lotte (`pokemon.c:8052`) e
+  vitamine (`party_menu.c:3228`). Con IV e EV entrambi bloccati il Tizio
+  rifiuta (`Hyper_CanEditAnything` prima della scelta, `HYPER_EDITOR_LOCKED`
+  dopo). Una nuova sfida che tocca IV o EV va controllata anche qui.
 - Il modo solo EV scrive "IVs: PLAYER IVs" anche nel ramo tardivo (opzione
   Normale, IV ancora chiusi finché non si mostra un Lv 100): etichetta
   imprecisa, non corretta.

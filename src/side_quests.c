@@ -20,6 +20,7 @@
 #include "battle_setup.h"
 #include "constants/battle_partner.h"
 #include "constants/characters.h"
+#include "ui_stat_editor.h"
 #include "constants/flags.h"
 #include "constants/items.h"
 #include "constants/maps.h"
@@ -635,15 +636,40 @@ void Hyper_TryUnlockIvs(void)
         FlagSet(FLAG_SQ_HYPER_IV_UNLOCKED);
 }
 
-// After ChoosePartyMon: VAR_RESULT = FALSE for an Egg or an empty slot, else
-// VAR_0x8005 = TRUE when the editor must lock the IVs (what OpenStatEditor reads).
+// PLAYER EVs = NO blocks EVs from battles and items until Red is beaten
+// (pokemon.c, party_menu.c): the editor obeys it too (user, 21/12).
+static bool32 Hyper_EvsLocked(void)
+{
+    return gSaveBlock3Ptr->challengeSettings.tx_Challenges_NoEVs && !FlagGet(FLAG_DEFEATED_RED);
+}
+
+// Before choosing: FALSE when nothing at all can be edited, paid with
+// PLAYER IVs on and the EVs locked. The late Lv. 100 can still open the IVs,
+// so HYPER_STATE_LATE is decided after the choice (Hyper_PrepareEditor).
+void Hyper_CanEditAnything(void)
+{
+    gSpecialVar_Result = !(Hyper_GetState() == HYPER_STATE_EDITOR_EV && Hyper_EvsLocked());
+}
+
+// After ChoosePartyMon: VAR_RESULT = HYPER_EDITOR_EGG for an Egg or an empty
+// slot, HYPER_EDITOR_LOCKED when both columns are locked, else HYPER_EDITOR_OK
+// with VAR_0x8005 = the STAT_EDITOR_LOCK_* bits OpenStatEditor reads.
 void Hyper_PrepareEditor(void)
 {
-    u32 state = Hyper_GetState();
+    u32 locks = 0;
 
-    gSpecialVar_Result = gSpecialVar_0x8004 < PARTY_SIZE
-                      && !GetMonData(&gPlayerParty[gSpecialVar_0x8004], MON_DATA_IS_EGG);
-    gSpecialVar_0x8005 = state != HYPER_STATE_EDITOR;
+    if (Hyper_GetState() != HYPER_STATE_EDITOR)
+        locks |= STAT_EDITOR_LOCK_IVS;
+    if (Hyper_EvsLocked())
+        locks |= STAT_EDITOR_LOCK_EVS;
+    gSpecialVar_0x8005 = locks;
+
+    if (gSpecialVar_0x8004 >= PARTY_SIZE || GetMonData(&gPlayerParty[gSpecialVar_0x8004], MON_DATA_IS_EGG))
+        gSpecialVar_Result = HYPER_EDITOR_EGG;
+    else if (locks == (STAT_EDITOR_LOCK_IVS | STAT_EDITOR_LOCK_EVS))
+        gSpecialVar_Result = HYPER_EDITOR_LOCKED;
+    else
+        gSpecialVar_Result = HYPER_EDITOR_OK;
 }
 
 // After ChoosePartyMon: VAR_0x8004 is the slot. Hyper Training is for

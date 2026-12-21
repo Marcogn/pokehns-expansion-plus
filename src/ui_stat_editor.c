@@ -40,8 +40,10 @@
 //    from the same text_window.c loaders every other screen uses.
 //  - IVs are edited and shown as the game uses them: a Hyper Trained stat
 //    shows 31, and editing its IV turns the flag off (plan D7).
-//  - An EV-only mode for the PLAYER IVs challenge option (plan D6): IVs are
-//    shown, dimmed, and the cursor cannot reach them.
+//  - Either column can be locked (VAR_0x8005 = STAT_EDITOR_LOCK_* bits): the
+//    IVs for the PLAYER IVs challenge option (plan D6), the EVs for PLAYER
+//    EVs = NO until Red is beaten, as battles and EV items. A locked column is
+//    shown, dimmed, and the cursor cannot reach it.
 //  - Lowering the max HP of a hurt Pokemon keeps the HP it had lost, as the
 //    source does, but never faints it (the source floored the HP at 0).
 //  - Eggs are skipped when cycling through the party.
@@ -128,9 +130,11 @@ static const u8 sColorFemale[]   = { TEXT_COLOR_TRANSPARENT, TEXT_COLOR_RED,    
 
 static const u8 sText_TitleFull[]   = _("STAT EDITOR");
 static const u8 sText_TitleEvOnly[] = _("EV EDITOR");
+static const u8 sText_TitleIvOnly[] = _("IV EDITOR");
 static const u8 sText_HintsSelect[] = _("{A_BUTTON}Edit  {L_BUTTON}{R_BUTTON}Party  {B_BUTTON}Exit");
 static const u8 sText_HintsEdit[]   = _("{DPAD_LEFTRIGHT}1  {L_BUTTON}{R_BUTTON}10  {DPAD_UPDOWN}Max/0  {B_BUTTON}Done");
 static const u8 sText_IvsLocked[]   = _("IVs: PLAYER IVs");
+static const u8 sText_EvsLocked[]   = _("EVs: PLAYER EVs");
 static const u8 sText_Stat[]        = _("Stat");
 static const u8 sText_Value[]       = _("Value");
 static const u8 sText_EV[]          = _("EV");
@@ -205,13 +209,14 @@ struct StatEditor
     u8 row;
     u8 column;
     bool8 editing;
-    bool8 evOnly;
+    bool8 ivLocked;
+    bool8 evLocked;
     u8 loadState;
 };
 
 static EWRAM_DATA struct StatEditor *sStatEditor = NULL;
 
-static void StatEditor_Init(MainCallback callback, u32 partyId, bool32 evOnly);
+static void StatEditor_Init(MainCallback callback, u32 partyId, u32 locks);
 static void CB2_StatEditorSetup(void);
 static void CB2_StatEditor(void);
 static void VBlankCB_StatEditor(void);
@@ -262,7 +267,7 @@ void OpenStatEditor(void)
 // ---------------------------------------------------------------------------
 // Setup and teardown
 
-static void StatEditor_Init(MainCallback callback, u32 partyId, bool32 evOnly)
+static void StatEditor_Init(MainCallback callback, u32 partyId, u32 locks)
 {
     u32 i;
 
@@ -282,7 +287,11 @@ static void StatEditor_Init(MainCallback callback, u32 partyId, bool32 evOnly)
 
     sStatEditor->savedCallback = callback;
     sStatEditor->partyId = partyId;
-    sStatEditor->evOnly = evOnly;
+    sStatEditor->ivLocked = (locks & STAT_EDITOR_LOCK_IVS) != 0;
+    sStatEditor->evLocked = (locks & STAT_EDITOR_LOCK_EVS) != 0;
+    // Both locked: the script refuses before opening; if it did not, the
+    // screen still only shows.
+    sStatEditor->column = sStatEditor->evLocked && !sStatEditor->ivLocked ? COLUMN_IV : COLUMN_EV;
     sStatEditor->picSpriteId = SPRITE_NONE;
     gMain.state = 0;
     SetMainCallback2(CB2_StatEditorSetup);
@@ -394,14 +403,24 @@ static void LoadStatEditorPalettes(void)
 
 static void DrawStaticWindows(void)
 {
-    const u8 *title = sStatEditor->evOnly ? sText_TitleEvOnly : sText_TitleFull;
+    const u8 *title = sText_TitleFull;
+    const u8 *locked = NULL;
+
+    if (sStatEditor->ivLocked && !sStatEditor->evLocked)
+        title = sText_TitleEvOnly;
+    else if (sStatEditor->evLocked && !sStatEditor->ivLocked)
+        title = sText_TitleIvOnly;
+    if (sStatEditor->ivLocked)
+        locked = sText_IvsLocked;
+    else if (sStatEditor->evLocked)
+        locked = sText_EvsLocked;
 
     FillWindowPixelBuffer(WIN_HEADER, PIXEL_FILL(COLOR_BAR));
     AddTextPrinterParameterized4(WIN_HEADER, FONT_NORMAL, 4, 1, 0, 0, sColorBar, TEXT_SKIP_DRAW, title);
-    if (sStatEditor->evOnly)
+    if (locked != NULL)
     {
-        u32 x = GetStringRightAlignXOffset(FONT_SMALL, sText_IvsLocked, 30 * 8 - 4);
-        AddTextPrinterParameterized4(WIN_HEADER, FONT_SMALL, x, 2, 0, 0, sColorBar, TEXT_SKIP_DRAW, sText_IvsLocked);
+        u32 x = GetStringRightAlignXOffset(FONT_SMALL, locked, 30 * 8 - 4);
+        AddTextPrinterParameterized4(WIN_HEADER, FONT_SMALL, x, 2, 0, 0, sColorBar, TEXT_SKIP_DRAW, locked);
     }
     PutWindowTilemap(WIN_HEADER);
     CopyWindowToVram(WIN_HEADER, COPYWIN_FULL);
@@ -509,9 +528,10 @@ static void PrintStats(void)
 
     AddTextPrinterParameterized4(WIN_STATS, FONT_NARROW, LABEL_X, 0, 0, 0, sColorNormal, TEXT_SKIP_DRAW, sText_Stat);
     AddTextPrinterParameterized4(WIN_STATS, FONT_NARROW, VALUE_X + VALUE_W - GetStringWidth(FONT_NARROW, sText_Value, 0), 0, 0, 0, sColorNormal, TEXT_SKIP_DRAW, sText_Value);
-    AddTextPrinterParameterized4(WIN_STATS, FONT_NARROW, EV_X + CELL_W - 2 - GetStringWidth(FONT_NARROW, sText_EV, 0), 0, 0, 0, sColorNormal, TEXT_SKIP_DRAW, sText_EV);
+    AddTextPrinterParameterized4(WIN_STATS, FONT_NARROW, EV_X + CELL_W - 2 - GetStringWidth(FONT_NARROW, sText_EV, 0), 0, 0, 0,
+                                 sStatEditor->evLocked ? sColorDim : sColorNormal, TEXT_SKIP_DRAW, sText_EV);
     AddTextPrinterParameterized4(WIN_STATS, FONT_NARROW, IV_X + CELL_W - 2 - GetStringWidth(FONT_NARROW, sText_IV, 0), 0, 0, 0,
-                                 sStatEditor->evOnly ? sColorDim : sColorNormal, TEXT_SKIP_DRAW, sText_IV);
+                                 sStatEditor->ivLocked ? sColorDim : sColorNormal, TEXT_SKIP_DRAW, sText_IV);
 
     for (i = 0; i < NUM_STATS; i++)
     {
@@ -525,8 +545,10 @@ static void PrintStats(void)
 
         if (GetMonData(mon, MON_DATA_HYPER_TRAINED_HP + stat))
             ivColors = sColorTrained;
-        if (sStatEditor->evOnly)
+        if (sStatEditor->ivLocked)
             ivColors = sColorDim;
+        if (sStatEditor->evLocked)
+            evColors = sColorDim;
 
         if (sStatEditor->row == i)
         {
@@ -554,8 +576,8 @@ static void PrintStats(void)
 
     AddTextPrinterParameterized4(WIN_STATS, FONT_NARROW, LABEL_X, ROW_H * TOTAL_ROW, 0, 0, sColorNormal, TEXT_SKIP_DRAW, sText_Total);
     PrintNumber(WIN_STATS, statTotal, VALUE_X, VALUE_W, ROW_H * TOTAL_ROW, sColorNormal);
-    PrintNumber(WIN_STATS, evTotal, EV_X, CELL_W - 2, ROW_H * TOTAL_ROW, sColorNormal);
-    PrintNumber(WIN_STATS, ivTotal, IV_X, CELL_W - 2, ROW_H * TOTAL_ROW, sStatEditor->evOnly ? sColorDim : sColorNormal);
+    PrintNumber(WIN_STATS, evTotal, EV_X, CELL_W - 2, ROW_H * TOTAL_ROW, sStatEditor->evLocked ? sColorDim : sColorNormal);
+    PrintNumber(WIN_STATS, ivTotal, IV_X, CELL_W - 2, ROW_H * TOTAL_ROW, sStatEditor->ivLocked ? sColorDim : sColorNormal);
 
     CopyWindowToVram(WIN_STATS, COPYWIN_GFX);
 }
@@ -701,7 +723,7 @@ static void Task_StatEditorSelect(u8 taskId)
     {
         ChangeMon(1);
     }
-    else if (JOY_NEW(A_BUTTON))
+    else if (JOY_NEW(A_BUTTON) && !(sStatEditor->ivLocked && sStatEditor->evLocked))
     {
         PlaySE(SE_SELECT);
         sStatEditor->editing = TRUE;
@@ -727,7 +749,7 @@ static void Task_StatEditorSelect(u8 taskId)
         PlaySE(SE_SELECT);
         PrintStats();
     }
-    else if (JOY_NEW(DPAD_LEFT | DPAD_RIGHT) && !sStatEditor->evOnly)
+    else if (JOY_NEW(DPAD_LEFT | DPAD_RIGHT) && !sStatEditor->ivLocked && !sStatEditor->evLocked)
     {
         sStatEditor->column ^= 1;
         PlaySE(SE_SELECT);

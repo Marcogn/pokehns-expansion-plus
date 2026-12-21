@@ -19,6 +19,7 @@ La missione J ("Allenamento Hyper", `side-quests.md`) ha oggi un solo traguardo:
 - **D6 — Opzione PLAYER IVs diversa da Normale (21/12, utente)**: la missione J ha **due rami**. *Opzione attiva*: niente Lv 100 né Hyper Training; il Tizio chiede subito i 100.000 ₽ e sblocca l'editor **solo per gli EV** (gli IV li decide l'opzione). Se in seguito l'opzione torna a Normale, dopo il pagamento il Tizio chiede di portare un Pokémon al **Lv 100** e da lì l'editor gestisce **anche gli IV**, senza passare dall'Hyper Training. *Opzione Normale*: il percorso di D3 (Lv 100 → Tappo d'Oro → pagamento → editor completo). Da confermare in fase 2 con l'utente: "e basta" = editor solo EV (lettura di questa sessione). **Il Lv 100 del ramo tardivo non dà il Tappo d'Oro** (utente, 21/12): sblocca subito gli IV nell'editor, l'Hyper Training non esiste più.
 - **D9 — Tappi dopo lo sblocco (21/12, utente)**: da quando l'editor gestisce gli IV (in tutti e due i rami) i Tappi non servono più, e **il Tizio lo dice** nel dialogo, suggerendo di rivenderli. Prezzi di vendita **oggi**, misurati: `I_PRICE` = `GEN_LATEST` e `I_SELL_VALUE_FRACTION` = `GEN_3` (`include/config/item.h:16-17`), quindi vendita = prezzo / 2 (`GetItemSellPrice`, `src/item.c:1021`). Tappo 20.000 → **10.000 ₽**, Tappo d'Oro 60.000 → **30.000 ₽** (`src/data/items.h:2741, 2758`). L'utente aveva indicato 10k/20k: il Tappo coincide già. Il Tappo d'Oro oggi rende di più, e abbassarlo a 20k cambierebbe anche il prezzo d'acquisto dal montanaro di Via Vittoria. **Proposta: prezzi invariati**, da confermare in fase 2.
 - **D7 — Pokémon già Hyper Trained (21/12)**: modificare l'IV di una statistica **spegne il flag Hyper Trained di quella statistica**: il valore mostrato è quello usato dal gioco.
+- **D10 — PLAYER EVs = NO (21/12, utente, dalla review di #248)**: finché vale la sfida (EV bloccati fino a Rosso, come lotte e vitamine) la colonna EV dell'editor è bloccata; se lo sono anche gli IV il Tizio rifiuta e dice perché.
 - **D8 — Livello (21/12)**: l'editor si usa su **qualunque livello** (si è già pagato).
 - **D5 — Sorgente**: Team Aqua's Hideout (§3), più la modifica di Legacy "salto di 10 punti" (§3). Credito a entrambi nel `CHANGELOG.md` e nel README.
 
@@ -89,6 +90,12 @@ La missione J ("Allenamento Hyper", `side-quests.md`) ha oggi un solo traguardo:
 - **Spazio**: 32.224.868 byte (96,04%) con la fase 2, misura come `build.yml` (+3.856 rispetto ai 32.221.012 di `master` misurati in fase 1: `master` nel frattempo si è mosso).
 - **Non provato**: il ramo "opzione Normale, mai accettata" (intro/Lv 100/Tappo) è invariato nel codice ma non rigiocato; il Lv 100 con Uovo in squadra (`Hyper_PrepareEditor` rifiuta l'Uovo, non cliccato).
 - **Aperti**: etichetta "IVs: PLAYER IVs" imprecisa nel ramo tardivo e "!" che si aggiorna al cambio mappa (`.claude/rules/ev_editor.md`).
+
+### 5.3 Chiusura: review di #248 e D10 (21/12)
+
+- `/code-review` medium sull'intero piano: un solo punto, l'editor scavalcava la sfida **PLAYER EVs = NO**. Deciso con l'utente (D10): colonna EV bloccata. `VAR_0x8005` diventa una maschera (`STAT_EDITOR_LOCK_IVS` = 1, compatibile col vecchio `TRUE`; `STAT_EDITOR_LOCK_EVS` = 2): titolo "IV EDITOR", "EVs: PLAYER EVs", EV in grigio, il cursore parte dagli IV. Entrambi bloccati: rifiuto del Tizio (`Hyper_CanEditAnything`, `HYPER_EDITOR_LOCKED`).
+- **Verifica in mGBA** (`.sav` dell'utente, ROM strumentata usa-e-getta come in 5.2): opzione IV attiva + NO EVs → rifiuto prima della scelta; IV completi + NO EVs → "IV EDITOR", Sinistra non raggiunge gli EV, IV dei PS 31 → 0 = PS 116 → 105 (Lv 38: 31 × 38 / 100 = 11); ramo tardivo + NO EVs + Lv 38 → rifiuto dopo la scelta; senza sfide → editor completo invariato.
+- Spazio: 32.225.284 byte (96,04%).
 
 ## 6. Aperti, trappole e scartato
 
