@@ -1,6 +1,6 @@
 # Piano: icone dei tipi Gen 8 e negozio di Mudskip (Team Aqua's Asset Repo)
 
-**Stato (21/12): fasi 1 e 2 fatte; resta il merge della PR di chiusura `plan/gen8-ui` → `master` (utente).** Branch: `plan/gen8-ui`. Chiude #214.
+**Stato (21/12): chiuso, fasi 1 e 2 fatte (#239, #241); resta il merge della PR di chiusura `plan/gen8-ui` → `master` (utente).** Branch: `plan/gen8-ui`. Chiude #214.
 
 ## 1. Cosa si fa
 

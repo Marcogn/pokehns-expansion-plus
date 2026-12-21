@@ -1,6 +1,6 @@
 # Piano: editor di IV ed EV dal Tizio di Zafferanopoli (port da Team Aqua's Hideout)
 
-**Stato (19/12): da iniziare.** Piano scritto e **riscritto lo stesso giorno** dopo la decisione D1 dell'utente (niente menu squadra: l'editor lo fa solo l'NPC dell'Hyper Training). Nessuna fase fatta. Branch: `plan/ev-editor` (da creare dalla prima `/next-phase`, CLAUDE.md §10).
+**Stato (21/12): da iniziare.** Piano scritto il 19/12; il 21/12 **compresso da 5 a 2 fasi** (poco utilizzo settimanale) e completato con D6-D8. Nessuna fase fatta. Branch: `plan/ev-editor` (da creare dalla prima `/next-phase`, CLAUDE.md §10).
 
 ## 1. Cosa si fa
 
@@ -16,6 +16,10 @@ La missione J ("Allenamento Hyper", `side-quests.md`) ha oggi un solo traguardo:
 - **D2 — Costo**: sblocco **100.000 ₽ una tantum**; poi gratis, con i limiti di gioco (EV 252 per statistica e 510 totali, IV 31: `MAX_PER_STAT_EVS`, `MAX_TOTAL_EVS`, `MAX_PER_STAT_IVS`).
 - **D3 — Missione**: la J esistente, non una nuova. Fa due tappe: Lv 100 + Tappo d'Oro (com'è), poi il pagamento. Chiusa al pagamento.
 - **D4 — IV ed EV**: l'editor gestisce **entrambi** (le prime righe di questa sessione dicevano "solo EV": superato). L'Hyper Training si elimina dopo lo sblocco.
+- **D6 — Opzione PLAYER IVs diversa da Normale (21/12, utente)**: la missione J ha **due rami**. *Opzione attiva*: niente Lv 100 né Hyper Training; il Tizio chiede subito i 100.000 ₽ e sblocca l'editor **solo per gli EV** (gli IV li decide l'opzione). Se in seguito l'opzione torna a Normale, dopo il pagamento il Tizio chiede di portare un Pokémon al **Lv 100** e da lì l'editor gestisce **anche gli IV**, senza passare dall'Hyper Training. *Opzione Normale*: il percorso di D3 (Lv 100 → Tappo d'Oro → pagamento → editor completo). Da confermare in fase 2 con l'utente: "e basta" = editor solo EV (lettura di questa sessione). **Il Lv 100 del ramo tardivo non dà il Tappo d'Oro** (utente, 21/12): sblocca subito gli IV nell'editor, l'Hyper Training non esiste più.
+- **D9 — Tappi dopo lo sblocco (21/12, utente)**: da quando l'editor gestisce gli IV (in tutti e due i rami) i Tappi non servono più, e **il Tizio lo dice** nel dialogo, suggerendo di rivenderli. Prezzi di vendita **oggi**, misurati: `I_PRICE` = `GEN_LATEST` e `I_SELL_VALUE_FRACTION` = `GEN_3` (`include/config/item.h:16-17`), quindi vendita = prezzo / 2 (`GetItemSellPrice`, `src/item.c:1021`). Tappo 20.000 → **10.000 ₽**, Tappo d'Oro 60.000 → **30.000 ₽** (`src/data/items.h:2741, 2758`). L'utente aveva indicato 10k/20k: il Tappo coincide già. Il Tappo d'Oro oggi rende di più, e abbassarlo a 20k cambierebbe anche il prezzo d'acquisto dal montanaro di Via Vittoria. **Proposta: prezzi invariati**, da confermare in fase 2.
+- **D7 — Pokémon già Hyper Trained (21/12)**: modificare l'IV di una statistica **spegne il flag Hyper Trained di quella statistica**: il valore mostrato è quello usato dal gioco.
+- **D8 — Livello (21/12)**: l'editor si usa su **qualunque livello** (si è già pagato).
 - **D5 — Sorgente**: Team Aqua's Hideout (§3), più la modifica di Legacy "salto di 10 punti" (§3). Credito a entrambi nel `CHANGELOG.md` e nel README.
 
 ## 3. Fatti verificati
@@ -44,19 +48,12 @@ La missione J ("Allenamento Hyper", `side-quests.md`) ha oggi un solo traguardo:
 
 | # | Fase | Modello | Cancello per passare oltre |
 | --- | --- | --- | --- |
-| 1 | **Port della schermata** (IV ed EV) da Team Aqua, con salto di 10 di Legacy; grafica ricavata da questo repo; apertura provvisoria da debug; misura ROM prima/dopo | **Sonnet 5.5** | build verde con `UNUSED_ERROR=0`; % ROM annotata nel piano; screenshot con 6 EV e 6 IV diversi; tetti 252/510/31 provati con un caso che fallirebbe senza il controllo; PS persi conservati. **Senza `.srm`** |
-| 2 | **Integrazione col gioco**: temi chiaro, scuro e COLOR; **IV grezzi e flag di Hyper Training** (§6); ritorno al campo; `SetVBlankCallback` proprio | **Opus 5.5** | screenshot nei due temi e in un COLOR; un Pokémon già Hyper Trained: l'editor non mostra un IV che il gioco non usa e dopo la modifica la statistica coincide con quella calcolata (caso che fallisce senza la correzione). **Serve il `.srm`** (o un Pokémon Hyper Trained creato da debug) |
-| 3 | **Missione J a due tappe e Tizio**: flag di pagamento, nuovo stato dopo `HYPER_STATE_DONE`, 100.000 ₽, chiusura della missione, `HyperService` sostituito dall'editor, testi del libro; `/add-quest` per la parte del libro | **Sonnet 5.5** | in emulatore: pagare con soldi insufficienti (rifiuto, niente soldi tolti), pagare (−100.000 ₽, missione chiusa, editor aperto), riparlargli (editor gratis, nessun Hyper Training). **Un `.sav` con J già finita** riapre la missione (stato derivato) e il Tappo non viene dato due volte. **Serve il `.srm`** |
-| 4 | **Documentazione**: `CHANGELOG.md` (credito a Team Aqua's Hideout e a Legacy), regola `.claude/rules/ev_editor.md` e riga in CLAUDE.md §7, `quest_book.md` §J, FAQ | **Haiku 5.5** | `/doc-sync` senza voci mancanti; CI `OPTIONS.md` verde |
-| 5 | **Revisione finale**: `/code-review` livello medium sull'intero diff, punti aperti provati, ROM completa consegnata, PR `plan/ev-editor` → `master` (CLAUDE.md §10) | **Opus 5.5** | CI verde, `/pr-review`, ROM da 32 MB provata in emulatore |
+| 1 | **Schermata completa** (fasi 1+2 di prima): port da Team Aqua con il salto di 10 di Legacy; grafica ricavata da questo repo; temi chiaro, scuro e COLOR; `SetVBlankCallback` proprio e ritorno al campo; IV grezzi e flag Hyper Trained (D7); **modo "solo EV"** con gli IV mostrati ma bloccati (D6); apertura provvisoria da debug; % ROM prima/dopo | **Opus 5.5** | build verde con `UNUSED_ERROR=0`, % ROM nel piano; screenshot con 6 EV e 6 IV diversi in tema chiaro, scuro e un COLOR, più il modo solo EV; tetti 252/510/31 provati con un caso che fallirebbe senza il controllo; PS persi conservati; un Pokémon Hyper Trained (creato da debug): dopo la modifica di quell'IV il flag è spento e la statistica coincide con quella calcolata. **Senza `.srm`** |
+| 2 | **Missione J a due rami, documentazione e chiusura** (fasi 3-5 di prima): flag di pagamento (pool missioni, a zero verificato), stati nuovi dopo `HYPER_STATE_DONE` e ramo con l'opzione attiva (D6, riletta a ogni dialogo come oggi), 100.000 ₽, `HyperService` sostituito dall'editor, testi del libro (`/add-quest` per la parte del libro); `CHANGELOG.md` con i crediti, regola `.claude/rules/ev_editor.md` e riga in CLAUDE.md §7, `quest_book.md` §J; poi `/code-review` medium sull'intero diff, ROM consegnata, PR `plan/ev-editor` → `master` | **Sonnet 5.5** | in emulatore, ramo Normale: soldi insufficienti (rifiuto, nessun ₽ tolto), pagamento (−100.000 ₽, missione chiusa, editor completo), seconda visita (gratis, niente Hyper Training). Ramo opzione attiva: pagamento subito, editor solo EV; opzione rimessa a Normale → richiesta del Lv 100 → IV sbloccati. **Un `.sav` con J già finita**: la missione si riapre e il Tappo non arriva due volte. CI verde, `/code-review` senza punti bloccanti. **Serve il `.srm`** (o un `.sav` con J finita fatto da debug) |
 
 ## 6. Aperti, trappole e scartato
 
-**Da decidere con l'utente (con la mia proposta):**
-- **Opzione PLAYER IVs diversa da Normale**: oggi il Tizio rifiuta tutto (D8). L'editor tocca gli IV, quindi *proposta*: stesso rifiuto per tutto, nessun ramo nuovo; l'alternativa è lasciare solo gli EV con l'opzione attiva.
-- **Livello 100**: l'Hyper Training lo richiedeva; *proposta*: l'editor **no**, perché si paga 100.000 ₽.
-- **Giocatori che hanno già pagato Tappi**: nessun rimborso; i Pokémon già Hyper Trained mantengono lo stato finché non si edita lo IV (*proposta*: modificare uno IV spegne il flag Hyper Trained di quella statistica, da provare in fase 2).
-- **Chiusura del Hyper Training**: dopo il pagamento sparisce del tutto, anche con Tappi in borsa (che restano utili come oggetti).
+**Decise il 21/12** (prima aperte qui): PLAYER IVs → D6, Hyper Trained → D7, livello → D8. Resta aperto solo: dopo il pagamento l'Hyper Training sparisce del tutto, anche con Tappi in borsa (proposta già nel piano, da non riaprire salvo l'utente).
 
 **Trappole note:**
 - Hyper Training = flag, non IV (§3): l'editor deve mostrare l'IV *effettivo* o spegnere il flag, altrimenti si vede un IV che il gioco ignora.
@@ -65,6 +62,6 @@ La missione J ("Allenamento Hyper", `side-quests.md`) ha oggi un solo traguardo:
 
 **Scartato:**
 - Voce nei menu squadra (D1) o nella Summary.
-- Editor solo EV (D4).
+- Editor solo EV come unico modo (D4); resta solo come modo dell'opzione PLAYER IVs (D6).
 - NPC nuovo (D3: stesso Tizio).
 - Costo a ogni uso o limite di usi (D2).
