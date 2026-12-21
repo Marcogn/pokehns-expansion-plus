@@ -243,6 +243,10 @@ static void TryMakeOWEAlpha(struct InfoOWE *info, s32 x, s32 y);
 static struct Sprite *GetOWESwimSprite(u32 objectEventId);
 
 static EWRAM_DATA u16 sOWESpawnCountdown = 0;
+// Hasep: the OWE whose despawn animation is starting. Still active then
+// (RemoveObjectEvent clears it after), so a palette request from that
+// animation could free a slot by removing it again (LoadSpritePalette).
+static EWRAM_DATA struct ObjectEvent *sOWEBeingDespawned = NULL;
 
 struct AgeSort
 {
@@ -1633,7 +1637,7 @@ static u32 GetOldestActiveOWESlot(bool32 forceRemove)
     for (spawnSlot = 0; spawnSlot < OWE_SPAWNS_MAX; spawnSlot++)
     {
         slotMon = GetOWEBySpawnSlot(spawnSlot);
-        if (slotMon != NULL && OW_SPECIES(slotMon) != SPECIES_NONE && (!HasOWENoDespawnFlag(slotMon) || forceRemove == TRUE))
+        if (slotMon != NULL && slotMon != sOWEBeingDespawned && OW_SPECIES(slotMon) != SPECIES_NONE && (!HasOWENoDespawnFlag(slotMon) || forceRemove == TRUE))
         {
             oldest = slotMon;
             break;
@@ -1646,7 +1650,7 @@ static u32 GetOldestActiveOWESlot(bool32 forceRemove)
     for (u32 i = spawnSlot; i < OWE_SPAWNS_MAX; i++)
     {
         slotMon = GetOWEBySpawnSlot(i);
-        if (slotMon != NULL && OW_SPECIES(slotMon) != SPECIES_NONE && (!HasOWENoDespawnFlag(slotMon) || forceRemove == TRUE))
+        if (slotMon != NULL && slotMon != sOWEBeingDespawned && OW_SPECIES(slotMon) != SPECIES_NONE && (!HasOWENoDespawnFlag(slotMon) || forceRemove == TRUE))
         {
             if (slotMon->sOverworldEncounterAge > oldest->sOverworldEncounterAge)
                 oldest = slotMon;
@@ -1979,8 +1983,15 @@ void OnOverworldWildEncounterDespawn(struct ObjectEvent *owe)
     owe->sOverworldEncounterAge = 0;
     owe->sOverworldEncounterCategory = 0;
     owe->alpha = FALSE;
-    
+
+    // Its animation may ask for a palette with every slot taken: it must not
+    // pick this OWE to free one (age 0 now, so it is chosen when it is the
+    // only one), or it is removed inside its own removal and then again,
+    // with category 0 moving roamer 0 (open-issues-2 phase 14).
+    struct ObjectEvent *previous = sOWEBeingDespawned;
+    sOWEBeingDespawned = owe;
     DoOWEDespawnAnim(owe);
+    sOWEBeingDespawned = previous;
 }
 
 bool32 IsOWEDespawnExempt(struct ObjectEvent *owe)

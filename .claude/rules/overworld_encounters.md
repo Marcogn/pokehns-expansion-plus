@@ -52,7 +52,7 @@ Andature, udito e cono di vista (fase 2 di quel piano): `overworld_catch.md`. Al
   Il tile si legge dalla mappa: `currentMetatileBehavior` è 0 (terra)
   fino al primo aggiornamento (in Surf: un ricambio ogni 30 frame). Lo stesso
   flag "non sparire" lo prende un Pokémon dentro una Ball lanciata
-  (`HoldOWEForThrow`, `overworld_catch.md`), finché esce: niente ricambio,
+  (`HoldOWEForThrow`, `overworld_catch.md`) finché esce: niente ricambio,
   niente rimozione sopra il tetto, fuori schermo o per il Repellente. `GetOWEBySpawnSlot(OWE_INVALID_SPAWN_SLOT)`
   **punta al follower** (252 - 0xFF = 253 in `u8`): controlla lo slot prima.
 - `localId` degli OWE: da `LOCALID_OW_ENCOUNTER_END` (252) in giù, 6 posti =
@@ -99,12 +99,13 @@ Andature, udito e cono di vista (fase 2 di quel piano): `overworld_catch.md`. Al
   del Surf). Alfa: matrice propria (DOUBLE, niente `| VFLIP`); **solo questi
   la liberano** (`OwnsOamMatrix`). Riflesso fermo (ghiaccio) di uno sprite
   affine: OFF + `VFLIP`, flip dal frame (fase 14). Il blob senza specie no.
-- **Scintilla shiny** (#220, `UpdateOWEShinySparkles`): palette solo in uno slot libero, sprite per oggetto,
-  id validato su callback e oggetto, template **statico**.
-- **Palette piene** (crash di Violapoli, open-issues-2 5.10b): `LoadSpritePalette`
+- **Scintilla shiny** (#220, `UpdateOWEShinySparkles`): palette solo in uno slot libero, sprite per
+  oggetto, id validato su callback e oggetto, template **statico**.
+- **Palette piene** (Violapoli, open-issues-2 5.10b): `LoadSpritePalette`
   toglie l'OWE più vecchio, la cui animazione di sparizione chiede una palette
   **con l'OWE ancora attivo**: senza `sFreeingPaletteFromOWE`, ricorsione
-  infinita. Un caricamento fallito (`0xFF`) non è mai un indice.
+  infinita; senza `sOWEBeingDespawned` lo stesso OWE rimosso due volte. Un
+  caricamento fallito (`0xFF`) non è mai un indice.
 - **OWE in acqua**: sprite da nuoto (`UpdateOWESwimSprites`) con lo sprite
   vero nascosto da `ST_OAM_AFFINE_ERASE`, **non** `invisible` (`facetogether`
   salta gli invisibili). Un ricambio riusa slot e `localId`: confronta anche
@@ -113,10 +114,10 @@ Andature, udito e cono di vista (fase 2 di quel piano): `overworld_catch.md`. Al
 - **`trainer_type` dei massi di HnS**: il campo ospita un flag (Ice Path B1F,
   `0x2F7-0x2FA`) ma `trainerType` è `u8` e un OWE è `0xFF`: un flag nuovo
   `0x?FF` usato così diventa un selvatico.
-- Comparsa su una casella in uscita: `IsTileBeingLeftByObject` guarda le
+- Casella in uscita: `IsTileBeingLeftByObject` guarda le
   `previousCoords`. Un NPC che cammina su un OWE lo fa sparire.
-- La lotta con un OWE usa `PickWildMonNature` (Sincronismo e Pokéblock) e
-  `TryApplyPokeblockBonus`, come `CreateWildMon`.
+- La lotta con un OWE usa `PickWildMonNature` e `TryApplyPokeblockBonus`
+  come `CreateWildMon`.
 - `UpdateOverworldWildEncounter` gira ogni frame anche a feature spenta.
 - `ComputePlayerShinyOdds()` usa `GetShinyOdds()`, non `SHINY_ODDS`: senza,
   SHINY CHANCE del challenge menu sparirebbe. Le sei `MOVEMENT_TYPE_*_OWE`
