@@ -69,6 +69,10 @@ struct LinkBattleAnim
 // (#219). Nothing else lives in BG palette 4 during a battle (UI 0, 1, 5, 6,
 // 7, 13; animation backgrounds 8, 9). 1 is the window frame, as in vanilla.
 #define BATTLE_BG_PALETTES_MASK 0x1E
+// White flash when a Ball opens on a battler (catch, break out, send out):
+// vanilla passed a literal 14 (0xE), which #219 missed, so the Plus tiles on
+// palette 4 stayed lit as blocks during the flash (water scenes most of all).
+#define BALL_FADE_BG_PALETTES BATTLE_BG_PALETTES_MASK
 
 extern void (*gAnimScriptCallback)(void);
 extern bool8 gAnimScriptActive;
