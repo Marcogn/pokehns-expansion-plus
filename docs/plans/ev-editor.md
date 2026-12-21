@@ -1,6 +1,6 @@
 # Piano: editor di IV ed EV dal Tizio di Zafferanopoli (port da Team Aqua's Hideout)
 
-**Stato (21/12): da iniziare.** Piano scritto il 19/12; il 21/12 **compresso da 5 a 2 fasi** (poco utilizzo settimanale) e completato con D6-D8. Nessuna fase fatta. Branch: `plan/ev-editor` (da creare dalla prima `/next-phase`, CLAUDE.md §10).
+**Stato (21/12): fase 1 fatta** (schermata completa, aperta da debug); prossima: **fase 2** (Sonnet 5.5). Piano scritto il 19/12; il 21/12 compresso da 5 a 2 fasi e completato con D6-D8. Branch: `plan/ev-editor` (creato il 21/12, CLAUDE.md §10).
 
 ## 1. Cosa si fa
 
@@ -36,7 +36,7 @@ La missione J ("Allenamento Hyper", `side-quests.md`) ha oggi un solo traguardo:
 - **Il Hyper Training di qui non cambia gli IV**: imposta `MON_DATA_HYPER_TRAINED_*`, e `CalculateMonStats` (`src/pokemon.c:3831`) usa **31** quando il flag è acceso. L'editor scrive invece gli IV grezzi: **trappola** (§6).
 - Servizio attuale: `SaffronCity_EventScript_HyperService` (primo gratis, poi Tappo/Tappo d'Oro); l'NPC non vende Tappi (D5 di `side-quests.md`, li vende il montanaro a Via Vittoria).
 - Soldi: `MAX_MONEY` 9.999.999 (`include/money.h:4`); macro `checkmoney`/`removemoney` in `asm/macros/event.inc:1403-1411`.
-- **Non si può costruire la ROM in questa sessione**: manca `arm-none-eabi-gcc` (`make hns` si ferma su `trainerproc`, errore 127). Spazio ROM da misurare in fase 1.
+- La sessione del 19/12 non aveva `arm-none-eabi-gcc`; il 21/12 si installa con `apt-get` (pacchetti di `build.yml`) e `make hns` va. Spazio misurato in §5.1.
 
 ## 4. Spazio da misurare (non ancora misurato)
 
@@ -50,6 +50,30 @@ La missione J ("Allenamento Hyper", `side-quests.md`) ha oggi un solo traguardo:
 | --- | --- | --- | --- |
 | 1 | **Schermata completa** (fasi 1+2 di prima): port da Team Aqua con il salto di 10 di Legacy; grafica ricavata da questo repo; temi chiaro, scuro e COLOR; `SetVBlankCallback` proprio e ritorno al campo; IV grezzi e flag Hyper Trained (D7); **modo "solo EV"** con gli IV mostrati ma bloccati (D6); apertura provvisoria da debug; % ROM prima/dopo | **Opus 5.5** | build verde con `UNUSED_ERROR=0`, % ROM nel piano; screenshot con 6 EV e 6 IV diversi in tema chiaro, scuro e un COLOR, più il modo solo EV; tetti 252/510/31 provati con un caso che fallirebbe senza il controllo; PS persi conservati; un Pokémon Hyper Trained (creato da debug): dopo la modifica di quell'IV il flag è spento e la statistica coincide con quella calcolata. **Senza `.srm`** |
 | 2 | **Missione J a due rami, documentazione e chiusura** (fasi 3-5 di prima): flag di pagamento (pool missioni, a zero verificato), stati nuovi dopo `HYPER_STATE_DONE` e ramo con l'opzione attiva (D6, riletta a ogni dialogo come oggi), 100.000 ₽, `HyperService` sostituito dall'editor, testi del libro (`/add-quest` per la parte del libro); `CHANGELOG.md` con i crediti, regola `.claude/rules/ev_editor.md` e riga in CLAUDE.md §7, `quest_book.md` §J; poi `/code-review` medium sull'intero diff, ROM consegnata, PR `plan/ev-editor` → `master` | **Sonnet 5.5** | in emulatore, ramo Normale: soldi insufficienti (rifiuto, nessun ₽ tolto), pagamento (−100.000 ₽, missione chiusa, editor completo), seconda visita (gratis, niente Hyper Training). Ramo opzione attiva: pagamento subito, editor solo EV; opzione rimessa a Normale → richiesta del Lv 100 → IV sbloccati. **Un `.sav` con J già finita**: la missione si riapre e il Tappo non arriva due volte. CI verde, `/code-review` senza punti bloccanti. **Serve il `.srm`** (o un `.sav` con J finita fatto da debug) |
+
+### 5.1 Fase 1, com'è stata fatta (21/12)
+
+- **File**: `src/ui_stat_editor.c`, `include/ui_stat_editor.h`; `special OpenStatEditor` (`data/specials.inc`); tre voci di debug in `Party → Edit Pokemon` (`Hyper Train All`, `Stat Editor`, `Stat Editor (EVs)`, script in `data/scripts/debug.inc`). Fatti e trappole: `.claude/rules/ev_editor.md` (nuova, riga in CLAUDE.md §7).
+- **Port**: logica di Team Aqua riscritta, non copiata riga per riga: celle invece dello sprite selettore, tetti in `GetCellMax`, passi ±1 / ±10 (Legacy) / Max / 0. **Nessuna grafica di Team Aqua**: sfondo a tinta unita, pannelli con la cornice del giocatore, glifi dei tasti del font; chiaro, scuro e COLOR passano da `ApplyUiThemeTextPalette` / `ApplyUiThemeWindowFramePalette` più 6 entry proprie (pal 15, 10-15).
+- **Differenze volute dal sorgente**: D7 (IV effettivo, flag spento alla modifica); modo solo EV (D6: IV attenuati, il cursore non ci arriva, titolo "EV EDITOR" e "IVs: PLAYER IVs"); PS con minimo 1 (il sorgente poteva mettere KO); Uova saltate con L/R; tasti ripetuti tenendo premuto (`JOY_REPEAT`); nickname invece del nome della specie; natura effettiva (`MON_DATA_HIDDEN_NATURE`, come la summary).
+- Screenshot dei quattro temi: `docs/screenshots/stat_editor.png`.
+- **Spazio**: master `2090c99` 32.221.012 byte (96,03%); con la fase 32.225.140 (96,04%), **+4.128 byte**. Misura come `build.yml`.
+- **Verifica in mGBA** (partita nuova, Wobbuffet Lv 100 da `Set Party`, poi Uovo e Charmeleon da `Give X`):
+  - 6 EV e 6 IV diversi (200/10/70/6/50/174; 0/21/11/30/5/31) in chiaro DEFAULT, poi scuro DEFAULT, Oro scuro, Cristallo chiaro; solo EV in Cristallo chiaro. EV salvati confermati da `Check EVs`.
+  - Tetti, ognuno con un caso che senza il controllo darebbe altro: totale 510 → "Max" sull'EV dei PS resta 0 (sarebbe 252); totale 6 → "Max" dà 252 (sarebbe 504); altri cinque a 336 → "Max" sulla Velocità dà 174 (sarebbe 252); IV a 31 → R resta 31.
+  - Statistiche controllate a mano con la formula (PS 571 con IV 31 / EV 200; 540 con IV 0; Velocità 130 con natura Audace).
+  - D7: `Hyper Train All`, tutti gli IV a 31 in blu; IV della Difesa a 30 → colore normale (flag spento) e Difesa 169 → 168, che col flag acceso sarebbe rimasta 169.
+  - PS letti e scritti in RAM con GDB (`gPlayerParty` + 86): 300/571, EV PS 200 → 0: **250/521** (senza la correzione 300/521); 10/521, IV PS (Hyper Trained) → 0: **1/490** (il sorgente: 0); 0/490, IV → 31: **0/521**.
+  - Ritorno al campo: lo script riprende e chiude (`releaseall`), il menu Start risponde.
+- Una volta, la prima dopo `Set Party`, A nel menu squadra è tornato al campo senza editor: lo screenshot del menu non mostrava il cursore sul Pokémon, quindi con ogni probabilità ha scelto "annulla" (`VAR_0x8004` ≥ 6). Mai più ripetuto in una decina di aperture.
+
+**Handoff per la fase 2 (Sonnet 5.5)**
+
+- Lo script del Tizio chiama: `special ChoosePartyMon` / `waitstate` / rifiuto se `VAR_0x8004` ≥ `PARTY_SIZE` **o se è un Uovo** (l'editor non rifiuta un Uovo: salta al Pokémon dopo, che per il giocatore sarebbe una sorpresa) / `setvar VAR_0x8005` (`TRUE` = solo EV, cioè opzione PLAYER IVs ≠ Normale o Lv 100 tardivo non ancora fatto, D6) / `special OpenStatEditor` / `waitstate`. Modello in `Debug_EventScript_OpenStatEditor`.
+- `VAR_0x8005` passa intatta attraverso `ChoosePartyMon` (provato dal debug). Va decisa **a ogni dialogo**, come `Hyper_GetState` rilegge l'opzione.
+- Le voci di debug restano utili per la fase 2 (Hyper Trained); decidere se tenerle.
+- `CHANGELOG.md` non toccato (la fase 1 non si vede senza debug): crediti a Team Aqua's Hideout e Legacy Enhanced nella voce della fase 2. Lo `/add-quest` e `quest_book.md` §J sono fase 2.
+- Non serve toccare il salvataggio per la schermata: il flag di pagamento è il solo dato nuovo.
 
 ## 6. Aperti, trappole e scartato
 
