@@ -1367,6 +1367,10 @@ static void BufferEggSurveyText(void)
 // One waiting step (alphas caught, next goal), then a reward step per prize:
 // the items follow sAlphaHuntPrizes, by hand.
 
+// The camper stands in the south-west corner of the city (13,48), in a pocket
+// off the road to Route 32 (#192): "Violet City" alone sent players around the
+// whole town.
+static const u8 sText_VioletCamper[] = _("Violet City, south-west corner");
 static const u8 sText_AlphaHuntName[] = _("Alpha Hunter");
 static const u8 sText_AlphaHuntWait[] = _("Alphas caught: {STR_VAR_1}.\nNext reward at {STR_VAR_3}.");
 static const u8 sText_AlphaHuntDone[] = _("Thirty alphas caught! The camper's\nresearch is complete.");
@@ -1376,15 +1380,15 @@ static const u8 sText_AlphaHuntDone[] = _("Thirty alphas caught! The camper's\nr
 
 static const struct QuestStep sAlphaHuntSteps[] =
 {
-    [ALPHA_HUNT_BOOK_WAIT]       = { sText_AlphaHuntWait, sText_Violet, OBJ_EVENT_GFX_CAMPER_HNS, QUEST_SPRITE_OBJECT },
-    [ALPHA_HUNT_BOOK_REWARD + 0] = { NULL, sText_Violet, ITEM_ULTRA_BALL, QUEST_SPRITE_ITEM },
-    [ALPHA_HUNT_BOOK_REWARD + 1] = { NULL, sText_Violet, ITEM_GOLD_BOTTLE_CAP, QUEST_SPRITE_ITEM },
-    [ALPHA_HUNT_BOOK_REWARD + 2] = { NULL, sText_Violet, ITEM_BIG_NUGGET, QUEST_SPRITE_ITEM },
-    [ALPHA_HUNT_BOOK_REWARD + 3] = { NULL, sText_Violet, ITEM_MASTER_BALL, QUEST_SPRITE_ITEM },
+    [ALPHA_HUNT_BOOK_WAIT]       = { sText_AlphaHuntWait, sText_VioletCamper, OBJ_EVENT_GFX_CAMPER_HNS, QUEST_SPRITE_OBJECT },
+    [ALPHA_HUNT_BOOK_REWARD + 0] = { NULL, sText_VioletCamper, ITEM_ULTRA_BALL, QUEST_SPRITE_ITEM },
+    [ALPHA_HUNT_BOOK_REWARD + 1] = { NULL, sText_VioletCamper, ITEM_GOLD_BOTTLE_CAP, QUEST_SPRITE_ITEM },
+    [ALPHA_HUNT_BOOK_REWARD + 2] = { NULL, sText_VioletCamper, ITEM_BIG_NUGGET, QUEST_SPRITE_ITEM },
+    [ALPHA_HUNT_BOOK_REWARD + 3] = { NULL, sText_VioletCamper, ITEM_MASTER_BALL, QUEST_SPRITE_ITEM },
 };
 STATIC_ASSERT(NELEMS(sAlphaHuntSteps) == ALPHA_HUNT_BOOK_REWARD + ALPHA_HUNT_STEP_COUNT, AlphaHuntStepsMatchPrizes);
 
-static const struct QuestStep sAlphaHuntDoneStep = { sText_AlphaHuntDone, sText_Violet, ITEM_MASTER_BALL, QUEST_SPRITE_ITEM };
+static const struct QuestStep sAlphaHuntDoneStep = { sText_AlphaHuntDone, sText_VioletCamper, ITEM_MASTER_BALL, QUEST_SPRITE_ITEM };
 
 static void GetAlphaHuntProgress(struct QuestProgress *progress)
 {

@@ -94,10 +94,8 @@ convertiti sì, in `graphics/battle_environment/plus/`. Rigenerarli:
   `sky_modern` e `stadium_modern` vengono da lì. Nel repo Team Aqua non c'è un
   interno dipinto: Ruki, RavePossum e Chairry sono a righe, `building_2` di
   Leob0505 è roccia in stile Zelda.
-- **Cielo (Torre Campana, RAYQUAZA): resta HnS.** HnS, PurrfectDoodle `sky` e
-  ShinyDragonHunter `RayquazaBattle` sono tutti a righe piatte con la stessa
-  ellisse; un cielo composto dalla fascia di nuvole di BEACH (righe 0-15) dava
-  nuvole tagliate dritte e righe di colore piatte: scartato (18/12).
+- **Cielo (Torre Campana, RAYQUAZA): resta HnS.** Le alternative sono a
+  righe piatte; un cielo dalle nuvole di BEACH è stato scartato (18/12).
 - Non usate: DESERT e DESERT NIGHT (niente deserti a Johto/Kanto).
 - **Offset di `location` in SaveBlock1 è +8**, non lo 0x04 del commento: letto
   dal disassemblato (`ldrsb [r3, #8]`). Per scrivere la mappa via GDB.
@@ -112,27 +110,19 @@ convertiti sì, in `graphics/battle_environment/plus/`. Rigenerarli:
   533 colori, LAKE NIGHT 152); a schermo non si distingue.
 - Tilemap 64×32 (`screenSize = 1`): fuori dall'immagine (colonne 30-63, righe
   14-31) è **specchiata**, per le animazioni che scorrono BG3.
+- **Metà destra a schermo** (#222): pagina del Pokédex, lotta ridisegnata a
+  squadra piena (`CB2_ReshowBlankBattleScreenAfterMenu`) ed evoluzione scorrono
+  BG3 a 256 per lo sfondo HnS senza pedane; una scena Plus lì è specchiata:
+  `IsPlusBattleSceneDrawn() ? 0 : 256`, in evoluzione **dopo** `= PLAIN`
+  (prima vale l'ambiente dell'ultima lotta). HnS invariato.
+- **Dissolvenze dello sfondo** (#219): `F_PAL_BG` = `BATTLE_BG_PALETTES_MASK`
+  (`0x1E`, era `0xE`): le scene Plus hanno tile sulla pal 4. In lotta la 4 non
+  ha altri usi (UI 0, 1, 5-7, 13; animazioni 8, 9).
 - `LoadChosenBattleElement` casi 3-5 caricano lo sfondo vanilla ma non sono
   chiamati (solo 0 e 1): il ricaricamento dopo Borsa/Squadra passa da
   `DrawMainBattleBackground`, che usa la tabella Plus.
 
-## Verifica (18/12, emulatore)
+## Verifica
 
-ROM strumentata con un `volatile u8` che forza l'ambiente, scritto via GDB, e
-Borsa aperta e chiusa per ricaricare lo sfondo: tutti gli ambienti coperti
-più BUILDING e CAVE_WATER (restano HnS). Ore con `faketime` + savestate
-(12:00, 18:30, 02:00). Pixel a schermo contro il PNG originale (a 5 bit): 0
-differenze nelle zone senza sprite, di giorno e di notte. ROM 95,49% → 95,81%.
-Con pedane e montagna grigia (stesso metodo, posizione scritta via GDB su
-percorso 9): pedane sotto gli sprite, tutte le ore; ROM 95,89%.
-Armonizzazione (stesso giorno): ricontrollati in lotta di giorno sabbia,
-mare, lago, montagna, sentiero, grotta e di notte spiaggia, lago, montagna;
-max 402 tile (PATH NIGHT); ROM 95,89%.
-Grotte ricolorate (stesso giorno): CAVE_WATER (25), VOLCANO_CAVE (33),
-SNOW_CAVE (34) forzate in lotta; ROM 95,94%. Un savestate di una ROM
-precedente crasha (PC 0x4) dopo una ricompilazione: nuova partita.
-Palestra (stesso giorno): LEADER forzato; BUILDING e BLUE_BUILDING con la
-posizione scritta via GDB sulla palestra di Violapoli (gruppo 3, mappa 5) →
-palestra, e a casa → HnS. ROM 95,95%.
-Lega (stesso giorno): WILL/KOGA/BRUNO/KAREN (27-30), CHAMPION (19),
-FRONTIER (10) forzati in lotta; ROM 96,00%.
+Diario delle prove (ambiente forzato via GDB, ore con `faketime`, pixel contro
+i PNG, ROM %): [`docs/claude/battle-backgrounds-history.md`](../../docs/claude/battle-backgrounds-history.md).

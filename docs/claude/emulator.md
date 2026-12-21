@@ -330,3 +330,64 @@ numero da `data/maps/map_groups.json`, es. Violet Gym = 3/5).
   giocatore.
 - Un passo sicuro: `keydown` finché `currentCoords` del giocatore (oggetto 0,
   +0x10) non cambia (`step.py` nella scratchpad della sessione), come sopra.
+
+## ROM a scenari: nuova partita che salta l'intro (open-issues-2 fase 1-2, 19/12)
+
+Per provare uno stato preciso (una scena, una mappa, un tema) senza i 4 minuti
+dell'intro e senza `.sav`: una build **usa-e-getta**, mai nel commit
+(`git checkout` dei due file e `rm include/dbg_cfg.h` prima di committare, poi
+ricompila la ROM vera).
+
+- `include/dbg_cfg.h` con `DBG_SCEN`, `DBG_THEME`, `DBG_DARK`, `DBG_STYLE`;
+  cambiarlo ricompila solo i file che lo includono (~40 s a ROM).
+- `StartNewGameSceneHns` (`oak_speech_hns.c`): `SetMainCallback2(CB2_NewGame);
+  return;` in cima. In `CB2_NewGame` (`overworld.c`), dopo `NewGameInitData()`:
+  una `DbgSetup()` che scrive nome, squadra, opzioni, var/flag, oggetti e chiude
+  con `SetWarpDestination(MAP_GROUP(m), MAP_NUM(m), WARP_ID_NONE, x, y);
+  WarpIntoMap();`.
+- **Trappole trovate**: `CreateMon` lascia gli HP a 0 (squadra "KO", il follower
+  non esce): `CalculateMonStats` + `SetMonData(MON_DATA_HP)`. L'icona Squadra
+  della striscia compare solo con `FLAG_SYS_POKEMON_GET`. **`followerEnable ==
+  1` spegne il follower** (polarità inversa, `save.md`): per averlo, 0. Un
+  `ScriptGiveMon` in questo punto non ha lasciato nessun Pokémon in squadra.
+- Pilotaggio: avvio `Xvfb :99` e `mgba rom.gba`, 25 s di attesa, 3×Invio, `x`
+  per "Nuova partita"; poi i tasti come sopra. Una ROM per scenario, copiata
+  su `rom.gba` prima di ogni avvio (il `.sav` accanto si cancella).
+- **Misurare**: crop 240×160 a `+280+220` della finestra a 1× (`import` +
+  `convert -crop`), confronto con `PIL.ImageChops.difference`. Le celle
+  animate (cielo scorrevole, sprite) danno differenze: confrontare solo la
+  regione che interessa.
+
+## Raffiche e stub (open-issues-2 fase 3, 20/12)
+
+- **Animazioni di lotta**: una "raffica" di `import -window root -crop
+  240x160+280+220` ogni 0,08-0,12 s subito dopo il tasto, poi `montage` in un
+  foglio; il fotogramma più scuro si misura (pixel non neri in una fascia
+  senza sprite). Lucelunare a PS pieni **fallisce senza animazione** (consuma
+  il PP): abbassare i PS del giocatore (`gBattleMons[0]` +42) prima.
+- **Stub GDB a socket**: un demone Python tiene l'unica connessione e serve
+  `r addr len` / `w addr hex`; la risposta a `M` è `OK`, che **non** va
+  scartata come output della console (`O...`): il client restava appeso 10 s
+  a ogni scrittura. Il demone si può chiudere e riaprire: mGBA accetta una
+  nuova connessione.
+- Il menu a strisce: un secondo START dentro il menu **salva** (sul `.sav`
+  accanto alla ROM: usare sempre una copia del file dell'utente).
+- La borsa in lotta riapre su Strumenti in ogni lotta nuova; la cattura con
+  EASY CATCH: dopo "Gotcha!" cinque A arrivano a "Aggiungere alla squadra?",
+  una sesta apre il menu squadra (squadra piena).
+- Savestate (Shift+F1 / F1) per ripetere la stessa lotta: con la stessa ROM
+  esce lo stesso Pokémon.
+
+## Savestate e allenatori senza lotta (open-issues-2 fasi 11-12, 20/12)
+
+- **Savestate con `mgba -g`**: Shift+F1 salva lo slot 1 (`rom.ss1` accanto
+  alla ROM), F1 lo ricarica. Si scrive la RAM (tema: SB3 +47 bit 0x04, +96
+  bit 3-4) **dopo** il caricamento e poi si apre il dialogo: la palette della
+  box si ricarica a ogni messaggio. Un savestate vale solo per la ROM che l'ha
+  fatto (indirizzi diversi): uno per ROM.
+- **Passare davanti a un allenatore senza lotta**: `trainerType` a 0
+  (`gObjectEvents[i]` +7). **Cambiare chi parla senza cercarlo**: `graphicsId`
+  (+4) con l'aspetto di un personaggio con nome, poi A: lo sprite resta, la
+  targhetta segue l'aspetto scritto.
+- Una classe da provare senza trovarne l'allenatore: ROM usa-e-getta con una
+  `volatile EWRAM_DATA u8` che la forza, scritta da GDB.

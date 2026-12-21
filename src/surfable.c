@@ -40,6 +40,7 @@ struct RideablePokemon
 #include "data/object_events/surfable/surfable_pokemon_templates.h"
 
 static EWRAM_DATA u16 sCurrentSurfMon = {0};
+static EWRAM_DATA u8 sSurfMonOverlaySpriteId = {0};
 
 // Hasep: overworld wild Pokémon on water use these swim sprites instead of
 // standing on the water (wild_encounter_ow.c). A shiny one gets its own tag:
@@ -224,6 +225,7 @@ static void CreateOverlaySprite(bool8 isShiny)
     else
         overlaySprite = CreateSpriteAtEnd(&gSurfablePokemonOverlaySprites[sCurrentSurfMon], gFieldEffectArguments[0], gFieldEffectArguments[1], subpriority);
 
+    sSurfMonOverlaySpriteId = overlaySprite;
     if (overlaySprite != MAX_SPRITES)
     {
         sprite = &gSprites[overlaySprite];
@@ -323,3 +325,31 @@ void UpdateAlphaSurfMonSprites(void)
     }
 }
 
+// Hasep: the water reflection of the surf mount (#224, field_effect_helpers.c)
+// follows these two sprites. Neither is an object event, so they are looked
+// up here and checked by callback: a field reload or a dive recreates or
+// replaces them, and a stale id must not hand over some other sprite. The
+// surf blob of a species without a mount sprite is not reflected, as in
+// Emerald.
+u8 GetSurfMonSpriteId(void)
+{
+    struct ObjectEvent *playerObj = &gObjectEvents[gPlayerAvatar.objectEventId];
+    struct Sprite *mount;
+
+    if (!(gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_SURFING) || sCurrentSurfMon == 0xFFFF
+     || playerObj->fieldEffectSpriteId >= MAX_SPRITES)
+        return SPRITE_NONE;
+    mount = &gSprites[playerObj->fieldEffectSpriteId];
+    if (!mount->inUse || mount->callback != UpdateSurfBlobFieldEffect)
+        return SPRITE_NONE;
+    return playerObj->fieldEffectSpriteId;
+}
+
+u8 GetSurfMonOverlaySpriteId(void)
+{
+    if (GetSurfMonSpriteId() == SPRITE_NONE || sSurfMonOverlaySpriteId >= MAX_SPRITES
+     || !gSprites[sSurfMonOverlaySpriteId].inUse
+     || gSprites[sSurfMonOverlaySpriteId].callback != UpdateSurfMonOverlay)
+        return SPRITE_NONE;
+    return sSurfMonOverlaySpriteId;
+}

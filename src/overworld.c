@@ -1961,6 +1961,7 @@ static void OverworldBasic(void)
     // Hasep: after the sprites moved and animated, so the alpha's size and
     // facing are the last word on its OAM this frame (wild_encounter_ow.c).
     UpdateAlphaOWESprites();
+    UpdateOWEShinySparkles(); // after the alphas: follows their size
     BuildOamBuffer();
     UpdatePaletteFade();
     UpdateTilesetAnimations();

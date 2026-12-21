@@ -544,6 +544,24 @@ static const u16 sDarkBagPocketArrowPalette[16] =
     [2] = RGB(29, 25, 16),
 };
 
+// Light theme + COLOR: the dots' ink (entry 9 of palette 0) is re-tinted to
+// FRAME_DARK, the same colour as the sky behind them (entry 10), so they vanished
+// (#212; measured on the emulator: ink == sky, only the 4 centre pixels of the
+// active dot stayed visible). The dots get palettes of their own, the ones the
+// dark theme already uses (10/11, referenced by no other tile), tinted from the
+// theme so nothing shared is touched. Light without COLOR keeps palette 0.
+static void LoadBagThemedPocketIndicatorPalettes(const u16 *theme)
+{
+    u16 inactive[16] = {};
+    u16 active[16] = {};
+
+    inactive[9] = theme[UI_COLOR_FRAME];
+    active[1] = theme[UI_COLOR_BG];
+    active[9] = theme[UI_COLOR_FRAME_LIGHT];
+    LoadPalette(inactive, BG_PLTT_ID(DARK_BAG_POCKET_INDICATOR_INACTIVE_PAL), PLTT_SIZE_4BPP);
+    LoadPalette(active, BG_PLTT_ID(DARK_BAG_POCKET_INDICATOR_ACTIVE_PAL), PLTT_SIZE_4BPP);
+}
+
 static const u16 sDarkBagPocketIndicatorInactivePalette[16] =
 {
     [0] = DARK_BAG_BG_COLOR,
@@ -1041,6 +1059,10 @@ static bool8 LoadBagMenu_Graphics(void)
         {
             LoadPalette(sDarkBagPocketIndicatorInactivePalette, BG_PLTT_ID(DARK_BAG_POCKET_INDICATOR_INACTIVE_PAL), PLTT_SIZE_4BPP);
             LoadPalette(sDarkBagPocketIndicatorActivePalette, BG_PLTT_ID(DARK_BAG_POCKET_INDICATOR_ACTIVE_PAL), PLTT_SIZE_4BPP);
+        }
+        else if (GetUiThemeColors() != NULL)
+        {
+            LoadBagThemedPocketIndicatorPalettes(GetUiThemeColors());
         }
 #else
         if (!IsWallysBag() && gSaveBlock2Ptr->playerGender != MALE)
@@ -1738,7 +1760,7 @@ static void DrawPocketIndicatorSquare(u8 x, bool8 isCurrentPocket)
     // old indices.
     u16 palette = 0;
 
-    if (IsDarkUiEnabled())
+    if (IsDarkUiEnabled() || GetUiThemeColors() != NULL)
         palette = isCurrentPocket ? DARK_BAG_POCKET_INDICATOR_ACTIVE_PAL : DARK_BAG_POCKET_INDICATOR_INACTIVE_PAL;
 
     FillBgTilemapBufferRect(2, isCurrentPocket ? 0x34 : 0xC, x + xOffset, 3, 1, 1, palette);

@@ -178,9 +178,9 @@ static void LoadDarkEntries(const struct DarkTextboxEntry *entries, u32 count, u
 //  - hns/message_box.4bpp: 13 outer border, 14 frame body, 11 inner bevel,
 //    12 behind the text (and 1, two pixels of it).
 //  - name_box.4bpp, drawn with the message box palette: 15 body (used by no
-//    other window graphic), 13 border, 14 and 11 where it joins the box. Its
-//    name is printed with entries 1 and 2, the text background and glyph:
-//    on the theme's ACCENT both halves read in light and dark themes.
+//    other window graphic), 13 border, 14 and 11 where it joins the box. The
+//    plate itself rewrites 15 and 10 and prints its name with 10/13
+//    (field_name_box.c, SetPlateColors, #213): ACCENT below is its default.
 //  - signpost.4bpp: 1 interior, 11 inner bevel, 15 outline.
 //  - 1.4bpp (FRAME TYPE 1, the only frame the theme recolors, D3): 1 outline,
 //    2 inner shadow line, 3 body, 4/5/6 the lighter top and corner strokes,

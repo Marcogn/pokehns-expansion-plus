@@ -39,8 +39,8 @@ dice "in SG è scuro", controlla prima quale opzione e quale schermata.
 Le stesse quattro `ApplyUiTheme*Palette` mettono i ruoli di `GetUiThemeColors()`
 (`ui_theme.c`) sulle entry contate: box 13 bordo, 14 corpo, 11 rilievo, 12
 fondo; **targhetta 15 corpo** (nessun'altra grafica di finestra la usa) e 13
-bordo, nome stampato con 1/2 (fondo/testo) su `ACCENT`, leggibile chiaro e
-scuro; cartello 11 e 15; **solo FRAME TYPE 1** entry 1-8 (2, 4-7 mescolate fra
+bordo; il nome e il suo colore li scrive la targhetta (`speaker_names.md`,
+"Colore"); cartello 11 e 15; **solo FRAME TYPE 1** entry 1-8 (2, 4-7 mescolate fra
 due ruoli con `MixThemeColor`), le altre cornici solo l'interno 14. Testo 1/2/3
 = `BG`/`TEXT`/`SHADOW`; coppie 4-9 come sono in chiaro, quelle dello scuro in
 scuro. **FRAME TYPE 21** (`WINDOW_FRAME_GBC`): cornice `21.png` (entry 1 filo, 3 spazio, 14

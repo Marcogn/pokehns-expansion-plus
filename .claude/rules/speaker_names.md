@@ -64,13 +64,11 @@ Per ogni messaggio di campo (`ExpandStringAndStartDrawFieldMessage`), in ordine:
   di campo. **Tenuti** dove il testo va in lotta (`trainerbattle` intro/sconfitta:
   nessuna targhetta lì) o in `pokenavcall`.
 
-- **Kanto (fase 4)**: stessa tabella (Brock, Misty, Surge, Erika, Sabrina,
-  Blaine, Blue, Giovanni, Steven, Scott, Samson, Kurt nel Pozzo). Con
-  `setspeaker`: Janine, Red, Daisy, Mr. Fuji, Mary, Bellocchio, Copycat, Aide,
-  scene di Giovanni/Steven/rivale. `setspeaker` accetta anche una **stringa
-  locale** (`SinjohRuins_Lab_Text_LinguistName`) per un comprimario.
-  La riga "received X BADGE" delle palestre sta fra `speakeroff`/`speakeron`.
-  Un testo con etichetta `::` non è visto dallo script di conversione.
+- **Kanto (fase 4)**: chi ha `setspeaker` è elencato in
+  `docs/claude/speaker-names-history.md`. `setspeaker` accetta anche una
+  **stringa locale** per un comprimario. "received X BADGE" delle palestre
+  fra `speakeroff`/`speakeron`; un testo con etichetta `::` non è visto
+  dallo script di conversione.
 
 - **Allenatori generici in uno script proprio** (NPC con `trainerbattle`
   dentro uno script personale, non `EventScript_StartTrainerApproach`):
@@ -97,6 +95,24 @@ usato da un NPC con script fa fallire lo script finché non è classificato;
 un ruolo oltre 64 px (FONT_SMALL) idem. Personaggi con nome ma aspetto
 generico (Earl, Tuscany) mostrano il ruolo finché non hanno `setspeaker`.
 Lo script controlla anche che ogni nome di `speaker_names.h` stia in 64 px.
+
+## Colore (#213, `open-issues-2` fasi 11-12)
+
+- **Il nome non usa più le entry 1/2 del testo** (lo scuro le inverte: nome
+  quasi nero con ombra bianca). `SetPlateColors` (`field_name_box.c`) sceglie
+  corpo e lettera, `DrawNamebox` li scrive sulla pal 15: **lettera entry 10**
+  (libera in campo), **ombra 13** (bordo), **corpo 15**. In `DrawNamebox`, non
+  in `TrySpawnNamebox`: `Task_DrawFieldMessage` carica la box **dopo** lo spawn.
+- Corpo: colore della classe, se no `ACCENT` del tema, se no il blu del file.
+  Lettera: la chiara del tema o il bordo scuro, quella col contrasto WCAG più
+  alto; con la scura niente ombra (ombra = 15).
+- **Classe dalla stringa**: `GetSpeakerTrainer` riconosce un nome che punta
+  dentro `gTrainers`/`gBattlePartners` (`trainerName` è un array nella
+  struct), quindi il colore segue chiunque metta il nome (intro, dopo la
+  lotta, `setspeakertrainer`). Tabella `src/data/speaker_plate_colors.h`,
+  scelta dall'utente (contrasto ≥ 4,5). **Classi di storia senza voce**
+  apposta: prima della lotta parlano come `SP_NAME_*` (tema), una voce le
+  farebbe cambiare colore a metà dialogo. Pokégear (pal 14) invariato.
 
 ## Righe di sistema: `speakeroff` / `speakeron`
 

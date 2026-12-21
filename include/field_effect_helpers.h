@@ -26,7 +26,17 @@ void SetSurfBlob_PlayerOffset(u8 spriteId, bool8 hasOffset, s16 offset);
 bool8 UpdateRevealDisguise(struct ObjectEvent *objectEvent);
 void StartRevealDisguise(struct ObjectEvent *objectEvent);
 void StartAshFieldEffect(s16 x, s16 y, u16 metatileId, s16 delay);
-void SetUpReflection(struct ObjectEvent *objectEvent, struct Sprite *sprite, bool8 stillReflection, bool8 isPokeRide);
+// What a reflection copies: the object's own sprite, or a mount drawn by a
+// sprite that is not an object event (data[0] is then not an object id).
+enum ReflectionSource
+{
+    REFLECTION_OBJECT,
+    REFLECTION_POKERIDE_MON,
+    REFLECTION_SURF_MON,         // the surf mount (src/surfable.c)
+    REFLECTION_SURF_MON_OVERLAY, // the part of the surf mount drawn over the player
+};
+
+void SetUpReflection(struct ObjectEvent *objectEvent, struct Sprite *sprite, bool8 stillReflection, enum ReflectionSource source);
 void SetUpShadow(struct ObjectEvent *objectEvent);
 u32 StartFieldEffectForObjectEvent(u8 fieldEffectId, struct ObjectEvent *objectEvent);
 u8 FindTallGrassFieldEffectSpriteId(u8 localId, u8 mapNum, u8 mapGroup, s16 x, s16 y);

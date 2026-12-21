@@ -31,6 +31,7 @@ void InitBattleBgsVideo(void);
 void LoadBattleMenuWindowGfx(void);
 bool32 UseBattleCommandCursorPal(void);
 void DrawMainBattleBackground(void);
+bool32 IsPlusBattleSceneDrawn(void);
 void LoadBattleTextboxAndBackground(void);
 void InitLinkBattleVsScreen(u8 taskId);
 void DrawBattleEntryBackground(void);

@@ -910,16 +910,25 @@ void FieldEffectScript_LoadFadedPalette(u8 **script)
     struct SpritePalette *palette = (struct SpritePalette *)FieldEffectScript_ReadWord(script);
     u32 paletteSlot = LoadSpritePalette(palette);
     (*script) += 4;
-    SetPaletteColorMapType(paletteSlot + 16, T1_READ_8(*script));
+    // Hasep: 0xFF (no free slot) is not a palette: 16 + 0xFF made
+    // UpdateSpritePaletteWithWeather write far past gPlttBufferFaded.
+    if (paletteSlot != 0xFF)
+    {
+        SetPaletteColorMapType(paletteSlot + 16, T1_READ_8(*script));
+        UpdateSpritePaletteWithWeather(paletteSlot, ShouldFieldEffectBeFogBlended(*script + 1));
+    }
     (*script)++;
-    UpdateSpritePaletteWithWeather(paletteSlot, ShouldFieldEffectBeFogBlended(*script));
 }
 
-void FieldEffect_LoadFadedPalette(struct SpritePalette *palette, enum ColorMapType colorMap)
+u32 FieldEffect_LoadFadedPalette(struct SpritePalette *palette, enum ColorMapType colorMap)
 {
     u32 paletteSlot = LoadSpritePalette(palette);
+
+    if (paletteSlot == 0xFF) // no free slot: see FieldEffectScript_LoadFadedPalette
+        return paletteSlot;
     SetPaletteColorMapType(paletteSlot + 16, colorMap);
     UpdateSpritePaletteWithWeather(paletteSlot, TRUE);
+    return paletteSlot;
 }
 
 void FieldEffectScript_LoadPalette(u8 **script)

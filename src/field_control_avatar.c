@@ -113,6 +113,16 @@ void FieldClearPlayerInput(struct FieldInput *input)
     input->dpadDirection = 0;
 }
 
+#if IS_HNS
+// L held with R, on foot, OVERWORLD CATCH on and BUTTON MODE not L=A.
+static bool32 IsDexNavSearchCombo(void)
+{
+    return JOY_HELD(L_BUTTON)
+        && gSaveBlock2Ptr->optionsButtonMode != OPTIONS_BUTTON_MODE_L_EQUALS_A
+        && !PokeRide_IsRideActive();
+}
+#endif
+
 // A full walking step is 16 frames.
 #define R_PRESS_BUFFER_FRAMES 16
 static EWRAM_DATA u8 sRPressBuffer = 0;
@@ -327,8 +337,12 @@ int ProcessPlayerFieldInput(struct FieldInput *input)
     // Ball or Pokemon at the wild Pokemon ahead. It used to start a DexNav
     // search on the registered species, and still does with OVERWORLD CATCH
     // off (plan D20).
+    // 2.0.6.PLUS.19 (#225, D2): with OVERWORLD CATCH on, L held + R is the
+    // DexNav search, R alone still throws. L=A is excluded: there L is also
+    // an A press (main.c) and would talk to whoever is in front.
     else if (input->pressedRButton
-          && (IsOverworldCatchEnabled() ? OverworldCatch_TryThrow() : TryStartDexNavSearch()))
+          && (!IsOverworldCatchEnabled() || IsDexNavSearchCombo()
+                ? TryStartDexNavSearch() : OverworldCatch_TryThrow()))
     {
         return TRUE;
     }

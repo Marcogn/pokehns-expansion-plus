@@ -11,6 +11,8 @@
 
 // Text colors of Namebox. The numbers corresponds to the palette index.
 // The BG color is not provided as it always needs to be 0.
+// Hasep (#213): field plates no longer use these (field_name_box.c prints
+// them with entries 10/13/15, SetPlateColors); match calls set their own.
 #define OW_NAME_BOX_FOREGROUND_COLOR  1
 #define OW_NAME_BOX_SHADOW_COLOR      2
 

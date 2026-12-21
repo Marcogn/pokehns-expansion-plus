@@ -1,6 +1,13 @@
 enum
 {
     PAGE_HNS_TITLE,
+    PAGE_PLUS_DEVELOPER,
+    PAGE_PLUS_SOULGOLD,
+    PAGE_PLUS_BACKGROUNDS,
+    PAGE_PLUS_ASSET_REPO,
+    PAGE_PLUS_MENUS,
+    PAGE_PLUS_RIDE,
+    PAGE_PLUS_WILD,
     PAGE_HNS_DIRECTOR,
     PAGE_HNS_DEVS,
     PAGE_HNS_DEVS_2,
@@ -37,6 +44,7 @@ enum
     PAGE_HNS_PLAYTESTERS_20,
     PAGE_HNS_PLAYTESTERS_21,
     PAGE_HNS_PLAYTESTERS_22,
+    PAGE_PLUS_AI,
     PAGE_PARAMETRIC_DESIGNERS,
     PAGE_POKEDEX_TEXT,
     PAGE_ENVIRONMENT_AND_TOOL_PROGRAMS_1,
@@ -445,7 +453,74 @@ static const u8 sCreditsText_NicolaPrattBarlow[]              = _("Nicola Pratt-
 static const u8 sCreditsText_ShellieDow[]                     = _("Shellie Dow");
 static const u8 sCreditsText_ErikJohnson[]                    = _("Erik Johnson");
 
+
+// Heart & Soul Plus credits (the Plus-only pages)
+static const u8 sCreditsText_PlusName[] = _("PLUS");
+static const u8 sCreditsText_PlusDirDev[] = _("Director and Lead Developer");
+static const u8 sCreditsText_PlusTester[] = _("Playtester");
+static const u8 sCreditsText_Marcogn[] = _("Marcogn");
+static const u8 sCreditsText_Soulgold[] = _("Soulgold");
+static const u8 sCreditsText_Eemeliri[] = _("Eemeliri");
+static const u8 sCreditsText_SoulgoldPeople[] = _("and the people it credits");
+static const u8 sCreditsText_Backgrounds[] = _("Battle Backgrounds");
+static const u8 sCreditsText_CDRX73[] = _("CDRX73");
+static const u8 sCreditsText_PurrfectDoodle[] = _("PurrfectDoodle (Eva)");
+static const u8 sCreditsText_Ruki[] = _("Ruki");
+static const u8 sCreditsText_CFRU[] = _("Skeli789 and the CFRU team");
+static const u8 sCreditsText_AssetRepo[] = _("Team Aqua's Asset Repo");
+static const u8 sCreditsText_Zatsu[] = _("Zatsu");
+static const u8 sCreditsText_Guille[] = _("Guille");
+static const u8 sCreditsText_MenusTitle[] = _("Menus");
+static const u8 sCreditsText_Mont[] = _("Mont (party menu)");
+static const u8 sCreditsText_Pollythadon[] = _("pollythadon (start menu)");
+static const u8 sCreditsText_PokemonSanFran[] = _("PokemonSanFran (quest menu)");
+static const u8 sCreditsText_RideTitle[] = _("Ride System");
+static const u8 sCreditsText_Pokabbie[] = _("Pokabbie");
+static const u8 sCreditsText_AioSilver[] = _("Aio Silver");
+static const u8 sCreditsText_LuckyCapybara[] = _("Lucky Capybara");
+static const u8 sCreditsText_WildTitle[] = _("Wild Pokémon On The Map");
+static const u8 sCreditsText_Bivurnum[] = _("Bivurnum");
+static const u8 sCreditsText_HashtagMarky[] = _("HashtagMarky");
+static const u8 sCreditsText_YoDreh[] = _("YoDrehDenSwagAuf");
+static const u8 sCreditsText_AiTitle[] = _("About This Hack");
+static const u8 sCreditsText_Ai1[] = _("Claude was used while developing");
+static const u8 sCreditsText_Ai2[] = _("the new parts of Plus only.");
+static const u8 sCreditsText_Ai3[] = _("Heart & Soul and the work");
+static const u8 sCreditsText_Ai4[] = _("credited here are not covered.");
+
 // Title and header
+static const struct CreditsEntry sCreditsEntry_PlusName = {11, TRUE, sCreditsText_PlusName};
+static const struct CreditsEntry sCreditsEntry_PlusDirDev = {11, TRUE, sCreditsText_PlusDirDev};
+static const struct CreditsEntry sCreditsEntry_PlusTester = {11, TRUE, sCreditsText_PlusTester};
+static const struct CreditsEntry sCreditsEntry_Marcogn = {11, FALSE, sCreditsText_Marcogn};
+static const struct CreditsEntry sCreditsEntry_Soulgold = {11, TRUE, sCreditsText_Soulgold};
+static const struct CreditsEntry sCreditsEntry_Eemeliri = {11, FALSE, sCreditsText_Eemeliri};
+static const struct CreditsEntry sCreditsEntry_SoulgoldPeople = {11, FALSE, sCreditsText_SoulgoldPeople};
+static const struct CreditsEntry sCreditsEntry_Backgrounds = {11, TRUE, sCreditsText_Backgrounds};
+static const struct CreditsEntry sCreditsEntry_CDRX73 = {11, FALSE, sCreditsText_CDRX73};
+static const struct CreditsEntry sCreditsEntry_PurrfectDoodle = {11, FALSE, sCreditsText_PurrfectDoodle};
+static const struct CreditsEntry sCreditsEntry_Ruki = {11, FALSE, sCreditsText_Ruki};
+static const struct CreditsEntry sCreditsEntry_CFRU = {11, FALSE, sCreditsText_CFRU};
+static const struct CreditsEntry sCreditsEntry_AssetRepo = {11, TRUE, sCreditsText_AssetRepo};
+static const struct CreditsEntry sCreditsEntry_Zatsu = {11, FALSE, sCreditsText_Zatsu};
+static const struct CreditsEntry sCreditsEntry_Guille = {11, FALSE, sCreditsText_Guille};
+static const struct CreditsEntry sCreditsEntry_MenusTitle = {11, TRUE, sCreditsText_MenusTitle};
+static const struct CreditsEntry sCreditsEntry_Mont = {11, FALSE, sCreditsText_Mont};
+static const struct CreditsEntry sCreditsEntry_Pollythadon = {11, FALSE, sCreditsText_Pollythadon};
+static const struct CreditsEntry sCreditsEntry_PokemonSanFran = {11, FALSE, sCreditsText_PokemonSanFran};
+static const struct CreditsEntry sCreditsEntry_RideTitle = {11, TRUE, sCreditsText_RideTitle};
+static const struct CreditsEntry sCreditsEntry_Pokabbie = {11, FALSE, sCreditsText_Pokabbie};
+static const struct CreditsEntry sCreditsEntry_AioSilver = {11, FALSE, sCreditsText_AioSilver};
+static const struct CreditsEntry sCreditsEntry_LuckyCapybara = {11, FALSE, sCreditsText_LuckyCapybara};
+static const struct CreditsEntry sCreditsEntry_WildTitle = {11, TRUE, sCreditsText_WildTitle};
+static const struct CreditsEntry sCreditsEntry_Bivurnum = {11, FALSE, sCreditsText_Bivurnum};
+static const struct CreditsEntry sCreditsEntry_HashtagMarky = {11, FALSE, sCreditsText_HashtagMarky};
+static const struct CreditsEntry sCreditsEntry_YoDreh = {11, FALSE, sCreditsText_YoDreh};
+static const struct CreditsEntry sCreditsEntry_AiTitle = {11, TRUE, sCreditsText_AiTitle};
+static const struct CreditsEntry sCreditsEntry_Ai1 = {11, FALSE, sCreditsText_Ai1};
+static const struct CreditsEntry sCreditsEntry_Ai2 = {11, FALSE, sCreditsText_Ai2};
+static const struct CreditsEntry sCreditsEntry_Ai3 = {11, FALSE, sCreditsText_Ai3};
+static const struct CreditsEntry sCreditsEntry_Ai4 = {11, FALSE, sCreditsText_Ai4};
 static const struct CreditsEntry sCreditsEntry_PkmnHnS                           = {7,  TRUE, sCreditsText_PkmnHnS};
 static const struct CreditsEntry sCreditsEntry_Credits                          = {11,  TRUE, sCreditsText_Credits};
 
@@ -712,8 +787,57 @@ static const struct CreditsEntry *const sCreditsEntryPointerTable[PAGE_COUNT][EN
     [PAGE_HNS_TITLE] = {
         _,
         &sCreditsEntry_PkmnHnS,
+        &sCreditsEntry_PlusName,
         &sCreditsEntry_Credits,
         _,
+    },
+    [PAGE_PLUS_DEVELOPER] = {
+        &sCreditsEntry_PlusDirDev,
+        &sCreditsEntry_Marcogn,
+        &sCreditsEntry_PlusTester,
+        &sCreditsEntry_Marcogn,
+        _,
+    },
+    [PAGE_PLUS_SOULGOLD] = {
+        &sCreditsEntry_Soulgold,
+        &sCreditsEntry_Eemeliri,
+        &sCreditsEntry_SoulgoldPeople,
+        _,
+        _,
+    },
+    [PAGE_PLUS_BACKGROUNDS] = {
+        &sCreditsEntry_Backgrounds,
+        &sCreditsEntry_CDRX73,
+        &sCreditsEntry_PurrfectDoodle,
+        &sCreditsEntry_Ruki,
+        &sCreditsEntry_CFRU,
+    },
+    [PAGE_PLUS_ASSET_REPO] = {
+        &sCreditsEntry_AssetRepo,
+        &sCreditsEntry_Zatsu,
+        &sCreditsEntry_Guille,
+        _,
+        _,
+    },
+    [PAGE_PLUS_MENUS] = {
+        &sCreditsEntry_MenusTitle,
+        &sCreditsEntry_Mont,
+        &sCreditsEntry_Pollythadon,
+        &sCreditsEntry_PokemonSanFran,
+        _,
+    },
+    [PAGE_PLUS_RIDE] = {
+        &sCreditsEntry_RideTitle,
+        &sCreditsEntry_Pokabbie,
+        &sCreditsEntry_AioSilver,
+        &sCreditsEntry_LuckyCapybara,
+        _,
+    },
+    [PAGE_PLUS_WILD] = {
+        &sCreditsEntry_WildTitle,
+        &sCreditsEntry_Bivurnum,
+        &sCreditsEntry_HashtagMarky,
+        &sCreditsEntry_YoDreh,
         _,
     },
     [PAGE_HNS_DIRECTOR] = {
@@ -967,6 +1091,13 @@ static const struct CreditsEntry *const sCreditsEntryPointerTable[PAGE_COUNT][EN
         &sCreditsEntry_YuEatMaRice,
         &sCreditsEntry_ZenGarden550,
         &sCreditsEntry_Zero,
+    },
+    [PAGE_PLUS_AI] = {
+        &sCreditsEntry_AiTitle,
+        &sCreditsEntry_Ai1,
+        &sCreditsEntry_Ai2,
+        &sCreditsEntry_Ai3,
+        &sCreditsEntry_Ai4,
     },
     [PAGE_PARAMETRIC_DESIGNERS] = {
        _,

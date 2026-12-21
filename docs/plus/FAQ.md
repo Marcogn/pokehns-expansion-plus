@@ -1,7 +1,7 @@
 # Heart & Soul + · FAQ
 
 Questions players ask about **alpha Pokémon**, the **side quests**,
-**catching on the map**, **riding Pokémon** and the **formulas** of this fork. Every answer is
+**catching on the map**, **riding Pokémon**, the **formulas** and the **battle options** of this fork. Every answer is
 hidden: open only the ones you want spoiled.
 
 Back to the [README](../../README.md) · [Options](OPTIONS.md) · [Changelog](../../CHANGELOG.md) · [All documents](../INDEX.md)
@@ -14,6 +14,7 @@ Back to the [README](../../README.md) · [Options](OPTIONS.md) · [Changelog](..
 4. [Riding Pokémon](#riding-pokémon)
 5. [Formulas](#formulas)
 6. [Interface colors](#interface-colors)
+7. [Battles](#battles)
 
 A few words used below:
 
@@ -39,6 +40,10 @@ Pokémon stays in the Ball it is yours, no battle needed.
 - It works on land, from the shore onto the water and while surfing, also
   from the Mach and Acro Bikes.
 - It needs **OVERWORLD CATCH** on (it is on in a new game).
+- **L + R** starts the DexNav search for the species you registered (R alone
+  still throws). With OVERWORLD CATCH off, R alone starts the search. With
+  BUTTON MODE `L=A`, L is also an A press, so the shortcut does not exist: use
+  the DexNav from the Start menu.
 </details>
 
 <details><summary><b>Is a Ball lost when the Pokémon breaks out or I miss?</b></summary>
@@ -1064,4 +1069,26 @@ Pokégear and the Fly map keep their own look.
 Only FRAME TYPE 1 takes the theme (and TYPE 21, a double-line nod to Game Boy
 Color Gold and Silver, which also changes the dialog box). TYPE 2-20 keep
 their colors; only their inside follows the theme.
+</details>
+
+---
+
+## Battles
+
+<details><summary><b>What does FAST INTRO skip?</b></summary>
+
+Only the **slide at the start of the battle**, the part after the screen has
+already turned into the battle:
+
+- **OFF**: the scenery slides in, the wild Pokémon (darkened) or the opposing
+  trainer comes in from the left and you from the right, about **2 seconds**
+  (2 pixels a frame across the whole screen); the "You encountered a wild..."
+  or "You are challenged by..." text waits for it.
+- **ON**: everyone is already in place and the battle scene opens from a line
+  in the middle of the screen, about **0.7 seconds**; the text starts at once.
+
+It does **not** skip the **transition from the map** (the Poké Ball, the
+stripes or the other wipes that cover the screen before the battle) nor the
+battle texts: FAST BATTLES and BATTLE SPEED are the options for those. Link
+battles always slide.
 </details>

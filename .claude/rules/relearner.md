@@ -46,6 +46,13 @@ bug delle liste oltre 60 MT): `docs/plans/move-relearner-sg.md`.
   riassunto: le palette a tag di questa schermata (cuori, frecce, icona
   fisico/speciale) prendono gli slot bassi, quindi non si toccano finché
   restano meno di 13.
+- **Ritorno al riassunto di un Pokémon del PC** (#197): `MENU_STATE_RETURN_TO_FIELD`
+  lo riapre con `PC_MON_CHOSEN` (`ShowPokemonSummaryScreen` legge box e posizione da
+  `gSpecialVar_MonBoxId/MonBoxPos`). Con l'indice nudo e un modo RELEARNER
+  `isBoxMon` restava falso (lo alzano solo `SUMMARY_MODE_BOX` e `PC_MON_CHOSEN`):
+  il box letto come squadra, uovo, mosse a caso o `assertf` "INVALID MOVE".
+  `gSpecialVar_0x8004` non è l'indice al ritorno (lo riscrivono imparare e
+  rinunciare): vale `sMoveRelearnerStruct->partyMon`.
 - `STR_VAR_3` (categoria) dopo il giro nel riassunto (dimentica mossa → B)
   resta giusto: la review lo dava sovrascritto, in emulatore non lo è (04/12).
 

@@ -6,6 +6,90 @@ tag `v2.0.6.PLUS.3`) as the release notes, and refuses to run without one:
 add the section before releasing. This file has the full detail of every
 feature; [`README.md`](README.md) is the short tour for players.
 
+## 2.0.6.PLUS.19
+
+### Added
+- **Shiny Pokémon on the map** keep sparkling: after the sparkle they appear
+  with, a small star rises above their head every second or so, until you
+  battle or catch them, they leave or you change map. It follows them in the
+  water and grows with an alpha's size; it hides while the Pokémon is inside a
+  thrown Ball.
+- **TcloneR:** with it in your bag, in the trainer battles where it can take
+  Pokémon, a species you have already caught shows a faint ball on the
+  opponent's health box (the full ball of wild battles, at half strength), so
+  you can tell which ones you still lack. Without the TcloneR, trainer battles
+  look as before.
+- **DexNav with OVERWORLD CATCH on:** hold **L** and press **R** to start the
+  search for the registered species (R alone still throws a Ball). Off the
+  bike and not on `L=A`; with OVERWORLD CATCH off, R alone searches as before.
+- **Name plates by trainer class:** a trainer's name plate takes the color of
+  their class (swimmers sea blue, hikers brown, Team Rocket dark red, and so
+  on for 40 classes), in every theme. Passers-by, named characters and the
+  story classes (Gym Leaders, Elite Four, Champion, rival, Rocket Admins,
+  Frontier Brains) keep the theme's plate, before and after the battle.
+- **End credits:** they now open with "Pokémon Heart & Soul PLUS" and seven
+  pages for this hack: Marcogn as director, lead developer and playtester,
+  Soulgold and Eemeliri, the battle backgrounds (CDRX73, PurrfectDoodle, Ruki,
+  Skeli789 and the CFRU team), Team Aqua's Asset Repo (Zatsu, Guille), the
+  menus (Mont, pollythadon, PokemonSanFran), the Ride System (Pokabbie, Aio
+  Silver, Lucky Capybara) and the wild Pokémon on the map (Bivurnum,
+  HashtagMarky, YoDrehDenSwagAuf). Near the end, one page says Claude was used
+  to develop the new parts of Plus only, not Heart & Soul or the credited work.
+- **Title screen:** under the HEART & SOUL pill there is now a gold **PLUS**
+  pill between two Poké Balls, in place of the "+" beside it. The logo and
+  both pills are now centred on the lighthouse (they sat a few pixels to the
+  left). The version under PRESS START is unchanged.
+
+### Fixed
+- **Crash with wild Pokémon on the map:** where many effects share the screen
+  (surfing in the Violet City pond, with reflections, ripples and Pokémon in
+  the water) the game could freeze when a wild Pokémon disappeared to make
+  room for an effect. It no longer does; at worst that Pokémon leaves without
+  its splash.
+- **Name plates in the dark theme:** the name is white with a dark shadow
+  again (it was near-black with a white shadow, hard to read). With a dark
+  COLOR theme, whose plate is light, the name is dark without a shadow.
+  Light themes look the same, and the dialogue text is unchanged.
+- **Alpha Hunter:** the quest book now says where the camper is: the
+  south-west corner of Violet City, in the pocket by the road to Route 32
+  (it only said "Violet City").
+- **Dragon's Den:** after Clair gives you the TM in the cavern, your follower
+  Pokémon no longer disappears until you change map (it came back only after a
+  step in some cases, and not at all after opening a menu or a battle).
+- **Throw Master:** with two or three challenges done at once he says "you've
+  finished a challenge" once, then hands over every prize.
+- **CANDY JAR:** when it creates more than one kind of candy, all of them are
+  shown (one page for the first, two per page after that) instead of only the
+  first.
+- **Party menu (SwSh style):** the grey strip at the top right of the screen is
+  gone.
+- **Bag:** with the light theme and a COLOR (Gold, Silver, Crystal), the dots
+  that show the pocket are visible again (they had the same color as the sky
+  behind them). Light without COLOR and the dark theme are unchanged.
+- **Move relearner from the summary:** for a Pokémon in a PC box, coming back
+  from the relearner (after learning a move or pressing B) shows the same
+  Pokémon again, instead of an egg, a Pokémon with random moves or a blue
+  error screen.
+- **Battle backgrounds:** after the Pokédex page of a newly caught species
+  (and after the party menu that follows when your party is full), the new
+  backgrounds are no longer shown flipped left to right; the evolution scene
+  shows them the right way round too. The old (HnS) backgrounds are unchanged.
+- **FAST INTRO:** in the Battle Tower multi battles with a partner, the option
+  is now honoured too: with it on, the battle opens like every other one
+  instead of showing black bands across the scene. Every other battle already
+  skipped the slide: checked on wild, trainer, double and story multi battles,
+  after changing the option and after saving and loading.
+- **Battle animations:** Moonblast, Moonlight, Discharge and the other moves
+  that fade the scenery to black or white now cover the whole new background;
+  part of it stayed lit as colored bands.
+- **Surf:** the Pokémon you surf on is now reflected in ponds and lakes, as
+  the trainer already was (shiny colors and the larger size of an alpha
+  included). Water that never reflected, such as the Lake of Rage, still
+  does not.
+- **Alpha follower on ice:** its reflection is now drawn like every other ice
+  reflection. It used a scaling slot that was not its own, and could reset
+  another Pokémon's size when it went away.
+
 ## 2.0.6.PLUS.18
 
 ### Added

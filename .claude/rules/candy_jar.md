@@ -27,3 +27,10 @@ paths:
   grazie alla migrazione, saldo a 0, uno Zubat Lv17 ha versato **107** punti
   (833/7 = 119, meno il 10%), il barattolo ha prodotto 1 EXP. CANDY XS e ne sono
   restati 7. L'art è quella del Powder Jar, come in SG.
+
+- **Messaggio "The CANDY JAR created:"** (`src/item_use.c`, #215): il riquadro
+  è di due righe e l'intestazione ne prende una. `AppendCandyJarRewardLine`
+  separa le righe con `\p`/`\n` alternati (pagina 1 = intestazione + 1ª
+  caramella, poi due per pagina): unite tutte con `\n` il testo scorreva oltre
+  il riquadro e si fermava al `{PAUSE_UNTIL_PRESS}` senza mostrare le altre.
+  Un solo `{PAUSE_UNTIL_PRESS}` in fondo, nel testo `sText_CandyJarMadeCandy`.

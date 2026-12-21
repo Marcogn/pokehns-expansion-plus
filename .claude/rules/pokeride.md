@@ -104,8 +104,8 @@ Lucky Capybara). Piano, decisioni e diario delle prove:
   `SPRITE_NONE` e `dismountRequested` fa scendere al prossimo input (non in
   acqua né in volo: lì si riprova ogni frame).
 - Riflesso della cavalcatura: il suo sprite non è di un oggetto (`data[0]` non
-  è un id), `SetUpReflection` prende l'id del cavaliere; il `subpriority` copiato
-  vale solo per cavaliere e cavalcatura.
+  è un id), `SetUpReflection(..., REFLECTION_POKERIDE_MON)` prende l'id del
+  cavaliere; il `subpriority` copiato vale solo per cavaliere e cavalcatura.
 - `IsValidMonToRideNow` scarta uova (`MON_DATA_SPECIES` di un uovo è la specie
   che nascerà) e Pokémon a 0 PS. **Al ritorno sul campo** (`PokeRide_ResetSprites`
   accende `checkMount`) `CheckRideMonStillInParty` rilegge la squadra: stessa

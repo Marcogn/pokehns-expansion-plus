@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/title.png" width="260" alt="Title screen with the + and the version">
+  <img src="docs/screenshots/title.png" width="260" alt="Title screen with the PLUS pill and the version">
   <img src="docs/screenshots/overworld.png" width="260" alt="Wild Pokémon in the grass of Route 30, with a following Typhlosion">
   <img src="docs/screenshots/catch.png" width="260" alt="A Weedle caught with a Ball thrown on the map">
   <br>
@@ -55,7 +55,7 @@ keeps working**: new data is only ever added at the end of the save.
 
 **Coming from Heart & Soul?** Rename your save to match the new ROM (for
 example `pokehns_plus.sav` next to `pokehns_plus.gba`). The title screen reads
-**HEART & SOUL +** with the version under PRESS START, and the save window
+**HEART & SOUL** with a gold **PLUS** under it and the version under PRESS START, and the save window
 shows it too: quote it when you report a bug.
 
 ---
@@ -265,7 +265,7 @@ direction**. I want that stated plainly rather than buried.
   history of this repo has plenty of those corrections.
 - **Neither of us is the source of the game.** The game, its art, its music
   and most of its code come from the projects credited below. Nothing here is
-  generated art or music. The "+" in the logo and on the title screen is drawn
+  generated art or music. The "+" in the logo and the PLUS pill on the title screen are drawn
   by script.
 
 The AI disclosure of Heart & Soul, which covers *their* code and not this

@@ -10703,25 +10703,25 @@ void GroundEffect_StepOnLongGrass(struct ObjectEvent *objEvent, struct Sprite *s
 
 void GroundEffect_WaterReflection(struct ObjectEvent *objEvent, struct Sprite *sprite)
 {
-    SetUpReflection(objEvent, sprite, FALSE, FALSE);
+    SetUpReflection(objEvent, sprite, FALSE, REFLECTION_OBJECT);
 
     if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_RIDING))
     {
         u8 spriteId = PokeRide_GetMonSpriteId(objEvent);
         if (spriteId != SPRITE_NONE)
-            SetUpReflection(objEvent, &gSprites[spriteId], FALSE, TRUE);
+            SetUpReflection(objEvent, &gSprites[spriteId], FALSE, REFLECTION_POKERIDE_MON);
     }
 }
 
 void GroundEffect_IceReflection(struct ObjectEvent *objEvent, struct Sprite *sprite)
 {
-    SetUpReflection(objEvent, sprite, TRUE, FALSE);
+    SetUpReflection(objEvent, sprite, TRUE, REFLECTION_OBJECT);
 
     if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_RIDING))
     {
         u8 spriteId = PokeRide_GetMonSpriteId(objEvent);
         if (spriteId != SPRITE_NONE)
-            SetUpReflection(objEvent, &gSprites[spriteId], TRUE, TRUE);
+            SetUpReflection(objEvent, &gSprites[spriteId], TRUE, REFLECTION_POKERIDE_MON);
     }
 }
 
