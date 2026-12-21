@@ -186,18 +186,105 @@ SaffronCity_Text_MagnetTrainStationSign:
 	.string "SAFFRON CITY\n"
 	.string "MAGNET TRAIN STATION$"
 
-@ Side quest J, Hyper Training (docs/plans/side-quests.md). Flags
-@ FLAG_SQ_HYPER_*; only with PLAYER IVs normal (plan D8, read on every talk).
-@ Texts: the user's (plan D1, 28/11).
+@ Side quest J, Hyper Training, then the IV/EV editor (docs/plans/side-quests.md,
+@ docs/plans/ev-editor.md). Flags FLAG_SQ_HYPER_*; the state is read on every
+@ talk, PLAYER IVs included (ev-editor D6). Texts: the user's (plan D1, 28/11);
+@ the editor ones are the session's, in the same voice.
 SaffronCity_EventScript_HyperTrainer::
 	lock
 	faceplayer
+SaffronCity_EventScript_HyperRoute::
 	special Hyper_GetScriptState
 	switch VAR_RESULT
 	case HYPER_STATE_NEW, SaffronCity_EventScript_HyperIntro
 	case HYPER_STATE_ACTIVE, SaffronCity_EventScript_HyperReminder
-	case HYPER_STATE_DONE, SaffronCity_EventScript_HyperService
-	msgbox SaffronCity_Text_HyperRefused, MSGBOX_DEFAULT
+	case HYPER_STATE_DONE, SaffronCity_EventScript_HyperDoneOffer
+	case HYPER_STATE_PAY, SaffronCity_EventScript_HyperPayOffer
+	case HYPER_STATE_EDITOR, SaffronCity_EventScript_HyperEditorFull
+	case HYPER_STATE_EDITOR_EV, SaffronCity_EventScript_HyperEditorEv
+	case HYPER_STATE_LATE, SaffronCity_EventScript_HyperEditorLate
+	closemessage
+	release
+	end
+
+@ Editor. Paid, free for good. The Hyper Training is gone for good too (D4).
+SaffronCity_EventScript_HyperEditorFull::
+	msgbox SaffronCity_Text_HyperEditorWho, MSGBOX_DEFAULT
+	goto SaffronCity_EventScript_HyperEditorChoose
+
+SaffronCity_EventScript_HyperEditorEv::
+	msgbox SaffronCity_Text_HyperEditorWhoEv, MSGBOX_DEFAULT
+	goto SaffronCity_EventScript_HyperEditorChoose
+
+SaffronCity_EventScript_HyperEditorLate::
+	msgbox SaffronCity_Text_HyperEditorWhoLate, MSGBOX_DEFAULT
+SaffronCity_EventScript_HyperEditorChoose::
+	special ChoosePartyMon
+	waitstate
+	goto_if_eq VAR_0x8004, PARTY_NOTHING_CHOSEN, SaffronCity_EventScript_HyperLeave
+	special Hyper_TryUnlockIvs
+	goto_if_eq VAR_RESULT, FALSE, SaffronCity_EventScript_HyperEditorOpen
+	msgbox SaffronCity_Text_HyperIvsUnlocked, MSGBOX_DEFAULT
+SaffronCity_EventScript_HyperEditorOpen::
+	special Hyper_PrepareEditor
+	goto_if_eq VAR_RESULT, FALSE, SaffronCity_EventScript_HyperEditorEgg
+	special OpenStatEditor
+	waitstate
+	msgbox SaffronCity_Text_HyperEditorBye, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+SaffronCity_EventScript_HyperEditorEgg::
+	msgbox SaffronCity_Text_HyperEditorEgg, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+@ Not paid, PLAYER IVs active: the editor is offered at once, EVs only. The
+@ first time it is also the intro of the quest.
+SaffronCity_EventScript_HyperPayOffer::
+	goto_if_set FLAG_SQ_HYPER_ACCEPTED, SaffronCity_EventScript_HyperPayAsk
+	msgbox SaffronCity_Text_HyperPayIntro, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, SaffronCity_EventScript_HyperDeclined
+	special Hyper_Accept
+	questadded QUEST_HYPER
+	goto SaffronCity_EventScript_HyperTryPay
+
+SaffronCity_EventScript_HyperPayAsk::
+	msgbox SaffronCity_Text_HyperPayAsk, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, SaffronCity_EventScript_HyperDeclined
+	goto SaffronCity_EventScript_HyperTryPay
+
+@ Cap given, not paid, PLAYER IVs normal: the Hyper Training as before, or the
+@ editor for good. No is the old service.
+SaffronCity_EventScript_HyperDoneOffer::
+	msgbox SaffronCity_Text_HyperDoneOffer, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, SaffronCity_EventScript_HyperService
+
+SaffronCity_EventScript_HyperTryPay::
+	checkmoney HYPER_EDITOR_PRICE
+	goto_if_eq VAR_RESULT, FALSE, SaffronCity_EventScript_HyperNoMoney
+	showmoneybox 0, 0
+	removemoney HYPER_EDITOR_PRICE
+	updatemoneybox
+	playse SE_SHOP
+	waitse
+	special Hyper_MarkPaid
+	hidemoneybox
+	msgbox SaffronCity_Text_HyperPaid, MSGBOX_DEFAULT
+	special Hyper_GetScriptState
+	goto_if_eq VAR_RESULT, HYPER_STATE_EDITOR, SaffronCity_EventScript_HyperPaidCaps
+	goto SaffronCity_EventScript_HyperRoute
+
+@ Only said when the editor handles the IVs too (D9). Prices: the sale value
+@ is half of the price (item.c GetItemSellPrice).
+SaffronCity_EventScript_HyperPaidCaps::
+	msgbox SaffronCity_Text_HyperCaps, MSGBOX_DEFAULT
+	goto SaffronCity_EventScript_HyperRoute
+
+SaffronCity_EventScript_HyperNoMoney::
+	msgbox SaffronCity_Text_HyperNoMoney, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
@@ -355,9 +442,71 @@ SaffronCity_Text_HyperAccepted:
 SaffronCity_Text_HyperDeclined:
 	.string "Hu-ah! Come back when you're ready!$"
 
-SaffronCity_Text_HyperRefused:
-	.string "Hu-ah! I can't help you!\n"
-	.string "Your IVs are all at 31!$"
+SaffronCity_Text_HyperPayIntro:
+	.string "Hu-ah! TRAINER!\n"
+	.string "I can reshape the EFFORT of your\l"
+	.string "POKéMON, point by point! Hu-ah!\p"
+	.string "Your IVs are already decided by\n"
+	.string "your challenge, so EVs only.\p"
+	.string "The price is 100,000, once, and\n"
+	.string "then forever. So?$"
+
+SaffronCity_Text_HyperPayAsk:
+	.string "Hu-ah! The EV training!\n"
+	.string "100,000, once, and then forever.\p"
+	.string "Do you want it?$"
+
+SaffronCity_Text_HyperDoneOffer:
+	.string "Hu-ah! My HYPER TRAINING is yours\n"
+	.string "as before, but I can do more!\p"
+	.string "For 100,000, once, I edit the IVs\n"
+	.string "and EVs of your POKéMON, forever!\p"
+	.string "The HYPER TRAINING ends, though.\n"
+	.string "Do you want the editor?$"
+
+SaffronCity_Text_HyperNoMoney:
+	.string "Hu-ah! You don't have 100,000!\n"
+	.string "Come back when you do!$"
+
+SaffronCity_Text_HyperPaid:
+	.string "Hu-ah! A deal is a deal!\n"
+	.string "My training is yours, forever!$"
+
+SaffronCity_Text_HyperCaps:
+	.string "Hu-ah! You don't need BOTTLE CAPs\n"
+	.string "anymore! Sell them!\p"
+	.string "10,000 each, 30,000 for the\n"
+	.string "GOLD ones! Hu-ah!$"
+
+SaffronCity_Text_HyperEditorWho:
+	.string "Hu-ah! Here I am, TRAINER.\n"
+	.string "Whose IVs and EVs do we edit?$"
+
+SaffronCity_Text_HyperEditorWhoEv:
+	.string "Hu-ah! Here I am, TRAINER.\n"
+	.string "Whose EVs do we edit?\p"
+	.string "The IVs are your challenge's!$"
+
+SaffronCity_Text_HyperEditorWhoLate:
+	.string "Hu-ah! Your IVs are no longer\n"
+	.string "decided by the challenge!\p"
+	.string "Show me a POKéMON at LV. 100 and I\n"
+	.string "edit the IVs too! EVs, for any!$"
+
+SaffronCity_Text_HyperIvsUnlocked:
+	.string "Hu-ah! At full strength!\n"
+	.string "The IVs are open to you, forever!\p"
+	.string "You don't need BOTTLE CAPs\n"
+	.string "anymore! Sell them!\p"
+	.string "10,000 each, 30,000 for the\n"
+	.string "GOLD ones! Hu-ah!$"
+
+SaffronCity_Text_HyperEditorBye:
+	.string "Hu-ah! Come back any time!$"
+
+SaffronCity_Text_HyperEditorEgg:
+	.string "Hu-ah! That is an EGG!\n"
+	.string "Nothing to train yet!$"
 
 SaffronCity_Text_HyperReminder:
 	.string "Hu-ah! Where is the POKéMON at\n"

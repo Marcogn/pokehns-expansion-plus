@@ -850,6 +850,19 @@ becomes 31):
 He works only with the challenge menu's `PLAYER IVs` on normal.
 </details>
 
+<details><summary><b>What is the IV and EV editor?</b></summary>
+
+After the Gold Bottle Cap the quest stays open: pay the black belt
+**100,000 once** and he edits the **IVs and EVs** of any Pokémon of yours,
+free, for good (EV caps 252 per stat and 510 in total, IV 31). Paying **ends
+the Hyper Training** (the editor does more), and the Bottle Caps become
+sellable junk (10,000 each, 30,000 for the Gold ones).
+
+With `PLAYER IVs` on (not normal) he skips the Lv. 100 step, asks for the
+100,000 at once and edits **EVs only**. Put the option back to normal after
+paying and show him a **Lv. 100** Pokémon once to unlock the IVs too.
+</details>
+
 ---
 
 ## Riding Pokémon

@@ -46,6 +46,8 @@ void SideQuests_NoteOWEMovedIntoPlayer(bool32 movedIntoPlayer);
 // C: Eevee in the Sun, J: Hyper Training. The quest book reads these.
 u32 Eevee_GetState(void);
 u32 Hyper_GetState(void);
+bool32 Hyper_IvsUnlocked(void);
+void Hyper_IsLevel100Chosen(void);
 
 // D: Oak's Starters. The quest book reads these.
 u32 Oak_GetState(void);

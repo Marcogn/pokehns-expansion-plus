@@ -57,12 +57,17 @@
 // from Espeon": it is what the user asked for (28/11).
 #define EEVEE_GIFT_FRIENDSHIP 200
 
-// ---- J: Hyper Training (black belt outside the Saffron Dojo) ----
-// Flags FLAG_SQ_HYPER_ACCEPTED / _DONE. Only with PLAYER IVs normal (plan D8).
-#define HYPER_STATE_REFUSED 0 // PLAYER IVs is not "normal"
-#define HYPER_STATE_NEW     1
-#define HYPER_STATE_ACTIVE  2
-#define HYPER_STATE_DONE    3
+// ---- J: Hyper Training, then the stat editor (docs/plans/ev-editor.md) ----
+// Flags FLAG_SQ_HYPER_*. The state is read on every talk: PLAYER IVs can change
+// at any moment (D6).
+#define HYPER_STATE_NEW       1 // not accepted, PLAYER IVs normal
+#define HYPER_STATE_ACTIVE    2 // accepted, a Lv. 100 Pokémon is due
+#define HYPER_STATE_DONE      3 // Gold Bottle Cap given, not paid: Hyper Training or buy the editor
+#define HYPER_STATE_PAY       4 // PLAYER IVs active, not paid: the editor is offered at once
+#define HYPER_STATE_EDITOR    5 // paid: full editor
+#define HYPER_STATE_EDITOR_EV 6 // paid, PLAYER IVs active: EVs only
+#define HYPER_STATE_LATE      7 // paid, PLAYER IVs normal again, IVs still locked: Lv. 100 needed
+#define HYPER_EDITOR_PRICE    100000
 
 // ---- D: Oak's Starters (Professor Oak, Pallet Town lab) ----
 //

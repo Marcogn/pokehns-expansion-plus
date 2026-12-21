@@ -157,7 +157,8 @@ of quest each is, not who gives it, where or what it pays.
   Pokémon before they notice you.
 - **Eevee in the Sun**, **Oak's Starters**: two small stories that follow
   Red's Path.
-- **Hyper Training**: for a Pokémon that reached Lv. 100.
+- **Hyper Training**: for a Pokémon that reached Lv. 100; then, for 100,000,
+  the black belt's **IV and EV editor**.
 - **The Johto Pokédex**, **Type Collector**, **Kurt's Balls**, **Unown
   Report**, **Egg Survey**, **Safari Challenge**, **DexNav Census**:
   collections, each with prizes along the way.
@@ -303,6 +304,10 @@ reading on their own: see the
 - **Mudskip** - the shop menu panel and its scrolling background, from
   [Team Aqua's Asset Repo](https://github.com/Pawkkie/Team-Aquas-Asset-Repo)
   (free to use with credit).
+
+- **Team Aqua's Hideout** - the IV / EV stat editor screen, from their
+  *EV / IV Stat Editor UI* (`sandbox` branch of `TeamAquasHideout/pokeemerald`),
+  with the ±10 step from the **Pokémon Emerald Legacy Enhanced** version.
 
 - **CDRX73** - the outdoor and cave battle backgrounds, shared free to use as
   "Usable Battle background" on r/PokemonROMhacks.

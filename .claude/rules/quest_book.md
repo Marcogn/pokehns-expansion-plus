@@ -39,8 +39,15 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
   notato" si legge a inizio contatto** (`SideQuests_NoteWildContact`). Non
   contano l'OWE che urta il giocatore né il Pokémon mandato.
 - **C**: amicizia 200: **un livello non basta per Espeon** (220).
-- **J**: **PLAYER IVs ≠ 0 riletto a ogni dialogo** (rifiuta; libro `??????`).
-  `MULTI_STATS_HNS` in ordine `STAT_*`; `hypertrain` vuole un letterale.
+- **J** (piano `ev-editor`): stato riletto a ogni dialogo (`Hyper_GetState`,
+  `HYPER_STATE_*`); **PLAYER IVs ≠ 0 non rifiuta più**: salta il Lv 100,
+  offre subito i 100.000 ₽ e l'editor è solo EV. Completata = `FLAG_SQ_HYPER_PAID`
+  (0x4D4, zero nei vecchi salvataggi): chi aveva `FLAG_SQ_HYPER_DONE` la ritrova
+  aperta, **step 1** (il Tappo non si dà due volte: lo stato DONE salta il
+  promemoria). Il Lv 100 tardivo accende `FLAG_SQ_HYPER_IV_UNLOCKED` (0x4D5).
+  `MULTI_STATS_HNS` in ordine `STAT_*`; `hypertrain` vuole un letterale
+  (l'Hyper Training resta solo prima del pagamento). `showmoneybox` prima di
+  `updatemoneybox`.
 
 ### D, Starter di Oak
 

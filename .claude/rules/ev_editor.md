@@ -19,6 +19,11 @@ Team Aqua's Hideout (`sandbox`, `969279d`) + salto di 10 di Legacy Enhanced
   `FieldCB_ContinueScriptHandleMusic` (come il ricorda mosse).
 - Uno slot vuoto o un **Uovo** non si rifiuta: si passa al primo Pokémon
   modificabile. Il rifiuto con messaggio è compito dello script.
+- **Il Tizio** (`SaffronCity_EventScript_HyperRoute`, `data/maps/SaffronCity_hns/scripts.inc`):
+  `Hyper_GetState` (`src/side_quests.c`) → `HYPER_STATE_*`; `ChoosePartyMon` →
+  `Hyper_TryUnlockIvs` → `Hyper_PrepareEditor` (VAR_RESULT FALSE = Uovo/slot
+  vuoto; scrive `VAR_0x8005`) → `OpenStatEditor` + `waitstate`. Flag
+  `FLAG_SQ_HYPER_PAID` 0x4D4 e `_IV_UNLOCKED` 0x4D5 (`flags_hns.h`).
 - Da debug: `Party → Edit Pokemon → Stat Editor / Stat Editor (EVs) /
   Hyper Train All` (`data/scripts/debug.inc`, stesso percorso del Tizio).
 
@@ -38,6 +43,11 @@ Team Aqua's Hideout (`sandbox`, `969279d`) + salto di 10 di Legacy Enhanced
 
 ## Trappole
 
+- Il modo solo EV scrive "IVs: PLAYER IVs" anche nel ramo tardivo (opzione
+  Normale, IV ancora chiusi finché non si mostra un Lv 100): etichetta
+  imprecisa, non corretta.
+- Il punto esclamativo sul Tizio si aggiorna solo al cambio mappa
+  (`side_quest_marks.c`): dopo aver accettato o pagato resta fino all'uscita.
 - **Hyper Training = flag, non IV**: `CalculateMonStats` usa 31 se il flag è
   acceso. L'editor mostra l'IV effettivo (31, in blu) e, quando lo cambia,
   spegne il flag di quella statistica (D7).
