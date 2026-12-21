@@ -118,6 +118,10 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **Battle animations:** Moonblast, Moonlight, Discharge and the other moves
   that fade the scenery to black or white now cover the whole new background;
   part of it stayed lit as colored bands.
+- **Poké Ball flash:** when a Ball opens in battle (on the wild Pokémon you
+  throw it at, whether it breaks free or not, and when a Pokémon comes out of
+  its Ball) the whole new background now flashes white; blocks of the scene
+  stayed visible through the flash, most of all on the sea and the lakes.
 - **Surf:** the Pokémon you surf on is now reflected in ponds and lakes, as
   the trainer already was (shiny colors and the larger size of an alpha
   included). Water that never reflected, such as the Lake of Rage, still
