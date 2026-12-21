@@ -276,9 +276,11 @@ direction**. I want that stated plainly rather than buried.
   usually because something it believed turned out to be wrong, and the
   history of this repo has plenty of those corrections.
 - **Neither of us is the source of the game.** The game, its art, its music
-  and most of its code come from the projects credited below. Nothing here is
-  generated art or music. The "+" in the logo and the PLUS pill on the title screen are drawn
-  by script.
+  and most of its code come from the projects credited below. The music and
+  the in-game art are not generated; the PLUS pill on the title screen is drawn
+  by script. **One exception: the logo at the top of this page** was generated
+  with ChatGPT (OpenAI) from a description of the title screen, then cut out
+  and corrected here (transparent background, the PLUS centred in its pill).
 
 The AI disclosure of Heart & Soul, which covers *their* code and not this
 fork's, is in their [original README](docs/hns/README.md).
