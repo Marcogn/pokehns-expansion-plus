@@ -7,7 +7,7 @@ paths:
 
 # Editor di IV ed EV (piano `ev-editor`)
 
-Piano, decisioni (D1-D9) e verifiche: `docs/plans/ev-editor.md`. Sorgente:
+Piano, decisioni (D1-D10) e verifiche: `docs/plans/ev-editor.md`. Sorgente:
 Team Aqua's Hideout (`sandbox`, `969279d`) + salto di 10 di Legacy Enhanced
 (`e967f8b`); crediti in testa a `src/ui_stat_editor.c`.
 
@@ -23,8 +23,8 @@ Team Aqua's Hideout (`sandbox`, `969279d`) + salto di 10 di Legacy Enhanced
   modificabile. Il rifiuto con messaggio è compito dello script.
 - **Il Tizio** (`SaffronCity_EventScript_HyperRoute`, `data/maps/SaffronCity_hns/scripts.inc`):
   `Hyper_GetState` (`src/side_quests.c`) → `HYPER_STATE_*`; `ChoosePartyMon` →
-  `Hyper_TryUnlockIvs` → `Hyper_PrepareEditor` (VAR_RESULT FALSE = Uovo/slot
-  vuoto; scrive `VAR_0x8005`) → `OpenStatEditor` + `waitstate`. Flag
+  `Hyper_TryUnlockIvs` → `Hyper_PrepareEditor` (VAR_RESULT `HYPER_EDITOR_*`;
+  scrive `VAR_0x8005`) → `OpenStatEditor` + `waitstate`. Flag
   `FLAG_SQ_HYPER_PAID` 0x4D4 e `_IV_UNLOCKED` 0x4D5 (`flags_hns.h`).
 - Da debug: `Party → Edit Pokemon → Stat Editor / Stat Editor (EVs) /
   Hyper Train All` (`data/scripts/debug.inc`, stesso percorso del Tizio).
@@ -50,7 +50,6 @@ Team Aqua's Hideout (`sandbox`, `969279d`) + salto di 10 di Legacy Enhanced
   vitamine (`party_menu.c:3228`). Con IV e EV entrambi bloccati il Tizio
   rifiuta (`Hyper_CanEditAnything` prima della scelta, `HYPER_EDITOR_LOCKED`
   dopo). Una nuova sfida che tocca IV o EV va controllata anche qui.
-
 - Il modo solo EV scrive "IVs: PLAYER IVs" anche nel ramo tardivo (opzione
   Normale, IV ancora chiusi finché non si mostra un Lv 100): etichetta
   imprecisa, non corretta.
