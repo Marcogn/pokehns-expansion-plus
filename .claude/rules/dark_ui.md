@@ -32,6 +32,7 @@ dice "in SG è scuro", controlla prima quale opzione e quale schermata.
 | Messaggi della squadra SwSh | `PrintMessage` (`swsh_party_menu.c`) | con il tema scuro niente sprite SwSh (box grigio senza cornice, sparito sullo sfondo scuro): cornice dell'utente pal 13 (tile 0x63) e colori standard del dialogo sulla pal 14, come la squadra classica. Bianco 1 rimappato al fondo: stampare `WHITE` su quel box dava un testo "vuoto" (issue #79). Ogni chiusura usa già `ClearStdWindowAndFrameToTransparent` |
 | Squadra SwSh | `ApplyDarkPartyMenuColors` (`swsh_party_menu.c`) | sfondo = solo pal 0; testo pannello destro pal 1 (12/7); riquadri da `palBuffer` (selezionato pal 6, scelto per Switch pal 10) |
 | Squadra classica | `ApplyPartyMenuBgColors` (`party_menu.c`, solo `IS_HNS`) | scuro = solo lo sfondo, pal 1 entry 3 cornice, 4/5 strisce (prima restava chiaro); i riquadri azzurri restano |
+| Negozio (acquisti) | `ApplyDarkUiBoxPalettes` (`text_window.c`, solo scuro, **mai COLOR**: D3 di `gen8-ui`) da `BuyMenuInitWindows`; pannello `sShopDarkBoxColors` (`shop.c`) | testo 15, box 14, cornice 13; pannello pal 12 entry 1/4/8/9 = solo i due riquadri (`field.md`) |
 | Summary | `LoadDarkSummaryPalettes` (`pokemon_summary_screen.c`, solo `IS_HNS`) | pagine pal 0..3 (5 pannello, 12 pannello colorato, 13 bordo, 14/15 cornice e fondo), pal 4 barra, **pal 5 ritratto dello shiny** (3/4, `SetMonPicBackgroundPalette`), pal 6/7 testo, pal 8 PP = `gDarkPPTextPalette` |
 
 ## COLOR (piano `ui-theme`)
@@ -46,8 +47,8 @@ due ruoli con `MixThemeColor`), le altre cornici solo l'interno 14. Testo 1/2/3
 scuro. **FRAME TYPE 21** (`WINDOW_FRAME_GBC`): cornice `21.png` (entry 1 filo, 3 spazio, 14
 interno) e box `hns/message_box_gbc` (13/14/12, stesse entry della box
 normale); con un tema `FRAME_DARK` e `FRAME`, con DEFAULT grigi neutri scritti
-da `LoadMessageBoxGfx` (che carica la box GBC per **ogni** chiamante). Chi non chiama queste funzioni (menu acquisti, mappe, schiusa) resta
-DEFAULT, come restava chiaro. Le chiamate del Pokégear usano la loro finestra
+da `LoadMessageBoxGfx` (che carica la box GBC per **ogni** chiamante). Chi non chiama queste funzioni (mappe, schiusa) resta
+DEFAULT, come restava chiaro; il menu acquisti è scuro o chiaro e basta. Le chiamate del Pokégear usano la loro finestra
 (pal 14, `match_call.c`): fase 8.
 
 **Squadra e summary** (fase 6): il tema va **sopra** la palette del modo e
@@ -84,7 +85,7 @@ pal 14, testo pal 15. DexNav: solo strisce, barre e riquadro HIDDEN.
   menu bianco (il suo testo usa `gStandardMenuPalette` su pal 15): i caricatori
   semplici restano neutri, lo scuro lo applica chi carica **entrambe** le metà.
 - **Una schermata che non diventa scura e usa la pal 15 senza caricarla deve
-  ricaricare quella chiara**: negozio, mappa del Volo (`region_map.c`), mappa
+  ricaricare quella chiara**: negozio (che poi la scurisce da sé), mappa del Volo (`region_map.c`), mappa
   della città (`field_region_map.c`), Sì/No della schiusa (`egg_hatch.c`); la
   Trainer Card carica le due metà senza scurirle. Idioma già in `pokedex.c` e
   `mail.c`: `LoadPalette(GetOverworldTextboxPalettePtr(), BG_PLTT_ID(15), ...)`.
@@ -101,7 +102,7 @@ pal 14, testo pal 15. DexNav: solo strisce, barre e riquadro HIDDEN.
   compariva sulle mosse gara dopo A/B).
 - Nel summary la entry 8 della pal 6 è **sia** un colore del testo (`{COLOR}{08}`)
   **sia** l'ombra del glifo 7 (♂): resta il valore originale, che va per entrambi.
-- Restano chiari, coerenti come prima: PC dei box (con DARK UI e DEFAULT; col tema COLOR i suoi dialoghi lo seguono, `pc_box.md`), menu acquisti,
+- Restano chiari, coerenti come prima: PC dei box (con DARK UI e DEFAULT; col tema COLOR i suoi dialoghi lo seguono, `pc_box.md`),
   Trainer Card, mappa del Volo, mappa della città, schiusa. Opzioni, sfide,
   ricorda mosse e DexNav seguono solo il tema COLOR (DEFAULT: com'era).
 

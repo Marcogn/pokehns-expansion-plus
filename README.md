@@ -180,6 +180,8 @@ spoiled). The Candy Jar, the Shiny Genome and the Bottle Caps are there too.
   parent, 8x with two.
 - **Cheaper Balls and special Balls in every Mart**: prices in the
   [FAQ](docs/plus/FAQ.md#catching-on-the-map).
+- **New shop screen** by Mudskip: a panel over a scrolling background, dark
+  with DARK UI and warm light without it.
 
 ---
 
@@ -294,6 +296,13 @@ reading on their own: see the
 
 - [**Mont**](https://github.com/montmoguri/pokeemerald-expansion/) - the SwSh
   party menu, which reached this fork by way of Soulgold.
+
+- **missiri** - the Gen 8 type icons, from
+  [Team Aqua's Asset Repo](https://github.com/Pawkkie/Team-Aquas-Asset-Repo)
+  (free to use and modify with credit).
+- **Mudskip** - the shop menu panel and its scrolling background, from
+  [Team Aqua's Asset Repo](https://github.com/Pawkkie/Team-Aquas-Asset-Repo)
+  (free to use with credit).
 
 - **CDRX73** - the outdoor and cave battle backgrounds, shared free to use as
   "Usable Battle background" on r/PokemonROMhacks.
