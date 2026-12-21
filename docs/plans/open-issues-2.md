@@ -686,6 +686,21 @@ Chiesto dall'utente dopo la fase 10 ("controlla bene il crash").
   riflesso; piano spostato fra i chiusi in `README.md`.
 - **CI**: vedi le PR di questa fase e di chiusura.
 
+- **`/pr-review` della PR di chiusura #236** (diff intero, `9ca69dd`): due
+  rilievi. Il primo (vettori del riflesso di una cavalcatura alfa tornata
+  normale) **non regge**: `UpdateObjectReflectionSprite` li ricopia dalla
+  cavalcatura a ogni frame prima del blocco del Surf. Il secondo **sì**
+  (5.10b): un OWE che sparisce con le palette piene, se è il solo (o primo a
+  pari età: la sua età è già 0), viene riscelto dal ciclo di
+  `LoadSpritePalette` dentro la sua stessa rimozione: rimosso due volte (lo
+  sprite liberato può essere già quello dello spruzzo) e `RoamerMove(0)` con
+  la categoria azzerata. Correzione: `sOWEBeingDespawned` in
+  `wild_encounter_ow.c`, saltato da `GetOldestActiveOWESlot`. **Verifica**:
+  ROM strumentata usa-e-getta (palette forzata piena per l'animazione, età a
+  pari merito, rimozione del primo slot, contatori in EWRAM letti con GDB) sul
+  Percorso 43 col `.sav` dell'utente: branch del piano rimozioni doppie 1,
+  `RoamerMove` 1; con la correzione 0 e 0, gioco che prosegue.
+
 **Handoff (dopo il piano)**
 - La PR di chiusura `plan/open-issues-2` → `master` si unisce con un merge
   commit. #223 e #214 restano da pianificare (D1).
