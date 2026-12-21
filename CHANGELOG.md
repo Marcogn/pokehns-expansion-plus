@@ -48,6 +48,15 @@ feature; [`README.md`](README.md) is the short tour for players.
   DexNav and the move relearner. The in-battle type labels stay text. From
   [Team Aqua's Asset Repo](https://github.com/Pawkkie/Team-Aquas-Asset-Repo)
   (free to use with credit). Closes #214.
+- **Shop menu by Mudskip:** the buy screen (Poké Marts, Kurt's Balls and the
+  Battle Point shops) has a new panel over a slowly scrolling Poké Ball
+  background, in place of the frozen view of the shop around you. With
+  DARK UI on, the whole screen is dark, item description, money/BP box,
+  quantity, Yes/No and messages included (before, the shop always stayed
+  light); without it, it uses warm peach and cream colors derived from the
+  same art. The COLOR themes do not change it. From
+  [Team Aqua's Asset Repo](https://github.com/Pawkkie/Team-Aquas-Asset-Repo)
+  (free to use with credit).
 
 ### Fixed
 - **Crash with wild Pokémon on the map:** where many effects share the screen

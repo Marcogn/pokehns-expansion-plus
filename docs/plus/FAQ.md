@@ -1061,7 +1061,8 @@ book, options and the dialogs of the PC.
 
 The ones that carry information stay: HP and EXP bars, types, gender, icons,
 sprites and the box wallpapers. The Trainer Card (its color is your stars), the
-Pokégear and the Fly map keep their own look.
+Pokégear and the Fly map keep their own look. The shop's buy screen follows
+DARK UI only (dark or warm light), not the COLOR theme.
 </details>
 
 <details><summary><b>Why does my FRAME look the same with a theme?</b></summary>
