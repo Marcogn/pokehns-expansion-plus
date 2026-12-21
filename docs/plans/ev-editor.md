@@ -1,6 +1,6 @@
 # Piano: editor di IV ed EV dal Tizio di Zafferanopoli (port da Team Aqua's Hideout)
 
-**Stato (21/12): fasi 1 e 2 fatte**; resta la chiusura: PR `plan/ev-editor` → `master` (CI verde, `/code-review`, ROM del branch). Piano scritto il 19/12; il 21/12 compresso da 5 a 2 fasi e completato con D6-D8. Branch: `plan/ev-editor` (creato il 21/12, CLAUDE.md §10).
+**Stato (21/12): chiuso.** Fasi 1 e 2 fatte, più D10 dalla review (#249, #250); in `master` con #248 (merge commit). Piano scritto il 19/12; il 21/12 compresso da 5 a 2 fasi e completato con D6-D8. Branch: `plan/ev-editor` (creato il 21/12, CLAUDE.md §10).
 
 ## 1. Cosa si fa
 
