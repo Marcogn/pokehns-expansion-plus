@@ -638,17 +638,25 @@ void Hyper_TryUnlockIvs(void)
 
 // PLAYER EVs = NO blocks EVs from battles and items until Red is beaten
 // (pokemon.c, party_menu.c): the editor obeys it too (user, 21/12).
-static bool32 Hyper_EvsLocked(void)
+bool32 Hyper_EvsLocked(void)
 {
     return gSaveBlock3Ptr->challengeSettings.tx_Challenges_NoEVs && !FlagGet(FLAG_DEFEATED_RED);
 }
 
-// Before choosing: FALSE when nothing at all can be edited, paid with
-// PLAYER IVs on and the EVs locked. The late Lv. 100 can still open the IVs,
-// so HYPER_STATE_LATE is decided after the choice (Hyper_PrepareEditor).
+void Hyper_AreEvsLocked(void)
+{
+    gSpecialVar_Result = Hyper_EvsLocked();
+}
+
+// FALSE when the editor could edit nothing at all: PLAYER IVs on (EVs only)
+// and the EVs locked, paid (EDITOR_EV) or not (PAY: he does not sell it).
+// The late Lv. 100 can still open the IVs, so HYPER_STATE_LATE is decided
+// after the choice (Hyper_PrepareEditor).
 void Hyper_CanEditAnything(void)
 {
-    gSpecialVar_Result = !(Hyper_GetState() == HYPER_STATE_EDITOR_EV && Hyper_EvsLocked());
+    u32 state = Hyper_GetState();
+
+    gSpecialVar_Result = !((state == HYPER_STATE_EDITOR_EV || state == HYPER_STATE_PAY) && Hyper_EvsLocked());
 }
 
 // After ChoosePartyMon: VAR_RESULT = HYPER_EDITOR_EGG for an Egg or an empty

@@ -219,7 +219,14 @@ SaffronCity_EventScript_HyperEditorEv::
 	goto SaffronCity_EventScript_HyperEditorChoose
 
 SaffronCity_EventScript_HyperEditorLate::
+	special Hyper_AreEvsLocked
+	goto_if_eq VAR_RESULT, TRUE, SaffronCity_EventScript_HyperEditorLateNoEvs
 	msgbox SaffronCity_Text_HyperEditorWhoLate, MSGBOX_DEFAULT
+	goto SaffronCity_EventScript_HyperEditorChoose
+
+@ Late, PLAYER EVs = NO before Red: only a Lv. 100 can be edited (IVs).
+SaffronCity_EventScript_HyperEditorLateNoEvs::
+	msgbox SaffronCity_Text_HyperEditorWhoLateNoEvs, MSGBOX_DEFAULT
 SaffronCity_EventScript_HyperEditorChoose::
 	special ChoosePartyMon
 	waitstate
@@ -238,8 +245,11 @@ SaffronCity_EventScript_HyperEditorOpen::
 	release
 	end
 
-@ PLAYER EVs = NO before Red, with the IVs locked too: nothing to edit.
+@ PLAYER EVs = NO before Red, with the IVs locked too: nothing to edit. In
+@ the late branch that means a Pokémon below Lv. 100 was chosen.
 SaffronCity_EventScript_HyperEditorLocked::
+	special Hyper_GetScriptState
+	goto_if_eq VAR_RESULT, HYPER_STATE_LATE, SaffronCity_EventScript_HyperNotLevel100
 	msgbox SaffronCity_Text_HyperEditorLocked, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -254,12 +264,22 @@ SaffronCity_EventScript_HyperEditorEgg::
 @ Not paid, PLAYER IVs active: the editor is offered at once, EVs only. The
 @ first time it is also the intro of the quest.
 SaffronCity_EventScript_HyperPayOffer::
+	special Hyper_CanEditAnything
+	goto_if_eq VAR_RESULT, FALSE, SaffronCity_EventScript_HyperPayLocked
 	goto_if_set FLAG_SQ_HYPER_ACCEPTED, SaffronCity_EventScript_HyperPayAsk
 	msgbox SaffronCity_Text_HyperPayIntro, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, SaffronCity_EventScript_HyperDeclined
 	special Hyper_Accept
 	questadded QUEST_HYPER
 	goto SaffronCity_EventScript_HyperTryPay
+
+@ PLAYER IVs on and PLAYER EVs = NO before Red: the EV-only editor could do
+@ nothing, so he does not sell it yet (and the quest is not added).
+SaffronCity_EventScript_HyperPayLocked::
+	msgbox SaffronCity_Text_HyperPayLocked, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
 
 SaffronCity_EventScript_HyperPayAsk::
 	msgbox SaffronCity_Text_HyperPayAsk, MSGBOX_YESNO
@@ -513,6 +533,18 @@ SaffronCity_Text_HyperIvsUnlocked:
 
 SaffronCity_Text_HyperEditorBye:
 	.string "Hu-ah! Come back any time!$"
+
+SaffronCity_Text_HyperEditorWhoLateNoEvs:
+	.string "Hu-ah! Your IVs are no longer\n"
+	.string "decided by the challenge!\p"
+	.string "Show me a POKéMON at LV. 100 and I\n"
+	.string "edit the IVs! EVs wait for RED!$"
+
+SaffronCity_Text_HyperPayLocked:
+	.string "Hu-ah! TRAINER! I could reshape the\n"
+	.string "EFFORT of your POKéMON...\p"
+	.string "But your challenge forbids it until\n"
+	.string "you beat RED! Come back then!$"
 
 SaffronCity_Text_HyperEditorLocked:
 	.string "Hu-ah! Your challenge forbids\n"

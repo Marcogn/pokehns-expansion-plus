@@ -749,6 +749,7 @@ gSpecials::
 	def_special Hyper_TryUnlockIvs
 	def_special Hyper_PrepareEditor
 	def_special Hyper_CanEditAnything
+	def_special Hyper_AreEvsLocked
 	def_special ThrowMaster_MarkRewardGiven
 	def_special ThrowMaster_BufferCounts
 	def_special JohtoDex_GetScriptState

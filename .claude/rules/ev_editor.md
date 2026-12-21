@@ -49,7 +49,9 @@ Team Aqua's Hideout (`sandbox`, `969279d`) + salto di 10 di Legacy Enhanced
   blocca gli EV anche nell'editor (D10), come lotte (`pokemon.c:8052`) e
   vitamine (`party_menu.c:3228`). Con IV e EV entrambi bloccati il Tizio
   rifiuta (`Hyper_CanEditAnything` prima della scelta, `HYPER_EDITOR_LOCKED`
-  dopo). Una nuova sfida che tocca IV o EV va controllata anche qui.
+  dopo); con l'opzione IV attiva non vende nemmeno lo sblocco (stato PAY, niente
+  "!"). Nel ramo tardivo il rifiuto è "non è Lv 100" (testo `WhoLateNoEvs`).
+  Una nuova sfida che tocca IV o EV va controllata anche qui.
 - Il modo solo EV scrive "IVs: PLAYER IVs" anche nel ramo tardivo (opzione
   Normale, IV ancora chiusi finché non si mostra un Lv 100): etichetta
   imprecisa, non corretta.

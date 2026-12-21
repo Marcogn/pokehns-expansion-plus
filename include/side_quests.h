@@ -47,6 +47,7 @@ void SideQuests_NoteOWEMovedIntoPlayer(bool32 movedIntoPlayer);
 u32 Eevee_GetState(void);
 u32 Hyper_GetState(void);
 bool32 Hyper_IvsUnlocked(void);
+bool32 Hyper_EvsLocked(void);
 void Hyper_IsLevel100Chosen(void);
 
 // D: Oak's Starters. The quest book reads these.
