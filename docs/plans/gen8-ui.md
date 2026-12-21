@@ -110,7 +110,7 @@ mappa 1; Hoenn non raggiungibile dal debug.
   resta scuro DEFAULT). Pal 12-15 lette dalla RAM a negozio scuro aperto = i
   valori scritti. Sfondo: due screenshot a 1 s, differenza solo fuori dal
   pannello (pannello 0 pixel diversi).
-- ROM 32.218.916 B (96,02%), build locale.
+- ROM 32.218.916 B (96,02%), build locale; **CI** (run 50774670845) 32.221.460 / 33.554.432 B (96,03%), verde.
 - **Trappola di sessione**: un savestate fatto con una ROM non si carica con
   una ROM ricompilata se il codice dopo `shop.c` si è spostato (gioco fermo
   sulla splash, `vblankCounter` fermo). Salvare **in gioco** dopo il primo
