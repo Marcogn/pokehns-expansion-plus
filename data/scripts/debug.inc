@@ -593,6 +593,40 @@ Debug_EventScript_SetAbilityClose:
 	releaseall
 	end
 
+Debug_EventScript_StatEditor::
+	setvar VAR_0x8005, FALSE
+	goto Debug_EventScript_OpenStatEditor
+
+Debug_EventScript_StatEditorEvOnly::
+	setvar VAR_0x8005, TRUE
+	goto Debug_EventScript_OpenStatEditor
+
+@ The path the Saffron NPC will take (docs/plans/ev-editor.md): ChoosePartyMon,
+@ then the editor; VAR_0x8005 survives the party menu.
+Debug_EventScript_OpenStatEditor:
+	special ChoosePartyMon
+	waitstate
+	goto_if_ge VAR_0x8004, PARTY_SIZE, Debug_EventScript_StatEditorClose
+	special OpenStatEditor
+	waitstate
+Debug_EventScript_StatEditorClose:
+	releaseall
+	end
+
+@ A Pokemon with every stat Hyper Trained, to test the editor's D7.
+Debug_EventScript_HyperTrainAll::
+	special ChoosePartyMon
+	waitstate
+	goto_if_ge VAR_0x8004, PARTY_SIZE, Debug_EventScript_StatEditorClose
+	hypertrain STAT_HP, VAR_0x8004
+	hypertrain STAT_ATK, VAR_0x8004
+	hypertrain STAT_DEF, VAR_0x8004
+	hypertrain STAT_SPEED, VAR_0x8004
+	hypertrain STAT_SPATK, VAR_0x8004
+	hypertrain STAT_SPDEF, VAR_0x8004
+	releaseall
+	end
+
 Debug_EventScript_SetFriendship::
 	special ChoosePartyMon
 	waitstate

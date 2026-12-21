@@ -378,6 +378,9 @@ extern const u8 Debug_FlagsAndVarNotSetBattleConfigMessage[];
 extern const u8 Debug_EventScript_FontTest[];
 extern const u8 Debug_EventScript_CheckEVs[];
 extern const u8 Debug_EventScript_CheckIVs[];
+extern const u8 Debug_EventScript_StatEditor[];
+extern const u8 Debug_EventScript_StatEditorEvOnly[];
+extern const u8 Debug_EventScript_HyperTrainAll[];
 extern const u8 Debug_EventScript_GivePokerus[];
 extern const u8 Debug_EventScript_InflictStatus1[];
 extern const u8 Debug_EventScript_KoPokemon[];
@@ -632,6 +635,9 @@ static const struct DebugMenuOption sDebugMenu_Actions_EditPokemon[] =
     { COMPOUND_STRING("Set Hidden Nature"),  DebugAction_ExecuteScript, Debug_EventScript_SetHiddenNature },
     { COMPOUND_STRING("Set Friendship"),     DebugAction_ExecuteScript, Debug_EventScript_SetFriendship },
     { COMPOUND_STRING("Set Ability"),        DebugAction_ExecuteScript, Debug_EventScript_SetAbility },
+    { COMPOUND_STRING("Hyper Train All"),    DebugAction_ExecuteScript, Debug_EventScript_HyperTrainAll },
+    { COMPOUND_STRING("Stat Editor"),        DebugAction_ExecuteScript, Debug_EventScript_StatEditor },
+    { COMPOUND_STRING("Stat Editor (EVs)"),  DebugAction_ExecuteScript, Debug_EventScript_StatEditorEvOnly },
     { NULL }
 };
 

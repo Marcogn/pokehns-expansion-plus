@@ -19,7 +19,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 | [`test-suite.md`](test-suite.md) | tutto: far girare i test che servono a Hasep (`make check` oggi fallisce) | 23/11 |
 | [`elite-four-quests.md`](elite-four-quests.md) | **prossimo**: quattro missioni dei vecchi Superquattro (2-3 NPC e strumenti ciascuna, lotta con la squadra di Rosso/Blu, uovo shiny dell'ace); in fase 1 si inventano l'assenza di Lorelei e Agatha e le spiegazioni delle uova | 12/12 |
-| [`ev-editor.md`](ev-editor.md) | tutto: editor di IV ed EV (da Team Aqua's Hideout) dal Tizio di Zafferanopoli, missione J a due rami secondo PLAYER IVs; **2 fasi** (Opus, poi Sonnet con chiusura) | 21/12 |
+| [`ev-editor.md`](ev-editor.md) | fasi 1 e 2 fatte; resta la **chiusura** (PR `plan/ev-editor` → `master`, CI, `/code-review`, ROM) | 21/12 |
 | [`dexnav-census.md`](dexnav-census.md) | tutto (#223): censimento di Johto esteso (luoghi, città con acqua, Safari) e di Kanto dopo il Campione; fase 1 salvataggio e aree (Opus, `.srm`), fase 2 contenuto e chiusura | 21/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in

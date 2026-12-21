@@ -924,33 +924,42 @@ static void GetEeveeProgress(struct QuestProgress *progress)
     }
 }
 
-// ---- J: Hyper Training ----
+// ---- J: Hyper Training, then the stat editor ----
 //
-// Hidden until the black belt outside the Saffron Dojo is told yes, and
-// hidden again while PLAYER IVs is not normal (plan D8) unless it is done.
+// Hidden until the black belt outside the Saffron Dojo is told yes. Closed by
+// the 100,000 payment (FLAG_SQ_HYPER_PAID, plan ev-editor D3): a save that had
+// the old quest finished (FLAG_SQ_HYPER_DONE) has it open again, step 1.
 
 static const u8 sText_HyperName[] = _("Hyper Training");
 static const u8 sText_SaffronCity[] = _("Saffron City");
 static const u8 sText_HyperStep0[] = _("Show a Level 100 Pokémon to the\nblack belt outside the Dojo.");
-static const u8 sText_HyperDone[] = _("The black belt does Hyper\nTraining for BOTTLE CAPs.");
+static const u8 sText_HyperStep1[] = _("Pay the black belt 100,000 for the\nIV and EV editor.");
+static const u8 sText_HyperDone[] = _("The black belt edits IVs and EVs,\nfree of charge.");
 
 static const struct QuestStep sHyperSteps[] =
 {
     { sText_HyperStep0, sText_SaffronCity, OBJ_EVENT_GFX_BLACK_BELT_HNS, QUEST_SPRITE_OBJECT },
+    { sText_HyperStep1, sText_SaffronCity, OBJ_EVENT_GFX_BLACK_BELT_HNS, QUEST_SPRITE_OBJECT },
 };
 
 static const struct QuestStep sHyperDone = { sText_HyperDone, sText_SaffronCity, ITEM_GOLD_BOTTLE_CAP, QUEST_SPRITE_ITEM };
 
 static void GetHyperProgress(struct QuestProgress *progress)
 {
-    // The trainer refuses while PLAYER IVs is not normal, but a quest already
-    // finished stays finished.
-    if (FlagGet(FLAG_SQ_HYPER_DONE))
+    if (FlagGet(FLAG_SQ_HYPER_PAID))
+    {
         progress->state = QUEST_STATE_COMPLETED;
-    else if (Hyper_GetState() == HYPER_STATE_ACTIVE)
+    }
+    else if (FlagGet(FLAG_SQ_HYPER_ACCEPTED) || FlagGet(FLAG_SQ_HYPER_DONE))
+    {
         progress->state = QUEST_STATE_ACTIVE;
+        // With PLAYER IVs active the Lv. 100 step does not exist (plan D6).
+        progress->step = (FlagGet(FLAG_SQ_HYPER_DONE) || Hyper_GetState() == HYPER_STATE_PAY) ? 1 : 0;
+    }
     else
+    {
         progress->state = QUEST_STATE_LOCKED;
+    }
 }
 
 // ---- D: Oak's Starters ----
