@@ -2,9 +2,9 @@
 
 This repository holds three layers of documentation, written by different
 people at different times. If two documents disagree, the one higher in this
-list is right about **Heart & Soul Plus**.
+list is right about **Heart and Soul Plus**.
 
-## 1. Heart & Soul Plus (this fork): for players
+## 1. Heart and Soul Plus (this fork): for players
 
 | Document | What it is |
 | --- | --- |
@@ -16,7 +16,7 @@ list is right about **Heart & Soul Plus**.
 
 Bugs and ideas: [how to report them](../.github/CONTRIBUTING.md).
 
-## 2. Heart & Soul Plus: for developers
+## 2. Heart and Soul Plus: for developers
 
 | Document | What it is |
 | --- | --- |

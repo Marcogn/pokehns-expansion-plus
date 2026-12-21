@@ -1,4 +1,4 @@
-# Heart & Soul + · FAQ
+# Heart and Soul Plus · FAQ
 
 Questions players ask about **alpha Pokémon**, the **side quests**,
 **catching on the map**, **riding Pokémon**, the **formulas** and the **battle options** of this fork. Every answer is

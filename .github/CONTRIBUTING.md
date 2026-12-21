@@ -1,4 +1,4 @@
-# Contributing to Heart & Soul Plus
+# Contributing to Heart and Soul Plus
 
 The `CONTRIBUTING.md` at the root of the repository belongs to
 pokeemerald-expansion, the engine underneath, and points to its bug tracker.
