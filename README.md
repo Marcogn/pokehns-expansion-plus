@@ -3,6 +3,7 @@
 <p align="center">
   <b>Johto, its story and Kanto after it, on the GBA: Pokémon Heart &amp; Soul with Soulgold's best ideas and a few of its own.</b><br>
   <a href="https://github.com/Marcogn/pokehns-expansion-plus/releases/latest"><b>Download the latest patch</b></a> ·
+  <a href="docs/plus/AT_A_GLANCE.md"><b>At a glance</b></a> ·
   <a href="CHANGELOG.md">What changed</a> ·
   <a href="docs/plus/FAQ.md"><b>FAQ</b></a> ·
   <a href="#options">Options</a> ·
@@ -133,6 +134,9 @@ shows it too: quote it when you report a bug.
   Silver or Crystal, light or dark as DARK UI says (DEFAULT keeps Heart &
   Soul's); with Gold a shiny's health box is ruby. **FRAME TYPE 21** is a
   double line in the style of the Game Boy Color games.
+- **Name plates**: the name of whoever speaks above the message box, for
+  passers-by (by role), named characters and Trainers, with a color per
+  Trainer class.
 - **Sword/Shield-style party menu**, or the classic one, and **Soulgold's bag
   screen**.
 - **PC boxes**: sort a box or all of them by Pokédex number or name, and
@@ -199,6 +203,7 @@ with what each choice does: [OPTIONS](docs/plus/OPTIONS.md).
 | `COLOR` | Options · GENERAL | **DEFAULT** / GOLD / SILVER / CRYSTAL |
 | `PARTY MENU` | Options · GENERAL | CLASSIC / **SWSH** |
 | `NICKNAMES` | Options · GENERAL | **ON** / OFF |
+| `ALPHA SIZE` | Options · OVERWORLD | **BIG** / NORMAL: how big your own alphas are drawn |
 | `OW SPEED` | Options · OVERWORLD | **1x** / 2x / 3x / 4x |
 | `FAST HMS` | Options · OVERWORLD | **OFF** / ON |
 | `ENHANCED DEXNAV` | Options · OVERWORLD | **ON** / OFF |
