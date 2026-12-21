@@ -20,7 +20,6 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | [`test-suite.md`](test-suite.md) | tutto: far girare i test che servono a Hasep (`make check` oggi fallisce) | 23/11 |
 | [`elite-four-quests.md`](elite-four-quests.md) | **prossimo**: quattro missioni dei vecchi Superquattro (2-3 NPC e strumenti ciascuna, lotta con la squadra di Rosso/Blu, uovo shiny dell'ace); in fase 1 si inventano l'assenza di Lorelei e Agatha e le spiegazioni delle uova | 12/12 |
 | [`ev-editor.md`](ev-editor.md) | tutto: editor di IV ed EV (da Team Aqua's Hideout) dal Tizio di Zafferanopoli, missione J a due rami secondo PLAYER IVs; **2 fasi** (Opus, poi Sonnet con chiusura) | 21/12 |
-| [`gen8-ui.md`](gen8-ui.md) | tutto (#214): icone dei tipi Gen 8 di missiri, contest compresi (fase 1, Sonnet); negozio di Mudskip scuro e chiaro, più la chiusura (fase 2, Opus). **Il più corto: da fare per primo** | 21/12 |
 | [`dexnav-census.md`](dexnav-census.md) | tutto (#223): censimento di Johto esteso (luoghi, città con acqua, Safari) e di Kanto dopo il Campione; fase 1 salvataggio e aree (Opus, `.srm`), fase 2 contenuto e chiusura | 21/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
@@ -38,6 +37,7 @@ gioco: `/next-phase` non la propone da sola.
 
 | Piano | Chiuso | Regola dell'area |
 | --- | --- | --- |
+| [`gen8-ui.md`](gen8-ui.md) | 21/12, 2 fasi: icone dei tipi Gen 8 di missiri (#214), negozio di Mudskip scuro (tutto, D4) e chiaro pesca; PR di chiusura in `master` | `battle_ui.md`, `field.md`, `dark_ui.md` |
 | [`open-issues-2.md`](open-issues-2.md) | 20/12, 14 fasi (#198, #191, #215, #226, #212, #222, #219, #197, #216, #225, #192, #224, #220, #221, #213, #218; crash dello stagno di Violapoli, title screen PLUS); revisione finale in fase 14, unito in `master` con la PR di chiusura | `overworld_encounters.md`, `speaker_names.md`, `battle_backgrounds.md`, `trainer_catch.md` |
 | [`speaker-names.md`](speaker-names.md) | 18/12, 6 fasi (targhetta del nome su passanti, allenatori e personaggi di Johto, Kanto e post-game; righe di sistema senza nome; residui nel §5.6) | `speaker_names.md` |
 | [`ui-theme.md`](ui-theme.md) | 14/12, 10 fasi (opzione COLOR Oro/Argento/Cristallo, chiaro e scuro, su tutta l'interfaccia; FRAME TYPE 21 GBC; shiny rubino con Oro); fase 10 e correzioni dalle prove dell'utente in #201, unito in `master` con #202 | `ui_theme.md`, `dark_ui.md`, `battle_ui.md` |

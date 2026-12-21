@@ -133,8 +133,9 @@ sovrappone alla box finisce *dietro* e non si vede.
 - `tHorizontalPosition` (`data[4]`, `type_icons.h`): la slide si aggancia alla x
   di riposo del **singolo sprite**, o l'indent di 4 px viene riassorbito.
   `type_icons.c` differisce da SG solo per la tabella e `tHideIconTimer = 0`.
-- **Un diff vuoto fra due estratti vuoti non è una verifica**: l'`awk` con un nome
-  inesistente stampava nulla da entrambe le parti. Controlla che l'estratto non
-  sia vuoto.
+
+Icone 32×16 di tipi e gare (`graphics/types/*.png`, di missiri): una palette
+per tutte, i tre `move_types_N.pal` identici (`paletteNum` 13-15 resta valido);
+`none`/`stellar` = `mystery`. Ricorda mosse e DexNav seguono solo COLOR.
 
 Il tema COLOR (Oro/Argento/Cristallo) ha la sua mappa in `ui_theme.md`.
