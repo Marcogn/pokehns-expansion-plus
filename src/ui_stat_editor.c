@@ -688,9 +688,20 @@ static void ChangeMon(s32 delta)
     PrintStats();
 }
 
+// L and R are read before A in both tasks: with BUTTON MODE L=A, ReadKeys
+// (main.c) adds A to newKeys whenever L is pressed, and A first would turn
+// every L into "edit" or "done".
 static void Task_StatEditorSelect(u8 taskId)
 {
-    if (JOY_NEW(A_BUTTON))
+    if (JOY_NEW(L_BUTTON))
+    {
+        ChangeMon(-1);
+    }
+    else if (JOY_NEW(R_BUTTON))
+    {
+        ChangeMon(1);
+    }
+    else if (JOY_NEW(A_BUTTON))
     {
         PlaySE(SE_SELECT);
         sStatEditor->editing = TRUE;
@@ -703,14 +714,6 @@ static void Task_StatEditorSelect(u8 taskId)
         PlaySE(SE_PC_OFF);
         BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
         gTasks[taskId].func = Task_StatEditorExit;
-    }
-    else if (JOY_NEW(L_BUTTON))
-    {
-        ChangeMon(-1);
-    }
-    else if (JOY_NEW(R_BUTTON))
-    {
-        ChangeMon(1);
     }
     else if (JOY_REPEAT(DPAD_UP))
     {
@@ -734,7 +737,15 @@ static void Task_StatEditorSelect(u8 taskId)
 
 static void Task_StatEditorEdit(u8 taskId)
 {
-    if (JOY_NEW(A_BUTTON | B_BUTTON))
+    if (JOY_REPEAT(L_BUTTON))
+    {
+        StepCell(STEP_DOWN_10);
+    }
+    else if (JOY_REPEAT(R_BUTTON))
+    {
+        StepCell(STEP_UP_10);
+    }
+    else if (JOY_NEW(A_BUTTON | B_BUTTON))
     {
         PlaySE(SE_SELECT);
         sStatEditor->editing = FALSE;
@@ -749,14 +760,6 @@ static void Task_StatEditorEdit(u8 taskId)
     else if (JOY_REPEAT(DPAD_RIGHT))
     {
         StepCell(STEP_UP_1);
-    }
-    else if (JOY_REPEAT(L_BUTTON))
-    {
-        StepCell(STEP_DOWN_10);
-    }
-    else if (JOY_REPEAT(R_BUTTON))
-    {
-        StepCell(STEP_UP_10);
     }
     else if (JOY_NEW(DPAD_UP))
     {
