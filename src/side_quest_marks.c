@@ -1,4 +1,5 @@
 #include "global.h"
+#include "event_data.h"
 #include "event_object_movement.h"
 #include "field_effect.h"
 #include "field_weather.h"
@@ -153,6 +154,7 @@ static u8 GetMark_Hyper(void)
     {
     case HYPER_STATE_NEW:    return MARK_NEW;
     case HYPER_STATE_ACTIVE: return IsLevel100InParty() ? MARK_REWARD : MARK_NONE;
+    case HYPER_STATE_PAY:    return FlagGet(FLAG_SQ_HYPER_ACCEPTED) ? MARK_NONE : MARK_NEW;
     }
     return MARK_NONE;
 }

@@ -581,11 +581,24 @@ void Oak_GiveStarter(void)
 
 // ---- J: Hyper Training (flags in flags_hns.h) ----
 
-// Plan D8: read every time, the option can change at any moment.
+bool32 Hyper_IvsUnlocked(void)
+{
+    return FlagGet(FLAG_SQ_HYPER_DONE) || FlagGet(FLAG_SQ_HYPER_IV_UNLOCKED);
+}
+
+// Plan D6: read every time, the option can change at any moment.
 u32 Hyper_GetState(void)
 {
-    if (gSaveBlock3Ptr->challengeSettings.tx_Challenges_MaxPartyIVs != 0)
-        return HYPER_STATE_REFUSED;
+    bool32 optionActive = gSaveBlock3Ptr->challengeSettings.tx_Challenges_MaxPartyIVs != 0;
+
+    if (FlagGet(FLAG_SQ_HYPER_PAID))
+    {
+        if (optionActive)
+            return HYPER_STATE_EDITOR_EV;
+        return Hyper_IvsUnlocked() ? HYPER_STATE_EDITOR : HYPER_STATE_LATE;
+    }
+    if (optionActive)
+        return HYPER_STATE_PAY;
     if (FlagGet(FLAG_SQ_HYPER_DONE))
         return HYPER_STATE_DONE;
     if (FlagGet(FLAG_SQ_HYPER_ACCEPTED))
@@ -601,6 +614,36 @@ void Hyper_GetScriptState(void)
 void Hyper_Accept(void)
 {
     FlagSet(FLAG_SQ_HYPER_ACCEPTED);
+}
+
+// The payment itself is the script's (checkmoney/removemoney).
+void Hyper_MarkPaid(void)
+{
+    FlagSet(FLAG_SQ_HYPER_ACCEPTED);
+    FlagSet(FLAG_SQ_HYPER_PAID);
+}
+
+// After ChoosePartyMon, paid, PLAYER IVs normal, IVs still locked: a Lv. 100
+// Pokémon unlocks them for good. No Gold Bottle Cap (D6).
+void Hyper_TryUnlockIvs(void)
+{
+    gSpecialVar_Result = FALSE;
+    if (Hyper_GetState() != HYPER_STATE_LATE)
+        return;
+    Hyper_IsLevel100Chosen();
+    if (gSpecialVar_Result)
+        FlagSet(FLAG_SQ_HYPER_IV_UNLOCKED);
+}
+
+// After ChoosePartyMon: VAR_RESULT = FALSE for an Egg or an empty slot, else
+// VAR_0x8005 = TRUE when the editor must lock the IVs (what OpenStatEditor reads).
+void Hyper_PrepareEditor(void)
+{
+    u32 state = Hyper_GetState();
+
+    gSpecialVar_Result = gSpecialVar_0x8004 < PARTY_SIZE
+                      && !GetMonData(&gPlayerParty[gSpecialVar_0x8004], MON_DATA_IS_EGG);
+    gSpecialVar_0x8005 = state != HYPER_STATE_EDITOR;
 }
 
 // After ChoosePartyMon: VAR_0x8004 is the slot. Hyper Training is for

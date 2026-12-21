@@ -9,6 +9,24 @@ feature; [`README.md`](README.md) is the short tour for players.
 ## 2.0.6.PLUS.19
 
 ### Added
+- **IV and EV editor, from the black belt in Saffron City.** Side quest
+  "Hyper Training" now goes on after the Gold Bottle Cap: for **100,000 once**
+  the black belt edits the **IVs and EVs** of any Pokémon (any level, Eggs
+  excepted), free for good, on a full-screen editor (±1, ±10, Max, 0; EV caps
+  252 per stat and 510 in total, IV 31; HP lost is kept when the HP EV changes).
+  Paying closes the quest and **ends the Hyper Training**, which the editor
+  replaces; a save that had the quest finished sees it open again at the
+  payment step, and the cap is not given twice. With the challenge option
+  **PLAYER IVs** on, there is no Lv. 100 step: he asks for the 100,000 at once
+  and edits **EVs only**; if the option goes back to normal after paying, show
+  him a Lv. 100 Pokémon once (no cap this time) and the IVs open too. A
+  stat that was Hyper Trained shows its IV as 31 in blue, and editing it turns
+  the Hyper Training of that stat off. With the editor handling IVs the Bottle
+  Caps are useless, and he says so (they sell for 10,000 and 30,000).
+  The editor is ported from Team Aqua's Hideout's *EV / IV Stat Editor UI*
+  (`sandbox` branch of `TeamAquasHideout/pokeemerald`), with the ±10 step from
+  Legacy Enhanced's version; the screen has no graphics of its own and follows
+  the light, dark and COLOR themes.
 - **Shiny Pokémon on the map** keep sparkling: after the sparkle they appear
   with, a small star rises above their head every second or so, until you
   battle or catch them, they leave or you change map. It follows them in the
@@ -39,6 +57,24 @@ feature; [`README.md`](README.md) is the short tour for players.
   pill between two Poké Balls, in place of the "+" beside it. The logo and
   both pills are now centred on the lighthouse (they sat a few pixels to the
   left). The version under PRESS START is unchanged.
+
+### Changed
+- **Gen 8 type icons:** the 32×16 type icons (Pokémon types, move types and
+  the five contest categories) are now the Gen 8-style set drawn by
+  **missiri**, with a symbol and a three-letter tag. They show wherever the
+  old ones did: summary (info, battle moves, contest moves), HGSS Pokédex,
+  DexNav and the move relearner. The in-battle type labels stay text. From
+  [Team Aqua's Asset Repo](https://github.com/Pawkkie/Team-Aquas-Asset-Repo)
+  (free to use with credit). Closes #214.
+- **Shop menu by Mudskip:** the buy screen (Poké Marts, Kurt's Balls and the
+  Battle Point shops) has a new panel over a slowly scrolling Poké Ball
+  background, in place of the frozen view of the shop around you. With
+  DARK UI on, the whole screen is dark, item description, money/BP box,
+  quantity, Yes/No and messages included (before, the shop always stayed
+  light); without it, it uses warm peach and cream colors derived from the
+  same art. The COLOR themes do not change it. From
+  [Team Aqua's Asset Repo](https://github.com/Pawkkie/Team-Aquas-Asset-Repo)
+  (free to use with credit).
 
 ### Fixed
 - **Crash with wild Pokémon on the map:** where many effects share the screen

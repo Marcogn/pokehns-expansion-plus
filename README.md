@@ -157,7 +157,8 @@ of quest each is, not who gives it, where or what it pays.
   Pokémon before they notice you.
 - **Eevee in the Sun**, **Oak's Starters**: two small stories that follow
   Red's Path.
-- **Hyper Training**: for a Pokémon that reached Lv. 100.
+- **Hyper Training**: for a Pokémon that reached Lv. 100; then, for 100,000,
+  the black belt's **IV and EV editor**.
 - **The Johto Pokédex**, **Type Collector**, **Kurt's Balls**, **Unown
   Report**, **Egg Survey**, **Safari Challenge**, **DexNav Census**:
   collections, each with prizes along the way.
@@ -180,6 +181,8 @@ spoiled). The Candy Jar, the Shiny Genome and the Bottle Caps are there too.
   parent, 8x with two.
 - **Cheaper Balls and special Balls in every Mart**: prices in the
   [FAQ](docs/plus/FAQ.md#catching-on-the-map).
+- **New shop screen** by Mudskip: a panel over a scrolling background, dark
+  with DARK UI and warm light without it.
 
 ---
 
@@ -294,6 +297,17 @@ reading on their own: see the
 
 - [**Mont**](https://github.com/montmoguri/pokeemerald-expansion/) - the SwSh
   party menu, which reached this fork by way of Soulgold.
+
+- **missiri** - the Gen 8 type icons, from
+  [Team Aqua's Asset Repo](https://github.com/Pawkkie/Team-Aquas-Asset-Repo)
+  (free to use and modify with credit).
+- **Mudskip** - the shop menu panel and its scrolling background, from
+  [Team Aqua's Asset Repo](https://github.com/Pawkkie/Team-Aquas-Asset-Repo)
+  (free to use with credit).
+
+- **Team Aqua's Hideout** - the IV / EV stat editor screen, from their
+  *EV / IV Stat Editor UI* (`sandbox` branch of `TeamAquasHideout/pokeemerald`),
+  with the ±10 step from the **Pokémon Emerald Legacy Enhanced** version.
 
 - **CDRX73** - the outdoor and cave battle backgrounds, shared free to use as
   "Usable Battle background" on r/PokemonROMhacks.

@@ -1,6 +1,6 @@
 # Piano: editor di IV ed EV dal Tizio di Zafferanopoli (port da Team Aqua's Hideout)
 
-**Stato (21/12): fase 1 fatta** (schermata completa, aperta da debug); prossima: **fase 2** (Sonnet 5.5). Piano scritto il 19/12; il 21/12 compresso da 5 a 2 fasi e completato con D6-D8. Branch: `plan/ev-editor` (creato il 21/12, CLAUDE.md §10).
+**Stato (21/12): fasi 1 e 2 fatte**; resta la chiusura: PR `plan/ev-editor` → `master` (CI verde, `/code-review`, ROM del branch). Piano scritto il 19/12; il 21/12 compresso da 5 a 2 fasi e completato con D6-D8. Branch: `plan/ev-editor` (creato il 21/12, CLAUDE.md §10).
 
 ## 1. Cosa si fa
 
@@ -74,6 +74,21 @@ La missione J ("Allenamento Hyper", `side-quests.md`) ha oggi un solo traguardo:
 - Le voci di debug restano utili per la fase 2 (Hyper Trained); decidere se tenerle.
 - `CHANGELOG.md` non toccato (la fase 1 non si vede senza debug): crediti a Team Aqua's Hideout e Legacy Enhanced nella voce della fase 2. Lo `/add-quest` e `quest_book.md` §J sono fase 2.
 - Non serve toccare il salvataggio per la schermata: il flag di pagamento è il solo dato nuovo.
+
+### 5.2 Fase 2, com'è stata fatta (21/12)
+
+- **Codice**: `Hyper_GetState` (`src/side_quests.c`) calcola sette stati `HYPER_STATE_*` (`include/constants/side_quests.h`) **a ogni dialogo**, opzione PLAYER IVs compresa: NEW / ACTIVE / DONE (tappo dato, non pagato) / PAY (opzione attiva, non pagato) / EDITOR / EDITOR_EV (pagato, opzione attiva) / LATE (pagato, opzione tornata Normale, IV ancora chiusi). Special nuovi: `Hyper_MarkPaid`, `Hyper_TryUnlockIvs`, `Hyper_PrepareEditor`; script in `SaffronCity_hns/scripts.inc` (`HyperRoute`). Flag `FLAG_SQ_HYPER_PAID` 0x4D4 e `FLAG_SQ_HYPER_IV_UNLOCKED` 0x4D5: zero nei vecchi salvataggi per il passo 17 (nessun altro branch li usa, controllato), nessun byte nuovo nel salvataggio.
+- **Scelte della sessione** (da confermare dall'utente): nello stato DONE il Tizio chiede a ogni visita "vuoi l'editor?" (SÌ = paga, NO = il vecchio servizio Hyper Training, finché non si paga); nel ramo tardivo un Pokémon non Lv 100 apre comunque l'editor **solo EV** (non si resta bloccati); D9 prezzi invariati, testi con 10.000 / 30.000 ₽. Il libro ha due step (Lv 100, pagamento): con l'opzione attiva si parte dal secondo. Il punto esclamativo (`side_quest_marks.c`) vale anche per PAY non ancora accettato.
+- **Testi** del Tizio nella stessa voce di quelli dell'utente: da rileggere.
+- **Verifica in mGBA** (ROM di `plan/ev-editor` + `claude/trusting-faraday-j5rauu`, **`.sav` dell'utente** `Mark`, 6 medaglie): il suo salvataggio ha **PLAYER IVs attivo e J mai accettata** e 50.000 ₽ al Tizio. Con una ROM strumentata usa-e-getta (scenari che impostano opzione, flag e soldi; non committata):
+  - `.sav` vero: intro PAY, "Hyper Training was added to the Quest Book", **rifiuto per soldi insufficienti** (nessun ₽ tolto); seconda visita: testo breve `PayAsk`.
+  - J **già finita** (DONE, 50.000 ₽): offerta, SÌ → rifiuto; NO → vecchio servizio ("Lv. 100"). Libro: **missione riaperta, step 1** "Pay the black belt 100,000…". Il Tappo d'Oro non si ridà (DONE salta il promemoria).
+  - DONE con 150.000 ₽ → pagamento (**50.000 ₽** dalla scheda allenatore), "Sell them!", editor completo; seconda visita: editor diretto, niente Hyper Training.
+  - Opzione attiva con 150.000 ₽ → pagamento subito, **nessun** testo sui Tappi, editor "EV EDITOR" con IV grigi.
+  - Opzione tornata Normale dopo il pagamento: testo "late", Vileplume Lv 38 → editor solo EV; Lv 100 → "The IVs are open to you, forever!" + Tappi, editor completo, e alla visita dopo l'editor è diretto (flag persistito).
+- **Spazio**: 32.224.868 byte (96,04%) con la fase 2, misura come `build.yml` (+3.856 rispetto ai 32.221.012 di `master` misurati in fase 1: `master` nel frattempo si è mosso).
+- **Non provato**: il ramo "opzione Normale, mai accettata" (intro/Lv 100/Tappo) è invariato nel codice ma non rigiocato; il Lv 100 con Uovo in squadra (`Hyper_PrepareEditor` rifiuta l'Uovo, non cliccato).
+- **Aperti**: etichetta "IVs: PLAYER IVs" imprecisa nel ramo tardivo e "!" che si aggiorna al cambio mappa (`.claude/rules/ev_editor.md`).
 
 ## 6. Aperti, trappole e scartato
 

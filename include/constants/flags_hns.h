@@ -1202,7 +1202,7 @@
 #define FLAG_SQ_EEVEE_ACCEPTED                      (SIDE_QUEST_FLAGS_START + 0) // C: the old lady asked for an Umbreon
 #define FLAG_SQ_EEVEE_DONE                          (SIDE_QUEST_FLAGS_START + 1) // C: Umbreon shown, Eevee given
 #define FLAG_SQ_HYPER_ACCEPTED                      (SIDE_QUEST_FLAGS_START + 2) // J: the black belt asked for a Lv. 100 Pokémon
-#define FLAG_SQ_HYPER_DONE                          (SIDE_QUEST_FLAGS_START + 3) // J: Gold Bottle Cap given, training open
+#define FLAG_SQ_HYPER_DONE                          (SIDE_QUEST_FLAGS_START + 3) // J: Gold Bottle Cap given, training open until the editor is paid
 #define FLAG_SQ_HYPER_FREE_USED                     (SIDE_QUEST_FLAGS_START + 4) // J: the free all-stats training is used
 #define FLAG_SQ_TYPES_PRIZE_16                      (SIDE_QUEST_FLAGS_START + 5) // G: prize given for the 17th type (VAR_SQ_TYPE_COLLECTOR has the first 16)
 #define FLAG_SQ_TYPES_PRIZE_17                      (SIDE_QUEST_FLAGS_START + 6) // G: prize given for the 18th type
@@ -1245,7 +1245,13 @@
 #define FLAG_TEMP_ROCKET_HELPERS                    FLAG_TEMP_F  // Looker and his Abra
 #define FLAG_TEMP_ROCKET_RECRUIT                    FLAG_TEMP_10 // the map's grunt
 
-// 0x4D4–0x4FF remaining reserved for future expansion (cleared by step 17)
+// Side quest J, stat editor (docs/plans/ev-editor.md). Zero in every older save
+// (the step 17 clears 0x4A7-0x4FF): zero = not paid / IVs not unlocked by the
+// late Lv. 100, which is how the quest behaved before.
+#define FLAG_SQ_HYPER_PAID                          0x4D4 // J: 100,000 paid, quest closed, the stat editor is free for good
+#define FLAG_SQ_HYPER_IV_UNLOCKED                   0x4D5 // J: paid with PLAYER IVs active, then a Lv. 100 shown once PLAYER IVs went back to normal
+
+// 0x4D6–0x4FF remaining reserved for future expansion (cleared by step 17)
 
 // Trainer registered (match call) flags — one per rematchable trainer
 #define TRAINER_REGISTERED_FLAGS_START               0x310

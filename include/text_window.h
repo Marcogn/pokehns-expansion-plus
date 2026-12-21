@@ -44,6 +44,7 @@ void ApplyUiThemeMessageBoxPalette(u16 palOffset);
 void ApplyUiThemeSignpostPalette(u16 palOffset);
 void ApplyUiThemeWindowFramePalette(u16 palOffset);
 void ApplyUiThemeWindowFramePaletteForType(u16 palOffset, u8 frameType);
+void ApplyDarkUiBoxPalettes(u16 textPalOffset, u16 messageBoxPalOffset, u16 framePalOffset);
 void LoadDexNavWindowGfx(u8 windowId, u16 destOffset, u8 palOffset);
 
 #endif // GUARD_TEXT_WINDOW_H
