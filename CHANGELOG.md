@@ -40,6 +40,15 @@ feature; [`README.md`](README.md) is the short tour for players.
   both pills are now centred on the lighthouse (they sat a few pixels to the
   left). The version under PRESS START is unchanged.
 
+### Changed
+- **Gen 8 type icons:** the 32×16 type icons (Pokémon types, move types and
+  the five contest categories) are now the Gen 8-style set drawn by
+  **missiri**, with a symbol and a three-letter tag. They show wherever the
+  old ones did: summary (info, battle moves, contest moves), HGSS Pokédex,
+  DexNav and the move relearner. The in-battle type labels stay text. From
+  [Team Aqua's Asset Repo](https://github.com/Pawkkie/Team-Aquas-Asset-Repo)
+  (free to use with credit). Closes #214.
+
 ### Fixed
 - **Crash with wild Pokémon on the map:** where many effects share the screen
   (surfing in the Violet City pond, with reflections, ripples and Pokémon in
