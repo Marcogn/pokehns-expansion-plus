@@ -154,7 +154,8 @@ static u8 GetMark_Hyper(void)
     {
     case HYPER_STATE_NEW:    return MARK_NEW;
     case HYPER_STATE_ACTIVE: return IsLevel100InParty() ? MARK_REWARD : MARK_NONE;
-    case HYPER_STATE_PAY:    return FlagGet(FLAG_SQ_HYPER_ACCEPTED) ? MARK_NONE : MARK_NEW;
+    // Not while PLAYER EVs = NO locks the EV-only editor: he would not sell it.
+    case HYPER_STATE_PAY:    return FlagGet(FLAG_SQ_HYPER_ACCEPTED) || Hyper_EvsLocked() ? MARK_NONE : MARK_NEW;
     }
     return MARK_NONE;
 }

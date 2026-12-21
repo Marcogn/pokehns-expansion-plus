@@ -95,7 +95,8 @@ La missione J ("Allenamento Hyper", `side-quests.md`) ha oggi un solo traguardo:
 
 - `/code-review` medium sull'intero piano: un solo punto, l'editor scavalcava la sfida **PLAYER EVs = NO**. Deciso con l'utente (D10): colonna EV bloccata. `VAR_0x8005` diventa una maschera (`STAT_EDITOR_LOCK_IVS` = 1, compatibile col vecchio `TRUE`; `STAT_EDITOR_LOCK_EVS` = 2): titolo "IV EDITOR", "EVs: PLAYER EVs", EV in grigio, il cursore parte dagli IV. Entrambi bloccati: rifiuto del Tizio (`Hyper_CanEditAnything`, `HYPER_EDITOR_LOCKED`).
 - **Verifica in mGBA** (`.sav` dell'utente, ROM strumentata usa-e-getta come in 5.2): opzione IV attiva + NO EVs → rifiuto prima della scelta; IV completi + NO EVs → "IV EDITOR", Sinistra non raggiunge gli EV, IV dei PS 31 → 0 = PS 116 → 105 (Lv 38: 31 × 38 / 100 = 11); ramo tardivo + NO EVs + Lv 38 → rifiuto dopo la scelta; senza sfide → editor completo invariato.
-- Spazio: 32.225.284 byte (96,04%).
+- Review di #249: due incoerenze di testo, corrette e provate in mGBA. (1) Ramo tardivo + NO EVs: il Tizio prometteva "EVs, for any!" e rifiutava un Lv 38 col testo dei due blocchi; ora "EVs wait for RED!" e "That one isn't at LV. 100!". (2) Opzione IV + NO EVs: vendeva per 100.000 ₽ un editor che non poteva far nulla fino a Rosso; ora rifiuta di venderlo ("Come back then!"), non aggiunge la missione e il "!" è spento.
+- Spazio: 32.225.284 byte (96,04%) prima della review di #249.
 
 ## 6. Aperti, trappole e scartato
 
