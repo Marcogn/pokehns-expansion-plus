@@ -1,6 +1,6 @@
 # Piano: icone dei tipi Gen 8 e negozio di Mudskip (Team Aqua's Asset Repo)
 
-**Stato (21/12): da iniziare.** Nessuna fase fatta. Branch: `plan/gen8-ui` (da creare dalla prima `/next-phase` se manca, CLAUDE.md §10). Chiude #214.
+**Stato (21/12): fase 1 fatta, resta la 2 (negozio, Opus 5.5).** Branch: `plan/gen8-ui`. Chiude #214.
 
 ## 1. Cosa si fa
 
@@ -54,3 +54,31 @@
 - **Tinte COLOR per il negozio**: escluse dall'utente (D3). Restano possibili in seguito, sulla mappa di `ui_theme.md`.
 - **Icone piccole del menu squadra SwSh e icone della lotta**: sono altri disegni (16×16 e quelle di `type_icons.c`), e missiri non le fornisce. Cambiarle vorrebbe dire disegnarle: fuori da #214.
 - **Simboli al posto dei nomi scritti in lotta** (`battle_controller_player.c`): le icone sono 32×16 e la finestra delle mosse non ha spazio. Non è stato chiesto (D2).
+
+## 7. Com'è andata
+
+### 5.1 Fase 1, com'è stata fatta (21/12)
+
+- Copiati i 24 PNG e i tre `.pal` di missiri in `graphics/types/`; `none.png` e
+  `stellar.png` = nuova `mystery`. **Nessuna riga di codice toccata.** Build
+  verde, ROM 96,02% (32.219.908 B, build locale).
+- Credito in `CHANGELOG.md` (2.0.6.PLUS.19, *Changed*) e README (Credits); nota in
+  `battle_ui.md`.
+- **Verifica (mGBA, partita nuova + debug, senza `.srm`)**: schermate guardate in
+  tema chiaro, scuro e COLOR=GOLD+scuro: riassunto (info GRS/PSN, mosse, gare),
+  Pokédex HGSS (INFO, STATS), DexNav (NRM/FLY), ricorda mosse (tipo e gara).
+  Centraggio ok senza ritocchi. **Palette OBJ 13-15 letta dalla RAM**
+  (`0x050003A0`, 3×16 colori, stub GDB) = i tre `.pal` nuovi, e diversa dai vecchi.
+- Ricorda mosse e DexNav seguono solo COLOR: in scuro+DEFAULT il ricorda mosse
+  resta chiaro (voluto, `dark_ui.md`). Non verificato: DexNav/ricorda mosse in
+  tinta chiara COLOR (Silver); stessa palette, nessun rischio atteso.
+- Trucchi di sessione: Start apre il menu a strisce sull'**ultima icona usata**,
+  senza wrap; il sottomenu squadra ha 5 voci (Pokédex è la quinta) se la mossa
+  ha un effetto da campo; il ricorda mosse dal debug passa dal selettore PC
+  (Up Up sul tasto *Party Pokémon*) ed esige un Pokémon >Lv1; flag 0x962 (2402)
+  mostra il DexNav.
+
+**Handoff per la fase 2 (Opus 5.5).** Nulla di questa fase da rifare. Branch di
+sessione da `plan/gen8-ui`. Prima di scrivere la palette chiara, render offline
+da far approvare (CLAUDE.md §2). Il negozio Azalea Mart: debug warp gruppo 4,
+mappa 1; Hoenn non raggiungibile dal debug.

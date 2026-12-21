@@ -295,6 +295,10 @@ reading on their own: see the
 - [**Mont**](https://github.com/montmoguri/pokeemerald-expansion/) - the SwSh
   party menu, which reached this fork by way of Soulgold.
 
+- **missiri** - the Gen 8 type icons, from
+  [Team Aqua's Asset Repo](https://github.com/Pawkkie/Team-Aquas-Asset-Repo)
+  (free to use and modify with credit).
+
 - **CDRX73** - the outdoor and cave battle backgrounds, shared free to use as
   "Usable Battle background" on r/PokemonROMhacks.
 - **PurrfectDoodle (Eva)** - the battle platforms, from her backgrounds in
