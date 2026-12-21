@@ -454,7 +454,7 @@ static const u8 sCreditsText_ShellieDow[]                     = _("Shellie Dow")
 static const u8 sCreditsText_ErikJohnson[]                    = _("Erik Johnson");
 
 
-// Heart & Soul Plus credits (the Plus-only pages)
+// Heart and Soul Plus credits (the Plus-only pages)
 static const u8 sCreditsText_PlusName[] = _("PLUS");
 static const u8 sCreditsText_PlusDirDev[] = _("Director and Lead Developer");
 static const u8 sCreditsText_PlusTester[] = _("Playtester");

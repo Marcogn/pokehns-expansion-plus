@@ -34,8 +34,6 @@ convertiti sì, in `graphics/battle_environment/plus/`. Rigenerarli:
   tenendo il 35% del contrasto; luminanza spostata del 50% verso il mediano,
   ma **pesata**: i pixel sotto il 12° percentile (il contorno) restano scuri,
   sennò sulla sabbia chiara il contorno si schiariva e si spezzava a trattini.
-  Scelto a vista fra 0/0, 0.5/0.3, 0.75/0.5 (richiesta utente: "un pugno
-  nell'occhio").
 - Abbinamenti: erba alta→long_grass, sentiero→grassy_plains, spiaggia e
   montagna marrone→sand, mare→water, lago→pond_water, neve→snow, grotte e
   montagna grigia→cave, sott'acqua→underwater.
@@ -57,8 +55,7 @@ convertiti sì, in `graphics/battle_environment/plus/`. Rigenerarli:
   non sull'ambiente passato a `LoadBattleEnvironmentEntryGfx`: Superquattro,
   Lance (classi `_HNS`, non nel controllo LEADER/CHAMPION di
   `DrawBattleEntryBackground`) e Torre Lotta (entry fissa BUILDING) avevano
-  l'entry di BUILDING e le sue ellissi scorrevano sulla palestra (review di
-  #207, riprodotto e corretto a fotogrammi). Le copie di pedane ai lati durante
+  l'entry di BUILDING e le sue ellissi scorrevano sulla palestra. Le copie di pedane ai lati durante
   l'ingresso sono BG3 che scorre sulla tilemap specchiata: volute.
 - **Montagna grigia**: MOUNTAIN 2 sui percorsi 3, 4, 9, 10 (`sPlusGrayMountainMaps`, `IsPlayerOnPlusMap`),
   roccia di Kanto `RGB(189,148,139)` contro `RGB(192,168,120)` di Johto, campionata
@@ -91,11 +88,9 @@ convertiti sì, in `graphics/battle_environment/plus/`. Rigenerarli:
   bianco e finestra intatti. Lance va su CHAMPION (la sua stanza e la classe).
 - **Interni HnS** (BUILDING giallo, BLUE_BUILDING blu): tile e tilemap del
   Vanilla+ di RavePossum (tilemap identiche byte per byte, palette HnS); anche
-  `sky_modern` e `stadium_modern` vengono da lì. Nel repo Team Aqua non c'è un
-  interno dipinto: Ruki, RavePossum e Chairry sono a righe, `building_2` di
-  Leob0505 è roccia in stile Zelda.
+  `sky_modern` e `stadium_modern` vengono da lì.
 - **Cielo (Torre Campana, RAYQUAZA): resta HnS.** Le alternative sono a
-  righe piatte; un cielo dalle nuvole di BEACH è stato scartato (18/12).
+  righe piatte; scartato un cielo dalle nuvole di BEACH.
 - Non usate: DESERT e DESERT NIGHT (niente deserti a Johto/Kanto).
 - **Offset di `location` in SaveBlock1 è +8**, non lo 0x04 del commento: letto
   dal disassemblato (`ldrsb [r3, #8]`). Per scrivere la mappa via GDB.
@@ -106,8 +101,7 @@ convertiti sì, in `graphics/battle_environment/plus/`. Rigenerarli:
   Il massimo convertito è 402 compresa la tile vuota (PATH NIGHT, con pedane).
 - Palette BG **2-4** (3×15 colori, la 0 è trasparente): le 0, 1, 5, 6 e 13 sono della UI
   (`battle_ui.md`). Quantizzazione per tile (`tools/battle_bg/quantize.py`):
-  ogni tile sceglie una delle 3 palette. Errore medio massimo 3,6 (UNDERWATER
-  533 colori, LAKE NIGHT 152); a schermo non si distingue.
+  ogni tile sceglie una delle 3 palette.  Errore medio massimo 3,6 (UNDERWATER).
 - Tilemap 64×32 (`screenSize = 1`): fuori dall'immagine (colonne 30-63, righe
   14-31) è **specchiata**, per le animazioni che scorrono BG3.
 - **Metà destra a schermo** (#222): pagina del Pokédex, lotta ridisegnata a

@@ -1,8 +1,9 @@
-<p align="center"><img src="HnS_Plus_Logo.png" alt="Pokémon Heart &amp; Soul +" width="640"></p>
+<p align="center"><img src="HnS_Plus_Logo.png" alt="Heart and Soul Plus" width="640"></p>
 
 <p align="center">
-  <b>Johto, its story and Kanto after it, on the GBA: Pokémon Heart &amp; Soul with Soulgold's best ideas and a few of its own.</b><br>
+  <b>Johto and Kanto on the GBA, with wild Pokémon you can see and catch on the map, a quest book, a darker or golden interface and a lot of small comforts.</b><br>
   <a href="https://github.com/Marcogn/pokehns-expansion-plus/releases/latest"><b>Download the latest patch</b></a> ·
+  <a href="docs/plus/AT_A_GLANCE.md"><b>At a glance</b></a> ·
   <a href="CHANGELOG.md">What changed</a> ·
   <a href="docs/plus/FAQ.md"><b>FAQ</b></a> ·
   <a href="#options">Options</a> ·
@@ -27,15 +28,19 @@
   <img src="docs/screenshots/color_crystal_dark.png" width="260" alt="The party menu with COLOR on CRYSTAL and the dark UI">
 </p>
 
-**Pokémon Heart & Soul +** is an unofficial fan game built on
+**Heart and Soul Plus** is an unofficial fan game built on
 [**Pokémon Heart & Soul 2.0.6**](https://github.com/PokemonHnS-Development/pokehns-expansion),
 the GBA remake of Gold, Silver and Crystal and demake of HeartGold and
 SoulSilver. The whole of Heart & Soul is still there: Johto, Kanto, Gen 1-3
 Pokémon with their later evolutions, following Pokémon, day and night, HGSS
-music, the challenge modes. On top of it, the **+** brings over features from
-[**Soulgold**](https://eemeliri.github.io/soulgold/), switches on a few that
-were already in the code, and adds its own: wild Pokémon you can see and catch
-on the map, a quest book, seventeen side quests and a darker interface.
+music, the challenge modes. On top of it, the **+** makes the game easier to live in (speed-ups, fast HMs,
+sorting and searching the PC, a pause menu with shortcuts, name plates), better
+to look at (new battle backgrounds, a dark theme, Gold, Silver and Crystal
+colors), kinder on the hard parts (level scaling, easy catching, a Candy Jar)
+and bigger: wild Pokémon you can see and catch on the map, alphas, a quest book
+and seventeen side quests. It draws on the work of many projects, among them
+[**Soulgold**](https://eemeliri.github.io/soulgold/), credited
+[below](#credits). The one-page tour is [At a glance](docs/plus/AT_A_GLANCE.md).
 
 Nothing of Heart & Soul was removed, and **a save from Heart & Soul 2.0.6
 keeps working**: new data is only ever added at the end of the save.
@@ -133,6 +138,9 @@ shows it too: quote it when you report a bug.
   Silver or Crystal, light or dark as DARK UI says (DEFAULT keeps Heart &
   Soul's); with Gold a shiny's health box is ruby. **FRAME TYPE 21** is a
   double line in the style of the Game Boy Color games.
+- **Name plates**: the name of whoever speaks above the message box, for
+  passers-by (by role), named characters and Trainers, with a color per
+  Trainer class.
 - **Sword/Shield-style party menu**, or the classic one, and **Soulgold's bag
   screen**.
 - **PC boxes**: sort a box or all of them by Pokédex number or name, and
@@ -199,6 +207,7 @@ with what each choice does: [OPTIONS](docs/plus/OPTIONS.md).
 | `COLOR` | Options · GENERAL | **DEFAULT** / GOLD / SILVER / CRYSTAL |
 | `PARTY MENU` | Options · GENERAL | CLASSIC / **SWSH** |
 | `NICKNAMES` | Options · GENERAL | **ON** / OFF |
+| `ALPHA SIZE` | Options · OVERWORLD | **BIG** / NORMAL: how big your own alphas are drawn |
 | `OW SPEED` | Options · OVERWORLD | **1x** / 2x / 3x / 4x |
 | `FAST HMS` | Options · OVERWORLD | **OFF** / ON |
 | `ENHANCED DEXNAV` | Options · OVERWORLD | **ON** / OFF |
@@ -267,9 +276,11 @@ direction**. I want that stated plainly rather than buried.
   usually because something it believed turned out to be wrong, and the
   history of this repo has plenty of those corrections.
 - **Neither of us is the source of the game.** The game, its art, its music
-  and most of its code come from the projects credited below. Nothing here is
-  generated art or music. The "+" in the logo and the PLUS pill on the title screen are drawn
-  by script.
+  and most of its code come from the projects credited below. The music and
+  the in-game art are not generated; the PLUS pill on the title screen is drawn
+  by script. **One exception: the logo at the top of this page** was generated
+  with ChatGPT (OpenAI) from a description of the title screen, then cut out
+  and corrected here (transparent background, the PLUS centred in its pill).
 
 The AI disclosure of Heart & Soul, which covers *their* code and not this
 fork's, is in their [original README](docs/hns/README.md).

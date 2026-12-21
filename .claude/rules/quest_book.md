@@ -14,8 +14,8 @@ paths:
 
 # Quest book (piano in `docs/plans/quest-log.md`)
 
-Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
-(a mano). Premi in `quests.h`: CI `tools/check_quest_prizes.py`; tabella nuova lì.
+Piano missioni: `docs/plans/side-quests.md`; giocatori: `docs/plus/FAQ.md` (a mano).
+Premi in `quests.h`: CI `tools/check_quest_prizes.py`; tabella nuova lì.
 
 ## Missioni secondarie: fondamenta (`src/side_quests.c`)
 
@@ -30,7 +30,6 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
 - Var in `constants/side_quests.h`; conta da accettata. "Non notato" (D2): `unnoticed`;
   a OVERWORLD CATCH **spenta** lotta al primo turno con Poké/Great/Ultra, mai il
   TcloneR. "Da 5 caselle": `distance` del Pokémon **colpito**.
-- `sThrowMasterTasks` = `quests.h`; `giveitem` passa dal randomizer.
 - **Critica** (#150): `CriticalCapture`, 1%, 10% con `ITEM_CATCHING_CHARM`; Master/**EASY CATCH** prima. `B_CRITICAL_CAPTURE_IF_OWNED` resta GEN_8 (GEN_9: animazione a ogni specie posseduta).
 
 ### B, C, J
@@ -53,13 +52,13 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
 
 - `call` in testa a `PalletTown_Lab_EventScript_Oak` (la prima storia apre il libro). Soglie 3/5/7 = `Oak_GetChallengesWon`.
 - **`special Oak_GiveStarter` DOPO i `msgbox`** (riscrivono `VAR_RESULT`).
-  OT "OAK", ID 15196; squadra piena = PC; PC pieno = `OakStarterNoRoom`.
+  Squadra piena = PC; PC pieno = `OakStarterNoRoom`.
 
 ### F, G e i Tappi
 
 - **F**: `call` in testa a `NewBarkTown_Lab_EventScript_Elm` (**prima** dei rami
   di storia), da `FLAG_SYS_POKEDEX_GET` e `VAR_NEWBARKTOWN_LABSTATE` ≥ 6.
-- **G**: `sTypeCollectorTypes` (ordine = `quests.h`), conteggi in cache.
+- **G**: `sTypeCollectorTypes` (ordine = `quests.h`).
 - **Tappi**: montanaro a Via Vittoria 1F; da `giveitem` randomizzati, comprati no.
 
 ### E, Kurt e H, Unown
@@ -79,13 +78,10 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
 
 ### L, Censimento DexNav
 
-- **Al** (`NewBarkTown_hns`, vaga, `FLAG_TEMP_2`).
-- **Specie da `gWildMonHeaders`** (`sCensusMaps`, erba+acqua, tutte le fasce),
-  mai a mano; randomizer: MAP BASED = per slot, senza `CENSUS_STATE_RANDOM`.
+- **Specie da `gWildMonHeaders`** (`sCensusMaps`, erba+acqua), mai a mano; randomizer: MAP BASED = per slot, senza `CENSUS_STATE_RANDOM`.
 - Ritiro tutto o niente: `DoesBagTakeAll` sugli id **già randomizzati**.
-- Visibilità di Al nello script, **non** nello special.
 - **Chiamata solo da cattura nuova** (`newDexEntry`; due catture senza passi
-  perdono la prima chiamata, non il premio); `*dest = EOS` prima di comporre.
+  perdono la prima chiamata, non il premio).
 - Chiamate di L e K **dopo Safari e Gara** (il `return` salterebbe passi o timer).
 
 ### K, The Strongest of All
@@ -98,13 +94,11 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
 - Aggancio in `SetBattledTrainersFlags` **dopo** i `FlagSet`; `VAR_SQ_ACE_CALL`
   = 2 slot da 6 bit (indice + 1) **accodati** (un allenatore può attaccare prima
   della chiamata). Caps in `VAR_0x8008`, premio segnato prima.
-- Vermilion nei testi solo con `FLAG_VISITED_VERMILION_CITY`.
 
 ### N, Alpha Hunter (`overworld-catch`, fase 14)
 
 - Campeggiatore a Violapoli (13,48): `VAR_SQ_ALPHA_HUNT` conta **ogni** alfa
   catturato (`SideQuestCatch.alpha`, lotta e lancio); `sAlphaHuntPrizes` = `quests.h`.
-  Libro: `sText_VioletCamper` ("south-west corner", #192), tasca raggiungibile da Route 32 e 31.
 
 ### O, Rocket infiltrati (`rocket_infiltrators.md`)
 
@@ -120,7 +114,7 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
   `ScriptContext_IsEnabled` non vede uno script di un frame), cattura, schiusa;
   mai a ogni frame (G e L costano), mai in dissolvenza.
 - `CreateSpriteAtEnd` (dopo l'NPC); sparisce oltre un confine.
-- Fumetto dei trainer: palette `0x5E51`. Senza sprite o palette niente segno.
+- Fumetto dei trainer: palette `0x5E51`.
 
 ### The Journey (`story-quests.md`)
 
@@ -141,10 +135,9 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
 - **"NEW"** rosso finché il cursore non passa sulla missione **al suo livello
   attuale** (`seen` + `seenHigh`, `SAVE_VERSION 13`); `QuestLog_SyncSeen`
   all'apertura abbassa il salvato se il livello scende.
-- **Stato in cache** (`RebuildListOn`).
 - Entrate: icona della striscia (`strip_menu.md`); `questlog QUEST_LOG_OPEN`
   + `waitstate` da script (chiede `SCREFF_HARDWARE`).
-- `QUEST_BOOK_TEST_QUESTS`: a 0 prima del commit.
+- `QUEST_BOOK_TEST_QUESTS` a 0 prima del commit.
 - **Ordine di storia** = `QUEST_STORY_ORDER` (X-macro, `data/quests.h`), non gli id
   (bit salvati). **Missione nuova: una voce lì** (`STATIC_ASSERT`).
 
@@ -153,7 +146,7 @@ Missioni secondarie: `docs/plans/side-quests.md`. Giocatori: `docs/plus/FAQ.md`
 - `done` = testo della missione completata (lo step lì è spesso lo 0);
   sottomissione non fatta = `??????`. `{STR_VAR_2}` = mappa dello step,
   `{STR_VAR_1}`/`{STR_VAR_3}` da `bufferText`. `map` NULL: niente "Location".
-- **Nomi: ≤ ~20 caratteri** (glifo A e "NEW"). **Footer: due righe** (FONT_NARROW da x=40).
+- **Nomi ≤ ~20 caratteri** (glifo A e "NEW"); **footer due righe** (FONT_NARROW da x=40).
 
 ## Immagini e grafica
 
