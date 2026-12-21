@@ -20,6 +20,8 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | [`test-suite.md`](test-suite.md) | tutto: far girare i test che servono a Hasep (`make check` oggi fallisce) | 23/11 |
 | [`elite-four-quests.md`](elite-four-quests.md) | **prossimo**: quattro missioni dei vecchi Superquattro (2-3 NPC e strumenti ciascuna, lotta con la squadra di Rosso/Blu, uovo shiny dell'ace); in fase 1 si inventano l'assenza di Lorelei e Agatha e le spiegazioni delle uova | 12/12 |
 | [`ev-editor.md`](ev-editor.md) | tutto: editor di IV ed EV (da Team Aqua's Hideout) dal Tizio di Zafferanopoli, sbloccato a 100.000 ₽ dalla missione J; fase 1 prossima | 19/12 |
+| [`gen8-ui.md`](gen8-ui.md) | tutto (#214): icone dei tipi Gen 8 di missiri, contest compresi (fase 1, Sonnet); negozio di Mudskip scuro e chiaro, più la chiusura (fase 2, Opus). **Il più corto: da fare per primo** | 21/12 |
+| [`dexnav-census.md`](dexnav-census.md) | tutto (#223): censimento di Johto esteso (luoghi, città con acqua, Safari) e di Kanto dopo il Campione; fase 1 salvataggio e aree (Opus, `.srm`), fase 2 contenuto e chiusura | 21/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
 gioco: `/next-phase` non la propone da sola.
@@ -31,8 +33,6 @@ gioco: `/next-phase` non la propone da sola.
 | [`new_quests.md`](new_quests.md) | §1 **Il giardino segreto di Bill** (mappa nuova); §2 e §3 sono diventate D e C di `side-quests.md` |
 | [`overworld-auto-battle.md`](overworld-auto-battle.md) | lotta automatica nel campo col Pokémon lanciato (idea dell'utente da #170, ispirata alla modalità Vai di Scarlatto e Violetto) |
 | [`quest-log.md`](quest-log.md) §7 | contenuto del quest book ancora da valutare con l'utente |
-| issue #223 | censimento DexNav esteso (Kanto dopo il Campione, grotte, percorsi extra): **piano da scrivere** con `/new-plan` (`open-issues-2.md` D1) |
-| issue #214 | simboli dei tipi Gen 8 al posto dei nomi: **piano da scrivere**, prima una valutazione (`open-issues-2.md` D1) |
 
 ## Chiusi (archivio)
 
