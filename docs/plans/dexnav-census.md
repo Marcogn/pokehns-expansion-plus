@@ -1,6 +1,6 @@
 # Piano: censimento DexNav esteso (Johto completo e Kanto dopo il Campione)
 
-**Stato (22/12): fasi 1, 2 e 3 fatte** (§7), resta la PR di chiusura verso `master`. Branch: `plan/dexnav-census`. Chiude #223.
+**Stato (22/12): chiuso.** Fasi 1-3 (§7) in `master` con la PR #255. Chiude #223.
 
 ## 1. Cosa si fa
 
