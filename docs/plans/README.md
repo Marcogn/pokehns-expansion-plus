@@ -19,7 +19,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 | [`polish-1.md`](polish-1.md) | dialoghi approvati il 22/12: resta la chiusura in `master` | 22/12 |
 | [`test-suite.md`](test-suite.md) | solo il passo 4, i test di lotta, quando servirà (quelli non di lotta sono in CI) | 22/12 |
-| [`elite-four-quests.md`](elite-four-quests.md) | codice fatto e provato, nella PR di `polish-1`: **l'utente approva i dialoghi (§8)**, poi chiusura | 22/12 |
+| [`elite-four-quests.md`](elite-four-quests.md) | codice fatto e provato, nella PR di `polish-1`: dialoghi approvati, resta la chiusura in `master` | 22/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
 gioco: `/next-phase` non la propone da sola.

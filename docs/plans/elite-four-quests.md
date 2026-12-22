@@ -1,7 +1,7 @@
 # Piano: missioni dei vecchi Superquattro
 
-**Stato (22/12): fasi 1-3 fatte e provate in emulatore, documenti compresi. Resta
-l'approvazione dei dialoghi (§8, sono una bozza) e la chiusura in `master`. Il
+**Stato (22/12): fasi 1-3 fatte e provate in emulatore, documenti compresi. Dialoghi
+(§8) approvati dall'utente il 22/12. Resta la chiusura in `master`. Il
 codice poggia su `polish-1` (id 22 del libro, smoke test): è nella stessa PR verso
 `plan/polish-1`, senza un branch `plan/elite-four-quests` proprio.**
 
@@ -225,7 +225,7 @@ uova normali cambiano specie); Blaine e Chuck al Dojo; rifiuto, sconfitta e seco
 tentativo; squadra piena e poi anche PC pieno; Agatha assente a mezzogiorno; ogni passo
 del libro. Non provato: la difficoltà delle quattro lotte, che va giocata.
 
-## 8. Dialoghi (**bozza da approvare**)
+## 8. Dialoghi (approvati il 22/12)
 
 "/" = pagina nuova. Il testo del gioco è in
 `data/scripts/elite_four_quests.inc`: una riga si cambia in tutti e due i posti.
