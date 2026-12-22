@@ -2014,14 +2014,27 @@ void Census_BufferCalledRoutes(void)
 // flag is made to say whether prizes are waiting right before it reads it.
 void Census_RefreshDueFlag(void)
 {
-    bool32 due = FALSE;
+    bool32 due = FALSE, allDone = TRUE, any = FALSE;
 
     for (u32 region = 0; region < CENSUS_REGION_COUNT && !Census_IsBlockedByRandomizer(); region++)
-        due |= FlagGet(sCensusRegions[region].acceptedFlag) && Census_CountPending(region) > 0;
+    {
+        u32 state;
+
+        if (!FlagGet(sCensusRegions[region].acceptedFlag))
+            continue;
+        state = Census_GetState(region);
+        any = TRUE;
+        due |= state == CENSUS_STATE_FINAL || Census_CountPending(region) > 0;
+        allDone &= state == CENSUS_STATE_DONE;
+    }
     if (due)
         FlagSet(FLAG_SQ_CENSUS_DUE);
     else
         FlagClear(FLAG_SQ_CENSUS_DUE);
+    if (any && allDone)
+        FlagSet(FLAG_SQ_CENSUS_ALL_DONE);
+    else
+        FlagClear(FLAG_SQ_CENSUS_ALL_DONE);
 }
 
 static void Census_OnCatch(const struct SideQuestCatch *caught)

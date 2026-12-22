@@ -22,7 +22,7 @@ Premi: CI `tools/check_quest_prizes.py`.
 - **Ogni cattura passa da `SideQuests_OnCatch`** (`Cmd_givecaughtmon`, `GiveCaughtMon`).
 - **Unown: specie prima della personality**: `SideQuests_GetUnownLetter`.
 - `firstTurn` = `battleTurnCounter == 0`; `unnoticed` = `!IsOWEAwareOfPlayer`; `distance` in caselle.
-- Var `VAR_SQ_<MISSIONE>`; flag 0x498-0x4D7 (`save.md`).
+- Var `VAR_SQ_<MISSIONE>`; flag 0x498-0x4DC (`save.md`).
   Sette var sono `VAR_GIFT_UNUSED_1..7`: Mystery Gift le azzera.
 
 ### A, Maestro del lancio

@@ -620,6 +620,9 @@ static const match_call_text_data_t sCensusAideTextScripts[] = {
                       "You have prizes to collect!\p"
                       "Come to NEW BARK TOWN.\n"
                       "I'll be waiting for you!"), FLAG_SQ_CENSUS_DUE, NO_FLAG_TO_SET },
+    { COMPOUND_STRING("AL: Hi, {PLAYER}!\n"
+                      "Your surveys are all complete.\p"
+                      "Thank you for everything!"), FLAG_SQ_CENSUS_ALL_DONE, NO_FLAG_TO_SET },
     MATCH_CALL_TEXT_END
 };
 
@@ -1365,6 +1368,9 @@ bool32 MatchCall_GetEnabled(u32 idx)
 static bool32 MatchCall_GetEnabled_NPC(match_call_t matchCall)
 {
     if (matchCall.npc->flag == 0xFFFF)
+        return TRUE;
+    // Al's number comes with either census: Johto's can be refused.
+    if (matchCall.npc == &sCensusAideMatchCallHeader && FlagGet(FLAG_SQ_CENSUS_KANTO_ACCEPTED))
         return TRUE;
     return FlagGet(matchCall.npc->flag);
 }

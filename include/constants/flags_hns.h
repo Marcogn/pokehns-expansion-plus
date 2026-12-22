@@ -1262,7 +1262,9 @@
 #define FLAG_SQ_ACE_KANTO_FINAL                     0x4DA // K: Cara's final Dratini given
 #define FLAG_SQ_ACE_KANTO_DUE                       0x4DB // K: like FLAG_SQ_ACE_DUE, for Cara's Pokégear call
 
-// 0x4DC–0x4FF remaining reserved for future expansion (cleared by step 17)
+#define FLAG_SQ_CENSUS_ALL_DONE                     0x4DC // L: like FLAG_SQ_CENSUS_DUE, every census taken on is closed
+
+// 0x4DD–0x4FF remaining reserved for future expansion (cleared by step 17)
 
 // Trainer registered (match call) flags — one per rematchable trainer
 #define TRAINER_REGISTERED_FLAGS_START               0x310
