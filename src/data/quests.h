@@ -16,6 +16,7 @@
 #include "rocket_infiltrators.h"
 #include "side_quests.h"
 #include "tcloner.h"
+#include "census_areas.h"
 #include "constants/event_objects.h"
 #include "constants/flags.h"
 #include "constants/items.h"
@@ -1498,14 +1499,16 @@ static void BufferSafariText(void)
 
 // ---- L: DexNav Census ----
 //
-// Open once Al has been talked to (the Pokédex and Elm's lab being done).
-// A subquest per route 29-46, done when every wild species the DexNav lists
-// there is caught; one waiting step (prizes collected so far) and one reward
+// Two quests, Johto's and Kanto's, each open once Al has offered it (Kanto's
+// to a Champion). A subquest per area of the region (data/census_areas.h),
+// done when every wild species the DexNav lists there is caught; one waiting step (prizes collected so far) and one reward
 // step for prizes still to collect.
 
-static const u8 sText_CensusName[] = _("DexNav Census");
-static const u8 sText_CensusWait[] = _("Prizes collected: {STR_VAR_1}/18.\nCatch every wild POKéMON of each route.");
-static const u8 sText_CensusDone[] = _("Every route is surveyed.\nAL thanks you for your help!");
+static const u8 sText_CensusName[] = _("Catch'em all in Johto!");
+static const u8 sText_CensusWait[] = _("Prizes collected: {STR_VAR_1}/{STR_VAR_3}.\nCatch every wild POKéMON of each area.");
+static const u8 sText_CensusDone[] = _("All of Johto is surveyed.\nAL thanks you for your help!");
+static const u8 sText_CensusKantoName[] = _("Catch'em all in Kanto!");
+static const u8 sText_CensusKantoDone[] = _("All of Kanto is surveyed.\nAL thanks you for your help!");
 static const u8 sText_CensusNewBark[] = _("New Bark Town");
 static const u8 sText_CensusRouteDesc[] = _("Catch every wild POKéMON here,\nin the grass and on the water.");
 
@@ -1519,33 +1522,26 @@ static const struct QuestStep sCensusSteps[] =
 };
 
 static const struct QuestStep sCensusDoneStep = { sText_CensusDone, sText_CensusNewBark, ITEM_GOLD_BOTTLE_CAP, QUEST_SPRITE_ITEM };
+static const struct QuestStep sCensusKantoDoneStep = { sText_CensusKantoDone, sText_CensusNewBark, SPECIES_PIKACHU_STARTER, QUEST_SPRITE_MON };
 
-// In route order (sCensusMaps, side_quests.c); the picture is the Exp. Candy
-// of that route's prize (Census_GetCandy: size = index / 4).
-#define CENSUS_ROUTE(n, candy) { sText_CensusRoute##n, sText_CensusRouteDesc, sText_CensusRoute##n, candy, QUEST_SPRITE_ITEM, sText_Done }
-#define CENSUS_ROUTE_TEXT(n) static const u8 sText_CensusRoute##n[] = _("Route " #n)
-CENSUS_ROUTE_TEXT(29); CENSUS_ROUTE_TEXT(30); CENSUS_ROUTE_TEXT(31); CENSUS_ROUTE_TEXT(32);
-CENSUS_ROUTE_TEXT(33); CENSUS_ROUTE_TEXT(34); CENSUS_ROUTE_TEXT(35); CENSUS_ROUTE_TEXT(36);
-CENSUS_ROUTE_TEXT(37); CENSUS_ROUTE_TEXT(38); CENSUS_ROUTE_TEXT(39); CENSUS_ROUTE_TEXT(40);
-CENSUS_ROUTE_TEXT(41); CENSUS_ROUTE_TEXT(42); CENSUS_ROUTE_TEXT(43); CENSUS_ROUTE_TEXT(44);
-CENSUS_ROUTE_TEXT(45); CENSUS_ROUTE_TEXT(46);
+// The rows of data/census_areas.h, which the quest reads too; the picture is
+// the Exp. Candy of that area's prize.
+#define CENSUS_SUBQUEST(name, size, prize, ...) \
+    { COMPOUND_STRING(name), sText_CensusRouteDesc, COMPOUND_STRING(name), ITEM_EXP_CANDY_##size, QUEST_SPRITE_ITEM, sText_Done },
 
-static const struct QuestSubquestInfo sCensusSubquests[CENSUS_ROUTE_COUNT] =
+static const struct QuestSubquestInfo sCensusSubquests[CENSUS_JOHTO_COUNT] =
 {
-    CENSUS_ROUTE(29, ITEM_EXP_CANDY_XS), CENSUS_ROUTE(30, ITEM_EXP_CANDY_XS),
-    CENSUS_ROUTE(31, ITEM_EXP_CANDY_XS), CENSUS_ROUTE(32, ITEM_EXP_CANDY_XS),
-    CENSUS_ROUTE(33, ITEM_EXP_CANDY_S),  CENSUS_ROUTE(34, ITEM_EXP_CANDY_S),
-    CENSUS_ROUTE(35, ITEM_EXP_CANDY_S),  CENSUS_ROUTE(36, ITEM_EXP_CANDY_S),
-    CENSUS_ROUTE(37, ITEM_EXP_CANDY_M),  CENSUS_ROUTE(38, ITEM_EXP_CANDY_M),
-    CENSUS_ROUTE(39, ITEM_EXP_CANDY_M),  CENSUS_ROUTE(40, ITEM_EXP_CANDY_M),
-    CENSUS_ROUTE(41, ITEM_EXP_CANDY_L),  CENSUS_ROUTE(42, ITEM_EXP_CANDY_L),
-    CENSUS_ROUTE(43, ITEM_EXP_CANDY_L),  CENSUS_ROUTE(44, ITEM_EXP_CANDY_L),
-    CENSUS_ROUTE(45, ITEM_EXP_CANDY_XL), CENSUS_ROUTE(46, ITEM_EXP_CANDY_XL),
+    CENSUS_JOHTO_AREAS(CENSUS_SUBQUEST)
 };
 
-static void GetCensusProgress(struct QuestProgress *progress)
+static const struct QuestSubquestInfo sCensusKantoSubquests[CENSUS_KANTO_COUNT] =
 {
-    switch (Census_GetState())
+    CENSUS_KANTO_AREAS(CENSUS_SUBQUEST)
+};
+
+static void GetCensusRegionProgress(struct QuestProgress *progress, u32 region, u32 acceptedFlag)
+{
+    switch (Census_GetState(region))
     {
     case CENSUS_STATE_ACTIVE:
         progress->state = QUEST_STATE_ACTIVE;
@@ -1562,7 +1558,7 @@ static void GetCensusProgress(struct QuestProgress *progress)
         break;
     case CENSUS_STATE_RANDOM:
         // Wild randomizer without MAP BASED: open only if taken on before.
-        progress->state = FlagGet(FLAG_SQ_CENSUS_ACCEPTED) ? QUEST_STATE_ACTIVE : QUEST_STATE_LOCKED;
+        progress->state = FlagGet(acceptedFlag) ? QUEST_STATE_ACTIVE : QUEST_STATE_LOCKED;
         progress->step = CENSUS_BOOK_WAIT;
         break;
     default:
@@ -1571,43 +1567,78 @@ static void GetCensusProgress(struct QuestProgress *progress)
     }
 }
 
-static bool32 IsCensusRouteDone(u32 subquest)
+static void GetCensusProgress(struct QuestProgress *progress)
 {
-    return Census_IsRouteDone(subquest);
+    GetCensusRegionProgress(progress, CENSUS_JOHTO, FLAG_SQ_CENSUS_ACCEPTED);
+}
+
+static void GetCensusKantoProgress(struct QuestProgress *progress)
+{
+    GetCensusRegionProgress(progress, CENSUS_KANTO, FLAG_SQ_CENSUS_KANTO_ACCEPTED);
+}
+
+static bool32 IsCensusAreaDone(u32 subquest)
+{
+    return Census_IsAreaDone(CENSUS_JOHTO, subquest);
+}
+
+static bool32 IsCensusKantoAreaDone(u32 subquest)
+{
+    return Census_IsAreaDone(CENSUS_KANTO, subquest);
+}
+
+static void BufferCensusRegionText(u32 region)
+{
+    ConvertIntToDecimalStringN(gStringVar1, Census_CountCollected(region), STR_CONV_MODE_LEFT_ALIGN, 2);
+    ConvertIntToDecimalStringN(gStringVar3, Census_GetAreaCount(region), STR_CONV_MODE_LEFT_ALIGN, 2);
 }
 
 static void BufferCensusText(void)
 {
-    ConvertIntToDecimalStringN(gStringVar1, Census_CountCollected(), STR_CONV_MODE_LEFT_ALIGN, 2);
+    BufferCensusRegionText(CENSUS_JOHTO);
+}
+
+static void BufferCensusKantoText(void)
+{
+    BufferCensusRegionText(CENSUS_KANTO);
 }
 
 // ---- K: Ace Trainers ----
 //
-// Open once Cody or Cara has been talked to and the challenge taken on. A
-// subquest per route with trainers (38, AceTrainers_* order: Johto, then
-// Kanto), done when every trainer there is beaten; the picture is the
-// route's prize. One waiting step and one reward step.
+// Two challenges, Cody's on Johto's routes and Cara's on Kanto's, each open
+// once taken on. A subquest per route with trainers (AceTrainers_* order:
+// Johto, then Kanto), done when every trainer there is beaten; the picture is
+// the route's prize. One waiting step and one reward step.
 
-static const u8 sText_AceName[] = _("The Strongest of All");
-static const u8 sText_AceWait[] = _("Prizes: {STR_VAR_3}/38. TRAINERS left: {STR_VAR_1}.\nBeat every TRAINER on every route.");
+static const u8 sText_AceName[] = _("The Strongest in Johto");
+static const u8 sText_AceKantoName[] = _("The Strongest in Kanto");
+static const u8 sText_AceWait[] = _("Prizes: {STR_VAR_3}/20. TRAINERS left: {STR_VAR_1}.\nBeat every TRAINER in Johto.");
+static const u8 sText_AceKantoWait[] = _("Prizes: {STR_VAR_3}/18. TRAINERS left: {STR_VAR_1}.\nBeat every TRAINER in Kanto.");
 static const u8 sText_AceReward[] = _("A prize is waiting for you\nin Cherrygrove City!");
-static const u8 sText_AceRewardKanto[] = _("A prize is waiting for you in\nCherrygrove or Vermilion City!");
-static const u8 sText_AceDone[] = _("Every TRAINER is beaten.\nYou are the strongest of all!");
+static const u8 sText_AceKantoReward[] = _("A prize is waiting for you\nin Vermilion City!");
+static const u8 sText_AceDone[] = _("Every TRAINER is beaten.\nYou are the strongest of Johto!");
+static const u8 sText_AceKantoDone[] = _("Every TRAINER is beaten.\nYou are the strongest of Kanto!");
 static const u8 sText_AceCherrygrove[] = _("Cherrygrove City");
+static const u8 sText_AceVermilion[] = _("Vermilion City");
 static const u8 sText_AceRouteDesc[] = _("Beat every TRAINER\non this route.");
 
-#define ACE_BOOK_WAIT         0
-#define ACE_BOOK_REWARD       1
-#define ACE_BOOK_REWARD_KANTO 2 // Vermilion named only once visited (user 30/11)
+#define ACE_BOOK_WAIT   0
+#define ACE_BOOK_REWARD 1
 
 static const struct QuestStep sAceSteps[] =
 {
-    [ACE_BOOK_WAIT]         = { sText_AceWait, sText_AceCherrygrove, OBJ_EVENT_GFX_COOLTRAINER_M_HNS, QUEST_SPRITE_OBJECT },
-    [ACE_BOOK_REWARD]       = { sText_AceReward, sText_AceCherrygrove, OBJ_EVENT_GFX_COOLTRAINER_M_HNS, QUEST_SPRITE_OBJECT },
-    [ACE_BOOK_REWARD_KANTO] = { sText_AceRewardKanto, sText_AceCherrygrove, OBJ_EVENT_GFX_COOLTRAINER_F_HNS, QUEST_SPRITE_OBJECT },
+    [ACE_BOOK_WAIT]   = { sText_AceWait, sText_AceCherrygrove, OBJ_EVENT_GFX_COOLTRAINER_M_HNS, QUEST_SPRITE_OBJECT },
+    [ACE_BOOK_REWARD] = { sText_AceReward, sText_AceCherrygrove, OBJ_EVENT_GFX_COOLTRAINER_M_HNS, QUEST_SPRITE_OBJECT },
 };
 
-static const struct QuestStep sAceDoneStep = { sText_AceDone, sText_AceCherrygrove, ITEM_GOLD_BOTTLE_CAP, QUEST_SPRITE_ITEM };
+static const struct QuestStep sAceKantoSteps[] =
+{
+    [ACE_BOOK_WAIT]   = { sText_AceKantoWait, sText_AceVermilion, OBJ_EVENT_GFX_COOLTRAINER_F_HNS, QUEST_SPRITE_OBJECT },
+    [ACE_BOOK_REWARD] = { sText_AceKantoReward, sText_AceVermilion, OBJ_EVENT_GFX_COOLTRAINER_F_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sAceDoneStep = { sText_AceDone, sText_AceCherrygrove, SPECIES_LARVITAR, QUEST_SPRITE_MON };
+static const struct QuestStep sAceKantoDoneStep = { sText_AceKantoDone, sText_AceVermilion, SPECIES_DRATINI, QUEST_SPRITE_MON };
 
 // In AceTrainers_* route order (tools/gen_ace_trainer_routes.py); the item is
 // that route's prize: the same as sAcePrizes (side_quests.c), checked by
@@ -1645,17 +1676,18 @@ static const struct QuestSubquestInfo sAceSubquests[ACE_ROUTE_COUNT] =
     ACE_ROUTE(21, ITEM_CHOICE_BAND), ACE_ROUTE(25, ITEM_LOADED_DICE),
 };
 
-static void GetAceProgress(struct QuestProgress *progress)
+static void GetAceRegionProgress(struct QuestProgress *progress, u32 region)
 {
-    switch (AceTrainers_GetState())
+    switch (AceTrainers_GetState(region))
     {
     case ACE_STATE_ACTIVE:
         progress->state = QUEST_STATE_ACTIVE;
         progress->step = ACE_BOOK_WAIT;
         break;
     case ACE_STATE_REWARD:
+    case ACE_STATE_FINAL:
         progress->state = QUEST_STATE_REWARD;
-        progress->step = FlagGet(FLAG_VISITED_VERMILION_CITY) ? ACE_BOOK_REWARD_KANTO : ACE_BOOK_REWARD;
+        progress->step = ACE_BOOK_REWARD;
         break;
     case ACE_STATE_DONE:
         progress->state = QUEST_STATE_COMPLETED;
@@ -1666,15 +1698,40 @@ static void GetAceProgress(struct QuestProgress *progress)
     }
 }
 
+static void GetAceProgress(struct QuestProgress *progress)
+{
+    GetAceRegionProgress(progress, ACE_JOHTO);
+}
+
+static void GetAceKantoProgress(struct QuestProgress *progress)
+{
+    GetAceRegionProgress(progress, ACE_KANTO);
+}
+
 static bool32 IsAceRouteDone(u32 subquest)
 {
     return AceTrainers_IsRouteDone(subquest);
 }
 
+static bool32 IsAceKantoRouteDone(u32 subquest)
+{
+    return AceTrainers_IsRouteDone(ACE_JOHTO_COUNT + subquest);
+}
+
+static void BufferAceRegionText(u32 region)
+{
+    ConvertIntToDecimalStringN(gStringVar1, AceTrainers_CountTrainersLeft(region), STR_CONV_MODE_LEFT_ALIGN, 3);
+    ConvertIntToDecimalStringN(gStringVar3, AceTrainers_CountCollected(region), STR_CONV_MODE_LEFT_ALIGN, 2);
+}
+
 static void BufferAceText(void)
 {
-    ConvertIntToDecimalStringN(gStringVar1, AceTrainers_CountTrainersLeft(), STR_CONV_MODE_LEFT_ALIGN, 3);
-    ConvertIntToDecimalStringN(gStringVar3, AceTrainers_CountCollected(), STR_CONV_MODE_LEFT_ALIGN, 2);
+    BufferAceRegionText(ACE_JOHTO);
+}
+
+static void BufferAceKantoText(void)
+{
+    BufferAceRegionText(ACE_KANTO);
 }
 
 // ---- Rocket infiltrators (docs/plans/rocket-infiltrators.md) ----
@@ -1876,7 +1933,7 @@ static bool32 IsTestBadgeDone(u32 subquest)
 
 #define QUEST_STORY_ORDER(X) \
     X(QUEST_JOURNEY) X(QUEST_JOHTO_DEX) \
-    X(QUEST_DEXNAV_CENSUS) X(QUEST_ACE_TRAINERS) X(QUEST_TYPE_COLLECTOR) \
+    X(QUEST_DEXNAV_CENSUS) X(QUEST_DEXNAV_KANTO) X(QUEST_ACE_TRAINERS) X(QUEST_ACE_KANTO) X(QUEST_TYPE_COLLECTOR) \
     X(QUEST_ALPHA_HUNT) X(QUEST_UNOWN_REPORT) X(QUEST_TCLONER) \
     X(QUEST_KURT_BALLS) X(QUEST_EGG_SURVEY) X(QUEST_THROW_MASTER) \
     X(QUEST_ROCKET_INFILTRATORS) X(QUEST_HYPER) X(QUEST_NINJA) \
@@ -2071,11 +2128,25 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .getProgress = GetCensusProgress,
         .numSubquests = NELEMS(sCensusSubquests),
         .subquestSource = QUEST_SOURCE_FUNC,
-        .isSubquestDone = IsCensusRouteDone,
+        .isSubquestDone = IsCensusAreaDone,
         .steps = sCensusSteps,
         .done = &sCensusDoneStep,
         .subquestInfo = sCensusSubquests,
         .bufferText = BufferCensusText,
+    },
+    [QUEST_DEXNAV_KANTO] =
+    {
+        .name = sText_CensusKantoName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = NELEMS(sCensusSteps),
+        .getProgress = GetCensusKantoProgress,
+        .numSubquests = NELEMS(sCensusKantoSubquests),
+        .subquestSource = QUEST_SOURCE_FUNC,
+        .isSubquestDone = IsCensusKantoAreaDone,
+        .steps = sCensusSteps,
+        .done = &sCensusKantoDoneStep,
+        .subquestInfo = sCensusKantoSubquests,
+        .bufferText = BufferCensusKantoText,
     },
     [QUEST_ACE_TRAINERS] =
     {
@@ -2083,13 +2154,27 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sAceSteps),
         .getProgress = GetAceProgress,
-        .numSubquests = NELEMS(sAceSubquests),
+        .numSubquests = ACE_JOHTO_COUNT,
         .subquestSource = QUEST_SOURCE_FUNC,
         .isSubquestDone = IsAceRouteDone,
         .steps = sAceSteps,
         .done = &sAceDoneStep,
         .subquestInfo = sAceSubquests,
         .bufferText = BufferAceText,
+    },
+    [QUEST_ACE_KANTO] =
+    {
+        .name = sText_AceKantoName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = NELEMS(sAceKantoSteps),
+        .getProgress = GetAceKantoProgress,
+        .numSubquests = ACE_ROUTE_COUNT - ACE_JOHTO_COUNT,
+        .subquestSource = QUEST_SOURCE_FUNC,
+        .isSubquestDone = IsAceKantoRouteDone,
+        .steps = sAceKantoSteps,
+        .done = &sAceKantoDoneStep,
+        .subquestInfo = &sAceSubquests[ACE_JOHTO_COUNT],
+        .bufferText = BufferAceKantoText,
     },
     [QUEST_ALPHA_HUNT] =
     {

@@ -7,6 +7,7 @@
 #include "main.h"
 #include "option_menu.h"
 #include "string_util.h"
+#include "text.h"
 #include "pokemon.h"
 #include "pokemon_icon.h"
 #include "pokedex.h"
@@ -1385,44 +1386,80 @@ void SafariWarden_MarkPrizeGiven(void)
 
 // ---- L: DexNav Census (layout in constants/side_quests.h) ----
 
-// Routes 29-46, in route order: the prize bits, the candy sizes and the quest
-// book's subquests all follow this index.
-static const u16 sCensusMaps[CENSUS_ROUTE_COUNT] =
+#include "data/census_areas.h"
+
+struct CensusArea
 {
-    MAP_ROUTE29_HNS, MAP_ROUTE30_HNS, MAP_ROUTE31_HNS, MAP_ROUTE32_HNS, MAP_ROUTE33_HNS,
-    MAP_ROUTE34_HNS, MAP_ROUTE35_HNS, MAP_ROUTE36_HNS, MAP_ROUTE37_HNS, MAP_ROUTE38_HNS,
-    MAP_ROUTE39_HNS, MAP_ROUTE40_HNS, MAP_ROUTE41_HNS, MAP_ROUTE42_HNS, MAP_ROUTE43_HNS,
-    MAP_ROUTE44_HNS, MAP_ROUTE45_HNS, MAP_ROUTE46_HNS,
+    const u8 *name;
+    u16 candy;
+    u8 prize;    // saved bit of "prize collected" (census_areas.h)
+    u8 mapCount; // its maps follow those of the areas before it in sCensusMaps
 };
 
-#define CENSUS_ROUTE_FIRST 29
-#define CENSUS_NO_HEADER   0xFFFF
+#define CENSUS_AREA(name_, size_, prize_, ...) \
+    { .name = COMPOUND_STRING(name_), .candy = ITEM_EXP_CANDY_##size_, .prize = prize_, .mapCount = ARRAY_COUNT(((const u16[]){__VA_ARGS__})) },
+#define CENSUS_AREA_MAPS(name_, size_, prize_, ...) __VA_ARGS__,
 
-STATIC_ASSERT(CENSUS_ROUTE_COUNT == CENSUS_VAR_BITS + 2, CensusPrizeBitsFit);
-STATIC_ASSERT(ITEM_EXP_CANDY_XL - ITEM_EXP_CANDY_XS == (CENSUS_ROUTE_COUNT - 1) / CENSUS_CANDY_GROUP, CensusCandySizesMatchGroups);
-
-static u16 sCensusHeaderIds[CENSUS_ROUTE_COUNT];
-static bool8 sCensusHeadersFound;
-
-// The wild header of each route, found once. The species are read from it
-// every time, so the census follows the encounter tables, not a list kept here.
-static const struct WildPokemonHeader *GetCensusHeader(u32 index)
+// The areas of both regions, Johto's first.
+static const struct CensusArea sCensusAreas[CENSUS_AREA_COUNT] =
 {
-    if (!sCensusHeadersFound)
+    CENSUS_JOHTO_AREAS(CENSUS_AREA)
+    CENSUS_KANTO_AREAS(CENSUS_AREA)
+};
+
+static const u16 sCensusMaps[] =
+{
+    CENSUS_JOHTO_AREAS(CENSUS_AREA_MAPS)
+    CENSUS_KANTO_AREAS(CENSUS_AREA_MAPS)
+};
+
+static const struct CensusRegion
+{
+    u8 first; // in sCensusAreas
+    u8 count;
+    u16 acceptedFlag;
+    u16 doneFlag; // the final prize given
+} sCensusRegions[CENSUS_REGION_COUNT] =
+{
+    [CENSUS_JOHTO] = { 0, CENSUS_JOHTO_COUNT, FLAG_SQ_CENSUS_ACCEPTED, FLAG_SQ_CENSUS_DONE },
+    [CENSUS_KANTO] = { CENSUS_JOHTO_COUNT, CENSUS_KANTO_COUNT, FLAG_SQ_CENSUS_KANTO_ACCEPTED, FLAG_SQ_CENSUS_KANTO_DONE },
+};
+
+#define CENSUS_NO_HEADER   0xFFFF
+#define CENSUS_MASK_WORDS  ((CENSUS_AREA_COUNT + 31) / 32)
+
+// The prize bits past the first census's 18 live in SaveBlock2.
+STATIC_ASSERT(CENSUS_AREA_COUNT - CENSUS_FIRST_SAVED_PRIZE <= CENSUS_PRIZE_BYTES * 8, CensusPrizeBitsFit);
+STATIC_ASSERT(ARRAY_COUNT(sCensusMaps) <= 0xFF, CensusFirstMapFitsU8);
+
+static EWRAM_DATA u16 sCensusHeaderIds[ARRAY_COUNT(sCensusMaps)] = {0};
+static EWRAM_DATA u8 sCensusFirstMap[CENSUS_AREA_COUNT] = {0};
+static EWRAM_DATA bool8 sCensusHeadersFound = FALSE;
+
+// The wild header of every map, found once. The species are read from it
+// every time, so the census follows the encounter tables, not a list kept here.
+static void FindCensusHeaders(void)
+{
+    u32 first = 0;
+
+    if (sCensusHeadersFound)
+        return;
+    for (u32 i = 0; i < CENSUS_AREA_COUNT; i++)
     {
-        for (u32 i = 0; i < CENSUS_ROUTE_COUNT; i++)
-            sCensusHeaderIds[i] = CENSUS_NO_HEADER;
-        for (u32 h = 0; gWildMonHeaders[h].mapGroup != MAP_GROUP(MAP_UNDEFINED); h++)
-        {
-            for (u32 i = 0; i < CENSUS_ROUTE_COUNT; i++)
-            {
-                if (gWildMonHeaders[h].mapGroup == MAP_GROUP(sCensusMaps[i]) && gWildMonHeaders[h].mapNum == MAP_NUM(sCensusMaps[i]))
-                    sCensusHeaderIds[i] = h;
-            }
-        }
-        sCensusHeadersFound = TRUE;
+        sCensusFirstMap[i] = first;
+        first += sCensusAreas[i].mapCount;
     }
-    return sCensusHeaderIds[index] == CENSUS_NO_HEADER ? NULL : &gWildMonHeaders[sCensusHeaderIds[index]];
+    for (u32 i = 0; i < ARRAY_COUNT(sCensusMaps); i++)
+        sCensusHeaderIds[i] = CENSUS_NO_HEADER;
+    for (u32 h = 0; gWildMonHeaders[h].mapGroup != MAP_GROUP(MAP_UNDEFINED); h++)
+    {
+        for (u32 i = 0; i < ARRAY_COUNT(sCensusMaps); i++)
+        {
+            if (gWildMonHeaders[h].mapGroup == MAP_GROUP(sCensusMaps[i]) && gWildMonHeaders[h].mapNum == MAP_NUM(sCensusMaps[i]))
+                sCensusHeaderIds[i] = h;
+        }
+    }
+    sCensusHeadersFound = TRUE;
 }
 
 // The wild randomizer (an option) changes what each slot gives. MAP BASED
@@ -1430,10 +1467,11 @@ static const struct WildPokemonHeader *GetCensusHeader(u32 index)
 // the census lists what the player really meets there, as wild_encounter.c
 // makes it; without MAP BASED every encounter is drawn anew and there is no
 // list to complete (Census_IsBlockedByRandomizer, user 29/11, option A).
-static u32 GetCensusWildSpecies(u32 species, u32 index, enum WildPokemonArea area, u32 slot)
+// The seed takes the floor's map, not the area.
+static u32 GetCensusWildSpecies(u32 species, u32 map, enum WildPokemonArea area, u32 slot)
 {
 #if RANDOMIZER_AVAILABLE
-    species = RandomizeWildEncounter(species, MAP_NUM(sCensusMaps[index]), MAP_GROUP(sCensusMaps[index]), area, slot);
+    species = RandomizeWildEncounter(species, MAP_NUM(map), MAP_GROUP(map), area, slot);
 #endif
     return species;
 }
@@ -1447,157 +1485,247 @@ static bool32 Census_IsBlockedByRandomizer(void)
 #endif
 }
 
-// Every wild species of the route that the DexNav lists (grass and water, all
-// times of day; fishing, Rock Smash and the hidden ones left out). With
-// `species` set it only asks whether that one is there; otherwise it asks
-// whether every one is caught. Returns FALSE for a route with no species.
-static bool32 CensusScanRoute(u32 index, u32 species, bool32 *outAllCaught)
+// Looks through every wild species of a map that the DexNav lists (grass and
+// water, all times of day; fishing, Rock Smash and the hidden ones left out)
+// and stops at the first that answers: with `dexNum` the one with that number,
+// without it (NATIONAL_DEX_NONE) one that is not caught yet. Dex numbers, as
+// completion counts them: a first catch of another form of a listed species
+// still finishes the area. `any` is set if the map lists something.
+static bool32 CensusFindInMap(u32 mapIndex, u32 dexNum, bool32 *any)
 {
-    const struct WildPokemonHeader *header = GetCensusHeader(index);
-    bool32 any = FALSE, allCaught = TRUE;
+    const struct WildPokemonHeader *header;
 
-    if (header != NULL)
+    if (sCensusHeaderIds[mapIndex] == CENSUS_NO_HEADER)
+        return FALSE;
+    header = &gWildMonHeaders[sCensusHeaderIds[mapIndex]];
+    for (u32 t = 0; t < TIMES_OF_DAY_COUNT; t++)
     {
-        for (u32 t = 0; t < TIMES_OF_DAY_COUNT; t++)
+        for (u32 area = 0; area < 2; area++)
         {
-            for (u32 area = 0; area < 2; area++)
+            const struct WildPokemonInfo *info = area == 0 ? header->encounterTypes[t].landMonsInfo : header->encounterTypes[t].waterMonsInfo;
+            u32 count = area == 0 ? LAND_WILD_COUNT : WATER_WILD_COUNT;
+
+            if (info == NULL)
+                continue;
+            for (u32 i = 0; i < count; i++)
             {
-                const struct WildPokemonInfo *info = area == 0 ? header->encounterTypes[t].landMonsInfo : header->encounterTypes[t].waterMonsInfo;
-                u32 count = area == 0 ? LAND_WILD_COUNT : WATER_WILD_COUNT;
+                u32 mon = GetCensusWildSpecies(info->wildPokemon[i].species, sCensusMaps[mapIndex], area == 0 ? WILD_AREA_LAND : WILD_AREA_WATER, i);
+                u32 monDexNum;
 
-                if (info == NULL)
+                if (mon == SPECIES_NONE)
                     continue;
-                for (u32 i = 0; i < count; i++)
-                {
-                    u32 mon = GetCensusWildSpecies(info->wildPokemon[i].species, index, area == 0 ? WILD_AREA_LAND : WILD_AREA_WATER, i);
-
-                    if (mon == SPECIES_NONE)
-                        continue;
-                    any = TRUE;
-                    // Dex numbers, as completion counts them: a first catch
-                    // of another form of a listed species still finishes it.
-                    if (species != SPECIES_NONE && SpeciesToNationalPokedexNum(mon) == SpeciesToNationalPokedexNum(species))
-                    {
-                        if (outAllCaught != NULL)
-                            *outAllCaught = TRUE;
-                        return TRUE;
-                    }
-                    if (!GetSetPokedexFlag(SpeciesToNationalPokedexNum(mon), FLAG_GET_CAUGHT))
-                        allCaught = FALSE;
-                }
+                *any = TRUE;
+                monDexNum = SpeciesToNationalPokedexNum(mon);
+                if (dexNum != NATIONAL_DEX_NONE ? monDexNum == dexNum : !GetSetPokedexFlag(monDexNum, FLAG_GET_CAUGHT))
+                    return TRUE;
             }
         }
     }
-    if (outAllCaught != NULL)
-        *outAllCaught = any && allCaught;
-    return any && species == SPECIES_NONE;
+    return FALSE;
 }
 
-// Routes done as a bit mask. The quest book asks once per subquest row on
-// every redraw: the last scan is kept for the frame it was made in.
-static u32 sCensusDoneMask;
-static u32 sCensusDoneFrame;
-static bool8 sCensusDoneValid;
-
-static u32 GetCensusDoneMask(void)
+// area: in sCensusAreas (not in its region), here and below.
+static bool32 IsSpeciesInCensusArea(u32 area, u32 species)
 {
-    if (!sCensusDoneValid || sCensusDoneFrame != gMain.vblankCounter1)
+    u32 dexNum = SpeciesToNationalPokedexNum(species);
+    bool32 any = FALSE;
+
+    FindCensusHeaders();
+    for (u32 i = 0; i < sCensusAreas[area].mapCount; i++)
     {
-        sCensusDoneMask = 0;
-        for (u32 i = 0; i < CENSUS_ROUTE_COUNT; i++)
-        {
-            bool32 all;
-
-            CensusScanRoute(i, SPECIES_NONE, &all);
-            if (all)
-                sCensusDoneMask |= 1 << i;
-        }
-        sCensusDoneFrame = gMain.vblankCounter1;
-        sCensusDoneValid = TRUE;
+        if (CensusFindInMap(sCensusFirstMap[area] + i, dexNum, &any))
+            return TRUE;
     }
-    return sCensusDoneMask;
+    return FALSE;
 }
 
-bool32 Census_IsRouteDone(u32 index)
+// Every species of every map caught. FALSE for an area with no species.
+static bool32 IsCensusAreaCaught(u32 area)
 {
-    return index < CENSUS_ROUTE_COUNT && (GetCensusDoneMask() >> index) & 1;
+    bool32 any = FALSE;
+
+    FindCensusHeaders();
+    for (u32 i = 0; i < sCensusAreas[area].mapCount; i++)
+    {
+        if (CensusFindInMap(sCensusFirstMap[area] + i, NATIONAL_DEX_NONE, &any))
+            return FALSE;
+    }
+    return any;
 }
 
-bool32 Census_IsRouteCollected(u32 index)
+// Areas done, one bit each. The quest book asks once per subquest row on every
+// redraw, and a scan can take longer than a frame: the last one is kept for as
+// long as what it was made from is the same - the caught flags, and with the
+// randomizer the options and the seed that decide the species. Comparing them
+// is cheap, and needs no call from the places that change them (a catch, a
+// gift, another save). While the caught flags only grow, an area that was done
+// still is: only the others are scanned again, and those stop at the first
+// species missing.
+struct CensusScanKey
 {
-    if (index >= CENSUS_ROUTE_COUNT)
-        return FALSE;
-    if (index < CENSUS_VAR_BITS)
-        return (VarGet(VAR_SQ_DEXNAV_CENSUS) >> index) & 1;
-    return FlagGet(index == CENSUS_VAR_BITS ? FLAG_SQ_CENSUS_PRIZE_16 : FLAG_SQ_CENSUS_PRIZE_17);
+    u8 dexCaught[NUM_DEX_FLAG_BYTES];
+    struct ChallengeSettings settings;
+    u32 randomizerSeed;
+    bool8 randomized;
+};
+
+static EWRAM_DATA struct CensusScanKey sCensusScanKey = {0};
+static EWRAM_DATA u32 sCensusDoneMask[CENSUS_MASK_WORDS] = {0};
+static EWRAM_DATA u8 sCensusScanned = 0; // regions whose bits are up to date
+
+static void UpdateCensusScanKey(void)
+{
+    struct CensusScanKey *key = &sCensusScanKey;
+    const u8 *caught = gSaveBlock1Ptr->dexCaught;
+    bool32 randomized = FALSE, sameSpecies;
+    u32 seed = 0;
+
+#if RANDOMIZER_AVAILABLE
+    if (RandomizerFeatureEnabled(RANDOMIZE_WILD_MON))
+    {
+        randomized = TRUE;
+        seed = GetRandomizerSeed();
+    }
+#endif
+    sameSpecies = key->randomized == randomized && key->randomizerSeed == seed
+               && (!randomized || memcmp(&key->settings, &gSaveBlock3Ptr->challengeSettings, sizeof(key->settings)) == 0);
+    if (sameSpecies && memcmp(key->dexCaught, caught, sizeof(key->dexCaught)) == 0)
+        return;
+
+    for (u32 i = 0; i < NUM_DEX_FLAG_BYTES && sameSpecies; i++)
+        sameSpecies = (key->dexCaught[i] & ~caught[i]) == 0;
+    if (!sameSpecies)
+        memset(sCensusDoneMask, 0, sizeof(sCensusDoneMask));
+    sCensusScanned = 0;
+    key->randomized = randomized;
+    key->randomizerSeed = seed;
+    key->settings = gSaveBlock3Ptr->challengeSettings;
+    memcpy(key->dexCaught, caught, sizeof(key->dexCaught));
 }
 
-static void SetCensusCollected(u32 index)
+// After RefreshCensusDone of the area's region.
+static bool32 IsCensusAreaDone(u32 area)
 {
-    if (index < CENSUS_VAR_BITS)
-        VarSet(VAR_SQ_DEXNAV_CENSUS, VarGet(VAR_SQ_DEXNAV_CENSUS) | (1 << index));
+    return (sCensusDoneMask[area / 32] >> (area % 32)) & 1;
+}
+
+static void RefreshCensusDone(u32 region)
+{
+    const struct CensusRegion *info = &sCensusRegions[region];
+
+    UpdateCensusScanKey();
+    if (sCensusScanned & (1 << region))
+        return;
+    for (u32 area = info->first; area < info->first + info->count; area++)
+    {
+        if (!IsCensusAreaDone(area) && IsCensusAreaCaught(area))
+            sCensusDoneMask[area / 32] |= 1u << (area % 32);
+    }
+    sCensusScanned |= 1 << region;
+}
+
+static bool32 IsCensusAreaCollected(u32 area)
+{
+    u32 prize = sCensusAreas[area].prize;
+
+    if (prize < CENSUS_VAR_BITS)
+        return (VarGet(VAR_SQ_DEXNAV_CENSUS) >> prize) & 1;
+    if (prize < CENSUS_FIRST_SAVED_PRIZE)
+        return FlagGet(prize == CENSUS_VAR_BITS ? FLAG_SQ_CENSUS_PRIZE_16 : FLAG_SQ_CENSUS_PRIZE_17);
+    prize -= CENSUS_FIRST_SAVED_PRIZE;
+    return (gSaveBlock2Ptr->pokedex.censusPrizes[prize / 8] >> (prize % 8)) & 1;
+}
+
+static void SetCensusAreaCollected(u32 area)
+{
+    u32 prize = sCensusAreas[area].prize;
+
+    if (prize < CENSUS_VAR_BITS)
+    {
+        VarSet(VAR_SQ_DEXNAV_CENSUS, VarGet(VAR_SQ_DEXNAV_CENSUS) | (1 << prize));
+    }
+    else if (prize < CENSUS_FIRST_SAVED_PRIZE)
+    {
+        FlagSet(prize == CENSUS_VAR_BITS ? FLAG_SQ_CENSUS_PRIZE_16 : FLAG_SQ_CENSUS_PRIZE_17);
+    }
     else
-        FlagSet(index == CENSUS_VAR_BITS ? FLAG_SQ_CENSUS_PRIZE_16 : FLAG_SQ_CENSUS_PRIZE_17);
+    {
+        prize -= CENSUS_FIRST_SAVED_PRIZE;
+        gSaveBlock2Ptr->pokedex.censusPrizes[prize / 8] |= 1 << (prize % 8);
+    }
 }
 
-u32 Census_CountComplete(void)
+// The functions below take a region and an index inside it: the row of the
+// region's list in census_areas.h, and of the quest book's subquests.
+u32 Census_GetAreaCount(u32 region)
 {
-    u32 count = 0, mask = GetCensusDoneMask();
-
-    for (u32 i = 0; i < CENSUS_ROUTE_COUNT; i++)
-        count += (mask >> i) & 1;
-    return count;
+    return sCensusRegions[region].count;
 }
 
-u32 Census_CountCollected(void)
+bool32 Census_IsAreaDone(u32 region, u32 index)
+{
+    if (index >= sCensusRegions[region].count)
+        return FALSE;
+    // Without MAP BASED there is no fixed list: every scan would draw new
+    // species and a lucky one would tick an area. Only the collected ones stay.
+    if (Census_IsBlockedByRandomizer())
+        return Census_IsAreaCollected(region, index);
+    RefreshCensusDone(region);
+    return IsCensusAreaDone(sCensusRegions[region].first + index);
+}
+
+bool32 Census_IsAreaCollected(u32 region, u32 index)
+{
+    return index < sCensusRegions[region].count && IsCensusAreaCollected(sCensusRegions[region].first + index);
+}
+
+u32 Census_CountCollected(u32 region)
 {
     u32 count = 0;
 
-    for (u32 i = 0; i < CENSUS_ROUTE_COUNT; i++)
-        count += Census_IsRouteCollected(i);
+    for (u32 i = 0; i < sCensusRegions[region].count; i++)
+        count += Census_IsAreaCollected(region, i);
     return count;
 }
 
 // Complete and not collected yet: what Al owes the player.
-static u32 GetCensusPendingMask(void)
+static bool32 IsCensusAreaPending(u32 area)
 {
-    u32 mask = GetCensusDoneMask(), pending = 0;
-
-    for (u32 i = 0; i < CENSUS_ROUTE_COUNT; i++)
-    {
-        if ((mask >> i) & 1 && !Census_IsRouteCollected(i))
-            pending |= 1 << i;
-    }
-    return pending;
+    return IsCensusAreaDone(area) && !IsCensusAreaCollected(area);
 }
 
-u32 Census_CountPending(void)
+u32 Census_CountPending(u32 region)
 {
-    u32 mask = GetCensusPendingMask(), count = 0;
+    const struct CensusRegion *info = &sCensusRegions[region];
+    u32 count = 0;
 
-    for (u32 i = 0; i < CENSUS_ROUTE_COUNT; i++)
-        count += (mask >> i) & 1;
+    RefreshCensusDone(region);
+    for (u32 area = info->first; area < info->first + info->count; area++)
+        count += IsCensusAreaPending(area);
     return count;
 }
 
-// Smaller candy for the first routes, XL for the last (route index / 4).
-u16 Census_GetCandy(u32 index)
+static bool32 IsCensusRegionOpen(u32 region)
 {
-    return ITEM_EXP_CANDY_XS + index / CENSUS_CANDY_GROUP;
+    if (region == CENSUS_KANTO && !FlagGet(FLAG_IS_CHAMPION))
+        return FALSE;
+    return FlagGet(FLAG_SYS_POKEDEX_GET) && VarGet(VAR_NEWBARKTOWN_LABSTATE) >= JOHTO_DEX_LAB_STATE;
 }
 
-u32 Census_GetState(void)
+u32 Census_GetState(u32 region)
 {
-    if (!FlagGet(FLAG_SYS_POKEDEX_GET) || VarGet(VAR_NEWBARKTOWN_LABSTATE) < JOHTO_DEX_LAB_STATE)
+    const struct CensusRegion *info = &sCensusRegions[region];
+    bool32 finished;
+
+    if (!IsCensusRegionOpen(region))
         return CENSUS_STATE_NOT_READY;
-    if (FlagGet(FLAG_SQ_CENSUS_DONE))
-        return CENSUS_STATE_DONE;
+    finished = FlagGet(info->doneFlag);
     // Before the offer too: Al explains instead of giving a task that cannot end.
     if (Census_IsBlockedByRandomizer())
-        return CENSUS_STATE_RANDOM;
-    if (!FlagGet(FLAG_SQ_CENSUS_ACCEPTED))
+        return finished ? CENSUS_STATE_DONE : CENSUS_STATE_RANDOM;
+    if (!FlagGet(info->acceptedFlag))
         return CENSUS_STATE_NEW;
-    switch (Census_CountPending())
+    switch (Census_CountPending(region))
     {
     case 0:
         break;
@@ -1606,19 +1734,80 @@ u32 Census_GetState(void)
     default:
         return CENSUS_STATE_REWARDS;
     }
-    return Census_CountCollected() >= CENSUS_ROUTE_COUNT ? CENSUS_STATE_FINAL : CENSUS_STATE_ACTIVE;
+    if (Census_CountCollected(region) < info->count)
+        return CENSUS_STATE_ACTIVE;
+    // Whoever closed the census of 18 routes has the final prize already: the
+    // areas added since pay their own prizes, not that one again (user 22/12).
+    return finished ? CENSUS_STATE_DONE : CENSUS_STATE_FINAL;
 }
 
+// The census Al's script is about. Zero is Johto.
+static EWRAM_DATA u8 sCensusScriptRegion = CENSUS_JOHTO;
+
+// How much Al has to say about a census: the higher one is talked about.
+static u32 GetCensusStateRank(u32 state)
+{
+    switch (state)
+    {
+    case CENSUS_STATE_REWARD:
+    case CENSUS_STATE_REWARDS:
+    case CENSUS_STATE_FINAL:
+        return 4;
+    case CENSUS_STATE_NEW:
+        return 3;
+    case CENSUS_STATE_ACTIVE:
+    case CENSUS_STATE_RANDOM:
+        return 2;
+    case CENSUS_STATE_DONE:
+        return 1;
+    default: // CENSUS_STATE_NOT_READY
+        return 0;
+    }
+}
+
+// At the start of every talk, and again after a region's prizes are all
+// handed over. Johto wins a tie, so its offer always comes before Kanto's,
+// except with both closed: Kanto's last line is about the two of them.
+void Census_SelectRegion(void)
+{
+    u32 johto = Census_GetState(CENSUS_JOHTO);
+    u32 kanto = Census_GetState(CENSUS_KANTO);
+    bool32 pickKanto = GetCensusStateRank(kanto) > GetCensusStateRank(johto)
+                    || (kanto == CENSUS_STATE_DONE && johto == CENSUS_STATE_DONE);
+
+    sCensusScriptRegion = pickKanto ? CENSUS_KANTO : CENSUS_JOHTO;
+}
+
+// Once Johto's offer is answered or its prizes are handed over, the same talk
+// goes on to Kanto if it has something: its offer does not wait on Johto's
+// census (user 22/12). VAR_RESULT = Kanto's state, or NOT_READY to stop.
+void Census_SelectKanto(void)
+{
+    u32 state = CENSUS_STATE_NOT_READY;
+
+    if (sCensusScriptRegion == CENSUS_JOHTO)
+        state = Census_GetState(CENSUS_KANTO);
+    if (state == CENSUS_STATE_NEW || state == CENSUS_STATE_REWARD
+     || state == CENSUS_STATE_REWARDS || state == CENSUS_STATE_FINAL)
+        sCensusScriptRegion = CENSUS_KANTO;
+    else
+        state = CENSUS_STATE_NOT_READY;
+    gSpecialVar_Result = state;
+    gSpecialVar_0x8006 = sCensusScriptRegion;
+}
+
+// VAR_0x8006 = the region, for the lines that differ.
 void Census_GetScriptState(void)
 {
-    gSpecialVar_Result = Census_GetState();
-    gSpecialVar_0x8004 = Census_CountPending();
-    ConvertIntToDecimalStringN(gStringVar1, Census_CountCollected(), STR_CONV_MODE_LEFT_ALIGN, 2);
+    gSpecialVar_Result = Census_GetState(sCensusScriptRegion);
+    gSpecialVar_0x8006 = sCensusScriptRegion;
+    gSpecialVar_0x8004 = Census_CountPending(sCensusScriptRegion);
+    ConvertIntToDecimalStringN(gStringVar1, Census_CountCollected(sCensusScriptRegion), STR_CONV_MODE_LEFT_ALIGN, 2);
 }
 
 void Census_Accept(void)
 {
-    FlagSet(FLAG_SQ_CENSUS_ACCEPTED);
+    FlagSet(sCensusRegions[sCensusScriptRegion].acceptedFlag);
 }
 
 // Whether the bag takes every item at once: they are added for real and taken
@@ -1649,27 +1838,29 @@ static bool32 DoesBagTakeAll(const u16 *items, u32 count)
     return ok;
 }
 
-static u32 sCensusClaimRoute;
+static u32 sCensusClaimArea; // in sCensusAreas
 static bool8 sCensusClaimGold;
 
-// Collecting is one route at a time, lowest first, so the Gold Bottle Cap of
-// every sixth prize stays tied to the count of prizes collected.
+// Collecting is one area at a time, lowest first, so the Gold Bottle Cap of
+// every sixth prize stays tied to the count of prizes collected in the region.
 // VAR_0x8005 = the candy; the script gives it, a Bottle Cap, and a Gold Bottle
 // Cap if Census_GetClaimGold, then Census_MarkClaimed.
 void Census_PrepareClaim(void)
 {
-    u32 pending = GetCensusPendingMask();
+    const struct CensusRegion *info = &sCensusRegions[sCensusScriptRegion];
+    u32 area = info->first;
     u16 items[3];
     u32 count = 0;
 
     gSpecialVar_Result = CENSUS_CLAIM_NONE;
-    if (pending == 0)
+    RefreshCensusDone(sCensusScriptRegion);
+    while (area < info->first + info->count && !IsCensusAreaPending(area))
+        area++;
+    if (area == info->first + info->count)
         return;
-    sCensusClaimRoute = 0;
-    while (!((pending >> sCensusClaimRoute) & 1))
-        sCensusClaimRoute++;
-    sCensusClaimGold = (Census_CountCollected() + 1) % CENSUS_GOLD_EVERY == 0;
-    items[count++] = Census_GetCandy(sCensusClaimRoute);
+    sCensusClaimArea = area;
+    sCensusClaimGold = (Census_CountCollected(sCensusScriptRegion) + 1) % CENSUS_GOLD_EVERY == 0;
+    items[count++] = sCensusAreas[area].candy;
     items[count++] = ITEM_BOTTLE_CAP;
     if (sCensusClaimGold)
         items[count++] = ITEM_GOLD_BOTTLE_CAP;
@@ -1684,8 +1875,7 @@ void Census_GetClaimGold(void)
 
 void Census_MarkClaimed(void)
 {
-    SetCensusCollected(sCensusClaimRoute);
-    sCensusDoneValid = FALSE;
+    SetCensusAreaCollected(sCensusClaimArea);
 }
 
 // The starter that stayed on Elm's table: Silver takes the one after the
@@ -1699,7 +1889,8 @@ static u32 GetCensusStarterIndex(void)
 }
 
 // A Gold Bottle Cap goes with the Pokémon, and the script gives it after: the
-// room for it is checked here, before anything is handed over.
+// room for it is checked here, before anything is handed over. The Ace
+// Trainers' final uses it too.
 void Census_CanGiveFinal(void)
 {
     u16 cap = ITEM_GOLD_BOTTLE_CAP;
@@ -1707,15 +1898,17 @@ void Census_CanGiveFinal(void)
     gSpecialVar_Result = DoesBagTakeAll(&cap, 1);
 }
 
-// The third starter, Lv. 5, from the ball Elm kept; random IVs and nature, a
-// chance of being shiny like any Pokémon. Randomized like every gift Pokémon.
+// Johto: the third starter, from the ball Elm kept. Kanto: the partner
+// Pikachu (user, dexnav-census phase 2). Lv. 5, with a chance of being shiny
+// like any Pokémon. Randomized like every gift Pokémon.
 // VAR_RESULT = MON_GIVEN_TO_PARTY / _TO_PC / MON_CANT_GIVE; STR_VAR_1 and
 // VAR_TEMP_TRANSFERRED_SPECIES for Common_EventScript_GiftMon.
 void Census_GiveFinal(void)
 {
     struct Pokemon mon;
+    bool32 johto = sCensusScriptRegion == CENSUS_JOHTO;
     u32 starter = GetCensusStarterIndex();
-    u16 species = sCensusStarters[starter];
+    u16 species = johto ? sCensusStarters[starter] : SPECIES_PIKACHU_STARTER;
 
 #if RANDOMIZER_AVAILABLE
     if (RandomizerFeatureEnabled(RANDOMIZE_FIXED_MON))
@@ -1725,94 +1918,95 @@ void Census_GiveFinal(void)
     StringCopy(gStringVar1, GetSpeciesName(species));
     CreateRandomMon(&mon, species, 5);
     gSpecialVar_Result = GiveScriptedMonToPlayer(&mon, PARTY_SIZE);
-    if (gSpecialVar_Result != MON_CANT_GIVE)
+    if (gSpecialVar_Result == MON_CANT_GIVE)
+        return;
+    FlagSet(sCensusRegions[sCensusScriptRegion].doneFlag);
+    if (!johto)
+        return;
+    // The ball leaves Elm's table for good (the lab reads the flag on entry).
+    switch (starter)
     {
-        FlagSet(FLAG_SQ_CENSUS_DONE);
-        // The ball leaves Elm's table for good (the lab reads the flag on entry).
-        switch (starter)
-        {
-        case 0:
-            FlagSet(FLAG_HIDE_CHIKORITABALL);
-            break;
-        case 1:
-            FlagSet(FLAG_HIDE_CYNDAQUILBALL);
-            break;
-        default:
-            FlagSet(FLAG_HIDE_TOTODILEBALL);
-            break;
-        }
+    case 0:
+        FlagSet(FLAG_HIDE_CHIKORITABALL);
+        break;
+    case 1:
+        FlagSet(FLAG_HIDE_CYNDAQUILBALL);
+        break;
+    default:
+        FlagSet(FLAG_HIDE_TOTODILEBALL);
+        break;
     }
 }
 
 // The call comes at the next step after a catch (a battle cannot be
-// interrupted): the species was kept by the catch, and the routes it
-// completed are the ones that have it, are complete now and are not
-// collected. Species caught before do not count: only a new Pokédex entry
-// can finish a route.
-static u32 GetCensusCalledMask(void)
+// interrupted): the species was kept by the catch, and the areas it completed
+// are the ones that have it, are complete now and are not collected. Species
+// caught before do not count: only a new Pokédex entry can finish an area.
+// Returns how many, with the first `max` in `areas`.
+static u32 GetCensusCalledAreas(u8 *areas, u32 max)
 {
-    u32 species = VarGet(VAR_SQ_DEXNAV_CALL), pending, called = 0;
+    u32 species = VarGet(VAR_SQ_DEXNAV_CALL), count = 0;
 
     if (species == SPECIES_NONE)
         return 0;
-    pending = GetCensusPendingMask();
-    for (u32 i = 0; i < CENSUS_ROUTE_COUNT; i++)
+    for (u32 region = 0; region < CENSUS_REGION_COUNT; region++)
     {
-        if ((pending >> i) & 1 && CensusScanRoute(i, species, NULL))
-            called |= 1 << i;
+        const struct CensusRegion *info = &sCensusRegions[region];
+
+        if (!FlagGet(info->acceptedFlag))
+            continue;
+        RefreshCensusDone(region);
+        for (u32 area = info->first; area < info->first + info->count; area++)
+        {
+            if (!IsCensusAreaPending(area) || !IsSpeciesInCensusArea(area, species))
+                continue;
+            if (count < max)
+                areas[count] = area;
+            count++;
+        }
     }
-    return called;
+    return count;
 }
 
-// The step stops only for a call that has routes to tell: a species caught
-// on a route still incomplete is forgotten here, so it does not take the
-// step's Safari count, contest timer or match call.
+// The step stops only for a call that has areas to tell: a species caught in
+// an area still incomplete is forgotten here, so it does not take the step's
+// Safari count, contest timer or match call.
 bool32 Census_ShouldCall(void)
 {
     if (VarGet(VAR_SQ_DEXNAV_CALL) == SPECIES_NONE)
         return FALSE;
-    if (FlagGet(FLAG_SQ_CENSUS_ACCEPTED) && !Census_IsBlockedByRandomizer() && GetCensusCalledMask() != 0)
+    if (!Census_IsBlockedByRandomizer() && GetCensusCalledAreas(NULL, 0) != 0)
         return TRUE;
     VarSet(VAR_SQ_DEXNAV_CALL, SPECIES_NONE);
     return FALSE;
 }
 
-static void BufferCensusRoute(u8 *dest, u32 index)
-{
-    static const u8 sRoute[] = _("Route ");
+#define CENSUS_CALL_NAMES 3
+// The call's window is 224 px and its text starts at x = 32 (match_call.c):
+// 192 px, less the "!" after the names (4) and the arrow after it (8).
+#define CENSUS_CALL_WIDTH 180
 
-    dest = StringCopy(dest, sRoute);
-    ConvertIntToDecimalStringN(dest, CENSUS_ROUTE_FIRST + index, STR_CONV_MODE_LEFT_ALIGN, 2);
-}
-
-// For the call: STR_VAR_1 = "Route 30", "Route 30 and Route 31", "Route 30,
-// Route 31 and Route 32", or "4 routes" past three (the text box is one line).
+// For the call: STR_VAR_1 = "Route 30", "Route 30 and Union Cave", "Route 30,
+// Route 31 and Route 32", or "4 areas" past three or past the line's width.
 // VAR_RESULT = how many the call is about; the species is forgotten.
 void Census_BufferCalledRoutes(void)
 {
-    u32 mask = GetCensusCalledMask(), count = 0, listed[CENSUS_ROUTE_COUNT];
-    u8 *dest = gStringVar1;
+    u8 areas[CENSUS_CALL_NAMES];
+    u32 count = GetCensusCalledAreas(areas, CENSUS_CALL_NAMES);
 
-    for (u32 i = 0; i < CENSUS_ROUTE_COUNT; i++)
-    {
-        if ((mask >> i) & 1)
-            listed[count++] = i;
-    }
     VarSet(VAR_SQ_DEXNAV_CALL, SPECIES_NONE);
     gSpecialVar_Result = count;
-    *dest = EOS; // gStringVar1 still holds the prize count from Census_GetScriptState
-    if (count > 3)
-    {
-        ConvertIntToDecimalStringN(dest, count, STR_CONV_MODE_LEFT_ALIGN, 2);
-        StringAppend(dest, COMPOUND_STRING(" routes"));
-        return;
-    }
-    for (u32 n = 0; n < count; n++)
+    gStringVar1[0] = EOS; // still holds the prize count from Census_GetScriptState
+    for (u32 n = 0; n < count && count <= CENSUS_CALL_NAMES; n++)
     {
         if (n > 0)
-            StringAppend(dest, n == count - 1 ? COMPOUND_STRING(" and ") : COMPOUND_STRING(", "));
-        BufferCensusRoute(gStringVar2, listed[n]);
-        StringAppend(dest, gStringVar2);
+            StringAppend(gStringVar1, n == count - 1 ? COMPOUND_STRING(" and ") : COMPOUND_STRING(", "));
+        StringAppend(gStringVar1, sCensusAreas[areas[n]].name);
+    }
+    if (count > CENSUS_CALL_NAMES || GetStringWidth(FONT_NORMAL, gStringVar1, 0) > CENSUS_CALL_WIDTH)
+    {
+        ConvertIntToDecimalStringN(gStringVar1, count, STR_CONV_MODE_LEFT_ALIGN, 2);
+        StringAppend(gStringVar1, COMPOUND_STRING(" areas"));
     }
 }
 
@@ -1820,24 +2014,47 @@ void Census_BufferCalledRoutes(void)
 // flag is made to say whether prizes are waiting right before it reads it.
 void Census_RefreshDueFlag(void)
 {
-    if (!Census_IsBlockedByRandomizer() && Census_CountPending() > 0)
+    bool32 due = FALSE, allDone = TRUE, any = FALSE;
+
+    for (u32 region = 0; region < CENSUS_REGION_COUNT && !Census_IsBlockedByRandomizer(); region++)
+    {
+        u32 state;
+
+        if (!FlagGet(sCensusRegions[region].acceptedFlag))
+            continue;
+        state = Census_GetState(region);
+        any = TRUE;
+        due |= state == CENSUS_STATE_FINAL || Census_CountPending(region) > 0;
+        allDone &= state == CENSUS_STATE_DONE;
+    }
+    if (due)
         FlagSet(FLAG_SQ_CENSUS_DUE);
     else
         FlagClear(FLAG_SQ_CENSUS_DUE);
+    if (any && allDone)
+        FlagSet(FLAG_SQ_CENSUS_ALL_DONE);
+    else
+        FlagClear(FLAG_SQ_CENSUS_ALL_DONE);
 }
 
 static void Census_OnCatch(const struct SideQuestCatch *caught)
 {
-    if (!FlagGet(FLAG_SQ_CENSUS_ACCEPTED) || !caught->newDexEntry)
+    if (!caught->newDexEntry)
         return;
-    sCensusDoneValid = FALSE;
-    // Only a species that is in a route's list can have finished it.
-    for (u32 i = 0; i < CENSUS_ROUTE_COUNT; i++)
+    // Only a species that is in an area's list can have finished it.
+    for (u32 region = 0; region < CENSUS_REGION_COUNT; region++)
     {
-        if (CensusScanRoute(i, caught->species, NULL))
+        const struct CensusRegion *info = &sCensusRegions[region];
+
+        if (!FlagGet(info->acceptedFlag))
+            continue;
+        for (u32 area = info->first; area < info->first + info->count; area++)
         {
-            VarSet(VAR_SQ_DEXNAV_CALL, caught->species);
-            return;
+            if (IsSpeciesInCensusArea(area, caught->species))
+            {
+                VarSet(VAR_SQ_DEXNAV_CALL, caught->species);
+                return;
+            }
         }
     }
 }
@@ -1849,6 +2066,8 @@ static void Census_OnCatch(const struct SideQuestCatch *caught)
 STATIC_ASSERT(ARRAY_COUNT(sAceRouteTrainers) < 256, AceRouteFirstFitsU8);
 STATIC_ASSERT(FLAG_SQ_ACE_PRIZE_START + ACE_ROUTE_COUNT - 1 <= ACE_TRAINER_FLAGS_END, AcePrizeFlagsFit);
 STATIC_ASSERT(ACE_ROUTE_COUNT < 63, AceCallRouteFitsSixBits);
+STATIC_ASSERT(ACE_JOHTO_COUNT % ACE_JOHTO_CAP_EVERY == 0 && (ACE_ROUTE_COUNT - ACE_JOHTO_COUNT) % ACE_KANTO_CAP_EVERY == 0, AceCapsDivideTheRoutes);
+STATIC_ASSERT(ACE_JOHTO_COUNT == 20, AceJohtoRoutesMatchTheTable); // tools/gen_ace_trainer_routes.py
 
 #define ACE_CALL_BITS 6
 #define ACE_CALL_MASK ((1 << ACE_CALL_BITS) - 1)
@@ -1910,60 +2129,111 @@ static bool32 IsAceRoutePending(u32 index)
     return AceTrainers_IsRouteDone(index) && !AceTrainers_IsRouteCollected(index);
 }
 
-u32 AceTrainers_CountTrainersLeft(void)
+static const struct AceRegion
 {
+    u8 first; // route index
+    u8 count;
+    u8 capEvery;
+    u16 acceptedFlag;
+    u16 finalFlag; // the final Pokemon given
+    u16 dueFlag;
+    u16 species;
+} sAceRegions[ACE_REGION_COUNT] =
+{
+    [ACE_JOHTO] = { 0, ACE_JOHTO_COUNT, ACE_JOHTO_CAP_EVERY, FLAG_SQ_ACE_ACCEPTED, FLAG_SQ_ACE_JOHTO_FINAL, FLAG_SQ_ACE_DUE, SPECIES_LARVITAR },
+    [ACE_KANTO] = { ACE_JOHTO_COUNT, ACE_ROUTE_COUNT - ACE_JOHTO_COUNT, ACE_KANTO_CAP_EVERY, FLAG_SQ_ACE_KANTO_ACCEPTED, FLAG_SQ_ACE_KANTO_FINAL, FLAG_SQ_ACE_KANTO_DUE, SPECIES_DRATINI },
+};
+
+static u32 GetAceRouteRegion(u32 index)
+{
+    return index < ACE_JOHTO_COUNT ? ACE_JOHTO : ACE_KANTO;
+}
+
+u32 AceTrainers_CountTrainersLeft(u32 region)
+{
+    const struct AceRegion *info = &sAceRegions[region];
     u32 left = 0;
 
-    for (u32 i = 0; i < ACE_ROUTE_COUNT; i++)
+    for (u32 i = info->first; i < info->first + info->count; i++)
         left += CountAceRouteLeft(i);
     return left;
 }
 
-u32 AceTrainers_CountCollected(void)
+u32 AceTrainers_CountCollected(u32 region)
 {
+    const struct AceRegion *info = &sAceRegions[region];
     u32 count = 0;
 
-    for (u32 i = 0; i < ACE_ROUTE_COUNT; i++)
+    for (u32 i = info->first; i < info->first + info->count; i++)
         count += AceTrainers_IsRouteCollected(i);
     return count;
 }
 
-u32 AceTrainers_CountPending(void)
+u32 AceTrainers_CountPending(u32 region)
 {
+    const struct AceRegion *info = &sAceRegions[region];
     u32 count = 0;
 
-    for (u32 i = 0; i < ACE_ROUTE_COUNT; i++)
+    for (u32 i = info->first; i < info->first + info->count; i++)
         count += IsAceRoutePending(i);
     return count;
 }
 
-u32 AceTrainers_GetState(void)
+u32 AceTrainers_GetState(u32 region)
 {
+    const struct AceRegion *info = &sAceRegions[region];
+
     if (!FlagGet(FLAG_SYS_POKENAV_GET))
         return ACE_STATE_NOT_READY;
-    if (!FlagGet(FLAG_SQ_ACE_ACCEPTED))
+    if (!FlagGet(info->acceptedFlag))
         return ACE_STATE_NEW;
-    if (AceTrainers_CountCollected() >= ACE_ROUTE_COUNT)
-        return ACE_STATE_DONE;
-    return AceTrainers_CountPending() > 0 ? ACE_STATE_REWARD : ACE_STATE_ACTIVE;
+    if (AceTrainers_CountCollected(region) >= info->count)
+        return FlagGet(info->finalFlag) ? ACE_STATE_DONE : ACE_STATE_FINAL;
+    return AceTrainers_CountPending(region) > 0 ? ACE_STATE_REWARD : ACE_STATE_ACTIVE;
 }
 
+// The specials below take the region from VAR_0x800A, set by the Ace
+// Trainer's script.
 void AceTrainers_GetScriptState(void)
 {
-    u32 left = AceTrainers_CountTrainersLeft();
+    u32 region = gSpecialVar_0x800A;
+    u32 left = AceTrainers_CountTrainersLeft(region);
 
-    gSpecialVar_Result = AceTrainers_GetState();
-    gSpecialVar_0x8004 = AceTrainers_CountPending();
+    gSpecialVar_Result = AceTrainers_GetState(region);
+    gSpecialVar_0x8004 = AceTrainers_CountPending(region);
     gSpecialVar_0x8005 = left; // "1 TRAINER" has its own line
     ConvertIntToDecimalStringN(gStringVar1, left, STR_CONV_MODE_LEFT_ALIGN, 3);
 }
 
 void AceTrainers_Accept(void)
 {
-    FlagSet(FLAG_SQ_ACE_ACCEPTED);
+    FlagSet(sAceRegions[gSpecialVar_0x800A].acceptedFlag);
     // Trainers beaten before do count (retroactive), but the call is only for
     // a route finished from now on.
     VarSet(VAR_SQ_ACE_CALL, 0);
+}
+
+// The region's last Pokemon: Lv. 5 and always shiny (user, dexnav-census
+// phase 3), randomized like every gift Pokemon. VAR_RESULT, STR_VAR_1 and
+// VAR_TEMP_TRANSFERRED_SPECIES as Census_GiveFinal.
+void AceTrainers_GiveFinal(void)
+{
+    const struct AceRegion *info = &sAceRegions[gSpecialVar_0x800A];
+    struct Pokemon mon;
+    bool32 isShiny = TRUE;
+    u16 species = info->species;
+
+#if RANDOMIZER_AVAILABLE
+    if (RandomizerFeatureEnabled(RANDOMIZE_FIXED_MON))
+        species = RandomizeMon(RANDOMIZER_REASON_FIXED_ENCOUNTER, GetRandomizerOption(RANDOMIZER_OPTION_SPECIES_MODE), Random32(), species);
+#endif
+    VarSet(VAR_TEMP_TRANSFERRED_SPECIES, species);
+    StringCopy(gStringVar1, GetSpeciesName(species));
+    CreateRandomMon(&mon, species, 5);
+    SetMonData(&mon, MON_DATA_IS_SHINY, &isShiny);
+    gSpecialVar_Result = GiveScriptedMonToPlayer(&mon, PARTY_SIZE);
+    if (gSpecialVar_Result != MON_CANT_GIVE)
+        FlagSet(info->finalFlag);
 }
 
 static void BufferAceRoute(u8 *dest, u32 index)
@@ -1974,33 +2244,34 @@ static void BufferAceRoute(u8 *dest, u32 index)
 
 static u32 sAceClaimRoute;
 
-// One route at a time, Johto first: VAR_0x8005 = the item, VAR_0x8008 = the
+// One route at a time, in order: VAR_0x8005 = the item, VAR_0x8008 = the
 // caps that go with it, STR_VAR_1 = the route. The bag must take all of it
 // (DoesBagTakeAll, the same randomizer-aware probe as the census) or nothing
 // is given; the script gives the items, then AceTrainers_MarkClaimed.
 void AceTrainers_PrepareClaim(void)
 {
-    u16 items[3];
-    u32 count = 0, collected = AceTrainers_CountCollected(), caps = ACE_CAPS_NONE;
+    u32 region = gSpecialVar_0x800A;
+    const struct AceRegion *info = &sAceRegions[region];
+    u16 items[2];
+    u32 count = 0, collected = AceTrainers_CountCollected(region), caps = ACE_CAPS_NONE;
+    u32 end = info->first + info->count;
 
     gSpecialVar_Result = ACE_CLAIM_NONE;
-    for (sAceClaimRoute = 0; sAceClaimRoute < ACE_ROUTE_COUNT; sAceClaimRoute++)
+    for (sAceClaimRoute = info->first; sAceClaimRoute < end; sAceClaimRoute++)
     {
         if (IsAceRoutePending(sAceClaimRoute))
             break;
     }
-    if (sAceClaimRoute >= ACE_ROUTE_COUNT)
+    if (sAceClaimRoute >= end)
+    {
+        sAceClaimRoute = ACE_ROUTE_COUNT;
         return;
+    }
     items[count++] = sAcePrizes[sAceClaimRoute];
-    if ((collected + 1) % ACE_CAP_EVERY == 0)
+    if ((collected + 1) % info->capEvery == 0)
     {
         items[count++] = ITEM_BOTTLE_CAP;
         caps |= ACE_CAPS_BOTTLE;
-    }
-    if (collected + 1 == ACE_ROUTE_COUNT)
-    {
-        items[count++] = ITEM_GOLD_BOTTLE_CAP;
-        caps |= ACE_CAPS_GOLD;
     }
     gSpecialVar_0x8005 = items[0];
     gSpecialVar_0x8008 = caps;
@@ -2039,20 +2310,23 @@ static void AddAceCallRoute(u32 index)
     }
 }
 
+// A route worth a call: waiting, and in a challenge that was taken on.
+static bool32 IsAceRouteCallable(u32 index)
+{
+    return index < ACE_ROUTE_COUNT && FlagGet(sAceRegions[GetAceRouteRegion(index)].acceptedFlag) && IsAceRoutePending(index);
+}
+
 // From SetBattledTrainersFlags (battle_setup.c), after a won trainer battle:
 // the routes of the two opponents are kept for the call at the next step
 // (a battle cannot be interrupted).
 void SideQuests_OnTrainerDefeated(u16 trainerA, u16 trainerB)
 {
-    u32 route;
+    u32 route = GetAceRouteOfTrainer(trainerA);
 
-    if (!FlagGet(FLAG_SQ_ACE_ACCEPTED))
-        return;
-    route = GetAceRouteOfTrainer(trainerA);
-    if (route < ACE_ROUTE_COUNT && IsAceRoutePending(route))
+    if (IsAceRouteCallable(route))
         AddAceCallRoute(route);
     route = trainerB != TRAINER_NONE ? GetAceRouteOfTrainer(trainerB) : ACE_ROUTE_COUNT;
-    if (route < ACE_ROUTE_COUNT && IsAceRoutePending(route))
+    if (IsAceRouteCallable(route))
         AddAceCallRoute(route);
 }
 
@@ -2064,22 +2338,19 @@ bool32 AceTrainers_ShouldCall(void)
 
     if (packed == 0)
         return FALSE;
-    if (FlagGet(FLAG_SQ_ACE_ACCEPTED))
+    for (; packed != 0; packed >>= ACE_CALL_BITS)
     {
-        for (; packed != 0; packed >>= ACE_CALL_BITS)
-        {
-            u32 index = (packed & ACE_CALL_MASK) - 1;
-
-            if (index < ACE_ROUTE_COUNT && IsAceRoutePending(index))
-                return TRUE;
-        }
+        if (IsAceRouteCallable((packed & ACE_CALL_MASK) - 1))
+            return TRUE;
     }
     VarSet(VAR_SQ_ACE_CALL, 0);
     return FALSE;
 }
 
 // For the call: STR_VAR_1 = "Route 30" or "Route 30 and Route 31", in the
-// order they were finished. VAR_RESULT = how many; the var is cleared.
+// order they were finished. VAR_RESULT = how many, VAR_0x8004 = the region,
+// that is who calls (both opponents of a battle stand on the same route map,
+// so one call never has two). The var is cleared.
 void AceTrainers_BufferCalledRoutes(void)
 {
     u32 packed = VarGet(VAR_SQ_ACE_CALL), count = 0;
@@ -2091,8 +2362,9 @@ void AceTrainers_BufferCalledRoutes(void)
     {
         u32 index = (packed & ACE_CALL_MASK) - 1;
 
-        if (index >= ACE_ROUTE_COUNT || !IsAceRoutePending(index))
+        if (!IsAceRouteCallable(index) || (count != 0 && GetAceRouteRegion(index) != gSpecialVar_0x8004))
             continue;
+        gSpecialVar_0x8004 = GetAceRouteRegion(index);
         if (count++ > 0)
             StringAppend(dest, COMPOUND_STRING(" and "));
         BufferAceRoute(gStringVar2, index);
@@ -2101,19 +2373,15 @@ void AceTrainers_BufferCalledRoutes(void)
     gSpecialVar_Result = count;
 }
 
-// The Pokégear picks the message by flag (pokenav_match_call_data.c); its
-// last line, where to collect, is STR_VAR_3: Cara's Vermilion is named only
-// once the player has been there (user 30/11).
-void AceTrainers_RefreshDueFlag(void)
+// The Pokégear picks the message by flag (pokenav_match_call_data.c).
+void AceTrainers_RefreshDueFlag(u32 region)
 {
-    if (AceTrainers_CountPending() > 0)
-        FlagSet(FLAG_SQ_ACE_DUE);
+    u32 state = AceTrainers_GetState(region);
+
+    if (state == ACE_STATE_REWARD || state == ACE_STATE_FINAL)
+        FlagSet(sAceRegions[region].dueFlag);
     else
-        FlagClear(FLAG_SQ_ACE_DUE);
-    if (FlagGet(FLAG_VISITED_VERMILION_CITY))
-        StringCopy(gStringVar3, COMPOUND_STRING("Come to CHERRYGROVE or\nVERMILION to pick them up!"));
-    else
-        StringCopy(gStringVar3, COMPOUND_STRING("Come to CHERRYGROVE\nto pick them up!"));
+        FlagClear(sAceRegions[region].dueFlag);
 }
 
 // The SAVE_VERSION 17 step: K's flags and its call var, never written before.

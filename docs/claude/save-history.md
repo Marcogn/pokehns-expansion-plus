@@ -246,6 +246,14 @@ byte (`nm`: 0x70), ne restano **4**, non i 6 stimati dal piano. Il passo
 - Salvato in sella su Rapidash: nel `.sav` `4e 50 4e 50` (0x504E =
   `OBJ_EVENT_MON` + 78); ricaricato con CONTINUE: ancora in sella.
 
+#### `SAVE_VERSION 19`: premi del censimento DexNav (22/12)
+
+Piano `dexnav-census`, fase 1 (§7.1). `pokedex.censusPrizes[9]` a +0x63 di
+`struct Pokedex` (SaveBlock2 +0x7B), dal filler di Emerald; il passo `< 19`
+azzera anche i 12 byte di filler dopo. Provato con due `.sav` v18 scritti dalla
+ROM di `master` 89639814 con i 21 byte a `FF`: caricati, tutti a zero;
+`VAR_SQ_DEXNAV_CENSUS` e le flag dei primi 18 premi intatte (`3F` e `FFFF`).
+
 #### C'è già un sistema di migrazione dei salvataggi: usalo
 
 Scoperto portando il Candy Jar, dopo aver scritto a mano un marker magico che

@@ -216,24 +216,30 @@
 
 // ---- L: DexNav Census (Elm's aide Al, New Bark Town) ----
 //
-// One prize per Johto route 29-46 (index 0-17 = route - 29): every species the
-// DexNav lists there, grass and water, any time of day, caught in the Pokédex
-// (retroactive). Prize collected: VAR_SQ_DEXNAV_CENSUS bits 0-15, then
-// FLAG_SQ_CENSUS_PRIZE_16/17. The last starter and a Gold Bottle Cap close it.
-#define CENSUS_ROUTE_COUNT 18
-#define CENSUS_VAR_BITS    16
+// Two censuses, Johto's and, for a Champion, Kanto's. One prize per area (a
+// route, a city with water, a cave with all its floors: data/census_areas.h):
+// every species the DexNav lists there, grass and water, any time of day,
+// caught in the Pokédex (retroactive). Prize collected, by the area's prize
+// id: 0-15 VAR_SQ_DEXNAV_CENSUS, 16-17 FLAG_SQ_CENSUS_PRIZE_16/17 (the 18
+// routes of the first census), 18 and up gSaveBlock2Ptr->pokedex.censusPrizes.
+// The last starter and a Gold Bottle Cap close Johto's.
+#define CENSUS_JOHTO        0
+#define CENSUS_KANTO        1
+#define CENSUS_REGION_COUNT 2
 
-// CENSUS_ROUTE_COUNT / 4 + 1 sizes of Exp. Candy, XS to XL, by route index / 4.
-#define CENSUS_CANDY_GROUP     4
+#define CENSUS_VAR_BITS          16
+#define CENSUS_FIRST_SAVED_PRIZE 18
+#define CENSUS_PRIZE_BYTES       9 // growing it needs no migration (SAVE_VERSION 19 cleared the bytes after)
+
 #define CENSUS_GOLD_EVERY      6 // a Gold Bottle Cap with every sixth prize collected
 
 // Census_GetScriptState (VAR_RESULT); VAR_0x8004 = prizes waiting.
 #define CENSUS_STATE_NOT_READY 0 // no Pokédex yet, or Elm has not given it out
 #define CENSUS_STATE_NEW       1
 #define CENSUS_STATE_ACTIVE    2 // nothing to collect
-#define CENSUS_STATE_REWARD    3 // one route's prize waiting
+#define CENSUS_STATE_REWARD    3 // one area's prize waiting
 #define CENSUS_STATE_REWARDS   4 // more than one
-#define CENSUS_STATE_FINAL     5 // every prize collected: the last starter
+#define CENSUS_STATE_FINAL     5 // every prize collected: the final prize
 #define CENSUS_STATE_DONE      6
 #define CENSUS_STATE_RANDOM    7 // wild randomizer on without MAP BASED: no fixed list, Al cannot work
 
@@ -247,16 +253,28 @@
 // One prize per route with trainers (38: Johto then Kanto, the order of
 // tools/gen_ace_trainer_routes.py): every trainer of the route beaten
 // (retroactive). Prize collected: FLAG_SQ_ACE_PRIZE_START + route index.
-#define ACE_ROUTE_COUNT 38
-#define ACE_CAP_EVERY   5 // a Bottle Cap with every fifth prize collected; the last adds a Gold Bottle Cap
+// Two challenges since dexnav-census phase 3: Cody's on Johto's routes (the
+// first ACE_JOHTO_COUNT) and Cara's on Kanto's, each with its own acceptance,
+// caps, final Pokemon and Pokegear number.
+#define ACE_ROUTE_COUNT  38
+#define ACE_JOHTO_COUNT  20
+#define ACE_JOHTO        0
+#define ACE_KANTO        1
+#define ACE_REGION_COUNT 2
+// A Bottle Cap with every N-th prize collected in the region; both counts
+// divide the region's routes, so the last prize always brings one.
+#define ACE_JOHTO_CAP_EVERY 5
+#define ACE_KANTO_CAP_EVERY 3
 
+// The specials take the region from VAR_0x800A (ACE_JOHTO / ACE_KANTO).
 // AceTrainers_GetScriptState (VAR_RESULT); VAR_0x8004 = prizes waiting, VAR_0x8005 and
 // STR_VAR_1 = trainers left to beat.
 #define ACE_STATE_NOT_READY 0 // no Pokégear yet
 #define ACE_STATE_NEW       1
 #define ACE_STATE_ACTIVE    2 // nothing to collect
 #define ACE_STATE_REWARD    3 // one route's prize waiting or more
-#define ACE_STATE_DONE      4 // every prize collected
+#define ACE_STATE_DONE      4 // every prize collected and the final Pokemon given
+#define ACE_STATE_FINAL     5 // every prize collected, the final Pokemon waiting
 
 // AceTrainers_PrepareClaim (VAR_RESULT)
 #define ACE_CLAIM_NONE    0
@@ -264,9 +282,7 @@
 #define ACE_CLAIM_NO_ROOM 2
 
 #define ACE_CAPS_NONE   0
-#define ACE_CAPS_BOTTLE 1
-#define ACE_CAPS_GOLD   2 // the last prize: a Gold Bottle Cap (and a Bottle Cap if it is also a fifth)
-#define ACE_CAPS_BOTH   3
+#define ACE_CAPS_BOTTLE 1 // the Gold Bottle Cap comes with the final Pokemon
 
 // ---- N: Alpha Hunter (Violet City; plan overworld-catch, phase 14) ----
 //

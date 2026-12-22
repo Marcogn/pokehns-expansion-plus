@@ -13,7 +13,7 @@ paths:
 
 Cronaca di ogni `SAVE_VERSION` (come fu provata, checksum, byte): `docs/claude/save-history.md`.
 
-## Mappa dei blocchi (stato a `SAVE_VERSION 18`)
+## Mappa dei blocchi (stato a `SAVE_VERSION 19`)
 
 | Dove | Cosa | Versione |
 | --- | --- | --- |
@@ -25,12 +25,14 @@ Cronaca di ogni `SAVE_VERSION` (come fu provata, checksum, byte): `docs/claude/s
 | SB3 +100 | `unownLettersCaught` (u32, un bit per lettera, A = bit 0; `side_quests.c`) | 16 |
 | SB3 +104 | `struct PokeRide` (6 byte, `sizeof` 8): cavalcatura e volo, riscritta a ogni frame in sella (`pokeride.c`); zero = a piedi | 18 |
 | SB3 | 112 byte su `SAVE_BLOCK_3_CHUNK_SIZE` 116: **4 liberi** (un `u32`) | |
-| SB2 +0x28 | `pokedex.tclonerTrainerFlags`, 83 byte (dal vecchio `filler` del Pokédex, ne restano 21) | 9, 10 |
+| SB2 +0x28 | `pokedex.tclonerTrainerFlags`, 83 byte (dal vecchio `filler` del Pokédex) | 9, 10 |
+| SB2 +0x7B | `pokedex.censusPrizes`, 9 byte (premi del censimento, id 18-86; 3 bit liberi). Dopo: **12 byte di `filler` azzerati dal passo 19** | 19 |
 | flag | `FLAG_REDS_PATH_BATTLE` (ex `EXTENDED_86`), `INTRO_SEEN` e `PRIZE_*` (ex `87..95`); liberi `96..99` ma **non dimostrabilmente a zero** | 10, 11 |
 | engine flag | `FLAG_FAST_HMS` (`ENGINE_FLAGS_START + 13`); liberi da `+14` | 8 |
 | var / flag | missioni secondarie: `VAR_SQ_*` (0x40D8-0x40DA, 0x40DE-0x40E4) e `SIDE_QUEST_FLAGS_START` 0x498-0x4A7, azzerati dal passo 16 (`SideQuests_ClearVarsAndFlags`) | 16 |
-| var / flag | missione K: flag **0x4A7-0x4FF** e `VAR_SQ_ACE_CALL` (0x40CA) azzerati dal passo 17 (`SideQuests_ClearAceTrainerState`); usati 0x4A7-0x4CE, **0x4CF (`FLAG_POKERIDE_CAPSULE_GIVEN`)** e **0x4D0-0x4D3 Rocket infiltrati** (`ROCKET_INFILTRATOR_FLAGS_START`); **0x4D4-0x4FF liberi e già a zero** | 17 |
+| var / flag | missione K: flag **0x4A7-0x4FF** e `VAR_SQ_ACE_CALL` (0x40CA) azzerati dal passo 17 (`SideQuests_ClearAceTrainerState`); usati 0x4A7-0x4CE, **0x4CF (`FLAG_POKERIDE_CAPSULE_GIVEN`)** e **0x4D0-0x4D3 Rocket infiltrati** (`ROCKET_INFILTRATOR_FLAGS_START`); 0x4D4-0x4D5 `HYPER`, 0x4D6-0x4D7 censimento di Kanto, 0x4D8-0x4DC Cara, finali di K, censimenti chiusi; **0x4DD-0x4FF liberi e già a zero** | 17 |
 | var | missione N: `VAR_SQ_ALPHA_HUNT` (0x40B4, ex `VAR_SS_TIDAL_STATE`, mai scritta da Hasep: a 0 nei due slot del `.sav` dell'utente, 07/12) | — |
+| var | libera solo **0x40FF**: i `VAR_UNUSED_*` di `vars.h` in HnS sono usati (TcloneR, DexNav, seme del randomizer): leggi `vars_hns.h` | — |
 
 `soundAndFieldOptions`: `fastHms` 1 bit, `battleMusicTheme` 3 (0 = regionale),
 `noNightCenterMusic` 1 (**invertito**), `levelScaling` 1, più due bit ignorati
@@ -98,7 +100,7 @@ del PC (confrontano valori) non cambiano; `gen_options_doc.py` fa lo stesso scam
 - **`NewGameInitData` non chiama `ClearSav2()`**: azzera SB1 e SB3, di SB2 solo
   i campi azzerati a mano (Pokédex, frontier…). `ClearSav2` gira solo da
   `Sav2_ClearSetDefault` (salvataggio vuoto o corrotto). Un campo di gioco in
-  SB2 si azzera a mano: i flag del TcloneR li azzera `ResetPokedex()`.
+  SB2 si azzera a mano: TcloneR e `censusPrizes` li azzera `ResetPokedex()`.
 - Il flag `FLAG_FAST_HMS` è lo specchio a runtime di `fastHms` (lo scrivono
   `Task_Save` e `NewGameInitData`); il campo serve a farlo sopravvivere a
   `ClearSav1()`.

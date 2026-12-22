@@ -1251,7 +1251,20 @@
 #define FLAG_SQ_HYPER_PAID                          0x4D4 // J: 100,000 paid, quest closed, the stat editor is free for good
 #define FLAG_SQ_HYPER_IV_UNLOCKED                   0x4D5 // J: paid with PLAYER IVs active, then a Lv. 100 shown once PLAYER IVs went back to normal
 
-// 0x4D6–0x4FF remaining reserved for future expansion (cleared by step 17)
+// Side quest L, the Kanto census (docs/plans/dexnav-census.md). Zero in every
+// older save, like the two above: not offered yet.
+#define FLAG_SQ_CENSUS_KANTO_ACCEPTED               0x4D6 // L: Al's Kanto census taken on
+#define FLAG_SQ_CENSUS_KANTO_DONE                   0x4D7 // L: its final prize given
+
+// Side quest K split in two (dexnav-census phase 3). Zero in every older save.
+#define FLAG_SQ_ACE_KANTO_ACCEPTED                  0x4D8 // K: Cara's challenge taken on, her number registered
+#define FLAG_SQ_ACE_JOHTO_FINAL                     0x4D9 // K: Cody's final Larvitar given
+#define FLAG_SQ_ACE_KANTO_FINAL                     0x4DA // K: Cara's final Dratini given
+#define FLAG_SQ_ACE_KANTO_DUE                       0x4DB // K: like FLAG_SQ_ACE_DUE, for Cara's Pokégear call
+
+#define FLAG_SQ_CENSUS_ALL_DONE                     0x4DC // L: like FLAG_SQ_CENSUS_DUE, every census taken on is closed
+
+// 0x4DD–0x4FF remaining reserved for future expansion (cleared by step 17)
 
 // Trainer registered (match call) flags — one per rematchable trainer
 #define TRAINER_REGISTERED_FLAGS_START               0x310

@@ -89,13 +89,13 @@ u32 AlphaHunt_GetNextGoal(void);
 u32 SafariWarden_GetState(void);
 
 // L: DexNav Census. The quest book reads these, the field calls Census_ShouldCall.
-u32 Census_GetState(void);
-bool32 Census_IsRouteDone(u32 index);
-bool32 Census_IsRouteCollected(u32 index);
-u32 Census_CountComplete(void);
-u32 Census_CountPending(void);
-u32 Census_CountCollected(void);
-u16 Census_GetCandy(u32 index);
+// region: CENSUS_JOHTO / CENSUS_KANTO; index: a row of its list in data/census_areas.h.
+u32 Census_GetState(u32 region);
+u32 Census_GetAreaCount(u32 region);
+bool32 Census_IsAreaDone(u32 region, u32 index);
+bool32 Census_IsAreaCollected(u32 region, u32 index);
+u32 Census_CountPending(u32 region);
+u32 Census_CountCollected(u32 region);
 bool32 Census_ShouldCall(void);
 void Census_RefreshDueFlag(void); // before the Pokégear reads FLAG_SQ_CENSUS_DUE
 bool32 SafariWarden_IsTargetDone(u32 index);
@@ -104,14 +104,14 @@ u16 SafariWarden_GetTargetSpecies(u32 index);
 
 // K: Ace Trainers. The quest book reads these, the field calls
 // AceTrainers_ShouldCall, a won trainer battle SideQuests_OnTrainerDefeated.
-u32 AceTrainers_GetState(void);
+u32 AceTrainers_GetState(u32 region); // ACE_JOHTO / ACE_KANTO, here and below
 bool32 AceTrainers_IsRouteDone(u32 index);
 bool32 AceTrainers_IsRouteCollected(u32 index);
-u32 AceTrainers_CountTrainersLeft(void);
-u32 AceTrainers_CountCollected(void);
-u32 AceTrainers_CountPending(void);
+u32 AceTrainers_CountTrainersLeft(u32 region);
+u32 AceTrainers_CountCollected(u32 region);
+u32 AceTrainers_CountPending(u32 region);
 bool32 AceTrainers_ShouldCall(void);
-void AceTrainers_RefreshDueFlag(void); // before the Pokégear reads FLAG_SQ_ACE_DUE
+void AceTrainers_RefreshDueFlag(u32 region); // before the Pokégear reads that DUE flag
 void SideQuests_OnTrainerDefeated(u16 trainerA, u16 trainerB);
 
 // The SAVE_VERSION 16 migration: the vars and flags the quests took.

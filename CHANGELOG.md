@@ -6,6 +6,30 @@ tag `v2.0.6.PLUS.3`) as the release notes, and refuses to run without one:
 add the section before releasing. This file has the full detail of every
 feature; [`README.md`](README.md) is the short tour for players.
 
+## 2.0.6.PLUS.20
+
+### Changed
+- **"The Strongest of All" is now two quests.** **Cody** (Cherrygrove) takes
+  care of Johto's 20 routes, **Cara** (Vermilion) of Kanto's 18, each with their
+  own Quest Book entry, Pokégear number and calls; a Bottle Cap every fifth prize
+  (Cody) or every third (Cara), and a Gold Bottle Cap at the end; then a **shiny Larvitar** (Johto) or a
+  **shiny Dratini** (Kanto). Prizes already collected stay collected.
+- **The DexNav Census is now "Catch'em all in Johto!" and covers the whole of
+  Johto** (#223): besides Routes 29-46, now
+  also Routes 26, 27, 47 and 48, the caves, towers and forests (one entry each,
+  all floors together), the Safari Zone and the cities with Pokémon on the
+  water: **48 areas**, each with its own Exp. Candy and Bottle Cap, and a Gold
+  Bottle Cap every sixth prize. Old saves keep the prizes already collected;
+  whoever had closed the census can collect the new areas' prizes, but not the
+  final one again.
+
+### Added
+- **Catch'em all in Kanto!** (#223): once you are the Champion, Al asks for Kanto too,
+  **39 areas** (routes, cities with Pokémon on the water, caves, the Safari
+  Zone, Mt. Silver), with its own quest in the Quest Book, the same prizes per
+  area, calls on the Pokégear and, for the whole of Kanto, a **partner
+  Pikachu** (Lv. 5, all IVs 31) and a Gold Bottle Cap.
+
 ## 2.0.6.PLUS.19
 
 ### Added

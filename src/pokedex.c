@@ -1516,6 +1516,8 @@ void ResetPokedex(void)
     // NewGameInitData does not clear SaveBlock2, so a new game started over a
     // loaded save would inherit the Trainers the TcloneR already counted.
     memset(gSaveBlock2Ptr->pokedex.tclonerTrainerFlags, 0, sizeof(gSaveBlock2Ptr->pokedex.tclonerTrainerFlags));
+    // The same for the DexNav Census prizes.
+    memset(gSaveBlock2Ptr->pokedex.censusPrizes, 0, sizeof(gSaveBlock2Ptr->pokedex.censusPrizes));
     DisableNationalPokedex();
     for (i = 0; i < NUM_DEX_FLAG_BYTES; i++)
     {
