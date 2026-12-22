@@ -59,7 +59,7 @@ CeladonMansion2F_Text_LilDill:
 	.string "Sorry, I mean...\p"
 	.string "Hi there, I'm the GAME DIRECTOR!\p"
 	.string "I built the maps, the tilesets, the\n"
-	.string "the scripts, and much more.\p"
+	.string "scripts, and much more.\p"
 	.string "But I couldn't have done it without\n"
 	.string "the other devs and the playtesters.\p"
 	.string "Thank you for playing! I hope you've\n"
@@ -86,7 +86,7 @@ CeladonMansion2F_Text_Phant:
 
 CeladonMansion2F_Text_Exclsior:
 	.string "I implemented the unique surfing\n"
-	.string "surfing sprites for each POKéMON!\p"
+	.string "sprites for each POKéMON!\p"
 	.string "Since the project is OPEN SOURCE,\n"
 	.string "you can add your own features too!$"
 
