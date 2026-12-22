@@ -112,9 +112,9 @@ starts and what it asks; prizes are in the [FAQ](FAQ.md#side-quests).
 | Kind | Quests |
 | --- | --- |
 | A story | **The TcloneR** (five meetings, along Team Rocket's plot), **Rocket Infiltrators** (15 grunts hidden in Kanto) |
-| A new fight | **Red's Path** (replay each Kanto Gym as Red, with his team of the time), **The Strongest of All** (every Trainer of Johto and Kanto) |
+| A new fight | **Red's Path** (replay each Kanto Gym as Red, with his team of the time), **The Strongest in Johto** and **in Kanto** (every Trainer of the region) |
 | Stealth and skill | **Throw Master**, **Ninja School** (catch or battle before they notice you) |
-| Collections | **The Johto Pokédex**, **Type Collector**, **Kurt's Balls**, **Unown Report**, **Egg Survey**, **Safari Challenge**, **DexNav Census**, **Alpha Hunter** |
+| Collections | **The Johto Pokédex**, **Type Collector**, **Kurt's Balls**, **Unown Report**, **Egg Survey**, **Safari Challenge**, **Catch'em all**, **Alpha Hunter** |
 | Small stories | **Eevee in the Sun**, **Oak's Starters** |
 | Training | **Hyper Training**, then the **IV and EV editor** |
 

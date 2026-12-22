@@ -309,9 +309,12 @@ NewBarkTown_EventScript_CensusAideHide:
 	setflag FLAG_TEMP_2
 	return
 
+@ Two censuses, one Al: Census_SelectRegion picks the one he has most to say
+@ about, Census_GetScriptState leaves it in VAR_0x8006.
 NewBarkTown_EventScript_CensusAide::
 	lock
 	faceplayer
+	special Census_SelectRegion
 	special Census_GetScriptState
 	switch VAR_RESULT
 	case CENSUS_STATE_NEW, NewBarkTown_EventScript_CensusAideIntro
@@ -320,15 +323,21 @@ NewBarkTown_EventScript_CensusAide::
 	case CENSUS_STATE_FINAL, NewBarkTown_EventScript_CensusAideFinal
 	case CENSUS_STATE_DONE, NewBarkTown_EventScript_CensusAideAfter
 	case CENSUS_STATE_RANDOM, NewBarkTown_EventScript_CensusAideRandom
+	goto_if_eq VAR_0x8006, CENSUS_KANTO, NewBarkTown_EventScript_CensusAideKantoActive
 	msgbox NewBarkTown_Text_CensusAideActive, MSGBOX_DEFAULT
 NewBarkTown_EventScript_CensusAideEnd::
 	closemessage
 	release
 	end
 
+NewBarkTown_EventScript_CensusAideKantoActive::
+	msgbox NewBarkTown_Text_CensusAideKantoActive, MSGBOX_DEFAULT
+	goto NewBarkTown_EventScript_CensusAideEnd
+
 NewBarkTown_EventScript_CensusAideIntro::
+	goto_if_eq VAR_0x8006, CENSUS_KANTO, NewBarkTown_EventScript_CensusAideKantoIntro
 	msgbox NewBarkTown_Text_CensusAideIntro, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, NO, NewBarkTown_EventScript_CensusAideNo
+	goto_if_eq VAR_RESULT, NO, NewBarkTown_EventScript_CensusAideJohtoNo
 	special Census_Accept
 	msgbox NewBarkTown_Text_CensusAideYes, MSGBOX_DEFAULT
 	closemessage
@@ -339,7 +348,20 @@ NewBarkTown_EventScript_CensusAideIntro::
 	speakeron
 	waitfanfare
 	questadded QUEST_DEXNAV_CENSUS
+	goto NewBarkTown_EventScript_CensusAideNextRegion
+
+@ His number is in the Pokégear already: Johto's census comes first.
+NewBarkTown_EventScript_CensusAideKantoIntro::
+	msgbox NewBarkTown_Text_CensusAideKantoIntro, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, NewBarkTown_EventScript_CensusAideNo
+	special Census_Accept
+	msgbox NewBarkTown_Text_CensusAideKantoYes, MSGBOX_DEFAULT
+	questadded QUEST_DEXNAV_KANTO
 	goto NewBarkTown_EventScript_CensusAideEnd
+
+NewBarkTown_EventScript_CensusAideJohtoNo::
+	msgbox NewBarkTown_Text_CensusAideNo, MSGBOX_DEFAULT
+	goto NewBarkTown_EventScript_CensusAideNextRegion
 
 NewBarkTown_EventScript_CensusAideNo::
 	msgbox NewBarkTown_Text_CensusAideNo, MSGBOX_DEFAULT
@@ -376,24 +398,42 @@ NewBarkTown_EventScript_CensusAideMarkClaimed::
 	special Census_MarkClaimed
 	goto NewBarkTown_EventScript_CensusAideClaim
 
-@ Every prize collected: the last starter comes next, in the same visit.
+@ Every prize collected: the final one comes next, in the same visit, or else
+@ the other region's prizes if some are waiting.
 NewBarkTown_EventScript_CensusAideClaimed::
 	special Census_GetScriptState
 	goto_if_eq VAR_RESULT, CENSUS_STATE_FINAL, NewBarkTown_EventScript_CensusAideFinal
+@ Johto done with for now: on to Kanto's offer or prizes, if any.
+NewBarkTown_EventScript_CensusAideNextRegion::
+	special Census_SelectKanto
+	goto_if_eq VAR_RESULT, CENSUS_STATE_NEW, NewBarkTown_EventScript_CensusAideKantoIntro
+	goto_if_eq VAR_RESULT, CENSUS_STATE_REWARD, NewBarkTown_EventScript_CensusAideReward
+	goto_if_eq VAR_RESULT, CENSUS_STATE_REWARDS, NewBarkTown_EventScript_CensusAideRewards
+	goto_if_eq VAR_RESULT, CENSUS_STATE_FINAL, NewBarkTown_EventScript_CensusAideFinal
 	goto NewBarkTown_EventScript_CensusAideEnd
 
-@ Elm's third starter (the ball he kept) and a Gold Bottle Cap. The room for
+@ Johto: Elm's third starter (the ball he kept); Kanto: the partner Pikachu.
+@ A Gold Bottle Cap with either. The room for
 @ the cap is checked first, the Pokémon goes to the PC with a full party.
 NewBarkTown_EventScript_CensusAideFinal::
 	special Census_CanGiveFinal
 	goto_if_eq VAR_RESULT, FALSE, NewBarkTown_EventScript_CensusAideFinalNoBag
-	msgbox NewBarkTown_Text_CensusAideFinal, MSGBOX_DEFAULT
+	call_if_eq VAR_0x8006, CENSUS_JOHTO, NewBarkTown_EventScript_CensusAideFinalLine
+	call_if_eq VAR_0x8006, CENSUS_KANTO, NewBarkTown_EventScript_CensusAideKantoFinalLine
 	special Census_GiveFinal
 	goto_if_eq VAR_RESULT, MON_CANT_GIVE, NewBarkTown_EventScript_CensusAideNoRoom
 	call Common_EventScript_GiftMon
 	giveitem ITEM_GOLD_BOTTLE_CAP
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
-	goto NewBarkTown_EventScript_CensusAideEnd
+	goto NewBarkTown_EventScript_CensusAideNextRegion
+
+NewBarkTown_EventScript_CensusAideFinalLine::
+	msgbox NewBarkTown_Text_CensusAideFinal, MSGBOX_DEFAULT
+	return
+
+NewBarkTown_EventScript_CensusAideKantoFinalLine::
+	msgbox NewBarkTown_Text_CensusAideKantoFinal, MSGBOX_DEFAULT
+	return
 
 NewBarkTown_EventScript_CensusAideFinalNoBag::
 	msgbox NewBarkTown_Text_CensusAideFinalNoBag, MSGBOX_DEFAULT
@@ -410,7 +450,12 @@ NewBarkTown_EventScript_CensusAideRandom::
 	goto NewBarkTown_EventScript_CensusAideEnd
 
 NewBarkTown_EventScript_CensusAideAfter::
+	goto_if_eq VAR_0x8006, CENSUS_KANTO, NewBarkTown_EventScript_CensusAideKantoAfter
 	msgbox NewBarkTown_Text_CensusAideAfter, MSGBOX_DEFAULT
+	goto NewBarkTown_EventScript_CensusAideEnd
+
+NewBarkTown_EventScript_CensusAideKantoAfter::
+	msgbox NewBarkTown_Text_CensusAideKantoAfter, MSGBOX_DEFAULT
 	goto NewBarkTown_EventScript_CensusAideEnd
 
 @ Run from the step script (CheckForCensusCall in field_control_avatar.c)
@@ -441,8 +486,8 @@ NewBarkTown_Text_CensusAideIntro:
 	.string "PROF. ELM.\p"
 	.string "How is your mission going?\p"
 	.string "ELM asked me to take a census of\n"
-	.string "every POKéMON species on every\l"
-	.string "route, but I got stuck right at\l"
+	.string "every POKéMON species in every\l"
+	.string "area, but I got stuck right at\l"
 	.string "the start... Would you help me?\p"
 	.string "All you have to do is come show me\n"
 	.string "your DEXNAV once you've caught\l"
@@ -481,12 +526,12 @@ NewBarkTown_Text_CensusAideReward:
 
 NewBarkTown_Text_CensusAideRewards:
 	.string "Here's your total reward for all\n"
-	.string "the routes you've completed so\l"
+	.string "the areas you've completed so\l"
 	.string "far. Great!$"
 
 NewBarkTown_Text_CensusAideFinal:
 	.string "Congratulations, we've surveyed\n"
-	.string "every POKéMON on every route!\l"
+	.string "every POKéMON of JOHTO!\l"
 	.string "Great!\p"
 	.string "I talked to ELM and he agreed to\n"
 	.string "give you this POKéMON as a reward\l"
@@ -515,3 +560,34 @@ NewBarkTown_Text_CensusAideAfter:
 	.string "Thanks to you, the census is\n"
 	.string "complete! Say hi to PROF. ELM for\l"
 	.string "me!$"
+
+NewBarkTown_Text_CensusAideKantoIntro:
+	.string "{PLAYER}, the new CHAMPION!\n"
+	.string "Congratulations!\p"
+	.string "ELM wants the census to cover\n"
+	.string "KANTO too, and I can't think of\l"
+	.string "anyone better for the job.\p"
+	.string "Same deal as before: every area\n"
+	.string "you complete earns you a reward.\p"
+	.string "So, are you in?$"
+
+NewBarkTown_Text_CensusAideKantoYes:
+	.string "Wonderful! I'll call you when\n"
+	.string "your DEXNAV shows an area done.\p"
+	.string "Good luck in KANTO!$"
+
+NewBarkTown_Text_CensusAideKantoActive:
+	.string "KANTO has so many POKéMON!\n"
+	.string "Keep it up!$"
+
+NewBarkTown_Text_CensusAideKantoFinal:
+	.string "Incredible! We've surveyed every\n"
+	.string "POKéMON of KANTO!\p"
+	.string "ELM and I want you to have this.\n"
+	.string "It's a very friendly PIKACHU that\l"
+	.string "deserves a TRAINER like you.\p"
+	.string "Thanks for everything!$"
+
+NewBarkTown_Text_CensusAideKantoAfter:
+	.string "JOHTO and KANTO, all surveyed!\n"
+	.string "ELM is over the moon. Thank you!$"

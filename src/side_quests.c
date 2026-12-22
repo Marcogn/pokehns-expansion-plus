@@ -1666,6 +1666,10 @@ bool32 Census_IsAreaDone(u32 region, u32 index)
 {
     if (index >= sCensusRegions[region].count)
         return FALSE;
+    // Without MAP BASED there is no fixed list: every scan would draw new
+    // species and a lucky one would tick an area. Only the collected ones stay.
+    if (Census_IsBlockedByRandomizer())
+        return Census_IsAreaCollected(region, index);
     RefreshCensusDone(region);
     return IsCensusAreaDone(sCensusRegions[region].first + index);
 }
@@ -1740,9 +1744,63 @@ u32 Census_GetState(u32 region)
 // The census Al's script is about. Zero is Johto.
 static EWRAM_DATA u8 sCensusScriptRegion = CENSUS_JOHTO;
 
+// How much Al has to say about a census: the higher one is talked about.
+static u32 GetCensusStateRank(u32 state)
+{
+    switch (state)
+    {
+    case CENSUS_STATE_REWARD:
+    case CENSUS_STATE_REWARDS:
+    case CENSUS_STATE_FINAL:
+        return 4;
+    case CENSUS_STATE_NEW:
+        return 3;
+    case CENSUS_STATE_ACTIVE:
+    case CENSUS_STATE_RANDOM:
+        return 2;
+    case CENSUS_STATE_DONE:
+        return 1;
+    default: // CENSUS_STATE_NOT_READY
+        return 0;
+    }
+}
+
+// At the start of every talk, and again after a region's prizes are all
+// handed over. Johto wins a tie, so its offer always comes before Kanto's,
+// except with both closed: Kanto's last line is about the two of them.
+void Census_SelectRegion(void)
+{
+    u32 johto = Census_GetState(CENSUS_JOHTO);
+    u32 kanto = Census_GetState(CENSUS_KANTO);
+    bool32 pickKanto = GetCensusStateRank(kanto) > GetCensusStateRank(johto)
+                    || (kanto == CENSUS_STATE_DONE && johto == CENSUS_STATE_DONE);
+
+    sCensusScriptRegion = pickKanto ? CENSUS_KANTO : CENSUS_JOHTO;
+}
+
+// Once Johto's offer is answered or its prizes are handed over, the same talk
+// goes on to Kanto if it has something: its offer does not wait on Johto's
+// census (user 22/12). VAR_RESULT = Kanto's state, or NOT_READY to stop.
+void Census_SelectKanto(void)
+{
+    u32 state = CENSUS_STATE_NOT_READY;
+
+    if (sCensusScriptRegion == CENSUS_JOHTO)
+        state = Census_GetState(CENSUS_KANTO);
+    if (state == CENSUS_STATE_NEW || state == CENSUS_STATE_REWARD
+     || state == CENSUS_STATE_REWARDS || state == CENSUS_STATE_FINAL)
+        sCensusScriptRegion = CENSUS_KANTO;
+    else
+        state = CENSUS_STATE_NOT_READY;
+    gSpecialVar_Result = state;
+    gSpecialVar_0x8006 = sCensusScriptRegion;
+}
+
+// VAR_0x8006 = the region, for the lines that differ.
 void Census_GetScriptState(void)
 {
     gSpecialVar_Result = Census_GetState(sCensusScriptRegion);
+    gSpecialVar_0x8006 = sCensusScriptRegion;
     gSpecialVar_0x8004 = Census_CountPending(sCensusScriptRegion);
     ConvertIntToDecimalStringN(gStringVar1, Census_CountCollected(sCensusScriptRegion), STR_CONV_MODE_LEFT_ALIGN, 2);
 }
@@ -1831,7 +1889,8 @@ static u32 GetCensusStarterIndex(void)
 }
 
 // A Gold Bottle Cap goes with the Pokémon, and the script gives it after: the
-// room for it is checked here, before anything is handed over.
+// room for it is checked here, before anything is handed over. The Ace
+// Trainers' final uses it too.
 void Census_CanGiveFinal(void)
 {
     u16 cap = ITEM_GOLD_BOTTLE_CAP;
@@ -1839,15 +1898,17 @@ void Census_CanGiveFinal(void)
     gSpecialVar_Result = DoesBagTakeAll(&cap, 1);
 }
 
-// The third starter, Lv. 5, from the ball Elm kept; random IVs and nature, a
-// chance of being shiny like any Pokémon. Randomized like every gift Pokémon.
+// Johto: the third starter, from the ball Elm kept. Kanto: the partner
+// Pikachu (user, dexnav-census phase 2). Lv. 5, with a chance of being shiny
+// like any Pokémon. Randomized like every gift Pokémon.
 // VAR_RESULT = MON_GIVEN_TO_PARTY / _TO_PC / MON_CANT_GIVE; STR_VAR_1 and
 // VAR_TEMP_TRANSFERRED_SPECIES for Common_EventScript_GiftMon.
 void Census_GiveFinal(void)
 {
     struct Pokemon mon;
+    bool32 johto = sCensusScriptRegion == CENSUS_JOHTO;
     u32 starter = GetCensusStarterIndex();
-    u16 species = sCensusStarters[starter];
+    u16 species = johto ? sCensusStarters[starter] : SPECIES_PIKACHU_STARTER;
 
 #if RANDOMIZER_AVAILABLE
     if (RandomizerFeatureEnabled(RANDOMIZE_FIXED_MON))
@@ -1857,22 +1918,23 @@ void Census_GiveFinal(void)
     StringCopy(gStringVar1, GetSpeciesName(species));
     CreateRandomMon(&mon, species, 5);
     gSpecialVar_Result = GiveScriptedMonToPlayer(&mon, PARTY_SIZE);
-    if (gSpecialVar_Result != MON_CANT_GIVE)
+    if (gSpecialVar_Result == MON_CANT_GIVE)
+        return;
+    FlagSet(sCensusRegions[sCensusScriptRegion].doneFlag);
+    if (!johto)
+        return;
+    // The ball leaves Elm's table for good (the lab reads the flag on entry).
+    switch (starter)
     {
-        FlagSet(FLAG_SQ_CENSUS_DONE);
-        // The ball leaves Elm's table for good (the lab reads the flag on entry).
-        switch (starter)
-        {
-        case 0:
-            FlagSet(FLAG_HIDE_CHIKORITABALL);
-            break;
-        case 1:
-            FlagSet(FLAG_HIDE_CYNDAQUILBALL);
-            break;
-        default:
-            FlagSet(FLAG_HIDE_TOTODILEBALL);
-            break;
-        }
+    case 0:
+        FlagSet(FLAG_HIDE_CHIKORITABALL);
+        break;
+    case 1:
+        FlagSet(FLAG_HIDE_CYNDAQUILBALL);
+        break;
+    default:
+        FlagSet(FLAG_HIDE_TOTODILEBALL);
+        break;
     }
 }
 
@@ -1920,7 +1982,9 @@ bool32 Census_ShouldCall(void)
 }
 
 #define CENSUS_CALL_NAMES 3
-#define CENSUS_CALL_WIDTH 208 // the line of the call's text box
+// The call's window is 224 px and its text starts at x = 32 (match_call.c):
+// 192 px, less the "!" after the names (4) and the arrow after it (8).
+#define CENSUS_CALL_WIDTH 180
 
 // For the call: STR_VAR_1 = "Route 30", "Route 30 and Union Cave", "Route 30,
 // Route 31 and Route 32", or "4 areas" past three or past the line's width.
@@ -1989,6 +2053,8 @@ static void Census_OnCatch(const struct SideQuestCatch *caught)
 STATIC_ASSERT(ARRAY_COUNT(sAceRouteTrainers) < 256, AceRouteFirstFitsU8);
 STATIC_ASSERT(FLAG_SQ_ACE_PRIZE_START + ACE_ROUTE_COUNT - 1 <= ACE_TRAINER_FLAGS_END, AcePrizeFlagsFit);
 STATIC_ASSERT(ACE_ROUTE_COUNT < 63, AceCallRouteFitsSixBits);
+STATIC_ASSERT(ACE_JOHTO_COUNT % ACE_JOHTO_CAP_EVERY == 0 && (ACE_ROUTE_COUNT - ACE_JOHTO_COUNT) % ACE_KANTO_CAP_EVERY == 0, AceCapsDivideTheRoutes);
+STATIC_ASSERT(ACE_JOHTO_COUNT == 20, AceJohtoRoutesMatchTheTable); // tools/gen_ace_trainer_routes.py
 
 #define ACE_CALL_BITS 6
 #define ACE_CALL_MASK ((1 << ACE_CALL_BITS) - 1)
@@ -2050,60 +2116,111 @@ static bool32 IsAceRoutePending(u32 index)
     return AceTrainers_IsRouteDone(index) && !AceTrainers_IsRouteCollected(index);
 }
 
-u32 AceTrainers_CountTrainersLeft(void)
+static const struct AceRegion
 {
+    u8 first; // route index
+    u8 count;
+    u8 capEvery;
+    u16 acceptedFlag;
+    u16 finalFlag; // the final Pokemon given
+    u16 dueFlag;
+    u16 species;
+} sAceRegions[ACE_REGION_COUNT] =
+{
+    [ACE_JOHTO] = { 0, ACE_JOHTO_COUNT, ACE_JOHTO_CAP_EVERY, FLAG_SQ_ACE_ACCEPTED, FLAG_SQ_ACE_JOHTO_FINAL, FLAG_SQ_ACE_DUE, SPECIES_LARVITAR },
+    [ACE_KANTO] = { ACE_JOHTO_COUNT, ACE_ROUTE_COUNT - ACE_JOHTO_COUNT, ACE_KANTO_CAP_EVERY, FLAG_SQ_ACE_KANTO_ACCEPTED, FLAG_SQ_ACE_KANTO_FINAL, FLAG_SQ_ACE_KANTO_DUE, SPECIES_DRATINI },
+};
+
+static u32 GetAceRouteRegion(u32 index)
+{
+    return index < ACE_JOHTO_COUNT ? ACE_JOHTO : ACE_KANTO;
+}
+
+u32 AceTrainers_CountTrainersLeft(u32 region)
+{
+    const struct AceRegion *info = &sAceRegions[region];
     u32 left = 0;
 
-    for (u32 i = 0; i < ACE_ROUTE_COUNT; i++)
+    for (u32 i = info->first; i < info->first + info->count; i++)
         left += CountAceRouteLeft(i);
     return left;
 }
 
-u32 AceTrainers_CountCollected(void)
+u32 AceTrainers_CountCollected(u32 region)
 {
+    const struct AceRegion *info = &sAceRegions[region];
     u32 count = 0;
 
-    for (u32 i = 0; i < ACE_ROUTE_COUNT; i++)
+    for (u32 i = info->first; i < info->first + info->count; i++)
         count += AceTrainers_IsRouteCollected(i);
     return count;
 }
 
-u32 AceTrainers_CountPending(void)
+u32 AceTrainers_CountPending(u32 region)
 {
+    const struct AceRegion *info = &sAceRegions[region];
     u32 count = 0;
 
-    for (u32 i = 0; i < ACE_ROUTE_COUNT; i++)
+    for (u32 i = info->first; i < info->first + info->count; i++)
         count += IsAceRoutePending(i);
     return count;
 }
 
-u32 AceTrainers_GetState(void)
+u32 AceTrainers_GetState(u32 region)
 {
+    const struct AceRegion *info = &sAceRegions[region];
+
     if (!FlagGet(FLAG_SYS_POKENAV_GET))
         return ACE_STATE_NOT_READY;
-    if (!FlagGet(FLAG_SQ_ACE_ACCEPTED))
+    if (!FlagGet(info->acceptedFlag))
         return ACE_STATE_NEW;
-    if (AceTrainers_CountCollected() >= ACE_ROUTE_COUNT)
-        return ACE_STATE_DONE;
-    return AceTrainers_CountPending() > 0 ? ACE_STATE_REWARD : ACE_STATE_ACTIVE;
+    if (AceTrainers_CountCollected(region) >= info->count)
+        return FlagGet(info->finalFlag) ? ACE_STATE_DONE : ACE_STATE_FINAL;
+    return AceTrainers_CountPending(region) > 0 ? ACE_STATE_REWARD : ACE_STATE_ACTIVE;
 }
 
+// The specials below take the region from VAR_0x800A, set by the Ace
+// Trainer's script.
 void AceTrainers_GetScriptState(void)
 {
-    u32 left = AceTrainers_CountTrainersLeft();
+    u32 region = gSpecialVar_0x800A;
+    u32 left = AceTrainers_CountTrainersLeft(region);
 
-    gSpecialVar_Result = AceTrainers_GetState();
-    gSpecialVar_0x8004 = AceTrainers_CountPending();
+    gSpecialVar_Result = AceTrainers_GetState(region);
+    gSpecialVar_0x8004 = AceTrainers_CountPending(region);
     gSpecialVar_0x8005 = left; // "1 TRAINER" has its own line
     ConvertIntToDecimalStringN(gStringVar1, left, STR_CONV_MODE_LEFT_ALIGN, 3);
 }
 
 void AceTrainers_Accept(void)
 {
-    FlagSet(FLAG_SQ_ACE_ACCEPTED);
+    FlagSet(sAceRegions[gSpecialVar_0x800A].acceptedFlag);
     // Trainers beaten before do count (retroactive), but the call is only for
     // a route finished from now on.
     VarSet(VAR_SQ_ACE_CALL, 0);
+}
+
+// The region's last Pokemon: Lv. 5 and always shiny (user, dexnav-census
+// phase 3), randomized like every gift Pokemon. VAR_RESULT, STR_VAR_1 and
+// VAR_TEMP_TRANSFERRED_SPECIES as Census_GiveFinal.
+void AceTrainers_GiveFinal(void)
+{
+    const struct AceRegion *info = &sAceRegions[gSpecialVar_0x800A];
+    struct Pokemon mon;
+    bool32 isShiny = TRUE;
+    u16 species = info->species;
+
+#if RANDOMIZER_AVAILABLE
+    if (RandomizerFeatureEnabled(RANDOMIZE_FIXED_MON))
+        species = RandomizeMon(RANDOMIZER_REASON_FIXED_ENCOUNTER, GetRandomizerOption(RANDOMIZER_OPTION_SPECIES_MODE), Random32(), species);
+#endif
+    VarSet(VAR_TEMP_TRANSFERRED_SPECIES, species);
+    StringCopy(gStringVar1, GetSpeciesName(species));
+    CreateRandomMon(&mon, species, 5);
+    SetMonData(&mon, MON_DATA_IS_SHINY, &isShiny);
+    gSpecialVar_Result = GiveScriptedMonToPlayer(&mon, PARTY_SIZE);
+    if (gSpecialVar_Result != MON_CANT_GIVE)
+        FlagSet(info->finalFlag);
 }
 
 static void BufferAceRoute(u8 *dest, u32 index)
@@ -2114,33 +2231,34 @@ static void BufferAceRoute(u8 *dest, u32 index)
 
 static u32 sAceClaimRoute;
 
-// One route at a time, Johto first: VAR_0x8005 = the item, VAR_0x8008 = the
+// One route at a time, in order: VAR_0x8005 = the item, VAR_0x8008 = the
 // caps that go with it, STR_VAR_1 = the route. The bag must take all of it
 // (DoesBagTakeAll, the same randomizer-aware probe as the census) or nothing
 // is given; the script gives the items, then AceTrainers_MarkClaimed.
 void AceTrainers_PrepareClaim(void)
 {
-    u16 items[3];
-    u32 count = 0, collected = AceTrainers_CountCollected(), caps = ACE_CAPS_NONE;
+    u32 region = gSpecialVar_0x800A;
+    const struct AceRegion *info = &sAceRegions[region];
+    u16 items[2];
+    u32 count = 0, collected = AceTrainers_CountCollected(region), caps = ACE_CAPS_NONE;
+    u32 end = info->first + info->count;
 
     gSpecialVar_Result = ACE_CLAIM_NONE;
-    for (sAceClaimRoute = 0; sAceClaimRoute < ACE_ROUTE_COUNT; sAceClaimRoute++)
+    for (sAceClaimRoute = info->first; sAceClaimRoute < end; sAceClaimRoute++)
     {
         if (IsAceRoutePending(sAceClaimRoute))
             break;
     }
-    if (sAceClaimRoute >= ACE_ROUTE_COUNT)
+    if (sAceClaimRoute >= end)
+    {
+        sAceClaimRoute = ACE_ROUTE_COUNT;
         return;
+    }
     items[count++] = sAcePrizes[sAceClaimRoute];
-    if ((collected + 1) % ACE_CAP_EVERY == 0)
+    if ((collected + 1) % info->capEvery == 0)
     {
         items[count++] = ITEM_BOTTLE_CAP;
         caps |= ACE_CAPS_BOTTLE;
-    }
-    if (collected + 1 == ACE_ROUTE_COUNT)
-    {
-        items[count++] = ITEM_GOLD_BOTTLE_CAP;
-        caps |= ACE_CAPS_GOLD;
     }
     gSpecialVar_0x8005 = items[0];
     gSpecialVar_0x8008 = caps;
@@ -2179,20 +2297,23 @@ static void AddAceCallRoute(u32 index)
     }
 }
 
+// A route worth a call: waiting, and in a challenge that was taken on.
+static bool32 IsAceRouteCallable(u32 index)
+{
+    return index < ACE_ROUTE_COUNT && FlagGet(sAceRegions[GetAceRouteRegion(index)].acceptedFlag) && IsAceRoutePending(index);
+}
+
 // From SetBattledTrainersFlags (battle_setup.c), after a won trainer battle:
 // the routes of the two opponents are kept for the call at the next step
 // (a battle cannot be interrupted).
 void SideQuests_OnTrainerDefeated(u16 trainerA, u16 trainerB)
 {
-    u32 route;
+    u32 route = GetAceRouteOfTrainer(trainerA);
 
-    if (!FlagGet(FLAG_SQ_ACE_ACCEPTED))
-        return;
-    route = GetAceRouteOfTrainer(trainerA);
-    if (route < ACE_ROUTE_COUNT && IsAceRoutePending(route))
+    if (IsAceRouteCallable(route))
         AddAceCallRoute(route);
     route = trainerB != TRAINER_NONE ? GetAceRouteOfTrainer(trainerB) : ACE_ROUTE_COUNT;
-    if (route < ACE_ROUTE_COUNT && IsAceRoutePending(route))
+    if (IsAceRouteCallable(route))
         AddAceCallRoute(route);
 }
 
@@ -2204,22 +2325,19 @@ bool32 AceTrainers_ShouldCall(void)
 
     if (packed == 0)
         return FALSE;
-    if (FlagGet(FLAG_SQ_ACE_ACCEPTED))
+    for (; packed != 0; packed >>= ACE_CALL_BITS)
     {
-        for (; packed != 0; packed >>= ACE_CALL_BITS)
-        {
-            u32 index = (packed & ACE_CALL_MASK) - 1;
-
-            if (index < ACE_ROUTE_COUNT && IsAceRoutePending(index))
-                return TRUE;
-        }
+        if (IsAceRouteCallable((packed & ACE_CALL_MASK) - 1))
+            return TRUE;
     }
     VarSet(VAR_SQ_ACE_CALL, 0);
     return FALSE;
 }
 
 // For the call: STR_VAR_1 = "Route 30" or "Route 30 and Route 31", in the
-// order they were finished. VAR_RESULT = how many; the var is cleared.
+// order they were finished. VAR_RESULT = how many, VAR_0x8004 = the region,
+// that is who calls (both opponents of a battle stand on the same route map,
+// so one call never has two). The var is cleared.
 void AceTrainers_BufferCalledRoutes(void)
 {
     u32 packed = VarGet(VAR_SQ_ACE_CALL), count = 0;
@@ -2231,8 +2349,9 @@ void AceTrainers_BufferCalledRoutes(void)
     {
         u32 index = (packed & ACE_CALL_MASK) - 1;
 
-        if (index >= ACE_ROUTE_COUNT || !IsAceRoutePending(index))
+        if (!IsAceRouteCallable(index) || (count != 0 && GetAceRouteRegion(index) != gSpecialVar_0x8004))
             continue;
+        gSpecialVar_0x8004 = GetAceRouteRegion(index);
         if (count++ > 0)
             StringAppend(dest, COMPOUND_STRING(" and "));
         BufferAceRoute(gStringVar2, index);
@@ -2241,19 +2360,15 @@ void AceTrainers_BufferCalledRoutes(void)
     gSpecialVar_Result = count;
 }
 
-// The Pokégear picks the message by flag (pokenav_match_call_data.c); its
-// last line, where to collect, is STR_VAR_3: Cara's Vermilion is named only
-// once the player has been there (user 30/11).
-void AceTrainers_RefreshDueFlag(void)
+// The Pokégear picks the message by flag (pokenav_match_call_data.c).
+void AceTrainers_RefreshDueFlag(u32 region)
 {
-    if (AceTrainers_CountPending() > 0)
-        FlagSet(FLAG_SQ_ACE_DUE);
+    u32 state = AceTrainers_GetState(region);
+
+    if (state == ACE_STATE_REWARD || state == ACE_STATE_FINAL)
+        FlagSet(sAceRegions[region].dueFlag);
     else
-        FlagClear(FLAG_SQ_ACE_DUE);
-    if (FlagGet(FLAG_VISITED_VERMILION_CITY))
-        StringCopy(gStringVar3, COMPOUND_STRING("Come to CHERRYGROVE or\nVERMILION to pick them up!"));
-    else
-        StringCopy(gStringVar3, COMPOUND_STRING("Come to CHERRYGROVE\nto pick them up!"));
+        FlagClear(sAceRegions[region].dueFlag);
 }
 
 // The SAVE_VERSION 17 step: K's flags and its call var, never written before.

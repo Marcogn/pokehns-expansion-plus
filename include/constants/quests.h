@@ -37,13 +37,15 @@
 #define QUEST_ALPHA_HUNT     17 // side quest N (docs/plans/overworld-catch.md, phase 14)
 #define QUEST_ROCKET_INFILTRATORS 18 // docs/plans/rocket-infiltrators.md, phase 6
 #define QUEST_JOURNEY        19 // the main story (docs/plans/story-quests.md)
+#define QUEST_DEXNAV_KANTO   20 // side quest L, Kanto (docs/plans/dexnav-census.md)
+#define QUEST_ACE_KANTO     21 // side quest K, Kanto: Cara (QUEST_ACE_TRAINERS is Cody's, Johto)
 
 #if QUEST_BOOK_TEST_QUESTS
-#define QUEST_TEST_STEPS  20
-#define QUEST_TEST_BADGES 21
-#define QUEST_COUNT       22
+#define QUEST_TEST_STEPS  22
+#define QUEST_TEST_BADGES 23
+#define QUEST_COUNT       24
 #else
-#define QUEST_COUNT       20
+#define QUEST_COUNT       22
 #endif
 
 // Quests that keep their state in the quest book because the game has it

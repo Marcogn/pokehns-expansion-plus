@@ -1,6 +1,6 @@
 # Piano: censimento DexNav esteso (Johto completo e Kanto dopo il Campione)
 
-**Stato (22/12): fase 1 fatta** (§7), resta la fase 2 (contenuto e chiusura). Branch: `plan/dexnav-census`. Chiude #223.
+**Stato (22/12): fasi 1, 2 e 3 fatte** (§7), resta la PR di chiusura verso `master`. Branch: `plan/dexnav-census`. Chiude #223.
 
 ## 1. Cosa si fa
 
@@ -109,6 +109,33 @@ La cache di prima valeva un fotogramma: una scansione più lunga di così si sar
 - **Testi rimasti su "route"**: `sText_CensusDone`, e in `NewBarkTown_hns/scripts.inc` Intro, Rewards, Final. FAQ (§DexNav Census: "29 to 46", tabella dei premi, "all 18 routes").
 - **Caso limite da dire all'utente**: chi aveva 18 premi su 18 ma **non** il premio finale (squadra e PC pieni, o borsa piena) ora lo riceve solo dopo tutte le 48 aree.
 - **Specie disattivate** (gen 9, id 906-955): `SpeciesToNationalPokedexNum` su quegli id fa scattare l'`assertf` di `SanitizeSpeciesId`. Nessuna area ne contiene.
+
+### 7.2 Fase 2, com'è stata fatta (22/12)
+
+**Decisioni dell'utente**: premio finale di Kanto = **Pikachu compagno** (`SPECIES_PIKACHU_STARTER`, Lv. 5, IV 31, non evolve) + 1 Tappo d'Oro; chiamate di Kanto **come Johto**. "Partner" invece del Pikachu normale è una scelta della sessione, comunicata all'utente.
+
+**Cosa c'è ora**
+- **Un solo Al**: `Census_SelectRegion` sceglie il censimento di cui ha più da dire (premio > offerta > in corso > chiuso; a pari Johto, Kanto se sono chiusi tutti e due). Finiti i premi di una regione passa nella stessa visita a quelli dell'altra. L'offerta di Kanto viene dopo quella di Johto, senza doverlo completare.
+- Quest book: `QUEST_DEXNAV_KANTO` (20, "Kanto Census"), 39 sottomissioni, immagine finale il Pikachu. Nessuna migrazione (21 su 48).
+- Punto esclamativo, FAQ e `CHANGELOG.md` per tutte e due.
+
+**Verificato** (libmgba, `.srm` vero dell'utente, copia)
+- Al ritira 25 premi di Johto (43/48), poi offre Kanto; Sì → missione aggiunta. 6 aree di Kanto erano già complete dal suo Pokédex.
+- Con il Pokédex pieno: 5 + 33 premi in una visita (38 Tappi, 7 d'Oro compreso il finale), Pikachu al PC con la squadra piena; con un posto libero: specie 1487, Lv. 5, sei IV a 31, sprite da follower.
+- Non Campione: nessuna offerta di Kanto. Punti blu/rosso/nessuno secondo lo stato. Libro con le due missioni, immagini e sottomissioni. Chiamata dopo un passo ("4 areas"). Randomizer senza MAP BASED: Al rifiuta.
+- **`/code-review` medium sull'intero diff**, tre correzioni: la chiamata con due nomi lunghi usciva dal riquadro (limite 208 → 180 px: 192 utili meno "!" e freccia; "Cherrygrove City and Vermilion City", 184 px, ora è "2 areas"); dopo un premio finale Al passa all'altra regione; col randomizer senza MAP BASED il libro segna solo le aree ritirate. Riprovate in libmgba: un solo dialogo paga 30 premi di Johto, starter, 39 di Kanto e Pikachu.
+- **Dopo le prove dell'utente sulla descrizione** (22/12): le missioni si chiamano **"Catch'em all in Johto!"** e **"Catch'em all in Kanto!"** (stanno nella riga con A e NEW). `Census_SelectKanto`: nello stesso dialogo, dopo il sì o il no a Johto o dopo i suoi premi, Al passa a Kanto. Premi finali confermati (il terzo starter, che sul salvataggio dell'utente è Chikorita; Pikachu). Provato in libmgba: no e no mostra le due offerte; sul suo `.srm` un dialogo dà i premi di Johto e poi offre Kanto.
+- **Non provato**: cattura vera in lotta (la chiamata è stata innescata scrivendo `VAR_SQ_DEXNAV_CALL`); il ramo "borsa piena" e "PC pieno" di Kanto (codice condiviso con Johto).
+
+### 7.3 Fase 3, com'è stata fatta (22/12): la missione K divisa in due
+
+Chiesta dall'utente dopo la fase 2; non era nel §5.
+
+- **Decisioni**: Cody = Johto (20 percorsi), Cara = Kanto (18), ognuno con i suoi premi, chiamate e numero; finali **Larvitar shiny** e **Dratini shiny** (Lv. 5) dopo l'ultimo percorso col suo Tappo d'Oro; nei dialoghi si citano. Tappo ogni **5** premi per Cody e ogni **3** per Cara (utente; 4 e 6 in tutto). Scelte della sessione: nomi "The Strongest in Johto" / "in Kanto".
+- **Salvataggi**: nessuna migrazione; premi ritirati = stessi flag; accettazione di Cody = quella vecchia, Cara riparte da accettare. Chi aveva tutti i 38 premi riceve entrambi i Pokémon.
+- **Verificato** (libmgba, `.srm` dell'utente): Cody ritira il 18° (Cody 18/20), Cara si offre; con tutti i percorsi battuti: 20/20 e 18/18, Tappi attesi, Larvitar e Dratini (shiny letto sul Larvitar, Lv. 5) al PC; chiamate di Cody e Cara, punti esclamativi, libro, i due numeri nel Pokégear.
+- **`/code-review` medium**: Tappo d'Oro spostato nel premio finale (un salvataggio con tutta Johto già ritirata l'avrebbe perso; chi aveva tutti i 38 ne ha quindi uno in più), telefonata giusta con il Pokémon in attesa e a missione chiusa, dialoghi senza nome di specie (randomizer). Con un salvataggio ritirato a metà i Tappi "ogni 5" si contano ora per regione: può esserci uno scarto di un Tappo.
+- **Non provato**: PC pieno; una lotta vera che faccia partire la chiamata; il testo delle chiamate manuali dal Pokégear.
 
 #### Aree (`python3 tools/check_census_areas.py --table`)
 

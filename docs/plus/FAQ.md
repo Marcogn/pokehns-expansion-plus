@@ -447,10 +447,10 @@ where each quest stands, with a picture and the place to go next.
 | [Throw Master](#throw-master) | a Camper | **Route 36**, east end, next to Violet City | from the start |
 | [Alpha Hunter](#alpha-hunter) | a Camper | **Violet City**, south-west, by the road to Route 32 | from the start |
 | [Egg Survey](#egg-survey) | the Day Care couple's grandson | **Route 34**, inside the Day Care | from the start |
-| [The Strongest of All](#the-strongest-of-all) | Ace Trainer Cody | **Cherrygrove City**, north-east, near the Pokémon Center | once you have the Pokégear |
+| [The Strongest in Johto / in Kanto](#the-strongest-in-johto-and-in-kanto) | Cody (Johto), Cara (Kanto) | **Cherrygrove City**, north-east; **Vermilion City**, near the Mart | once you have the Pokégear |
 | [The Johto Pokédex](#the-johto-pokédex) | Prof. Elm | **New Bark Town**, Elm's lab | back from Mr. Pokémon, once the aide has given you the Poké Balls |
 | [Type Collector](#type-collector) | a new aide | **New Bark Town**, Elm's lab | once you have the Pokédex |
-| [DexNav Census](#dexnav-census) | Al, Elm's aide | **New Bark Town**, outdoors, west side toward Route 29 | as *The Johto Pokédex* |
+| [Catch'em all](#catchem-all) | Al, Elm's aide | **New Bark Town**, outdoors, west side toward Route 29 | as *The Johto Pokédex* |
 | [Unown Report](#unown-report) | a scientist | **Ruins of Alph**, research center | after the Zephyr Badge |
 | [Kurt's Balls](#kurts-balls) | Kurt | **Azalea Town**, Kurt's house | after the Slowpoke Well |
 | [Red's Path](#reds-path) | the guide of each Kanto Gym | at the entrance of each **Kanto Gym** (Blaine's is in the **Seafoam Islands**) | once that Gym's Leader is beaten |
@@ -461,10 +461,9 @@ where each quest stands, with a picture and the place to go next.
 | [Safari Challenge](#safari-challenge) | a warden | **Fuchsia City**, Safari Zone entrance | after the Soul Badge (Janine) |
 | [Hyper Training](#hyper-training) | a black belt | **Saffron City**, outside the Fighting Dojo | in Kanto |
 
-Two more characters belong to the quests without starting one: **Elm's
+One more character belongs to the quests without starting one: **Elm's
 Aide** in the **Violet City Pokémon Center** gives you the **Candy Jar** (with
-the Togepi Egg), and Cody's colleague **Cara** in **Vermilion City**, near
-the Mart, hands out the prizes of *The Strongest of All* too.
+the Togepi Egg).
 </details>
 
 <details><summary><b>Do catches made before I meet the quest-giver count?</b></summary>
@@ -472,7 +471,7 @@ the Mart, hands out the prizes of *The Strongest of All* too.
 It depends on the quest:
 
 - **They count**: *The Johto Pokédex*, *Type Collector*, *Unown Report* and
-  *DexNav Census* (they read your Pokédex), *The Strongest of All* (every
+  *Catch'em all* (they read your Pokédex), *The Strongest in Johto / in Kanto* (every
   Trainer ever beaten), *Alpha Hunter* (every alpha ever caught).
 - **They start from when you accept**: *Throw Master*, *Ninja School*,
   *Kurt's Balls*, *Egg Survey*, *Safari Challenge*.
@@ -621,21 +620,30 @@ Tip: a Day-Care Egg is 4 times as likely to be shiny with one shiny parent,
 8 times with two.
 </details>
 
-### The Strongest of All
+### The Strongest in Johto and in Kanto
 
-<details><summary><b>How does "The Strongest of All" work?</b></summary>
+<details><summary><b>How do the two Ace Trainer challenges work?</b></summary>
 
-Ace Trainer **Cody** in Cherrygrove City (and his colleague **Cara** in
-Vermilion City, once you reach Kanto) wants **every Trainer of 38 routes** of
-Johto and Kanto beaten. Every route cleared earns a held item, most of them
-found nowhere else in the game. They **call you** on the Pokégear when a
-battle clears a route; collect the prizes from either of them.
+There are two challenges, each with its own Ace Trainer, Quest Book entry and
+Pokégear number:
 
-- Every Trainer you ever beat counts, also before meeting Cody; a rematch
-  does not add anything.
-- **Every fifth prize** collected also gives a **Bottle Cap**, and the last
-  one a **Gold Bottle Cap**.
-- The prizes are handed out one route at a time, in the order of the table.
+| | **The Strongest in Johto** | **The Strongest in Kanto** |
+| --- | --- | --- |
+| Ask | **Cody**, Cherrygrove City | **Cara**, Vermilion City (near the Mart) |
+| Goal | every Trainer of **20 routes** of Johto | every Trainer of **18 routes** of Kanto |
+| Every route | its held item | its held item |
+| Bottle Caps | with every **5th** prize (4 in all) | with every **3rd** prize (6 in all) |
+| All routes | a **shiny Larvitar** (Lv. 5) + 1 Gold Bottle Cap | a **shiny Dratini** (Lv. 5) + 1 Gold Bottle Cap |
+
+Each of them hands out and calls you about their own routes only. Most of the
+held items are found nowhere else in the game. Every Trainer you ever beat
+counts, also before accepting; a rematch does not add anything.
+</details>
+
+<details><summary><b>I had started the old single challenge: what now?</b></summary>
+
+The prizes you collected stay collected. Cody's challenge is the one you had
+accepted; talk to **Cara** to take on Kanto's.
 </details>
 
 <details><summary><b>Prize of each route</b></summary>
@@ -663,7 +671,7 @@ battle clears a route; collect the prizes from either of them.
 | 46 | Blunder Policy | | |
 | 47 | Room Service | | |
 
-Johto's routes on the left, Kanto's on the right; routes without Trainers
+Johto's routes (Cody) on the left, Kanto's (Cara) on the right; routes without Trainers
 are not in the list.
 </details>
 
@@ -696,23 +704,40 @@ for both its types.
 | all 18 types | 4 **Gold Bottle Caps** |
 </details>
 
-### DexNav Census
+### Catch'em all
 
 <details><summary><b>What does Al want, and what does he give?</b></summary>
 
-Catch **every wild Pokémon** that lives on a Johto route, in the grass and on
-the water (what the DexNav lists for it), on Routes **29 to 46**, in any
-order. Al calls you when a catch finishes a route.
+Catch **every wild Pokémon** of an area, in the grass and on the water (what
+the DexNav lists for it, at any time of day; fishing, Rock Smash and hidden
+encounters do not count), in any order. An area is a route, a city with
+Pokémon on the water, a Safari Zone or a whole cave, tower or forest with all
+its floors. Al calls you when a catch finishes one.
 
-| For each route finished | Prize |
+There are two censuses, each with its own entry in the Quest Book:
+
+- **Catch'em all in Johto!** (48 areas): from the start, as *The Johto Pokédex*.
+  It includes Routes 26 and 27, Tohjo Falls, Victory Road and the Rocket
+  Hideout.
+- **Catch'em all in Kanto!** (39 areas): talk to Al again **after you become the
+  Champion**. It includes Route 28 and Mt. Silver.
+
+| For each area finished | Prize |
 | --- | --- |
-| Routes 29-32 | 1 Exp. Candy XS + 1 Bottle Cap |
-| Routes 33-36 | 1 Exp. Candy S + 1 Bottle Cap |
-| Routes 37-40 | 1 Exp. Candy M + 1 Bottle Cap |
-| Routes 41-44 | 1 Exp. Candy L + 1 Bottle Cap |
-| Routes 45-46 | 1 Exp. Candy XL + 1 Bottle Cap |
-| every 6th prize collected | + 1 Gold Bottle Cap |
-| all 18 routes | the **third starter** left in Elm's lab (Lv. 5) + 1 Gold Bottle Cap |
+| any area | 1 Exp. Candy (XS to XL, the later the area the bigger) + 1 Bottle Cap |
+| every 6th prize collected in that census | + 1 Gold Bottle Cap |
+| all of Johto | the **third starter** left in Elm's lab (Lv. 5) + 1 Gold Bottle Cap |
+| all of Kanto | a **partner Pikachu** (Lv. 5, all IVs 31, does not evolve) + 1 Gold Bottle Cap |
+
+The Quest Book lists the areas and ticks the ones you have completed.
+</details>
+
+<details><summary><b>I had already finished the census of the 18 routes: what now?</b></summary>
+
+The prizes you collected stay collected. The areas added since pay their own
+prizes, but the final prize (the starter) is not given a second time. If you
+had collected all 18 route prizes without receiving the starter, it now comes
+after all 48 areas.
 </details>
 
 ### Unown Report
