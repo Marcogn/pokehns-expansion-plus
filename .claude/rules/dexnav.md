@@ -86,3 +86,5 @@ e non era vero (`movementCount` non esiste in SG).
   (TEXT_COLOR_TRANSPARENT)` ci scrive sopra. Barre: acqua y13-22, terra y54-63,
   nascosti y120-129; simboli "catturati tutti" centrati su x139, x152, x114,
   quindi i contatori finiscono a x130, x143, x103.
+- **Mai leggere una specie dalle tabelle senza `GetDexNavSlotSpecies`**: col
+  randomizer è un'altra, e senza MAP SEEDED non c'è elenco (`game_modes.md`).

@@ -30,6 +30,36 @@ feature; [`README.md`](README.md) is the short tour for players.
   area, calls on the Pokégear and, for the whole of Kanto, a **partner
   Pikachu** (Lv. 5, all IVs 31) and a Gold Bottle Cap.
 
+### Fixed
+An audit of the challenge modes against each other (Nuzlocke, randomizer, IVs
+and EVs, level cap, One Type, TcloneR, overworld Pokémon).
+- **LEVEL CAP:** in the SwSh party menu several Rare Candies at once went past
+  the cap, and one Exp. Candy could use up the whole stack. An Exp. Candy used
+  on a Pokémon already above the cap took its levels away.
+- **PLAYER EVs: NO** did not stop the vitamins in the SwSh party menu.
+- **Nuzlocke:**
+  - After a defeat an Egg could be overwritten, or stay behind an empty slot,
+    and losing a battle fought with a partner replaced the first Pokémon even
+    if it was alive. The Rattata given with an empty PC now has its moves.
+  - Southern Island, Birth Island, the Power Plant, the Embedded Tower, the
+    Olivine Lighthouse, the Indigo Plateau and the S.S. Aqua shared their
+    encounter with other areas: each has its own.
+  - EASY: Revives no longer work in battle, as its description says.
+  - Compulsory nicknames win over NICKNAMES OFF for wild catches too.
+- **Randomizer:**
+  - The DexNav lists and finds the randomized Pokémon with MAP SEEDED; without
+    it, or with CHAOS, every encounter is drawn anew and the list is empty.
+  - Alphas are the randomized Pokémon of the area too.
+  - With random items and CHAOS, a quest prize could remove items from the bag.
+  - The "Catch'em all" quests are closed with CHAOS, which has no fixed areas.
+  - A random evolution by trade no longer changes the Pokémon's level.
+  - Random types no longer give Fairy with ADD FAIRY TYPE off.
+- **TcloneR:** a caught Pokémon follows PLAYER IVs and PLAYER EVs, and never has
+  more than 510 EVs (TRAINER EVs EXTREM gave 1008).
+- **One Type Challenge:** the block of one wild battle no longer stays on for the
+  Trainer or scripted battle after it.
+- **Poison that is survived** no longer gives 65,535 HP to a fainted Pokémon.
+
 ## 2.0.6.PLUS.19
 
 ### Added

@@ -415,3 +415,24 @@ gioco in meno di un minuto.
 - L'ora: `core->rtc.override = RTC_FAKE_EPOCH`, `core->rtc.value` in ms.
 - Vuole `-DENABLE_VFS -DENABLE_DIRECTORIES -DM_CORE_GBA`, o le struct non
   combaciano con la libreria.
+
+## Sonde C iniettate nella ROM (audit delle modalità, 22/12)
+
+Per provare una funzione del gioco su migliaia di casi: un file C che include gli
+header del gioco, compilato come il resto (`arm-none-eabi-cpp` | `tools/preproc/preproc
+-i` | `cc1`, con le opzioni di `make -n hns`), collegato **alla ROM già fatta** con
+`arm-none-eabi-ld -Ttext=0x09F80000 -Tbss=0x0203D800 -R pokehns.elf` e copiato
+nei 32 MB, dove sono 0xFF. La ROM sotto prova resta identica, e la stessa
+sonda gira su prima e dopo.
+
+- Controllare che lo spazio in ROM sia davvero 0xFF e che la `.bss` stia oltre l'ultimo
+  simbolo in EWRAM (`nm -n`).
+- Una funzione `static` del gioco si passa **come argomento** (indirizzo + 1):
+  con `--defsym` il linker crea un ponte ARM sbagliato. Se è stata resa inline
+  non c'è in `nm`: si prova dalla schermata che la usa.
+- **Un `assertf` si perde premendo A** (la schermata blu si chiude): scrivere `0xE7FE`
+  (salto su sé stesso) all'inizio di `AssertfCrashScreen`; `r0` è l'indirizzo di
+  chi ha chiamato, `r1` il messaggio.
+- **Gli id degli allenatori validi sono 1-675**: oltre scatta `invalid trainer`.
+- Un errore trovato va rivisto nella sonda prima che nel gioco: metà delle prime
+  segnalazioni erano indici fuori tabella passati da me.
