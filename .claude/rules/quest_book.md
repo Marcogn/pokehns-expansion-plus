@@ -15,7 +15,7 @@ paths:
 # Quest book (piano in `docs/plans/quest-log.md`)
 
 Piano missioni: `docs/plans/side-quests.md`; giocatori: `docs/plus/FAQ.md` (a mano).
-Premi in `quests.h`: CI `tools/check_quest_prizes.py`; tabella nuova lì.
+Premi: CI `tools/check_quest_prizes.py`.
 
 ## Missioni secondarie: fondamenta (`src/side_quests.c`)
 
@@ -30,7 +30,8 @@ Premi in `quests.h`: CI `tools/check_quest_prizes.py`; tabella nuova lì.
 - Var in `constants/side_quests.h`; conta da accettata. "Non notato" (D2): `unnoticed`;
   a OVERWORLD CATCH **spenta** lotta al primo turno con Poké/Great/Ultra, mai il
   TcloneR. "Da 5 caselle": `distance` del Pokémon **colpito**.
-- **Critica** (#150): `CriticalCapture`, 1%, 10% con `ITEM_CATCHING_CHARM`; Master/**EASY CATCH** prima. `B_CRITICAL_CAPTURE_IF_OWNED` resta GEN_8 (GEN_9: animazione a ogni specie posseduta).
+- **Critica** (#150): `CriticalCapture`, 1% (10% con `ITEM_CATCHING_CHARM`).
+  `B_CRITICAL_CAPTURE_IF_OWNED` resta GEN_8.
 
 ### B, C, J
 
@@ -78,8 +79,10 @@ Premi in `quests.h`: CI `tools/check_quest_prizes.py`; tabella nuova lì.
 
 ### L, Censimento DexNav
 
-- **Aree in `data/census_areas.h`** (missione e libro; CI `check_census_areas.py`):
-  **id del premio = bit salvato, mai rinumerare**. Specie dagli header, mai a mano.
+- Aree: `data/census_areas.h` (CI `check_census_areas.py`); **id del premio =
+  bit salvato, mai rinumerare**; specie dagli header.
+- Un solo Al: `Census_SelectRegion` a inizio dialogo (`VAR_0x8006` = regione,
+  `giveitem` lo sovrascrive: richiamare `Census_GetScriptState`).
 - Ritiro tutto o niente: `DoesBagTakeAll` sugli id **già randomizzati**.
 - **Chiamata solo da cattura nuova** (`newDexEntry`; due catture senza passi
   perdono la prima chiamata, non il premio).
@@ -129,7 +132,7 @@ Premi in `quests.h`: CI `tools/check_quest_prizes.py`; tabella nuova lì.
 - Torre Radio = 7ª medaglia (`SetupElmRocketCall`, tre palestre), non Pryce.
 - Id 0, 1 nascosti (`QUEST_HIDDEN_QUESTS`, `QuestLog_IsListed`).
 
-`quest_book.c` (PSF) legge `quest_log.c`; ricetta: `add-quest`.
+Ricetta: `add-quest`.
 
 ## Comandi e stato
 

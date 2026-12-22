@@ -700,19 +700,36 @@ for both its types.
 
 <details><summary><b>What does Al want, and what does he give?</b></summary>
 
-Catch **every wild Pokémon** that lives on a Johto route, in the grass and on
-the water (what the DexNav lists for it), on Routes **29 to 46**, in any
-order. Al calls you when a catch finishes a route.
+Catch **every wild Pokémon** of an area, in the grass and on the water (what
+the DexNav lists for it, at any time of day; fishing, Rock Smash and hidden
+encounters do not count), in any order. An area is a route, a city with
+Pokémon on the water, a Safari Zone or a whole cave, tower or forest with all
+its floors. Al calls you when a catch finishes one.
 
-| For each route finished | Prize |
+There are two censuses, each with its own entry in the Quest Book:
+
+- **DexNav Census** (Johto, 48 areas): from the start, as *The Johto Pokédex*.
+  It includes Routes 26 and 27, Tohjo Falls, Victory Road and the Rocket
+  Hideout.
+- **Kanto Census** (39 areas): talk to Al again **after you become the
+  Champion**. It includes Route 28 and Mt. Silver.
+
+| For each area finished | Prize |
 | --- | --- |
-| Routes 29-32 | 1 Exp. Candy XS + 1 Bottle Cap |
-| Routes 33-36 | 1 Exp. Candy S + 1 Bottle Cap |
-| Routes 37-40 | 1 Exp. Candy M + 1 Bottle Cap |
-| Routes 41-44 | 1 Exp. Candy L + 1 Bottle Cap |
-| Routes 45-46 | 1 Exp. Candy XL + 1 Bottle Cap |
-| every 6th prize collected | + 1 Gold Bottle Cap |
-| all 18 routes | the **third starter** left in Elm's lab (Lv. 5) + 1 Gold Bottle Cap |
+| any area | 1 Exp. Candy (XS to XL, the later the area the bigger) + 1 Bottle Cap |
+| every 6th prize collected in that census | + 1 Gold Bottle Cap |
+| all of Johto | the **third starter** left in Elm's lab (Lv. 5) + 1 Gold Bottle Cap |
+| all of Kanto | a **partner Pikachu** (Lv. 5, all IVs 31, does not evolve) + 1 Gold Bottle Cap |
+
+The Quest Book lists the areas and ticks the ones you have completed.
+</details>
+
+<details><summary><b>I had already finished the census of the 18 routes: what now?</b></summary>
+
+The prizes you collected stay collected. The areas added since pay their own
+prizes, but the final prize (the starter) is not given a second time. If you
+had collected all 18 route prizes without receiving the starter, it now comes
+after all 48 areas.
 </details>
 
 ### Unown Report

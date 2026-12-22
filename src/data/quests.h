@@ -1499,14 +1499,16 @@ static void BufferSafariText(void)
 
 // ---- L: DexNav Census ----
 //
-// Open once Al has been talked to (the Pokédex and Elm's lab being done).
-// A subquest per area of Johto (data/census_areas.h), done when every wild species the DexNav lists
-// there is caught; one waiting step (prizes collected so far) and one reward
+// Two quests, Johto's and Kanto's, each open once Al has offered it (Kanto's
+// to a Champion). A subquest per area of the region (data/census_areas.h),
+// done when every wild species the DexNav lists there is caught; one waiting step (prizes collected so far) and one reward
 // step for prizes still to collect.
 
 static const u8 sText_CensusName[] = _("DexNav Census");
 static const u8 sText_CensusWait[] = _("Prizes collected: {STR_VAR_1}/{STR_VAR_3}.\nCatch every wild POKéMON of each area.");
-static const u8 sText_CensusDone[] = _("Every route is surveyed.\nAL thanks you for your help!");
+static const u8 sText_CensusDone[] = _("All of Johto is surveyed.\nAL thanks you for your help!");
+static const u8 sText_CensusKantoName[] = _("Kanto Census");
+static const u8 sText_CensusKantoDone[] = _("All of Kanto is surveyed.\nAL thanks you for your help!");
 static const u8 sText_CensusNewBark[] = _("New Bark Town");
 static const u8 sText_CensusRouteDesc[] = _("Catch every wild POKéMON here,\nin the grass and on the water.");
 
@@ -1520,6 +1522,7 @@ static const struct QuestStep sCensusSteps[] =
 };
 
 static const struct QuestStep sCensusDoneStep = { sText_CensusDone, sText_CensusNewBark, ITEM_GOLD_BOTTLE_CAP, QUEST_SPRITE_ITEM };
+static const struct QuestStep sCensusKantoDoneStep = { sText_CensusKantoDone, sText_CensusNewBark, SPECIES_PIKACHU_STARTER, QUEST_SPRITE_MON };
 
 // The rows of data/census_areas.h, which the quest reads too; the picture is
 // the Exp. Candy of that area's prize.
@@ -1531,9 +1534,14 @@ static const struct QuestSubquestInfo sCensusSubquests[CENSUS_JOHTO_COUNT] =
     CENSUS_JOHTO_AREAS(CENSUS_SUBQUEST)
 };
 
-static void GetCensusProgress(struct QuestProgress *progress)
+static const struct QuestSubquestInfo sCensusKantoSubquests[CENSUS_KANTO_COUNT] =
 {
-    switch (Census_GetState(CENSUS_JOHTO))
+    CENSUS_KANTO_AREAS(CENSUS_SUBQUEST)
+};
+
+static void GetCensusRegionProgress(struct QuestProgress *progress, u32 region, u32 acceptedFlag)
+{
+    switch (Census_GetState(region))
     {
     case CENSUS_STATE_ACTIVE:
         progress->state = QUEST_STATE_ACTIVE;
@@ -1550,7 +1558,7 @@ static void GetCensusProgress(struct QuestProgress *progress)
         break;
     case CENSUS_STATE_RANDOM:
         // Wild randomizer without MAP BASED: open only if taken on before.
-        progress->state = FlagGet(FLAG_SQ_CENSUS_ACCEPTED) ? QUEST_STATE_ACTIVE : QUEST_STATE_LOCKED;
+        progress->state = FlagGet(acceptedFlag) ? QUEST_STATE_ACTIVE : QUEST_STATE_LOCKED;
         progress->step = CENSUS_BOOK_WAIT;
         break;
     default:
@@ -1559,15 +1567,40 @@ static void GetCensusProgress(struct QuestProgress *progress)
     }
 }
 
+static void GetCensusProgress(struct QuestProgress *progress)
+{
+    GetCensusRegionProgress(progress, CENSUS_JOHTO, FLAG_SQ_CENSUS_ACCEPTED);
+}
+
+static void GetCensusKantoProgress(struct QuestProgress *progress)
+{
+    GetCensusRegionProgress(progress, CENSUS_KANTO, FLAG_SQ_CENSUS_KANTO_ACCEPTED);
+}
+
 static bool32 IsCensusAreaDone(u32 subquest)
 {
     return Census_IsAreaDone(CENSUS_JOHTO, subquest);
 }
 
+static bool32 IsCensusKantoAreaDone(u32 subquest)
+{
+    return Census_IsAreaDone(CENSUS_KANTO, subquest);
+}
+
+static void BufferCensusRegionText(u32 region)
+{
+    ConvertIntToDecimalStringN(gStringVar1, Census_CountCollected(region), STR_CONV_MODE_LEFT_ALIGN, 2);
+    ConvertIntToDecimalStringN(gStringVar3, Census_GetAreaCount(region), STR_CONV_MODE_LEFT_ALIGN, 2);
+}
+
 static void BufferCensusText(void)
 {
-    ConvertIntToDecimalStringN(gStringVar1, Census_CountCollected(CENSUS_JOHTO), STR_CONV_MODE_LEFT_ALIGN, 2);
-    ConvertIntToDecimalStringN(gStringVar3, Census_GetAreaCount(CENSUS_JOHTO), STR_CONV_MODE_LEFT_ALIGN, 2);
+    BufferCensusRegionText(CENSUS_JOHTO);
+}
+
+static void BufferCensusKantoText(void)
+{
+    BufferCensusRegionText(CENSUS_KANTO);
 }
 
 // ---- K: Ace Trainers ----
@@ -1865,7 +1898,7 @@ static bool32 IsTestBadgeDone(u32 subquest)
 
 #define QUEST_STORY_ORDER(X) \
     X(QUEST_JOURNEY) X(QUEST_JOHTO_DEX) \
-    X(QUEST_DEXNAV_CENSUS) X(QUEST_ACE_TRAINERS) X(QUEST_TYPE_COLLECTOR) \
+    X(QUEST_DEXNAV_CENSUS) X(QUEST_DEXNAV_KANTO) X(QUEST_ACE_TRAINERS) X(QUEST_TYPE_COLLECTOR) \
     X(QUEST_ALPHA_HUNT) X(QUEST_UNOWN_REPORT) X(QUEST_TCLONER) \
     X(QUEST_KURT_BALLS) X(QUEST_EGG_SURVEY) X(QUEST_THROW_MASTER) \
     X(QUEST_ROCKET_INFILTRATORS) X(QUEST_HYPER) X(QUEST_NINJA) \
@@ -2065,6 +2098,20 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .done = &sCensusDoneStep,
         .subquestInfo = sCensusSubquests,
         .bufferText = BufferCensusText,
+    },
+    [QUEST_DEXNAV_KANTO] =
+    {
+        .name = sText_CensusKantoName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = NELEMS(sCensusSteps),
+        .getProgress = GetCensusKantoProgress,
+        .numSubquests = NELEMS(sCensusKantoSubquests),
+        .subquestSource = QUEST_SOURCE_FUNC,
+        .isSubquestDone = IsCensusKantoAreaDone,
+        .steps = sCensusSteps,
+        .done = &sCensusKantoDoneStep,
+        .subquestInfo = sCensusKantoSubquests,
+        .bufferText = BufferCensusKantoText,
     },
     [QUEST_ACE_TRAINERS] =
     {

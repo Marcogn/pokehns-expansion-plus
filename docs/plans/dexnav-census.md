@@ -1,6 +1,6 @@
 # Piano: censimento DexNav esteso (Johto completo e Kanto dopo il Campione)
 
-**Stato (22/12): fase 1 fatta** (§7), resta la fase 2 (contenuto e chiusura). Branch: `plan/dexnav-census`. Chiude #223.
+**Stato (22/12): fasi 1 e 2 fatte** (§7), resta la PR di chiusura verso `master`. Branch: `plan/dexnav-census`. Chiude #223.
 
 ## 1. Cosa si fa
 
@@ -109,6 +109,21 @@ La cache di prima valeva un fotogramma: una scansione più lunga di così si sar
 - **Testi rimasti su "route"**: `sText_CensusDone`, e in `NewBarkTown_hns/scripts.inc` Intro, Rewards, Final. FAQ (§DexNav Census: "29 to 46", tabella dei premi, "all 18 routes").
 - **Caso limite da dire all'utente**: chi aveva 18 premi su 18 ma **non** il premio finale (squadra e PC pieni, o borsa piena) ora lo riceve solo dopo tutte le 48 aree.
 - **Specie disattivate** (gen 9, id 906-955): `SpeciesToNationalPokedexNum` su quegli id fa scattare l'`assertf` di `SanitizeSpeciesId`. Nessuna area ne contiene.
+
+### 7.2 Fase 2, com'è stata fatta (22/12)
+
+**Decisioni dell'utente**: premio finale di Kanto = **Pikachu compagno** (`SPECIES_PIKACHU_STARTER`, Lv. 5, IV 31, non evolve) + 1 Tappo d'Oro; chiamate di Kanto **come Johto**. "Partner" invece del Pikachu normale è una scelta della sessione, comunicata all'utente.
+
+**Cosa c'è ora**
+- **Un solo Al**: `Census_SelectRegion` sceglie il censimento di cui ha più da dire (premio > offerta > in corso > chiuso; a pari Johto, Kanto se sono chiusi tutti e due). Finiti i premi di una regione passa nella stessa visita a quelli dell'altra. L'offerta di Kanto viene dopo quella di Johto, senza doverlo completare.
+- Quest book: `QUEST_DEXNAV_KANTO` (20, "Kanto Census"), 39 sottomissioni, immagine finale il Pikachu. Nessuna migrazione (21 su 48).
+- Punto esclamativo, FAQ e `CHANGELOG.md` per tutte e due.
+
+**Verificato** (libmgba, `.srm` vero dell'utente, copia)
+- Al ritira 25 premi di Johto (43/48), poi offre Kanto; Sì → missione aggiunta. 6 aree di Kanto erano già complete dal suo Pokédex.
+- Con il Pokédex pieno: 5 + 33 premi in una visita (38 Tappi, 7 d'Oro compreso il finale), Pikachu al PC con la squadra piena; con un posto libero: specie 1487, Lv. 5, sei IV a 31, sprite da follower.
+- Non Campione: nessuna offerta di Kanto. Punti blu/rosso/nessuno secondo lo stato. Libro con le due missioni, immagini e sottomissioni. Chiamata dopo un passo ("4 areas"). Randomizer senza MAP BASED: Al rifiuta.
+- **Non provato**: cattura vera in lotta (la chiamata è stata innescata scrivendo `VAR_SQ_DEXNAV_CALL`); il ramo "borsa piena" e "PC pieno" di Kanto (codice condiviso con Johto).
 
 #### Aree (`python3 tools/check_census_areas.py --table`)
 

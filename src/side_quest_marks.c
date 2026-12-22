@@ -247,16 +247,25 @@ static u8 GetMark_SafariWarden(void)
 }
 
 // CENSUS_STATE_RANDOM: Al only explains why he cannot start, no mark.
+// Either census: a prize waiting comes before an offer.
 static u8 GetMark_Census(void)
 {
-    switch (Census_GetState(CENSUS_JOHTO))
+    u8 mark = MARK_NONE;
+
+    for (u32 region = 0; region < CENSUS_REGION_COUNT; region++)
     {
-    case CENSUS_STATE_NEW:     return MARK_NEW;
-    case CENSUS_STATE_REWARD:
-    case CENSUS_STATE_REWARDS:
-    case CENSUS_STATE_FINAL:   return MARK_REWARD;
+        switch (Census_GetState(region))
+        {
+        case CENSUS_STATE_NEW:
+            mark = MARK_NEW;
+            break;
+        case CENSUS_STATE_REWARD:
+        case CENSUS_STATE_REWARDS:
+        case CENSUS_STATE_FINAL:
+            return MARK_REWARD;
+        }
     }
-    return MARK_NONE;
+    return mark;
 }
 
 static u8 GetMark_AceTrainers(void)

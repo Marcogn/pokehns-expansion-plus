@@ -17,6 +17,13 @@ feature; [`README.md`](README.md) is the short tour for players.
   whoever had closed the census can collect the new areas' prizes, but not the
   final one again.
 
+### Added
+- **Kanto Census** (#223): once you are the Champion, Al asks for Kanto too,
+  **39 areas** (routes, cities with Pokémon on the water, caves, the Safari
+  Zone, Mt. Silver), with its own quest in the Quest Book, the same prizes per
+  area, calls on the Pokégear and, for the whole of Kanto, a **partner
+  Pikachu** (Lv. 5, all IVs 31) and a Gold Bottle Cap.
+
 ## 2.0.6.PLUS.19
 
 ### Added

@@ -1740,9 +1740,45 @@ u32 Census_GetState(u32 region)
 // The census Al's script is about. Zero is Johto.
 static EWRAM_DATA u8 sCensusScriptRegion = CENSUS_JOHTO;
 
+// How much Al has to say about a census: the higher one is talked about.
+static u32 GetCensusStateRank(u32 state)
+{
+    switch (state)
+    {
+    case CENSUS_STATE_REWARD:
+    case CENSUS_STATE_REWARDS:
+    case CENSUS_STATE_FINAL:
+        return 4;
+    case CENSUS_STATE_NEW:
+        return 3;
+    case CENSUS_STATE_ACTIVE:
+    case CENSUS_STATE_RANDOM:
+        return 2;
+    case CENSUS_STATE_DONE:
+        return 1;
+    default: // CENSUS_STATE_NOT_READY
+        return 0;
+    }
+}
+
+// At the start of every talk, and again after a region's prizes are all
+// handed over. Johto wins a tie, so its offer always comes before Kanto's,
+// except with both closed: Kanto's last line is about the two of them.
+void Census_SelectRegion(void)
+{
+    u32 johto = Census_GetState(CENSUS_JOHTO);
+    u32 kanto = Census_GetState(CENSUS_KANTO);
+    bool32 pickKanto = GetCensusStateRank(kanto) > GetCensusStateRank(johto)
+                    || (kanto == CENSUS_STATE_DONE && johto == CENSUS_STATE_DONE);
+
+    sCensusScriptRegion = pickKanto ? CENSUS_KANTO : CENSUS_JOHTO;
+}
+
+// VAR_0x8006 = the region, for the lines that differ.
 void Census_GetScriptState(void)
 {
     gSpecialVar_Result = Census_GetState(sCensusScriptRegion);
+    gSpecialVar_0x8006 = sCensusScriptRegion;
     gSpecialVar_0x8004 = Census_CountPending(sCensusScriptRegion);
     ConvertIntToDecimalStringN(gStringVar1, Census_CountCollected(sCensusScriptRegion), STR_CONV_MODE_LEFT_ALIGN, 2);
 }
@@ -1839,15 +1875,17 @@ void Census_CanGiveFinal(void)
     gSpecialVar_Result = DoesBagTakeAll(&cap, 1);
 }
 
-// The third starter, Lv. 5, from the ball Elm kept; random IVs and nature, a
-// chance of being shiny like any Pokémon. Randomized like every gift Pokémon.
+// Johto: the third starter, from the ball Elm kept. Kanto: the partner
+// Pikachu (user, dexnav-census phase 2). Lv. 5, with a chance of being shiny
+// like any Pokémon. Randomized like every gift Pokémon.
 // VAR_RESULT = MON_GIVEN_TO_PARTY / _TO_PC / MON_CANT_GIVE; STR_VAR_1 and
 // VAR_TEMP_TRANSFERRED_SPECIES for Common_EventScript_GiftMon.
 void Census_GiveFinal(void)
 {
     struct Pokemon mon;
+    bool32 johto = sCensusScriptRegion == CENSUS_JOHTO;
     u32 starter = GetCensusStarterIndex();
-    u16 species = sCensusStarters[starter];
+    u16 species = johto ? sCensusStarters[starter] : SPECIES_PIKACHU_STARTER;
 
 #if RANDOMIZER_AVAILABLE
     if (RandomizerFeatureEnabled(RANDOMIZE_FIXED_MON))
@@ -1857,22 +1895,23 @@ void Census_GiveFinal(void)
     StringCopy(gStringVar1, GetSpeciesName(species));
     CreateRandomMon(&mon, species, 5);
     gSpecialVar_Result = GiveScriptedMonToPlayer(&mon, PARTY_SIZE);
-    if (gSpecialVar_Result != MON_CANT_GIVE)
+    if (gSpecialVar_Result == MON_CANT_GIVE)
+        return;
+    FlagSet(sCensusRegions[sCensusScriptRegion].doneFlag);
+    if (!johto)
+        return;
+    // The ball leaves Elm's table for good (the lab reads the flag on entry).
+    switch (starter)
     {
-        FlagSet(FLAG_SQ_CENSUS_DONE);
-        // The ball leaves Elm's table for good (the lab reads the flag on entry).
-        switch (starter)
-        {
-        case 0:
-            FlagSet(FLAG_HIDE_CHIKORITABALL);
-            break;
-        case 1:
-            FlagSet(FLAG_HIDE_CYNDAQUILBALL);
-            break;
-        default:
-            FlagSet(FLAG_HIDE_TOTODILEBALL);
-            break;
-        }
+    case 0:
+        FlagSet(FLAG_HIDE_CHIKORITABALL);
+        break;
+    case 1:
+        FlagSet(FLAG_HIDE_CYNDAQUILBALL);
+        break;
+    default:
+        FlagSet(FLAG_HIDE_TOTODILEBALL);
+        break;
     }
 }
 
