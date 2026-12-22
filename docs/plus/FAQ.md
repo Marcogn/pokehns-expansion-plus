@@ -447,7 +447,7 @@ where each quest stands, with a picture and the place to go next.
 | [Throw Master](#throw-master) | a Camper | **Route 36**, east end, next to Violet City | from the start |
 | [Alpha Hunter](#alpha-hunter) | a Camper | **Violet City**, south-west, by the road to Route 32 | from the start |
 | [Egg Survey](#egg-survey) | the Day Care couple's grandson | **Route 34**, inside the Day Care | from the start |
-| [The Strongest of All](#the-strongest-of-all) | Ace Trainer Cody | **Cherrygrove City**, north-east, near the Pokémon Center | once you have the Pokégear |
+| [The Strongest of All](#the-strongest-of-all) | Cody (Johto), Cara (Kanto) | **Cherrygrove City**, north-east; **Vermilion City**, near the Mart | once you have the Pokégear |
 | [The Johto Pokédex](#the-johto-pokédex) | Prof. Elm | **New Bark Town**, Elm's lab | back from Mr. Pokémon, once the aide has given you the Poké Balls |
 | [Type Collector](#type-collector) | a new aide | **New Bark Town**, Elm's lab | once you have the Pokédex |
 | [Catch'em all](#catchem-all) | Al, Elm's aide | **New Bark Town**, outdoors, west side toward Route 29 | as *The Johto Pokédex* |
@@ -461,10 +461,9 @@ where each quest stands, with a picture and the place to go next.
 | [Safari Challenge](#safari-challenge) | a warden | **Fuchsia City**, Safari Zone entrance | after the Soul Badge (Janine) |
 | [Hyper Training](#hyper-training) | a black belt | **Saffron City**, outside the Fighting Dojo | in Kanto |
 
-Two more characters belong to the quests without starting one: **Elm's
+One more character belongs to the quests without starting one: **Elm's
 Aide** in the **Violet City Pokémon Center** gives you the **Candy Jar** (with
-the Togepi Egg), and Cody's colleague **Cara** in **Vermilion City**, near
-the Mart, hands out the prizes of *The Strongest of All* too.
+the Togepi Egg).
 </details>
 
 <details><summary><b>Do catches made before I meet the quest-giver count?</b></summary>
@@ -625,17 +624,26 @@ Tip: a Day-Care Egg is 4 times as likely to be shiny with one shiny parent,
 
 <details><summary><b>How does "The Strongest of All" work?</b></summary>
 
-Ace Trainer **Cody** in Cherrygrove City (and his colleague **Cara** in
-Vermilion City, once you reach Kanto) wants **every Trainer of 38 routes** of
-Johto and Kanto beaten. Every route cleared earns a held item, most of them
-found nowhere else in the game. They **call you** on the Pokégear when a
-battle clears a route; collect the prizes from either of them.
+There are two challenges, each with its own Ace Trainer, Quest Book entry and
+Pokégear number:
 
-- Every Trainer you ever beat counts, also before meeting Cody; a rematch
-  does not add anything.
-- **Every fifth prize** collected also gives a **Bottle Cap**, and the last
-  one a **Gold Bottle Cap**.
-- The prizes are handed out one route at a time, in the order of the table.
+| | **The Strongest in Johto** | **The Strongest in Kanto** |
+| --- | --- | --- |
+| Ask | **Cody**, Cherrygrove City | **Cara**, Vermilion City (near the Mart) |
+| Goal | every Trainer of **20 routes** of Johto | every Trainer of **18 routes** of Kanto |
+| Every route | its held item | its held item |
+| Every 5th prize | + 1 Bottle Cap | + 1 Bottle Cap |
+| Last route | + 1 Gold Bottle Cap, then a **shiny Larvitar** (Lv. 5) | + 1 Gold Bottle Cap, then a **shiny Dratini** (Lv. 5) |
+
+Each of them hands out and calls you about their own routes only. Most of the
+held items are found nowhere else in the game. Every Trainer you ever beat
+counts, also before accepting; a rematch does not add anything.
+</details>
+
+<details><summary><b>I had started the old single challenge: what now?</b></summary>
+
+The prizes you collected stay collected. Cody's challenge is the one you had
+accepted; talk to **Cara** to take on Kanto's.
 </details>
 
 <details><summary><b>Prize of each route</b></summary>
@@ -663,7 +671,7 @@ battle clears a route; collect the prizes from either of them.
 | 46 | Blunder Policy | | |
 | 47 | Room Service | | |
 
-Johto's routes on the left, Kanto's on the right; routes without Trainers
+Johto's routes (Cody) on the left, Kanto's (Cara) on the right; routes without Trainers
 are not in the list.
 </details>
 

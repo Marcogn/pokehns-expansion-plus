@@ -1605,31 +1605,40 @@ static void BufferCensusKantoText(void)
 
 // ---- K: Ace Trainers ----
 //
-// Open once Cody or Cara has been talked to and the challenge taken on. A
-// subquest per route with trainers (38, AceTrainers_* order: Johto, then
-// Kanto), done when every trainer there is beaten; the picture is the
-// route's prize. One waiting step and one reward step.
+// Two challenges, Cody's on Johto's routes and Cara's on Kanto's, each open
+// once taken on. A subquest per route with trainers (AceTrainers_* order:
+// Johto, then Kanto), done when every trainer there is beaten; the picture is
+// the route's prize. One waiting step and one reward step.
 
-static const u8 sText_AceName[] = _("The Strongest of All");
-static const u8 sText_AceWait[] = _("Prizes: {STR_VAR_3}/38. TRAINERS left: {STR_VAR_1}.\nBeat every TRAINER on every route.");
+static const u8 sText_AceName[] = _("The Strongest in Johto");
+static const u8 sText_AceKantoName[] = _("The Strongest in Kanto");
+static const u8 sText_AceWait[] = _("Prizes: {STR_VAR_3}/20. TRAINERS left: {STR_VAR_1}.\nBeat every TRAINER in Johto.");
+static const u8 sText_AceKantoWait[] = _("Prizes: {STR_VAR_3}/18. TRAINERS left: {STR_VAR_1}.\nBeat every TRAINER in Kanto.");
 static const u8 sText_AceReward[] = _("A prize is waiting for you\nin Cherrygrove City!");
-static const u8 sText_AceRewardKanto[] = _("A prize is waiting for you in\nCherrygrove or Vermilion City!");
-static const u8 sText_AceDone[] = _("Every TRAINER is beaten.\nYou are the strongest of all!");
+static const u8 sText_AceKantoReward[] = _("A prize is waiting for you\nin Vermilion City!");
+static const u8 sText_AceDone[] = _("Every TRAINER is beaten.\nYou are the strongest of Johto!");
+static const u8 sText_AceKantoDone[] = _("Every TRAINER is beaten.\nYou are the strongest of Kanto!");
 static const u8 sText_AceCherrygrove[] = _("Cherrygrove City");
+static const u8 sText_AceVermilion[] = _("Vermilion City");
 static const u8 sText_AceRouteDesc[] = _("Beat every TRAINER\non this route.");
 
-#define ACE_BOOK_WAIT         0
-#define ACE_BOOK_REWARD       1
-#define ACE_BOOK_REWARD_KANTO 2 // Vermilion named only once visited (user 30/11)
+#define ACE_BOOK_WAIT   0
+#define ACE_BOOK_REWARD 1
 
 static const struct QuestStep sAceSteps[] =
 {
-    [ACE_BOOK_WAIT]         = { sText_AceWait, sText_AceCherrygrove, OBJ_EVENT_GFX_COOLTRAINER_M_HNS, QUEST_SPRITE_OBJECT },
-    [ACE_BOOK_REWARD]       = { sText_AceReward, sText_AceCherrygrove, OBJ_EVENT_GFX_COOLTRAINER_M_HNS, QUEST_SPRITE_OBJECT },
-    [ACE_BOOK_REWARD_KANTO] = { sText_AceRewardKanto, sText_AceCherrygrove, OBJ_EVENT_GFX_COOLTRAINER_F_HNS, QUEST_SPRITE_OBJECT },
+    [ACE_BOOK_WAIT]   = { sText_AceWait, sText_AceCherrygrove, OBJ_EVENT_GFX_COOLTRAINER_M_HNS, QUEST_SPRITE_OBJECT },
+    [ACE_BOOK_REWARD] = { sText_AceReward, sText_AceCherrygrove, OBJ_EVENT_GFX_COOLTRAINER_M_HNS, QUEST_SPRITE_OBJECT },
 };
 
-static const struct QuestStep sAceDoneStep = { sText_AceDone, sText_AceCherrygrove, ITEM_GOLD_BOTTLE_CAP, QUEST_SPRITE_ITEM };
+static const struct QuestStep sAceKantoSteps[] =
+{
+    [ACE_BOOK_WAIT]   = { sText_AceKantoWait, sText_AceVermilion, OBJ_EVENT_GFX_COOLTRAINER_F_HNS, QUEST_SPRITE_OBJECT },
+    [ACE_BOOK_REWARD] = { sText_AceKantoReward, sText_AceVermilion, OBJ_EVENT_GFX_COOLTRAINER_F_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sAceDoneStep = { sText_AceDone, sText_AceCherrygrove, SPECIES_LARVITAR, QUEST_SPRITE_MON };
+static const struct QuestStep sAceKantoDoneStep = { sText_AceKantoDone, sText_AceVermilion, SPECIES_DRATINI, QUEST_SPRITE_MON };
 
 // In AceTrainers_* route order (tools/gen_ace_trainer_routes.py); the item is
 // that route's prize: the same as sAcePrizes (side_quests.c), checked by
@@ -1667,17 +1676,18 @@ static const struct QuestSubquestInfo sAceSubquests[ACE_ROUTE_COUNT] =
     ACE_ROUTE(21, ITEM_CHOICE_BAND), ACE_ROUTE(25, ITEM_LOADED_DICE),
 };
 
-static void GetAceProgress(struct QuestProgress *progress)
+static void GetAceRegionProgress(struct QuestProgress *progress, u32 region)
 {
-    switch (AceTrainers_GetState())
+    switch (AceTrainers_GetState(region))
     {
     case ACE_STATE_ACTIVE:
         progress->state = QUEST_STATE_ACTIVE;
         progress->step = ACE_BOOK_WAIT;
         break;
     case ACE_STATE_REWARD:
+    case ACE_STATE_FINAL:
         progress->state = QUEST_STATE_REWARD;
-        progress->step = FlagGet(FLAG_VISITED_VERMILION_CITY) ? ACE_BOOK_REWARD_KANTO : ACE_BOOK_REWARD;
+        progress->step = ACE_BOOK_REWARD;
         break;
     case ACE_STATE_DONE:
         progress->state = QUEST_STATE_COMPLETED;
@@ -1688,15 +1698,40 @@ static void GetAceProgress(struct QuestProgress *progress)
     }
 }
 
+static void GetAceProgress(struct QuestProgress *progress)
+{
+    GetAceRegionProgress(progress, ACE_JOHTO);
+}
+
+static void GetAceKantoProgress(struct QuestProgress *progress)
+{
+    GetAceRegionProgress(progress, ACE_KANTO);
+}
+
 static bool32 IsAceRouteDone(u32 subquest)
 {
     return AceTrainers_IsRouteDone(subquest);
 }
 
+static bool32 IsAceKantoRouteDone(u32 subquest)
+{
+    return AceTrainers_IsRouteDone(ACE_JOHTO_COUNT + subquest);
+}
+
+static void BufferAceRegionText(u32 region)
+{
+    ConvertIntToDecimalStringN(gStringVar1, AceTrainers_CountTrainersLeft(region), STR_CONV_MODE_LEFT_ALIGN, 3);
+    ConvertIntToDecimalStringN(gStringVar3, AceTrainers_CountCollected(region), STR_CONV_MODE_LEFT_ALIGN, 2);
+}
+
 static void BufferAceText(void)
 {
-    ConvertIntToDecimalStringN(gStringVar1, AceTrainers_CountTrainersLeft(), STR_CONV_MODE_LEFT_ALIGN, 3);
-    ConvertIntToDecimalStringN(gStringVar3, AceTrainers_CountCollected(), STR_CONV_MODE_LEFT_ALIGN, 2);
+    BufferAceRegionText(ACE_JOHTO);
+}
+
+static void BufferAceKantoText(void)
+{
+    BufferAceRegionText(ACE_KANTO);
 }
 
 // ---- Rocket infiltrators (docs/plans/rocket-infiltrators.md) ----
@@ -1898,7 +1933,7 @@ static bool32 IsTestBadgeDone(u32 subquest)
 
 #define QUEST_STORY_ORDER(X) \
     X(QUEST_JOURNEY) X(QUEST_JOHTO_DEX) \
-    X(QUEST_DEXNAV_CENSUS) X(QUEST_DEXNAV_KANTO) X(QUEST_ACE_TRAINERS) X(QUEST_TYPE_COLLECTOR) \
+    X(QUEST_DEXNAV_CENSUS) X(QUEST_DEXNAV_KANTO) X(QUEST_ACE_TRAINERS) X(QUEST_ACE_KANTO) X(QUEST_TYPE_COLLECTOR) \
     X(QUEST_ALPHA_HUNT) X(QUEST_UNOWN_REPORT) X(QUEST_TCLONER) \
     X(QUEST_KURT_BALLS) X(QUEST_EGG_SURVEY) X(QUEST_THROW_MASTER) \
     X(QUEST_ROCKET_INFILTRATORS) X(QUEST_HYPER) X(QUEST_NINJA) \
@@ -2119,13 +2154,27 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sAceSteps),
         .getProgress = GetAceProgress,
-        .numSubquests = NELEMS(sAceSubquests),
+        .numSubquests = ACE_JOHTO_COUNT,
         .subquestSource = QUEST_SOURCE_FUNC,
         .isSubquestDone = IsAceRouteDone,
         .steps = sAceSteps,
         .done = &sAceDoneStep,
         .subquestInfo = sAceSubquests,
         .bufferText = BufferAceText,
+    },
+    [QUEST_ACE_KANTO] =
+    {
+        .name = sText_AceKantoName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = NELEMS(sAceKantoSteps),
+        .getProgress = GetAceKantoProgress,
+        .numSubquests = ACE_ROUTE_COUNT - ACE_JOHTO_COUNT,
+        .subquestSource = QUEST_SOURCE_FUNC,
+        .isSubquestDone = IsAceKantoRouteDone,
+        .steps = sAceKantoSteps,
+        .done = &sAceKantoDoneStep,
+        .subquestInfo = &sAceSubquests[ACE_JOHTO_COUNT],
+        .bufferText = BufferAceKantoText,
     },
     [QUEST_ALPHA_HUNT] =
     {

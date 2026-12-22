@@ -17,7 +17,7 @@ paths:
 Piano missioni: `docs/plans/side-quests.md`; giocatori: `docs/plus/FAQ.md` (a mano).
 Premi: CI `tools/check_quest_prizes.py`.
 
-## Missioni secondarie: fondamenta (`src/side_quests.c`)
+## Secondarie: fondamenta (`src/side_quests.c`)
 
 - **Ogni cattura passa da `SideQuests_OnCatch`** (`Cmd_givecaughtmon`, `GiveCaughtMon`).
 - **Unown: specie prima della personality**: `SideQuests_GetUnownLetter`.
@@ -90,8 +90,9 @@ Premi: CI `tools/check_quest_prizes.py`.
 
 ### K, The Strongest of All
 
-- Cody (Cherrygrove, `FLAG_TEMP_1` senza Pokégear) e Cara (Vermilion):
-  **stesso script**. Premio ritirato = `FLAG_SQ_ACE_PRIZE_START` + indice.
+- Due sfide: Cody (Johto, indici 0-19) e Cara (Kanto, 20-37); `VAR_0x800A` =
+  regione per gli special, ritiro premi nello script di Cody. Premio ritirato =
+  `FLAG_SQ_ACE_PRIZE_START` + indice.
 - **Tabella generata** (`tools/gen_ace_trainer_routes.py`, `--check` in CI);
   ordine 26, 27, 30-47, Kanto (**Percorso 30 = indice 2**) = `sAcePrizes` =
   `sAceSubquests`. Battuto = `HasTrainerBeenFought`.
@@ -106,7 +107,7 @@ Premi: CI `tools/check_quest_prizes.py`.
 
 ### O, Rocket infiltrati (`rocket_infiltrators.md`)
 
-- Nessuno slot: stato dai `RocketInfiltrator_*`; riga *n* = flag allenatore 661+n. REWARD prima di COMPLETED.
+- Stato dai `RocketInfiltrator_*`; riga *n* = flag allenatore 661+n.
 - **`QuestSubquestInfo.hint` ≠ NULL** (`include/quest_log.h:28`): riga non fatta con nome e luogo, mai immagine. Le altre missioni lo hanno NULL.
 - **Tag a destra: ≤ 6 caratteri.**
 

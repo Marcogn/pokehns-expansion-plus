@@ -268,14 +268,25 @@ static u8 GetMark_Census(void)
     return mark;
 }
 
-static u8 GetMark_AceTrainers(void)
+static u8 GetAceMark(u32 region)
 {
-    switch (AceTrainers_GetState())
+    switch (AceTrainers_GetState(region))
     {
     case ACE_STATE_NEW:    return MARK_NEW;
-    case ACE_STATE_REWARD: return MARK_REWARD;
+    case ACE_STATE_REWARD:
+    case ACE_STATE_FINAL:  return MARK_REWARD;
     }
     return MARK_NONE;
+}
+
+static u8 GetMark_Cody(void)
+{
+    return GetAceMark(ACE_JOHTO);
+}
+
+static u8 GetMark_Cara(void)
+{
+    return GetAceMark(ACE_KANTO);
 }
 
 // Every NPC who starts a quest of the plan. An NPC hidden by its flag has no
@@ -292,8 +303,8 @@ static const struct QuestMarkNpc sQuestMarkNpcs[] =
     {MAP_RUINS_OF_ALPH_LAB_HNS,                 LOCALID_RUINS_LAB_UNOWN_SCIENTIST,  GetMark_UnownReport},   // H
     {MAP_ROUTE34_DAY_CARE_HNS,                  LOCALID_DAYCARE_GRANDSON,           GetMark_EggSurvey},     // I
     {MAP_SAFFRON_CITY_HNS,                      LOCALID_SAFFRON_HYPER_TRAINER,      GetMark_Hyper},         // J
-    {MAP_CHERRYGROVE_CITY_HNS,                  LOCALID_CHERRYGROVE_ACE_TRAINER,    GetMark_AceTrainers},   // K
-    {MAP_VERMILION_CITY_HNS,                    LOCALID_VERMILION_ACE_TRAINER,      GetMark_AceTrainers},   // K
+    {MAP_CHERRYGROVE_CITY_HNS,                  LOCALID_CHERRYGROVE_ACE_TRAINER,    GetMark_Cody},   // K
+    {MAP_VERMILION_CITY_HNS,                    LOCALID_VERMILION_ACE_TRAINER,      GetMark_Cara},   // K
     {MAP_NEW_BARK_TOWN_HNS,                     LOCALID_CENSUS_AIDE,                GetMark_Census},        // L
     {MAP_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE_HNS, LOCALID_SAFARI_WARDEN,              GetMark_SafariWarden},  // M
     {MAP_VIOLET_CITY_HNS,                       LOCALID_VIOLETCITY_ALPHA_CAMPER,    GetMark_AlphaHunt},     // N

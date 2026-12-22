@@ -2052,6 +2052,7 @@ static void Census_OnCatch(const struct SideQuestCatch *caught)
 STATIC_ASSERT(ARRAY_COUNT(sAceRouteTrainers) < 256, AceRouteFirstFitsU8);
 STATIC_ASSERT(FLAG_SQ_ACE_PRIZE_START + ACE_ROUTE_COUNT - 1 <= ACE_TRAINER_FLAGS_END, AcePrizeFlagsFit);
 STATIC_ASSERT(ACE_ROUTE_COUNT < 63, AceCallRouteFitsSixBits);
+STATIC_ASSERT(ACE_JOHTO_COUNT == 20, AceJohtoRoutesMatchTheTable); // tools/gen_ace_trainer_routes.py
 
 #define ACE_CALL_BITS 6
 #define ACE_CALL_MASK ((1 << ACE_CALL_BITS) - 1)
@@ -2113,60 +2114,110 @@ static bool32 IsAceRoutePending(u32 index)
     return AceTrainers_IsRouteDone(index) && !AceTrainers_IsRouteCollected(index);
 }
 
-u32 AceTrainers_CountTrainersLeft(void)
+static const struct AceRegion
 {
+    u8 first; // route index
+    u8 count;
+    u16 acceptedFlag;
+    u16 finalFlag; // the final Pokemon given
+    u16 dueFlag;
+    u16 species;
+} sAceRegions[ACE_REGION_COUNT] =
+{
+    [ACE_JOHTO] = { 0, ACE_JOHTO_COUNT, FLAG_SQ_ACE_ACCEPTED, FLAG_SQ_ACE_JOHTO_FINAL, FLAG_SQ_ACE_DUE, SPECIES_LARVITAR },
+    [ACE_KANTO] = { ACE_JOHTO_COUNT, ACE_ROUTE_COUNT - ACE_JOHTO_COUNT, FLAG_SQ_ACE_KANTO_ACCEPTED, FLAG_SQ_ACE_KANTO_FINAL, FLAG_SQ_ACE_KANTO_DUE, SPECIES_DRATINI },
+};
+
+static u32 GetAceRouteRegion(u32 index)
+{
+    return index < ACE_JOHTO_COUNT ? ACE_JOHTO : ACE_KANTO;
+}
+
+u32 AceTrainers_CountTrainersLeft(u32 region)
+{
+    const struct AceRegion *info = &sAceRegions[region];
     u32 left = 0;
 
-    for (u32 i = 0; i < ACE_ROUTE_COUNT; i++)
+    for (u32 i = info->first; i < info->first + info->count; i++)
         left += CountAceRouteLeft(i);
     return left;
 }
 
-u32 AceTrainers_CountCollected(void)
+u32 AceTrainers_CountCollected(u32 region)
 {
+    const struct AceRegion *info = &sAceRegions[region];
     u32 count = 0;
 
-    for (u32 i = 0; i < ACE_ROUTE_COUNT; i++)
+    for (u32 i = info->first; i < info->first + info->count; i++)
         count += AceTrainers_IsRouteCollected(i);
     return count;
 }
 
-u32 AceTrainers_CountPending(void)
+u32 AceTrainers_CountPending(u32 region)
 {
+    const struct AceRegion *info = &sAceRegions[region];
     u32 count = 0;
 
-    for (u32 i = 0; i < ACE_ROUTE_COUNT; i++)
+    for (u32 i = info->first; i < info->first + info->count; i++)
         count += IsAceRoutePending(i);
     return count;
 }
 
-u32 AceTrainers_GetState(void)
+u32 AceTrainers_GetState(u32 region)
 {
+    const struct AceRegion *info = &sAceRegions[region];
+
     if (!FlagGet(FLAG_SYS_POKENAV_GET))
         return ACE_STATE_NOT_READY;
-    if (!FlagGet(FLAG_SQ_ACE_ACCEPTED))
+    if (!FlagGet(info->acceptedFlag))
         return ACE_STATE_NEW;
-    if (AceTrainers_CountCollected() >= ACE_ROUTE_COUNT)
-        return ACE_STATE_DONE;
-    return AceTrainers_CountPending() > 0 ? ACE_STATE_REWARD : ACE_STATE_ACTIVE;
+    if (AceTrainers_CountCollected(region) >= info->count)
+        return FlagGet(info->finalFlag) ? ACE_STATE_DONE : ACE_STATE_FINAL;
+    return AceTrainers_CountPending(region) > 0 ? ACE_STATE_REWARD : ACE_STATE_ACTIVE;
 }
 
+// The specials below take the region from VAR_0x800A, set by the Ace
+// Trainer's script.
 void AceTrainers_GetScriptState(void)
 {
-    u32 left = AceTrainers_CountTrainersLeft();
+    u32 region = gSpecialVar_0x800A;
+    u32 left = AceTrainers_CountTrainersLeft(region);
 
-    gSpecialVar_Result = AceTrainers_GetState();
-    gSpecialVar_0x8004 = AceTrainers_CountPending();
+    gSpecialVar_Result = AceTrainers_GetState(region);
+    gSpecialVar_0x8004 = AceTrainers_CountPending(region);
     gSpecialVar_0x8005 = left; // "1 TRAINER" has its own line
     ConvertIntToDecimalStringN(gStringVar1, left, STR_CONV_MODE_LEFT_ALIGN, 3);
 }
 
 void AceTrainers_Accept(void)
 {
-    FlagSet(FLAG_SQ_ACE_ACCEPTED);
+    FlagSet(sAceRegions[gSpecialVar_0x800A].acceptedFlag);
     // Trainers beaten before do count (retroactive), but the call is only for
     // a route finished from now on.
     VarSet(VAR_SQ_ACE_CALL, 0);
+}
+
+// The region's last Pokemon: Lv. 5 and always shiny (user, dexnav-census
+// phase 3), randomized like every gift Pokemon. VAR_RESULT, STR_VAR_1 and
+// VAR_TEMP_TRANSFERRED_SPECIES as Census_GiveFinal.
+void AceTrainers_GiveFinal(void)
+{
+    const struct AceRegion *info = &sAceRegions[gSpecialVar_0x800A];
+    struct Pokemon mon;
+    bool32 isShiny = TRUE;
+    u16 species = info->species;
+
+#if RANDOMIZER_AVAILABLE
+    if (RandomizerFeatureEnabled(RANDOMIZE_FIXED_MON))
+        species = RandomizeMon(RANDOMIZER_REASON_FIXED_ENCOUNTER, GetRandomizerOption(RANDOMIZER_OPTION_SPECIES_MODE), Random32(), species);
+#endif
+    VarSet(VAR_TEMP_TRANSFERRED_SPECIES, species);
+    StringCopy(gStringVar1, GetSpeciesName(species));
+    CreateRandomMon(&mon, species, 5);
+    SetMonData(&mon, MON_DATA_IS_SHINY, &isShiny);
+    gSpecialVar_Result = GiveScriptedMonToPlayer(&mon, PARTY_SIZE);
+    if (gSpecialVar_Result != MON_CANT_GIVE)
+        FlagSet(info->finalFlag);
 }
 
 static void BufferAceRoute(u8 *dest, u32 index)
@@ -2177,30 +2228,36 @@ static void BufferAceRoute(u8 *dest, u32 index)
 
 static u32 sAceClaimRoute;
 
-// One route at a time, Johto first: VAR_0x8005 = the item, VAR_0x8008 = the
+// One route at a time, in order: VAR_0x8005 = the item, VAR_0x8008 = the
 // caps that go with it, STR_VAR_1 = the route. The bag must take all of it
 // (DoesBagTakeAll, the same randomizer-aware probe as the census) or nothing
 // is given; the script gives the items, then AceTrainers_MarkClaimed.
 void AceTrainers_PrepareClaim(void)
 {
+    u32 region = gSpecialVar_0x800A;
+    const struct AceRegion *info = &sAceRegions[region];
     u16 items[3];
-    u32 count = 0, collected = AceTrainers_CountCollected(), caps = ACE_CAPS_NONE;
+    u32 count = 0, collected = AceTrainers_CountCollected(region), caps = ACE_CAPS_NONE;
+    u32 end = info->first + info->count;
 
     gSpecialVar_Result = ACE_CLAIM_NONE;
-    for (sAceClaimRoute = 0; sAceClaimRoute < ACE_ROUTE_COUNT; sAceClaimRoute++)
+    for (sAceClaimRoute = info->first; sAceClaimRoute < end; sAceClaimRoute++)
     {
         if (IsAceRoutePending(sAceClaimRoute))
             break;
     }
-    if (sAceClaimRoute >= ACE_ROUTE_COUNT)
+    if (sAceClaimRoute >= end)
+    {
+        sAceClaimRoute = ACE_ROUTE_COUNT;
         return;
+    }
     items[count++] = sAcePrizes[sAceClaimRoute];
     if ((collected + 1) % ACE_CAP_EVERY == 0)
     {
         items[count++] = ITEM_BOTTLE_CAP;
         caps |= ACE_CAPS_BOTTLE;
     }
-    if (collected + 1 == ACE_ROUTE_COUNT)
+    if (collected + 1 == info->count)
     {
         items[count++] = ITEM_GOLD_BOTTLE_CAP;
         caps |= ACE_CAPS_GOLD;
@@ -2242,20 +2299,23 @@ static void AddAceCallRoute(u32 index)
     }
 }
 
+// A route worth a call: waiting, and in a challenge that was taken on.
+static bool32 IsAceRouteCallable(u32 index)
+{
+    return index < ACE_ROUTE_COUNT && FlagGet(sAceRegions[GetAceRouteRegion(index)].acceptedFlag) && IsAceRoutePending(index);
+}
+
 // From SetBattledTrainersFlags (battle_setup.c), after a won trainer battle:
 // the routes of the two opponents are kept for the call at the next step
 // (a battle cannot be interrupted).
 void SideQuests_OnTrainerDefeated(u16 trainerA, u16 trainerB)
 {
-    u32 route;
+    u32 route = GetAceRouteOfTrainer(trainerA);
 
-    if (!FlagGet(FLAG_SQ_ACE_ACCEPTED))
-        return;
-    route = GetAceRouteOfTrainer(trainerA);
-    if (route < ACE_ROUTE_COUNT && IsAceRoutePending(route))
+    if (IsAceRouteCallable(route))
         AddAceCallRoute(route);
     route = trainerB != TRAINER_NONE ? GetAceRouteOfTrainer(trainerB) : ACE_ROUTE_COUNT;
-    if (route < ACE_ROUTE_COUNT && IsAceRoutePending(route))
+    if (IsAceRouteCallable(route))
         AddAceCallRoute(route);
 }
 
@@ -2267,22 +2327,19 @@ bool32 AceTrainers_ShouldCall(void)
 
     if (packed == 0)
         return FALSE;
-    if (FlagGet(FLAG_SQ_ACE_ACCEPTED))
+    for (; packed != 0; packed >>= ACE_CALL_BITS)
     {
-        for (; packed != 0; packed >>= ACE_CALL_BITS)
-        {
-            u32 index = (packed & ACE_CALL_MASK) - 1;
-
-            if (index < ACE_ROUTE_COUNT && IsAceRoutePending(index))
-                return TRUE;
-        }
+        if (IsAceRouteCallable((packed & ACE_CALL_MASK) - 1))
+            return TRUE;
     }
     VarSet(VAR_SQ_ACE_CALL, 0);
     return FALSE;
 }
 
 // For the call: STR_VAR_1 = "Route 30" or "Route 30 and Route 31", in the
-// order they were finished. VAR_RESULT = how many; the var is cleared.
+// order they were finished. VAR_RESULT = how many, VAR_0x8004 = the region,
+// that is who calls (both opponents of a battle stand on the same route map,
+// so one call never has two). The var is cleared.
 void AceTrainers_BufferCalledRoutes(void)
 {
     u32 packed = VarGet(VAR_SQ_ACE_CALL), count = 0;
@@ -2294,8 +2351,9 @@ void AceTrainers_BufferCalledRoutes(void)
     {
         u32 index = (packed & ACE_CALL_MASK) - 1;
 
-        if (index >= ACE_ROUTE_COUNT || !IsAceRoutePending(index))
+        if (!IsAceRouteCallable(index) || (count != 0 && GetAceRouteRegion(index) != gSpecialVar_0x8004))
             continue;
+        gSpecialVar_0x8004 = GetAceRouteRegion(index);
         if (count++ > 0)
             StringAppend(dest, COMPOUND_STRING(" and "));
         BufferAceRoute(gStringVar2, index);
@@ -2304,19 +2362,13 @@ void AceTrainers_BufferCalledRoutes(void)
     gSpecialVar_Result = count;
 }
 
-// The Pokégear picks the message by flag (pokenav_match_call_data.c); its
-// last line, where to collect, is STR_VAR_3: Cara's Vermilion is named only
-// once the player has been there (user 30/11).
-void AceTrainers_RefreshDueFlag(void)
+// The Pokégear picks the message by flag (pokenav_match_call_data.c).
+void AceTrainers_RefreshDueFlag(u32 region)
 {
-    if (AceTrainers_CountPending() > 0)
-        FlagSet(FLAG_SQ_ACE_DUE);
+    if (AceTrainers_CountPending(region) > 0)
+        FlagSet(sAceRegions[region].dueFlag);
     else
-        FlagClear(FLAG_SQ_ACE_DUE);
-    if (FlagGet(FLAG_VISITED_VERMILION_CITY))
-        StringCopy(gStringVar3, COMPOUND_STRING("Come to CHERRYGROVE or\nVERMILION to pick them up!"));
-    else
-        StringCopy(gStringVar3, COMPOUND_STRING("Come to CHERRYGROVE\nto pick them up!"));
+        FlagClear(sAceRegions[region].dueFlag);
 }
 
 // The SAVE_VERSION 17 step: K's flags and its call var, never written before.

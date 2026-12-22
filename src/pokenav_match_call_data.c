@@ -633,19 +633,18 @@ static const struct MatchCallStructNPC sCensusAideMatchCallHeader =
     .textData = sCensusAideTextScripts
 };
 
-// The Ace Trainers (side quest K, plan 5.8): Cody in Cherrygrove, Cara in
-// Vermilion, one number. Same two messages as Al; FLAG_SQ_ACE_DUE is
-// refreshed from the trainer flags just before, and STR_VAR_3 with where to
-// go (Vermilion only once the player has been there, user 30/11). Texts by
-// the session (user 30/11: "falli tu").
+// The Ace Trainers (side quest K): Cody in Cherrygrove for Johto, Cara in
+// Vermilion for Kanto, a number each. Same two messages as Al; the DUE flag
+// is refreshed from the trainer flags just before. Texts by the session.
 static const match_call_text_data_t sAceTrainerTextScripts[] = {
     { COMPOUND_STRING("CODY: Hey, {PLAYER}!\n"
-                      "There are still TRAINERS out\l"
-                      "there waiting to be beaten!\p"
+                      "There are still TRAINERS in\l"
+                      "JOHTO waiting to be beaten!\p"
                       "Go get them all!"), ALWAYS_AVAILABLE, NO_FLAG_TO_SET },
     { COMPOUND_STRING("CODY: Hey, {PLAYER}!\n"
                       "You have prizes to collect!\p"
-                      "{STR_VAR_3}"), FLAG_SQ_ACE_DUE, NO_FLAG_TO_SET },
+                      "Come to CHERRYGROVE\n"
+                      "to pick them up!"), FLAG_SQ_ACE_DUE, NO_FLAG_TO_SET },
     MATCH_CALL_TEXT_END
 };
 
@@ -657,6 +656,28 @@ static const struct MatchCallStructNPC sAceTrainerMatchCallHeader =
     .desc = COMPOUND_STRING("ACE TRAINER"),
     .name = COMPOUND_STRING("CODY"),
     .textData = sAceTrainerTextScripts
+};
+
+static const match_call_text_data_t sAceTrainerCaraTextScripts[] = {
+    { COMPOUND_STRING("CARA: Hi, {PLAYER}!\n"
+                      "There are still TRAINERS in\l"
+                      "KANTO waiting to be beaten!\p"
+                      "Go get them all!"), ALWAYS_AVAILABLE, NO_FLAG_TO_SET },
+    { COMPOUND_STRING("CARA: Hi, {PLAYER}!\n"
+                      "You have prizes to collect!\p"
+                      "Come to VERMILION\n"
+                      "to pick them up!"), FLAG_SQ_ACE_KANTO_DUE, NO_FLAG_TO_SET },
+    MATCH_CALL_TEXT_END
+};
+
+static const struct MatchCallStructNPC sAceTrainerCaraMatchCallHeader =
+{
+    .type = MC_TYPE_NPC,
+    .mapSec = MAPSEC_VERMILION_CITY,
+    .flag = FLAG_SQ_ACE_KANTO_ACCEPTED,
+    .desc = COMPOUND_STRING("ACE TRAINER"),
+    .name = COMPOUND_STRING("CARA"),
+    .textData = sAceTrainerCaraTextScripts
 };
 
 static const match_call_t sMatchCallHeaders[] = {
@@ -684,6 +705,7 @@ static const match_call_t sMatchCallHeaders[] = {
     [MC_HEADER_WALLACE]    = {.leader = &sWallaceMatchCallHeader},
     [MC_HEADER_CENSUS_AIDE] = {.npc   = &sCensusAideMatchCallHeader},
     [MC_HEADER_ACE_TRAINER] = {.npc   = &sAceTrainerMatchCallHeader},
+    [MC_HEADER_ACE_TRAINER_CARA] = {.npc = &sAceTrainerCaraMatchCallHeader},
 };
 
 #else // Emerald
@@ -1561,7 +1583,9 @@ static void MatchCall_GetMessage_NPC(match_call_t matchCall, u8 *dest)
     if (matchCall.npc->textData == sCensusAideTextScripts)
         Census_RefreshDueFlag();
     else if (matchCall.npc->textData == sAceTrainerTextScripts)
-        AceTrainers_RefreshDueFlag();
+        AceTrainers_RefreshDueFlag(ACE_JOHTO);
+    else if (matchCall.npc->textData == sAceTrainerCaraTextScripts)
+        AceTrainers_RefreshDueFlag(ACE_KANTO);
 #endif
     MatchCall_BufferCallMessageText(matchCall.npc->textData, dest);
 }

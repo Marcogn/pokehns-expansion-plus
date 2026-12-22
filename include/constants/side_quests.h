@@ -253,16 +253,25 @@
 // One prize per route with trainers (38: Johto then Kanto, the order of
 // tools/gen_ace_trainer_routes.py): every trainer of the route beaten
 // (retroactive). Prize collected: FLAG_SQ_ACE_PRIZE_START + route index.
-#define ACE_ROUTE_COUNT 38
-#define ACE_CAP_EVERY   5 // a Bottle Cap with every fifth prize collected; the last adds a Gold Bottle Cap
+// Two challenges since dexnav-census phase 3: Cody's on Johto's routes (the
+// first ACE_JOHTO_COUNT) and Cara's on Kanto's, each with its own acceptance,
+// caps, final Pokemon and Pokegear number.
+#define ACE_ROUTE_COUNT  38
+#define ACE_JOHTO_COUNT  20
+#define ACE_JOHTO        0
+#define ACE_KANTO        1
+#define ACE_REGION_COUNT 2
+#define ACE_CAP_EVERY    5 // a Bottle Cap with every fifth prize collected in a region; its last adds a Gold Bottle Cap
 
+// The specials take the region from VAR_0x800A (ACE_JOHTO / ACE_KANTO).
 // AceTrainers_GetScriptState (VAR_RESULT); VAR_0x8004 = prizes waiting, VAR_0x8005 and
 // STR_VAR_1 = trainers left to beat.
 #define ACE_STATE_NOT_READY 0 // no Pokégear yet
 #define ACE_STATE_NEW       1
 #define ACE_STATE_ACTIVE    2 // nothing to collect
 #define ACE_STATE_REWARD    3 // one route's prize waiting or more
-#define ACE_STATE_DONE      4 // every prize collected
+#define ACE_STATE_DONE      4 // every prize collected and the final Pokemon given
+#define ACE_STATE_FINAL     5 // every prize collected, the final Pokemon waiting
 
 // AceTrainers_PrepareClaim (VAR_RESULT)
 #define ACE_CLAIM_NONE    0

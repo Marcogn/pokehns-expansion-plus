@@ -611,3 +611,122 @@ VermilionCity_Text_RocketInfiltrator6Unmask:
 
 VermilionCity_Text_RocketInfiltrator6Beaten:
 	.string "Guess I'm sailing to jail instead.$"
+
+@ Cara, the Ace Trainer of Kanto's routes (side quest K; Cody's script in
+@ CherrygroveCity_hns has the shared claim). Lines by the session.
+VermilionCity_EventScript_AceTrainer::
+	lock
+	faceplayer
+	setvar VAR_0x800A, ACE_KANTO
+	special AceTrainers_GetScriptState
+	switch VAR_RESULT
+	case ACE_STATE_NOT_READY, CherrygroveCity_EventScript_AceTrainerEnd
+	case ACE_STATE_NEW, VermilionCity_EventScript_AceTrainerIntro
+	case ACE_STATE_REWARD, CherrygroveCity_EventScript_AceTrainerReward
+	case ACE_STATE_DONE, VermilionCity_EventScript_AceTrainerAfter
+	case ACE_STATE_FINAL, CherrygroveCity_EventScript_AceTrainerFinal
+	goto_if_eq VAR_0x8005, 1, VermilionCity_EventScript_AceTrainerActiveOne
+	msgbox VermilionCity_Text_AceTrainerActive, MSGBOX_DEFAULT
+	goto CherrygroveCity_EventScript_AceTrainerEnd
+
+VermilionCity_EventScript_AceTrainerActiveOne::
+	msgbox VermilionCity_Text_AceTrainerActiveOne, MSGBOX_DEFAULT
+	goto CherrygroveCity_EventScript_AceTrainerEnd
+
+VermilionCity_EventScript_AceTrainerIntro::
+	msgbox VermilionCity_Text_AceTrainerIntro, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, VermilionCity_EventScript_AceTrainerNo
+	special AceTrainers_Accept
+	msgbox VermilionCity_Text_AceTrainerYes, MSGBOX_DEFAULT
+	closemessage
+	delay 30
+	playfanfare MUS_REGISTER_MATCH_CALL
+	speakeroff
+	msgbox VermilionCity_Text_AceTrainerRegistered, MSGBOX_DEFAULT
+	speakeron
+	waitfanfare
+	questadded QUEST_ACE_KANTO
+	special AceTrainers_GetScriptState
+	goto_if_eq VAR_RESULT, ACE_STATE_REWARD, CherrygroveCity_EventScript_AceTrainerReward
+	goto_if_eq VAR_RESULT, ACE_STATE_FINAL, CherrygroveCity_EventScript_AceTrainerFinal
+	goto CherrygroveCity_EventScript_AceTrainerEnd
+
+VermilionCity_EventScript_AceTrainerNo::
+	msgbox VermilionCity_Text_AceTrainerNo, MSGBOX_DEFAULT
+	goto CherrygroveCity_EventScript_AceTrainerEnd
+
+VermilionCity_EventScript_AceTrainerRewardLine::
+	msgbox VermilionCity_Text_AceTrainerReward, MSGBOX_DEFAULT
+	return
+
+VermilionCity_EventScript_AceTrainerFinalLine::
+	msgbox VermilionCity_Text_AceTrainerFinal, MSGBOX_DEFAULT
+	return
+
+VermilionCity_EventScript_AceTrainerAfter::
+	msgbox VermilionCity_Text_AceTrainerAfter, MSGBOX_DEFAULT
+	goto CherrygroveCity_EventScript_AceTrainerEnd
+
+@ From CherrygroveCity_EventScript_AceTrainerCall.
+VermilionCity_EventScript_AceTrainerCall::
+	setspeaker VermilionCity_Text_AceTrainerName
+	pokenavcall VermilionCity_Text_AceTrainerCallText
+	waitmessage
+	delay 30
+	release
+	end
+
+VermilionCity_Text_AceTrainerName:
+	.string "CARA$"
+
+VermilionCity_Text_AceTrainerCallText:
+	.string "CARA: Hi, {PLAYER}!\n"
+	.string "You've beaten every TRAINER on\l"
+	.string "{STR_VAR_1}!\p"
+	.string "Come to VERMILION\n"
+	.string "to collect your prize!$"
+
+VermilionCity_Text_AceTrainerIntro:
+	.string "Hi! So you're the TRAINER CODY\n"
+	.string "keeps telling me about?\p"
+	.string "He looks after JOHTO for the\n"
+	.string "LEAGUE. KANTO is mine!\p"
+	.string "Beat every TRAINER on its routes:\n"
+	.string "each route you clear earns a\l"
+	.string "prize.\p"
+	.string "Are you in?$"
+
+VermilionCity_Text_AceTrainerYes:
+	.string "Great! Let's swap numbers.$"
+
+VermilionCity_Text_AceTrainerRegistered:
+	.string "Registered ACE TRAINER CARA\n"
+	.string "in the POKéGEAR.$"
+
+VermilionCity_Text_AceTrainerNo:
+	.string "No? KANTO's TRAINERS are tough,\n"
+	.string "but the prizes are worth it!$"
+
+VermilionCity_Text_AceTrainerActive:
+	.string "{STR_VAR_1} TRAINERS to go in KANTO.\n"
+	.string "Keep at it!$"
+
+VermilionCity_Text_AceTrainerActiveOne:
+	.string "Just one TRAINER left in KANTO!\n"
+	.string "Go get them!$"
+
+VermilionCity_Text_AceTrainerReward:
+	.string "Look at you, clearing route after\n"
+	.string "route!$"
+
+VermilionCity_Text_AceTrainerFinal:
+	.string "Every TRAINER in KANTO, beaten!\p"
+	.string "You've earned this: a rare DRATINI,\n"
+	.string "from the LEAGUE and from me.\p"
+	.string "CODY owes me lunch: I bet him\n"
+	.string "you'd manage it!$"
+
+VermilionCity_Text_AceTrainerAfter:
+	.string "KANTO's strongest TRAINER!\n"
+	.string "It has a nice ring, doesn't it?\p"
+	.string "Say hi to CODY in CHERRYGROVE!$"

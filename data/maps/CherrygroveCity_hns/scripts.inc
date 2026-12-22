@@ -576,10 +576,11 @@ CherryGroveCity_Movement_Silver_Leave2:
 	step_end
 
 @ The Ace Trainers (side quest K, plan 5.8, AceTrainers_* in src/side_quests.c):
-@ Cody here and Cara in Vermilion City share this script and one Pokégear
-@ number. Cody only appears with the Pokégear (FLAG_TEMP_1 is his object's
+@ Cody here (Johto's routes) and Cara in Vermilion City (Kanto's) have a
+@ challenge and a Pokégear number each; VAR_0x800A says whose for the
+@ specials. They share the claim of the route prizes. Cody only appears with the Pokégear (FLAG_TEMP_1 is his object's
 @ flag, cleared on every map load). Texts by the user (plan D1, 30/11),
-@ translated; the "1 trainer", "after" and call lines are the session's.
+@ translated; the "1 trainer", "after", call and split lines are the session's.
 @ Only the Pokégear flag: no special here, so entering the city leaves
 @ VAR_RESULT, VAR_0x8004/5 and STR_VAR_1 as they were.
 CherrygroveCity_EventScript_AceTrainerVisibility::
@@ -590,12 +591,14 @@ CherrygroveCity_EventScript_AceTrainerVisibility::
 CherrygroveCity_EventScript_AceTrainer::
 	lock
 	faceplayer
+	setvar VAR_0x800A, ACE_JOHTO
 	special AceTrainers_GetScriptState
 	switch VAR_RESULT
 	case ACE_STATE_NOT_READY, CherrygroveCity_EventScript_AceTrainerEnd
 	case ACE_STATE_NEW, CherrygroveCity_EventScript_AceTrainerIntro
 	case ACE_STATE_REWARD, CherrygroveCity_EventScript_AceTrainerReward
 	case ACE_STATE_DONE, CherrygroveCity_EventScript_AceTrainerAfter
+	case ACE_STATE_FINAL, CherrygroveCity_EventScript_AceTrainerFinal
 	goto_if_eq VAR_0x8005, 1, CherrygroveCity_EventScript_AceTrainerActiveOne
 	msgbox CherrygroveCity_Text_AceTrainerActive, MSGBOX_DEFAULT
 CherrygroveCity_EventScript_AceTrainerEnd::
@@ -624,6 +627,7 @@ CherrygroveCity_EventScript_AceTrainerIntro::
 	questadded QUEST_ACE_TRAINERS
 	special AceTrainers_GetScriptState
 	goto_if_eq VAR_RESULT, ACE_STATE_REWARD, CherrygroveCity_EventScript_AceTrainerReward
+	goto_if_eq VAR_RESULT, ACE_STATE_FINAL, CherrygroveCity_EventScript_AceTrainerFinal
 	goto CherrygroveCity_EventScript_AceTrainerEnd
 
 CherrygroveCity_EventScript_AceTrainerNo::
@@ -635,8 +639,9 @@ CherrygroveCity_EventScript_AceTrainerNo::
 CherrygroveCity_EventScript_AceTrainerReward::
 	special AceTrainers_PrepareClaim
 	goto_if_eq VAR_RESULT, ACE_CLAIM_NO_ROOM, CherrygroveCity_EventScript_AceTrainerBagFull
-	msgbox CherrygroveCity_Text_AceTrainerReward, MSGBOX_DEFAULT
-@ One route at a time, Johto first: AceTrainers_PrepareClaim checks the bag
+	call_if_eq VAR_0x800A, ACE_JOHTO, CherrygroveCity_EventScript_AceTrainerRewardLine
+	call_if_eq VAR_0x800A, ACE_KANTO, VermilionCity_EventScript_AceTrainerRewardLine
+@ One route at a time, in order: AceTrainers_PrepareClaim checks the bag
 @ takes the route's item and its caps before anything is given; every
 @ giveitem is checked anyway (the randomizer can change one).
 CherrygroveCity_EventScript_AceTrainerClaim::
@@ -661,15 +666,33 @@ CherrygroveCity_EventScript_AceTrainerGoldCap::
 
 CherrygroveCity_EventScript_AceTrainerClaimed::
 	special AceTrainers_GetScriptState
-	goto_if_eq VAR_RESULT, ACE_STATE_DONE, CherrygroveCity_EventScript_AceTrainerFinal
+	goto_if_eq VAR_RESULT, ACE_STATE_FINAL, CherrygroveCity_EventScript_AceTrainerFinal
 	goto CherrygroveCity_EventScript_AceTrainerEnd
+
+CherrygroveCity_EventScript_AceTrainerRewardLine::
+	msgbox CherrygroveCity_Text_AceTrainerReward, MSGBOX_DEFAULT
+	return
 
 CherrygroveCity_EventScript_AceTrainerBagFull::
 	msgbox CherrygroveCity_Text_AceTrainerBagFull, MSGBOX_DEFAULT
 	goto CherrygroveCity_EventScript_AceTrainerEnd
 
+@ Every route of the region collected: its shiny Pokémon. With no room it is
+@ kept for the next visit.
 CherrygroveCity_EventScript_AceTrainerFinal::
+	call_if_eq VAR_0x800A, ACE_JOHTO, CherrygroveCity_EventScript_AceTrainerFinalLine
+	call_if_eq VAR_0x800A, ACE_KANTO, VermilionCity_EventScript_AceTrainerFinalLine
+	special AceTrainers_GiveFinal
+	goto_if_eq VAR_RESULT, MON_CANT_GIVE, CherrygroveCity_EventScript_AceTrainerNoRoom
+	call Common_EventScript_GiftMon
+	goto CherrygroveCity_EventScript_AceTrainerEnd
+
+CherrygroveCity_EventScript_AceTrainerFinalLine::
 	msgbox CherrygroveCity_Text_AceTrainerFinal, MSGBOX_DEFAULT
+	return
+
+CherrygroveCity_EventScript_AceTrainerNoRoom::
+	msgbox CherrygroveCity_Text_AceTrainerNoRoom, MSGBOX_DEFAULT
 	goto CherrygroveCity_EventScript_AceTrainerEnd
 
 CherrygroveCity_EventScript_AceTrainerAfter::
@@ -682,14 +705,9 @@ CherrygroveCity_EventScript_AceTrainerCall::
 	lock
 	special AceTrainers_BufferCalledRoutes
 	goto_if_eq VAR_RESULT, 0, CherrygroveCity_EventScript_AceTrainerEnd
+	goto_if_eq VAR_0x8004, ACE_KANTO, VermilionCity_EventScript_AceTrainerCall
 	setspeaker CherrygroveCity_Text_AceTrainerName
-@ Cara's Vermilion is named only once the player has been there (user 30/11).
-	goto_if_set FLAG_VISITED_VERMILION_CITY, CherrygroveCity_EventScript_AceTrainerCallKanto
 	pokenavcall CherrygroveCity_Text_AceTrainerCall
-	goto CherrygroveCity_EventScript_AceTrainerCallEnd
-CherrygroveCity_EventScript_AceTrainerCallKanto::
-	pokenavcall CherrygroveCity_Text_AceTrainerCallKanto
-CherrygroveCity_EventScript_AceTrainerCallEnd::
 	waitmessage
 	delay 30
 	release
@@ -705,23 +723,18 @@ CherrygroveCity_Text_AceTrainerCall:
 	.string "Come to CHERRYGROVE\n"
 	.string "to collect your prize!$"
 
-CherrygroveCity_Text_AceTrainerCallKanto:
-	.string "CODY: Hello, {PLAYER}!\n"
-	.string "You've beaten every TRAINER on\l"
-	.string "{STR_VAR_1}!\p"
-	.string "Come to CHERRYGROVE or VERMILION\n"
-	.string "to collect your prize!$"
-
 CherrygroveCity_Text_AceTrainerIntro:
 	.string "Greetings, TRAINER!\p"
 	.string "Would you like to take part in a\n"
 	.string "challenge organized by the\l"
 	.string "POKéMON LEAGUE?\p"
 	.string "The goal is to defeat every other\n"
-	.string "TRAINER on the routes.\p"
-	.string "Once you've beaten them all, I'll\n"
-	.string "call you so you can come to me or\l"
-	.string "my colleague to collect a prize!\p"
+	.string "TRAINER on the routes of JOHTO.\p"
+	.string "Each route you clear earns a\n"
+	.string "prize: I'll call you when it's\l"
+	.string "waiting.\p"
+	.string "KANTO is my colleague CARA's\n"
+	.string "business, in VERMILION CITY.\p"
 	.string "So? Are you in?$"
 
 CherrygroveCity_Text_AceTrainerYes:
@@ -759,13 +772,20 @@ CherrygroveCity_Text_AceTrainerBagFull:
 	.string "right here!$"
 
 CherrygroveCity_Text_AceTrainerFinal:
-	.string "Congratulations! You really did\n"
-	.string "beat them all!\p"
-	.string "On behalf of myself and the whole\n"
-	.string "POKéMON LEAGUE, our warmest\l"
-	.string "congratulations!$"
+	.string "You really did beat every TRAINER\n"
+	.string "in JOHTO!\p"
+	.string "On behalf of the POKéMON LEAGUE,\n"
+	.string "this rare LARVITAR is yours.\p"
+	.string "CARA would love to see you try\n"
+	.string "the same in KANTO!$"
+
+CherrygroveCity_Text_AceTrainerNoRoom:
+	.string "There's no room for another\n"
+	.string "POKéMON! Make some room and\l"
+	.string "come back.$"
 
 CherrygroveCity_Text_AceTrainerAfter:
-	.string "Every TRAINER on every route...\n"
-	.string "You really are the strongest of\l"
-	.string "all, {PLAYER}!$"
+	.string "Every TRAINER in JOHTO...\n"
+	.string "You're the strongest around here,\l"
+	.string "{PLAYER}!\p"
+	.string "Have you met CARA in VERMILION?$"
