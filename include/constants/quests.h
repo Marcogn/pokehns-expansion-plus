@@ -40,12 +40,14 @@
 #define QUEST_DEXNAV_KANTO   20 // side quest L, Kanto (docs/plans/dexnav-census.md)
 #define QUEST_ACE_KANTO     21 // side quest K, Kanto: Cara (QUEST_ACE_TRAINERS is Cody's, Johto)
 
+#define QUEST_DOJO_LEADERS  22 // the Gym Leaders' rematches (docs/plans/polish-1.md)
+
 #if QUEST_BOOK_TEST_QUESTS
-#define QUEST_TEST_STEPS  22
-#define QUEST_TEST_BADGES 23
-#define QUEST_COUNT       24
+#define QUEST_TEST_STEPS  23
+#define QUEST_TEST_BADGES 24
+#define QUEST_COUNT       25
 #else
-#define QUEST_COUNT       22
+#define QUEST_COUNT       23
 #endif
 
 // Quests that keep their state in the quest book because the game has it
