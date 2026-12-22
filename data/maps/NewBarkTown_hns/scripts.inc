@@ -356,8 +356,20 @@ NewBarkTown_EventScript_CensusAideKantoIntro::
 	goto_if_eq VAR_RESULT, NO, NewBarkTown_EventScript_CensusAideNo
 	special Census_Accept
 	msgbox NewBarkTown_Text_CensusAideKantoYes, MSGBOX_DEFAULT
+	call_if_unset FLAG_SQ_CENSUS_ACCEPTED, NewBarkTown_EventScript_CensusAideRegister
 	questadded QUEST_DEXNAV_KANTO
 	goto NewBarkTown_EventScript_CensusAideEnd
+
+@ Johto's was refused: the number is new.
+NewBarkTown_EventScript_CensusAideRegister::
+	closemessage
+	delay 30
+	playfanfare MUS_REGISTER_MATCH_CALL
+	speakeroff
+	msgbox NewBarkTown_Text_CensusAideRegistered, MSGBOX_DEFAULT
+	speakeron
+	waitfanfare
+	return
 
 NewBarkTown_EventScript_CensusAideJohtoNo::
 	msgbox NewBarkTown_Text_CensusAideNo, MSGBOX_DEFAULT
@@ -435,12 +447,16 @@ NewBarkTown_EventScript_CensusAideKantoFinalLine::
 	msgbox NewBarkTown_Text_CensusAideKantoFinal, MSGBOX_DEFAULT
 	return
 
+@ With no room for Johto's final, Kanto's prizes are still offered. Only from
+@ Johto: Census_SelectKanto from Kanto would come back here for ever.
 NewBarkTown_EventScript_CensusAideFinalNoBag::
 	msgbox NewBarkTown_Text_CensusAideFinalNoBag, MSGBOX_DEFAULT
+	goto_if_eq VAR_0x8006, CENSUS_JOHTO, NewBarkTown_EventScript_CensusAideNextRegion
 	goto NewBarkTown_EventScript_CensusAideEnd
 
 NewBarkTown_EventScript_CensusAideNoRoom::
 	msgbox NewBarkTown_Text_CensusAideNoRoom, MSGBOX_DEFAULT
+	goto_if_eq VAR_0x8006, CENSUS_JOHTO, NewBarkTown_EventScript_CensusAideNextRegion
 	goto NewBarkTown_EventScript_CensusAideEnd
 
 @ Wild randomizer on without MAP BASED (user 29/11, option A): no fixed

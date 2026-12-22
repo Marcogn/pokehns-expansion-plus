@@ -643,7 +643,9 @@ counts, also before accepting; a rematch does not add anything.
 <details><summary><b>I had started the old single challenge: what now?</b></summary>
 
 The prizes you collected stay collected. Cody's challenge is the one you had
-accepted; talk to **Cara** to take on Kanto's.
+accepted; talk to **Cara** to take on Kanto's. If you had already
+collected prizes of Kanto routes, the Bottle Caps paid back then are not
+recounted: you can end up to 3 short of the 10.
 </details>
 
 <details><summary><b>Prize of each route</b></summary>

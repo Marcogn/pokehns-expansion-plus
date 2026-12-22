@@ -674,6 +674,14 @@ CherrygroveCity_EventScript_AceTrainerBagFull::
 
 @ Every route of the region collected: its shiny Pokémon and a Gold Bottle
 @ Cap. The room for the cap is checked first; with no room for either it all
+CherrygroveCity_EventScript_AceTrainerFinalCara::
+	msgbox CherrygroveCity_Text_AceTrainerFinalCara, MSGBOX_DEFAULT
+	return
+
+CherrygroveCity_EventScript_AceTrainerAfterBoth::
+	msgbox CherrygroveCity_Text_AceTrainerAfterBoth, MSGBOX_DEFAULT
+	goto CherrygroveCity_EventScript_AceTrainerEnd
+
 @ waits for the next visit. The lines name no species: it can be randomized.
 CherrygroveCity_EventScript_AceTrainerFinal::
 	special Census_CanGiveFinal
@@ -689,6 +697,7 @@ CherrygroveCity_EventScript_AceTrainerFinal::
 
 CherrygroveCity_EventScript_AceTrainerFinalLine::
 	msgbox CherrygroveCity_Text_AceTrainerFinal, MSGBOX_DEFAULT
+	call_if_unset FLAG_SQ_ACE_KANTO_FINAL, CherrygroveCity_EventScript_AceTrainerFinalCara
 	return
 
 CherrygroveCity_EventScript_AceTrainerNoRoom::
@@ -696,6 +705,7 @@ CherrygroveCity_EventScript_AceTrainerNoRoom::
 	goto CherrygroveCity_EventScript_AceTrainerEnd
 
 CherrygroveCity_EventScript_AceTrainerAfter::
+	goto_if_set FLAG_SQ_ACE_KANTO_FINAL, CherrygroveCity_EventScript_AceTrainerAfterBoth
 	msgbox CherrygroveCity_Text_AceTrainerAfter, MSGBOX_DEFAULT
 	goto CherrygroveCity_EventScript_AceTrainerEnd
 
@@ -775,7 +785,9 @@ CherrygroveCity_Text_AceTrainerFinal:
 	.string "You really did beat every TRAINER\n"
 	.string "in JOHTO!\p"
 	.string "On behalf of the POKéMON LEAGUE,\n"
-	.string "this rare POKéMON is yours.\p"
+	.string "this rare POKéMON is yours.$"
+
+CherrygroveCity_Text_AceTrainerFinalCara:
 	.string "CARA would love to see you try\n"
 	.string "the same in KANTO!$"
 
@@ -789,3 +801,9 @@ CherrygroveCity_Text_AceTrainerAfter:
 	.string "You're the strongest around here,\l"
 	.string "{PLAYER}!\p"
 	.string "Have you met CARA in VERMILION?$"
+
+CherrygroveCity_Text_AceTrainerAfterBoth:
+	.string "Every TRAINER in JOHTO, and CARA\n"
+	.string "tells me in KANTO too.\p"
+	.string "You're the strongest there is,\n"
+	.string "{PLAYER}!$"
