@@ -123,6 +123,7 @@ La cache di prima valeva un fotogramma: una scansione più lunga di così si sar
 - Al ritira 25 premi di Johto (43/48), poi offre Kanto; Sì → missione aggiunta. 6 aree di Kanto erano già complete dal suo Pokédex.
 - Con il Pokédex pieno: 5 + 33 premi in una visita (38 Tappi, 7 d'Oro compreso il finale), Pikachu al PC con la squadra piena; con un posto libero: specie 1487, Lv. 5, sei IV a 31, sprite da follower.
 - Non Campione: nessuna offerta di Kanto. Punti blu/rosso/nessuno secondo lo stato. Libro con le due missioni, immagini e sottomissioni. Chiamata dopo un passo ("4 areas"). Randomizer senza MAP BASED: Al rifiuta.
+- **`/code-review` medium sull'intero diff**, tre correzioni: la chiamata con due nomi lunghi usciva dal riquadro (limite 208 → 180 px: 192 utili meno "!" e freccia; "Cherrygrove City and Vermilion City", 184 px, ora è "2 areas"); dopo un premio finale Al passa all'altra regione; col randomizer senza MAP BASED il libro segna solo le aree ritirate. Riprovate in libmgba: un solo dialogo paga 30 premi di Johto, starter, 39 di Kanto e Pikachu.
 - **Non provato**: cattura vera in lotta (la chiamata è stata innescata scrivendo `VAR_SQ_DEXNAV_CALL`); il ramo "borsa piena" e "PC pieno" di Kanto (codice condiviso con Johto).
 
 #### Aree (`python3 tools/check_census_areas.py --table`)

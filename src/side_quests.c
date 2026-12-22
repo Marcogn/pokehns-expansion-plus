@@ -1666,6 +1666,10 @@ bool32 Census_IsAreaDone(u32 region, u32 index)
 {
     if (index >= sCensusRegions[region].count)
         return FALSE;
+    // Without MAP BASED there is no fixed list: every scan would draw new
+    // species and a lucky one would tick an area. Only the collected ones stay.
+    if (Census_IsBlockedByRandomizer())
+        return Census_IsAreaCollected(region, index);
     RefreshCensusDone(region);
     return IsCensusAreaDone(sCensusRegions[region].first + index);
 }
@@ -1959,7 +1963,9 @@ bool32 Census_ShouldCall(void)
 }
 
 #define CENSUS_CALL_NAMES 3
-#define CENSUS_CALL_WIDTH 208 // the line of the call's text box
+// The call's window is 224 px and its text starts at x = 32 (match_call.c):
+// 192 px, less the "!" after the names (4) and the arrow after it (8).
+#define CENSUS_CALL_WIDTH 180
 
 // For the call: STR_VAR_1 = "Route 30", "Route 30 and Union Cave", "Route 30,
 // Route 31 and Route 32", or "4 areas" past three or past the line's width.

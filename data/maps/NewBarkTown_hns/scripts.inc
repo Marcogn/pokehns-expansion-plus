@@ -399,8 +399,10 @@ NewBarkTown_EventScript_CensusAideMarkClaimed::
 NewBarkTown_EventScript_CensusAideClaimed::
 	special Census_GetScriptState
 	goto_if_eq VAR_RESULT, CENSUS_STATE_FINAL, NewBarkTown_EventScript_CensusAideFinal
+NewBarkTown_EventScript_CensusAideNextRegion::
 	special Census_SelectRegion
 	special Census_GetScriptState
+	goto_if_eq VAR_RESULT, CENSUS_STATE_FINAL, NewBarkTown_EventScript_CensusAideFinal
 	goto_if_eq VAR_RESULT, CENSUS_STATE_REWARD, NewBarkTown_EventScript_CensusAideReward
 	goto_if_eq VAR_RESULT, CENSUS_STATE_REWARDS, NewBarkTown_EventScript_CensusAideRewards
 	goto NewBarkTown_EventScript_CensusAideEnd
@@ -418,7 +420,7 @@ NewBarkTown_EventScript_CensusAideFinal::
 	call Common_EventScript_GiftMon
 	giveitem ITEM_GOLD_BOTTLE_CAP
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
-	goto NewBarkTown_EventScript_CensusAideEnd
+	goto NewBarkTown_EventScript_CensusAideNextRegion
 
 NewBarkTown_EventScript_CensusAideFinalLine::
 	msgbox NewBarkTown_Text_CensusAideFinal, MSGBOX_DEFAULT
