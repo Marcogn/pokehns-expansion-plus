@@ -82,7 +82,7 @@ static void HealPlayerBoxes(void)
     }
 }
 
-u8 ScriptGiveEgg(u16 species)
+static u8 GiveEgg(u16 species, bool32 isStoryEgg)
 {
     struct Pokemon mon;
     u8 isEgg;
@@ -90,6 +90,12 @@ u8 ScriptGiveEgg(u16 species)
     CreateEgg(&mon, species, TRUE);
     isEgg = TRUE;
     SetMonData(&mon, MON_DATA_IS_EGG, &isEgg);
+    if (isStoryEgg)
+    {
+        SetMonData(&mon, MON_DATA_IS_SHINY, &isStoryEgg);
+        // Tells the hatching to leave the species alone (CreateHatchedMon).
+        SetMonData(&mon, MON_DATA_MODERN_FATEFUL_ENCOUNTER, &isStoryEgg);
+    }
 
     // tx_randomizer_and_challenges: with a party limit of 1 the only party slot is
     // always taken, and handing the Egg over would leave the player with a party of
@@ -103,6 +109,18 @@ u8 ScriptGiveEgg(u16 species)
     }
 
     return GiveCapturedMonToPlayer(&mon);
+}
+
+u8 ScriptGiveEgg(u16 species)
+{
+    return GiveEgg(species, FALSE);
+}
+
+// An Egg that is part of a story: always shiny, and always of this species, even
+// with the Egg randomizer on (elite-four-quests.md, D8).
+u8 ScriptGiveStoryEgg(u16 species)
+{
+    return GiveEgg(species, TRUE);
 }
 
 void HasEnoughMonsForDoubleBattle(void)
