@@ -55,9 +55,16 @@ class Smoke(Rom):
         raise Failure(f"expected {screen}, still on {self.callback()} after {frames} frames")
 
     def check_crash(self):
-        if self.callback() in ("CB2_AssertfCrashScreen", "CB2_CrashScreen"):
-            self.picture("crash")
-            raise Failure("the game stopped on its crash screen")
+        """A failed assertf keeps gMain.callback2 and loops with the interrupts
+        off (src/assertf.c): what tells is that the v-blank counter stands still."""
+        counter = self.symbols["gMain"] + 0x24  # vblankCounter2
+        before = self.u32(counter)
+        for frames in (2, 30):
+            self.run(frames)
+            if self.u32(counter) != before:
+                return
+        self.picture("crash")
+        raise Failure("the game stopped: crash screen or freeze")
 
     def wait_field(self, frames=1200, key=None):
         """Until the player can walk: overworld, fade over, controls free."""
@@ -76,8 +83,18 @@ class Smoke(Rom):
     def warp(self, group, number, warp=0):
         self.call("SetWarpDestinationToMapWarp", group, number, warp)
         self.call("DoWarp")
-        self.run(40)
+        # The old map stays in CB2_Overworld until its music has faded out.
+        for _ in range(300):
+            if self.callback() != "CB2_Overworld":
+                break
+            self.run(4)
+        else:
+            raise Failure("the warp never left the old map")
         self.wait_for("CB2_Overworld", 1200)
+        # SaveBlock1.location: HnS puts saveVersion before the position.
+        location = self.read(self.u32("gSaveBlock1Ptr") + 8, 2)
+        if tuple(location) != (group, number):
+            raise Failure(f"arrived in map {tuple(location)}, expected {(group, number)}")
         self.run(60)
 
 
