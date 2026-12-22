@@ -95,7 +95,11 @@ La cache di prima valeva un fotogramma: una scansione più lunga di così si sar
 - Quest book con 48 righe, `!` blu su Al, ritiro in serie, chiamata dopo una cattura ("Ruins of Alph!"), elenco di 2-3 nomi, "4 areas" oltre tre nomi e "3 areas" se i nomi non stanno nella riga.
 - ROM al 96,05%, 1.323.820 byte liberi.
 
-**Non provato**: un `.srm` vero dell'utente; una cattura vera in lotta (è stata chiamata `SideQuests_OnCatch` a mano, poi un passo vero).
+- **`.srm` vero dell'utente** (22/12, v18, dopo la Lega, censimento già chiuso): v19, 18 premi e `DONE` conservati, byte nuovi a zero, var di DexNav/TcloneR/seme invariate; Johto `REWARDS` con 43 aree complete su 48, Kanto `NEW`.
+- **Aree che la storia chiude per sempre: nessuna** (domanda dell'utente). Riempimento tile per tile delle mappe della ROM (collisioni, elevazione, salti, warp, connessioni, NPC con i flag del suo salvataggio): tutte le mappe delle 87 aree si raggiungono, tranne quelle dietro ai mulinelli (MN) e a tre guardie che poi si spostano (saggio di Tin Tower, Monte Argento, Grotta Celeste). Rimessi al loro posto i 287 NPC già spariti: nessuna area persa. Rocket Hideout resta aperto (`MahoganyTown_Shop_OnLoad`, stato >= 5). Sudowoodo ricompare a ogni Lega di Kanto, ma si toglie di nuovo.
+- **Tin Tower dipende dalla scelta Lugia/Ho-Oh**: con Ho-Oh si apre prima della Lega (Campana Chiara), con Lugia solo a Kanto (Ala d'Arcobaleno, vecchio di Plumbeopoli). Oggi sta in Johto: **da decidere con l'utente** se spostarla.
+
+**Non provato**: una cattura vera in lotta (è stata chiamata `SideQuests_OnCatch` a mano, poi un passo vero).
 
 **Handoff per la fase 2 (Sonnet 5.5)**
 - **Script di Al**: gli special (`Census_GetScriptState`, `_Accept`, `_PrepareClaim`, `_GetClaimGold`, `_MarkClaimed`) lavorano su `sCensusScriptRegion`, **sempre `CENSUS_JOHTO`: nessuno la scrive ancora**. Serve uno special che la imposti **all'inizio di ogni dialogo** (è una static, resta fra un dialogo e l'altro). `Census_CanGiveFinal` e `Census_GiveFinal` sono solo di Johto (starter, `FLAG_SQ_CENSUS_DONE`).
