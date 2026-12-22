@@ -1547,6 +1547,36 @@ void RecordTrainerMonCaught(u32 battler)
         sTrainerMonCaughtFrom = TRAINER_BATTLE_PARAM.opponentA;
 }
 
+// A Trainer's Pokemon taken with the TcloneR leaves TRAINER IVs and TRAINER EVs
+// behind and follows the player's: EXTREM gives four stats 252 EVs, 1008 in
+// all where a Pokemon can have 510, and with PLAYER EVs off none can have any.
+void ApplyPlayerRulesToTrainerMon(struct Pokemon *mon)
+{
+    const struct ChallengeSettings *cs = &gSaveBlock3Ptr->challengeSettings;
+    u32 i, ev, total = 0;
+
+    if (cs->tx_Challenges_MaxPartyIVs != 0)
+        SetBoxMonIVs(&mon->box, USE_RANDOM_IVS);
+
+    if (cs->tx_Challenges_NoEVs && !FlagGet(FLAG_DEFEATED_RED))
+    {
+        ev = 0;
+        for (i = 0; i < NUM_STATS; i++)
+            SetMonData(mon, MON_DATA_HP_EV + i, &ev);
+    }
+    else
+    {
+        for (i = 0; i < NUM_STATS; i++)
+            total += GetMonData(mon, MON_DATA_HP_EV + i);
+        for (i = 0; i < NUM_STATS && total > MAX_TOTAL_EVS; i++)
+        {
+            ev = GetMonData(mon, MON_DATA_HP_EV + i) * MAX_TOTAL_EVS / total;
+            SetMonData(mon, MON_DATA_HP_EV + i, &ev);
+        }
+    }
+    CalculateMonStats(mon);
+}
+
 static void CountTrainerMonCaught(void)
 {
     TClonerRecordCatch(sTrainerMonCaughtFrom);

@@ -11736,6 +11736,10 @@ static void Cmd_givecaughtmon(void)
                 break;
         }
 
+        // Before the Pokemon is copied to the party or the PC.
+        if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+            ApplyPlayerRulesToTrainerMon(caughtMon);
+
         u32 givenTo = GiveCapturedMonToPlayer(caughtMon);
         if (givenTo != MON_CANT_GIVE)
             RecordSideQuestCatch(caughtMon);

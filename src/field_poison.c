@@ -149,7 +149,7 @@ s32 DoPoisonFieldEffect(void)
                 TryFormChange(&gPlayerParty[i], FORM_CHANGE_FAINT);
                 numFainted++;
             }
-            else if (gSaveBlock3Ptr->challengeSettings.tx_Mode_PoisonSurvive == 1 && (hp == 1 || --hp == 1))
+            else if (gSaveBlock3Ptr->challengeSettings.tx_Mode_PoisonSurvive == 1 && (hp <= 1 || --hp == 1)) // hp 0 must not wrap
                 numFainted++;
 
             SetMonData(pokemon, MON_DATA_HP, &hp);

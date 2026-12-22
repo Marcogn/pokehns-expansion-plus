@@ -1778,6 +1778,30 @@ static void GetMedicineItemEffectMessage(enum Item item, u32 statusCured)
     }
 }
 
+static bool32 IsEVItem(enum Item item)
+{
+    switch (GetItemEffectType(item))
+    {
+    case ITEM_EFFECT_HP_EV:
+    case ITEM_EFFECT_ATK_EV:
+    case ITEM_EFFECT_DEF_EV:
+    case ITEM_EFFECT_SPEED_EV:
+    case ITEM_EFFECT_SPATK_EV:
+    case ITEM_EFFECT_SPDEF_EV:
+        return TRUE;
+    default:
+        return FALSE;
+    }
+}
+
+// PLAYER EVs off, lifted once Red is defeated: the same rule as MonGainEVs.
+static bool32 IsEVItemBlockedByChallenge(enum Item item)
+{
+    return gSaveBlock3Ptr->challengeSettings.tx_Challenges_NoEVs
+        && !FlagGet(FLAG_DEFEATED_RED)
+        && IsEVItem(item);
+}
+
 static bool32 NotUsingHPEVItemOnShedinja(struct Pokemon *mon, enum Item item)
 {
     if (GetItemEffectType(item) == ITEM_EFFECT_HP_EV && GetMonData(mon, MON_DATA_SPECIES) == SPECIES_SHEDINJA)

@@ -587,6 +587,7 @@ static void UpdateHPBar(u8 spriteId, u16 hp, u16 maxhp);
 static bool32 IsHPRecoveryItem(enum Item item);
 static void GetMedicineItemEffectMessage(enum Item item, u32 statusCured);
 static bool32 NotUsingHPEVItemOnShedinja(struct Pokemon *mon, enum Item item);
+static bool32 IsEVItemBlockedByChallenge(enum Item item);
 static bool32 IsItemFlute(enum Item item);
 static void DisplayLearnMoveMessage(const u8 *str);
 static void UNUSED DisplayExpPoints(u8 taskId, TaskFunc task, u8 holdEffectParam);
@@ -3189,22 +3190,6 @@ static void CreatePartyMonStatusSpriteParameterized(u16 species, u8 status, stru
     }
 }
 
-static bool32 IsEVItem(enum Item item)
-{
-    switch (GetItemEffectType(item))
-    {
-    case ITEM_EFFECT_HP_EV:
-    case ITEM_EFFECT_ATK_EV:
-    case ITEM_EFFECT_DEF_EV:
-    case ITEM_EFFECT_SPEED_EV:
-    case ITEM_EFFECT_SPATK_EV:
-    case ITEM_EFFECT_SPDEF_EV:
-        return TRUE;
-    default:
-        return FALSE;
-    }
-}
-
 void ItemUseCB_BattleChooseMove(u8 taskId, TaskFunc task)
 {
     PlaySE(SE_SELECT);
@@ -3225,7 +3210,7 @@ void ItemUseCB_Medicine(u8 taskId, TaskFunc task)
     {
         cannotUse = TRUE;
     }
-    else if (IsEVItem(item) && gSaveBlock3Ptr->challengeSettings.tx_Challenges_NoEVs && !FlagGet(FLAG_DEFEATED_RED))
+    else if (IsEVItemBlockedByChallenge(item))
     {
         cannotUse = TRUE;
     }

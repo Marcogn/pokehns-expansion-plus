@@ -529,17 +529,83 @@ void FindHiddenItemRandomize_NativeCall(struct ScriptContext *ctx)
     RandomizeFoundItemScript(&gSpecialVar_0x8005);
 }
 
+// Under CHAOS every roll is a new one, so a script that checks the bag for the
+// item it is about to give would check one item and give another. The checks
+// (PeekObtainedItem) leave their rolls here and giveitem takes them.
+#define ITEM_ROLL_SLOTS 4 // three prizes at once is the most a script checks
+
+struct ItemRoll
+{
+    u16 item; // ITEM_NONE = free
+    u16 result;
+    u8 mapGroup;
+    u8 mapNum;
+    u8 localId;
+};
+
+EWRAM_DATA static struct ItemRoll sItemRolls[ITEM_ROLL_SLOTS] = {0};
+EWRAM_DATA static u8 sNextItemRoll = 0;
+
+static struct ItemRoll *FindItemRoll(u16 item)
+{
+    for (u32 i = 0; i < ITEM_ROLL_SLOTS; i++)
+    {
+        if (sItemRolls[i].item == item
+         && sItemRolls[i].mapGroup == gSaveBlock1Ptr->location.mapGroup
+         && sItemRolls[i].mapNum == gSaveBlock1Ptr->location.mapNum
+         && sItemRolls[i].localId == (u8)gSpecialVar_LastTalked)
+            return &sItemRolls[i];
+    }
+    return NULL;
+}
+
 // Items handed over by NPCs (the `giveitem` macro / STD_OBTAIN_ITEM). These have no
 // object event of their own, so seed off the current map plus the NPC being talked to.
+static u16 RollObtainedItem(u16 item)
+{
+    return RandomizeFoundItem(item, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, gSpecialVar_LastTalked);
+}
+
+// The item the next giveitem of `item` by this NPC will hand over.
+u16 PeekObtainedItem(u16 item)
+{
+    struct ItemRoll *roll;
+
+    if (item == ITEM_NONE || !RandomizerFeatureEnabled(RANDOMIZE_FIELD_ITEMS))
+        return item;
+    if (!IsChaosMode())
+        return RollObtainedItem(item);
+
+    roll = FindItemRoll(item);
+    if (roll == NULL)
+    {
+        roll = &sItemRolls[sNextItemRoll];
+        sNextItemRoll = (sNextItemRoll + 1) % ITEM_ROLL_SLOTS;
+        roll->item = item;
+        roll->result = RollObtainedItem(item);
+        roll->mapGroup = gSaveBlock1Ptr->location.mapGroup;
+        roll->mapNum = gSaveBlock1Ptr->location.mapNum;
+        roll->localId = gSpecialVar_LastTalked;
+    }
+    return roll->result;
+}
+
 void ObtainItemRandomize_NativeCall(struct ScriptContext *ctx)
 {
-    if (RandomizerFeatureEnabled(RANDOMIZE_FIELD_ITEMS))
+    struct ItemRoll *roll;
+
+    if (!RandomizerFeatureEnabled(RANDOMIZE_FIELD_ITEMS))
+        return;
+
+    roll = IsChaosMode() ? FindItemRoll(gSpecialVar_0x8000) : NULL;
+    if (roll != NULL && roll->item != ITEM_NONE)
     {
-        gSpecialVar_0x8000 = RandomizeFoundItem(
-            gSpecialVar_0x8000,
-            gSaveBlock1Ptr->location.mapNum,
-            gSaveBlock1Ptr->location.mapGroup,
-            gSpecialVar_LastTalked);
+        gSpecialVar_0x8000 = roll->result;
+        roll->item = ITEM_NONE;
+    }
+    else
+    {
+        gSpecialVar_0x8000 = RollObtainedItem(gSpecialVar_0x8000);
     }
 }
 
@@ -1051,6 +1117,14 @@ u16 RandomizeWildEncounter(u16 species, u8 mapNum, u8 mapGroup, enum WildPokemon
     return species;
 }
 
+
+// TRUE when every wild encounter is drawn anew, so that no list of what lives
+// in an area can be right: MAP SEEDED off, or CHAOS, which ignores the seed.
+bool32 IsWildRandomizerUnseeded(void)
+{
+    return RandomizerFeatureEnabled(RANDOMIZE_WILD_MON)
+        && (!gSaveBlock3Ptr->challengeSettings.tx_Random_MapBased || IsChaosMode());
+}
 
 bool32 IsRandomizationPossible(u16 originalSpecies, u16 targetSpecies)
 {

@@ -6,6 +6,7 @@
 #include "international_string_util.h"
 #include "list_menu.h"
 #include "main.h"
+#include "nuzlocke.h"
 #include "overworld.h"
 #include "constants/party_menu.h"
 #include "malloc.h"
@@ -863,7 +864,9 @@ bool8 IsGuaranteedCatchEnabled(void)
 // Read by the capture code, the egg hatch screen and the asknickname macro.
 bool8 ShouldSkipNicknamePrompt(void)
 {
-    return gSaveBlock3Ptr->challengeSettings.skipNicknamePrompt;
+    // The Nuzlocke's compulsory nicknames are a rule of the run and win over
+    // the option, as they already did for gifts and overworld catches.
+    return gSaveBlock3Ptr->challengeSettings.skipNicknamePrompt && !IsNuzlockeNicknamingActive();
 }
 
 // Read by the overworld catching (phase 9). Stored inverted: 0 = ON.
