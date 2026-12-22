@@ -97,7 +97,7 @@ La cache di prima valeva un fotogramma: una scansione più lunga di così si sar
 
 - **`.srm` vero dell'utente** (22/12, v18, dopo la Lega, censimento già chiuso): v19, 18 premi e `DONE` conservati, byte nuovi a zero, var di DexNav/TcloneR/seme invariate; Johto `REWARDS` con 43 aree complete su 48, Kanto `NEW`.
 - **Aree che la storia chiude per sempre: nessuna** (domanda dell'utente). Riempimento tile per tile delle mappe della ROM (collisioni, elevazione, salti, warp, connessioni, NPC con i flag del suo salvataggio): tutte le mappe delle 87 aree si raggiungono, tranne quelle dietro ai mulinelli (MN) e a tre guardie che poi si spostano (saggio di Tin Tower, Monte Argento, Grotta Celeste). Rimessi al loro posto i 287 NPC già spariti: nessuna area persa. Rocket Hideout resta aperto (`MahoganyTown_Shop_OnLoad`, stato >= 5). Sudowoodo ricompare a ogni Lega di Kanto, ma si toglie di nuovo.
-- **Tin Tower dipende dalla scelta Lugia/Ho-Oh**: con Ho-Oh si apre prima della Lega (Campana Chiara), con Lugia solo a Kanto (Ala d'Arcobaleno, vecchio di Plumbeopoli). Oggi sta in Johto: **da decidere con l'utente** se spostarla.
+- **Tin Tower dipende dalla scelta Lugia/Ho-Oh**: con Ho-Oh si apre prima della Lega (Campana Chiara), con Lugia solo a Kanto (Ala d'Arcobaleno, vecchio di Plumbeopoli). **Resta in Johto** (deciso dall'utente, 22/12): il censimento non ha scadenza.
 
 **Non provato**: una cattura vera in lotta (è stata chiamata `SideQuests_OnCatch` a mano, poi un passo vero).
 
