@@ -632,7 +632,7 @@ Pokégear number:
 | Ask | **Cody**, Cherrygrove City | **Cara**, Vermilion City (near the Mart) |
 | Goal | every Trainer of **20 routes** of Johto | every Trainer of **18 routes** of Kanto |
 | Every route | its held item | its held item |
-| Every 5th prize | + 1 Bottle Cap | + 1 Bottle Cap |
+| Bottle Caps | with every **5th** prize (4 in all) | with every **3rd** prize (6 in all) |
 | All routes | a **shiny Larvitar** (Lv. 5) + 1 Gold Bottle Cap | a **shiny Dratini** (Lv. 5) + 1 Gold Bottle Cap |
 
 Each of them hands out and calls you about their own routes only. Most of the

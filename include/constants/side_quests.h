@@ -261,7 +261,10 @@
 #define ACE_JOHTO        0
 #define ACE_KANTO        1
 #define ACE_REGION_COUNT 2
-#define ACE_CAP_EVERY    5 // a Bottle Cap with every fifth prize collected in a region
+// A Bottle Cap with every N-th prize collected in the region; both counts
+// divide the region's routes, so the last prize always brings one.
+#define ACE_JOHTO_CAP_EVERY 5
+#define ACE_KANTO_CAP_EVERY 3
 
 // The specials take the region from VAR_0x800A (ACE_JOHTO / ACE_KANTO).
 // AceTrainers_GetScriptState (VAR_RESULT); VAR_0x8004 = prizes waiting, VAR_0x8005 and

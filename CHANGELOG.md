@@ -11,8 +11,8 @@ feature; [`README.md`](README.md) is the short tour for players.
 ### Changed
 - **"The Strongest of All" is now two quests.** **Cody** (Cherrygrove) takes
   care of Johto's 20 routes, **Cara** (Vermilion) of Kanto's 18, each with their
-  own Quest Book entry, Pokégear number and calls, Bottle Cap every fifth prize
-  and Gold Bottle Cap with the last route; then a **shiny Larvitar** (Johto) or a
+  own Quest Book entry, Pokégear number and calls; a Bottle Cap every fifth prize
+  (Cody) or every third (Cara), and a Gold Bottle Cap at the end; then a **shiny Larvitar** (Johto) or a
   **shiny Dratini** (Kanto). Prizes already collected stay collected.
 - **The DexNav Census is now "Catch'em all in Johto!" and covers the whole of
   Johto** (#223): besides Routes 29-46, now

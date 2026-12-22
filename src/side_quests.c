@@ -2053,6 +2053,7 @@ static void Census_OnCatch(const struct SideQuestCatch *caught)
 STATIC_ASSERT(ARRAY_COUNT(sAceRouteTrainers) < 256, AceRouteFirstFitsU8);
 STATIC_ASSERT(FLAG_SQ_ACE_PRIZE_START + ACE_ROUTE_COUNT - 1 <= ACE_TRAINER_FLAGS_END, AcePrizeFlagsFit);
 STATIC_ASSERT(ACE_ROUTE_COUNT < 63, AceCallRouteFitsSixBits);
+STATIC_ASSERT(ACE_JOHTO_COUNT % ACE_JOHTO_CAP_EVERY == 0 && (ACE_ROUTE_COUNT - ACE_JOHTO_COUNT) % ACE_KANTO_CAP_EVERY == 0, AceCapsDivideTheRoutes);
 STATIC_ASSERT(ACE_JOHTO_COUNT == 20, AceJohtoRoutesMatchTheTable); // tools/gen_ace_trainer_routes.py
 
 #define ACE_CALL_BITS 6
@@ -2119,14 +2120,15 @@ static const struct AceRegion
 {
     u8 first; // route index
     u8 count;
+    u8 capEvery;
     u16 acceptedFlag;
     u16 finalFlag; // the final Pokemon given
     u16 dueFlag;
     u16 species;
 } sAceRegions[ACE_REGION_COUNT] =
 {
-    [ACE_JOHTO] = { 0, ACE_JOHTO_COUNT, FLAG_SQ_ACE_ACCEPTED, FLAG_SQ_ACE_JOHTO_FINAL, FLAG_SQ_ACE_DUE, SPECIES_LARVITAR },
-    [ACE_KANTO] = { ACE_JOHTO_COUNT, ACE_ROUTE_COUNT - ACE_JOHTO_COUNT, FLAG_SQ_ACE_KANTO_ACCEPTED, FLAG_SQ_ACE_KANTO_FINAL, FLAG_SQ_ACE_KANTO_DUE, SPECIES_DRATINI },
+    [ACE_JOHTO] = { 0, ACE_JOHTO_COUNT, ACE_JOHTO_CAP_EVERY, FLAG_SQ_ACE_ACCEPTED, FLAG_SQ_ACE_JOHTO_FINAL, FLAG_SQ_ACE_DUE, SPECIES_LARVITAR },
+    [ACE_KANTO] = { ACE_JOHTO_COUNT, ACE_ROUTE_COUNT - ACE_JOHTO_COUNT, ACE_KANTO_CAP_EVERY, FLAG_SQ_ACE_KANTO_ACCEPTED, FLAG_SQ_ACE_KANTO_FINAL, FLAG_SQ_ACE_KANTO_DUE, SPECIES_DRATINI },
 };
 
 static u32 GetAceRouteRegion(u32 index)
@@ -2253,7 +2255,7 @@ void AceTrainers_PrepareClaim(void)
         return;
     }
     items[count++] = sAcePrizes[sAceClaimRoute];
-    if ((collected + 1) % ACE_CAP_EVERY == 0)
+    if ((collected + 1) % info->capEvery == 0)
     {
         items[count++] = ITEM_BOTTLE_CAP;
         caps |= ACE_CAPS_BOTTLE;
