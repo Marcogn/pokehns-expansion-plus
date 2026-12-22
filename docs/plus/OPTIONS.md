@@ -64,7 +64,8 @@ How battles look and play.
 | --- | --- | --- |
 | BATTLE SCENE | **ON** / OFF | ON: Show the Pokémon animations and attack animations.<br>OFF: Skip the Pokémon animations and attack animations. |
 | BATTLE STYLE | **SHIFT** / SET | SHIFT: Get the option to switch your Pokémon after the enemies faints.<br>SET: No free switch after fainting the enemies Pokémon. |
-| FAST INTRO | ON / **OFF** | ON: Skip the sliding animation and enter battles faster.<br>OFF: Battles load at the usual speed.<br>*Only the slide after the screen has turned into the battle, not the transition from the map: [FAQ, Battles](FAQ.md#battles).* |
+| FAST INTRO | ON / **OFF** | ON: Skip the sliding animation and enter battles faster.<br>OFF: Battles load at the usual speed.<br>*Only the slide after the screen has turned into the battle, not the transition from the map (FAST TRANSITION): [FAQ, Battles](FAQ.md#battles).* |
+| FAST TRANSITION **(Plus)** | ON / **OFF** | ON: A quick fade from the map to the battle. GYM LEADERS keep theirs.<br>OFF: The usual wipes from the map to the battle. |
 | FAST BATTLES | **ON** / OFF | ON: Skips all delays in battles, which makes them faster.<br>OFF: Manual delay skipping. You can press A or B to skip delays. |
 | BATTLE SPEED **(Plus)** | 1x / **2x** / 3x | 1x: Play battles at the normal speed.<br>2x: Play battles at double speed. Hold L for normal speed.<br>3x: Play battles at triple speed. Hold L for normal speed. |
 | BATTLE TERRAIN | OLD / **MODERN** | OLD: Original battle terrain backgrounds.<br>MODERN: Modern backgrounds: CDRX73 scenes, CFRU gyms, the rest from HnS. |
