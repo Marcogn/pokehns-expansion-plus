@@ -645,6 +645,9 @@ static const match_call_text_data_t sAceTrainerTextScripts[] = {
                       "You have prizes to collect!\p"
                       "Come to CHERRYGROVE\n"
                       "to pick them up!"), FLAG_SQ_ACE_DUE, NO_FLAG_TO_SET },
+    { COMPOUND_STRING("CODY: Hey, {PLAYER}!\n"
+                      "Nobody left to beat in JOHTO.\p"
+                      "You're the strongest of all!"), FLAG_SQ_ACE_JOHTO_FINAL, NO_FLAG_TO_SET },
     MATCH_CALL_TEXT_END
 };
 
@@ -667,6 +670,9 @@ static const match_call_text_data_t sAceTrainerCaraTextScripts[] = {
                       "You have prizes to collect!\p"
                       "Come to VERMILION\n"
                       "to pick them up!"), FLAG_SQ_ACE_KANTO_DUE, NO_FLAG_TO_SET },
+    { COMPOUND_STRING("CARA: Hi, {PLAYER}!\n"
+                      "Nobody left to beat in KANTO.\p"
+                      "You're the strongest of all!"), FLAG_SQ_ACE_KANTO_FINAL, NO_FLAG_TO_SET },
     MATCH_CALL_TEXT_END
 };
 

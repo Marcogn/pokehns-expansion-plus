@@ -654,13 +654,8 @@ CherrygroveCity_EventScript_AceTrainerClaim::
 @ Marked as soon as the route's item is in the bag: a cap that then fails
 @ must not let the same item be claimed twice.
 	special AceTrainers_MarkClaimed
-	goto_if_eq VAR_0x8008, ACE_CAPS_GOLD, CherrygroveCity_EventScript_AceTrainerGoldCap
 	goto_if_eq VAR_0x8008, ACE_CAPS_NONE, CherrygroveCity_EventScript_AceTrainerClaim
 	giveitem ITEM_BOTTLE_CAP
-	goto_if_eq VAR_RESULT, FALSE, CherrygroveCity_EventScript_AceTrainerBagFull
-	goto_if_eq VAR_0x8008, ACE_CAPS_BOTTLE, CherrygroveCity_EventScript_AceTrainerClaim
-CherrygroveCity_EventScript_AceTrainerGoldCap::
-	giveitem ITEM_GOLD_BOTTLE_CAP
 	goto_if_eq VAR_RESULT, FALSE, CherrygroveCity_EventScript_AceTrainerBagFull
 	goto CherrygroveCity_EventScript_AceTrainerClaim
 
@@ -677,14 +672,19 @@ CherrygroveCity_EventScript_AceTrainerBagFull::
 	msgbox CherrygroveCity_Text_AceTrainerBagFull, MSGBOX_DEFAULT
 	goto CherrygroveCity_EventScript_AceTrainerEnd
 
-@ Every route of the region collected: its shiny Pokémon. With no room it is
-@ kept for the next visit.
+@ Every route of the region collected: its shiny Pokémon and a Gold Bottle
+@ Cap. The room for the cap is checked first; with no room for either it all
+@ waits for the next visit. The lines name no species: it can be randomized.
 CherrygroveCity_EventScript_AceTrainerFinal::
+	special Census_CanGiveFinal
+	goto_if_eq VAR_RESULT, FALSE, CherrygroveCity_EventScript_AceTrainerBagFull
 	call_if_eq VAR_0x800A, ACE_JOHTO, CherrygroveCity_EventScript_AceTrainerFinalLine
 	call_if_eq VAR_0x800A, ACE_KANTO, VermilionCity_EventScript_AceTrainerFinalLine
 	special AceTrainers_GiveFinal
 	goto_if_eq VAR_RESULT, MON_CANT_GIVE, CherrygroveCity_EventScript_AceTrainerNoRoom
 	call Common_EventScript_GiftMon
+	giveitem ITEM_GOLD_BOTTLE_CAP
+	goto_if_eq VAR_RESULT, FALSE, CherrygroveCity_EventScript_AceTrainerBagFull
 	goto CherrygroveCity_EventScript_AceTrainerEnd
 
 CherrygroveCity_EventScript_AceTrainerFinalLine::
@@ -775,7 +775,7 @@ CherrygroveCity_Text_AceTrainerFinal:
 	.string "You really did beat every TRAINER\n"
 	.string "in JOHTO!\p"
 	.string "On behalf of the POKéMON LEAGUE,\n"
-	.string "this rare LARVITAR is yours.\p"
+	.string "this rare POKéMON is yours.\p"
 	.string "CARA would love to see you try\n"
 	.string "the same in KANTO!$"
 

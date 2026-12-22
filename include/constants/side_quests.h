@@ -261,7 +261,7 @@
 #define ACE_JOHTO        0
 #define ACE_KANTO        1
 #define ACE_REGION_COUNT 2
-#define ACE_CAP_EVERY    5 // a Bottle Cap with every fifth prize collected in a region; its last adds a Gold Bottle Cap
+#define ACE_CAP_EVERY    5 // a Bottle Cap with every fifth prize collected in a region
 
 // The specials take the region from VAR_0x800A (ACE_JOHTO / ACE_KANTO).
 // AceTrainers_GetScriptState (VAR_RESULT); VAR_0x8004 = prizes waiting, VAR_0x8005 and
@@ -279,9 +279,7 @@
 #define ACE_CLAIM_NO_ROOM 2
 
 #define ACE_CAPS_NONE   0
-#define ACE_CAPS_BOTTLE 1
-#define ACE_CAPS_GOLD   2 // the last prize: a Gold Bottle Cap (and a Bottle Cap if it is also a fifth)
-#define ACE_CAPS_BOTH   3
+#define ACE_CAPS_BOTTLE 1 // the Gold Bottle Cap comes with the final Pokemon
 
 // ---- N: Alpha Hunter (Violet City; plan overworld-catch, phase 14) ----
 //

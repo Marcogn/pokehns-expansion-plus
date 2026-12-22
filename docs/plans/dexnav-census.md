@@ -134,6 +134,7 @@ Chiesta dall'utente dopo la fase 2; non era nel §5.
 - **Decisioni**: Cody = Johto (20 percorsi), Cara = Kanto (18), ognuno con i suoi premi, chiamate e numero; finali **Larvitar shiny** e **Dratini shiny** (Lv. 5) dopo l'ultimo percorso col suo Tappo d'Oro; nei dialoghi si citano. Scelte della sessione: Tappo ogni 5 premi per regione, nomi "The Strongest in Johto" / "in Kanto".
 - **Salvataggi**: nessuna migrazione; premi ritirati = stessi flag; accettazione di Cody = quella vecchia, Cara riparte da accettare. Chi aveva tutti i 38 premi riceve entrambi i Pokémon.
 - **Verificato** (libmgba, `.srm` dell'utente): Cody ritira il 18° (Cody 18/20), Cara si offre; con tutti i percorsi battuti: 20/20 e 18/18, Tappi attesi, Larvitar e Dratini (shiny letto sul Larvitar, Lv. 5) al PC; chiamate di Cody e Cara, punti esclamativi, libro, i due numeri nel Pokégear.
+- **`/code-review` medium**: Tappo d'Oro spostato nel premio finale (un salvataggio con tutta Johto già ritirata l'avrebbe perso; chi aveva tutti i 38 ne ha quindi uno in più), telefonata giusta con il Pokémon in attesa e a missione chiusa, dialoghi senza nome di specie (randomizer). Con un salvataggio ritirato a metà i Tappi "ogni 5" si contano ora per regione: può esserci uno scarto di un Tappo.
 - **Non provato**: PC pieno; una lotta vera che faccia partire la chiamata; il testo delle chiamate manuali dal Pokégear.
 
 #### Aree (`python3 tools/check_census_areas.py --table`)

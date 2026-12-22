@@ -88,7 +88,7 @@ Premi: CI `tools/check_quest_prizes.py`.
   perdono la prima chiamata, non il premio).
 - Chiamate di L e K **dopo Safari e Gara** (il `return` salterebbe passi o timer).
 
-### K, The Strongest of All
+### K, The Strongest (Johto e Kanto)
 
 - Due sfide: Cody (Johto, indici 0-19) e Cara (Kanto, 20-37); `VAR_0x800A` =
   regione per gli special, ritiro premi nello script di Cody. Premio ritirato =

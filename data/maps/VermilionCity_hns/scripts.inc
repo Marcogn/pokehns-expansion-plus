@@ -721,7 +721,7 @@ VermilionCity_Text_AceTrainerReward:
 
 VermilionCity_Text_AceTrainerFinal:
 	.string "Every TRAINER in KANTO, beaten!\p"
-	.string "You've earned this: a rare DRATINI,\n"
+	.string "You've earned this: a rare POKéMON,\n"
 	.string "from the LEAGUE and from me.\p"
 	.string "CODY owes me lunch: I bet him\n"
 	.string "you'd manage it!$"

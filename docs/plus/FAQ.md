@@ -447,7 +447,7 @@ where each quest stands, with a picture and the place to go next.
 | [Throw Master](#throw-master) | a Camper | **Route 36**, east end, next to Violet City | from the start |
 | [Alpha Hunter](#alpha-hunter) | a Camper | **Violet City**, south-west, by the road to Route 32 | from the start |
 | [Egg Survey](#egg-survey) | the Day Care couple's grandson | **Route 34**, inside the Day Care | from the start |
-| [The Strongest of All](#the-strongest-of-all) | Cody (Johto), Cara (Kanto) | **Cherrygrove City**, north-east; **Vermilion City**, near the Mart | once you have the Pokégear |
+| [The Strongest in Johto / in Kanto](#the-strongest-in-johto-and-in-kanto) | Cody (Johto), Cara (Kanto) | **Cherrygrove City**, north-east; **Vermilion City**, near the Mart | once you have the Pokégear |
 | [The Johto Pokédex](#the-johto-pokédex) | Prof. Elm | **New Bark Town**, Elm's lab | back from Mr. Pokémon, once the aide has given you the Poké Balls |
 | [Type Collector](#type-collector) | a new aide | **New Bark Town**, Elm's lab | once you have the Pokédex |
 | [Catch'em all](#catchem-all) | Al, Elm's aide | **New Bark Town**, outdoors, west side toward Route 29 | as *The Johto Pokédex* |
@@ -471,7 +471,7 @@ the Togepi Egg).
 It depends on the quest:
 
 - **They count**: *The Johto Pokédex*, *Type Collector*, *Unown Report* and
-  *Catch'em all* (they read your Pokédex), *The Strongest of All* (every
+  *Catch'em all* (they read your Pokédex), *The Strongest in Johto / in Kanto* (every
   Trainer ever beaten), *Alpha Hunter* (every alpha ever caught).
 - **They start from when you accept**: *Throw Master*, *Ninja School*,
   *Kurt's Balls*, *Egg Survey*, *Safari Challenge*.
@@ -620,9 +620,9 @@ Tip: a Day-Care Egg is 4 times as likely to be shiny with one shiny parent,
 8 times with two.
 </details>
 
-### The Strongest of All
+### The Strongest in Johto and in Kanto
 
-<details><summary><b>How does "The Strongest of All" work?</b></summary>
+<details><summary><b>How do the two Ace Trainer challenges work?</b></summary>
 
 There are two challenges, each with its own Ace Trainer, Quest Book entry and
 Pokégear number:
@@ -633,7 +633,7 @@ Pokégear number:
 | Goal | every Trainer of **20 routes** of Johto | every Trainer of **18 routes** of Kanto |
 | Every route | its held item | its held item |
 | Every 5th prize | + 1 Bottle Cap | + 1 Bottle Cap |
-| Last route | + 1 Gold Bottle Cap, then a **shiny Larvitar** (Lv. 5) | + 1 Gold Bottle Cap, then a **shiny Dratini** (Lv. 5) |
+| All routes | a **shiny Larvitar** (Lv. 5) + 1 Gold Bottle Cap | a **shiny Dratini** (Lv. 5) + 1 Gold Bottle Cap |
 
 Each of them hands out and calls you about their own routes only. Most of the
 held items are found nowhere else in the game. Every Trainer you ever beat

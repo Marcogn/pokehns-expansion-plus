@@ -1889,7 +1889,8 @@ static u32 GetCensusStarterIndex(void)
 }
 
 // A Gold Bottle Cap goes with the Pokémon, and the script gives it after: the
-// room for it is checked here, before anything is handed over.
+// room for it is checked here, before anything is handed over. The Ace
+// Trainers' final uses it too.
 void Census_CanGiveFinal(void)
 {
     u16 cap = ITEM_GOLD_BOTTLE_CAP;
@@ -2236,7 +2237,7 @@ void AceTrainers_PrepareClaim(void)
 {
     u32 region = gSpecialVar_0x800A;
     const struct AceRegion *info = &sAceRegions[region];
-    u16 items[3];
+    u16 items[2];
     u32 count = 0, collected = AceTrainers_CountCollected(region), caps = ACE_CAPS_NONE;
     u32 end = info->first + info->count;
 
@@ -2256,11 +2257,6 @@ void AceTrainers_PrepareClaim(void)
     {
         items[count++] = ITEM_BOTTLE_CAP;
         caps |= ACE_CAPS_BOTTLE;
-    }
-    if (collected + 1 == info->count)
-    {
-        items[count++] = ITEM_GOLD_BOTTLE_CAP;
-        caps |= ACE_CAPS_GOLD;
     }
     gSpecialVar_0x8005 = items[0];
     gSpecialVar_0x8008 = caps;
@@ -2365,7 +2361,9 @@ void AceTrainers_BufferCalledRoutes(void)
 // The Pokégear picks the message by flag (pokenav_match_call_data.c).
 void AceTrainers_RefreshDueFlag(u32 region)
 {
-    if (AceTrainers_CountPending(region) > 0)
+    u32 state = AceTrainers_GetState(region);
+
+    if (state == ACE_STATE_REWARD || state == ACE_STATE_FINAL)
         FlagSet(sAceRegions[region].dueFlag);
     else
         FlagClear(sAceRegions[region].dueFlag);
