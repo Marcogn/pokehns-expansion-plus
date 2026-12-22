@@ -23,6 +23,7 @@ IndigoPlateau_Pokecenter_OnTransition::
 
 
 IndigoPlateau_EventScript_Cooltrainer::
+	goto_if_set FLAG_DEFEATED_RED, IndigoPlateau_EventScript_Cooltrainer_Red
 	msgbox IndigoPlateau_Text_CooltrainerM, MSGBOX_NPC
 	end
 
@@ -162,3 +163,13 @@ IndigoPlateau_Text_TeleportGuyNo:
 
 IndigoPlateau_Text_Abra:
     .string "ABRA: Aabra…$"
+
+IndigoPlateau_EventScript_Cooltrainer_Red::
+	msgbox IndigoPlateau_Text_Cooltrainer_Red, MSGBOX_NPC
+	end
+
+IndigoPlateau_Text_Cooltrainer_Red:
+	.string "The ELITE FOUR were whispering.\p"
+	.string "A trainer went up MT.SILVER and\n"
+	.string "won.\p"
+	.string "Not even LANCE had managed that!$"

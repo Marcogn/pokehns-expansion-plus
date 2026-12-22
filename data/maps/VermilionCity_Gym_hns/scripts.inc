@@ -284,7 +284,14 @@ VermilionCity_Gym_EventScript_GiveTM::
 	return
 
 VermilionCity_Gym_EventScript_Surge_Defeated::
+	goto_if_set FLAG_IS_KANTO_CHAMPION, VermilionCity_Gym_EventScript_Surge_Defeated_Champion
 	msgbox VermilionGym_Text_LtSurgePostBattle, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+VermilionCity_Gym_EventScript_Surge_Defeated_Champion::
+	msgbox VermilionGym_Text_SurgeChampion, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
@@ -334,12 +341,11 @@ VermilionGym_Text_LtSurgePostBattle:
 	.string "and chugging away?\p"
 	.string "My POKéMON and I are still at it!$"
 
-VermilionGym_Text_SurgeRematch:
-	.string "SURGE: So, you're now KANTO\n"
+VermilionGym_Text_SurgeChampion:
+	.string "So, you're now KANTO\n"
 	.string "CHAMPION!\p"
 	.string "Impressive work, kid!\n"
-	.string "But don't think I'm done!\p"
-	.string "How about we have a go again?$"
+	.string "But don't think I'm done!$"
 
 VermilionGym_Text_SurgeRematchDefeat:
 	.string "SURGE: Arrrgh! You're still just\n"

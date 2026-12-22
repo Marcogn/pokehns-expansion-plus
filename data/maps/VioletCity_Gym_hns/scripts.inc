@@ -51,7 +51,14 @@ VioletCity_Gym_EventScript_Falkner::
 	end
 
 VioletCity_Gym_EventScript_Falkner_Defeated::
+	goto_if_set FLAG_IS_CHAMPION, VioletCity_Gym_EventScript_Falkner_Defeated_Champion
 	msgbox VioletGym_Text_Falkner_AfterFight, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+VioletCity_Gym_EventScript_Falkner_Defeated_Champion::
+	msgbox VioletGym_Text_Falkner_Champion, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
@@ -102,13 +109,13 @@ VioletGym_Text_Falkner_AfterFight:
 	.string "I'm going to train harder to\n"
 	.string "become the greatest bird master!$"
 
-VioletGym_Text_Falkner_Rematch:
+VioletGym_Text_Falkner_Champion:
 	.string "Congratulations on defeating\n"
 	.string "the ELITE 4!\p"
 	.string "I've been training my\n"
 	.string "FLYING-type POKéMON even harder.\p"
-	.string "Think you can take on the power\n"
-	.string "of the skies again?$"
+	.string "One day you will take on the power\n"
+	.string "of the skies again!$"
 
 VioletGym_Text_Falkner_RematchLoss:
 	.string "Wow… You beat me again.\p"

@@ -119,7 +119,14 @@ MahoganyTown_Gym_EventScript_Pryce_Battle3::
 	goto MahoganyTown_Gym_EventScript_PryceVictory
 
 MahoganyTown_Gym_EventScript_Pryce_Defeated::
+	goto_if_set FLAG_IS_CHAMPION, MahoganyTown_Gym_EventScript_Pryce_Defeated_Champion
 	msgbox MahoganyTown_Gym_Text_CherishPokemon, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+MahoganyTown_Gym_EventScript_Pryce_Defeated_Champion::
+	msgbox MahoganyTown_Gym_Text_PryceChampion, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
@@ -169,7 +176,7 @@ MahoganyTown_Gym_Text_CherishPokemon:
     .string "together for many years to come.\p"
     .string "Cherish your time together!$"
 
-MahoganyTown_Gym_Text_PryceRematch:
+MahoganyTown_Gym_Text_PryceChampion:
     .string "Ah, JOHTO CHAMPION!\p"
     .string "Your skills are indeed\n"
     .string "remarkable.\p"
@@ -177,8 +184,7 @@ MahoganyTown_Gym_Text_PryceRematch:
     .string "But even now, there is much to\n"
     .string "learn from each other.\p"
     .string "I, PRYCE--the winter trainer--\n"
-    .string "still have a few tricks left.\p"
-    .string "Want to have a rematch with me?$"
+    .string "still have a few tricks left.$"
 
 MahoganyTown_Gym_Text_PryceRematchDefeat:
     .string "Ah, yet again I'm impressed by\n"
