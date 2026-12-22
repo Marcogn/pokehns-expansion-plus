@@ -391,3 +391,27 @@ ricompila la ROM vera).
   targhetta segue l'aspetto scritto.
 - Una classe da provare senza trovarne l'allenatore: ROM usa-e-getta con una
   `volatile EWRAM_DATA u8` che la forza, scritta da GDB.
+
+## libmgba senza finestra: 30 volte il tempo reale (dexnav-census fase 1, 22/12)
+
+Per ciò che non è grafica in movimento conviene a `mgba` + Xvfb + `xdotool`.
+`apt-get install libmgba-dev` e un programma C di 60 righe (`mCoreFind`,
+`mCoreLoadFile`, `core->loadSave`, `runFrame`, `setKeys`, `busRead8`,
+`busWrite8`, `setVideoBuffer` per gli screenshot, `mCoreSaveStateNamed`),
+comandato da Python su stdin: 1200 fotogrammi in 0,66 s, partita nuova fino in
+gioco in meno di un minuto.
+
+- **Chiamare una funzione del gioco** (indirizzo da `nm`, anche `static`):
+  fermarsi in modalità System e Thumb, salvare i registri, mettere argomenti in
+  `r0`-`r2`, `lr` = punto di ritorno, `pc` = funzione, `ThumbWritePC`, avanzare
+  con `core->step` fino al ritorno, ripristinare. Con `mTimingGlobalTime` prima
+  e dopo si hanno i **cicli esatti** (interruzioni comprese).
+- Così `FlagSet`, `VarSet`, `GetSetPokedexFlag`, `TrySavingData(SAVE_NORMAL)`,
+  `SetWarpDestinationToMapWarp` + `DoWarp`, `CreateTask(Task_Open...)` e
+  `ScriptContext_SetupScript` preparano uno stato in poche righe.
+- **Una funzione che non ritorna** (un `assertf` che ferma il gioco) arriva al
+  limite di passi e lascia in `r0` spazzatura: guardare anche i cicli, prima di
+  credere al risultato.
+- L'ora: `core->rtc.override = RTC_FAKE_EPOCH`, `core->rtc.value` in ms.
+- Vuole `-DENABLE_VFS -DENABLE_DIRECTORIES -DM_CORE_GBA`, o le struct non
+  combaciano con la libreria.

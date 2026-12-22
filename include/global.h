@@ -21,6 +21,7 @@
 #include "constants/pokemon.h"
 #include "constants/easy_chat.h"
 #include "constants/trainer_hill.h"
+#include "constants/side_quests.h"
 #include "constants/tcloner.h"
 #include "constants/quests.h"
 #include "constants/trainer_tower.h"
@@ -475,8 +476,11 @@ struct Pokedex
     // Red's Path added). It sits outside
     // the #if below so that freeing the filler cannot take it along.
     /*0x10*/ u8 tclonerTrainerFlags[TCLONER_TRAINER_FLAGS_BYTES];
+    // Prizes collected in the DexNav Census, ids 18 and up (src/side_quests.c):
+    // more of the same filler, zeroed by the SAVE_VERSION 19 migration.
+    /*0x63*/ u8 censusPrizes[CENSUS_PRIZE_BYTES];
 #if FREE_EXTRA_SEEN_FLAGS_SAVEBLOCK2 == FALSE
-    /*0x63*/ u8 filler[0x68 - TCLONER_TRAINER_FLAGS_BYTES]; // Previously Dex Flags, feel free to remove.
+    /*0x6C*/ u8 filler[0x68 - TCLONER_TRAINER_FLAGS_BYTES - CENSUS_PRIZE_BYTES]; // Previously Dex Flags, feel free to remove.
 #endif //FREE_EXTRA_SEEN_FLAGS_SAVEBLOCK2
 };
 

@@ -6,9 +6,40 @@ tag `v2.0.6.PLUS.3`) as the release notes, and refuses to run without one:
 add the section before releasing. This file has the full detail of every
 feature; [`README.md`](README.md) is the short tour for players.
 
+## 2.0.6.PLUS.20
+
+### Changed
+- **DexNav Census covers the whole of Johto** (#223): besides Routes 29-46, now
+  also Routes 26, 27, 47 and 48, the caves, towers and forests (one entry each,
+  all floors together), the Safari Zone and the cities with Pokémon on the
+  water: **48 areas**, each with its own Exp. Candy and Bottle Cap, and a Gold
+  Bottle Cap every sixth prize. Old saves keep the prizes already collected;
+  whoever had closed the census can collect the new areas' prizes, but not the
+  final one again.
+
 ## 2.0.6.PLUS.19
 
 ### Added
+- **IV and EV editor, from the black belt in Saffron City.** Side quest
+  "Hyper Training" now goes on after the Gold Bottle Cap: for **100,000 once**
+  the black belt edits the **IVs and EVs** of any Pokémon (any level, Eggs
+  excepted), free for good, on a full-screen editor (±1, ±10, Max, 0; EV caps
+  252 per stat and 510 in total, IV 31; HP lost is kept when the HP EV changes).
+  Paying closes the quest and **ends the Hyper Training**, which the editor
+  replaces; a save that had the quest finished sees it open again at the
+  payment step, and the cap is not given twice. With the challenge option
+  **PLAYER IVs** on, there is no Lv. 100 step: he asks for the 100,000 at once
+  and edits **EVs only**; if the option goes back to normal after paying, show
+  him a Lv. 100 Pokémon once (no cap this time) and the IVs open too. A
+  stat that was Hyper Trained shows its IV as 31 in blue, and editing it turns
+  the Hyper Training of that stat off. With the editor handling IVs the Bottle
+  Caps are useless, and he says so (they sell for 10,000 and 30,000). The
+  **PLAYER EVs = NO** challenge holds here too: until Red is beaten the EV
+  column is locked (IVs only), and with the IVs locked as well he turns you away.
+  The editor is ported from Team Aqua's Hideout's *EV / IV Stat Editor UI*
+  (`sandbox` branch of `TeamAquasHideout/pokeemerald`), with the ±10 step from
+  Legacy Enhanced's version; the screen has no graphics of its own and follows
+  the light, dark and COLOR themes.
 - **Shiny Pokémon on the map** keep sparkling: after the sparkle they appear
   with, a small star rises above their head every second or so, until you
   battle or catch them, they leave or you change map. It follows them in the
@@ -39,6 +70,24 @@ feature; [`README.md`](README.md) is the short tour for players.
   pill between two Poké Balls, in place of the "+" beside it. The logo and
   both pills are now centred on the lighthouse (they sat a few pixels to the
   left). The version under PRESS START is unchanged.
+
+### Changed
+- **Gen 8 type icons:** the 32×16 type icons (Pokémon types, move types and
+  the five contest categories) are now the Gen 8-style set drawn by
+  **missiri**, with a symbol and a three-letter tag. They show wherever the
+  old ones did: summary (info, battle moves, contest moves), HGSS Pokédex,
+  DexNav and the move relearner. The in-battle type labels stay text. From
+  [Team Aqua's Asset Repo](https://github.com/Pawkkie/Team-Aquas-Asset-Repo)
+  (free to use with credit). Closes #214.
+- **Shop menu by Mudskip:** the buy screen (Poké Marts, Kurt's Balls and the
+  Battle Point shops) has a new panel over a slowly scrolling Poké Ball
+  background, in place of the frozen view of the shop around you. With
+  DARK UI on, the whole screen is dark, item description, money/BP box,
+  quantity, Yes/No and messages included (before, the shop always stayed
+  light); without it, it uses warm peach and cream colors derived from the
+  same art. The COLOR themes do not change it. From
+  [Team Aqua's Asset Repo](https://github.com/Pawkkie/Team-Aquas-Asset-Repo)
+  (free to use with credit).
 
 ### Fixed
 - **Crash with wild Pokémon on the map:** where many effects share the screen
@@ -82,6 +131,10 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **Battle animations:** Moonblast, Moonlight, Discharge and the other moves
   that fade the scenery to black or white now cover the whole new background;
   part of it stayed lit as colored bands.
+- **Poké Ball flash:** when a Ball opens in battle (on the wild Pokémon you
+  throw it at, whether it breaks free or not, and when a Pokémon comes out of
+  its Ball) the whole new background now flashes white; blocks of the scene
+  stayed visible through the flash, most of all on the sea and the lakes.
 - **Surf:** the Pokémon you surf on is now reflected in ponds and lakes, as
   the trainer already was (shiny colors and the larger size of an alpha
   included). Water that never reflected, such as the Lake of Rage, still

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "event_data.h"
 #include "event_object_movement.h"
 #include "field_effect.h"
 #include "field_weather.h"
@@ -153,6 +154,8 @@ static u8 GetMark_Hyper(void)
     {
     case HYPER_STATE_NEW:    return MARK_NEW;
     case HYPER_STATE_ACTIVE: return IsLevel100InParty() ? MARK_REWARD : MARK_NONE;
+    // Not while PLAYER EVs = NO locks the EV-only editor: he would not sell it.
+    case HYPER_STATE_PAY:    return FlagGet(FLAG_SQ_HYPER_ACCEPTED) || Hyper_EvsLocked() ? MARK_NONE : MARK_NEW;
     }
     return MARK_NONE;
 }
@@ -246,7 +249,7 @@ static u8 GetMark_SafariWarden(void)
 // CENSUS_STATE_RANDOM: Al only explains why he cannot start, no mark.
 static u8 GetMark_Census(void)
 {
-    switch (Census_GetState())
+    switch (Census_GetState(CENSUS_JOHTO))
     {
     case CENSUS_STATE_NEW:     return MARK_NEW;
     case CENSUS_STATE_REWARD:

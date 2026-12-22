@@ -243,6 +243,7 @@ gSpecials::
 	def_special BufferMoveDeleterNicknameAndMove
 	def_special GetNumMovesSelectedMonHas
 	def_special TeachMoveRelearnerMove
+	def_special OpenStatEditor
 	def_special GetRecordedCyclingRoadResults
 	def_special Special_BeginCyclingRoadChallenge
 	def_special GetPlayerAvatarBike
@@ -744,6 +745,11 @@ gSpecials::
 	def_special Hyper_MarkDone
 	def_special Hyper_CanTrainAny
 	def_special Hyper_TrainAll
+	def_special Hyper_MarkPaid
+	def_special Hyper_TryUnlockIvs
+	def_special Hyper_PrepareEditor
+	def_special Hyper_CanEditAnything
+	def_special Hyper_AreEvsLocked
 	def_special ThrowMaster_MarkRewardGiven
 	def_special ThrowMaster_BufferCounts
 	def_special JohtoDex_GetScriptState

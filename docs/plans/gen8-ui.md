@@ -1,6 +1,6 @@
 # Piano: icone dei tipi Gen 8 e negozio di Mudskip (Team Aqua's Asset Repo)
 
-**Stato (21/12): da iniziare.** Nessuna fase fatta. Branch: `plan/gen8-ui` (da creare dalla prima `/next-phase` se manca, CLAUDE.md §10). Chiude #214.
+**Stato (21/12): chiuso, fasi 1 e 2 fatte (#239, #241); resta il merge della PR di chiusura `plan/gen8-ui` → `master` (utente).** Branch: `plan/gen8-ui`. Chiude #214.
 
 ## 1. Cosa si fa
 
@@ -14,6 +14,7 @@
 | D1 | **Un piano per le due grafiche del Team Aqua's Asset Repo**, con le fasi condensate (l'utente ha poco utilizzo: niente fasi di sola documentazione, revisione solo alla chiusura). |
 | D2 | **Le icone sostituiscono le vecchie**, contest compresi (#214: "simboli al posto dei nomi" è risolto così, perché le icone nuove hanno simbolo e sigla). Le scritte dei tipi in lotta (`gTypesInfo[].name`) restano testo. |
 | D3 | **Negozio: scuro e chiaro.** Scuro con `IsDarkUiEnabled()`, chiaro altrimenti, con una palette ricavata ricolorando quella di Mudskip (render da far approvare all'utente in fase). Le tinte COLOR (`ui_theme.md`) restano fuori: il negozio segue solo chiaro/scuro. |
+| D4 | (21/12, in fase 2) Col tema scuro il negozio è scuro **tutto**: anche descrizione, soldi/BP, quantità, Sì/No e messaggi, non solo il pannello di Mudskip. Palette chiara: candidata B (pesca/crema). |
 
 ## 3. Fatti verificati (21/12, `master` 5ca9f74f)
 
@@ -54,3 +55,67 @@
 - **Tinte COLOR per il negozio**: escluse dall'utente (D3). Restano possibili in seguito, sulla mappa di `ui_theme.md`.
 - **Icone piccole del menu squadra SwSh e icone della lotta**: sono altri disegni (16×16 e quelle di `type_icons.c`), e missiri non le fornisce. Cambiarle vorrebbe dire disegnarle: fuori da #214.
 - **Simboli al posto dei nomi scritti in lotta** (`battle_controller_player.c`): le icone sono 32×16 e la finestra delle mosse non ha spazio. Non è stato chiesto (D2).
+
+## 7. Com'è andata
+
+### 5.1 Fase 1, com'è stata fatta (21/12)
+
+- Copiati i 24 PNG e i tre `.pal` di missiri in `graphics/types/`; `none.png` e
+  `stellar.png` = nuova `mystery`. **Nessuna riga di codice toccata.** Build
+  verde, ROM 96,02% (32.219.908 B, build locale).
+- Credito in `CHANGELOG.md` (2.0.6.PLUS.19, *Changed*) e README (Credits); nota in
+  `battle_ui.md`.
+- **Verifica (mGBA, partita nuova + debug, senza `.srm`)**: schermate guardate in
+  tema chiaro, scuro e COLOR=GOLD+scuro: riassunto (info GRS/PSN, mosse, gare),
+  Pokédex HGSS (INFO, STATS), DexNav (NRM/FLY), ricorda mosse (tipo e gara).
+  Centraggio ok senza ritocchi. **Palette OBJ 13-15 letta dalla RAM**
+  (`0x050003A0`, 3×16 colori, stub GDB) = i tre `.pal` nuovi, e diversa dai vecchi.
+- Ricorda mosse e DexNav seguono solo COLOR: in scuro+DEFAULT il ricorda mosse
+  resta chiaro (voluto, `dark_ui.md`). Non verificato: DexNav/ricorda mosse in
+  tinta chiara COLOR (Silver); stessa palette, nessun rischio atteso.
+- Trucchi di sessione: Start apre il menu a strisce sull'**ultima icona usata**,
+  senza wrap; il sottomenu squadra ha 5 voci (Pokédex è la quinta) se la mossa
+  ha un effetto da campo; il ricorda mosse dal debug passa dal selettore PC
+  (Up Up sul tasto *Party Pokémon*) ed esige un Pokémon >Lv1; flag 0x962 (2402)
+  mostra il DexNav.
+
+**Handoff per la fase 2 (Opus 5.5).** Nulla di questa fase da rifare. Branch di
+sessione da `plan/gen8-ui`. Prima di scrivere la palette chiara, render offline
+da far approvare (CLAUDE.md §2). Il negozio Azalea Mart: debug warp gruppo 4,
+mappa 1; Hoenn non raggiungibile dal debug.
+
+### 5.2 Fase 2, com'è stata fatta (21/12)
+
+- **Port a mano** sul `shop.c` di HnS: `menu.png`/`menu.bin` di Mudskip al
+  posto di quelli di HnS, `scroll.png`/`scroll.bin` nuovi; via la vista della
+  mappa (otto funzioni, `viewportObjects`, BG3, due dei quattro buffer: −992 B
+  di ROM). Dettagli e trappole in `field.md` (negozi) e `dark_ui.md`.
+- **Palette chiara**: tre candidate renderizzate in emulatore (scrivendo la
+  pal 12 in RAM a negozio aperto) e mostrate all'utente; scelta **B**, i colori
+  pesca/crema del negozio HnS di prima sugli stessi ruoli di Mudskip
+  (`graphics/shop/menu_light.pal`, valori nel commit).
+- **Decisione dell'utente in corso di fase (D4)**: col tema scuro diventa scuro
+  **tutto**, non solo il pannello: riquadri descrizione/icona (pal 12 entry
+  1/4/8/9, che usano solo loro: contate su `menu.bin`) e finestre standard
+  (testo 15, box 14, cornice 13) con `ApplyDarkUiBoxPalettes`
+  (`text_window.c`), che applica lo scuro e **mai** COLOR (D3). Per questo la
+  lista resta `{0, 2, 3}` anche in scuro: la pal 15 è scura anch'essa.
+- **Verifica (mGBA, partita nuova + debug, senza `.srm`)**: Azalea Mart
+  (gruppo 4, mappa 1; si parla da (4,3) guardando a sinistra), Kurt e negozio
+  BP vitamine (10 voci, scorre con le frecce) aperti con due `special` in
+  `Debug_EventScript_Script_7/8`, **ripristinato prima del commit**. Per
+  ciascuno, chiaro e scuro: lista, quantità (1 e 2-3), conferma Sì/No,
+  acquisto (soldi/BP/bacche scalati), uscita. All'uscita mappa e box intatti
+  (box scuro col tema scuro, Oro con COLOR=GOLD+scuro; il negozio in quel caso
+  resta scuro DEFAULT). Pal 12-15 lette dalla RAM a negozio scuro aperto = i
+  valori scritti. Sfondo: due screenshot a 1 s, differenza solo fuori dal
+  pannello (pannello 0 pixel diversi).
+- ROM 32.218.916 B (96,02%), build locale; **CI** (run 50774670845) 32.221.460 / 33.554.432 B (96,03%), verde.
+- **Trappola di sessione**: un savestate fatto con una ROM non si carica con
+  una ROM ricompilata se il codice dopo `shop.c` si è spostato (gioco fermo
+  sulla splash, `vblankCounter` fermo). Salvare **in gioco** dopo il primo
+  arrivo nel negozio: il `.sav` vale per tutte le build.
+
+**Handoff (chiusura).** `/code-review` medium sull'intero diff del piano, PR
+di fase con base `plan/gen8-ui`, poi PR di chiusura `plan/gen8-ui` → `master`
+da unire con merge commit (CLAUDE.md §10).

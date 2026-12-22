@@ -46,6 +46,9 @@ void SideQuests_NoteOWEMovedIntoPlayer(bool32 movedIntoPlayer);
 // C: Eevee in the Sun, J: Hyper Training. The quest book reads these.
 u32 Eevee_GetState(void);
 u32 Hyper_GetState(void);
+bool32 Hyper_IvsUnlocked(void);
+bool32 Hyper_EvsLocked(void);
+void Hyper_IsLevel100Chosen(void);
 
 // D: Oak's Starters. The quest book reads these.
 u32 Oak_GetState(void);
@@ -86,13 +89,13 @@ u32 AlphaHunt_GetNextGoal(void);
 u32 SafariWarden_GetState(void);
 
 // L: DexNav Census. The quest book reads these, the field calls Census_ShouldCall.
-u32 Census_GetState(void);
-bool32 Census_IsRouteDone(u32 index);
-bool32 Census_IsRouteCollected(u32 index);
-u32 Census_CountComplete(void);
-u32 Census_CountPending(void);
-u32 Census_CountCollected(void);
-u16 Census_GetCandy(u32 index);
+// region: CENSUS_JOHTO / CENSUS_KANTO; index: a row of its list in data/census_areas.h.
+u32 Census_GetState(u32 region);
+u32 Census_GetAreaCount(u32 region);
+bool32 Census_IsAreaDone(u32 region, u32 index);
+bool32 Census_IsAreaCollected(u32 region, u32 index);
+u32 Census_CountPending(u32 region);
+u32 Census_CountCollected(u32 region);
 bool32 Census_ShouldCall(void);
 void Census_RefreshDueFlag(void); // before the Pokégear reads FLAG_SQ_CENSUS_DUE
 bool32 SafariWarden_IsTargetDone(u32 index);

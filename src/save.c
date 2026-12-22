@@ -146,6 +146,7 @@ STATIC_ASSERT(offsetof(struct Pokedex, tclonerTrainerFlags) == 0x10, PokedexTClo
 // Growing the flags takes bytes that old saves never cleared: each growth needs
 // its own migration step (82 -> 83 is SAVE_VERSION 10, for Red's Path).
 STATIC_ASSERT(sizeof(((struct Pokedex *)0)->tclonerTrainerFlags) == 83, PokedexTClonerFlagsSize);
+STATIC_ASSERT(offsetof(struct Pokedex, censusPrizes) == 0x63, PokedexCensusPrizesOffset);
 STATIC_ASSERT(sizeof(struct SaveBlock1) <= SECTOR_DATA_SIZE * (SECTOR_ID_SAVEBLOCK1_END - SECTOR_ID_SAVEBLOCK1_START + 1), SaveBlock1FreeSpace);
 STATIC_ASSERT(sizeof(struct PokemonStorage) <= SECTOR_DATA_SIZE * (SECTOR_ID_PKMN_STORAGE_END - SECTOR_ID_PKMN_STORAGE_START + 1), PokemonStorageFreeSpace);
 
@@ -1195,6 +1196,19 @@ u8 LoadGameSave(u8 saveType)
         // non-zero mount would be drawn under a player who is on foot.
         memset(&gSaveBlock3Ptr->pokeRide, 0, sizeof(gSaveBlock3Ptr->pokeRide));
         gSaveBlock1Ptr->saveVersion = 18;
+    }
+    if (gSaveBlock1Ptr->saveVersion < 19)
+    {
+        // The DexNav Census prizes past the first 18 routes took more of
+        // Emerald's old dex flag filler, not provably zero in every save: a
+        // stray bit would swallow a prize never handed out. The first 18 are
+        // elsewhere (VAR_SQ_DEXNAV_CENSUS and two flags) and are left alone.
+        // What is left of the filler is cleared too, for the next field.
+        memset(gSaveBlock2Ptr->pokedex.censusPrizes, 0, sizeof(gSaveBlock2Ptr->pokedex.censusPrizes));
+#if FREE_EXTRA_SEEN_FLAGS_SAVEBLOCK2 == FALSE
+        memset(gSaveBlock2Ptr->pokedex.filler, 0, sizeof(gSaveBlock2Ptr->pokedex.filler));
+#endif
+        gSaveBlock1Ptr->saveVersion = 19;
     }
 
     // Add version migration steps here:

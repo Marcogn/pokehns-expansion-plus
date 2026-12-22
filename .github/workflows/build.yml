@@ -61,6 +61,11 @@ jobs:
         # without regenerating would be left out of the quest.
         run: python3 tools/gen_ace_trainer_routes.py --check
 
+      - name: DexNav Census areas match the encounter tables
+        # A map with new grass or water encounters has to go into an area of
+        # src/data/census_areas.h, or be left out on purpose.
+        run: python3 tools/check_census_areas.py
+
       - name: Quest book prizes match the quests
         # The quest book draws each prize from its own tables in
         # src/data/quests.h; the quests give them from side_quests.c and
