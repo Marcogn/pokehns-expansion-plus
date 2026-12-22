@@ -6,6 +6,17 @@ tag `v2.0.6.PLUS.3`) as the release notes, and refuses to run without one:
 add the section before releasing. This file has the full detail of every
 feature; [`README.md`](README.md) is the short tour for players.
 
+## 2.0.6.PLUS.20
+
+### Changed
+- **DexNav Census covers the whole of Johto** (#223): besides Routes 29-46, now
+  also Routes 26, 27, 47 and 48, the caves, towers and forests (one entry each,
+  all floors together), the Safari Zone and the cities with Pokémon on the
+  water: **48 areas**, each with its own Exp. Candy and Bottle Cap, and a Gold
+  Bottle Cap every sixth prize. Old saves keep the prizes already collected;
+  whoever had closed the census can collect the new areas' prizes, but not the
+  final one again.
+
 ## 2.0.6.PLUS.19
 
 ### Added

@@ -249,7 +249,7 @@ static u8 GetMark_SafariWarden(void)
 // CENSUS_STATE_RANDOM: Al only explains why he cannot start, no mark.
 static u8 GetMark_Census(void)
 {
-    switch (Census_GetState())
+    switch (Census_GetState(CENSUS_JOHTO))
     {
     case CENSUS_STATE_NEW:     return MARK_NEW;
     case CENSUS_STATE_REWARD:

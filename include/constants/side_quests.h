@@ -216,24 +216,30 @@
 
 // ---- L: DexNav Census (Elm's aide Al, New Bark Town) ----
 //
-// One prize per Johto route 29-46 (index 0-17 = route - 29): every species the
-// DexNav lists there, grass and water, any time of day, caught in the Pokédex
-// (retroactive). Prize collected: VAR_SQ_DEXNAV_CENSUS bits 0-15, then
-// FLAG_SQ_CENSUS_PRIZE_16/17. The last starter and a Gold Bottle Cap close it.
-#define CENSUS_ROUTE_COUNT 18
-#define CENSUS_VAR_BITS    16
+// Two censuses, Johto's and, for a Champion, Kanto's. One prize per area (a
+// route, a city with water, a cave with all its floors: data/census_areas.h):
+// every species the DexNav lists there, grass and water, any time of day,
+// caught in the Pokédex (retroactive). Prize collected, by the area's prize
+// id: 0-15 VAR_SQ_DEXNAV_CENSUS, 16-17 FLAG_SQ_CENSUS_PRIZE_16/17 (the 18
+// routes of the first census), 18 and up gSaveBlock2Ptr->pokedex.censusPrizes.
+// The last starter and a Gold Bottle Cap close Johto's.
+#define CENSUS_JOHTO        0
+#define CENSUS_KANTO        1
+#define CENSUS_REGION_COUNT 2
 
-// CENSUS_ROUTE_COUNT / 4 + 1 sizes of Exp. Candy, XS to XL, by route index / 4.
-#define CENSUS_CANDY_GROUP     4
+#define CENSUS_VAR_BITS          16
+#define CENSUS_FIRST_SAVED_PRIZE 18
+#define CENSUS_PRIZE_BYTES       9 // growing it needs no migration (SAVE_VERSION 19 cleared the bytes after)
+
 #define CENSUS_GOLD_EVERY      6 // a Gold Bottle Cap with every sixth prize collected
 
 // Census_GetScriptState (VAR_RESULT); VAR_0x8004 = prizes waiting.
 #define CENSUS_STATE_NOT_READY 0 // no Pokédex yet, or Elm has not given it out
 #define CENSUS_STATE_NEW       1
 #define CENSUS_STATE_ACTIVE    2 // nothing to collect
-#define CENSUS_STATE_REWARD    3 // one route's prize waiting
+#define CENSUS_STATE_REWARD    3 // one area's prize waiting
 #define CENSUS_STATE_REWARDS   4 // more than one
-#define CENSUS_STATE_FINAL     5 // every prize collected: the last starter
+#define CENSUS_STATE_FINAL     5 // every prize collected: the final prize
 #define CENSUS_STATE_DONE      6
 #define CENSUS_STATE_RANDOM    7 // wild randomizer on without MAP BASED: no fixed list, Al cannot work
 

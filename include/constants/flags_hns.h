@@ -1251,7 +1251,12 @@
 #define FLAG_SQ_HYPER_PAID                          0x4D4 // J: 100,000 paid, quest closed, the stat editor is free for good
 #define FLAG_SQ_HYPER_IV_UNLOCKED                   0x4D5 // J: paid with PLAYER IVs active, then a Lv. 100 shown once PLAYER IVs went back to normal
 
-// 0x4D6–0x4FF remaining reserved for future expansion (cleared by step 17)
+// Side quest L, the Kanto census (docs/plans/dexnav-census.md). Zero in every
+// older save, like the two above: not offered yet.
+#define FLAG_SQ_CENSUS_KANTO_ACCEPTED               0x4D6 // L: Al's Kanto census taken on
+#define FLAG_SQ_CENSUS_KANTO_DONE                   0x4D7 // L: its final prize given
+
+// 0x4D8–0x4FF remaining reserved for future expansion (cleared by step 17)
 
 // Trainer registered (match call) flags — one per rematchable trainer
 #define TRAINER_REGISTERED_FLAGS_START               0x310

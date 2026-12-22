@@ -16,6 +16,7 @@
 #include "rocket_infiltrators.h"
 #include "side_quests.h"
 #include "tcloner.h"
+#include "census_areas.h"
 #include "constants/event_objects.h"
 #include "constants/flags.h"
 #include "constants/items.h"
@@ -1499,12 +1500,12 @@ static void BufferSafariText(void)
 // ---- L: DexNav Census ----
 //
 // Open once Al has been talked to (the Pokédex and Elm's lab being done).
-// A subquest per route 29-46, done when every wild species the DexNav lists
+// A subquest per area of Johto (data/census_areas.h), done when every wild species the DexNav lists
 // there is caught; one waiting step (prizes collected so far) and one reward
 // step for prizes still to collect.
 
 static const u8 sText_CensusName[] = _("DexNav Census");
-static const u8 sText_CensusWait[] = _("Prizes collected: {STR_VAR_1}/18.\nCatch every wild POKéMON of each route.");
+static const u8 sText_CensusWait[] = _("Prizes collected: {STR_VAR_1}/{STR_VAR_3}.\nCatch every wild POKéMON of each area.");
 static const u8 sText_CensusDone[] = _("Every route is surveyed.\nAL thanks you for your help!");
 static const u8 sText_CensusNewBark[] = _("New Bark Town");
 static const u8 sText_CensusRouteDesc[] = _("Catch every wild POKéMON here,\nin the grass and on the water.");
@@ -1520,32 +1521,19 @@ static const struct QuestStep sCensusSteps[] =
 
 static const struct QuestStep sCensusDoneStep = { sText_CensusDone, sText_CensusNewBark, ITEM_GOLD_BOTTLE_CAP, QUEST_SPRITE_ITEM };
 
-// In route order (sCensusMaps, side_quests.c); the picture is the Exp. Candy
-// of that route's prize (Census_GetCandy: size = index / 4).
-#define CENSUS_ROUTE(n, candy) { sText_CensusRoute##n, sText_CensusRouteDesc, sText_CensusRoute##n, candy, QUEST_SPRITE_ITEM, sText_Done }
-#define CENSUS_ROUTE_TEXT(n) static const u8 sText_CensusRoute##n[] = _("Route " #n)
-CENSUS_ROUTE_TEXT(29); CENSUS_ROUTE_TEXT(30); CENSUS_ROUTE_TEXT(31); CENSUS_ROUTE_TEXT(32);
-CENSUS_ROUTE_TEXT(33); CENSUS_ROUTE_TEXT(34); CENSUS_ROUTE_TEXT(35); CENSUS_ROUTE_TEXT(36);
-CENSUS_ROUTE_TEXT(37); CENSUS_ROUTE_TEXT(38); CENSUS_ROUTE_TEXT(39); CENSUS_ROUTE_TEXT(40);
-CENSUS_ROUTE_TEXT(41); CENSUS_ROUTE_TEXT(42); CENSUS_ROUTE_TEXT(43); CENSUS_ROUTE_TEXT(44);
-CENSUS_ROUTE_TEXT(45); CENSUS_ROUTE_TEXT(46);
+// The rows of data/census_areas.h, which the quest reads too; the picture is
+// the Exp. Candy of that area's prize.
+#define CENSUS_SUBQUEST(name, size, prize, ...) \
+    { COMPOUND_STRING(name), sText_CensusRouteDesc, COMPOUND_STRING(name), ITEM_EXP_CANDY_##size, QUEST_SPRITE_ITEM, sText_Done },
 
-static const struct QuestSubquestInfo sCensusSubquests[CENSUS_ROUTE_COUNT] =
+static const struct QuestSubquestInfo sCensusSubquests[CENSUS_JOHTO_COUNT] =
 {
-    CENSUS_ROUTE(29, ITEM_EXP_CANDY_XS), CENSUS_ROUTE(30, ITEM_EXP_CANDY_XS),
-    CENSUS_ROUTE(31, ITEM_EXP_CANDY_XS), CENSUS_ROUTE(32, ITEM_EXP_CANDY_XS),
-    CENSUS_ROUTE(33, ITEM_EXP_CANDY_S),  CENSUS_ROUTE(34, ITEM_EXP_CANDY_S),
-    CENSUS_ROUTE(35, ITEM_EXP_CANDY_S),  CENSUS_ROUTE(36, ITEM_EXP_CANDY_S),
-    CENSUS_ROUTE(37, ITEM_EXP_CANDY_M),  CENSUS_ROUTE(38, ITEM_EXP_CANDY_M),
-    CENSUS_ROUTE(39, ITEM_EXP_CANDY_M),  CENSUS_ROUTE(40, ITEM_EXP_CANDY_M),
-    CENSUS_ROUTE(41, ITEM_EXP_CANDY_L),  CENSUS_ROUTE(42, ITEM_EXP_CANDY_L),
-    CENSUS_ROUTE(43, ITEM_EXP_CANDY_L),  CENSUS_ROUTE(44, ITEM_EXP_CANDY_L),
-    CENSUS_ROUTE(45, ITEM_EXP_CANDY_XL), CENSUS_ROUTE(46, ITEM_EXP_CANDY_XL),
+    CENSUS_JOHTO_AREAS(CENSUS_SUBQUEST)
 };
 
 static void GetCensusProgress(struct QuestProgress *progress)
 {
-    switch (Census_GetState())
+    switch (Census_GetState(CENSUS_JOHTO))
     {
     case CENSUS_STATE_ACTIVE:
         progress->state = QUEST_STATE_ACTIVE;
@@ -1571,14 +1559,15 @@ static void GetCensusProgress(struct QuestProgress *progress)
     }
 }
 
-static bool32 IsCensusRouteDone(u32 subquest)
+static bool32 IsCensusAreaDone(u32 subquest)
 {
-    return Census_IsRouteDone(subquest);
+    return Census_IsAreaDone(CENSUS_JOHTO, subquest);
 }
 
 static void BufferCensusText(void)
 {
-    ConvertIntToDecimalStringN(gStringVar1, Census_CountCollected(), STR_CONV_MODE_LEFT_ALIGN, 2);
+    ConvertIntToDecimalStringN(gStringVar1, Census_CountCollected(CENSUS_JOHTO), STR_CONV_MODE_LEFT_ALIGN, 2);
+    ConvertIntToDecimalStringN(gStringVar3, Census_GetAreaCount(CENSUS_JOHTO), STR_CONV_MODE_LEFT_ALIGN, 2);
 }
 
 // ---- K: Ace Trainers ----
@@ -2071,7 +2060,7 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .getProgress = GetCensusProgress,
         .numSubquests = NELEMS(sCensusSubquests),
         .subquestSource = QUEST_SOURCE_FUNC,
-        .isSubquestDone = IsCensusRouteDone,
+        .isSubquestDone = IsCensusAreaDone,
         .steps = sCensusSteps,
         .done = &sCensusDoneStep,
         .subquestInfo = sCensusSubquests,

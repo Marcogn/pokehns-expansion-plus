@@ -22,7 +22,7 @@ Premi in `quests.h`: CI `tools/check_quest_prizes.py`; tabella nuova lì.
 - **Ogni cattura passa da `SideQuests_OnCatch`** (`Cmd_givecaughtmon`, `GiveCaughtMon`).
 - **Unown: specie prima della personality**: `SideQuests_GetUnownLetter`.
 - `firstTurn` = `battleTurnCounter == 0`; `unnoticed` = `!IsOWEAwareOfPlayer`; `distance` in caselle.
-- Var `VAR_SQ_<MISSIONE>`; flag 0x498-0x4D3 (0x4CF PokeRide, `save.md`).
+- Var `VAR_SQ_<MISSIONE>`; flag 0x498-0x4D7 (`save.md`).
   Sette var sono `VAR_GIFT_UNUSED_1..7`: Mystery Gift le azzera.
 
 ### A, Maestro del lancio
@@ -78,7 +78,8 @@ Premi in `quests.h`: CI `tools/check_quest_prizes.py`; tabella nuova lì.
 
 ### L, Censimento DexNav
 
-- **Specie da `gWildMonHeaders`** (`sCensusMaps`, erba+acqua), mai a mano; randomizer: MAP BASED = per slot, senza `CENSUS_STATE_RANDOM`.
+- **Aree in `data/census_areas.h`** (missione e libro; CI `check_census_areas.py`):
+  **id del premio = bit salvato, mai rinumerare**. Specie dagli header, mai a mano.
 - Ritiro tutto o niente: `DoesBagTakeAll` sugli id **già randomizzati**.
 - **Chiamata solo da cattura nuova** (`newDexEntry`; due catture senza passi
   perdono la prima chiamata, non il premio).
