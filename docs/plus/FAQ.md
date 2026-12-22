@@ -450,7 +450,7 @@ where each quest stands, with a picture and the place to go next.
 | [The Strongest of All](#the-strongest-of-all) | Ace Trainer Cody | **Cherrygrove City**, north-east, near the Pokémon Center | once you have the Pokégear |
 | [The Johto Pokédex](#the-johto-pokédex) | Prof. Elm | **New Bark Town**, Elm's lab | back from Mr. Pokémon, once the aide has given you the Poké Balls |
 | [Type Collector](#type-collector) | a new aide | **New Bark Town**, Elm's lab | once you have the Pokédex |
-| [DexNav Census](#dexnav-census) | Al, Elm's aide | **New Bark Town**, outdoors, west side toward Route 29 | as *The Johto Pokédex* |
+| [Catch'em all](#catchem-all) | Al, Elm's aide | **New Bark Town**, outdoors, west side toward Route 29 | as *The Johto Pokédex* |
 | [Unown Report](#unown-report) | a scientist | **Ruins of Alph**, research center | after the Zephyr Badge |
 | [Kurt's Balls](#kurts-balls) | Kurt | **Azalea Town**, Kurt's house | after the Slowpoke Well |
 | [Red's Path](#reds-path) | the guide of each Kanto Gym | at the entrance of each **Kanto Gym** (Blaine's is in the **Seafoam Islands**) | once that Gym's Leader is beaten |
@@ -472,7 +472,7 @@ the Mart, hands out the prizes of *The Strongest of All* too.
 It depends on the quest:
 
 - **They count**: *The Johto Pokédex*, *Type Collector*, *Unown Report* and
-  *DexNav Census* (they read your Pokédex), *The Strongest of All* (every
+  *Catch'em all* (they read your Pokédex), *The Strongest of All* (every
   Trainer ever beaten), *Alpha Hunter* (every alpha ever caught).
 - **They start from when you accept**: *Throw Master*, *Ninja School*,
   *Kurt's Balls*, *Egg Survey*, *Safari Challenge*.
@@ -696,7 +696,7 @@ for both its types.
 | all 18 types | 4 **Gold Bottle Caps** |
 </details>
 
-### DexNav Census
+### Catch'em all
 
 <details><summary><b>What does Al want, and what does he give?</b></summary>
 
@@ -708,10 +708,10 @@ its floors. Al calls you when a catch finishes one.
 
 There are two censuses, each with its own entry in the Quest Book:
 
-- **DexNav Census** (Johto, 48 areas): from the start, as *The Johto Pokédex*.
+- **Catch'em all in Johto!** (48 areas): from the start, as *The Johto Pokédex*.
   It includes Routes 26 and 27, Tohjo Falls, Victory Road and the Rocket
   Hideout.
-- **Kanto Census** (39 areas): talk to Al again **after you become the
+- **Catch'em all in Kanto!** (39 areas): talk to Al again **after you become the
   Champion**. It includes Route 28 and Mt. Silver.
 
 | For each area finished | Prize |

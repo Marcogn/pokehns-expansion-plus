@@ -9,7 +9,8 @@ feature; [`README.md`](README.md) is the short tour for players.
 ## 2.0.6.PLUS.20
 
 ### Changed
-- **DexNav Census covers the whole of Johto** (#223): besides Routes 29-46, now
+- **The DexNav Census is now "Catch'em all in Johto!" and covers the whole of
+  Johto** (#223): besides Routes 29-46, now
   also Routes 26, 27, 47 and 48, the caves, towers and forests (one entry each,
   all floors together), the Safari Zone and the cities with Pokémon on the
   water: **48 areas**, each with its own Exp. Candy and Bottle Cap, and a Gold
@@ -18,7 +19,7 @@ feature; [`README.md`](README.md) is the short tour for players.
   final one again.
 
 ### Added
-- **Kanto Census** (#223): once you are the Champion, Al asks for Kanto too,
+- **Catch'em all in Kanto!** (#223): once you are the Champion, Al asks for Kanto too,
   **39 areas** (routes, cities with Pokémon on the water, caves, the Safari
   Zone, Mt. Silver), with its own quest in the Quest Book, the same prizes per
   area, calls on the Pokégear and, for the whole of Kanto, a **partner

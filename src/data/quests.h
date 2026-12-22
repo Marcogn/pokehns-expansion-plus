@@ -1504,10 +1504,10 @@ static void BufferSafariText(void)
 // done when every wild species the DexNav lists there is caught; one waiting step (prizes collected so far) and one reward
 // step for prizes still to collect.
 
-static const u8 sText_CensusName[] = _("DexNav Census");
+static const u8 sText_CensusName[] = _("Catch'em all in Johto!");
 static const u8 sText_CensusWait[] = _("Prizes collected: {STR_VAR_1}/{STR_VAR_3}.\nCatch every wild POKéMON of each area.");
 static const u8 sText_CensusDone[] = _("All of Johto is surveyed.\nAL thanks you for your help!");
-static const u8 sText_CensusKantoName[] = _("Kanto Census");
+static const u8 sText_CensusKantoName[] = _("Catch'em all in Kanto!");
 static const u8 sText_CensusKantoDone[] = _("All of Kanto is surveyed.\nAL thanks you for your help!");
 static const u8 sText_CensusNewBark[] = _("New Bark Town");
 static const u8 sText_CensusRouteDesc[] = _("Catch every wild POKéMON here,\nin the grass and on the water.");

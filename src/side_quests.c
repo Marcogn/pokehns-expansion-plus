@@ -1778,6 +1778,24 @@ void Census_SelectRegion(void)
     sCensusScriptRegion = pickKanto ? CENSUS_KANTO : CENSUS_JOHTO;
 }
 
+// Once Johto's offer is answered or its prizes are handed over, the same talk
+// goes on to Kanto if it has something: its offer does not wait on Johto's
+// census (user 22/12). VAR_RESULT = Kanto's state, or NOT_READY to stop.
+void Census_SelectKanto(void)
+{
+    u32 state = CENSUS_STATE_NOT_READY;
+
+    if (sCensusScriptRegion == CENSUS_JOHTO)
+        state = Census_GetState(CENSUS_KANTO);
+    if (state == CENSUS_STATE_NEW || state == CENSUS_STATE_REWARD
+     || state == CENSUS_STATE_REWARDS || state == CENSUS_STATE_FINAL)
+        sCensusScriptRegion = CENSUS_KANTO;
+    else
+        state = CENSUS_STATE_NOT_READY;
+    gSpecialVar_Result = state;
+    gSpecialVar_0x8006 = sCensusScriptRegion;
+}
+
 // VAR_0x8006 = the region, for the lines that differ.
 void Census_GetScriptState(void)
 {

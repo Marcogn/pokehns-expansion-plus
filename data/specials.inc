@@ -774,6 +774,7 @@ gSpecials::
 	def_special SafariWarden_Accept
 	def_special SafariWarden_MarkPrizeGiven
 	def_special Census_SelectRegion
+	def_special Census_SelectKanto
 	def_special Census_GetScriptState
 	def_special Census_Accept
 	def_special Census_PrepareClaim

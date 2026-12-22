@@ -168,7 +168,7 @@ of quest each is, not who gives it, where or what it pays.
 - **Hyper Training**: for a Pokémon that reached Lv. 100; then, for 100,000,
   the black belt's **IV and EV editor**.
 - **The Johto Pokédex**, **Type Collector**, **Kurt's Balls**, **Unown
-  Report**, **Egg Survey**, **Safari Challenge**, **DexNav Census**
+  Report**, **Egg Survey**, **Safari Challenge**, **Catch'em all**
   (Johto, then Kanto): collections, each with prizes along the way.
 - **The Strongest of All**: every Trainer of every route of Johto and Kanto.
 - **Alpha Hunter**: catch alpha Pokémon, with prizes at 1, 5, 10 and 30.

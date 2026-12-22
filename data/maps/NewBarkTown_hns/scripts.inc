@@ -337,7 +337,7 @@ NewBarkTown_EventScript_CensusAideKantoActive::
 NewBarkTown_EventScript_CensusAideIntro::
 	goto_if_eq VAR_0x8006, CENSUS_KANTO, NewBarkTown_EventScript_CensusAideKantoIntro
 	msgbox NewBarkTown_Text_CensusAideIntro, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, NO, NewBarkTown_EventScript_CensusAideNo
+	goto_if_eq VAR_RESULT, NO, NewBarkTown_EventScript_CensusAideJohtoNo
 	special Census_Accept
 	msgbox NewBarkTown_Text_CensusAideYes, MSGBOX_DEFAULT
 	closemessage
@@ -348,7 +348,7 @@ NewBarkTown_EventScript_CensusAideIntro::
 	speakeron
 	waitfanfare
 	questadded QUEST_DEXNAV_CENSUS
-	goto NewBarkTown_EventScript_CensusAideEnd
+	goto NewBarkTown_EventScript_CensusAideNextRegion
 
 @ His number is in the Pokégear already: Johto's census comes first.
 NewBarkTown_EventScript_CensusAideKantoIntro::
@@ -358,6 +358,10 @@ NewBarkTown_EventScript_CensusAideKantoIntro::
 	msgbox NewBarkTown_Text_CensusAideKantoYes, MSGBOX_DEFAULT
 	questadded QUEST_DEXNAV_KANTO
 	goto NewBarkTown_EventScript_CensusAideEnd
+
+NewBarkTown_EventScript_CensusAideJohtoNo::
+	msgbox NewBarkTown_Text_CensusAideNo, MSGBOX_DEFAULT
+	goto NewBarkTown_EventScript_CensusAideNextRegion
 
 NewBarkTown_EventScript_CensusAideNo::
 	msgbox NewBarkTown_Text_CensusAideNo, MSGBOX_DEFAULT
@@ -399,12 +403,13 @@ NewBarkTown_EventScript_CensusAideMarkClaimed::
 NewBarkTown_EventScript_CensusAideClaimed::
 	special Census_GetScriptState
 	goto_if_eq VAR_RESULT, CENSUS_STATE_FINAL, NewBarkTown_EventScript_CensusAideFinal
+@ Johto done with for now: on to Kanto's offer or prizes, if any.
 NewBarkTown_EventScript_CensusAideNextRegion::
-	special Census_SelectRegion
-	special Census_GetScriptState
-	goto_if_eq VAR_RESULT, CENSUS_STATE_FINAL, NewBarkTown_EventScript_CensusAideFinal
+	special Census_SelectKanto
+	goto_if_eq VAR_RESULT, CENSUS_STATE_NEW, NewBarkTown_EventScript_CensusAideKantoIntro
 	goto_if_eq VAR_RESULT, CENSUS_STATE_REWARD, NewBarkTown_EventScript_CensusAideReward
 	goto_if_eq VAR_RESULT, CENSUS_STATE_REWARDS, NewBarkTown_EventScript_CensusAideRewards
+	goto_if_eq VAR_RESULT, CENSUS_STATE_FINAL, NewBarkTown_EventScript_CensusAideFinal
 	goto NewBarkTown_EventScript_CensusAideEnd
 
 @ Johto: Elm's third starter (the ball he kept); Kanto: the partner Pikachu.
