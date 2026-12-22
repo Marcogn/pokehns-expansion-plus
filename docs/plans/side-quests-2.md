@@ -1,7 +1,7 @@
 # Piano: missioni secondarie, secondo blocco (23 missioni)
 
-**Stato (22/12): decisioni dell'utente prese (§2), restano le tre proposte del §2.1 da
-confermare; nessuna fase fatta. Dialoghi: li scrive l'utente (§5.1). Branch:
+**Stato (22/12): decisioni dell'utente prese (§2); nessuna fase fatta. Dialoghi: li
+scrive l'utente nella pagina del §5.1. Branch:
 `plan/side-quests-2` (non esiste ancora: lo crea la prima `/next-phase`).**
 
 Prima del codice leggere `.claude/rules/quest_book.md`, la ricetta `/add-quest` e
@@ -37,7 +37,7 @@ quelli della proposta discussa con l'utente (11 e 14 scartati, §6).
 | 22 | Stella delle Gare | sala Gare di Smeraldopoli | Pokémon con un fiocco vinto in Gara | sciarpa da Gara |
 | 23 | Lo scambio infinito | sei NPC, da Borgo Foglianova a Ebanopoli | catena di scambi di oggetti | oggetto raro finale |
 | 24 | Lettere sul mare | Olivinopoli e Aranciopoli (M/N Acqua) | consegne avanti e indietro | da decidere |
-| 25 | Il gigante nella nebbia | Capo Celeste (`Route25_hns`), Bill | lotta: **Dragonite alfa Lv 65** | cattura |
+| 25 | Il gigante nella nebbia | Capo Celeste (`Route25_hns`), nonno di Bill | lotta: **Dragonite alfa Lv 65** | cattura |
 
 ## 2. Decisioni prese (utente, 22/12)
 
@@ -52,15 +52,9 @@ quelli della proposta discussa con l'utente (11 e 14 scartati, §6).
 | D7 | **25**: approvata; la notte si fa da script (§3.3). |
 | D8 | **19**: il Gyarados rosso non vale, detto apertamente. |
 | D9 | **Nessun tetto di 40** per ora. |
-
-### 2.1 Proposte da confermare
-
-- **P1 (19)**: valgono solo shiny **catturati**, non uova e regali. Slugma della 5 e le
-  quattro uova dei Superquattro sono shiny sicuri e renderebbero la missione gratis.
-- **P2 (10)**: il blocco vale anche per i salvataggi avanzati (D3 alla lettera), con lo
-  spostamento del punto di ritorno descritto al §3.4. È l'eccezione voluta alla regola
-  "zero = comportamento di prima".
-- **P3 (9)**: uovo di Smoochum: Gen 2, a tema, selvatico solo a Kanto (Spumarine).
+| D10 | **19**: valgono solo shiny **catturati**, non uova e regali. Slugma della 5 e le quattro uova dei Superquattro sono shiny sicuri e renderebbero la missione gratis. |
+| D11 | **10**: il blocco vale anche per i salvataggi avanzati (D3 alla lettera), con lo spostamento del punto di ritorno descritto al §3.4. È l'eccezione voluta alla regola "zero = comportamento di prima". |
+| D12 | **9**: uovo di Smoochum: Gen 2, a tema, selvatico solo a Kanto (Spumarine). |
 
 ## 3. Fatti verificati (22/12, `master` 064d2506)
 
@@ -97,7 +91,7 @@ quelli della proposta discussa con l'utente (11 e 14 scartati, §6).
   rimessa a 0. Nebbia: `WEATHER_FOG_HORIZONTAL`.
 - **Il promontorio** (renderizzato): radura recintata di 4×8 caselle, x 97-100, y 12-19,
   ingresso da sud (98-99, 20). A nord c'è la scogliera, il mare è a est (x ≥ 108).
-- **Scena proposta**: Bill, a casa sua (85,13), racconta del canto e chiede di aspettare
+- **Scena proposta**: il nonno di Bill, a casa (85,13), racconta del canto e chiede di aspettare
   sera con lui; nero, notte, nebbia, sei all'ingresso della radura. Verso da est, la
   camera va al mare, l'ombra di Dragonite arriva in volo da destra e atterra al centro
   (98,14); lo sprite alfa (scala 1,5) ci sta.
@@ -161,6 +155,17 @@ Modelli: stessi livelli della regola di `/new-plan`, coi nomi correnti.
 Fino alla fase 8 gli script hanno segnaposto inglesi `TODO(dialoghi)`. L'utente può
 scriverli prima, anche in italiano, nell'ordine che vuole.
 
+**Pagina**: artifact "Dialoghi delle missioni"
+(`d1533270-c14b-4648-a16a-8cf8967bf6f7`, collezione `dialoghi`, un documento per battuta:
+`m<numero>-<battuta>` con `text`, `claude` = "la scrive Claude", `note`). Raccoglie anche i
+nomi per il libro (20 caratteri), i premi della 15 e della 24 e gli oggetti della 23. Si legge
+con `db_list`; i testi tradotti vanno riapprovati dall'utente.
+
+Dettagli proposti nella pagina, l'utente può cambiarli con una nota: la 5 chiede 5 Acqua
+Fresca, 5 Superpozioni, 3 Funi di Fuga; la 7 e la 8 si aprono dopo la storia della Poké
+Bambola (`VAR_FAN_CLUB_CLEFAIRY` 2 e 3); le tappe della 23; tre lettere nella 24. **Nella 25
+parla il nonno di Bill**: in `Route25_BillsHouse_hns` c'è solo lui, e dice che Bill è a Johto.
+
 **Per ogni missione**: (a) richiesta, con sì/no; (b) rifiuto; (c) promemoria se torni a mani
 vuote; (d) consegna e premio; (e) frase di dopo. **In più**:
 
@@ -176,11 +181,11 @@ vuote; (d) consegna e premio; (e) frase di dopo. **In più**:
 | 15 | scienziato del Museo | una frase per ogni fossile; tutti e cinque |
 | 16, 17 | fattore; visitatore del Parco | dopo la lotta: preso, sconfitto, fuggito; la 17 anche fra un Beedrill e l'altro |
 | 18 | veterano | livello troppo basso; "non l'hai cresciuto da piccolo" |
-| 19 | fotografo | non è shiny; **il Gyarados rosso non vale**; (P1) uova e regali non valgono |
+| 19 | fotografo | non è shiny; **il Gyarados rosso non vale**; (D10) uova e regali non valgono |
 | 22 | giudice delle Gare | nessun fiocco |
 | 23 | sei NPC | una richiesta e uno scambio ciascuno |
 | 24 | marinaio e ragazza | il testo delle lettere |
-| 25 | Bill | il racconto; "aspettiamo sera"; il canto; dopo la lotta: preso, sconfitto, fuggito |
+| 25 | nonno di Bill | il racconto; "aspettiamo sera"; il canto; dopo la lotta: preso, sconfitto, fuggito |
 
 ## 6. Scartato, e perché
 
