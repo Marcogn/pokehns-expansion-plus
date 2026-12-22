@@ -37,5 +37,7 @@ aspetta con la squadra di Rosso/Blu e dà un uovo shiny.
   Agatha hanno una copia nel blocco HnS con palette propria (0x119E, 0x119F).
   Una grafica assente non dà errori: **compare il bambino ninja**
   (`GetObjectEventGraphicsInfo`).
+- **Fuori dal level scaling** (`IsTrainerExcludedFromScaling`): i Dragonair di
+  Lance diventavano Dragonite.
 - Classe di Lance = Elite Four, non Champion: con Champion l'arena era quella
   della Lega dentro la grotta.
