@@ -459,6 +459,10 @@ where each quest stands, with a picture and the place to go next.
 | [Ninja School](#ninja-school) | a student of Janine's | **Fuchsia City**, outside the Gym | in Kanto |
 | [Dojo Leaders](#dojo-leaders) | nobody: it opens by itself | the **Quest Book** | when the ship lands in Kanto |
 | [Rocket Infiltrators](#rocket-infiltrators) | Looker | **Lavender Town** | after you become the Champion |
+| [Lorelei's Watch](#the-old-elite-four) | a Fisherman | **Fuchsia City**, south, by the sea | after the 16th Badge (Blue) |
+| [The Nameless Grave](#the-old-elite-four) | Prof. Oak | **Pallet Town**, Oak's lab | after the 16th Badge (Blue) |
+| [The Hundredth Defeat](#the-old-elite-four) | the Dojo Master | **Saffron City**, Fighting Dojo | after the 16th Badge (Blue) |
+| [The First Scale](#the-old-elite-four) | Clair | **Blackthorn City**, the Gym | after the 16th Badge (Blue) |
 | [Safari Challenge](#safari-challenge) | a warden | **Fuchsia City**, Safari Zone entrance | after the Soul Badge (Janine) |
 | [Hyper Training](#hyper-training) | a black belt | **Saffron City**, outside the Fighting Dojo | in Kanto |
 
@@ -839,6 +843,31 @@ The Leaders of Johto can be found as soon as you land; those of Kanto after you
 beat their Gym (Blaine after Blue's). The quest counts the Leaders **invited**, not
 those beaten there, and has no prize of its own. On an old save the ones already
 at the Dojo are ticked.
+</details>
+
+### The old Elite Four
+
+<details><summary><b>Where do I find Lorelei, Agatha, Bruno and Lance?</b></summary>
+
+After the 16th Badge, in any order. Each battle can be tried again if you lose.
+
+| Quest | The keepsake | The battle | The Egg |
+| --- | --- | --- | --- |
+| Lorelei's Watch | **Blaine** has the Unmelting Ice: Cinnabar Island, or the Fighting Dojo if you invited him | **Seafoam Islands**, lower floor | shiny **Lapras** |
+| The Nameless Grave | ask **Mr. Fuji** in the Soul House, then the **old man** outdoors in Lavender Town for the Grave Tag | **Soul House**, only in the **evening or at night** | shiny **Gastly** |
+| The Hundredth Defeat | **Chuck** has the Worn Belt: Cianwood Gym, or the Fighting Dojo if you invited him | **Fighting Dojo** | shiny **Machop** |
+| The First Scale | the **elder** in the Dragon's Den shrine has it | **Dragon's Den**, by the lake near the entrance | shiny **Dratini** |
+
+They use the Pokémon they had in Red and Blue, Lv. 70-76, with modern moves and
+held items. The TcloneR does not work on them. Bruno and Lance go back to the
+League afterwards; their battles there do not change.
+</details>
+
+<details><summary><b>Can I miss an Egg? Does the randomizer change it?</b></summary>
+
+No to both. With a full party the Egg goes to the PC; if the PC is full as well, it
+is kept for you: make room and talk to them again. It is always shiny and always that
+species. It counts for the *Egg Survey*.
 </details>
 
 ### Rocket Infiltrators

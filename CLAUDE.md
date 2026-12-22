@@ -131,6 +131,7 @@ cui una feature è spenta senza che nessun flag lo dica.
 | `field` | script MN `_hns`, negozi, nickname, descrizione oggetto, Testata |
 | `trainer_catch`, `reds_path`, `level_scaling`, `overworld_encounters`, `overworld_catch`, `alpha` | TcloneR; Red's Path; level scaling; OWE; andature, percezione e lancio della Ball nell'overworld; Pokémon alfa |
 | `rocket_infiltrators` | Rocket infiltrati a Kanto: 15 reclute, Bellocchio, premi a 5/10/15 (libro: `quest_book` §O) |
+| `elite_four_quests` | missioni di Lorelei, Agatha, Bruno e Lance: stati, uovo shiny, sprite FRLG |
 | `arceus` | ARCEUS FORMULAS: statistiche, cattura, danno e cure di Leggende Arceus |
 | `battle_messages` | messaggio unico per più statistiche (batch di SG), FAST WEATHER |
 | `speaker_names` | targhette del nome: parlante della conversazione, ruoli per aspetto, allenatori, `speakeroff` |

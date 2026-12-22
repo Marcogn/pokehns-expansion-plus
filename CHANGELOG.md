@@ -33,6 +33,14 @@ feature; [`README.md`](README.md) is the short tour for players.
 - The totem Alolan Raticate belongs to the Alolan forms, not to Kanto's.
 
 ### Added
+- **The old Elite Four**, four new quests after the 16th Badge: **Lorelei's Watch**,
+  **The Nameless Grave** (Agatha), **The Hundredth Defeat** (Bruno) and **The First
+  Scale** (Lance). Somebody tells you a story, somebody else has a keepsake to
+  bring back, and at the end each of them battles you with the Pokémon they had in
+  Red and Blue (Lv. 70-76) and gives you an **Egg that is always shiny**:
+  Lapras, Gastly, Machop, Dratini. The Eggs keep their species with the
+  randomizer on. Their Pokémon cannot be caught with the TcloneR. The battles
+  against Bruno and Lance at the League do not change.
 - **Dojo Leaders**, a new quest: after the voyage to Kanto the Quest Book tells
   where each of the 16 Gym Leaders is waiting to be invited to the Fighting Dojo
   for rematches. Leaders already invited count.

@@ -1,14 +1,14 @@
 # Piano: rifinitura tecnica e di scrittura (polish-1)
 
-**Stato (22/12): fasi 1-3 scritte e provate, in PR su `plan/polish-1`. Restano
-l'approvazione dei testi (§4) e la chiusura in `master`. Branch:
+**Stato (22/12): fasi 1-3 scritte e provate, in PR su `plan/polish-1`. Testi
+del §4 approvati dall'utente il 22/12. Resta la chiusura in `master`. Branch:
 `plan/polish-1`.**
 
 Nasce dalla richiesta dell'utente del 22/12 ("proponi una serie di migliorie
 tecniche e di scrittura", poi "voglio tutte queste cose"): dieci proposte, nove
 qui; la decima (missioni dei Superquattro) ha il suo piano,
-[`elite-four-quests.md`](elite-four-quests.md) §7, e aspetta le scelte
-dell'utente.
+[`elite-four-quests.md`](elite-four-quests.md) §7, ed è
+nella stessa PR.
 
 ## 1. Decisioni
 
@@ -27,7 +27,7 @@ dell'utente.
 | 1 | Testi tagliati e refusi, `check_texts.py`; test non di lotta in CI; smoke test in CI; soglia EWRAM | Opus 5.5 | ogni controllo nuovo fallisce senza la correzione | fatta |
 | 2 | FAST TRANSITION (#230) | Opus 5.5 | fotogrammi con e senza, Capopalestra uguale | fatta |
 | 3 | Missione *Dojo Leaders*, 35 reazioni | Opus 5.5 | 16 righe lette a schermo; ogni dialogo prima e dopo | fatta |
-| 4 | L'utente approva o riscrive i testi (§4); chiusura in `master` | Sonnet 5.5 | CI verde, ROM provata dall'utente | **da fare** |
+| 4 | Testi (§4): approvati il 22/12; chiusura in `master` | Sonnet 5.5 | CI verde, ROM provata dall'utente | **da fare** |
 
 ## 3. Com'è stata fatta
 
@@ -53,7 +53,7 @@ dell'utente.
 libro ne salva 48. Con le 23 missioni di quel piano e le 4 dei Superquattro si
 arriva a 50: l'allargamento già previsto lì (9 byte, 72 id) basta.
 
-## 4. I testi da approvare
+## 4. I testi (approvati il 22/12)
 
 `/` separa le finestre. Per i Capipalestra il testo nuovo è quello che HnS aveva
 già scritto per la rivincita in palestra, mai mostrato da quando le rivincite sono

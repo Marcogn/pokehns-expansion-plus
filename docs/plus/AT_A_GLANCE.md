@@ -105,14 +105,14 @@ Heart & Soul can be a hard game. These are aids and dials, all optional.
 | **Arceus formulas**: stats, damage and catch odds as in Legends: Arceus (hits land harder on both sides) | `ARCEUS FORMULAS` | NEW |
 | Red's Path Gym Leaders fight with the Smart Trainer AI | | NEW |
 
-## 5. More to do: 18 side quests
+## 5. More to do: 22 side quests
 
 Written for this fork, in the Quest Book, none required. A quest says where it
 starts and what it asks; prizes are in the [FAQ](FAQ.md#side-quests).
 
 | Kind | Quests |
 | --- | --- |
-| A story | **The TcloneR** (five meetings, along Team Rocket's plot), **Rocket Infiltrators** (15 grunts hidden in Kanto) |
+| A story | **The TcloneR** (five meetings, along Team Rocket's plot), **Rocket Infiltrators** (15 grunts hidden in Kanto), **Lorelei's Watch**, **The Nameless Grave**, **The Hundredth Defeat**, **The First Scale** (the first Elite Four, with their Red and Blue teams) |
 | A new fight | **Dojo Leaders** (find the 16 Gym Leaders, then rematches), **Red's Path** (replay each Kanto Gym as Red, with his team of the time), **The Strongest in Johto** and **in Kanto** (every Trainer of the region) |
 | Stealth and skill | **Throw Master**, **Ninja School** (catch or battle before they notice you) |
 | Collections | **The Johto Pokédex**, **Type Collector**, **Kurt's Balls**, **Unown Report**, **Egg Survey**, **Safari Challenge**, **Catch'em all**, **Alpha Hunter** |
