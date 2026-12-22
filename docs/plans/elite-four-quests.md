@@ -3,7 +3,8 @@
 **Stato (13/12): decisioni dell'utente del 12/12-13/12 prese (§2, uova approvate
 e non randomizzate); nessuna fase fatta. Si passa alla fase 1 in una sessione futura. Restano da inventare, in fase 1, le ragioni dell'assenza di Lorelei e Agatha e
 le quattro spiegazioni delle uova. Branch: `plan/elite-four-quests` (non esiste
-ancora: lo crea la prima `/next-phase`).**
+ancora: lo crea la prima `/next-phase`). Proposta completa per la fase 1 in §7
+(22/12): aspetta le risposte dell'utente.**
 
 Missioni nuove, non un port. Prima di toccare il codice leggere
 `.claude/rules/quest_book.md`, la ricetta `/add-quest` e
@@ -153,3 +154,45 @@ squadra.
   sproporzionati per una missione piccola.
 - **Nella stessa fase della storia**: separato su richiesta dell'utente
   (11/12), si fa dopo storia e issue.
+
+## 7. Proposta per la fase 1 (22/12, **da approvare**)
+
+Un'idea sola tiene insieme le quattro storie: **che cosa resta quando si lascia
+un posto**. Ognuno dà via un uovo, non il compagno, e ogni shiny ha la sua ragione.
+Tutto ciò che segue è **invenzione nostra**, tranne dove c'è scritto "nel gioco".
+
+**Lorelei, Isole Spumarine.** *Perché non è più nella Lega*: nel gioco il vulcano
+di Cannella ha eruttato e Blaine si è spostato alle Spumarine. L'eruzione ha
+scaldato il mare: i Lapras se ne sono andati, e lei ha lasciato il posto per
+riportarli. *Passi*: (1) un pescatore a Fucsiapoli racconta di una donna che ogni
+notte rompe il ghiaccio in mare; (2) Blaine, in palestra, dà un **Gelomai**: "il mio
+vulcano le deve almeno questo"; (3) Lorelei in fondo alla grotta, lotta. *L'uovo*:
+**Lapras**, il primo deposto da quando la colonia è tornata; i nati dopo l'eruzione
+hanno il guscio di un altro colore.
+
+**Agatha, Lavandonia.** *Perché non è più nella Lega*: non ha perso. Ha chiesto a
+Karen di battere il suo Gengar, e quando è successo le ha lasciato la sedia. Ora sta con
+i Pokémon che nessuno viene più a trovare. *Passi*: (1) il Prof. Oak a Biancavilla
+parla, con imbarazzo, di una vecchia rivale; (2) alla Casa delle Anime manca lo
+**Spettrotarga** di una tomba senza nome; (3) la sera, Agatha a quella tomba, lotta.
+*L'uovo*: **Gastly**, "nato da nessuno": è comparso fra le tombe una notte.
+
+**Bruno, Dojo di Zafferanopoli.** È ancora nella Lega: qui torna da allievo.
+*Passi*: (1) il maestro del Dojo ricorda un ragazzo che perse la prima prova e tornò ogni
+giorno; (2) Chuck, che al Dojo c'è già, dà la **Cinturanera** che si scambiarono; (3)
+Bruno al Dojo, lotta. *L'uovo*: **Machop**, della linea del suo Machamp: ogni
+generazione un piccolo nasce di quel colore, e per tradizione va a chi ha vinto.
+
+**Lance, Tana del Drago.** È il Campione: qui è il nipote dell'anziano.
+*Passi*: (1) Clair ammette che da piccola perdeva sempre contro il cugino; (2)
+l'anziano del Santuario affida una **Squama Drago** da riportare all'acqua; (3) Lance
+sul lago, lotta. *L'uovo*: **Dratini**, colore che il clan attribuisce a chi "è stato
+scelto, non a chi comanda"; il suo Dragonite nacque blu, e lui lo sa.
+
+**Da decidere** (una risposta per riga basta):
+
+1. L'idea comune va bene, o preferisci quattro storie indipendenti?
+2. Lorelei via per i Lapras: sì, o un'altra ragione?
+3. Agatha che cede il posto a Karen: sì? (Cambia come si legge Karen nella Lega.)
+4. Gli strumenti si **tengono** o si consegnano? (Proposta: si consegnano, come prova.)
+5. Per Bruno e Lance: la lotta è **in più** rispetto a quelle nella Lega, D2: confermi?

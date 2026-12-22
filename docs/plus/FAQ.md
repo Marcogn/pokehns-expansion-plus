@@ -457,6 +457,7 @@ where each quest stands, with a picture and the place to go next.
 | [Oak's Starters](#oaks-starters) | Prof. Oak | **Pallet Town**, Oak's lab | after 3 *Red's Path* challenges |
 | [Eevee in the Sun](#eevee-in-the-sun) | the old lady managing the mansion | **Celadon City**, Celadon Mansion 1F | after the whole *Red's Path* |
 | [Ninja School](#ninja-school) | a student of Janine's | **Fuchsia City**, outside the Gym | in Kanto |
+| [Dojo Leaders](#dojo-leaders) | nobody: it opens by itself | the **Quest Book** | when the ship lands in Kanto |
 | [Rocket Infiltrators](#rocket-infiltrators) | Looker | **Lavender Town** | after you become the Champion |
 | [Safari Challenge](#safari-challenge) | a warden | **Fuchsia City**, Safari Zone entrance | after the Soul Badge (Janine) |
 | [Hyper Training](#hyper-training) | a black belt | **Saffron City**, outside the Fighting Dojo | in Kanto |
@@ -825,6 +826,21 @@ your team). Show her one and she gives you her **last Eevee**, Lv. 5, with
 you as Original Trainer and its friendship already high.
 </details>
 
+### Dojo Leaders
+
+<details><summary><b>Where do I fight the Gym Leaders again?</b></summary>
+
+At the **Fighting Dojo in Saffron City**, but each Leader has to be invited
+first: after your voyage to Kanto they are out and about, and the quest book says
+where to look for each one. Talk to them and they move to the Dojo, where you can
+battle them as often as you like for **10 Battle Points** each time.
+
+The Leaders of Johto can be found as soon as you land; those of Kanto after you
+beat their Gym (Blaine after Blue's). The quest counts the Leaders **invited**, not
+those beaten there, and has no prize of its own. On an old save the ones already
+at the Dojo are ticked.
+</details>
+
 ### Rocket Infiltrators
 
 <details><summary><b>What is Looker's mission?</b></summary>
@@ -1131,7 +1147,15 @@ already turned into the battle:
   in the middle of the screen, about **0.7 seconds**; the text starts at once.
 
 It does **not** skip the **transition from the map** (the Poké Ball, the
-stripes or the other wipes that cover the screen before the battle) nor the
-battle texts: FAST BATTLES and BATTLE SPEED are the options for those. Link
-battles always slide.
+stripes or the other wipes that cover the screen before the battle): that is
+**FAST TRANSITION**, below. Nor the battle texts: FAST BATTLES and BATTLE SPEED
+are the options for those. Link battles always slide.
+</details>
+
+<details><summary><b>What does FAST TRANSITION change?</b></summary>
+
+With it **ON** the grey flashes and the wipe from the map to the battle become a
+short fade to black, for wild Pokémon and ordinary Trainers. Gym Leaders, the
+Elite Four, the Champion, your rival and the Battle Frontier keep their own
+transition. With FAST INTRO on too, a battle starts as fast as it can.
 </details>
