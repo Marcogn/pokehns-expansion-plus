@@ -1,5 +1,11 @@
 SaffronCity_FightingDojo_hns_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, SaffronCity_FightingDojo_OnTransition
 	.byte 0
+
+SaffronCity_FightingDojo_OnTransition::
+	setvar VAR_0x8004, E4_BRUNO
+	special EliteFour_UpdateNpc
+	end
 
 SaffronCity_FightingDojo_EventScript_StatueLeft::
 	msgbox SaffronCity_FightingDojo_Text_Sign1, MSGBOX_SIGN

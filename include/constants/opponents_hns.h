@@ -705,7 +705,15 @@
 #define TRAINER_ROCKET_INFILTRATOR_14_HNS     674
 #define TRAINER_ROCKET_INFILTRATOR_15_HNS     675
 
-#define TRAINERS_COUNT_HNS                       676
+// The old Elite Four with their team of the first League (docs/plans/
+// elite-four-quests.md). Not catchable either: they stay with the grunts at the
+// end, for the same reason. In E4_* order (src/elite_four_quests.c).
+#define TRAINER_LORELEI_QUEST_HNS             676
+#define TRAINER_AGATHA_QUEST_HNS              677
+#define TRAINER_BRUNO_QUEST_HNS               678
+#define TRAINER_LANCE_QUEST_HNS               679
+
+#define TRAINERS_COUNT_HNS                       680
 #define MAX_TRAINERS_COUNT_HNS                   864
 
 #endif  // GUARD_CONSTANTS_OPPONENTS_HNS_H

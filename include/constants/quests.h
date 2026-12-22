@@ -42,12 +42,18 @@
 
 #define QUEST_DOJO_LEADERS  22 // the Gym Leaders' rematches (docs/plans/polish-1.md)
 
+// The old Elite Four (docs/plans/elite-four-quests.md), in E4_* order.
+#define QUEST_E4_LORELEI    23
+#define QUEST_E4_AGATHA     24
+#define QUEST_E4_BRUNO      25
+#define QUEST_E4_LANCE      26
+
 #if QUEST_BOOK_TEST_QUESTS
-#define QUEST_TEST_STEPS  23
-#define QUEST_TEST_BADGES 24
-#define QUEST_COUNT       25
+#define QUEST_TEST_STEPS  27
+#define QUEST_TEST_BADGES 28
+#define QUEST_COUNT       29
 #else
-#define QUEST_COUNT       23
+#define QUEST_COUNT       27
 #endif
 
 // Quests that keep their state in the quest book because the game has it

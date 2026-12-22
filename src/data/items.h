@@ -14344,6 +14344,70 @@ const struct ItemInfo gItemsInfo[] =
         .iconPalette = gItemIconPalette_AbilityCapsule,
     },
 
+    [ITEM_UNMELTING_ICE] =
+    {
+        .name = ITEM_NAME("UNMELTING ICE"),
+        .price = 0,
+        .description = COMPOUND_STRING(
+            "From Cinnabar\n"
+            "crater. Blaine's\n"
+            "gift to Lorelei."),
+        .importance = 1,
+        .pocket = POCKET_KEY_ITEMS,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .iconPic = gItemIcon_NeverMeltIce,
+        .iconPalette = gItemIconPalette_NeverMeltIce,
+    },
+
+    [ITEM_GRAVE_TAG] =
+    {
+        .name = ITEM_NAME("GRAVE TAG"),
+        .price = 0,
+        .description = COMPOUND_STRING(
+            "It hung on a\n"
+            "nameless grave in\n"
+            "the Soul House."),
+        .importance = 1,
+        .pocket = POCKET_KEY_ITEMS,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .iconPic = gItemIcon_SpellTag,
+        .iconPalette = gItemIconPalette_SpellTag,
+    },
+
+    [ITEM_WORN_BELT] =
+    {
+        .name = ITEM_NAME("WORN BELT"),
+        .price = 0,
+        .description = COMPOUND_STRING(
+            "Bruno's first\n"
+            "belt, kept by\n"
+            "Chuck for years."),
+        .importance = 1,
+        .pocket = POCKET_KEY_ITEMS,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .iconPic = gItemIcon_BlackBelt,
+        .iconPalette = gItemIconPalette_BlackTypeEnhancingItem,
+    },
+
+    [ITEM_ELDERS_SCALE] =
+    {
+        .name = ITEM_NAME("FIRST SCALE"),
+        .price = 0,
+        .description = COMPOUND_STRING(
+            "Shed by Lance's\n"
+            "Dratini. It goes\n"
+            "back to the lake."),
+        .importance = 1,
+        .pocket = POCKET_KEY_ITEMS,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .iconPic = gItemIcon_DragonScale,
+        .iconPalette = gItemIconPalette_DragonScale,
+    },
+
     [ITEM_WAILMER_PAIL] =
     {
         .name = ITEM_NAME("WAILMER PAIL"),

@@ -9,6 +9,8 @@ DragonsDen_Shrine_OnFrame::
 DragonsDen_Shrine_EventScript_Elder::
 	lock
 	faceplayer
+	e4questgoto E4_LANCE, E4_STATE_STARTED, EliteFour_EventScript_ElderScale
+	e4questgoto E4_LANCE, E4_STATE_ITEM, EliteFour_EventScript_ElderAfter
 	goto_if_ge VAR_BLACKTHORN_CITY_STATE, 4, DragonsDen_Shrine_EventScript_ElderChooseDratini
 	msgbox DragonsDen_Shrine_Text_ComeAgain, MSGBOX_DEFAULT
 	release
