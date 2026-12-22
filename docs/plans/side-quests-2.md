@@ -1,0 +1,193 @@
+# Piano: missioni secondarie, secondo blocco (23 missioni)
+
+**Stato (22/12): decisioni dell'utente prese (§2), restano le tre proposte del §2.1 da
+confermare; nessuna fase fatta. Dialoghi: li scrive l'utente (§5.1). Branch:
+`plan/side-quests-2` (non esiste ancora: lo crea la prima `/next-phase`).**
+
+Prima del codice leggere `.claude/rules/quest_book.md`, la ricetta `/add-quest` e
+`docs/plans/side-quests.md` §2 (D1, regola dei dialoghi).
+
+## 1. Cosa si fa
+
+23 missioni nuove. Con le 20 visibili oggi e le 4 di `elite-four-quests.md` il
+libro arriva a **47** (49 id: due sono nascosti). Nomi provvisori; i numeri sono
+quelli della proposta discussa con l'utente (11 e 14 scartati, §6).
+
+| # | Missione | Dove | Cosa chiede | Premio |
+| --- | --- | --- | --- | --- |
+| 1 | Repellenti per il bosco | varco del Bosco Smeraldo (`Gate_Route2_ViridianForest_hns`, senza NPC) | 3 Repellenti (`MtMoon_Shop_hns`) | Ball |
+| 2 | Latte per i marinai | `OlivineCity_Cafe_hns` | 6 Latte Mumu (`Route39_FarmHouse_hns`) | Caramelle Esp |
+| 3 | Zuppa di funghi | Azalina | 5 Minifunghi (comuni sui Paras, Bosco di Lecci) | Pietrafoglia |
+| 4 | La danza dei Clefairy | `MtMoon_Outside_hns`, notte | un ricercatore studia la danza: 1 Poké Bambola e 3 Lemonsucco (negozio accanto); poi la scena | un **Cleffa** si unisce a te |
+| 5 | Ricostruire Cannella | `CinnabarIsland_hns`, Blaine | tre giri di consegne (acqua, cure, Fune di Fuga) | **uovo di Slugma shiny** |
+| 6 | Uno Snubbull da Gara | `LilycoveCity_ContestLobby_hns` (sala Gare di Smeraldopoli) | mostrare Snubbull (Percorsi 34-35, 5-8) | sciarpa da Gara |
+| 7 | Un vero Clefairy | `VermilionCity_FanClub_hns`, `ClefairyGuy` | mostrare Clefairy (Percorsi 3-4 di notte, Monte Luna) | Pietralunare |
+| 8 | La Copiona e Ditto | `SaffronCity_CopyCatsHouse_2F_hns` | mostrare Ditto (Percorsi 34-35) | Velopolvere |
+| 9 | Il postino dei regali | Mogania | mostrare Delibird (Via Gelata di notte, Spumarine) | **uovo di Smoochum** |
+| 10 | Aiuto infermiera | `FuchsiaCity_PokemonCenter_hns` | **cedere** una Chansey (Percorsi 12-15); fino ad allora il Centro non cura | Fortunuovo |
+| 12 | L'ombra della Torre Sprout | `SproutTower_3F_hns`, notte | lotta: Gengar, dopo la medaglia di Angelo, Lv 25 | cattura |
+| 13 | Guasto alla Centrale | `Route10_PowerPlantEntrance_hns`, dopo `FLAG_RETURNED_MACHINE_PART` | lotta: **Manectric Lv 55** | cattura |
+| 15 | I cinque fossili | `PewterCity_Museum_1F_hns` | far rivivere Omanyte, Kabuto, Aerodactyl, Lileep, Anorith | da decidere |
+| 16 | Il toro della fattoria | `Route39_hns` | lotta: **Tauros alfa Lv 30** | cattura, Latte Mumu |
+| 17 | Lo sciame | `NationalPark_Normal_hns` | tre Beedrill di fila, **Lv 16, 17, 19**, senza cure in mezzo | Velenaculeo |
+| 18 | Da zero a 68 | `IndigoPlateau_PokemonCenter_hns` | Pokémon a Lv ≥ 68, incontrato a Lv ≤ 10 | Tappo d'Oro |
+| 19 | La foto che brilla | `NationalPark_Normal_hns` | uno shiny; **il Gyarados rosso non vale e l'NPC lo dice** | Tappo Bottiglia |
+| 20 | Il Magikarp testardo | `LakeOfRage_hns` | Magikarp a Lv ≥ 50 | Avanzi |
+| 21 | La luce del faro | `OlivineCity_Lighthouse_hns` | Ampharos allevato da Mareep (Percorsi 31-32) | Calamita |
+| 22 | Stella delle Gare | sala Gare di Smeraldopoli | Pokémon con un fiocco vinto in Gara | sciarpa da Gara |
+| 23 | Lo scambio infinito | sei NPC, da Borgo Foglianova a Ebanopoli | catena di scambi di oggetti | oggetto raro finale |
+| 24 | Lettere sul mare | Olivinopoli e Aranciopoli (M/N Acqua) | consegne avanti e indietro | da decidere |
+| 25 | Il gigante nella nebbia | Capo Celeste (`Route25_hns`), Bill | lotta: **Dragonite alfa Lv 65** | cattura |
+
+## 2. Decisioni prese (utente, 22/12)
+
+| # | Decisione |
+| --- | --- |
+| D1 | **Terza generazione solo da Campione e a Kanto**: niente specie di Gen 3 (né come premio né come avversario) prima. L'esperienza resta essenzialmente Gen 2. Nessuna specie dalla Gen 4 in poi. Quindi i premi di Johto sono strumenti o Pokémon di Gen 1-2. |
+| D2 | **Randomizer dei selvatici**: le missioni che chiedono una specie accettano un Pokémon **del tipo giusto**. |
+| D3 | **10: Centro proprio bloccato.** Si entra ma Joy non cura e lo dice; la Chansey del Centro non c'è finché non se ne cede una. Chi perde torna **all'ultimo Centro usabile visitato** (Azzurropoli arrivando dalla pista ciclabile). Il punto di volo di Fucsiapoli resta. |
+| D4 | **4: scena della danza** dal sorgente di Cristallo (§3.2); la 7 resta quindi con Clefairy. |
+| D5 | **5: Slugma shiny.** La battuta (OH-OH-OH) passa al Magcargo di Blaine, che è nella sua squadra (`trainers_hns.party`). |
+| D6 | **13 Manectric, 16 Tauros alfa, 17 livelli 16/17/19, 15 i cinque fossili**: approvati. |
+| D7 | **25**: approvata; la notte si fa da script (§3.3). |
+| D8 | **19**: il Gyarados rosso non vale, detto apertamente. |
+| D9 | **Nessun tetto di 40** per ora. |
+
+### 2.1 Proposte da confermare
+
+- **P1 (19)**: valgono solo shiny **catturati**, non uova e regali. Slugma della 5 e le
+  quattro uova dei Superquattro sono shiny sicuri e renderebbero la missione gratis.
+- **P2 (10)**: il blocco vale anche per i salvataggi avanzati (D3 alla lettera), con lo
+  spostamento del punto di ritorno descritto al §3.4. È l'eccezione voluta alla regola
+  "zero = comportamento di prima".
+- **P3 (9)**: uovo di Smoochum: Gen 2, a tema, selvatico solo a Kanto (Spumarine).
+
+## 3. Fatti verificati (22/12, `master` 064d2506)
+
+### 3.1 Libro e salvataggio
+
+- `QUEST_COUNT` 22; 22 + 4 + 23 = **49 id contro `QUEST_SAVE_MAX_QUESTS` 48**.
+- `STATIC_ASSERT(QUEST_COUNT < 32)` in `src/data/quests.h` (maschera a 32 bit
+  dell'ordine di storia): va portata a 64 bit.
+- **SaveBlock3 è quasi pieno**: 112 byte su 116 (`src/save.c:135`), quindi le tre
+  tabelle di `QuestLogSaveData` non possono crescere lì.
+- **Posto**: `Pokedex.filler` in SaveBlock2, **12 byte già azzerati** dal passo 19
+  (`src/save.c:1207`). Ne bastano 9 (3 tabelle da 3 byte) per altri 24 id: **72**. Nessun
+  passo di migrazione nuovo; il campo va azzerato a mano in `ResetPokedex`
+  (`src/pokedex.c:1520`), perché `NewGameInitData` non tocca SaveBlock2.
+- **Stati**: 16 slot propri (`QUEST_SOURCE_OWN`) e 32 bit di sottomissione, mai usati;
+  flag liberi e a zero **0x4DD-0x4FF** (35, di cui 16-24 stimati per i Superquattro).
+  Var libere: `vars_hns.h`, righe con `VAR_UNUSED_HNS_*` non marcate UNSAFE.
+
+### 3.2 La danza (4)
+
+- Sorgente: `maps/MountMoonSquare.asm` di pret/pokecrystal, `ClefairyDance`: due
+  Clefairy, uno segue l'altro, sette movimenti attorno a una roccia, sorpresa, fuga.
+  In Cristallo solo il lunedì notte; qui **ogni notte**.
+- `MtMoon_Outside_hns` ha già otto Clefairy notturni (`FLAG_NIGHT_POKEMON`) con
+  `MOVEMENT_TYPE_WALK_SEQUENCE_*`, e l'evento di Jirachi alla roccia bianca (13,11):
+  la scena non deve sovrapporsi.
+- Cleffa non è selvatico né regalato in nessuna mappa `_hns`.
+
+### 3.3 Il gigante (25)
+
+- **Notte da script**: `SetTimeOfDay` e `ScrFunc_settimeofday` (`src/overworld.c:4068`)
+  forzano l'ora; `UpdateTimeOfDay` cambia tinta e flag dei Pokémon notturni; l'ora vera
+  torna da sola al primo cambio di mappa (riga 1004). Dopo la lotta va comunque
+  rimessa a 0. Nebbia: `WEATHER_FOG_HORIZONTAL`.
+- **Il promontorio** (renderizzato): radura recintata di 4×8 caselle, x 97-100, y 12-19,
+  ingresso da sud (98-99, 20). A nord c'è la scogliera, il mare è a est (x ≥ 108).
+- **Scena proposta**: Bill, a casa sua (85,13), racconta del canto e chiede di aspettare
+  sera con lui; nero, notte, nebbia, sei all'ingresso della radura. Verso da est, la
+  camera va al mare, l'ombra di Dragonite arriva in volo da destra e atterra al centro
+  (98,14); lo sprite alfa (scala 1,5) ci sta.
+- **Conflitti sulla stessa radura**: Suicune (99,12) ed Eusine con
+  `VAR_SUICUNE_ENCOUNTERS` 6-7, Misty con `VAR_CERULEAN_CITY_STATE` 2. La missione si
+  offre solo a entrambi conclusi.
+- Un Dragonite alfa casuale esiste già alla Tana del Drago (roster), solo con OVERWORLD
+  CATCH accesa: questo è fisso e non dipende dall'opzione.
+- Allenatori di zona 57-58, Misty 61-63. `MakeMonAlpha` (`src/wild_encounter_ow.c:779`)
+  va chiamata sul Pokémon di `setwildbattle`: serve uno special (anche per la 16), e lo
+  sprite grande va esteso a un oggetto che non è un OWE.
+
+### 3.4 Fucsiapoli (10)
+
+- `setrespawn` è in `FuchsiaCity_PokemonCenter_OnTransition`: si salta finché la missione
+  non è chiusa. Il volo dipende da `FLAG_VISITED_FUCHSIA_CITY`, altrove: resta.
+- `DoWhiteOut` cura la squadra da solo (`HealPlayerParty`, `src/overworld.c:419`).
+- **Salvataggio col punto di ritorno già a Fucsiapoli**: va spostato ad Azzurropoli, se no
+  chi perde si sveglia nel Centro chiuso.
+- Non accettare l'ultimo Pokémon in grado di lottare. La Chansey ceduta non torna.
+
+### 3.5 Altri
+
+- **5**: Blaine sparisce da Cannella dopo il primo dialogo e va al Dojo
+  (`FLAG_HIDE_CINNABAR_BLAINE`): per la missione deve tornare, senza perdere la rivincita
+  al Dojo. L'uovo shiny è lo stesso special di `elite-four-quests.md` §3.4: lo scrive il
+  piano che arriva prima.
+- **15**: tre fossili alle Rovine d'Alfa (puzzle), due al Museo; il Museo usa già lo script
+  di rianimazione `RuinsOfAlph_Lab_EventScript_FossilScientist`. Non c'è un flag per
+  specie: decidere come contare chi li ha già fatti rivivere (Pokédex), anche col Randomizer.
+- **19**: il Gyarados rosso si riconosce da specie, luogo e livello d'incontro
+  (`setwildbattleshiny SPECIES_GYARADOS, 30`, `LakeOfRage_hns`).
+- **18, 21**: `MON_DATA_MET_LEVEL`; la 21 controlla un livello d'incontro sotto il 30
+  (Flaaffy evolve a 30).
+
+## 4. Spazio misurato
+
+- **ROM 96,05 %** (CI di `master` 89639814, 1 326 252 byte liberi), prima del merge del
+  censimento: da rimisurare in fase 1. Avviso al 98 %.
+- **EWRAM 95,13 %**: niente buffer nuovi.
+- **Salvataggio**: §3.1.
+
+## 5. Fasi
+
+| # | Fase | Modello | Cancello per passare oltre |
+| --- | --- | --- | --- |
+| 1 | **Fondamenta**: 72 id (9 byte in SaveBlock2), maschera a 64 bit, slot propri, script comuni "consegna strumenti" e "mostra un Pokémon" (specie o tipo, livello, livello d'incontro, shiny, fiocco), special alfa per lotte da script, uovo shiny se manca; missione **1** come prova. **Serve il `.srm`** | **Opus 5.6** | build verde; il `.srm` carica con preferiti e "NEW" invariati e i 9 byte a zero; nuova partita dopo una vecchia: zero; missione 1 completa in emulatore; un id ≥ 48 finto tiene preferito e visto dopo salvataggio e riavvio |
+| 2 | **Johto, consegne e allevamento**: 2, 3, 9, 19, 20, 21 | **Sonnet 5.6** | ognuna rifiutata col Pokémon o strumento sbagliato, poi chiusa; premio una sola volta; Gyarados rosso rifiutato; prova col Randomizer |
+| 3 | **Kanto, consegne e allevamento**: 6, 7, 8, 18, 22 | **Sonnet 5.6** | come la 2; Poké Bambola della Copiona e Fan Club ancora funzionanti |
+| 4 | **Lotte**: 12, 13, 16, 17 | **Opus 5.6** | ogni esito provato (cattura, vittoria, fuga, sconfitta); Tauros grande sulla mappa e alfa una volta preso; niente Manectric prima di Campione |
+| 5 | **Scene**: 4, 5, 15 | **Sonnet 5.6** | danza vista per intero in emulatore, Jirachi intatto; Cleffa con squadra piena va al PC; uovo schiuso shiny; rivincita di Blaine intatta |
+| 6 | **Il gigante e il Centro**: 25, 10. **Serve il `.srm`** | **Opus 5.6** | scena avviata di giorno: notte, nebbia, poi ora vera; Suicune e Misty intatti; sconfitta dopo Fucsiapoli = Azzurropoli, anche col punto di ritorno vecchio; volo a Fucsiapoli |
+| 7 | **Catene**: 23, 24 | **Sonnet 5.6** | catena intera, ogni passo una volta, borsa piena provata |
+| 8 | **Dialoghi**: pagina in cui l'utente scrive, poi impaginazione e traduzione | **Sonnet 5.6** | nessun `TODO(dialoghi)` rimasto, testi approvati |
+| 9 | **Documenti e revisione finale**: `CHANGELOG.md`, `quest_book.md`, `save.md`, FAQ; `/code-review` medio; ROM. **Serve il `.srm`** | **Opus 5.6** | CI verde, ROM sotto il 98 %, le 23 missioni nel libro nei due temi |
+
+Modelli: stessi livelli della regola di `/new-plan`, coi nomi correnti.
+
+### 5.1 Dialoghi da scrivere
+
+Fino alla fase 8 gli script hanno segnaposto inglesi `TODO(dialoghi)`. L'utente può
+scriverli prima, anche in italiano, nell'ordine che vuole.
+
+**Per ogni missione**: (a) richiesta, con sì/no; (b) rifiuto; (c) promemoria se torni a mani
+vuote; (d) consegna e premio; (e) frase di dopo. **In più**:
+
+| # | Chi parla | Righe in più |
+| --- | --- | --- |
+| 1, 2, 3 | pigliamosche; marinaio o barista; cuoca di Azalina | — |
+| 4 | ricercatore della danza | spiega la danza; prima e dopo la scena; "è giorno, torna stanotte"; Cleffa ti segue |
+| 5 | Blaine | un testo per ognuno dei tre giri; l'uovo e la battuta su Magcargo |
+| 6, 7, 8, 9, 20, 21 | signora delle Gare; uomo del Fan Club; Copiona; bambino di Mogania; pescatore; marinaio del Faro | Pokémon sbagliato; la 7 deve seguire quello che l'uomo dice già sulla bambola; la 21 anche "non l'hai allevato tu" |
+| 10 | Joy | Centro chiuso (prima e dopo aver accettato); cessione con sì/no; "è il tuo ultimo Pokémon"; riapertura |
+| 12 | monaco della Torre | "di giorno non ride"; dopo la lotta: preso, sconfitto, fuggito |
+| 13 | ingegnere della Centrale | come la 12 |
+| 15 | scienziato del Museo | una frase per ogni fossile; tutti e cinque |
+| 16, 17 | fattore; visitatore del Parco | dopo la lotta: preso, sconfitto, fuggito; la 17 anche fra un Beedrill e l'altro |
+| 18 | veterano | livello troppo basso; "non l'hai cresciuto da piccolo" |
+| 19 | fotografo | non è shiny; **il Gyarados rosso non vale**; (P1) uova e regali non valgono |
+| 22 | giudice delle Gare | nessun fiocco |
+| 23 | sei NPC | una richiesta e uno scambio ciascuno |
+| 24 | marinaio e ragazza | il testo delle lettere |
+| 25 | Bill | il racconto; "aspettiamo sera"; il canto; dopo la lotta: preso, sconfitto, fuggito |
+
+## 6. Scartato, e perché
+
+- **11, Smeargle per il pittore**: piace all'utente, esclusa per ora.
+- **14, Mimikyu** e **Rotom per la 13**: oltre la Gen 3.
+- **Aerodactyl in fuga dal Museo**: sostituito dai cinque fossili (15).
+- **Pichu per la 13**: già selvatico al Percorso 31 e già protagonista al Bosco Smeraldo.
+- **Uova di Gen 3** (Shroomish, Feebas, Kecleon, Snorunt): D1.
+- **Polvostella e Pezzo Stella per la 4**: troppo rari per l'utente.
+- **Uovo di Magby per la 5**: Magby è già selvatico a Cannella.
