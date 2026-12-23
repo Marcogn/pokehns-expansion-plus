@@ -73,6 +73,12 @@ and EVs, level cap, One Type, TcloneR, overworld Pokémon).
   Lapras, Gastly, Machop, Dratini. The Eggs keep their species with the
   randomizer on. Their Pokémon cannot be caught with the TcloneR. The battles
   against Bruno and Lance at the League do not change.
+- **Five stories of Heart & Soul are now in the Quest Book**: **Forest Creatures** (the
+  GS Ball, Celebi and the Spiky-eared Pichu), **Sinjoh Tour**, **Alola Tour**, **Baoba's
+  Business** and **Bill's Grandpa**. They open by themselves the first time you talk to
+  Kurt with the GS Ball, to Meara, to the Route 13 captain, to Baoba (his call in Fuchsia
+  City) and to Bill's grandpa, and show each step until the end. Old saves find them at the
+  right step.
 - **Legends & Mysteries**, a new quest, last in the Quest Book and open from the
   start: the 29 legendary and mythical Pokémon you can catch, ticked as they enter the
   Pokédex as caught (those of an old save count). Once you are the Champion, each one

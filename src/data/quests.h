@@ -16,6 +16,7 @@
 #include "option_menu.h"
 #include "pokedex.h"
 #include "pokemon.h"
+#include "pokemon_storage_system.h"
 #include "randomizer.h"
 #include "rocket_infiltrators.h"
 #include "side_quests.h"
@@ -2317,6 +2318,300 @@ static void BufferLegendsText(void)
     StringCopy(gStringVar3, FlagGet(FLAG_IS_CHAMPION) ? sText_LegendsHintRandom : sText_LegendsHintLeague);
 }
 
+// ---- Side stories ----
+//
+// Stories Heart & Soul already tells, with no "!" over anyone: each one opens at the
+// first talk (questadded in the map scripts) and follows the vars and flags its own
+// scripts write, so an old save finds it at the right step.
+
+static const u8 sText_StoryAlolaIsles[] = _("Alola Isles");
+static const u8 sText_StorySafari[] = _("Fuchsia Safari Zone");
+static const u8 sText_StoryViridianForest[] = _("Viridian Forest");
+static const u8 sText_StoryRoute13[] = _("Route 13");
+static const u8 sText_StoryRoute49[] = _("Route 49");
+static const u8 sText_StoryNewSinjoh[] = _("New Sinjoh");
+static const u8 sText_StorySnowswept[] = _("Snowswept Cavern");
+static const u8 sText_StorySinjohRegion[] = _("Sinjoh");
+
+// Forest Creatures: the GS Ball (VAR_AZALEA_TOWN_STATE 8-10), Celebi, then the Pichu
+// (VAR_VIRIDIAN_FOREST_PICHU: 1-3 it runs from place to place, 4 it is cornered).
+static const u8 sText_ForestName[] = _("Forest Creatures");
+static const u8 sText_ForestSound[] = _("The GS Ball shook, and something was\nheard. Go outside with Kurt.");
+static const u8 sText_ForestShrine[] = _("Ilex Forest is restless. Take the GS\nBall to the shrine.");
+static const u8 sText_ForestKurtAgain[] = _("Celebi got away. Let Kurt look at the\nGS Ball again.");
+static const u8 sText_ForestCelebi[] = _("Celebi feels another forest. Walk in\nwith it first, following, at full HP.");
+static const u8 sText_ForestFollow[] = _("A Pichu with a spiky ear runs away as\nyou come close. Keep after it.");
+static const u8 sText_ForestCatch[] = _("The Pichu with the spiky ear has\nnowhere left to run. Catch it.");
+static const u8 sText_ForestGone[] = _("The Pichu got away. It comes back when\nyou win at the League again.");
+static const u8 sText_ForestDone[] = _("Celebi's friend, the Pichu with the\nspiky ear, is with you.");
+
+enum { FOREST_STEP_SOUND, FOREST_STEP_SHRINE, FOREST_STEP_KURT_AGAIN, FOREST_STEP_CELEBI, FOREST_STEP_FOLLOW, FOREST_STEP_CATCH, FOREST_STEP_GONE, FOREST_STEP_COUNT };
+
+static const struct QuestStep sForestSteps[FOREST_STEP_COUNT] =
+{
+    [FOREST_STEP_SOUND]      = { sText_ForestSound,     sText_Azalea,    OBJ_EVENT_GFX_KURT_HNS, QUEST_SPRITE_OBJECT },
+    [FOREST_STEP_SHRINE]     = { sText_ForestShrine,    sText_PlaceIlex, ITEM_GS_BALL, QUEST_SPRITE_ITEM },
+    [FOREST_STEP_KURT_AGAIN] = { sText_ForestKurtAgain, sText_Azalea,    ITEM_GS_BALL, QUEST_SPRITE_ITEM },
+    [FOREST_STEP_CELEBI]     = { sText_ForestCelebi,    sText_StoryViridianForest, SPECIES_CELEBI, QUEST_SPRITE_MON },
+    [FOREST_STEP_FOLLOW]     = { sText_ForestFollow,    sText_StoryViridianForest, SPECIES_PICHU_SPIKY_EARED, QUEST_SPRITE_MON },
+    [FOREST_STEP_CATCH]      = { sText_ForestCatch,     sText_StoryViridianForest, SPECIES_PICHU_SPIKY_EARED, QUEST_SPRITE_MON },
+    [FOREST_STEP_GONE]       = { sText_ForestGone,      sText_StoryViridianForest, SPECIES_PICHU_SPIKY_EARED, QUEST_SPRITE_MON },
+};
+static const struct QuestStep sForestDone = { sText_ForestDone, sText_StoryViridianForest, SPECIES_PICHU_SPIKY_EARED, QUEST_SPRITE_MON };
+
+static bool32 OwnsSpikyEaredPichu(void)
+{
+    u32 box, pos;
+
+    for (pos = 0; pos < PARTY_SIZE; pos++)
+    {
+        if (GetMonData(&gPlayerParty[pos], MON_DATA_SPECIES) == SPECIES_PICHU_SPIKY_EARED)
+            return TRUE;
+    }
+    for (box = 0; box < TOTAL_BOXES_COUNT; box++)
+    {
+        for (pos = 0; pos < IN_BOX_COUNT; pos++)
+        {
+            if (GetBoxMonDataAt(box, pos, MON_DATA_SPECIES) == SPECIES_PICHU_SPIKY_EARED)
+                return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+static void GetForestProgress(struct QuestProgress *progress)
+{
+    u32 azalea = VarGet(VAR_AZALEA_TOWN_STATE);
+    u32 pichu = VarGet(VAR_VIRIDIAN_FOREST_PICHU);
+    bool32 pichuGone = pichu >= 4 && FlagGet(FLAG_HIDE_VIRIDIAN_FOREST_SPIKY_EARED_PICHU);
+
+    if (!FlagGet(FLAG_QUEST_FOREST_OPEN) && azalea < 8 && pichu == 0)
+        return; // locked
+
+    // Caught in a save from before the flag: the Pokémon itself is the only proof.
+    // Looked for only while the Pichu is gone and not known to be caught.
+    if (pichuGone && !FlagGet(FLAG_CAUGHT_SPIKY_EARED_PICHU) && OwnsSpikyEaredPichu())
+        FlagSet(FLAG_CAUGHT_SPIKY_EARED_PICHU);
+
+    progress->state = QUEST_STATE_ACTIVE;
+    if (FlagGet(FLAG_CAUGHT_SPIKY_EARED_PICHU))
+        progress->state = QUEST_STATE_COMPLETED;
+    else if (pichuGone)
+        progress->step = FOREST_STEP_GONE;
+    else if (pichu >= 4)
+        progress->step = FOREST_STEP_CATCH;
+    else if (pichu >= 1)
+        progress->step = FOREST_STEP_FOLLOW;
+    else if (azalea == 8)
+        progress->step = FOREST_STEP_SOUND;
+    else if (azalea == 9)
+        progress->step = FOREST_STEP_SHRINE;
+    else if (FlagGet(FLAG_CAUGHT_CELEBI))
+        progress->step = FOREST_STEP_CELEBI;
+    else
+        progress->step = FOREST_STEP_KURT_AGAIN;
+}
+
+// Sinjoh Tour: VAR_SINJOH_STORYLINE walks it, 0 is before Meara takes the player to the
+// cave. VAR_PLATECOUNTER counts 16 Plates; the 17th is Steven's.
+static const u8 sText_SinjohName[] = _("Sinjoh Tour");
+static const u8 sText_SinjohFlute[] = _("Meara looks for something strange lost\nin the mountain: maybe a flute.");
+static const u8 sText_SinjohMeara[] = _("Show the Azure Flute to Meara, at the\nPokémon Center.");
+static const u8 sText_SinjohCave[] = _("Explore the cave Meara showed you. A\nMachamp there holds a Plate.");
+static const u8 sText_SinjohRoute49[] = _("The boulder is gone: the way out of\nthe cave is open.");
+static const u8 sText_SinjohKimono[] = _("The Kimono Girls' sisters want to meet\nyou in the town up ahead.");
+static const u8 sText_SinjohSteven[] = _("A team is digging at the ruins. See\nwho leads it, in their lab.");
+static const u8 sText_SinjohPlates[] = _("Win the Plates from Noble Pokémon and\nstrong Trainers. Found: {STR_VAR_1}/16.");
+static const u8 sText_SinjohLab[] = _("The Plates are gathered. Go back to\nSteven in the lab.");
+static const u8 sText_SinjohStairs[] = _("Steven waits on the landing of the\nstairs, with the last Plate.");
+static const u8 sText_SinjohTemple[] = _("Climb to the top of the stairs, and\nplay the Azure Flute.");
+static const u8 sText_SinjohArceus[] = _("Arceus has answered the flute.\nFace it.");
+static const u8 sText_SinjohAfter[] = _("Arceus is weakened. When you are done,\nwalk back to the stairs.");
+static const u8 sText_SinjohDone[] = _("The Plates are gathered, and the ruins\nhave told their secret.");
+
+enum { SINJOH_STEP_FLUTE, SINJOH_STEP_MEARA, SINJOH_STEP_CAVE, SINJOH_STEP_ROUTE49, SINJOH_STEP_KIMONO, SINJOH_STEP_STEVEN, SINJOH_STEP_PLATES, SINJOH_STEP_LAB, SINJOH_STEP_STAIRS, SINJOH_STEP_TEMPLE, SINJOH_STEP_ARCEUS, SINJOH_STEP_AFTER, SINJOH_STEP_COUNT };
+
+static const struct QuestStep sSinjohSteps[SINJOH_STEP_COUNT] =
+{
+    [SINJOH_STEP_FLUTE]   = { sText_SinjohFlute,   sText_PlaceMtSilver, OBJ_EVENT_GFX_SCIENTIST_F_HNS, QUEST_SPRITE_OBJECT },
+    [SINJOH_STEP_MEARA]   = { sText_SinjohMeara,   sText_PlaceMtSilver, ITEM_AZURE_FLUTE, QUEST_SPRITE_ITEM },
+    [SINJOH_STEP_CAVE]    = { sText_SinjohCave,    sText_StorySnowswept, SPECIES_MACHAMP, QUEST_SPRITE_MON },
+    [SINJOH_STEP_ROUTE49] = { sText_SinjohRoute49, sText_StoryRoute49, OBJ_EVENT_GFX_KIMONO_HNS, QUEST_SPRITE_OBJECT },
+    [SINJOH_STEP_KIMONO]  = { sText_SinjohKimono,  sText_StoryNewSinjoh, OBJ_EVENT_GFX_KIMONO_HNS, QUEST_SPRITE_OBJECT },
+    [SINJOH_STEP_STEVEN]  = { sText_SinjohSteven,  sText_LegendsSinjoh, OBJ_EVENT_GFX_STEVEN_HNS, QUEST_SPRITE_OBJECT },
+    [SINJOH_STEP_PLATES]  = { sText_SinjohPlates,  sText_StorySinjohRegion, ITEM_FIST_PLATE, QUEST_SPRITE_ITEM },
+    [SINJOH_STEP_LAB]     = { sText_SinjohLab,     sText_LegendsSinjoh, OBJ_EVENT_GFX_STEVEN_HNS, QUEST_SPRITE_OBJECT },
+    [SINJOH_STEP_STAIRS]  = { sText_SinjohStairs,  sText_LegendsSinjoh, OBJ_EVENT_GFX_STEVEN_HNS, QUEST_SPRITE_OBJECT },
+    [SINJOH_STEP_TEMPLE]  = { sText_SinjohTemple,  sText_LegendsSinjoh, ITEM_AZURE_FLUTE, QUEST_SPRITE_ITEM },
+    [SINJOH_STEP_ARCEUS]  = { sText_SinjohArceus,  sText_LegendsSinjoh, SPECIES_ARCEUS, QUEST_SPRITE_MON },
+    [SINJOH_STEP_AFTER]   = { sText_SinjohAfter,   sText_LegendsSinjoh, SPECIES_ARCEUS, QUEST_SPRITE_MON },
+};
+static const struct QuestStep sSinjohDone = { sText_SinjohDone, sText_LegendsSinjoh, SPECIES_ARCEUS, QUEST_SPRITE_MON };
+
+static void GetSinjohProgress(struct QuestProgress *progress)
+{
+    // By VAR_SINJOH_STORYLINE; 0 is the flute's, below.
+    static const u8 sSteps[] =
+    {
+        [1] = SINJOH_STEP_CAVE, [2] = SINJOH_STEP_CAVE,
+        [3] = SINJOH_STEP_ROUTE49,
+        [4] = SINJOH_STEP_KIMONO,
+        [5] = SINJOH_STEP_STEVEN,
+        [6] = SINJOH_STEP_PLATES,
+        [7] = SINJOH_STEP_LAB, [8] = SINJOH_STEP_LAB,
+        [9] = SINJOH_STEP_STAIRS,
+        [10] = SINJOH_STEP_TEMPLE,
+        [11] = SINJOH_STEP_ARCEUS,
+        [12] = SINJOH_STEP_AFTER,
+    };
+    u32 story = VarGet(VAR_SINJOH_STORYLINE);
+
+    if (story == 0)
+    {
+        if (!FlagGet(FLAG_QUEST_SINJOH_OPEN))
+            return; // locked
+        progress->state = QUEST_STATE_ACTIVE;
+        progress->step = CheckBagHasItem(ITEM_AZURE_FLUTE, 1) ? SINJOH_STEP_MEARA : SINJOH_STEP_FLUTE;
+        return;
+    }
+    if (story >= NELEMS(sSteps))
+    {
+        progress->state = QUEST_STATE_COMPLETED;
+        return;
+    }
+    progress->state = QUEST_STATE_ACTIVE;
+    progress->step = sSteps[story];
+}
+
+static void BufferSinjohText(void)
+{
+    ConvertIntToDecimalStringN(gStringVar1, min(VarGet(VAR_PLATECOUNTER), 16), STR_CONV_MODE_LEFT_ALIGN, 2);
+}
+
+// Alola Tour: VAR_ALOLA_STATE 1-2 Samson Oak's research, 3 he is beaten, 4 he has heard of
+// the Tapus, 5 the Egg. The research itself is in flags, one per isle.
+static const u8 sText_AlolaName[] = _("Alola Tour");
+static const u8 sText_AlolaSouvenir[] = _("The captain only takes on board who\ncarries a strange souvenir. Find one.");
+static const u8 sText_AlolaCaptain[] = _("Show the strange souvenir to the\ncaptain, and set sail.");
+static const u8 sText_AlolaVilla[] = _("Samson Oak waits for you in his villa\non the first isle.");
+static const u8 sText_AlolaForms[] = _("Catch the Alolan forms of {STR_VAR_3}\nand tell Samson Oak. Isles: {STR_VAR_1}/4.");
+static const u8 sText_AlolaTotems[] = _("Beat the Totem by the strange pillar\nof {STR_VAR_3}. Totems: {STR_VAR_1}/4.");
+static const u8 sText_AlolaOak[] = _("The four Totems are beaten. Samson Oak\nwants a battle.");
+static const u8 sText_AlolaTapus[] = _("A guardian is near the pillar of\n{STR_VAR_3}. Guardians met: {STR_VAR_1}/4.");
+static const u8 sText_AlolaReport[] = _("You met the four guardians. Tell\nSamson Oak.");
+static const u8 sText_AlolaPhant[] = _("Somebody new has come to the isle.\nFollow them home.");
+static const u8 sText_AlolaDone[] = _("You saw all there is to see on the\nisles, and an Egg came with you.");
+
+enum { ALOLA_STEP_SOUVENIR, ALOLA_STEP_CAPTAIN, ALOLA_STEP_VILLA, ALOLA_STEP_FORMS, ALOLA_STEP_TOTEMS, ALOLA_STEP_OAK, ALOLA_STEP_TAPUS, ALOLA_STEP_REPORT, ALOLA_STEP_PHANT, ALOLA_STEP_COUNT };
+
+static const struct QuestStep sAlolaSteps[ALOLA_STEP_COUNT] =
+{
+    [ALOLA_STEP_SOUVENIR] = { sText_AlolaSouvenir, sText_LegendsMtMoon, OBJ_EVENT_GFX_CAPTAIN_HNS, QUEST_SPRITE_OBJECT }, // MtMoon_Shop_hns sells it
+    [ALOLA_STEP_CAPTAIN]  = { sText_AlolaCaptain,  sText_StoryRoute13, ITEM_STRANGE_SOUVENIR, QUEST_SPRITE_ITEM },
+    [ALOLA_STEP_VILLA]    = { sText_AlolaVilla,    sText_LegendsMelemele, OBJ_EVENT_GFX_ALOLA_OAK_HNS, QUEST_SPRITE_OBJECT },
+    [ALOLA_STEP_FORMS]    = { sText_AlolaForms,    sText_StoryAlolaIsles, OBJ_EVENT_GFX_ALOLA_OAK_HNS, QUEST_SPRITE_OBJECT },
+    [ALOLA_STEP_TOTEMS]   = { sText_AlolaTotems,   sText_StoryAlolaIsles, OBJ_EVENT_GFX_ALOLA_OAK_HNS, QUEST_SPRITE_OBJECT },
+    [ALOLA_STEP_OAK]      = { sText_AlolaOak,      sText_LegendsMelemele, OBJ_EVENT_GFX_ALOLA_OAK_HNS, QUEST_SPRITE_OBJECT },
+    [ALOLA_STEP_TAPUS]    = { sText_AlolaTapus,    sText_StoryAlolaIsles, SPECIES_TAPU_KOKO, QUEST_SPRITE_MON },
+    [ALOLA_STEP_REPORT]   = { sText_AlolaReport,   sText_LegendsMelemele, OBJ_EVENT_GFX_ALOLA_OAK_HNS, QUEST_SPRITE_OBJECT },
+    [ALOLA_STEP_PHANT]    = { sText_AlolaPhant,    sText_LegendsUlaula, OBJ_EVENT_GFX_SCIENTIST_M_HNS, QUEST_SPRITE_OBJECT },
+};
+static const struct QuestStep sAlolaDone = { sText_AlolaDone, sText_StoryAlolaIsles, SPECIES_NOIBAT, QUEST_SPRITE_MON };
+
+#define ALOLA_ISLE_COUNT 4
+static const u8 *const sAlolaIsles[ALOLA_ISLE_COUNT] = { sText_LegendsMelemele, sText_LegendsAkala, sText_LegendsUlaula, sText_LegendsPoni };
+static const u16 sAlolaFormFlags[ALOLA_ISLE_COUNT] = { FLAG_CAUGHT_ALL_MELEMELE, FLAG_CAUGHT_ALL_AKALA, FLAG_CAUGHT_ALL_ULAULA, FLAG_CAUGHT_ALL_PONI };
+static const u16 sAlolaTotemFlags[ALOLA_ISLE_COUNT] = { FLAG_DEFEATED_MELEMELE_TOTEM, FLAG_DEFEATED_AKALA_TOTEM, FLAG_DEFEATED_ULAULA_TOTEM, FLAG_DEFEATED_PONI_TOTEM };
+static const u16 sAlolaTapuFlags[ALOLA_ISLE_COUNT] = { FLAG_BATTLED_TAPU_KOKO, FLAG_BATTLED_TAPU_LELE, FLAG_BATTLED_TAPU_BULU, FLAG_BATTLED_TAPU_FINI };
+
+static u32 CountAlolaIsles(const u16 *flags)
+{
+    u32 i, count = 0;
+
+    for (i = 0; i < ALOLA_ISLE_COUNT; i++)
+        count += FlagGet(flags[i]);
+    return count;
+}
+
+static void GetAlolaProgress(struct QuestProgress *progress)
+{
+    u32 story = VarGet(VAR_ALOLA_STATE);
+
+    if (story == 0 && !FlagGet(FLAG_QUEST_ALOLA_OPEN) && !FlagGet(FLAG_VISITED_ALOLA))
+        return; // locked
+
+    progress->state = QUEST_STATE_ACTIVE;
+    if (story >= 5)
+        progress->state = QUEST_STATE_COMPLETED;
+    else if (story == 4)
+        progress->step = ALOLA_STEP_PHANT;
+    else if (story == 3)
+        progress->step = CountAlolaIsles(sAlolaTapuFlags) == ALOLA_ISLE_COUNT ? ALOLA_STEP_REPORT : ALOLA_STEP_TAPUS;
+    else if (story == 2)
+        progress->step = CountAlolaIsles(sAlolaFormFlags) < ALOLA_ISLE_COUNT ? ALOLA_STEP_FORMS
+                       : CountAlolaIsles(sAlolaTotemFlags) < ALOLA_ISLE_COUNT ? ALOLA_STEP_TOTEMS : ALOLA_STEP_OAK;
+    else if (story == 1)
+        progress->step = ALOLA_STEP_VILLA;
+    else
+        progress->step = CheckBagHasItem(ITEM_STRANGE_SOUVENIR, 1) ? ALOLA_STEP_CAPTAIN : ALOLA_STEP_SOUVENIR;
+}
+
+// The first isle still to do and how many are done, for the step's own flags.
+static void BufferAlolaText(void)
+{
+    struct QuestProgress progress = {0};
+    const u16 *flags;
+    u32 i;
+
+    GetAlolaProgress(&progress);
+    flags = progress.step == ALOLA_STEP_TAPUS ? sAlolaTapuFlags : progress.step == ALOLA_STEP_TOTEMS ? sAlolaTotemFlags : sAlolaFormFlags;
+    for (i = 0; i < ALOLA_ISLE_COUNT - 1 && FlagGet(flags[i]); i++)
+        ;
+    StringCopy(gStringVar3, sAlolaIsles[i]);
+    ConvertIntToDecimalStringN(gStringVar1, CountAlolaIsles(flags), STR_CONV_MODE_LEFT_ALIGN, 1);
+}
+
+// Baoba's Business: VAR_BAOBA_QUEST_STATE, 1 from the call in Fuchsia City, then one more
+// for each Pokémon shown (baobacheckmon, src/scrcmd.c); 5 is done.
+static const u8 sText_BaobaName[] = _("Baoba's Business");
+static const u8 sText_BaobaBeach[] = _("Catch an exotic Pokémon on the BEACH.\nShow it to Baoba, west of Cianwood.");
+static const u8 sText_BaobaBrush[] = _("Catch an exotic Pokémon in the BRUSH.\nShow it to Baoba, west of Cianwood.");
+static const u8 sText_BaobaMountain[] = _("Catch an exotic one on the MOUNTAIN.\nShow it to Baoba, west of Cianwood.");
+static const u8 sText_BaobaCave[] = _("Catch an exotic Pokémon in the CAVE.\nShow it to Baoba, west of Cianwood.");
+static const u8 sText_BaobaDone[] = _("Baoba knows what Devon is up to, and\nhis Safari Zone is thriving.");
+
+static const struct QuestStep sBaobaSteps[] =
+{
+    { sText_BaobaBeach,    sText_StorySafari, OBJ_EVENT_GFX_GENTLEMAN_HNS, QUEST_SPRITE_OBJECT }, // 0 is locked
+    { sText_BaobaBeach,    sText_StorySafari, OBJ_EVENT_GFX_GENTLEMAN_HNS, QUEST_SPRITE_OBJECT },
+    { sText_BaobaBrush,    sText_StorySafari, OBJ_EVENT_GFX_GENTLEMAN_HNS, QUEST_SPRITE_OBJECT },
+    { sText_BaobaMountain, sText_StorySafari, OBJ_EVENT_GFX_GENTLEMAN_HNS, QUEST_SPRITE_OBJECT },
+    { sText_BaobaCave,     sText_StorySafari, OBJ_EVENT_GFX_GENTLEMAN_HNS, QUEST_SPRITE_OBJECT },
+};
+static const struct QuestStep sBaobaDone = { sText_BaobaDone, NULL, OBJ_EVENT_GFX_GENTLEMAN_HNS, QUEST_SPRITE_OBJECT };
+
+// Bill's Grandpa: VAR_BILLS_GRANDPA, 1-5 the Pokémon he asks for, 6 all shown. The book
+// repeats his riddles and gives no name, as he does.
+static const u8 sText_GrandpaName[] = _("Bill's Grandpa");
+static const u8 sText_GrandpaMeowth[] = _("Show him a Pokémon with sharp claws\nand a charm on its head.");
+static const u8 sText_GrandpaZigzagoon[] = _("Show him a little scavenger that runs\nabout in a zigzag.");
+static const u8 sText_GrandpaPonyta[] = _("Show him a Pokémon with a fiery mane,\nfaster than most trains.");
+static const u8 sText_GrandpaFarfetchd[] = _("Show him a Pokémon that always carries\na stalk of leek.");
+static const u8 sText_GrandpaSlowpoke[] = _("Show him a Pokémon that stares\nblankly, with a prized tail.");
+static const u8 sText_GrandpaDone[] = _("He saw every Pokémon Bill told him\nabout. The Teleporter is yours to use.");
+
+#define GRANDPA_STEP(text) { text, sText_PlaceRoute25, OBJ_EVENT_GFX_OLD_MAN_HNS, QUEST_SPRITE_OBJECT }
+static const struct QuestStep sGrandpaSteps[] =
+{
+    GRANDPA_STEP(sText_GrandpaMeowth), // 0 is locked
+    GRANDPA_STEP(sText_GrandpaMeowth),
+    GRANDPA_STEP(sText_GrandpaZigzagoon),
+    GRANDPA_STEP(sText_GrandpaPonyta),
+    GRANDPA_STEP(sText_GrandpaFarfetchd),
+    GRANDPA_STEP(sText_GrandpaSlowpoke),
+};
+static const struct QuestStep sGrandpaDone = GRANDPA_STEP(sText_GrandpaDone);
+
 // Story order of the book (the "not A-Z" order): the order the player meets the
 // quests, chosen by the user (docs/plans/story-quests.md, D5). Ids are NOT
 // reordered: they index the saved favourite / NEW bits. A quest left out of it
@@ -2333,24 +2628,25 @@ static void BufferLegendsText(void)
     X(QUEST_JOURNEY) X(QUEST_JOHTO_DEX) \
     X(QUEST_DEXNAV_CENSUS) X(QUEST_DEXNAV_KANTO) X(QUEST_ACE_TRAINERS) X(QUEST_ACE_KANTO) X(QUEST_TYPE_COLLECTOR) \
     X(QUEST_ALPHA_HUNT) X(QUEST_UNOWN_REPORT) X(QUEST_TCLONER) \
-    X(QUEST_KURT_BALLS) X(QUEST_EGG_SURVEY) X(QUEST_THROW_MASTER) \
-    X(QUEST_DOJO_LEADERS) X(QUEST_ROCKET_INFILTRATORS) X(QUEST_HYPER) X(QUEST_NINJA) \
-    X(QUEST_SAFARI) X(QUEST_REDS_PATH) X(QUEST_OAK_STARTERS) X(QUEST_EEVEE) \
+    X(QUEST_KURT_BALLS) X(QUEST_FOREST) X(QUEST_EGG_SURVEY) X(QUEST_THROW_MASTER) \
+    X(QUEST_DOJO_LEADERS) X(QUEST_ROCKET_INFILTRATORS) X(QUEST_HYPER) X(QUEST_BILLS_GRANDPA) X(QUEST_NINJA) \
+    X(QUEST_SAFARI) X(QUEST_BAOBA) X(QUEST_ALOLA) X(QUEST_REDS_PATH) X(QUEST_OAK_STARTERS) X(QUEST_EEVEE) \
     X(QUEST_E4_LORELEI) X(QUEST_E4_AGATHA) X(QUEST_E4_BRUNO) X(QUEST_E4_LANCE) \
+    X(QUEST_SINJOH) \
     X(QUEST_LEGENDS) \
     QUEST_STORY_ORDER_TEST(X)
 
 #define STORY_ORDER_ENTRY(id) id,
 #define STORY_ORDER_COUNT(id) + 1
-#define STORY_ORDER_MASK(id) | (1u << (id))
+#define STORY_ORDER_MASK(id) | (1ull << (id))
 
 static const u8 sQuestStoryOrder[] = { QUEST_STORY_ORDER(STORY_ORDER_ENTRY) };
 
 // Every id exactly once, in the order or hidden: right count and every bit of
 // 0..QUEST_COUNT-1 set.
-STATIC_ASSERT(QUEST_COUNT < 32, QuestStoryOrderMaskFitsU32);
+STATIC_ASSERT(QUEST_COUNT < 64, QuestStoryOrderMaskFitsU64);
 STATIC_ASSERT((0 QUEST_STORY_ORDER(STORY_ORDER_COUNT) QUEST_HIDDEN_QUESTS(STORY_ORDER_COUNT)) == QUEST_COUNT, QuestStoryOrderCount);
-STATIC_ASSERT((0u QUEST_STORY_ORDER(STORY_ORDER_MASK) QUEST_HIDDEN_QUESTS(STORY_ORDER_MASK)) == (1u << QUEST_COUNT) - 1, QuestStoryOrderCoversAll);
+STATIC_ASSERT((0ull QUEST_STORY_ORDER(STORY_ORDER_MASK) QUEST_HIDDEN_QUESTS(STORY_ORDER_MASK)) == (1ull << QUEST_COUNT) - 1, QuestStoryOrderCoversAll);
 
 static const struct QuestInfo sQuests[QUEST_COUNT] =
 {
@@ -2664,6 +2960,55 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .subquestInfo = sLegendsSubquests,
         .getSubquestMap = GetLegendPlace,
         .bufferText = BufferLegendsText,
+    },
+    [QUEST_FOREST] =
+    {
+        .name = sText_ForestName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = NELEMS(sForestSteps),
+        .getProgress = GetForestProgress,
+        .steps = sForestSteps,
+        .done = &sForestDone,
+    },
+    [QUEST_SINJOH] =
+    {
+        .name = sText_SinjohName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = NELEMS(sSinjohSteps),
+        .getProgress = GetSinjohProgress,
+        .steps = sSinjohSteps,
+        .done = &sSinjohDone,
+        .bufferText = BufferSinjohText,
+    },
+    [QUEST_ALOLA] =
+    {
+        .name = sText_AlolaName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = NELEMS(sAlolaSteps),
+        .getProgress = GetAlolaProgress,
+        .steps = sAlolaSteps,
+        .done = &sAlolaDone,
+        .bufferText = BufferAlolaText,
+    },
+    [QUEST_BAOBA] =
+    {
+        .name = sText_BaobaName,
+        .source = QUEST_SOURCE_VAR,
+        .numSteps = NELEMS(sBaobaSteps),
+        .var = VAR_BAOBA_QUEST_STATE,
+        .doneValue = 5,
+        .steps = sBaobaSteps,
+        .done = &sBaobaDone,
+    },
+    [QUEST_BILLS_GRANDPA] =
+    {
+        .name = sText_GrandpaName,
+        .source = QUEST_SOURCE_VAR,
+        .numSteps = NELEMS(sGrandpaSteps),
+        .var = VAR_BILLS_GRANDPA,
+        .doneValue = 6,
+        .steps = sGrandpaSteps,
+        .done = &sGrandpaDone,
     },
 #if QUEST_BOOK_TEST_QUESTS
     [QUEST_TEST_STEPS] =

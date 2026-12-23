@@ -120,6 +120,15 @@ Premi: CI `tools/check_quest_prizes.py`.
 - `RANDOMIZE_FIXED_MON` estrae **a ogni lotta**: niente luoghi, tranne vaganti e Arceus
   (mai randomizzati). Leggendario nuovo: riga in `sLegendsSubquests` e il 29 nei testi.
 
+### Q, storie di HnS (id 28-32)
+
+- Niente `!` né accettazione: `questadded` al primo dialogo. Stato dalle var della storia;
+  flag 0x4EE-0x4F1 solo per ciò che il gioco non ricorda (Meara e capitano senza oggetto).
+- Baoba si apre con la **telefonata** (`VAR_BAOBA_QUEST_STATE` 1). Il banner ricarica le
+  palette (`LoadMessageBoxAndBorderGfx`): una chiamata lascia le sue in 14 e 15.
+- **Pichu Spunzorek**: il Pokédex non lo distingue; `FLAG_CAUGHT_SPIKY_EARED_PICHU` dallo
+  script, e nei vecchi salvataggi la ricerca in squadra e PC (solo se il Pichu è sparito).
+
 ### Punti esclamativi (`src/side_quest_marks.c`)
 
 - Rosso = da accettare, blu = premio. Tabella NPC (mappa, `localId`) →

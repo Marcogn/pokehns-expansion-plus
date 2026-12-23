@@ -470,6 +470,9 @@ comparire vanno confermati mappa per mappa.
 **Fatta (23/12): *Legends & Mysteries***, 29 righe, luoghi verificati sugli script
 (`sLegendsSubquests`).
 
+**Fatte (23/12)**: *Forest Creatures*, *Sinjoh Tour*, *Alola Tour*, *Baoba's Business*,
+*Bill's Grandpa*: storie già presenti in HnS, aperte dal primo dialogo.
+
 | Pokémon | Mappa |
 | --- | --- |
 | Articuno, Zapdos, Moltres | `SeafoamIslands_B1F`, `Route10`, `MtSilver_1F_MoltresRoom` |

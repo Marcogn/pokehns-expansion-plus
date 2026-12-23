@@ -105,9 +105,9 @@ Heart & Soul can be a hard game. These are aids and dials, all optional.
 | **Arceus formulas**: stats, damage and catch odds as in Legends: Arceus (hits land harder on both sides) | `ARCEUS FORMULAS` | NEW |
 | Red's Path Gym Leaders fight with the Smart Trainer AI | | NEW |
 
-## 5. More to do: 23 side quests
+## 5. More to do: 28 side quests
 
-Written for this fork, in the Quest Book, none required. A quest says where it
+23 written for this fork and 5 stories of Heart & Soul, in the Quest Book, none required. A quest says where it
 starts and what it asks; prizes are in the [FAQ](FAQ.md#side-quests).
 
 | Kind | Quests |
@@ -117,6 +117,7 @@ starts and what it asks; prizes are in the [FAQ](FAQ.md#side-quests).
 | Stealth and skill | **Throw Master**, **Ninja School** (catch or battle before they notice you) |
 | Collections | **The Johto Pokédex**, **Type Collector**, **Kurt's Balls**, **Unown Report**, **Egg Survey**, **Safari Challenge**, **Catch'em all**, **Alpha Hunter**, **Legends & Mysteries** |
 | Small stories | **Eevee in the Sun**, **Oak's Starters** |
+| Heart & Soul's own stories, now in the book | **Forest Creatures**, **Sinjoh Tour**, **Alola Tour**, **Baoba's Business**, **Bill's Grandpa** |
 | Training | **Hyper Training**, then the **IV and EV editor** |
 
 ## 6. The Plus options at a glance
