@@ -1,7 +1,8 @@
 # Piano: quest book e menu di pausa a striscia
 
-**Stato (25/10): tutte e otto le fasi fatte (§5.1-§5.8).** Restano il contenuto del §7 e la release. Si fa dopo Red's Path
-([`reds-path.md`](reds-path.md)), una fase per sessione (§5). Le ricerche sono già fatte: i fatti qui sotto sono
+**Stato (23/12): chiuso.** Tutte e otto le fasi fatte il 25/10 (§5.1-§5.8, `CHANGELOG.md`
+2.0.6.PLUS.7); il contenuto del §7 è fatto, passato ad altri piani o scartato. Resta
+viva la ricetta del §6 (`/add-quest`). Le ricerche sono già fatte: i fatti qui sotto sono
 verificati nel codice indicato, non vanno rifatte. I confronti e le
 opzioni scartate stanno in
 [`docs/analysis/quest-book-research.md`](../analysis/quest-book-research.md):
@@ -425,9 +426,23 @@ gioco costa 3 bit (preferita, livello visto a 2 bit), una con stato proprio
 indici di PSF sono `u8`, quindi 255 al massimo. SaveBlock3 si può allargare
 fino a 1624 byte togliendo l'assert sul primo chunk: non provato.
 
-## 7. Contenuto (backlog)
+## 7. Contenuto (chiuso il 23/12)
 
-Le missioni si valutano una per una con l'utente.
+Esito di ogni voce; sotto restano gli appunti di partenza, come archivio.
+Le idee nuove vanno in [`new_quests.md`](new_quests.md).
+
+| Voce | Esito |
+| --- | --- |
+| 16 medaglie | **fatta**: fase 4, poi dentro *The Journey* ([`story-quests.md`](story-quests.md)) |
+| Pokédex di Johto a scaglioni | **fatta**: missione F di [`side-quests.md`](side-quests.md) (catturati, con premi) |
+| Pokédex nazionale a scaglioni | **scartata** (utente, 23/12) |
+| Leggendari | **scartata** (utente, 23/12); Ho-Oh e Lugia sono passi di *The Journey* |
+| TcloneR, Red's Path | **fatte**: fase 4 |
+| Raccordo 1, il PC di Bill | **spostata**: [`new_quests.md`](new_quests.md) §1, ancora un'idea |
+| Raccordo 2, gli starter di Oak | **fatta**: missione D di [`side-quests.md`](side-quests.md) |
+| Raccordo 3, Eevee al sole | **fatta**: missione C di [`side-quests.md`](side-quests.md) |
+| Raccordo 4, la lettera alla madre | **scartata** (utente, 23/12) |
+| Raccordo 5, Red contro Blue | **scartata** (utente, 23/12) |
 
 ### Storia principale: 16 medaglie
 
@@ -533,7 +548,8 @@ di Kanto. Ognuna va progettata con l'utente, come Red's Path.
 Suggerimento del piano di Red's Path: 1 e 4 come base, 2, 3 e 5 come
 aggiunte.
 
-**Id allenatore.** Dopo la sessione A1 di Red's Path i flag del TcloneR
+**Id allenatore** (conto del 25/10, superato: rifarlo da
+`include/constants/opponents_hns.h`). Dopo la sessione A1 di Red's Path i flag del TcloneR
 coprono gli id fino a 663 (`TCLONER_TRAINER_FLAGS_BYTES` 83) e
 `TRAINERS_COUNT_HNS` è 661: restano **3 id** prima di dover allargare di
 nuovo. La missione 5 ne usa uno; se la 1 ha lotte con allenatori nuovi,
