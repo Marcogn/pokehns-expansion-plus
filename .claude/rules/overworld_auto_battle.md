@@ -50,7 +50,8 @@ Tasti, pannello, bersaglio: `overworld_catch.md`.
 - Contatto col selvatico in lotta: `TryTriggerOverworldWildEncounter`. A su uno
   dei due: `GetInteractedObjectEventScript`.
 - **`ApplyOutcome` è l'unico punto che applica**: PS ed Esp., zona Nuzlocke
-  (solo vittoria, `NuzlockeUseZone`) e foglietto. Anche `Finish` passa di lì.
+  (solo vittoria, `NuzlockeUseZone`; quella della **partenza**, `mapSec`: si può
+  passare nella mappa accanto a metà) e foglietto. Anche `Finish` passa di lì.
 - **Il foglietto sta nella pila delle catture** (`OverworldCatch_AddFightBanner`):
   uno per scontro, si legge solo quello sopra. Il popup del nome mappa butta i
   visti, non quelli mai disegnati (`unseen`: warp a metà scontro).

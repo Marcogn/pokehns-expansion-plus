@@ -1206,7 +1206,7 @@ static bool32 GiveCaughtMon(struct PendingThrow *throw, struct Pokemon *mon, str
     IncrementGameStat(GAME_STAT_POKEMON_CAPTURES);
 
     // As at the end of a wild battle.
-    NuzlockeUseZone(&checks);
+    NuzlockeUseZone(&checks, NuzlockeGetCurrentRegionMapSectionId());
 
     // The side quests hear of a catch here as they do from a battle
     // (RecordSideQuestCatch in battle_script_commands.c).

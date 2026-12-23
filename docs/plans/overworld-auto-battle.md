@@ -394,8 +394,10 @@ debug); utile nella 5, per provare con una squadra vera.
   - salva, reset, Continue dopo uno scontro: PS, livello ed Esp. invariati;
   - test `core` (156 passati, 6 fallimenti attesi), `smoke.py --maps` (484).
     ROM 96,19%, EWRAM 95,43%.
-- **Non provato**: cambio di mappa a piedi a metà scontro dopo questa fase
-  (il ritorno non è cambiato); la console vera.
+- **Trovato dalla revisione della PR #272** e corretto: passando a piedi nella
+  mappa accanto a metà scontro si segnava la zona Nuzlocke sbagliata. Riprodotto
+  dal Percorso 30 al 31 (segnata la 78 invece della 77), poi giusto.
+- **Non provato**: la console vera.
 
 **Handoff per la fase 4 (Opus)**
 

@@ -70,6 +70,7 @@ struct AutoBattleFight
     u8 routeDone;
     u8 mapNum;
     u8 mapGroup;
+    u8 mapSec;              // the Nuzlocke area it began in: the player can walk into the next one
     // The way back: the tiles from the follower's (trail[0]) to the player's,
     // kept up as either moves. The player walked them, or they were found
     // clear for the run there, so there is no path to look for.
@@ -471,6 +472,7 @@ bool32 AutoBattle_TryStart(struct ObjectEvent *foe, u32 distance)
     sFight.foeGraphicsId = foe->graphicsId;
     sFight.mapNum = gSaveBlock1Ptr->location.mapNum;
     sFight.mapGroup = gSaveBlock1Ptr->location.mapGroup;
+    sFight.mapSec = NuzlockeGetCurrentRegionMapSectionId();
     sFight.hopsDone = 0;
     sFight.hopping = FALSE;
     sFight.trailLost = FALSE;
@@ -543,7 +545,7 @@ static void ApplyOutcome(void)
 
         // Never a shiny (D2).
         GetCaptureChallengeChecks(sFight.foeSpecies, FALSE, FALSE, &checks);
-        NuzlockeUseZone(&checks);
+        NuzlockeUseZone(&checks, sFight.mapSec);
     }
     if (levelsGained != 0)
         move = AutoBattle_GetNewMove(mon, oldLevel);
