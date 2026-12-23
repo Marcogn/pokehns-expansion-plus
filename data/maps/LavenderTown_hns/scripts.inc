@@ -120,7 +120,11 @@ LavenderTown_EventScript_Teacher::
 	end
 
 LavenderTown_EventScript_Gramps::
-	msgbox LavenderTown_Text_Gramps, MSGBOX_NPC
+	lock
+	faceplayer
+	e4questgoto E4_AGATHA, E4_STATE_ASKED, EliteFour_EventScript_GrampsTag
+	msgbox LavenderTown_Text_Gramps, MSGBOX_DEFAULT
+	release
 	end
 
 LavenderTown_EventScript_Youngster::

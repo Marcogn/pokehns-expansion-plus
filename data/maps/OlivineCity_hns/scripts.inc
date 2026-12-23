@@ -184,6 +184,7 @@ OlivineCity_EventScript_Sailor1::
 	end
 
 OlivineCity_EventScript_Sailor2::
+	goto_if_set FLAG_IS_CHAMPION, OlivineCity_EventScript_Sailor2_Champion
 	lock
 	faceplayer
 	msgbox OlivineCity_Text_Sailor2, MSGBOX_DEFAULT
@@ -338,3 +339,14 @@ OlivineCity_Text_BattleTowerSign:
 
 OlivineCity_Text_Machoke:
 	.string "MACHOKE: CHO!$"
+
+OlivineCity_EventScript_Sailor2_Champion::
+	msgbox OlivineCity_Text_Sailor2_Champion, MSGBOX_NPC
+	end
+
+OlivineCity_Text_Sailor2_Champion:
+	.string "JASMINE is the strongest LEADER\n"
+	.string "in all of JOHTO!\p"
+	.string "You beat her? And the LEAGUE too?\p"
+	.string "Hah! Then losing to you doesn't\n"
+	.string "count.$"

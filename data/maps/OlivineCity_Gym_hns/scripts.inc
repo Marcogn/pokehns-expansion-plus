@@ -270,7 +270,14 @@ OlivineCity_Gym_EventScript_Jasmine_Battle3::
 
 OlivineCity_Gym_EventScript_Jasmine_Defeated::
 	goto_if_unset FLAG_HIDE_DOJO_JASMINE, OlivineCity_Gym_EventScript_Jasmine_Trade
+	goto_if_set FLAG_IS_CHAMPION, OlivineCity_Gym_EventScript_Jasmine_Defeated_Champion
 	msgbox OlivineCity_Gym_Text_JasmineGoodLuck, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+OlivineCity_Gym_EventScript_Jasmine_Defeated_Champion::
+	msgbox OlivineCity_Gym_Text_JasmineChampionText, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
@@ -310,12 +317,10 @@ OlivineCity_Gym_Text_JasmineGoodLuck:
 	.string "Um… I don't know how to say this,\n"
 	.string "but good luck…$"
 
-OlivineCity_Gym_Text_JasmineRematchText:
+OlivineCity_Gym_Text_JasmineChampionText:
 	.string "…Congratulations, JOHTO CHAMPION.\p"
 	.string "You have become so strong…\p"
-	.string "I wonder if I have improved.\p"
-	.string "Would you like to test that?\p"
-	.string "Want to have a rematch with me?$"
+	.string "I wonder if I have improved, too.$"
 
 OlivineCity_Gym_Text_JasmineRematchDefeatText:
 	.string "…You are a better trainer than me,\n"

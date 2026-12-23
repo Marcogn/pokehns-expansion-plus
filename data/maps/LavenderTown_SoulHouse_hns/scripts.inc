@@ -1,9 +1,21 @@
 LavenderTown_SoulHouse_hns_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, LavenderTown_SoulHouse_OnTransition
 	.byte 0
 
+LavenderTown_SoulHouse_OnTransition::
+	setvar VAR_0x8004, E4_AGATHA
+	special EliteFour_UpdateNpc
+	end
+
 LavenderTownSoulHouse_EventScript_MrFuji::
+	lock
+	faceplayer
 	setspeaker SP_NAME_FUJI
-	msgbox MrFuji_Text_Main, MSGBOX_NPC
+	e4questgoto E4_AGATHA, E4_STATE_STARTED, EliteFour_EventScript_FujiStory
+	e4questgoto E4_AGATHA, E4_STATE_ASKED, EliteFour_EventScript_FujiWait
+	e4questgoto E4_AGATHA, E4_STATE_ITEM, EliteFour_EventScript_FujiItem
+	msgbox MrFuji_Text_Main, MSGBOX_DEFAULT
+	release
 	end
 LavenderTownSoulHouse_EventScript_Lass::
 	msgbox SoulHouse_Text_Lass, MSGBOX_NPC

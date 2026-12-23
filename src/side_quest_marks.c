@@ -1,4 +1,5 @@
 #include "global.h"
+#include "elite_four_quests.h"
 #include "event_data.h"
 #include "event_object_movement.h"
 #include "field_effect.h"
@@ -167,7 +168,7 @@ static u8 GetMark_Oak(void)
     case OAK_STATE_NEW:   return MARK_NEW;
     case OAK_STATE_READY: return MARK_REWARD;
     }
-    return MARK_NONE;
+    return EliteFour_GetState(E4_AGATHA) == E4_STATE_NEW ? MARK_NEW : MARK_NONE;
 }
 
 static u8 GetMark_KurtBalls(void)
@@ -289,6 +290,25 @@ static u8 GetMark_Cara(void)
     return GetAceMark(ACE_KANTO);
 }
 
+// The one who tells the story, and its owner while the Egg is still to be given.
+static u8 GetMark_EliteFourStory(u32 quest)
+{
+    return EliteFour_GetState(quest) == E4_STATE_NEW ? MARK_NEW : MARK_NONE;
+}
+
+static u8 GetMark_EliteFourEgg(u32 quest)
+{
+    return EliteFour_GetState(quest) == E4_STATE_WON ? MARK_REWARD : MARK_NONE;
+}
+
+static u8 GetMark_LoreleiStory(void) { return GetMark_EliteFourStory(E4_LORELEI); }
+static u8 GetMark_BrunoStory(void)   { return GetMark_EliteFourStory(E4_BRUNO); }
+static u8 GetMark_LanceStory(void)   { return GetMark_EliteFourStory(E4_LANCE); }
+static u8 GetMark_LoreleiEgg(void)   { return GetMark_EliteFourEgg(E4_LORELEI); }
+static u8 GetMark_AgathaEgg(void)    { return GetMark_EliteFourEgg(E4_AGATHA); }
+static u8 GetMark_BrunoEgg(void)     { return GetMark_EliteFourEgg(E4_BRUNO); }
+static u8 GetMark_LanceEgg(void)     { return GetMark_EliteFourEgg(E4_LANCE); }
+
 // Every NPC who starts a quest of the plan. An NPC hidden by its flag has no
 // object, so no mark either.
 static const struct QuestMarkNpc sQuestMarkNpcs[] =
@@ -308,6 +328,14 @@ static const struct QuestMarkNpc sQuestMarkNpcs[] =
     {MAP_NEW_BARK_TOWN_HNS,                     LOCALID_CENSUS_AIDE,                GetMark_Census},        // L
     {MAP_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE_HNS, LOCALID_SAFARI_WARDEN,              GetMark_SafariWarden},  // M
     {MAP_VIOLET_CITY_HNS,                       LOCALID_VIOLETCITY_ALPHA_CAMPER,    GetMark_AlphaHunt},     // N
+    // The old Elite Four (Agatha's story is Oak's, above).
+    {MAP_FUCHSIA_CITY_HNS,                      LOCALID_FUCHSIA_E4_FISHERMAN,       GetMark_LoreleiStory},
+    {MAP_SAFFRON_CITY_FIGHTING_DOJO_HNS,        LOCALID_FIGHTING_DOJO_MASTER,       GetMark_BrunoStory},
+    {MAP_BLACKTHORN_CITY_GYM_HNS,               LOCALID_BLACKTHORN_GYM_CLAIR,       GetMark_LanceStory},
+    {MAP_SEAFOAM_ISLANDS_B1F_HNS,               LOCALID_SEAFOAM_LORELEI,            GetMark_LoreleiEgg},
+    {MAP_LAVENDER_TOWN_SOUL_HOUSE_HNS,          LOCALID_SOUL_HOUSE_AGATHA,          GetMark_AgathaEgg},
+    {MAP_SAFFRON_CITY_FIGHTING_DOJO_HNS,        LOCALID_FIGHTING_DOJO_BRUNO,        GetMark_BrunoEgg},
+    {MAP_DRAGONS_DEN_CAVERN_HNS,                LOCALID_DRAGONS_DEN_LANCE_QUEST,    GetMark_LanceEgg},
 };
 
 // ---- The sprites ----

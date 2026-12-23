@@ -149,6 +149,18 @@ TEST("(Daycare) Pokémon with regional forms give the correct offspring")
         PARAMETRIZE { offspring=SPECIES_WOOPER_PALDEA; species1=SPECIES_WOOPER;        item1=ITEM_NONE;      species2=SPECIES_WOOPER_PALDEA, item2=ITEM_EVERSTONE; }
         PARAMETRIZE { offspring=SPECIES_WOOPER;        species1=SPECIES_CLODSIRE;      item1=ITEM_EVERSTONE; species2=SPECIES_QUAGSIRE,      item2=ITEM_EVERSTONE; }
     }
+    // With the regional forms split into species of their own (HnS), no form has
+    // a counterpart in another region: the Egg always follows the mother.
+    if (P_SEPARATE_REGIONAL_FORMS)
+    {
+        switch (species2)
+        {
+        case SPECIES_PERSIAN:  offspring = SPECIES_MEOWTH;  break;
+        case SPECIES_WEAVILE:  offspring = SPECIES_SNEASEL; break;
+        case SPECIES_QUAGSIRE: offspring = SPECIES_WOOPER;  break;
+        default:               offspring = species2;        break;
+        }
+    }
     ASSUME(IsSpeciesEnabled(species1) == TRUE);
     ASSUME(IsSpeciesEnabled(species2) == TRUE);
     ASSUME(IsSpeciesEnabled(offspring) == TRUE);

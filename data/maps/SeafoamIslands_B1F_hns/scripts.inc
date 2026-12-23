@@ -1,5 +1,11 @@
 SeafoamIslands_B1F_hns_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, SeafoamIslands_B1F_OnTransition
 	.byte 0
+
+SeafoamIslands_B1F_OnTransition::
+	setvar VAR_0x8004, E4_LORELEI
+	special EliteFour_UpdateNpc
+	end
 
 SeafoamIslands_B1F_EventScript_Articuno::
 	lock

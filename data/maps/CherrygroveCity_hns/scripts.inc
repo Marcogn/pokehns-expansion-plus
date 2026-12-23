@@ -151,6 +151,7 @@ CherryGroveCity_EventScript_Fisherman2::
 	end
 
 CherryGroveCity_EventScript_Lass::
+	goto_if_set FLAG_IS_CHAMPION, CherryGroveCity_EventScript_Lass_Champion
 	lock
 	faceplayer
 	msgbox CherrygroveCity_Text_TeacherHaveMapCard, MSGBOX_DEFAULT
@@ -313,7 +314,7 @@ CherrygroveCity_Text_GuideGentRoute30:
 CherrygroveCity_Text_GuideGentSea:
 	.string "This is the sea, as you can see.\p"
 	.string "Some POKéMON are found only in\n"
-	.string "in water.$"
+	.string "water.$"
 
 CherrygroveCity_Text_GuideGentMap:
 	.string "Here…\p"
@@ -807,3 +808,12 @@ CherrygroveCity_Text_AceTrainerAfterBoth:
 	.string "tells me in KANTO too.\p"
 	.string "You're the strongest there is,\n"
 	.string "{PLAYER}!$"
+
+CherryGroveCity_EventScript_Lass_Champion::
+	msgbox CherryGroveCity_Text_Lass_Champion, MSGBOX_NPC
+	end
+
+CherryGroveCity_Text_Lass_Champion:
+	.string "You're the CHAMPION!\p"
+	.string "You left on your journey down this\n"
+	.string "very road. I'll tell everyone!$"

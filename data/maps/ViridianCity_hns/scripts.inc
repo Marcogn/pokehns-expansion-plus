@@ -483,6 +483,7 @@ ViridianCity_EventScript_FisherAfter::
 	end
 
 ViridianCity_EventScript_Youngster::
+	goto_if_set FLAG_IS_KANTO_CHAMPION, ViridianCity_EventScript_Youngster_Champion
 	msgbox ViridianCity_Text_Youngster, MSGBOX_NPC
 	end
 
@@ -643,3 +644,12 @@ ViridianCity_Text_PokeRideNoRoom:
 	.string "Oh, your KEY ITEMS pocket is\n"
 	.string "full! Make some room, and we will\l"
 	.string "find you again in VIRIDIAN CITY.$"
+
+ViridianCity_EventScript_Youngster_Champion::
+	msgbox ViridianCity_Text_Youngster_Champion, MSGBOX_NPC
+	end
+
+ViridianCity_Text_Youngster_Champion:
+	.string "You beat BLUE? Nobody beats BLUE!\p"
+	.string "Well… He says there was one\n"
+	.string "other.$"

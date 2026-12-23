@@ -42,13 +42,14 @@ static const struct TClonerReward sRewards[TCLONER_REWARD_STEPS] =
 
 #if IS_HNS
 // Only catchable Trainers need a bit. The Rocket infiltrators (661-675) are
-// refused by CanCatchTrainerMon, so TClonerRecordCatch never sees them (the
+// refused by CanCatchTrainerMon, like the old Elite Four (676-679), so
+// TClonerRecordCatch never sees them (the
 // 664 bits end at id 663: 661-663 would fit, 664-675 are ignored by its range
-// check), and they need neither a wider field nor a save migration. They must
+// check), and all of them need neither a wider field nor a save migration. They must
 // stay the last Trainers: one added after them would be catchable and never
 // counted, which the second assert catches.
 STATIC_ASSERT(TRAINER_ROCKET_INFILTRATOR_1_HNS <= TCLONER_TRAINER_FLAGS_BYTES * 8, TClonerTrainerFlagsFitHnsTrainers);
-STATIC_ASSERT(TRAINERS_COUNT == TRAINER_ROCKET_INFILTRATOR_15_HNS + 1, TClonerUncatchableTrainersAreLast);
+STATIC_ASSERT(TRAINERS_COUNT == TRAINER_LANCE_QUEST_HNS + 1 && TRAINER_LORELEI_QUEST_HNS == TRAINER_ROCKET_INFILTRATOR_15_HNS + 1, TClonerUncatchableTrainersAreLast);
 #endif
 
 // Called when a Trainer battle ends with a catch, with the Trainer the caught

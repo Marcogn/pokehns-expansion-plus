@@ -78,6 +78,7 @@ FuchsiaCity_EventScript_Youngster::
 	end
 
 FuchsiaCity_EventScript_PokefanM::
+	goto_if_set FLAG_IS_KANTO_CHAMPION, FuchsiaCity_EventScript_PokefanM_Champion
 	msgbox FuchsiaCity_Text_PokefanM, MSGBOX_NPC
 	end
 
@@ -237,3 +238,13 @@ FuchsiaCity_Text_RocketInfiltrator9Unmask:
 
 FuchsiaCity_Text_RocketInfiltrator9Beaten:
 	.string "Even KOGA couldn't save me now.$"
+
+FuchsiaCity_EventScript_PokefanM_Champion::
+	msgbox FuchsiaCity_Text_PokefanM_Champion, MSGBOX_NPC
+	end
+
+FuchsiaCity_Text_PokefanM_Champion:
+	.string "You beat JANINE, and then you\n"
+	.string "beat KOGA?\p"
+	.string "That must be a quiet dinner\n"
+	.string "table.$"

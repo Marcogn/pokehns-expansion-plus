@@ -1,6 +1,12 @@
 # Piano: far girare i test che servono a Hasep
 
-Stato: **da fare**. Misure del 12/10/2026 su `668cfc6d`; i fatti del
+Stato: **passi 1-3 fatti** il 22/12 ([`polish-1.md`](polish-1.md) §3): `make check
+BUILD=hns TEST_SCOPE=core` è verde e gira in CI (job `core-tests`). **Resta il
+passo 4**, la lotta, quando servirà: prima di raggruppare i rossi, rifare il
+conto, perché il runner ora spegne la sfida mono-tipo (`ClearSaveBlocks`) e
+parte dei fallimenti può venire da lì. Quanto segue è la situazione di prima.
+
+Misure del 12/10/2026 su `668cfc6d`; i fatti del
 paragrafo qui sotto ricontrollati il 23/11 su `8e77fd4a` (la funzione ha
 ancora un parametro, `include/overworld.h:44`, e il test su R c'è ancora;
 R ora lancia le Ball, non apre più il DexNav).

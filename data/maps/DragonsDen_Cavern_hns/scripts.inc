@@ -1,6 +1,12 @@
 DragonsDen_Cavern_hns_MapScripts::
 	@map_script MAP_SCRIPT_ON_FRAME_TABLE, DragonsDen_Cavern_OnFrame
+	map_script MAP_SCRIPT_ON_TRANSITION, DragonsDen_Cavern_OnTransition
 	.byte 0
+
+DragonsDen_Cavern_OnTransition::
+	setvar VAR_0x8004, E4_LANCE
+	special EliteFour_UpdateNpc
+	end
 
 DragonsDen_Cavern_OnFrame::
 	map_script_2 VAR_BLACKTHORN_CITY_STATE, 3, DragonsDen_Cavern_EventScript_Clair

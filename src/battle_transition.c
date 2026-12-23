@@ -264,6 +264,7 @@ static void VBlankCB_MugshotsFadeOut(void);
 static void HBlankCB_Mugshots(void);
 static void InitTransitionData(void);
 static void FadeScreenBlack(void);
+static void Task_FastFade(u8);
 static void CreateIntroTask(s16, s16, s16, s16, s16);
 static void SetCircularMask(u16 *, s16, s16, s16);
 static void SetSinWave(s16 *, s16, s16, s16, s16, s16);
@@ -359,7 +360,8 @@ static const u32 sFrontierSquares_Tilemap[] = INCBIN_U32("graphics/battle_transi
 // All battle transitions use the same intro
 static const TaskFunc sTasks_Intro[B_TRANSITION_COUNT] =
 {
-    [0 ... B_TRANSITION_COUNT - 1] = &Task_Intro
+    [0 ... B_TRANSITION_FAST_FADE - 1] = &Task_Intro,
+    [B_TRANSITION_FAST_FADE] = NULL, // no grey flashes: they are half of the wait
 };
 
 // After the intro each transition has a unique main task.
@@ -404,6 +406,7 @@ static const TaskFunc sTasks_Main[B_TRANSITION_COUNT] =
     [B_TRANSITION_FRONTIER_CIRCLES_CROSS_IN_SEQ] = Task_FrontierCirclesCrossInSeq,
     [B_TRANSITION_FRONTIER_CIRCLES_ASYMMETRIC_SPIRAL_IN_SEQ] = Task_FrontierCirclesAsymmetricSpiralInSeq,
     [B_TRANSITION_FRONTIER_CIRCLES_SYMMETRIC_SPIRAL_IN_SEQ] = Task_FrontierCirclesSymmetricSpiralInSeq,
+    [B_TRANSITION_FAST_FADE] = Task_FastFade,
 };
 
 static const TransitionStateFunc sTaskHandlers[] =
@@ -1129,6 +1132,26 @@ static void Task_Intro(u8 taskId)
         CreateIntroTask(0, 0, 3, 2, 2);
     }
     else if (IsIntroTaskDone())
+    {
+        DestroyTask(taskId);
+    }
+}
+
+//--------------------
+// B_TRANSITION_FAST_FADE
+//--------------------
+
+// FAST TRANSITION (GetWildBattleTransition, GetTrainerBattleTransition). It
+// leaves the screen as B_TRANSITION_BLUR does, faded to black by the palette
+// fade, and touches no register, window or sprite.
+static void Task_FastFade(u8 taskId)
+{
+    if (gTasks[taskId].tState == 0)
+    {
+        BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
+        gTasks[taskId].tState++;
+    }
+    else if (!gPaletteFade.active)
     {
         DestroyTask(taskId);
     }

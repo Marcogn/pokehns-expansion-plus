@@ -144,6 +144,7 @@ CianwoodCity_Text_PokefanM:
 	.string "to break them.$"
 
 CianwoodCity_EventScript_Lass::
+	goto_if_set FLAG_IS_CHAMPION, CianwoodCity_EventScript_Lass_Champion
 	lock
 	faceplayer
 	msgbox CianwoodCity_Text_Lass, MSGBOX_DEFAULT
@@ -357,3 +358,12 @@ CianwoodCity_Text_Engineer:
 	.string "This path is under construction.\n"
 	.string "We're getting the new SAFARI ZONE\l"
 	.string "up and running!$"
+
+CianwoodCity_EventScript_Lass_Champion::
+	msgbox CianwoodCity_Text_Lass_Champion, MSGBOX_NPC
+	end
+
+CianwoodCity_Text_Lass_Champion:
+	.string "Since you became CHAMPION, CHUCK\n"
+	.string "makes us train twice as hard.\p"
+	.string "Thanks a lot…$"

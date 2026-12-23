@@ -175,6 +175,7 @@ VermilionCity_EventScript_Machop::
 	end
 
 VermilionCity_EventScript_Nerd::
+	goto_if_set FLAG_IS_KANTO_CHAMPION, VermilionCity_EventScript_Nerd_Champion
 	msgbox VermilionCity_Text_SuperNerd, MSGBOX_NPC
 	end
 
@@ -730,3 +731,12 @@ VermilionCity_Text_AceTrainerAfter:
 	.string "KANTO's strongest TRAINER!\n"
 	.string "It has a nice ring, doesn't it?\p"
 	.string "Say hi to CODY in CHERRYGROVE!$"
+
+VermilionCity_EventScript_Nerd_Champion::
+	msgbox VermilionCity_Text_Nerd_Champion, MSGBOX_NPC
+	end
+
+VermilionCity_Text_Nerd_Champion:
+	.string "There are eight GYMS in KANTO.\p"
+	.string "And you've beaten them all? And\n"
+	.string "the ones in JOHTO too?!$"

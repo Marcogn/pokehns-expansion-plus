@@ -110,6 +110,7 @@ BlackthornCity_EventScript_CoolTrainerF::
 	end
 
 BlackthornCity_EventScript_Youngster::
+	goto_if_set FLAG_IS_CHAMPION, BlackthornCity_EventScript_Youngster_Champion
 	msgbox BlackthornYoungsterText, MSGBOX_NPC
 	end
 
@@ -265,3 +266,13 @@ BlackthornCity_Text_DragonDenSign:
 
 BlackthornCity_Text_SantosName:
 	.string "SANTOS$"
+
+BlackthornCity_EventScript_Youngster_Champion::
+	msgbox BlackthornCity_Text_Youngster_Champion, MSGBOX_NPC
+	end
+
+BlackthornCity_Text_Youngster_Champion:
+	.string "Dragon masters all come from the\n"
+	.string "city of BLACKTHORN.\p"
+	.string "But the one who beat LANCE\n"
+	.string "doesn't!$"

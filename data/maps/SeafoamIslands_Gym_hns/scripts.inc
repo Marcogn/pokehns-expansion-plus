@@ -31,7 +31,14 @@ SeafoamIslands_Gym_EventScript_Blaine::
 	end
 
 SeafoamIslands_Gym_EventScript_Blaine_Defeated::
+	goto_if_set FLAG_IS_KANTO_CHAMPION, SeafoamIslands_Gym_EventScript_Blaine_Defeated_Champion
 	msgbox SeafoamIslands_Gym_Text_BlaineAfterBattle, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+SeafoamIslands_Gym_EventScript_Blaine_Defeated_Champion::
+	msgbox SeafoamIslands_Gym_Text_BlaineChampion, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
@@ -110,14 +117,13 @@ SeafoamIslands_Gym_Text_BlaineFightDone:
 	.string "even stronger.\p"
 	.string "Just you watch!$"
 
-SeafoamIslands_Gym_Text_BlaineRematch:
-	.string "BLAINE: Whoa!\p"
+SeafoamIslands_Gym_Text_BlaineChampion:
+	.string "Whoa!\p"
 	.string "I see you've become the KANTO\n"
 	.string "CHAMPION!\p"
 	.string "That's blazing!\p"
 	.string "Your skills are top-notch.\p"
-	.string "I'm always up for a battle.\p"
-	.string "Want to have a rematch with me?$"
+	.string "I'm always up for a battle!$"
 
 SeafoamIslands_Gym_Text_BlaineRematchDefeat:
 	.string "BLAINE: Your skills are truly fiery!\p"
