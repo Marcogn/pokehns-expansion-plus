@@ -9,12 +9,13 @@ Nata da #170 (la modalità Pokémon di OVERWORLD CATCH, spenta con
 ## 1. Cosa si fa
 
 Con un tocco di L si passa dalla Ball al Pokémon che ti segue; R lo manda
-contro il selvatico davanti, entro 5 caselle. I due si scontrano sulla mappa
+contro il selvatico davanti, entro 5 caselle: rientra nella Ball, la Ball
+vola e lui esce accanto al bersaglio. I due si scontrano sulla mappa
 (due "saltelli" a testa), senza schermata di lotta:
 
 - **vince**: il selvatico sparisce, il nostro torna e un banner dice quanta
   Esp. ha preso (un terzo della normale, solo a lui), con l'eventuale salita
-  di livello; può aver perso qualche PS;
+  di livello; può aver perso qualche PS. Torna di corsa;
 - **perde**: torna con metà dei PS massimi in meno (mai sotto 1) e la
   faccina triste; il selvatico resta dov'è.
 
@@ -32,6 +33,12 @@ Utente, 23/12.
 | D6 | **Esp.: un terzo** di quella della lotta vera, solo a chi ha combattuto. Niente EV, niente PP (come SV). |
 | D7 | **Zona Safari protetta**: lì la modalità non si attiva. Vale per tutti i luoghi già vietati al lancio della Ball (`IsThrowDisabledHere`: Safari, Gara Pigliamosche, Pike, Piramide, Trainer Hill). |
 | D8 | **ARCEUS FORMULAS non cambia la formula di questa lotta**: danno, STAB, tipi e riduzione dei selvatici di inizio gioco restano fuori. Le **statistiche** invece sono quelle vere del Pokémon, che con l'opzione accesa sono già quelle di Arceus: effetto indiretto, misurato nel §3.3. |
+| D9 | **Parte dalla Ball** (rientro del follower, volo, uscita accanto al selvatico) e **torna di corsa**: chi ti segue di solito è dietro di te, e correndo ti attraverserebbe. |
+| D10 | **Il pannello in basso sparisce al lancio**: durante lo scontro ingombra. |
+| D11 | **Testi dei banner**: `{nome} gained N Exp. Points!` + `HP x/y`; `{nome} grew to Lv. N!` + `It can now relearn {mossa}.` se c'è una mossa nuova; `{nome} lost and came back!` + `HP x/y`. |
+
+D9-D11 dai mockup del 23/12 (motore vero in posa sul Percorso 29: pannello,
+Ball, `EXIT_POKEBALL`, salti, faccina e banner esistono già tutti).
 
 **Scelte di implementazione** (proposte, non ancora dette dall'utente una per
 una: si cambiano in fase se non piacciono). SV non le documenta:
@@ -45,6 +52,18 @@ una: si cambiano in fase se non piacciono). SV non le documenta:
 - P5. CANDY JAR, catena DexNav, missioni e Pokédex non si muovono.
 - P6. Tocco di L in un luogo vietato: la modalità resta su Ball; entrando in
   un luogo vietato con la modalità Pokémon accesa, torna su Ball.
+- P7. **Un altro selvatico tocca te durante lo scontro**: parte la lotta
+  vera. Prima della transizione la lotta automatica si chiude da sola con
+  l'esito già deciso (PS, Esp., livello, selvatico tolto se sconfitto) e il
+  Pokémon torna disponibile, come fanno oggi le Ball a terra. È di solito il
+  primo della squadra: entra in lotta **con i PS che gli sono rimasti**. Il
+  banner esce dopo la lotta. Con la Ball ancora in volo il lancio è
+  annullato, senza effetti.
+- P8. **Un altro selvatico tocca il Pokémon che sta lottando** (o tu tocchi il
+  suo avversario): non succede niente, i due sono un ostacolo. Mai due contro
+  uno. Gli altri selvatici continuano a girare, notarti e inseguirti.
+- P9. **Uno scontro per volta**: finché il Pokémon non è tornato R non lancia
+  niente, nemmeno una Ball, e Start resta chiuso.
 
 ## 3. Fatti verificati (23/12, `master` a98b712e)
 
@@ -102,6 +121,17 @@ La pagina si dichiara incompleta su Esp. e su che cosa voglia dire "vincere".
 - **VRAM**: ogni oggetto tiene tutto il suo foglio (10 tile libere su 1024
   misurate nel Safari). Il follower è già caricato, un altro membro no: per
   questo la scelta è l'ultima fase.
+- **Contatto** (`TryTriggerOverworldWildEncounter`, `wild_encounter_ow.c:1552`):
+  oggi fa partire la lotta sia se un selvatico tocca il giocatore sia se tocca
+  **il follower** (`OBJ_EVENT_ID_FOLLOWER`). Il Pokémon in campo, lontano dal
+  giocatore, la farebbe partire a distanza: serve una guardia accanto a
+  `OverworldCatch_IsOWEInBall` (P8), per lui e per il suo avversario.
+- **Fra il contatto e la lotta** c'è uno script (`lock`, avvicinamento, "!",
+  verso): i controlli sono bloccati, quindi lo scontro sta fermo; si chiude in
+  `OverworldCatch_OnBattleStart`, che gira **prima** che la lotta legga la
+  squadra. L'esito va deciso all'impatto, come `ResolveImpact`.
+- Tetto di 3 selvatici a terra (2 in grotta e in acqua): l'avversario conta,
+  quindi in giro ce ne sono al massimo altri due.
 - **Cose che possono succedere a metà**: lotta che parte
   (`OverworldCatch_OnBattleStart`), warp, script, cambio di mappa a piedi.
   Start è già bloccato con una Ball fuori (`OverworldCatch_IsBallOut`).
@@ -140,8 +170,8 @@ resta quasi sempre lo stesso. Niente da correggere a parte.
 | # | Fase | Modello | Cancello per passare oltre |
 | --- | --- | --- | --- |
 | 1 | **Esito ed Esp.**: modulo `src/overworld_auto_battle.c` con formula, fasce di PS, Esp. e livelli; `ApplyExperienceMultipliers` separata dai battler. Niente grafica, modalità ancora spenta | **Opus** | build verde; test in `test/` su danno, fasce, minimo 1 PS, tipo inefficace, level cap, 0X; `make check BUILD=hns TEST_SCOPE=core` verde; in emulatore l'Esp. di una lotta vera è **identica** prima e dopo |
-| 2 | **Andata, scontro e ritorno** del follower: sgancio, corsa, due saltelli a testa, ritorno e riaggancio; il selvatico resta tenuto fino all'esito. `THROW_MON_MODE` acceso, D2 e D7 dentro | **Opus** | emulatore: vittoria e sconfitta fotografate; camminando durante lo scontro il follower si riaggancia; shiny e alfa rifiutati; **in Safari L non cambia modalità e R non manda nessuno**; OVERWORLD CATCH spenta = nulla cambia; il lancio della Ball funziona come prima |
-| 3 | **Banner, faccina e casi limite**: Esp., livello, mossa nuova (D4), faccina triste; lotta che parte, warp, script, cambio mappa a metà; follower assente (messaggio); Nuzlocke (D5) | **Sonnet** | emulatore: banner nei due temi; ogni interruzione provata senza follower perso né selvatico congelato; la zona Nuzlocke si segna solo con la vittoria; salva e ricarica dopo una lotta |
+| 2 | **Andata, scontro e ritorno** del follower: rientro nella Ball, volo, uscita (D9), pannello giù (D10), due saltelli a testa, ritorno di corsa e riaggancio; guardia sui contatti (P8); il selvatico resta tenuto fino all'esito. `THROW_MON_MODE` acceso, D2 e D7 dentro | **Opus** | emulatore: vittoria e sconfitta fotografate; camminando durante lo scontro il follower si riaggancia; **un selvatico spinto contro il Pokémon che lotta non fa partire niente**; shiny e alfa rifiutati; **in Safari L non cambia modalità e R non manda nessuno**; OVERWORLD CATCH spenta = nulla cambia; il lancio della Ball funziona come prima |
+| 3 | **Banner, faccina e casi limite**: Esp., livello, mossa nuova (D4), faccina triste; lotta che parte, warp, script, cambio mappa a metà; follower assente (messaggio); Nuzlocke (D5) | **Sonnet** | emulatore: banner nei due temi; ogni interruzione provata senza follower perso né selvatico congelato; **un secondo selvatico che tocca il giocatore a metà scontro: PS ed Esp. giusti già in lotta, banner dopo** (P7); la zona Nuzlocke si segna solo con la vittoria; salva e ricarica dopo una lotta |
 | 4 | **Scelta di un altro della squadra** (tagliabile): L tenuto + sinistra/destra, sprite temporaneo che esce dalla Ball e rientra. Senza VRAM: esito senza animazione, mai un assert | **Opus** | emulatore: scelta e lancio di uno slot diverso dal primo; su una mappa con molti oggetti (Grotta dell'Unione 1F) il ripiego scatta senza blocchi |
 | 5 | **Documenti**: regola `overworld_auto_battle.md` e indice di `CLAUDE.md`, `overworld_catch.md` (D17 caduto), `game_modes.md`, FAQ, `OPTIONS.md` se cambia la descrizione, `CHANGELOG.md` | **Haiku** | ogni frase riletta sul codice; CI dei documenti verde |
 | 6 | **Revisione finale**: `/code-review` medium sull'intero diff, punti aperti, taratura della frazione di Esp. con l'utente, ROM consegnata, PR di chiusura | **Opus** | CI e smoke test (`tools/smoke/smoke.py --maps`) verdi; ROM del branch provata |
