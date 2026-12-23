@@ -197,3 +197,28 @@ u32 AutoBattle_Apply(struct Pokemon *mon, const struct AutoBattleOutcome *outcom
     AdjustFriendship(mon, FRIENDSHIP_EVENT_GROW_LEVEL); // once, however many levels, as in Cmd_getexp
     return levelsGained;
 }
+
+// The first move of the learnset reached between oldLevel and the level the
+// Pokémon has now and not known: the banner names it, the relearner teaches
+// it (D4). MOVE_NONE if none. Level 0 entries are the evolution moves.
+enum Move AutoBattle_GetNewMove(struct Pokemon *mon, u32 oldLevel)
+{
+    const struct LevelUpMove *learnset = GetSpeciesLevelUpLearnset(GetMonData(mon, MON_DATA_SPECIES));
+    u32 level = GetMonData(mon, MON_DATA_LEVEL);
+
+    for (u32 i = 0; learnset[i].move != LEVEL_UP_MOVE_END; i++)
+    {
+        u32 j;
+
+        if (learnset[i].level <= oldLevel || learnset[i].level > level)
+            continue;
+        for (j = 0; j < MAX_MON_MOVES; j++)
+        {
+            if (GetMonData(mon, MON_DATA_MOVE1 + j) == learnset[i].move)
+                break;
+        }
+        if (j == MAX_MON_MOVES)
+            return learnset[i].move;
+    }
+    return MOVE_NONE;
+}

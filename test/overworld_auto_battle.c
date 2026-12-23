@@ -312,3 +312,25 @@ TEST("Auto battle: the bands come from the hits taken")
     EXPECT_EQ(outcome.foeHpLost, foeHpLost);
     EXPECT_EQ(outcome.hpLost, hpLost);
 }
+
+TEST("Auto battle: the move to relearn is the first one reached and not known")
+{
+    struct Pokemon mon;
+    const struct LevelUpMove *learnset = GetSpeciesLevelUpLearnset(SPECIES_RATTATA);
+    u32 i = 0, level, move = MOVE_NONE;
+
+    while (learnset[i].level <= 1)
+        i++;
+    level = learnset[i].level;
+
+    CreatePlayerMon(&mon, SPECIES_RATTATA, level);
+    for (u32 j = 0; j < MAX_MON_MOVES; j++)
+        SetMonData(&mon, MON_DATA_MOVE1 + j, &move);
+    EXPECT_EQ(AutoBattle_GetNewMove(&mon, level - 1), learnset[i].move);
+    // Reached before this time.
+    EXPECT_EQ(AutoBattle_GetNewMove(&mon, level), MOVE_NONE);
+    move = learnset[i].move;
+    SetMonData(&mon, MON_DATA_MOVE1, &move);
+    if (learnset[i + 1].level != level)
+        EXPECT_EQ(AutoBattle_GetNewMove(&mon, level - 1), MOVE_NONE);
+}

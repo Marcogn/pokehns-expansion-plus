@@ -15,6 +15,10 @@ feature; [`README.md`](README.md) is the short tour for players.
   screen. If it wins, the wild Pokémon is gone and it earns a third
   of the usual Exp., perhaps with some HP lost; if it loses, it comes back with half of its maximum HP
   less (never below 1). Shiny, alpha, roaming and outbreak Pokémon are left alone.
+  A note at the top says what happened: Exp. and HP, a new level and a move the
+  Move Relearner can now teach, or a defeat (and your Pokémon comes back with a
+  sad face). No evolution and no new moves on the spot. In a Nuzlocke, a win
+  uses up the area's encounter; a defeat does not.
 
 ### Changed
 - **"The Strongest of All" is now two quests.** **Cody** (Cherrygrove) takes
@@ -81,6 +85,17 @@ and EVs, level cap, One Type, TcloneR, overworld Pokémon).
   Lapras, Gastly, Machop, Dratini. The Eggs keep their species with the
   randomizer on. Their Pokémon cannot be caught with the TcloneR. The battles
   against Bruno and Lance at the League do not change.
+- **Five stories of Heart & Soul are now in the Quest Book**: **Forest Creatures** (the
+  GS Ball, Celebi and the Spiky-eared Pichu), **Sinjoh Tour**, **Alola Tour**, **Baoba's
+  Business** and **Bill's Grandpa**. They open by themselves the first time you talk to
+  Kurt with the GS Ball, to Meara, to the Route 13 captain, to Baoba (his call in Fuchsia
+  City) and to Bill's grandpa, and show each step until the end. Old saves find them at the
+  right step. **Sinjoh Tour** also lists its sixteen Plates: once you have met Steven at
+  the ruins, each one still missing shows where it is.
+- **Legends & Mysteries**, a new quest, last in the Quest Book and open from the
+  start: the 29 legendary and mythical Pokémon you can catch, ticked as they enter the
+  Pokédex as caught (those of an old save count). Once you are the Champion, each one
+  still missing shows where it is, and nothing else.
 - **Dojo Leaders**, a new quest: after the voyage to Kanto the Quest Book tells
   where each of the 16 Gym Leaders is waiting to be invited to the Fighting Dojo
   for rematches. Leaders already invited count.

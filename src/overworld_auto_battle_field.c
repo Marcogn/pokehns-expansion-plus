@@ -1,9 +1,13 @@
 #include "global.h"
+#include "data.h"
 #include "overworld_auto_battle.h"
 #include "event_object_movement.h"
+#include "event_scripts.h"
 #include "field_player_avatar.h"
 #include "fieldmap.h"
+#include "follower_helper.h"
 #include "metatile_behavior.h"
+#include "nuzlocke.h"
 #include "overworld.h"
 #include "overworld_catch.h"
 #include "pokemon.h"
@@ -55,6 +59,7 @@ struct AutoBattleFight
     u8 foeMapNum;
     u8 foeMapGroup;
     u16 foeGraphicsId;
+    u16 foeSpecies;         // for the Nuzlocke, once it is gone
     u8 holdsFoe:1;          // the wild Pokémon does nothing of its own
     u8 foeHadNoDespawn:1;   // its no-despawn flag before the fight
     u8 hopping:1;
@@ -65,6 +70,7 @@ struct AutoBattleFight
     u8 routeDone;
     u8 mapNum;
     u8 mapGroup;
+    u8 mapSec;              // the Nuzlocke area it began in: the player can walk into the next one
     // The way back: the tiles from the follower's (trail[0]) to the player's,
     // kept up as either moves. The player walked them, or they were found
     // clear for the run there, so there is no path to look for.
@@ -466,6 +472,7 @@ bool32 AutoBattle_TryStart(struct ObjectEvent *foe, u32 distance)
     sFight.foeGraphicsId = foe->graphicsId;
     sFight.mapNum = gSaveBlock1Ptr->location.mapNum;
     sFight.mapGroup = gSaveBlock1Ptr->location.mapGroup;
+    sFight.mapSec = NuzlockeGetCurrentRegionMapSectionId();
     sFight.hopsDone = 0;
     sFight.hopping = FALSE;
     sFight.trailLost = FALSE;
@@ -523,9 +530,27 @@ static void RemoveFoe(void)
         RemoveCaughtOWE(foe);
 }
 
+// Once per fight: the HP and the Exp., the area's encounter on a win (D5),
+// and the note that says so (D11).
 static void ApplyOutcome(void)
 {
-    AutoBattle_Apply(&gPlayerParty[sFight.partySlot], &sFight.outcome);
+    struct Pokemon *mon = &gPlayerParty[sFight.partySlot];
+    u32 oldLevel = GetMonData(mon, MON_DATA_LEVEL);
+    u32 levelsGained = AutoBattle_Apply(mon, &sFight.outcome);
+    enum Move move = MOVE_NONE;
+
+    if (sFight.outcome.won)
+    {
+        struct CaptureChallengeChecks checks;
+
+        // Never a shiny (D2).
+        GetCaptureChallengeChecks(sFight.foeSpecies, FALSE, FALSE, &checks);
+        NuzlockeUseZone(&checks, sFight.mapSec);
+    }
+    if (levelsGained != 0)
+        move = AutoBattle_GetNewMove(mon, oldLevel);
+    OverworldCatch_AddFightBanner(mon, sFight.outcome.won, sFight.outcome.exp,
+                                  levelsGained != 0 ? oldLevel + levelsGained : 0, move);
 }
 
 // From the player's tile to the follower's place behind it.
@@ -619,6 +644,7 @@ static void UpdateRunOut(struct ObjectEvent *follower, struct ObjectEvent *foe)
     struct Pokemon foeMon;
 
     CreateMonFromOWE(&foeMon, foe);
+    sFight.foeSpecies = GetMonData(&foeMon, MON_DATA_SPECIES);
     AutoBattle_Decide(&gPlayerParty[sFight.partySlot], &foeMon, &sFight.outcome);
     sFight.state = FIGHT_CLASH;
     sFight.timer = CLASH_PAUSE_FRAMES;
@@ -666,6 +692,7 @@ static void UpdateClash(struct ObjectEvent *follower, struct ObjectEvent *foe)
         // The winner stays where it is until the other is back: let go now,
         // it would run after it and start a battle at the first step.
         sFight.state = FIGHT_RETURN;
+        ObjectEventEmote(follower, FOLLOWER_EMOTION_SAD);
     }
 }
 

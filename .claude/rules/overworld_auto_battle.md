@@ -10,7 +10,7 @@ paths:
 # Lotta automatica nel campo
 
 Piano, decisioni D/P e verifiche: `docs/plans/overworld-auto-battle.md`
-(aperto: banner, zona Nuzlocke e doppia mancano).
+(aperto: manca la doppia).
 Tasti, pannello, bersaglio: `overworld_catch.md`.
 
 - **Due file**: `overworld_auto_battle.c` decide l'esito (`Decide`, senza
@@ -49,6 +49,12 @@ Tasti, pannello, bersaglio: `overworld_catch.md`.
   solo a salto finito (se no copia il salto e finisce sulla casella del giocatore).
 - Contatto col selvatico in lotta: `TryTriggerOverworldWildEncounter`. A su uno
   dei due: `GetInteractedObjectEventScript`.
+- **`ApplyOutcome` è l'unico punto che applica**: PS ed Esp., zona Nuzlocke
+  (solo vittoria, `NuzlockeUseZone`; quella della **partenza**, `mapSec`: si può
+  passare nella mappa accanto a metà) e foglietto. Anche `Finish` passa di lì.
+- **Il foglietto sta nella pila delle catture** (`OverworldCatch_AddFightBanner`):
+  uno per scontro, si legge solo quello sopra. Il popup del nome mappa butta i
+  visti, non quelli mai disegnati (`unseen`: warp a metà scontro).
 - Prove: contro un selvatico Lv 2 si vince, Lv 100 si perde (squadra Lv 60). Nei test via GDB
   togliere un OWE dopo che ha toccato il giocatore dà l'assert di
   `StartWildBattleWithOWE`: è del test, non del gioco.
