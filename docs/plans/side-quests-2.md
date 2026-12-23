@@ -1,7 +1,7 @@
 # Piano: missioni secondarie, secondo blocco (23 missioni)
 
-**Stato (23/12): fatte le missioni 1-10, 12, 13 e 15-18 (§5.2-§5.5); della fase 1 resta il
-salvataggio, che ora serve alla prossima missione (slot propri finiti, §5.5). Dialoghi: li scrive l'utente nella pagina del §5.1. Branch:
+**Stato (23/12): fatte le missioni 1-10, 12, 13 e 15-18 (§5.2-§5.5); restano 19-25.
+Prossimo passo: **fase A del §5.6** (salvataggio e unione con la PR #268), prima di ogni missione. Dialoghi: li scrive l'utente nella pagina del §5.1. Branch:
 `plan/side-quests-2`.**
 
 Prima del codice leggere `.claude/rules/quest_book.md`, la ricetta `/add-quest` e
@@ -295,6 +295,80 @@ Script: `data/scripts/side_battles_2.inc`; corsa: `src/run_loop.c`.
   corridore da fermo e camminando, zona Nuzlocke (libera dopo i primi due Beedrill, usata dopo
   il terzo), livelli d'incontro 10 e 11, fossili a gruppi e col Randomizer.
 - **Conti**: **zero** slot propri, 13 flag, 27 bit di sottomissioni per le 7 che restano.
+
+### 5.6 Handoff (23/12): da qui riparte la prossima sessione
+
+**Le fasi 1-9 del §5 sono superate** da queste. Una per sessione, branch staccato da
+`plan/side-quests-2`, PR con quella base.
+
+| Fase | Cosa | Cancello |
+| --- | --- | --- |
+| **A** | salvataggio per 72 id e unione con la #268 (sotto). **Serve il `.srm`** | build verde; il `.srm` tiene preferiti, "NEW" e stati; nuova partita dopo una vecchia: zero; un id ≥ 48 tiene preferito e visto dopo salvataggio e riavvio; le 16 missioni nostre e le 6 della #268 nel libro, nei due temi |
+| **B** | 19, 20, 21, 22 | rifiuti, premio una volta sola, borsa piena, Randomizer, ONE TYPE |
+| **C** | 23, 24 (catene) | catena intera, ogni passo una volta |
+| **D** | 25 (Dragonite, §3.3) | di giorno e di notte, ogni esito, Suicune e Misty intatti |
+| **E** | documenti, `/pr-review` sull'intero diff, merge in `master`. **Serve il `.srm`** | CI verde, ROM sotto il 98 % |
+
+**La PR #268** (base `master`: *Legends & Mysteries* e cinque storie di HnS) si scontra con noi.
+La #258 va sul branch del piano, quindi **le due PR si possono unire in qualunque ordine**; lo
+scontro arriva col primo `git merge origin/master` qui. Provato su un worktree: conflitti in
+`quests.h` (costanti e dati), `flags_hns.h`, `quest_book.md`, `save.md`, `CHANGELOG.md`,
+`README.md`, `AT_A_GLANCE.md`. Testo a parte, il problema è questo:
+
+| | `master` + #268 | noi oggi | noi dopo (proposta) |
+| --- | --- | --- | --- |
+| id | 27-32 | 27-42 | **33-48** (+6) |
+| flag | 0x4EE-0x4F1 | 0x4EE-0x4F2 | **0x4F2-0x4F6** (liberi poi 0x4F7-0x4FF, 9) |
+| slot propri, bit | nessuno | 0-15; bit 0-4 | invariati |
+
+- Cediamo **noi**: la #268 arriva prima in `master` e può uscire in una release. Se la #268
+  cambia ancora prima del merge, rileggere i suoi numeri.
+- **49 id contro 48**: `STATIC_ASSERT` in `src/quest_log.c` ferma la build. L'allargamento del
+  salvataggio va quindi fatto **nello stesso giro** del merge, non dopo. Con 19-25: 56 id su 72.
+- La #268 ha già la maschera a 64 bit, come noi. Ordine di storia: le sue sei restano in fondo.
+- Conteggi nei documenti: 28 della #268 e 40 nostri fanno **46**.
+- *Bill's Grandpa* della #268 e la nostra 25 usano **lo stesso nonno di Bill**
+  (`Route25_BillsHouse_hns`): la 25 si offre solo a quella conclusa.
+- La #268 mette `questadded` in `ViridianForest_hns`, `AzaleaTown_KurtsHouse_hns`, `Route13_hns`,
+  `FuchsiaCity_hns`, `MtSilver_PokemonCenter_hns`: nessuno script nostro.
+
+**Salvataggio.** `Pokedex.filler` in SaveBlock2 (offset 0x6C di `Pokedex`) ha **12 byte**, azzerati dal passo 19;
+9 vanno ai 24 id nuovi (`favorite`, `seen`, `seenHigh`), da azzerare anche in `ResetPokedex`.
+Gli **slot propri sono finiti** e mancano sette missioni: restano 3 byte (6 slot), 27 bit di
+sottomissione e 9 flag. **Da decidere nella fase A**, prima della 19, come dividerli; la 23 vuole
+anche un contatore di tappe. Se `SAVE_VERSION` cresce, resta il passo 19 com'è.
+
+**Il `.srm` dell'utente** (23/12, PLUS.19; mai nel git, va ricaricato nella sessione nuova):
+`saveVersion` 18, slot 1 il più recente (contatore 185). Caricato con la ROM di `85a0372343` dà i
+flag 0x4DD-0x4FF **tutti a zero** e gli id 27-42 a stato 0: la rinumerazione non gli costa niente.
+Stati diversi da zero, da ritrovare uguali dopo la fase A: id 4 = 4; 2, 15, 16 = 3; 9-13, 17, 19 = 2.
+Un salvataggio fatto con le ROM di prova di questo piano invece leggerebbe flag e "NEW" sbagliati.
+
+**Dialoghi** (artifact del §5.1, letto il 23/12; rileggerlo ogni volta):
+
+- **19**: nome "A shining memory"; richiesta, no, promemoria e "non è shiny" scritti; Gyarados rosso, uovo o
+  regalo, consegna e dopo li scrive Claude. Il testo dice "non Gyarados, quello ce l'ho già".
+- **20**: la scrive tutta Claude, nome compreso. **21-25**: ancora vuoti.
+- Traduzione in inglese, nomi della specie e parlanti come nelle altre; le battute aggiunte da
+  Claude si segnano "Added" nello script.
+- Non ripubblicare la pagina mentre l'utente scrive.
+
+**Decisioni e scelte da portarsi dietro**, oltre a D1-D12 e ai §5.2-§5.5:
+
+- Approvati dall'utente: testi e scelte delle missioni 1-9, filmati di Joy e Chansey, Gengar e
+  danza, radura nuova di Monte Luna con Amy nei due punti.
+- **Scelte di Claude dette all'utente, senza risposta**: le alfa delle missioni si prendono a ogni
+  medaglia; in Nuzlocke i Beedrill non catturabili non usano la zona; latte non in vendita durante
+  la 16; premio della 15; 3 Latte Mumu.
+- **Offerta senza risposta**: far sparire il "!" durante i dialoghi di tutte le missioni. Oggi
+  sparisce solo nelle scene (`SideQuestMarks_Hide`).
+- Dopo ogni scena nuova l'utente vuole un **filmato** (mp4), oltre alla ROM zippata in chat.
+
+**Come si è provato**: script Python su `tools/smoke/rom.py` (libmgba): teletrasporto con `DoWarp`,
+`QuestLog_SetState`, `ScriptGiveMon` e `AddBagItem` chiamati in RAM, uno screenshot per battuta,
+fogli di contatto guardati a occhio. Erano nello scratchpad e non restano. Trappole: `AddBagItem`
+va in tasche diverse (borsa piena col latte = riempire la tasca Medicine); le costanti in un `enum`
+non passano da `constants()`; col Randomizer anche `ScriptGiveMon` dà un'altra specie.
 
 ## 6. Scartato, e perché
 
