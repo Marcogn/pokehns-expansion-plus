@@ -45,6 +45,7 @@ u32 GetBattlerTurnOrderNum(enum BattlerId battler);
 bool32 NoAliveMonsForBattlerSide(enum BattlerId battler);
 bool32 NoAliveMonsForPlayer(void);
 u32 GetDefeatedMonExp(u32 species, u32 level);
+u32 GetLoneParticipantExp(struct Pokemon *mon, u32 exp);
 u32 LimitExpToLevelCap(struct Pokemon *mon, u32 exp);
 void ApplyExperienceMultipliers(s32 *expAmount, struct Pokemon *mon, u32 faintedLevel);
 bool32 NoAliveMonsForEitherParty(void);

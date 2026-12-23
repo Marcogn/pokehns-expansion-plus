@@ -12710,6 +12710,35 @@ u32 GetDefeatedMonExp(u32 species, u32 level)
         return exp / 7;
 }
 
+// What is left of exp for mon when it alone fought: Cmd_getexp's split, which
+// takes a part away for the Exp. Share, on or held by somebody in the party.
+u32 GetLoneParticipantExp(struct Pokemon *mon, u32 exp)
+{
+    u32 sharers = 0;
+
+    for (u32 i = 0; i < PARTY_SIZE; i++)
+    {
+        if (IsValidForBattle(&gPlayerParty[i])
+         && (IsGen6ExpShareEnabled() || GetMonHoldEffect(&gPlayerParty[i]) == HOLD_EFFECT_EXP_SHARE))
+            sharers++;
+    }
+
+    if (UseClassicExpSplit())
+    {
+        u32 share;
+
+        if (sharers == 0)
+            return max(1, exp);
+        share = max(1, exp / 2);
+        if (GetMonHoldEffect(mon) == HOLD_EFFECT_EXP_SHARE)
+            share += max(1, exp / 2 / sharers);
+        return share;
+    }
+    if (sharers <= 1)
+        return max(1, exp);
+    return max(1, exp * B_EXPALL_PARTICIPANT_NUM / B_EXPALL_PARTICIPANT_DEN);
+}
+
 // The Exp. mon can still take before the level cap: all of it below, none at
 // the cap or above it. With no cap that is level 100.
 u32 LimitExpToLevelCap(struct Pokemon *mon, u32 exp)

@@ -255,9 +255,21 @@ debug); utile nella 5, per provare con una squadra vera.
 - Scelte piccole: una perdita non si arrotonda mai a 0 (5% di 19 PS = 1); un
   terzo dell'Esp. si prende **dopo** i moltiplicatori e prima del cap, minimo 1
   (0X resta 0); troncatura del danno una volta sola, alla fine, minimo 1.
-- **Verificato**: 11 test in `test/overworld_auto_battle.c` (danno, tipi, fasce,
+- **Condivisione Esp.**: il terzo di D6 è di quello che prende **chi combatte**
+  nella lotta vera, che con la Condivisione accesa (o tenuta da un compagno)
+  è meno dell'intero: 752 invece di 1128. `GetLoneParticipantExp` rifà quella
+  divisione; la squadra qui non prende niente.
+- Affetto una volta sola anche con più livelli insieme, come in lotta (+6 sia
+  per uno sia per due, misurato).
+- **Trovati dalla revisione della PR #269** e corretti: i due punti sopra, e il
+  blocco con il randomizer CHAOS. Lì i tipi cambiano **a ogni lettura** e `min()`
+  valuta due volte l'argomento: PS sotto zero e simulazione infinita. Il danno
+  base si calcola una volta per lato prima dei colpi.
+- **Test con la casualità**: `RNG_NONE` nei test vale sempre 0 (colpi da 1 PS).
+  Servono etichette proprie (`RNG_AUTO_BATTLE_*`, `include/random.h`).
+- **Verificato**: 14 test in `test/overworld_auto_battle.c` (danno, tipi, fasce,
   minimo 1 PS, Shedinja, moltiplicatori, 0X, cap raggiunto e superato, livello
-  100, più livelli insieme); `make check BUILD=hns TEST_SCOPE=core` verde (152
+  100, più livelli insieme); `make check BUILD=hns TEST_SCOPE=core` verde (155
   passati, 6 fallimenti attesi). **Esp. della lotta vera identica** fra la ROM
   di `ca83badd` e questa in 13 lotte giocate in emulatore (Typhlosion contro
   Chansey): normale, Fortunuovo, Exp. Charm, scambiato, 1,5X, 2X, 0X, tutti

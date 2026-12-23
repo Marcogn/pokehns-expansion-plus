@@ -104,8 +104,10 @@ TEST("Auto battle: both sides start from full HP")
 
     CreatePlayerMon(&mon, SPECIES_RATTATA, 10);
     CreatePlayerMon(&foe, SPECIES_RATTATA, 10);
-    SetStats(&mon, 30, 20, 20, 10, 20, 20); // hits for 6 or 7
-    SetStats(&foe, 12, 20, 20, 20, 20, 20); // faster: two hits taken, 16 to 18 HP left of 30
+    // The roll defaults to 100 in the tests: hits of 7, so two hits given and,
+    // the foe being faster, two taken: 16 HP left of 30
+    SetStats(&mon, 30, 20, 20, 10, 20, 20);
+    SetStats(&foe, 12, 20, 20, 20, 20, 20);
     SetMonData(&mon, MON_DATA_HP, &hp);
     AutoBattle_Decide(&mon, &foe, &outcome);
     EXPECT(outcome.won);
@@ -218,9 +220,10 @@ TEST("Auto battle: several levels at once recompute the stats and keep the damag
 {
     struct Pokemon mon, reference;
     struct AutoBattleOutcome outcome = {.hpLost = 4};
-    u32 maxHp;
+    u32 maxHp, friendship;
 
     CreatePlayerMon(&mon, SPECIES_RATTATA, 5);
+    friendship = GetMonData(&mon, MON_DATA_FRIENDSHIP);
     CreatePlayerMon(&reference, SPECIES_RATTATA, 8);
     outcome.exp = GetMonData(&reference, MON_DATA_EXP) - GetMonData(&mon, MON_DATA_EXP);
     EXPECT_EQ(AutoBattle_Apply(&mon, &outcome), 3);
@@ -231,4 +234,81 @@ TEST("Auto battle: several levels at once recompute the stats and keep the damag
     EXPECT_EQ(GetMonData(&mon, MON_DATA_ATK), GetMonData(&reference, MON_DATA_ATK));
     EXPECT_EQ(GetMonData(&mon, MON_DATA_SPEED), GetMonData(&reference, MON_DATA_SPEED));
     EXPECT_EQ(GetMonEVCount(&mon), 0);
+    // Once for all three levels, as in a battle: 5, and 1 more on the map it was met
+    EXPECT_GT(GetMonData(&mon, MON_DATA_FRIENDSHIP), friendship);
+    EXPECT_LE(GetMonData(&mon, MON_DATA_FRIENDSHIP), friendship + 6);
+}
+
+TEST("Auto battle ends well when the randomizer changes the types at every read")
+{
+    struct Pokemon mon, foe;
+    struct AutoBattleOutcome outcome;
+
+    // Rock has many weaknesses and resistances: hits of 3, 7 or 14 on 10 HP,
+    // so a hit read twice takes the HP below 0
+    CreatePlayerMon(&mon, SPECIES_GEODUDE, 10);
+    CreatePlayerMon(&foe, SPECIES_GEODUDE, 10);
+    SetStats(&mon, 10, 20, 20, 20, 20, 20);
+    SetStats(&foe, 10, 20, 20, 20, 20, 20);
+    gSaveBlock3Ptr->challengeSettings.tx_Random_Chaos = 1;
+    gSaveBlock3Ptr->challengeSettings.tx_Random_TypeEffectiveness = 1;
+    for (u32 i = 0; i < 100; i++)
+    {
+        AutoBattle_Decide(&mon, &foe, &outcome);
+        EXPECT(outcome.won ? outcome.foeHpLost == 100 : outcome.foeHpLost < 100);
+        EXPECT(outcome.hpLost <= 5);
+    }
+    gSaveBlock3Ptr->challengeSettings.tx_Random_Chaos = 0;
+    gSaveBlock3Ptr->challengeSettings.tx_Random_TypeEffectiveness = 0;
+}
+
+TEST("Auto battle Exp. follows the Exp. Share of a real battle")
+{
+    // Measured in real battles: Typhlosion against a level 20 Chansey, 1128 alone
+    u32 partySize = 1, flag = FALSE, holders = 0, expected = 0;
+    u32 item = ITEM_EXP_SHARE_SMALL;
+
+    PARAMETRIZE { partySize = 1; flag = FALSE; holders = 0; expected = 1128; }
+    PARAMETRIZE { partySize = 1; flag = TRUE;  holders = 0; expected = 1128; }
+    PARAMETRIZE { partySize = 2; flag = TRUE;  holders = 0; expected = 752; }
+    PARAMETRIZE { partySize = 3; flag = TRUE;  holders = 0; expected = 752; }
+    PARAMETRIZE { partySize = 2; flag = FALSE; holders = 2; expected = 564; }
+    PARAMETRIZE { partySize = 2; flag = FALSE; holders = 1; expected = 1128; }
+    PARAMETRIZE { partySize = 2; flag = FALSE; holders = 3; expected = 846; }
+
+    ZeroPlayerPartyMons();
+    for (u32 i = 0; i < partySize; i++)
+    {
+        CreatePlayerMon(&gPlayerParty[i], SPECIES_TYPHLOSION, 60);
+        if (holders & (1 << i))
+            SetMonData(&gPlayerParty[i], MON_DATA_HELD_ITEM, &item);
+    }
+    if (flag)
+        FlagSet(I_EXP_SHARE_FLAG);
+    EXPECT_EQ(AutoBattle_GetExp(&gPlayerParty[0], SPECIES_CHANSEY, 20), expected / 3);
+    FlagClear(I_EXP_SHARE_FLAG);
+    ZeroPlayerPartyMons();
+}
+
+TEST("Auto battle: the bands come from the hits taken")
+{
+    struct Pokemon mon, foe;
+    struct AutoBattleOutcome outcome;
+    u32 foeHp = 0, hpLost = 0, foeHpLost = 100;
+
+    // Hits of 7 on both sides, the foe strikes first
+    PARAMETRIZE { foeHp = 7;  hpLost = 0; }                   // one taken: 33 of 40 left
+    PARAMETRIZE { foeHp = 14; hpLost = 2; }                   // two: 26
+    PARAMETRIZE { foeHp = 21; hpLost = 4; }                   // three: 19
+    PARAMETRIZE { foeHp = 35; hpLost = 10; }                  // five: 5
+    PARAMETRIZE { foeHp = 70; hpLost = 20; foeHpLost = 50; }  // six are too many
+
+    CreatePlayerMon(&mon, SPECIES_RATTATA, 10);
+    CreatePlayerMon(&foe, SPECIES_RATTATA, 10);
+    SetStats(&mon, 40, 20, 20, 10, 20, 20);
+    SetStats(&foe, foeHp, 20, 20, 20, 20, 20);
+    AutoBattle_Decide(&mon, &foe, &outcome);
+    EXPECT_EQ(outcome.won, foeHpLost == 100);
+    EXPECT_EQ(outcome.foeHpLost, foeHpLost);
+    EXPECT_EQ(outcome.hpLost, hpLost);
 }

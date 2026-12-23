@@ -19,6 +19,12 @@
 #define AUTO_BATTLE_ROLL_MAX        100
 #define AUTO_BATTLE_EXP_DIVISOR     3   // D6: a third of the real battle's
 
+struct AutoBattleHit
+{
+    u64 numerator;
+    u64 denominator;
+};
+
 // Power times effectiveness (4.12). A dual-type Pokémon counts as its first
 // type only, on both sides (D13). Never 0, or the simulation might not end:
 // "no effect" counts half like "not very effective", with a lower power.
@@ -33,14 +39,16 @@ static u32 GetTypePower(u32 attackerSpecies, u32 defenderSpecies)
 
 // Scarlet and Violet's formula, with the +2 in the denominator as published:
 // (2 * level / 5 + 2) * A * power / (50 * D + 2) * roll * 1.5 * type.
-// roll is 85 to 100. Truncated once, at the end: at low levels every step
-// counts. ARCEUS FORMULAS only comes in through the stats (D8).
-u32 AutoBattle_GetDamage(struct Pokemon *attacker, struct Pokemon *defender, u32 roll)
+// Truncated once, at the end: at low levels every step counts. ARCEUS FORMULAS
+// only comes in through the stats (D8).
+// This is everything but the roll, worked out once per side and per fight:
+// with the randomizer's CHAOS the types change every time they are read.
+static struct AutoBattleHit GetHit(struct Pokemon *attacker, struct Pokemon *defender)
 {
     u32 attack = GetMonData(attacker, MON_DATA_ATK);
     u32 spAttack = GetMonData(attacker, MON_DATA_SPATK);
     u32 defense = GetMonData(defender, MON_DATA_DEF);
-    u64 damage;
+    struct AutoBattleHit hit;
 
     if (spAttack > attack)
     {
@@ -48,12 +56,26 @@ u32 AutoBattle_GetDamage(struct Pokemon *attacker, struct Pokemon *defender, u32
         defense = GetMonData(defender, MON_DATA_SPDEF);
     }
 
-    damage = (2 * GetMonData(attacker, MON_DATA_LEVEL) + 10) * attack;  // over 5
-    damage *= GetTypePower(GetMonData(attacker, MON_DATA_SPECIES), GetMonData(defender, MON_DATA_SPECIES)); // over 4096
-    damage *= roll * 3; // over 100 and over 2
-    damage /= (u64)(50 * defense + 2) * 5 * 4096 * 100 * 2;
+    hit.numerator = (2 * GetMonData(attacker, MON_DATA_LEVEL) + 10) * attack;  // over 5
+    hit.numerator *= GetTypePower(GetMonData(attacker, MON_DATA_SPECIES), GetMonData(defender, MON_DATA_SPECIES)); // over 4096
+    hit.numerator *= 3; // over 2
+    hit.denominator = (u64)(50 * defense + 2) * 5 * 4096 * 100 * 2; // 100 is the roll's
+    return hit;
+}
 
-    return max(1, (u32)damage);
+static u32 RollDamage(const struct AutoBattleHit *hit, u32 roll)
+{
+    u32 damage = hit->numerator * roll / hit->denominator;
+
+    return max(1, damage);
+}
+
+// One hit with a given roll, 85 to 100.
+u32 AutoBattle_GetDamage(struct Pokemon *attacker, struct Pokemon *defender, u32 roll)
+{
+    struct AutoBattleHit hit = GetHit(attacker, defender);
+
+    return RollDamage(&hit, roll);
 }
 
 // What a fight costs, in percent of the max HP, from the HP left in the
@@ -85,7 +107,8 @@ bool32 AutoBattle_CanMonFight(struct Pokemon *mon)
 }
 
 // A third of what a real battle gives a Pokémon that fought it alone, with
-// the same multipliers and limits (Cmd_getexp).
+// the same split, multipliers and limits (Cmd_getexp). The rest of the party
+// gets nothing, Exp. Share or not.
 u32 AutoBattle_GetExp(struct Pokemon *mon, u32 foeSpecies, u32 foeLevel)
 {
     s32 exp;
@@ -93,7 +116,7 @@ u32 AutoBattle_GetExp(struct Pokemon *mon, u32 foeSpecies, u32 foeLevel)
     if (FlagGet(FLAG_DISABLE_EXP_GAIN) || GetMonData(mon, MON_DATA_LEVEL) >= MAX_LEVEL)
         return 0;
 
-    exp = max(1, GetDefeatedMonExp(foeSpecies, foeLevel));
+    exp = GetLoneParticipantExp(mon, GetDefeatedMonExp(foeSpecies, foeLevel));
     exp = GetSoftLevelCapExpValue(GetMonData(mon, MON_DATA_LEVEL), exp);
     ApplyExperienceMultipliers(&exp, mon, foeLevel);
     if (exp == 0) // EXP MULTIPLIER 0X
@@ -111,20 +134,24 @@ void AutoBattle_Decide(struct Pokemon *mon, struct Pokemon *foe, struct AutoBatt
     u32 foeMaxHp = GetMonData(foe, MON_DATA_MAX_HP);
     u32 hp = maxHp;
     u32 foeHp = foeMaxHp;
+    struct AutoBattleHit hit = GetHit(mon, foe);
+    struct AutoBattleHit foeHit = GetHit(foe, mon);
     u32 percent;
     bool32 monStrikes;
 
-    outcome->monStruckFirst = (speed != foeSpeed) ? (speed > foeSpeed) : RandomPercentage(RNG_NONE, 50);
+    outcome->monStruckFirst = (speed != foeSpeed) ? (speed > foeSpeed) : RandomPercentage(RNG_AUTO_BATTLE_FIRST_STRIKE, 50);
 
-    // GetDamage is never 0, so this ends.
+    // RollDamage is never 0, so this ends.
     for (monStrikes = outcome->monStruckFirst; hp != 0 && foeHp != 0; monStrikes = !monStrikes)
     {
-        u32 roll = RandomUniform(RNG_NONE, AUTO_BATTLE_ROLL_MIN, AUTO_BATTLE_ROLL_MAX);
+        u32 roll = RandomUniform(RNG_AUTO_BATTLE_ROLL, AUTO_BATTLE_ROLL_MIN, AUTO_BATTLE_ROLL_MAX);
+
+        u32 damage = RollDamage(monStrikes ? &hit : &foeHit, roll);
 
         if (monStrikes)
-            foeHp -= min(foeHp, AutoBattle_GetDamage(mon, foe, roll));
+            foeHp -= min(foeHp, damage);
         else
-            hp -= min(hp, AutoBattle_GetDamage(foe, mon, roll));
+            hp -= min(hp, damage);
     }
 
     outcome->won = (foeHp == 0);
@@ -167,7 +194,6 @@ u32 AutoBattle_Apply(struct Pokemon *mon, const struct AutoBattleOutcome *outcom
 
     CalculateMonStats(mon); // takes the level from the Exp.
     levelsGained = GetMonData(mon, MON_DATA_LEVEL) - level;
-    for (u32 i = 0; i < levelsGained; i++)
-        AdjustFriendship(mon, FRIENDSHIP_EVENT_GROW_LEVEL);
+    AdjustFriendship(mon, FRIENDSHIP_EVENT_GROW_LEVEL); // once, however many levels, as in Cmd_getexp
     return levelsGained;
 }
