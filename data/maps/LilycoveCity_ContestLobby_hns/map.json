@@ -288,7 +288,7 @@
     {
       "local_id": "LOCALID_CONTEST_LOBBY_JUDGE",
       "graphics_id": "OBJ_EVENT_GFX_WOMAN_3_HNS",
-      "x": 5,
+      "x": 6,
       "y": 2,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_FACE_DOWN",

@@ -421,7 +421,7 @@ Id 49-52, slot 16-19, nessun flag. Script: `data/scripts/side_shows_2.inc`; cond
   Cody, Cara e TcloneR. Col Randomizer dei fissi il rosso diventa un'altra specie e **vale**.
 - **20** "Stubborn Magikarp": pescatore al Lago d'Ira (39,35). **21** "Guiding Light": il marinaio che c'era già
   al Faro, 1F, solo ad Amphy guarita (`VAR_OLIVINE_CITY_STATE` ≥ 5). **22** "Contest Star": giudice in sala
-  Gare (5,2). Testi e nomi tutti di Claude, **da approvare** (21 e 22 erano vuote nella pagina).
+  Gare (6,2: fra due quadri, non davanti). Testi e nomi tutti di Claude, **da approvare** (21 e 22 erano vuote nella pagina).
 - **22, premio**: la sciarpa della categoria in cui il fiocco è più alto (scelta di Claude).
 - **Trovato e corretto**: a borsa piena `giveitem` taceva in tutte le missioni con uno strumento in premio (Help
   Wanted aveva già la sua riga). Ora dicono che la borsa è piena.

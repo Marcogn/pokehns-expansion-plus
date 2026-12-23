@@ -1119,8 +1119,8 @@ The Pokémon has to be in your party, and it stays yours. An Egg does not count.
 | Guiding Light | an **Ampharos you met below Lv. 30** (as a Mareep or a Flaaffy, or hatched) | Magnet |
 | Contest Star | a Pokémon with a **ribbon won in a Contest**, any category and rank | the scarf of the category where it went furthest: Red (Cool), Blue (Beauty), Pink (Cute), Green (Smart), Yellow (Tough) |
 
-For *A Shining Memory*, shinies from an Egg, a trade or a gift (your starter, the prizes
-of Cody, Cara and the TcloneR's scientists) are refused. Mareep live on Routes 31 and 32.
+For *A Shining Memory*, shinies from an Egg, a trade or one of the gifts that are always
+shiny (your starter, the prizes of Cody, Cara and the TcloneR's scientists) are refused. Mareep live on Routes 31 and 32.
 
 With **random wild Pokémon**, any Water type will do for Magikarp and any Electric type
 for Ampharos, with the same levels. With the **One Type** challenge you may not be able to
