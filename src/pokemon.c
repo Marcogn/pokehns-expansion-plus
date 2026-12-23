@@ -6357,6 +6357,10 @@ bool8 PokemonUseItemEffects(struct Pokemon *mon, enum Item item, u8 partyIndex, 
                     {
                         dataUnsigned = gExperienceTables[gSpeciesInfo[species].growthRate][MAX_LEVEL];
                     }
+                    // Already past the cap (caught, traded or a gift above it):
+                    // clamping would take levels away.
+                    if (dataUnsigned <= GetMonData(mon, MON_DATA_EXP))
+                        dataUnsigned = 0;
                 }
 
                 if (dataUnsigned != 0) // Failsafe

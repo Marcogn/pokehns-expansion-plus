@@ -658,6 +658,28 @@ enum {
 // Task data from CycleEvolutionMonSprite
 #define tEvoStopped data[8]
 
+// A randomized evolution can land on a species with another growth rate: the
+// Exp. moves to that species' curve, or the level would change with it. Within
+// a real evolution line the growth rate is the same and nothing happens.
+static void KeepLevelThroughRandomEvolution(struct Pokemon *mon, u16 postEvoSpecies)
+{
+#if RANDOMIZER_AVAILABLE
+    const u32 *oldTable = gExperienceTables[gSpeciesInfo[GetMonData(mon, MON_DATA_SPECIES)].growthRate];
+    const u32 *newTable = gExperienceTables[gSpeciesInfo[postEvoSpecies].growthRate];
+    u32 level = GetMonData(mon, MON_DATA_LEVEL);
+    u32 exp;
+
+    if (!RandomizerFeatureEnabled(RANDOMIZE_EVO_METHODS) && !RandomizerFeatureEnabled(RANDOMIZE_EVOLUTIONS))
+        return;
+
+    exp = newTable[level];
+    // The tables end at MAX_LEVEL: there is no next level to stay under.
+    if (level < MAX_LEVEL)
+        exp = min(exp + GetMonData(mon, MON_DATA_EXP) - oldTable[level], newTable[level + 1] - 1);
+    SetMonData(mon, MON_DATA_EXP, &exp);
+#endif
+}
+
 static void Task_EvolutionScene(u8 taskId)
 {
     u32 var;
@@ -792,21 +814,7 @@ static void Task_EvolutionScene(u8 taskId)
             PlayBGM(MUS_EVOLVED);
             gTasks[taskId].tState++;
 
-#if RANDOMIZER_AVAILABLE
-            if (RandomizerFeatureEnabled(RANDOMIZE_EVO_METHODS) || RandomizerFeatureEnabled(RANDOMIZE_EVOLUTIONS))
-            {
-                u32 level = GetMonData(mon, MON_DATA_LEVEL);
-                u32 excess_exp = GetMonData(mon, MON_DATA_EXP) - gExperienceTables[gSpeciesInfo[GetMonData(mon, MON_DATA_SPECIES)].growthRate][level];
-
-                u32 new_exp = gExperienceTables[gSpeciesInfo[gTasks[taskId].tPostEvoSpecies].growthRate][level] + excess_exp;
-                u32 next_lv_exp = gExperienceTables[gSpeciesInfo[gTasks[taskId].tPostEvoSpecies].growthRate][level + 1];
-                if (new_exp >= next_lv_exp)
-                    new_exp = next_lv_exp - 1;
-
-                SetMonData(mon, MON_DATA_EXP, &new_exp);
-            }
-#endif
-
+            KeepLevelThroughRandomEvolution(mon, gTasks[taskId].tPostEvoSpecies);
             SetMonData(mon, MON_DATA_SPECIES, (void *)(&gTasks[taskId].tPostEvoSpecies));
             SetMonData(mon, MON_DATA_EVOLUTION_TRACKER, &zero);
             CalculateMonStats(mon);
@@ -1235,6 +1243,7 @@ static void Task_TradeEvolutionScene(u8 taskId)
             DrawTextOnTradeWindow(0, gStringVar4, 1);
             PlayFanfare(MUS_EVOLVED);
             gTasks[taskId].tState++;
+            KeepLevelThroughRandomEvolution(mon, gTasks[taskId].tPostEvoSpecies);
             SetMonData(mon, MON_DATA_SPECIES, (&gTasks[taskId].tPostEvoSpecies));
             SetMonData(mon, MON_DATA_EVOLUTION_TRACKER, &zero);
             CalculateMonStats(mon);

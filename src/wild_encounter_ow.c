@@ -21,6 +21,7 @@
 #include "move_relearner.h"
 #include "overworld.h"
 #include "random.h"
+#include "randomizer.h"
 #include "roamer.h"
 #include "safari_zone.h"
 #include "script.h"
@@ -3137,7 +3138,12 @@ static void TryMakeOWEAlpha(struct InfoOWE *info, s32 x, s32 y)
     if (count == 0)
         return; // P22: none at this time of day, no alpha this roll
 
-    info->speciesId = available[Random() % count];
+    // With the wild Pokemon randomized the roster is not what lives here: the
+    // Pokemon that was coming out, already randomized, is the alpha.
+#if RANDOMIZER_AVAILABLE
+    if (!RandomizerFeatureEnabled(RANDOMIZE_WILD_MON))
+#endif
+        info->speciesId = available[Random() % count];
     info->isFemale = (GetGenderFromSpeciesAndPersonality(info->speciesId, Random32()) == MON_FEMALE);
     level = info->level + OWE_ALPHA_LEVEL_BONUS;
     info->level = min(level, MAX_LEVEL);

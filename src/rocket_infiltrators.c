@@ -342,17 +342,17 @@ void RocketInfiltrator_CountBeaten(void)
 }
 
 // giveitem turns a prize into another item with the field item randomizer
-// (Std_ObtainItem), keyed on the map and gSpecialVar_LastTalked: deterministic,
-// so the room is checked for the item the script will really give, as the census
-// does (GetCensusGivenItem). LastTalked does not change between the check and the
-// giveitem: the grunt in the scene, whatever it was before entering Lavender Town.
+// (Std_ObtainItem), keyed on the map and gSpecialVar_LastTalked: the room is checked
+// for the item the script will really give. LastTalked does not change between the
+// check and the giveitem: the grunt in the scene, whatever it was before entering
+// Lavender Town.
 static u16 GetPrizeGivenItem(u16 item)
 {
 #if RANDOMIZER_AVAILABLE
-    if (RandomizerFeatureEnabled(RANDOMIZE_FIELD_ITEMS))
-        return RandomizeFoundItem(item, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, gSpecialVar_LastTalked);
-#endif
+    return PeekObtainedItem(item);
+#else
     return item;
+#endif
 }
 
 // checkitemspace for a prize: VAR_0x8000 = item, VAR_0x8001 = count (what giveitem
