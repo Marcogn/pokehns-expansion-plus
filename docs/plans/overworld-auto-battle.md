@@ -447,6 +447,12 @@ debug); utile nella 5, per provare con una squadra vera.
     prese; Ball permessa sul nuovo e rifiutata su quello già preso.
   - test `core` (157 passati, 6 fallimenti attesi), `smoke.py --maps` (484).
     ROM 96,19%, EWRAM 95,47%.
+- **Trovati dalla revisione della PR #275**, riprodotti e corretti:
+  - **MIRROR MODE** copiava i selvatici al posto della squadra (e con MIRROR
+    THIEF la perdeva): chiedeva `BATTLE_TYPE_DOUBLE`, ora solo un allenatore,
+    come dice l'opzione. Prima nessuna doppia selvatica era raggiungibile;
+  - passando nella mappa accanto a metà scontro, i due selvatici usavano la zona
+    Nuzlocke del giocatore: ora quello dello scontro usa la sua (`mapSec`).
 - **Non provato**: vagante come nuovo arrivato (stesso controllo dello sciame,
   `IsOWEBattleOnly`); la doppia con One Type accesa; la console vera.
 

@@ -670,6 +670,7 @@ bool32 AutoBattle_TrySetUpDoubleBattle(void)
         hops++;
     gEnemyParty[1] = sFight.foeMon;
     AutoBattle_ApplyPartial(&gPlayerParty[sFight.partySlot], &gEnemyParty[1], &sFight.outcome, hops, CLASH_HOPS);
+    SetNuzlockeChecksForDouble(sFight.mapSec);
     sFight.join = JOIN_BATTLE;
     return TRUE;
 }

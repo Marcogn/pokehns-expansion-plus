@@ -50,7 +50,9 @@ Tasti, pannello, bersaglio: `overworld_catch.md`.
   Da `JOIN_BATTLE` in poi `Finish` non fa niente: chiude `OnBattleLoaded`.
 - **Nella doppia i globali Nuzlocke parlano di un selvatico solo**: prima di
   leggerli per un battler, `NuzlockeSelectDoubleOpponent`. La zona la segna
-  `NuzlockeEndDouble`, non il ramo delle singole in `battle_main.c`.
+  `NuzlockeEndDouble` (ognuno la sua: `mapSec` per quello dello scontro), non il ramo delle singole in `battle_main.c`.
+- È la sola lotta **selvatica** in doppio del gioco: un `BATTLE_TYPE_DOUBLE`
+  che sottintende "allenatore" qui sbaglia (era il caso di MIRROR MODE).
 - Chiudere a metà di un salto lascia lo sprite fuori posto: `SnapToTile`. A metà
   dell'uscita dalla Ball il follower va **rifatto** (è una Ball bianca su matrice affine).
 - **Sporgenza saltata dal giocatore**: il follower aspetta in cima, e si libera

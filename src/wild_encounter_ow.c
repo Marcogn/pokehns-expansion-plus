@@ -2,7 +2,6 @@
 #include "side_quests.h"
 #include "wild_encounter_ow.h"
 #include "overworld_auto_battle.h"
-#include "nuzlocke.h"
 #include "overworld_catch.h"
 #include "option_menu.h"
 #include "battle.h"
@@ -937,7 +936,6 @@ void StartWildBattleWithOWE(struct ScriptContext *ctx)
     // Hasep: it joined the fight on the map (overworld_auto_battle_field.c).
     if (AutoBattle_TrySetUpDoubleBattle())
     {
-        SetNuzlockeChecksForDouble();
         BattleSetup_StartDoubleWildBattle();
         return;
     }

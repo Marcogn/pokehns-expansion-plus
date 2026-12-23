@@ -669,9 +669,12 @@ static void CB2_InitBattleInternal(void)
             SetWildMonHeldItem();
             CalculateEnemyPartyCount();
 
+            // Hasep: Trainer battles only, as the option says. It also asked for
+            // BATTLE_TYPE_DOUBLE, and a wild double battle (auto battle plan,
+            // D12) gave the player the wild Pokémon in place of the party.
             if (gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror
              && !IsRedsPathBattle()
-             && (gBattleTypeFlags & (BATTLE_TYPE_TRAINER | BATTLE_TYPE_DOUBLE)))
+             && (gBattleTypeFlags & BATTLE_TYPE_TRAINER))
             {
                 if (!gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror_Thief)
                 {
@@ -5943,7 +5946,7 @@ static void HandleEndTurn_FinishBattle(void)
         if (gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror
          && !gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror_Thief
          && !IsRedsPathBattle()
-         && (gBattleTypeFlags & (BATTLE_TYPE_TRAINER | BATTLE_TYPE_DOUBLE)))
+         && (gBattleTypeFlags & BATTLE_TYPE_TRAINER)) // the same condition as the copy
         {
             for (u32 j = 0; j < PARTY_SIZE; j++)
                 gPlayerParty[j] = gPlayerPartyBackup[j];
