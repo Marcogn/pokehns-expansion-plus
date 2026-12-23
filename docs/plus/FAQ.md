@@ -436,7 +436,8 @@ Yes: the *Alpha Hunter* quest, see [Alpha Hunter](#alpha-hunter).
 ## Side quests
 
 A red **!** over a character means a quest to take on; a **blue** one, a
-prize waiting for you. Open the **Quests** icon of the pause menu to see
+prize waiting for you. Some stories open by themselves the first time you talk to
+the right person, with no **!** to point at them. Open the **Quests** icon of the pause menu to see
 where each quest stands, with a picture and the place to go next.
 
 <details><summary><b>Where does each quest start?</b></summary>
@@ -479,6 +480,12 @@ where each quest stands, with a picture and the place to go next.
 | [The Nameless Grave](#the-old-elite-four) | Prof. Oak | **Pallet Town**, Oak's lab | after the 16th Badge (Blue) |
 | [The Hundredth Defeat](#the-old-elite-four) | the Dojo Master | **Saffron City**, Fighting Dojo | after the 16th Badge (Blue) |
 | [The First Scale](#the-old-elite-four) | Clair | **Blackthorn City**, the Gym | after the 16th Badge (Blue) |
+| [Legends & Mysteries](#legends--mysteries) | nobody: it opens by itself | the **Quest Book** | from the start |
+| [Forest Creatures](#side-stories) | Kurt | **Azalea Town**, Kurt's house | when you bring him the GS Ball |
+| [Bill's Grandpa](#side-stories) | Bill's grandpa | **Route 25**, Bill's house | in Kanto |
+| [Baoba's Business](#side-stories) | Baoba, on the phone | **Fuchsia City** | when he calls you there |
+| [Alola Tour](#side-stories) | a captain | **Route 13**, by the sea | in Kanto, with or without the strange souvenir |
+| [Sinjoh Tour](#side-stories) | Meara | **Mt. Silver**, the Pokémon Center | with or without the flute |
 | [Safari Challenge](#safari-challenge) | a warden | **Fuchsia City**, Safari Zone entrance | after the Soul Badge (Janine) |
 | [Hyper Training](#hyper-training) | a black belt | **Saffron City**, outside the Fighting Dojo | in Kanto |
 
@@ -491,8 +498,8 @@ the Togepi Egg).
 
 It depends on the quest:
 
-- **They count**: *The Johto Pokédex*, *Type Collector*, *Unown Report* and
-  *Catch'em all* (they read your Pokédex), *The Strongest in Johto / in Kanto* (every
+- **They count**: *The Johto Pokédex*, *Type Collector*, *Unown Report*,
+  *Legends & Mysteries* and *Catch'em all* (they read your Pokédex), *The Strongest in Johto / in Kanto* (every
   Trainer ever beaten), *Alpha Hunter* (every alpha ever caught).
 - **They start from when you accept**: *Throw Master*, *Ninja School*,
   *Kurt's Balls*, *Egg Survey*, *Safari Challenge*.
@@ -859,6 +866,82 @@ The Leaders of Johto can be found as soon as you land; those of Kanto after you
 beat their Gym (Blaine after Blue's). The quest counts the Leaders **invited**, not
 those beaten there, and has no prize of its own. On an old save the ones already
 at the Dojo are ticked.
+</details>
+
+### Legends & Mysteries
+
+<details><summary><b>Which legendary Pokémon can I catch, and where?</b></summary>
+
+The quest book lists all **29** by name from the start. Where they are shows only
+once you are the **Champion**, and it is the place alone: how to get there, or what
+makes the Pokémon appear, is for you to find out. The quest has no prize.
+
+| Pokémon | Where |
+| --- | --- |
+| Articuno, Groudon | Seafoam Islands |
+| Zapdos | Route 10 |
+| Moltres | Mt. Silver |
+| Mewtwo | Cerulean Cave |
+| Mew | Faraway Island |
+| Raikou, Entei | roaming Johto |
+| Suicune | Route 25 |
+| Lugia | Whirl Islands |
+| Ho-Oh | Tin Tower |
+| Celebi | Ilex Forest |
+| Latias, Latios | the one you name to Steven in Vermilion City (red is Latias, blue Latios) roams Kanto, the other is on Southern Island |
+| Kyogre | Route 19 |
+| Rayquaza | Embedded Tower |
+| Jirachi | Mt. Moon |
+| Deoxys | Birth Island |
+| Regirock, Regice, Registeel, Regieleki, Regidrago, Regigigas, Arceus | Sinjoh Ruins |
+| Tapu Koko, Tapu Lele, Tapu Bulu, Tapu Fini | Melemele, Akala, Ula'ula and Poni Isle |
+
+A line is ticked when the species is **caught in the Pokédex**, however you got it.
+</details>
+
+<details><summary><b>The list gives no place even though I am the Champion. Why?</b></summary>
+
+The randomizer is on for fixed encounters: what waits in each place is drawn at every
+battle, so the book cannot tell. Only Raikou, Entei, the roaming Latias or Latios and
+Arceus, which are never randomized, keep their place.
+</details>
+
+### Side stories
+
+<details><summary><b>Which stories open just by talking to somebody?</b></summary>
+
+Five stories of Heart & Soul now have their page in the quest book. There is nothing to
+accept: the first talk opens them. The prizes are the ones the stories always had. A save
+already in the middle of one finds it at the right step.
+
+| Quest | What it follows | It ends when |
+| --- | --- | --- |
+| Forest Creatures | the GS Ball, Celebi in Ilex Forest, then the Spiky-eared Pichu in Viridian Forest | you **catch** the Pichu |
+| Sinjoh Tour | Meara, the Kimono Girls' sisters, Steven's dig, the Plates and Arceus | Steven greets you after Arceus |
+| Alola Tour | the captain, Samson Oak's research on each isle, the Totems, the four guardians | you get the Egg on Ula'ula Isle |
+| Baoba's Business | one exotic Pokémon from each area of the Fuchsia Safari Zone | he has seen all four |
+| Bill's Grandpa | the five Pokémon he describes | he has seen all five |
+</details>
+
+<details><summary><b>How do I make the Spiky-eared Pichu appear?</b></summary>
+
+Walk into Viridian Forest with **Celebi first in the party, following you, at full
+HP**. The Pichu runs away twice or more before it is cornered. If you knock it out, it
+comes back when you win at the League again.
+</details>
+
+<details><summary><b>Where are the flute and the strange souvenir?</b></summary>
+
+The Azure Flute is on the second floor of Mt. Silver's cave. The strange souvenir is on
+sale at the shop of Mt. Moon.
+</details>
+
+<details><summary><b>Where are the Plates I am missing?</b></summary>
+
+Press **A** on **Sinjoh Tour**: it lists the sixteen Plates to win. Once Steven has asked
+for your help at the Sinjoh Ruins, each missing one shows its place. A Plate counts from
+the moment you win it, even if you sell it. Steven himself brings the last one, the
+Stone Plate, so it is not on the list.
 </details>
 
 ### The old Elite Four

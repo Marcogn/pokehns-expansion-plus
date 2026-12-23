@@ -1,8 +1,8 @@
 # Piano: missioni secondarie, secondo blocco (23 missioni)
 
-**Stato (23/12): fatte le missioni 1-10, 12, 13 e 15-18 (§5.2-§5.5); restano 19-25.
-Prossimo passo: **fase A del §5.6** (salvataggio e unione con la PR #268), prima di ogni missione. Dialoghi: li scrive l'utente nella pagina del §5.1. Branch:
-`plan/side-quests-2`.**
+**Stato (23/12): fatte le missioni 1-10, 12, 13, 15-18 (§5.2-§5.5) e la fase A (§5.7);
+restano 19-25. Prossimo passo: **fase B** (19-22), handoff in fondo al §5.7. Dialoghi: li
+scrive l'utente nella pagina del §5.1. Branch: `plan/side-quests-2`.**
 
 Prima del codice leggere `.claude/rules/quest_book.md`, la ricetta `/add-quest` e
 `docs/plans/side-quests.md` §2 (D1, regola dei dialoghi).
@@ -369,6 +369,46 @@ Un salvataggio fatto con le ROM di prova di questo piano invece leggerebbe flag 
 fogli di contatto guardati a occhio. Erano nello scratchpad e non restano. Trappole: `AddBagItem`
 va in tasche diverse (borsa piena col latte = riempire la tasca Medicine); le costanti in un `enum`
 non passano da `constants()`; col Randomizer anche `ScriptGiveMon` dà un'altra specie.
+
+### 5.7 Fase A, com'è stata fatta (23/12)
+
+La #268 era già in `master`: unita qui, con noi che cediamo i numeri (tabella del §5.6). **I
+numeri dei §5.2-§5.5 sono quelli vecchi**: id +6 (33-48), flag +4 (0x4F2-0x4F6); slot e bit uguali.
+
+- **Salvataggio**: `struct QuestLogMoreSaveData`, i 12 byte dell'ex `filler` (SB2 +0x84): 24 id
+  (9 byte) e **6 slot propri** (3 byte). Ora 72 id e 22 slot. `SAVE_VERSION` resta 19: il passo
+  19 azzerava già quei byte. Solo `quest_log.c` sa dove stanno i bit.
+- **Ordine di storia rifatto per intero** (chiesto dall'utente; dalla #268 le cinque storie di HnS erano
+  in fondo "in attesa"). Regola: il posto in cui la missione si apre, letto dagli script; la
+  spina dorsale resta l'elenco dell'utente (`story-quests.md`, D5):
+
+| Tratto | Missioni, in ordine |
+| --- | --- |
+| Johto | The Journey, Johto Pokédex, Catch'em all (Johto, Kanto), The Strongest (Johto, Kanto), Type Collector, Alpha Hunter, Shadow on the Tower, Unown Report, The TcloneR, The Famous Soup, Kurt's Balls, **Forest Creatures**, Egg Survey, The Deadly Buzz, Throw Master, The Raging Bull, A Sea of Milk, The Delivery, From Zero to 68 |
+| Kanto est | Dojo Leaders, Rocket Infiltrators, Flickering Lights, A Real Clefairy, Original Copy, Hyper Training, **Bill's Grandpa**, **Alola Tour**, **Baoba's Business**, Help Wanted, Ninja School, Safari Challenge |
+| Kanto ovest | Living Fossils, The Moon Dance, Friends in the Woods, A New Contestant, Red's Path, Oak's Starters, Eevee in the Sun |
+| 16ª medaglia | Rebuilding Cinnabar, i quattro Superquattro, **Sinjoh Tour**, Legends & Mysteries |
+
+- Regola `quest_stories.md` nuova (The Journey, Legends, storie di HnS): `quest_book.md` superava gli 8 KB.
+- **Verificato** col `.srm` dell'utente in libmgba: stati uguali al §5.6, preferiti e "NEW" uguali
+  ai bit letti dal file; i 47 titoli nell'ordine giusto nei due temi; preferiti sugli id 0, 47 e
+  48 dopo salvataggio dal menu e riavvio; `NewGameInitData` dopo quella partita: tutto a zero. In CI:
+  `test/quest_log.c` e `test/save.c` (byte sporchi in ogni versione). Test `core` e smoke su 484
+  mappe verdi. ROM 96,27 %, EWRAM 95,37 %.
+- **Non provato**: uno slot proprio ≥ 16, perché nessuna missione lo usa ancora.
+
+**Handoff per la fase B** (missioni 19, 20, 21, 22; Opus 5.6 o Sonnet 5.6):
+
+- **Divisione dei posti**: slot 16-19 alla B, 20 alla 24, 21 alla 25. La **23 non ha slot**: sei
+  sottomissioni proprie (bit 5-10), il passo è quante sono fatte, più un flag "accettata" (0x4F7). Le tre
+  lettere della 24: bit 11-13. Id 49-55. Flag liberi 0x4F7-0x4FE: **non 0x4FF**, lo accende
+  Try Battle del debug.
+- La prima missione con uno slot ≥ 16 prova anche salvataggio e riavvio di quello slot.
+- Posto nell'ordine: 19 dopo The Deadly Buzz (Parco), 20 prima di The Delivery (Lago d'Ira), 21
+  dopo A Sea of Milk (Faro), 22 dopo A New Contestant; la 23 a Borgo Foglianova, la 24 a
+  Olivinopoli, la 25 dopo Bill's Grandpa.
+- Dialoghi: rileggere l'artifact del §5.1. Al 23/12 mancavano 21-25.
+- Conteggi nei documenti: 46 missioni secondarie (41 nostre e 5 di HnS).
 
 ## 6. Scartato, e perché
 

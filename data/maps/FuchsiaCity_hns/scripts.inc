@@ -15,6 +15,7 @@ FuchsiaCity_EventScript_BaobaCall::
 	delay 30
 	setvar VAR_BAOBA_QUEST_STATE, 1
 	setvar VAR_FUCHSIA_CITY_STATE, 1
+	questadded QUEST_BAOBA
 	release
 	end
 

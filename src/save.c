@@ -138,15 +138,17 @@ STATIC_ASSERT(sizeof(struct SaveBlock2) <= SECTOR_DATA_SIZE, SaveBlock2FreeSpace
 // inside struct Pokedex. Carving them out must not move anything after it: the
 // struct keeps its 0x78 bytes and the flags their offset, which the SAVE_VERSION
 // 9 migration zeroes.
-#if FREE_EXTRA_SEEN_FLAGS_SAVEBLOCK2 == FALSE
 STATIC_ASSERT(sizeof(struct Pokedex) == 0x78, PokedexLayoutPinned);
-#endif
 STATIC_ASSERT(offsetof(struct SaveBlock2, pokedex) == 0x18, SaveBlock2PokedexOffset);
 STATIC_ASSERT(offsetof(struct Pokedex, tclonerTrainerFlags) == 0x10, PokedexTClonerFlagsOffset);
 // Growing the flags takes bytes that old saves never cleared: each growth needs
 // its own migration step (82 -> 83 is SAVE_VERSION 10, for Red's Path).
 STATIC_ASSERT(sizeof(((struct Pokedex *)0)->tclonerTrainerFlags) == 83, PokedexTClonerFlagsSize);
 STATIC_ASSERT(offsetof(struct Pokedex, censusPrizes) == 0x63, PokedexCensusPrizesOffset);
+// The quest book past 48 quests and 16 own slots took the last 12 bytes, all
+// zeroed by SAVE_VERSION 19 while they were still filler: no step of their own.
+STATIC_ASSERT(offsetof(struct Pokedex, questLogMore) == 0x6C, PokedexQuestLogMoreOffset);
+STATIC_ASSERT(sizeof(struct QuestLogMoreSaveData) == 12, QuestLogMoreSaveDataSize);
 STATIC_ASSERT(sizeof(struct SaveBlock1) <= SECTOR_DATA_SIZE * (SECTOR_ID_SAVEBLOCK1_END - SECTOR_ID_SAVEBLOCK1_START + 1), SaveBlock1FreeSpace);
 STATIC_ASSERT(sizeof(struct PokemonStorage) <= SECTOR_DATA_SIZE * (SECTOR_ID_PKMN_STORAGE_END - SECTOR_ID_PKMN_STORAGE_START + 1), PokemonStorageFreeSpace);
 
@@ -1203,11 +1205,10 @@ u8 LoadGameSave(u8 saveType)
         // Emerald's old dex flag filler, not provably zero in every save: a
         // stray bit would swallow a prize never handed out. The first 18 are
         // elsewhere (VAR_SQ_DEXNAV_CENSUS and two flags) and are left alone.
-        // What is left of the filler is cleared too, for the next field.
+        // What was left of the filler was cleared too, for the next field: the
+        // quest book took it, so a version 19 save already has it at zero.
         memset(gSaveBlock2Ptr->pokedex.censusPrizes, 0, sizeof(gSaveBlock2Ptr->pokedex.censusPrizes));
-#if FREE_EXTRA_SEEN_FLAGS_SAVEBLOCK2 == FALSE
-        memset(gSaveBlock2Ptr->pokedex.filler, 0, sizeof(gSaveBlock2Ptr->pokedex.filler));
-#endif
+        memset(&gSaveBlock2Ptr->pokedex.questLogMore, 0, sizeof(gSaveBlock2Ptr->pokedex.questLogMore));
         gSaveBlock1Ptr->saveVersion = 19;
     }
 

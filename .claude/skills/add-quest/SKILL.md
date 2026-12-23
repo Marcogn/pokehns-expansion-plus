@@ -50,7 +50,7 @@ the picture of each step (`QUEST_SPRITE_OBJECT/ITEM/MON`). If it is in the
 | `QUEST_SOURCE_OWN` | nothing in the game holds the state | 7 bits: bump `QUEST_OWN_SLOT_COUNT`, set by script with `questlog QUEST_LOG_SET_STATE` |
 
 Own subquests cost 1 bit each (`QUEST_OWN_SUBQUEST_COUNT`, a
-`QUEST_X_SUBQUEST_START`). Within `QUEST_SAVE_MAX_*` (48 quests, 16 own
+`QUEST_X_SUBQUEST_START`). Within `QUEST_SAVE_MAX_*` (72 quests, 22 own
 slots, 32 own subquests) **no migration is needed**: the struct is already
 that size and an old save reads 0 = LOCKED / not seen. Going past a max
 grows the struct: that is a migration, so a `/new-plan` phase on Opus.

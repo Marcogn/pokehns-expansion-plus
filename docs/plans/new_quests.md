@@ -2,6 +2,9 @@
 
 **Stato (30/11):** la 2 e la 3 sono diventate D (*Oak's Starters*) e C (*Eevee in the Sun*) di [`side-quests.md`](side-quests.md). Resta la 1, che chiede una mappa nuova: per farla serve prima un piano (`/new-plan`).
 
+**Capienza**: 72 id (`QUEST_SAVE_MAX_QUESTS`), usati 49, 56 quando `side-quests-2` è
+finito. Oltre serve altro posto nel salvataggio. Ordine di storia rifatto il 23/12.
+
 | # | Missione | Cosa racconta | Dipende da | Note per il quest book |
 | --- | --- | --- | --- | --- |
 | 1 | **Il giardino segreto di Bill**: i Pokémon del viaggio di Red (le panchine di Red's Path), da vedere o da affrontare | dove finisce la squadra del viaggio | motore di lotta di Red's Path (sessione A) se c'è una lotta | flag propri (missione inventata) |

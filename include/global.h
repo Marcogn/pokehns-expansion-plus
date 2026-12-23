@@ -389,14 +389,24 @@ struct PokeRide
 // favourite, not seen yet, locked, not done.
 struct QuestLogSaveData
 {
-    u8 favorite[QUEST_SAVE_MAX_QUESTS / 8];
-    u8 seen[QUEST_SAVE_MAX_QUESTS / 8];
-    u8 ownStates[QUEST_SAVE_MAX_OWN_SLOTS / 2]; // a QUEST_STATE_* nibble per own slot
+    u8 favorite[QUEST_SAVE_BASE_QUESTS / 8];
+    u8 seen[QUEST_SAVE_BASE_QUESTS / 8];
+    u8 ownStates[QUEST_SAVE_BASE_OWN_SLOTS / 2]; // a QUEST_STATE_* nibble per own slot
     u8 subquests[QUEST_SAVE_MAX_SUBQUESTS / 8];
     // Appended in SAVE_VERSION 13: with seen, a 2-bit level per quest (seen is
     // bit 0, this bit 1), so that NEW comes back when a quest moves on to
     // Reward or Completed (QuestLog_IsNew).
-    u8 seenHigh[QUEST_SAVE_MAX_QUESTS / 8];
+    u8 seenHigh[QUEST_SAVE_BASE_QUESTS / 8];
+};
+
+// The same fields for the quests and the own slots past the BASE ones: there is
+// no room left in SaveBlock3, so they live in struct Pokedex, in SaveBlock2.
+struct QuestLogMoreSaveData
+{
+    u8 favorite[(QUEST_SAVE_MAX_QUESTS - QUEST_SAVE_BASE_QUESTS) / 8];
+    u8 seen[(QUEST_SAVE_MAX_QUESTS - QUEST_SAVE_BASE_QUESTS) / 8];
+    u8 seenHigh[(QUEST_SAVE_MAX_QUESTS - QUEST_SAVE_BASE_QUESTS) / 8];
+    u8 ownStates[(QUEST_SAVE_MAX_OWN_SLOTS - QUEST_SAVE_BASE_OWN_SLOTS) / 2];
 };
 
 struct SoundAndFieldOptions
@@ -474,15 +484,15 @@ struct Pokedex
     // once (src/tcloner.c). Carved out of the front of Emerald's old dex flags
     // filler, which nothing reads or writes, so SaveBlock2 keeps its layout;
     // the SAVE_VERSION 9 migration zeroes it in older saves (and 10 the byte
-    // Red's Path added). It sits outside
-    // the #if below so that freeing the filler cannot take it along.
+    // Red's Path added).
     /*0x10*/ u8 tclonerTrainerFlags[TCLONER_TRAINER_FLAGS_BYTES];
     // Prizes collected in the DexNav Census, ids 18 and up (src/side_quests.c):
     // more of the same filler, zeroed by the SAVE_VERSION 19 migration.
     /*0x63*/ u8 censusPrizes[CENSUS_PRIZE_BYTES];
-#if FREE_EXTRA_SEEN_FLAGS_SAVEBLOCK2 == FALSE
-    /*0x6C*/ u8 filler[0x68 - TCLONER_TRAINER_FLAGS_BYTES - CENSUS_PRIZE_BYTES]; // Previously Dex Flags, feel free to remove.
-#endif //FREE_EXTRA_SEEN_FLAGS_SAVEBLOCK2
+    // The quest book past what SaveBlock3 holds (src/quest_log.c): the last of
+    // the filler, zeroed by the same migration. FREE_EXTRA_SEEN_FLAGS_SAVEBLOCK2
+    // has nothing left to free.
+    /*0x6C*/ struct QuestLogMoreSaveData questLogMore;
 };
 
 struct PokemonJumpRecords

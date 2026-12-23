@@ -418,7 +418,7 @@ Basta Sonnet, o Haiku se la condizione esiste già.
    salvati finiscono sulla missione sbagliata.
 4. Verifica in emulatore con un caso che fallisce prima della condizione.
 
-**Capienza**: la struct salvata ha posto per 48 missioni (`QUEST_SAVE_MAX_*`);
+**Capienza**: 72 missioni e 22 slot propri dal 23/12 (`QUEST_SAVE_MAX_*`; all'inizio 48 e 16);
 oltre serve un passo di migrazione. Una missione che legge lo stato del
 gioco costa 3 bit (preferita, livello visto a 2 bit), una con stato proprio
 7, una sottomissione propria 1. In SaveBlock3 restano 24 byte dopo il
@@ -436,7 +436,7 @@ Le idee nuove vanno in [`new_quests.md`](new_quests.md).
 | 16 medaglie | **fatta**: fase 4, poi dentro *The Journey* ([`story-quests.md`](story-quests.md)) |
 | Pokédex di Johto a scaglioni | **fatta**: missione F di [`side-quests.md`](side-quests.md) (catturati, con premi) |
 | Pokédex nazionale a scaglioni | **scartata** (utente, 23/12) |
-| Leggendari | **scartata** (utente, 23/12); Ho-Oh e Lugia sono passi di *The Journey* |
+| Leggendari | **fatta** (23/12): *Legends & Mysteries*; Ho-Oh e Lugia sono passi di *The Journey* |
 | TcloneR, Red's Path | **fatte**: fase 4 |
 | Raccordo 1, il PC di Bill | **spostata**: [`new_quests.md`](new_quests.md) §1, ancora un'idea |
 | Raccordo 2, gli starter di Oak | **fatta**: missione D di [`side-quests.md`](side-quests.md) |
@@ -481,6 +481,13 @@ danno un premio.
 Mappe trovate cercando `SPECIES_*` negli script `_hns`. Alcune mappe li
 nominano solo nel testo: il luogo della lotta e le condizioni per farli
 comparire vanno confermati mappa per mappa.
+
+**Fatta (23/12): *Legends & Mysteries***, 29 righe, luoghi verificati sugli script
+(`sLegendsSubquests`).
+
+**Fatte (23/12)**: *Forest Creatures*, *Sinjoh Tour*, *Alola Tour*, *Baoba's Business*,
+*Bill's Grandpa*: storie già presenti in HnS, aperte dal primo dialogo. Il loro
+posto nell'ordine: `side-quests-2.md` §5.7.
 
 | Pokémon | Mappa |
 | --- | --- |

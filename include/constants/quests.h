@@ -48,30 +48,39 @@
 #define QUEST_E4_BRUNO      25
 #define QUEST_E4_LANCE      26
 
+#define QUEST_LEGENDS       27 // every legendary and mythical Pokémon to catch, no NPC
+
+// Side stories the game already had: they open at the first talk, nothing to accept.
+#define QUEST_FOREST        28 // the GS Ball, Celebi and the Spiky-eared Pichu
+#define QUEST_SINJOH        29 // Meara, the Plates and Arceus
+#define QUEST_ALOLA         30 // the Alola isles, Samson Oak's research
+#define QUEST_BAOBA         31 // the exotic Pokémon for Baoba
+#define QUEST_BILLS_GRANDPA 32 // the Pokémon Bill's grandpa wants to see
+
 // docs/plans/side-quests-2.md. Deliveries: src/side_deliveries.c.
-#define QUEST_FOREST_FRIENDS 27
-#define QUEST_SEA_OF_MILK    28
-#define QUEST_FAMOUS_SOUP    29
-#define QUEST_MOON_DANCE     30
-#define QUEST_CINNABAR       31
-#define QUEST_CONTESTANT     32
-#define QUEST_REAL_CLEFAIRY  33
-#define QUEST_ORIGINAL_COPY  34
-#define QUEST_PRESENTS       35
-#define QUEST_HELP_WANTED    36
-#define QUEST_TOWER_SHADOW   37
-#define QUEST_FLICKERING_LIGHTS 38
-#define QUEST_LIVING_FOSSILS 39
-#define QUEST_RAGING_BULL    40
-#define QUEST_DEADLY_BUZZ    41
-#define QUEST_FROM_ZERO      42
+#define QUEST_FOREST_FRIENDS 33
+#define QUEST_SEA_OF_MILK    34
+#define QUEST_FAMOUS_SOUP    35
+#define QUEST_MOON_DANCE     36
+#define QUEST_CINNABAR       37
+#define QUEST_CONTESTANT     38
+#define QUEST_REAL_CLEFAIRY  39
+#define QUEST_ORIGINAL_COPY  40
+#define QUEST_PRESENTS       41
+#define QUEST_HELP_WANTED    42
+#define QUEST_TOWER_SHADOW   43
+#define QUEST_FLICKERING_LIGHTS 44
+#define QUEST_LIVING_FOSSILS 45
+#define QUEST_RAGING_BULL    46
+#define QUEST_DEADLY_BUZZ    47
+#define QUEST_FROM_ZERO      48
 
 #if QUEST_BOOK_TEST_QUESTS
-#define QUEST_TEST_STEPS  43
-#define QUEST_TEST_BADGES 44
-#define QUEST_COUNT       45
+#define QUEST_TEST_STEPS  49
+#define QUEST_TEST_BADGES 50
+#define QUEST_COUNT       51
 #else
-#define QUEST_COUNT       43
+#define QUEST_COUNT       49
 #endif
 
 // Quests that keep their state in the quest book because the game has it
@@ -91,7 +100,7 @@
 #define QUEST_OWN_SLOT_LIVING_FOSSILS 12
 #define QUEST_OWN_SLOT_RAGING_BULL    13
 #define QUEST_OWN_SLOT_DEADLY_BUZZ    14
-#define QUEST_OWN_SLOT_FROM_ZERO      15 // the last one the save has room for
+#define QUEST_OWN_SLOT_FROM_ZERO      15
 #define QUEST_OWN_SLOT_COUNT          16
 
 // Subquests that keep their own done bit (QUEST_SOURCE_OWN subquests): each
@@ -101,11 +110,15 @@
 #define QUEST_FOSSILS_SUBQUEST_COUNT 5 // Living Fossils: seen, in sFossils' order (side_deliveries.c)
 #define QUEST_OWN_SUBQUEST_COUNT     5
 
-// What struct QuestLogSaveData has room for. Raising any of these grows the
-// struct, which needs a new save migration for the bytes it adds.
-#define QUEST_SAVE_MAX_QUESTS    48
-#define QUEST_SAVE_MAX_OWN_SLOTS 16
-#define QUEST_SAVE_MAX_SUBQUESTS 32
+// What the save has room for. The BASE part is struct QuestLogSaveData, in
+// SaveBlock3, which is full; what goes past it is struct QuestLogMoreSaveData,
+// in SaveBlock2 (include/global.h). Raising a MAX grows the second one, which
+// needs a new save migration for the bytes it adds; a BASE never changes.
+#define QUEST_SAVE_BASE_QUESTS    48
+#define QUEST_SAVE_MAX_QUESTS     72
+#define QUEST_SAVE_BASE_OWN_SLOTS 16
+#define QUEST_SAVE_MAX_OWN_SLOTS  22
+#define QUEST_SAVE_MAX_SUBQUESTS  32
 
 // Where a quest reads its progress from.
 #define QUEST_SOURCE_VAR  0 // a script var the game already has (TcloneR)
