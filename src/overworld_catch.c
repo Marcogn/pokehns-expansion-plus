@@ -1499,13 +1499,16 @@ static const u8 sText_PanelMonLine[] = _("Pokémon");
 // after a save is loaded palette 14 holds whatever the title screen left
 // until a message or a menu loads the frame, and the panel and the notes
 // came out with a white border (user, 21/11). Not during a DexNav search,
-// whose window puts its own palette in 14 (LoadDexNavWindowGfx).
+// whose window puts its own palette in 14 (LoadDexNavWindowGfx). The text's
+// palette, 15, for the same reason: a Pokégear call leaves its icon's there.
 static void LoadCatchFrameGfx(void)
 {
     if (FlagGet(DN_FLAG_SEARCHING))
         return;
     LoadUserWindowBorderGfxOnBg(0, BANNER_FRAME_TILE, BG_PLTT_ID(BANNER_FRAME_PAL));
     ApplyUiThemeWindowFramePalette(BG_PLTT_ID(BANNER_FRAME_PAL));
+    LoadPalette(GetOverworldTextboxPalettePtr(), BG_PLTT_ID(15), PLTT_SIZE_4BPP);
+    ApplyUiThemeMessageBoxPalette(BG_PLTT_ID(15));
 }
 
 static void HideCatchBanners(void);

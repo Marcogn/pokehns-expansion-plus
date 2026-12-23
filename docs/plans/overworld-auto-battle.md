@@ -490,6 +490,10 @@ debug); utile nella 5, per provare con una squadra vera.
   - la descrizione nuova sta nel riquadro;
   - test `core` (157 passati, 6 fallimenti attesi), `smoke.py --maps` (484),
     controlli Python della CI. ROM 96,19%, EWRAM 95,47%.
+- **Segnalato dall'utente** e corretto (errore di prima del piano): pannello e
+  foglietti blu su blu col tema scuro dopo una chiamata del Pokégear partita da
+  uno script. Trappola in `dark_ui.md`; riprodotto con la chiamata di Elm a
+  Violapoli: testo da `#AD9494` su `#394263` a `#E7FFFF` su `#102931`.
 - **Non provato**: la console vera.
 - **Da confermare con l'utente** (sono scelte già nel gioco, si cambiano con poco):
   - la frazione di Esp. (D6): lasciata a **un terzo** (`AUTO_BATTLE_EXP_DIVISOR`);

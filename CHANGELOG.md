@@ -48,6 +48,10 @@ feature; [`README.md`](README.md) is the short tour for players.
   Leaders greet the Champion in their Gyms.
 
 ### Fixed
+- **Hard-to-read panel and notes after a call**: once Elm, Mom or anyone else in
+  the story had called on the Pokégear, the Ball panel and the notes at the top
+  of the screen kept the call's colors (blue on blue with the dark UI) until the
+  next message.
 - **Lines of dialogue nobody could read**: in 18 maps a line was printed below
   the message box. Also a few typos and doubled words.
 - The description of the train Pass no longer runs out of its window.
