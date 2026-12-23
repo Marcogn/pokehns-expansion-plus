@@ -70,6 +70,17 @@ una: si cambiano in fase se non piacciono). SV non le documenta:
   senza effetti e la lotta è singola. Se tocchi **tu** l'avversario del tuo Pokémon non succede niente.
 - P9. **Uno scontro per volta**: finché il Pokémon non è tornato R non lancia
   niente, nemmeno una Ball, e Start resta chiuso.
+- P10. **Incontri fissi e avversari delle missioni non sono mai un bersaglio**
+  (utente, 23/12): Gyarados rosso, Suicune, Snorlax, Gengar della Torre Sprout.
+  Le loro lotte restano dei loro script e delle loro missioni
+  (`side-quests-2.md`); qui si garantisce solo di non toccarle.
+  - R usa lo stesso filtro della Ball (`OWE_GENERATED`): per lui sono un muro.
+  - **Uno script che parte a metà scontro** (parlare con Gyarados, una scena, un
+    allenatore) lo chiude prima, con l'esito già deciso come in P8; poi la
+    lotta fissa parte **singola**. D12 vale solo per i selvatici generati.
+  - Un avversario di missione resta un personaggio con script, **mai un OWE
+    generato**, anche se alfa (Tauros e Dragonite): lo sprite grande si estende
+    a quel personaggio, non il contrario.
 
 ## 3. Fatti verificati (23/12, `master` a98b712e)
 
@@ -128,6 +139,12 @@ La pagina si dichiara incompleta su Esp. e su che cosa voglia dire "vincere".
 - **VRAM**: ogni oggetto tiene tutto il suo foglio (10 tile libere su 1024
   misurate nel Safari). Il follower è già caricato:
   mandare lui non costa niente.
+- **Incontri fissi** (letti il 23/12): Gyarados (`LakeOfRage_hns`), Suicune
+  (`Route25_hns`) e Gengar (ramo di `side-quests-2`) sono oggetti
+  `TRAINER_TYPE_NONE` con `setwildbattle` o `seteventmon`: `IsOverworldWildEncounter`
+  è falsa e `FindThrowTarget` dà `THROW_TARGET_BLOCKED`. Erranti di Johto: solo
+  Raikou ed Entei (`InitRoamer`), OWE generati con `IsOWEBattleOnly`; oggi la
+  Ball contro di loro apre la lotta, il Pokémon invece rifiuta (D2).
 - **Contatto** (`TryTriggerOverworldWildEncounter`, `wild_encounter_ow.c:1552`):
   oggi fa partire la lotta sia se un selvatico tocca il giocatore sia se tocca
   **il follower** (`OBJ_EVENT_ID_FOLLOWER`). Il Pokémon in campo, lontano dal
@@ -210,8 +227,8 @@ persi non danno niente.
 | # | Fase | Modello | Cancello per passare oltre |
 | --- | --- | --- | --- |
 | 1 | **Esito ed Esp.**: modulo `src/overworld_auto_battle.c` con formula, fasce di PS, Esp. e livelli; `ApplyExperienceMultipliers` separata dai battler. Niente grafica, modalità ancora spenta | **Opus** | build verde; test in `test/` su danno, fasce, minimo 1 PS, tipo inefficace, level cap, 0X; `make check BUILD=hns TEST_SCOPE=core` verde; in emulatore l'Esp. di una lotta vera è **identica** prima e dopo |
-| 2 | **Andata, scontro e ritorno** del follower: posa e scatto senza Ball (D9), pannello giù (D10), due saltelli a testa, ritorno di corsa e riaggancio; guardia sull'avversario; il selvatico resta tenuto fino all'esito. `THROW_MON_MODE` acceso, D2 e D7 dentro | **Opus** | emulatore: vittoria e sconfitta fotografate; lo scatto guardato nelle **quattro direzioni**, col follower dietro e di lato; camminando durante lo scontro il follower si riaggancia; toccare l'avversario non fa partire niente; shiny e alfa rifiutati; **in Safari L non cambia modalità e R non manda nessuno**; OVERWORLD CATCH spenta = nulla cambia; il lancio della Ball funziona come prima |
-| 3 | **Banner, faccina e casi limite**: Esp., livello, mossa nuova (D4), faccina triste; lotta che parte, warp, script, cambio mappa a metà; follower assente (messaggio); Nuzlocke (D5) | **Sonnet** | emulatore: banner nei due temi; ogni interruzione provata senza follower perso né selvatico congelato; **un secondo selvatico che tocca a metà scontro: lotta singola, PS ed Esp. giusti già in lotta, banner dopo** (P8); la zona Nuzlocke si segna solo con la vittoria; salva e ricarica dopo una lotta |
+| 2 | **Andata, scontro e ritorno** del follower: posa e scatto senza Ball (D9), pannello giù (D10), due saltelli a testa, ritorno di corsa e riaggancio; guardia sull'avversario; il selvatico resta tenuto fino all'esito. `THROW_MON_MODE` acceso, D2 e D7 dentro | **Opus** | emulatore: vittoria e sconfitta fotografate; lo scatto guardato nelle **quattro direzioni**, col follower dietro e di lato; camminando durante lo scontro il follower si riaggancia; toccare l'avversario non fa partire niente; shiny, alfa ed erranti rifiutati; **R davanti a un incontro fisso non fa niente** (P10); **in Safari L non cambia modalità e R non manda nessuno**; OVERWORLD CATCH spenta = nulla cambia; il lancio della Ball funziona come prima |
+| 3 | **Banner, faccina e casi limite**: Esp., livello, mossa nuova (D4), faccina triste; lotta che parte, warp, script, cambio mappa a metà; follower assente (messaggio); Nuzlocke (D5) | **Sonnet** | emulatore: banner nei due temi; ogni interruzione provata senza follower perso né selvatico congelato; **un secondo selvatico che tocca a metà scontro: lotta singola, PS ed Esp. giusti già in lotta, banner dopo** (P8); **parlare con un incontro fisso a metà scontro: PS ed Esp. già assegnati, lotta singola, follower al suo posto dopo** (P10); la zona Nuzlocke si segna solo con la vittoria; salva e ricarica dopo una lotta |
 | 4 | **Lotta in doppio** (D12, P7): i PS persi fin lì, i due selvatici in `gEnemyParty`, tutti e due tolti dalla mappa, zona Nuzlocke, ripieghi di P8 | **Opus** | emulatore: contatto col giocatore **e** col Pokémon in campo; PS di tutti e quattro letti dalla memoria; lotta finita con vittoria, fuga, sconfitta e cattura dell'ultimo rimasto, e dopo ognuna nessun selvatico doppione né follower perso; con un solo Pokémon parte la singola; alfa come secondo: +1 a lui e non all'altro |
 | 5 | **Documenti e revisione finale**: regola `overworld_auto_battle.md` e indice di `CLAUDE.md`, `overworld_catch.md` (D17 caduto), `game_modes.md`, FAQ, `OPTIONS.md` se cambia la descrizione, `CHANGELOG.md`; poi `/code-review` medium sull'intero diff, punti aperti, taratura della frazione di Esp. con l'utente (§3.4), ROM consegnata, PR di chiusura | **Opus** | ogni frase dei documenti riletta sul codice; CI e smoke test (`tools/smoke/smoke.py --maps`) verdi; ROM del branch provata |
 
