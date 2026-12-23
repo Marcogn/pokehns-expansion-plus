@@ -1,6 +1,6 @@
 # Piano: lotta automatica nel campo
 
-**Stato (23/12): fase 1 fatta (§5.1), prossima la 2.** Branch:
+**Stato (23/12): fasi 1 e 2 fatte (§5.1, §5.2), prossima la 3.** Branch:
 `plan/overworld-auto-battle`.
 
 Nata da #170 (la modalità Pokémon di OVERWORLD CATCH, spenta con
@@ -294,6 +294,63 @@ debug); utile nella 5, per provare con una squadra vera.
   del lancio.
 - Per la fase 3: il nome della mossa nuova (D4) non c'è, `Apply` dà solo i
   livelli saliti.
+
+### 5.2 Fase 2, com'è stata fatta (23/12)
+
+- **`src/overworld_auto_battle_field.c`** (nuovo) muove i due; R, L e pannello
+  restano in `overworld_catch.c`. Trappole: `.claude/rules/overworld_auto_battle.md`
+  (creata ora, la fase 5 la completa).
+- **Lo scontro**: braccio alzato, corsa fino alla casella prima del selvatico,
+  due saltelli a testa (`SE_EFFECTIVE`), il selvatico sconfitto lampeggia e
+  sparisce, ritorno di corsa. In tutto 160-220 frame, come in §3.4.
+- **Selvatico subito davanti** (distanza 1): il follower gira da un lato; se
+  sono chiusi tutti e due combatte dalla casella del giocatore.
+- **Ritorno**: segue le caselle fatte dal giocatore, più veloce se è lontano;
+  oltre 16 caselle, o cambiando mappa, rientra nella Ball e riesce al passo dopo.
+- **Rifiuti**: shiny, alfa, erranti, sciami, 1 PS, strada chiusa (acqua,
+  sporgenze, scale laterali, dislivelli), in bici. Per ora solo un suono (`SE_FAILURE`).
+- Tolti `THROW_MON_MODE`, `ScrollMon`, `monSlot` e `gOverworldThrowLeadSlot` (D1).
+- **Bug trovati provando**: correndo verso nord il follower copriva il
+  giocatore; dopo una sconfitta il selvatico inseguiva il follower e apriva una
+  lotta; il follower saliva su una casella a quota d'acqua (ferrovia della Route 32).
+- **Verificato in emulatore** (mGBA, squadra Lv 60, Route 11 salvo dove detto):
+  - quattro direzioni a distanza 1, 3 e 5, col follower dietro, di lato e
+    davanti; vittoria e sconfitta fotografate (170 → 85 PS, +116 Esp. come
+    `AutoBattle_GetExp`);
+  - camminando durante lo scontro (via dritto, in tondo, avanti e indietro, 24
+    caselle, contro il selvatico) il follower si riaggancia e non parte niente;
+  - rifiutati shiny, alfa ed erranti; R davanti a Suicune (Route 25) non fa niente;
+  - Safari di Fucsia: R dice che non si lancia e L non cambia modalità, mentre
+    lì a flag spento lo scontro parte;
+  - OVERWORLD CATCH spenta: niente; una Master Ball cattura come prima;
+  - riva della Route 32: selvatico in acqua accanto si combatte, con acqua in mezzo no;
+  - in anticipo sulla fase 3: lotta, warp, schermata intera, follower o selvatico
+    tolti e bici a metà scontro, sempre con follower al suo posto, selvatico libero e PS ed
+    Esp. dati una volta.
+  - `make check BUILD=hns TEST_SCOPE=core` (155 passati, 6 fallimenti attesi) e
+    `smoke.py --maps` (484 mappe) verdi. ROM 96,16%, EWRAM 95,40%.
+- **Non provato**: Gara, Pike, Piramide e Trainer Hill (stesso controllo della
+  Safari); un secondo selvatico naturale che tocca a metà scontro (fase 3); la
+  console vera.
+
+**Handoff per la fase 3 (Sonnet)**
+
+- **Banner**: l'esito è in `sFight.outcome`; i livelli saliti li torna
+  `AutoBattle_Apply`, che `ApplyOutcome` oggi ignora. È l'unico punto che
+  applica, anche per `AutoBattle_Finish`: accoda da lì. Con una lotta che parte
+  il banner va **dopo** (P8); `TryStartResults` aspetta già la fine dello scontro.
+  Il nome della mossa nuova (D4) non c'è ancora.
+- **Faccina triste**: al rientro in `FIGHT_RETURN` dopo una sconfitta.
+- **Script a metà scontro (P10)**: oggi lo scontro va solo **in pausa** e
+  riprende dopo. Va chiuso prima con `AutoBattle_Finish`, da un punto che veda
+  partire ogni script. Serve anche perché uno script che riordina la squadra
+  renderebbe sbagliato `partySlot`.
+- **Follower assente**: `AutoBattle_TryStart` torna FALSE per tutti i rifiuti;
+  per il messaggio serve distinguere quello (`IsFollowerVisible`, `NULL`).
+- **Nuzlocke (D5)**: niente ancora.
+- Lotta, warp e schermate sono già chiuse da `AutoBattle_Finish`: provare con
+  un secondo selvatico **naturale** (qui la lotta partiva da GDB).
+- Per la fase 4: `hopsDone` (0-4) in `sFight` è la parte di perdita già mostrata (P7).
 
 ## 6. Scartato, e perché
 

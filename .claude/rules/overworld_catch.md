@@ -111,9 +111,8 @@ OWE in generale: `overworld_encounters.md`.
   ridisegnati; il popup del nome mappa li cancella; in ricerca DexNav la pila
   scende. **Pal 14 caricata da noi** (`LoadCatchFrameGfx`): dopo il Continue
   c'è quella del titolo. Soprannome solo con la Nuzlocke.
-- **Pokémon lanciato**: `gOverworldThrowLeadSlot` (azzerato da
-  `SetBattlePartyIds` e a controlli liberi). Roamer e sciami: lotta. Spento
-  in Safari, Gara, Pike, Piramide, Trainer Hill.
+- Roamer e sciami: la Ball fa partire la lotta. Spento in Safari, Gara, Pike,
+  Piramide, Trainer Hill.
 
 ## Pannello della scelta (D18, `UpdatePanel`)
 
@@ -129,8 +128,8 @@ OWE in generale: `overworld_encounters.md`.
   disegnano subito**: `OverworldCatch_ClearScreenForMenu()` prima di
   `ShowStartMenu`/`Debug_ShowMainMenu`, se no ci aprivano buchi.
 - Su con L tenuto o `panelTimer` (120 frame); giù a controlli bloccati, con
-  `L=A` o a cattura spenta. **Modalità Pokémon (D17) spenta**:
-  `THROW_MON_MODE` FALSE (#170), `monMode` resta FALSE.
+  `L=A` o a cattura spenta. **Tocco di L = Ball/Pokémon** (`monMode`; mai dove
+  non si lancia): R manda chi ti segue, `overworld_auto_battle.md`.
 - **Popup del nome mappa**: stessa pal 14 e scorre tutto il BG0. Col
   pannello su il popup si chiude (`IsMapNamePopupShown`, cornice ricaricata) e
   **torna quando il pannello va giù** (`popupDeferred`; non se a controlli

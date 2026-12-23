@@ -8,6 +8,14 @@ feature; [`README.md`](README.md) is the short tour for players.
 
 ## 2.0.6.PLUS.20
 
+### Added
+- **Your Pokémon fights on the map.** With OVERWORLD CATCH on, tap **L** to
+  switch from the Ball to the Pokémon that follows you, then press **R** in
+  front of a wild one, up to 5 tiles away: it runs there and the two fight without a battle
+  screen. If it wins, the wild Pokémon is gone and it earns a third
+  of the usual Exp., perhaps with some HP lost; if it loses, it comes back with half of its maximum HP
+  less (never below 1). Shiny, alpha, roaming and outbreak Pokémon are left alone.
+
 ### Changed
 - **"The Strongest of All" is now two quests.** **Cody** (Cherrygrove) takes
   care of Johto's 20 routes, **Cara** (Vermilion) of Kanto's 18, each with their

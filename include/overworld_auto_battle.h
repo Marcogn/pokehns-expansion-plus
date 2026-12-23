@@ -19,4 +19,12 @@ u32 AutoBattle_GetExp(struct Pokemon *mon, u32 foeSpecies, u32 foeLevel);
 void AutoBattle_Decide(struct Pokemon *mon, struct Pokemon *foe, struct AutoBattleOutcome *outcome);
 u32 AutoBattle_Apply(struct Pokemon *mon, const struct AutoBattleOutcome *outcome);
 
+// overworld_auto_battle_field.c
+bool32 AutoBattle_TryStart(struct ObjectEvent *foe, u32 distance);
+void AutoBattle_Update(void);
+void AutoBattle_Finish(void);
+bool32 AutoBattle_IsActive(void);
+bool32 AutoBattle_IsFoe(const struct ObjectEvent *object);
+bool32 AutoBattle_IsFighter(const struct ObjectEvent *object);
+
 #endif // GUARD_OVERWORLD_AUTO_BATTLE_H
