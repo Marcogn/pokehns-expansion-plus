@@ -806,5 +806,6 @@ gSpecials::
 	def_special SideShow_GetRandomizerType
 	def_special SideShow_PrepareCopycat
 	def_special SideQuest_GiveStoryEgg
+	def_special SideQuest_GiveStoryMon
 	def_special RocketInfiltrator_BufferCounts
 	def_special RocketInfiltrator_CheckPrizeSpace

@@ -4,6 +4,7 @@
 u32 ScriptGiveMon(u16 species, u8 level, enum Item item);
 u8 ScriptGiveEgg(u16 species);
 u8 ScriptGiveStoryEgg(u16 species);
+u32 ScriptGiveStoryMon(u16 species, u8 level);
 void CreateScriptedWildMon(u16 species, u8 level, enum Item item);
 void CreateShinyScriptedMon(u16 species, u8 level, enum Item item);
 void CreateScriptedWildBossMon(u16 species, u8 level, enum Item item, enum Move moves[MAX_MON_MOVES]);

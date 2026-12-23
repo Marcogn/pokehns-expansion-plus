@@ -456,7 +456,7 @@ where each quest stands, with a picture and the place to go next.
 | [The Delivery](#show-me-a-pokémon) | a little boy | **Mahogany Town**, a house | from the start |
 | [Friends in the Woods](#deliveries) | a Bug Catcher | **Route 2**, south gate of Viridian Forest | in Kanto |
 | [The Moon Dance](#deliveries) | Amy, a scientist | **Mt. Moon Square**, on the lawn by the shop | in Kanto, at night |
-| [Rebuilding Cinnabar](#deliveries) | Blaine | **Cinnabar Island** | in Kanto |
+| [Rebuilding Cinnabar](#deliveries) | Blaine | **Cinnabar Island** | after the 16th Badge (Blue) |
 | [A New Contestant](#show-me-a-pokémon) | a lady | **Viridian City**, the Contest lobby | in Kanto |
 | [A Real Clefairy](#show-me-a-pokémon) | the Clefairy fan | **Vermilion City**, Pokémon Fan Club | once he has given you the lost doll |
 | [Original Copy](#show-me-a-pokémon) | the Copycat | **Saffron City**, her house | once she has her doll back |
@@ -891,11 +891,16 @@ species. It counts for the *Egg Survey*.
 | The Moon Dance | 1 Poké Doll and 3 Lemonades | the shop right beside | a **Cleffa**, Lv. 20 |
 | Rebuilding Cinnabar | 7 Fresh Waters, then 6 Max Potions, then 5 Escape Ropes | shops and vending machines | a **shiny Slugma** Egg |
 
+Cleffa is always a Cleffa and the Egg always a Slugma, even with the randomizer.
+
 If the Bag (or the party and the PC) has no room for the prize, make some and talk
 to them again.
 </details>
 
 <details><summary><b>Where did Blaine go?</b></summary>
+
+He is back on Cinnabar Island once you have beaten Blue. If *Lorelei's Watch* is
+open he talks about that first: talk to him again for the materials.
 
 If you tell him no he leaves for the Fighting Dojo in Saffron City, but he is back on
 the island the next time you get there. At the Dojo he asks you as well: say no to
@@ -917,7 +922,8 @@ The Pokémon has to be in your party, and it stays yours. An Egg does not count.
 
 With **random wild Pokémon**, any Pokémon of the same type is accepted: Ice for
 Delibird, Fairy for Snubbull and Clefairy, Normal for Ditto. With the **One Type**
-challenge you may not be able to carry a right one: those quests stay open.
+challenge a Pokémon of another type goes to the PC, so you may not be able to show the
+right one: those quests stay open.
 </details>
 
 ### Rocket Infiltrators

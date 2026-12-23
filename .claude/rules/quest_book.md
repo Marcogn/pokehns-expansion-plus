@@ -121,6 +121,7 @@ Tabelle dei premi in `side_quests.c` = `quests.h`: CI `tools/check_quest_prizes.
   `deliverygoto`, riga nei punti esclamativi. REWARD = **ultimo** step.
 - Più giri = più righe con `doneFlag` (liberi 0x4F0-0x4FF); l'ultima ha 0.
 - Oggetti tolti **prima** del premio: a borsa piena si ridà solo il premio.
+- Pokémon in premio: `SideQuest_GiveStoryMon`/`GiveStoryEgg` (`givemon` lo randomizza).
 - Mostra: WILD random = basta il tipo primario. `applymovement` rimette il follower
   nella Ball: nelle scene `applymovement2`.
 - Sala Gare: con 16 oggetti vivi su 16 a x 16-18, NPC nuovi solo a x ≤ 6.

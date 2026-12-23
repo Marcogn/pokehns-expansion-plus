@@ -351,7 +351,9 @@ MoonDance_EventScript_Prize::
 	msgbox MoonDance_Text_Cleffa, MSGBOX_DEFAULT
 	setvar VAR_TEMP_TRANSFERRED_SPECIES, SPECIES_CLEFFA
 	bufferspeciesname STR_VAR_1, SPECIES_CLEFFA
-	givemon SPECIES_CLEFFA, 20
+	setvar VAR_0x8005, SPECIES_CLEFFA
+	setvar VAR_0x8006, 20
+	special SideQuest_GiveStoryMon
 	goto_if_eq VAR_RESULT, MON_CANT_GIVE, MoonDance_EventScript_NoRoom
 	copyvar VAR_0x8006, VAR_RESULT
 	questlog QUEST_LOG_SET_STATE, QUEST_MOON_DANCE, QUEST_STATE_COMPLETED

@@ -229,6 +229,12 @@ void SideQuest_GiveStoryEgg(void)
     gSpecialVar_Result = ScriptGiveStoryEgg(gSpecialVar_0x8005);
 }
 
+// VAR_0x8005: the species, VAR_0x8006: the level. VAR_RESULT as above.
+void SideQuest_GiveStoryMon(void)
+{
+    gSpecialVar_Result = ScriptGiveStoryMon(gSpecialVar_0x8005, gSpecialVar_0x8006);
+}
+
 // ---- Show a Pokémon ----
 
 // After ChoosePartyMon. VAR_0x8004: the party slot, VAR_0x8005: the quest.

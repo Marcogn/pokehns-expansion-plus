@@ -208,7 +208,7 @@ L'utente ha chiesto di chiudere le tre missioni coi dialoghi già scritti. Basta
   marinaio, tolta), 3 Caramelle Esp. M. **3** cuoco nuovo nel Centro di Azalina (10,6),
   Pietrafoglia. Quantità dei premi scelte da Claude.
 - **Verificato** in libmgba (`tools/smoke/rom.py`), per ognuna: no, sì, a mani vuote, uno in
-  meno, consegna, dopo, salvataggio e Continua; borsa piena sulla 3; libro nei tre stati, tema
+  meno, consegna, dopo, salvataggio e Continua; borsa piena sulla 3 (1 e 2: §5.3); libro nei tre stati, tema
   chiaro. Smoke con 484 mappe e test `core` verdi. ROM 96,16 %, EWRAM 95,36 %.
 - **Non provato**: tema scuro del libro, partita col Randomizer.
 
@@ -232,9 +232,15 @@ Id 30-35, slot propri 3-8, flag 0x4EE-0x4EF. Regola: `quest_book.md`, "Consegne"
 - **Verificato** in libmgba, per ognuna: no, sì, senza, menu chiuso, Pokémon sbagliato, consegna,
   dopo, salvataggio e Continua. Squadra e PC pieni sulla 4, la 5 e la 9; uovo di Delibird rifiutato; 8 anche con solo Ditto; 4 di giorno e di notte; 8 col
   follower, da ragazzo e da ragazza; 6 col Randomizer; libro nei due temi; negozio.
-- **Non provato**: borsa piena sulle 6-8, ramo di Lorelei con Blaine (riga non toccata).
-- **Limite**: con ONE TYPE il Pokémon chiesto può non poter stare in squadra.
-- **Da approvare**: le traduzioni inglesi delle sei e i testi scritti da Claude.
+- **Secondo giro di prove** (chiesto dall'utente): borsa piena davvero (stesso strumento a
+  pile da 999) sulle 1, 2, 6, 7, 8: premio tenuto e ridato; Randomizer anche su 7, 8 e 9;
+  Blaine con la missione di Lorelei aperta, in ogni stato della 5 e al Dojo: prima il ghiaccio,
+  poi i materiali; strumenti base pieni; Lorelei battuta e uovo, con la 5 aperta.
+- **Errore trovato così**: col Randomizer dei Pokémon fissi Cleffa diventava un'altra specie
+  mentre il testo diceva CLEFFA. Ora `ScriptGiveStoryMon`, mai randomizzato come le uova.
+- Blaine è a Cannella solo dopo la Medaglia Terra (`ViridianCity_Gym_hns`).
+- **Limite**: con ONE TYPE il Pokémon chiesto va nel PC se è di un altro tipo.
+- Testi inglesi e scelte di Claude approvati dall'utente (23/12).
 
 **Resta della fase 1** (Opus 5.6): i 9 byte per arrivare a 72 id (servono dall'id 48) col
 `.srm`; special alfa per lotte da script. **Conti**: 7 slot propri e 16 flag liberi per le 14
