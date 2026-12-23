@@ -99,6 +99,21 @@ Ogni cattura consuma una Ball e aggiunge 1 a `VAR_TCLONER_COUNT`. L'errore c'era
 dell'audit: `Cmd_givecaughtmon` proponeva lo scambio e poi `GiveCapturedMonToPlayer`
 mandava comunque il clone nel PC. Ora con il tipo sbagliato lo scambio non si propone.
 
+### Lotte doppie e soprannome
+
+Stesso codice, nessun errore. Soprannome scritto dalla tastiera del gioco in tutti i casi.
+
+| Caso | Esito |
+| --- | --- |
+| Soprannome: posto libero / squadra piena / scambio | in squadra / nel PC / al posto del ceduto, nome giusto |
+| Doppia, due avversari in piedi | Ball rifiutata, non consumata |
+| Gemelle Ann e Anne, KO quello di destra o di sinistra | preso quello rimasto (Clefairy o Furret) |
+| Ball scelta, poi B nel menu del secondo Pokémon | la Ball torna in borsa (4 -> 5) |
+| Doppia, squadra piena, scambio | al posto del ceduto |
+| Ron e Brent insieme (Percorso 43), derubato l'uno o l'altro | l'altro risulta battuto e paga 1560 |
+
+Brent era stato spostato di qualche casella per farsi vedere da tutti e due nello stesso passo.
+
 ## Come: sonde C iniettate nella ROM
 
 Vedi "Sonde C" in `docs/claude/emulator.md`.
