@@ -15,6 +15,10 @@ feature; [`README.md`](README.md) is the short tour for players.
   screen. If it wins, the wild Pokémon is gone and it earns a third
   of the usual Exp., perhaps with some HP lost; if it loses, it comes back with half of its maximum HP
   less (never below 1). Shiny, alpha, roaming and outbreak Pokémon are left alone.
+  A note at the top says what happened: Exp. and HP, a new level and a move the
+  Move Relearner can now teach, or a defeat (and your Pokémon comes back with a
+  sad face). No evolution and no new moves on the spot. In a Nuzlocke, a win
+  uses up the area's encounter; a defeat does not.
 
 ### Changed
 - **"The Strongest of All" is now two quests.** **Cody** (Cherrygrove) takes

@@ -104,6 +104,7 @@ enum ThrowBlock
     THROW_BLOCK_NUZLOCKE_ZONE,
     THROW_BLOCK_NUZLOCKE_SPECIES,
     THROW_BLOCK_NUZLOCKE_ALREADY_CAUGHT,
+    THROW_BLOCK_NO_FOLLOWER,    // Pokémon mode with nobody following
 };
 
 enum ThrowTarget
@@ -167,16 +168,34 @@ struct CatchResult
     u8 boxPos;
 };
 
-// A catch banner: a note in a pile at the top of the screen, gone by itself
-// after BANNER_SHOW_FRAMES or when a newer catch needs room (user, 20-21/11).
-// The world goes on meanwhile.
+enum BannerKind
+{
+    BANNER_CAUGHT,
+    BANNER_ALPHA_REFUSED,   // not a catch: an alpha too strong shrugged the Ball off (P15)
+    BANNER_FIGHT_WON,       // the last three: the fight on the map (auto battle plan, D11)
+    BANNER_FIGHT_LEVEL,
+    BANNER_FIGHT_LOST,
+};
+
+// A banner: a note in a pile at the top of the screen, gone by itself after
+// BANNER_SHOW_FRAMES or when a newer one needs room (user, 20-21/11). The
+// world goes on meanwhile.
 struct CatchBanner
 {
     u32 personality;
     u16 species;
     u16 timer;
+    u8 kind;
     u8 toParty:1;
-    u8 alphaRefused:1;  // not a catch: an alpha too strong shrugged the Ball off (P15)
+    u8 unseen:1;        // never drawn: a map name pop-up does not take it away
+    // The fight's notes. The name is kept: the party can be reordered before
+    // the note shows.
+    u8 level;
+    u16 move;           // one to relearn, MOVE_NONE if none
+    u16 hp;
+    u16 maxHp;
+    u32 exp;
+    u8 nickname[POKEMON_NAME_LENGTH + 1];
 };
 
 #define BANNER_MAX          3
@@ -226,6 +245,7 @@ static const u8 sText_NuzlockeZone[] = _("You already used your\nencounter for t
 static const u8 sText_NuzlockeSpecies[] = _("Species Clause: a POKéMON in\nthis evolution line was caught!");
 static const u8 sText_NuzlockeAlreadyCaught[] = _("You have already caught\nthis POKéMON!");
 static const u8 sText_OneType[] = _("This POKéMON doesn't match\nyour type challenge!");
+static const u8 sText_NoFollower[] = _("Your POKéMON isn't\nfollowing you!");
 
 static const u8 *const sBlockTexts[] =
 {
@@ -237,6 +257,7 @@ static const u8 *const sBlockTexts[] =
     [THROW_BLOCK_NUZLOCKE_ZONE] = sText_NuzlockeZone,
     [THROW_BLOCK_NUZLOCKE_SPECIES] = sText_NuzlockeSpecies,
     [THROW_BLOCK_NUZLOCKE_ALREADY_CAUGHT] = sText_NuzlockeAlreadyCaught,
+    [THROW_BLOCK_NO_FOLLOWER] = sText_NoFollower,
 };
 
 static const u8 sText_YouCaught[] = _("You caught {STR_VAR_1}");
@@ -247,6 +268,13 @@ static const u8 sText_Exclamation[] = _("!");
 // name (KANGASKHAN), 166 with twelve of the widest letters; the second line 155.
 static const u8 sText_AlphaShrugged[] = _("{STR_VAR_1} shrugged off the Ball!");
 static const u8 sText_AlphaTooStrong[] = _("This alpha is too strong to catch.");
+// The fight on the map (auto battle plan, D11). Printed in a narrower font
+// if a long name does not fit.
+static const u8 sText_FightGained[] = _("{STR_VAR_1} gained {STR_VAR_2} Exp. Points!");
+static const u8 sText_FightGrew[] = _("{STR_VAR_1} grew to Lv. {STR_VAR_2}!");
+static const u8 sText_FightLost[] = _("{STR_VAR_1} lost and came back!");
+static const u8 sText_FightHp[] = _("HP {STR_VAR_2}/{STR_VAR_3}");
+static const u8 sText_FightRelearn[] = _("It can now relearn {STR_VAR_1}.");
 
 // ---------------------------------------------------------------------------
 // Selection: which Ball, which Pokémon
@@ -385,8 +413,8 @@ bool32 OverworldCatch_HandleLButton(u16 newKeys, u16 heldKeys)
 
 static void FinishThrow(struct PendingThrow *throw);
 static void ShowCatchBanner(struct PendingThrow *throw);
-static void AddBanner(u32 species, u32 personality, bool32 toParty, bool32 alphaRefused);
-static void DismissCatchBanners(void);
+static void AddBanner(const struct CatchBanner *note);
+static void AddCatchNote(u32 species, u32 personality, bool32 toParty, u32 kind);
 static void HideCatchBanners(void);
 static void UpdateBanners(void);
 
@@ -789,6 +817,9 @@ bool32 OverworldCatch_TryThrow(void)
         // Nothing to hit, or a Ball still out: nothing happens.
         if (owe == NULL || OverworldCatch_IsBallOut())
             return FALSE;
+        // Surfing, riding, the follower option off, an NPC in tow...
+        if (GetFollowerObject() == NULL || !IsFollowerVisible())
+            return StartBlockedScript(THROW_BLOCK_NO_FOLLOWER);
         // It says no: a shiny, an alpha, a roamer, water in between...
         if (!AutoBattle_TryStart(owe, distance))
         {
@@ -1174,10 +1205,8 @@ static bool32 GiveCaughtMon(struct PendingThrow *throw, struct Pokemon *mon, str
     HandleSetPokedexFlag(dexNum, FLAG_SET_CAUGHT, personality);
     IncrementGameStat(GAME_STAT_POKEMON_CAPTURES);
 
-    // As at the end of a wild battle (battle_main.c): the area's encounter
-    // is used, unless the catch was one the rules do not count.
-    if (IsNuzlockeActive() && !checks.speciesClause && !checks.oneTypeBlocked && !IsNuzlockeCaptureSuspended())
-        NuzlockeFlagSet(NuzlockeGetCurrentRegionMapSectionId());
+    // As at the end of a wild battle.
+    NuzlockeUseZone(&checks);
 
     // The side quests hear of a catch here as they do from a battle
     // (RecordSideQuestCatch in battle_script_commands.c).
@@ -1270,7 +1299,7 @@ static void ResolveImpact(struct PendingThrow *throw, struct ObjectEvent *owe)
     {
         PlaySE(SE_BALL_BOUNCE_1);
         ForceOWEToNoticePlayer(owe);
-        AddBanner(GetMonData(&mon, MON_DATA_SPECIES), GetMonData(&mon, MON_DATA_PERSONALITY), FALSE, TRUE);
+        AddCatchNote(GetMonData(&mon, MON_DATA_SPECIES), GetMonData(&mon, MON_DATA_PERSONALITY), FALSE, BANNER_ALPHA_REFUSED);
         StartBallFall(throw);
         return;
     }
@@ -1788,6 +1817,48 @@ static void ErasePile(void)
     }
 }
 
+static void PrintNoteLine(u32 windowId, const u8 *text, u32 y)
+{
+    u32 fontId = GetFontIdToFit(text, FONT_SMALL, 0, 28 * 8 - BANNER_TEXT_X);
+
+    AddTextPrinterParameterized(windowId, fontId, text, BANNER_TEXT_X, y, TEXT_SKIP_DRAW, NULL);
+}
+
+// What the fight on the map did to the Pokémon (auto battle plan, D11): a
+// level takes the place of the Exp., a move to relearn that of the HP.
+static void DrawFightNote(const struct CatchBanner *banner, u32 windowId)
+{
+    const u8 *first = sText_FightLost;
+
+    StringCopy(gStringVar1, banner->nickname);
+    if (banner->kind == BANNER_FIGHT_WON)
+    {
+        first = sText_FightGained;
+        ConvertIntToDecimalStringN(gStringVar2, banner->exp, STR_CONV_MODE_LEFT_ALIGN, 7);
+    }
+    else if (banner->kind == BANNER_FIGHT_LEVEL)
+    {
+        first = sText_FightGrew;
+        ConvertIntToDecimalStringN(gStringVar2, banner->level, STR_CONV_MODE_LEFT_ALIGN, 3);
+    }
+    StringExpandPlaceholders(gStringVar4, first);
+    PrintNoteLine(windowId, gStringVar4, 0);
+
+    if (banner->move != MOVE_NONE)
+    {
+        StringCopy(gStringVar1, GetMoveName(banner->move));
+        StringExpandPlaceholders(gStringVar4, sText_FightRelearn);
+    }
+    else
+    {
+        ConvertIntToDecimalStringN(gStringVar2, banner->hp, STR_CONV_MODE_LEFT_ALIGN, 3);
+        ConvertIntToDecimalStringN(gStringVar3, banner->maxHp, STR_CONV_MODE_LEFT_ALIGN, 3);
+        StringExpandPlaceholders(gStringVar4, sText_FightHp);
+    }
+    PrintNoteLine(windowId, gStringVar4, 12);
+    CopyWindowToVram(windowId, COPYWIN_FULL);
+}
+
 // "You caught XXX♂!" and "It was added to your party." or "It was sent to
 // the PC.", on the note at the given tile row.
 static void DrawTopNote(const struct CatchBanner *banner, u32 row)
@@ -1833,8 +1904,14 @@ static void DrawTopNote(const struct CatchBanner *banner, u32 row)
     else if (sCatch.bannerIconSpriteId2 != MAX_SPRITES)
         sCatch.bannerIconPaletteNum = gSprites[sCatch.bannerIconSpriteId2].oam.paletteNum;
 
+    if (banner->kind >= BANNER_FIGHT_WON)
+    {
+        DrawFightNote(banner, windowId);
+        return;
+    }
+
     StringCopy(gStringVar1, GetSpeciesName(banner->species));
-    if (banner->alphaRefused)
+    if (banner->kind == BANNER_ALPHA_REFUSED)
     {
         StringExpandPlaceholders(gStringVar4, sText_AlphaShrugged);
         AddTextPrinterParameterized(windowId, FONT_SMALL, gStringVar4, BANNER_TEXT_X, 0, TEXT_SKIP_DRAW, NULL);
@@ -1958,13 +2035,6 @@ static void RemoveOldestBanner(void)
         sCatch.banners[i] = sCatch.banners[i + 1];
 }
 
-static void DismissCatchBanners(void)
-{
-    ErasePile();
-    sCatch.numBanners = 0;
-    sCatch.pileHidden = FALSE;
-}
-
 // A battle, a message or a menu: the notes leave the screen but are kept,
 // and come back, each with its full time, once the player is free again. A
 // battle that starts while a Ball shakes used to drop them, and the player
@@ -1977,32 +2047,48 @@ static void HideCatchBanners(void)
 }
 
 // Called from ShowMapNamePopup: the pop-up scrolls all of BG0 while it
-// slides. The notes were seen already: they go.
+// slides. The notes seen already go; one that came up during the warp itself
+// (a fight closed by it) waits for the pop-up to leave (UpdateBanners).
 void OverworldCatch_DismissBanners(void)
 {
-    if (sCatch.numBanners != 0)
-        DismissCatchBanners();
+    u32 kept = 0;
+
+    if (sCatch.numBanners == 0)
+        return;
+    ErasePile();
+    for (u32 i = 0; i < sCatch.numBanners; i++)
+    {
+        if (sCatch.banners[i].unseen)
+            sCatch.banners[kept++] = sCatch.banners[i];
+    }
+    sCatch.numBanners = kept;
+    sCatch.pileHidden = (kept != 0);
 }
 
-// A catch: its note on top of the pile, the oldest dropped if the pile is
-// full. A short sound, no fanfare: the music goes on (user, 20/11).
-static void AddBanner(u32 species, u32 personality, bool32 toParty, bool32 alphaRefused)
+// A short sound with the note, no fanfare: the music goes on (user, 20/11).
+// Nothing for bad news.
+static void PlayNoteSound(u32 kind)
+{
+    if (kind != BANNER_ALPHA_REFUSED && kind != BANNER_FIGHT_LOST)
+        PlaySE(SE_SUCCESS);
+}
+
+// A note on top of the pile, the oldest dropped if the pile is full.
+static void AddBanner(const struct CatchBanner *note)
 {
     struct CatchBanner *banner;
 
     while (sCatch.numBanners >= BANNER_MAX)
         RemoveOldestBanner();
     banner = &sCatch.banners[sCatch.numBanners++];
-    banner->species = species;
-    banner->personality = personality;
-    banner->toParty = toParty;
-    banner->alphaRefused = alphaRefused;
+    *banner = *note;
     banner->timer = BANNER_SHOW_FRAMES;
     // A battle starting (the Balls on the ground finish before it) or a
     // message up: the note waits for the player to be free (UpdateBanners).
     // A fade too: the frame's palette load would light it up early.
     if (sCatch.battleStarting || ArePlayerFieldControlsLocked() || gPaletteFade.active)
     {
+        banner->unseen = TRUE;
         HideCatchBanners();
         return;
     }
@@ -2010,14 +2096,43 @@ static void AddBanner(u32 species, u32 personality, bool32 toParty, bool32 alpha
     HideMapNamePopUpWindow();
     sCatch.pileHidden = FALSE;
     RedrawPile(TRUE);
-    if (!alphaRefused)
-        PlaySE(SE_SUCCESS);
+    PlayNoteSound(banner->kind);
+}
+
+static void AddCatchNote(u32 species, u32 personality, bool32 toParty, u32 kind)
+{
+    struct CatchBanner note = {0};
+
+    note.species = species;
+    note.personality = personality;
+    note.toParty = toParty;
+    note.kind = kind;
+    AddBanner(&note);
 }
 
 static void ShowCatchBanner(struct PendingThrow *throw)
 {
     throw->bannerShown = TRUE;
-    AddBanner(throw->caughtSpecies, throw->caughtPersonality, throw->caughtToParty, FALSE);
+    AddCatchNote(throw->caughtSpecies, throw->caughtPersonality, throw->caughtToParty, BANNER_CAUGHT);
+}
+
+// The outcome of a fight on the map has just been given to mon. level: the
+// one reached if it grew, 0 if not.
+void OverworldCatch_AddFightBanner(struct Pokemon *mon, bool32 won, u32 exp, u32 level, enum Move move)
+{
+    struct CatchBanner note = {0};
+
+    note.species = GetMonData(mon, MON_DATA_SPECIES);
+    note.personality = GetMonData(mon, MON_DATA_PERSONALITY);
+    note.kind = !won ? BANNER_FIGHT_LOST : (level != 0 ? BANNER_FIGHT_LEVEL : BANNER_FIGHT_WON);
+    note.exp = exp;
+    note.level = level;
+    note.move = move;
+    note.hp = GetMonData(mon, MON_DATA_HP);
+    note.maxHp = GetMonData(mon, MON_DATA_MAX_HP);
+    GetMonData(mon, MON_DATA_NICKNAME, note.nickname);
+    StringGet_Nickname(note.nickname);
+    AddBanner(&note);
 }
 
 // Each frame, first thing in CB2 (with the panel): a message, a menu or a
@@ -2036,15 +2151,19 @@ static void UpdateBanners(void)
         return;
     }
     // Back from a battle or a menu: the notes come back, the oldest still
-    // first to go.
+    // first to go. After a warp they wait for the map's name.
     if (sCatch.pileHidden)
     {
+        if (IsMapNamePopupShown())
+            return;
         sCatch.pileHidden = FALSE;
         for (u32 i = 0; i < sCatch.numBanners; i++)
+        {
             sCatch.banners[i].timer = BANNER_SHOW_FRAMES + 30 * i;
-        HideMapNamePopUpWindow();
+            sCatch.banners[i].unseen = FALSE;
+        }
         RedrawPile(TRUE);
-        PlaySE(SE_SUCCESS);
+        PlayNoteSound(sCatch.banners[sCatch.numBanners - 1].kind);
         return;
     }
     for (u32 i = 0; i < sCatch.numBanners; i++)

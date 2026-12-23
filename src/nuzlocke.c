@@ -508,3 +508,13 @@ void SetNuzlockeChecks(void)
     NuzlockeIsCaptureBlocked = checks.zoneBlocked;
     NuzlockeIsSpeciesClauseActive = checks.speciesClause;
 }
+
+// The area's encounter is used, unless the Pokémon is one the rules do not
+// count. For a catch or a defeat outside a battle; a battle does the same at
+// its end (battle_main.c). checks must be read before the catch is written
+// to the Pokédex.
+void NuzlockeUseZone(const struct CaptureChallengeChecks *checks)
+{
+    if (IsNuzlockeActive() && !checks->speciesClause && !checks->oneTypeBlocked && !IsNuzlockeCaptureSuspended())
+        NuzlockeFlagSet(NuzlockeGetCurrentRegionMapSectionId());
+}

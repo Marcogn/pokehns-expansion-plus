@@ -18,6 +18,7 @@ u32 AutoBattle_GetHpLossPercent(u32 hpLeft, u32 maxHp);
 u32 AutoBattle_GetExp(struct Pokemon *mon, u32 foeSpecies, u32 foeLevel);
 void AutoBattle_Decide(struct Pokemon *mon, struct Pokemon *foe, struct AutoBattleOutcome *outcome);
 u32 AutoBattle_Apply(struct Pokemon *mon, const struct AutoBattleOutcome *outcome);
+enum Move AutoBattle_GetNewMove(struct Pokemon *mon, u32 oldLevel);
 
 // overworld_auto_battle_field.c
 bool32 AutoBattle_TryStart(struct ObjectEvent *foe, u32 distance);

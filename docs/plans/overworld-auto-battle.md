@@ -1,6 +1,6 @@
 # Piano: lotta automatica nel campo
 
-**Stato (23/12): fasi 1 e 2 fatte (§5.1, §5.2), prossima la 3.** Branch:
+**Stato (23/12): fasi 1-3 fatte (§5.1-§5.3), prossima la 4.** Branch:
 `plan/overworld-auto-battle`.
 
 Nata da #170 (la modalità Pokémon di OVERWORLD CATCH, spenta con
@@ -359,6 +359,55 @@ debug); utile nella 5, per provare con una squadra vera.
 - Per la fase 4: il contatto con un secondo selvatico avvia uno script, quindi
   oggi lo scontro è **già chiuso** quando la lotta parte: la doppia (D12) deve
   intercettare prima di quella chiusura. `hopsDone` (0-4) in `sFight` è la parte di perdita già mostrata (P7).
+
+### 5.3 Fase 3, com'è stata fatta (23/12)
+
+- **Banner** (`OverworldCatch_AddFightBanner`, chiamato da `ApplyOutcome`,
+  quindi anche quando lo scontro è chiuso a metà): è un foglietto della pila
+  delle catture (`CatchBanner.kind`). Font più stretto se il nome non ci sta.
+- **Scelte di D11** (non dette dall'utente una per una, si cambiano se non
+  piacciono): un **solo** foglietto per scontro (nella pila si legge solo
+  quello sopra); con un livello la riga 1 è `grew to Lv. N!` **al posto**
+  dell'Esp.; la riga 2 è `It can now relearn X.` al posto dei PS, con la
+  **prima** mossa nuova se sono più d'una; con Esp. 0 (0X, cap) resta
+  `gained 0 Exp. Points!`.
+- **Faccina triste** all'inizio del ritorno (`ObjectEventEmote`, ora non più
+  `static`). Guardando a sud il follower è in alto e il foglietto la copre in
+  parte nei primi istanti.
+- **Follower assente**: `Your POKéMON isn't following you!`, detto solo con un
+  selvatico nel mirino. Gli altri rifiuti restano col solo suono.
+- **Nuzlocke (D5)**: `NuzlockeUseZone` (`nuzlocke.c`), usata anche dalla
+  cattura lanciata.
+- **Trovato leggendo il codice**: il popup del nome mappa butta i foglietti,
+  quindi dopo un warp a metà scontro l'esito non si vedeva mai. Ora quelli mai
+  disegnati (`unseen`) restano e aspettano che il popup se ne vada.
+- **Verificato** (libmgba, script usa-e-getta, Route 31, partita nuova):
+  - banner di vittoria, livello, mossa nuova, sconfitta, nickname di 12 `W`,
+    tema chiaro e scuro; faccina; PS 170 → 85;
+  - secondo selvatico toccato a metà: nei saltelli lotta singola, Esp. data una
+    volta, banner dopo; nella corsa di andata niente Esp. né banner;
+  - script di Suicune su un personaggio accanto, premendo A a metà: lotta
+    fissa singola, Esp. già data, banner dopo, follower al primo passo. Il
+    Suicune vero non ha selvatici intorno e Gyarados si raggiunge solo in Surf;
+  - warp a metà: banner dopo il nome della mappa;
+  - Nuzlocke: zona segnata con la vittoria, non con la sconfitta;
+  - salva, reset, Continue dopo uno scontro: PS, livello ed Esp. invariati;
+  - test `core` (156 passati, 6 fallimenti attesi), `smoke.py --maps` (484).
+    ROM 96,19%, EWRAM 95,43%.
+- **Non provato**: cambio di mappa a piedi a metà scontro dopo questa fase
+  (il ritorno non è cambiato); la console vera.
+
+**Handoff per la fase 4 (Opus)**
+
+- Il contatto col secondo selvatico apre uno script: oggi
+  `OverworldCatch_UpdatePanel` chiude lo scontro (`AutoBattle_Finish`) prima
+  della lotta. La doppia (D12) deve intercettare **prima**.
+- `Finish` nei saltelli passa da `ApplyOutcome`, che ora fa anche zona
+  Nuzlocke e banner: per la doppia non va chiamato (niente Esp. sua, niente
+  banner). La zona la segna la lotta in doppio a parte (§3.2).
+- `hopsDone` (0-4) resta la parte di perdita già mostrata (P7).
+- Prove: `tools/smoke/rom.py` basta (selvatici spostati con
+  `MoveObjectEventToMapCoords`); non camminare per farli nascere, ti toccano.
 
 ## 6. Scartato, e perché
 
