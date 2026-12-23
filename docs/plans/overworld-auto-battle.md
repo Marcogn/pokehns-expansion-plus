@@ -178,6 +178,23 @@ L'esito è quasi deterministico: contano livello e tipo, non la fortuna. Con le
 statistiche di Arceus il **livello pesa meno e la specie di più**; chi vince
 resta quasi sempre lo stesso. Niente da correggere a parte.
 
+### 3.4 Tempi (23/12, in emulatore)
+
+Cyndaquil Lv 7 contro Sentret Lv 2, un colpo solo, A premuto di continuo, da
+quando parte la lotta a quando il giocatore si muove (4 prove per caso):
+
+| Caso | Secondi |
+| --- | --- |
+| Lotta vera, opzioni di una partita nuova | 14-15 |
+| FAST INTRO | 13-14 |
+| FAST INTRO e FAST TRANSITION | 8-13, di solito 12 |
+| Scontro automatico (mockup), dal tasto R al banner | circa 3, senza bloccare il giocatore |
+
+**Per la taratura di D6**: a un terzo, l'Esp. al secondo è circa **1,5 volte**
+quella della lotta vera (a un quarto 1,1, a un quinto 0,9). È un massimo: i
+selvatici sono pochi e ricompaiono piano, vanno raggiunti a piedi, e gli scontri
+persi non danno niente.
+
 ## 4. Spazio misurato
 
 - **ROM**: `make hns` pulita, 32 260 324 byte, **96,14%**. Fino all'avviso del
@@ -196,11 +213,10 @@ resta quasi sempre lo stesso. Niente da correggere a parte.
 | 2 | **Andata, scontro e ritorno** del follower: posa e scatto senza Ball (D9), pannello giù (D10), due saltelli a testa, ritorno di corsa e riaggancio; guardia sull'avversario; il selvatico resta tenuto fino all'esito. `THROW_MON_MODE` acceso, D2 e D7 dentro | **Opus** | emulatore: vittoria e sconfitta fotografate; lo scatto guardato nelle **quattro direzioni**, col follower dietro e di lato; camminando durante lo scontro il follower si riaggancia; toccare l'avversario non fa partire niente; shiny e alfa rifiutati; **in Safari L non cambia modalità e R non manda nessuno**; OVERWORLD CATCH spenta = nulla cambia; il lancio della Ball funziona come prima |
 | 3 | **Banner, faccina e casi limite**: Esp., livello, mossa nuova (D4), faccina triste; lotta che parte, warp, script, cambio mappa a metà; follower assente (messaggio); Nuzlocke (D5) | **Sonnet** | emulatore: banner nei due temi; ogni interruzione provata senza follower perso né selvatico congelato; **un secondo selvatico che tocca a metà scontro: lotta singola, PS ed Esp. giusti già in lotta, banner dopo** (P8); la zona Nuzlocke si segna solo con la vittoria; salva e ricarica dopo una lotta |
 | 4 | **Lotta in doppio** (D12, P7): i PS persi fin lì, i due selvatici in `gEnemyParty`, tutti e due tolti dalla mappa, zona Nuzlocke, ripieghi di P8 | **Opus** | emulatore: contatto col giocatore **e** col Pokémon in campo; PS di tutti e quattro letti dalla memoria; lotta finita con vittoria, fuga, sconfitta e cattura dell'ultimo rimasto, e dopo ognuna nessun selvatico doppione né follower perso; con un solo Pokémon parte la singola; alfa come secondo: +1 a lui e non all'altro |
-| 5 | **Documenti**: regola `overworld_auto_battle.md` e indice di `CLAUDE.md`, `overworld_catch.md` (D17 caduto), `game_modes.md`, FAQ, `OPTIONS.md` se cambia la descrizione, `CHANGELOG.md` | **Haiku** | ogni frase riletta sul codice; CI dei documenti verde |
-| 6 | **Revisione finale**: `/code-review` medium sull'intero diff, punti aperti, taratura della frazione di Esp. con l'utente, ROM consegnata, PR di chiusura | **Opus** | CI e smoke test (`tools/smoke/smoke.py --maps`) verdi; ROM del branch provata |
+| 5 | **Documenti e revisione finale**: regola `overworld_auto_battle.md` e indice di `CLAUDE.md`, `overworld_catch.md` (D17 caduto), `game_modes.md`, FAQ, `OPTIONS.md` se cambia la descrizione, `CHANGELOG.md`; poi `/code-review` medium sull'intero diff, punti aperti, taratura della frazione di Esp. con l'utente (§3.4), ROM consegnata, PR di chiusura | **Opus** | ogni frase dei documenti riletta sul codice; CI e smoke test (`tools/smoke/smoke.py --maps`) verdi; ROM del branch provata |
 
-**`.srm` dell'utente**: non serve per le fasi 1-5 (partita nuova più menu
-debug); utile nella 6, per provare con una squadra vera.
+**`.srm` dell'utente**: non serve per le fasi 1-4 (partita nuova più menu
+debug); utile nella 5, per provare con una squadra vera.
 
 ## 6. Scartato, e perché
 
