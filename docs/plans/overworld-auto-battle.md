@@ -25,7 +25,7 @@ Utente, 23/12.
 
 | # | Decisione |
 | --- | --- |
-| D1 | **Si lancia chi ti segue.** La scelta di un altro della squadra (L tenuto + sinistra/destra) è la fase 5, tagliabile. |
+| D1 | **Si lancia sempre e solo chi ti segue**, cioè il primo della squadra che può lottare (`GetFirstLiveMon`): per mandarne un altro si cambia l'ordine della squadra (utente, 23/12). Niente scelta con L. |
 | D2 | **Esclusi shiny, alfa, roamer e sciami**: il Pokémon rifiuta e non succede niente al selvatico. |
 | D3 | **Nessuna evoluzione nel campo**, come in SV: arriva al primo livello preso in una lotta vera (o con una Caramella Rara). |
 | D4 | **Mosse nuove**: non si imparano sul posto; il banner avvisa e si recuperano dal ricorda mosse. |
@@ -96,8 +96,8 @@ La pagina si dichiara incompleta su Esp. e su che cosa voglia dire "vincere".
   `ScrollMon`, `FindThrowTarget` (salta il follower: qui è lui a partire),
   ramo `monMode` di `OverworldCatch_TryThrow` che oggi avvia la lotta vera
   (D17 di `overworld-catch.md`): **lo sostituisce la lotta automatica**.
-  `gOverworldThrowLeadSlot` **resta**: con la fase 5 chi lotta può non essere
-  il primo, e in D12 deve uscire per primo. In quella funzione il controllo
+  `gOverworldThrowLeadSlot`, `ScrollMon` e `monSlot` **cadono** (D1): chi
+  lotta è già il primo che la lotta vera manda in campo, anche in D12. In quella funzione il controllo
   `IsThrowDisabledHere` viene **prima** del ramo `monMode`: D7 è quasi già
   fatto, manca solo il tocco di L (P6).
 - `CreateMonFromOWE` (`src/wild_encounter_ow.c`) crea il selvatico completo
@@ -126,8 +126,8 @@ La pagina si dichiara incompleta su Esp. e su che cosa voglia dire "vincere".
   l'opzione spenta, NPC al seguito, PokeRide, sprite grandi al chiuso; in
   Surf è invisibile. È `GetFirstLiveMon()`, non per forza lo slot 0.
 - **VRAM**: ogni oggetto tiene tutto il suo foglio (10 tile libere su 1024
-  misurate nel Safari). Il follower è già caricato, un altro membro no: per
-  questo la scelta è l'ultima fase.
+  misurate nel Safari). Il follower è già caricato:
+  mandare lui non costa niente.
 - **Contatto** (`TryTriggerOverworldWildEncounter`, `wild_encounter_ow.c:1552`):
   oggi fa partire la lotta sia se un selvatico tocca il giocatore sia se tocca
   **il follower** (`OBJ_EVENT_ID_FOLLOWER`). Il Pokémon in campo, lontano dal
@@ -186,7 +186,7 @@ resta quasi sempre lo stesso. Niente da correggere a parte.
   l'interruttore è quello di OVERWORLD CATCH. Nessun passo di `saveVersion`.
 - **EWRAM**: 95,36% (249 972 byte su 256 KB), restano circa 12 KB: basta un record
   di poche decine di byte, i due Pokémon della simulazione stanno sullo stack.
-- **VRAM**: zero col follower (fasi 1-4); un foglio in più nella fase 5.
+- **VRAM**: zero, il foglio del follower è già caricato.
 
 ## 5. Fasi
 
@@ -196,15 +196,17 @@ resta quasi sempre lo stesso. Niente da correggere a parte.
 | 2 | **Andata, scontro e ritorno** del follower: posa e scatto senza Ball (D9), pannello giù (D10), due saltelli a testa, ritorno di corsa e riaggancio; guardia sull'avversario; il selvatico resta tenuto fino all'esito. `THROW_MON_MODE` acceso, D2 e D7 dentro | **Opus** | emulatore: vittoria e sconfitta fotografate; lo scatto guardato nelle **quattro direzioni**, col follower dietro e di lato; camminando durante lo scontro il follower si riaggancia; toccare l'avversario non fa partire niente; shiny e alfa rifiutati; **in Safari L non cambia modalità e R non manda nessuno**; OVERWORLD CATCH spenta = nulla cambia; il lancio della Ball funziona come prima |
 | 3 | **Banner, faccina e casi limite**: Esp., livello, mossa nuova (D4), faccina triste; lotta che parte, warp, script, cambio mappa a metà; follower assente (messaggio); Nuzlocke (D5) | **Sonnet** | emulatore: banner nei due temi; ogni interruzione provata senza follower perso né selvatico congelato; **un secondo selvatico che tocca a metà scontro: lotta singola, PS ed Esp. giusti già in lotta, banner dopo** (P8); la zona Nuzlocke si segna solo con la vittoria; salva e ricarica dopo una lotta |
 | 4 | **Lotta in doppio** (D12, P7): i PS persi fin lì, i due selvatici in `gEnemyParty`, tutti e due tolti dalla mappa, zona Nuzlocke, ripieghi di P8 | **Opus** | emulatore: contatto col giocatore **e** col Pokémon in campo; PS di tutti e quattro letti dalla memoria; lotta finita con vittoria, fuga, sconfitta e cattura dell'ultimo rimasto, e dopo ognuna nessun selvatico doppione né follower perso; con un solo Pokémon parte la singola; alfa come secondo: +1 a lui e non all'altro |
-| 5 | **Scelta di un altro della squadra** (tagliabile): L tenuto + sinistra/destra, sprite temporaneo: da dove parte senza Ball lo decide l'utente in fase. Senza VRAM: esito senza animazione, mai un assert | **Opus** | emulatore: scelta e lancio di uno slot diverso dal primo; su una mappa con molti oggetti (Grotta dell'Unione 1F) il ripiego scatta senza blocchi |
-| 6 | **Documenti**: regola `overworld_auto_battle.md` e indice di `CLAUDE.md`, `overworld_catch.md` (D17 caduto), `game_modes.md`, FAQ, `OPTIONS.md` se cambia la descrizione, `CHANGELOG.md` | **Haiku** | ogni frase riletta sul codice; CI dei documenti verde |
-| 7 | **Revisione finale**: `/code-review` medium sull'intero diff, punti aperti, taratura della frazione di Esp. con l'utente, ROM consegnata, PR di chiusura | **Opus** | CI e smoke test (`tools/smoke/smoke.py --maps`) verdi; ROM del branch provata |
+| 5 | **Documenti**: regola `overworld_auto_battle.md` e indice di `CLAUDE.md`, `overworld_catch.md` (D17 caduto), `game_modes.md`, FAQ, `OPTIONS.md` se cambia la descrizione, `CHANGELOG.md` | **Haiku** | ogni frase riletta sul codice; CI dei documenti verde |
+| 6 | **Revisione finale**: `/code-review` medium sull'intero diff, punti aperti, taratura della frazione di Esp. con l'utente, ROM consegnata, PR di chiusura | **Opus** | CI e smoke test (`tools/smoke/smoke.py --maps`) verdi; ROM del branch provata |
 
-**`.srm` dell'utente**: non serve per le fasi 1-6 (partita nuova più menu
-debug); utile nella 7, per provare con una squadra vera.
+**`.srm` dell'utente**: non serve per le fasi 1-5 (partita nuova più menu
+debug); utile nella 6, per provare con una squadra vera.
 
 ## 6. Scartato, e perché
 
+- **Scelta di un altro della squadra** con L (era una fase a sé): la decide
+  l'ordine della squadra (D1). Avrebbe voluto uno sprite in più in VRAM e un
+  punto da cui farlo comparire, ora che non c'è la Ball (D9).
 - **Statistiche tirate a caso** (prima idea): SV non fa così, e il selvatico
   vero si può già creare senza lotta. A caso, livello e tipo non conterebbero.
 - **Formula di danno di Arceus**: pesata per la lotta a turni con mosse vere;
