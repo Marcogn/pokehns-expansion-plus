@@ -9,8 +9,8 @@ Nata da #170 (la modalità Pokémon di OVERWORLD CATCH, spenta con
 ## 1. Cosa si fa
 
 Con un tocco di L si passa dalla Ball al Pokémon che ti segue; R lo manda
-contro il selvatico davanti, entro 5 caselle: rientra nella Ball, la Ball
-vola e lui esce accanto al bersaglio. I due si scontrano sulla mappa
+contro il selvatico davanti, entro 5 caselle: il giocatore alza il
+braccio e il Pokémon scatta. I due si scontrano sulla mappa
 (due "saltelli" a testa), senza schermata di lotta:
 
 - **vince**: il selvatico sparisce, il nostro torna e un banner dice quanta
@@ -33,13 +33,16 @@ Utente, 23/12.
 | D6 | **Esp.: un terzo** di quella della lotta vera, solo a chi ha combattuto. Niente EV, niente PP (come SV). |
 | D7 | **Zona Safari protetta**: lì la modalità non si attiva. Vale per tutti i luoghi già vietati al lancio della Ball (`IsThrowDisabledHere`: Safari, Gara Pigliamosche, Pike, Piramide, Trainer Hill). |
 | D8 | **ARCEUS FORMULAS non cambia la formula di questa lotta**: danno, STAB, tipi e riduzione dei selvatici di inizio gioco restano fuori. Le **statistiche** invece sono quelle vere del Pokémon, che con l'opzione accesa sono già quelle di Arceus: effetto indiretto, misurato nel §3.3. |
-| D9 | **Parte dalla Ball** (rientro del follower, volo, uscita accanto al selvatico) e **torna di corsa**: chi ti segue di solito è dietro di te, e correndo ti attraverserebbe. |
+| D9 | **Niente Ball: braccio alzato e scatto.** Il giocatore fa la posa del lancio (`StartThrowPose`), il Pokémon corre dalla sua casella a quella accanto al selvatico **passando dietro al giocatore**, e torna di corsa al suo posto. (Prima versione, con la Ball in volo: scartata dall'utente dal mockup.) |
 | D10 | **Il pannello in basso sparisce al lancio**: durante lo scontro ingombra. |
 | D11 | **Testi dei banner**: `{nome} gained N Exp. Points!` + `HP x/y`; `{nome} grew to Lv. N!` + `It can now relearn {mossa}.` se c'è una mossa nuova; `{nome} lost and came back!` + `HP x/y`. |
 | D12 | **Un altro selvatico tocca te o il Pokémon che sta lottando: lotta vera in doppio.** Dalla nostra parte chi stava lottando e il secondo della squadra che può lottare; dall'altra il selvatico dello scontro e quello che ha toccato. I due dello scontro entrano con i PS persi fin lì. Lo scontro automatico è annullato: niente Esp. sua, vale quella della lotta. |
 
-D9-D11 dai mockup del 23/12 (motore vero in posa sul Percorso 29: pannello,
-Ball, `EXIT_POKEBALL`, salti, faccina e banner esistono già tutti).
+D9-D12 dai mockup del 23/12 (motore vero in posa sul Percorso 29): posa,
+pannello, corsa (`WALK_FAST`), salti, faccina e banner esistono già tutti.
+La corsa attraverso la casella del giocatore, provata verso ovest, si legge
+bene: la posa dura 16 fotogrammi, il passaggio circa altrettanti. **Verso nord
+e sud non provata**: lì gli sprite si coprono in altezza.
 
 **Scelte di implementazione** (proposte, non ancora dette dall'utente una per
 una: si cambiano in fase se non piacciono). SV non le documenta:
@@ -63,8 +66,8 @@ una: si cambiano in fase se non piacciono). SV non le documenta:
   - il nuovo arrivato è un roamer o di uno sciame (li costruisce la lotta);
   - lo scontro è finito e il nostro sta tornando.
 
-  Con la Ball ancora in volo il lancio è annullato senza effetti e la lotta è
-  singola. Se tocchi **tu** l'avversario del tuo Pokémon non succede niente.
+  Se il Pokémon sta ancora correndo verso il bersaglio il lancio è annullato
+  senza effetti e la lotta è singola. Se tocchi **tu** l'avversario del tuo Pokémon non succede niente.
 - P9. **Uno scontro per volta**: finché il Pokémon non è tornato R non lancia
   niente, nemmeno una Ball, e Start resta chiuso.
 
@@ -143,7 +146,7 @@ La pagina si dichiara incompleta su Esp. e su che cosa voglia dire "vincere".
   - La Ball si lancia solo con un selvatico rimasto
     (`BALL_THROW_UNABLE_TWO_MONS`).
   - La zona Nuzlocke **non** viene segnata dalle lotte in doppio
-    (`battle_main.c:6046`): va segnata per questa.
+    (`battle_main.c:6046`): **questa la segna** (utente, 23/12).
   - Con un NPC al seguito la lotta diventa a squadre, ma lì il follower manca e
     lo scontro automatico non parte.
 - **Fra il contatto e la lotta** c'è uno script (`lock`, avvicinamento, "!",
@@ -190,10 +193,10 @@ resta quasi sempre lo stesso. Niente da correggere a parte.
 | # | Fase | Modello | Cancello per passare oltre |
 | --- | --- | --- | --- |
 | 1 | **Esito ed Esp.**: modulo `src/overworld_auto_battle.c` con formula, fasce di PS, Esp. e livelli; `ApplyExperienceMultipliers` separata dai battler. Niente grafica, modalità ancora spenta | **Opus** | build verde; test in `test/` su danno, fasce, minimo 1 PS, tipo inefficace, level cap, 0X; `make check BUILD=hns TEST_SCOPE=core` verde; in emulatore l'Esp. di una lotta vera è **identica** prima e dopo |
-| 2 | **Andata, scontro e ritorno** del follower: rientro nella Ball, volo, uscita (D9), pannello giù (D10), due saltelli a testa, ritorno di corsa e riaggancio; guardia sull'avversario; il selvatico resta tenuto fino all'esito. `THROW_MON_MODE` acceso, D2 e D7 dentro | **Opus** | emulatore: vittoria e sconfitta fotografate; camminando durante lo scontro il follower si riaggancia; toccare l'avversario non fa partire niente; shiny e alfa rifiutati; **in Safari L non cambia modalità e R non manda nessuno**; OVERWORLD CATCH spenta = nulla cambia; il lancio della Ball funziona come prima |
+| 2 | **Andata, scontro e ritorno** del follower: posa e scatto senza Ball (D9), pannello giù (D10), due saltelli a testa, ritorno di corsa e riaggancio; guardia sull'avversario; il selvatico resta tenuto fino all'esito. `THROW_MON_MODE` acceso, D2 e D7 dentro | **Opus** | emulatore: vittoria e sconfitta fotografate; lo scatto guardato nelle **quattro direzioni**, col follower dietro e di lato; camminando durante lo scontro il follower si riaggancia; toccare l'avversario non fa partire niente; shiny e alfa rifiutati; **in Safari L non cambia modalità e R non manda nessuno**; OVERWORLD CATCH spenta = nulla cambia; il lancio della Ball funziona come prima |
 | 3 | **Banner, faccina e casi limite**: Esp., livello, mossa nuova (D4), faccina triste; lotta che parte, warp, script, cambio mappa a metà; follower assente (messaggio); Nuzlocke (D5) | **Sonnet** | emulatore: banner nei due temi; ogni interruzione provata senza follower perso né selvatico congelato; **un secondo selvatico che tocca a metà scontro: lotta singola, PS ed Esp. giusti già in lotta, banner dopo** (P8); la zona Nuzlocke si segna solo con la vittoria; salva e ricarica dopo una lotta |
 | 4 | **Lotta in doppio** (D12, P7): i PS persi fin lì, i due selvatici in `gEnemyParty`, tutti e due tolti dalla mappa, zona Nuzlocke, ripieghi di P8 | **Opus** | emulatore: contatto col giocatore **e** col Pokémon in campo; PS di tutti e quattro letti dalla memoria; lotta finita con vittoria, fuga, sconfitta e cattura dell'ultimo rimasto, e dopo ognuna nessun selvatico doppione né follower perso; con un solo Pokémon parte la singola; alfa come secondo: +1 a lui e non all'altro |
-| 5 | **Scelta di un altro della squadra** (tagliabile): L tenuto + sinistra/destra, sprite temporaneo che esce dalla Ball e rientra. Senza VRAM: esito senza animazione, mai un assert | **Opus** | emulatore: scelta e lancio di uno slot diverso dal primo; su una mappa con molti oggetti (Grotta dell'Unione 1F) il ripiego scatta senza blocchi |
+| 5 | **Scelta di un altro della squadra** (tagliabile): L tenuto + sinistra/destra, sprite temporaneo: da dove parte senza Ball lo decide l'utente in fase. Senza VRAM: esito senza animazione, mai un assert | **Opus** | emulatore: scelta e lancio di uno slot diverso dal primo; su una mappa con molti oggetti (Grotta dell'Unione 1F) il ripiego scatta senza blocchi |
 | 6 | **Documenti**: regola `overworld_auto_battle.md` e indice di `CLAUDE.md`, `overworld_catch.md` (D17 caduto), `game_modes.md`, FAQ, `OPTIONS.md` se cambia la descrizione, `CHANGELOG.md` | **Haiku** | ogni frase riletta sul codice; CI dei documenti verde |
 | 7 | **Revisione finale**: `/code-review` medium sull'intero diff, punti aperti, taratura della frazione di Esp. con l'utente, ROM consegnata, PR di chiusura | **Opus** | CI e smoke test (`tools/smoke/smoke.py --maps`) verdi; ROM del branch provata |
 
