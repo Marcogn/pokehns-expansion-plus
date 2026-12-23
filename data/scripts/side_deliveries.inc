@@ -316,10 +316,19 @@ MoonDance_EventScript_HandOver::
 	addobject LOCALID_MTMOON_DANCE_DOLL
 	addobject LOCALID_MTMOON_DANCER_1
 	addobject LOCALID_MTMOON_DANCER_2
+	addobject LOCALID_MTMOON_DANCER_3
+	addobject LOCALID_MTMOON_DANCER_4
 	addobject LOCALID_MTMOON_CLEFFA
-	applymovement2 OBJ_EVENT_ID_PLAYER, MoonDance_Movement_FaceLeft
-	applymovement2 LOCALID_MTMOON_AMY, MoonDance_Movement_FaceLeft
+	@ The follower stays to watch, unless it stands where they dance.
+	specialvar VAR_RESULT, MoonDance_IsFollowerInTheWay
+	call_if_eq VAR_RESULT, TRUE, MoonDance_EventScript_RecallFollower
+	applymovement2 OBJ_EVENT_ID_PLAYER, MoonDance_Movement_FaceUp
+	applymovement2 LOCALID_MTMOON_AMY, MoonDance_Movement_FaceUp
 	waitmovement 0
+	@ The whole circle in view, not only the lower half.
+	special SpawnCameraObject
+	applymovement2 LOCALID_CAMERA, MoonDance_Movement_CameraUp
+	waitmovement LOCALID_CAMERA
 	delay 30
 	fadescreenswapbuffers FADE_FROM_BLACK
 	delay 30
@@ -329,17 +338,25 @@ MoonDance_EventScript_HandOver::
 	playse SE_PIN
 	applymovement2 LOCALID_MTMOON_DANCER_1, MoonDance_Movement_Startled
 	applymovement2 LOCALID_MTMOON_DANCER_2, MoonDance_Movement_Startled
-	waitmovement LOCALID_MTMOON_DANCER_2
+	applymovement2 LOCALID_MTMOON_DANCER_3, MoonDance_Movement_Startled
+	applymovement2 LOCALID_MTMOON_DANCER_4, MoonDance_Movement_Startled
+	waitmovement LOCALID_MTMOON_DANCER_4
 	playmoncry SPECIES_CLEFAIRY, CRY_MODE_ENCOUNTER
 	delay 20
 	playse SE_FLEE
-	applymovement2 LOCALID_MTMOON_DANCER_1, MoonDance_Movement_Flee1
-	applymovement2 LOCALID_MTMOON_DANCER_2, MoonDance_Movement_Flee2
-	waitmovement LOCALID_MTMOON_DANCER_1
-	waitmovement LOCALID_MTMOON_DANCER_2
+	applymovement2 LOCALID_MTMOON_DANCER_1, MoonDance_Movement_FleeLeft
+	applymovement2 LOCALID_MTMOON_DANCER_2, MoonDance_Movement_FleeRight
+	applymovement2 LOCALID_MTMOON_DANCER_3, MoonDance_Movement_FleeRight
+	applymovement2 LOCALID_MTMOON_DANCER_4, MoonDance_Movement_FleeLeft
+	waitmovement LOCALID_MTMOON_DANCER_4
 	removeobject LOCALID_MTMOON_DANCER_1
 	removeobject LOCALID_MTMOON_DANCER_2
+	removeobject LOCALID_MTMOON_DANCER_3
+	removeobject LOCALID_MTMOON_DANCER_4
 	delay 40
+	applymovement2 LOCALID_CAMERA, MoonDance_Movement_CameraDown
+	waitmovement LOCALID_CAMERA
+	special RemoveCameraObject
 	call SideDelivery_EventScript_RestoreFacing
 	applymovement2 LOCALID_MTMOON_AMY, Common_Movement_FacePlayer
 	waitmovement 0
@@ -388,35 +405,73 @@ MtMoon_Outside_EventScript_Cleffa::
 	waitmoncry
 	goto SideDelivery_EventScript_End
 
-@ Once around the doll, back where they started.
+MoonDance_EventScript_RecallFollower::
+	hidefollower
+	return
+
+@ Once around the doll, each from its own corner and back to it.
 MoonDance_EventScript_Round::
 	playmoncry SPECIES_CLEFAIRY, CRY_MODE_NORMAL
 	applymovement2 LOCALID_MTMOON_CLEFFA, MoonDance_Movement_CleffaHops
-	applymovement2 LOCALID_MTMOON_DANCER_1, MoonDance_Movement_HalfA
-	applymovement2 LOCALID_MTMOON_DANCER_2, MoonDance_Movement_HalfB
-	waitmovement LOCALID_MTMOON_DANCER_1
-	waitmovement LOCALID_MTMOON_DANCER_2
-	playmoncry SPECIES_CLEFAIRY, CRY_MODE_NORMAL
-	applymovement2 LOCALID_MTMOON_DANCER_1, MoonDance_Movement_HalfB
-	applymovement2 LOCALID_MTMOON_DANCER_2, MoonDance_Movement_HalfA
-	waitmovement LOCALID_MTMOON_DANCER_1
-	waitmovement LOCALID_MTMOON_DANCER_2
+	applymovement2 LOCALID_MTMOON_DANCER_1, MoonDance_Movement_Circle1
+	applymovement2 LOCALID_MTMOON_DANCER_2, MoonDance_Movement_Circle2
+	applymovement2 LOCALID_MTMOON_DANCER_3, MoonDance_Movement_Circle3
+	applymovement2 LOCALID_MTMOON_DANCER_4, MoonDance_Movement_Circle4
+	waitmovement LOCALID_MTMOON_DANCER_4
 	return
 
-MoonDance_Movement_HalfA:
-	walk_slow_down
+MoonDance_Movement_Circle1:
+	jump_2_right
+	jump_in_place_down
 	jump_2_down
+	jump_in_place_left
+	jump_2_left
+	jump_in_place_up
+	jump_2_up
+	jump_in_place_right
+	step_end
+
+MoonDance_Movement_Circle2:
+	jump_2_down
+	jump_in_place_left
+	jump_2_left
+	jump_in_place_up
+	jump_2_up
 	jump_in_place_right
 	jump_2_right
+	jump_in_place_down
+	step_end
+
+MoonDance_Movement_Circle3:
+	jump_2_left
+	jump_in_place_up
+	jump_2_up
+	jump_in_place_right
+	jump_2_right
+	jump_in_place_down
+	jump_2_down
+	jump_in_place_left
+	step_end
+
+MoonDance_Movement_Circle4:
+	jump_2_up
+	jump_in_place_right
+	jump_2_right
+	jump_in_place_down
+	jump_2_down
+	jump_in_place_left
+	jump_2_left
 	jump_in_place_up
 	step_end
 
-MoonDance_Movement_HalfB:
-	walk_slow_up
-	jump_2_up
-	jump_in_place_left
-	jump_2_left
-	jump_in_place_down
+MoonDance_Movement_CameraUp:
+	walk_fast_up
+	walk_fast_up
+	step_end
+
+MoonDance_Movement_CameraDown:
+	walk_down
+	walk_down
 	step_end
 
 MoonDance_Movement_CleffaHops:
@@ -429,37 +484,28 @@ MoonDance_Movement_CleffaHops:
 	jump_in_place_down
 	step_end
 
-MoonDance_Movement_FaceLeft:
-	face_left
+MoonDance_Movement_FaceUp:
+	face_up
 	step_end
 
 MoonDance_Movement_Startled:
-	face_right
+	face_down
 	emote_exclamation_mark
 	delay_16
 	delay_16
 	step_end
 
-@ Over the fence, into the flowers.
-MoonDance_Movement_Flee1:
-	walk_fast_left
-	walk_fast_left
-	jump_2_left
-	walk_fast_left
-	walk_fast_left
-	walk_fast_left
-	walk_fast_left
+@ Into the small trees around the clearing.
+MoonDance_Movement_FleeLeft:
+	face_left
+	jump_left
+	set_invisible
 	step_end
 
-MoonDance_Movement_Flee2:
-	walk_fast_left
-	walk_fast_left
-	walk_fast_left
-	walk_fast_left
-	jump_2_left
-	walk_fast_left
-	walk_fast_left
-	walk_fast_left
+MoonDance_Movement_FleeRight:
+	face_right
+	jump_right
+	set_invisible
 	step_end
 
 MoonDance_Movement_CleffaComes:
@@ -469,8 +515,7 @@ MoonDance_Movement_CleffaComes:
 	delay_16
 	delay_16
 	walk_slow_right
-	walk_slow_right
-	jump_in_place_right
+	jump_in_place_down
 	step_end
 
 MoonDance_Text_AmyName:

@@ -456,7 +456,7 @@ where each quest stands, with a picture and the place to go next.
 | [Shadow on the Tower](#shadow-on-the-tower-and-flickering-lights) | a Sage | **Sprout Tower**, ground floor | after Falkner, once the Elder has given you Flash |
 | [The Delivery](#show-me-a-pokémon) | a little boy | **Mahogany Town**, a house | from the start |
 | [Friends in the Woods](#deliveries) | a Bug Catcher | **Route 2**, south gate of Viridian Forest | in Kanto |
-| [The Moon Dance](#deliveries) | Amy, a scientist | **Mt. Moon Square**, on the lawn by the shop | in Kanto, at night |
+| [The Moon Dance](#deliveries) | Amy, a scientist | **Mt. Moon Square**, in the clearing among the trees at the north-east end | in Kanto, at night |
 | [Help Wanted](#help-wanted) | the nurse | **Fuchsia City**, Pokémon Center | in Kanto |
 | [Flickering Lights](#shadow-on-the-tower-and-flickering-lights) | an engineer | **Power Plant**, near the entrance | once you are the Champion and the generator runs again |
 | [Rebuilding Cinnabar](#deliveries) | Blaine | **Cinnabar Island** | after the 16th Badge (Blue) |
@@ -891,7 +891,7 @@ species. It counts for the *Egg Survey*.
 | The Famous Soup | 5 Tiny Mushrooms | wild **Paras** often hold one (Ilex Forest); the **Mahogany Town** shop sells them once Team Rocket is gone | Leaf Stone |
 | A Sea of Milk | 6 Moomoo Milk | the farm on **Route 39**, once Miltank is well | 3 Exp. Candies M |
 | Friends in the Woods | 3 Repels | the shop at **Mt. Moon**, or Goldenrod's Department Store | 5 Net Balls |
-| The Moon Dance | 1 Poké Doll and 3 Lemonades | the shop right beside | a **Cleffa**, Lv. 20 |
+| The Moon Dance | 1 Poké Doll and 3 Lemonades | the shop on the same square | a **Cleffa**, Lv. 20 |
 | Rebuilding Cinnabar | 7 Fresh Waters, then 6 Max Potions, then 5 Escape Ropes | shops and vending machines | a **shiny Slugma** Egg |
 
 Cleffa is always a Cleffa and the Egg always a Slugma, even with the randomizer.

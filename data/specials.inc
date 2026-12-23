@@ -808,6 +808,7 @@ gSpecials::
 	def_special SideQuest_GiveStoryEgg
 	def_special SideQuest_GiveStoryMon
 	def_special SideQuest_Emote
+	def_special MoonDance_IsFollowerInTheWay
 	def_special HelpWanted_IsCenterClosed
 	def_special HelpWanted_FindOnlyOne
 	def_special HelpWanted_CheckChosen
