@@ -1,7 +1,7 @@
 # Piano: lotta automatica nel campo
 
-**Stato (23/12): piano scritto, nessuna fase fatta.** Branch:
-`plan/overworld-auto-battle` (da creare dopo il merge del piano in `master`).
+**Stato (23/12): fase 1 fatta (§5.1), prossima la 2.** Branch:
+`plan/overworld-auto-battle`.
 
 Nata da #170 (la modalità Pokémon di OVERWORLD CATCH, spenta con
 `THROW_MON_MODE`). Ispirata alla modalità Vai di Scarlatto e Violetto (SV).
@@ -37,6 +37,7 @@ Utente, 23/12.
 | D10 | **Il pannello in basso sparisce al lancio**: durante lo scontro ingombra. |
 | D11 | **Testi dei banner**: `{nome} gained N Exp. Points!` + `HP x/y`; `{nome} grew to Lv. N!` + `It can now relearn {mossa}.` se c'è una mossa nuova; `{nome} lost and came back!` + `HP x/y`. |
 | D12 | **Un altro selvatico tocca te o il Pokémon che sta lottando: lotta vera in doppio.** Dalla nostra parte chi stava lottando e il secondo della squadra che può lottare; dall'altra il selvatico dello scontro e quello che ha toccato. I due dello scontro entrano con i PS persi fin lì. Lo scontro automatico è annullato: niente Esp. sua, vale quella della lotta. |
+| D13 | **Con due tipi conta solo il primo** (utente, 23/12, in fase 1), per chi attacca e per chi difende: niente ×4 né ×0,25. Sostituisce la parte di P4 sul tipo. |
 
 D9-D12 dai mockup del 23/12 (motore vero in posa sul Percorso 29): posa,
 pannello, corsa (`WALK_FAST`), salti, faccina e banner esistono già tutti.
@@ -52,7 +53,7 @@ una: si cambiano in fase se non piacciono). SV non le documenta:
   toglie dai PS veri, minimo 1.
 - P3. Con 1 PS il Pokémon non parte (tranne chi ha 1 PS massimo, Shedinja).
 - P4. A = la più alta fra Attacco e Att. Speciale, D = la difesa
-  corrispondente; tipo = il migliore fra quelli dell'attaccante.
+  corrispondente; tipo: vedi D13 (era il migliore fra quelli dell'attaccante).
 - P5. CANDY JAR, catena DexNav, missioni e Pokédex non si muovono.
 - P6. Tocco di L in un luogo vietato: la modalità resta su Ball; entrando in
   un luogo vietato con la modalità Pokémon accesa, torna su Ball.
@@ -95,7 +96,9 @@ La pagina si dichiara incompleta su Esp. e su che cosa voglia dire "vincere".
 
 - Potenza 40; 30 se il tipo scelto è inefficace contro entrambi i tipi del
   difensore. `rand` 0,85-1. Tipo ×2 superefficace, ×0,5 poco efficace **o
-  inefficace** (mai 0: la simulazione finisce sempre).
+  inefficace** (mai 0: la simulazione finisce sempre). La pagina non dice come si
+  combinano due tipi: qui conta il primo (D13), e la potenza 30 vale quando non
+  ha effetto su quello.
 - Il `+2` sta **al denominatore**, come stampato. La formula classica lo
   somma fuori: può essere un errore della pagina, l'effetto è piccolo.
 - PS persi, sul massimo: 0 con almeno il 75% di PS rimasti nella
@@ -235,8 +238,55 @@ persi non danno niente.
 **`.srm` dell'utente**: non serve per le fasi 1-4 (partita nuova più menu
 debug); utile nella 5, per provare con una squadra vera.
 
+### 5.1 Fase 1, com'è stata fatta (23/12)
+
+- **`src/overworld_auto_battle.c`** (+ `.h`), non chiamato da nessuno finché la
+  modalità è spenta. `AutoBattle_Decide` simula e **non tocca** i due Pokémon;
+  `AutoBattle_Apply` toglie i PS (minimo 1), poi dà Esp., livelli e affetto, e
+  torna i livelli saliti; `AutoBattle_CanMonFight` è P3.
+- `AutoBattleOutcome`: `won`, `monStruckFirst` (chi fa il primo saltello),
+  `hpLost` (PS nostri), `foeHpLost` (**percentuale** persa dal selvatico nella
+  simulazione, per P7), `exp`.
+- **`Cmd_getexp`**: ne escono `GetDefeatedMonExp`, `LimitExpToLevelCap` e
+  `ApplyExperienceMultipliers`, che ora prendono il Pokémon e il livello, non un
+  battler. Le usano la lotta vera e questa: non devono leggere `gBattleMons`.
+- **`TryIncrementMonLevel` non serve**: `CalculateMonStats` ricava il livello
+  dall'Esp., che il cap ha già limitato, e tiene i PS persi. Come in lotta.
+- Scelte piccole: una perdita non si arrotonda mai a 0 (5% di 19 PS = 1); un
+  terzo dell'Esp. si prende **dopo** i moltiplicatori e prima del cap, minimo 1
+  (0X resta 0); troncatura del danno una volta sola, alla fine, minimo 1.
+- **Verificato**: 11 test in `test/overworld_auto_battle.c` (danno, tipi, fasce,
+  minimo 1 PS, Shedinja, moltiplicatori, 0X, cap raggiunto e superato, livello
+  100, più livelli insieme); `make check BUILD=hns TEST_SCOPE=core` verde (152
+  passati, 6 fallimenti attesi). **Esp. della lotta vera identica** fra la ROM
+  di `ca83badd` e questa in 13 lotte giocate in emulatore (Typhlosion contro
+  Chansey): normale, Fortunuovo, Exp. Charm, scambiato, 1,5X, 2X, 0X, tutti
+  insieme, cap raggiunto a metà e superato, più livelli, Esp. spenta, Lv 100.
+  Smoke test con tutte le mappe verde. ROM
+  96,14%, come prima: **il linker scarta il modulo** (`--gc-sections`) finché
+  nessuno lo chiama, quindi finora l'hanno eseguito solo i test.
+- Il bilanciamento di §3.3 usava P4: il caso a tipi neutri non cambia, quelli
+  con due tipi non erano misurati.
+
+**Handoff per la fase 2 (Opus)**
+
+- All'impatto: `CreateMonFromOWE` in un `struct Pokemon` **sullo stack**, poi
+  `Decide` una volta sola e l'esito nel record in EWRAM. Il selvatico ha IV e
+  natura a caso a ogni creazione: rifarlo darebbe un altro esito.
+- `Apply` va chiamata **una volta**, alla chiusura dello scontro, sullo slot di
+  `GetFirstLiveMon()` ricordato al lancio.
+- `Decide` calcola l'Esp. già limitata dal cap: fra `Decide` e `Apply` il
+  Pokémon non deve prendere altra Esp. (Start chiuso, P9; script e lotte
+  chiudono prima, P8 e P10).
+- Shiny, alfa, erranti e sciami (D2) **non** sono controllati qui: il filtro è
+  del lancio.
+- Per la fase 3: il nome della mossa nuova (D4) non c'è, `Apply` dà solo i
+  livelli saliti.
+
 ## 6. Scartato, e perché
 
+- **Moltiplicatore per ogni tipo del difensore e tipo migliore di chi attacca**
+  (prima versione della fase 1): l'utente vuole solo il primo tipo (D13).
 - **Scelta di un altro della squadra** con L (era una fase a sé): la decide
   l'ordine della squadra (D1). Avrebbe voluto uno sprite in più in VRAM e un
   punto da cui farlo comparire, ora che non c'è la Ball (D9).

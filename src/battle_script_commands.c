@@ -354,7 +354,6 @@ static void DrawLevelUpBannerText(void);
 static void SpriteCB_MonIconOnLvlUpBanner(struct Sprite *sprite);
 static bool32 IsFinalStrikeEffect(enum MoveEffect moveEffect);
 static void TryUpdateRoundTurnOrder(void);
-void ApplyExperienceMultipliers(s32 *expAmount, u8 expGetterMonId, u8 faintedBattler);
 static void RemoveAllWeather(void);
 static void RemoveAllTerrains(void);
 static bool32 CanAbilityPreventStatLoss(enum Ability abilityDef);
@@ -4461,11 +4460,7 @@ static void Cmd_getexp(void)
             if (orderId < PARTY_SIZE)
                 gBattleStruct->expGettersOrder[orderId] = PARTY_SIZE;
 
-            calculatedExp = gSpeciesInfo[gBattleMons[gBattlerFainted].species].expYield * gBattleMons[gBattlerFainted].level;
-            if (B_SCALED_EXP >= GEN_5 && B_SCALED_EXP != GEN_6)
-                calculatedExp /= 5;
-            else
-                calculatedExp /= 7;
+            calculatedExp = GetDefeatedMonExp(gBattleMons[gBattlerFainted].species, gBattleMons[gBattlerFainted].level);
 
             if (B_TRAINER_EXP_MULTIPLIER <= GEN_7 && gBattleTypeFlags & BATTLE_TYPE_TRAINER)
                 calculatedExp = (calculatedExp * 150) / 100;
@@ -4574,19 +4569,10 @@ static void Cmd_getexp(void)
                         gBattleStruct->battlerExpReward += GetSoftLevelCapExpValue(gPlayerParty[*expMonId].level, gBattleStruct->expShareExpValue);
                     }
 
-                    ApplyExperienceMultipliers(&gBattleStruct->battlerExpReward, *expMonId, gBattlerFainted);
+                    ApplyExperienceMultipliers(&gBattleStruct->battlerExpReward, &gPlayerParty[*expMonId], gBattleMons[gBattlerFainted].level);
 
-                    if ((B_EXP_CAP_TYPE == EXP_CAP_HARD || gSaveBlock3Ptr->challengeSettings.tx_Challenges_LevelCap) && gBattleStruct->battlerExpReward != 0)
-                    {
-                        enum GrowthRate growthRate = gSpeciesInfo[GetMonData(&gPlayerParty[*expMonId], MON_DATA_SPECIES)].growthRate;
-                        u32 currentExp = GetMonData(&gPlayerParty[*expMonId], MON_DATA_EXP);
-                        u32 levelCap = GetCurrentLevelCap();
-
-                        if (GetMonData(&gPlayerParty[*expMonId], MON_DATA_LEVEL) >= levelCap)
-                            gBattleStruct->battlerExpReward = 0;
-                        else if (gExperienceTables[growthRate][levelCap] < currentExp + gBattleStruct->battlerExpReward)
-                            gBattleStruct->battlerExpReward = gExperienceTables[growthRate][levelCap] - currentExp;
-                    }
+                    if (B_EXP_CAP_TYPE == EXP_CAP_HARD || gSaveBlock3Ptr->challengeSettings.tx_Challenges_LevelCap)
+                        gBattleStruct->battlerExpReward = LimitExpToLevelCap(&gPlayerParty[*expMonId], gBattleStruct->battlerExpReward);
 
                     if (IsTradedMon(&gPlayerParty[*expMonId]))
                     {
@@ -12710,17 +12696,46 @@ u8 GetFirstFaintedPartyIndex(enum BattlerId battler)
     return PARTY_SIZE;
 }
 
-void ApplyExperienceMultipliers(s32 *expAmount, u8 expGetterMonId, u8 faintedBattler)
-{
-    enum HoldEffect holdEffect = GetMonHoldEffect(&gPlayerParty[expGetterMonId]);
+// The Exp. functions below are shared with the battles on the map
+// (overworld_auto_battle.c): they must not read gBattleMons or any battle state.
 
-    if (IsTradedMon(&gPlayerParty[expGetterMonId]))
+// What a defeated Pokémon is worth, before any split or multiplier.
+u32 GetDefeatedMonExp(u32 species, u32 level)
+{
+    u32 exp = gSpeciesInfo[species].expYield * level;
+
+    if (B_SCALED_EXP >= GEN_5 && B_SCALED_EXP != GEN_6)
+        return exp / 5;
+    else
+        return exp / 7;
+}
+
+// The Exp. mon can still take before the level cap: all of it below, none at
+// the cap or above it. With no cap that is level 100.
+u32 LimitExpToLevelCap(struct Pokemon *mon, u32 exp)
+{
+    enum GrowthRate growthRate = gSpeciesInfo[GetMonData(mon, MON_DATA_SPECIES)].growthRate;
+    u32 currentExp = GetMonData(mon, MON_DATA_EXP);
+    u32 levelCap = GetCurrentLevelCap();
+
+    if (exp == 0 || GetMonData(mon, MON_DATA_LEVEL) >= levelCap)
+        return 0;
+    if (gExperienceTables[growthRate][levelCap] < currentExp + exp)
+        return gExperienceTables[growthRate][levelCap] - currentExp;
+    return exp;
+}
+
+void ApplyExperienceMultipliers(s32 *expAmount, struct Pokemon *mon, u32 faintedLevel)
+{
+    enum HoldEffect holdEffect = GetMonHoldEffect(mon);
+
+    if (IsTradedMon(mon))
         *expAmount = (*expAmount * 150) / 100;
     if (holdEffect == HOLD_EFFECT_LUCKY_EGG)
         *expAmount = (*expAmount * 150) / 100;
-    if (B_UNEVOLVED_EXP_MULTIPLIER >= GEN_6 && IsMonPastEvolutionLevel(&gPlayerParty[expGetterMonId]))
+    if (B_UNEVOLVED_EXP_MULTIPLIER >= GEN_6 && IsMonPastEvolutionLevel(mon))
         *expAmount = (*expAmount * 4915) / 4096;
-    if (B_AFFECTION_MECHANICS == TRUE && GetMonAffectionHearts(&gPlayerParty[expGetterMonId]) >= AFFECTION_FOUR_HEARTS)
+    if (B_AFFECTION_MECHANICS == TRUE && GetMonAffectionHearts(mon) >= AFFECTION_FOUR_HEARTS)
         *expAmount = (*expAmount * 4915) / 4096;
     if (CheckBagHasItem(ITEM_EXP_CHARM, 1)) //is also for other exp boosting Powers if/when implemented
         *expAmount = (*expAmount * 150) / 100;
@@ -12730,8 +12745,7 @@ void ApplyExperienceMultipliers(s32 *expAmount, u8 expGetterMonId, u8 faintedBat
         // Note: There is an edge case where if a pokemon receives a large amount of exp, it wouldn't be properly calculated
         //       because of multiplying by scaling factor(the value would simply be larger than an u32 can hold). Hence u64 is needed.
         u64 value = *expAmount;
-        u8 faintedLevel = gBattleMons[faintedBattler].level;
-        u8 expGetterLevel = GetMonData(&gPlayerParty[expGetterMonId], MON_DATA_LEVEL);
+        u8 expGetterLevel = GetMonData(mon, MON_DATA_LEVEL);
 
         value *= sExperienceScalingFactors[(faintedLevel * 2) + 10];
         value /= sExperienceScalingFactors[faintedLevel + expGetterLevel + 10];
