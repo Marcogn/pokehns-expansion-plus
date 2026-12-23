@@ -17,7 +17,7 @@ paths:
 # Quest book (piano in `docs/plans/quest-log.md`)
 
 Piano missioni: `docs/plans/side-quests.md`; giocatori: `docs/plus/FAQ.md` (a mano).
-Premi: CI `tools/check_quest_prizes.py`.
+Tabelle dei premi in `side_quests.c` = `quests.h`: CI `tools/check_quest_prizes.py`.
 
 ## Secondarie: fondamenta (`src/side_quests.c`)
 
@@ -45,8 +45,7 @@ Premi: CI `tools/check_quest_prizes.py`.
   `HYPER_STATE_*`); **PLAYER IVs ≠ 0 non rifiuta più**: salta il Lv 100,
   offre subito i 100.000 ₽ e l'editor è solo EV. Completata = `FLAG_SQ_HYPER_PAID`
   (0x4D4, zero nei vecchi salvataggi): chi aveva `FLAG_SQ_HYPER_DONE` la ritrova
-  aperta, **step 1** (il Tappo non si dà due volte: lo stato DONE salta il
-  promemoria). Il Lv 100 tardivo accende `FLAG_SQ_HYPER_IV_UNLOCKED` (0x4D5).
+  aperta, **step 1** (il Tappo non si dà due volte). Il Lv 100 tardivo accende `FLAG_SQ_HYPER_IV_UNLOCKED` (0x4D5).
   `MULTI_STATS_HNS` in ordine `STAT_*`; `hypertrain` vuole un letterale
   (l'Hyper Training resta solo prima del pagamento). `showmoneybox` prima di
   `updatemoneybox`.
@@ -68,7 +67,7 @@ Premi: CI `tools/check_quest_prizes.py`.
 
 - **E**: `call` in testa a `AzaleaTown_KurtsHouse_EventScript_Kurt`, da
   `VAR_AZALEA_TOWN_STATE` ≥ 3. Ball contate **dall'accettazione**
-  (`KurtBalls_OnCatch`); `sKurtBallPrizes`, `sKurtBalls` = `quests.h`. Poké Ball esclusa.
+  (`KurtBalls_OnCatch`); Poké Ball esclusa.
 - **H**: conto = `SideQuests_CountUnownLetters` (retroattivo). Passo finale:
   il Tappo si segna appena dato; **niente `checkitemspace`** (non vede il
   randomizzato né due oggetti per tasca).
@@ -76,7 +75,7 @@ Premi: CI `tools/check_quest_prizes.py`.
 
 ### I, Egg Survey e M, Safari Challenge
 
-- **I**: uova contate da noi (`SideQuests_OnEggHatched`); `sEggSurveyPrizes` = `quests.h`.
+- **I**: uova contate da noi (`SideQuests_OnEggHatched`).
 - **M**: area = **mappa** del giocatore (`sSafariTargets`; l'Absol della boscaglia no).
 
 ### L, Censimento DexNav
@@ -105,7 +104,7 @@ Premi: CI `tools/check_quest_prizes.py`.
 ### N, Alpha Hunter (`overworld-catch`, fase 14)
 
 - Campeggiatore a Violapoli (13,48): `VAR_SQ_ALPHA_HUNT` conta **ogni** alfa
-  catturato (`SideQuestCatch.alpha`, lotta e lancio); `sAlphaHuntPrizes` = `quests.h`.
+  catturato (`SideQuestCatch.alpha`, lotta e lancio).
 
 ### O, Rocket infiltrati (`rocket_infiltrators.md`)
 
@@ -117,10 +116,9 @@ Premi: CI `tools/check_quest_prizes.py`.
 
 ### Consegne (`src/side_deliveries.c`, piano `side-quests-2`)
 
-- Nuova consegna = riga in `sDeliveries`, slot proprio, script in
-  `side_deliveries.inc` (`deliverygoto`), riga nei punti esclamativi. Prime missioni
-  con `QUEST_SOURCE_OWN`: slot 0-2 di 16. Stato REWARD = **ultimo** step.
-- Oggetti tolti **prima** del premio: a borsa piena resta REWARD e si ridà solo il premio.
+- Nuova = riga in `sDeliveries`, slot proprio (usati 0-2 di 16), script con
+  `deliverygoto`, riga nei punti esclamativi. REWARD = **ultimo** step.
+- Oggetti tolti **prima** del premio: a borsa piena si ridà solo il premio.
 
 ### Punti esclamativi (`src/side_quest_marks.c`)
 
@@ -130,7 +128,6 @@ Premi: CI `tools/check_quest_prizes.py`.
   `ScriptContext_IsEnabled` non vede uno script di un frame), cattura, schiusa;
   mai a ogni frame (G e L costano), mai in dissolvenza.
 - `CreateSpriteAtEnd` (dopo l'NPC); sparisce oltre un confine.
-- Fumetto dei trainer: palette `0x5E51`.
 
 ### The Journey (`story-quests.md`)
 
