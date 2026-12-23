@@ -11,6 +11,7 @@ PalletTown_Lab_EventScript_Oak::
 	faceplayer
 	call_if_unset FLAG_SYS_NATIONAL_DEX, PalletTown_Lab_EventScript_OakGiveNatDex_ForPlaytesters
 	call PalletTown_Lab_EventScript_OakStarters
+	e4questgoto E4_AGATHA, E4_STATE_NEW, EliteFour_EventScript_OakStory
 	goto_if_eq VAR_PALLETTOWN_LABSTATE, 1, PalletTown_Lab_EventScript_OakBadgeCheck
 	goto_if_eq VAR_PALLETTOWN_LABSTATE, 2, PalletTown_Lab_EventScript_OakDex
 	setspeaker SP_NAME_OAK

@@ -797,5 +797,8 @@ gSpecials::
 	def_special RocketInfiltrator_TurnToward
 	def_special RocketInfiltrator_CountBeaten
 	def_special RocketInfiltrator_IsPrizeOwed
+	def_special EliteFour_GetScriptState
+	def_special EliteFour_UpdateNpc
+	def_special EliteFour_GiveEgg
 	def_special RocketInfiltrator_BufferCounts
 	def_special RocketInfiltrator_CheckPrizeSpace

@@ -79,7 +79,7 @@ NewSinjoh_House1_Text_GoodToSeeYouAgain:
     .string "It's good to see you again,\n"
 	.string "{PLAYER}.\p"
 	.string "How have you been treating that\n"
-	.string "that WOOPER?$"
+	.string "WOOPER?$"
 
 NewSinjoh_House1_Bookshelf::
     lock

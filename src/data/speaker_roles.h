@@ -83,6 +83,7 @@ static const struct SpeakerNamedLook
     u8 name;
 } sSpeakerNamedLooks[] =
 {
+    { OBJ_EVENT_GFX_AGATHA,                      SP_NAME_AGATHA },
     { OBJ_EVENT_GFX_ALOLA_OAK_HNS,               SP_NAME_SAMSON },
     { OBJ_EVENT_GFX_ARIANA_HNS,                  SP_NAME_ARIANA },
     { OBJ_EVENT_GFX_BILL_HNS,                    SP_NAME_BILL },
@@ -103,6 +104,7 @@ static const struct SpeakerNamedLook
     { OBJ_EVENT_GFX_KOGA_HNS,                    SP_NAME_KOGA },
     { OBJ_EVENT_GFX_KURT_LYING_DOWN_HNS,         SP_NAME_KURT },
     { OBJ_EVENT_GFX_LANCE_HNS,                   SP_NAME_LANCE },
+    { OBJ_EVENT_GFX_LORELEI,                     SP_NAME_LORELEI },
     { OBJ_EVENT_GFX_MISTY_HNS,                   SP_NAME_MISTY },
     { OBJ_EVENT_GFX_MOM_HNS,                     SP_NAME_MOM },
     { OBJ_EVENT_GFX_MORTY_HNS,                   SP_NAME_MORTY },

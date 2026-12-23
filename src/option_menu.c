@@ -82,6 +82,7 @@ enum {
     ITEM_BATTLE_BATTLESCENE,
     ITEM_BATTLE_BATTLESTYLE,
     ITEM_BATTLE_FAST_INTRO,
+    ITEM_BATTLE_FAST_TRANSITION,
     ITEM_BATTLE_FAST_BATTLES,
     ITEM_BATTLE_SPEED,
     ITEM_BATTLE_NEW_BACKGROUNDS,
@@ -520,6 +521,10 @@ static const u8 *const sDesc_FastWeather[] = {
     COMPOUND_STRING("Weather that goes on is shown with\na message every turn."),
     COMPOUND_STRING("No message every turn while the\nweather goes on. Start and end stay."),
 };
+static const u8 *const sDesc_FastTransition[] = {
+    COMPOUND_STRING("The usual wipes from the map to\nthe battle."),
+    COMPOUND_STRING("A quick fade from the map to the\nbattle. GYM LEADERS keep theirs."),
+};
 static const u8 *const sDesc_Sound[] = {
     COMPOUND_STRING("Sound is the same in all speakers.\nRecommended for original hardware."),
     COMPOUND_STRING("Play the left and right audio channel\nseparately. Great with headphones."),
@@ -730,6 +735,13 @@ static const struct OptionMenuItem sTabItems_Battle[] = {
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
     },
+    [ITEM_BATTLE_FAST_TRANSITION] = {
+        .name         = COMPOUND_STRING("FAST TRANSITION"),
+        .descriptions = sDesc_FastTransition,
+        .numChoices   = 2,
+        // OFF first: zero, what saves older than the option read, keeps the wipes.
+        .choiceNames  = sChoices_OffOn,
+    },
     [ITEM_BATTLE_FAST_BATTLES] = {
         .name         = COMPOUND_STRING("FAST BATTLES"),
         .descriptions = sDesc_FastBattles,
@@ -894,6 +906,12 @@ bool8 ArePartyAlphasBig(void)
 bool8 IsFastWeatherEnabled(void)
 {
     return gSaveBlock3Ptr->extraOptions.fastWeather;
+}
+
+// Read by GetWildBattleTransition and GetTrainerBattleTransition.
+bool8 IsFastTransitionEnabled(void)
+{
+    return gSaveBlock3Ptr->extraOptions.fastTransition;
 }
 
 static const struct TabDef sTabs[TAB_COUNT] = {
@@ -1553,6 +1571,7 @@ static void Task_Save(u8 taskId)
     // LEVEL SCALING and EASY CATCH are in the challenge menu now.
 
     gSaveBlock3Ptr->extraOptions.fastWeather = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_FAST_WEATHER);
+    gSaveBlock3Ptr->extraOptions.fastTransition = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_FAST_TRANSITION);
     gSaveBlock3Ptr->extraOptions.normalSizePartyAlphas = *GetSelectionPtr(TAB_OVERWORLD, ITEM_OVERWORLD_ALPHA_SIZE);
     gSaveBlock3Ptr->extraOptions.uiTheme = *GetSelectionPtr(TAB_GENERAL, ITEM_GENERAL_UI_THEME);
 
@@ -1683,6 +1702,7 @@ void CB2_InitOptionMenu(void)
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_RUN_TYPE)        = cs->runType;
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_ARCEUS_FORMULAS) = gSaveBlock3Ptr->extraOptions.arceusFormulas;
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_FAST_WEATHER)    = gSaveBlock3Ptr->extraOptions.fastWeather;
+        *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_FAST_TRANSITION) = gSaveBlock3Ptr->extraOptions.fastTransition;
         *GetSelectionPtr(TAB_OVERWORLD, ITEM_OVERWORLD_ALPHA_SIZE) = gSaveBlock3Ptr->extraOptions.normalSizePartyAlphas;
 
         *GetSelectionPtr(TAB_SOUND, ITEM_SOUND_MUSIC)      = cs->musicOnOff;

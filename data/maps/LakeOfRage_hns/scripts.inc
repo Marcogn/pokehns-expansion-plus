@@ -62,6 +62,7 @@ LakeOfRage_EventScript_Lass::
 	end
 
 LakeOfRage_EventScript_Nerd::
+	goto_if_ge VAR_MAHOGANY_TOWN_STATE, 17, LakeOfRage_EventScript_Nerd_Rockets
 	msgbox LakeOfRage_Text_SuperNerd, MSGBOX_NPC
 	end
 
@@ -449,3 +450,13 @@ LakeOfRage_Text_FishingGuruSign:
 
 LakeOfRage_Text_WesleyName:
 	.string "WESLEY$"
+
+LakeOfRage_EventScript_Nerd_Rockets::
+	msgbox LakeOfRage_Text_Nerd_Rockets, MSGBOX_NPC
+	end
+
+LakeOfRage_Text_Nerd_Rockets:
+	.string "The GYARADOS have calmed down.\p"
+	.string "It was a radio signal that made\n"
+	.string "them so angry, not the lake.\p"
+	.string "TEAM ROCKET should be ashamed!$"

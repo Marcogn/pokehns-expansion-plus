@@ -65,6 +65,20 @@
       "trainer_sight_or_berry_tree_id": "0",
       "script": "LavenderTownSoulHouse_EventScript_Granny",
       "flag": "0"
+    },
+    {
+      "local_id": "LOCALID_SOUL_HOUSE_AGATHA",
+      "graphics_id": "OBJ_EVENT_GFX_AGATHA",
+      "x": 7,
+      "y": 13,
+      "elevation": 0,
+      "movement_type": "MOVEMENT_TYPE_FACE_UP",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "LavenderTown_SoulHouse_EventScript_Agatha",
+      "flag": "FLAG_TEMP_ELITE_FOUR_QUEST"
     }
   ],
   "warp_events": [

@@ -372,7 +372,8 @@ struct ExtraOptions
     u8 fastWeather:1;    // FAST WEATHER: 0 = off, the per-turn weather message plays (default)
     u8 normalSizePartyAlphas:1; // ALPHA SIZE: 0 = the player's alphas (follower, mounts) drawn 1.5x (default), 1 = at their real size; wild alphas always 1.5x
     u8 uiTheme:2;        // COLOR: enum UiTheme, 0 = DEFAULT, today's look (default)
-    u8 unused:3;         // zeroed by SAVE_VERSION 15, free without a new step
+    u8 fastTransition:1; // FAST TRANSITION: 0 = off, the usual wipes from the map to the battle (default)
+    u8 unused:2;         // zeroed by SAVE_VERSION 15, free without a new step
 };
 
 // PokeRide state kept in SaveBlock3 (SAVE_VERSION 18). All zero is on foot.

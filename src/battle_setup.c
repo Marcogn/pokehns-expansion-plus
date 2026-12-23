@@ -31,6 +31,7 @@
 #include "trainer_hill.h"
 #include "secret_base.h"
 #include "string_util.h"
+#include "option_menu.h"
 #include "overworld.h"
 #include "field_weather.h"
 #include "battle_tower.h"
@@ -1149,6 +1150,9 @@ enum BattleTransition GetWildBattleTransition(void)
     u8 enemyLevel = GetMonData(&gEnemyParty[0], MON_DATA_LEVEL);
     u8 playerLevel = GetSumOfPlayerPartyLevel(1);
 
+    if (IsFastTransitionEnabled())
+        return B_TRANSITION_FAST_FADE;
+
     if (enemyLevel < playerLevel)
     {
         if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE)
@@ -1191,6 +1195,11 @@ enum BattleTransition GetTrainerBattleTransition(void)
         || trainerClass == TRAINER_CLASS_AQUA_LEADER
         || trainerClass == TRAINER_CLASS_AQUA_ADMIN)
         return B_TRANSITION_AQUA;
+
+    // After the mugshots, the rival and the teams: the battles of the story
+    // keep their own transition.
+    if (IsFastTransitionEnabled())
+        return B_TRANSITION_FAST_FADE;
 
     switch (GetTrainerBattleType(trainerId))
     {

@@ -321,7 +321,8 @@ static void CreateHatchedMon(struct Pokemon *egg, struct Pokemon *temp)
     species = GetMonData(egg, MON_DATA_SPECIES);
 
     #if RANDOMIZER_AVAILABLE == TRUE
-    if (RandomizerFeatureEnabled(RANDOMIZE_EGG_MON))
+    // A story Egg (ScriptGiveStoryEgg) keeps its species: no other Egg has this bit.
+    if (RandomizerFeatureEnabled(RANDOMIZE_EGG_MON) && !GetMonData(egg, MON_DATA_MODERN_FATEFUL_ENCOUNTER))
         species = RandomizeMon(RANDOMIZER_REASON_EGG, GetRandomizerOption(RANDOMIZER_OPTION_SPECIES_MODE), GetRandomizerSeed() ^ species, species);
     #endif
 

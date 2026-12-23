@@ -1,12 +1,19 @@
 #include "global.h"
+#include "candy_jar.h"
+#include "event_data.h"
+#include "load_save.h"
+#include "new_game.h"
 #include "pokemon_storage_system.h"
+#include "save.h"
+#include "constants/flags.h"
 #include "test/test.h"
 
-// If you would like to ensure save compatibility, update the values below with those for your hack. You can find these through the debug menu.
-// Please note that this simple check is not 100% foolproof, but should be able to catch most unintended shifts.
-#define T_SAVEBLOCK1_SIZE 15568
-#define T_SAVEBLOCK2_SIZE 3884
-#define T_SAVEBLOCK3_SIZE 4
+// The offsets of the fields are pinned by the STATIC_ASSERTs in src/save.c. A
+// size that changes here means that saves already out there need a migration
+// step (.claude/rules/save.md): add it, then update the number.
+#define T_SAVEBLOCK1_SIZE 15760
+#define T_SAVEBLOCK2_SIZE 3892
+#define T_SAVEBLOCK3_SIZE 112
 #define T_POKEMONSTORAGE_SIZE 34144
 
 TEST("SaveBlock1 is backwards compatible")
@@ -29,7 +36,98 @@ TEST("PokemonStorage is backwards compatible")
     EXPECT_EQ(sizeof(struct PokemonStorage), T_POKEMONSTORAGE_SIZE);
 }
 
-#undef T_SAVEBLOCK1_SIZE
-#undef T_SAVEBLOCK2_SIZE
-#undef T_SAVEBLOCK3_SIZE
-#undef T_POKEMONSTORAGE_SIZE
+static bool32 IsFilledWith(const void *data, u32 size, u8 value)
+{
+    const u8 *bytes = data;
+    u32 i;
+
+    for (i = 0; i < size; i++)
+    {
+        if (bytes[i] != value)
+            return FALSE;
+    }
+    return TRUE;
+}
+
+#define EXPECT_FIELD(field, value) EXPECT(IsFilledWith(&(field), sizeof(field), value))
+
+// A save that says it is of the given version, written to the flash and read
+// back the way "Continue" does. Every field added since is full of 0xFF: in a
+// real old save those bytes held whatever was in the sector buffer.
+static void SaveAsVersionAndReload(u32 version)
+{
+    CheckForFlashMemory();
+    ASSUME(gFlashMemoryPresent == TRUE);
+    ClearSaveData();
+    Sav2_ClearSetDefault();
+    NewGameInitData();
+
+    memset(&gSaveBlock3Ptr->candyJarExp, 0xFF, sizeof(struct SaveBlock3) - offsetof(struct SaveBlock3, candyJarExp));
+    memset(gSaveBlock2Ptr->pokedex.tclonerTrainerFlags, 0xFF, sizeof(gSaveBlock2Ptr->pokedex.tclonerTrainerFlags));
+    memset(gSaveBlock2Ptr->pokedex.censusPrizes, 0xFF, sizeof(gSaveBlock2Ptr->pokedex.censusPrizes));
+    memset(gSaveBlock2Ptr->pokedex.filler, 0xFF, sizeof(gSaveBlock2Ptr->pokedex.filler));
+    gSaveBlock3Ptr->challengeSettings.noOverworldCatch = TRUE;
+    gSaveBlock3Ptr->challengeSettings.overworldSpeed = 2;
+    gSaveBlock1Ptr->saveVersion = version;
+
+    ASSUME(TrySavingData(SAVE_NORMAL) == SAVE_STATUS_OK);
+    ClearSav1();
+    ClearSav2();
+    ClearSav3();
+    EXPECT_EQ(LoadGameSave(SAVE_NORMAL), SAVE_STATUS_OK);
+    EXPECT_EQ(gSaveBlock1Ptr->saveVersion, SAVE_VERSION);
+}
+
+TEST("Saves of every version load with the fields added since at zero")
+{
+    u32 version = 0, i;
+
+    for (i = 5; i < SAVE_VERSION; i++)
+        PARAMETRIZE { version = i; }
+
+    SaveAsVersionAndReload(version);
+
+    // In every version: a field no step touches comes back as it was saved.
+    EXPECT_EQ((u32)gSaveBlock3Ptr->challengeSettings.overworldSpeed, 2);
+
+    if (version < 6)
+        EXPECT_EQ(GetCandyJarExp(), 0);
+    EXPECT_FIELD(gSaveBlock3Ptr->soundAndFieldOptions, version < 8 ? 0 : 0xFF);
+    // All of it in version 9, the 83rd byte alone in version 10.
+    if (version < 9)
+        EXPECT_FIELD(gSaveBlock2Ptr->pokedex.tclonerTrainerFlags, 0);
+    EXPECT_EQ(gSaveBlock2Ptr->pokedex.tclonerTrainerFlags[82], version < 10 ? 0 : 0xFF);
+    EXPECT_FIELD(gSaveBlock3Ptr->questLog.favorite, version < 12 ? 0 : 0xFF);
+    EXPECT_FIELD(gSaveBlock3Ptr->questLog.seenHigh, version < 13 ? 0 : 0xFF);
+    EXPECT_FIELD(gSaveBlock3Ptr->stripMenuOrder, version < 14 ? 0 : 0xFF);
+    EXPECT_FIELD(gSaveBlock3Ptr->extraOptions, version < 15 ? 0 : 0xFF);
+    EXPECT_EQ((u32)gSaveBlock3Ptr->challengeSettings.noOverworldCatch, version < 15 ? FALSE : TRUE);
+    EXPECT_EQ(gSaveBlock3Ptr->unownLettersCaught, version < 16 ? 0 : 0xFFFFFFFF);
+    EXPECT_FIELD(gSaveBlock3Ptr->pokeRide, version < 18 ? 0 : 0xFF);
+    EXPECT_FIELD(gSaveBlock2Ptr->pokedex.censusPrizes, version < 19 ? 0 : 0xFF);
+    EXPECT_FIELD(gSaveBlock2Ptr->pokedex.filler, version < 19 ? 0 : 0xFF);
+}
+
+TEST("A save of the current version loads unchanged")
+{
+    SaveAsVersionAndReload(SAVE_VERSION);
+
+    EXPECT(IsFilledWith(&gSaveBlock3Ptr->candyJarExp, sizeof(struct SaveBlock3) - offsetof(struct SaveBlock3, candyJarExp), 0xFF));
+    EXPECT_FIELD(gSaveBlock2Ptr->pokedex.tclonerTrainerFlags, 0xFF);
+    EXPECT_FIELD(gSaveBlock2Ptr->pokedex.censusPrizes, 0xFF);
+    EXPECT_EQ((u32)gSaveBlock3Ptr->challengeSettings.noOverworldCatch, TRUE);
+}
+
+TEST("A new game after a save leaves nothing of it behind")
+{
+    // NewGameInitData clears SaveBlock1 and 3, not SaveBlock2: a game field
+    // there has to be cleared by hand (ResetPokedex).
+    SaveAsVersionAndReload(SAVE_VERSION);
+    NewGameInitData();
+
+    EXPECT_FIELD(gSaveBlock2Ptr->pokedex.tclonerTrainerFlags, 0);
+    EXPECT_FIELD(gSaveBlock2Ptr->pokedex.censusPrizes, 0);
+    EXPECT_FIELD(gSaveBlock3Ptr->questLog, 0);
+    EXPECT_EQ(gSaveBlock3Ptr->unownLettersCaught, 0);
+    EXPECT_FIELD(gSaveBlock3Ptr->pokeRide, 0);
+}

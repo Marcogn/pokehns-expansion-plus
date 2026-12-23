@@ -122,6 +122,7 @@ VioletCity_EventScript_Youngster::
 	end
 
 VioletCity_EventScript_Boy::
+	goto_if_set FLAG_IS_CHAMPION, VioletCity_EventScript_Boy_Champion
 	lock
 	faceplayer
 	msgbox VioletCity_Text_Boy, MSGBOX_DEFAULT
@@ -130,6 +131,7 @@ VioletCity_EventScript_Boy::
 	end
 
 VioletCity_EventScript_Gramps::
+	goto_if_set FLAG_IS_CHAMPION, VioletCity_EventScript_Gramps_Champion
 	lock
 	faceplayer
 	msgbox VioletCity_Text_Gramps, MSGBOX_DEFAULT
@@ -590,3 +592,21 @@ VioletCity_Text_AlphaHuntFinal:
 VioletCity_Text_AlphaHuntAfter:
 	.string "My alpha research is complete\n"
 	.string "thanks to you!$"
+
+VioletCity_EventScript_Gramps_Champion::
+	msgbox VioletCity_Text_Gramps_Champion, MSGBOX_NPC
+	end
+
+VioletCity_Text_Gramps_Champion:
+	.string "FALKNER told me about you.\p"
+	.string "He says that losing to a future\n"
+	.string "CHAMPION is nothing to hide.$"
+
+VioletCity_EventScript_Boy_Champion::
+	msgbox VioletCity_Text_Boy_Champion, MSGBOX_NPC
+	end
+
+VioletCity_Text_Boy_Champion:
+	.string "You're the CHAMPION?\p"
+	.string "Then the ACADEMY should ask you\n"
+	.string "to teach a class!$"

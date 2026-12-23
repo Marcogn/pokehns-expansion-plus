@@ -433,6 +433,22 @@ sonda gira su prima e dopo.
 - **Un `assertf` si perde premendo A** (la schermata blu si chiude): scrivere `0xE7FE`
   (salto su sé stesso) all'inizio di `AssertfCrashScreen`; `r0` è l'indirizzo di
   chi ha chiamato, `r1` il messaggio.
-- **Gli id degli allenatori validi sono 1-675**: oltre scatta `invalid trainer`.
+- **Gli id degli allenatori validi vanno da 1 a `TRAINERS_COUNT` - 1**: oltre scatta `invalid trainer`.
 - Un errore trovato va rivisto nella sonda prima che nel gioco: metà delle prime
   segnalazioni erano indici fuori tabella passati da me.
+
+## `tools/smoke`: il driver pronto (polish-1, 22/12)
+
+Il programma C descritto qui sopra ora è nel repo: `tools/smoke/driver.c`, con
+`rom.py` (classe `Rom`: simboli dal `.elf`, `call`, `read`, `write`, `press`,
+`callback`, `shot`, e `constants()` per i valori delle `#define`) e `smoke.py`.
+
+- `smoke.new_game(rom)` fa l'intro vera in 2 s, `smoke.prepare(rom)` dà un
+  Pokémon e porta a Violapoli: da lì `save FILE` / `load FILE` ripetono lo
+  stato quante volte serve.
+- **Provare un dialogo**: `rom.call("ScriptContext_SetupScript", "<etichetta>")`,
+  90 fotogrammi, poi `gStringVar4` ha il testo mostrato. 35 dialoghi, prima e dopo
+  un flag, in meno di un minuto.
+- **Contare i fotogrammi di una transizione**: da quando `callback()` non è più
+  `CB2_Overworld` a `BattleMainCB2`.
+- Una schermata aperta dal menu ci **torna**: B lo richiude prima di andare avanti.

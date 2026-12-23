@@ -55,6 +55,7 @@ PewterCity_EventScript_Bugcatcher::
 	end
 
 PewterCity_EventScript_Cooltrainer::
+	goto_if_set FLAG_IS_KANTO_CHAMPION, PewterCity_EventScript_Cooltrainer_Champion
 	msgbox PewterCity_Text_CooltrainerF, MSGBOX_NPC
 	end
 
@@ -139,3 +140,12 @@ PewterCity_Text_RocketInfiltrator4Unmask:
 
 PewterCity_Text_RocketInfiltrator4Beaten:
 	.string "My plans crumbled like rocks...$"
+
+PewterCity_EventScript_Cooltrainer_Champion::
+	msgbox PewterCity_Text_Cooltrainer_Champion, MSGBOX_NPC
+	end
+
+PewterCity_Text_Cooltrainer_Champion:
+	.string "BROCK said something funny.\p"
+	.string "Battling you reminded him of a\n"
+	.string "boy from PALLET TOWN, years ago.$"

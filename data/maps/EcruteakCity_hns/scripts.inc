@@ -193,6 +193,7 @@ EcruteakCity_EventScrip_Man2::
 	end
 
 EcruteakCity_EventScript_Youngster::
+	goto_if_ge VAR_MAHOGANY_TOWN_STATE, 17, EcruteakCity_EventScript_Youngster_Rockets
 	lock
 	faceplayer
 	msgbox EcruteakCity_Text_Youngster, MSGBOX_DEFAULT
@@ -385,3 +386,12 @@ EcruteakCity_Text_BurnedTowerSign:
 	.string "It was destroyed by a mysterious\n"
 	.string "fire.\p"
 	.string "Please stay away, as it is unsafe.$"
+
+EcruteakCity_EventScript_Youngster_Rockets::
+	msgbox EcruteakCity_Text_Youngster_Rockets, MSGBOX_NPC
+	end
+
+EcruteakCity_Text_Youngster_Rockets:
+	.string "I went to the LAKE OF RAGE, but\n"
+	.string "it was quiet.\p"
+	.string "Somebody got there before me.$"

@@ -31,7 +31,8 @@ esclude Gara, Pike e Pyramid. Numeri in `include/config/level_scaling.h`.
 
 Esclusi di proposito: `setwildbossbattle`, roamer, leggendari/mitici/UB,
 `FLAG_NO_WILD_CATCHING` (Dojo di Saffron a **Lv1**, Tentacruel Lv100: scalarli
-rompe il Dojo), Gara, Pike, Pyramid, primo rivale, partner in lotta multi.
+rompe il Dojo), Gara, Pike, Pyramid, primo rivale, Red's Path, Superquattro delle missioni
+(`IsTrainerExcludedFromScaling`), partner in lotta multi.
 
 ## Invarianti e trappole
 

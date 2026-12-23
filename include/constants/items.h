@@ -1089,6 +1089,13 @@ enum __attribute__((packed)) Item
     // PokeRide. Upstream numbers it 874, which is ITEM_GB_PLAYER here: appended
     // for the same reason as ITEM_CANDY_JAR.
     ITEM_RIDE_CAPSULE,
+    // Keepsakes of the old Elite Four (docs/plans/elite-four-quests.md): Key
+    // Items, so that they cannot be sold, tossed or randomized before they are
+    // handed over.
+    ITEM_UNMELTING_ICE,
+    ITEM_GRAVE_TAG,
+    ITEM_WORN_BELT,
+    ITEM_ELDERS_SCALE,
 
     ITEMS_COUNT,
     ITEM_FIELD_ARROW = ITEMS_COUNT,
