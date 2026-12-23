@@ -38,6 +38,7 @@ struct QuestSubquestInfo
 
 typedef void (*QuestProgressFunc)(struct QuestProgress *progress);
 typedef bool32 (*SubquestDoneFunc)(u32 subquest);
+typedef const u8 *(*SubquestMapFunc)(u32 subquest);
 
 struct QuestInfo
 {
@@ -61,6 +62,10 @@ struct QuestInfo
     // step a completed quest is left on (often 0) points to the wrong place.
     const struct QuestStep *done;
     const struct QuestSubquestInfo *subquestInfo; // numSubquests entries
+    // For places that depend on the game's state (NULL: subquestInfo's map).
+    // A line not done yet shows the place alone when there is one, its hint
+    // when the function returns NULL.
+    SubquestMapFunc getSubquestMap;
     // Called before the quest's texts are printed, to fill gStringVar1 and
     // gStringVar3 for them ({STR_VAR_2} is the map). NULL if they use neither.
     void (*bufferText)(void);

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "battle_setup.h"
 #include "event_data.h"
 #include "menu.h"
 #include "quest_book.h"
@@ -383,6 +384,8 @@ void QuestLog_ShowAddedBanner(struct ScriptContext *ctx)
     sQuestAddedWindowId = AddWindow(&template);
     if (sQuestAddedWindowId == WINDOW_NONE)
         return;
+    // A quest given by phone: the call leaves its own colors in the two palettes.
+    LoadMessageBoxAndBorderGfx();
     StringExpandPlaceholders(gStringVar4, sText_QuestAdded);
     FillWindowPixelBuffer(sQuestAddedWindowId, PIXEL_FILL(1));
     PutWindowTilemap(sQuestAddedWindowId);

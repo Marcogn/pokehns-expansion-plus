@@ -38,7 +38,7 @@ sorting and searching the PC, a pause menu with shortcuts, name plates), better
 to look at (new battle backgrounds, a dark theme, Gold, Silver and Crystal
 colors), kinder on the hard parts (level scaling, easy catching, a Candy Jar)
 and bigger: wild Pokémon you can see and catch on the map, alphas, a quest book
-and twenty-two side quests. It draws on the work of many projects, among them
+and twenty-eight side quests. It draws on the work of many projects, among them
 [**Soulgold**](https://eemeliri.github.io/soulgold/), credited
 [below](#credits). The one-page tour is [At a glance](docs/plus/AT_A_GLANCE.md).
 
@@ -154,7 +154,8 @@ shows it too: quote it when you report a bug.
 
 ### Side quests
 
-Twenty-two side quests, written for this fork. A red **!** bubble over a
+Twenty-three side quests written for this fork, and five stories of Heart & Soul that
+now have their page in the book. A red **!** bubble over a
 character means a quest to take on; a blue one, a prize waiting for you. The
 quest book keeps track of where each one stands. What follows says what kind
 of quest each is, not who gives it, where or what it pays.
@@ -175,6 +176,10 @@ of quest each is, not who gives it, where or what it pays.
 - **The Strongest in Johto** and **in Kanto**: every Trainer of every route,
   a challenge per region.
 - **Alpha Hunter**: catch alpha Pokémon, with prizes at 1, 5, 10 and 30.
+- **Legends & Mysteries**: every legendary and mythical Pokémon to catch; the
+  Champion learns where they are.
+- **Forest Creatures**, **Sinjoh Tour**, **Alola Tour**, **Baoba's Business**, **Bill's
+  Grandpa**: Heart & Soul's own stories, followed step by step. They open at the first talk.
 - **Dojo Leaders**: find the sixteen Gym Leaders and invite them for a rematch.
 - **Lorelei's Watch**, **The Nameless Grave**, **The Hundredth Defeat**, **The
   First Scale**: what became of the first Elite Four, told by those who knew them.

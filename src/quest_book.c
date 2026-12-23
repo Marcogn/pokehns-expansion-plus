@@ -923,19 +923,29 @@ static void PrintFooter(const u8 *map, const u8 *desc, void (*bufferText)(void))
 static void ShowSubquestDetails(u32 subquest)
 {
     const struct QuestInfo *info = QuestLog_GetInfo(sBook->parentQuest);
+    const u8 *map = NULL;
+
+    if (info->getSubquestMap != NULL)
+        map = info->getSubquestMap(subquest);
+    else if (info->subquestInfo != NULL)
+        map = info->subquestInfo[subquest].map;
 
     if (QuestLog_IsSubquestDone(sBook->parentQuest, subquest) && info->subquestInfo != NULL)
     {
         const struct QuestSubquestInfo *sub = &info->subquestInfo[subquest];
 
-        PrintFooter(sub->map, sub->desc, info->bufferText);
+        PrintFooter(map, sub->desc, info->bufferText);
         ShowPicture(sub->sprite, sub->spriteType);
     }
     else if (info->subquestInfo != NULL && info->subquestInfo[subquest].hint != NULL)
     {
         // Not done, but the place is the clue (Rocket infiltrators): no picture,
         // it would show the disguise.
-        PrintFooter(info->subquestInfo[subquest].map, info->subquestInfo[subquest].hint, info->bufferText);
+        const u8 *hint = info->subquestInfo[subquest].hint;
+
+        if (info->getSubquestMap != NULL && map != NULL)
+            hint = NULL;
+        PrintFooter(map, hint, info->bufferText);
         ShowPicture(0, QUEST_SPRITE_NONE);
     }
     else
