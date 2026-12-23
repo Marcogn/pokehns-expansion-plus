@@ -28,7 +28,6 @@ gioco: `/next-phase` non la propone da sola.
 | File | Cosa |
 | --- | --- |
 | [`new_quests.md`](new_quests.md) | §1 **Il giardino segreto di Bill** (mappa nuova); §2 e §3 sono diventate D e C di `side-quests.md` |
-| [`quest-log.md`](quest-log.md) §7 | contenuto del quest book ancora da valutare con l'utente |
 
 ## Chiusi (archivio)
 
@@ -50,7 +49,7 @@ gioco: `/next-phase` non la propone da sola.
 | [`battle-messages.md`](battle-messages.md) | 07/12, 4 fasi (messaggio unico per più statistiche, FAST WEATHER), unito in `master` con #119; dopo, #123 e #124 (§5.5) | `battle_messages.md` |
 | [`overworld-catch.md`](overworld-catch.md) | 07/12, 15 fasi (lancio della Ball, andature e percezione, ARCEUS FORMULAS, ricorda mosse a pagamento, alfa e missione N); fasi 12-15 dal branch `plan/overworld-catch` | `overworld_catch.md`, `alpha.md`, `arceus.md`, `relearner.md` |
 | [`move-relearner-sg.md`](move-relearner-sg.md) | 04/12, 3 fasi (liste limitate e uova, categorie nella schermata, revisione con gare su SELECT) | `relearner.md` |
-| [`quest-log.md`](quest-log.md) | 25/10, 8 fasi; resta la **ricetta** di §6 usata da `/add-quest` | `quest_book.md`, `strip_menu.md` |
+| [`quest-log.md`](quest-log.md) | 25/10, 8 fasi; contenuto del §7 chiuso il 23/12 (esito voce per voce lì); resta la **ricetta** di §6 usata da `/add-quest` | `quest_book.md`, `strip_menu.md` |
 | [`small-features-1.md`](small-features-1.md) | 30/11, 4 fasi (descrizione oggetti, Frostbite, AI di Red's Path) | `field.md`, `reds_path.md` |
 | [`level-scaling.md`](level-scaling.md) | 22/10 | `level_scaling.md` |
 | [`tcloner.md`](tcloner.md) | 23/10, PR #22 | `trainer_catch.md` |
