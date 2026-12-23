@@ -149,7 +149,15 @@ static const u8 sNuzlockeLUT[] =
     [MAPSEC_ROUTE_50] = 0x6D,
     [MAPSEC_NEW_SINJOH] = 0x6E,
     [MAPSEC_SINJOH_RUINS] = 0x6F,
-    // Max bit index: 0x6F (112 bits). nuzlockeEncounterFlags[16] supports up to 0x7F (128 bits).
+    // Not listed before: they shared Route 1's bit, or were read past the table.
+    [MAPSEC_SOUTHERN_ISLAND]  = 0x70,
+    [MAPSEC_BIRTH_ISLAND]     = 0x71,
+    [MAPSEC_INDIGO_PLATEAU]   = 0x72,
+    [MAPSEC_POWER_PLANT]      = 0x73,
+    [MAPSEC_EMBEDDED_TOWER]   = 0x74,
+    [MAPSEC_OLIVINE_LIGHTHOUSE] = 0x75,
+    [MAPSEC_SS_AQUA]          = 0x76,
+    // Max bit index: 0x76 (119 bits). nuzlockeEncounterFlags[16] supports up to 0x7F (128 bits).
     // If you exceed 0x7F, grow nuzlockeEncounterFlags in include/global.h.
 
 #else
@@ -313,32 +321,51 @@ bool8 IsNuzlockeNicknamingActive(void)
     return cs->tx_Nuzlocke_Nicknaming;
 }
 
+#if IS_HNS
+#define MAPSEC_NUZLOCKE_BIT_0 MAPSEC_ROUTE_1
+#else
+#define MAPSEC_NUZLOCKE_BIT_0 MAPSEC_ROUTE_101
+#endif
+#define NUZLOCKE_NO_ZONE 0xFFFF
+
+STATIC_ASSERT(NUZLOCKE_NUM_ZONES <= sizeof(((struct ChallengeSettings *)0)->nuzlockeEncounterFlags) * 8, NuzlockeZonesFitTheirFlags);
+
+// A section left out of the table (Trainer Hill, link rooms) is no zone: it
+// reads 0 there, the first route's bit, or lies past the end.
+static u32 GetNuzlockeZone(u32 mapsec)
+{
+    if (mapsec >= ARRAY_COUNT(sNuzlockeLUT))
+        return NUZLOCKE_NO_ZONE;
+    if (sNuzlockeLUT[mapsec] == 0 && mapsec != MAPSEC_NUZLOCKE_BIT_0)
+        return NUZLOCKE_NO_ZONE;
+    return sNuzlockeLUT[mapsec];
+}
+
 u8 NuzlockeFlagSet(u16 mapsec)
 {
-    u16 id = sNuzlockeLUT[mapsec];
-    u8 *ptr = &gSaveBlock3Ptr->challengeSettings.nuzlockeEncounterFlags[id / 8];
+    u32 id = GetNuzlockeZone(mapsec);
 
-    *ptr |= 1 << (id & 7);
+    if (id != NUZLOCKE_NO_ZONE)
+        gSaveBlock3Ptr->challengeSettings.nuzlockeEncounterFlags[id / 8] |= 1 << (id & 7);
     return 0;
 }
 
 u8 NuzlockeFlagClear(u16 mapsec)
 {
-    u16 id = sNuzlockeLUT[mapsec];
-    u8 *ptr = &gSaveBlock3Ptr->challengeSettings.nuzlockeEncounterFlags[id / 8];
+    u32 id = GetNuzlockeZone(mapsec);
 
-    *ptr &= ~(1 << (id & 7));
+    if (id != NUZLOCKE_NO_ZONE)
+        gSaveBlock3Ptr->challengeSettings.nuzlockeEncounterFlags[id / 8] &= ~(1 << (id & 7));
     return 0;
 }
 
 u8 NuzlockeFlagGet(u16 mapsec)
 {
-    u16 id = sNuzlockeLUT[mapsec];
-    u8 *ptr = &gSaveBlock3Ptr->challengeSettings.nuzlockeEncounterFlags[id / 8];
+    u32 id = GetNuzlockeZone(mapsec);
 
-    if (!((*ptr >> (id & 7)) & 1))
+    if (id == NUZLOCKE_NO_ZONE)
         return 0;
-    return 1;
+    return (gSaveBlock3Ptr->challengeSettings.nuzlockeEncounterFlags[id / 8] >> (id & 7)) & 1;
 }
 
 void NuzlockeDeletePartyMon(u8 position)

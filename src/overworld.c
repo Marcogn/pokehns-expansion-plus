@@ -398,23 +398,46 @@ static void (*const sMovementStatusHandler[])(struct LinkPlayerObjectEvent *, st
     MovementStatusHandler_TryAdvanceScript,
 };
 
+// The Nuzlocke has taken the fainted team away: the first living Pokemon of
+// the PC steps in, or a Rattata if there is none, ahead of the Eggs the player
+// was still carrying. A battle whose faints do not count (with a partner,
+// NuzlockeDeleteFaintedPartyPokemon in battle_main.c) leaves the team there:
+// it is healed as usual, and must not lose its lead.
+static void ReplaceNuzlockeTeam(void)
+{
+    s32 i;
+
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        if (GetMonData(&gPlayerParty[i], MON_DATA_SANITY_HAS_SPECIES)
+         && !GetMonData(&gPlayerParty[i], MON_DATA_IS_EGG))
+            return;
+    }
+
+    // The last slot is free: whoever lost had at least one Pokemon that fought.
+    for (i = PARTY_SIZE - 1; i > 0; i--)
+        gPlayerParty[i] = gPlayerParty[i - 1];
+    ZeroMonData(&gPlayerParty[0]);
+
+    if (GetFirstAliveBoxPokemon() == IN_BOX_COUNT * TOTAL_BOXES_COUNT)
+    {
+        CreateMon(&gPlayerParty[0], SPECIES_RATTATA, 1, 0, OTID_STRUCT_PLAYER_ID);
+        // CreateMon leaves the moves empty.
+        GiveMonInitialMoveset(&gPlayerParty[0]);
+        CalculateMonStats(&gPlayerParty[0]);
+    }
+    else
+    {
+        MoveFirstBoxPokemonToParty();
+    }
+    CalculatePlayerPartyCount();
+}
+
 // code
 void DoWhiteOut(void)
 {
     if ((IsNuzlockeActive() || IsNuzlockeEasyActive()) && !IsRedsPathBattle())
-    {
-        if (GetFirstAliveBoxPokemon() == IN_BOX_COUNT * TOTAL_BOXES_COUNT)
-        {
-            ZeroPlayerPartyMons();
-            CreateMon(&gPlayerParty[0], SPECIES_RATTATA, 1, 0, OTID_STRUCT_PLAYER_ID);
-            CalculateMonStats(&gPlayerParty[0]);
-            gPlayerPartyCount = 1;
-        }
-        else
-        {
-            MoveFirstBoxPokemonToParty();
-        }
-    }
+        ReplaceNuzlockeTeam();
     RunScriptImmediately(EventScript_WhiteOut);
     HealPlayerParty();
     Overworld_ResetStateAfterWhiteOut();

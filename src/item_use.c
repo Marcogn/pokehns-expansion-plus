@@ -1606,7 +1606,7 @@ bool32 CannotUseItemsInBattle(enum Item itemId, struct Pokemon *mon)
     case EFFECT_ITEM_REVIVE:
         if (hp != 0)
             cannotUse = TRUE;
-        if (IsNuzlockeActive())
+        if (IsNuzlockeActive() || IsNuzlockeEasyActive())
             cannotUse = TRUE;
         break;
     case EFFECT_ITEM_RESTORE_PP:

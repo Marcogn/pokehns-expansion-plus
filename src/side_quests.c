@@ -1479,7 +1479,7 @@ static u32 GetCensusWildSpecies(u32 species, u32 map, enum WildPokemonArea area,
 static bool32 Census_IsBlockedByRandomizer(void)
 {
 #if RANDOMIZER_AVAILABLE
-    return RandomizerFeatureEnabled(RANDOMIZE_WILD_MON) && !gSaveBlock3Ptr->challengeSettings.tx_Random_MapBased;
+    return IsWildRandomizerUnseeded();
 #else
     return FALSE;
 #endif
@@ -1814,27 +1814,31 @@ void Census_Accept(void)
 // out again, so two items that need a slot each in a pocket with one left
 // are seen (CheckBagHasSpace checks one item at a time).
 // giveitem turns a prize into another item with the field item randomizer
-// (Std_ObtainItem), keyed on the map and on Al's local id: deterministic, so
-// the room is checked for the item the script will really give.
-static u16 GetCensusGivenItem(u16 item)
-{
-#if RANDOMIZER_AVAILABLE
-    if (RandomizerFeatureEnabled(RANDOMIZE_FIELD_ITEMS))
-        return RandomizeFoundItem(item, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, gSpecialVar_LastTalked);
-#endif
-    return item;
-}
+// (Std_ObtainItem): PeekObtainedItem says which, so the room is checked for
+// the item the script will really give. The items added are kept, not asked
+// for again: what comes out has to be what went in.
+#define BAG_PROBE_MAX 3
 
 static bool32 DoesBagTakeAll(const u16 *items, u32 count)
 {
+    u16 given[BAG_PROBE_MAX];
     u32 added = 0;
-    bool32 ok = TRUE;
+    bool32 ok;
 
-    while (added < count && AddBagItem(GetCensusGivenItem(items[added]), 1))
+    while (added < count && added < BAG_PROBE_MAX)
+    {
+#if RANDOMIZER_AVAILABLE
+        given[added] = PeekObtainedItem(items[added]);
+#else
+        given[added] = items[added];
+#endif
+        if (!AddBagItem(given[added], 1))
+            break;
         added++;
+    }
     ok = added == count;
     while (added > 0)
-        RemoveBagItem(GetCensusGivenItem(items[--added]), 1);
+        RemoveBagItem(given[--added], 1);
     return ok;
 }
 

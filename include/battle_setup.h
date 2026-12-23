@@ -76,6 +76,8 @@ void ConfigureTwoTrainersBattle(u8 trainerObjEventId, const u8 *trainerScript);
 void SetUpTwoTrainersBattle(void);
 bool32 GetTrainerFlagFromScriptPointer(const u8 *data);
 void RecordTrainerMonCaught(u32 battler);
+// The IV and EV rules of the challenge menu, for a Pokemon that changes side.
+void ApplyPlayerRulesToTrainerMon(struct Pokemon *mon);
 u16 GetTrainerBeatenBesideCatch(void);
 bool32 IsTrainerSightSuspended(const u8 *data);
 void ClearTrainerSightSuspension(void);

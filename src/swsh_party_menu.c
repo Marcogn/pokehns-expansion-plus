@@ -719,6 +719,7 @@ static void UpdateHPBar(u8 spriteId, u16 hp, u16 maxhp);
 static bool32 IsHPRecoveryItem(enum Item item);
 static void GetMedicineItemEffectMessage(enum Item item, u32 statusCured);
 static bool32 NotUsingHPEVItemOnShedinja(struct Pokemon *mon, enum Item item);
+static bool32 IsEVItemBlockedByChallenge(enum Item item);
 static bool32 IsItemFlute(enum Item item);
 static void DisplayLearnMoveMessage(const u8 *str);
 static void UNUSED DisplayExpPoints(u8 taskId, TaskFunc task, u8 holdEffectParam);
@@ -5455,6 +5456,10 @@ void ItemUseCB_Medicine(u8 taskId, TaskFunc task)
     {
         cannotUse = TRUE;
     }
+    else if (IsEVItemBlockedByChallenge(item))
+    {
+        cannotUse = TRUE;
+    }
     else
     {
         canHeal = IsHPRecoveryItem(item);
@@ -7280,8 +7285,9 @@ static bool8 DoesItemIncreaseEV(u8 itemType)
 static bool8 ShouldLevelUpItemUseLevelCap(void)
 {
     // soulgold reads the cap from a per-save option; here it is the
-    // compile-time B_EXP_CAP_TYPE config.
-    return B_RARE_CANDY_CAP && (B_EXP_CAP_TYPE == EXP_CAP_SOFT || B_EXP_CAP_TYPE == EXP_CAP_HARD);
+    // compile-time B_EXP_CAP_TYPE config, or the LEVEL CAP challenge.
+    return (B_RARE_CANDY_CAP && (B_EXP_CAP_TYPE == EXP_CAP_SOFT || B_EXP_CAP_TYPE == EXP_CAP_HARD))
+        || gSaveBlock3Ptr->challengeSettings.tx_Challenges_LevelCap;
 }
 
 static u16 GetMaxLevelUpItemQuantity(struct Pokemon *mon, u8 holdEffectParam, u16 quantityInBag)

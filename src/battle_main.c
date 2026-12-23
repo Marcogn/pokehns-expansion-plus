@@ -6066,10 +6066,13 @@ static void HandleEndTurn_FinishBattle(void)
                  && !IsNuzlockeCaptureSuspended())
                     NuzlockeFlagSet(NuzlockeGetCurrentRegionMapSectionId());
             }
-            NuzlockeIsCaptureBlocked = FALSE;
-            NuzlockeIsSpeciesClauseActive = FALSE;
-            OneTypeChallengeCaptureBlocked = FALSE;
         }
+        // Without a Nuzlocke too: the One Type Challenge sets its own on every
+        // wild battle, and the battles that never call SetNuzlockeChecks
+        // (Trainers with the TcloneR, scripted wild Pokemon) read what is left.
+        NuzlockeIsCaptureBlocked = FALSE;
+        NuzlockeIsSpeciesClauseActive = FALSE;
+        OneTypeChallengeCaptureBlocked = FALSE;
 
         BeginFastPaletteFade(3);
         FadeOutMapMusic(5);

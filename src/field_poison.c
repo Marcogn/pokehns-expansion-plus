@@ -144,6 +144,13 @@ s32 DoPoisonFieldEffect(void)
         {
             // Apply poison damage
             hp = GetMonData(pokemon, MON_DATA_HP);
+            // Already fainted: there is nothing to survive. Counting it would
+            // wrap its HP, or run the poison script again at every tick.
+            if (gSaveBlock3Ptr->challengeSettings.tx_Mode_PoisonSurvive == 1 && hp == 0)
+            {
+                pokemon++;
+                continue;
+            }
             if (gSaveBlock3Ptr->challengeSettings.tx_Mode_PoisonSurvive == 0 && (hp == 0 || --hp == 0))
             {
                 TryFormChange(&gPlayerParty[i], FORM_CHANGE_FAINT);
