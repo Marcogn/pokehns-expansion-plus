@@ -47,12 +47,26 @@ non è stata giocata.
   a caso: 190 complete (143 + 47), nessun blocco e nessuna schermata blu. Un `assertf` avrebbe fermato la prova.
 - Schermate guardate: DexNav con e senza elenco, overworld con WILD random.
 
+## Dopo la review (23/12)
+
+Tre errori **introdotti da queste correzioni**, trovati dalla review della PR #260
+(prima = commit `b81ae7d2`):
+
+| Errore | Prima | Dopo |
+| --- | --- | --- |
+| CHAOS: un premio già controllato estratto di nuovo, con la memoria piena di avanzi | 50 volte su 50 | 0 su 50 |
+| TcloneR con PLAYER IVs YES: IV forzati di TRAINER IVs HARD | sempre 31 | media 14,7 |
+| Veleno che si sopravvive, PS 0: script del veleno a ogni ciclo | sì | no |
+
+Con `master` unito: `make check BUILD=hns TEST_SCOPE=core` (141 passati, 6 falliti attesi),
+`tools/smoke/smoke.py --maps` (484 mappe), altre 35 lotte a caso, le prove della tabella
+per borsa, zone, caramelle Esp., sconfitte, evoluzioni e DexNav.
+
 ## Non provato
 
 - Una partita giocata per intero, il Link, il Parco Lotta.
 - Pesca, sciami, erranti e Pokéride con il randomizer: solo lettura del codice, parziale.
 - Le lotte a caso trovano blocchi e schermate blu, non un danno calcolato male.
-- `make check` era già rotto (`CLAUDE.md` §8).
 
 ## Lasciato com'è: decisioni dell'utente (23/12)
 

@@ -543,8 +543,9 @@ struct ItemRoll
     u8 localId;
 };
 
+// Most recently asked for first, so that a check never pushes out its own rolls:
+// what falls off the end is left over from a check that gave nothing.
 EWRAM_DATA static struct ItemRoll sItemRolls[ITEM_ROLL_SLOTS] = {0};
-EWRAM_DATA static u8 sNextItemRoll = 0;
 
 static struct ItemRoll *FindItemRoll(u16 item)
 {
@@ -569,25 +570,34 @@ static u16 RollObtainedItem(u16 item)
 // The item the next giveitem of `item` by this NPC will hand over.
 u16 PeekObtainedItem(u16 item)
 {
-    struct ItemRoll *roll;
+    struct ItemRoll *found;
+    struct ItemRoll roll;
+    u32 i;
 
     if (item == ITEM_NONE || !RandomizerFeatureEnabled(RANDOMIZE_FIELD_ITEMS))
         return item;
     if (!IsChaosMode())
         return RollObtainedItem(item);
 
-    roll = FindItemRoll(item);
-    if (roll == NULL)
+    found = FindItemRoll(item);
+    if (found != NULL)
     {
-        roll = &sItemRolls[sNextItemRoll];
-        sNextItemRoll = (sNextItemRoll + 1) % ITEM_ROLL_SLOTS;
-        roll->item = item;
-        roll->result = RollObtainedItem(item);
-        roll->mapGroup = gSaveBlock1Ptr->location.mapGroup;
-        roll->mapNum = gSaveBlock1Ptr->location.mapNum;
-        roll->localId = gSpecialVar_LastTalked;
+        roll = *found;
+        i = found - sItemRolls;
     }
-    return roll->result;
+    else
+    {
+        roll.item = item;
+        roll.result = RollObtainedItem(item);
+        roll.mapGroup = gSaveBlock1Ptr->location.mapGroup;
+        roll.mapNum = gSaveBlock1Ptr->location.mapNum;
+        roll.localId = gSpecialVar_LastTalked;
+        i = ITEM_ROLL_SLOTS - 1;
+    }
+    for (; i > 0; i--)
+        sItemRolls[i] = sItemRolls[i - 1];
+    sItemRolls[0] = roll;
+    return roll.result;
 }
 
 void ObtainItemRandomize_NativeCall(struct ScriptContext *ctx)

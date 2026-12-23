@@ -1564,7 +1564,7 @@ void ApplyPlayerRulesToTrainerMon(struct Pokemon *mon)
     const struct ChallengeSettings *cs = &gSaveBlock3Ptr->challengeSettings;
     u32 i, ev, total = 0;
 
-    if (cs->tx_Challenges_MaxPartyIVs != 0)
+    if (cs->tx_Challenges_MaxPartyIVs != 0 || cs->tx_Challenges_TrainerScalingIVs)
         SetBoxMonIVs(&mon->box, USE_RANDOM_IVS);
 
     if (cs->tx_Challenges_NoEVs && !FlagGet(FLAG_DEFEATED_RED))
