@@ -501,6 +501,8 @@ SaffronCity_FightingDojoVIP_EventScript_Blaine::
 	lock
 	faceplayer
 	e4questgoto E4_LORELEI, E4_STATE_STARTED, EliteFour_EventScript_BlaineIce
+	deliverygoto QUEST_CINNABAR, DELIVERY_STATE_NEW, RebuildingCinnabar_EventScript_Dojo
+SaffronCity_FightingDojoVIP_EventScript_BlaineRematch::
 	msgbox SaffronCity_FightingDojoVIP_Text_Blaine_Rematch, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, FALSE, SaffronCity_FightingDojoVIP_EventScript_Declined
 	closemessage

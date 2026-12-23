@@ -52,13 +52,19 @@
 #define QUEST_FOREST_FRIENDS 27
 #define QUEST_SEA_OF_MILK    28
 #define QUEST_FAMOUS_SOUP    29
+#define QUEST_MOON_DANCE     30
+#define QUEST_CINNABAR       31
+#define QUEST_CONTESTANT     32
+#define QUEST_REAL_CLEFAIRY  33
+#define QUEST_ORIGINAL_COPY  34
+#define QUEST_PRESENTS       35
 
 #if QUEST_BOOK_TEST_QUESTS
-#define QUEST_TEST_STEPS  30
-#define QUEST_TEST_BADGES 31
-#define QUEST_COUNT       32
+#define QUEST_TEST_STEPS  36
+#define QUEST_TEST_BADGES 37
+#define QUEST_COUNT       38
 #else
-#define QUEST_COUNT       30
+#define QUEST_COUNT       36
 #endif
 
 // Quests that keep their state in the quest book because the game has it
@@ -66,7 +72,13 @@
 #define QUEST_OWN_SLOT_FOREST_FRIENDS 0
 #define QUEST_OWN_SLOT_SEA_OF_MILK    1
 #define QUEST_OWN_SLOT_FAMOUS_SOUP    2
-#define QUEST_OWN_SLOT_COUNT          3
+#define QUEST_OWN_SLOT_MOON_DANCE     3
+#define QUEST_OWN_SLOT_CINNABAR       4
+#define QUEST_OWN_SLOT_CONTESTANT     5
+#define QUEST_OWN_SLOT_REAL_CLEFAIRY  6
+#define QUEST_OWN_SLOT_ORIGINAL_COPY  7
+#define QUEST_OWN_SLOT_PRESENTS       8
+#define QUEST_OWN_SLOT_COUNT          9
 
 // Subquests that keep their own done bit (QUEST_SOURCE_OWN subquests): each
 // quest that has them takes a run of bits starting at its subquestBitStart.

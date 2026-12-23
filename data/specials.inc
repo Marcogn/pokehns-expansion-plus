@@ -802,5 +802,9 @@ gSpecials::
 	def_special EliteFour_GiveEgg
 	def_special SideDelivery_GetScriptState
 	def_special SideDelivery_HandOver
+	def_special SideShow_CheckChosen
+	def_special SideShow_GetRandomizerType
+	def_special SideShow_PrepareCopycat
+	def_special SideQuest_GiveStoryEgg
 	def_special RocketInfiltrator_BufferCounts
 	def_special RocketInfiltrator_CheckPrizeSpace

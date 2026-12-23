@@ -453,7 +453,13 @@ where each quest stands, with a picture and the place to go next.
 | [Catch'em all](#catchem-all) | Al, Elm's aide | **New Bark Town**, outdoors, west side toward Route 29 | as *The Johto Pokédex* |
 | [The Famous Soup](#deliveries) | a Cook | **Azalea Town**, Pokémon Center | from the start |
 | [A Sea of Milk](#deliveries) | the owner | **Olivine City**, the Cafe | from the start |
+| [The Delivery](#show-me-a-pokémon) | a little boy | **Mahogany Town**, a house | from the start |
 | [Friends in the Woods](#deliveries) | a Bug Catcher | **Route 2**, south gate of Viridian Forest | in Kanto |
+| [The Moon Dance](#deliveries) | Amy, a scientist | **Mt. Moon Square**, on the lawn by the shop | in Kanto, at night |
+| [Rebuilding Cinnabar](#deliveries) | Blaine | **Cinnabar Island** | in Kanto |
+| [A New Contestant](#show-me-a-pokémon) | a lady | **Viridian City**, the Contest lobby | in Kanto |
+| [A Real Clefairy](#show-me-a-pokémon) | the Clefairy fan | **Vermilion City**, Pokémon Fan Club | once he has given you the lost doll |
+| [Original Copy](#show-me-a-pokémon) | the Copycat | **Saffron City**, her house | once she has her doll back |
 | [Unown Report](#unown-report) | a scientist | **Ruins of Alph**, research center | after the Zephyr Badge |
 | [Kurt's Balls](#kurts-balls) | Kurt | **Azalea Town**, Kurt's house | after the Slowpoke Well |
 | [Red's Path](#reds-path) | the guide of each Kanto Gym | at the entrance of each **Kanto Gym** (Blaine's is in the **Seafoam Islands**) | once that Gym's Leader is beaten |
@@ -879,11 +885,39 @@ species. It counts for the *Egg Survey*.
 
 | Quest | Bring | Where to find it | Prize |
 | --- | --- | --- | --- |
-| The Famous Soup | 5 Tiny Mushrooms | wild **Paras** often hold one (Ilex Forest) | Leaf Stone |
+| The Famous Soup | 5 Tiny Mushrooms | wild **Paras** often hold one (Ilex Forest); the **Mahogany Town** shop sells them once Team Rocket is gone | Leaf Stone |
 | A Sea of Milk | 6 Moomoo Milk | the farm on **Route 39**, once Miltank is well | 3 Exp. Candies M |
 | Friends in the Woods | 3 Repels | the shop at **Mt. Moon**, or Goldenrod's Department Store | 5 Net Balls |
+| The Moon Dance | 1 Poké Doll and 3 Lemonades | the shop right beside | a **Cleffa**, Lv. 20 |
+| Rebuilding Cinnabar | 7 Fresh Waters, then 6 Max Potions, then 5 Escape Ropes | shops and vending machines | a **shiny Slugma** Egg |
 
-If the Bag has no room for the prize, make some and talk to them again.
+If the Bag (or the party and the PC) has no room for the prize, make some and talk
+to them again.
+</details>
+
+<details><summary><b>Where did Blaine go?</b></summary>
+
+If you tell him no he leaves for the Fighting Dojo in Saffron City, but he is back on
+the island the next time you get there. At the Dojo he asks you as well: say no to
+go straight to the rematch.
+</details>
+
+### Show me a Pokémon
+
+<details><summary><b>Which Pokémon do they want, and what do they give?</b></summary>
+
+The Pokémon has to be in your party, and it stays yours. An Egg does not count.
+
+| Quest | Show | Where to find it | Prize |
+| --- | --- | --- | --- |
+| The Delivery | Delibird | **Ice Path**, at night | an Egg of **Smoochum** |
+| A New Contestant | Snubbull | Routes 34-35 and 5-8 | Pink Scarf |
+| A Real Clefairy | Clefairy | Mt. Moon; Routes 3-4 at night | Moon Stone |
+| Original Copy | Ditto | Routes 34-35 | Quick Powder |
+
+With **random wild Pokémon**, any Pokémon of the same type is accepted: Ice for
+Delibird, Fairy for Snubbull and Clefairy, Normal for Ditto. With the **One Type**
+challenge you may not be able to carry a right one: those quests stay open.
 </details>
 
 ### Rocket Infiltrators

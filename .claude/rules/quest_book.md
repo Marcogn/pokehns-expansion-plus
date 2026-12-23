@@ -12,6 +12,7 @@ paths:
   - "include/side_quests.h"
   - "src/side_deliveries.c"
   - "data/scripts/side_deliveries.inc"
+  - "data/scripts/side_shows.inc"
 ---
 
 # Quest book (piano in `docs/plans/quest-log.md`)
@@ -114,11 +115,15 @@ Tabelle dei premi in `side_quests.c` = `quests.h`: CI `tools/check_quest_prizes.
 - **Dojo Leaders** (id 22): riga = `FLAG_HIDE_DOJO_*` **spento** (invitato); il
   battuto non si legge (Kanto: stesso id della palestra). Vale solo dopo lo sbarco.
 
-### Consegne (`src/side_deliveries.c`, piano `side-quests-2`)
+### Consegne e "mostra un Pokémon" (`src/side_deliveries.c`, piano `side-quests-2`)
 
-- Nuova = riga in `sDeliveries`, slot proprio (usati 0-2 di 16), script con
+- Nuova = riga in `sDeliveries` o `sShows`, slot proprio (usati 0-8 di 16), script con
   `deliverygoto`, riga nei punti esclamativi. REWARD = **ultimo** step.
+- Più giri = più righe con `doneFlag` (liberi 0x4F0-0x4FF); l'ultima ha 0.
 - Oggetti tolti **prima** del premio: a borsa piena si ridà solo il premio.
+- Mostra: WILD random = basta il tipo primario. `applymovement` rimette il follower
+  nella Ball: nelle scene `applymovement2`.
+- Sala Gare: con 16 oggetti vivi su 16 a x 16-18, NPC nuovi solo a x ≤ 6.
 
 ### Punti esclamativi (`src/side_quest_marks.c`)
 

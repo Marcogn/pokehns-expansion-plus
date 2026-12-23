@@ -54,6 +54,7 @@
       "flag": "0"
     },
     {
+      "local_id": "LOCALID_FAN_CLUB_CLEFAIRY_GUY",
       "graphics_id": "OBJ_EVENT_GFX_FAT_MAN_HNS",
       "x": 4,
       "y": 5,

@@ -77,6 +77,18 @@ and EVs, level cap, One Type, TcloneR, overworld Pokémon).
   Center), **A Sea of Milk** (the owner of the Olivine Cafe) and **Friends in the
   Woods** (a Bug Catcher at the south gate of Viridian Forest). Bring what they ask
   for and get a prize; with a full Bag the prize is kept for you.
+- **Six more quests around Johto and Kanto:**
+  - **The Moon Dance** (Mt. Moon Square, at night): Amy studies the Clefairy.
+    Bring what she needs and watch their dance, taken from Crystal's.
+  - **Rebuilding Cinnabar** (Blaine): three rounds of materials for his Gym, and
+    an Egg of his Magcargo's. Blaine no longer leaves the island for good after
+    one talk, and the rematch at the Fighting Dojo stays as it was.
+  - **A New Contestant** (Contest lobby, Viridian City), **A Real Clefairy**
+    (Fan Club, Vermilion City), **Original Copy** (the Copycat, Saffron City) and
+    **The Delivery** (Mahogany Town): somebody wants to see a Pokémon. Show one
+    from your party: you keep it. With random wild Pokémon, any of the same type
+    will do. The middle two open after the Copycat's lost doll.
+- **The Mahogany shop sells Tiny Mushrooms**, once Team Rocket is gone.
 - **Dojo Leaders**, a new quest: after the voyage to Kanto the Quest Book tells
   where each of the 16 Gym Leaders is waiting to be invited to the Fighting Dojo
   for rematches. Leaders already invited count.

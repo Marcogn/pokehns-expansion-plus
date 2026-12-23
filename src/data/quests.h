@@ -2132,6 +2132,99 @@ static const struct QuestStep sFamousSoupDone = { sText_FamousSoupDone, sText_Fa
 
 static void BufferFamousSoupText(void) { SideDelivery_BufferCount(QUEST_FAMOUS_SOUP); }
 
+static const u8 sText_NoRoomCleffa[] = _("Cleffa is waiting. Make room in\nthe party or in the PC.");
+static const u8 sText_NoRoomEgg[] = _("An Egg is waiting for you. Make\nroom in the party or in the PC.");
+
+static const u8 sText_MoonDanceName[] = _("The Moon Dance");
+static const u8 sText_MoonDanceMap[] = _("Mt. Moon Square");
+static const u8 sText_MoonDance[] = _("Bring Amy, at night:\n{STR_VAR_1}.");
+static const u8 sText_MoonDanceDone[] = _("You saw the Clefairy dance, and\na Cleffa chose to come with you.");
+
+static const struct QuestStep sMoonDanceSteps[] =
+{
+    { sText_MoonDance, sText_MoonDanceMap, OBJ_EVENT_GFX_SCIENTIST_F_HNS, QUEST_SPRITE_OBJECT },
+    { sText_NoRoomCleffa, sText_MoonDanceMap, OBJ_EVENT_GFX_SCIENTIST_F_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sMoonDanceDone = { sText_MoonDanceDone, sText_MoonDanceMap, OBJ_EVENT_GFX_SPECIES(CLEFFA), QUEST_SPRITE_OBJECT };
+
+static void BufferMoonDanceText(void) { SideDelivery_BufferItems(QUEST_MOON_DANCE); }
+
+static const u8 sText_RebuildName[] = _("Rebuilding Cinnabar");
+static const u8 sText_RebuildMap[] = _("Cinnabar Island");
+static const u8 sText_Rebuild[] = _("Bring Blaine what he needs.\n{STR_VAR_1}.");
+static const u8 sText_RebuildDone[] = _("The work has begun, and an Egg of\nBlaine's Magcargo is with you.");
+
+static const struct QuestStep sCinnabarSteps[] =
+{
+    { sText_Rebuild, sText_RebuildMap, OBJ_EVENT_GFX_BLAINE_HNS, QUEST_SPRITE_OBJECT },
+    { sText_NoRoomEgg, sText_RebuildMap, OBJ_EVENT_GFX_BLAINE_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sCinnabarDone = { sText_RebuildDone, sText_RebuildMap, OBJ_EVENT_GFX_BLAINE_HNS, QUEST_SPRITE_OBJECT };
+
+static void BufferCinnabarText(void) { SideDelivery_BufferItems(QUEST_CINNABAR); }
+
+static const u8 sText_ContestantName[] = _("A New Contestant");
+static const u8 sText_ContestantMap[] = _("Viridian Contest Hall");
+static const u8 sText_Contestant[] = _("A lady in the lobby wants to see\na real {STR_VAR_1}.");
+static const u8 sText_ContestantDone[] = _("She found a Snubbull of her own.\nThe Contests are going so-so.");
+
+static const struct QuestStep sContestantSteps[] =
+{
+    { sText_Contestant, sText_ContestantMap, OBJ_EVENT_GFX_BEAUTY_HNS, QUEST_SPRITE_OBJECT },
+    { sText_DeliveryReward, sText_ContestantMap, OBJ_EVENT_GFX_BEAUTY_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sContestantDone = { sText_ContestantDone, sText_ContestantMap, OBJ_EVENT_GFX_BEAUTY_HNS, QUEST_SPRITE_OBJECT };
+
+static void BufferContestantText(void) { SideShow_BufferTarget(QUEST_CONTESTANT); }
+
+static const u8 sText_RealClefairyName[] = _("A Real Clefairy");
+static const u8 sText_RealClefairyMap[] = _("Vermilion Fan Club");
+static const u8 sText_RealClefairy[] = _("Show the lonely Clefairy fan\na real {STR_VAR_1}.");
+static const u8 sText_RealClefairyDone[] = _("He cried with joy. Now he is off\nto look for one himself.");
+
+static const struct QuestStep sRealClefairySteps[] =
+{
+    { sText_RealClefairy, sText_RealClefairyMap, OBJ_EVENT_GFX_FAT_MAN_HNS, QUEST_SPRITE_OBJECT },
+    { sText_DeliveryReward, sText_RealClefairyMap, OBJ_EVENT_GFX_FAT_MAN_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sRealClefairyDone = { sText_RealClefairyDone, sText_RealClefairyMap, OBJ_EVENT_GFX_SPECIES(CLEFAIRY), QUEST_SPRITE_OBJECT };
+
+static void BufferRealClefairyText(void) { SideShow_BufferTarget(QUEST_REAL_CLEFAIRY); }
+
+static const u8 sText_OriginalCopyName[] = _("Original Copy");
+static const u8 sText_OriginalCopyMap[] = _("Copycat's House");
+static const u8 sText_OriginalCopy[] = _("The Copycat wants to see\na real {STR_VAR_1}.");
+static const u8 sText_OriginalCopyDone[] = _("She copied you, Ditto copied your\nPokémon. Nobody won.");
+
+static const struct QuestStep sOriginalCopySteps[] =
+{
+    { sText_OriginalCopy, sText_OriginalCopyMap, OBJ_EVENT_GFX_TWIN_HNS, QUEST_SPRITE_OBJECT },
+    { sText_DeliveryReward, sText_OriginalCopyMap, OBJ_EVENT_GFX_TWIN_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sOriginalCopyDone = { sText_OriginalCopyDone, sText_OriginalCopyMap, OBJ_EVENT_GFX_SPECIES(DITTO), QUEST_SPRITE_OBJECT };
+
+static void BufferOriginalCopyText(void) { SideShow_BufferTarget(QUEST_ORIGINAL_COPY); }
+
+static const u8 sText_PresentsName[] = _("The Delivery");
+static const u8 sText_PresentsMap[] = _("Mahogany Town");
+static const u8 sText_Presents[] = _("A boy is waiting for his presents.\nShow him a real {STR_VAR_1}.");
+static const u8 sText_PresentsDone[] = _("Delibird came after all, and it had\na present for you, too.");
+
+static const struct QuestStep sPresentsSteps[] =
+{
+    { sText_Presents, sText_PresentsMap, OBJ_EVENT_GFX_LITTLE_BOY_HNS, QUEST_SPRITE_OBJECT },
+    { sText_NoRoomEgg, sText_PresentsMap, OBJ_EVENT_GFX_LITTLE_BOY_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sPresentsDone = { sText_PresentsDone, sText_PresentsMap, OBJ_EVENT_GFX_SPECIES(DELIBIRD), QUEST_SPRITE_OBJECT };
+
+static void BufferPresentsText(void) { SideShow_BufferTarget(QUEST_PRESENTS); }
+
 #if QUEST_BOOK_TEST_QUESTS
 #include "constants/event_objects.h"
 #include "constants/flags.h"
@@ -2231,9 +2324,10 @@ static bool32 IsTestBadgeDone(u32 subquest)
     X(QUEST_JOURNEY) X(QUEST_JOHTO_DEX) \
     X(QUEST_DEXNAV_CENSUS) X(QUEST_DEXNAV_KANTO) X(QUEST_ACE_TRAINERS) X(QUEST_ACE_KANTO) X(QUEST_TYPE_COLLECTOR) \
     X(QUEST_ALPHA_HUNT) X(QUEST_UNOWN_REPORT) X(QUEST_TCLONER) X(QUEST_FAMOUS_SOUP) \
-    X(QUEST_KURT_BALLS) X(QUEST_EGG_SURVEY) X(QUEST_THROW_MASTER) X(QUEST_SEA_OF_MILK) \
-    X(QUEST_DOJO_LEADERS) X(QUEST_ROCKET_INFILTRATORS) X(QUEST_FOREST_FRIENDS) X(QUEST_HYPER) X(QUEST_NINJA) \
-    X(QUEST_SAFARI) X(QUEST_REDS_PATH) X(QUEST_OAK_STARTERS) X(QUEST_EEVEE) \
+    X(QUEST_KURT_BALLS) X(QUEST_EGG_SURVEY) X(QUEST_THROW_MASTER) X(QUEST_SEA_OF_MILK) X(QUEST_PRESENTS) \
+    X(QUEST_DOJO_LEADERS) X(QUEST_ROCKET_INFILTRATORS) X(QUEST_REAL_CLEFAIRY) X(QUEST_ORIGINAL_COPY) \
+    X(QUEST_FOREST_FRIENDS) X(QUEST_CONTESTANT) X(QUEST_MOON_DANCE) X(QUEST_HYPER) X(QUEST_NINJA) \
+    X(QUEST_SAFARI) X(QUEST_REDS_PATH) X(QUEST_OAK_STARTERS) X(QUEST_EEVEE) X(QUEST_CINNABAR) \
     X(QUEST_E4_LORELEI) X(QUEST_E4_AGATHA) X(QUEST_E4_BRUNO) X(QUEST_E4_LANCE) \
     QUEST_STORY_ORDER_TEST(X)
 
@@ -2576,6 +2670,66 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .steps = sFamousSoupSteps,
         .done = &sFamousSoupDone,
         .bufferText = BufferFamousSoupText,
+    },
+    [QUEST_MOON_DANCE] =
+    {
+        .name = sText_MoonDanceName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sMoonDanceSteps),
+        .ownSlot = QUEST_OWN_SLOT_MOON_DANCE,
+        .steps = sMoonDanceSteps,
+        .done = &sMoonDanceDone,
+        .bufferText = BufferMoonDanceText,
+    },
+    [QUEST_CINNABAR] =
+    {
+        .name = sText_RebuildName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sCinnabarSteps),
+        .ownSlot = QUEST_OWN_SLOT_CINNABAR,
+        .steps = sCinnabarSteps,
+        .done = &sCinnabarDone,
+        .bufferText = BufferCinnabarText,
+    },
+    [QUEST_CONTESTANT] =
+    {
+        .name = sText_ContestantName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sContestantSteps),
+        .ownSlot = QUEST_OWN_SLOT_CONTESTANT,
+        .steps = sContestantSteps,
+        .done = &sContestantDone,
+        .bufferText = BufferContestantText,
+    },
+    [QUEST_REAL_CLEFAIRY] =
+    {
+        .name = sText_RealClefairyName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sRealClefairySteps),
+        .ownSlot = QUEST_OWN_SLOT_REAL_CLEFAIRY,
+        .steps = sRealClefairySteps,
+        .done = &sRealClefairyDone,
+        .bufferText = BufferRealClefairyText,
+    },
+    [QUEST_ORIGINAL_COPY] =
+    {
+        .name = sText_OriginalCopyName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sOriginalCopySteps),
+        .ownSlot = QUEST_OWN_SLOT_ORIGINAL_COPY,
+        .steps = sOriginalCopySteps,
+        .done = &sOriginalCopyDone,
+        .bufferText = BufferOriginalCopyText,
+    },
+    [QUEST_PRESENTS] =
+    {
+        .name = sText_PresentsName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sPresentsSteps),
+        .ownSlot = QUEST_OWN_SLOT_PRESENTS,
+        .steps = sPresentsSteps,
+        .done = &sPresentsDone,
+        .bufferText = BufferPresentsText,
     },
 #if QUEST_BOOK_TEST_QUESTS
     [QUEST_TEST_STEPS] =

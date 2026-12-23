@@ -1,7 +1,7 @@
 # Piano: missioni secondarie, secondo blocco (23 missioni)
 
-**Stato (23/12): fatte le missioni 1, 2 e 3 (§5.2); della fase 1 resta il salvataggio e
-"mostra un Pokémon". Dialoghi: li scrive l'utente nella pagina del §5.1. Branch:
+**Stato (23/12): fatte le missioni 1-9 (§5.2, §5.3); della fase 1 restano il salvataggio e
+le lotte alfa. Dialoghi: li scrive l'utente nella pagina del §5.1. Branch:
 `plan/side-quests-2`.**
 
 Prima del codice leggere `.claude/rules/quest_book.md`, la ricetta `/add-quest` e
@@ -170,8 +170,8 @@ scriverli prima, anche in italiano, nell'ordine che vuole.
 nomi per il libro (20 caratteri), i premi della 15 e della 24 e gli oggetti della 23. Si legge
 con `db_list`; i testi tradotti vanno riapprovati dall'utente.
 
-Dettagli proposti nella pagina, l'utente può cambiarli con una nota: la 5 chiede 5 Acqua
-Fresca, 5 Superpozioni, 3 Funi di Fuga; la 7 e la 8 si aprono dopo la storia della Poké
+Dettagli proposti nella pagina, l'utente può cambiarli con una nota: la 5 chiede 7 Acqua
+Fresca, 6 Pozioni Max, 5 Funi di Fuga (cambiate dall'utente); la 7 e la 8 si aprono dopo la storia della Poké
 Bambola (`VAR_FAN_CLUB_CLEFAIRY` 2 e 3); le tappe della 23; tre lettere nella 24. **Nella 25
 parla il nonno di Bill**: in `Route25_BillsHouse_hns` c'è solo lui, e dice che Bill è a Johto.
 
@@ -212,11 +212,33 @@ L'utente ha chiesto di chiudere le tre missioni coi dialoghi già scritti. Basta
   chiaro. Smoke con 484 mappe e test `core` verdi. ROM 96,16 %, EWRAM 95,36 %.
 - **Non provato**: tema scuro del libro, partita col Randomizer.
 
-**Aperto**: con WILD random i Paras possono non esserci: i Minifunghi della 3 non hanno
-un'altra fonte sicura a Johto. **Da approvare**: le traduzioni inglesi delle tre.
+Traduzioni e proprietario del Caffè approvati dall'utente (23/12). Minifunghi: in vendita a
+Mogania (500), ma solo da `VAR_MAHOGANY_TOWN_STATE` ≥ 14 (covo Rocket liberato).
+
+### 5.3 Missioni 4-9 (23/12)
+
+Id 30-35, slot propri 3-8, flag 0x4EE-0x4EF. Regola: `quest_book.md`, "Consegne".
+
+- **4** Amy (29,15) sul prato del negozio, solo di notte (`FLAG_NIGHT_POKEMON` spento). Danza
+  attorno alla bambola coi passi di `MountMoonSquare` di Cristallo; Cleffa Lv 20 (livello
+  scelto da Claude). Jirachi non toccato. A squadra e PC pieni Cleffa aspetta sulla mappa.
+- **5** tre giri di fila se gli oggetti ci sono già. Blaine **torna** sull'isola a ogni
+  ingresso (prima spariva per sempre); al Dojo propone la missione finché non la si accetta.
+- **6** signora in (6,8), Fascia Rosa. **7** e **8** dopo la bambola della Copiona
+  (`VAR_FAN_CLUB_CLEFAIRY` ≥ 2 e ≥ 3): Pietralunare, Velopolvere. **9** bambino in
+  `MahoganyTown_House1_hns` (9,3), uovo di Smoochum.
+- **8, scena**: Ditto copia il primo Pokémon vivo della squadra non più grande di 32x32; se non
+  ce n'è resta Ditto.
+- **Verificato** in libmgba, per ognuna: no, sì, senza, menu chiuso, Pokémon sbagliato, consegna,
+  dopo, salvataggio e Continua. Squadra e PC pieni sulla 4, la 5 e la 9; uovo di Delibird rifiutato; 8 anche con solo Ditto; 4 di giorno e di notte; 8 col
+  follower, da ragazzo e da ragazza; 6 col Randomizer; libro nei due temi; negozio.
+- **Non provato**: borsa piena sulle 6-8, ramo di Lorelei con Blaine (riga non toccata).
+- **Limite**: con ONE TYPE il Pokémon chiesto può non poter stare in squadra.
+- **Da approvare**: le traduzioni inglesi delle sei e i testi scritti da Claude.
 
 **Resta della fase 1** (Opus 5.6): i 9 byte per arrivare a 72 id (servono dall'id 48) col
-`.srm`; script "mostra un Pokémon"; special alfa per lotte da script.
+`.srm`; special alfa per lotte da script. **Conti**: 7 slot propri e 16 flag liberi per le 14
+missioni che restano.
 
 ## 6. Scartato, e perché
 

@@ -312,5 +312,12 @@
 #define DELIVERY_STATE_READY  2
 #define DELIVERY_STATE_REWARD 3
 #define DELIVERY_STATE_DONE   4
+#define DELIVERY_STATE_LOCKED 5 // something else has to happen first
+
+// "Show me a Pokémon" quests (same file, same states): READY is a right one in
+// the party. SideShow_CheckChosen's VAR_RESULT:
+#define SIDE_SHOW_CANCELED 0
+#define SIDE_SHOW_WRONG    1
+#define SIDE_SHOW_OK       2 // the quest is on REWARD now
 
 #endif // GUARD_CONSTANTS_SIDE_QUESTS_H

@@ -325,6 +325,12 @@ static u8 GetDeliveryMark(u32 quest)
 static u8 GetMark_ForestFriends(void) { return GetDeliveryMark(QUEST_FOREST_FRIENDS); }
 static u8 GetMark_SeaOfMilk(void)     { return GetDeliveryMark(QUEST_SEA_OF_MILK); }
 static u8 GetMark_FamousSoup(void)    { return GetDeliveryMark(QUEST_FAMOUS_SOUP); }
+static u8 GetMark_MoonDance(void)     { return GetDeliveryMark(QUEST_MOON_DANCE); }
+static u8 GetMark_Cinnabar(void)      { return GetDeliveryMark(QUEST_CINNABAR); }
+static u8 GetMark_Contestant(void)    { return GetDeliveryMark(QUEST_CONTESTANT); }
+static u8 GetMark_RealClefairy(void)  { return GetDeliveryMark(QUEST_REAL_CLEFAIRY); }
+static u8 GetMark_OriginalCopy(void)  { return GetDeliveryMark(QUEST_ORIGINAL_COPY); }
+static u8 GetMark_Presents(void)      { return GetDeliveryMark(QUEST_PRESENTS); }
 
 // Every NPC who starts a quest of the plan. An NPC hidden by its flag has no
 // object, so no mark either.
@@ -357,6 +363,12 @@ static const struct QuestMarkNpc sQuestMarkNpcs[] =
     {MAP_GATE_ROUTE2_VIRIDIAN_FOREST_HNS,       LOCALID_VIRIDIAN_GATE_BUG_CATCHER,  GetMark_ForestFriends},
     {MAP_OLIVINE_CITY_CAFE_HNS,                 LOCALID_CAFE_OWNER,                 GetMark_SeaOfMilk},
     {MAP_AZALEA_TOWN_POKEMON_CENTER_HNS,        LOCALID_AZALEA_SOUP_COOK,           GetMark_FamousSoup},
+    {MAP_MT_MOON_OUTSIDE_HNS,                    LOCALID_MTMOON_AMY,                 GetMark_MoonDance},
+    {MAP_CINNABAR_ISLAND_HNS,                    LOCALID_CINNABAR_BLAINE,            GetMark_Cinnabar},
+    {MAP_LILYCOVE_CITY_CONTEST_LOBBY_HNS,        LOCALID_CONTEST_LOBBY_SNUBBULL_FAN, GetMark_Contestant},
+    {MAP_VERMILION_CITY_FAN_CLUB_HNS,            LOCALID_FAN_CLUB_CLEFAIRY_GUY,      GetMark_RealClefairy},
+    {MAP_SAFFRON_CITY_COPY_CATS_HOUSE_2F_HNS,    LOCALID_COPYCAT,                    GetMark_OriginalCopy},
+    {MAP_MAHOGANY_TOWN_HOUSE1_HNS,               LOCALID_MAHOGANY_HOUSE_BOY,         GetMark_Presents},
 };
 
 // ---- The sprites ----
