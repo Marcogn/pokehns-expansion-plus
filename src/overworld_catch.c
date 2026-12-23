@@ -1,5 +1,6 @@
 #include "global.h"
 #include "option_menu.h"
+#include "overworld_auto_battle.h"
 #include "overworld_catch.h"
 #include "battle.h"
 #include "battle_controllers.h"
@@ -49,17 +50,13 @@
 
 // Hasep: overworld catching, phases 3 and 4 of docs/plans/overworld-catch.md
 // (the decision numbers D.. and P.. below are that plan's). R throws the
-// selected Ball, or the selected party Pokémon, straight ahead at a visible
-// wild Pokémon (OWE). A throw is a record: the outcome is decided when the
+// selected Ball straight ahead at a visible wild Pokémon (OWE), or sends the
+// following Pokémon at it (docs/plans/overworld-auto-battle.md,
+// overworld_auto_battle_field.c). A throw is a record: the outcome is decided when the
 // Ball arrives ("impact", D15) and the Pokémon is given at once; what follows
 // (the Pokémon drawn in, the fall, the shakes, the click or the break-out) is
 // only animation, driven by the record's state and timer.
 
-#define THROW_RANGE             5   // tiles, straight ahead (P2)
-// Pokémon mode (D17: R sends the chosen party Pokémon into battle instead of
-// a Ball) is off: tapping L no longer switches to it (issue #170). Its code
-// stays for the auto-battle idea (docs/plans/overworld-auto-battle.md).
-#define THROW_MON_MODE          FALSE
 #define THROW_MAX_PENDING       3   // Balls in the air, and catches waiting for their banner (D15)
 #define THROW_COOLDOWN          30  // frames between two throws, about half a second (D15)
 // Flight time in frames: base + per tile, 16 to 48. Longer than the cooldown
@@ -192,10 +189,9 @@ struct OverworldCatch
     u8 numResults;
     u8 nicknameIndex;
     u8 cooldown;
-    u8 monMode:1;   // FALSE: R throws a Ball. TRUE: R sends out a Pokémon (D17)
+    u8 monMode:1;   // FALSE: R throws a Ball. TRUE: R sends the following Pokémon
     u8 lHeld:1;
     u8 lScrolled:1;
-    u8 monSlot;
     u8 blockReason;
     struct CatchBanner banners[BANNER_MAX];
     u8 numBanners;      // banners[0] is the oldest, at the bottom of the pile
@@ -218,8 +214,6 @@ struct OverworldCatch
 static EWRAM_DATA struct OverworldCatch sCatch = {0};
 
 #define PANEL_SHOW_FRAMES   120   // ~2 s (D18)
-
-EWRAM_DATA u8 gOverworldThrowLeadSlot = 0; // 0 is the usual lead, so a zeroed EWRAM changes nothing
 
 extern const u8 OverworldCatch_EventScript_Blocked[];
 extern const u8 OverworldCatch_EventScript_Battle[];
@@ -312,6 +306,8 @@ static void ScrollBall(s32 delta)
     }
 }
 
+static bool32 IsThrowDisabledHere(void);
+
 static bool32 CanMonBeThrown(u32 slot)
 {
     struct Pokemon *mon = &gPlayerParty[slot];
@@ -322,56 +318,25 @@ static bool32 CanMonBeThrown(u32 slot)
         && GetMonData(mon, MON_DATA_HP) != 0;
 }
 
-// The chosen party slot if it can still fight, otherwise the first that can.
-// PARTY_SIZE with nobody.
-static u32 GetSelectedMonSlot(void)
-{
-    if (CanMonBeThrown(sCatch.monSlot))
-        return sCatch.monSlot;
-
-    for (u32 i = 0; i < PARTY_SIZE; i++)
-    {
-        if (CanMonBeThrown(i))
-            return i;
-    }
-    return PARTY_SIZE;
-}
-
-static void ScrollMon(s32 delta)
-{
-    u32 current = GetSelectedMonSlot();
-    u32 slot = current;
-
-    if (current == PARTY_SIZE)
-        return;
-
-    for (u32 i = 0; i < PARTY_SIZE; i++)
-    {
-        slot = (slot + PARTY_SIZE + delta) % PARTY_SIZE;
-        if (CanMonBeThrown(slot))
-        {
-            if (slot != current)
-                PlaySE(SE_SELECT);
-            sCatch.monSlot = slot;
-            sCatch.panelTimer = PANEL_SHOW_FRAMES;
-            return;
-        }
-    }
-}
-
-// L pressed and released switches between Ball and Pokémon (only with
-// THROW_MON_MODE, off: issue #170); L held with Left/Right scrolls the Balls
-// or the Pokémon (D1). Returns TRUE while L is
+// L pressed and released switches between Ball and Pokémon; L held with
+// Left/Right scrolls the Balls. The Pokémon is always the one that follows, so
+// there is nothing to scroll (auto battle plan, D1). Returns TRUE while L is
 // held: the caller then keeps the player still. With BUTTON MODE on L=A the
-// L button is an A press (main.c) and none of this exists (P21): R still
-// throws whatever is selected.
+// L button is an A press (main.c) and none of this exists (P21): R throws the
+// selected Ball.
 bool32 OverworldCatch_HandleLButton(u16 newKeys, u16 heldKeys)
 {
+    // The Safari Zone and the like: Balls only (auto battle plan, D7, P6).
+    if (sCatch.monMode && IsThrowDisabledHere())
+        sCatch.monMode = FALSE;
+
     // OVERWORLD CATCH off (plan D20): L does nothing on the map, as before.
     if (gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_L_EQUALS_A
      || !FlagGet(FLAG_SYS_POKEMON_GET)
      || !IsOverworldCatchEnabled())
     {
+        // Pokémon mode could not be left any more, and no panel would show it.
+        sCatch.monMode = FALSE;
         sCatch.lHeld = FALSE;
         return FALSE;
     }
@@ -383,14 +348,15 @@ bool32 OverworldCatch_HandleLButton(u16 newKeys, u16 heldKeys)
             sCatch.lHeld = TRUE;
             sCatch.lScrolled = FALSE;
         }
+        // L + R is the DexNav search (#225): that L is used, not a tap.
+        if (heldKeys & R_BUTTON)
+            sCatch.lScrolled = TRUE;
         if (newKeys & (DPAD_LEFT | DPAD_RIGHT))
         {
             s32 delta = (newKeys & DPAD_RIGHT) ? 1 : -1;
 
             sCatch.lScrolled = TRUE;
-            if (sCatch.monMode)
-                ScrollMon(delta);
-            else
+            if (!sCatch.monMode)
                 ScrollBall(delta);
         }
         return TRUE;
@@ -399,10 +365,10 @@ bool32 OverworldCatch_HandleLButton(u16 newKeys, u16 heldKeys)
     if (sCatch.lHeld)
     {
         sCatch.lHeld = FALSE;
-        if (THROW_MON_MODE && !sCatch.lScrolled)
+        if (!sCatch.lScrolled)
         {
-            // Pokémon mode needs somebody to send.
-            if (sCatch.monMode || GetSelectedMonSlot() != PARTY_SIZE)
+            // Pokémon mode needs somebody to send, and a place for it.
+            if (sCatch.monMode || (GetFirstLiveMon() != NULL && !IsThrowDisabledHere()))
             {
                 sCatch.monMode ^= 1;
                 sCatch.panelTimer = PANEL_SHOW_FRAMES;
@@ -802,6 +768,10 @@ bool32 OverworldCatch_TryThrow(void)
     if (!FlagGet(FLAG_SYS_POKEMON_GET) || !IsOverworldCatchEnabled())
         return FALSE;
 
+    // One fight at a time, and no Ball meanwhile (auto battle plan, P9).
+    if (AutoBattle_IsActive())
+        return FALSE;
+
     target = FindThrowTarget(&objectEventId, &distance);
     if (target == THROW_TARGET_OWE)
         owe = &gObjectEvents[objectEventId];
@@ -816,13 +786,19 @@ bool32 OverworldCatch_TryThrow(void)
 
     if (sCatch.monMode)
     {
-        u32 slot = GetSelectedMonSlot();
-
-        // Nothing to hit: nothing happens (D17).
-        if (owe == NULL || slot == PARTY_SIZE)
+        // Nothing to hit, or a Ball still out: nothing happens.
+        if (owe == NULL || OverworldCatch_IsBallOut())
             return FALSE;
-        gOverworldThrowLeadSlot = slot;
-        return StartBattleWithTarget(owe, objectEventId);
+        // It says no: a shiny, an alpha, a roamer, water in between...
+        if (!AutoBattle_TryStart(owe, distance))
+        {
+            PlaySE(SE_FAILURE);
+            return FALSE;
+        }
+        // The panel would cover the fight (auto battle plan, D10).
+        sCatch.panelTimer = 0;
+        StartThrowPose();
+        return FALSE;
     }
 
     u32 ball = GetSelectedBall();
@@ -1043,6 +1019,7 @@ static void FinishThrow(struct PendingThrow *throw)
 // which makes it a miss.
 void OverworldCatch_OnBattleStart(void)
 {
+    AutoBattle_Finish();
     HideCatchBanners();
     sCatch.battleStarting = TRUE;
     for (u32 i = 0; i < THROW_MAX_PENDING; i++)
@@ -1525,19 +1502,19 @@ static void DrawPanel(u32 windowId, u32 key)
     FillWindowPixelBuffer(windowId, PIXEL_FILL(1));
     if (sCatch.monMode)
     {
-        u32 slot = GetSelectedMonSlot();
+        struct Pokemon *mon = GetFirstLiveMon();
 
-        if (slot == PARTY_SIZE)
+        if (mon == NULL)
         {
             StringCopy(line1, sText_PanelMonLine);
             StringCopy(line2, sText_PanelNoMon);
         }
         else
         {
-            GetMonData(&gPlayerParty[slot], MON_DATA_NICKNAME, line1);
+            GetMonData(mon, MON_DATA_NICKNAME, line1);
             StringGet_Nickname(line1);
             StringCopy(line2, sText_PanelLevel);
-            ConvertIntToDecimalStringN(gStringVar1, GetMonData(&gPlayerParty[slot], MON_DATA_LEVEL), STR_CONV_MODE_LEFT_ALIGN, 3);
+            ConvertIntToDecimalStringN(gStringVar1, GetMonData(mon, MON_DATA_LEVEL), STR_CONV_MODE_LEFT_ALIGN, 3);
             StringAppend(line2, gStringVar1);
         }
     }
@@ -1595,9 +1572,9 @@ static void UpdatePanel(void)
 
     {
         // Mode, selection, quantity or level: a change redraws.
-        u32 slot = GetSelectedMonSlot();
+        struct Pokemon *mon = GetFirstLiveMon();
         u32 ball = GetSelectedBall();
-        u32 key = sCatch.monMode ? (1 | slot << 1 | (slot < PARTY_SIZE ? GetMonData(&gPlayerParty[slot], MON_DATA_LEVEL) : 0) << 8)
+        u32 key = sCatch.monMode ? (1 | (mon != NULL ? (mon - gPlayerParty) << 1 | GetMonData(mon, MON_DATA_LEVEL) << 8 : PARTY_SIZE << 1))
                                  : (ball << 1 | CountTotalItemQuantityInBag(ball) << 16);
 
         // The map name pop-up loads BG0 palette 14, the panel's frame, and
@@ -1648,6 +1625,11 @@ static void UpdatePanel(void)
 // one, and would erase it where the two overlap (by reading, not seen).
 void OverworldCatch_UpdatePanel(void)
 {
+    // A script is about to run: the fight on the map is closed first (auto
+    // battle plan, P10). The script may heal or reorder the party the outcome
+    // goes to, and its release would cut the follower's movement halfway.
+    if (ArePlayerFieldControlsLocked())
+        AutoBattle_Finish();
     UpdatePanel();
     UpdateBanners();
 }
@@ -1684,14 +1666,9 @@ void OverworldCatch_Update(void)
         return;
     }
 
-    // A Pokémon sent out is the lead of the battle its script starts, and
-    // that script keeps the controls locked until SetBattlePartyIds has read
-    // the slot. Controls free again with the slot still set mean the battle
-    // never started (the target was gone): it must not lead the next one.
-    gOverworldThrowLeadSlot = PARTY_SIZE;
-
     for (u32 i = 0; i < THROW_MAX_PENDING; i++)
         UpdateThrow(&sCatch.throws[i]);
+    AutoBattle_Update();
 }
 
 // ---------------------------------------------------------------------------
@@ -1700,10 +1677,10 @@ void OverworldCatch_Update(void)
 
 // A Ball is out (in the air or on the ground) until its record is free: no
 // Start menu meanwhile. The throw lives in EWRAM, and a menu rebuilds the
-// field's sprites under it.
+// field's sprites under it. The same for a Pokémon fighting on the map.
 bool32 OverworldCatch_IsBallOut(void)
 {
-    return CountThrows(THROW_FREE) != THROW_MAX_PENDING;
+    return CountThrows(THROW_FREE) != THROW_MAX_PENDING || AutoBattle_IsActive();
 }
 
 // A Ball lying on this tile (or about to: falling onto it): nobody walks
@@ -1729,7 +1706,7 @@ bool32 OverworldCatch_IsBallOnGroundAt(s16 x, s16 y)
 bool32 OverworldCatch_TryStartResults(void)
 {
     if (sCatch.numResults == 0 || sCatch.numBanners != 0
-     || CountThrows(THROW_FREE) != THROW_MAX_PENDING)
+     || OverworldCatch_IsBallOut())
         return FALSE;
 
     sCatch.nicknameIndex = 0;

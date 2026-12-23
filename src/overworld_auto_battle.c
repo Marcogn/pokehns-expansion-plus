@@ -9,8 +9,8 @@
 
 // Hasep: the battle on the map between the following Pokémon and a wild one,
 // after Scarlet and Violet's Let's Go mode. This file only works out how it
-// ends and what it is worth; nothing here is drawn, and no battle is running
-// (no gBattleMons). The numbers D.. and P.. are the decisions of
+// ends and what it is worth (overworld_auto_battle_field.c shows it), and no
+// battle is running (no gBattleMons). The numbers D.. and P.. are the decisions of
 // docs/plans/overworld-auto-battle.md.
 
 #define AUTO_BATTLE_POWER           40

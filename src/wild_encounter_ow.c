@@ -1,6 +1,7 @@
 #include "global.h"
 #include "side_quests.h"
 #include "wild_encounter_ow.h"
+#include "overworld_auto_battle.h"
 #include "overworld_catch.h"
 #include "option_menu.h"
 #include "battle.h"
@@ -1565,7 +1566,9 @@ void TryTriggerOverworldWildEncounter(struct ObjectEvent *obstacle, struct Objec
     struct ObjectEvent *wildMon = playerFollowerIsColliderOWE ? obstacle : collider;
     // Hasep: a Pokémon inside a thrown Ball is not there to fight until it
     // breaks out (overworld_catch.c); bumping into the Ball does nothing.
-    if (OverworldCatch_IsOWEInBall(wildMon))
+    // Nor is the one the following Pokémon is fighting on the map: the player
+    // bumps into it and nothing starts (overworld_auto_battle_field.c).
+    if (OverworldCatch_IsOWEInBall(wildMon) || AutoBattle_IsFoe(wildMon))
         return;
     enum CategoryOWE category = GetOWECategory(wildMon);
     if (category < ROAMER_COUNT
