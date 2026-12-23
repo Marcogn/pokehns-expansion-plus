@@ -19,6 +19,10 @@ feature; [`README.md`](README.md) is the short tour for players.
   Move Relearner can now teach, or a defeat (and your Pokémon comes back with a
   sad face). No evolution and no new moves on the spot. In a Nuzlocke, a win
   uses up the area's encounter; a defeat does not.
+  If **another wild Pokémon touches you or your Pokémon** while they fight, it
+  becomes a real **double battle**: your first two Pokémon against both, with
+  the HP lost so far. It is a single battle if you have only one Pokémon able to
+  fight. In a Nuzlocke the double battle uses up the area's encounter.
 
 ### Changed
 - **"The Strongest of All" is now two quests.** **Cody** (Cherrygrove) takes
