@@ -102,6 +102,17 @@ and EVs, level cap, One Type, TcloneR, overworld Pokémon).
 - **Flickering Lights** (Power Plant, once you are the Champion): something too
   fast to see is after the generators. It fights like a totem Pokémon, with
   every stat raised and Electric Terrain from the first turn; you can catch it.
+- **The Deadly Buzz** (National Park): a boy runs round and round the park, and
+  what he runs from is close behind. Three Beedrill in a row, with no rest in
+  between; only the last one, an alpha, can be caught.
+- **The Raging Bull** (Route 39, once the farm's Miltank is well): an alpha
+  Tauros has taken over the pasture and charges at whoever comes near. While it is there the
+  Miltank stay in the barn and **the farm sells no Moomoo Milk**. You can catch
+  it whatever your Badges.
+- **Living Fossils** (Pewter City Museum): a scientist who has only ever seen
+  bones asks for all five revivable fossils, alive. You keep them.
+- **From Zero to 68** (Pokémon Center of the Indigo Plateau): a veteran wants to
+  see a Pokémon you met at Lv. 10 or lower and raised to Lv. 68 or higher.
 - **The Mahogany shop sells Tiny Mushrooms**, once Team Rocket is gone.
 - **Dojo Leaders**, a new quest: after the voyage to Kanto the Quest Book tells
   where each of the 16 Gym Leaders is waiting to be invited to the Fighting Dojo

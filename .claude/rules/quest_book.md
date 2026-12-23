@@ -115,21 +115,7 @@ Tabelle dei premi in `side_quests.c` = `quests.h`: CI `tools/check_quest_prizes.
 - **Dojo Leaders** (id 22): riga = `FLAG_HIDE_DOJO_*` **spento** (invitato); il
   battuto non si legge (Kanto: stesso id della palestra). Vale solo dopo lo sbarco.
 
-### Consegne e "mostra un Pokémon" (`src/side_deliveries.c`, piano `side-quests-2`)
-
-- Nuova = riga in `sDeliveries` o `sShows`, slot proprio (usati 0-11 di 16), script con
-  `deliverygoto`, riga nei punti esclamativi. REWARD = **ultimo** step.
-- Più giri = più righe con `doneFlag` (liberi 0x4F1-0x4FF); l'ultima ha 0.
-- Oggetti tolti **prima** del premio: a borsa piena si ridà solo il premio.
-- Pokémon in premio: `SideQuest_GiveStoryMon`/`GiveStoryEgg` (`givemon` lo randomizza).
-- Mostra: WILD random = basta il tipo primario. `applymovement` rimette il follower
-  nella Ball: nelle scene `applymovement2`.
-- **Lotte e Centro** (`side_battles.inc`): `VAR_TEMP_1` messa in OnTransition arma la
-  scena. Totem = `settotemboost` + `setstartingstatus` prima di `dowildbattle`; specie
-  vera dopo `setwildbattle` (`SideBattle_GetEnemy`). Fumetti: `SideQuest_Emote`, prima
-  `SideQuestMarks_Hide` (anche nella danza). **Centro di Fucsiapoli chiuso** finché `HelpWanted_IsCenterClosed`:
-  niente `setrespawn`, ritorno vecchio spostato in Continua; ONE TYPE lo lascia aperto.
-- Sala Gare: con 16 oggetti vivi su 16 a x 16-18, NPC nuovi solo a x ≤ 6.
+### Consegne, "mostra un Pokémon", lotte: `side_deliveries.md`
 
 ### Punti esclamativi (`src/side_quest_marks.c`)
 

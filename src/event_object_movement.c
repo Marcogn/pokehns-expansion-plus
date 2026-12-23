@@ -35,6 +35,7 @@
 #include "random.h"
 #include "region_map.h"
 #include "rtc.h"
+#include "run_loop.h"
 #include "script.h"
 #include "sound.h"
 #include "sprite.h"
@@ -355,6 +356,7 @@ static void (*const sMovementTypeCallbacks[])(struct Sprite *) =
     [MOVEMENT_TYPE_WATCH_PLAYER_OWE] = MovementType_OverworldWildEncounter_WatchPlayer,
     [MOVEMENT_TYPE_APPROACH_PLAYER_OWE] = MovementType_OverworldWildEncounter_ApproachPlayer,
     [MOVEMENT_TYPE_DESPAWN_OWE] = MovementType_OverworldWildEncounter_Despawn,
+    [MOVEMENT_TYPE_RUN_LOOP] = MovementType_RunLoop,
 };
 
 static const bool8 sMovementTypeHasRange[NUM_MOVEMENT_TYPES] = {
@@ -490,6 +492,7 @@ const u8 gInitialMovementTypeFacingDirections[NUM_MOVEMENT_TYPES] = {
     [MOVEMENT_TYPE_WATCH_PLAYER_OWE] = DIR_SOUTH,
     [MOVEMENT_TYPE_APPROACH_PLAYER_OWE] = DIR_SOUTH,
     [MOVEMENT_TYPE_DESPAWN_OWE] = DIR_SOUTH,
+    [MOVEMENT_TYPE_RUN_LOOP] = DIR_SOUTH,
 };
 
 #include "data/object_events/object_event_graphics_info_pointers.h"
@@ -5600,6 +5603,49 @@ bool8 MovementType_WalkSequence_Step2(struct ObjectEvent *objectEvent, struct Sp
     }
     return FALSE;
 }
+
+// Hasep: round and round a map (src/run_loop.c). Stops only for the player.
+static u8 MovementType_RunLoop_Step0(struct ObjectEvent *objectEvent, struct Sprite *sprite)
+{
+    ClearObjectEventMovement(objectEvent, sprite);
+    sprite->sTypeFuncId = 1;
+    return TRUE;
+}
+
+static u8 MovementType_RunLoop_Step1(struct ObjectEvent *objectEvent, struct Sprite *sprite)
+{
+    enum Direction direction = RunLoop_GetNextDirection(objectEvent);
+
+    if (direction == DIR_NONE)
+        return FALSE;
+    SetObjectEventDirection(objectEvent, direction);
+    ObjectEventSetSingleMovement(objectEvent, sprite, RunLoop_IsPlayerInTheWay(objectEvent, direction)
+                                                       ? GetWalkInPlaceFastMovementAction(direction)
+                                                       : GetWalkFastMovementAction(direction));
+    objectEvent->singleMovementActive = TRUE;
+    sprite->sTypeFuncId = 2;
+    return TRUE;
+}
+
+static u8 MovementType_RunLoop_Step2(struct ObjectEvent *objectEvent, struct Sprite *sprite)
+{
+    if (ObjectEventExecSingleMovementAction(objectEvent, sprite))
+    {
+        objectEvent->singleMovementActive = FALSE;
+        sprite->sTypeFuncId = 1;
+        RunLoop_OnStepDone(objectEvent);
+    }
+    return FALSE;
+}
+
+static u8 (*const sMovementTypeFuncs_RunLoop[])(struct ObjectEvent *, struct Sprite *) =
+{
+    MovementType_RunLoop_Step0,
+    MovementType_RunLoop_Step1,
+    MovementType_RunLoop_Step2,
+};
+
+movement_type_def(MovementType_RunLoop, sMovementTypeFuncs_RunLoop)
 
 movement_type_def(MovementType_WalkSequenceUpRightLeftDown, gMovementTypeFuncs_WalkSequenceUpRightLeftDown)
 

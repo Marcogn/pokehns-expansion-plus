@@ -1,7 +1,7 @@
 # Piano: missioni secondarie, secondo blocco (23 missioni)
 
-**Stato (23/12): fatte le missioni 1-10, 12 e 13 (§5.2-§5.4); della fase 1 restano il salvataggio e
-le lotte alfa. Dialoghi: li scrive l'utente nella pagina del §5.1. Branch:
+**Stato (23/12): fatte le missioni 1-10, 12, 13 e 15-18 (§5.2-§5.5); della fase 1 resta il
+salvataggio, che ora serve alla prossima missione (slot propri finiti, §5.5). Dialoghi: li scrive l'utente nella pagina del §5.1. Branch:
 `plan/side-quests-2`.**
 
 Prima del codice leggere `.claude/rules/quest_book.md`, la ricetta `/add-quest` e
@@ -272,6 +272,29 @@ Id 36-38, slot propri 9-11, flag 0x4F0. Script: `data/scripts/side_battles.inc`.
   12 in Nuzlocke e coi selvatici sulla mappa; 13 col Randomizer dei fissi; libro nei due temi.
 - **Conti**: 4 slot propri, 15 flag e i **32 bit delle sottomissioni** (`ownSubquests`, mai
   usati) per le 11 missioni che restano.
+
+### 5.5 Missioni 15-18 (23/12)
+
+Id 39-42, slot propri 12-15, bit 0-4 di `ownSubquests` (fossili), flag 0x4F1-0x4F2.
+Script: `data/scripts/side_battles_2.inc`; corsa: `src/run_loop.c`.
+
+- **15** "Living Fossils" (testi tutti di Claude). Mostrati anche pochi per volta, evoluzioni
+  comprese; premio **Cerotto Abilità**. Randomizer dei fissi: basta il tipo diverso da Roccia.
+- **16** "The Raging Bull" (nome di Claude). Garzone nella stalla con quattro Miltank, solo a
+  Miltank guarita (`VAR_ROUTE39_BARN` 5). Quelle del pascolo spariscono finché c'è il Tauros;
+  latte non in vendita solo a missione **aperta**, quindi anche "A Sea of Milk" aspetta. Il
+  Tauros gira nel pascolo e carica da vicino: Lv 30, alfa. Premio 3 Latte Mumu.
+- **17** "The Deadly Buzz". Giro di 120 caselle, ~16 s; il "!" sulla testa è quello rosso delle
+  missioni, tenuto anche da aperta. Lv 16, 17 e 19 (alfa, l'unico catturabile). Fuga = si
+  ricomincia. Alla fine sta accanto al laghetto, (16,26).
+- **18** "From Zero to 68". Veterano col Pidgeot; uovo = incontrato a livello 0, vale.
+- Le due alfa si prendono **a ogni medaglia**: il limite delle alfa selvatiche avrebbe rifiutato
+  il Tauros con tre.
+- **Verificato** in libmgba: no, sì, ogni esito di lotta (vittoria, cattura, fuga alla prima e
+  alla terza, sconfitta), borsa piena, salvataggio e Continua, carica da 8 posizioni, giro del
+  corridore da fermo e camminando, zona Nuzlocke (libera dopo i primi due Beedrill, usata dopo
+  il terzo), livelli d'incontro 10 e 11, fossili a gruppi e col Randomizer.
+- **Conti**: **zero** slot propri, 13 flag, 27 bit di sottomissioni per le 7 che restano.
 
 ## 6. Scartato, e perché
 

@@ -335,6 +335,18 @@ static u8 GetMark_HelpWanted(void)    { return GetDeliveryMark(QUEST_HELP_WANTED
 static u8 GetMark_TowerShadow(void)   { return GetDeliveryMark(QUEST_TOWER_SHADOW); }
 static u8 GetMark_Flickering(void)    { return GetDeliveryMark(QUEST_FLICKERING_LIGHTS); }
 
+static u8 GetMark_LivingFossils(void) { return GetDeliveryMark(QUEST_LIVING_FOSSILS); }
+static u8 GetMark_RagingBull(void)    { return GetDeliveryMark(QUEST_RAGING_BULL); }
+static u8 GetMark_FromZero(void)      { return GetDeliveryMark(QUEST_FROM_ZERO); }
+
+// He runs with the "!" over his head until the swarm is gone (owner's choice).
+static u8 GetMark_DeadlyBuzz(void)
+{
+    if (SideDelivery_GetState(QUEST_DEADLY_BUZZ) == DELIVERY_STATE_ACTIVE)
+        return MARK_NEW;
+    return GetDeliveryMark(QUEST_DEADLY_BUZZ);
+}
+
 // Every NPC who starts a quest of the plan. An NPC hidden by its flag has no
 // object, so no mark either.
 static const struct QuestMarkNpc sQuestMarkNpcs[] =
@@ -375,6 +387,10 @@ static const struct QuestMarkNpc sQuestMarkNpcs[] =
     {MAP_FUCHSIA_CITY_POKEMON_CENTER_HNS,        LOCALID_NURSE,                      GetMark_HelpWanted},
     {MAP_SPROUT_TOWER_1F_HNS,                    LOCALID_SPROUT_TOWER_QUEST_SAGE,    GetMark_TowerShadow},
     {MAP_ROUTE10_POWER_PLANT_ENTRANCE_HNS,       LOCALID_POWERPLANT_ENGINEER,        GetMark_Flickering},
+    {MAP_PEWTER_CITY_MUSEUM_1F_HNS,              LOCALID_MUSEUM_FOSSIL_FAN,          GetMark_LivingFossils},
+    {MAP_ROUTE39_BARN_HNS,                       LOCALID_R39_BARN_FARMHAND,          GetMark_RagingBull},
+    {MAP_NATIONAL_PARK_NORMAL_HNS,               LOCALID_PARK_RUNNER,                GetMark_DeadlyBuzz},
+    {MAP_INDIGO_PLATEAU_POKEMON_CENTER_HNS,      LOCALID_INDIGO_VETERAN,             GetMark_FromZero},
 };
 
 // ---- The sprites ----

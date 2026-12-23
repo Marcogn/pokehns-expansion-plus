@@ -2267,6 +2267,85 @@ static const struct QuestStep sFlickeringSteps[] =
 
 static const struct QuestStep sFlickeringDone = { sText_FlickeringDone, sText_FlickeringMap, OBJ_EVENT_GFX_ENGINEER_HNS, QUEST_SPRITE_OBJECT };
 
+static const u8 sText_FossilsName[] = _("Living Fossils");
+static const u8 sText_FossilsMap[] = _("Pewter City, Museum");
+static const u8 sText_Fossils[] = _("Show the scientist every fossil\nPokémon revived: {STR_VAR_1} to go.");
+static const u8 sText_FossilsReward[] = _("An Ability Patch is waiting. Make\nroom in the Bag.");
+static const u8 sText_FossilsDone[] = _("The scientist saw all five of them\nalive. A lifetime's dream.");
+static const u8 sText_FossilsSeen[] = _("Seen");
+static const u8 sText_FossilsShown[] = _("The scientist saw it alive.");
+static const u8 sText_FossilsAlph[] = _("Ruins of Alph");
+static const u8 sText_FossilsHintHelix[] = _("Helix Fossil, a Ruins puzzle");
+static const u8 sText_FossilsHintDome[] = _("Dome Fossil, a Ruins puzzle");
+static const u8 sText_FossilsHintAmber[] = _("Old Amber, a Ruins puzzle");
+static const u8 sText_FossilsHintRoot[] = _("Root Fossil, at the Museum");
+static const u8 sText_FossilsHintClaw[] = _("Claw Fossil, at the Museum");
+
+static const struct QuestStep sFossilsSteps[] =
+{
+    { sText_Fossils, sText_FossilsMap, OBJ_EVENT_GFX_SCIENTIST_M_HNS, QUEST_SPRITE_OBJECT },
+    { sText_FossilsReward, sText_FossilsMap, OBJ_EVENT_GFX_SCIENTIST_M_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sFossilsDone = { sText_FossilsDone, sText_FossilsMap, OBJ_EVENT_GFX_SCIENTIST_M_HNS, QUEST_SPRITE_OBJECT };
+
+// FOSSIL_* order.
+static const struct QuestSubquestInfo sFossilsSubquests[QUEST_FOSSILS_SUBQUEST_COUNT] =
+{
+    { COMPOUND_STRING("Omanyte"), sText_FossilsShown, sText_FossilsAlph, SPECIES_OMANYTE, QUEST_SPRITE_MON, sText_FossilsSeen, sText_FossilsHintHelix },
+    { COMPOUND_STRING("Kabuto"), sText_FossilsShown, sText_FossilsAlph, SPECIES_KABUTO, QUEST_SPRITE_MON, sText_FossilsSeen, sText_FossilsHintDome },
+    { COMPOUND_STRING("Aerodactyl"), sText_FossilsShown, sText_FossilsAlph, SPECIES_AERODACTYL, QUEST_SPRITE_MON, sText_FossilsSeen, sText_FossilsHintAmber },
+    { COMPOUND_STRING("Lileep"), sText_FossilsShown, sText_FossilsMap, SPECIES_LILEEP, QUEST_SPRITE_MON, sText_FossilsSeen, sText_FossilsHintRoot },
+    { COMPOUND_STRING("Anorith"), sText_FossilsShown, sText_FossilsMap, SPECIES_ANORITH, QUEST_SPRITE_MON, sText_FossilsSeen, sText_FossilsHintClaw },
+};
+
+static void BufferFossilsText(void)
+{
+    ConvertIntToDecimalStringN(gStringVar1, Fossils_CountMissing(), STR_CONV_MODE_LEFT_ALIGN, 1);
+}
+
+static const u8 sText_RagingBullName[] = _("The Raging Bull");
+static const u8 sText_RagingBullMap[] = _("Route 39, the farm");
+static const u8 sText_RagingBull[] = _("A huge Tauros runs wild in the\npasture. The Miltank are scared.");
+static const u8 sText_RagingBullReport[] = _("Tell the farmhand in the barn that\nthe Tauros is gone.");
+static const u8 sText_RagingBullDone[] = _("The Miltank are back outside, and\ngive more milk than ever.");
+
+static const struct QuestStep sRagingBullSteps[] =
+{
+    { sText_RagingBull, sText_RagingBullMap, OBJ_EVENT_GFX_HIKER_HNS, QUEST_SPRITE_OBJECT },
+    { sText_RagingBullReport, sText_RagingBullMap, OBJ_EVENT_GFX_HIKER_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sRagingBullDone = { sText_RagingBullDone, sText_RagingBullMap, OBJ_EVENT_GFX_SPECIES(MILTANK), QUEST_SPRITE_OBJECT };
+
+static const u8 sText_DeadlyBuzzName[] = _("The Deadly Buzz");
+static const u8 sText_DeadlyBuzzMap[] = _("National Park");
+static const u8 sText_DeadlyBuzz[] = _("A boy is running from a swarm of\nBeedrill. Beat all three in a row.");
+static const u8 sText_DeadlyBuzzReward[] = _("A Poison Barb is waiting. Make\nroom in the Bag.");
+static const u8 sText_DeadlyBuzzDone[] = _("The swarm is gone. He has already\nfound something else to hit.");
+
+static const struct QuestStep sDeadlyBuzzSteps[] =
+{
+    { sText_DeadlyBuzz, sText_DeadlyBuzzMap, OBJ_EVENT_GFX_CAMPER_HNS, QUEST_SPRITE_OBJECT },
+    { sText_DeadlyBuzzReward, sText_DeadlyBuzzMap, OBJ_EVENT_GFX_CAMPER_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sDeadlyBuzzDone = { sText_DeadlyBuzzDone, sText_DeadlyBuzzMap, OBJ_EVENT_GFX_CAMPER_HNS, QUEST_SPRITE_OBJECT };
+
+static const u8 sText_FromZeroName[] = _("From Zero to 68");
+static const u8 sText_FromZeroMap[] = _("Indigo Plateau");
+static const u8 sText_FromZero[] = _("Show a Pokémon met at Lv. 10 or\nlower, now at Lv. 68 or higher.");
+static const u8 sText_FromZeroReward[] = _("A Gold Bottle Cap is waiting. Make\nroom in the Bag.");
+static const u8 sText_FromZeroDone[] = _("The veteran saw what a Pokémon\nraised with care can become.");
+
+static const struct QuestStep sFromZeroSteps[] =
+{
+    { sText_FromZero, sText_FromZeroMap, OBJ_EVENT_GFX_GENTLEMAN_HNS, QUEST_SPRITE_OBJECT },
+    { sText_FromZeroReward, sText_FromZeroMap, OBJ_EVENT_GFX_GENTLEMAN_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sFromZeroDone = { sText_FromZeroDone, sText_FromZeroMap, OBJ_EVENT_GFX_GENTLEMAN_HNS, QUEST_SPRITE_OBJECT };
+
 #if QUEST_BOOK_TEST_QUESTS
 #include "constants/event_objects.h"
 #include "constants/flags.h"
@@ -2366,9 +2445,9 @@ static bool32 IsTestBadgeDone(u32 subquest)
     X(QUEST_JOURNEY) X(QUEST_JOHTO_DEX) \
     X(QUEST_DEXNAV_CENSUS) X(QUEST_DEXNAV_KANTO) X(QUEST_ACE_TRAINERS) X(QUEST_ACE_KANTO) X(QUEST_TYPE_COLLECTOR) \
     X(QUEST_TOWER_SHADOW) X(QUEST_ALPHA_HUNT) X(QUEST_UNOWN_REPORT) X(QUEST_TCLONER) X(QUEST_FAMOUS_SOUP) \
-    X(QUEST_KURT_BALLS) X(QUEST_EGG_SURVEY) X(QUEST_THROW_MASTER) X(QUEST_SEA_OF_MILK) X(QUEST_PRESENTS) \
+    X(QUEST_KURT_BALLS) X(QUEST_EGG_SURVEY) X(QUEST_DEADLY_BUZZ) X(QUEST_THROW_MASTER) X(QUEST_RAGING_BULL) X(QUEST_SEA_OF_MILK) X(QUEST_PRESENTS) \
     X(QUEST_DOJO_LEADERS) X(QUEST_ROCKET_INFILTRATORS) X(QUEST_REAL_CLEFAIRY) X(QUEST_ORIGINAL_COPY) \
-    X(QUEST_FOREST_FRIENDS) X(QUEST_CONTESTANT) X(QUEST_MOON_DANCE) X(QUEST_FLICKERING_LIGHTS) \
+    X(QUEST_FROM_ZERO) X(QUEST_FOREST_FRIENDS) X(QUEST_CONTESTANT) X(QUEST_LIVING_FOSSILS) X(QUEST_MOON_DANCE) X(QUEST_FLICKERING_LIGHTS) \
     X(QUEST_HYPER) X(QUEST_NINJA) X(QUEST_HELP_WANTED) X(QUEST_SAFARI) X(QUEST_REDS_PATH) X(QUEST_OAK_STARTERS) X(QUEST_EEVEE) X(QUEST_CINNABAR) \
     X(QUEST_E4_LORELEI) X(QUEST_E4_AGATHA) X(QUEST_E4_BRUNO) X(QUEST_E4_LANCE) \
     QUEST_STORY_ORDER_TEST(X)
@@ -2800,6 +2879,47 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .ownSlot = QUEST_OWN_SLOT_FLICKERING_LIGHTS,
         .steps = sFlickeringSteps,
         .done = &sFlickeringDone,
+    },
+    [QUEST_LIVING_FOSSILS] =
+    {
+        .name = sText_FossilsName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sFossilsSteps),
+        .ownSlot = QUEST_OWN_SLOT_LIVING_FOSSILS,
+        .numSubquests = QUEST_FOSSILS_SUBQUEST_COUNT,
+        .subquestSource = QUEST_SOURCE_OWN,
+        .subquestBitStart = QUEST_FOSSILS_SUBQUEST_START,
+        .steps = sFossilsSteps,
+        .done = &sFossilsDone,
+        .subquestInfo = sFossilsSubquests,
+        .bufferText = BufferFossilsText,
+    },
+    [QUEST_RAGING_BULL] =
+    {
+        .name = sText_RagingBullName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sRagingBullSteps),
+        .ownSlot = QUEST_OWN_SLOT_RAGING_BULL,
+        .steps = sRagingBullSteps,
+        .done = &sRagingBullDone,
+    },
+    [QUEST_DEADLY_BUZZ] =
+    {
+        .name = sText_DeadlyBuzzName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sDeadlyBuzzSteps),
+        .ownSlot = QUEST_OWN_SLOT_DEADLY_BUZZ,
+        .steps = sDeadlyBuzzSteps,
+        .done = &sDeadlyBuzzDone,
+    },
+    [QUEST_FROM_ZERO] =
+    {
+        .name = sText_FromZeroName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sFromZeroSteps),
+        .ownSlot = QUEST_OWN_SLOT_FROM_ZERO,
+        .steps = sFromZeroSteps,
+        .done = &sFromZeroDone,
     },
 #if QUEST_BOOK_TEST_QUESTS
     [QUEST_TEST_STEPS] =

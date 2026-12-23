@@ -322,9 +322,22 @@
 // HelpWanted_CheckChosen only: the right one, but it cannot be taken.
 #define SIDE_SHOW_LAST_ABLE 3
 #define SIDE_SHOW_HAS_ITEM  4
+// FromZero_CheckChosen only: met young, not yet at the level.
+#define SIDE_SHOW_LOW_LEVEL 5
 
 // SideQuest_Emote (FOLLOWER_EMOTION_* is an enum scripts cannot see).
 #define SIDE_EMOTE_THINKING 0
 #define SIDE_EMOTE_LOVE     1
+
+// Fossils_ShowNext: which one is seen now, or that there is no new one.
+#define FOSSIL_OMANYTE    0
+#define FOSSIL_KABUTO     1
+#define FOSSIL_AERODACTYL 2
+#define FOSSIL_LILEEP     3
+#define FOSSIL_ANORITH    4
+#define FOSSIL_NONE       5
+
+#define FROM_ZERO_MAX_MET_LEVEL 10
+#define FROM_ZERO_LEVEL         68
 
 #endif // GUARD_CONSTANTS_SIDE_QUESTS_H

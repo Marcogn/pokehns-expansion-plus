@@ -1282,7 +1282,11 @@
 // Flickering Lights: the Pokémon was caught, for what the engineer says.
 #define FLAG_SQ_FLICKERING_CAUGHT                   0x4F0
 
-// 0x4F1–0x4FF remaining reserved for future expansion (cleared by step 17)
+// The Raging Bull: met at least once, and caught, for what the farmhand says.
+#define FLAG_SQ_TAUROS_FOUGHT                       0x4F1
+#define FLAG_SQ_TAUROS_CAUGHT                       0x4F2
+
+// 0x4F3–0x4FF remaining reserved for future expansion (cleared by step 17)
 
 // Trainer registered (match call) flags — one per rematchable trainer
 #define TRAINER_REGISTERED_FLAGS_START               0x310

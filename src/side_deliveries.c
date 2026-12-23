@@ -7,9 +7,11 @@
 #include "pokemon.h"
 #include "quest_log.h"
 #include "randomizer.h"
+#include "script_movement.h"
 #include "script_pokemon_util.h"
 #include "side_deliveries.h"
 #include "string_util.h"
+#include "wild_encounter_ow.h"
 #include "text.h"
 #include "battle_main.h"
 #include "challenge_menu.h"
@@ -23,6 +25,7 @@
 #include "constants/event_objects.h"
 #include "constants/items.h"
 #include "constants/map_event_ids.h"
+#include "constants/maps.h"
 #include "constants/side_quests.h"
 
 // Side quests that ask for some items or to see a Pokémon (docs/plans/
@@ -149,8 +152,133 @@ static bool32 IsOpen(u32 quest)
     case QUEST_FLICKERING_LIGHTS:
         // No Gen 3 species before the title (plan, D1).
         return FlagGet(FLAG_IS_CHAMPION) && VarGet(VAR_KANTO_ROCKET_STORY_STATE) >= 7;
+    case QUEST_RAGING_BULL:
+        // The farm's own Miltank first: until she is well there is no milk to miss.
+        return VarGet(VAR_ROUTE39_BARN) >= 5;
     }
     return TRUE;
+}
+
+// ---- Living Fossils ----
+
+struct Fossil
+{
+    u16 species;
+    u16 evolution;
+};
+
+// FOSSIL_* order; the quest book's subquests follow it.
+static const struct Fossil sFossils[QUEST_FOSSILS_SUBQUEST_COUNT] =
+{
+    [FOSSIL_OMANYTE]    = {SPECIES_OMANYTE, SPECIES_OMASTAR},
+    [FOSSIL_KABUTO]     = {SPECIES_KABUTO, SPECIES_KABUTOPS},
+    [FOSSIL_AERODACTYL] = {SPECIES_AERODACTYL, SPECIES_NONE},
+    [FOSSIL_LILEEP]     = {SPECIES_LILEEP, SPECIES_CRADILY},
+    [FOSSIL_ANORITH]    = {SPECIES_ANORITH, SPECIES_ARMALDO},
+};
+
+// With the gift randomizer on a fossil revives as anything: whatever shares the
+// type that is not Rock will do (plan, D2).
+static bool32 IsFossilMon(struct Pokemon *mon, u32 fossil)
+{
+    u32 species = GetMonData(mon, MON_DATA_SPECIES_OR_EGG);
+
+    if (species == SPECIES_NONE || species == SPECIES_EGG)
+        return FALSE;
+    if (species == sFossils[fossil].species || species == sFossils[fossil].evolution)
+        return TRUE;
+    if (RandomizerFeatureEnabled(RANDOMIZE_FIXED_MON))
+    {
+        enum Type type = gSpeciesInfo[sFossils[fossil].species].types[1];
+        return gSpeciesInfo[species].types[0] == type || gSpeciesInfo[species].types[1] == type;
+    }
+    return FALSE;
+}
+
+// The first one in the party the scientist has not seen yet.
+static u32 FindNewFossil(u32 *slot)
+{
+    for (u32 fossil = 0; fossil < ARRAY_COUNT(sFossils); fossil++)
+    {
+        if (QuestLog_IsSubquestDone(QUEST_LIVING_FOSSILS, fossil))
+            continue;
+        for (u32 i = 0; i < PARTY_SIZE; i++)
+        {
+            if (!IsFossilMon(&gPlayerParty[i], fossil))
+                continue;
+            if (slot != NULL)
+                *slot = i;
+            return fossil;
+        }
+    }
+    return FOSSIL_NONE;
+}
+
+u32 Fossils_CountMissing(void)
+{
+    return ARRAY_COUNT(sFossils) - QuestLog_CountSubquestsDone(QUEST_LIVING_FOSSILS);
+}
+
+// VAR_RESULT: FOSSIL_*, now seen; VAR_0x8006 its species, for the cry. The last
+// one moves the quest on to its prize.
+void Fossils_ShowNext(void)
+{
+    u32 slot = 0;
+    u32 fossil = FindNewFossil(&slot);
+
+    gSpecialVar_Result = fossil;
+    if (fossil == FOSSIL_NONE)
+        return;
+    gSpecialVar_0x8006 = GetMonData(&gPlayerParty[slot], MON_DATA_SPECIES);
+    QuestLog_SetSubquestDone(QUEST_LIVING_FOSSILS, fossil);
+    if (Fossils_CountMissing() == 0)
+        QuestLog_SetState(QUEST_LIVING_FOSSILS, QUEST_STATE_REWARD);
+}
+
+// {STR_VAR_1}: how many are left. VAR_RESULT: TRUE if any type will do.
+void Fossils_BufferMissing(void)
+{
+    ConvertIntToDecimalStringN(gStringVar1, Fossils_CountMissing(), STR_CONV_MODE_LEFT_ALIGN, 1);
+    gSpecialVar_Result = RandomizerFeatureEnabled(RANDOMIZE_FIXED_MON) != 0;
+}
+
+// ---- From Zero to 68 ----
+
+// An Egg hatches at a met level of 0: raised from the start, so it counts.
+static u32 CheckFromZeroMon(struct Pokemon *mon)
+{
+    u32 species = GetMonData(mon, MON_DATA_SPECIES_OR_EGG);
+
+    if (species == SPECIES_NONE || species == SPECIES_EGG || GetMonData(mon, MON_DATA_MET_LEVEL) > FROM_ZERO_MAX_MET_LEVEL)
+        return SIDE_SHOW_WRONG;
+    return GetMonData(mon, MON_DATA_LEVEL) >= FROM_ZERO_LEVEL ? SIDE_SHOW_OK : SIDE_SHOW_LOW_LEVEL;
+}
+
+static bool32 IsFromZeroMonInParty(void)
+{
+    for (u32 i = 0; i < PARTY_SIZE; i++)
+    {
+        if (CheckFromZeroMon(&gPlayerParty[i]) == SIDE_SHOW_OK)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+// After ChoosePartyMon. VAR_0x8004: the party slot. VAR_RESULT: SIDE_SHOW_*;
+// VAR_0x8006: the species, for its cry.
+void FromZero_CheckChosen(void)
+{
+    u32 slot = gSpecialVar_0x8004;
+
+    if (slot >= PARTY_SIZE)
+    {
+        gSpecialVar_Result = SIDE_SHOW_CANCELED;
+        return;
+    }
+    gSpecialVar_0x8006 = GetMonData(&gPlayerParty[slot], MON_DATA_SPECIES);
+    gSpecialVar_Result = CheckFromZeroMon(&gPlayerParty[slot]);
+    if (gSpecialVar_Result == SIDE_SHOW_OK)
+        QuestLog_SetState(QUEST_FROM_ZERO, QUEST_STATE_REWARD);
 }
 
 u32 SideDelivery_GetState(u32 quest)
@@ -167,6 +295,10 @@ u32 SideDelivery_GetState(u32 quest)
     case QUEST_STATE_COMPLETED:
         return DELIVERY_STATE_DONE;
     }
+    if (quest == QUEST_LIVING_FOSSILS)
+        return FindNewFossil(NULL) != FOSSIL_NONE ? DELIVERY_STATE_READY : DELIVERY_STATE_ACTIVE;
+    if (quest == QUEST_FROM_ZERO)
+        return IsFromZeroMonInParty() ? DELIVERY_STATE_READY : DELIVERY_STATE_ACTIVE;
     species = GetShowSpecies(quest);
     if (species != SPECIES_NONE)
         return IsRightMonInParty(species) ? DELIVERY_STATE_READY : DELIVERY_STATE_ACTIVE;
@@ -471,4 +603,192 @@ void SideBattle_BufferManectric(void)
         StringCopy(gStringVar1, COMPOUND_STRING("wild POKéMON"));
     else
         StringCopy(gStringVar1, GetSpeciesName(SPECIES_MANECTRIC));
+}
+
+// ---- Alphas of a quest ----
+
+static EWRAM_DATA u32 sQuestAlphaPersonality = 0;
+
+// After setwildbattle, last before dowildbattle: the Pokémon is an alpha, in
+// all that one on the map would be (bit, Hidden Ability, move, raised stats).
+void SideBattle_MakeAlpha(void)
+{
+    MakeMonAlpha(&gEnemyParty[0]);
+    QueueAlphaStatBoost();
+    sQuestAlphaPersonality = GetMonData(&gEnemyParty[0], MON_DATA_PERSONALITY);
+}
+
+bool32 SideBattle_IsQuestAlpha(struct Pokemon *mon)
+{
+    return sQuestAlphaPersonality != 0 && GetMonData(mon, MON_DATA_PERSONALITY) == sQuestAlphaPersonality;
+}
+
+bool32 SideBattle_IsAlphaObject(const struct ObjectEvent *objectEvent)
+{
+    if (!objectEvent->active)
+        return FALSE;
+    switch ((objectEvent->mapGroup << 8) | objectEvent->mapNum)
+    {
+    case MAP_ROUTE39_HNS:
+        return objectEvent->localId == LOCALID_R39_TAUROS;
+    case MAP_NATIONAL_PARK_NORMAL_HNS:
+        return objectEvent->localId == LOCALID_PARK_ALPHA_BEEDRILL;
+    }
+    return FALSE;
+}
+
+// ---- A Pokémon that charges at the player ----
+
+#define CHARGE_MAX_STEPS 32
+
+static EWRAM_DATA u8 sChargeMovement[CHARGE_MAX_STEPS + 1] = {0};
+
+static struct ObjectEvent *GetPlayerObject(void)
+{
+    return &gObjectEvents[gPlayerAvatar.objectEventId];
+}
+
+static enum Direction GetDirectionTowards(const struct ObjectEvent *from, const struct ObjectEvent *to)
+{
+    s32 dx = to->currentCoords.x - from->currentCoords.x;
+    s32 dy = to->currentCoords.y - from->currentCoords.y;
+
+    if (abs(dx) > abs(dy))
+        return dx > 0 ? DIR_EAST : DIR_WEST;
+    return dy > 0 ? DIR_SOUTH : DIR_NORTH;
+}
+
+static void StartChargeMovement(u32 localId, u32 count)
+{
+    sChargeMovement[count] = MOVEMENT_ACTION_STEP_END;
+    ScriptMovement_StartObjectMovementScript(localId, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, sChargeMovement);
+}
+
+// VAR_0x8005: a local id. It and the player look at each other, and it paws the
+// ground. Wait with waitmovement and the local id, as for the two below.
+void SideBattle_Paw(void)
+{
+    u32 id = GetObjectEventIdByLocalId(gSpecialVar_0x8005);
+    u32 i;
+
+    if (id >= OBJECT_EVENTS_COUNT)
+        return;
+    ObjectEventTurn(GetPlayerObject(), GetDirectionTowards(GetPlayerObject(), &gObjectEvents[id]));
+    for (i = 0; i < 6; i++)
+        sChargeMovement[i] = GetWalkInPlaceFastMovementAction(GetDirectionTowards(&gObjectEvents[id], GetPlayerObject()));
+    StartChargeMovement(gSpecialVar_0x8005, i);
+}
+
+// Along one axis, then the other, to a tile. Returns how many steps, and
+// through how many blocked tiles.
+static u32 PlanPath(const struct ObjectEvent *object, s16 toX, s16 toY, bool32 verticalFirst, u32 *blocked)
+{
+    s16 x = object->currentCoords.x;
+    s16 y = object->currentCoords.y;
+    u32 count = 0;
+
+    *blocked = 0;
+    while ((x != toX || y != toY) && count < CHARGE_MAX_STEPS - 1)
+    {
+        enum Direction direction;
+
+        if (x == toX || (verticalFirst && y != toY))
+            direction = toY > y ? DIR_SOUTH : DIR_NORTH;
+        else
+            direction = toX > x ? DIR_EAST : DIR_WEST;
+        sChargeMovement[count++] = GetWalkFasterMovementAction(direction);
+        MoveCoords(direction, &x, &y);
+        if (MapGridGetCollisionAt(x, y))
+            (*blocked)++;
+        if (GetObjectEventIdByXY(x, y) != OBJECT_EVENTS_COUNT)
+            *blocked += CHARGE_MAX_STEPS; // not through the player or anybody else
+    }
+    return count;
+}
+
+static void MoveToSide(enum Direction side, u32 distance, s16 *x, s16 *y)
+{
+    *x = GetPlayerObject()->currentCoords.x;
+    *y = GetPlayerObject()->currentCoords.y;
+    for (u32 i = 0; i < distance; i++)
+        MoveCoords(side, x, y);
+}
+
+// Up to the player's side, or straight down on them. An alpha stops one tile
+// short, and never comes from below: its sprite is big enough to hide the player.
+static void ChargeAtPlayer(u32 localId, bool32 flies)
+{
+    static const enum Direction sSides[] = {DIR_NORTH, DIR_WEST, DIR_EAST};
+    struct ObjectEvent *object = &gObjectEvents[GetObjectEventIdByLocalId(localId)];
+    struct ObjectEvent *player = GetPlayerObject();
+    u32 distance = SideBattle_IsAlphaObject(object) ? 2 : 1;
+    enum Direction bestSide = DIR_NONE;
+    bool32 bestVertical = FALSE;
+    u32 bestCost = UINT32_MAX;
+    u32 count;
+    u32 blocked;
+    s16 x, y;
+
+    for (u32 i = 0; i < ARRAY_COUNT(sSides) * 2; i++)
+    {
+        u32 cost;
+
+        // From above only when already in line, or it would look like a detour.
+        if (sSides[i / 2] == DIR_NORTH && object->currentCoords.x != player->currentCoords.x)
+            continue;
+        MoveToSide(sSides[i / 2], distance, &x, &y);
+        cost = PlanPath(object, x, y, i % 2 == 0, &blocked);
+        if (flies)
+            blocked = blocked / CHARGE_MAX_STEPS * CHARGE_MAX_STEPS;
+        cost += blocked * CHARGE_MAX_STEPS;
+        if (cost < bestCost)
+        {
+            bestCost = cost;
+            bestSide = sSides[i / 2];
+            bestVertical = i % 2 == 0;
+        }
+    }
+    MoveToSide(bestSide, distance, &x, &y);
+    count = PlanPath(object, x, y, bestVertical, &blocked);
+    sChargeMovement[count++] = GetFaceDirectionMovementAction(GetOppositeDirection(bestSide));
+    ObjectEventTurn(player, bestSide);
+    StartChargeMovement(localId, count);
+}
+
+// VAR_0x8005: a local id, on the screen.
+void SideBattle_Charge(void)
+{
+    if (GetObjectEventIdByLocalId(gSpecialVar_0x8005) < OBJECT_EVENTS_COUNT)
+        ChargeAtPlayer(gSpecialVar_0x8005, FALSE);
+}
+
+// VAR_0x8005: a local id with no object yet. It comes flying from past the edge
+// of the screen, over anything, and the player turns to it. VAR_0x8006, 0 to 2:
+// which of the sides the player is not facing (somebody is talking there).
+void SideBattle_FlyIn(void)
+{
+    static const u8 sSides[][3] =
+    {
+        [DIR_NONE]  = {DIR_EAST, DIR_WEST, DIR_NORTH},
+        [DIR_SOUTH] = {DIR_EAST, DIR_WEST, DIR_NORTH},
+        [DIR_NORTH] = {DIR_WEST, DIR_EAST, DIR_SOUTH},
+        [DIR_WEST]  = {DIR_NORTH, DIR_SOUTH, DIR_EAST},
+        [DIR_EAST]  = {DIR_SOUTH, DIR_NORTH, DIR_WEST},
+    };
+    // As the scene starts: later the player looks at the last one that came.
+    static EWRAM_DATA u8 sNpcSide = 0;
+    struct ObjectEvent *player = GetPlayerObject();
+    enum Direction side;
+    s16 x = player->currentCoords.x;
+    s16 y = player->currentCoords.y;
+
+    if (gSpecialVar_0x8006 == 0)
+        sNpcSide = player->facingDirection;
+    side = sSides[sNpcSide <= DIR_EAST ? sNpcSide : DIR_NONE][min(gSpecialVar_0x8006, 2)];
+    for (u32 i = 0; i < (side == DIR_NORTH || side == DIR_SOUTH ? 7 : 9); i++)
+        MoveCoords(side, &x, &y);
+    SetObjEventTemplateCoords(gSpecialVar_0x8005, x - MAP_OFFSET, y - MAP_OFFSET);
+    if (TrySpawnObjectEvent(gSpecialVar_0x8005, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup) >= OBJECT_EVENTS_COUNT)
+        return; // no room: the battle comes all the same
+    ChargeAtPlayer(gSpecialVar_0x8005, TRUE);
 }

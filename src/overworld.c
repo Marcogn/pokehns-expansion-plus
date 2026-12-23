@@ -55,6 +55,7 @@
 #include "palette.h"
 #include "line_break.h"
 #include "play_time.h"
+#include "run_loop.h"
 #include "pokeride.h"
 #include "random.h"
 #include "roamer.h"
@@ -2010,6 +2011,7 @@ static void OverworldBasic(void)
     UpdateOverworldWildEncounter();
     OverworldCatch_Update();
     SideQuestMarks_Update();
+    RunLoop_Update();
 }
 
 // This CB2 is used when starting

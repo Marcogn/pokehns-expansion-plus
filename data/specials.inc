@@ -814,5 +814,12 @@ gSpecials::
 	def_special HelpWanted_TakeMon
 	def_special SideBattle_GetEnemy
 	def_special SideBattle_BufferManectric
+	def_special SideBattle_MakeAlpha
+	def_special SideBattle_Paw
+	def_special SideBattle_Charge
+	def_special SideBattle_FlyIn
+	def_special Fossils_ShowNext
+	def_special Fossils_BufferMissing
+	def_special FromZero_CheckChosen
 	def_special RocketInfiltrator_BufferCounts
 	def_special RocketInfiltrator_CheckPrizeSpace
