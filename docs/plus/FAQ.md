@@ -456,7 +456,7 @@ where each quest stands, with a picture and the place to go next.
 | [Shadow on the Tower](#shadow-on-the-tower-and-flickering-lights) | a Sage | **Sprout Tower**, ground floor | after Falkner, once the Elder has given you Flash |
 | [The Delivery](#show-me-a-pokémon) | a little boy | **Mahogany Town**, a house | from the start |
 | [Friends in the Woods](#deliveries) | a Bug Catcher | **Route 2**, south gate of Viridian Forest | in Kanto |
-| [The Moon Dance](#deliveries) | Amy, a scientist | **Mt. Moon Square**, in the clearing among the trees at the north-east end | in Kanto, at night |
+| [The Moon Dance](#deliveries) | Amy, a scientist | **Mt. Moon Square**, at the east end of the lawn, on the way to a hidden clearing | in Kanto, at night |
 | [Help Wanted](#help-wanted) | the nurse | **Fuchsia City**, Pokémon Center | in Kanto |
 | [Flickering Lights](#shadow-on-the-tower-and-flickering-lights) | an engineer | **Power Plant**, near the entrance | once you are the Champion and the generator runs again |
 | [Rebuilding Cinnabar](#deliveries) | Blaine | **Cinnabar Island** | after the 16th Badge (Blue) |

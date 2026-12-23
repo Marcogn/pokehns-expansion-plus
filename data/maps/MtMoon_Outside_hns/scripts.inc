@@ -10,7 +10,14 @@ MtMoon_Outside_OnTransition:
 	setvar VAR_0x8004, QUEST_MOON_DANCE
 	special SideDelivery_GetScriptState
 	call_if_eq VAR_RESULT, DELIVERY_STATE_REWARD, MtMoon_Outside_EventScript_ShowCleffa
+	call_if_eq VAR_RESULT, DELIVERY_STATE_REWARD, MtMoon_Outside_EventScript_AmyInClearing
+	call_if_eq VAR_RESULT, DELIVERY_STATE_DONE, MtMoon_Outside_EventScript_AmyInClearing
 	end
+
+@ Before the dance she stands on the only way to the clearing.
+MtMoon_Outside_EventScript_AmyInClearing:
+	setobjectxyperm LOCALID_MTMOON_AMY, 41, 9
+	return
 
 MtMoon_Outside_EventScript_ShowCleffa:
 	clearflag FLAG_TEMP_2

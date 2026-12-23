@@ -362,17 +362,6 @@ void SideQuest_Emote(void)
     FieldEffectStart(FLDEFF_EMOTE);
 }
 
-// ---- The Moon Dance: the clearing at Mt. Moon ----
-
-// The dance and CLEFFA take the clearing from its top down to y = 8; the player
-// can only talk to Amy from (40, 9) or (41, 8).
-u16 MoonDance_IsFollowerInTheWay(void)
-{
-    struct ObjectEvent *follower = GetFollowerObject();
-
-    return follower != NULL && !follower->invisible && follower->currentCoords.y - MAP_OFFSET <= 8;
-}
-
 // ---- Help Wanted: the Fuchsia City Pokémon Center ----
 
 // Closed for old saves too (plan, D11).

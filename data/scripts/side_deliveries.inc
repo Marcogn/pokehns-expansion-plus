@@ -319,10 +319,12 @@ MoonDance_EventScript_HandOver::
 	addobject LOCALID_MTMOON_DANCER_3
 	addobject LOCALID_MTMOON_DANCER_4
 	addobject LOCALID_MTMOON_CLEFFA
-	@ The follower stays to watch, unless it stands where they dance.
-	specialvar VAR_RESULT, MoonDance_IsFollowerInTheWay
-	call_if_eq VAR_RESULT, TRUE, MoonDance_EventScript_RecallFollower
-	applymovement2 OBJ_EVENT_ID_PLAYER, MoonDance_Movement_FaceUp
+	@ Player and Amy hide behind the two big trees, (38, 10) and (42, 10).
+	hidefollower
+	setobjectxyperm LOCALID_MTMOON_AMY, 41, 9
+	setobjectxy LOCALID_MTMOON_AMY, 42, 10
+	call_if_eq VAR_FACING, DIR_EAST, MoonDance_EventScript_HideFromWest
+	call_if_eq VAR_FACING, DIR_WEST, MoonDance_EventScript_HideFromEast
 	applymovement2 LOCALID_MTMOON_AMY, MoonDance_Movement_FaceUp
 	waitmovement 0
 	@ The whole circle in view, not only the lower half.
@@ -354,12 +356,14 @@ MoonDance_EventScript_HandOver::
 	removeobject LOCALID_MTMOON_DANCER_3
 	removeobject LOCALID_MTMOON_DANCER_4
 	delay 40
+	@ Out from behind the trees, to (40, 9) and (41, 9).
 	applymovement2 LOCALID_CAMERA, MoonDance_Movement_CameraDown
+	applymovement2 OBJ_EVENT_ID_PLAYER, MoonDance_Movement_PlayerComesOut
+	applymovement2 LOCALID_MTMOON_AMY, MoonDance_Movement_AmyComesOut
 	waitmovement LOCALID_CAMERA
+	waitmovement LOCALID_MTMOON_AMY
+	waitmovement OBJ_EVENT_ID_PLAYER
 	special RemoveCameraObject
-	call SideDelivery_EventScript_RestoreFacing
-	applymovement2 LOCALID_MTMOON_AMY, Common_Movement_FacePlayer
-	waitmovement 0
 	msgbox MoonDance_Text_Seen, MSGBOX_DEFAULT
 	closemessage
 	playmoncry SPECIES_CLEFFA, CRY_MODE_NORMAL
@@ -405,8 +409,16 @@ MtMoon_Outside_EventScript_Cleffa::
 	waitmoncry
 	goto SideDelivery_EventScript_End
 
-MoonDance_EventScript_RecallFollower::
-	hidefollower
+@ She can only be talked to from (34, 13), or from (36, 13) in a game saved in
+@ the clearing.
+MoonDance_EventScript_HideFromWest::
+	applymovement2 OBJ_EVENT_ID_PLAYER, MoonDance_Movement_HideFromWest
+	waitmovement OBJ_EVENT_ID_PLAYER
+	return
+
+MoonDance_EventScript_HideFromEast::
+	applymovement2 OBJ_EVENT_ID_PLAYER, MoonDance_Movement_HideFromEast
+	waitmovement OBJ_EVENT_ID_PLAYER
 	return
 
 @ Once around the doll, each from its own corner and back to it.
@@ -464,9 +476,38 @@ MoonDance_Movement_Circle4:
 	jump_in_place_up
 	step_end
 
+MoonDance_Movement_HideFromWest:
+	walk_faster_right
+	walk_faster_right
+MoonDance_Movement_HideFromEast:
+	walk_faster_right
+	walk_faster_right
+	walk_faster_up
+	walk_faster_up
+	walk_faster_up
+	step_end
+
+MoonDance_Movement_PlayerComesOut:
+	walk_right
+	walk_right
+	walk_up
+	face_right
+	step_end
+
+MoonDance_Movement_AmyComesOut:
+	delay_16
+	walk_left
+	walk_up
+	face_left
+	step_end
+
+@ From the player at (38, 10) to the middle of the clearing.
 MoonDance_Movement_CameraUp:
-	walk_fast_up
-	walk_fast_up
+	walk_faster_right
+	walk_faster_right
+	walk_faster_up
+	walk_faster_up
+	walk_faster_up
 	step_end
 
 MoonDance_Movement_CameraDown:

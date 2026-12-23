@@ -79,8 +79,8 @@ and EVs, level cap, One Type, TcloneR, overworld Pokémon).
   for and get a prize; with a full Bag the prize is kept for you.
 - **Six more quests around Johto and Kanto:**
   - **The Moon Dance** (Mt. Moon Square, at night): Amy studies the Clefairy.
-    Bring what she needs and watch their dance, taken from Crystal's, with four
-    Clefairy around the doll. The corner east of the square is now a hidden
+    Bring what she needs and spy on their dance from behind the trees: Crystal's
+    dance, with four Clefairy around the doll. The corner east of the square is now a hidden
     clearing behind two big trees; the small trees around it hold no Pokémon.
   - **Rebuilding Cinnabar** (Blaine): three rounds of materials for his Gym, and
     an Egg of his Magcargo's. Blaine no longer leaves the island for good after

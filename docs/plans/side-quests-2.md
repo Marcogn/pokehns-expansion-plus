@@ -219,11 +219,13 @@ Mogania (500), ma solo da `VAR_MAHOGANY_TOWN_STATE` ≥ 14 (covo Rocket liberato
 
 Id 30-35, slot propri 3-8, flag 0x4EE-0x4EF. Regola: `quest_book.md`, "Consegne".
 
-- **4** Amy (41,9), solo di notte (`FLAG_NIGHT_POKEMON` spento), nella **radura** a est (x 39-41,
+- **4** Amy (35,13), sull'unico passaggio, solo di notte (`FLAG_NIGHT_POKEMON` spento), nella **radura** a est (x 39-41,
   y 5-9), ridisegnata dall'utente: via ciliegio e alberi, due grandi a fare da porta, attorno
   alberelli da Testata (metatile 0x005, mappa senza incontri: vuoti). Quattro Clefairy in cerchio
   coi passi di `MountMoonSquare` di Cristallo, inquadratura 2 caselle più su; fuggono negli
-  alberelli. Il Pokémon al seguito rientra solo se sta in mezzo (`MoonDance_IsFollowerInTheWay`); Cleffa Lv 20 (livello
+  alberelli. Giocatore e Amy guardano nascosti dietro ai
+  due alberi, (38,10) e (42,10), poi escono a (40,9) e (41,9), dove Amy resta (`REWARD`, `DONE`);
+  il Pokémon al seguito rientra; Cleffa Lv 20 (livello
   scelto da Claude). Jirachi non toccato. A squadra e PC pieni Cleffa aspetta sulla mappa.
 - **5** tre giri di fila se gli oggetti ci sono già. Blaine **torna** sull'isola a ogni
   ingresso (prima spariva per sempre); al Dojo propone la missione finché non la si accetta.
