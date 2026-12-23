@@ -2,7 +2,7 @@
 
 **Stato (30/11):** la 2 e la 3 sono diventate D (*Oak's Starters*) e C (*Eevee in the Sun*) di [`side-quests.md`](side-quests.md). Resta la 1, che chiede una mappa nuova: per farla serve prima un piano (`/new-plan`).
 
-**Capienza**: 72 id (`QUEST_SAVE_MAX_QUESTS`), usati 53, 56 quando `side-quests-2` è
+**Capienza**: 72 id (`QUEST_SAVE_MAX_QUESTS`), usati 53, 54 quando `side-quests-2` è
 finito. Oltre serve altro posto nel salvataggio. Ordine di storia rifatto il 23/12.
 
 | # | Missione | Cosa racconta | Dipende da | Note per il quest book |
@@ -10,6 +10,8 @@ finito. Oltre serve altro posto nel salvataggio. Ordine di storia rifatto il 23/
 | 1 | **Il giardino segreto di Bill**: i Pokémon del viaggio di Red (le panchine di Red's Path), da vedere o da affrontare | dove finisce la squadra del viaggio | motore di lotta di Red's Path (sessione A) se c'è una lotta | flag propri (missione inventata) |
 | 2 | **Gli starter di Oak**: Red torna da Oak per Bulbasaur e Squirtle; il giocatore porta a Red un oggetto di Oak fino al Monte Argento | Venusaur e Blastoise | progressione verso il Monte Argento: va controllata | var a passi: bersaglio naturale di `complex_quests` |
 | 3 | **Eevee al sole**: la signora della Villa riceve la foto di un Espeon, o un indizio in Johto | Espeon | — | flag propri |
+| 4 | **Snowveil**: tutto il contenuto della hack omonima (repo a parte, un paio d'ore di gioco), con una catena di scambi. Sostituisce la 23 di `side-quests-2` (24/12) | da scrivere nel piano | **spazio**: ROM al 96,3 % il 23/12, avviso della CI al 98 % (circa 0,55 MB), errore al 99,5 % (circa 1 MB) | come inserirla è da decidere; serve un piano (`/new-plan`) dopo aver misurato la hack |
+| 5 | **Lettere sul mare** (24 di `side-quests-2`): consegne fra Olivinopoli e Aranciopoli | — | in standby (24/12) | — |
 
 **1: Il giardino segreto di Bill.**
 Si sblocca dopo la medaglia di Misty, se il giocatore entra nella casa di Bill.

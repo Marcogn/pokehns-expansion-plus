@@ -25,6 +25,7 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **The world notices what you did**: 22 townspeople have something new to say
   after the Radio Tower, the League, the Kanto League or Red, and 13 Gym
   Leaders greet the Champion in their Gyms.
+- The **Shiny Genome** (Viridian City) costs 30,000 instead of 1000.
 
 ### Fixed
 - **Lines of dialogue nobody could read**: in 18 maps a line was printed below

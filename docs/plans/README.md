@@ -19,7 +19,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 | [`overworld-auto-battle.md`](overworld-auto-battle.md) | tutte e 5 le fasi: lotta automatica nel campo col Pokémon che ti segue, come la modalità Vai di Scarlatto e Violetto | 23/12 |
 | [`test-suite.md`](test-suite.md) | solo il passo 4, i test di lotta, quando servirà (quelli non di lotta sono in CI) | 22/12 |
-| [`side-quests-2.md`](side-quests-2.md) | 23 missioni secondarie nuove: **fatte 1-10, 12, 13, 15-22** (fasi A e B, §5.7 e §5.8). Restano le fasi C (23, 24), D (25), E (chiusura) | 23/12 |
+| [`side-quests-2.md`](side-quests-2.md) | 23 missioni secondarie nuove: **fatte 1-10, 12, 13, 15-22** (fasi A e B, §5.7 e §5.8). Restano le fasi D (25) ed E (chiusura); 23 eliminata, 24 in standby (24/12) | 23/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
 gioco: `/next-phase` non la propone da sola.
