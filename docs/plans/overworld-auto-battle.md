@@ -1,7 +1,7 @@
 # Piano: lotta automatica nel campo
 
-**Stato (23/12): fasi 1-4 fatte (§5.1-§5.4), prossima la 5.** Branch:
-`plan/overworld-auto-battle`.
+**Stato (23/12): chiuso, 5 fasi fatte (§5.1-§5.5)**, resta il merge della PR di
+chiusura `plan/overworld-auto-battle` → `master`.
 
 Nata da #170 (la modalità Pokémon di OVERWORLD CATCH, spenta con
 `THROW_MON_MODE`). Ispirata alla modalità Vai di Scarlatto e Violetto (SV).
@@ -465,6 +465,36 @@ debug); utile nella 5, per provare con una squadra vera.
 - Da dire all'utente per conferma: D11 come scelto in fase 3 (§5.3), saltello
   iniziato che conta, regole Nuzlocke per ciascuno dei due.
 - Utile il suo `.srm` per provare con una squadra vera.
+
+### 5.5 Fase 5, com'è stata fatta (23/12)
+
+- **Documenti**: FAQ (sei domande in *Catching on the map*), README,
+  `AT_A_GLANCE.md`, CHANGELOG riscritto a punti, rapporto dei port, regole
+  `overworld_auto_battle.md` e `game_modes.md`. `overworld_catch.md` (D17) e
+  l'indice di `CLAUDE.md` erano già in pari. La descrizione di OVERWORLD CATCH
+  ora nomina il tocco di L: prima niente nel gioco lo diceva.
+- **Trovato da `/code-review` sull'intero diff** e corretto: con SURVIVE POISON
+  spento, il veleno che manda a 0 PS chi lotta a metà scontro chiudeva lo scontro
+  come vinto. Il foglietto annunciava un'Esp. mai data, il selvatico spariva e la
+  zona Nuzlocke era consumata. Ora lo scontro è nullo (`AutoBattle_Finish`).
+- **Verificato** con libmgba e il `.srm` dell'utente (squadra Lv 57, Ampharos in
+  testa, statistiche di Arceus, tema scuro; Percorso 31):
+  - veleno a metà scontro, con un passo vero, SURVIVE POISON spento: prima
+    `gained 24 Exp. Points!` con `HP 0/316` e selvatico sparito; dopo niente
+    foglietto e selvatico al suo posto. Con SURVIVE POISON acceso l'esito resta;
+  - vittoria (Lv 19, +24 Esp., nessun PS perso), sconfitta contro un Tyranitar Lv 100
+    (316 → 158, faccina), ritorno del follower;
+  - doppia contro Mareep Lv 45 e Pichu Lv 40 (45/91 PS all'ingresso), vinta: nessun
+    selvatico rimasto, follower al suo posto, Esp. della sola lotta;
+  - Start chiuso durante lo scontro; salva, reset, Continue: squadra identica;
+  - la descrizione nuova sta nel riquadro;
+  - test `core` (157 passati, 6 fallimenti attesi), `smoke.py --maps` (484),
+    controlli Python della CI. ROM 96,19%, EWRAM 95,47%.
+- **Non provato**: la console vera.
+- **Da confermare con l'utente** (sono scelte già nel gioco, si cambiano con poco):
+  - la frazione di Esp. (D6): lasciata a **un terzo** (`AUTO_BATTLE_EXP_DIVISOR`);
+  - i testi dei banner (§5.3), il saltello già iniziato che conta e le regole
+    Nuzlocke per ciascuno dei due selvatici (§5.4).
 
 ## 6. Scartato, e perché
 

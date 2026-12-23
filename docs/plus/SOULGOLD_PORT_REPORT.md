@@ -61,7 +61,9 @@ passo lento, percezione), Pokémon alfa (mappa, lotta, cattura, missione
 Alpha Hunter) e `ARCEUS FORMULAS` (statistiche, cattura, danno e cure di
 Leggende Arceus): **non vengono da Soulgold**, sono feature di questo fork.
 Regole `.claude/rules/overworld_catch.md`, `alpha.md` e `arceus.md`, piano
-`docs/plans/overworld-catch.md`.
+`docs/plans/overworld-catch.md`. Lo stesso per la lotta automatica nel campo
+(`overworld_auto_battle.md`, piano `docs/plans/overworld-auto-battle.md`),
+ispirata a Scarlatto e Violetto.
 
 ## 3. Aggiunto qui
 
