@@ -1275,7 +1275,13 @@
 // Hides the one who waits for the battle until the map's OnTransition decides.
 #define FLAG_TEMP_ELITE_FOUR_QUEST                  FLAG_TEMP_9
 
-// 0x4EE–0x4FF remaining reserved for future expansion (cleared by step 17)
+// Side stories in the quest book (data/quests.h). Zero in every older save.
+#define FLAG_QUEST_FOREST_OPEN                      0x4EE // Kurt has looked at the GS Ball
+#define FLAG_QUEST_SINJOH_OPEN                      0x4EF // first talk with Meara, with or without the Azure Flute
+#define FLAG_QUEST_ALOLA_OPEN                       0x4F0 // first talk with the Route 13 captain, with or without the souvenir
+#define FLAG_CAUGHT_SPIKY_EARED_PICHU               0x4F1 // the Pokédex does not tell it from a Pichu
+
+// 0x4F2–0x4FF remaining reserved for future expansion (cleared by step 17)
 
 // Trainer registered (match call) flags — one per rematchable trainer
 #define TRAINER_REGISTERED_FLAGS_START               0x310

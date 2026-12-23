@@ -11,10 +11,16 @@ MtSilver_PokemonCenter_EventScript_Meara::
 	faceplayer
 	goto_if_ge VAR_SINJOH_STORYLINE, 1, MtSilver_PokemonCenter_EventScript_Meara_AfterUnlockSinjoh
 	msgbox MtSilver_PokemonCenter_Text_Meara1, MSGBOX_AUTOCLOSE
+	call_if_unset FLAG_QUEST_SINJOH_OPEN, MtSilver_PokemonCenter_EventScript_OpenSinjohQuest
 	checkitem ITEM_AZURE_FLUTE
 	goto_if_eq VAR_RESULT, TRUE, MtSilver_PokemonCenter_EventScript_Meara_BonusContentPrompt
 	release
 	end
+
+MtSilver_PokemonCenter_EventScript_OpenSinjohQuest::
+	setflag FLAG_QUEST_SINJOH_OPEN
+	questadded QUEST_SINJOH
+	return
 
 MtSilver_PokemonCenter_EventScript_Meara_BonusContentPrompt::
 	msgbox MtSilver_PokemonCenter_Text_Meara2, MSGBOX_AUTOCLOSE

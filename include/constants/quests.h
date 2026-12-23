@@ -48,12 +48,21 @@
 #define QUEST_E4_BRUNO      25
 #define QUEST_E4_LANCE      26
 
+#define QUEST_LEGENDS       27 // every legendary and mythical Pokémon to catch, no NPC
+
+// Side stories the game already had: they open at the first talk, nothing to accept.
+#define QUEST_FOREST        28 // the GS Ball, Celebi and the Spiky-eared Pichu
+#define QUEST_SINJOH        29 // Meara, the Plates and Arceus
+#define QUEST_ALOLA         30 // the Alola isles, Samson Oak's research
+#define QUEST_BAOBA         31 // the exotic Pokémon for Baoba
+#define QUEST_BILLS_GRANDPA 32 // the Pokémon Bill's grandpa wants to see
+
 #if QUEST_BOOK_TEST_QUESTS
-#define QUEST_TEST_STEPS  27
-#define QUEST_TEST_BADGES 28
-#define QUEST_COUNT       29
+#define QUEST_TEST_STEPS  33
+#define QUEST_TEST_BADGES 34
+#define QUEST_COUNT       35
 #else
-#define QUEST_COUNT       27
+#define QUEST_COUNT       33
 #endif
 
 // Quests that keep their state in the quest book because the game has it

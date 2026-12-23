@@ -212,8 +212,15 @@ AzaleaTown_KurtsHouse_EventScript_KurtGsBall2::
 	msgbox KurtsHouse_Text_Kurt_Whatwasthat, MSGBOX_DEFAULT
 	setvar VAR_AZALEA_TOWN_STATE, 8
 	closemessage
+	call_if_unset FLAG_QUEST_FOREST_OPEN, AzaleaTown_KurtsHouse_EventScript_OpenForestQuest
 	release
 	end
+
+@ Once: with Celebi not caught, Kurt takes the GS Ball again.
+AzaleaTown_KurtsHouse_EventScript_OpenForestQuest::
+	setflag FLAG_QUEST_FOREST_OPEN
+	questadded QUEST_FOREST
+	return
 
 AzaleaTown_KurtsHouse_EventScript_KurtGsBall3::
 	msgbox KurtsHouse_Text_Forest, MSGBOX_DEFAULT

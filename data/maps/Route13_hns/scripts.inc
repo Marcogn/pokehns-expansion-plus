@@ -257,8 +257,16 @@ Route13_TravelToAlola::
 	compare VAR_RESULT, 0
 	goto_if_ne Route13_TravelToAlola_1
 	msgbox Route13_TravelToAlola_Text_4, MSGBOX_AUTOCLOSE
+	call_if_unset FLAG_QUEST_ALOLA_OPEN, Route13_EventScript_OpenAlolaQuest
 	release
 	end
+
+@ A save already in Alola has the quest open without the banner (GetAlolaProgress).
+Route13_EventScript_OpenAlolaQuest::
+	setflag FLAG_QUEST_ALOLA_OPEN
+	goto_if_set FLAG_VISITED_ALOLA, Common_EventScript_NopReturn
+	questadded QUEST_ALOLA
+	return
 
 Route13_TravelToAlola_1:
 	goto_if_unset FLAG_VISITED_ALOLA, Route13_TravelToAlola_4
@@ -272,6 +280,7 @@ Route13_TravelToAlola_1:
 Route13_TravelToAlola_4:
 	msgbox Route13_TravelToAlola_Text_0, MSGBOX_DEFAULT
 	closemessage
+	call_if_unset FLAG_QUEST_ALOLA_OPEN, Route13_EventScript_OpenAlolaQuest
 	helpwindow HELP_ALOLA_WINDOW
 	msgbox Route13_TravelToAlola_Text_0_5, MSGBOX_YESNO
 	compare VAR_RESULT, YES
