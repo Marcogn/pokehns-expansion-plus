@@ -17,6 +17,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | Piano | Cosa resta | Fermo dal |
 | --- | --- | --- |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
+| [`overworld-auto-battle.md`](overworld-auto-battle.md) | tutte e 5 le fasi: lotta automatica nel campo col Pokémon che ti segue, come la modalità Vai di Scarlatto e Violetto | 23/12 |
 | [`test-suite.md`](test-suite.md) | solo il passo 4, i test di lotta, quando servirà (quelli non di lotta sono in CI) | 22/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
@@ -27,7 +28,6 @@ gioco: `/next-phase` non la propone da sola.
 | File | Cosa |
 | --- | --- |
 | [`new_quests.md`](new_quests.md) | §1 **Il giardino segreto di Bill** (mappa nuova); §2 e §3 sono diventate D e C di `side-quests.md` |
-| [`overworld-auto-battle.md`](overworld-auto-battle.md) | lotta automatica nel campo col Pokémon lanciato (idea dell'utente da #170, ispirata alla modalità Vai di Scarlatto e Violetto) |
 | [`quest-log.md`](quest-log.md) §7 | contenuto del quest book ancora da valutare con l'utente |
 
 ## Chiusi (archivio)
