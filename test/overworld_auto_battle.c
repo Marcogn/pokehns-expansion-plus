@@ -334,3 +334,28 @@ TEST("Auto battle: the move to relearn is the first one reached and not known")
     if (learnset[i + 1].level != level)
         EXPECT_EQ(AutoBattle_GetNewMove(&mon, level - 1), MOVE_NONE);
 }
+
+TEST("Auto battle: cut short, each has lost its share of the HP")
+{
+    struct Pokemon mon, foe;
+    struct AutoBattleOutcome outcome = {0};
+    u32 hp = 0, hpLost = 0, foeHpLost = 0, hops = 0, left = 0, foeLeft = 0;
+
+    PARAMETRIZE { hp = 40; hpLost = 20; foeHpLost = 60;  hops = 0; left = 40; foeLeft = 50; }
+    PARAMETRIZE { hp = 40; hpLost = 20; foeHpLost = 60;  hops = 2; left = 30; foeLeft = 35; }
+    PARAMETRIZE { hp = 40; hpLost = 20; foeHpLost = 60;  hops = 4; left = 20; foeLeft = 20; }
+    PARAMETRIZE { hp = 40; hpLost = 1;  foeHpLost = 100; hops = 1; left = 39; foeLeft = 37; } // never rounded down to nothing
+    PARAMETRIZE { hp = 5;  hpLost = 20; foeHpLost = 100; hops = 4; left = 1;  foeLeft = 1; }
+    PARAMETRIZE { hp = 40; hpLost = 0;  foeHpLost = 100; hops = 4; left = 40; foeLeft = 1; }
+
+    CreatePlayerMon(&mon, SPECIES_RATTATA, 10);
+    CreatePlayerMon(&foe, SPECIES_RATTATA, 10);
+    SetStats(&mon, 40, 20, 20, 10, 20, 20);
+    SetStats(&foe, 50, 20, 20, 20, 20, 20);
+    SetMonData(&mon, MON_DATA_HP, &hp);
+    outcome.hpLost = hpLost;
+    outcome.foeHpLost = foeHpLost;
+    AutoBattle_ApplyPartial(&mon, &foe, &outcome, hops, 4);
+    EXPECT_EQ(GetMonData(&mon, MON_DATA_HP), left);
+    EXPECT_EQ(GetMonData(&foe, MON_DATA_HP), foeLeft);
+}

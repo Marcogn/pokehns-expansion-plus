@@ -1657,7 +1657,8 @@ void OverworldCatch_UpdatePanel(void)
     // A script is about to run: the fight on the map is closed first (auto
     // battle plan, P10). The script may heal or reorder the party the outcome
     // goes to, and its release would cut the follower's movement halfway.
-    if (ArePlayerFieldControlsLocked())
+    // Not when it is the script of a second wild Pokémon joining in (D12).
+    if (ArePlayerFieldControlsLocked() && !AutoBattle_HasJoiner())
         AutoBattle_Finish();
     UpdatePanel();
     UpdateBanners();

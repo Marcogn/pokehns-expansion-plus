@@ -6067,6 +6067,7 @@ static void HandleEndTurn_FinishBattle(void)
                     NuzlockeFlagSet(NuzlockeGetCurrentRegionMapSectionId());
             }
         }
+        NuzlockeEndDouble();
         // Without a Nuzlocke too: the One Type Challenge sets its own on every
         // wild battle, and the battles that never call SetNuzlockeChecks
         // (Trainers with the TcloneR, scripted wild Pokemon) read what is left.

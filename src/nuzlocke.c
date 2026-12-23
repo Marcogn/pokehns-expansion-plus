@@ -19,6 +19,8 @@
 EWRAM_DATA u8 NuzlockeIsCaptureBlocked = FALSE;
 EWRAM_DATA u8 NuzlockeIsSpeciesClauseActive = FALSE;
 EWRAM_DATA u8 OneTypeChallengeCaptureBlocked = FALSE;
+static EWRAM_DATA struct CaptureChallengeChecks sDoubleChecks[2] = {0};
+static EWRAM_DATA bool8 sIsNuzlockeDouble = FALSE;
 
 // Zone-to-bit mapping for one-encounter-per-area tracking.
 // Only locations with wild encounters should be listed.
@@ -496,17 +498,58 @@ void GetCaptureChallengeChecks(u16 species, bool32 isShiny, bool32 isFateful, st
     }
 }
 
+static void GetEnemyMonChecks(struct Pokemon *mon, struct CaptureChallengeChecks *checks)
+{
+    GetCaptureChallengeChecks(GetMonData(mon, MON_DATA_SPECIES),
+                              IsMonShiny(mon),
+                              GetMonData(mon, MON_DATA_MODERN_FATEFUL_ENCOUNTER, NULL),
+                              checks);
+}
+
+static void UseChecks(const struct CaptureChallengeChecks *checks)
+{
+    OneTypeChallengeCaptureBlocked = checks->oneTypeBlocked;
+    NuzlockeIsCaptureBlocked = checks->zoneBlocked;
+    NuzlockeIsSpeciesClauseActive = checks->speciesClause;
+}
+
 void SetNuzlockeChecks(void)
 {
     struct CaptureChallengeChecks checks;
 
-    GetCaptureChallengeChecks(GetMonData(&gEnemyParty[0], MON_DATA_SPECIES),
-                              IsMonShiny(&gEnemyParty[0]),
-                              GetMonData(&gEnemyParty[0], MON_DATA_MODERN_FATEFUL_ENCOUNTER, NULL),
-                              &checks);
-    OneTypeChallengeCaptureBlocked = checks.oneTypeBlocked;
-    NuzlockeIsCaptureBlocked = checks.zoneBlocked;
-    NuzlockeIsSpeciesClauseActive = checks.speciesClause;
+    GetEnemyMonChecks(&gEnemyParty[0], &checks);
+    UseChecks(&checks);
+}
+
+// Hasep: the double battle a fight on the map turns into is an encounter like
+// any other (auto battle plan, D12): the rules hold, and it uses the area's
+// encounter. The globals above speak of one Pokémon and here the two may
+// differ (one's line caught already, the other's not), so both answers are
+// kept, read before a catch changes the Pokédex, and whoever asks about a
+// battler selects its own first.
+void SetNuzlockeChecksForDouble(void)
+{
+    for (u32 i = 0; i < ARRAY_COUNT(sDoubleChecks); i++)
+        GetEnemyMonChecks(&gEnemyParty[i], &sDoubleChecks[i]);
+    sIsNuzlockeDouble = TRUE;
+    NuzlockeSelectDoubleOpponent(0);
+}
+
+// Does nothing in any other battle.
+void NuzlockeSelectDoubleOpponent(u32 enemyPartyIndex)
+{
+    if (sIsNuzlockeDouble && enemyPartyIndex < ARRAY_COUNT(sDoubleChecks))
+        UseChecks(&sDoubleChecks[enemyPartyIndex]);
+}
+
+// At the end of every battle: used if at least one of the two counted.
+void NuzlockeEndDouble(void)
+{
+    if (!sIsNuzlockeDouble)
+        return;
+    sIsNuzlockeDouble = FALSE;
+    for (u32 i = 0; i < ARRAY_COUNT(sDoubleChecks); i++)
+        NuzlockeUseZone(&sDoubleChecks[i], NuzlockeGetCurrentRegionMapSectionId());
 }
 
 // The area's encounter is used, unless the Pokémon is one the rules do not

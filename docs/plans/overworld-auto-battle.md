@@ -1,6 +1,6 @@
 # Piano: lotta automatica nel campo
 
-**Stato (23/12): fasi 1-3 fatte (§5.1-§5.3), prossima la 4.** Branch:
+**Stato (23/12): fasi 1-4 fatte (§5.1-§5.4), prossima la 5.** Branch:
 `plan/overworld-auto-battle`.
 
 Nata da #170 (la modalità Pokémon di OVERWORLD CATCH, spenta con
@@ -410,6 +410,55 @@ debug); utile nella 5, per provare con una squadra vera.
 - `hopsDone` (0-4) resta la parte di perdita già mostrata (P7).
 - Prove: `tools/smoke/rom.py` basta (selvatici spostati con
   `MoveObjectEventToMapCoords`); non camminare per farli nascere, ti toccano.
+
+### 5.4 Fase 4, com'è stata fatta (23/12)
+
+- **`AutoBattle_TryJoin`**, chiamata dal contatto (`TryTriggerOverworldWildEncounter`)
+  e da A su un selvatico, prima che lo script blocchi i controlli: segna lo
+  scontro come "raggiunto" solo durante i saltelli e se la doppia si può fare
+  (P8). `OverworldCatch_UpdatePanel` allora non lo chiude.
+- **`AutoBattle_TrySetUpDoubleBattle`** (da `StartWildBattleWithOWE`) mette il
+  selvatico dello scontro in `gEnemyParty[1]` e toglie i PS
+  (`AutoBattle_ApplyPartial`); **`AutoBattle_OnBattleLoaded`** (da
+  `DespawnOWEOnBattleStart`, a schermo coperto) lo toglie dalla mappa e rimette
+  il follower al suo posto. Niente Esp. sua né foglietto.
+- Il selvatico della simulazione ora sta in `sFight.foeMon` (100 byte di EWRAM,
+  non più sullo stack): in lotta entra **quello**, stessi IV e natura.
+- **Scelte piccole**: un saltello già iniziato al contatto finisce durante lo
+  script, quindi conta; la perdita si arrotonda per eccesso.
+- **Nuzlocke, non previsto dal piano**: le regole (Species Clause, One Type,
+  zona) guardavano solo `gEnemyParty[0]`. Nella doppia valgono **per ciascuno**
+  (`SetNuzlockeChecksForDouble`): Ball rifiutata o no secondo chi è rimasto, icona
+  giusta accanto a ogni barra. La zona si consuma, con qualunque esito, se
+  almeno uno dei due contava.
+- **Verificato** (libmgba, `tools/smoke/rom.py`, Percorso 31, Typhlosion e Furret
+  Lv 20; PS letti da `gPlayerParty` e `gEnemyParty`):
+  - contatto col giocatore, A su un selvatico, contatto col Pokémon in campo
+    (anche **naturale**, da un inseguitore): doppia, nuovo arrivato in 0;
+  - PS: 2 saltelli su 4 con vittoria decisa, selvatico 23/47 e nostro 63/63; 3 su
+    4 con sconfitta decisa, 39/63 e 36/85; contatto a metà del primo, 55/63 e 68/85;
+  - vittoria, fuga, sconfitta (Centro Pokémon) e cattura dell'ultimo rimasto, a
+    sinistra e a destra: tutti e due spariti dalla mappa, follower che segue;
+    con due selvatici la Ball è rifiutata;
+  - singola con un solo Pokémon, col secondo esausto, col nuovo arrivato di
+    uno sciame, durante la corsa di andata, dopo la sconfitta del selvatico e al ritorno;
+  - alfa come nuovo arrivato: +1 alle cinque statistiche a lui, 0 all'altro;
+  - Nuzlocke: zona segnata se almeno uno conta, non se le due specie sono già
+    prese; Ball permessa sul nuovo e rifiutata su quello già preso.
+  - test `core` (157 passati, 6 fallimenti attesi), `smoke.py --maps` (484).
+    ROM 96,19%, EWRAM 95,47%.
+- **Non provato**: vagante come nuovo arrivato (stesso controllo dello sciame,
+  `IsOWEBattleOnly`); la doppia con One Type accesa; la console vera.
+
+**Handoff per la fase 5 (Opus)**
+
+- Il codice è completo: restano documenti, revisione dell'intero diff, taratura
+  di D6 (un terzo, §3.4) con l'utente, ROM e PR di chiusura.
+- La regola `overworld_auto_battle.md` è già in pari; mancano l'indice di
+  `CLAUDE.md`, `overworld_catch.md` (D17), FAQ e forse `OPTIONS.md`.
+- Da dire all'utente per conferma: D11 come scelto in fase 3 (§5.3), saltello
+  iniziato che conta, regole Nuzlocke per ciascuno dei due.
+- Utile il suo `.srm` per provare con una squadra vera.
 
 ## 6. Scartato, e perché
 

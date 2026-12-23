@@ -536,7 +536,10 @@ static const u8 *GetInteractedObjectEventScript(struct MapPosition *position, u8
     else if (PlayerHasFollowerNPC() && objectEventId == GetFollowerNPCObjectId())
         script = GetFollowerNPCScriptPointer();
     else if (IsOverworldWildEncounter(&gObjectEvents[objectEventId], OWE_ANY))
+    {
+        AutoBattle_TryJoin(&gObjectEvents[objectEventId]);
         script = GetOverworlWildEncounterScript(objectEventId);
+    }
     else
         script = GetObjectEventScriptPointerByObjectEventId(objectEventId);
 

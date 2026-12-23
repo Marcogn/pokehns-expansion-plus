@@ -4,13 +4,14 @@ paths:
   - "src/overworld_auto_battle_field.c"
   - "include/overworld_auto_battle.h"
   - "src/overworld_catch.c"
+  - "src/nuzlocke.c"
   - "test/overworld_auto_battle.c"
 ---
 
 # Lotta automatica nel campo
 
 Piano, decisioni D/P e verifiche: `docs/plans/overworld-auto-battle.md`
-(aperto: manca la doppia).
+(aperto: manca la chiusura).
 Tasti, pannello, bersaglio: `overworld_catch.md`.
 
 - **Due file**: `overworld_auto_battle.c` decide l'esito (`Decide`, senza
@@ -43,6 +44,13 @@ Tasti, pannello, bersaglio: `overworld_catch.md`.
 - **Controlli bloccati = scontro chiuso** (`OverworldCatch_UpdatePanel`, prima di
   `ScriptContext_RunScript`). In pausa non può restare: `release` toglie l'azione
   al follower, e lo script può curare o riordinare la squadra (`partySlot`).
+- **Unica eccezione, la doppia (D12)**: `sFight.join`. `AutoBattle_TryJoin` va
+  chiamata **prima** di `ScriptContext_SetupScript` (che blocca i controlli);
+  un nuovo modo di toccare un selvatico deve chiamarla, o la lotta è singola.
+  Da `JOIN_BATTLE` in poi `Finish` non fa niente: chiude `OnBattleLoaded`.
+- **Nella doppia i globali Nuzlocke parlano di un selvatico solo**: prima di
+  leggerli per un battler, `NuzlockeSelectDoubleOpponent`. La zona la segna
+  `NuzlockeEndDouble`, non il ramo delle singole in `battle_main.c`.
 - Chiudere a metà di un salto lascia lo sprite fuori posto: `SnapToTile`. A metà
   dell'uscita dalla Ball il follower va **rifatto** (è una Ball bianca su matrice affine).
 - **Sporgenza saltata dal giocatore**: il follower aspetta in cima, e si libera

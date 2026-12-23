@@ -35,5 +35,8 @@ struct CaptureChallengeChecks
 void GetCaptureChallengeChecks(u16 species, bool32 isShiny, bool32 isFateful, struct CaptureChallengeChecks *checks);
 void NuzlockeUseZone(const struct CaptureChallengeChecks *checks, u32 mapsec);
 u8 NuzlockeIsCaptureBlockedBySpeciesClause(u16 species);
+void SetNuzlockeChecksForDouble(void);
+void NuzlockeSelectDoubleOpponent(u32 enemyPartyIndex);
+void NuzlockeEndDouble(void);
 
 #endif // GUARD_NUZLOCKE_H

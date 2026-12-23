@@ -48,6 +48,14 @@ enum FightState
     FIGHT_RECALL,       // no way back on foot: into its Ball, out again at the player's next step
 };
 
+// D12: a second wild Pokémon touched the player or the fighter.
+enum FightJoin
+{
+    JOIN_NONE,
+    JOIN_PENDING,   // the contact's script runs; the two stand where they are
+    JOIN_BATTLE,    // the double battle is set up, the screen is still the map
+};
+
 struct AutoBattleFight
 {
     u8 state;
@@ -70,6 +78,7 @@ struct AutoBattleFight
     u8 routeDone;
     u8 mapNum;
     u8 mapGroup;
+    u8 join;
     u8 mapSec;              // the Nuzlocke area it began in: the player can walk into the next one
     // The way back: the tiles from the follower's (trail[0]) to the player's,
     // kept up as either moves. The player walked them, or they were found
@@ -78,6 +87,7 @@ struct AutoBattleFight
     u8 trailLength;
     struct Coords16 home;   // the follower's place: the tile the player was on before
     struct AutoBattleOutcome outcome;
+    struct Pokemon foeMon;  // the one the outcome was worked out with: a double battle needs that one
 };
 
 static EWRAM_DATA struct AutoBattleFight sFight = {0};
@@ -474,6 +484,7 @@ bool32 AutoBattle_TryStart(struct ObjectEvent *foe, u32 distance)
     sFight.mapGroup = gSaveBlock1Ptr->location.mapGroup;
     sFight.mapSec = NuzlockeGetCurrentRegionMapSectionId();
     sFight.hopsDone = 0;
+    sFight.join = JOIN_NONE;
     sFight.hopping = FALSE;
     sFight.trailLost = FALSE;
     sFight.trail[0] = player->currentCoords;
@@ -563,25 +574,11 @@ static bool32 CanWalkHome(const struct ObjectEvent *follower)
         && CanWalkBothWays(follower, x, y, GetDirectionToFace(x, y, sFight.home.x, sFight.home.y));
 }
 
-// Ends the fight on the spot (P8, P10): a battle or a script starts, or
-// something took the follower away (a mount, a warp, a screen that rebuilt the
-// field). What was decided counts, what was not never happened.
-void AutoBattle_Finish(void)
+// The follower next to the player at once, or in its Ball.
+static void PutFollowerBack(void)
 {
     struct ObjectEvent *follower = GetFollowerObject();
     const struct ObjectEvent *player = GetPlayerObject();
-    enum FightState state = sFight.state;
-
-    if (state == FIGHT_NONE)
-        return;
-
-    if (state == FIGHT_CLASH)
-        ApplyOutcome();
-    if (state == FIGHT_DEFEATED || (state == FIGHT_CLASH && sFight.outcome.won))
-        RemoveFoe();
-    else
-        ReleaseFoe();
-    sFight.state = FIGHT_NONE;
 
     if (follower == NULL)
         return;
@@ -605,6 +602,94 @@ void AutoBattle_Finish(void)
         SnapToTile(follower, player->currentCoords.x, player->currentCoords.y);
         follower->invisible = TRUE;
     }
+}
+
+// Ends the fight on the spot (P8, P10): a battle or a script starts, or
+// something took the follower away (a mount, a warp, a screen that rebuilt the
+// field). What was decided counts, what was not never happened.
+void AutoBattle_Finish(void)
+{
+    enum FightState state = sFight.state;
+
+    // The double battle has taken it over (AutoBattle_OnBattleLoaded).
+    if (state == FIGHT_NONE || sFight.join == JOIN_BATTLE)
+        return;
+
+    if (state == FIGHT_CLASH)
+        ApplyOutcome();
+    if (state == FIGHT_DEFEATED || (state == FIGHT_CLASH && sFight.outcome.won))
+        RemoveFoe();
+    else
+        ReleaseFoe();
+    sFight.state = FIGHT_NONE;
+    sFight.join = JOIN_NONE;
+    PutFollowerBack();
+}
+
+// ---------------------------------------------------------------------------
+// The double battle (D12)
+// ---------------------------------------------------------------------------
+
+// owe touched the player or the fighter, and its script is about to start.
+// Called before that script locks the controls: from then on a fight nobody
+// joined is closed (OverworldCatch_UpdatePanel), and the battle is a single
+// one (P8). Only while the two are clashing: before, nothing has happened yet;
+// after, it is over.
+void AutoBattle_TryJoin(struct ObjectEvent *owe)
+{
+    if (sFight.state != FIGHT_CLASH
+     || GetFoe() == NULL || GetFoe() == owe
+     // Fixed encounters keep their own battle (P10); roamers and outbreaks
+     // are built by theirs.
+     || !IsOverworldWildEncounter(owe, OWE_GENERATED) || IsOWEBattleOnly(owe)
+     || GetMonsStateToDoubles() != PLAYER_HAS_TWO_USABLE_MONS
+     // Poison may have taken it meanwhile: another one would lead the battle.
+     || GetFirstLiveMon() != &gPlayerParty[sFight.partySlot])
+        return;
+
+    sFight.join = JOIN_PENDING;
+}
+
+bool32 AutoBattle_HasJoiner(void)
+{
+    return sFight.state != FIGHT_NONE && sFight.join != JOIN_NONE;
+}
+
+// The one that joined is in gEnemyParty[0]; the fighter's opponent goes next to
+// it, both fighters with the HP lost so far. The fight itself is void: no Exp.,
+// no note. FALSE if nobody joined, or the opponent is gone.
+bool32 AutoBattle_TrySetUpDoubleBattle(void)
+{
+    u32 hops = sFight.hopsDone;
+
+    if (!AutoBattle_HasJoiner() || GetFoe() == NULL)
+        return FALSE;
+
+    // A hop under way when the script began has landed since.
+    if (sFight.hopping)
+        hops++;
+    gEnemyParty[1] = sFight.foeMon;
+    AutoBattle_ApplyPartial(&gPlayerParty[sFight.partySlot], &gEnemyParty[1], &sFight.outcome, hops, CLASH_HOPS);
+    sFight.join = JOIN_BATTLE;
+    return TRUE;
+}
+
+// The transition has covered the map: the follower goes back unseen. Returns
+// the second wild Pokémon in the battle, to be taken off the map like the
+// first, or NULL.
+struct ObjectEvent *AutoBattle_OnBattleLoaded(void)
+{
+    struct ObjectEvent *foe;
+
+    if (!AutoBattle_HasJoiner())
+        return NULL;
+
+    foe = GetFoe();
+    sFight.holdsFoe = FALSE;
+    sFight.state = FIGHT_NONE;
+    sFight.join = JOIN_NONE;
+    PutFollowerBack();
+    return foe;
 }
 
 // ---------------------------------------------------------------------------
@@ -639,13 +724,11 @@ static void UpdateRunOut(struct ObjectEvent *follower, struct ObjectEvent *foe)
     SetAction(foe, GetFaceDirectionMovementAction(GetOppositeDirection(sFight.attackDirection)));
 
     // Built once: its nature and IVs are rolled here, and a second one would
-    // fight another battle. On the stack, not in gEnemyParty, where the spawn
-    // code builds its own while the controls are free.
-    struct Pokemon foeMon;
-
-    CreateMonFromOWE(&foeMon, foe);
-    sFight.foeSpecies = GetMonData(&foeMon, MON_DATA_SPECIES);
-    AutoBattle_Decide(&gPlayerParty[sFight.partySlot], &foeMon, &sFight.outcome);
+    // fight another battle. Not in gEnemyParty, where the spawn code builds
+    // its own while the controls are free.
+    CreateMonFromOWE(&sFight.foeMon, foe);
+    sFight.foeSpecies = GetMonData(&sFight.foeMon, MON_DATA_SPECIES);
+    AutoBattle_Decide(&gPlayerParty[sFight.partySlot], &sFight.foeMon, &sFight.outcome);
     sFight.state = FIGHT_CLASH;
     sFight.timer = CLASH_PAUSE_FRAMES;
 }
@@ -805,7 +888,8 @@ void AutoBattle_Update(void)
     if (sFight.state == FIGHT_NONE)
         return;
 
-    if (follower == NULL || !follower->heldMovementActive
+    // Joined, but the controls are back and no battle came of it.
+    if (sFight.join != JOIN_NONE || follower == NULL || !follower->heldMovementActive
      || (follower->invisible && sFight.state != FIGHT_RECALL))
     {
         AutoBattle_Finish();

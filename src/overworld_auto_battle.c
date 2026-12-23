@@ -198,6 +198,28 @@ u32 AutoBattle_Apply(struct Pokemon *mon, const struct AutoBattleOutcome *outcom
     return levelsGained;
 }
 
+// P7: the fight is cut short by a real battle, done hops out of total. Each
+// has lost its share of what the whole fight would have cost it, at least 1 HP
+// if it cost anything, and has at least 1 left. foe is at full HP.
+void AutoBattle_ApplyPartial(struct Pokemon *mon, struct Pokemon *foe, const struct AutoBattleOutcome *outcome, u32 done, u32 total)
+{
+    u32 hp = GetMonData(mon, MON_DATA_HP);
+    u32 foeHp = GetMonData(foe, MON_DATA_HP);
+    u32 lost = DIV_ROUND_UP(outcome->hpLost * done, total);
+    u32 foeLost = DIV_ROUND_UP(GetMonData(foe, MON_DATA_MAX_HP) * outcome->foeHpLost * done, 100 * total);
+
+    if (hp != 0 && lost != 0)
+    {
+        hp = (hp > lost) ? hp - lost : 1;
+        SetMonData(mon, MON_DATA_HP, &hp);
+    }
+    if (foeLost != 0)
+    {
+        foeHp = (foeHp > foeLost) ? foeHp - foeLost : 1;
+        SetMonData(foe, MON_DATA_HP, &foeHp);
+    }
+}
+
 // The first move of the learnset reached between oldLevel and the level the
 // Pokémon has now and not known: the banner names it, the relearner teaches
 // it (D4). MOVE_NONE if none. Level 0 entries are the evolution moves.
