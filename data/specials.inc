@@ -800,5 +800,7 @@ gSpecials::
 	def_special EliteFour_GetScriptState
 	def_special EliteFour_UpdateNpc
 	def_special EliteFour_GiveEgg
+	def_special SideDelivery_GetScriptState
+	def_special SideDelivery_HandOver
 	def_special RocketInfiltrator_BufferCounts
 	def_special RocketInfiltrator_CheckPrizeSpace

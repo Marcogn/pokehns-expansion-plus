@@ -10,6 +10,8 @@ paths:
   - "src/side_quests.c"
   - "src/side_quest_marks.c"
   - "include/side_quests.h"
+  - "src/side_deliveries.c"
+  - "data/scripts/side_deliveries.inc"
 ---
 
 # Quest book (piano in `docs/plans/quest-log.md`)
@@ -112,6 +114,13 @@ Premi: CI `tools/check_quest_prizes.py`.
 - **Tag a destra: ≤ 6 caratteri.**
 - **Dojo Leaders** (id 22): riga = `FLAG_HIDE_DOJO_*` **spento** (invitato); il
   battuto non si legge (Kanto: stesso id della palestra). Vale solo dopo lo sbarco.
+
+### Consegne (`src/side_deliveries.c`, piano `side-quests-2`)
+
+- Nuova consegna = riga in `sDeliveries`, slot proprio, script in
+  `side_deliveries.inc` (`deliverygoto`), riga nei punti esclamativi. Prime missioni
+  con `QUEST_SOURCE_OWN`: slot 0-2 di 16. Stato REWARD = **ultimo** step.
+- Oggetti tolti **prima** del premio: a borsa piena resta REWARD e si ridà solo il premio.
 
 ### Punti esclamativi (`src/side_quest_marks.c`)
 

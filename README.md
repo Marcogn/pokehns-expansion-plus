@@ -154,7 +154,7 @@ shows it too: quote it when you report a bug.
 
 ### Side quests
 
-Twenty-two side quests, written for this fork. A red **!** bubble over a
+Twenty-five side quests, written for this fork. A red **!** bubble over a
 character means a quest to take on; a blue one, a prize waiting for you. The
 quest book keeps track of where each one stands. What follows says what kind
 of quest each is, not who gives it, where or what it pays.
@@ -178,6 +178,8 @@ of quest each is, not who gives it, where or what it pays.
 - **Dojo Leaders**: find the sixteen Gym Leaders and invite them for a rematch.
 - **Lorelei's Watch**, **The Nameless Grave**, **The Hundredth Defeat**, **The
   First Scale**: what became of the first Elite Four, told by those who knew them.
+- **The Famous Soup**, **A Sea of Milk**, **Friends in the Woods**: somebody needs
+  something, and you can bring it.
 - **Rocket Infiltrators**: fifteen Team Rocket grunts hidden in Kanto, unmasked one by one.
 
 Where each quest starts, what it asks and **every prize, in tables**: see the

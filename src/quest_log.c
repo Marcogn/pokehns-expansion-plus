@@ -112,6 +112,9 @@ void QuestLog_GetProgress(u32 quest, struct QuestProgress *progress)
         break;
     case QUEST_SOURCE_OWN:
         progress->state = GetOwnState(info->ownSlot);
+        // Their last step is the one to show while the prize is waiting.
+        if (progress->state == QUEST_STATE_REWARD && info->numSteps != 0)
+            progress->step = info->numSteps - 1;
         break;
     }
 

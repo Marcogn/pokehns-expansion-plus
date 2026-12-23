@@ -304,4 +304,13 @@
 #define ALPHA_HUNT_STATE_FINAL  3 // thirty alphas: the Master Ball
 #define ALPHA_HUNT_STATE_DONE   4
 
+// Deliveries (src/side_deliveries.c): bring some items, get a prize. The quest's
+// own slot in the quest book keeps the state; READY is ACTIVE with the items in
+// the Bag, REWARD is items handed over and the prize still to be given.
+#define DELIVERY_STATE_NEW    0
+#define DELIVERY_STATE_ACTIVE 1
+#define DELIVERY_STATE_READY  2
+#define DELIVERY_STATE_REWARD 3
+#define DELIVERY_STATE_DONE   4
+
 #endif // GUARD_CONSTANTS_SIDE_QUESTS_H

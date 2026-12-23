@@ -7,10 +7,12 @@
 #include "main.h"
 #include "palette.h"
 #include "pokemon.h"
+#include "side_deliveries.h"
 #include "side_quests.h"
 #include "sprite.h"
 #include "constants/map_event_ids.h"
 #include "constants/maps.h"
+#include "constants/quests.h"
 #include "constants/side_quests.h"
 #include "constants/species.h"
 
@@ -309,6 +311,21 @@ static u8 GetMark_AgathaEgg(void)    { return GetMark_EliteFourEgg(E4_AGATHA); }
 static u8 GetMark_BrunoEgg(void)     { return GetMark_EliteFourEgg(E4_BRUNO); }
 static u8 GetMark_LanceEgg(void)     { return GetMark_EliteFourEgg(E4_LANCE); }
 
+static u8 GetDeliveryMark(u32 quest)
+{
+    switch (SideDelivery_GetState(quest))
+    {
+    case DELIVERY_STATE_NEW:    return MARK_NEW;
+    case DELIVERY_STATE_READY:
+    case DELIVERY_STATE_REWARD: return MARK_REWARD;
+    }
+    return MARK_NONE;
+}
+
+static u8 GetMark_ForestFriends(void) { return GetDeliveryMark(QUEST_FOREST_FRIENDS); }
+static u8 GetMark_SeaOfMilk(void)     { return GetDeliveryMark(QUEST_SEA_OF_MILK); }
+static u8 GetMark_FamousSoup(void)    { return GetDeliveryMark(QUEST_FAMOUS_SOUP); }
+
 // Every NPC who starts a quest of the plan. An NPC hidden by its flag has no
 // object, so no mark either.
 static const struct QuestMarkNpc sQuestMarkNpcs[] =
@@ -336,6 +353,10 @@ static const struct QuestMarkNpc sQuestMarkNpcs[] =
     {MAP_LAVENDER_TOWN_SOUL_HOUSE_HNS,          LOCALID_SOUL_HOUSE_AGATHA,          GetMark_AgathaEgg},
     {MAP_SAFFRON_CITY_FIGHTING_DOJO_HNS,        LOCALID_FIGHTING_DOJO_BRUNO,        GetMark_BrunoEgg},
     {MAP_DRAGONS_DEN_CAVERN_HNS,                LOCALID_DRAGONS_DEN_LANCE_QUEST,    GetMark_LanceEgg},
+    // docs/plans/side-quests-2.md
+    {MAP_GATE_ROUTE2_VIRIDIAN_FOREST_HNS,       LOCALID_VIRIDIAN_GATE_BUG_CATCHER,  GetMark_ForestFriends},
+    {MAP_OLIVINE_CITY_CAFE_HNS,                 LOCALID_CAFE_OWNER,                 GetMark_SeaOfMilk},
+    {MAP_AZALEA_TOWN_POKEMON_CENTER_HNS,        LOCALID_AZALEA_SOUP_COOK,           GetMark_FamousSoup},
 };
 
 // ---- The sprites ----

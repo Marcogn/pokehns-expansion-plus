@@ -12,6 +12,7 @@
 
 #include "battle_partner.h"
 #include "elite_four_quests.h"
+#include "side_deliveries.h"
 #include "item.h"
 #include "option_menu.h"
 #include "rocket_infiltrators.h"
@@ -2079,6 +2080,58 @@ static void GetAgathaProgress(struct QuestProgress *progress)  { GetEliteFourPro
 static void GetBrunoProgress(struct QuestProgress *progress)   { GetEliteFourProgress(E4_BRUNO, progress); }
 static void GetLanceProgress(struct QuestProgress *progress)   { GetEliteFourProgress(E4_LANCE, progress); }
 
+// ---- Deliveries (src/side_deliveries.c) ----
+//
+// Step 0 asks for the items ({STR_VAR_1} of {STR_VAR_3} in the Bag), step 1 is
+// the prize still to collect: only a full Bag leaves the quest there.
+
+static const u8 sText_DeliveryReward[] = _("Make room in the Bag and go back\nfor the reward.");
+
+static const u8 sText_ForestFriendsName[] = _("Friends in the Woods");
+static const u8 sText_ForestFriendsMap[] = _("Viridian Forest");
+static const u8 sText_ForestFriends[] = _("Bring Repels to the Bug Catcher at\nthe south gate: {STR_VAR_1}/{STR_VAR_3}.");
+static const u8 sText_ForestFriendsDone[] = _("He got through the forest, but his\nfriends had already left.");
+
+static const struct QuestStep sForestFriendsSteps[] =
+{
+    { sText_ForestFriends, sText_ForestFriendsMap, ITEM_REPEL, QUEST_SPRITE_ITEM },
+    { sText_DeliveryReward, sText_ForestFriendsMap, OBJ_EVENT_GFX_BUG_CATCHER_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sForestFriendsDone = { sText_ForestFriendsDone, sText_ForestFriendsMap, OBJ_EVENT_GFX_BUG_CATCHER_HNS, QUEST_SPRITE_OBJECT };
+
+static void BufferForestFriendsText(void) { SideDelivery_BufferCount(QUEST_FOREST_FRIENDS); }
+
+static const u8 sText_SeaOfMilkName[] = _("A Sea of Milk");
+static const u8 sText_SeaOfMilkMap[] = _("Olivine Cafe");
+static const u8 sText_SeaOfMilk[] = _("Bring Moomoo Milk from the farm on\nRoute 39: {STR_VAR_1}/{STR_VAR_3}.");
+static const u8 sText_SeaOfMilkDone[] = _("The sailors have their milk, and\nthe Cafe is calm again.");
+
+static const struct QuestStep sSeaOfMilkSteps[] =
+{
+    { sText_SeaOfMilk, sText_SeaOfMilkMap, ITEM_MOOMOO_MILK, QUEST_SPRITE_ITEM },
+    { sText_DeliveryReward, sText_SeaOfMilkMap, OBJ_EVENT_GFX_MART_EMPLOYEE_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sSeaOfMilkDone = { sText_SeaOfMilkDone, sText_SeaOfMilkMap, OBJ_EVENT_GFX_SAILOR_HNS, QUEST_SPRITE_OBJECT };
+
+static void BufferSeaOfMilkText(void) { SideDelivery_BufferCount(QUEST_SEA_OF_MILK); }
+
+static const u8 sText_FamousSoupName[] = _("The Famous Soup");
+static const u8 sText_FamousSoupMap[] = _("Azalea Pokémon Center");
+static const u8 sText_FamousSoup[] = _("Bring Tiny Mushrooms: {STR_VAR_1}/{STR_VAR_3}.\nThe Paras of Ilex Forest hold them.");
+static const u8 sText_FamousSoupDone[] = _("The soup was gone in a second.\nIt was delicious!");
+
+static const struct QuestStep sFamousSoupSteps[] =
+{
+    { sText_FamousSoup, sText_FamousSoupMap, ITEM_TINY_MUSHROOM, QUEST_SPRITE_ITEM },
+    { sText_DeliveryReward, sText_FamousSoupMap, OBJ_EVENT_GFX_COOK_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sFamousSoupDone = { sText_FamousSoupDone, sText_FamousSoupMap, OBJ_EVENT_GFX_COOK_HNS, QUEST_SPRITE_OBJECT };
+
+static void BufferFamousSoupText(void) { SideDelivery_BufferCount(QUEST_FAMOUS_SOUP); }
+
 #if QUEST_BOOK_TEST_QUESTS
 #include "constants/event_objects.h"
 #include "constants/flags.h"
@@ -2177,24 +2230,24 @@ static bool32 IsTestBadgeDone(u32 subquest)
 #define QUEST_STORY_ORDER(X) \
     X(QUEST_JOURNEY) X(QUEST_JOHTO_DEX) \
     X(QUEST_DEXNAV_CENSUS) X(QUEST_DEXNAV_KANTO) X(QUEST_ACE_TRAINERS) X(QUEST_ACE_KANTO) X(QUEST_TYPE_COLLECTOR) \
-    X(QUEST_ALPHA_HUNT) X(QUEST_UNOWN_REPORT) X(QUEST_TCLONER) \
-    X(QUEST_KURT_BALLS) X(QUEST_EGG_SURVEY) X(QUEST_THROW_MASTER) \
-    X(QUEST_DOJO_LEADERS) X(QUEST_ROCKET_INFILTRATORS) X(QUEST_HYPER) X(QUEST_NINJA) \
+    X(QUEST_ALPHA_HUNT) X(QUEST_UNOWN_REPORT) X(QUEST_TCLONER) X(QUEST_FAMOUS_SOUP) \
+    X(QUEST_KURT_BALLS) X(QUEST_EGG_SURVEY) X(QUEST_THROW_MASTER) X(QUEST_SEA_OF_MILK) \
+    X(QUEST_DOJO_LEADERS) X(QUEST_ROCKET_INFILTRATORS) X(QUEST_FOREST_FRIENDS) X(QUEST_HYPER) X(QUEST_NINJA) \
     X(QUEST_SAFARI) X(QUEST_REDS_PATH) X(QUEST_OAK_STARTERS) X(QUEST_EEVEE) \
     X(QUEST_E4_LORELEI) X(QUEST_E4_AGATHA) X(QUEST_E4_BRUNO) X(QUEST_E4_LANCE) \
     QUEST_STORY_ORDER_TEST(X)
 
 #define STORY_ORDER_ENTRY(id) id,
 #define STORY_ORDER_COUNT(id) + 1
-#define STORY_ORDER_MASK(id) | (1u << (id))
+#define STORY_ORDER_MASK(id) | (1ull << (id))
 
 static const u8 sQuestStoryOrder[] = { QUEST_STORY_ORDER(STORY_ORDER_ENTRY) };
 
 // Every id exactly once, in the order or hidden: right count and every bit of
 // 0..QUEST_COUNT-1 set.
-STATIC_ASSERT(QUEST_COUNT < 32, QuestStoryOrderMaskFitsU32);
+STATIC_ASSERT(QUEST_COUNT < 64, QuestStoryOrderMaskFitsU64);
 STATIC_ASSERT((0 QUEST_STORY_ORDER(STORY_ORDER_COUNT) QUEST_HIDDEN_QUESTS(STORY_ORDER_COUNT)) == QUEST_COUNT, QuestStoryOrderCount);
-STATIC_ASSERT((0u QUEST_STORY_ORDER(STORY_ORDER_MASK) QUEST_HIDDEN_QUESTS(STORY_ORDER_MASK)) == (1u << QUEST_COUNT) - 1, QuestStoryOrderCoversAll);
+STATIC_ASSERT((0ull QUEST_STORY_ORDER(STORY_ORDER_MASK) QUEST_HIDDEN_QUESTS(STORY_ORDER_MASK)) == (1ull << QUEST_COUNT) - 1, QuestStoryOrderCoversAll);
 
 static const struct QuestInfo sQuests[QUEST_COUNT] =
 {
@@ -2493,6 +2546,36 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .getProgress = GetLanceProgress,
         .steps = sE4LanceSteps,
         .done = &sE4LanceDone,
+    },
+    [QUEST_FOREST_FRIENDS] =
+    {
+        .name = sText_ForestFriendsName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sForestFriendsSteps),
+        .ownSlot = QUEST_OWN_SLOT_FOREST_FRIENDS,
+        .steps = sForestFriendsSteps,
+        .done = &sForestFriendsDone,
+        .bufferText = BufferForestFriendsText,
+    },
+    [QUEST_SEA_OF_MILK] =
+    {
+        .name = sText_SeaOfMilkName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sSeaOfMilkSteps),
+        .ownSlot = QUEST_OWN_SLOT_SEA_OF_MILK,
+        .steps = sSeaOfMilkSteps,
+        .done = &sSeaOfMilkDone,
+        .bufferText = BufferSeaOfMilkText,
+    },
+    [QUEST_FAMOUS_SOUP] =
+    {
+        .name = sText_FamousSoupName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sFamousSoupSteps),
+        .ownSlot = QUEST_OWN_SLOT_FAMOUS_SOUP,
+        .steps = sFamousSoupSteps,
+        .done = &sFamousSoupDone,
+        .bufferText = BufferFamousSoupText,
     },
 #if QUEST_BOOK_TEST_QUESTS
     [QUEST_TEST_STEPS] =

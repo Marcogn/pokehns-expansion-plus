@@ -1,8 +1,8 @@
 # Piano: missioni secondarie, secondo blocco (23 missioni)
 
-**Stato (22/12): decisioni dell'utente prese (§2); nessuna fase fatta. Dialoghi: li
-scrive l'utente nella pagina del §5.1. Branch:
-`plan/side-quests-2` (non esiste ancora: lo crea la prima `/next-phase`).**
+**Stato (23/12): fatte le missioni 1, 2 e 3 (§5.2); della fase 1 resta il salvataggio e
+"mostra un Pokémon". Dialoghi: li scrive l'utente nella pagina del §5.1. Branch:
+`plan/side-quests-2`.**
 
 Prima del codice leggere `.claude/rules/quest_book.md`, la ricetta `/add-quest` e
 `docs/plans/side-quests.md` §2 (D1, regola dei dialoghi).
@@ -195,6 +195,28 @@ vuote; (d) consegna e premio; (e) frase di dopo. **In più**:
 | 23 | sei NPC | una richiesta e uno scambio ciascuno |
 | 24 | marinaio e ragazza | il testo delle lettere |
 | 25 | nonno di Bill | il racconto; "aspettiamo sera"; il canto; dopo la lotta: preso, sconfitto, fuggito |
+
+### 5.2 Fase 1, prima parte: missioni 1, 2 e 3 (23/12)
+
+L'utente ha chiesto di chiudere le tre missioni coi dialoghi già scritti. Bastano gli id
+27-29: niente salvataggio nuovo, niente `.srm`.
+
+- **Base comune** `src/side_deliveries.c` + `data/scripts/side_deliveries.inc`; regola:
+  `quest_book.md`, "Consegne". Slot propri 0-2.
+- **Maschera a 64 bit** dell'ordine di storia: fatta (`QUEST_COUNT` 30).
+- **1** varco (5,4), 5 Net Ball. **2** proprietario del Caffè (era il cuoco con una frase da
+  marinaio, tolta), 3 Caramelle Esp. M. **3** cuoco nuovo nel Centro di Azalina (10,6),
+  Pietrafoglia. Quantità dei premi scelte da Claude.
+- **Verificato** in libmgba (`tools/smoke/rom.py`), per ognuna: no, sì, a mani vuote, uno in
+  meno, consegna, dopo, salvataggio e Continua; borsa piena sulla 3; libro nei tre stati, tema
+  chiaro. Smoke con 484 mappe e test `core` verdi. ROM 96,16 %, EWRAM 95,36 %.
+- **Non provato**: tema scuro del libro, partita col Randomizer.
+
+**Aperto**: con WILD random i Paras possono non esserci: i Minifunghi della 3 non hanno
+un'altra fonte sicura a Johto. **Da approvare**: le traduzioni inglesi delle tre.
+
+**Resta della fase 1** (Opus 5.6): i 9 byte per arrivare a 72 id (servono dall'id 48) col
+`.srm`; script "mostra un Pokémon"; special alfa per lotte da script.
 
 ## 6. Scartato, e perché
 

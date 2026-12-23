@@ -48,17 +48,25 @@
 #define QUEST_E4_BRUNO      25
 #define QUEST_E4_LANCE      26
 
+// docs/plans/side-quests-2.md. Deliveries: src/side_deliveries.c.
+#define QUEST_FOREST_FRIENDS 27
+#define QUEST_SEA_OF_MILK    28
+#define QUEST_FAMOUS_SOUP    29
+
 #if QUEST_BOOK_TEST_QUESTS
-#define QUEST_TEST_STEPS  27
-#define QUEST_TEST_BADGES 28
-#define QUEST_COUNT       29
+#define QUEST_TEST_STEPS  30
+#define QUEST_TEST_BADGES 31
+#define QUEST_COUNT       32
 #else
-#define QUEST_COUNT       27
+#define QUEST_COUNT       30
 #endif
 
 // Quests that keep their state in the quest book because the game has it
 // nowhere else take one of these slots (QUEST_SOURCE_OWN). Same rule: append.
-#define QUEST_OWN_SLOT_COUNT 0
+#define QUEST_OWN_SLOT_FOREST_FRIENDS 0
+#define QUEST_OWN_SLOT_SEA_OF_MILK    1
+#define QUEST_OWN_SLOT_FAMOUS_SOUP    2
+#define QUEST_OWN_SLOT_COUNT          3
 
 // Subquests that keep their own done bit (QUEST_SOURCE_OWN subquests): each
 // quest that has them takes a run of bits starting at its subquestBitStart.

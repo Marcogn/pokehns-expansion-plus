@@ -70,6 +70,10 @@ and EVs, level cap, One Type, TcloneR, overworld Pokémon).
   Lapras, Gastly, Machop, Dratini. The Eggs keep their species with the
   randomizer on. Their Pokémon cannot be caught with the TcloneR. The battles
   against Bruno and Lance at the League do not change.
+- **Three delivery quests**: **The Famous Soup** (a cook in the Azalea Pokémon
+  Center), **A Sea of Milk** (the owner of the Olivine Cafe) and **Friends in the
+  Woods** (a Bug Catcher at the south gate of Viridian Forest). Bring what they ask
+  for and get a prize; with a full Bag the prize is kept for you.
 - **Dojo Leaders**, a new quest: after the voyage to Kanto the Quest Book tells
   where each of the 16 Gym Leaders is waiting to be invited to the Fighting Dojo
   for rematches. Leaders already invited count.

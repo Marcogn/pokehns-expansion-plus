@@ -451,6 +451,9 @@ where each quest stands, with a picture and the place to go next.
 | [The Johto Pokédex](#the-johto-pokédex) | Prof. Elm | **New Bark Town**, Elm's lab | back from Mr. Pokémon, once the aide has given you the Poké Balls |
 | [Type Collector](#type-collector) | a new aide | **New Bark Town**, Elm's lab | once you have the Pokédex |
 | [Catch'em all](#catchem-all) | Al, Elm's aide | **New Bark Town**, outdoors, west side toward Route 29 | as *The Johto Pokédex* |
+| [The Famous Soup](#deliveries) | a Cook | **Azalea Town**, Pokémon Center | from the start |
+| [A Sea of Milk](#deliveries) | the owner | **Olivine City**, the Cafe | from the start |
+| [Friends in the Woods](#deliveries) | a Bug Catcher | **Route 2**, south gate of Viridian Forest | in Kanto |
 | [Unown Report](#unown-report) | a scientist | **Ruins of Alph**, research center | after the Zephyr Badge |
 | [Kurt's Balls](#kurts-balls) | Kurt | **Azalea Town**, Kurt's house | after the Slowpoke Well |
 | [Red's Path](#reds-path) | the guide of each Kanto Gym | at the entrance of each **Kanto Gym** (Blaine's is in the **Seafoam Islands**) | once that Gym's Leader is beaten |
@@ -868,6 +871,19 @@ League afterwards; their battles there do not change.
 No to both. With a full party the Egg goes to the PC; if the PC is full as well, it
 is kept for you: make room and talk to them again. It is always shiny and always that
 species. It counts for the *Egg Survey*.
+</details>
+
+### Deliveries
+
+<details><summary><b>What do they ask for, and what do they give?</b></summary>
+
+| Quest | Bring | Where to find it | Prize |
+| --- | --- | --- | --- |
+| The Famous Soup | 5 Tiny Mushrooms | wild **Paras** often hold one (Ilex Forest) | Leaf Stone |
+| A Sea of Milk | 6 Moomoo Milk | the farm on **Route 39**, once Miltank is well | 3 Exp. Candies M |
+| Friends in the Woods | 3 Repels | the shop at **Mt. Moon**, or Goldenrod's Department Store | 5 Net Balls |
+
+If the Bag has no room for the prize, make some and talk to them again.
 </details>
 
 ### Rocket Infiltrators
