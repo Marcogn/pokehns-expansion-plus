@@ -168,6 +168,7 @@ SaffronCity_FightingDojoVIP_EventScript_Morty_PostOBC::
 SaffronCity_FightingDojoVIP_EventScript_Chuck::
 	lock
 	faceplayer
+	e4questgoto E4_BRUNO, E4_STATE_STARTED, EliteFour_EventScript_ChuckBelt
 	msgbox SaffronCity_FightingDojoVIP_Text_Chuck_Rematch, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, FALSE, SaffronCity_FightingDojoVIP_EventScript_Declined
 	closemessage
@@ -499,6 +500,7 @@ SaffronCity_FightingDojoVIP_EventScript_Sabrina_PostOBC::
 SaffronCity_FightingDojoVIP_EventScript_Blaine::
 	lock
 	faceplayer
+	e4questgoto E4_LORELEI, E4_STATE_STARTED, EliteFour_EventScript_BlaineIce
 	msgbox SaffronCity_FightingDojoVIP_Text_Blaine_Rematch, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, FALSE, SaffronCity_FightingDojoVIP_EventScript_Declined
 	closemessage

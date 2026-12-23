@@ -48,7 +48,8 @@ valore copiato finisce quasi sempre su una entry che lì significa un'altra cosa
 
 ## 3. Emulatore (verifica vera)
 
-mGBA gira headless: è così che sono stati trovati i bug che l'analisi statica
+Primo controllo: `tools/smoke/smoke.py`; per preparare uno stato e fotografarlo,
+`tools/smoke/rom.py`. mGBA gira headless: è così che sono stati trovati i bug che l'analisi statica
 non vedeva. **Guida completa (installazione, tasti, debug R+START, GDB, ora
 finta, nuova partita) in `docs/claude/emulator.md`**: leggila prima della prima
 verifica. Dopo **ogni** passaggio di menu fai uno screenshot e guardalo;
@@ -63,7 +64,7 @@ dell'utente si copia come `pokehns.sav` accanto alla ROM, mai nel git.
 Layout, polarità, migrazioni: `.claude/rules/save.md`.
 
 - `ChallengeSettings` (32 byte) e `soundAndFieldOptions` sono **pieni**. Una
-  nuova opzione va nei **3 bit liberi di `ExtraOptions`** (SB3 +96, già
+  nuova opzione va nei **2 bit liberi di `ExtraOptions`** (SB3 +96, già
   azzerati dal passo 15: niente passo nuovo); poi un flag o un campo in coda.
 - **Polarità**: un salvataggio vecchio legge zero, quindi zero = comportamento
   di prima; l'etichetta del valore zero viene prima nella lista.
@@ -130,6 +131,7 @@ cui una feature è spenta senza che nessun flag lo dica.
 | `field` | script MN `_hns`, negozi, nickname, descrizione oggetto, Testata |
 | `trainer_catch`, `reds_path`, `level_scaling`, `overworld_encounters`, `overworld_catch`, `alpha` | TcloneR; Red's Path; level scaling; OWE; andature, percezione e lancio della Ball nell'overworld; Pokémon alfa |
 | `rocket_infiltrators` | Rocket infiltrati a Kanto: 15 reclute, Bellocchio, premi a 5/10/15 (libro: `quest_book` §O) |
+| `elite_four_quests` | missioni di Lorelei, Agatha, Bruno e Lance: stati, uovo shiny, sprite FRLG |
 | `arceus` | ARCEUS FORMULAS: statistiche, cattura, danno e cure di Leggende Arceus |
 | `battle_messages` | messaggio unico per più statistiche (batch di SG), FAST WEATHER |
 | `speaker_names` | targhette del nome: parlante della conversazione, ruoli per aspetto, allenatori, `speakeroff` |
@@ -149,7 +151,9 @@ expansion: `docs/INDEX.md`. I file di upstream restano dove sono (sync).
 ## 8. Rotture preesistenti (non tue)
 
 `make all/firered/leafgreen` falliscono su `src/mom_savings.c`; `make check`
-fallisce (`test/save.c` stale; piano in `docs/plans/test-suite.md`). La CI (`build.yml`) costruisce **solo** `make hns`
+intero ha ancora i test di lotta rossi (`docs/plans/test-suite.md`). **Verdi e in CI:
+`make check BUILD=hns TEST_SCOPE=core`** (1 min e mezzo) **e `tools/smoke/smoke.py --maps`**
+(18 s): lanciali prima di consegnare. La CI (`build.yml`) costruisce **solo** `make hns`
 con `UNUSED_ERROR=0` (con 1 fallirebbe su 40 funzioni spente dietro `IS_HNS`) e
 scrive quanto dei 32 MB è usato: **avviso dal 98%, errore dal 99,5%** (le mega da
 sole: 99,46%, `megas.md`).

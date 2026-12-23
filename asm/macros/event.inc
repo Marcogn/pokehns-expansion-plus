@@ -3036,6 +3036,14 @@
 	call Common_EventScript_QuestAdded
 	.endm
 
+	@ Quests of the old Elite Four (data/scripts/elite_four_quests.inc): goes to
+	@ dest if the quest (E4_*) is in that state (E4_STATE_*).
+	.macro e4questgoto quest:req, state:req, dest:req
+	setvar VAR_0x8004, \quest
+	special EliteFour_GetScriptState
+	goto_if_eq VAR_RESULT, \state, \dest
+	.endm
+
 	@ Shows the message box containing the help window and its header and description.
 	.macro showhelpwindow id:req
 	callnative ShowHelpInfoWindow, requests_effects=1

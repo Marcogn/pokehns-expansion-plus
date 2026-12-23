@@ -1264,7 +1264,18 @@
 
 #define FLAG_SQ_CENSUS_ALL_DONE                     0x4DC // L: like FLAG_SQ_CENSUS_DUE, every census taken on is closed
 
-// 0x4DD–0x4FF remaining reserved for future expansion (cleared by step 17)
+// Quests of the old Elite Four (docs/plans/elite-four-quests.md). Zero in every
+// older save, like the ones above. quest: E4_* (constants/elite_four_quests.h).
+#define ELITE_FOUR_QUEST_FLAGS_START                0x4DD
+#define FLAG_E4_STARTED(quest)                      (ELITE_FOUR_QUEST_FLAGS_START + (quest) * 4 + 0) // the story was told
+#define FLAG_E4_ITEM(quest)                         (ELITE_FOUR_QUEST_FLAGS_START + (quest) * 4 + 1) // the keepsake was given to the player
+#define FLAG_E4_DELIVERED(quest)                    (ELITE_FOUR_QUEST_FLAGS_START + (quest) * 4 + 2) // ... and handed over to its owner
+#define FLAG_E4_EGG(quest)                          (ELITE_FOUR_QUEST_FLAGS_START + (quest) * 4 + 3) // the Egg was given: quest closed
+#define FLAG_E4_AGATHA_ASKED                        (ELITE_FOUR_QUEST_FLAGS_START + 16) // Mr. Fuji told about the missing tag
+// Hides the one who waits for the battle until the map's OnTransition decides.
+#define FLAG_TEMP_ELITE_FOUR_QUEST                  FLAG_TEMP_9
+
+// 0x4EE–0x4FF remaining reserved for future expansion (cleared by step 17)
 
 // Trainer registered (match call) flags — one per rematchable trainer
 #define TRAINER_REGISTERED_FLAGS_START               0x310

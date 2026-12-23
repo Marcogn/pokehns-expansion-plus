@@ -553,7 +553,14 @@ AzaleaTown_Gym_EventScript_Bugsy::
 	end
 
 AzaleaTown_Gym_EventScript_Bugsy_Defeated::
+	goto_if_set FLAG_IS_CHAMPION, AzaleaTown_Gym_EventScript_Bugsy_Defeated_Champion
 	msgbox AzaleaTown_Gym_Text_BugsyAdvice, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+AzaleaTown_Gym_EventScript_Bugsy_Defeated_Champion::
+	msgbox AzaleaTown_Gym_Text_BugsyChampion, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
@@ -714,13 +721,12 @@ AzaleaTown_Gym_Text_BugsyAdvice:
 	.string "many mysteries to be explored.\p"
 	.string "Study your favorites thoroughly.$"
 
-AzaleaTown_Gym_Text_BugsyRematch:
+AzaleaTown_Gym_Text_BugsyChampion:
 	.string "Wow, you're the JOHTO CHAMPION now!\p"
 	.string "Your skills are truly impressive!\p"
 	.string "I've been busy with my research.\p"
-	.string "I'm ready to show you my new\n"
-	.string "findings.\p"
-	.string "Want to have a rematch with me?$"
+	.string "I can't wait to show you my new\n"
+	.string "findings.$"
 
 AzaleaTown_Gym_Text_BugsyRematchDefeat:
 	.string "Wow, you must be an expert trainer.\n"

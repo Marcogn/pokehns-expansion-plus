@@ -210,7 +210,14 @@ CeruleanCity_Gym_SetSuicuneScene::
 	return
 
 CeruleanCity_Gym_EventScript_Misty_Defeated::
+	goto_if_set FLAG_IS_KANTO_CHAMPION, CeruleanCity_Gym_EventScript_Misty_Defeated_Champion
 	msgbox CeruleanGym_Text_MistyFightDone, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+CeruleanCity_Gym_EventScript_Misty_Defeated_Champion::
+	msgbox CeruleanGym_Text_MistyChampion, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
@@ -264,13 +271,12 @@ CeruleanGym_Text_MistyFightDone:
 	.string "I can battle some skilled\l"
 	.string "trainers.$"
 
-CeruleanGym_Text_MistyRematch:
-	.string "MISTY: Wow, you're the KANTO\n"
+CeruleanGym_Text_MistyChampion:
+	.string "Wow, you're the KANTO\n"
 	.string "CHAMPION now!\p"
 	.string "That's amazing! You've come a\n"
 	.string "long way, {PLAYER}.\p"
-	.string "But I'm not backing down.\p"
-	.string "Want to have a rematch with me?$"
+	.string "But I'm not backing down!$"
 
 CeruleanGym_Text_MistyRematchDefeat:
 	.string "MISTY: You really are good…$"

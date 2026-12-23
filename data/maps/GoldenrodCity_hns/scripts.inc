@@ -82,6 +82,7 @@ GoldenrodCity_Elm_Togepi_Call::
 	return
 
 GoldenrodCity_EventScript_PokefanM::
+	goto_if_ge VAR_MAHOGANY_TOWN_STATE, 17, GoldenrodCity_EventScript_PokefanM_Rockets
 	lock
 	faceplayer
 	msgbox GoldenrodCity_Text_PokefanM, MSGBOX_DEFAULT
@@ -119,6 +120,7 @@ GoldenrodCity_EventScript_Lass::
 	end
 
 GoldenrodCity_EventScript_Gramps::
+	goto_if_ge VAR_MAHOGANY_TOWN_STATE, 17, GoldenrodCity_EventScript_Gramps_Rockets
 	lock
 	faceplayer
 	msgbox GoldenrodCity_Text_Gramps, MSGBOX_DEFAULT
@@ -194,6 +196,7 @@ GoldenrodCity_EventScript_Rocket6::
 	end
 
 GoldenrodCity_EventScript_Woman::
+	goto_if_set FLAG_IS_CHAMPION, GoldenrodCity_EventScript_Woman_Champion
 	lock
 	faceplayer
 	msgbox GoldenrodCity_Text_Woman, MSGBOX_DEFAULT
@@ -476,3 +479,31 @@ GoldenrodCity_Text_MoveTutorBut:
 
 GoldenrodCity_Text_MoveTutorNotEnoughCoins:
 	.string "…You don't have enough coins…$"
+
+GoldenrodCity_EventScript_Woman_Champion::
+	msgbox GoldenrodCity_Text_Woman_Champion, MSGBOX_NPC
+	end
+
+GoldenrodCity_Text_Woman_Champion:
+	.string "WHITNEY cried again when you\n"
+	.string "became CHAMPION.\p"
+	.string "She said they were happy tears.\p"
+	.string "My head still hurts.$"
+
+GoldenrodCity_EventScript_PokefanM_Rockets::
+	msgbox GoldenrodCity_Text_PokefanM_Rockets, MSGBOX_NPC
+	end
+
+GoldenrodCity_Text_PokefanM_Rockets:
+	.string "TEAM ROCKET, in our RADIO TOWER…\p"
+	.string "They say that a kid went in alone\n"
+	.string "and chased them all out!$"
+
+GoldenrodCity_EventScript_Gramps_Rockets::
+	msgbox GoldenrodCity_Text_Gramps_Rockets, MSGBOX_NPC
+	end
+
+GoldenrodCity_Text_Gramps_Rockets:
+	.string "Whew! TEAM ROCKET is gone at last.\p"
+	.string "Now I can get lost in this town\n"
+	.string "in peace.$"

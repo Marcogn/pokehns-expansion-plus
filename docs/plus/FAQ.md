@@ -457,7 +457,12 @@ where each quest stands, with a picture and the place to go next.
 | [Oak's Starters](#oaks-starters) | Prof. Oak | **Pallet Town**, Oak's lab | after 3 *Red's Path* challenges |
 | [Eevee in the Sun](#eevee-in-the-sun) | the old lady managing the mansion | **Celadon City**, Celadon Mansion 1F | after the whole *Red's Path* |
 | [Ninja School](#ninja-school) | a student of Janine's | **Fuchsia City**, outside the Gym | in Kanto |
+| [Dojo Leaders](#dojo-leaders) | nobody: it opens by itself | the **Quest Book** | when the ship lands in Kanto |
 | [Rocket Infiltrators](#rocket-infiltrators) | Looker | **Lavender Town** | after you become the Champion |
+| [Lorelei's Watch](#the-old-elite-four) | a Fisherman | **Fuchsia City**, south, by the sea | after the 16th Badge (Blue) |
+| [The Nameless Grave](#the-old-elite-four) | Prof. Oak | **Pallet Town**, Oak's lab | after the 16th Badge (Blue) |
+| [The Hundredth Defeat](#the-old-elite-four) | the Dojo Master | **Saffron City**, Fighting Dojo | after the 16th Badge (Blue) |
+| [The First Scale](#the-old-elite-four) | Clair | **Blackthorn City**, the Gym | after the 16th Badge (Blue) |
 | [Safari Challenge](#safari-challenge) | a warden | **Fuchsia City**, Safari Zone entrance | after the Soul Badge (Janine) |
 | [Hyper Training](#hyper-training) | a black belt | **Saffron City**, outside the Fighting Dojo | in Kanto |
 
@@ -825,6 +830,46 @@ your team). Show her one and she gives you her **last Eevee**, Lv. 5, with
 you as Original Trainer and its friendship already high.
 </details>
 
+### Dojo Leaders
+
+<details><summary><b>Where do I fight the Gym Leaders again?</b></summary>
+
+At the **Fighting Dojo in Saffron City**, but each Leader has to be invited
+first: after your voyage to Kanto they are out and about, and the quest book says
+where to look for each one. Talk to them and they move to the Dojo, where you can
+battle them as often as you like for **10 Battle Points** each time.
+
+The Leaders of Johto can be found as soon as you land; those of Kanto after you
+beat their Gym (Blaine after Blue's). The quest counts the Leaders **invited**, not
+those beaten there, and has no prize of its own. On an old save the ones already
+at the Dojo are ticked.
+</details>
+
+### The old Elite Four
+
+<details><summary><b>Where do I find Lorelei, Agatha, Bruno and Lance?</b></summary>
+
+After the 16th Badge, in any order. Each battle can be tried again if you lose.
+
+| Quest | The keepsake | The battle | The Egg |
+| --- | --- | --- | --- |
+| Lorelei's Watch | **Blaine** has the Unmelting Ice: Cinnabar Island, or the Fighting Dojo if you invited him | **Seafoam Islands**, lower floor | shiny **Lapras** |
+| The Nameless Grave | ask **Mr. Fuji** in the Soul House, then the **old man** outdoors in Lavender Town for the Grave Tag | **Soul House**, only in the **evening or at night** | shiny **Gastly** |
+| The Hundredth Defeat | **Chuck** has the Worn Belt: Cianwood Gym, or the Fighting Dojo if you invited him | **Fighting Dojo** | shiny **Machop** |
+| The First Scale | the **elder** in the Dragon's Den shrine has it | **Dragon's Den**, by the lake near the entrance | shiny **Dratini** |
+
+They use the Pokémon they had in Red and Blue, Lv. 70-76, with modern moves and
+held items. The TcloneR does not work on them. Bruno and Lance go back to the
+League afterwards; their battles there do not change.
+</details>
+
+<details><summary><b>Can I miss an Egg? Does the randomizer change it?</b></summary>
+
+No to both. With a full party the Egg goes to the PC; if the PC is full as well, it
+is kept for you: make room and talk to them again. It is always shiny and always that
+species. It counts for the *Egg Survey*.
+</details>
+
 ### Rocket Infiltrators
 
 <details><summary><b>What is Looker's mission?</b></summary>
@@ -1131,7 +1176,15 @@ already turned into the battle:
   in the middle of the screen, about **0.7 seconds**; the text starts at once.
 
 It does **not** skip the **transition from the map** (the Poké Ball, the
-stripes or the other wipes that cover the screen before the battle) nor the
-battle texts: FAST BATTLES and BATTLE SPEED are the options for those. Link
-battles always slide.
+stripes or the other wipes that cover the screen before the battle): that is
+**FAST TRANSITION**, below. Nor the battle texts: FAST BATTLES and BATTLE SPEED
+are the options for those. Link battles always slide.
+</details>
+
+<details><summary><b>What does FAST TRANSITION change?</b></summary>
+
+With it **ON** the grey flashes and the wipe from the map to the battle become a
+short fade to black, for wild Pokémon and ordinary Trainers. Gym Leaders, the
+Elite Four, the Champion, your rival and the Battle Frontier keep their own
+transition. With FAST INTRO on too, a battle starts as fast as it can.
 </details>

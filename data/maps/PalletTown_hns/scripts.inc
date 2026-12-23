@@ -8,9 +8,11 @@ PalletTown_EventScript_CityEnter::
 	end
 
 PalletTown_EventScript_Woman::
+	goto_if_set FLAG_DEFEATED_RED, PalletTown_EventScript_Woman_Red
 	msgbox PalletTown_Text_Teacher, MSGBOX_NPC
 	end
 PalletTown_EventScript_Fatman::
+	goto_if_set FLAG_DEFEATED_RED, PalletTown_EventScript_Fatman_Red
 	msgbox PalletTown_Text_Fisher, MSGBOX_NPC
 	end
 PalletTown_EventScript_TownSign::
@@ -69,3 +71,24 @@ PalletTown_Text_RocketInfiltrator2Unmask:
 
 PalletTown_Text_RocketInfiltrator2Beaten:
 	.string "I should have studied the map...$"
+
+PalletTown_EventScript_Woman_Red::
+	msgbox PalletTown_Text_Woman_Red, MSGBOX_NPC
+	end
+
+PalletTown_Text_Woman_Red:
+	.string "RED's mother has been smiling all\n"
+	.string "day.\p"
+	.string "Somebody climbed the mountain and\n"
+	.string "told her that he's well.$"
+
+PalletTown_EventScript_Fatman_Red::
+	msgbox PalletTown_Text_Fatman_Red, MSGBOX_NPC
+	end
+
+PalletTown_Text_Fatman_Red:
+	.string "BLUE came by the other day.\p"
+	.string "Someone told him that RED had\n"
+	.string "lost a battle.\p"
+	.string "He laughed so hard that he had to\n"
+	.string "sit down.$"

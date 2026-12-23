@@ -27,7 +27,14 @@ CeladonCity_Gym_EventScript_Erika::
 	end
 
 CeladonCity_Gym_EventScript_Erika_Defeated::
+	goto_if_set FLAG_IS_KANTO_CHAMPION, CeladonCity_Gym_EventScript_Erika_Defeated_Champion
 	msgbox CeladonCity_Gym_Text_ErikaAfterBattle, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+CeladonCity_Gym_EventScript_Erika_Defeated_Champion::
+	msgbox CeladonCity_Gym_Text_ErikaChampion, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
@@ -71,14 +78,14 @@ CeladonCity_Gym_Text_ErikaAfterBattle:
 	.string "But knowing that there are strong\n"
 	.string "trainers spurs me to do better…$"
 
-CeladonCity_Gym_Text_ErikaRematch:
-	.string "ERIKA: Oh, hello.\p"
+CeladonCity_Gym_Text_ErikaChampion:
+	.string "Oh, hello.\p"
 	.string "What a surprise, KANTO CHAMPION!\p"
 	.string "It's so lovely to see you again.\p"
 	.string "Your journey must have been so\n"
 	.string "exciting.\p"
-	.string "Even champions enjoy a challenge.\p"
-	.string "Want to have a rematch with me?$"
+	.string "Do come by again. The GYM is\n"
+	.string "always in bloom.$"
 
 CeladonCity_Gym_Text_ErikaRematchDefeat:
 	.string "ERIKA: Losing still leaves a\n"

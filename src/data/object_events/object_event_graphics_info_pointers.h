@@ -1033,6 +1033,8 @@ const struct ObjectEventGraphicsInfo *const gObjectEventGraphicsInfoPointers[NUM
     [OBJ_EVENT_GFX_KAREN_HNS] = &gObjectEventGraphicsInfo_Karen_hns,
     [OBJ_EVENT_GFX_KOGA_HNS] = &gObjectEventGraphicsInfo_Koga_hns,
     [OBJ_EVENT_GFX_LANCE_HNS] = &gObjectEventGraphicsInfo_Lance_hns,
+    [OBJ_EVENT_GFX_LORELEI] = &gObjectEventGraphicsInfo_Lorelei,
+    [OBJ_EVENT_GFX_AGATHA] = &gObjectEventGraphicsInfo_Agatha,
     [OBJ_EVENT_GFX_WILL_HNS] = &gObjectEventGraphicsInfo_Will_hns,
     [OBJ_EVENT_GFX_ARCHER_HNS] = &gObjectEventGraphicsInfo_Archer_hns,
     [OBJ_EVENT_GFX_ARIANA_HNS] = &gObjectEventGraphicsInfo_Ariana_hns,

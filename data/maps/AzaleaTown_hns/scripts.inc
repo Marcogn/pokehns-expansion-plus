@@ -82,6 +82,7 @@ AzaleaTown_EventScript_Gramps2::
 	end
 
 AzaleaTown_EventScript_Lass::
+	goto_if_set FLAG_IS_CHAMPION, AzaleaTown_EventScript_Lass_Champion
 	lock
 	faceplayer
 	msgbox AzaleaTown_Text_Teacher, MSGBOX_DEFAULT
@@ -453,3 +454,13 @@ AzaleaTown_Text_CharcoalKilnSign:
 AzaleaTown_Text_IlexForestSign:
 	.string "ILEX FOREST\p"
 	.string "Enter through the gate.$"
+
+AzaleaTown_EventScript_Lass_Champion::
+	msgbox AzaleaTown_Text_Lass_Champion, MSGBOX_NPC
+	end
+
+AzaleaTown_Text_Lass_Champion:
+	.string "KURT tells every visitor that he\n"
+	.string "knows the CHAMPION.\p"
+	.string "He's grumpy about it, but I think\n"
+	.string "he's proud.$"

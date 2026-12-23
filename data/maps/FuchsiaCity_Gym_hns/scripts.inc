@@ -83,10 +83,22 @@ FuchsiaCity_Gym_EventScript_Janine::
 	end
 
 FuchsiaCity_Gym_EventScript_Janine_Defeated::
+	goto_if_set FLAG_IS_KANTO_CHAMPION, FuchsiaCity_Gym_EventScript_Janine_Defeated_Champion
 	msgbox FuchsiaCity_Gym_Text_Janine_ApplyMyself, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
+
+FuchsiaCity_Gym_EventScript_Janine_Defeated_Champion::
+	msgbox FuchsiaCity_Gym_Text_Janine_Champion, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+FuchsiaCity_Gym_Text_Janine_Champion:
+	.string "So you defeated my father, and\n"
+	.string "then the CHAMPION…\p"
+	.string "I must apply myself even more!$"
 
 FuchsiaCity_Gym_Text_Janine_DisappointYou:
 	.string "Fufufufu…\p"

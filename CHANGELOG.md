@@ -22,8 +22,31 @@ feature; [`README.md`](README.md) is the short tour for players.
   Bottle Cap every sixth prize. Old saves keep the prizes already collected;
   whoever had closed the census can collect the new areas' prizes, but not the
   final one again.
+- **The world notices what you did**: 22 townspeople have something new to say
+  after the Radio Tower, the League, the Kanto League or Red, and 13 Gym
+  Leaders greet the Champion in their Gyms.
+
+### Fixed
+- **Lines of dialogue nobody could read**: in 18 maps a line was printed below
+  the message box. Also a few typos and doubled words.
+- The description of the train Pass no longer runs out of its window.
+- The totem Alolan Raticate belongs to the Alolan forms, not to Kanto's.
 
 ### Added
+- **The old Elite Four**, four new quests after the 16th Badge: **Lorelei's Watch**,
+  **The Nameless Grave** (Agatha), **The Hundredth Defeat** (Bruno) and **The First
+  Scale** (Lance). Somebody tells you a story, somebody else has a keepsake to
+  bring back, and at the end each of them battles you with the Pokémon they had in
+  Red and Blue (Lv. 70-76) and gives you an **Egg that is always shiny**:
+  Lapras, Gastly, Machop, Dratini. The Eggs keep their species with the
+  randomizer on. Their Pokémon cannot be caught with the TcloneR. The battles
+  against Bruno and Lance at the League do not change.
+- **Dojo Leaders**, a new quest: after the voyage to Kanto the Quest Book tells
+  where each of the 16 Gym Leaders is waiting to be invited to the Fighting Dojo
+  for rematches. Leaders already invited count.
+- **`FAST TRANSITION`** (Options, BATTLE; OFF by default) (#230): a short fade in
+  place of the flashes and wipes before a battle. Gym Leaders, the Elite Four and
+  the rival keep theirs.
 - **Catch'em all in Kanto!** (#223): once you are the Champion, Al asks for Kanto too,
   **39 areas** (routes, cities with Pokémon on the water, caves, the Safari
   Zone, Mt. Silver), with its own quest in the Quest Book, the same prizes per

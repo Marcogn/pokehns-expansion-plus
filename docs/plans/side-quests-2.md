@@ -9,8 +9,8 @@ Prima del codice leggere `.claude/rules/quest_book.md`, la ricetta `/add-quest` 
 
 ## 1. Cosa si fa
 
-23 missioni nuove. Con le 20 visibili oggi e le 4 di `elite-four-quests.md` il
-libro arriva a **47** (49 id: due sono nascosti). Nomi provvisori; i numeri sono
+23 missioni nuove. Con le 25 visibili oggi (Dojo Leaders e Superquattro compresi) il
+libro arriva a **48** (50 id: due sono nascosti). Nomi provvisori; i numeri sono
 quelli della proposta discussa con l'utente (11 e 14 scartati, §6).
 
 | # | Missione | Dove | Cosa chiede | Premio |
@@ -56,11 +56,11 @@ quelli della proposta discussa con l'utente (11 e 14 scartati, §6).
 | D11 | **10**: il blocco vale anche per i salvataggi avanzati (D3 alla lettera), con lo spostamento del punto di ritorno descritto al §3.4. È l'eccezione voluta alla regola "zero = comportamento di prima". |
 | D12 | **9**: uovo di Smoochum: Gen 2, a tema, selvatico solo a Kanto (Spumarine). |
 
-## 3. Fatti verificati (22/12, `master` 064d2506)
+## 3. Fatti verificati (22/12, `master` 064d2506; §3.1, §3.5 e §4 rimisurati il 23/12 su 07a229a1)
 
 ### 3.1 Libro e salvataggio
 
-- `QUEST_COUNT` 22; 22 + 4 + 23 = **49 id contro `QUEST_SAVE_MAX_QUESTS` 48**.
+- `QUEST_COUNT` 27 (id 0-26); 27 + 23 = **50 id contro `QUEST_SAVE_MAX_QUESTS` 48**.
 - `STATIC_ASSERT(QUEST_COUNT < 32)` in `src/data/quests.h` (maschera a 32 bit
   dell'ordine di storia): va portata a 64 bit.
 - **SaveBlock3 è quasi pieno**: 112 byte su 116 (`src/save.c:135`), quindi le tre
@@ -70,7 +70,8 @@ quelli della proposta discussa con l'utente (11 e 14 scartati, §6).
   passo di migrazione nuovo; il campo va azzerato a mano in `ResetPokedex`
   (`src/pokedex.c:1520`), perché `NewGameInitData` non tocca SaveBlock2.
 - **Stati**: 16 slot propri (`QUEST_SOURCE_OWN`) e 32 bit di sottomissione, mai usati;
-  flag liberi e a zero **0x4DD-0x4FF** (35, di cui 16-24 stimati per i Superquattro).
+  flag liberi e a zero **0x4EE-0x4FF** (18: i Superquattro hanno preso 0x4DD-0x4ED). Gli
+  slot sono meno delle missioni: la fase 1 assegna subito a ognuna slot, bit o flag.
   Var libere: `vars_hns.h`, righe con `VAR_UNUSED_HNS_*` non marcate UNSAFE.
 
 ### 3.2 La danza (4)
@@ -117,8 +118,13 @@ quelli della proposta discussa con l'utente (11 e 14 scartati, §6).
 
 - **5**: Blaine sparisce da Cannella dopo il primo dialogo e va al Dojo
   (`FLAG_HIDE_CINNABAR_BLAINE`): per la missione deve tornare, senza perdere la rivincita
-  al Dojo. L'uovo shiny è lo stesso special di `elite-four-quests.md` §3.4: lo scrive il
-  piano che arriva prima.
+  al Dojo. **Il suo script e i suoi flag ora servono ad altri due**: la missione di
+  Lorelei (`e4questgoto E4_LORELEI` in testa a `CinnabarIsland_EventScript_Blaine`, il suo
+  ramo viene prima) e la riga di Dojo Leaders, che è fatta se `FLAG_HIDE_DOJO_BLAINE` è
+  spento: riaccenderlo per riportarlo a Cannella la toglierebbe dal libro.
+- **Uova**: `ScriptGiveStoryEgg` (`src/script_pokemon_util.c`) c'è già: shiny e mai
+  randomizzato. Va bene per lo Slugma della 5; per lo Smoochum della 9 no, sarebbe shiny:
+  si usa `giveegg`, che il Randomizer cambia alla schiusa.
 - **15**: tre fossili alle Rovine d'Alfa (puzzle), due al Museo; il Museo usa già lo script
   di rianimazione `RuinsOfAlph_Lab_EventScript_FossilScientist`. Non c'è un flag per
   specie: decidere come contare chi li ha già fatti rivivere (Pokédex), anche col Randomizer.
@@ -129,16 +135,16 @@ quelli della proposta discussa con l'utente (11 e 14 scartati, §6).
 
 ## 4. Spazio misurato
 
-- **ROM 96,05 %** (CI di `master` 89639814, 1 326 252 byte liberi), prima del merge del
-  censimento: da rimisurare in fase 1. Avviso al 98 %.
-- **EWRAM 95,13 %**: niente buffer nuovi.
+- **ROM 96,15 %** (CI di 9e440671, stesso albero di `master` 07a229a1; 1 292 460 byte
+  liberi). Avviso al 98 %.
+- **EWRAM 95,34 %**, 12 204 byte liberi: niente buffer nuovi. La CI avvisa dal 97 %.
 - **Salvataggio**: §3.1.
 
 ## 5. Fasi
 
 | # | Fase | Modello | Cancello per passare oltre |
 | --- | --- | --- | --- |
-| 1 | **Fondamenta**: 72 id (9 byte in SaveBlock2), maschera a 64 bit, slot propri, script comuni "consegna strumenti" e "mostra un Pokémon" (specie o tipo, livello, livello d'incontro, shiny, fiocco), special alfa per lotte da script, uovo shiny se manca; missione **1** come prova. **Serve il `.srm`** | **Opus 5.6** | build verde; il `.srm` carica con preferiti e "NEW" invariati e i 9 byte a zero; nuova partita dopo una vecchia: zero; missione 1 completa in emulatore; un id ≥ 48 finto tiene preferito e visto dopo salvataggio e riavvio |
+| 1 | **Fondamenta**: 72 id (9 byte in SaveBlock2), maschera a 64 bit, slot propri, script comuni "consegna strumenti" e "mostra un Pokémon" (specie o tipo, livello, livello d'incontro, shiny, fiocco), special alfa per lotte da script; missione **1** come prova. **Serve il `.srm`** | **Opus 5.6** | build verde; il `.srm` carica con preferiti e "NEW" invariati e i 9 byte a zero; nuova partita dopo una vecchia: zero; missione 1 completa in emulatore; un id ≥ 48 finto tiene preferito e visto dopo salvataggio e riavvio |
 | 2 | **Johto, consegne e allevamento**: 2, 3, 9, 19, 20, 21 | **Sonnet 5.6** | ognuna rifiutata col Pokémon o strumento sbagliato, poi chiusa; premio una sola volta; Gyarados rosso rifiutato; prova col Randomizer |
 | 3 | **Kanto, consegne e allevamento**: 6, 7, 8, 18, 22 | **Sonnet 5.6** | come la 2; Poké Bambola della Copiona e Fan Club ancora funzionanti |
 | 4 | **Lotte**: 12, 13, 16, 17 | **Opus 5.6** | ogni esito provato (cattura, vittoria, fuga, sconfitta); Tauros grande sulla mappa e alfa una volta preso; niente Manectric prima di Campione |
@@ -147,6 +153,9 @@ quelli della proposta discussa con l'utente (11 e 14 scartati, §6).
 | 7 | **Catene**: 23, 24 | **Sonnet 5.6** | catena intera, ogni passo una volta, borsa piena provata |
 | 8 | **Dialoghi**: pagina in cui l'utente scrive, poi impaginazione e traduzione | **Sonnet 5.6** | nessun `TODO(dialoghi)` rimasto, testi approvati |
 | 9 | **Documenti e revisione finale**: `CHANGELOG.md`, `quest_book.md`, `save.md`, FAQ; `/code-review` medio; ROM. **Serve il `.srm`** | **Opus 5.6** | CI verde, ROM sotto il 98 %, le 23 missioni nel libro nei due temi |
+
+Ogni fase, prima di consegnare: `make check BUILD=hns TEST_SCOPE=core`,
+`tools/smoke/smoke.py --maps` e `tools/check_texts.py`, che ora sono in CI.
 
 Modelli: stessi livelli della regola di `/new-plan`, coi nomi correnti.
 

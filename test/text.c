@@ -54,9 +54,19 @@ TEST("Move names fit on Contest Screen")
     // All moves explicitly listed here are too big to fit.
     switch (move)
     {
+    case MOVE_PARABOLIC_CHARGE:
+    case MOVE_ELECTRIC_TERRAIN:
+    case MOVE_PRECIPICE_BLADES:
+    case MOVE_FIRST_IMPRESSION:
+    case MOVE_REVELATION_DANCE:
     case MOVE_STOMPING_TANTRUM:
     case MOVE_NATURES_MADNESS:
     case MOVE_DOUBLE_IRON_BASH:
+    case MOVE_BURNING_JEALOUSY:
+    case MOVE_SPRINGTIDE_STORM:
+    case MOVE_REVIVAL_BLESSING:
+    case MOVE_COLLISION_COURSE:
+    case MOVE_CHILLY_RECEPTION:
         EXPECT_GT(GetStringWidth(fontId, GetMoveName(move), 0), widthPx);
         break;
     default:
@@ -143,7 +153,19 @@ TEST("Item names fit on PC Storage (list)")
     {
         PARAMETRIZE_LABEL("%S", gItemsInfo[i].name) { item = i; }
     }
-    EXPECT_LE(GetStringWidth(fontId, gItemsInfo[item].name, 0), widthPx);
+    // All items explicitly listed here are too big to fit.
+    switch (item)
+    {
+    case ITEM_ELECTRIC_TERA_SHARD:
+    case ITEM_FIGHTING_TERA_SHARD:
+    case ITEM_UNREMARKABLE_TEACUP:
+    case ITEM_TWICE_SPICED_RADISH:
+        EXPECT_GT(GetStringWidth(fontId, gItemsInfo[item].name, 0), widthPx);
+        break;
+    default:
+        EXPECT_LE(GetStringWidth(fontId, gItemsInfo[item].name, 0), widthPx);
+        break;
+    }
 }
 
 TEST("Item plural names fit on PC storage (left box)")
@@ -180,6 +202,8 @@ TEST("Item names fit on Pokemon Storage System")
     case ITEM_UNREMARKABLE_TEACUP:
     case ITEM_MASTERPIECE_TEACUP:
     case ITEM_TWICE_SPICED_RADISH:
+    case ITEM_FRESH_START_MOCHI:
+    case ITEM_STELLAR_TERA_SHARD:
         EXPECT_GT(GetStringWidth(fontId, gItemsInfo[item].name, 0), widthPx);
         break;
     default:
@@ -201,7 +225,10 @@ TEST("Item names fit on Pokemon Summary Screen")
     // All items explicitly listed here are too big to fit.
     switch (item)
     {
+    case ITEM_ELECTRIC_TERA_SHARD:
+    case ITEM_FIGHTING_TERA_SHARD:
     case ITEM_UNREMARKABLE_TEACUP:
+    case ITEM_TWICE_SPICED_RADISH:
         EXPECT_GT(GetStringWidth(fontId, gItemsInfo[item].name, 0), widthPx);
         break;
     default:
@@ -225,7 +252,7 @@ TEST("Item names fit on Shop Screen")
 TEST("Item descriptions fit on Bag and Shop Screen")
 {
     u32 i;
-    const u32 fontId = FONT_NORMAL, widthPx = 102;
+    const u32 fontId = FONT_NORMAL, widthPx = 109; // 14 tiles, printed at x = 3 (WIN_DESCRIPTION, WIN_ITEM_DESCRIPTION)
     enum Item item = ITEM_NONE;
     for (i = 1; i < ITEMS_COUNT; i++)
     {

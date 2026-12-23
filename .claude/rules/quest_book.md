@@ -22,7 +22,7 @@ Premi: CI `tools/check_quest_prizes.py`.
 - **Ogni cattura passa da `SideQuests_OnCatch`** (`Cmd_givecaughtmon`, `GiveCaughtMon`).
 - **Unown: specie prima della personality**: `SideQuests_GetUnownLetter`.
 - `firstTurn` = `battleTurnCounter == 0`; `unnoticed` = `!IsOWEAwareOfPlayer`; `distance` in caselle.
-- Var `VAR_SQ_<MISSIONE>`; flag 0x498-0x4DC (`save.md`).
+- Var `VAR_SQ_<MISSIONE>`; flag 0x498-0x4DC (`save.md`); Superquattro: `elite_four_quests.md`.
   Sette var sono `VAR_GIFT_UNUSED_1..7`: Mystery Gift le azzera.
 
 ### A, Maestro del lancio
@@ -57,10 +57,10 @@ Premi: CI `tools/check_quest_prizes.py`.
 
 ### F, G e i Tappi
 
-- **F**: `call` in testa a `NewBarkTown_Lab_EventScript_Elm` (**prima** dei rami
-  di storia), da `FLAG_SYS_POKEDEX_GET` e `VAR_NEWBARKTOWN_LABSTATE` ≥ 6.
-- **G**: `sTypeCollectorTypes` (ordine = `quests.h`).
-- **Tappi**: montanaro a Via Vittoria 1F; da `giveitem` randomizzati, comprati no.
+- **F**: `call` in testa a `NewBarkTown_Lab_EventScript_Elm` (**prima** della
+  storia), da `FLAG_SYS_POKEDEX_GET` e `VAR_NEWBARKTOWN_LABSTATE` ≥ 6.
+- **G**: `sTypeCollectorTypes`.
+- **Tappi**: montanaro a Via Vittoria 1F: `giveitem` randomizza, comprati no.
 
 ### E, Kurt e H, Unown
 
@@ -108,8 +108,10 @@ Premi: CI `tools/check_quest_prizes.py`.
 ### O, Rocket infiltrati (`rocket_infiltrators.md`)
 
 - Stato dai `RocketInfiltrator_*`; riga *n* = flag allenatore 661+n.
-- **`QuestSubquestInfo.hint` ≠ NULL** (`include/quest_log.h:28`): riga non fatta con nome e luogo, mai immagine. Le altre missioni lo hanno NULL.
+- **`QuestSubquestInfo.hint` ≠ NULL** (`include/quest_log.h:28`): riga non fatta con nome e luogo, mai immagine.
 - **Tag a destra: ≤ 6 caratteri.**
+- **Dojo Leaders** (id 22): riga = `FLAG_HIDE_DOJO_*` **spento** (invitato); il
+  battuto non si legge (Kanto: stesso id della palestra). Vale solo dopo lo sbarco.
 
 ### Punti esclamativi (`src/side_quest_marks.c`)
 

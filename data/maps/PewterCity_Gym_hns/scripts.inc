@@ -34,10 +34,24 @@ PewterCity_Gym_EventScript_Brock::
 
 PewterCity_Gym_EventScript_Brock_Defeated::
 	goto_if_unset FLAG_HIDE_DOJO_BROCK, PewterCity_Gym_EventScript_Brock_Trade
+	goto_if_set FLAG_IS_KANTO_CHAMPION, PewterCity_Gym_EventScript_Brock_Defeated_Champion
 	msgbox PewterCity_Gym_Text_Brock_FightDone, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
+
+PewterCity_Gym_EventScript_Brock_Defeated_Champion::
+	msgbox PewterCity_Gym_Text_Brock_Champion, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+PewterCity_Gym_Text_Brock_Champion:
+	.string "The KANTO CHAMPION, here in\n"
+	.string "PEWTER CITY!\p"
+	.string "A rock doesn't boast, but it does\n"
+	.string "remember who moved it.\p"
+	.string "Well done, {PLAYER}.$"
 
 
 PewterCity_Gym_Text_Brock_Intro:

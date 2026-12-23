@@ -57,6 +57,7 @@
 #include "randomizer.h"
 #include "option_menu.h"
 #include "rocket_infiltrators.h"
+#include "elite_four_quests.h"
 #include "constants/pokemon.h"
 
 static bool32 TryRemoveScreens(enum BattlerId battler);
@@ -10999,6 +11000,9 @@ bool32 CanCatchTrainerMon(void)
     // Looker takes the infiltrators away with their Pokemon (plan D6). The
     // TcloneR bitfield has no room for them either (src/tcloner.c).
     if (IsRocketInfiltratorTrainer(TRAINER_BATTLE_PARAM.opponentA))
+        return FALSE;
+    // The old Elite Four give an Egg instead (elite-four-quests.md, D7).
+    if (IsEliteFourQuestTrainer(TRAINER_BATTLE_PARAM.opponentA))
         return FALSE;
     if (IsCutsceneTrainerBattle())
         return FALSE;
