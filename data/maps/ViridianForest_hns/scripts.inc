@@ -251,6 +251,7 @@ ViridianForest_EventScript_SpikyEaredPichu::
 	setwildbattle SPECIES_PICHU_SPIKY_EARED, 35
 	dowildbattle
 	specialvar VAR_RESULT, GetBattleOutcome
+	call_if_eq VAR_RESULT, B_OUTCOME_CAUGHT, ViridianForest_EventScript_SpikyEaredPichuCaught
 	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, ViridianForest_EventScript_SpikyEaredPichuRan
 	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject LOCALID_VIRIDIAN_FOREST_PICHU
@@ -258,6 +259,10 @@ ViridianForest_EventScript_SpikyEaredPichu::
 	fadescreenswapbuffers FADE_FROM_BLACK
 	release
 	end
+
+ViridianForest_EventScript_SpikyEaredPichuCaught::
+	setflag FLAG_CAUGHT_SPIKY_EARED_PICHU
+	return
 
 ViridianForest_EventScript_SpikyEaredPichuRan::
 	release

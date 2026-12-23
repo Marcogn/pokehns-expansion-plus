@@ -379,6 +379,7 @@ Route25_BillsHouse_EventScript_Gramps::
 	goto_if_eq VAR_BILLS_GRANDPA, 6, Route25_BillsHouse_EventScript_Gramps_ShownAll
 	msgbox Route25_BillsHouse_Text_GrandpaIntro, MSGBOX_DEFAULT
 	setvar VAR_BILLS_GRANDPA, 1
+	questadded QUEST_BILLS_GRANDPA
 	goto Route25_BillsHouse_EventScript_Gramps_Meowth
 
 Route25_BillsHouse_EventScript_Gramps_Declined::

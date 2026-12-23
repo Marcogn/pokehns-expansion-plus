@@ -129,6 +129,7 @@ cui una feature è spenta senza che nessun flag lo dica.
 | `side_deliveries` | missioni di `side-quests-2`: consegne, mostra un Pokémon, lotte da script, corridore |
 | `dexnav`, `relearner`, `candy_jar`, `pc_box`, `bag`, `music`, `megas`, `pokeride`, `ev_editor` | una per feature |
 | `party_menu`, `pokedex`, `strip_menu`, `quest_book` | menu e schermate |
+| `quest_stories` | missioni lette dalla storia: The Journey, Legends & Mysteries, storie di HnS |
 | `field` | script MN `_hns`, negozi, nickname, descrizione oggetto, Testata |
 | `game_modes` | modalità insieme: Nuzlocke, randomizer, IV/EV, level cap (cosa deve rispettare una feature nuova) |
 | `trainer_catch`, `reds_path`, `level_scaling`, `overworld_encounters`, `overworld_catch`, `alpha` | TcloneR; Red's Path; level scaling; OWE; andature, percezione e lancio della Ball nell'overworld; Pokémon alfa |

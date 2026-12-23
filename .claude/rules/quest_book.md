@@ -116,6 +116,7 @@ Tabelle dei premi in `side_quests.c` = `quests.h`: CI `tools/check_quest_prizes.
   battuto non si legge (Kanto: stesso id della palestra). Vale solo dopo lo sbarco.
 
 ### Consegne, "mostra un Pokémon", lotte: `side_deliveries.md`
+### Legends & Mysteries, storie di HnS, The Journey: `quest_stories.md`
 
 ### Punti esclamativi (`src/side_quest_marks.c`)
 
@@ -125,18 +126,6 @@ Tabelle dei premi in `side_quests.c` = `quests.h`: CI `tools/check_quest_prizes.
   `ScriptContext_IsEnabled` non vede uno script di un frame), cattura, schiusa;
   mai a ogni frame (G e L costano), mai in dissolvenza.
 - `CreateSpriteAtEnd` (dopo l'NPC); sparisce oltre un confine.
-
-### The Journey (`story-quests.md`)
-
-- Passo = **primo non fatto** di `sJourneyDone` (`JOURNEY_*`; varianti in
-  `GetJourneyProgress`). **Condizioni che non tornano indietro**
-  (`VAR_LEAGUE_STATE` torna a 1: `FLAG_IS_CHAMPION`).
-- **Kanto**: nave = `VAR_VERMILION_CITY_STATE` ≥ 1. **Centrale obbligatoria**:
-  Misty nascosta dallo sbarco fino al Percorso 25 (`VAR_CERULEAN_CITY_STATE` 3).
-  `FLAG_DEFEATED_RED` chiude tutto (lo sbarco azzera le medaglie 9-16); la Sala
-  d'Onore di Kanto riabbassa `FLAG_HIDE_SUDOWOODO` (coperto da `FLAG_IS_CHAMPION`).
-- Torre Radio = 7ª medaglia (`SetupElmRocketCall`, tre palestre), non Pryce.
-- Id 0, 1 nascosti (`QUEST_HIDDEN_QUESTS`, `QuestLog_IsListed`).
 
 Ricetta: `add-quest`.
 
@@ -149,7 +138,10 @@ Ricetta: `add-quest`.
   + `waitstate` da script (chiede `SCREFF_HARDWARE`).
 - `QUEST_BOOK_TEST_QUESTS` a 0 prima del commit.
 - **Ordine di storia** = `QUEST_STORY_ORDER` (X-macro, `data/quests.h`), non gli id
-  (bit salvati). **Missione nuova: una voce lì** (`STATIC_ASSERT`).
+  (bit salvati). **Missione nuova: una voce lì** (`STATIC_ASSERT`), dove il giocatore la
+  incontra (tabella nel piano `side-quests-2`, §5.7); solo Legends resta in fondo.
+- **Id ≥ 48 e slot ≥ 16 stanno in SaveBlock2** (`pokedex.questLogMore`, 72 id e 22 slot):
+  passare sempre da `GET_QUEST_BIT`/`SET_QUEST_BIT`/`GetOwnStateByte`, mai da `questLog`.
 
 ## Testi
 

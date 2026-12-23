@@ -73,6 +73,17 @@ and EVs, level cap, One Type, TcloneR, overworld Pokémon).
   Lapras, Gastly, Machop, Dratini. The Eggs keep their species with the
   randomizer on. Their Pokémon cannot be caught with the TcloneR. The battles
   against Bruno and Lance at the League do not change.
+- **Five stories of Heart & Soul are now in the Quest Book**: **Forest Creatures** (the
+  GS Ball, Celebi and the Spiky-eared Pichu), **Sinjoh Tour**, **Alola Tour**, **Baoba's
+  Business** and **Bill's Grandpa**. They open by themselves the first time you talk to
+  Kurt with the GS Ball, to Meara, to the Route 13 captain, to Baoba (his call in Fuchsia
+  City) and to Bill's grandpa, and show each step until the end. Old saves find them at the
+  right step. **Sinjoh Tour** also lists its sixteen Plates: once you have met Steven at
+  the ruins, each one still missing shows where it is.
+- **Legends & Mysteries**, a new quest, last in the story order and open from the
+  start: the 29 legendary and mythical Pokémon you can catch, ticked as they enter the
+  Pokédex as caught (those of an old save count). Once you are the Champion, each one
+  still missing shows where it is, and nothing else.
 - **Three delivery quests**: **The Famous Soup** (a cook in the Azalea Pokémon
   Center), **A Sea of Milk** (the owner of the Olivine Cafe) and **Friends in the
   Woods** (a Bug Catcher at the south gate of Viridian Forest). Bring what they ask
@@ -114,6 +125,9 @@ and EVs, level cap, One Type, TcloneR, overworld Pokémon).
 - **From Zero to 68** (Pokémon Center of the Indigo Plateau): a veteran wants to
   see a Pokémon you met at Lv. 10 or lower and raised to Lv. 68 or higher.
 - **The Mahogany shop sells Tiny Mushrooms**, once Team Rocket is gone.
+- **The story order of the Quest Book is new**, with every quest at the place where
+  you meet it: Johto, eastern Kanto, western Kanto, what opens after the 16th Badge.
+  Favorites and **NEW** marks of an old save stay on the same quests.
 - **Dojo Leaders**, a new quest: after the voyage to Kanto the Quest Book tells
   where each of the 16 Gym Leaders is waiting to be invited to the Fighting Dojo
   for rematches. Leaders already invited count.

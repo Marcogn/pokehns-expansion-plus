@@ -1275,18 +1275,25 @@
 // Hides the one who waits for the battle until the map's OnTransition decides.
 #define FLAG_TEMP_ELITE_FOUR_QUEST                  FLAG_TEMP_9
 
+// Side stories in the quest book (data/quests.h). Zero in every older save.
+#define FLAG_QUEST_FOREST_OPEN                      0x4EE // Kurt has looked at the GS Ball
+#define FLAG_QUEST_SINJOH_OPEN                      0x4EF // first talk with Meara, with or without the Azure Flute
+#define FLAG_QUEST_ALOLA_OPEN                       0x4F0 // first talk with the Route 13 captain, with or without the souvenir
+#define FLAG_CAUGHT_SPIKY_EARED_PICHU               0x4F1 // the Pokédex does not tell it from a Pichu
+
 // Rebuilding Cinnabar (docs/plans/side-quests-2.md): rounds already handed over.
-#define FLAG_SQ_CINNABAR_WATER                      0x4EE
-#define FLAG_SQ_CINNABAR_POTIONS                    0x4EF
+#define FLAG_SQ_CINNABAR_WATER                      0x4F2
+#define FLAG_SQ_CINNABAR_POTIONS                    0x4F3
 
 // Flickering Lights: the Pokémon was caught, for what the engineer says.
-#define FLAG_SQ_FLICKERING_CAUGHT                   0x4F0
+#define FLAG_SQ_FLICKERING_CAUGHT                   0x4F4
 
 // The Raging Bull: met at least once, and caught, for what the farmhand says.
-#define FLAG_SQ_TAUROS_FOUGHT                       0x4F1
-#define FLAG_SQ_TAUROS_CAUGHT                       0x4F2
+#define FLAG_SQ_TAUROS_FOUGHT                       0x4F5
+#define FLAG_SQ_TAUROS_CAUGHT                       0x4F6
 
-// 0x4F3–0x4FF remaining reserved for future expansion (cleared by step 17)
+// 0x4F7–0x4FE remaining reserved for future expansion (cleared by step 17). Not 0x4FF:
+// Try Battle of the debug menu sets it.
 
 // Trainer registered (match call) flags — one per rematchable trainer
 #define TRAINER_REGISTERED_FLAGS_START               0x310

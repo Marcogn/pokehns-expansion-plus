@@ -1,4 +1,5 @@
 #include "global.h"
+#include "battle_setup.h"
 #include "event_data.h"
 #include "menu.h"
 #include "quest_book.h"
@@ -13,7 +14,9 @@
 // state the game already keeps - badges, Pokedex, legendaries, Red's Path,
 // the TcloneR vars - so they work on old saves and cost no save space beyond
 // their favourite and seen bits. Only quests the game has no state for keep
-// one of their own, in gSaveBlock3Ptr->questLog.
+// one of their own, in gSaveBlock3Ptr->questLog. That one is full: the quests
+// past QUEST_SAVE_BASE_QUESTS and the slots past QUEST_SAVE_BASE_OWN_SLOTS are in
+// gSaveBlock2Ptr->pokedex.questLogMore, and only the helpers below know it.
 
 #include "data/quests.h"
 
@@ -36,6 +39,21 @@ static void SetBit(u8 *bits, u32 bit, bool32 set)
         bits[bit / 8] &= ~(1 << (bit % 8));
 }
 
+// A per-quest bit: field is favorite, seen or seenHigh, in both structs.
+#define GET_QUEST_BIT(field, quest)                                                      \
+    ((quest) < QUEST_SAVE_BASE_QUESTS                                                    \
+     ? GetBit(gSaveBlock3Ptr->questLog.field, quest)                                     \
+     : GetBit(gSaveBlock2Ptr->pokedex.questLogMore.field, (quest) - QUEST_SAVE_BASE_QUESTS))
+
+#define SET_QUEST_BIT(field, quest, set)                                                 \
+do                                                                                       \
+{                                                                                        \
+    if ((quest) < QUEST_SAVE_BASE_QUESTS)                                                \
+        SetBit(gSaveBlock3Ptr->questLog.field, quest, set);                              \
+    else                                                                                 \
+        SetBit(gSaveBlock2Ptr->pokedex.questLogMore.field, (quest) - QUEST_SAVE_BASE_QUESTS, set); \
+} while (0)
+
 // Seen levels: see QuestLog_IsNew.
 enum
 {
@@ -54,19 +72,27 @@ static const struct QuestInfo *GetQuest(u32 quest)
     return &sQuests[quest];
 }
 
+// The byte that holds an own slot's nibble.
+static u8 *GetOwnStateByte(u32 slot)
+{
+    if (slot < QUEST_SAVE_BASE_OWN_SLOTS)
+        return &gSaveBlock3Ptr->questLog.ownStates[slot / 2];
+    return &gSaveBlock2Ptr->pokedex.questLogMore.ownStates[(slot - QUEST_SAVE_BASE_OWN_SLOTS) / 2];
+}
+
 static u32 GetOwnState(u32 slot)
 {
     u32 state;
 
     if (slot >= QUEST_OWN_SLOT_COUNT)
         return QUEST_STATE_LOCKED;
-    state = (gSaveBlock3Ptr->questLog.ownStates[slot / 2] >> ((slot % 2) * 4)) & 0xF;
+    state = (*GetOwnStateByte(slot) >> ((slot % 2) * 4)) & 0xF;
     return state < QUEST_STATE_COUNT ? state : QUEST_STATE_LOCKED;
 }
 
 static void SetOwnState(u32 slot, u32 state)
 {
-    u8 *byte = &gSaveBlock3Ptr->questLog.ownStates[slot / 2];
+    u8 *byte = GetOwnStateByte(slot);
     u32 shift = (slot % 2) * 4;
 
     *byte = (*byte & ~(0xF << shift)) | (state << shift);
@@ -233,13 +259,13 @@ bool32 QuestLog_IsFavorite(u32 quest)
 {
     if (quest >= QUEST_COUNT)
         return FALSE;
-    return GetBit(gSaveBlock3Ptr->questLog.favorite, quest);
+    return GET_QUEST_BIT(favorite, quest);
 }
 
 void QuestLog_SetFavorite(u32 quest, bool32 favorite)
 {
     if (quest < QUEST_COUNT)
-        SetBit(gSaveBlock3Ptr->questLog.favorite, quest, favorite);
+        SET_QUEST_BIT(favorite, quest, favorite);
 }
 
 // NEW is a seen level against the level of the quest's state: a quest is new
@@ -249,14 +275,14 @@ void QuestLog_SetFavorite(u32 quest, bool32 favorite)
 // bit 0, seenHigh (SAVE_VERSION 13) bit 1.
 static u32 GetSeenLevel(u32 quest)
 {
-    return GetBit(gSaveBlock3Ptr->questLog.seen, quest)
-         | (GetBit(gSaveBlock3Ptr->questLog.seenHigh, quest) << 1);
+    return GET_QUEST_BIT(seen, quest)
+         | (GET_QUEST_BIT(seenHigh, quest) << 1);
 }
 
 static void SetSeenLevel(u32 quest, u32 level)
 {
-    SetBit(gSaveBlock3Ptr->questLog.seen, quest, level & 1);
-    SetBit(gSaveBlock3Ptr->questLog.seenHigh, quest, level >> 1);
+    SET_QUEST_BIT(seen, quest, level & 1);
+    SET_QUEST_BIT(seenHigh, quest, level >> 1);
 }
 
 static u32 GetStateLevel(u32 state)
@@ -386,6 +412,8 @@ void QuestLog_ShowAddedBanner(struct ScriptContext *ctx)
     sQuestAddedWindowId = AddWindow(&template);
     if (sQuestAddedWindowId == WINDOW_NONE)
         return;
+    // A quest given by phone: the call leaves its own colors in the two palettes.
+    LoadMessageBoxAndBorderGfx();
     StringExpandPlaceholders(gStringVar4, sText_QuestAdded);
     FillWindowPixelBuffer(sQuestAddedWindowId, PIXEL_FILL(1));
     PutWindowTilemap(sQuestAddedWindowId);
