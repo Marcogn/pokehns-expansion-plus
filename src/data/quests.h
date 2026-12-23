@@ -2340,12 +2340,13 @@ static const u8 sText_ForestSound[] = _("The GS Ball shook, and something was\nh
 static const u8 sText_ForestShrine[] = _("Ilex Forest is restless. Take the GS\nBall to the shrine.");
 static const u8 sText_ForestKurtAgain[] = _("Celebi got away. Let Kurt look at the\nGS Ball again.");
 static const u8 sText_ForestCelebi[] = _("Celebi feels another forest. Walk in\nwith it first, following, at full HP.");
+static const u8 sText_ForestNoCelebi[] = _("It was not Celebi. Only a real one can\nlead you on, wherever it is.");
 static const u8 sText_ForestFollow[] = _("A Pichu with a spiky ear runs away as\nyou come close. Keep after it.");
 static const u8 sText_ForestCatch[] = _("The Pichu with the spiky ear has\nnowhere left to run. Catch it.");
 static const u8 sText_ForestGone[] = _("The Pichu got away. It comes back when\nyou win at the League again.");
-static const u8 sText_ForestDone[] = _("Celebi's friend, the Pichu with the\nspiky ear, is with you.");
+static const u8 sText_ForestDone[] = _("Celebi's friend from Viridian Forest\nis with you."); // another species, if randomized
 
-enum { FOREST_STEP_SOUND, FOREST_STEP_SHRINE, FOREST_STEP_KURT_AGAIN, FOREST_STEP_CELEBI, FOREST_STEP_FOLLOW, FOREST_STEP_CATCH, FOREST_STEP_GONE, FOREST_STEP_COUNT };
+enum { FOREST_STEP_SOUND, FOREST_STEP_SHRINE, FOREST_STEP_KURT_AGAIN, FOREST_STEP_CELEBI, FOREST_STEP_NO_CELEBI, FOREST_STEP_FOLLOW, FOREST_STEP_CATCH, FOREST_STEP_GONE, FOREST_STEP_COUNT };
 
 static const struct QuestStep sForestSteps[FOREST_STEP_COUNT] =
 {
@@ -2353,6 +2354,7 @@ static const struct QuestStep sForestSteps[FOREST_STEP_COUNT] =
     [FOREST_STEP_SHRINE]     = { sText_ForestShrine,    sText_PlaceIlex, ITEM_GS_BALL, QUEST_SPRITE_ITEM },
     [FOREST_STEP_KURT_AGAIN] = { sText_ForestKurtAgain, sText_Azalea,    ITEM_GS_BALL, QUEST_SPRITE_ITEM },
     [FOREST_STEP_CELEBI]     = { sText_ForestCelebi,    sText_StoryViridianForest, SPECIES_CELEBI, QUEST_SPRITE_MON },
+    [FOREST_STEP_NO_CELEBI]  = { sText_ForestNoCelebi,  sText_TcloneMap, ITEM_GS_BALL, QUEST_SPRITE_ITEM },
     [FOREST_STEP_FOLLOW]     = { sText_ForestFollow,    sText_StoryViridianForest, SPECIES_PICHU_SPIKY_EARED, QUEST_SPRITE_MON },
     [FOREST_STEP_CATCH]      = { sText_ForestCatch,     sText_StoryViridianForest, SPECIES_PICHU_SPIKY_EARED, QUEST_SPRITE_MON },
     [FOREST_STEP_GONE]       = { sText_ForestGone,      sText_StoryViridianForest, SPECIES_PICHU_SPIKY_EARED, QUEST_SPRITE_MON },
@@ -2389,8 +2391,8 @@ static void GetForestProgress(struct QuestProgress *progress)
         return; // locked
 
     // Caught in a save from before the flag: the Pokémon itself is the only proof.
-    // Looked for only while the Pichu is gone and not known to be caught.
-    if (pichuGone && !FlagGet(FLAG_CAUGHT_SPIKY_EARED_PICHU) && OwnsSpikyEaredPichu())
+    // Not only while the Pichu is gone: winning at the League brings it back anyway.
+    if (pichu >= 4 && !FlagGet(FLAG_CAUGHT_SPIKY_EARED_PICHU) && OwnsSpikyEaredPichu())
         FlagSet(FLAG_CAUGHT_SPIKY_EARED_PICHU);
 
     progress->state = QUEST_STATE_ACTIVE;
@@ -2406,8 +2408,8 @@ static void GetForestProgress(struct QuestProgress *progress)
         progress->step = FOREST_STEP_SOUND;
     else if (azalea == 9)
         progress->step = FOREST_STEP_SHRINE;
-    else if (FlagGet(FLAG_CAUGHT_CELEBI))
-        progress->step = FOREST_STEP_CELEBI;
+    else if (FlagGet(FLAG_CAUGHT_CELEBI)) // whatever the shrine held, if randomized; CheckCelebi wants a Celebi
+        progress->step = GetSetPokedexFlag(SpeciesToNationalPokedexNum(SPECIES_CELEBI), FLAG_GET_CAUGHT) ? FOREST_STEP_CELEBI : FOREST_STEP_NO_CELEBI;
     else
         progress->step = FOREST_STEP_KURT_AGAIN;
 }
