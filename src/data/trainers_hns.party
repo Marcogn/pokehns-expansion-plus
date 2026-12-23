@@ -16655,3 +16655,247 @@ IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 Aerodactyl
 Level: 59
 IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+
+=== TRAINER_LORELEI_QUEST_HNS ===
+Name: LORELEI
+Class: Elite Four Hns
+Pic: Elite Four Lorelei Frlg
+Gender: Female
+Music: Hg Elite Four
+Double Battle: No
+AI: Smart Trainer / Prediction
+Items: Full Restore / Full Restore
+Mugshot: Purple
+
+Dewgong @ Leftovers
+Ability: Thick Fat
+Level: 70
+EVs: 252 HP / 4 SpA / 252 SpD
+Calm Nature
+- Ice Beam
+- Surf
+- Encore
+- Fake Out
+
+Cloyster @ Focus Sash
+Ability: Skill Link
+Level: 70
+EVs: 252 Atk / 4 SpD / 252 Spe
+Jolly Nature
+- Shell Smash
+- Icicle Spear
+- Rock Blast
+- Hydro Pump
+
+Slowbro @ Sitrus Berry
+Ability: Regenerator
+Level: 71
+EVs: 252 HP / 252 Def / 4 SpA
+Bold Nature
+- Surf
+- Psychic
+- Yawn
+- Slack Off
+
+Jynx @ Life Orb
+Ability: Dry Skin
+Level: 71
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Lovely Kiss
+- Ice Beam
+- Psychic
+- Focus Blast
+
+Lapras @ Assault Vest
+Ability: Water Absorb
+Level: 73
+EVs: 252 HP / 252 SpA / 4 SpD
+Modest Nature
+- Hydro Pump
+- Freeze-Dry
+- Thunderbolt
+- Ice Shard
+
+=== TRAINER_AGATHA_QUEST_HNS ===
+Name: AGATHA
+Class: Elite Four Hns
+Pic: Elite Four Agatha Frlg
+Gender: Female
+Music: Hg Elite Four
+Double Battle: No
+AI: Smart Trainer / Prediction
+Items: Full Restore / Full Restore
+Mugshot: Pink
+
+Gengar @ Focus Sash
+Ability: Cursed Body
+Level: 71
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Hypnosis
+- Dream Eater
+- Sludge Bomb
+- Destiny Bond
+
+Golbat @ Eviolite
+Ability: Inner Focus
+Level: 71
+EVs: 252 HP / 4 Atk / 252 Spe
+Jolly Nature
+- Brave Bird
+- Cross Poison
+- Confuse Ray
+- Roost
+
+Haunter @ Eviolite
+Ability: Levitate
+Level: 70
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Shadow Ball
+- Sludge Bomb
+- Will-O-Wisp
+- Hex
+
+Arbok @ Black Sludge
+Ability: Intimidate
+Level: 72
+EVs: 252 HP / 252 Atk / 4 SpD
+Adamant Nature
+- Coil
+- Gunk Shot
+- Earthquake
+- Sucker Punch
+
+Gengar @ Life Orb
+Ability: Cursed Body
+Level: 75
+EVs: 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+- Shadow Ball
+- Sludge Bomb
+- Focus Blast
+- Thunderbolt
+
+=== TRAINER_BRUNO_QUEST_HNS ===
+Name: BRUNO
+Class: Elite Four Hns
+Pic: Elite Four Bruno Hns
+Gender: Male
+Music: Hg Elite Four
+Double Battle: No
+AI: Smart Trainer / Prediction
+Items: Full Restore / Full Restore
+Mugshot: Orange
+
+Onix @ Eviolite
+Ability: Sturdy
+Level: 70
+EVs: 252 HP / 252 Def / 4 Atk
+Impish Nature
+- Stealth Rock
+- Earthquake
+- Rock Slide
+- Dragon Tail
+
+Hitmonchan @ Expert Belt
+Ability: Iron Fist
+Level: 71
+EVs: 252 Atk / 4 SpD / 252 Spe
+Jolly Nature
+- Drain Punch
+- Ice Punch
+- Thunder Punch
+- Mach Punch
+
+Hitmonlee @ Liechi Berry
+Ability: Unburden
+Level: 71
+EVs: 252 Atk / 4 SpD / 252 Spe
+Adamant Nature
+- Close Combat
+- Stone Edge
+- Knock Off
+- Blaze Kick
+
+Onix @ Custap Berry
+Ability: Sturdy
+Level: 71
+EVs: 252 HP / 252 Atk / 4 SpD
+Adamant Nature
+- Explosion
+- Earthquake
+- Stone Edge
+- Iron Tail
+
+Machamp @ Leftovers
+Ability: No Guard
+Level: 74
+EVs: 252 HP / 252 Atk / 4 SpD
+Adamant Nature
+- Dynamic Punch
+- Stone Edge
+- Knock Off
+- Bullet Punch
+
+=== TRAINER_LANCE_QUEST_HNS ===
+Name: LANCE
+Class: Elite Four Hns
+Pic: Champion Lance Hns
+Gender: Male
+Music: Hg Champion
+Double Battle: No
+AI: Smart Trainer / Prediction
+Items: Full Restore / Full Restore
+Mugshot: Blue
+
+Gyarados @ Leftovers
+Ability: Intimidate
+Level: 72
+EVs: 252 Atk / 4 SpD / 252 Spe
+Jolly Nature
+- Dragon Dance
+- Waterfall
+- Crunch
+- Earthquake
+
+Dragonair @ Eviolite
+Ability: Shed Skin
+Level: 71
+EVs: 252 HP / 4 SpA / 252 SpD
+Calm Nature
+- Thunder Wave
+- Dragon Pulse
+- Ice Beam
+- Safeguard
+
+Dragonair @ Eviolite
+Ability: Shed Skin
+Level: 71
+EVs: 252 SpA / 4 SpD / 252 Spe
+Modest Nature
+- Draco Meteor
+- Fire Blast
+- Thunderbolt
+- Aqua Tail
+
+Aerodactyl @ Life Orb
+Ability: Rock Head
+Level: 73
+EVs: 252 Atk / 4 SpD / 252 Spe
+Jolly Nature
+- Stone Edge
+- Double-Edge
+- Earthquake
+- Ice Fang
+
+Dragonite @ Lum Berry
+Ability: Multiscale
+Level: 76
+EVs: 252 Atk / 4 SpD / 252 Spe
+Adamant Nature
+- Dragon Dance
+- Outrage
+- Extreme Speed
+- Fire Punch

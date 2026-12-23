@@ -18,6 +18,7 @@ CeruleanCity_EventScript_CooltrainerMReturnedPart::
 	end
 
 CeruleanCity_EventScript_Boy::
+	goto_if_set FLAG_IS_KANTO_CHAMPION, CeruleanCity_EventScript_Boy_Champion
 	msgbox CeruleanCity_Text_SuperNerd, MSGBOX_NPC
 	end
 
@@ -149,7 +150,7 @@ CeruleanCity_Text_Sign:
 
 CeruleanCity_Text_GymSign:
 	.string "CERULEAN CITY\n"
-	.string "POKéMON GYM\n"
+	.string "POKéMON GYM\l"
 	.string "LEADER: MISTY\p"
 	.string "The Tomboyish Mermaid$"
 
@@ -189,3 +190,13 @@ CeruleanCity_Text_RocketInfiltrator5Unmask:
 
 CeruleanCity_Text_RocketInfiltrator5Beaten:
 	.string "Should have kept my mouth shut...$"
+
+CeruleanCity_EventScript_Boy_Champion::
+	msgbox CeruleanCity_Text_Boy_Champion, MSGBOX_NPC
+	end
+
+CeruleanCity_Text_Boy_Champion:
+	.string "I took a girl to the CAPE, and\n"
+	.string "all she talked about was you.\p"
+	.string "It's not easy being near a\n"
+	.string "CHAMPION…$"

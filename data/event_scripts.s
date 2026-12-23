@@ -53,6 +53,7 @@
 #include "constants/mystery_gift.h"
 #include "constants/party_menu.h"
 #include "constants/quests.h"
+#include "constants/elite_four_quests.h"
 #include "constants/pokeball.h"
 #include "constants/pokedex.h"
 #include "constants/pokemon.h"
@@ -1831,6 +1832,7 @@ EventScript_PalletTown_PlayersHouse_2F_TurnOnPC::
 #endif
 #if IS_HNS
 	.include "data/scripts/rocket_infiltrators.inc"
+	.include "data/scripts/elite_four_quests.inc"
 #endif
 	.include "data/scripts/item_ball_scripts.inc"
 	.include "data/scripts/profile_man.inc"

@@ -44,6 +44,7 @@ SaffronCity_EventScript_PokefanM2::
 	end
 
 SaffronCity_EventScript_CooltrainerM::
+	goto_if_set FLAG_IS_KANTO_CHAMPION, SaffronCity_EventScript_CooltrainerM_Champion
 	msgbox SaffronCity_Text_CooltrainerM, MSGBOX_NPC
 	end
 
@@ -620,3 +621,13 @@ SaffronCity_Text_RocketInfiltrator8Unmask:
 
 SaffronCity_Text_RocketInfiltrator8Beaten:
 	.string "SILPH CO. again? Not like this...$"
+
+SaffronCity_EventScript_CooltrainerM_Champion::
+	msgbox SaffronCity_Text_CooltrainerM_Champion, MSGBOX_NPC
+	end
+
+SaffronCity_Text_CooltrainerM_Champion:
+	.string "I walked into the wrong GYM\n"
+	.string "again.\p"
+	.string "The LEADERS who train there now\n"
+	.string "all asked me if I had seen you!$"

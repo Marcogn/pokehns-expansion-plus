@@ -56,7 +56,14 @@ SaffronCity_Gym_EventScript_Sabrina::
 	end
 
 SaffronCity_Gym_EventScript_Sabrina_Defeated::
+	goto_if_set FLAG_IS_KANTO_CHAMPION, SaffronCity_Gym_EventScript_Sabrina_Defeated_Champion
 	msgbox SaffronCity_Gym_Text_SabrinaPostBattle, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+SaffronCity_Gym_EventScript_Sabrina_Defeated_Champion::
+	msgbox SaffronCity_Gym_Text_SabrinaChampion, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
@@ -109,12 +116,11 @@ SaffronCity_Gym_Text_SabrinaPostBattle:
 	.string "The power of love, I think, is\n"
 	.string "also a kind of psychic power…$"
 
-SaffronCity_Gym_Text_SabrinaRematch:
-	.string "SABRINA: Ah, the KANTO CHAMPION.\p"
+SaffronCity_Gym_Text_SabrinaChampion:
+	.string "Ah, the KANTO CHAMPION.\p"
 	.string "I sensed your return.\p"
 	.string "Your power has grown immensely.\p"
-	.string "Even now, I feel your aura.\p"
-	.string "Want to have a rematch with me?$"
+	.string "Even now, I feel your aura.$"
 
 SaffronCity_Gym_Text_SabrinaRematchDefeat:
 	.string "SABRINA: Your love for your\n"

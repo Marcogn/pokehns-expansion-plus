@@ -82,7 +82,7 @@ NOTES = {
     'ITEM_OVERWORLD_NO_ENCOUNTERS': 'OFF also removes the Pokémon walking on the map, alphas included.',
     'ITEM_OVERWORLD_FAST_HMS': 'For example Cut, Rock Smash, Headbutt, Strength, Surf, Waterfall, Dive and Flash.',
     'ITEM_BATTLE_ARCEUS_FORMULAS': 'The formulas: [FAQ, Formulas](FAQ.md#formulas). Switching it recalculates your party, PC and Day Care.',
-    'ITEM_BATTLE_FAST_INTRO': 'Only the slide after the screen has turned into the battle, not the transition from the map: [FAQ, Battles](FAQ.md#battles).',
+    'ITEM_BATTLE_FAST_INTRO': 'Only the slide after the screen has turned into the battle, not the transition from the map (FAST TRANSITION): [FAQ, Battles](FAQ.md#battles).',
     'ITEM_GENERAL_RTC_TYPE': 'Moved here from the challenge menu in Plus.',
     'ITEM_GENERAL_SHINY_COLOR': 'Moved here from the challenge menu in Plus.',
     'ITEM_DIFFICULTY_EASY_CATCH': 'Moved here from the options menu in Plus. Balls thrown on the map catch without fail too.',

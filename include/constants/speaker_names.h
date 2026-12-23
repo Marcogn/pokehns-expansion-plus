@@ -56,6 +56,8 @@ enum SpeakerNames {
     SP_NAME_COPYCAT,
     SP_NAME_AIDE,
     SP_NAME_RED,
+    SP_NAME_LORELEI,
+    SP_NAME_AGATHA,
     SP_NAME_COUNT
 };
 

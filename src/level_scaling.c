@@ -4,6 +4,7 @@
 #include "battle_pyramid.h"
 #include "bug_contest.h"
 #include "caps.h"
+#include "elite_four_quests.h"
 #include "event_data.h"
 #include "level_scaling.h"
 #include "pokemon.h"
@@ -171,6 +172,10 @@ static bool32 IsTrainerExcludedFromScaling(u16 trainerId)
     }
     // Red's Path replays the Leaders as Red met them, levels included.
     if (IsRedsPathTrainer(trainerId))
+        return TRUE;
+    // The old Elite Four bring the team they had in Red and Blue: scaled, Lance's
+    // two Dragonair would come as Dragonite.
+    if (IsEliteFourQuestTrainer(trainerId))
         return TRUE;
 
     return FALSE;

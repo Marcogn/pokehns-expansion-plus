@@ -12,6 +12,7 @@ CinnabarIsland_OnTransition:
 CinnabarIsland_EventScript_Blaine::
     lock
     faceplayer
+	e4questgoto E4_LORELEI, E4_STATE_STARTED, EliteFour_EventScript_BlaineIce
     msgbox CinnabarIsland_Text_Blaine, MSGBOX_DEFAULT
     closemessage
     fadescreenswapbuffers FADE_TO_BLACK

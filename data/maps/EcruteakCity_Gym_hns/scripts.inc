@@ -59,7 +59,14 @@ EcruteakCity_Gym_EventScript_Morty::
 	end
 
 EcruteakCity_Gym_EventScript_Morty_Defeated::
+	goto_if_set FLAG_IS_CHAMPION, EcruteakCity_Gym_EventScript_Morty_Defeated_Champion
 	msgbox MortyFightDoneText, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+EcruteakCity_Gym_EventScript_Morty_Defeated_Champion::
+	msgbox MortyChampionText, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
@@ -133,17 +140,16 @@ MortyFightDoneText:
 	.string "ever have.\p"
 	.string "I envy you for that...$"
 
-MortyRematchText:
+MortyChampionText:
 	.string "Ah, the JOHTO CHAMPION!\n"
 	.string "Good of you to come.\p"
 	.string "You've shown strength and skill,\n"
-	.string "but have you grown since we\l"
-	.string "last battled?\p"
+	.string "and you have grown since we\l"
+	.string "last battled.\p"
 	.string "I've trained with my GHOST-type\n"
 	.string "POKéMON ever since.\p"
-	.string "Let's see if you can overcome\n"
-	.string "the shadows again.\p"
-	.string "Want to have a rematch?$"
+	.string "One day we will see if you can\n"
+	.string "overcome the shadows again.$"
 
 Morty_RematchDefeatText:
 	.string "I'm not good enough yet...\p"

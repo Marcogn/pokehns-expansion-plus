@@ -415,3 +415,19 @@ gioco in meno di un minuto.
 - L'ora: `core->rtc.override = RTC_FAKE_EPOCH`, `core->rtc.value` in ms.
 - Vuole `-DENABLE_VFS -DENABLE_DIRECTORIES -DM_CORE_GBA`, o le struct non
   combaciano con la libreria.
+
+## `tools/smoke`: il driver pronto (polish-1, 22/12)
+
+Il programma C descritto qui sopra ora è nel repo: `tools/smoke/driver.c`, con
+`rom.py` (classe `Rom`: simboli dal `.elf`, `call`, `read`, `write`, `press`,
+`callback`, `shot`, e `constants()` per i valori delle `#define`) e `smoke.py`.
+
+- `smoke.new_game(rom)` fa l'intro vera in 2 s, `smoke.prepare(rom)` dà un
+  Pokémon e porta a Violapoli: da lì `save FILE` / `load FILE` ripetono lo
+  stato quante volte serve.
+- **Provare un dialogo**: `rom.call("ScriptContext_SetupScript", "<etichetta>")`,
+  90 fotogrammi, poi `gStringVar4` ha il testo mostrato. 35 dialoghi, prima e dopo
+  un flag, in meno di un minuto.
+- **Contare i fotogrammi di una transizione**: da quando `callback()` non è più
+  `CB2_Overworld` a `BattleMainCB2`.
+- Una schermata aperta dal menu ci **torna**: B lo richiude prima di andare avanti.

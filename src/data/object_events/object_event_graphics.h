@@ -857,6 +857,11 @@ const u16 gObjectEventPal_Will_hns[] = INCBIN_U16("graphics/object_events/palett
 const u32 gObjectEventPic_NurseChansey_hns[] = INCBIN_U32("graphics/object_events/pics/misc/nurse_chansey_hns.4bpp");
 const u16 gObjectEventPal_AlolaOak_hns[] = INCBIN_U16("graphics/object_events/palettes/alola_oak_hns.gbapal");
 const u16 gObjectEventPal_Looker_hns[] = INCBIN_U16("graphics/object_events/palettes/looker_hns.gbapal");
+// FireRed's sheets, 16x32 like the HnS people (docs/plans/elite-four-quests.md).
+const u16 gObjectEventPic_Lorelei[] = INCBIN_U16("graphics/object_events/pics/people/lorelei.4bpp");
+const u16 gObjectEventPic_Agatha[] = INCBIN_U16("graphics/object_events/pics/people/agatha.4bpp");
+const u16 gObjectEventPal_Lorelei[] = INCBIN_U16("graphics/object_events/palettes/npc_white.gbapal");
+const u16 gObjectEventPal_Agatha[] = INCBIN_U16("graphics/object_events/palettes/npc_pink.gbapal");
 
 // HnS protagonist sprite data
 const u32 gObjectEventPic_GoldNormalRunning_hns[] = INCBIN_U32("graphics/object_events/pics/people/gold/walking_hns.4bpp", "graphics/object_events/pics/people/gold/running_hns.4bpp");

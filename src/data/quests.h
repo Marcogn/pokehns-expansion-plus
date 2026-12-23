@@ -11,6 +11,7 @@
 
 
 #include "battle_partner.h"
+#include "elite_four_quests.h"
 #include "item.h"
 #include "option_menu.h"
 #include "rocket_infiltrators.h"
@@ -1834,8 +1835,250 @@ static void BufferRocketText(void)
     ConvertIntToDecimalStringN(gStringVar3, player, STR_CONV_MODE_LEFT_ALIGN, 2);
 }
 
+// ---- Dojo Leaders (docs/plans/polish-1.md) ----
+//
+// The Gym Leaders leave their Gyms after the League: each one waits somewhere and,
+// once spoken to, moves to the Fighting Dojo for rematches. Nothing in the game
+// said so. Hidden until the ship lands in Kanto (that script sets every
+// FLAG_HIDE_DOJO_*: before it a clear flag means nothing). A subquest is done when
+// the Leader is at the Dojo, not when beaten there: Kanto's rematches share the
+// trainer id of the Gym battle, so the save cannot tell the two wins apart.
+
+static const u8 sText_DojoName[] = _("Dojo Leaders");
+static const u8 sText_DojoActive[] = _("Invite the Gym Leaders of Johto\nand Kanto: {STR_VAR_1} of 16 found.");
+static const u8 sText_DojoDone[] = _("All sixteen are at the Dojo, ready\nfor a rematch at any time.");
+static const u8 sText_DojoThere[] = _("Dojo");
+static const u8 sText_DojoInvited[] = _("Found here. Now at the Fighting\nDojo in Saffron City.");
+static const u8 sText_DojoViridianForest[] = _("Viridian Forest");
+static const u8 sText_DojoBellchime[] = _("Bellchime Trail");
+static const u8 sText_DojoDiglettsCave[] = _("Diglett's Cave");
+static const u8 sText_DojoReceptionGate[] = _("Reception Gate");
+
+static const u8 sText_DojoLeader0[] = _("Falkner");
+static const u8 sText_DojoHint0[] = _("He is shopping on the fifth\nfloor of the Dept. Store.");
+static const u8 sText_DojoLeader1[] = _("Bugsy");
+static const u8 sText_DojoHint1[] = _("He is looking for Bug Pokémon\namong the trees.");
+static const u8 sText_DojoLeader2[] = _("Whitney");
+static const u8 sText_DojoHint2[] = _("She is on the sixth floor of\nthe Dept. Store.");
+static const u8 sText_DojoLeader3[] = _("Morty");
+static const u8 sText_DojoHint3[] = _("He is walking the trail that\nleads to the Tin Tower.");
+static const u8 sText_DojoLeader4[] = _("Chuck");
+static const u8 sText_DojoHint4[] = _("He never left his Gym.\nTalk to him there.");
+static const u8 sText_DojoLeader5[] = _("Jasmine");
+static const u8 sText_DojoHint5[] = _("She is having a meal at\nthe Café.");
+static const u8 sText_DojoLeader6[] = _("Pryce");
+static const u8 sText_DojoHint6[] = _("He is by the water, thinking\nof the old days.");
+static const u8 sText_DojoLeader7[] = _("Clair");
+static const u8 sText_DojoHint7[] = _("She is training in the cavern\nbehind her Gym.");
+static const u8 sText_DojoLeader8[] = _("Brock");
+static const u8 sText_DojoHint8[] = _("Beat his Gym, then look at\nthe north entrance.");
+static const u8 sText_DojoLeader9[] = _("Misty");
+static const u8 sText_DojoHint9[] = _("Beat her Gym, then walk to\nthe cape.");
+static const u8 sText_DojoLeader10[] = _("Lt. Surge");
+static const u8 sText_DojoHint10[] = _("Beat his Gym, then look near\nthe Power Plant.");
+static const u8 sText_DojoLeader11[] = _("Erika");
+static const u8 sText_DojoHint11[] = _("Beat her Gym, then look by\nthe fountain.");
+static const u8 sText_DojoLeader12[] = _("Janine");
+static const u8 sText_DojoHint12[] = _("Beat her Gym, then look at the\nLeague's Reception Gate.");
+static const u8 sText_DojoLeader13[] = _("Sabrina");
+static const u8 sText_DojoHint13[] = _("Beat her Gym, then look\noutside the port.");
+static const u8 sText_DojoLeader14[] = _("Blaine");
+static const u8 sText_DojoHint14[] = _("Beat Blue's Gym, then go back\nto the island.");
+static const u8 sText_DojoLeader15[] = _("Blue");
+static const u8 sText_DojoHint15[] = _("Beat his Gym, then talk to\nhim there again.");
+
+static const struct QuestStep sDojoStep = { sText_DojoActive, sText_Saffron, OBJ_EVENT_GFX_BLACK_BELT_HNS, QUEST_SPRITE_OBJECT };
+static const struct QuestStep sDojoDoneStep = { sText_DojoDone, sText_Saffron, OBJ_EVENT_GFX_BLACK_BELT_HNS, QUEST_SPRITE_OBJECT };
+
+static const u16 sDojoLeaderFlags[] =
+{
+    FLAG_HIDE_DOJO_FALKNER,
+    FLAG_HIDE_DOJO_BUGSY,
+    FLAG_HIDE_DOJO_WHITNEY,
+    FLAG_HIDE_DOJO_MORTY,
+    FLAG_HIDE_DOJO_CHUCK,
+    FLAG_HIDE_DOJO_JASMINE,
+    FLAG_HIDE_DOJO_PRYCE,
+    FLAG_HIDE_DOJO_CLAIR,
+    FLAG_HIDE_DOJO_BROCK,
+    FLAG_HIDE_DOJO_MISTY,
+    FLAG_HIDE_DOJO_SURGE,
+    FLAG_HIDE_DOJO_ERIKA,
+    FLAG_HIDE_DOJO_JANINE,
+    FLAG_HIDE_DOJO_SABRINA,
+    FLAG_HIDE_DOJO_BLAINE,
+    FLAG_HIDE_DOJO_BLUE,
+};
+
+// In the order of the Badges. The place is where the Leader waits to be found.
+#define DOJO_SUB(i, place, gfx) { sText_DojoLeader##i, sText_DojoInvited, place, gfx, QUEST_SPRITE_OBJECT, sText_DojoThere, sText_DojoHint##i }
+static const struct QuestSubquestInfo sDojoSubquests[] =
+{
+    DOJO_SUB(0, sText_Celadon, OBJ_EVENT_GFX_FALKNER_HNS),
+    DOJO_SUB(1, sText_DojoViridianForest, OBJ_EVENT_GFX_BUGSY_HNS),
+    DOJO_SUB(2, sText_Goldenrod, OBJ_EVENT_GFX_WHITNEY_HNS),
+    DOJO_SUB(3, sText_DojoBellchime, OBJ_EVENT_GFX_MORTY_HNS),
+    DOJO_SUB(4, sText_Cianwood, OBJ_EVENT_GFX_CHUCK_HNS),
+    DOJO_SUB(5, sText_Olivine, OBJ_EVENT_GFX_JASMINE_HNS),
+    DOJO_SUB(6, sText_PlaceLakeOfRage, OBJ_EVENT_GFX_PRYCE_HNS),
+    DOJO_SUB(7, sText_DragonsDen, OBJ_EVENT_GFX_CLAIR_HNS),
+    DOJO_SUB(8, sText_DojoDiglettsCave, OBJ_EVENT_GFX_BROCK_HNS),
+    DOJO_SUB(9, sText_PlaceRoute25, OBJ_EVENT_GFX_MISTY_HNS),
+    DOJO_SUB(10, sText_PlaceRoute10, OBJ_EVENT_GFX_SURGE_HNS),
+    DOJO_SUB(11, sText_Celadon, OBJ_EVENT_GFX_ERIKA_HNS),
+    DOJO_SUB(12, sText_DojoReceptionGate, OBJ_EVENT_GFX_JANINE_HNS),
+    DOJO_SUB(13, sText_Olivine, OBJ_EVENT_GFX_SABRINA_HNS),
+    DOJO_SUB(14, sText_Cinnabar, OBJ_EVENT_GFX_BLAINE_HNS),
+    DOJO_SUB(15, sText_Viridian, OBJ_EVENT_GFX_BLUE_HNS),
+};
+
+STATIC_ASSERT(NELEMS(sDojoSubquests) == NELEMS(sDojoLeaderFlags), DojoSubquestsMatchFlags);
+
+static bool32 IsLeaderAtDojo(u32 subquest)
+{
+    return !FlagGet(sDojoLeaderFlags[subquest]);
+}
+
+static u32 CountLeadersAtDojo(void)
+{
+    u32 i, count = 0;
+
+    for (i = 0; i < NELEMS(sDojoLeaderFlags); i++)
+        count += IsLeaderAtDojo(i);
+    return count;
+}
+
+static void GetDojoProgress(struct QuestProgress *progress)
+{
+    // Set when the ship lands and never lowered (see JOURNEY_SS_AQUA).
+    if (VarGet(VAR_VERMILION_CITY_STATE) < 1)
+    {
+        progress->state = QUEST_STATE_LOCKED;
+        return;
+    }
+    progress->state = CountLeadersAtDojo() == NELEMS(sDojoLeaderFlags) ? QUEST_STATE_COMPLETED : QUEST_STATE_ACTIVE;
+    progress->step = 0;
+}
+
+static void BufferDojoText(void)
+{
+    ConvertIntToDecimalStringN(gStringVar1, CountLeadersAtDojo(), STR_CONV_MODE_LEFT_ALIGN, 2);
+}
+
 // Throwaway quests for looking at the screen; see QUEST_BOOK_TEST_QUESTS.
 // Their data comes first because the table points at it.
+// ---- The old Elite Four (docs/plans/elite-four-quests.md) ----
+//
+// Hidden until somebody tells the story, after the 16th Badge. The steps are the
+// E4_STATE_* from STARTED on: Agatha has one more, Mr. Fuji's. An Egg still to be
+// given (no room) is the reward state. State: src/elite_four_quests.c.
+
+static const u8 sText_E4PlaceCinnabar[] = _("Cinnabar Island");
+static const u8 sText_E4PlaceSeafoam[] = _("Seafoam Islands");
+static const u8 sText_E4PlaceSoul[] = _("Soul House");
+static const u8 sText_E4PlaceLavender[] = _("Lavender Town");
+static const u8 sText_E4PlaceCianwood[] = _("Cianwood City");
+static const u8 sText_E4PlaceDojo[] = _("Fighting Dojo");
+static const u8 sText_E4PlaceShrine[] = _("Dragon's Den");
+
+static const u8 sText_E4LoreleiName[] = _("Lorelei's Watch");
+static const u8 sText_E4Lorelei0[] = _("Ask Blaine about the woman at sea.\nHe may be at the Dojo in Saffron.");
+static const u8 sText_E4Lorelei1[] = _("Take the Unmelting Ice to Lorelei,\ndown in the caves.");
+static const u8 sText_E4Lorelei2[] = _("Beat Lorelei, down in the caves.");
+static const u8 sText_E4Lorelei3[] = _("The Lapras are back home, and one\nof their Eggs is with you.");
+static const u8 sText_E4LoreleiEgg[] = _("Lorelei has an Egg for you. Make\nroom in the party or in the PC.");
+
+static const struct QuestStep sE4LoreleiSteps[] =
+{
+    { sText_E4Lorelei0, sText_E4PlaceCinnabar, OBJ_EVENT_GFX_BLAINE_HNS, QUEST_SPRITE_OBJECT },
+    { sText_E4Lorelei1, sText_E4PlaceSeafoam, ITEM_UNMELTING_ICE, QUEST_SPRITE_ITEM },
+    { sText_E4Lorelei2, sText_E4PlaceSeafoam, OBJ_EVENT_GFX_LORELEI, QUEST_SPRITE_OBJECT },
+    { sText_E4LoreleiEgg, sText_E4PlaceSeafoam, SPECIES_LAPRAS, QUEST_SPRITE_MON },
+};
+
+static const struct QuestStep sE4LoreleiDone = { sText_E4Lorelei3, sText_E4PlaceSeafoam, SPECIES_LAPRAS, QUEST_SPRITE_MON };
+
+static const u8 sText_E4AgathaName[] = _("The Nameless Grave");
+static const u8 sText_E4Agatha0[] = _("Ask Mr. Fuji about Agatha.");
+static const u8 sText_E4Agatha1[] = _("Ask the old man in town about the\ntag from the nameless grave.");
+static const u8 sText_E4Agatha2[] = _("Take the Grave Tag to Agatha. She\ncomes to the graves after dark.");
+static const u8 sText_E4Agatha3[] = _("Beat Agatha. She comes to the\ngraves after dark.");
+static const u8 sText_E4Agatha4[] = _("Somebody remembers the nameless\ngrave, and Agatha gave you an Egg.");
+static const u8 sText_E4AgathaEgg[] = _("Agatha has an Egg for you. She\ncomes to the graves after dark.");
+
+static const struct QuestStep sE4AgathaSteps[] =
+{
+    { sText_E4Agatha0, sText_E4PlaceSoul, OBJ_EVENT_GFX_SAGE_ELDER_HNS, QUEST_SPRITE_OBJECT },
+    { sText_E4Agatha1, sText_E4PlaceLavender, OBJ_EVENT_GFX_OLD_MAN_2_HNS, QUEST_SPRITE_OBJECT },
+    { sText_E4Agatha2, sText_E4PlaceSoul, ITEM_GRAVE_TAG, QUEST_SPRITE_ITEM },
+    { sText_E4Agatha3, sText_E4PlaceSoul, OBJ_EVENT_GFX_AGATHA, QUEST_SPRITE_OBJECT },
+    { sText_E4AgathaEgg, sText_E4PlaceSoul, SPECIES_GASTLY, QUEST_SPRITE_MON },
+};
+
+static const struct QuestStep sE4AgathaDone = { sText_E4Agatha4, sText_E4PlaceSoul, SPECIES_GASTLY, QUEST_SPRITE_MON };
+
+static const u8 sText_E4BrunoName[] = _("The Hundredth Defeat");
+static const u8 sText_E4Bruno0[] = _("Ask Chuck for Bruno's old belt.");
+static const u8 sText_E4Bruno1[] = _("Take the Worn Belt to Bruno, at the\nDojo in Saffron City.");
+static const u8 sText_E4Bruno2[] = _("Beat Bruno where he learned to\nlose.");
+static const u8 sText_E4Bruno3[] = _("Bruno lost for the hundredth time,\nand gave you an Egg.");
+static const u8 sText_E4BrunoEgg[] = _("Bruno has an Egg for you. Make\nroom in the party or in the PC.");
+
+static const struct QuestStep sE4BrunoSteps[] =
+{
+    { sText_E4Bruno0, sText_E4PlaceCianwood, OBJ_EVENT_GFX_CHUCK_HNS, QUEST_SPRITE_OBJECT },
+    { sText_E4Bruno1, sText_E4PlaceDojo, ITEM_WORN_BELT, QUEST_SPRITE_ITEM },
+    { sText_E4Bruno2, sText_E4PlaceDojo, OBJ_EVENT_GFX_BRUNO_HNS, QUEST_SPRITE_OBJECT },
+    { sText_E4BrunoEgg, sText_E4PlaceDojo, SPECIES_MACHOP, QUEST_SPRITE_MON },
+};
+
+static const struct QuestStep sE4BrunoDone = { sText_E4Bruno3, sText_E4PlaceDojo, SPECIES_MACHOP, QUEST_SPRITE_MON };
+
+static const u8 sText_E4LanceName[] = _("The First Scale");
+static const u8 sText_E4Lance0[] = _("Ask the elder at the Shrine what\nLance is doing in the Den.");
+static const u8 sText_E4Lance1[] = _("Take the First Scale to Lance, by\nthe lake near the entrance.");
+static const u8 sText_E4Lance2[] = _("Beat Lance and the team of his\nfirst years in the Elite Four.");
+static const u8 sText_E4Lance3[] = _("The scale is back in the lake, and\nLance gave you an Egg.");
+static const u8 sText_E4LanceEgg[] = _("Lance has an Egg for you. Make\nroom in the party or in the PC.");
+
+static const struct QuestStep sE4LanceSteps[] =
+{
+    { sText_E4Lance0, sText_E4PlaceShrine, OBJ_EVENT_GFX_OLD_MAN_HNS, QUEST_SPRITE_OBJECT },
+    { sText_E4Lance1, sText_E4PlaceShrine, ITEM_ELDERS_SCALE, QUEST_SPRITE_ITEM },
+    { sText_E4Lance2, sText_E4PlaceShrine, OBJ_EVENT_GFX_LANCE_HNS, QUEST_SPRITE_OBJECT },
+    { sText_E4LanceEgg, sText_E4PlaceShrine, SPECIES_DRATINI, QUEST_SPRITE_MON },
+};
+
+static const struct QuestStep sE4LanceDone = { sText_E4Lance3, sText_E4PlaceShrine, SPECIES_DRATINI, QUEST_SPRITE_MON };
+
+static void GetEliteFourProgress(u32 quest, struct QuestProgress *progress)
+{
+    u32 state = EliteFour_GetState(quest);
+
+    progress->step = 0;
+    if (state < E4_STATE_STARTED)
+    {
+        progress->state = QUEST_STATE_LOCKED;
+        return;
+    }
+    if (state == E4_STATE_DONE)
+    {
+        progress->state = QUEST_STATE_COMPLETED;
+        return;
+    }
+    progress->state = state == E4_STATE_WON ? QUEST_STATE_REWARD : QUEST_STATE_ACTIVE;
+    // Agatha: tag to ask for, tag to find, tag to deliver, battle, Egg. The others
+    // have no second step.
+    progress->step = state - E4_STATE_STARTED;
+    if (quest != E4_AGATHA && state >= E4_STATE_ITEM)
+        progress->step--;
+}
+
+static void GetLoreleiProgress(struct QuestProgress *progress) { GetEliteFourProgress(E4_LORELEI, progress); }
+static void GetAgathaProgress(struct QuestProgress *progress)  { GetEliteFourProgress(E4_AGATHA, progress); }
+static void GetBrunoProgress(struct QuestProgress *progress)   { GetEliteFourProgress(E4_BRUNO, progress); }
+static void GetLanceProgress(struct QuestProgress *progress)   { GetEliteFourProgress(E4_LANCE, progress); }
+
 #if QUEST_BOOK_TEST_QUESTS
 #include "constants/event_objects.h"
 #include "constants/flags.h"
@@ -1936,8 +2179,9 @@ static bool32 IsTestBadgeDone(u32 subquest)
     X(QUEST_DEXNAV_CENSUS) X(QUEST_DEXNAV_KANTO) X(QUEST_ACE_TRAINERS) X(QUEST_ACE_KANTO) X(QUEST_TYPE_COLLECTOR) \
     X(QUEST_ALPHA_HUNT) X(QUEST_UNOWN_REPORT) X(QUEST_TCLONER) \
     X(QUEST_KURT_BALLS) X(QUEST_EGG_SURVEY) X(QUEST_THROW_MASTER) \
-    X(QUEST_ROCKET_INFILTRATORS) X(QUEST_HYPER) X(QUEST_NINJA) \
+    X(QUEST_DOJO_LEADERS) X(QUEST_ROCKET_INFILTRATORS) X(QUEST_HYPER) X(QUEST_NINJA) \
     X(QUEST_SAFARI) X(QUEST_REDS_PATH) X(QUEST_OAK_STARTERS) X(QUEST_EEVEE) \
+    X(QUEST_E4_LORELEI) X(QUEST_E4_AGATHA) X(QUEST_E4_BRUNO) X(QUEST_E4_LANCE) \
     QUEST_STORY_ORDER_TEST(X)
 
 #define STORY_ORDER_ENTRY(id) id,
@@ -2199,6 +2443,56 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .done = &sRocketDoneStep,
         .subquestInfo = sRocketSubquests,
         .bufferText = BufferRocketText,
+    },
+    [QUEST_DOJO_LEADERS] =
+    {
+        .name = sText_DojoName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = 1,
+        .getProgress = GetDojoProgress,
+        .numSubquests = NELEMS(sDojoSubquests),
+        .subquestSource = QUEST_SOURCE_FUNC,
+        .isSubquestDone = IsLeaderAtDojo,
+        .steps = &sDojoStep,
+        .done = &sDojoDoneStep,
+        .subquestInfo = sDojoSubquests,
+        .bufferText = BufferDojoText,
+    },
+    [QUEST_E4_LORELEI] =
+    {
+        .name = sText_E4LoreleiName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = NELEMS(sE4LoreleiSteps),
+        .getProgress = GetLoreleiProgress,
+        .steps = sE4LoreleiSteps,
+        .done = &sE4LoreleiDone,
+    },
+    [QUEST_E4_AGATHA] =
+    {
+        .name = sText_E4AgathaName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = NELEMS(sE4AgathaSteps),
+        .getProgress = GetAgathaProgress,
+        .steps = sE4AgathaSteps,
+        .done = &sE4AgathaDone,
+    },
+    [QUEST_E4_BRUNO] =
+    {
+        .name = sText_E4BrunoName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = NELEMS(sE4BrunoSteps),
+        .getProgress = GetBrunoProgress,
+        .steps = sE4BrunoSteps,
+        .done = &sE4BrunoDone,
+    },
+    [QUEST_E4_LANCE] =
+    {
+        .name = sText_E4LanceName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = NELEMS(sE4LanceSteps),
+        .getProgress = GetLanceProgress,
+        .steps = sE4LanceSteps,
+        .done = &sE4LanceDone,
     },
 #if QUEST_BOOK_TEST_QUESTS
     [QUEST_TEST_STEPS] =

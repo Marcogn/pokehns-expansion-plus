@@ -86,7 +86,14 @@ GoldenrodCity_Gym_EventScript_WhitneyBadge::
 GoldenrodCity_Gym_EventScript_WhitneyDefeated::
 	lock
 	faceplayer
+	goto_if_set FLAG_IS_CHAMPION, GoldenrodCity_Gym_EventScript_WhitneyDefeated_Champion
 	msgbox GoldenrodCity_Gym_Text_WhitneyGoodCry, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+GoldenrodCity_Gym_EventScript_WhitneyDefeated_Champion::
+	msgbox GoldenrodCity_Gym_Text_WhitneyChampion, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
@@ -168,12 +175,11 @@ GoldenrodCity_Gym_Text_WhitneyAttract:
 GoldenrodCity_Gym_Text_WhitneyGoodCry:
     .string "Ah, that was a good cry!$"
 
-GoldenrodCity_Gym_Text_WhitneyRematch:
+GoldenrodCity_Gym_Text_WhitneyChampion:
     .string "Hi! It's you!\p"
     .string "Wow, JOHTO CHAMPION now?\p"
     .string "You really are amazing!\p"
-    .string "I want to see how strong you are.\p"
-    .string "Want to have a rematch with me?$"
+    .string "But I won't cry next time!$"
 
 GoldenrodCity_Gym_Text_WhitneyRematchDefeat:
     .string "Waaaaah!\p"

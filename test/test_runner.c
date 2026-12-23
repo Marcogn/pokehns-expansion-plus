@@ -1,6 +1,7 @@
 #include <stdarg.h>
-#include "fake_rtc.h"
 #include "global.h"
+#include "challenge_menu.h"
+#include "fake_rtc.h"
 #include "gpu_regs.h"
 #include "load_save.h"
 #include "main.h"
@@ -200,6 +201,9 @@ static void ClearSaveBlocks(void)
     ClearSav1();
     ClearSav2();
     ClearSav3();
+    // Zero is TYPE_NORMAL's challenge, not "off": every other type would go to
+    // the PC and never reach the party.
+    gSaveBlock3Ptr->challengeSettings.tx_Challenges_OneTypeChallenge = ONE_TYPE_OFF;
 }
 
 void CB2_TestRunner(void)
