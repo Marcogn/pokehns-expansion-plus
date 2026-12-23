@@ -2483,6 +2483,101 @@ static void GetSinjohProgress(struct QuestProgress *progress)
     progress->step = sSteps[story];
 }
 
+// The sixteen Plates VAR_PLATECOUNTER counts (Steven's Stone Plate comes after them).
+// Nothing records the item itself, which can be sold: each one is told by who held it.
+static const u8 sText_PlateFist[] = _("Fist Plate");
+static const u8 sText_PlateToxic[] = _("Toxic Plate");
+static const u8 sText_PlateSky[] = _("Sky Plate");
+static const u8 sText_PlateDread[] = _("Dread Plate");
+static const u8 sText_PlateMind[] = _("Mind Plate");
+static const u8 sText_PlateMeadow[] = _("Meadow Plate");
+static const u8 sText_PlateIcicle[] = _("Icicle Plate");
+static const u8 sText_PlatePixie[] = _("Pixie Plate");
+static const u8 sText_PlateSpooky[] = _("Spooky Plate");
+static const u8 sText_PlateSplash[] = _("Splash Plate");
+static const u8 sText_PlateFlame[] = _("Flame Plate");
+static const u8 sText_PlateEarth[] = _("Earth Plate");
+static const u8 sText_PlateIron[] = _("Iron Plate");
+static const u8 sText_PlateDraco[] = _("Draco Plate");
+static const u8 sText_PlateInsect[] = _("Insect Plate");
+static const u8 sText_PlateZap[] = _("Zap Plate");
+static const u8 sText_PlateHideout[] = _("Kimono house, New Sinjoh");
+static const u8 sText_PlateHouse[] = _("Empty house, New Sinjoh");
+static const u8 sText_PlateHotSprings[] = _("Hot Springs, New Sinjoh");
+static const u8 sText_PlateRoute50[] = _("Route 50");
+static const u8 sText_PlateHint[] = _("The team at the Sinjoh Ruins may know\nabout it.");
+static const u8 sText_PlateWon[] = _("Won, and counted by the team at the\nSinjoh Ruins.");
+
+#define PLATE_SUB(plate, item, place) { sText_Plate##plate, sText_PlateWon, place, ITEM_##item##_PLATE, QUEST_SPRITE_ITEM, sText_Got, sText_PlateHint }
+static const struct QuestSubquestInfo sSinjohPlates[] =
+{
+    PLATE_SUB(Fist, FIST, sText_StorySnowswept),
+    PLATE_SUB(Toxic, TOXIC, sText_StorySnowswept),
+    PLATE_SUB(Sky, SKY, sText_StoryRoute49),
+    PLATE_SUB(Dread, DREAD, sText_StoryRoute49),
+    PLATE_SUB(Mind, MIND, sText_StoryRoute49),
+    PLATE_SUB(Meadow, MEADOW, sText_PlateHideout),
+    PLATE_SUB(Icicle, ICICLE, sText_PlateHideout),
+    PLATE_SUB(Pixie, PIXIE, sText_PlateHideout),
+    PLATE_SUB(Spooky, SPOOKY, sText_PlateHouse),
+    PLATE_SUB(Splash, SPLASH, sText_PlateHotSprings),
+    PLATE_SUB(Flame, FLAME, sText_PlateHotSprings),
+    PLATE_SUB(Earth, EARTH, sText_PlateHotSprings),
+    PLATE_SUB(Iron, IRON, sText_PlateRoute50),
+    PLATE_SUB(Draco, DRACO, sText_PlateRoute50),
+    PLATE_SUB(Insect, INSECT, sText_PlateRoute50),
+    PLATE_SUB(Zap, ZAP, sText_PlateRoute50),
+};
+STATIC_ASSERT(NELEMS(sSinjohPlates) == 16, SinjohPlatesMatchTexts); // written in sText_SinjohPlates
+
+// Same order as sSinjohPlates.
+struct SinjohPlateHolder
+{
+    u16 trainer; // beaten once, no rematch
+    u16 var;     // a Noble Pokémon: 2 once the flute has called it...
+    u16 flag;    // ...and hidden again only when it is beaten. Alone: set with the Plate.
+};
+#define PLATE_TRAINER(trainer) { trainer, 0, 0 }
+#define PLATE_NOBLE(var, flag) { 0, var, flag }
+static const struct SinjohPlateHolder sSinjohPlateHolders[NELEMS(sSinjohPlates)] =
+{
+    { 0, 0, FLAG_GOT_FIST_PLATE }, // Machamp's
+    PLATE_NOBLE(VAR_NOBLE_SNEASLER, FLAG_HIDE_SNOWSWEPT_NOBLE_SNEASLER),
+    PLATE_TRAINER(TRAINER_SKYLAR_HNS),
+    PLATE_NOBLE(VAR_NOBLE_OVERQWIL, FLAG_HIDE_ROUTE49_NOBLE_OVERQWIL),
+    PLATE_NOBLE(VAR_NOBLE_WYRDEER, FLAG_HIDE_ROUTE49_NOBLE_WYRDEER),
+    PLATE_TRAINER(TRAINER_MIHARU_HNS),
+    PLATE_TRAINER(TRAINER_YOUKO_HNS),
+    PLATE_TRAINER(TRAINER_SHIZUKO_HNS),
+    PLATE_NOBLE(VAR_NOBLE_TYPHLOSION, FLAG_HIDE_NEWSINJOH_HOUSE3_NOBLE_TYPHLOSION),
+    PLATE_TRAINER(TRAINER_MUALANI_HNS),
+    PLATE_NOBLE(VAR_NOBLE_ARCANINE, FLAG_HIDE_HOTSPRINGS_NOBLE_ARCANINE),
+    PLATE_NOBLE(VAR_NOBLE_URSALUNA, FLAG_HIDE_HOTSPRINGS_NOBLE_URSALUNA),
+    PLATE_TRAINER(TRAINER_WESSEL_HNS),
+    PLATE_TRAINER(TRAINER_FINLEY_HNS),
+    PLATE_NOBLE(VAR_NOBLE_KLEAVOR, FLAG_HIDE_ROUTE50_NOBLE_KLEAVOR),
+    PLATE_NOBLE(VAR_NOBLE_ELECTRODE, FLAG_HIDE_ROUTE50_NOBLE_ELECTRODE),
+};
+
+static bool32 IsSinjohPlateWon(u32 subquest)
+{
+    const struct SinjohPlateHolder *holder = &sSinjohPlateHolders[subquest];
+
+    if (holder->trainer != 0)
+        return HasTrainerBeenFought(holder->trainer);
+    if (holder->var != 0 && VarGet(holder->var) < 2)
+        return FALSE;
+    return FlagGet(holder->flag);
+}
+
+// The places are for who has met Steven, who sends the player after the Plates.
+static const u8 *GetSinjohPlatePlace(u32 subquest)
+{
+    if (VarGet(VAR_SINJOH_STORYLINE) < 6 && !IsSinjohPlateWon(subquest))
+        return NULL;
+    return sSinjohPlates[subquest].map;
+}
+
 static void BufferSinjohText(void)
 {
     ConvertIntToDecimalStringN(gStringVar1, min(VarGet(VAR_PLATECOUNTER), 16), STR_CONV_MODE_LEFT_ALIGN, 2);
@@ -2628,11 +2723,11 @@ static const struct QuestStep sGrandpaDone = GRANDPA_STEP(sText_GrandpaDone);
     X(QUEST_JOURNEY) X(QUEST_JOHTO_DEX) \
     X(QUEST_DEXNAV_CENSUS) X(QUEST_DEXNAV_KANTO) X(QUEST_ACE_TRAINERS) X(QUEST_ACE_KANTO) X(QUEST_TYPE_COLLECTOR) \
     X(QUEST_ALPHA_HUNT) X(QUEST_UNOWN_REPORT) X(QUEST_TCLONER) \
-    X(QUEST_KURT_BALLS) X(QUEST_FOREST) X(QUEST_EGG_SURVEY) X(QUEST_THROW_MASTER) \
-    X(QUEST_DOJO_LEADERS) X(QUEST_ROCKET_INFILTRATORS) X(QUEST_HYPER) X(QUEST_BILLS_GRANDPA) X(QUEST_NINJA) \
-    X(QUEST_SAFARI) X(QUEST_BAOBA) X(QUEST_ALOLA) X(QUEST_REDS_PATH) X(QUEST_OAK_STARTERS) X(QUEST_EEVEE) \
+    X(QUEST_KURT_BALLS) X(QUEST_EGG_SURVEY) X(QUEST_THROW_MASTER) \
+    X(QUEST_DOJO_LEADERS) X(QUEST_ROCKET_INFILTRATORS) X(QUEST_HYPER) X(QUEST_NINJA) \
+    X(QUEST_SAFARI) X(QUEST_REDS_PATH) X(QUEST_OAK_STARTERS) X(QUEST_EEVEE) \
     X(QUEST_E4_LORELEI) X(QUEST_E4_AGATHA) X(QUEST_E4_BRUNO) X(QUEST_E4_LANCE) \
-    X(QUEST_SINJOH) \
+    X(QUEST_FOREST) X(QUEST_BILLS_GRANDPA) X(QUEST_BAOBA) X(QUEST_ALOLA) X(QUEST_SINJOH) \
     X(QUEST_LEGENDS) \
     QUEST_STORY_ORDER_TEST(X)
 
@@ -2976,8 +3071,13 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sSinjohSteps),
         .getProgress = GetSinjohProgress,
+        .numSubquests = NELEMS(sSinjohPlates),
+        .subquestSource = QUEST_SOURCE_FUNC,
+        .isSubquestDone = IsSinjohPlateWon,
         .steps = sSinjohSteps,
         .done = &sSinjohDone,
+        .subquestInfo = sSinjohPlates,
+        .getSubquestMap = GetSinjohPlatePlace,
         .bufferText = BufferSinjohText,
     },
     [QUEST_ALOLA] =

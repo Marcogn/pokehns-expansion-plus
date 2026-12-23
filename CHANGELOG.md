@@ -78,7 +78,8 @@ and EVs, level cap, One Type, TcloneR, overworld Pokémon).
   Business** and **Bill's Grandpa**. They open by themselves the first time you talk to
   Kurt with the GS Ball, to Meara, to the Route 13 captain, to Baoba (his call in Fuchsia
   City) and to Bill's grandpa, and show each step until the end. Old saves find them at the
-  right step.
+  right step. **Sinjoh Tour** also lists its sixteen Plates: once you have met Steven at
+  the ruins, each one still missing shows where it is.
 - **Legends & Mysteries**, a new quest, last in the Quest Book and open from the
   start: the 29 legendary and mythical Pokémon you can catch, ticked as they enter the
   Pokédex as caught (those of an old save count). Once you are the Champion, each one

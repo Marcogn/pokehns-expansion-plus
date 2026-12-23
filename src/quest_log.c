@@ -1,4 +1,5 @@
 #include "global.h"
+#include "battle_setup.h"
 #include "event_data.h"
 #include "menu.h"
 #include "quest_book.h"

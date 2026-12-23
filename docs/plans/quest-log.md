@@ -471,7 +471,12 @@ comparire vanno confermati mappa per mappa.
 (`sLegendsSubquests`).
 
 **Fatte (23/12)**: *Forest Creatures*, *Sinjoh Tour*, *Alola Tour*, *Baoba's Business*,
-*Bill's Grandpa*: storie già presenti in HnS, aperte dal primo dialogo.
+*Bill's Grandpa*: storie già presenti in HnS, aperte dal primo dialogo. Stanno in fondo
+all'ordine, prima di *Legends & Mysteries*, in attesa del riordino generale.
+
+**Capienza**: id usati 33, posti nel salvataggio 48 (`QUEST_SAVE_MAX_QUESTS`). Le 25
+missioni annunciate dall'utente il 23/12 portano a 58: serve prima una fase che allarghi
+`favorite`, `seen` e `seenHigh` con la sua migrazione.
 
 | Pokémon | Mappa |
 | --- | --- |

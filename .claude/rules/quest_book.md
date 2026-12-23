@@ -128,6 +128,9 @@ Premi: CI `tools/check_quest_prizes.py`.
   palette (`LoadMessageBoxAndBorderGfx`): una chiamata lascia le sue in 14 e 15.
 - **Pichu Spunzorek**: il Pokédex non lo distingue; `FLAG_CAUGHT_SPIKY_EARED_PICHU` dallo
   script, e nei vecchi salvataggi la ricerca in squadra e PC (solo se il Pichu è sparito).
+- **Lastre di Sinjoh** (`sSinjohPlates` e `sSinjohPlateHolders`, stesso ordine): fatte
+  quando è battuto chi le teneva, non dallo strumento (si vende). Un regale è battuto con
+  var 2 **e** flag HIDE: la sola var dice che il flauto l'ha chiamato. Luoghi da storia 6.
 
 ### Punti esclamativi (`src/side_quest_marks.c`)
 

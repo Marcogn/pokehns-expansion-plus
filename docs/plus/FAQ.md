@@ -920,6 +920,14 @@ The Azure Flute is on the second floor of Mt. Silver's cave. The strange souveni
 sale at the shop of Mt. Moon.
 </details>
 
+<details><summary><b>Where are the Plates I am missing?</b></summary>
+
+Press **A** on **Sinjoh Tour**: it lists the sixteen Plates to win. Once Steven has asked
+for your help at the Sinjoh Ruins, each missing one shows its place. A Plate counts from
+the moment you win it, even if you sell it. Steven himself brings the last one, the
+Stone Plate, so it is not on the list.
+</details>
+
 ### The old Elite Four
 
 <details><summary><b>Where do I find Lorelei, Agatha, Bruno and Lance?</b></summary>
