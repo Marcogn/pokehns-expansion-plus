@@ -305,6 +305,8 @@ MoonDance_EventScript_Wait::
 	goto SideDelivery_EventScript_End
 
 MoonDance_EventScript_HandOver::
+	@ No mark over Amy while the Clefairy dance.
+	callnative SideQuestMarks_Hide
 	call SideDelivery_EventScript_HandOver
 	msgbox MoonDance_Text_Thanks, MSGBOX_DEFAULT
 	closemessage

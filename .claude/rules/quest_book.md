@@ -127,7 +127,7 @@ Tabelle dei premi in `side_quests.c` = `quests.h`: CI `tools/check_quest_prizes.
 - **Lotte e Centro** (`side_battles.inc`): `VAR_TEMP_1` messa in OnTransition arma la
   scena. Totem = `settotemboost` + `setstartingstatus` prima di `dowildbattle`; specie
   vera dopo `setwildbattle` (`SideBattle_GetEnemy`). Fumetti: `SideQuest_Emote`, prima
-  `SideQuestMarks_Hide`. **Centro di Fucsiapoli chiuso** finché `HelpWanted_IsCenterClosed`:
+  `SideQuestMarks_Hide` (anche nella danza). **Centro di Fucsiapoli chiuso** finché `HelpWanted_IsCenterClosed`:
   niente `setrespawn`, ritorno vecchio spostato in Continua; ONE TYPE lo lascia aperto.
 - Sala Gare: con 16 oggetti vivi su 16 a x 16-18, NPC nuovi solo a x ≤ 6.
 

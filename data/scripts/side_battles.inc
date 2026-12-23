@@ -47,6 +47,8 @@ HelpWanted_EventScript_Offer::
 	goto_if_eq VAR_RESULT, SIDE_SHOW_LAST_ABLE, HelpWanted_EventScript_LastAble
 	goto_if_eq VAR_RESULT, SIDE_SHOW_HAS_ITEM, HelpWanted_EventScript_HasItem
 	closemessage
+	@ From here to the end of the script: her balloon would be under the mark.
+	callnative SideQuestMarks_Hide
 	special HelpWanted_TakeMon
 	speakeroff
 	playfanfare MUS_OBTAIN_TMHM
@@ -91,7 +93,6 @@ HelpWanted_EventScript_HasItem::
 @ The nurse explains, Chansey listens. The box stays until the scene is over:
 @ "message" does not wait for a button, "waitbuttonpress" comes after it.
 HelpWanted_EventScript_Lesson::
-	callnative SideQuestMarks_Hide
 	clearflag FLAG_TEMP_3
 	playse SE_BALL_OPEN
 	addobject LOCALID_FUCHSIAPOKECENTER_CHANSEY
