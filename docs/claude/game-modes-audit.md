@@ -54,14 +54,17 @@ non è stata giocata.
 - Le lotte a caso trovano blocchi e schermate blu, non un danno calcolato male.
 - `make check` era già rotto (`CLAUDE.md` §8).
 
-## Lasciato com'è: decide l'utente
+## Lasciato com'è: decisioni dell'utente (23/12)
 
 - **Nuzlocke HARD** cancella il salvataggio anche se si perde **prima** di avere le
-  Poké Ball (ereditato da HnS).
-- **Ricorda mosse con MOSSE random**: elenca il learnset autentico, non quello
-  randomizzato.
+  Poké Ball (ereditato da HnS): va bene così.
+- **Ricorda mosse con MOSSE random**: elenca il learnset originale, non quello
+  randomizzato. Resta l'originale.
 - **Folletto OFF**: le specie dalla sesta generazione in poi restano Folletto,
-  e l'efficacia dei tipi random rimescola anche quel tipo.
+  e l'efficacia dei tipi random rimescola anche quel tipo. Lo mantengono.
+
+Segnalato, senza una decisione:
+
 - **One Type**: un Pokémon scriptato o donato del tipo sbagliato si può avere, ma finisce
   nel PC senza poterlo ritirare.
 
