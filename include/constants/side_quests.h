@@ -322,8 +322,11 @@
 // HelpWanted_CheckChosen only: the right one, but it cannot be taken.
 #define SIDE_SHOW_LAST_ABLE 3
 #define SIDE_SHOW_HAS_ITEM  4
-// FromZero_CheckChosen only: met young, not yet at the level.
+// Met young (From Zero to 68) or the right one, not yet at the level.
 #define SIDE_SHOW_LOW_LEVEL 5
+#define SIDE_SHOW_GYARADOS   6 // A Shining Memory: shiny, but he has that one
+#define SIDE_SHOW_NOT_CAUGHT 7 // A Shining Memory: shiny, but an Egg's or a gift
+#define SIDE_SHOW_NOT_RAISED 8 // Guiding Light: met as an Ampharos
 
 // SideQuest_Emote (FOLLOWER_EMOTION_* is an enum scripts cannot see).
 #define SIDE_EMOTE_THINKING 0
@@ -339,5 +342,8 @@
 
 #define FROM_ZERO_MAX_MET_LEVEL 10
 #define FROM_ZERO_LEVEL         68
+
+#define MAGIKARP_QUEST_LEVEL       50
+#define GUIDING_LIGHT_MET_BELOW    30 // Flaaffy evolves here; the wild ones stay under it on Routes 31-32, scaling included
 
 #endif // GUARD_CONSTANTS_SIDE_QUESTS_H

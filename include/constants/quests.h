@@ -74,13 +74,17 @@
 #define QUEST_RAGING_BULL    46
 #define QUEST_DEADLY_BUZZ    47
 #define QUEST_FROM_ZERO      48
+#define QUEST_SHINING_MEMORY 49
+#define QUEST_MAGIKARP       50
+#define QUEST_GUIDING_LIGHT  51
+#define QUEST_CONTEST_STAR   52
 
 #if QUEST_BOOK_TEST_QUESTS
-#define QUEST_TEST_STEPS  49
-#define QUEST_TEST_BADGES 50
-#define QUEST_COUNT       51
+#define QUEST_TEST_STEPS  53
+#define QUEST_TEST_BADGES 54
+#define QUEST_COUNT       55
 #else
-#define QUEST_COUNT       49
+#define QUEST_COUNT       53
 #endif
 
 // Quests that keep their state in the quest book because the game has it
@@ -101,7 +105,11 @@
 #define QUEST_OWN_SLOT_RAGING_BULL    13
 #define QUEST_OWN_SLOT_DEADLY_BUZZ    14
 #define QUEST_OWN_SLOT_FROM_ZERO      15
-#define QUEST_OWN_SLOT_COUNT          16
+#define QUEST_OWN_SLOT_SHINING_MEMORY 16
+#define QUEST_OWN_SLOT_MAGIKARP       17
+#define QUEST_OWN_SLOT_GUIDING_LIGHT  18
+#define QUEST_OWN_SLOT_CONTEST_STAR   19
+#define QUEST_OWN_SLOT_COUNT          20
 
 // Subquests that keep their own done bit (QUEST_SOURCE_OWN subquests): each
 // quest that has them takes a run of bits starting at its subquestBitStart.

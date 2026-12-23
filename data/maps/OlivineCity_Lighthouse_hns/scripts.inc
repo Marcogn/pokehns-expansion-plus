@@ -24,6 +24,10 @@ OlivineLighthouse_EventScript_Item_Protein::
 OlivineLighthouse_EventScript_1FSailor::
 	lock
 	faceplayer
+	deliverygoto QUEST_GUIDING_LIGHT, DELIVERY_STATE_LOCKED, OlivineLighthouse_EventScript_1FSailorTalk
+	goto GuidingLight_EventScript_Start
+
+OlivineLighthouse_EventScript_1FSailorTalk::
 	msgbox OlivineLighthouse_Text_1FSailor, MSGBOX_DEFAULT
 	closemessage
 	release

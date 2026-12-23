@@ -80,7 +80,7 @@ LivingFossils_EventScript_Anorith::
 LivingFossils_EventScript_Prize::
 	msgbox LivingFossils_Text_Prize, MSGBOX_DEFAULT
 	giveitem ITEM_ABILITY_PATCH
-	goto_if_eq VAR_RESULT, FALSE, SideDelivery_EventScript_End
+	goto_if_eq VAR_RESULT, FALSE, SideDelivery_EventScript_BagFull
 	questlog QUEST_LOG_SET_STATE, QUEST_LIVING_FOSSILS, QUEST_STATE_COMPLETED
 	goto SideDelivery_EventScript_End
 
@@ -201,7 +201,7 @@ RagingBull_EventScript_Prize::
 	call_if_set FLAG_SQ_TAUROS_CAUGHT, RagingBull_EventScript_Caught
 	call_if_unset FLAG_SQ_TAUROS_CAUGHT, RagingBull_EventScript_Beaten
 	giveitem ITEM_MOOMOO_MILK, 3
-	goto_if_eq VAR_RESULT, FALSE, SideDelivery_EventScript_End
+	goto_if_eq VAR_RESULT, FALSE, SideDelivery_EventScript_BagFull
 	questlog QUEST_LOG_SET_STATE, QUEST_RAGING_BULL, QUEST_STATE_COMPLETED
 	goto SideDelivery_EventScript_End
 
@@ -438,9 +438,8 @@ DeadlyBuzz_EventScript_PrizeLater::
 DeadlyBuzz_EventScript_Prize::
 	msgbox DeadlyBuzz_Text_Prize, MSGBOX_DEFAULT
 	giveitem ITEM_POISON_BARB
-	goto_if_eq VAR_RESULT, FALSE, DeadlyBuzz_EventScript_PrizeEnd
+	goto_if_eq VAR_RESULT, FALSE, SideDelivery_EventScript_SayBagFull
 	questlog QUEST_LOG_SET_STATE, QUEST_DEADLY_BUZZ, QUEST_STATE_COMPLETED
-DeadlyBuzz_EventScript_PrizeEnd::
 	return
 
 DeadlyBuzz_EventScript_Refused::
@@ -533,7 +532,7 @@ FromZero_EventScript_Wait::
 FromZero_EventScript_Prize::
 	msgbox FromZero_Text_Prize, MSGBOX_DEFAULT
 	giveitem ITEM_GOLD_BOTTLE_CAP
-	goto_if_eq VAR_RESULT, FALSE, SideDelivery_EventScript_End
+	goto_if_eq VAR_RESULT, FALSE, SideDelivery_EventScript_BagFull
 	questlog QUEST_LOG_SET_STATE, QUEST_FROM_ZERO, QUEST_STATE_COMPLETED
 	goto SideDelivery_EventScript_End
 

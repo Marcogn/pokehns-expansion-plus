@@ -196,6 +196,8 @@ of quest each is, not who gives it, where or what it pays.
   National Park, and a Tauros that charges at everything on Route 39.
 - **Living Fossils**, **From Zero to 68**: a scientist who wants to see every
   fossil alive, and a veteran who respects only those who raise their own.
+- **A Shining Memory**, **Stubborn Magikarp**, **Guiding Light**, **Contest Star**: a
+  photographer, a fisherman, a sailor and a judge, each looking for one special Pokémon.
 - **Rocket Infiltrators**: fifteen Team Rocket grunts hidden in Kanto, unmasked one by one.
 
 Where each quest starts, what it asks and **every prize, in tables**: see the

@@ -36,7 +36,7 @@ TEST("Quest book: every quest keeps its own favorite and NEW through a save")
         EXPECT_EQ(QuestLog_IsFavorite(other), other == quest);
 }
 
-TEST("Quest book: a quest past the 48th is NEW at each step up, once seen no more")
+TEST("Quest book: a quest past the 48th is NEW at each step up, once seen no more; its state past the 16th own slot")
 {
     CheckForFlashMemory();
     ASSUME(gFlashMemoryPresent == TRUE);
@@ -44,20 +44,22 @@ TEST("Quest book: a quest past the 48th is NEW at each step up, once seen no mor
     Sav2_ClearSetDefault();
     NewGameInitData();
 
-    ASSUME(QUEST_FROM_ZERO >= QUEST_SAVE_BASE_QUESTS);
-    EXPECT(!QuestLog_IsNew(QUEST_FROM_ZERO, QuestLog_GetState(QUEST_FROM_ZERO)));
-    QuestLog_SetState(QUEST_FROM_ZERO, QUEST_STATE_ACTIVE);
-    EXPECT(QuestLog_IsNew(QUEST_FROM_ZERO, QUEST_STATE_ACTIVE));
-    QuestLog_MarkSeen(QUEST_FROM_ZERO);
-    EXPECT(!QuestLog_IsNew(QUEST_FROM_ZERO, QUEST_STATE_ACTIVE));
-    QuestLog_SetState(QUEST_FROM_ZERO, QUEST_STATE_COMPLETED);
-    QuestLog_MarkSeen(QUEST_FROM_ZERO);
+    ASSUME(QUEST_CONTEST_STAR >= QUEST_SAVE_BASE_QUESTS);
+    ASSUME(QUEST_OWN_SLOT_CONTEST_STAR >= QUEST_SAVE_BASE_OWN_SLOTS);
+    EXPECT(!QuestLog_IsNew(QUEST_CONTEST_STAR, QuestLog_GetState(QUEST_CONTEST_STAR)));
+    QuestLog_SetState(QUEST_CONTEST_STAR, QUEST_STATE_ACTIVE);
+    EXPECT(QuestLog_IsNew(QUEST_CONTEST_STAR, QUEST_STATE_ACTIVE));
+    QuestLog_MarkSeen(QUEST_CONTEST_STAR);
+    EXPECT(!QuestLog_IsNew(QUEST_CONTEST_STAR, QUEST_STATE_ACTIVE));
+    QuestLog_SetState(QUEST_CONTEST_STAR, QUEST_STATE_COMPLETED);
+    QuestLog_MarkSeen(QUEST_CONTEST_STAR);
 
     ASSUME(TrySavingData(SAVE_NORMAL) == SAVE_STATUS_OK);
     ClearSav1();
     ClearSav2();
     ClearSav3();
     EXPECT_EQ(LoadGameSave(SAVE_NORMAL), SAVE_STATUS_OK);
-    EXPECT_EQ(QuestLog_GetState(QUEST_FROM_ZERO), QUEST_STATE_COMPLETED);
-    EXPECT(!QuestLog_IsNew(QUEST_FROM_ZERO, QUEST_STATE_COMPLETED));
+    EXPECT_EQ(QuestLog_GetState(QUEST_CONTEST_STAR), QUEST_STATE_COMPLETED);
+    EXPECT(!QuestLog_IsNew(QUEST_CONTEST_STAR, QUEST_STATE_COMPLETED));
+    EXPECT_EQ(QuestLog_GetState(QUEST_GUIDING_LIGHT), QUEST_STATE_LOCKED); // the slot next to it
 }

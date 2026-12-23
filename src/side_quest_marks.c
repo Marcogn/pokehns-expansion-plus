@@ -338,6 +338,10 @@ static u8 GetMark_Flickering(void)    { return GetDeliveryMark(QUEST_FLICKERING_
 static u8 GetMark_LivingFossils(void) { return GetDeliveryMark(QUEST_LIVING_FOSSILS); }
 static u8 GetMark_RagingBull(void)    { return GetDeliveryMark(QUEST_RAGING_BULL); }
 static u8 GetMark_FromZero(void)      { return GetDeliveryMark(QUEST_FROM_ZERO); }
+static u8 GetMark_ShiningMemory(void) { return GetDeliveryMark(QUEST_SHINING_MEMORY); }
+static u8 GetMark_Magikarp(void)      { return GetDeliveryMark(QUEST_MAGIKARP); }
+static u8 GetMark_GuidingLight(void)  { return GetDeliveryMark(QUEST_GUIDING_LIGHT); }
+static u8 GetMark_ContestStar(void)   { return GetDeliveryMark(QUEST_CONTEST_STAR); }
 
 // He runs with the "!" over his head until the swarm is gone (owner's choice).
 static u8 GetMark_DeadlyBuzz(void)
@@ -391,6 +395,10 @@ static const struct QuestMarkNpc sQuestMarkNpcs[] =
     {MAP_ROUTE39_BARN_HNS,                       LOCALID_R39_BARN_FARMHAND,          GetMark_RagingBull},
     {MAP_NATIONAL_PARK_NORMAL_HNS,               LOCALID_PARK_RUNNER,                GetMark_DeadlyBuzz},
     {MAP_INDIGO_PLATEAU_POKEMON_CENTER_HNS,      LOCALID_INDIGO_VETERAN,             GetMark_FromZero},
+    {MAP_NATIONAL_PARK_NORMAL_HNS,                LOCALID_PARK_PHOTOGRAPHER,          GetMark_ShiningMemory},
+    {MAP_LAKE_OF_RAGE_HNS,                        LOCALID_LAKEOFRAGE_MAGIKARP_FAN,    GetMark_Magikarp},
+    {MAP_OLIVINE_CITY_LIGHTHOUSE_HNS,             LOCALID_LIGHTHOUSE_SAILOR,          GetMark_GuidingLight},
+    {MAP_LILYCOVE_CITY_CONTEST_LOBBY_HNS,         LOCALID_CONTEST_LOBBY_JUDGE,        GetMark_ContestStar},
 };
 
 // ---- The sprites ----

@@ -65,7 +65,7 @@ NewContestant_EventScript_Wait::
 NewContestant_EventScript_Prize::
 	msgbox NewContestant_Text_Prize, MSGBOX_DEFAULT
 	giveitem ITEM_PINK_SCARF
-	goto_if_eq VAR_RESULT, FALSE, SideDelivery_EventScript_End
+	goto_if_eq VAR_RESULT, FALSE, SideDelivery_EventScript_BagFull
 	questlog QUEST_LOG_SET_STATE, QUEST_CONTESTANT, QUEST_STATE_COMPLETED
 	goto SideDelivery_EventScript_End
 
@@ -152,7 +152,7 @@ RealClefairy_EventScript_Wait::
 RealClefairy_EventScript_Prize::
 	msgbox RealClefairy_Text_Prize, MSGBOX_DEFAULT
 	giveitem ITEM_MOON_STONE
-	goto_if_eq VAR_RESULT, FALSE, SideDelivery_EventScript_End
+	goto_if_eq VAR_RESULT, FALSE, SideDelivery_EventScript_BagFull
 	questlog QUEST_LOG_SET_STATE, QUEST_REAL_CLEFAIRY, QUEST_STATE_COMPLETED
 	goto SideDelivery_EventScript_End
 
@@ -337,7 +337,7 @@ OriginalCopy_EventScript_Wait::
 OriginalCopy_EventScript_Prize::
 	msgbox OriginalCopy_Text_Prize, MSGBOX_DEFAULT
 	giveitem ITEM_QUICK_POWDER
-	goto_if_eq VAR_RESULT, FALSE, SideDelivery_EventScript_End
+	goto_if_eq VAR_RESULT, FALSE, SideDelivery_EventScript_BagFull
 	questlog QUEST_LOG_SET_STATE, QUEST_ORIGINAL_COPY, QUEST_STATE_COMPLETED
 	goto SideDelivery_EventScript_End
 

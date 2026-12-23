@@ -1,7 +1,7 @@
 # Piano: missioni secondarie, secondo blocco (23 missioni)
 
-**Stato (23/12): fatte le missioni 1-10, 12, 13, 15-18 (§5.2-§5.5) e la fase A (§5.7);
-restano 19-25. Prossimo passo: **fase B** (19-22), handoff in fondo al §5.7. Dialoghi: li
+**Stato (23/12): fatte le missioni 1-10, 12, 13, 15-22 (§5.2-§5.5, §5.8) e la fase A (§5.7);
+restano 23-25. Prossimo passo: **fase C** (23, 24), handoff in fondo al §5.8. Dialoghi: li
 scrive l'utente nella pagina del §5.1. Branch: `plan/side-quests-2`.**
 
 Prima del codice leggere `.claude/rules/quest_book.md`, la ricetta `/add-quest` e
@@ -409,6 +409,30 @@ numeri dei §5.2-§5.5 sono quelli vecchi**: id +6 (33-48), flag +4 (0x4F2-0x4F6
   Olivinopoli, la 25 dopo Bill's Grandpa.
 - Dialoghi: rileggere l'artifact del §5.1. Al 23/12 mancavano 21-25.
 - Conteggi nei documenti: 46 missioni secondarie (41 nostre e 5 di HnS).
+
+### 5.8 Fase B, com'è stata fatta (23/12)
+
+Id 49-52, slot 16-19, nessun flag. Script: `data/scripts/side_shows_2.inc`; condizioni: `CheckShownMon`
+(`side_deliveries.c`). Trappole nella regola `side_deliveries.md`.
+
+- **19** "A Shining Memory": fotografo al Parco (19,46). Testi dell'utente per richiesta, no, promemoria e "non è
+  shiny", il resto di Claude. Rifiutato **ogni** Gyarados, non solo il rosso: è quello che dice il testo ("non
+  Gyarados, quello ce l'ho già"), e con lo scaling il rosso non si distingue. Rifiutati anche starter shiny, premi di
+  Cody, Cara e TcloneR. Col Randomizer dei fissi il rosso diventa un'altra specie e **vale**.
+- **20** "Stubborn Magikarp": pescatore al Lago d'Ira (39,35). **21** "Guiding Light": il marinaio che c'era già
+  al Faro, 1F, solo ad Amphy guarita (`VAR_OLIVINE_CITY_STATE` ≥ 5). **22** "Contest Star": giudice in sala
+  Gare (5,2). Testi e nomi tutti di Claude, **da approvare** (21 e 22 erano vuote nella pagina).
+- **22, premio**: la sciarpa della categoria in cui il fiocco è più alto (scelta di Claude).
+- **Trovato e corretto**: a borsa piena `giveitem` taceva in tutte le missioni con uno strumento in premio (Help
+  Wanted aveva già la sua riga). Ora dicono che la borsa è piena.
+- **Verificato** in libmgba col `.srm` dell'utente: 34 casi di `CheckShownMon` (livelli 49/50 e 29/30, uova,
+  regali, scambi, Randomizer, cinque fiocchi); le quattro conversazioni intere, con borsa piena, salvataggio
+  e riavvio a premio in sospeso (primi slot ≥ 16), un solo premio; libro nei due temi. `core` 143 passati, smoke 484 mappe.
+- **Non provato**: un fiocco vinto davvero in una Gara (scritto a mano sul Pokémon), ONE TYPE in gioco.
+
+**Handoff per la fase C** (23 e 24; Opus 5.6 o Sonnet 5.6): posti al §5.7 (id 53-55; la 23 usa bit 5-10 e
+flag 0x4F7, la 24 slot 20 e bit 11-13). Rileggere la pagina dei dialoghi: 23, 24 e 25 erano vuote. Decidere con
+l'utente oggetti della catena e premi della 23 e della 24. 50 missioni secondarie nei documenti (45 nostre e 5 di HnS).
 
 ## 6. Scartato, e perché
 
