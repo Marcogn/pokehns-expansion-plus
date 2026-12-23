@@ -101,6 +101,8 @@ HelpWanted_EventScript_Lesson::
 	turnobject LOCALID_NURSE, DIR_EAST
 	turnobject LOCALID_FUCHSIAPOKECENTER_CHANSEY, DIR_WEST
 	waitmoncry
+	msgbox HelpWanted_Text_Explain, MSGBOX_DEFAULT
+	closemessage
 	speakeroff
 	message HelpWanted_Text_Lesson
 	call HelpWanted_EventScript_Explain
@@ -201,7 +203,9 @@ HelpWanted_Text_HandedOver:
 
 HelpWanted_Text_Thanks:
 	.string "Thank you so much, on behalf of all\n"
-	.string "the nurses in KANTO. Thank you!\p"
+	.string "the nurses in KANTO. Thank you!$"
+
+HelpWanted_Text_Explain:
 	.string "CHANSEY, now I have to explain a few\n"
 	.string "things to you, okay?\p"
 	.string "I'm a nurse, and…$"
