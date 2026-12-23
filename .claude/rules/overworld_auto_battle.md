@@ -10,7 +10,7 @@ paths:
 # Lotta automatica nel campo
 
 Piano, decisioni D/P e verifiche: `docs/plans/overworld-auto-battle.md`
-(aperto: banner, script a metà scontro, zona Nuzlocke e doppia mancano).
+(aperto: banner, zona Nuzlocke e doppia mancano).
 Tasti, pannello, bersaglio: `overworld_catch.md`.
 
 - **Due file**: `overworld_auto_battle.c` decide l'esito (`Decide`, senza
@@ -40,8 +40,13 @@ Tasti, pannello, bersaglio: `overworld_catch.md`.
 - **`AutoBattle_Finish`** chiude sul posto: lotta che parte
   (`OverworldCatch_OnBattleStart`), warp, campo ricostruito, follower tolto.
   L'esito già deciso vale, quello non deciso non è mai successo.
-  `AutoBattle_Update` gira solo a controlli liberi: **uno script lo mette solo in
-  pausa**.
+- **Controlli bloccati = scontro chiuso** (`OverworldCatch_UpdatePanel`, prima di
+  `ScriptContext_RunScript`). In pausa non può restare: `release` toglie l'azione
+  al follower, e lo script può curare o riordinare la squadra (`partySlot`).
+- Chiudere a metà di un salto lascia lo sprite fuori posto: `SnapToTile`. A metà
+  dell'uscita dalla Ball il follower va **rifatto** (è una Ball bianca su matrice affine).
+- **Sporgenza saltata dal giocatore**: il follower aspetta in cima, e si libera
+  solo a salto finito (se no copia il salto e finisce sulla casella del giocatore).
 - Contatto col selvatico in lotta: `TryTriggerOverworldWildEncounter`. A su uno
   dei due: `GetInteractedObjectEventScript`.
 - Prove: contro un selvatico Lv 2 si vince, Lv 100 si perde (squadra Lv 60). Nei test via GDB

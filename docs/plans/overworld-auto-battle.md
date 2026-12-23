@@ -329,6 +329,13 @@ debug); utile nella 5, per provare con una squadra vera.
     Esp. dati una volta.
   - `make check BUILD=hns TEST_SCOPE=core` (155 passati, 6 fallimenti attesi) e
     `smoke.py --maps` (484 mappe) verdi. ROM 96,16%, EWRAM 95,40%.
+- **Trovati da `/pr-review` sulla PR #270** e corretti, ognuno riprodotto in
+  emulatore o letto sul codice: uno script metteva lo scontro in pausa e il suo
+  `release` lo troncava (ora P10: si chiude prima, a controlli bloccati); con
+  BUTTON MODE L=A si restava in modalità Pokémon senza poter lanciare Ball; L+R
+  (ricerca DexNav) cambiava modalità; saltando una sporgenza il follower finiva
+  sulla casella del giocatore; chiudendo a metà di un salto o dell'uscita dalla
+  Ball lo sprite restava fuori posto.
 - **Non provato**: Gara, Pike, Piramide e Trainer Hill (stesso controllo della
   Safari); un secondo selvatico naturale che tocca a metà scontro (fase 3); la
   console vera.
@@ -341,16 +348,17 @@ debug); utile nella 5, per provare con una squadra vera.
   il banner va **dopo** (P8); `TryStartResults` aspetta già la fine dello scontro.
   Il nome della mossa nuova (D4) non c'è ancora.
 - **Faccina triste**: al rientro in `FIGHT_RETURN` dopo una sconfitta.
-- **Script a metà scontro (P10)**: oggi lo scontro va solo **in pausa** e
-  riprende dopo. Va chiuso prima con `AutoBattle_Finish`, da un punto che veda
-  partire ogni script. Serve anche perché uno script che riordina la squadra
-  renderebbe sbagliato `partySlot`.
+- **Script a metà scontro (P10)**: fatto, `OverworldCatch_UpdatePanel` chiude lo
+  scontro appena i controlli si bloccano. Resta da provare parlando davvero con
+  un incontro fisso (qui lo script partiva da GDB).
 - **Follower assente**: `AutoBattle_TryStart` torna FALSE per tutti i rifiuti;
   per il messaggio serve distinguere quello (`IsFollowerVisible`, `NULL`).
 - **Nuzlocke (D5)**: niente ancora.
 - Lotta, warp e schermate sono già chiuse da `AutoBattle_Finish`: provare con
   un secondo selvatico **naturale** (qui la lotta partiva da GDB).
-- Per la fase 4: `hopsDone` (0-4) in `sFight` è la parte di perdita già mostrata (P7).
+- Per la fase 4: il contatto con un secondo selvatico avvia uno script, quindi
+  oggi lo scontro è **già chiuso** quando la lotta parte: la doppia (D12) deve
+  intercettare prima di quella chiusura. `hopsDone` (0-4) in `sFight` è la parte di perdita già mostrata (P7).
 
 ## 6. Scartato, e perché
 

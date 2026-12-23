@@ -154,6 +154,16 @@ static void TakeControl(struct ObjectEvent *object)
     object->heldMovementFinished = FALSE;
 }
 
+// Cut short, a hop or a step leaves the sprite off the object's tile.
+static void SnapToTile(struct ObjectEvent *object, s16 x, s16 y)
+{
+    struct Sprite *sprite = &gSprites[object->spriteId];
+
+    MoveObjectEventToMapCoords(object, x, y);
+    sprite->x2 = 0;
+    sprite->y2 = 0;
+}
+
 static bool32 IsSidewaysStairs(u32 behavior)
 {
     return MetatileBehavior_IsSidewaysStairsLeftSideAny(behavior)
@@ -499,6 +509,8 @@ static void ReleaseFoe(void)
         return;
     ReleaseOWEFromThrowHold(foe, sFight.foeHadNoDespawn);
     foe->invisible = FALSE;
+    if (!IsActionDone(foe))
+        SnapToTile(foe, foe->currentCoords.x, foe->currentCoords.y);
     ObjectEventClearHeldMovement(foe);
 }
 
@@ -516,9 +528,19 @@ static void ApplyOutcome(void)
     AutoBattle_Apply(&gPlayerParty[sFight.partySlot], &sFight.outcome);
 }
 
-// Ends the fight on the spot (P8): a battle starts, or something took the
-// follower away (a mount, a warp, a script, a screen that rebuilt the field).
-// What was decided counts, what was not never happened.
+// From the player's tile to the follower's place behind it.
+static bool32 CanWalkHome(const struct ObjectEvent *follower)
+{
+    s16 x = GetPlayerObject()->currentCoords.x;
+    s16 y = GetPlayerObject()->currentCoords.y;
+
+    return abs(sFight.home.x - x) + abs(sFight.home.y - y) == 1
+        && CanWalkBothWays(follower, x, y, GetDirectionToFace(x, y, sFight.home.x, sFight.home.y));
+}
+
+// Ends the fight on the spot (P8, P10): a battle or a script starts, or
+// something took the follower away (a mount, a warp, a screen that rebuilt the
+// field). What was decided counts, what was not never happened.
 void AutoBattle_Finish(void)
 {
     struct ObjectEvent *follower = GetFollowerObject();
@@ -538,16 +560,24 @@ void AutoBattle_Finish(void)
 
     if (follower == NULL)
         return;
-    ObjectEventClearHeldMovement(follower);
     follower->fixedPriority = FALSE;
-    if (!follower->invisible && !sFight.trailLost && IsFollowerVisible()
-     && abs(sFight.home.x - player->currentCoords.x) + abs(sFight.home.y - player->currentCoords.y) == 1)
+    if ((follower->movementActionId == MOVEMENT_ACTION_EXIT_POKEBALL
+      || follower->movementActionId == MOVEMENT_ACTION_ENTER_POKEBALL) && !IsActionDone(follower))
     {
-        MoveObjectEventToMapCoords(follower, sFight.home.x, sFight.home.y);
+        // Halfway it is drawn as a Ball, in white, on an affine matrix: made
+        // anew, it waits in its Ball for the player's next step.
+        FreeSpriteOamMatrix(&gSprites[follower->spriteId]);
+        RemoveFollowingPokemon();
+        UpdateFollowingPokemon();
+        return;
+    }
+    if (!follower->invisible && !sFight.trailLost && IsFollowerVisible() && CanWalkHome(follower))
+    {
+        SnapToTile(follower, sFight.home.x, sFight.home.y);
     }
     else
     {
-        MoveObjectEventToMapCoords(follower, player->currentCoords.x, player->currentCoords.y);
+        SnapToTile(follower, player->currentCoords.x, player->currentCoords.y);
         follower->invisible = TRUE;
     }
 }
@@ -652,14 +682,16 @@ static void UpdateDefeated(struct ObjectEvent *foe)
     sFight.state = FIGHT_RETURN;
 }
 
-// From the player's tile to the follower's place behind it.
-static bool32 CanWalkHome(const struct ObjectEvent *follower)
+// The follower is at the top of a ledge the player is hopping down, or has
+// just hopped down (the ledge's own tile is on the trail halfway). It waits
+// there as it always does: the jump would land it on the player's tile.
+static bool32 IsAboveLedgeOfPlayer(void)
 {
-    s16 x = GetPlayerObject()->currentCoords.x;
-    s16 y = GetPlayerObject()->currentCoords.y;
+    s16 x = sFight.trail[1].x;
+    s16 y = sFight.trail[1].y;
 
-    return abs(sFight.home.x - x) + abs(sFight.home.y - y) == 1
-        && CanWalkBothWays(follower, x, y, GetDirectionToFace(x, y, sFight.home.x, sFight.home.y));
+    return (sFight.trailLength == 2 || sFight.trailLength == 3)
+        && GetLedgeJumpDirection(x, y, GetDirectionToFace(sFight.trail[0].x, sFight.trail[0].y, x, y)) != DIR_NONE;
 }
 
 // Along the trail to its place next to the player. The player may be walking
@@ -680,7 +712,13 @@ static void UpdateReturn(struct ObjectEvent *follower)
         return;
     }
 
-    if (!IsAt(here, sFight.home.x, sFight.home.y))
+    if (IsAboveLedgeOfPlayer())
+    {
+        // Let go while the player is in the air, it would copy the jump.
+        if (gPlayerAvatar.tileTransitionState != T_NOT_MOVING)
+            return;
+    }
+    else if (!IsAt(here, sFight.home.x, sFight.home.y))
     {
         bool32 homeOpen = CanWalkHome(follower);
 
@@ -730,8 +768,8 @@ static void UpdateFollowerPriority(struct ObjectEvent *follower)
     }
 }
 
-// Called while the controls are free (OverworldCatch_Update): during a script
-// the two stand where they are.
+// Called while the controls are free (OverworldCatch_Update): a script that
+// takes them closes the fight first (OverworldCatch_UpdatePanel).
 void AutoBattle_Update(void)
 {
     struct ObjectEvent *follower = GetFollowerObject();

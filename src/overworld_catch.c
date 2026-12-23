@@ -322,8 +322,8 @@ static bool32 CanMonBeThrown(u32 slot)
 // Left/Right scrolls the Balls. The Pokémon is always the one that follows, so
 // there is nothing to scroll (auto battle plan, D1). Returns TRUE while L is
 // held: the caller then keeps the player still. With BUTTON MODE on L=A the
-// L button is an A press (main.c) and none of this exists (P21): R still
-// throws whatever is selected.
+// L button is an A press (main.c) and none of this exists (P21): R throws the
+// selected Ball.
 bool32 OverworldCatch_HandleLButton(u16 newKeys, u16 heldKeys)
 {
     // The Safari Zone and the like: Balls only (auto battle plan, D7, P6).
@@ -335,6 +335,8 @@ bool32 OverworldCatch_HandleLButton(u16 newKeys, u16 heldKeys)
      || !FlagGet(FLAG_SYS_POKEMON_GET)
      || !IsOverworldCatchEnabled())
     {
+        // Pokémon mode could not be left any more, and no panel would show it.
+        sCatch.monMode = FALSE;
         sCatch.lHeld = FALSE;
         return FALSE;
     }
@@ -346,6 +348,9 @@ bool32 OverworldCatch_HandleLButton(u16 newKeys, u16 heldKeys)
             sCatch.lHeld = TRUE;
             sCatch.lScrolled = FALSE;
         }
+        // L + R is the DexNav search (#225): that L is used, not a tap.
+        if (heldKeys & R_BUTTON)
+            sCatch.lScrolled = TRUE;
         if (newKeys & (DPAD_LEFT | DPAD_RIGHT))
         {
             s32 delta = (newKeys & DPAD_RIGHT) ? 1 : -1;
@@ -1620,6 +1625,11 @@ static void UpdatePanel(void)
 // one, and would erase it where the two overlap (by reading, not seen).
 void OverworldCatch_UpdatePanel(void)
 {
+    // A script is about to run: the fight on the map is closed first (auto
+    // battle plan, P10). The script may heal or reorder the party the outcome
+    // goes to, and its release would cut the follower's movement halfway.
+    if (ArePlayerFieldControlsLocked())
+        AutoBattle_Finish();
     UpdatePanel();
     UpdateBanners();
 }
