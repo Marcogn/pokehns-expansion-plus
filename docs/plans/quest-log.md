@@ -467,6 +467,9 @@ Mappe trovate cercando `SPECIES_*` negli script `_hns`. Alcune mappe li
 nominano solo nel testo: il luogo della lotta e le condizioni per farli
 comparire vanno confermati mappa per mappa.
 
+**Fatta (23/12): *Legends & Mysteries***, 29 righe, luoghi verificati sugli script
+(`sLegendsSubquests`).
+
 | Pokémon | Mappa |
 | --- | --- |
 | Articuno, Zapdos, Moltres | `SeafoamIslands_B1F`, `Route10`, `MtSilver_1F_MoltresRoom` |

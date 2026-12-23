@@ -48,12 +48,14 @@
 #define QUEST_E4_BRUNO      25
 #define QUEST_E4_LANCE      26
 
+#define QUEST_LEGENDS       27 // every legendary and mythical Pokémon to catch, no NPC
+
 #if QUEST_BOOK_TEST_QUESTS
-#define QUEST_TEST_STEPS  27
-#define QUEST_TEST_BADGES 28
-#define QUEST_COUNT       29
+#define QUEST_TEST_STEPS  28
+#define QUEST_TEST_BADGES 29
+#define QUEST_COUNT       30
 #else
-#define QUEST_COUNT       27
+#define QUEST_COUNT       28
 #endif
 
 // Quests that keep their state in the quest book because the game has it

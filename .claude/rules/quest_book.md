@@ -113,6 +113,13 @@ Premi: CI `tools/check_quest_prizes.py`.
 - **Dojo Leaders** (id 22): riga = `FLAG_HIDE_DOJO_*` **spento** (invitato); il
   battuto non si legge (Kanto: stesso id della palestra). Vale solo dopo lo sbarco.
 
+### P, Legends & Mysteries (id 27)
+
+- Senza NPC né premio; riga = specie **catturata nel Pokédex**. `getSubquestMap` ≠ NULL
+  → riga non fatta con **solo** il luogo (da `FLAG_IS_CHAMPION`), altrimenti l'`hint`.
+- `RANDOMIZE_FIXED_MON` estrae **a ogni lotta**: niente luoghi, tranne vaganti e Arceus
+  (mai randomizzati). Leggendario nuovo: riga in `sLegendsSubquests` e il 29 nei testi.
+
 ### Punti esclamativi (`src/side_quest_marks.c`)
 
 - Rosso = da accettare, blu = premio. Tabella NPC (mappa, `localId`) →

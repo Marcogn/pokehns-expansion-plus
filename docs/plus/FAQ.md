@@ -463,6 +463,7 @@ where each quest stands, with a picture and the place to go next.
 | [The Nameless Grave](#the-old-elite-four) | Prof. Oak | **Pallet Town**, Oak's lab | after the 16th Badge (Blue) |
 | [The Hundredth Defeat](#the-old-elite-four) | the Dojo Master | **Saffron City**, Fighting Dojo | after the 16th Badge (Blue) |
 | [The First Scale](#the-old-elite-four) | Clair | **Blackthorn City**, the Gym | after the 16th Badge (Blue) |
+| [Legends & Mysteries](#legends--mysteries) | nobody: it opens by itself | the **Quest Book** | from the start |
 | [Safari Challenge](#safari-challenge) | a warden | **Fuchsia City**, Safari Zone entrance | after the Soul Badge (Janine) |
 | [Hyper Training](#hyper-training) | a black belt | **Saffron City**, outside the Fighting Dojo | in Kanto |
 
@@ -475,8 +476,8 @@ the Togepi Egg).
 
 It depends on the quest:
 
-- **They count**: *The Johto Pokédex*, *Type Collector*, *Unown Report* and
-  *Catch'em all* (they read your Pokédex), *The Strongest in Johto / in Kanto* (every
+- **They count**: *The Johto Pokédex*, *Type Collector*, *Unown Report*,
+  *Legends & Mysteries* and *Catch'em all* (they read your Pokédex), *The Strongest in Johto / in Kanto* (every
   Trainer ever beaten), *Alpha Hunter* (every alpha ever caught).
 - **They start from when you accept**: *Throw Master*, *Ninja School*,
   *Kurt's Balls*, *Egg Survey*, *Safari Challenge*.
@@ -843,6 +844,44 @@ The Leaders of Johto can be found as soon as you land; those of Kanto after you
 beat their Gym (Blaine after Blue's). The quest counts the Leaders **invited**, not
 those beaten there, and has no prize of its own. On an old save the ones already
 at the Dojo are ticked.
+</details>
+
+### Legends & Mysteries
+
+<details><summary><b>Which legendary Pokémon can I catch, and where?</b></summary>
+
+The quest book lists all **29** by name from the start. Where they are shows only
+once you are the **Champion**, and it is the place alone: how to get there, or what
+makes the Pokémon appear, is for you to find out. The quest has no prize.
+
+| Pokémon | Where |
+| --- | --- |
+| Articuno, Groudon | Seafoam Islands |
+| Zapdos | Route 10 |
+| Moltres | Mt. Silver |
+| Mewtwo | Cerulean Cave |
+| Mew | Faraway Island |
+| Raikou, Entei | roaming Johto |
+| Suicune | Route 25 |
+| Lugia | Whirl Islands |
+| Ho-Oh | Tin Tower |
+| Celebi | Ilex Forest |
+| Latias, Latios | the one you name to Steven in Vermilion City (red is Latias, blue Latios) roams Kanto, the other is on Southern Island |
+| Kyogre | Route 19 |
+| Rayquaza | Embedded Tower |
+| Jirachi | Mt. Moon |
+| Deoxys | Birth Island |
+| Regirock, Regice, Registeel, Regieleki, Regidrago, Regigigas, Arceus | Sinjoh Ruins |
+| Tapu Koko, Tapu Lele, Tapu Bulu, Tapu Fini | Melemele, Akala, Ula'ula and Poni Isle |
+
+A line is ticked when the species is **caught in the Pokédex**, however you got it.
+</details>
+
+<details><summary><b>The list gives no place even though I am the Champion. Why?</b></summary>
+
+The randomizer is on for fixed encounters: what waits in each place is drawn at every
+battle, so the book cannot tell. Only Raikou, Entei, the roaming Latias or Latios and
+Arceus, which are never randomized, keep their place.
 </details>
 
 ### The old Elite Four

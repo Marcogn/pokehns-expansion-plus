@@ -14,6 +14,9 @@
 #include "elite_four_quests.h"
 #include "item.h"
 #include "option_menu.h"
+#include "pokedex.h"
+#include "pokemon.h"
+#include "randomizer.h"
 #include "rocket_infiltrators.h"
 #include "side_quests.h"
 #include "tcloner.h"
@@ -2162,6 +2165,158 @@ static bool32 IsTestBadgeDone(u32 subquest)
 }
 #endif // QUEST_BOOK_TEST_QUESTS
 
+// ---- Legends & Mysteries ----
+//
+// Every legendary and mythical Pokémon the player can meet and catch, in National
+// Pokédex order. No NPC, open from the start. The names always show; the place is the
+// only clue, and shows once the player is the Champion. The places come from the map
+// scripts that start each battle (seteventmon, setwildbossbattle for Arceus) and from
+// src/roamer.c. A line is done once the species is caught in the Pokédex.
+
+static const u8 sText_LegendsName[] = _("Legends & Mysteries");
+static const u8 sText_LegendsActive[] = _("Legendary Pokémon caught: {STR_VAR_1}/29.\nA Champion would hear where they are.");
+static const u8 sText_LegendsChampion[] = _("Legendary Pokémon caught: {STR_VAR_1}/29.\nThe list says where the others are.");
+static const u8 sText_LegendsRandom[] = _("Legendary Pokémon caught: {STR_VAR_1}/29.\nThe others could be anywhere.");
+static const u8 sText_LegendsDone[] = _("Every legend has been caught, and\nevery mystery solved.");
+static const u8 sText_LegendsHint[] = _("{STR_VAR_3}");
+static const u8 sText_LegendsHintLeague[] = _("Nobody will say where it is, not\nbefore you are the Champion.");
+static const u8 sText_LegendsHintRandom[] = _("It could be anywhere.");
+static const u8 sText_LegendsCaught[] = _("Caught, and registered in the\nPokédex.");
+static const u8 sText_LegendsTag[] = _("Caught");
+
+static const u8 sText_LegendsCeruleanCave[] = _("Cerulean Cave");
+static const u8 sText_LegendsFaraway[] = _("Faraway Island");
+static const u8 sText_LegendsRoamJohto[] = _("Roaming Johto");
+static const u8 sText_LegendsRoamKanto[] = _("Roaming Kanto");
+static const u8 sText_LegendsSinjoh[] = _("Sinjoh Ruins");
+static const u8 sText_LegendsSouthern[] = _("Southern Island");
+static const u8 sText_LegendsLatiEither[] = _("Kanto or Southern Island");
+static const u8 sText_LegendsRoute19[] = _("Route 19");
+static const u8 sText_LegendsEmbedded[] = _("Embedded Tower");
+static const u8 sText_LegendsMtMoon[] = _("Mt. Moon");
+static const u8 sText_LegendsBirth[] = _("Birth Island");
+static const u8 sText_LegendsMelemele[] = _("Melemele Isle");
+static const u8 sText_LegendsAkala[] = _("Akala Isle");
+static const u8 sText_LegendsUlaula[] = _("Ula'ula Isle");
+static const u8 sText_LegendsPoni[] = _("Poni Isle");
+
+#define LEGEND_SUB(species, place) { gSpeciesInfo[SPECIES_##species].speciesName, sText_LegendsCaught, place, SPECIES_##species, QUEST_SPRITE_MON, sText_LegendsTag, sText_LegendsHint }
+static const struct QuestSubquestInfo sLegendsSubquests[] =
+{
+    LEGEND_SUB(ARTICUNO, sText_Seafoam),
+    LEGEND_SUB(ZAPDOS, sText_PlaceRoute10),
+    LEGEND_SUB(MOLTRES, sText_PlaceMtSilver),
+    LEGEND_SUB(MEWTWO, sText_LegendsCeruleanCave),
+    LEGEND_SUB(MEW, sText_LegendsFaraway),
+    LEGEND_SUB(RAIKOU, sText_LegendsRoamJohto),
+    LEGEND_SUB(ENTEI, sText_LegendsRoamJohto),
+    LEGEND_SUB(SUICUNE, sText_PlaceRoute25),
+    LEGEND_SUB(LUGIA, sText_PlaceWhirlIslands),
+    LEGEND_SUB(HO_OH, sText_PlaceTinTower),
+    LEGEND_SUB(CELEBI, sText_PlaceIlex),
+    LEGEND_SUB(REGIROCK, sText_LegendsSinjoh),
+    LEGEND_SUB(REGICE, sText_LegendsSinjoh),
+    LEGEND_SUB(REGISTEEL, sText_LegendsSinjoh),
+    LEGEND_SUB(LATIAS, NULL), // GetLegendPlace
+    LEGEND_SUB(LATIOS, NULL), // GetLegendPlace
+    LEGEND_SUB(KYOGRE, sText_LegendsRoute19),
+    LEGEND_SUB(GROUDON, sText_Seafoam),
+    LEGEND_SUB(RAYQUAZA, sText_LegendsEmbedded),
+    LEGEND_SUB(JIRACHI, sText_LegendsMtMoon),
+    LEGEND_SUB(DEOXYS, sText_LegendsBirth),
+    LEGEND_SUB(REGIGIGAS, sText_LegendsSinjoh),
+    LEGEND_SUB(ARCEUS, sText_LegendsSinjoh),
+    LEGEND_SUB(TAPU_KOKO, sText_LegendsMelemele),
+    LEGEND_SUB(TAPU_LELE, sText_LegendsAkala),
+    LEGEND_SUB(TAPU_BULU, sText_LegendsUlaula),
+    LEGEND_SUB(TAPU_FINI, sText_LegendsPoni),
+    LEGEND_SUB(REGIELEKI, sText_LegendsSinjoh),
+    LEGEND_SUB(REGIDRAGO, sText_LegendsSinjoh),
+};
+
+STATIC_ASSERT(NELEMS(sLegendsSubquests) == 29, LegendsCountMatchesTexts); // written in sText_Legends*
+
+enum { LEGENDS_STEP_START, LEGENDS_STEP_CHAMPION, LEGENDS_STEP_RANDOM, LEGENDS_STEP_COUNT };
+
+static const struct QuestStep sLegendsSteps[LEGENDS_STEP_COUNT] =
+{
+    [LEGENDS_STEP_START]    = { sText_LegendsActive,   NULL, SPECIES_MEW, QUEST_SPRITE_MON },
+    [LEGENDS_STEP_CHAMPION] = { sText_LegendsChampion, NULL, SPECIES_MEW, QUEST_SPRITE_MON },
+    [LEGENDS_STEP_RANDOM]   = { sText_LegendsRandom,   NULL, SPECIES_MEW, QUEST_SPRITE_MON },
+};
+static const struct QuestStep sLegendsDoneStep = { sText_LegendsDone, NULL, SPECIES_MEW, QUEST_SPRITE_MON };
+
+// With the fixed encounters randomized, what waits in each place is drawn anew at every
+// battle: only the roamers and Arceus (a boss battle) are still themselves.
+static bool32 AreLegendPlacesRandom(void)
+{
+#if RANDOMIZER_AVAILABLE
+    return RandomizerFeatureEnabled(RANDOMIZE_FIXED_MON);
+#else
+    return FALSE;
+#endif
+}
+
+static bool32 IsLegendCaught(u32 subquest)
+{
+    return GetSetPokedexFlag(SpeciesToNationalPokedexNum(sLegendsSubquests[subquest].sprite), FLAG_GET_CAUGHT);
+}
+
+static u32 CountLegendsCaught(void)
+{
+    u32 i, count = 0;
+
+    for (i = 0; i < NELEMS(sLegendsSubquests); i++)
+        count += IsLegendCaught(i);
+    return count;
+}
+
+static const u8 *GetLegendPlace(u32 subquest)
+{
+    u32 species = sLegendsSubquests[subquest].sprite;
+    bool32 random = AreLegendPlacesRandom();
+
+    if (!FlagGet(FLAG_IS_CHAMPION))
+        return NULL;
+
+    switch (species)
+    {
+    case SPECIES_LATIAS:
+    case SPECIES_LATIOS:
+        // Steven asks in Vermilion which of the two was seen on TV (0 is Latias): that
+        // one roams Kanto, the other waits on Southern Island.
+        if (!FlagGet(FLAG_LATIOS_OR_LATIAS_ROAMING))
+            return random ? NULL : sText_LegendsLatiEither;
+        if ((VarGet(VAR_ROAMER_POKEMON_HNS) == 0) == (species == SPECIES_LATIAS))
+            return sText_LegendsRoamKanto;
+        return random ? NULL : sText_LegendsSouthern;
+    case SPECIES_RAIKOU:
+    case SPECIES_ENTEI:
+    case SPECIES_ARCEUS:
+        break;
+    default:
+        if (random)
+            return NULL;
+        break;
+    }
+    return sLegendsSubquests[subquest].map;
+}
+
+static void GetLegendsProgress(struct QuestProgress *progress)
+{
+    progress->state = CountLegendsCaught() == NELEMS(sLegendsSubquests) ? QUEST_STATE_COMPLETED : QUEST_STATE_ACTIVE;
+    if (!FlagGet(FLAG_IS_CHAMPION))
+        progress->step = LEGENDS_STEP_START;
+    else
+        progress->step = AreLegendPlacesRandom() ? LEGENDS_STEP_RANDOM : LEGENDS_STEP_CHAMPION;
+}
+
+static void BufferLegendsText(void)
+{
+    ConvertIntToDecimalStringN(gStringVar1, CountLegendsCaught(), STR_CONV_MODE_LEFT_ALIGN, 2);
+    StringCopy(gStringVar3, FlagGet(FLAG_IS_CHAMPION) ? sText_LegendsHintRandom : sText_LegendsHintLeague);
+}
+
 // Story order of the book (the "not A-Z" order): the order the player meets the
 // quests, chosen by the user (docs/plans/story-quests.md, D5). Ids are NOT
 // reordered: they index the saved favourite / NEW bits. A quest left out of it
@@ -2182,6 +2337,7 @@ static bool32 IsTestBadgeDone(u32 subquest)
     X(QUEST_DOJO_LEADERS) X(QUEST_ROCKET_INFILTRATORS) X(QUEST_HYPER) X(QUEST_NINJA) \
     X(QUEST_SAFARI) X(QUEST_REDS_PATH) X(QUEST_OAK_STARTERS) X(QUEST_EEVEE) \
     X(QUEST_E4_LORELEI) X(QUEST_E4_AGATHA) X(QUEST_E4_BRUNO) X(QUEST_E4_LANCE) \
+    X(QUEST_LEGENDS) \
     QUEST_STORY_ORDER_TEST(X)
 
 #define STORY_ORDER_ENTRY(id) id,
@@ -2493,6 +2649,21 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .getProgress = GetLanceProgress,
         .steps = sE4LanceSteps,
         .done = &sE4LanceDone,
+    },
+    [QUEST_LEGENDS] =
+    {
+        .name = sText_LegendsName,
+        .source = QUEST_SOURCE_FUNC,
+        .numSteps = NELEMS(sLegendsSteps),
+        .getProgress = GetLegendsProgress,
+        .numSubquests = NELEMS(sLegendsSubquests),
+        .subquestSource = QUEST_SOURCE_FUNC,
+        .isSubquestDone = IsLegendCaught,
+        .steps = sLegendsSteps,
+        .done = &sLegendsDoneStep,
+        .subquestInfo = sLegendsSubquests,
+        .getSubquestMap = GetLegendPlace,
+        .bufferText = BufferLegendsText,
     },
 #if QUEST_BOOK_TEST_QUESTS
     [QUEST_TEST_STEPS] =
