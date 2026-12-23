@@ -1,8 +1,7 @@
 # Piano: rifinitura tecnica e di scrittura (polish-1)
 
-**Stato (22/12): fasi 1-3 scritte e provate, in PR su `plan/polish-1`. Testi
-del §4 approvati dall'utente il 22/12. Resta la chiusura in `master`. Branch:
-`plan/polish-1`.**
+**Stato (23/12): chiuso.** Fasi 1-4 in #259, in `master` con la PR #261. Branch:
+`plan/polish-1`. Chiude #230; di #7 restano i test di lotta (`test-suite.md`).
 
 Nasce dalla richiesta dell'utente del 22/12 ("proponi una serie di migliorie
 tecniche e di scrittura", poi "voglio tutte queste cose"): dieci proposte, nove
@@ -27,7 +26,7 @@ nella stessa PR.
 | 1 | Testi tagliati e refusi, `check_texts.py`; test non di lotta in CI; smoke test in CI; soglia EWRAM | Opus 5.5 | ogni controllo nuovo fallisce senza la correzione | fatta |
 | 2 | FAST TRANSITION (#230) | Opus 5.5 | fotogrammi con e senza, Capopalestra uguale | fatta |
 | 3 | Missione *Dojo Leaders*, 35 reazioni | Opus 5.5 | 16 righe lette a schermo; ogni dialogo prima e dopo | fatta |
-| 4 | Testi (§4): approvati il 22/12; chiusura in `master` | Sonnet 5.5 | CI verde, ROM provata dall'utente | **da fare** |
+| 4 | Testi (§4): approvati il 22/12; chiusura in `master` | Sonnet 5.5 | CI verde, ROM provata dall'utente | chiusa il 23/12, revisione in #259 |
 
 ## 3. Com'è stata fatta
 

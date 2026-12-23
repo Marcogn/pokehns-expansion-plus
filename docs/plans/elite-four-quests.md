@@ -1,9 +1,9 @@
 # Piano: missioni dei vecchi Superquattro
 
-**Stato (22/12): fasi 1-3 fatte e provate in emulatore, documenti compresi. Dialoghi
-(§8) approvati dall'utente il 22/12. Resta la chiusura in `master`. Il
-codice poggia su `polish-1` (id 22 del libro, smoke test): è nella stessa PR verso
-`plan/polish-1`, senza un branch `plan/elite-four-quests` proprio.**
+**Stato (23/12): chiuso.** Tutte le fasi in #259, in `master` con la PR #261, insieme
+a `polish-1` su cui il codice poggia (id 22 del libro, smoke test): niente branch
+proprio. Dialoghi (§8) approvati dall'utente il 22/12. **Non provata la difficoltà
+delle quattro lotte**: se serve ritoccarla, squadre in `src/data/trainers_hns.party`.
 
 Missioni nuove, non un port. Prima di toccare il codice leggere
 `.claude/rules/quest_book.md`, la ricetta `/add-quest` e
