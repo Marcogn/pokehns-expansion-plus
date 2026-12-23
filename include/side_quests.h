@@ -122,5 +122,6 @@ void SideQuests_ClearAceTrainerState(void);
 // Quest marks over the NPCs (src/side_quest_marks.c).
 void SideQuestMarks_Update(void);
 void SideQuestMarks_SetDirty(void);
+void SideQuestMarks_Hide(void);
 
 #endif // GUARD_SIDE_QUESTS_H

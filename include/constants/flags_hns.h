@@ -1275,7 +1275,18 @@
 // Hides the one who waits for the battle until the map's OnTransition decides.
 #define FLAG_TEMP_ELITE_FOUR_QUEST                  FLAG_TEMP_9
 
-// 0x4EE–0x4FF remaining reserved for future expansion (cleared by step 17)
+// Rebuilding Cinnabar (docs/plans/side-quests-2.md): rounds already handed over.
+#define FLAG_SQ_CINNABAR_WATER                      0x4EE
+#define FLAG_SQ_CINNABAR_POTIONS                    0x4EF
+
+// Flickering Lights: the Pokémon was caught, for what the engineer says.
+#define FLAG_SQ_FLICKERING_CAUGHT                   0x4F0
+
+// The Raging Bull: met at least once, and caught, for what the farmhand says.
+#define FLAG_SQ_TAUROS_FOUGHT                       0x4F1
+#define FLAG_SQ_TAUROS_CAUGHT                       0x4F2
+
+// 0x4F3–0x4FF remaining reserved for future expansion (cleared by step 17)
 
 // Trainer registered (match call) flags — one per rematchable trainer
 #define TRAINER_REGISTERED_FLAGS_START               0x310

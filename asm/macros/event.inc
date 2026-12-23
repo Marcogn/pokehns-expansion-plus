@@ -3036,6 +3036,14 @@
 	call Common_EventScript_QuestAdded
 	.endm
 
+	@ Delivery quests (data/scripts/side_deliveries.inc): goes to dest if the
+	@ quest (QUEST_*) is in that state (DELIVERY_STATE_*).
+	.macro deliverygoto quest:req, state:req, dest:req
+	setvar VAR_0x8004, \quest
+	special SideDelivery_GetScriptState
+	goto_if_eq VAR_RESULT, \state, \dest
+	.endm
+
 	@ Quests of the old Elite Four (data/scripts/elite_four_quests.inc): goes to
 	@ dest if the quest (E4_*) is in that state (E4_STATE_*).
 	.macro e4questgoto quest:req, state:req, dest:req

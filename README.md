@@ -38,7 +38,7 @@ sorting and searching the PC, a pause menu with shortcuts, name plates), better
 to look at (new battle backgrounds, a dark theme, Gold, Silver and Crystal
 colors), kinder on the hard parts (level scaling, easy catching, a Candy Jar)
 and bigger: wild Pokémon you can see and catch on the map, alphas, a quest book
-and twenty-two side quests. It draws on the work of many projects, among them
+and forty side quests. It draws on the work of many projects, among them
 [**Soulgold**](https://eemeliri.github.io/soulgold/), credited
 [below](#credits). The one-page tour is [At a glance](docs/plus/AT_A_GLANCE.md).
 
@@ -154,7 +154,7 @@ shows it too: quote it when you report a bug.
 
 ### Side quests
 
-Twenty-two side quests, written for this fork. A red **!** bubble over a
+Forty side quests, written for this fork. A red **!** bubble over a
 character means a quest to take on; a blue one, a prize waiting for you. The
 quest book keeps track of where each one stands. What follows says what kind
 of quest each is, not who gives it, where or what it pays.
@@ -178,6 +178,19 @@ of quest each is, not who gives it, where or what it pays.
 - **Dojo Leaders**: find the sixteen Gym Leaders and invite them for a rematch.
 - **Lorelei's Watch**, **The Nameless Grave**, **The Hundredth Defeat**, **The
   First Scale**: what became of the first Elite Four, told by those who knew them.
+- **The Famous Soup**, **A Sea of Milk**, **Friends in the Woods**: somebody needs
+  something, and you can bring it. **Rebuilding Cinnabar** takes three rounds.
+- **The Moon Dance**: help Amy, and watch the Clefairy dance at Mt. Moon.
+- **A New Contestant**, **A Real Clefairy**, **Original Copy**, **The Delivery**:
+  somebody dreams of seeing a Pokémon. Show them one.
+- **Help Wanted**: the Fuchsia City Pokémon Center is closed, and only you can
+  help it open again.
+- **Shadow on the Tower**, **Flickering Lights**: something laughs at the top of
+  Sprout Tower at night, and something too fast to see runs in the Power Plant.
+- **The Deadly Buzz**, **The Raging Bull**: a boy who never stops running in the
+  National Park, and a Tauros that charges at everything on Route 39.
+- **Living Fossils**, **From Zero to 68**: a scientist who wants to see every
+  fossil alive, and a veteran who respects only those who raise their own.
 - **Rocket Infiltrators**: fifteen Team Rocket grunts hidden in Kanto, unmasked one by one.
 
 Where each quest starts, what it asks and **every prize, in tables**: see the

@@ -26,6 +26,7 @@
 #include "safari_zone.h"
 #include "script.h"
 #include "script_movement.h"
+#include "side_deliveries.h"
 #include "sprite.h"
 #include "sound.h"
 #include "surfable.h"
@@ -805,6 +806,20 @@ void MakeMonAlpha(struct Pokemon *mon)
     SetMonMoveSlot(mon, moves[Random() % count], slot);
 }
 
+// The other half of an alpha (P13), just before its battle starts.
+void QueueAlphaStatBoost(void)
+{
+    struct QueuedStatBoost *boost = &gQueuedStatBoosts[B_POSITION_OPPONENT_LEFT];
+
+    memset(boost, 0, sizeof(*boost));
+    for (u32 stat = STAT_ATK; stat <= STAT_SPDEF; stat++)
+    {
+        boost->stats |= 1 << (stat - 1);
+        boost->statChanges[stat - 1] = 1;
+    }
+    boost->stats |= 0x80;  // "...'s aura flared to life!" (BS_GetTotemBoost)
+}
+
 // P11: a level the player may catch an alpha at. The level scaling cap (the
 // badges' one even with LEVEL CAP off, caps.c) plus a margin that grows with
 // the badges; from Johto's Champion on, every alpha.
@@ -914,17 +929,7 @@ void StartWildBattleWithOWE(struct ScriptContext *ctx)
     // P13: an alpha starts the battle with +1 to its five stats, the way a
     // totem does (settotemboost; the queue is read on the first turn).
     if (IsOWEAlpha(owe))
-    {
-        struct QueuedStatBoost *boost = &gQueuedStatBoosts[B_POSITION_OPPONENT_LEFT];
-
-        memset(boost, 0, sizeof(*boost));
-        for (u32 stat = STAT_ATK; stat <= STAT_SPDEF; stat++)
-        {
-            boost->stats |= 1 << (stat - 1);
-            boost->statChanges[stat - 1] = 1;
-        }
-        boost->stats |= 0x80;  // "...'s aura flared to life!" (BS_GetTotemBoost)
-    }
+        QueueAlphaStatBoost();
 
     if (StartWildBattleWithOWE_CheckBattleFrontier(headerId))
         return;
@@ -3272,7 +3277,7 @@ void UpdateAlphaOWESprites(void)
         struct Sprite *sprite;
         const struct ObjectEventGraphicsInfo *graphicsInfo;
 
-        if (!IsOWEAlpha(owe) || owe->spriteId >= MAX_SPRITES)
+        if (!(IsOWEAlpha(owe) || SideBattle_IsAlphaObject(owe)) || owe->spriteId >= MAX_SPRITES)
             continue;
         sprite = &gSprites[owe->spriteId];
         if (!sprite->inUse)

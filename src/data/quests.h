@@ -12,6 +12,7 @@
 
 #include "battle_partner.h"
 #include "elite_four_quests.h"
+#include "side_deliveries.h"
 #include "item.h"
 #include "option_menu.h"
 #include "rocket_infiltrators.h"
@@ -2079,6 +2080,272 @@ static void GetAgathaProgress(struct QuestProgress *progress)  { GetEliteFourPro
 static void GetBrunoProgress(struct QuestProgress *progress)   { GetEliteFourProgress(E4_BRUNO, progress); }
 static void GetLanceProgress(struct QuestProgress *progress)   { GetEliteFourProgress(E4_LANCE, progress); }
 
+// ---- Deliveries (src/side_deliveries.c) ----
+//
+// Step 0 asks for the items ({STR_VAR_1} of {STR_VAR_3} in the Bag), step 1 is
+// the prize still to collect: only a full Bag leaves the quest there.
+
+static const u8 sText_DeliveryReward[] = _("Make room in the Bag and go back\nfor the reward.");
+
+static const u8 sText_ForestFriendsName[] = _("Friends in the Woods");
+static const u8 sText_ForestFriendsMap[] = _("Viridian Forest");
+static const u8 sText_ForestFriends[] = _("Bring Repels to the Bug Catcher at\nthe south gate: {STR_VAR_1}/{STR_VAR_3}.");
+static const u8 sText_ForestFriendsDone[] = _("He got through the forest, but his\nfriends had already left.");
+
+static const struct QuestStep sForestFriendsSteps[] =
+{
+    { sText_ForestFriends, sText_ForestFriendsMap, ITEM_REPEL, QUEST_SPRITE_ITEM },
+    { sText_DeliveryReward, sText_ForestFriendsMap, OBJ_EVENT_GFX_BUG_CATCHER_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sForestFriendsDone = { sText_ForestFriendsDone, sText_ForestFriendsMap, OBJ_EVENT_GFX_BUG_CATCHER_HNS, QUEST_SPRITE_OBJECT };
+
+static void BufferForestFriendsText(void) { SideDelivery_BufferCount(QUEST_FOREST_FRIENDS); }
+
+static const u8 sText_SeaOfMilkName[] = _("A Sea of Milk");
+static const u8 sText_SeaOfMilkMap[] = _("Olivine Cafe");
+static const u8 sText_SeaOfMilk[] = _("Bring Moomoo Milk from the farm on\nRoute 39: {STR_VAR_1}/{STR_VAR_3}.");
+static const u8 sText_SeaOfMilkDone[] = _("The sailors have their milk, and\nthe Cafe is calm again.");
+
+static const struct QuestStep sSeaOfMilkSteps[] =
+{
+    { sText_SeaOfMilk, sText_SeaOfMilkMap, ITEM_MOOMOO_MILK, QUEST_SPRITE_ITEM },
+    { sText_DeliveryReward, sText_SeaOfMilkMap, OBJ_EVENT_GFX_MART_EMPLOYEE_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sSeaOfMilkDone = { sText_SeaOfMilkDone, sText_SeaOfMilkMap, OBJ_EVENT_GFX_SAILOR_HNS, QUEST_SPRITE_OBJECT };
+
+static void BufferSeaOfMilkText(void) { SideDelivery_BufferCount(QUEST_SEA_OF_MILK); }
+
+static const u8 sText_FamousSoupName[] = _("The Famous Soup");
+static const u8 sText_FamousSoupMap[] = _("Azalea Pokémon Center");
+static const u8 sText_FamousSoup[] = _("Bring Tiny Mushrooms: {STR_VAR_1}/{STR_VAR_3}.\nThe Paras of Ilex Forest hold them.");
+static const u8 sText_FamousSoupDone[] = _("The soup was gone in a second.\nIt was delicious!");
+
+static const struct QuestStep sFamousSoupSteps[] =
+{
+    { sText_FamousSoup, sText_FamousSoupMap, ITEM_TINY_MUSHROOM, QUEST_SPRITE_ITEM },
+    { sText_DeliveryReward, sText_FamousSoupMap, OBJ_EVENT_GFX_COOK_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sFamousSoupDone = { sText_FamousSoupDone, sText_FamousSoupMap, OBJ_EVENT_GFX_COOK_HNS, QUEST_SPRITE_OBJECT };
+
+static void BufferFamousSoupText(void) { SideDelivery_BufferCount(QUEST_FAMOUS_SOUP); }
+
+static const u8 sText_NoRoomCleffa[] = _("Cleffa is waiting. Make room in\nthe party or in the PC.");
+static const u8 sText_NoRoomEgg[] = _("An Egg is waiting for you. Make\nroom in the party or in the PC.");
+
+static const u8 sText_MoonDanceName[] = _("The Moon Dance");
+static const u8 sText_MoonDanceMap[] = _("Mt. Moon Square");
+static const u8 sText_MoonDance[] = _("Bring Amy, at night:\n{STR_VAR_1}.");
+static const u8 sText_MoonDanceDone[] = _("You saw the Clefairy dance, and\na Cleffa chose to come with you.");
+
+static const struct QuestStep sMoonDanceSteps[] =
+{
+    { sText_MoonDance, sText_MoonDanceMap, OBJ_EVENT_GFX_SCIENTIST_F_HNS, QUEST_SPRITE_OBJECT },
+    { sText_NoRoomCleffa, sText_MoonDanceMap, OBJ_EVENT_GFX_SCIENTIST_F_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sMoonDanceDone = { sText_MoonDanceDone, sText_MoonDanceMap, OBJ_EVENT_GFX_SPECIES(CLEFFA), QUEST_SPRITE_OBJECT };
+
+static void BufferMoonDanceText(void) { SideDelivery_BufferItems(QUEST_MOON_DANCE); }
+
+static const u8 sText_RebuildName[] = _("Rebuilding Cinnabar");
+static const u8 sText_RebuildMap[] = _("Cinnabar Island");
+static const u8 sText_Rebuild[] = _("Bring Blaine what he needs.\n{STR_VAR_1}.");
+static const u8 sText_RebuildDone[] = _("The work has begun, and an Egg of\nBlaine's Magcargo is with you.");
+
+static const struct QuestStep sCinnabarSteps[] =
+{
+    { sText_Rebuild, sText_RebuildMap, OBJ_EVENT_GFX_BLAINE_HNS, QUEST_SPRITE_OBJECT },
+    { sText_NoRoomEgg, sText_RebuildMap, OBJ_EVENT_GFX_BLAINE_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sCinnabarDone = { sText_RebuildDone, sText_RebuildMap, OBJ_EVENT_GFX_BLAINE_HNS, QUEST_SPRITE_OBJECT };
+
+static void BufferCinnabarText(void) { SideDelivery_BufferItems(QUEST_CINNABAR); }
+
+static const u8 sText_ContestantName[] = _("A New Contestant");
+static const u8 sText_ContestantMap[] = _("Viridian Contest Hall");
+static const u8 sText_Contestant[] = _("A lady in the lobby wants to see\na real {STR_VAR_1}.");
+static const u8 sText_ContestantDone[] = _("She found a Snubbull of her own.\nThe Contests are going so-so.");
+
+static const struct QuestStep sContestantSteps[] =
+{
+    { sText_Contestant, sText_ContestantMap, OBJ_EVENT_GFX_BEAUTY_HNS, QUEST_SPRITE_OBJECT },
+    { sText_DeliveryReward, sText_ContestantMap, OBJ_EVENT_GFX_BEAUTY_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sContestantDone = { sText_ContestantDone, sText_ContestantMap, OBJ_EVENT_GFX_BEAUTY_HNS, QUEST_SPRITE_OBJECT };
+
+static void BufferContestantText(void) { SideShow_BufferTarget(QUEST_CONTESTANT); }
+
+static const u8 sText_RealClefairyName[] = _("A Real Clefairy");
+static const u8 sText_RealClefairyMap[] = _("Vermilion Fan Club");
+static const u8 sText_RealClefairy[] = _("Show the lonely Clefairy fan\na real {STR_VAR_1}.");
+static const u8 sText_RealClefairyDone[] = _("He cried with joy. Now he is off\nto look for one himself.");
+
+static const struct QuestStep sRealClefairySteps[] =
+{
+    { sText_RealClefairy, sText_RealClefairyMap, OBJ_EVENT_GFX_FAT_MAN_HNS, QUEST_SPRITE_OBJECT },
+    { sText_DeliveryReward, sText_RealClefairyMap, OBJ_EVENT_GFX_FAT_MAN_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sRealClefairyDone = { sText_RealClefairyDone, sText_RealClefairyMap, OBJ_EVENT_GFX_SPECIES(CLEFAIRY), QUEST_SPRITE_OBJECT };
+
+static void BufferRealClefairyText(void) { SideShow_BufferTarget(QUEST_REAL_CLEFAIRY); }
+
+static const u8 sText_OriginalCopyName[] = _("Original Copy");
+static const u8 sText_OriginalCopyMap[] = _("Copycat's House");
+static const u8 sText_OriginalCopy[] = _("The Copycat wants to see\na real {STR_VAR_1}.");
+static const u8 sText_OriginalCopyDone[] = _("She copied you, Ditto copied your\nPokémon. Nobody won.");
+
+static const struct QuestStep sOriginalCopySteps[] =
+{
+    { sText_OriginalCopy, sText_OriginalCopyMap, OBJ_EVENT_GFX_TWIN_HNS, QUEST_SPRITE_OBJECT },
+    { sText_DeliveryReward, sText_OriginalCopyMap, OBJ_EVENT_GFX_TWIN_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sOriginalCopyDone = { sText_OriginalCopyDone, sText_OriginalCopyMap, OBJ_EVENT_GFX_SPECIES(DITTO), QUEST_SPRITE_OBJECT };
+
+static void BufferOriginalCopyText(void) { SideShow_BufferTarget(QUEST_ORIGINAL_COPY); }
+
+static const u8 sText_PresentsName[] = _("The Delivery");
+static const u8 sText_PresentsMap[] = _("Mahogany Town");
+static const u8 sText_Presents[] = _("A boy is waiting for his presents.\nShow him a real {STR_VAR_1}.");
+static const u8 sText_PresentsDone[] = _("Delibird came after all, and it had\na present for you, too.");
+
+static const struct QuestStep sPresentsSteps[] =
+{
+    { sText_Presents, sText_PresentsMap, OBJ_EVENT_GFX_LITTLE_BOY_HNS, QUEST_SPRITE_OBJECT },
+    { sText_NoRoomEgg, sText_PresentsMap, OBJ_EVENT_GFX_LITTLE_BOY_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sPresentsDone = { sText_PresentsDone, sText_PresentsMap, OBJ_EVENT_GFX_SPECIES(DELIBIRD), QUEST_SPRITE_OBJECT };
+
+static void BufferPresentsText(void) { SideShow_BufferTarget(QUEST_PRESENTS); }
+
+static const u8 sText_HelpWantedName[] = _("Help Wanted");
+static const u8 sText_HelpWantedMap[] = _("Fuchsia City, Pokémon Center");
+static const u8 sText_HelpWanted[] = _("The Center is closed. Give the\nnurse a {STR_VAR_1}.");
+static const u8 sText_NoRoomLuckyEgg[] = _("A Lucky Egg is waiting. Make room\nin the Bag.");
+static const u8 sText_HelpWantedDone[] = _("Chansey helps the nurse now. The\nCenter is open again.");
+
+static const struct QuestStep sHelpWantedSteps[] =
+{
+    { sText_HelpWanted, sText_HelpWantedMap, OBJ_EVENT_GFX_NURSE_HNS, QUEST_SPRITE_OBJECT },
+    { sText_NoRoomLuckyEgg, sText_HelpWantedMap, OBJ_EVENT_GFX_NURSE_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sHelpWantedDone = { sText_HelpWantedDone, sText_HelpWantedMap, OBJ_EVENT_GFX_NURSE_CHANSEY_HNS, QUEST_SPRITE_OBJECT };
+
+static void BufferHelpWantedText(void) { SideShow_BufferTarget(QUEST_HELP_WANTED); }
+
+static const u8 sText_TowerShadowName[] = _("Shadow on the Tower");
+static const u8 sText_TowerShadowMap[] = _("Sprout Tower, top floor");
+static const u8 sText_TowerShadow[] = _("Something laughs at the top of the\ntower. Climb it at night.");
+static const u8 sText_TowerShadowDone[] = _("The laughter is gone. The monks\ncan pray in peace.");
+
+static const struct QuestStep sTowerShadowSteps[] =
+{
+    { sText_TowerShadow, sText_TowerShadowMap, OBJ_EVENT_GFX_SAGE_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sTowerShadowDone = { sText_TowerShadowDone, sText_TowerShadowMap, OBJ_EVENT_GFX_SAGE_HNS, QUEST_SPRITE_OBJECT };
+
+static const u8 sText_FlickeringName[] = _("Flickering Lights");
+static const u8 sText_FlickeringMap[] = _("Power Plant");
+static const u8 sText_Flickering[] = _("Something too fast to see disturbs\nthe power. Search the generators.");
+static const u8 sText_FlickeringReport[] = _("Tell the engineer at the entrance\nwhat was behind it.");
+static const u8 sText_FlickeringDone[] = _("The power is steady again, thanks\nto you.");
+
+static const struct QuestStep sFlickeringSteps[] =
+{
+    { sText_Flickering, sText_FlickeringMap, OBJ_EVENT_GFX_ENGINEER_HNS, QUEST_SPRITE_OBJECT },
+    { sText_FlickeringReport, sText_FlickeringMap, OBJ_EVENT_GFX_ENGINEER_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sFlickeringDone = { sText_FlickeringDone, sText_FlickeringMap, OBJ_EVENT_GFX_ENGINEER_HNS, QUEST_SPRITE_OBJECT };
+
+static const u8 sText_FossilsName[] = _("Living Fossils");
+static const u8 sText_FossilsMap[] = _("Pewter City, Museum");
+static const u8 sText_Fossils[] = _("Show the scientist every fossil\nPokémon revived: {STR_VAR_1} to go.");
+static const u8 sText_FossilsReward[] = _("An Ability Patch is waiting. Make\nroom in the Bag.");
+static const u8 sText_FossilsDone[] = _("The scientist saw all five of them\nalive. A lifetime's dream.");
+static const u8 sText_FossilsSeen[] = _("Seen");
+static const u8 sText_FossilsShown[] = _("The scientist saw it alive.");
+static const u8 sText_FossilsAlph[] = _("Ruins of Alph");
+static const u8 sText_FossilsHintHelix[] = _("Helix Fossil, a Ruins puzzle");
+static const u8 sText_FossilsHintDome[] = _("Dome Fossil, a Ruins puzzle");
+static const u8 sText_FossilsHintAmber[] = _("Old Amber, a Ruins puzzle");
+static const u8 sText_FossilsHintRoot[] = _("Root Fossil, at the Museum");
+static const u8 sText_FossilsHintClaw[] = _("Claw Fossil, at the Museum");
+
+static const struct QuestStep sFossilsSteps[] =
+{
+    { sText_Fossils, sText_FossilsMap, OBJ_EVENT_GFX_SCIENTIST_M_HNS, QUEST_SPRITE_OBJECT },
+    { sText_FossilsReward, sText_FossilsMap, OBJ_EVENT_GFX_SCIENTIST_M_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sFossilsDone = { sText_FossilsDone, sText_FossilsMap, OBJ_EVENT_GFX_SCIENTIST_M_HNS, QUEST_SPRITE_OBJECT };
+
+// FOSSIL_* order.
+static const struct QuestSubquestInfo sFossilsSubquests[QUEST_FOSSILS_SUBQUEST_COUNT] =
+{
+    { COMPOUND_STRING("Omanyte"), sText_FossilsShown, sText_FossilsAlph, SPECIES_OMANYTE, QUEST_SPRITE_MON, sText_FossilsSeen, sText_FossilsHintHelix },
+    { COMPOUND_STRING("Kabuto"), sText_FossilsShown, sText_FossilsAlph, SPECIES_KABUTO, QUEST_SPRITE_MON, sText_FossilsSeen, sText_FossilsHintDome },
+    { COMPOUND_STRING("Aerodactyl"), sText_FossilsShown, sText_FossilsAlph, SPECIES_AERODACTYL, QUEST_SPRITE_MON, sText_FossilsSeen, sText_FossilsHintAmber },
+    { COMPOUND_STRING("Lileep"), sText_FossilsShown, sText_FossilsMap, SPECIES_LILEEP, QUEST_SPRITE_MON, sText_FossilsSeen, sText_FossilsHintRoot },
+    { COMPOUND_STRING("Anorith"), sText_FossilsShown, sText_FossilsMap, SPECIES_ANORITH, QUEST_SPRITE_MON, sText_FossilsSeen, sText_FossilsHintClaw },
+};
+
+static void BufferFossilsText(void)
+{
+    ConvertIntToDecimalStringN(gStringVar1, Fossils_CountMissing(), STR_CONV_MODE_LEFT_ALIGN, 1);
+}
+
+static const u8 sText_RagingBullName[] = _("The Raging Bull");
+static const u8 sText_RagingBullMap[] = _("Route 39, the farm");
+static const u8 sText_RagingBull[] = _("A huge Tauros runs wild in the\npasture. The Miltank are scared.");
+static const u8 sText_RagingBullReport[] = _("Tell the farmhand in the barn that\nthe Tauros is gone.");
+static const u8 sText_RagingBullDone[] = _("The Miltank are back outside, and\ngive more milk than ever.");
+
+static const struct QuestStep sRagingBullSteps[] =
+{
+    { sText_RagingBull, sText_RagingBullMap, OBJ_EVENT_GFX_HIKER_HNS, QUEST_SPRITE_OBJECT },
+    { sText_RagingBullReport, sText_RagingBullMap, OBJ_EVENT_GFX_HIKER_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sRagingBullDone = { sText_RagingBullDone, sText_RagingBullMap, OBJ_EVENT_GFX_SPECIES(MILTANK), QUEST_SPRITE_OBJECT };
+
+static const u8 sText_DeadlyBuzzName[] = _("The Deadly Buzz");
+static const u8 sText_DeadlyBuzzMap[] = _("National Park");
+static const u8 sText_DeadlyBuzz[] = _("A boy is running from a swarm of\nBeedrill. Beat all three in a row.");
+static const u8 sText_DeadlyBuzzReward[] = _("A Poison Barb is waiting. Make\nroom in the Bag.");
+static const u8 sText_DeadlyBuzzDone[] = _("The swarm is gone. He has already\nfound something else to hit.");
+
+static const struct QuestStep sDeadlyBuzzSteps[] =
+{
+    { sText_DeadlyBuzz, sText_DeadlyBuzzMap, OBJ_EVENT_GFX_CAMPER_HNS, QUEST_SPRITE_OBJECT },
+    { sText_DeadlyBuzzReward, sText_DeadlyBuzzMap, OBJ_EVENT_GFX_CAMPER_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sDeadlyBuzzDone = { sText_DeadlyBuzzDone, sText_DeadlyBuzzMap, OBJ_EVENT_GFX_CAMPER_HNS, QUEST_SPRITE_OBJECT };
+
+static const u8 sText_FromZeroName[] = _("From Zero to 68");
+static const u8 sText_FromZeroMap[] = _("Indigo Plateau");
+static const u8 sText_FromZero[] = _("Show a Pokémon met at Lv. 10 or\nlower, now at Lv. 68 or higher.");
+static const u8 sText_FromZeroReward[] = _("A Gold Bottle Cap is waiting. Make\nroom in the Bag.");
+static const u8 sText_FromZeroDone[] = _("The veteran saw what a Pokémon\nraised with care can become.");
+
+static const struct QuestStep sFromZeroSteps[] =
+{
+    { sText_FromZero, sText_FromZeroMap, OBJ_EVENT_GFX_GENTLEMAN_HNS, QUEST_SPRITE_OBJECT },
+    { sText_FromZeroReward, sText_FromZeroMap, OBJ_EVENT_GFX_GENTLEMAN_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sFromZeroDone = { sText_FromZeroDone, sText_FromZeroMap, OBJ_EVENT_GFX_GENTLEMAN_HNS, QUEST_SPRITE_OBJECT };
+
 #if QUEST_BOOK_TEST_QUESTS
 #include "constants/event_objects.h"
 #include "constants/flags.h"
@@ -2177,24 +2444,25 @@ static bool32 IsTestBadgeDone(u32 subquest)
 #define QUEST_STORY_ORDER(X) \
     X(QUEST_JOURNEY) X(QUEST_JOHTO_DEX) \
     X(QUEST_DEXNAV_CENSUS) X(QUEST_DEXNAV_KANTO) X(QUEST_ACE_TRAINERS) X(QUEST_ACE_KANTO) X(QUEST_TYPE_COLLECTOR) \
-    X(QUEST_ALPHA_HUNT) X(QUEST_UNOWN_REPORT) X(QUEST_TCLONER) \
-    X(QUEST_KURT_BALLS) X(QUEST_EGG_SURVEY) X(QUEST_THROW_MASTER) \
-    X(QUEST_DOJO_LEADERS) X(QUEST_ROCKET_INFILTRATORS) X(QUEST_HYPER) X(QUEST_NINJA) \
-    X(QUEST_SAFARI) X(QUEST_REDS_PATH) X(QUEST_OAK_STARTERS) X(QUEST_EEVEE) \
+    X(QUEST_TOWER_SHADOW) X(QUEST_ALPHA_HUNT) X(QUEST_UNOWN_REPORT) X(QUEST_TCLONER) X(QUEST_FAMOUS_SOUP) \
+    X(QUEST_KURT_BALLS) X(QUEST_EGG_SURVEY) X(QUEST_DEADLY_BUZZ) X(QUEST_THROW_MASTER) X(QUEST_RAGING_BULL) X(QUEST_SEA_OF_MILK) X(QUEST_PRESENTS) \
+    X(QUEST_DOJO_LEADERS) X(QUEST_ROCKET_INFILTRATORS) X(QUEST_REAL_CLEFAIRY) X(QUEST_ORIGINAL_COPY) \
+    X(QUEST_FROM_ZERO) X(QUEST_FOREST_FRIENDS) X(QUEST_CONTESTANT) X(QUEST_LIVING_FOSSILS) X(QUEST_MOON_DANCE) X(QUEST_FLICKERING_LIGHTS) \
+    X(QUEST_HYPER) X(QUEST_NINJA) X(QUEST_HELP_WANTED) X(QUEST_SAFARI) X(QUEST_REDS_PATH) X(QUEST_OAK_STARTERS) X(QUEST_EEVEE) X(QUEST_CINNABAR) \
     X(QUEST_E4_LORELEI) X(QUEST_E4_AGATHA) X(QUEST_E4_BRUNO) X(QUEST_E4_LANCE) \
     QUEST_STORY_ORDER_TEST(X)
 
 #define STORY_ORDER_ENTRY(id) id,
 #define STORY_ORDER_COUNT(id) + 1
-#define STORY_ORDER_MASK(id) | (1u << (id))
+#define STORY_ORDER_MASK(id) | (1ull << (id))
 
 static const u8 sQuestStoryOrder[] = { QUEST_STORY_ORDER(STORY_ORDER_ENTRY) };
 
 // Every id exactly once, in the order or hidden: right count and every bit of
 // 0..QUEST_COUNT-1 set.
-STATIC_ASSERT(QUEST_COUNT < 32, QuestStoryOrderMaskFitsU32);
+STATIC_ASSERT(QUEST_COUNT < 64, QuestStoryOrderMaskFitsU64);
 STATIC_ASSERT((0 QUEST_STORY_ORDER(STORY_ORDER_COUNT) QUEST_HIDDEN_QUESTS(STORY_ORDER_COUNT)) == QUEST_COUNT, QuestStoryOrderCount);
-STATIC_ASSERT((0u QUEST_STORY_ORDER(STORY_ORDER_MASK) QUEST_HIDDEN_QUESTS(STORY_ORDER_MASK)) == (1u << QUEST_COUNT) - 1, QuestStoryOrderCoversAll);
+STATIC_ASSERT((0ull QUEST_STORY_ORDER(STORY_ORDER_MASK) QUEST_HIDDEN_QUESTS(STORY_ORDER_MASK)) == (1ull << QUEST_COUNT) - 1, QuestStoryOrderCoversAll);
 
 static const struct QuestInfo sQuests[QUEST_COUNT] =
 {
@@ -2493,6 +2761,165 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .getProgress = GetLanceProgress,
         .steps = sE4LanceSteps,
         .done = &sE4LanceDone,
+    },
+    [QUEST_FOREST_FRIENDS] =
+    {
+        .name = sText_ForestFriendsName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sForestFriendsSteps),
+        .ownSlot = QUEST_OWN_SLOT_FOREST_FRIENDS,
+        .steps = sForestFriendsSteps,
+        .done = &sForestFriendsDone,
+        .bufferText = BufferForestFriendsText,
+    },
+    [QUEST_SEA_OF_MILK] =
+    {
+        .name = sText_SeaOfMilkName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sSeaOfMilkSteps),
+        .ownSlot = QUEST_OWN_SLOT_SEA_OF_MILK,
+        .steps = sSeaOfMilkSteps,
+        .done = &sSeaOfMilkDone,
+        .bufferText = BufferSeaOfMilkText,
+    },
+    [QUEST_FAMOUS_SOUP] =
+    {
+        .name = sText_FamousSoupName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sFamousSoupSteps),
+        .ownSlot = QUEST_OWN_SLOT_FAMOUS_SOUP,
+        .steps = sFamousSoupSteps,
+        .done = &sFamousSoupDone,
+        .bufferText = BufferFamousSoupText,
+    },
+    [QUEST_MOON_DANCE] =
+    {
+        .name = sText_MoonDanceName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sMoonDanceSteps),
+        .ownSlot = QUEST_OWN_SLOT_MOON_DANCE,
+        .steps = sMoonDanceSteps,
+        .done = &sMoonDanceDone,
+        .bufferText = BufferMoonDanceText,
+    },
+    [QUEST_CINNABAR] =
+    {
+        .name = sText_RebuildName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sCinnabarSteps),
+        .ownSlot = QUEST_OWN_SLOT_CINNABAR,
+        .steps = sCinnabarSteps,
+        .done = &sCinnabarDone,
+        .bufferText = BufferCinnabarText,
+    },
+    [QUEST_CONTESTANT] =
+    {
+        .name = sText_ContestantName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sContestantSteps),
+        .ownSlot = QUEST_OWN_SLOT_CONTESTANT,
+        .steps = sContestantSteps,
+        .done = &sContestantDone,
+        .bufferText = BufferContestantText,
+    },
+    [QUEST_REAL_CLEFAIRY] =
+    {
+        .name = sText_RealClefairyName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sRealClefairySteps),
+        .ownSlot = QUEST_OWN_SLOT_REAL_CLEFAIRY,
+        .steps = sRealClefairySteps,
+        .done = &sRealClefairyDone,
+        .bufferText = BufferRealClefairyText,
+    },
+    [QUEST_ORIGINAL_COPY] =
+    {
+        .name = sText_OriginalCopyName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sOriginalCopySteps),
+        .ownSlot = QUEST_OWN_SLOT_ORIGINAL_COPY,
+        .steps = sOriginalCopySteps,
+        .done = &sOriginalCopyDone,
+        .bufferText = BufferOriginalCopyText,
+    },
+    [QUEST_PRESENTS] =
+    {
+        .name = sText_PresentsName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sPresentsSteps),
+        .ownSlot = QUEST_OWN_SLOT_PRESENTS,
+        .steps = sPresentsSteps,
+        .done = &sPresentsDone,
+        .bufferText = BufferPresentsText,
+    },
+    [QUEST_HELP_WANTED] =
+    {
+        .name = sText_HelpWantedName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sHelpWantedSteps),
+        .ownSlot = QUEST_OWN_SLOT_HELP_WANTED,
+        .steps = sHelpWantedSteps,
+        .done = &sHelpWantedDone,
+        .bufferText = BufferHelpWantedText,
+    },
+    [QUEST_TOWER_SHADOW] =
+    {
+        .name = sText_TowerShadowName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sTowerShadowSteps),
+        .ownSlot = QUEST_OWN_SLOT_TOWER_SHADOW,
+        .steps = sTowerShadowSteps,
+        .done = &sTowerShadowDone,
+    },
+    [QUEST_FLICKERING_LIGHTS] =
+    {
+        .name = sText_FlickeringName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sFlickeringSteps),
+        .ownSlot = QUEST_OWN_SLOT_FLICKERING_LIGHTS,
+        .steps = sFlickeringSteps,
+        .done = &sFlickeringDone,
+    },
+    [QUEST_LIVING_FOSSILS] =
+    {
+        .name = sText_FossilsName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sFossilsSteps),
+        .ownSlot = QUEST_OWN_SLOT_LIVING_FOSSILS,
+        .numSubquests = QUEST_FOSSILS_SUBQUEST_COUNT,
+        .subquestSource = QUEST_SOURCE_OWN,
+        .subquestBitStart = QUEST_FOSSILS_SUBQUEST_START,
+        .steps = sFossilsSteps,
+        .done = &sFossilsDone,
+        .subquestInfo = sFossilsSubquests,
+        .bufferText = BufferFossilsText,
+    },
+    [QUEST_RAGING_BULL] =
+    {
+        .name = sText_RagingBullName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sRagingBullSteps),
+        .ownSlot = QUEST_OWN_SLOT_RAGING_BULL,
+        .steps = sRagingBullSteps,
+        .done = &sRagingBullDone,
+    },
+    [QUEST_DEADLY_BUZZ] =
+    {
+        .name = sText_DeadlyBuzzName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sDeadlyBuzzSteps),
+        .ownSlot = QUEST_OWN_SLOT_DEADLY_BUZZ,
+        .steps = sDeadlyBuzzSteps,
+        .done = &sDeadlyBuzzDone,
+    },
+    [QUEST_FROM_ZERO] =
+    {
+        .name = sText_FromZeroName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sFromZeroSteps),
+        .ownSlot = QUEST_OWN_SLOT_FROM_ZERO,
+        .steps = sFromZeroSteps,
+        .done = &sFromZeroDone,
     },
 #if QUEST_BOOK_TEST_QUESTS
     [QUEST_TEST_STEPS] =

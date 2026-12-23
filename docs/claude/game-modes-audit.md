@@ -77,10 +77,42 @@ per borsa, zone, caramelle Esp., sconfitte, evoluzioni e DexNav.
 - **Folletto OFF**: le specie dalla sesta generazione in poi restano Folletto,
   e l'efficacia dei tipi random rimescola anche quel tipo. Lo mantengono.
 
-Segnalato, senza una decisione:
-
 - **One Type**: un Pokémon scriptato o donato del tipo sbagliato si può avere, ma finisce
-  nel PC senza poterlo ritirare.
+  nel PC senza poterlo ritirare. Resta così.
+
+## Dopo il merge: una cattura completa col TcloneR
+
+Lotta vera contro Wade (Percorso 31, dal suo script), Poké Ball lanciata dalla borsa,
+soprannome rifiutato, ritorno alla mappa. Confronto fra il Pokémon in campo e quello avuto:
+
+| Caso | Esito |
+| --- | --- |
+| Opzioni predefinite, Nuzlocke, ARCEUS FORMULAS | in squadra, identico |
+| Squadra piena, scambio rifiutato / accettato | nel PC / al posto del ceduto |
+| TRAINER IVs HARD + TRAINER EVs EXTREM | IV ritirati, EV 252x4 -> 127x4 |
+| Gli stessi, con PLAYER IVs 31 e PLAYER EVs NO | IV 31, EV 0 |
+| Salvataggio dal menu e ricarica | squadra e contatore uguali |
+| Senza TcloneR | cattura bloccata, Ball non consumata |
+| **One Type, tipo sbagliato, squadra piena, scambio accettato** | **errore**: nel PC tutti e due, primo posto vuoto, `gPlayerPartyCount` 0 |
+
+Ogni cattura consuma una Ball e aggiunge 1 a `VAR_TCLONER_COUNT`. L'errore c'era già prima
+dell'audit: `Cmd_givecaughtmon` proponeva lo scambio e poi `GiveCapturedMonToPlayer`
+mandava comunque il clone nel PC. Ora con il tipo sbagliato lo scambio non si propone.
+
+### Lotte doppie e soprannome
+
+Stesso codice, nessun errore. Soprannome scritto dalla tastiera del gioco in tutti i casi.
+
+| Caso | Esito |
+| --- | --- |
+| Soprannome: posto libero / squadra piena / scambio | in squadra / nel PC / al posto del ceduto, nome giusto |
+| Doppia, due avversari in piedi | Ball rifiutata, non consumata |
+| Gemelle Ann e Anne, KO quello di destra o di sinistra | preso quello rimasto (Clefairy o Furret) |
+| Ball scelta, poi B nel menu del secondo Pokémon | la Ball torna in borsa (4 -> 5) |
+| Doppia, squadra piena, scambio | al posto del ceduto |
+| Ron e Brent insieme (Percorso 43), derubato l'uno o l'altro | l'altro risulta battuto e paga 1560 |
+
+Brent era stato spostato di qualche casella per farsi vedere da tutti e due nello stesso passo.
 
 ## Come: sonde C iniettate nella ROM
 

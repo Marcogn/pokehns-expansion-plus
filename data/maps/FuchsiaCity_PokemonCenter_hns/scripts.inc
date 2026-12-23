@@ -4,7 +4,15 @@ FuchsiaCity_PokemonCenter_hns_MapScripts::
 
 FuchsiaCity_PokemonCenter_OnTransition::
 	setflag FLAG_TEMP_1
+	@ Help Wanted (data/scripts/side_battles.inc): no healing, no respawn and no
+	@ Chansey until the nurse has been given one.
+	special HelpWanted_IsCenterClosed
+	goto_if_eq VAR_RESULT, TRUE, FuchsiaCity_PokemonCenter_OnTransition_Closed
 	setrespawn HEAL_LOCATION_FUCHSIA_CITY_HNS
+	end
+
+FuchsiaCity_PokemonCenter_OnTransition_Closed::
+	setflag FLAG_TEMP_3
 	end
 
 FuchsiaCity_PokemonCenter_EventScript_CooltrainerM::

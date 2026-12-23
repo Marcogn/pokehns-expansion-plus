@@ -451,6 +451,22 @@ where each quest stands, with a picture and the place to go next.
 | [The Johto Pokédex](#the-johto-pokédex) | Prof. Elm | **New Bark Town**, Elm's lab | back from Mr. Pokémon, once the aide has given you the Poké Balls |
 | [Type Collector](#type-collector) | a new aide | **New Bark Town**, Elm's lab | once you have the Pokédex |
 | [Catch'em all](#catchem-all) | Al, Elm's aide | **New Bark Town**, outdoors, west side toward Route 29 | as *The Johto Pokédex* |
+| [The Famous Soup](#deliveries) | a Cook | **Azalea Town**, Pokémon Center | from the start |
+| [A Sea of Milk](#deliveries) | the owner | **Olivine City**, the Cafe | from the start |
+| [The Deadly Buzz](#the-deadly-buzz-and-the-raging-bull) | a Camper on the run | **National Park** | from the start |
+| [The Raging Bull](#the-deadly-buzz-and-the-raging-bull) | a farmhand | **Route 39**, the barn | once the farm's sick Miltank is well |
+| [Shadow on the Tower](#shadow-on-the-tower-and-flickering-lights) | a Sage | **Sprout Tower**, ground floor | after Falkner, once the Elder has given you Flash |
+| [The Delivery](#show-me-a-pokémon) | a little boy | **Mahogany Town**, a house | from the start |
+| [Friends in the Woods](#deliveries) | a Bug Catcher | **Route 2**, south gate of Viridian Forest | in Kanto |
+| [The Moon Dance](#deliveries) | Amy, a scientist | **Mt. Moon Square**, at the east end of the lawn, on the way to a hidden clearing | in Kanto, at night |
+| [Living Fossils](#living-fossils) | a scientist | **Pewter City**, the Museum, ground floor | in Kanto |
+| [From Zero to 68](#from-zero-to-68) | a veteran, with his Pidgeot | **Indigo Plateau**, Pokémon Center | when you get there |
+| [Help Wanted](#help-wanted) | the nurse | **Fuchsia City**, Pokémon Center | in Kanto |
+| [Flickering Lights](#shadow-on-the-tower-and-flickering-lights) | an engineer | **Power Plant**, near the entrance | once you are the Champion and the generator runs again |
+| [Rebuilding Cinnabar](#deliveries) | Blaine | **Cinnabar Island** | after the 16th Badge (Blue) |
+| [A New Contestant](#show-me-a-pokémon) | a lady | **Viridian City**, the Contest lobby | in Kanto |
+| [A Real Clefairy](#show-me-a-pokémon) | the Clefairy fan | **Vermilion City**, Pokémon Fan Club | once he has given you the lost doll |
+| [Original Copy](#show-me-a-pokémon) | the Copycat | **Saffron City**, her house | once she has her doll back |
 | [Unown Report](#unown-report) | a scientist | **Ruins of Alph**, research center | after the Zephyr Badge |
 | [Kurt's Balls](#kurts-balls) | Kurt | **Azalea Town**, Kurt's house | after the Slowpoke Well |
 | [Red's Path](#reds-path) | the guide of each Kanto Gym | at the entrance of each **Kanto Gym** (Blaine's is in the **Seafoam Islands**) | once that Gym's Leader is beaten |
@@ -868,6 +884,139 @@ League afterwards; their battles there do not change.
 No to both. With a full party the Egg goes to the PC; if the PC is full as well, it
 is kept for you: make room and talk to them again. It is always shiny and always that
 species. It counts for the *Egg Survey*.
+</details>
+
+### Deliveries
+
+<details><summary><b>What do they ask for, and what do they give?</b></summary>
+
+| Quest | Bring | Where to find it | Prize |
+| --- | --- | --- | --- |
+| The Famous Soup | 5 Tiny Mushrooms | wild **Paras** often hold one (Ilex Forest); the **Mahogany Town** shop sells them once Team Rocket is gone | Leaf Stone |
+| A Sea of Milk | 6 Moomoo Milk | the farm on **Route 39**, once Miltank is well | 3 Exp. Candies M |
+| Friends in the Woods | 3 Repels | the shop at **Mt. Moon**, or Goldenrod's Department Store | 5 Net Balls |
+| The Moon Dance | 1 Poké Doll and 3 Lemonades | the shop on the same square | a **Cleffa**, Lv. 20 |
+| Rebuilding Cinnabar | 7 Fresh Waters, then 6 Max Potions, then 5 Escape Ropes | shops and vending machines | a **shiny Slugma** Egg |
+
+Cleffa is always a Cleffa and the Egg always a Slugma, even with the randomizer.
+
+If the Bag (or the party and the PC) has no room for the prize, make some and talk
+to them again.
+</details>
+
+<details><summary><b>Where did Blaine go?</b></summary>
+
+He is back on Cinnabar Island once you have beaten Blue. If *Lorelei's Watch* is
+open he talks about that first: talk to him again for the materials.
+
+If you tell him no he leaves for the Fighting Dojo in Saffron City, but he is back on
+the island the next time you get there. At the Dojo he asks you as well: say no to
+go straight to the rematch.
+</details>
+
+### Show me a Pokémon
+
+<details><summary><b>Which Pokémon do they want, and what do they give?</b></summary>
+
+The Pokémon has to be in your party, and it stays yours. An Egg does not count.
+
+| Quest | Show | Where to find it | Prize |
+| --- | --- | --- | --- |
+| The Delivery | Delibird | **Ice Path**, at night | an Egg of **Smoochum** |
+| A New Contestant | Snubbull | Routes 34-35 and 5-8 | Pink Scarf |
+| A Real Clefairy | Clefairy | Mt. Moon; Routes 3-4 at night | Moon Stone |
+| Original Copy | Ditto | Routes 34-35 | Quick Powder |
+
+With **random wild Pokémon**, any Pokémon of the same type is accepted: Ice for
+Delibird, Fairy for Snubbull and Clefairy, Normal for Ditto. With the **One Type**
+challenge a Pokémon of another type goes to the PC, so you may not be able to show the
+right one: those quests stay open.
+</details>
+
+### Help Wanted
+
+<details><summary><b>Why does the Fuchsia Pokémon Center not heal my Pokémon?</b></summary>
+
+The nurse's Chansey is hurt. Bring her another one and the Center opens again, for
+good. Chansey lives on **Routes 12-15**, and by day on **Route 47** in Johto.
+
+- You **give it away**: it does not come back. Take back the item it holds first.
+  If you have more than one with you, you choose which.
+- She does not take the last Pokémon you have able to battle.
+- The prize is a **Lucky Egg**.
+- Until then, if you lose you wake up where you last used a Pokémon Center. A save
+  whose last one was Fuchsia goes to Celadon City, or to Vermilion City if you have
+  never been to Celadon. You can still Fly to Fuchsia.
+- With **random wild Pokémon** any Normal-type will do.
+- With the **One Type** challenge, if your type rules Chansey out the Center works as
+  usual and there is no quest.
+</details>
+
+### Shadow on the Tower and Flickering Lights
+
+<details><summary><b>What do I have to do?</b></summary>
+
+**Shadow on the Tower**: climb to the top of Sprout Tower **at night** and walk up to
+the wall at the back. A **Gengar**, Lv. 25, attacks you. By day nothing happens.
+
+**Flickering Lights**: in the Power Plant, walk to the southern end of the generator
+room, east of the entrance. A **Manectric**, Lv. 55, runs at you: every stat of its
+is one stage up and Electric Terrain lasts for the whole battle. Then go back to the
+engineer.
+
+You can catch both, and that is the prize. If you beat one instead, the quest is
+done and it is gone. If you run or lose, it waits for you: go back.
+</details>
+
+### The Deadly Buzz and The Raging Bull
+
+<details><summary><b>What do I have to do?</b></summary>
+
+**The Deadly Buzz**: the boy in the National Park never stops running: stand in his way
+and talk to him. Three **Beedrill** attack one after the other, Lv. 16, 17 and 19, and
+you cannot heal between one battle and the next. The first two cannot be caught; the
+third is an **alpha**, and it can. The prize is a **Poison Barb**. If you run or lose,
+he goes back to running, and the next time you start again from the first.
+
+**The Raging Bull**: say yes to the farmhand in the barn, then walk into the pasture.
+An alpha **Tauros**, Lv. 30, charges as soon as you are close. Catch it or beat it,
+then go back to the barn: the prize is **3 Moomoo Milk**. If you run or lose, it is back
+the next time you come to Route 39.
+
+- You can catch both alphas **with any number of Badges**, unlike those you meet around.
+- While the Tauros is there the farm sells **no Moomoo Milk**, and the Miltank are in the
+  barn. Get your bottles for *A Sea of Milk* before saying yes, or send the Tauros away.
+- In a **Nuzlocke**, the first two Beedrill do not use up the National Park's encounter.
+</details>
+
+### Living Fossils
+
+<details><summary><b>Where are the five fossils?</b></summary>
+
+| Pokémon | Fossil | Where |
+| --- | --- | --- |
+| Omanyte | Helix Fossil | **Ruins of Alph**, a puzzle |
+| Kabuto | Dome Fossil | **Ruins of Alph**, a puzzle |
+| Aerodactyl | Old Amber | **Ruins of Alph**, a puzzle |
+| Lileep | Root Fossil | **Pewter City Museum**, on the counter |
+| Anorith | Claw Fossil | **Pewter City Museum**, on the counter |
+
+The Museum revives them. Bring them in your party, all together or a few at a time:
+the quest book keeps the list of those he has seen. **Evolved ones count**, and you keep
+them all. The prize is an **Ability Patch**.
+
+If fossils revive as **random Pokémon**, one that is Water, Water, Flying, Grass or Bug
+type is needed for each of the five, in that order. With the **One Type** challenge you
+may not be able to finish it.
+</details>
+
+### From Zero to 68
+
+<details><summary><b>Which Pokémon will do?</b></summary>
+
+One you **met at Lv. 10 or lower** (see its summary) that is now at **Lv. 68 or higher**.
+Those hatched from an Egg count, and so does your starter. You keep it. The prize is a
+**Gold Bottle Cap**.
 </details>
 
 ### Rocket Infiltrators

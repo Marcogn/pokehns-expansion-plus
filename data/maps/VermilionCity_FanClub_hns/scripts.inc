@@ -40,9 +40,12 @@ VermilionCity_FanClub_EventScript_Woman2::
 VermilionCity_FanClub_EventScript_ClefairyGuy::
 	lock
 	faceplayer
+	deliverygoto QUEST_REAL_CLEFAIRY, DELIVERY_STATE_LOCKED, VermilionCity_FanClub_EventScript_ClefairyDoll
+	goto RealClefairy_EventScript_Start
+
+VermilionCity_FanClub_EventScript_ClefairyDoll::
 	msgbox PokemonFanClub_Text_ClefairyGuy_Adorable, MSGBOX_DEFAULT
 	goto_if_eq VAR_FAN_CLUB_CLEFAIRY, 1, VermilionCity_FanClub_EventScript_ClefairyGiveDoll
-	goto_if_ge VAR_FAN_CLUB_CLEFAIRY, 2, VermilionCity_FanClub_EventScript_ClefairyAfter
 	msgbox PokemonFanClub_Text_ClefairyGuy_MakingDo, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -57,12 +60,6 @@ VermilionCity_FanClub_EventScript_ClefairyGiveDoll::
 	giveitem ITEM_LOST_ITEM
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setvar VAR_FAN_CLUB_CLEFAIRY, 2
-	msgbox PokemonFanClub_Text_ClefairyGuy_GoingToGetOne, MSGBOX_DEFAULT
-	closemessage
-	release
-	end
-
-VermilionCity_FanClub_EventScript_ClefairyAfter::
 	msgbox PokemonFanClub_Text_ClefairyGuy_GoingToGetOne, MSGBOX_DEFAULT
 	closemessage
 	release

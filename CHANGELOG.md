@@ -59,6 +59,9 @@ and EVs, level cap, One Type, TcloneR, overworld Pokémon).
   more than 510 EVs (TRAINER EVs EXTREM gave 1008).
 - **One Type Challenge:** the block of one wild battle no longer stays on for the
   Trainer or scripted battle after it.
+- **One Type Challenge with the TcloneR:** cloning a Pokémon of the wrong type with
+  a full party offered to swap it in, then sent **both** Pokémon to the PC and left
+  an empty first slot. It now goes straight to the PC.
 - **Poison that is survived** no longer gives 65,535 HP to a fainted Pokémon.
 
 ### Added
@@ -70,6 +73,47 @@ and EVs, level cap, One Type, TcloneR, overworld Pokémon).
   Lapras, Gastly, Machop, Dratini. The Eggs keep their species with the
   randomizer on. Their Pokémon cannot be caught with the TcloneR. The battles
   against Bruno and Lance at the League do not change.
+- **Three delivery quests**: **The Famous Soup** (a cook in the Azalea Pokémon
+  Center), **A Sea of Milk** (the owner of the Olivine Cafe) and **Friends in the
+  Woods** (a Bug Catcher at the south gate of Viridian Forest). Bring what they ask
+  for and get a prize; with a full Bag the prize is kept for you.
+- **Six more quests around Johto and Kanto:**
+  - **The Moon Dance** (Mt. Moon Square, at night): Amy studies the Clefairy.
+    Bring what she needs and spy on their dance from behind the trees: Crystal's
+    dance, with four Clefairy around the doll. The corner east of the square is now a hidden
+    clearing behind two big trees; the small trees around it hold no Pokémon.
+  - **Rebuilding Cinnabar** (Blaine): three rounds of materials for his Gym, and
+    an Egg of his Magcargo's. Blaine no longer leaves the island for good after
+    one talk, and the rematch at the Fighting Dojo stays as it was.
+  - **A New Contestant** (Contest lobby, Viridian City), **A Real Clefairy**
+    (Fan Club, Vermilion City), **Original Copy** (the Copycat, Saffron City) and
+    **The Delivery** (Mahogany Town): somebody wants to see a Pokémon. Show one
+    from your party: you keep it. With random wild Pokémon, any of the same type
+    will do. The middle two open after the Copycat's lost doll.
+- **Help Wanted**: the nurse's Chansey is hurt, and the **Fuchsia City Pokémon
+  Center heals nobody until you give her another one** (Routes 12-15 and 47).
+  Old saves too: if you lose a battle in the meantime you wake up in Celadon
+  City (Vermilion City if you have never been there), or at the last Center you
+  used. You can still Fly to Fuchsia. The Chansey does not come back; the prize
+  is a Lucky Egg. With the One Type challenge on a type that rules Chansey out,
+  the Center works as it always did.
+- **Shadow on the Tower** (Sprout Tower, after Falkner): something laughs on the
+  top floor at night. Go and see: a battle, and a Pokémon you can catch.
+- **Flickering Lights** (Power Plant, once you are the Champion): something too
+  fast to see is after the generators. It fights like a totem Pokémon, with
+  every stat raised and Electric Terrain from the first turn; you can catch it.
+- **The Deadly Buzz** (National Park): a boy runs round and round the park, and
+  what he runs from is close behind. Three Beedrill in a row, with no rest in
+  between; only the last one, an alpha, can be caught.
+- **The Raging Bull** (Route 39, once the farm's Miltank is well): an alpha
+  Tauros has taken over the pasture and charges at whoever comes near. While it is there the
+  Miltank stay in the barn and **the farm sells no Moomoo Milk**. You can catch
+  it whatever your Badges.
+- **Living Fossils** (Pewter City Museum): a scientist who has only ever seen
+  bones asks for all five revivable fossils, alive. You keep them.
+- **From Zero to 68** (Pokémon Center of the Indigo Plateau): a veteran wants to
+  see a Pokémon you met at Lv. 10 or lower and raised to Lv. 68 or higher.
+- **The Mahogany shop sells Tiny Mushrooms**, once Team Rocket is gone.
 - **Dojo Leaders**, a new quest: after the voyage to Kanto the Quest Book tells
   where each of the 16 Gym Leaders is waiting to be invited to the Fighting Dojo
   for rematches. Leaders already invited count.

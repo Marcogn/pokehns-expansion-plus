@@ -126,6 +126,7 @@ extern bool8 gOWEDebugForceAlpha;
 bool32 IsOWEAlpha(const struct ObjectEvent *owe);
 struct Pokemon;
 void MakeMonAlpha(struct Pokemon *mon);
+void QueueAlphaStatBoost(void);
 bool32 IsAlphaCatchable(u32 level);
 void UpdateAlphaOWESprites(void);
 void UpdateOWEShinySparkles(void);

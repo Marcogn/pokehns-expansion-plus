@@ -800,5 +800,26 @@ gSpecials::
 	def_special EliteFour_GetScriptState
 	def_special EliteFour_UpdateNpc
 	def_special EliteFour_GiveEgg
+	def_special SideDelivery_GetScriptState
+	def_special SideDelivery_HandOver
+	def_special SideShow_CheckChosen
+	def_special SideShow_GetRandomizerType
+	def_special SideShow_PrepareCopycat
+	def_special SideQuest_GiveStoryEgg
+	def_special SideQuest_GiveStoryMon
+	def_special SideQuest_Emote
+	def_special HelpWanted_IsCenterClosed
+	def_special HelpWanted_FindOnlyOne
+	def_special HelpWanted_CheckChosen
+	def_special HelpWanted_TakeMon
+	def_special SideBattle_GetEnemy
+	def_special SideBattle_BufferManectric
+	def_special SideBattle_MakeAlpha
+	def_special SideBattle_Paw
+	def_special SideBattle_Charge
+	def_special SideBattle_FlyIn
+	def_special Fossils_ShowNext
+	def_special Fossils_BufferMissing
+	def_special FromZero_CheckChosen
 	def_special RocketInfiltrator_BufferCounts
 	def_special RocketInfiltrator_CheckPrizeSpace

@@ -5,6 +5,14 @@ NationalPark_Normal_hns_MapScripts::
 
 NationalPark_Normal_OnTransition: 
 	callnative SetTimeBasedEncounters
+	@ The Deadly Buzz (data/scripts/side_battles_2.inc).
+	setflag FLAG_TEMP_2
+	deliverygoto QUEST_DEADLY_BUZZ, DELIVERY_STATE_REWARD, NationalPark_Normal_OnTransition_RunnerAtRest
+	deliverygoto QUEST_DEADLY_BUZZ, DELIVERY_STATE_DONE, NationalPark_Normal_OnTransition_RunnerAtRest
+	end
+
+NationalPark_Normal_OnTransition_RunnerAtRest:
+	call DeadlyBuzz_EventScript_PlaceAtRest
 	end
 
 NationalPark_Normal_EventScript_Lass::

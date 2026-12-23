@@ -5,6 +5,8 @@ SaffronCity_CopyCatsHouse_2F_hns_MapScripts::
 SaffronCity_CopyCatsHouse_2F_OnTransition::
 	setflag FLAG_TEMP_2
 	setflag FLAG_TEMP_3
+	setflag FLAG_TEMP_4 @ Original Copy: the player's DITTO
+	setflag FLAG_TEMP_5 @ and what it turns into
 	end
 
 @VAR_FAN_CLUB_CLEFAIRY
@@ -29,6 +31,10 @@ SaffronCity_CopyCatsHouse_2F_EventScript_Copycat::
 	setspeaker SP_NAME_COPYCAT
 	lock
 	faceplayer
+	deliverygoto QUEST_ORIGINAL_COPY, DELIVERY_STATE_ACTIVE, OriginalCopy_EventScript_Wait
+	deliverygoto QUEST_ORIGINAL_COPY, DELIVERY_STATE_READY, OriginalCopy_EventScript_Wait
+	deliverygoto QUEST_ORIGINAL_COPY, DELIVERY_STATE_REWARD, OriginalCopy_EventScript_Prize
+	deliverygoto QUEST_ORIGINAL_COPY, DELIVERY_STATE_DONE, OriginalCopy_EventScript_Done
 	goto_if_ge VAR_FAN_CLUB_CLEFAIRY, 3, SaffronCity_CopyCatsHouse_2F_EventScript_CopycatAfterDollReturned
 	goto_if_eq VAR_FAN_CLUB_CLEFAIRY, 2, SaffronCity_CopyCatsHouse_2F_EventScript_CopycatReturnDoll
 	goto_if_set FLAG_RETURNED_MACHINE_PART, SaffronCity_CopyCatsHouse_2F_EventScript_CopycatReturnedMachinePart
@@ -181,9 +187,8 @@ SaffronCity_CopyCatsHouse_2F_EventScript_CopycatAfterDollReturned_Male::
 	waitmovement 0
 	applymovement LOCALID_COPYCAT, Common_Movement_FacePlayer
 	waitmovement 0
-	msgbox Copycat_Text_ItsAScream, MSGBOX_NPC
-	closemessage
-	end
+	msgbox Copycat_Text_ItsAScream, MSGBOX_DEFAULT
+	goto OriginalCopy_EventScript_Ask
 
 SaffronCity_CopyCatsHouse_2F_EventScript_CopycatAfterDollReturned_Female::
 	applymovement LOCALID_COPYCAT, GoldenrodCity_RadioTower_5F_Movement_Spin
@@ -205,9 +210,8 @@ SaffronCity_CopyCatsHouse_2F_EventScript_CopycatAfterDollReturned_Female::
 	waitmovement 0
 	applymovement LOCALID_COPYCAT, Common_Movement_FacePlayer
 	waitmovement 0
-	msgbox Copycat_Text_ItsAScream, MSGBOX_NPC
-	closemessage
-	end
+	msgbox Copycat_Text_ItsAScream, MSGBOX_DEFAULT
+	goto OriginalCopy_EventScript_Ask
 
 Copycat_Text_Male_1:
 	.string "{PLAYER}: Hi! Do you like POKéMON?\p"

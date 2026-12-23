@@ -17,6 +17,10 @@ SproutTower_1F_EventScript_Sage1::
 SproutTower_1F_EventScript_Sage2::
 	lock
 	faceplayer
+	deliverygoto QUEST_TOWER_SHADOW, DELIVERY_STATE_LOCKED, SproutTower_1F_EventScript_Sage2Tower
+	goto TowerShadow_EventScript_Start
+
+SproutTower_1F_EventScript_Sage2Tower::
 	msgbox SproutTower_Text_1F_Sage2, MSGBOX_DEFAULT
 	closemessage
 	release

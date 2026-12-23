@@ -5,6 +5,7 @@ CinnabarIsland_hns_MapScripts::
 	
 CinnabarIsland_OnTransition:
 	setflag FLAG_VISITED_CINNABAR_ISLAND
+	call_if_unset FLAG_HIDE_DOJO_BLAINE, CinnabarIsland_EventScript_ShowBlaine
 	callnative SetTimeBasedEncounters
 	rocket_infiltrator_transition TRAINER_ROCKET_INFILTRATOR_10_HNS
 	end
@@ -13,24 +14,12 @@ CinnabarIsland_EventScript_Blaine::
     lock
     faceplayer
 	e4questgoto E4_LORELEI, E4_STATE_STARTED, EliteFour_EventScript_BlaineIce
-    msgbox CinnabarIsland_Text_Blaine, MSGBOX_DEFAULT
-    closemessage
-    fadescreenswapbuffers FADE_TO_BLACK
-    setflag FLAG_HIDE_CINNABAR_BLAINE
-    removeobject LOCALID_CINNABAR_BLAINE
-    fadescreenswapbuffers FADE_FROM_BLACK
-    clearflag FLAG_HIDE_DOJO_BLAINE
-    release
-    end
+	goto RebuildingCinnabar_EventScript_Island
 
-CinnabarIsland_Text_Blaine:
-    .string "I'll never give up\n"
-	.string "until the day I've rebuilt\l"
-	.string "CINNABAR GYM!\p"
-	.string "I'll be at the FIGHTING DOJO\n"
-	.string "until then.$"
-
-
+@ Whoever has already sent him to the DOJO finds him here too.
+CinnabarIsland_EventScript_ShowBlaine:
+	clearflag FLAG_HIDE_CINNABAR_BLAINE
+	return
 
 CinnabarIsland_EventScript_Blue::
 	lock

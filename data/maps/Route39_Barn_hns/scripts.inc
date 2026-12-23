@@ -1,5 +1,19 @@
 Route39_Barn_hns_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, Route39_Barn_OnTransition
 	.byte 0
+
+@ The Raging Bull (data/scripts/side_battles_2.inc): FLAG_TEMP_2 hides the
+@ farmhand, FLAG_TEMP_3 the Miltank of the pasture, here while the Tauros is there.
+Route39_Barn_OnTransition:
+	setflag FLAG_TEMP_2
+	setflag FLAG_TEMP_3
+	deliverygoto QUEST_RAGING_BULL, DELIVERY_STATE_LOCKED, Route39_Barn_OnTransition_End
+	clearflag FLAG_TEMP_2
+	deliverygoto QUEST_RAGING_BULL, DELIVERY_STATE_REWARD, Route39_Barn_OnTransition_End
+	deliverygoto QUEST_RAGING_BULL, DELIVERY_STATE_DONE, Route39_Barn_OnTransition_End
+	clearflag FLAG_TEMP_3
+Route39_Barn_OnTransition_End:
+	end
 
 Route39_Barn_EventScript_Miltank::
 	lock

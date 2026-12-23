@@ -48,22 +48,58 @@
 #define QUEST_E4_BRUNO      25
 #define QUEST_E4_LANCE      26
 
+// docs/plans/side-quests-2.md. Deliveries: src/side_deliveries.c.
+#define QUEST_FOREST_FRIENDS 27
+#define QUEST_SEA_OF_MILK    28
+#define QUEST_FAMOUS_SOUP    29
+#define QUEST_MOON_DANCE     30
+#define QUEST_CINNABAR       31
+#define QUEST_CONTESTANT     32
+#define QUEST_REAL_CLEFAIRY  33
+#define QUEST_ORIGINAL_COPY  34
+#define QUEST_PRESENTS       35
+#define QUEST_HELP_WANTED    36
+#define QUEST_TOWER_SHADOW   37
+#define QUEST_FLICKERING_LIGHTS 38
+#define QUEST_LIVING_FOSSILS 39
+#define QUEST_RAGING_BULL    40
+#define QUEST_DEADLY_BUZZ    41
+#define QUEST_FROM_ZERO      42
+
 #if QUEST_BOOK_TEST_QUESTS
-#define QUEST_TEST_STEPS  27
-#define QUEST_TEST_BADGES 28
-#define QUEST_COUNT       29
+#define QUEST_TEST_STEPS  43
+#define QUEST_TEST_BADGES 44
+#define QUEST_COUNT       45
 #else
-#define QUEST_COUNT       27
+#define QUEST_COUNT       43
 #endif
 
 // Quests that keep their state in the quest book because the game has it
 // nowhere else take one of these slots (QUEST_SOURCE_OWN). Same rule: append.
-#define QUEST_OWN_SLOT_COUNT 0
+#define QUEST_OWN_SLOT_FOREST_FRIENDS 0
+#define QUEST_OWN_SLOT_SEA_OF_MILK    1
+#define QUEST_OWN_SLOT_FAMOUS_SOUP    2
+#define QUEST_OWN_SLOT_MOON_DANCE     3
+#define QUEST_OWN_SLOT_CINNABAR       4
+#define QUEST_OWN_SLOT_CONTESTANT     5
+#define QUEST_OWN_SLOT_REAL_CLEFAIRY  6
+#define QUEST_OWN_SLOT_ORIGINAL_COPY  7
+#define QUEST_OWN_SLOT_PRESENTS       8
+#define QUEST_OWN_SLOT_HELP_WANTED    9
+#define QUEST_OWN_SLOT_TOWER_SHADOW   10
+#define QUEST_OWN_SLOT_FLICKERING_LIGHTS 11
+#define QUEST_OWN_SLOT_LIVING_FOSSILS 12
+#define QUEST_OWN_SLOT_RAGING_BULL    13
+#define QUEST_OWN_SLOT_DEADLY_BUZZ    14
+#define QUEST_OWN_SLOT_FROM_ZERO      15 // the last one the save has room for
+#define QUEST_OWN_SLOT_COUNT          16
 
 // Subquests that keep their own done bit (QUEST_SOURCE_OWN subquests): each
 // quest that has them takes a run of bits starting at its subquestBitStart.
 // Same rule: append.
-#define QUEST_OWN_SUBQUEST_COUNT 0
+#define QUEST_FOSSILS_SUBQUEST_START 0
+#define QUEST_FOSSILS_SUBQUEST_COUNT 5 // Living Fossils: seen, in sFossils' order (side_deliveries.c)
+#define QUEST_OWN_SUBQUEST_COUNT     5
 
 // What struct QuestLogSaveData has room for. Raising any of these grows the
 // struct, which needs a new save migration for the bytes it adds.

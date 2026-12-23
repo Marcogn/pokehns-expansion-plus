@@ -5,6 +5,19 @@ Route39_hns_MapScripts::
 
 Route39_OnTransition: 
 	callnative SetTimeBasedEncounters
+	@ The Raging Bull (data/scripts/side_battles_2.inc): FLAG_TEMP_3 hides the
+	@ Tauros, FLAG_TEMP_4 the Miltank, who are in the barn while it is about.
+	setflag FLAG_TEMP_3
+	clearflag FLAG_TEMP_4
+	deliverygoto QUEST_RAGING_BULL, DELIVERY_STATE_NEW, Route39_OnTransition_NoMiltank
+	deliverygoto QUEST_RAGING_BULL, DELIVERY_STATE_ACTIVE, Route39_OnTransition_Tauros
+	end
+
+Route39_OnTransition_Tauros:
+	clearflag FLAG_TEMP_3
+	setobjectxyperm LOCALID_R39_TAUROS, 16, 22
+Route39_OnTransition_NoMiltank:
+	setflag FLAG_TEMP_4
 	end
 
 Route39_EventScript_Item_TM::

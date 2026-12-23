@@ -38,14 +38,6 @@ OlivineCity_EventScript_SailorA2::
 	release
 	end
 
-OlivineCity_EventScript_Cook::
-	lock
-	faceplayer
-	msgbox OlivineCity_Text_CafeFishingGuru, MSGBOX_DEFAULT
-	closemessage
-	release
-	end
-
 OlivineCity_EventScript_SailorB::
 	lock
 	faceplayer
@@ -67,11 +59,6 @@ OlivineCity_Text_CafeSailorGotStrength:
 	.string "can count on is your own self!\p"
 	.string "I'm so proud of my buff bod!\n"
 	.string "You should train like me!$"
-
-OlivineCity_Text_CafeFishingGuru:
-	.string "OLIVINE CAFE's menu is packed\n"
-	.string "with hearty fare for beefy\l"
-	.string "SAILORS like me!$"
 
 OlivineCity_Text_CafeSailor:
 	.string "Whenever I roll into this town,\n"

@@ -1,10 +1,19 @@
 SproutTower_3F_hns_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, SproutTower_3F_OnTransition
 	map_script MAP_SCRIPT_ON_RESUME, SetTimeEncounters
+	map_script MAP_SCRIPT_ON_FRAME_TABLE, SproutTower_3F_OnFrame
 	.byte 0
+
+SproutTower_3F_OnFrame:
+	map_script_2 VAR_TEMP_1, 1, SproutTower_3F_EventScript_EnterNight
+	map_script_2 VAR_TEMP_1, 2, SproutTower_3F_EventScript_EnterDay
+	.2byte 0
 
 SproutTower_3F_OnTransition: 
 	callnative SetTimeBasedEncounters
+	setflag FLAG_TEMP_3
+	@ Shadow on the Tower (data/scripts/side_battles.inc).
+	deliverygoto QUEST_TOWER_SHADOW, DELIVERY_STATE_ACTIVE, SproutTower_3F_OnTransition_Shadow
 	end
 
 
