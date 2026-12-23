@@ -59,6 +59,9 @@ and EVs, level cap, One Type, TcloneR, overworld Pokémon).
   more than 510 EVs (TRAINER EVs EXTREM gave 1008).
 - **One Type Challenge:** the block of one wild battle no longer stays on for the
   Trainer or scripted battle after it.
+- **One Type Challenge with the TcloneR:** cloning a Pokémon of the wrong type with
+  a full party offered to swap it in, then sent **both** Pokémon to the PC and left
+  an empty first slot. It now goes straight to the PC.
 - **Poison that is survived** no longer gives 65,535 HP to a fainted Pokémon.
 
 ### Added

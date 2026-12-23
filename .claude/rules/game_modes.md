@@ -34,6 +34,9 @@ Audit completo e prove: `docs/claude/game-modes-audit.md`.
   `party_menu_shared.inc.c`.
 - **Imposta uno stato all'inizio di una lotta?** Si azzera a fine lotta
   **senza condizioni** (`battle_main.c`): le lotte che non lo impostano lo leggono.
+- **Libera un posto in squadra prima di dare un Pokémon?** Prima
+  `DoesSpeciesPassOneTypeChallenge`: con One Type il tipo sbagliato va comunque nel PC
+  e il posto resta vuoto (`Cmd_givecaughtmon`, clone del TcloneR).
 - **EASY è un campo diverso**: `IsNuzlockeActive()` è falso in EASY. Chiedersi ogni
   volta se serve anche `IsNuzlockeEasyActive()`.
 
