@@ -6,7 +6,7 @@ description: Add a side quest to the quest book of pokehns-expansion-plus (src/d
 # Add a quest
 
 The recipe already exists: `docs/plans/quest-log.md` §6 (how to add one),
-§7 (backlog of quests already discussed) and `.claude/rules/quest_book.md`
+`docs/plans/new_quests.md` (backlog of ideas) and `.claude/rules/quest_book.md`
 (screen limits, verification). Read all three first; this skill is the
 order of work and the checks that are easy to forget. Talk to the user in
 Italian; quest texts are in **English** (the game is in English).
@@ -26,7 +26,8 @@ name (**≤ ~20 characters**), what unlocks it (from LOCKED/`??????` to
 visible), the steps (what to do now, where, who to look for), subquests if
 any, when it is done, reward and where it is collected (`REWARD` state),
 the picture of each step (`QUEST_SPRITE_OBJECT/ITEM/MON`). If it is in the
-§7 backlog, start from what is written there.
+`new_quests.md` backlog, start from what is written there; if `quest-log.md`
+§7 lists it as discarded, say so.
 
 ## 2. Find the real conditions
 
@@ -107,5 +108,5 @@ Reuse existing C logic for progress (e.g. `RedsPath_GetAideState`,
   spoilers.
 - `.claude/rules/quest_book.md`: add the quest to the "Missioni reali"
   notes (flags/vars used, the lists to keep aligned by hand).
-- `docs/plans/quest-log.md` §7: mark it done if it came from the backlog.
+- `docs/plans/new_quests.md`: mark it done if it came from the backlog.
 - Commit `Quest book: <quest name>`, push, draft PR, ROM zipped to the user.
