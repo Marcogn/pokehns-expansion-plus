@@ -11626,7 +11626,10 @@ static void Cmd_givecaughtmon(void)
     switch (state)
     {
     case GIVECAUGHTMON_CHECK_PARTY_SIZE:
-        if (CalculatePlayerPartyCount() == GetMaxPartySize() && B_CATCH_SWAP_INTO_PARTY >= GEN_7 && !IsPartyLimitChallengeActive()) // tx_randomizer_and_challenges: no swapping into a limited party
+        if (CalculatePlayerPartyCount() == GetMaxPartySize() && B_CATCH_SWAP_INTO_PARTY >= GEN_7 && !IsPartyLimitChallengeActive() // tx_randomizer_and_challenges: no swapping into a limited party
+         // The One Type Challenge sends a wrong type to the PC (GiveCapturedMonToPlayer):
+         // a swap would put the chosen Pokemon there too and leave its slot empty.
+         && DoesSpeciesPassOneTypeChallenge(GetMonData(GetBattlerMon(GetCatchingBattler()), MON_DATA_SPECIES)))
         {
             PrepareStringBattle(STRINGID_SENDCAUGHTMONPARTYORBOX, gBattlerAttacker);
             gBattleCommunication[MSG_DISPLAY] = 1;
