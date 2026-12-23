@@ -38,7 +38,7 @@ sorting and searching the PC, a pause menu with shortcuts, name plates), better
 to look at (new battle backgrounds, a dark theme, Gold, Silver and Crystal
 colors), kinder on the hard parts (level scaling, easy catching, a Candy Jar)
 and bigger: wild Pokémon you can see and catch on the map, alphas, a quest book
-and thirty-three side quests. It draws on the work of many projects, among them
+and thirty-six side quests. It draws on the work of many projects, among them
 [**Soulgold**](https://eemeliri.github.io/soulgold/), credited
 [below](#credits). The one-page tour is [At a glance](docs/plus/AT_A_GLANCE.md).
 
@@ -154,7 +154,7 @@ shows it too: quote it when you report a bug.
 
 ### Side quests
 
-Thirty-three side quests, written for this fork. A red **!** bubble over a
+Thirty-six side quests, written for this fork. A red **!** bubble over a
 character means a quest to take on; a blue one, a prize waiting for you. The
 quest book keeps track of where each one stands. What follows says what kind
 of quest each is, not who gives it, where or what it pays.
@@ -183,6 +183,10 @@ of quest each is, not who gives it, where or what it pays.
 - **The Moon Dance**: help Amy, and watch the Clefairy dance at Mt. Moon.
 - **A New Contestant**, **A Real Clefairy**, **Original Copy**, **The Delivery**:
   somebody dreams of seeing a Pokémon. Show them one.
+- **Help Wanted**: the Fuchsia City Pokémon Center is closed, and only you can
+  help it open again.
+- **Shadow on the Tower**, **Flickering Lights**: something laughs at the top of
+  Sprout Tower at night, and something too fast to see runs in the Power Plant.
 - **Rocket Infiltrators**: fifteen Team Rocket grunts hidden in Kanto, unmasked one by one.
 
 Where each quest starts, what it asks and **every prize, in tables**: see the

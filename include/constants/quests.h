@@ -58,13 +58,16 @@
 #define QUEST_REAL_CLEFAIRY  33
 #define QUEST_ORIGINAL_COPY  34
 #define QUEST_PRESENTS       35
+#define QUEST_HELP_WANTED    36
+#define QUEST_TOWER_SHADOW   37
+#define QUEST_FLICKERING_LIGHTS 38
 
 #if QUEST_BOOK_TEST_QUESTS
-#define QUEST_TEST_STEPS  36
-#define QUEST_TEST_BADGES 37
-#define QUEST_COUNT       38
+#define QUEST_TEST_STEPS  39
+#define QUEST_TEST_BADGES 40
+#define QUEST_COUNT       41
 #else
-#define QUEST_COUNT       36
+#define QUEST_COUNT       39
 #endif
 
 // Quests that keep their state in the quest book because the game has it
@@ -78,7 +81,10 @@
 #define QUEST_OWN_SLOT_REAL_CLEFAIRY  6
 #define QUEST_OWN_SLOT_ORIGINAL_COPY  7
 #define QUEST_OWN_SLOT_PRESENTS       8
-#define QUEST_OWN_SLOT_COUNT          9
+#define QUEST_OWN_SLOT_HELP_WANTED    9
+#define QUEST_OWN_SLOT_TOWER_SHADOW   10
+#define QUEST_OWN_SLOT_FLICKERING_LIGHTS 11
+#define QUEST_OWN_SLOT_COUNT          12
 
 // Subquests that keep their own done bit (QUEST_SOURCE_OWN subquests): each
 // quest that has them takes a run of bits starting at its subquestBitStart.

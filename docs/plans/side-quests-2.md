@@ -1,6 +1,6 @@
 # Piano: missioni secondarie, secondo blocco (23 missioni)
 
-**Stato (23/12): fatte le missioni 1-9 (§5.2, §5.3); della fase 1 restano il salvataggio e
+**Stato (23/12): fatte le missioni 1-10, 12 e 13 (§5.2-§5.4); della fase 1 restano il salvataggio e
 le lotte alfa. Dialoghi: li scrive l'utente nella pagina del §5.1. Branch:
 `plan/side-quests-2`.**
 
@@ -24,7 +24,7 @@ quelli della proposta discussa con l'utente (11 e 14 scartati, §6).
 | 7 | Un vero Clefairy | `VermilionCity_FanClub_hns`, `ClefairyGuy` | mostrare Clefairy (Percorsi 3-4 di notte, Monte Luna) | Pietralunare |
 | 8 | La Copiona e Ditto | `SaffronCity_CopyCatsHouse_2F_hns` | mostrare Ditto (Percorsi 34-35) | Velopolvere |
 | 9 | Il postino dei regali | Mogania | mostrare Delibird (Via Gelata di notte, Spumarine) | **uovo di Smoochum** |
-| 10 | Aiuto infermiera | `FuchsiaCity_PokemonCenter_hns` | **cedere** una Chansey (Percorsi 12-15); fino ad allora il Centro non cura | Fortunuovo |
+| 10 | Aiuto infermiera | `FuchsiaCity_PokemonCenter_hns` | **cedere** una Chansey (Percorsi 12-15 e 47); fino ad allora il Centro non cura | Fortunuovo |
 | 12 | L'ombra della Torre Sprout | `SproutTower_3F_hns`, notte | lotta: Gengar, dopo la medaglia di Angelo, Lv 25 | cattura |
 | 13 | Guasto alla Centrale | `Route10_PowerPlantEntrance_hns`, dopo `FLAG_RETURNED_MACHINE_PART` | lotta: **Manectric Lv 55** | cattura |
 | 15 | I cinque fossili | `PewterCity_Museum_1F_hns` | far rivivere Omanyte, Kabuto, Aerodactyl, Lileep, Anorith | da decidere |
@@ -245,6 +245,28 @@ Id 30-35, slot propri 3-8, flag 0x4EE-0x4EF. Regola: `quest_book.md`, "Consegne"
 **Resta della fase 1** (Opus 5.6): i 9 byte per arrivare a 72 id (servono dall'id 48) col
 `.srm`; special alfa per lotte da script. **Conti**: 7 slot propri e 16 flag liberi per le 14
 missioni che restano.
+
+### 5.4 Missioni 10, 12 e 13 (23/12)
+
+Id 36-38, slot propri 9-11, flag 0x4F0. Script: `data/scripts/side_battles.inc`.
+
+- **10** "Help Wanted". Chiuso anche per i salvataggi vecchi: `HelpWanted_FixLastHealLocation`
+  in `CB2_ContinueSavedGame` sposta il ritorno da Fucsiapoli ad Azzurropoli (Aranciopoli se
+  Azzurropoli non è mai stata vista). Rifiuta l'ultimo Pokémon in grado di lottare e chi tiene
+  uno strumento. Il Centro riapre appena ceduta, anche se il Fortunuovo aspetta a borsa piena.
+  Joy veloce, Carta Oro e sfida dei Centri: strada solita. **ONE TYPE senza Normale: Centro
+  aperto e missione assente**, se no resterebbe chiuso per tutta la partita (scelta di Claude).
+- **12** "Shadow on the Tower". Il Saggio del pianterreno, dopo Angelo e l'Anziano (che dà
+  Flash). Di notte, a missione aperta, i monaci dell'ultimo piano non ci sono. Gengar Lv 25.
+- **13** "Flickering Lights" (nome di Claude). Ingegnere vicino all'ingresso, da Campione.
+  Manectric Lv 55, +1 a tutte e cinque le statistiche, Campo Elettrico per tutta la lotta.
+- Preso o sconfitto chiude la missione; fuga e sconfitta la lasciano aperta.
+- **Verificato** in libmgba: no, sì, prima del tempo, di giorno, cattura, vittoria, fuga,
+  sconfitta, dopo, salvataggio e Continua; 10 con ritorno vecchio, sconfitta, borsa piena, due
+  Chansey, unico Pokémon, uovo, strumento, Joy veloce, sfida dei Centri, ONE TYPE, Randomizer;
+  12 in Nuzlocke e coi selvatici sulla mappa; 13 col Randomizer dei fissi; libro nei due temi.
+- **Conti**: 4 slot propri, 15 flag e i **32 bit delle sottomissioni** (`ownSubquests`, mai
+  usati) per le 11 missioni che restano.
 
 ## 6. Scartato, e perché
 

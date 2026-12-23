@@ -2225,6 +2225,48 @@ static const struct QuestStep sPresentsDone = { sText_PresentsDone, sText_Presen
 
 static void BufferPresentsText(void) { SideShow_BufferTarget(QUEST_PRESENTS); }
 
+static const u8 sText_HelpWantedName[] = _("Help Wanted");
+static const u8 sText_HelpWantedMap[] = _("Fuchsia City, Pokémon Center");
+static const u8 sText_HelpWanted[] = _("The Center is closed. Give the\nnurse a {STR_VAR_1}.");
+static const u8 sText_NoRoomLuckyEgg[] = _("A Lucky Egg is waiting. Make room\nin the Bag.");
+static const u8 sText_HelpWantedDone[] = _("Chansey helps the nurse now. The\nCenter is open again.");
+
+static const struct QuestStep sHelpWantedSteps[] =
+{
+    { sText_HelpWanted, sText_HelpWantedMap, OBJ_EVENT_GFX_NURSE_HNS, QUEST_SPRITE_OBJECT },
+    { sText_NoRoomLuckyEgg, sText_HelpWantedMap, OBJ_EVENT_GFX_NURSE_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sHelpWantedDone = { sText_HelpWantedDone, sText_HelpWantedMap, OBJ_EVENT_GFX_NURSE_CHANSEY_HNS, QUEST_SPRITE_OBJECT };
+
+static void BufferHelpWantedText(void) { SideShow_BufferTarget(QUEST_HELP_WANTED); }
+
+static const u8 sText_TowerShadowName[] = _("Shadow on the Tower");
+static const u8 sText_TowerShadowMap[] = _("Sprout Tower, top floor");
+static const u8 sText_TowerShadow[] = _("Something laughs at the top of the\ntower. Climb it at night.");
+static const u8 sText_TowerShadowDone[] = _("The laughter is gone. The monks\ncan pray in peace.");
+
+static const struct QuestStep sTowerShadowSteps[] =
+{
+    { sText_TowerShadow, sText_TowerShadowMap, OBJ_EVENT_GFX_SAGE_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sTowerShadowDone = { sText_TowerShadowDone, sText_TowerShadowMap, OBJ_EVENT_GFX_SAGE_HNS, QUEST_SPRITE_OBJECT };
+
+static const u8 sText_FlickeringName[] = _("Flickering Lights");
+static const u8 sText_FlickeringMap[] = _("Power Plant");
+static const u8 sText_Flickering[] = _("Something too fast to see disturbs\nthe power. Search the generators.");
+static const u8 sText_FlickeringReport[] = _("Tell the engineer at the entrance\nwhat was behind it.");
+static const u8 sText_FlickeringDone[] = _("The power is steady again, thanks\nto you.");
+
+static const struct QuestStep sFlickeringSteps[] =
+{
+    { sText_Flickering, sText_FlickeringMap, OBJ_EVENT_GFX_ENGINEER_HNS, QUEST_SPRITE_OBJECT },
+    { sText_FlickeringReport, sText_FlickeringMap, OBJ_EVENT_GFX_ENGINEER_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sFlickeringDone = { sText_FlickeringDone, sText_FlickeringMap, OBJ_EVENT_GFX_ENGINEER_HNS, QUEST_SPRITE_OBJECT };
+
 #if QUEST_BOOK_TEST_QUESTS
 #include "constants/event_objects.h"
 #include "constants/flags.h"
@@ -2323,11 +2365,11 @@ static bool32 IsTestBadgeDone(u32 subquest)
 #define QUEST_STORY_ORDER(X) \
     X(QUEST_JOURNEY) X(QUEST_JOHTO_DEX) \
     X(QUEST_DEXNAV_CENSUS) X(QUEST_DEXNAV_KANTO) X(QUEST_ACE_TRAINERS) X(QUEST_ACE_KANTO) X(QUEST_TYPE_COLLECTOR) \
-    X(QUEST_ALPHA_HUNT) X(QUEST_UNOWN_REPORT) X(QUEST_TCLONER) X(QUEST_FAMOUS_SOUP) \
+    X(QUEST_TOWER_SHADOW) X(QUEST_ALPHA_HUNT) X(QUEST_UNOWN_REPORT) X(QUEST_TCLONER) X(QUEST_FAMOUS_SOUP) \
     X(QUEST_KURT_BALLS) X(QUEST_EGG_SURVEY) X(QUEST_THROW_MASTER) X(QUEST_SEA_OF_MILK) X(QUEST_PRESENTS) \
     X(QUEST_DOJO_LEADERS) X(QUEST_ROCKET_INFILTRATORS) X(QUEST_REAL_CLEFAIRY) X(QUEST_ORIGINAL_COPY) \
-    X(QUEST_FOREST_FRIENDS) X(QUEST_CONTESTANT) X(QUEST_MOON_DANCE) X(QUEST_HYPER) X(QUEST_NINJA) \
-    X(QUEST_SAFARI) X(QUEST_REDS_PATH) X(QUEST_OAK_STARTERS) X(QUEST_EEVEE) X(QUEST_CINNABAR) \
+    X(QUEST_FOREST_FRIENDS) X(QUEST_CONTESTANT) X(QUEST_MOON_DANCE) X(QUEST_FLICKERING_LIGHTS) \
+    X(QUEST_HYPER) X(QUEST_NINJA) X(QUEST_HELP_WANTED) X(QUEST_SAFARI) X(QUEST_REDS_PATH) X(QUEST_OAK_STARTERS) X(QUEST_EEVEE) X(QUEST_CINNABAR) \
     X(QUEST_E4_LORELEI) X(QUEST_E4_AGATHA) X(QUEST_E4_BRUNO) X(QUEST_E4_LANCE) \
     QUEST_STORY_ORDER_TEST(X)
 
@@ -2730,6 +2772,34 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .steps = sPresentsSteps,
         .done = &sPresentsDone,
         .bufferText = BufferPresentsText,
+    },
+    [QUEST_HELP_WANTED] =
+    {
+        .name = sText_HelpWantedName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sHelpWantedSteps),
+        .ownSlot = QUEST_OWN_SLOT_HELP_WANTED,
+        .steps = sHelpWantedSteps,
+        .done = &sHelpWantedDone,
+        .bufferText = BufferHelpWantedText,
+    },
+    [QUEST_TOWER_SHADOW] =
+    {
+        .name = sText_TowerShadowName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sTowerShadowSteps),
+        .ownSlot = QUEST_OWN_SLOT_TOWER_SHADOW,
+        .steps = sTowerShadowSteps,
+        .done = &sTowerShadowDone,
+    },
+    [QUEST_FLICKERING_LIGHTS] =
+    {
+        .name = sText_FlickeringName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sFlickeringSteps),
+        .ownSlot = QUEST_OWN_SLOT_FLICKERING_LIGHTS,
+        .steps = sFlickeringSteps,
+        .done = &sFlickeringDone,
     },
 #if QUEST_BOOK_TEST_QUESTS
     [QUEST_TEST_STEPS] =

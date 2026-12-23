@@ -1279,7 +1279,10 @@
 #define FLAG_SQ_CINNABAR_WATER                      0x4EE
 #define FLAG_SQ_CINNABAR_POTIONS                    0x4EF
 
-// 0x4F0–0x4FF remaining reserved for future expansion (cleared by step 17)
+// Flickering Lights: the Pokémon was caught, for what the engineer says.
+#define FLAG_SQ_FLICKERING_CAUGHT                   0x4F0
+
+// 0x4F1–0x4FF remaining reserved for future expansion (cleared by step 17)
 
 // Trainer registered (match call) flags — one per rematchable trainer
 #define TRAINER_REGISTERED_FLAGS_START               0x310

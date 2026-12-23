@@ -1835,6 +1835,7 @@ EventScript_PalletTown_PlayersHouse_2F_TurnOnPC::
 	.include "data/scripts/elite_four_quests.inc"
 	.include "data/scripts/side_deliveries.inc"
 	.include "data/scripts/side_shows.inc"
+	.include "data/scripts/side_battles.inc"
 #endif
 	.include "data/scripts/item_ball_scripts.inc"
 	.include "data/scripts/profile_man.inc"

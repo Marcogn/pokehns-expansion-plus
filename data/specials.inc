@@ -807,5 +807,12 @@ gSpecials::
 	def_special SideShow_PrepareCopycat
 	def_special SideQuest_GiveStoryEgg
 	def_special SideQuest_GiveStoryMon
+	def_special SideQuest_Emote
+	def_special HelpWanted_IsCenterClosed
+	def_special HelpWanted_FindOnlyOne
+	def_special HelpWanted_CheckChosen
+	def_special HelpWanted_TakeMon
+	def_special SideBattle_GetEnemy
+	def_special SideBattle_BufferManectric
 	def_special RocketInfiltrator_BufferCounts
 	def_special RocketInfiltrator_CheckPrizeSpace

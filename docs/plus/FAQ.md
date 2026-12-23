@@ -453,9 +453,12 @@ where each quest stands, with a picture and the place to go next.
 | [Catch'em all](#catchem-all) | Al, Elm's aide | **New Bark Town**, outdoors, west side toward Route 29 | as *The Johto Pokédex* |
 | [The Famous Soup](#deliveries) | a Cook | **Azalea Town**, Pokémon Center | from the start |
 | [A Sea of Milk](#deliveries) | the owner | **Olivine City**, the Cafe | from the start |
+| [Shadow on the Tower](#shadow-on-the-tower-and-flickering-lights) | a Sage | **Sprout Tower**, ground floor | after Falkner, once the Elder has given you Flash |
 | [The Delivery](#show-me-a-pokémon) | a little boy | **Mahogany Town**, a house | from the start |
 | [Friends in the Woods](#deliveries) | a Bug Catcher | **Route 2**, south gate of Viridian Forest | in Kanto |
 | [The Moon Dance](#deliveries) | Amy, a scientist | **Mt. Moon Square**, on the lawn by the shop | in Kanto, at night |
+| [Help Wanted](#help-wanted) | the nurse | **Fuchsia City**, Pokémon Center | in Kanto |
+| [Flickering Lights](#shadow-on-the-tower-and-flickering-lights) | an engineer | **Power Plant**, near the entrance | once you are the Champion and the generator runs again |
 | [Rebuilding Cinnabar](#deliveries) | Blaine | **Cinnabar Island** | after the 16th Badge (Blue) |
 | [A New Contestant](#show-me-a-pokémon) | a lady | **Viridian City**, the Contest lobby | in Kanto |
 | [A Real Clefairy](#show-me-a-pokémon) | the Clefairy fan | **Vermilion City**, Pokémon Fan Club | once he has given you the lost doll |
@@ -924,6 +927,41 @@ With **random wild Pokémon**, any Pokémon of the same type is accepted: Ice fo
 Delibird, Fairy for Snubbull and Clefairy, Normal for Ditto. With the **One Type**
 challenge a Pokémon of another type goes to the PC, so you may not be able to show the
 right one: those quests stay open.
+</details>
+
+### Help Wanted
+
+<details><summary><b>Why does the Fuchsia Pokémon Center not heal my Pokémon?</b></summary>
+
+The nurse's Chansey is hurt. Bring her another one and the Center opens again, for
+good. Chansey lives on **Routes 12-15**, and by day on **Route 47** in Johto.
+
+- You **give it away**: it does not come back. Take back the item it holds first.
+  If you have more than one with you, you choose which.
+- She does not take the last Pokémon you have able to battle.
+- The prize is a **Lucky Egg**.
+- Until then, if you lose you wake up where you last used a Pokémon Center. A save
+  whose last one was Fuchsia goes to Celadon City, or to Vermilion City if you have
+  never been to Celadon. You can still Fly to Fuchsia.
+- With **random wild Pokémon** any Normal-type will do.
+- With the **One Type** challenge, if your type rules Chansey out the Center works as
+  usual and there is no quest.
+</details>
+
+### Shadow on the Tower and Flickering Lights
+
+<details><summary><b>What do I have to do?</b></summary>
+
+**Shadow on the Tower**: climb to the top of Sprout Tower **at night** and walk up to
+the wall at the back. A **Gengar**, Lv. 25, attacks you. By day nothing happens.
+
+**Flickering Lights**: in the Power Plant, walk to the southern end of the generator
+room, east of the entrance. A **Manectric**, Lv. 55, runs at you: every stat of its
+is one stage up and Electric Terrain lasts for the whole battle. Then go back to the
+engineer.
+
+You can catch both, and that is the prize. If you beat one instead, the quest is
+done and it is gone. If you run or lose, it waits for you: go back.
 </details>
 
 ### Rocket Infiltrators

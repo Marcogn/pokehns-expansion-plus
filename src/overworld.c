@@ -1,5 +1,6 @@
 #include "global.h"
 #include "overworld_catch.h"
+#include "side_deliveries.h"
 #include "side_quests.h"
 #include "battle_partner.h"
 #include "overworld.h"
@@ -2358,6 +2359,9 @@ void CB2_ContinueSavedGame(void)
     else
         LoadSaveblockObjEventScripts();
 
+#if IS_HNS
+    HelpWanted_FixLastHealLocation();
+#endif
     UnfreezeObjectEvents();
     DoTimeBasedEvents();
     UpdateMiscOverworldStates();

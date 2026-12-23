@@ -319,5 +319,12 @@
 #define SIDE_SHOW_CANCELED 0
 #define SIDE_SHOW_WRONG    1
 #define SIDE_SHOW_OK       2 // the quest is on REWARD now
+// HelpWanted_CheckChosen only: the right one, but it cannot be taken.
+#define SIDE_SHOW_LAST_ABLE 3
+#define SIDE_SHOW_HAS_ITEM  4
+
+// SideQuest_Emote (FOLLOWER_EMOTION_* is an enum scripts cannot see).
+#define SIDE_EMOTE_THINKING 0
+#define SIDE_EMOTE_LOVE     1
 
 #endif // GUARD_CONSTANTS_SIDE_QUESTS_H

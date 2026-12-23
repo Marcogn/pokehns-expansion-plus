@@ -12,6 +12,14 @@
 #include "string_util.h"
 #include "text.h"
 #include "battle_main.h"
+#include "challenge_menu.h"
+#include "field_effect.h"
+#include "follower_helper.h"
+#include "heal_location.h"
+#include "overworld.h"
+#include "pokemon_storage_system.h"
+#include "constants/field_effects.h"
+#include "constants/heal_locations.h"
 #include "constants/event_objects.h"
 #include "constants/items.h"
 #include "constants/map_event_ids.h"
@@ -60,6 +68,7 @@ static const struct SideShow sShows[] =
     {QUEST_REAL_CLEFAIRY, SPECIES_CLEFAIRY},
     {QUEST_ORIGINAL_COPY, SPECIES_DITTO},
     {QUEST_PRESENTS,      SPECIES_DELIBIRD},
+    {QUEST_HELP_WANTED,   SPECIES_CHANSEY}, // this one is given away: HelpWanted_*, below
 };
 
 // The quest's current round.
@@ -121,7 +130,7 @@ static bool32 IsRightMonInParty(u32 species)
     return FALSE;
 }
 
-// The two quests that follow the Copycat's lost doll.
+// What has to happen before somebody asks.
 static bool32 IsOpen(u32 quest)
 {
     switch (quest)
@@ -130,6 +139,16 @@ static bool32 IsOpen(u32 quest)
         return VarGet(VAR_FAN_CLUB_CLEFAIRY) >= 2;
     case QUEST_ORIGINAL_COPY:
         return VarGet(VAR_FAN_CLUB_CLEFAIRY) >= 3;
+    case QUEST_HELP_WANTED:
+        // One Type without Normal can't have a Chansey in the party: the Center
+        // would stay closed for the whole game.
+        return DoesSpeciesPassOneTypeChallenge(SPECIES_CHANSEY);
+    case QUEST_TOWER_SHADOW:
+        // The Elder too: the monks hide while the shadow is there, and he gives Flash.
+        return FlagGet(FLAG_BADGE01_GET) && FlagGet(FLAG_RECEIVED_HM_FLASH) && VarGet(VAR_SPROUT_TOWER) >= 1;
+    case QUEST_FLICKERING_LIGHTS:
+        // No Gen 3 species before the title (plan, D1).
+        return FlagGet(FLAG_IS_CHAMPION) && VarGet(VAR_KANTO_ROCKET_STORY_STATE) >= 7;
     }
     return TRUE;
 }
@@ -330,4 +349,126 @@ void SideShow_PrepareCopycat(void)
     gSpecialVar_0x8008 = copycat->currentCoords.x + sOffsets[i][0] - MAP_OFFSET;
     gSpecialVar_0x8009 = copycat->currentCoords.y + sOffsets[i][1] - MAP_OFFSET;
     VarSet(VAR_OBJ_GFX_ID_0, GetCopyGraphicsId());
+}
+
+// VAR_0x8005: a local id, VAR_0x8006: SIDE_EMOTE_*. The balloon of the
+// Pokémon that walks behind the player; wait with waitfieldeffect FLDEFF_EMOTE.
+void SideQuest_Emote(void)
+{
+    gFieldEffectArguments[0] = gSpecialVar_0x8005;
+    gFieldEffectArguments[1] = gSaveBlock1Ptr->location.mapNum;
+    gFieldEffectArguments[2] = gSaveBlock1Ptr->location.mapGroup;
+    gFieldEffectArguments[7] = gSpecialVar_0x8006 == SIDE_EMOTE_LOVE ? FOLLOWER_EMOTION_LOVE : FOLLOWER_EMOTION_PENSIVE;
+    FieldEffectStart(FLDEFF_EMOTE);
+}
+
+// ---- Help Wanted: the Fuchsia City Pokémon Center ----
+
+// Closed for old saves too (plan, D11).
+static bool32 IsFuchsiaCenterClosed(void)
+{
+    switch (SideDelivery_GetState(QUEST_HELP_WANTED))
+    {
+    case DELIVERY_STATE_LOCKED:
+    case DELIVERY_STATE_REWARD:
+    case DELIVERY_STATE_DONE:
+        return FALSE;
+    }
+    return TRUE;
+}
+
+void HelpWanted_IsCenterClosed(void)
+{
+    gSpecialVar_Result = IsFuchsiaCenterClosed();
+}
+
+// The Center sets no respawn while it is closed, but a save from before the
+// quest may have it already: move it to Celadon, or to the harbour if the
+// player never saw Celadon.
+void HelpWanted_FixLastHealLocation(void)
+{
+    const struct HealLocation *fuchsia = GetHealLocation(HEAL_LOCATION_FUCHSIA_CITY_HNS);
+    const struct WarpData *last = &gSaveBlock1Ptr->lastHealLocation;
+
+    if (last->mapGroup != fuchsia->mapGroup || last->mapNum != fuchsia->mapNum || !IsFuchsiaCenterClosed())
+        return;
+    SetLastHealLocationWarp(FlagGet(FLAG_VISITED_CELADON_CITY) ? HEAL_LOCATION_CELADON_CITY_HNS : HEAL_LOCATION_VERMILION_CITY_HNS);
+}
+
+// VAR_RESULT: TRUE if only one Pokémon in the party will do; VAR_0x8004: its slot.
+void HelpWanted_FindOnlyOne(void)
+{
+    u32 count = 0;
+
+    for (u32 i = 0; i < PARTY_SIZE; i++)
+    {
+        if (IsRightMon(&gPlayerParty[i], SPECIES_CHANSEY))
+        {
+            gSpecialVar_0x8004 = i;
+            count++;
+        }
+    }
+    gSpecialVar_Result = count == 1;
+}
+
+// VAR_0x8004: the party slot. VAR_RESULT: SIDE_SHOW_*. Changes nothing.
+void HelpWanted_CheckChosen(void)
+{
+    u32 slot = gSpecialVar_0x8004;
+
+    gSpecialVar_Result = SIDE_SHOW_LAST_ABLE;
+    if (slot >= PARTY_SIZE)
+    {
+        gSpecialVar_Result = SIDE_SHOW_CANCELED;
+        return;
+    }
+    if (!IsRightMon(&gPlayerParty[slot], SPECIES_CHANSEY))
+    {
+        gSpecialVar_Result = SIDE_SHOW_WRONG;
+        return;
+    }
+    if (GetMonData(&gPlayerParty[slot], MON_DATA_HELD_ITEM) != ITEM_NONE)
+    {
+        gSpecialVar_Result = SIDE_SHOW_HAS_ITEM;
+        return;
+    }
+    for (u32 i = 0; i < PARTY_SIZE; i++)
+    {
+        u32 species = GetMonData(&gPlayerParty[i], MON_DATA_SPECIES_OR_EGG);
+
+        if (i != slot && species != SPECIES_NONE && species != SPECIES_EGG && GetMonData(&gPlayerParty[i], MON_DATA_HP) != 0)
+            gSpecialVar_Result = SIDE_SHOW_OK;
+    }
+}
+
+// VAR_0x8004: the party slot, checked. {STR_VAR_1}: its name.
+void HelpWanted_TakeMon(void)
+{
+    struct Pokemon *mon = &gPlayerParty[gSpecialVar_0x8004];
+
+    GetMonData(mon, MON_DATA_NICKNAME, gStringVar1);
+    StringGet_Nickname(gStringVar1);
+    ZeroMonData(mon);
+    CompactPartySlots();
+    CalculatePlayerPartyCount();
+    QuestLog_SetState(QUEST_HELP_WANTED, QUEST_STATE_REWARD);
+    UpdateFollowingPokemon();
+}
+
+// ---- Battles with one Pokémon ----
+
+// After setwildbattle, which the randomizer may have changed: VAR_0x8006 is the
+// species that will really be fought, for its cry.
+void SideBattle_GetEnemy(void)
+{
+    gSpecialVar_0x8006 = GetMonData(&gEnemyParty[0], MON_DATA_SPECIES);
+}
+
+// {STR_VAR_1}: what the engineer calls it.
+void SideBattle_BufferManectric(void)
+{
+    if (RandomizerFeatureEnabled(RANDOMIZE_FIXED_MON))
+        StringCopy(gStringVar1, COMPOUND_STRING("wild POKéMON"));
+    else
+        StringCopy(gStringVar1, GetSpeciesName(SPECIES_MANECTRIC));
 }

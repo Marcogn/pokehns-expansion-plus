@@ -1,5 +1,12 @@
 Route10_PowerPlantEntrance_hns_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, Route10_PowerPlantEntrance_OnTransition
 	.byte 0
+
+Route10_PowerPlantEntrance_OnTransition:
+	setflag FLAG_TEMP_3
+	@ Flickering Lights (data/scripts/side_battles.inc).
+	deliverygoto QUEST_FLICKERING_LIGHTS, DELIVERY_STATE_ACTIVE, Route10_PowerPlantEntrance_OnTransition_Surge
+	end
 
 Route10_PowerPlantEntrance_EventScript_Cop::
 	lock
@@ -35,6 +42,10 @@ Route10_PowerPlantEntrance_EventScript_Engineer1::
 	end
 
 Route10_PowerPlantEntrance_EventScript_Engineer1Done::
+	deliverygoto QUEST_FLICKERING_LIGHTS, DELIVERY_STATE_LOCKED, Route10_PowerPlantEntrance_EventScript_Engineer1Running
+	goto FlickeringLights_EventScript_Start
+
+Route10_PowerPlantEntrance_EventScript_Engineer1Running::
 	msgbox Route10_PowerPlantEntrance_Text_Engineer1GeneratorUpAndRunning, MSGBOX_NPC
 	end
 

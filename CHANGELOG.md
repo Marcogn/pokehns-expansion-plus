@@ -88,6 +88,18 @@ and EVs, level cap, One Type, TcloneR, overworld Pokémon).
     **The Delivery** (Mahogany Town): somebody wants to see a Pokémon. Show one
     from your party: you keep it. With random wild Pokémon, any of the same type
     will do. The middle two open after the Copycat's lost doll.
+- **Help Wanted**: the nurse's Chansey is hurt, and the **Fuchsia City Pokémon
+  Center heals nobody until you give her another one** (Routes 12-15 and 47).
+  Old saves too: if you lose a battle in the meantime you wake up in Celadon
+  City (Vermilion City if you have never been there), or at the last Center you
+  used. You can still Fly to Fuchsia. The Chansey does not come back; the prize
+  is a Lucky Egg. With the One Type challenge on a type that rules Chansey out,
+  the Center works as it always did.
+- **Shadow on the Tower** (Sprout Tower, after Falkner): something laughs on the
+  top floor at night. Go and see: a battle, and a Pokémon you can catch.
+- **Flickering Lights** (Power Plant, once you are the Champion): something too
+  fast to see is after the generators. It fights like a totem Pokémon, with
+  every stat raised and Electric Terrain from the first turn; you can catch it.
 - **The Mahogany shop sells Tiny Mushrooms**, once Team Rocket is gone.
 - **Dojo Leaders**, a new quest: after the voyage to Kanto the Quest Book tells
   where each of the 16 Gym Leaders is waiting to be invited to the Fighting Dojo

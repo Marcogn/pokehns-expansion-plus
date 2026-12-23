@@ -6,5 +6,7 @@ u32 SideDelivery_GetState(u32 quest);
 void SideDelivery_BufferCount(u32 quest);
 void SideDelivery_BufferItems(u32 quest);
 void SideShow_BufferTarget(u32 quest);
+// On Continue: nobody may wake up at a Pokémon Center that is closed.
+void HelpWanted_FixLastHealLocation(void);
 
 #endif // GUARD_SIDE_DELIVERIES_H

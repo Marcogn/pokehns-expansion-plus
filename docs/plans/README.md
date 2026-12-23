@@ -18,7 +18,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | --- | --- | --- |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 | [`test-suite.md`](test-suite.md) | solo il passo 4, i test di lotta, quando servirà (quelli non di lotta sono in CI) | 22/12 |
-| [`side-quests-2.md`](side-quests-2.md) | 23 missioni secondarie nuove in 9 fasi: **fatte 1-9** (§5.2, §5.3); resta il resto della fase 1. I dialoghi li scrive l'utente nella pagina del §5.1 | 22/12 |
+| [`side-quests-2.md`](side-quests-2.md) | 23 missioni secondarie nuove in 9 fasi: **fatte 1-10, 12, 13** (§5.2-§5.4); resta il resto della fase 1. I dialoghi li scrive l'utente nella pagina del §5.1 | 22/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
 gioco: `/next-phase` non la propone da sola.

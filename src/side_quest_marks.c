@@ -331,6 +331,9 @@ static u8 GetMark_Contestant(void)    { return GetDeliveryMark(QUEST_CONTESTANT)
 static u8 GetMark_RealClefairy(void)  { return GetDeliveryMark(QUEST_REAL_CLEFAIRY); }
 static u8 GetMark_OriginalCopy(void)  { return GetDeliveryMark(QUEST_ORIGINAL_COPY); }
 static u8 GetMark_Presents(void)      { return GetDeliveryMark(QUEST_PRESENTS); }
+static u8 GetMark_HelpWanted(void)    { return GetDeliveryMark(QUEST_HELP_WANTED); }
+static u8 GetMark_TowerShadow(void)   { return GetDeliveryMark(QUEST_TOWER_SHADOW); }
+static u8 GetMark_Flickering(void)    { return GetDeliveryMark(QUEST_FLICKERING_LIGHTS); }
 
 // Every NPC who starts a quest of the plan. An NPC hidden by its flag has no
 // object, so no mark either.
@@ -369,6 +372,9 @@ static const struct QuestMarkNpc sQuestMarkNpcs[] =
     {MAP_VERMILION_CITY_FAN_CLUB_HNS,            LOCALID_FAN_CLUB_CLEFAIRY_GUY,      GetMark_RealClefairy},
     {MAP_SAFFRON_CITY_COPY_CATS_HOUSE_2F_HNS,    LOCALID_COPYCAT,                    GetMark_OriginalCopy},
     {MAP_MAHOGANY_TOWN_HOUSE1_HNS,               LOCALID_MAHOGANY_HOUSE_BOY,         GetMark_Presents},
+    {MAP_FUCHSIA_CITY_POKEMON_CENTER_HNS,        LOCALID_NURSE,                      GetMark_HelpWanted},
+    {MAP_SPROUT_TOWER_1F_HNS,                    LOCALID_SPROUT_TOWER_QUEST_SAGE,    GetMark_TowerShadow},
+    {MAP_ROUTE10_POWER_PLANT_ENTRANCE_HNS,       LOCALID_POWERPLANT_ENGINEER,        GetMark_Flickering},
 };
 
 // ---- The sprites ----
@@ -509,6 +515,17 @@ static void ReadMarks(void)
 void SideQuestMarks_SetDirty(void)
 {
     sMarksDirty = TRUE;
+}
+
+// callnative from a scene that shows a balloon over an NPC with a mark: they
+// come back when the script ends, which reads them again.
+void SideQuestMarks_Hide(void)
+{
+    for (u32 i = 0; i < sNpcCount; i++)
+    {
+        DestroyMark(i);
+        sMarks[i] = MARK_NONE;
+    }
 }
 
 // OverworldBasic, every frame in the field.
