@@ -1,7 +1,7 @@
 # Piano: ruota degli strumenti e meteo dinamico (item-wheel-weather)
 
-**Stato (24/12): aperto, nessuna fase fatta.** Branch: `plan/item-wheel-weather`
-(da creare dopo il merge di questo piano: lo fa la prima `/next-phase`).
+**Stato (24/12): aperto, fase 1 fatta (§7.1).** Prossima: fase 2. Branch:
+`plan/item-wheel-weather`.
 
 Nasce dalla richiesta dell'utente del 24/12, dopo aver visto
 [HnS Legends Redux](https://github.com/je19921/HnS-Legends-Redux). Quel repo (e
@@ -122,7 +122,8 @@ Salvataggio (`.claude/rules/save.md`):
   strumento su "tenuto" di chi gioca diventa il secondo posto, non si perde). Ne
   mancano due (4 byte) più l'indice dell'ultimo usato. Proposta: la coda di
   `trainerRematches`, 100 byte riservati contro `REMATCH_TABLE_ENTRIES` 90, cioè
-  **10 byte da SB1 +0xA24** (+0x9CA + 90). `MAX_REMATCH_ENTRIES` scende a 90,
+  **10 byte da SB1 +0x1142** (0x10E8 + 90; qui c'era +0xA24, preso dai
+  commenti di `global.h`, che sono gli offset di Emerald). `MAX_REMATCH_ENTRIES` scende a 90,
   campi nuovi al suo posto, `STATIC_ASSERT` sugli offset, passo
   `saveVersion < 20` che li azzera. Così i 4 byte liberi di SB3 restano.
 - **Meteo**: un bit di `ExtraOptions.unused` (ne resta uno), già azzerato dal
@@ -154,3 +155,47 @@ Salvataggio (`.claude/rules/save.md`):
   1 574 944 byte (`.claude/rules/megas.md`) e ne sono liberi 1 226 316. Prima
   vanno misurati i versi dedicati (`P_MODIFIED_MEGA_CRIES`) e i dati del Parco
   Lotta, che Redux ha tolto.
+
+## 7. Com'è andata
+
+### 7.1 Fase 1, com'è stata fatta (24/12)
+
+- **Dati** (`src/item.c`, da `GetRegisteredItemPtr`): quattro posti, **su, destra,
+  giù, sinistra**. Su = `registeredItem` (ex "tocco"), destra =
+  `registeredItemHold` (ex "tenuto", SB3), giù e sinistra =
+  `registeredItemsMore`; `lastRegisteredSlot` è quello del tocco. Offset e passo
+  `< 20`: `save.md`. Fuori da `item.c` si usano solo le funzioni, mai i campi.
+- **Borsa** (`bag.md`): REGISTER mostra cosa c'è sulle quattro direzioni e
+  aspetta una freccia (B annulla); una direzione occupata viene sostituita.
+  DESELECT libera il posto. Badge `SEL` con la freccia, rosso per quello del tocco.
+- **Tocco**: ultimo usato; se il suo posto è vuoto o l'oggetto non è più in borsa
+  (il posto si libera), il primo che c'è. Registrare rende l'oggetto quello
+  del tocco, come prima. SELECT tenuto 60 frame o più non fa nulla.
+- La lista di Match Call era lunga `MAX_REMATCH_ENTRIES - 1`: a 90 sarebbe
+  stata corta. Ora è contatti speciali + tabella (115).
+- **Verificato** con libmgba (`tools/smoke/rom.py`) sul `.srm` dell'utente, che è a
+  `saveVersion` **18** (non 19): la 19 l'ha scritta la ROM di `daf1b376`. In
+  tutte e due i 10 byte sporcati a mano (checksum rifatto): caricati a zero,
+  Good Rod (710) e GB Player (874) ancora ai loro posti, rivincite identiche,
+  salva e ricarica con quattro posti pieni. Dalla borsa, coi tasti: tre
+  registrazioni, B, sostituzione, DESELECT, tema chiaro e scuro. In campo:
+  tocco, posto 1, oggetto non in borsa, nessuno, tenuto 100 frame.
+- `make check` core 159 verdi (6 attesi rossi), `smoke.py --maps` verde (484 mappe).
+- Spazio: ROM +1 760 byte (32 327 828, 96,34%), EWRAM invariata.
+
+**Handoff per la fase 2 (Opus 5.5)**
+
+- `field_control_avatar.c`: `heldSelectButton` **non c'è più**, resta
+  `sPlayerSelectHoldFrames` con soglia 60 per il tocco. La ruota va aperta alla
+  soglia (da abbassare) e il rilascio non deve contare come tocco.
+- Alla scelta: `SetLastRegisteredItemSlot(slot)`, poi lo stesso codice d'uso di
+  `UseRegisteredKeyItemOnField` (`item_menu.c`), da dividere in una funzione. Lì
+  ci sono anche i controlli su Union Room, Piramide e Pike.
+- Un oggetto non in borsa si vede solo con `CheckBagHasItem`: il posto resta
+  scritto finché il tocco non ci passa.
+- Sorgente di aarant: `git clone --depth 1 -b key-item-wheel
+  https://github.com/aarant/pokeemerald` (proxy anonimo, niente da allegare). Il
+  suo ordine dei posti è lo stesso. Fin qui il codice è nostro, scritto
+  dopo aver letto il suo: da lui viene l'idea della direzione nella borsa.
+- `src/item_use.c` riconosce l'uso dal campo con `data[3]` del task.
+- Prova: serve il `.srm` (o `SetRegisteredItem` chiamata da `rom.py`).

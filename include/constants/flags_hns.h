@@ -866,8 +866,8 @@
 // its FLAG_REGISTERED_* alias FLAG_DECORATION_1, and nothing catches it: the writer
 // (pokenav_match_call_data.c RegisterTrainerInMatchCall) indexes the table directly,
 // while decorations are touched via FLAG_DECORATION_1 + gSpecialVar_0x8004 in
-// secret_base.c. Note MAX_REMATCH_ENTRIES is 100, so the saveblock reserves 10 more
-// entries than there is flag room for -- the reservation is NOT the safe limit here.
+// secret_base.c. The saveblock has no room for a 91st either: MAX_REMATCH_ENTRIES
+// is 90 since SAVE_VERSION 20, and the item wheel sits right after it.
 // If the rematch table needs to grow, this whole block has to move first: 0x4F7-0x4FE
 // is all that is free above it, so it takes new flag room. Do not extend downward.
 #define HNS_EXTENDED_CONTENT_START                  0x36A

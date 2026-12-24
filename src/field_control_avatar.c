@@ -110,7 +110,6 @@ void FieldClearPlayerInput(struct FieldInput *input)
     input->input_field_1_2 = FALSE;
     input->input_field_1_3 = FALSE;
     input->tappedSelectButton = FALSE;
-    input->heldSelectButton = FALSE;
     input->dpadDirection = 0;
 }
 
@@ -151,8 +150,6 @@ void FieldGetPlayerInput(struct FieldInput *input, u16 newKeys, u16 heldKeys)
                 input->pressedStartButton = TRUE;
             if (newKeys & SELECT_BUTTON)
                 input->pressedSelectButton = TRUE;
-            if (sPlayerSelectHoldFrames == 60)
-                input->heldSelectButton = TRUE;
             if (heldKeys & SELECT_BUTTON)
                 sPlayerSelectHoldFrames = sPlayerSelectHoldFrames < 0xFF ? sPlayerSelectHoldFrames + 1 : 0xFF;
             else if (sPlayerSelectHoldFrames != 0)
@@ -307,10 +304,7 @@ int ProcessPlayerFieldInput(struct FieldInput *input)
     if (input->tookStep && TryFindHiddenPokemon())
         return TRUE;
 
-    if (input->tappedSelectButton && UseRegisteredKeyItemOnField(FALSE) == TRUE)
-        return TRUE;
-
-    if (input->heldSelectButton && UseRegisteredKeyItemOnField(TRUE) == TRUE)
+    if (input->tappedSelectButton && UseRegisteredKeyItemOnField() == TRUE)
         return TRUE;
 
 #if IS_HNS

@@ -106,7 +106,8 @@ enum Language
 #define DECOR_MAX_PLAYERS_HOUSE 12
 #define APPRENTICE_COUNT 4
 #define APPRENTICE_MAX_QUESTIONS 9
-#define MAX_REMATCH_ENTRIES 100 // only REMATCH_TABLE_ENTRIES (78) are used
+#define MAX_REMATCH_ENTRIES 90 // REMATCH_TABLE_ENTRIES. Was 100: the 10 spare bytes hold the item wheel (SaveBlock1)
+#define REGISTERED_ITEM_SLOTS 4 // the directions of the item wheel on SELECT
 #define NUM_CONTEST_WINNERS 13
 #define UNION_ROOM_KB_ROW_COUNT 10
 #define GIFT_RIBBONS_COUNT 11
