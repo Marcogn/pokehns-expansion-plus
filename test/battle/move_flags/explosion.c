@@ -139,7 +139,7 @@ DOUBLE_BATTLE_TEST("Explosion boosted by Galvanize is correctly blocked by Volt 
         NOT HP_BAR(opponentLeft, hp: 0);
         HP_BAR(playerRight, hp: 0);
         HP_BAR(opponentRight, hp: 0);
-        MESSAGE("Geodude fainted!");
+        MESSAGE("Geodude-A fainted!");
         MESSAGE("Wynaut fainted!");
         MESSAGE("The opposing Wobbuffet fainted!");
     }

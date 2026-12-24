@@ -18,7 +18,6 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | --- | --- | --- |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 | [`item-wheel-weather.md`](item-wheel-weather.md) | tutto: 5 fasi (ruota di quattro strumenti su SELECT; DYNAMIC WEATHER a Johto e Kanto, senza pozzanghere) | nuovo, 24/12 |
-| [`test-suite.md`](test-suite.md) | solo il passo 4, i test di lotta, quando servirà (quelli non di lotta sono in CI) | 22/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
 gioco: `/next-phase` non la propone da sola.
@@ -33,6 +32,7 @@ gioco: `/next-phase` non la propone da sola.
 
 | Piano | Chiuso | Regola dell'area |
 | --- | --- | --- |
+| [`test-suite.md`](test-suite.md) | 24/12, 3 fasi: suite intera verde, test per le funzioni di Plus (ora obbligatori), test di lotta in CI; #284, #287, #290, chiusura #292 (#7) | `tests.md` |
 | [`side-quests-2.md`](side-quests-2.md) | 24/12: 21 missioni nuove (consegne, "mostra un Pokémon", lotte, scene, Dragonite nella nebbia), 72 id nel libro, ordine di storia rifatto; #258, #271, #276, #280, #281, chiusura #282. 23 eliminata, 24 in standby (`new_quests.md`) | `side_deliveries.md`, `quest_book.md`, `quest_stories.md` |
 | [`overworld-auto-battle.md`](overworld-auto-battle.md) | 23/12, 5 fasi: chi ti segue lotta sulla mappa (L poi R), un terzo dell'Esp., lotta in doppio se un altro selvatico si intromette; #269, #270, #272, #275, #277, chiusura #278. Frazione di Esp. da confermare con l'utente | `overworld_auto_battle.md`, `overworld_catch.md` |
 | [`elite-four-quests.md`](elite-four-quests.md) | 23/12: quattro missioni dopo la 16ª medaglia (ricordo da riportare, lotta con la squadra di Rosso/Blu, uovo shiny); #259, chiusura #261. Difficoltà delle lotte non ancora giocata | `elite_four_quests.md`, `quest_book.md` |

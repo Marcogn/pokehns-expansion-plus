@@ -12,7 +12,7 @@ paths:
 # ARCEUS FORMULAS (D21 del piano `overworld-catch`)
 
 Decisioni e formule: [`docs/plans/overworld-catch.md`](../../docs/plans/overworld-catch.md)
-(D21, §3); prove nel diario [`docs/claude/overworld-catch-history.md`](../../docs/claude/overworld-catch-history.md). Interruttore:
+(D21, §3); test in `test/arceus_formulas.c` e `test/battle/arceus_formulas.c`; prove nel diario [`docs/claude/overworld-catch-history.md`](../../docs/claude/overworld-catch-history.md). Interruttore:
 `AreArceusFormulasEnabled()` (`ExtraOptions.arceusFormulas`, SB3 +0x60 bit 0,
 0 = spenta).
 
@@ -101,7 +101,8 @@ Trappole e fatti:
 - Le due statiche si leggono subito dopo le due chiamate in
   `DoMoveDamageCalcVars`: nulla fra mezzo le riscrive. Se si aggiunge codice
   lì, non chiamare altre funzioni di danno prima della base.
-- **Divinazione** (`DoFutureSightAttackDamageCalcVars`) ha un calcolo suo:
+- **Divinazione** (`DoFutureSightAttackDamageCalcVars`) ha un calcolo suo
+  **solo se chi l'ha usata è uscito** (`IsFutureSightAttackerInParty`):
   Attacco dalla squadra, già senza modificatori (grezzo = finale), quindi
   solo il rapporto della Difesa; anche lì la riduzione dei selvatici; STAB
   1,5 scritto a mano passato da `ArceusStabModifier`.

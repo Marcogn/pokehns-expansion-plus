@@ -1523,6 +1523,15 @@ void TestRunner_Battle_RecordExp(enum BattlerId battlerId, u32 oldExp, u32 newEx
     }
 }
 
+// HnS writes species, moves, items and abilities in capitals ("WOBBUFFET"),
+// the tests as expansion does ("Wobbuffet"): letters match in either case.
+static u8 FoldCase(u8 c)
+{
+    if (c >= CHAR_a && c <= CHAR_z)
+        return c - CHAR_a + CHAR_A;
+    return c;
+}
+
 static s32 TryMessage(s32 i, s32 n, const u8 *string)
 {
     s32 j, k;
@@ -1557,7 +1566,7 @@ static s32 TryMessage(s32 i, s32 n, const u8 *string)
                 if (string[j] == CHAR_PROMPT_CLEAR)
                     j++;
             }
-            if (string[j] != event->pattern[k])
+            if (FoldCase(string[j]) != FoldCase(event->pattern[k]))
             {
                 break;
             }
@@ -3128,7 +3137,7 @@ void UseItem(u32 sourceLine, struct BattlePokemon *battler, struct ItemContext c
     s32 i;
     enum BattlerId battlerId = battler - gBattleMons;
     enum ItemType ctxItemType = GetItemType(ctx.itemId);
-    bool32 requirePartyIndex = ctxItemType == ITEM_USE_PARTY_MENU
+    bool32 requirePartyIndex = (ctxItemType == ITEM_USE_PARTY_MENU && GetItemPocket(ctx.itemId) != POCKET_POKE_BALLS) // HnS Balls open the party in the field only
                             || ctxItemType == ITEM_USE_PARTY_MENU_MOVES
                             || (ctxItemType == ITEM_USE_BATTLER
                                  && !IsAIDoublesTest()

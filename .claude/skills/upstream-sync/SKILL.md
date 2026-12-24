@@ -121,8 +121,10 @@ what stops someone from re-evaluating them.
   load the user's save and check that it still loads and the party is intact.
 - Never call a change "verified" when it was only built. Say "compila, non
   provato in gioco".
-- `make check` is already broken upstream (CLAUDE.md §8, `docs/plans/test-suite.md`):
-  its failure is not a sync regression. The fork's CI (`build-hns`)
+- `make check BUILD=hns` is green here since 24/12 (`.claude/rules/tests.md`):
+  run it after a sync that touches battle code (read the summary: a local
+  `ASSUMPTION_FAIL` exits 0); a new red is either a
+  regression or a rule HnS changed on purpose, find out which. The fork's CI (`build-hns`)
   must stay green; passing it proves the build, not the game.
 
 ## 6. Record and deliver

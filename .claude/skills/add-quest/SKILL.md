@@ -85,6 +85,11 @@ Reuse existing C logic for progress (e.g. `RedsPath_GetAideState`,
 
 ## 5. Verify (in mGBA, `docs/claude/emulator.md`)
 
+- **A test** (mandatory, CLAUDE.md §9) in `test/side_quests.c`,
+  `test/side_deliveries.c` or `test/story_quests.c`: every state from locked to
+  done, what counts and what does not, the prize and that it is given once.
+  Undo one line of the quest and see it fail; then its row in
+  `docs/claude/test-coverage.md`.
 - `make hns -j$(nproc) -O`.
 - **A case that fails without the change**: the quest is `??????` before the
   unlock condition, appears with NEW after it.

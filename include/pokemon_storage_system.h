@@ -76,6 +76,7 @@ bool32 IsWaldaPhraseEmpty(void);
 void ChooseMonFromStorage();
 u32 CountPartyNonEggMons(void);
 void RemoveSelectedPcMon(struct Pokemon *mon);
+void SortBoxSlots(u32 firstSlot, u32 count, bool32 byName);
 s32 StorePokemonInBox(struct BoxPokemon *src, u8 *boxId, u8 *position);
 
 #endif // GUARD_POKEMON_STORAGE_SYSTEM_H
