@@ -1,0 +1,49 @@
+# Cosa è coperto dai test, funzione per funzione
+
+Stato al 24/12. **Chi aggiunge o cambia una funzione di Plus aggiorna la sua riga nello stesso commit** (CLAUDE.md §9; come si scrive un test: `.claude/rules/tests.md`).
+
+Tre livelli:
+- **Test**: si prova da solo a ogni PR (`test/*.c`) o nella suite intera (`test/battle/**`).
+- **Smoke**: `tools/smoke/smoke.py --maps`, in CI: partita nuova, menu, lotte, una cattura, salva e ricarica, tutte le mappe. Dice che la schermata si apre e non si blocca, **non** che i valori sono giusti.
+- **A mano**: solo in emulatore (`docs/claude/emulator.md`). Una regressione qui non la vede nessuno finché non si guarda.
+
+## 1. Con test
+
+| Funzione | File | Resta fuori |
+| --- | --- | --- |
+| ARCEUS FORMULAS: statistiche, danno, cure | `arceus_formulas.c`, `battle/arceus_formulas.c` | stime dell'IA (`battle_ai_items.c`, `battle_ai_switch.c`) |
+| Cattura Arceus, EASY CATCH, Quick Ball, altezze del lancio | `overworld_catch.c`, `battle/plus_features.c` | volo della Ball, mira, palla a terra (§3) |
+| Cattura critica e Catching Charm | `battle/plus_features.c` | |
+| Lotta automatica nel campo | `overworld_auto_battle.c` | movimento dei due (§3) |
+| LEVEL SCALING, LEVEL CAP, EXP MULTIPLIER | `level_scaling.c`, `challenges.c`, `battle/plus_features.c` | |
+| NUZLOCKE, ONE TYPE CHALLENGE | `nuzlocke.c` | schermate e messaggi |
+| PARTY LIMIT, BASE STAT EQUALIZER, IV/EV degli allenatori e del giocatore | `challenges.c`, `plus_features.c` | |
+| Modalità spente (Folletto, Vigore, Sincronismo, mosse moderne, abilità leggendarie, Baccacedro) | `game_modes.c`, `battle/game_modes.c` | |
+| Randomizer: voci, seme, Gen 1-3, tipi, strumenti, mosse | `challenges.c`, `plus_features.c` | evoluzioni, starter e uova scelti |
+| POISON SURVIVE, FAST WEATHER | `plus_features.c`, `battle/plus_features.c` | |
+| TcloneR | `tcloner.c` | |
+| Missioni secondarie (tutte): conteggi, stati, premi, migrazione | `side_quests.c`, `side_deliveries.c` | script delle mappe, scene, lotte da script |
+| Percorso di Rosso, Superquattro, Rocket infiltrati | `story_quests.c` | scene, posizione degli NPC |
+| Libro delle missioni: stati, NEW, preferiti, testi presenti | `quest_log.c` | schermata; condizioni di The Journey e Legends & Mysteries passo per passo |
+| Pokémon alfa: segno, abilità, mossa, livello, stadi in lotta | `plus_features.c`, `battle/plus_features.c` | comparsa e dimensione dello sprite |
+| DexNav: catena, livello di ricerca, tiri shiny | `dexnav.c` | schermata e ricerca nel campo |
+| Ricorda mosse, Barattolo di caramelle | `plus_features.c` | schermate |
+| Pokémon da cavalcare: chi porta, nuota, vola | `plus_features.c` | movimento, collisioni, medaglie per nuotare e volare |
+| Opzioni di Plus: lo zero è il comportamento di prima | `plus_features.c` | |
+| Opzione COLOR: tema scelto, mescolanza, voci cambiate | `ui_theme.c` | aspetto delle schermate |
+| Salvataggi e migrazioni, velocità nel campo | `save.c`, `overworld_speedup.c` | |
+
+## 2. Controllato da un altro strumento
+
+- Percorsi degli Ace Trainer, aree del Census, tabelle dei premi, testi, parlanti, `OPTIONS.md`, simboli `HASEPSYM`: script Python in CI (`tools/check_*.py`).
+- Menu principali, lotta, cattura nel campo, salvataggio, caricamento di ogni mappa: smoke.
+
+## 3. Senza test, e perché
+
+| Funzione | Perché | Come si controlla |
+| --- | --- | --- |
+| Schermate (borsa, squadra, Pokédex, menu a striscia, libro, editor delle statistiche, targhette) e tema scuro | disegnano pixel: il runner non ha un occhio | smoke per l'apertura, screenshot a mano |
+| Sfondi di lotta, pannello della palla, titolo, musiche | come sopra | a mano |
+| Pokémon visibili nel campo: andature, percezione, comparsa; lancio della Ball; lotta nel campo mentre si gioca | servono mappa, sprite e tempo che scorre: nel runner non c'è una mappa caricata | smoke per una cattura; il resto a mano |
+| Script delle mappe (dialoghi, cutscene, lotte da script) | servono mappa e tasti | smoke per il caricamento; il resto a mano |
+| Ordinamento delle scatole del PC | la logica è `static`, legata al menu | a mano. **Si può coprire** separando l'ordinamento dal menu |

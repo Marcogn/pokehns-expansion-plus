@@ -80,7 +80,12 @@ claim the gate passed. The save is used as `pokehns.sav` next to the ROM
 - Only this phase. Things found for later phases go in the handoff, not in
   this diff.
 - Follow CLAUDE.md (traps in §2, §4, §6) and the area rules.
-- `make hns -j$(nproc) -O`, then the phase's gate exactly as the table
+- **Tests are mandatory** (CLAUDE.md §9): every behaviour the phase adds or
+  changes gets a test in `test/`, seen failing with the game line undone, and
+  its row in `docs/claude/test-coverage.md`. What the runner cannot reach
+  (drawing, map scripts) is listed in the PR with the check done instead.
+- `make hns -j$(nproc) -O`, `make check BUILD=hns TEST_SCOPE=core` (the whole
+  suite if battle code changed), then the phase's gate exactly as the table
   states it. Screenshots looked at, pixels measured; a case that fails
   without the change.
 - A save layout change follows `.claude/rules/save.md` (field at the end,

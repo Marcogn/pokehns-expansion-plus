@@ -57,6 +57,10 @@ Table: `| # | Fase | Modello | Cancello per passare oltre |`.
 - **Gate** = an observable test: "build verde; un `.sav` vecchio carica e il
   campo nuovo legge zero (emulatore)", "screenshot in tutti e due i temi",
   "ogni voce aperta e chiusa in emulatore". Not "works".
+- **Every phase with code names its tests in the gate** (CLAUDE.md §9): what
+  they prove and that they fail without the change. Tests belong to the phase
+  that writes the code, never to a later "test" phase. Logic goes in functions
+  a test can call, apart from the screen that shows it.
 - Write in the gate whether the user's `.srm` is needed (rules in the
   `next-phase` skill, §3), so the user knows in advance.
 - Typical order: foundations (save, data, API) → port/screen → graphics →
