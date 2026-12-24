@@ -1,0 +1,156 @@
+# Piano: ruota degli strumenti e meteo dinamico (item-wheel-weather)
+
+**Stato (24/12): aperto, nessuna fase fatta.** Branch: `plan/item-wheel-weather`
+(da creare dopo il merge di questo piano: lo fa la prima `/next-phase`).
+
+Nasce dalla richiesta dell'utente del 24/12, dopo aver visto
+[HnS Legends Redux](https://github.com/je19921/HnS-Legends-Redux). Quel repo (e
+il padre `HuyMai0509/HnS-Legends`) contiene **solo README e immagini**: il
+codice si prende dalle fonti del §3.1. Le due metà sono indipendenti: fasi 1-2
+la ruota, 3-4 il meteo.
+
+## 1. Cosa si fa
+
+- **Ruota su SELECT**: fino a quattro strumenti registrati. Un tocco riusa
+  l'ultimo; tenendo premuto si apre la ruota, si sceglie con la croce
+  direzionale e si usa **rilasciando** SELECT; B annulla.
+- **DYNAMIC WEATHER** (Opzioni): ogni zona di Johto e Kanto ha un clima e il
+  tempo cambia con il giorno e la fascia oraria. Vale sulla mappa e in lotta,
+  con gli effetti che il gioco ha già.
+
+## 2. Decisioni prese
+
+Dell'utente (24/12), definitive:
+
+| # | Decisione |
+| --- | --- |
+| D1 | Un piano solo per le due feature. |
+| D2 | La ruota **sostituisce** lo strumento su "SELECT tenuto" (`registeredItemHold`), con i comandi di Redux. |
+| D3 | Meteo: solo effetti in overworld e in lotta. **Niente pozzanghere, brina, increspature o mucchi di neve.** |
+| D4 | L'opzione è **spenta per tutti**, partite nuove comprese. |
+| D5 | Meteo ammessi: sereno, nuvole, coperto, nebbia, pioggia, temporale; **sole forte raro e solo di giorno**; neve solo in montagna. Mai tempesta di sabbia o cenere. Le mappe di storia tengono il loro. |
+| D6 | Crediti a chi l'ha fatto **per primo**, poi a chi l'ha portato avanti (§3.1). |
+
+Scelte tecniche proposte qui (l'utente può cambiarle):
+
+| # | Proposta |
+| --- | --- |
+| T1 | Il tempo si ricalcola **al cambio di mappa** (anche a piedi, con la transizione normale), non mentre si sta fermi. Così non serve il flag di Kurrokin per sapere se comanda uno script. |
+| T2 | I `map.json` **non si toccano**: il sistema entra solo dove l'header dice `WEATHER_NONE` e la zona è nella tabella dei climi. A opzione spenta il percorso è quello di oggi, e i sync da HnS non fanno conflitti. |
+| T3 | Il meteo in lotta vale per selvatici **e** allenatori: è come funziona già il gioco. |
+
+## 3. Fatti verificati
+
+### 3.1 Fonti e crediti
+
+| Cosa | Prima | Poi |
+| --- | --- | --- |
+| Ruota | **aarant** (Ariel A), branch [`key-item-wheel`](https://github.com/aarant/pokeemerald/tree/key-item-wheel) di `aarant/pokeemerald`, commit `5676593d` (25/04/2023), letto a `131b1b17` | nei commit: fix di **GruntLucas** (memoria), **Pokabbie**, **Jaizu**; **je19921** (Redux) per tieni-scegli-rilascia. Il disegno è ispirato ai giochi ORAS |
+| Meteo | **jtebbe**, `WEATHER_DYNAMIC` di pokeemerald-expansion 1.16.0, [PR #9877](https://github.com/rh-hideout/pokeemerald-expansion/pull/9877) | **Kurrokin**, [Perfect Emerald](https://github.com/Kurrokin/Perfect-Emerald) (letto a `344987e6`): climi, fasce, persistenza, fronti; dichiara di partire dall'idea di expansion. **je19921** per l'adattamento a Johto e Kanto |
+
+- "Prima" vuol dire il primo che abbiamo **trovato**. Che Redux abbia usato la
+  ruota di aarant **non è dimostrato**: il suo README non cita nessuno.
+- `aarant/pokeemerald` e `Perfect-Emerald` **non hanno un file di licenza**. Il
+  credito non è un permesso: prima della release l'utente decide se scrivere
+  agli autori (cancello della fase 5). Per il meteo si può partire dal codice
+  di expansion e scrivere da noi climi e fasce, senza copiare Kurrokin.
+- Cloni: `add_repo` in sola lettura, poi `git clone --depth 1`.
+
+### 3.2 Ruota
+
+- Tasti: `src/field_control_avatar.c:152-163`; tocco < 60 frame, tenuto = 60
+  esatti (`sPlayerSelectHoldFrames`). Uso alle righe 310 e 313. La soglia va
+  abbassata: un secondo per aprire un menu è troppo.
+- `UseRegisteredKeyItemOnField` (`src/item_menu.c:2507`), registrazione
+  `ItemMenu_Register` / `Task_LoadRegisterOptions` (da 2316), icona SELECT nella
+  borsa (1250), bici Mach/Acro in `src/item.c:532-547`, partita nuova
+  `src/new_game.c:288`.
+- In aarant la direzione **usa subito** l'oggetto: `Task_KeyItemWheel`, stato 1
+  (`src/item_menu.c` suo, da 2382) va riscritto per scegli-e-rilascia.
+- Il suo disegno: riquadri = sprite (`key_item_box`), icone = quattro finestre
+  BG0 con le palette 13-15 e un HBlank che ricarica la 13 a metà schermo.
+  **Da noi si scontra con tre cose**: il pannello della palla usa BG0 tile 8-91
+  e BG pal 13 (`catch_panel.md`: chiamare prima `CatchPanel_Hide`); le palette
+  14-15 sono di testo e cornice e vanno ricaricate; `LoadSpritePalette` a
+  palette finite **toglie il selvatico più vecchio, anche shiny**, quindi mai
+  un'icona-sprite con la sua palette senza controllare che ce ne sia una libera.
+- In grotta buia servono i gemelli `ST_OAM_OBJ_WINDOW` (aarant, stato 4).
+
+### 3.3 Meteo
+
+- Punto d'ingresso unico: `SetSavedWeatherFromCurrMapHeader`
+  (`src/field_weather_effect.c:2529`), chiamato in `src/overworld.c:972` e
+  `:1041` **prima** di `RunOnTransitionMapScript`: un `setweather` di mappa
+  vince da solo. `ScrCmd_resetweather` passa dalla stessa funzione.
+- La lotta legge già il meteo della mappa: `FIELD_EFFECT_OVERWORLD_WEATHER`
+  (`src/battle_util.c:2997`) attiva pioggia, sole (`WEATHER_DROUGHT`) e neve
+  (`B_OVERWORLD_SNOW`: neve di gen 9, non grandine). La nebbia non fa nulla
+  (`B_OVERWORLD_FOG` è `GEN_3`). **Nessun codice di lotta da scrivere.**
+- 125 mappe `_hns` di tipo città, paese, rotta o mare: **104 `WEATHER_NONE`**,
+  21 con un meteo proprio (Olivinopoli, Rotte 17/40/41,
+  Fiorlisopoli, Lago d'Ira, Monte Argento, foreste, Sinjoh, Alola), che restano.
+- Fra le 104 ci sono mappe evento: entra **solo chi è nella tabella dei climi**.
+- Olivinopoli e Rotta 40 (`VAR_OLIVINE_CITY_STATE` >= 5) e il Lago d'Ira in
+  bassa marea fanno `setweather WEATHER_NONE` a storia finita: restano sempre
+  sereni finché lo script non dice `WEATHER_DYNAMIC`, che a opzione spenta deve
+  tradursi in `WEATHER_NONE`.
+- Rotta 25: la missione *A Shadow in the Fog* (`data/scripts/fog_shadow.inc`)
+  usa `WEATHER_FOG_HORIZONTAL` come segnale: **niente nebbia nel suo clima**.
+- `GetCurrentWeather()` entra anche nelle evoluzioni (`src/pokemon.c:7006`):
+  effetto voluto, da scrivere nelle FAQ.
+- `WEATHER_COUNT` è 24 ed è la misura delle tabelle di `field_weather.c` e del
+  menu debug: un `WEATHER_DYNAMIC` nuovo è solo un valore da **tradurre**, mai
+  salvato né passato a `SetNextWeather`.
+- `gSaveBlock1Ptr->dailySeed` è di expansion più recente (noi 1.15.2): il seme si
+  **deriva** da giorno (`gLocalTime.days`) e ID allenatore, come in Kurrokin.
+
+## 4. Spazio misurato
+
+Dal log della CI su `master` `44a30372` (24/12):
+
+| | Usato | Libero |
+| --- | --- | --- |
+| ROM | 32 328 116 (96,35%) | 1 226 316 byte |
+| EWRAM | 251 388 (95,90%) | 10 756 byte |
+
+Codice, tabelle e una grafica piccola: il costo atteso è di pochi KB, **da
+misurare a ogni fase**. Gli avvisi della CI sono al 98% (ROM) e 97% (EWRAM).
+
+Salvataggio (`.claude/rules/save.md`):
+
+- **Ruota**: due posti ci sono già (`registeredItem`, `registeredItemHold`: lo
+  strumento su "tenuto" di chi gioca diventa il secondo posto, non si perde). Ne
+  mancano due (4 byte) più l'indice dell'ultimo usato. Proposta: la coda di
+  `trainerRematches`, 100 byte riservati contro `REMATCH_TABLE_ENTRIES` 90, cioè
+  **10 byte da SB1 +0xA24** (+0x9CA + 90). `MAX_REMATCH_ENTRIES` scende a 90,
+  campi nuovi al suo posto, `STATIC_ASSERT` sugli offset, passo
+  `saveVersion < 20` che li azzera. Così i 4 byte liberi di SB3 restano.
+- **Meteo**: un bit di `ExtraOptions.unused` (ne resta uno), già azzerato dal
+  passo 15: niente migrazione. Zero = OFF = come oggi.
+
+## 5. Fasi
+
+| # | Fase | Modello | Cancello per passare oltre |
+| --- | --- | --- | --- |
+| 1 | **Ruota, dati e borsa**: campi e migrazione (§4), registrazione su quattro posti dalla borsa, icona in lista, bici, partita nuova; tocco di SELECT = ultimo usato. "Tenuto" non fa più nulla finché non c'è la fase 2 | Opus 5.5 | build e test core verdi; in emulatore un `.sav` a versione 19 con due strumenti registrati carica e li ritrova tutti e due, i posti nuovi a zero; salva e ricarica. **Serve il `.srm`** |
+| 2 | **Ruota a schermo**: riquadri, icone e nome, tieni-scegli-rilascia, B, posti vuoti, strumento non più in borsa; tema scuro e COLOR | Opus 5.5 | screenshot chiaro e scuro, di giorno, di notte e in grotta buia; col pannello della palla acceso e con uno shiny in campo: dopo la chiusura pannello, testo e shiny ci sono ancora; niente ruota in sella, in lotta automatica o a Ball in volo se darebbe problemi |
+| 3 | **Meteo, motore e opzione**: `WEATHER_DYNAMIC`, seme, fasce, persistenza, regola T2, voce DYNAMIC WEATHER (OFF prima; `gen_options_doc.py`), un clima di prova | Opus 5.5 | opzione OFF: stesso meteo di prima su tutte le mappe (confronto automatico, non a occhio); ON: stessa fascia = stesso tempo dopo salva e ricarica, fascia diversa = può cambiare; un `setweather` di mappa vince |
+| 4 | **Meteo, climi di Johto e Kanto**: tabella zona -> clima con i pesi di D5, storia finita (§3.3), Rotta 25 | Sonnet 5.5 | simulazione fuori dal gioco di un anno: percentuale di ogni meteo per clima, sole forte raro e mai di notte, neve solo in montagna, mostrata all'utente; in emulatore uno screenshot per meteo e una lotta con pioggia, sole e neve; missione della nebbia ancora giocabile |
+| 5 | **Documenti, revisione e chiusura**: CHANGELOG, FAQ, crediti di D6 nel README, regole nuove `item_wheel.md` e `dynamic_weather.md` con indice, `save.md`; `/code-review` medium; ROM consegnata | Opus 5.5 | CI verde, crediti completi, risposta dell'utente sul permesso degli autori (§3.1), ROM provata dall'utente; poi PR `plan/item-wheel-weather` -> `master` |
+
+## 6. Scartato, e perché
+
+- **Pozzanghere, brina, ghiaccio, increspature** (D3): scrivono metatile nei
+  tileset, da gestire uno per uno. A Kurrokin l'arte delle pozzanghere ha
+  rovinato 36 tileset prima della correzione (v3.0b, nella sua
+  documentazione).
+- **`WEATHER_DYNAMIC` di expansion così com'è**: estrae un tempo al giorno, a
+  caso per ogni singola mappa e senza climi: due rotte vicine non c'entrano
+  niente l'una con l'altra, e l'elenco di default ha sabbia e cenere.
+- **Cambio in diretta da fermi** (T1): poco guadagno, e vuole un flag salvato e
+  un controllo periodico contro script e scene.
+- **Estrarre il codice dalla ROM di Redux**: inutile, le fonti sono pubbliche.
+- **Megaevoluzioni**: fuori dal piano. Oggi **non ci stanno**: costavano
+  1 574 944 byte (`.claude/rules/megas.md`) e ne sono liberi 1 226 316. Prima
+  vanno misurati i versi dedicati (`P_MODIFIED_MEGA_CRIES`) e i dati del Parco
+  Lotta, che Redux ha tolto.
