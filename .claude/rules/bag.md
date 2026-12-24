@@ -21,7 +21,7 @@ paths:
 
   Quindi: un pixel sull'indice **1** si inverte col tema, uno su **11** o **15**
   no. Due bug distinti, stessa radice:
-  - **badge `SEL`** (`graphics/bag/select_button*.png`): i 154 pixel di sfondo
+  - **badge `SEL`** (allora `select_button*.png`, oggi `select_slots.png`): i 154 pixel di sfondo
     stavano sull'indice **10**, opaco, e in tema scuro erano un rettangolo
     bianco. In Soulgold stanno sullo **0**. Rimappato 10 → 0: il badge si fonde
     con la lista, e il contorno (indice 1) esce bianco su scuro e nero su
@@ -43,6 +43,16 @@ paths:
   le `.gbapal` vere dei **due** temi affiancate. Dieci secondi, e si vede subito
   quale indice è il riquadro. Solo i `.png` sono tracciati: i `.4bpp` li genera
   la build.
+
+## REGISTER e badge `SEL` (ruota di SELECT, piano `item-wheel-weather`)
+
+- `graphics/bag/select_slots.png`: 8 badge 24x16 in colonna, nell'ordine dei posti
+  (su, destra, giù, sinistra), poi gli stessi quattro in rosso per quello che usa il
+  tocco. Indici 0, 1, 13 (blu) e 5 (rosso): 5 e 13 sono fissi nei due temi.
+- REGISTER apre `ITEMWIN_REGISTER` (14x8, `baseBlock` 0x21D come gli altri menu
+  contestuali: mai aperti insieme) e `Task_ChooseRegisterSlot` legge la croce.
+- I posti si leggono solo con le funzioni di `item.c` (`GetRegisteredItem`,
+  `FindRegisteredItemSlot`): sono sparsi fra SaveBlock1 e SaveBlock3.
 
 ## COLOR (piano `ui-theme`, fase 5)
 

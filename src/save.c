@@ -149,6 +149,16 @@ STATIC_ASSERT(offsetof(struct Pokedex, censusPrizes) == 0x63, PokedexCensusPrize
 // zeroed by SAVE_VERSION 19 while they were still filler: no step of their own.
 STATIC_ASSERT(offsetof(struct Pokedex, questLogMore) == 0x6C, PokedexQuestLogMoreOffset);
 STATIC_ASSERT(sizeof(struct QuestLogMoreSaveData) == 12, QuestLogMoreSaveDataSize);
+#if FREE_MATCH_CALL == FALSE
+// The item wheel took the end of what trainerRematches reserved. The 10 bytes
+// the SAVE_VERSION 20 step zeroes have to stay exactly these, and objectEvents
+// where it was. (The offsets in global.h's comments are Emerald's.)
+STATIC_ASSERT(REMATCH_TABLE_ENTRIES <= MAX_REMATCH_ENTRIES, RematchTableFitsSave);
+STATIC_ASSERT(offsetof(struct SaveBlock1, trainerRematches) == 0x10E8, SaveBlock1TrainerRematchesOffset);
+STATIC_ASSERT(offsetof(struct SaveBlock1, registeredItemsMore) == 0x1142, SaveBlock1RegisteredItemsMoreOffset);
+STATIC_ASSERT(offsetof(struct SaveBlock1, lastRegisteredSlot) == 0x1146, SaveBlock1LastRegisteredSlotOffset);
+STATIC_ASSERT(offsetof(struct SaveBlock1, objectEvents) == 0x114C, SaveBlock1ObjectEventsOffset);
+#endif
 STATIC_ASSERT(sizeof(struct SaveBlock1) <= SECTOR_DATA_SIZE * (SECTOR_ID_SAVEBLOCK1_END - SECTOR_ID_SAVEBLOCK1_START + 1), SaveBlock1FreeSpace);
 STATIC_ASSERT(sizeof(struct PokemonStorage) <= SECTOR_DATA_SIZE * (SECTOR_ID_PKMN_STORAGE_END - SECTOR_ID_PKMN_STORAGE_START + 1), PokemonStorageFreeSpace);
 
@@ -1210,6 +1220,19 @@ u8 LoadGameSave(u8 saveType)
         memset(gSaveBlock2Ptr->pokedex.censusPrizes, 0, sizeof(gSaveBlock2Ptr->pokedex.censusPrizes));
         memset(&gSaveBlock2Ptr->pokedex.questLogMore, 0, sizeof(gSaveBlock2Ptr->pokedex.questLogMore));
         gSaveBlock1Ptr->saveVersion = 19;
+    }
+    if (gSaveBlock1Ptr->saveVersion < 20)
+    {
+        // The SELECT wheel took the bytes trainerRematches reserved past its
+        // last entry. The VS Seeker's reset cleared them along with the rest,
+        // but nothing proves it ran in every save, and junk here would be an
+        // item registered by nobody. The items registered on "tap" and "hold"
+        // are the wheel's first two and stay; last used = the first, so a tap
+        // on SELECT does what it did.
+        memset(gSaveBlock1Ptr->registeredItemsMore, 0, sizeof(gSaveBlock1Ptr->registeredItemsMore));
+        gSaveBlock1Ptr->lastRegisteredSlot = 0;
+        memset(gSaveBlock1Ptr->unusedRematchTail, 0, sizeof(gSaveBlock1Ptr->unusedRematchTail));
+        gSaveBlock1Ptr->saveVersion = 20;
     }
 
     // Add version migration steps here:

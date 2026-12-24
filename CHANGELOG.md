@@ -102,6 +102,10 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **The story order of the Quest Book is new**, with every quest at the place where
   you meet it: Johto, eastern Kanto, western Kanto, what opens after the 16th Badge.
   Favorites and **NEW** marks of an old save stay on the same quests.
+- **Four items on SELECT** instead of two: **REGISTER** in the Bag asks for a
+  direction, and the **SEL** badge shows which one an item is on. A tap on SELECT
+  uses the last one (red badge). The two items of an old save stay: the one on
+  "tap" is up, the one on "hold" is right.
 - **Dojo Leaders**, a new quest: after the voyage to Kanto the Quest Book tells
   where each of the 16 Gym Leaders is waiting to be invited to the Fighting Dojo
   for rematches. Leaders already invited count.

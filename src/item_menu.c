@@ -97,8 +97,6 @@ enum {
     ACTION_BY_TYPE,
     ACTION_BY_AMOUNT,
     ACTION_BY_INDEX,
-    ACTION_REGISTER_TAP,
-    ACTION_REGISTER_HOLD,
     ACTION_DUMMY,
 };
 
@@ -182,9 +180,7 @@ static void AskTossItems(u8);
 static void Task_RemoveItemFromBag(u8);
 static void Task_TossItemFromBag(u8 taskId);
 static void ItemMenu_Cancel(u8);
-static void ItemMenu_RegisterHold(u8);
-static void ItemMenu_CheckWhichRegister(u8);
-static void Task_LoadRegisterOptions(u8);
+static void Task_ChooseRegisterSlot(u8);
 static void HandleErrorMessage(u8);
 static void PrintItemCantBeHeld(u8);
 static void DisplayCurrentMoneyWindow(void);
@@ -318,13 +314,13 @@ static const u8 sText_NothingToSort[] = _("There's nothing to sort!");
 static const struct MenuAction sItemMenuActions[] = {
     [ACTION_USE]               = {gMenuText_Use,                {ItemMenu_UseOutOfBattle}},
     [ACTION_TOSS]              = {gMenuText_Toss,               {ItemMenu_Toss}},
-    [ACTION_REGISTER]          = {gMenuText_Register,           {ItemMenu_CheckWhichRegister}},
+    [ACTION_REGISTER]          = {gMenuText_Register,           {ItemMenu_Register}},
     [ACTION_GIVE]              = {gMenuText_Give,               {ItemMenu_Give}},
     [ACTION_CANCEL]            = {gText_Cancel2,                {ItemMenu_Cancel}},
     [ACTION_BATTLE_USE]        = {gMenuText_Use,                {ItemMenu_UseInBattle}},
     [ACTION_CHECK]             = {COMPOUND_STRING("CHECK"),     {ItemMenu_UseOutOfBattle}},
     [ACTION_WALK]              = {COMPOUND_STRING("WALK"),      {ItemMenu_UseOutOfBattle}},
-    [ACTION_DESELECT]          = {COMPOUND_STRING("DESELECT"),  {ItemMenu_CheckWhichRegister}},
+    [ACTION_DESELECT]          = {COMPOUND_STRING("DESELECT"),  {ItemMenu_Register}},
     [ACTION_CHECK_TAG]         = {COMPOUND_STRING("CHECK TAG"), {ItemMenu_CheckTag}},
     [ACTION_CONFIRM]           = {gMenuText_Confirm,            {Task_FadeAndCloseBagMenu}},
     [ACTION_SHOW]              = {COMPOUND_STRING("SHOW"),      {ItemMenu_Show}},
@@ -334,8 +330,6 @@ static const struct MenuAction sItemMenuActions[] = {
     [ACTION_BY_TYPE]           = {COMPOUND_STRING("TYPE"),      {ItemMenu_SortByType}},
     [ACTION_BY_AMOUNT]         = {COMPOUND_STRING("AMOUNT"),    {ItemMenu_SortByAmount}},
     [ACTION_BY_INDEX]          = {COMPOUND_STRING("INDEX"),     {ItemMenu_SortByIndex}},
-    [ACTION_REGISTER_TAP]      = {COMPOUND_STRING("TAP"),      {ItemMenu_Register}},
-    [ACTION_REGISTER_HOLD]     = {COMPOUND_STRING("HOLD"),     {ItemMenu_RegisterHold}},
     [ACTION_DUMMY]             = {gText_EmptyString2, {NULL}}
 };
 
@@ -351,11 +345,15 @@ static const u8 sContextMenuItems_KeyItemsPocket[] = {
     ACTION_DUMMY,       ACTION_CANCEL
 };
 
-static const u8 sRegisterOptions[] = {
-    ACTION_REGISTER_TAP, ACTION_REGISTER_HOLD,
+// In the order of the slots of the SELECT wheel (GetRegisteredItem).
+static const u8 *const sRegisterSlotArrows[REGISTERED_ITEM_SLOTS] = {
+    COMPOUND_STRING("{UP_ARROW}"),
+    COMPOUND_STRING("{RIGHT_ARROW}"),
+    COMPOUND_STRING("{DOWN_ARROW}"),
+    COMPOUND_STRING("{LEFT_ARROW}"),
 };
 
-static const u8 sText_RegisterHow[] = _("Register this\nitem by tapping or\nholding SELECT?");
+static const u8 sText_RegisterWhere[] = _("Press a direction\nto register it to\nSELECT.");
 
 static const u8 sContextMenuItems_BallsPocket[] = {
     ACTION_USE,         ACTION_GIVE,
@@ -453,8 +451,10 @@ static const struct ScrollArrowsTemplate sBagScrollArrowsTemplate = {
     .palNum = 0,
 };
 
-static const u8 sRegisteredSelect_Gfx[] = INCBIN_U8("graphics/bag/select_button.4bpp");
-static const u8 sRegisteredSelectHold_Gfx[] = INCBIN_U8("graphics/bag/select_button_hold.4bpp");
+// One 24x16 badge per slot of the SELECT wheel, then the same four in red for
+// the slot a tap uses.
+#define SELECT_BADGE_SIZE (3 * 2 * TILE_SIZE_4BPP)
+static const u8 sRegisteredSelect_Gfx[] = INCBIN_U8("graphics/bag/select_slots.4bpp");
 
 enum {
     COLORID_NORMAL,
@@ -728,6 +728,15 @@ static const struct WindowTemplate sContextMenuWindowTemplates[] =
         .paletteNum = 15,
         .baseBlock = 0x231,
     },
+    [ITEMWIN_REGISTER] = { // What is on each direction of the SELECT wheel
+        .bg = 1,
+        .tilemapLeft = 15,
+        .tilemapTop = 11,
+        .width = 14,
+        .height = 8,
+        .paletteNum = 15,
+        .baseBlock = 0x21D,
+    },
 };
 
 EWRAM_DATA struct BagMenu *gBagMenu = 0;
@@ -854,7 +863,6 @@ void VBlankCB_BagMenuRun(void)
 #define tListPosition      data[1]
 #define tQuantity          data[2]
 #define tNeverRead         data[3]
-#define tIsRegisterHold    data[5]
 #define tItemCount         data[8]
 #define tMsgWindowId       data[10]
 #define tPocketSwitchDir   data[11]
@@ -1247,10 +1255,12 @@ static void BagMenu_ItemPrintCallback(u8 windowId, u32 itemIndex, u8 y)
         else
         {
             // Print registered icon
-            if (gSaveBlock1Ptr->registeredItem != ITEM_NONE && gSaveBlock1Ptr->registeredItem == itemSlot.itemId)
-                BlitBitmapToWindow(windowId, sRegisteredSelect_Gfx, 96, y - 1, 24, 16);
-            else if (gSaveBlock3Ptr->registeredItemHold != ITEM_NONE && gSaveBlock3Ptr->registeredItemHold == itemSlot.itemId)
-                BlitBitmapToWindow(windowId, sRegisteredSelectHold_Gfx, 96, y - 1, 24, 16);
+            u32 slot = FindRegisteredItemSlot(itemSlot.itemId);
+            if (slot < REGISTERED_ITEM_SLOTS)
+            {
+                u32 badge = (slot == GetLastRegisteredItemSlot()) ? REGISTERED_ITEM_SLOTS + slot : slot;
+                BlitBitmapToWindow(windowId, &sRegisteredSelect_Gfx[badge * SELECT_BADGE_SIZE], 96, y - 1, 24, 16);
+            }
         }
     }
 }
@@ -1978,7 +1988,7 @@ static void OpenContextMenu(u8 taskId)
                 gBagMenu->contextMenuItemsPtr = gBagMenu->contextMenuItemsBuffer;
                 gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_KeyItemsPocket);
                 memcpy(&gBagMenu->contextMenuItemsBuffer, &sContextMenuItems_KeyItemsPocket, sizeof(sContextMenuItems_KeyItemsPocket));
-                if (gSaveBlock1Ptr->registeredItem == gSpecialVar_ItemId || gSaveBlock3Ptr->registeredItemHold == gSpecialVar_ItemId)
+                if (FindRegisteredItemSlot(gSpecialVar_ItemId) < REGISTERED_ITEM_SLOTS)
                     gBagMenu->contextMenuItemsBuffer[1] = ACTION_DESELECT;
                 if (gSpecialVar_ItemId == ITEM_MACH_BIKE || gSpecialVar_ItemId == ITEM_ACRO_BIKE || gSpecialVar_ItemId == ITEM_BICYCLE)
                 {
@@ -2312,19 +2322,12 @@ static void Task_RemoveItemFromBag(u8 taskId)
     }
 }
 
-static void ItemMenu_Register(u8 taskId)
+static void RedrawListAfterRegister(u8 taskId)
 {
     s16 *data = gTasks[taskId].data;
     u16 *scrollPos = &gBagPosition.scrollPosition[gBagPosition.pocket];
     u16 *cursorPos = &gBagPosition.cursorPosition[gBagPosition.pocket];
-    u16 *registerSlot;
 
-    registerSlot = tIsRegisterHold ? &gSaveBlock3Ptr->registeredItemHold : &gSaveBlock1Ptr->registeredItem;
-    if (*registerSlot == gSpecialVar_ItemId)
-        *registerSlot = ITEM_NONE;
-    else
-        *registerSlot = gSpecialVar_ItemId;
-    tIsRegisterHold = FALSE;
     DestroyListMenuTask(tListTaskId, scrollPos, cursorPos);
     LoadBagItemListBuffers(gBagPosition.pocket);
     tListTaskId = ListMenuInit(&gMultiuseListMenuTemplate, *scrollPos, *cursorPos);
@@ -2332,45 +2335,77 @@ static void ItemMenu_Register(u8 taskId)
     ItemMenu_Cancel(taskId);
 }
 
-static void ItemMenu_RegisterHold(u8 taskId)
+// REGISTER asks for a direction of the SELECT wheel, DESELECT frees the item's.
+static void ItemMenu_Register(u8 taskId)
 {
-    gTasks[taskId].tIsRegisterHold = TRUE;
-    gTasks[taskId].func = ItemMenu_Register;
-}
+    u32 slot = FindRegisteredItemSlot(gSpecialVar_ItemId);
+    u32 windowId;
 
-static void AddRegisterSubMenu(void)
-{
-    gBagMenu->contextMenuItemsPtr = sRegisterOptions;
-    memcpy(&gBagMenu->contextMenuItemsBuffer, &sRegisterOptions, sizeof(sRegisterOptions));
-    gBagMenu->contextMenuNumItems = ARRAY_COUNT(sRegisterOptions);
-    StringExpandPlaceholders(gStringVar4, sText_RegisterHow);
+    if (slot < REGISTERED_ITEM_SLOTS)
+    {
+        SetRegisteredItem(slot, ITEM_NONE);
+        RedrawListAfterRegister(taskId);
+        return;
+    }
+
+    RemoveContextWindow();
     FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));
-    BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, gStringVar4, 3, 1, 0, 0, 0, COLORID_NORMAL);
-    PrintContextMenuItems(BagMenu_AddWindow(ITEMWIN_1x2));
+    BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, sText_RegisterWhere, 3, 1, 0, 0, 0, COLORID_NORMAL);
+    windowId = BagMenu_AddWindow(ITEMWIN_REGISTER);
+    for (slot = 0; slot < REGISTERED_ITEM_SLOTS; slot++)
+    {
+        u16 itemId = GetRegisteredItem(slot);
+        u8 *end;
+
+        AddTextPrinterParameterized(windowId, FONT_NARROW, sRegisterSlotArrows[slot], 2, slot * 16 + 1, TEXT_SKIP_DRAW, NULL);
+        if (itemId == ITEM_NONE)
+        {
+            StringCopy(gStringVar4, gText_ThreeDashes);
+        }
+        else
+        {
+            end = CopyItemName(itemId, gStringVar4);
+            WrapFontIdToFit(gStringVar4, end, FONT_NARROW, WindowWidthPx(windowId) - 14);
+        }
+        AddTextPrinterParameterized(windowId, FONT_NARROW, gStringVar4, 14, slot * 16 + 1, TEXT_SKIP_DRAW, NULL);
+    }
+    CopyWindowToVram(windowId, COPYWIN_GFX);
+    gTasks[taskId].func = Task_ChooseRegisterSlot;
 }
 
-static void Task_LoadRegisterOptions(u8 taskId)
+static void Task_ChooseRegisterSlot(u8 taskId)
 {
-    if (gSaveBlock1Ptr->registeredItem == gSpecialVar_ItemId)
+    u32 slot;
+
+#if BAG_SCREEN_SOULGOLD
+    // Drift the starfield behind the bag window.
+    ChangeBgY(3, 128, BG_COORD_ADD);
+#endif
+    if (JOY_NEW(B_BUTTON))
     {
-        gTasks[taskId].func = ItemMenu_Register;
+        PlaySE(SE_SELECT);
+        BagMenu_RemoveWindow(ITEMWIN_REGISTER);
+        ItemMenu_Cancel(taskId);
+        return;
     }
-    else if (gSaveBlock3Ptr->registeredItemHold == gSpecialVar_ItemId)
-    {
-        gTasks[taskId].func = ItemMenu_RegisterHold;
-    }
+
+    if (JOY_NEW(DPAD_UP))
+        slot = 0;
+    else if (JOY_NEW(DPAD_RIGHT))
+        slot = 1;
+    else if (JOY_NEW(DPAD_DOWN))
+        slot = 2;
+    else if (JOY_NEW(DPAD_LEFT))
+        slot = 3;
     else
-    {
-        BagDestroyPocketScrollArrowPair();
-        RemoveContextWindow();
-        AddRegisterSubMenu();
-        gTasks[taskId].func = Task_ItemContext_SingleRow;
-    }
-}
+        return;
 
-static void ItemMenu_CheckWhichRegister(u8 taskId)
-{
-    gTasks[taskId].func = Task_LoadRegisterOptions;
+    PlaySE(SE_SELECT);
+    SetRegisteredItem(slot, gSpecialVar_ItemId);
+    // A tap on SELECT uses what was just registered, as it always did.
+    SetLastRegisteredItemSlot(slot);
+    BagMenu_RemoveWindow(ITEMWIN_REGISTER);
+    RedrawListAfterRegister(taskId);
 }
 
 static void ItemMenu_Give(u8 taskId)
@@ -2504,40 +2539,36 @@ static void Task_ItemContext_GiveToPC(u8 taskId)
 
 #define tUsingRegisteredKeyItem data[3] // See usage in item_use.c
 
-bool8 UseRegisteredKeyItemOnField(bool8 isRegisterHold)
+// A tap on SELECT: the last item used.
+bool8 UseRegisteredKeyItemOnField(void)
 {
     u8 taskId;
-    u16 item = isRegisterHold ? gSaveBlock3Ptr->registeredItemHold : gSaveBlock1Ptr->registeredItem;
+    u32 slot;
 
     if (InUnionRoom() == TRUE || CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE || InBattlePike() || InMultiPartnerRoom() == TRUE)
         return FALSE;
     HideMapNamePopUpWindow();
     ChangeBgY_ScreenOff(0, 0, BG_COORD_SET);
-    if (item != ITEM_NONE)
+    // An item that left the bag is freed, and the next one takes its place.
+    while ((slot = GetLastRegisteredItemSlot()) < REGISTERED_ITEM_SLOTS)
     {
+        u16 item = GetRegisteredItem(slot);
+
         if (CheckBagHasItem(item, 1) == TRUE)
         {
             LockPlayerFieldControls();
             FreezeObjectEvents();
             PlayerFreeze();
             StopPlayerAvatar();
+            SetLastRegisteredItemSlot(slot);
             gSpecialVar_ItemId = item;
             taskId = CreateTask(GetItemFieldFunc(item), 8);
             gTasks[taskId].tUsingRegisteredKeyItem = TRUE;
             return TRUE;
         }
-        else
-        {
-            if (isRegisterHold)
-                gSaveBlock3Ptr->registeredItemHold = ITEM_NONE;
-            else
-                gSaveBlock1Ptr->registeredItem = ITEM_NONE;
-        }
+        SetRegisteredItem(slot, ITEM_NONE);
     }
-    if (isRegisterHold)
-        ScriptContext_SetupScript(EventScript_SelectWithoutRegisteredHoldItem);
-    else
-        ScriptContext_SetupScript(EventScript_SelectWithoutRegisteredItem);
+    ScriptContext_SetupScript(EventScript_SelectWithoutRegisteredItem);
     return TRUE;
 }
 

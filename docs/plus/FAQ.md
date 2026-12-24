@@ -1296,7 +1296,7 @@ Red.
 <details><summary><b>How do I ride a Pokémon, and which one do I get?</b></summary>
 
 Use the **RIDE CAPSULE** from the Key Items pocket of the Bag (or register it
-to **SELECT**, on a tap or on a hold, so it can share the button with the Bike). There is no menu: you get on the **first Pokémon of your party
+to **SELECT**, which holds up to four items, so it can share the button with the Bike). There is no menu: you get on the **first Pokémon of your party
 that can be ridden**, in party order. Within the same play session the Capsule
 remembers your last mount and tries it first; after loading a save it starts
 again from the top of the party. So the simplest way to choose is to put your

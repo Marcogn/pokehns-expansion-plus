@@ -527,25 +527,91 @@ void CompactPCItems(void)
     BagPocket_CompactItems(&dummyPocket);
 }
 
+// The SELECT wheel: up, right, down, left. The first two slots are the fields
+// that held the items registered on "tap" and "hold", so an old save keeps
+// both; the others are in the spare bytes of trainerRematches (SAVE_VERSION 20).
+static u16 *GetRegisteredItemPtr(u32 slot)
+{
+    switch (slot)
+    {
+    case 0:
+        return &gSaveBlock1Ptr->registeredItem;
+    case 1:
+        return &gSaveBlock3Ptr->registeredItemHold;
+    default:
+        return &gSaveBlock1Ptr->registeredItemsMore[slot - 2];
+    }
+}
+
+u16 GetRegisteredItem(u32 slot)
+{
+    if (slot >= REGISTERED_ITEM_SLOTS)
+        return ITEM_NONE;
+    return *GetRegisteredItemPtr(slot);
+}
+
+void SetRegisteredItem(u32 slot, u16 itemId)
+{
+    if (slot < REGISTERED_ITEM_SLOTS)
+        *GetRegisteredItemPtr(slot) = itemId;
+}
+
+void ClearRegisteredItems(void)
+{
+    for (u32 slot = 0; slot < REGISTERED_ITEM_SLOTS; slot++)
+        SetRegisteredItem(slot, ITEM_NONE);
+    SetLastRegisteredItemSlot(0);
+}
+
+// REGISTERED_ITEM_SLOTS if the item is not registered.
+u32 FindRegisteredItemSlot(u16 itemId)
+{
+    u32 slot;
+
+    if (itemId == ITEM_NONE)
+        return REGISTERED_ITEM_SLOTS;
+    for (slot = 0; slot < REGISTERED_ITEM_SLOTS; slot++)
+    {
+        if (GetRegisteredItem(slot) == itemId)
+            break;
+    }
+    return slot;
+}
+
+// The slot a tap on SELECT uses: the last one used, or the first with an item
+// if that one was emptied. REGISTERED_ITEM_SLOTS if they are all empty.
+u32 GetLastRegisteredItemSlot(void)
+{
+    u32 slot = gSaveBlock1Ptr->lastRegisteredSlot;
+
+    if (GetRegisteredItem(slot) != ITEM_NONE)
+        return slot;
+    for (slot = 0; slot < REGISTERED_ITEM_SLOTS; slot++)
+    {
+        if (GetRegisteredItem(slot) != ITEM_NONE)
+            break;
+    }
+    return slot;
+}
+
+void SetLastRegisteredItemSlot(u32 slot)
+{
+    gSaveBlock1Ptr->lastRegisteredSlot = slot;
+}
+
 void SwapRegisteredBike(void)
 {
-    switch (gSaveBlock1Ptr->registeredItem)
+    for (u32 slot = 0; slot < REGISTERED_ITEM_SLOTS; slot++)
     {
-    case ITEM_MACH_BIKE:
-        gSaveBlock1Ptr->registeredItem = ITEM_ACRO_BIKE;
-        break;
-    case ITEM_ACRO_BIKE:
-        gSaveBlock1Ptr->registeredItem = ITEM_MACH_BIKE;
-        break;
-    }
-    switch (gSaveBlock3Ptr->registeredItemHold)
-    {
-    case ITEM_MACH_BIKE:
-        gSaveBlock3Ptr->registeredItemHold = ITEM_ACRO_BIKE;
-        break;
-    case ITEM_ACRO_BIKE:
-        gSaveBlock3Ptr->registeredItemHold = ITEM_MACH_BIKE;
-        break;
+        switch (GetRegisteredItem(slot))
+        {
+        case ITEM_MACH_BIKE:
+            SetRegisteredItem(slot, ITEM_ACRO_BIKE);
+            break;
+        case ITEM_ACRO_BIKE:
+            SetRegisteredItem(slot, ITEM_MACH_BIKE);
+            break;
+        }
     }
 }
 
