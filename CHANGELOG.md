@@ -104,7 +104,9 @@ feature; [`README.md`](README.md) is the short tour for players.
   Favorites and **NEW** marks of an old save stay on the same quests.
 - **Four items on SELECT** instead of two: **REGISTER** in the Bag asks for a
   direction, and the **SEL** badge shows which one an item is on. A tap on SELECT
-  uses the last one (red badge). The two items of an old save stay: the one on
+  uses the last one (red badge). **Hold SELECT** for the **item wheel**: choose
+  with the D-pad, let go to use it, B closes. It follows DARK UI and COLOR, like
+  the Ball / Pokémon selection. The two items of an old save stay: the one on
   "tap" is up, the one on "hold" is right.
 - **Dojo Leaders**, a new quest: after the voyage to Kanto the Quest Book tells
   where each of the 16 Gym Leaders is waiting to be invited to the Fighting Dojo

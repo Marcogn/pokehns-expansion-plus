@@ -42,7 +42,7 @@ nella regola dell'area** (colonna "Dove").
 | Box GBC (FRAME TYPE 21) | `LoadMessageBoxGfx` (`text_window.c:302`), `WINDOW_FRAME_GBC` | `dark_ui.md` |
 | Lotta, healthbox, shiny rubino | `ApplyUiThemeBattlePalettes` (`battle_bg.c:171`), `ApplyUiThemeHealthboxPalettes` (`battle_gfx_sfx_util.c:428`) | `battle_ui.md` |
 | Menu a striscia, borsa, libro missioni | `sStripThemeEntries` (`strip_start_menu.c:342`), `LoadBagThemePalette` (`item_menu.c:532`), `sQuestThemeEntries` (`quest_book.c:145`) | `strip_menu.md`, `bag.md`, `quest_book.md` |
-| Palla della scelta in campo | `sPanelThemeEntries` (`catch_panel.c`) | `catch_panel.md` |
+| Palla della scelta in campo, ruota di SELECT | `sPanelThemeEntries` (`catch_panel.c`) | `catch_panel.md`, `item_wheel.md` |
 | Squadra, summary | `ApplyUiThemePartyMenuColors` (`swsh_party_menu.c:1537`), `LoadUiThemeSummaryPalettes` (`pokemon_summary_screen.c:1737`) | `dark_ui.md`, `party_menu.md` |
 | Pokédex, opzioni, sfide, DexNav, ricorda mosse | `ApplyDexThemeToBgPalettes` (`pokedex_plus_hgss.c:1211`), `ApplyUiThemeOptionMenuPalettes` (`ui_theme.c:176`), `ApplyDexNavGuiTheme` (`dexnav.c:214`) | `pokedex.md`, `dark_ui.md`, `dexnav.md` |
 | PC (solo dialoghi) | `ApplyStorageUiTheme{Text,Frame}` (`pokemon_storage_system.c:988,994`) | `pc_box.md` |

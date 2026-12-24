@@ -1,6 +1,6 @@
 # Piano: ruota degli strumenti e meteo dinamico (item-wheel-weather)
 
-**Stato (24/12): aperto, fase 1 fatta (§7.1).** Prossima: fase 2. Branch:
+**Stato (24/12): aperto, fasi 1 e 2 fatte (§7.1, §7.2).** Prossima: fase 3. Branch:
 `plan/item-wheel-weather`.
 
 Nasce dalla richiesta dell'utente del 24/12, dopo aver visto
@@ -30,6 +30,7 @@ Dell'utente (24/12), definitive:
 | D4 | L'opzione è **spenta per tutti**, partite nuove comprese. |
 | D5 | Meteo ammessi: sereno, nuvole, coperto, nebbia, pioggia, temporale; **sole forte raro e solo di giorno**; neve solo in montagna. Mai tempesta di sabbia o cenere. Le mappe di storia tengono il loro. |
 | D6 | Crediti a chi l'ha fatto **per primo**, poi a chi l'ha portato avanti (§3.1). |
+| D7 | (24/12) La ruota ha il look del pannello della cattura (palla in basso a sinistra, striscia di Start), coi temi chiaro, scuro e COLOR. |
 
 Scelte tecniche proposte qui (l'utente può cambiarle):
 
@@ -199,3 +200,42 @@ Salvataggio (`.claude/rules/save.md`):
   dopo aver letto il suo: da lui viene l'idea della direzione nella borsa.
 - `src/item_use.c` riconosce l'uso dal campo con `data[3]` del task.
 - Prova: serve il `.srm` (o `SetRegisteredItem` chiamata da `rom.py`).
+
+### 7.2 Fase 2, com'è stata fatta (24/12)
+
+- **`src/item_wheel.c`**, trappole in `.claude/rules/item_wheel.md`. Quattro
+  palle a croce attorno al giocatore, anello acceso su quella scelta, nome sulla
+  linguetta: stessa palette del pannello della cattura (D7).
+- **Diverso da aarant**: nessuno sprite e nessun HBlank. Quattro icone in due
+  palette BG, fondendo i colori più vicini (provato prima fuori dal gioco sulle
+  coppie peggiori: differenza quasi invisibile). Codice e disegni nostri; da lui
+  l'idea, da Redux il gesto (il suo README: "Hold Select to open the wheel,
+  choose with the D-pad and let go to use it").
+- **Scelte**: soglia 20 frame; si apre senza niente di scelto ("Choose an item"),
+  così aprire per guardare e lasciare non usa nulla.
+- **Verificato** con libmgba sul `.srm` dell'utente (v2.0.6.PLUS.19):
+  - 8 combinazioni (4 COLOR x chiaro/scuro) x giorno, notte, grotta buia; dopo B
+    cambia solo la palette BG 13 (confronto dei 1024 byte), controlli liberi;
+  - tocco a 5, 15 e 19 frame, ruota da 20; B con SELECT ancora giù non riapre;
+    posto vuoto e strumento non in borsa non si scelgono; niente registrato =
+    messaggio; ricerca DexNav = niente;
+  - aperta da 24 punti diversi di un passo, in bici, in sella;
+  - pannello acceso, due shiny in campo, foglietto dell'Esp.: tutti ancora lì
+    dopo; Ball a terra: aspetta e riprende; lotta automatica: chiusa, come con Start;
+  - i 32 strumenti chiave usabili dal campo, usati dalla ruota: tutti tornano al campo.
+- `make check` core 159 verdi (6 attesi rossi), `smoke.py --maps` verde (484 mappe).
+- Spazio: ROM +4 800 byte (32 332 628, 96,36%), EWRAM +4 byte.
+- **Non provato**: Surf e palette OBJ tutte piene (la ruota non ne usa nessuna);
+  hardware vero.
+
+**Handoff per la fase 3 (Opus 5.5)**
+
+- La ruota è finita: il meteo non la tocca. Le palette BG 13-15 non prendono la
+  tinta del meteo (`sBasePaletteColorMapTypes`).
+- Punto d'ingresso, trappole e bit del salvataggio: §3.3 e §4.
+- Il `.srm` dell'utente al primo passo fa partire la telefonata della mamma: nelle
+  prove, B finché i controlli non tornano (`wait_field(key="B")`).
+- L'ora in `tools/smoke/driver.c` è fissa alle 12: per le fasce orarie va resa un
+  argomento (in fase 2 lo faceva una copia usa-e-getta).
+- Per la fase 5: `item_wheel.md` c'è già, mancano crediti nel README, FAQ della
+  ruota e uno screenshot.
