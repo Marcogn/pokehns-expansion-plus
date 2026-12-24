@@ -2040,6 +2040,7 @@ void TryAddPokeballIconToHealthbox(u8 healthboxSpriteId, bool8 noStatus)
     if (GetBattlerSide(battler) == B_SIDE_OPPONENT && IsGhostBattleWithoutScope())
         return;
     healthBarSpriteId = gSprites[healthboxSpriteId].hMain_HealthBarSpriteId;
+    NuzlockeSelectDoubleOpponent(gBattlerPartyIndexes[battler]);
 
     if (IsMonShiny(GetBattlerMon(battler)) && noStatus)
     {

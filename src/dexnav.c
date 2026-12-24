@@ -1,4 +1,5 @@
 #include "global.h"
+#include "catch_panel.h"
 #include "overworld_catch.h"
 #include "battle_main.h"
 #include "battle_setup.h"
@@ -1211,6 +1212,9 @@ bool32 TryStartDexNavSearch(void)
     // Hasep: the overworld catch notes share BG0's top rows with the search
     // window, which may be drawn there.
     OverworldCatch_DismissBanners();
+    // The selection panel is up, L being held, on the same tiles and rows:
+    // hidden later, by UpdatePanel, it wiped the window drawn here.
+    CatchPanel_Hide();
     ChangeBgY_ScreenOff(0, 0, 0);
     PlaySE(SE_DEX_SEARCH);
     return InitDexNavSearch(val & DEXNAV_MASK_SPECIES, val >> 14);

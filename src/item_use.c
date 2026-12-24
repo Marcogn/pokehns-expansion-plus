@@ -1345,6 +1345,8 @@ static bool32 IsCatchingBattlerUncatchableAlpha(void)
 
 static u32 GetBallThrowableState(void)
 {
+    NuzlockeSelectDoubleOpponent(gBattlerPartyIndexes[GetCatchingBattler()]);
+
     if (IsBattlerAlive(GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT))
      && IsBattlerAlive(GetBattlerAtPosition(B_POSITION_OPPONENT_RIGHT)))
         return BALL_THROW_UNABLE_TWO_MONS;

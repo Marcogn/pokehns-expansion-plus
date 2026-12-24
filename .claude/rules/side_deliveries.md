@@ -47,3 +47,6 @@ paths:
 - `fadeoutbgm` **ferma lo script** finché la musica non è spenta: per sfumare insieme allo schermo `FadeOutMapMusic`.
 - `FLAG_TEMP_n` per nascondere un oggetto: prima cerca **nel `map.json`** chi lo usa già. `FLAG_TEMP_1` è
   spesso quello degli alberi da tagliare: messo in OnTransition li fa sparire (Percorso 25, trovato in revisione).
+- Infermiera: `call Common_EventScript_PkmnCenterNurse`, mai `goto`: la spiegazione della Pokérus fa `return` col messaggio aperto.
+- Una missione che **toglie** un Pokémon va provata con squadra massima di 1 e col Randomizer (scelta sempre al giocatore).
+- Livello d'incontro da solo non dice "allevato": scaling (+15), alfa (+10) e DexNav lo alzano. `WasRaisedToAmpharos` guarda anche il luogo.

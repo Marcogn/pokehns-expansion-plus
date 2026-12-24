@@ -1,7 +1,7 @@
 # Piano: lotta automatica nel campo
 
-**Stato (23/12): piano scritto, nessuna fase fatta.** Branch:
-`plan/overworld-auto-battle` (da creare dopo il merge del piano in `master`).
+**Stato (23/12): chiuso, 5 fasi fatte (§5.1-§5.5)**, in `master` dal 24/12
+(PR di chiusura #278).
 
 Nata da #170 (la modalità Pokémon di OVERWORLD CATCH, spenta con
 `THROW_MON_MODE`). Ispirata alla modalità Vai di Scarlatto e Violetto (SV).
@@ -37,6 +37,7 @@ Utente, 23/12.
 | D10 | **Il pannello in basso sparisce al lancio**: durante lo scontro ingombra. |
 | D11 | **Testi dei banner**: `{nome} gained N Exp. Points!` + `HP x/y`; `{nome} grew to Lv. N!` + `It can now relearn {mossa}.` se c'è una mossa nuova; `{nome} lost and came back!` + `HP x/y`. |
 | D12 | **Un altro selvatico tocca te o il Pokémon che sta lottando: lotta vera in doppio.** Dalla nostra parte chi stava lottando e il secondo della squadra che può lottare; dall'altra il selvatico dello scontro e quello che ha toccato. I due dello scontro entrano con i PS persi fin lì. Lo scontro automatico è annullato: niente Esp. sua, vale quella della lotta. |
+| D13 | **Con due tipi conta solo il primo** (utente, 23/12, in fase 1), per chi attacca e per chi difende: niente ×4 né ×0,25. Sostituisce la parte di P4 sul tipo. |
 
 D9-D12 dai mockup del 23/12 (motore vero in posa sul Percorso 29): posa,
 pannello, corsa (`WALK_FAST`), salti, faccina e banner esistono già tutti.
@@ -52,7 +53,7 @@ una: si cambiano in fase se non piacciono). SV non le documenta:
   toglie dai PS veri, minimo 1.
 - P3. Con 1 PS il Pokémon non parte (tranne chi ha 1 PS massimo, Shedinja).
 - P4. A = la più alta fra Attacco e Att. Speciale, D = la difesa
-  corrispondente; tipo = il migliore fra quelli dell'attaccante.
+  corrispondente; tipo: vedi D13 (era il migliore fra quelli dell'attaccante).
 - P5. CANDY JAR, catena DexNav, missioni e Pokédex non si muovono.
 - P6. Tocco di L in un luogo vietato: la modalità resta su Ball; entrando in
   un luogo vietato con la modalità Pokémon accesa, torna su Ball.
@@ -95,7 +96,9 @@ La pagina si dichiara incompleta su Esp. e su che cosa voglia dire "vincere".
 
 - Potenza 40; 30 se il tipo scelto è inefficace contro entrambi i tipi del
   difensore. `rand` 0,85-1. Tipo ×2 superefficace, ×0,5 poco efficace **o
-  inefficace** (mai 0: la simulazione finisce sempre).
+  inefficace** (mai 0: la simulazione finisce sempre). La pagina non dice come si
+  combinano due tipi: qui conta il primo (D13), e la potenza 30 vale quando non
+  ha effetto su quello.
 - Il `+2` sta **al denominatore**, come stampato. La formula classica lo
   somma fuori: può essere un errore della pagina, l'effetto è piccolo.
 - PS persi, sul massimo: 0 con almeno il 75% di PS rimasti nella
@@ -235,8 +238,272 @@ persi non danno niente.
 **`.srm` dell'utente**: non serve per le fasi 1-4 (partita nuova più menu
 debug); utile nella 5, per provare con una squadra vera.
 
+### 5.1 Fase 1, com'è stata fatta (23/12)
+
+- **`src/overworld_auto_battle.c`** (+ `.h`), non chiamato da nessuno finché la
+  modalità è spenta. `AutoBattle_Decide` simula e **non tocca** i due Pokémon;
+  `AutoBattle_Apply` toglie i PS (minimo 1), poi dà Esp., livelli e affetto, e
+  torna i livelli saliti; `AutoBattle_CanMonFight` è P3.
+- `AutoBattleOutcome`: `won`, `monStruckFirst` (chi fa il primo saltello),
+  `hpLost` (PS nostri), `foeHpLost` (**percentuale** persa dal selvatico nella
+  simulazione, per P7), `exp`.
+- **`Cmd_getexp`**: ne escono `GetDefeatedMonExp`, `LimitExpToLevelCap` e
+  `ApplyExperienceMultipliers`, che ora prendono il Pokémon e il livello, non un
+  battler. Le usano la lotta vera e questa: non devono leggere `gBattleMons`.
+- **`TryIncrementMonLevel` non serve**: `CalculateMonStats` ricava il livello
+  dall'Esp., che il cap ha già limitato, e tiene i PS persi. Come in lotta.
+- Scelte piccole: una perdita non si arrotonda mai a 0 (5% di 19 PS = 1); un
+  terzo dell'Esp. si prende **dopo** i moltiplicatori e prima del cap, minimo 1
+  (0X resta 0); troncatura del danno una volta sola, alla fine, minimo 1.
+- **Condivisione Esp.**: il terzo di D6 è di quello che prende **chi combatte**
+  nella lotta vera, che con la Condivisione accesa (o tenuta da un compagno)
+  è meno dell'intero: 752 invece di 1128. `GetLoneParticipantExp` rifà quella
+  divisione; la squadra qui non prende niente.
+- Affetto una volta sola anche con più livelli insieme, come in lotta (+6 sia
+  per uno sia per due, misurato).
+- **Trovati dalla revisione della PR #269** e corretti: i due punti sopra, e il
+  blocco con il randomizer CHAOS. Lì i tipi cambiano **a ogni lettura** e `min()`
+  valuta due volte l'argomento: PS sotto zero e simulazione infinita. Il danno
+  base si calcola una volta per lato prima dei colpi.
+- **Test con la casualità**: `RNG_NONE` nei test vale sempre 0 (colpi da 1 PS).
+  Servono etichette proprie (`RNG_AUTO_BATTLE_*`, `include/random.h`).
+- **Verificato**: 14 test in `test/overworld_auto_battle.c` (danno, tipi, fasce,
+  minimo 1 PS, Shedinja, moltiplicatori, 0X, cap raggiunto e superato, livello
+  100, più livelli insieme); `make check BUILD=hns TEST_SCOPE=core` verde (155
+  passati, 6 fallimenti attesi). **Esp. della lotta vera identica** fra la ROM
+  di `ca83badd` e questa in 13 lotte giocate in emulatore (Typhlosion contro
+  Chansey): normale, Fortunuovo, Exp. Charm, scambiato, 1,5X, 2X, 0X, tutti
+  insieme, cap raggiunto a metà e superato, più livelli, Esp. spenta, Lv 100.
+  Smoke test con tutte le mappe verde. ROM
+  96,14%, come prima: **il linker scarta il modulo** (`--gc-sections`) finché
+  nessuno lo chiama, quindi finora l'hanno eseguito solo i test.
+- Il bilanciamento di §3.3 usava P4: il caso a tipi neutri non cambia, quelli
+  con due tipi non erano misurati.
+
+**Handoff per la fase 2 (Opus)**
+
+- All'impatto: `CreateMonFromOWE` in un `struct Pokemon` **sullo stack**, poi
+  `Decide` una volta sola e l'esito nel record in EWRAM. Il selvatico ha IV e
+  natura a caso a ogni creazione: rifarlo darebbe un altro esito.
+- `Apply` va chiamata **una volta**, alla chiusura dello scontro, sullo slot di
+  `GetFirstLiveMon()` ricordato al lancio.
+- `Decide` calcola l'Esp. già limitata dal cap: fra `Decide` e `Apply` il
+  Pokémon non deve prendere altra Esp. (Start chiuso, P9; script e lotte
+  chiudono prima, P8 e P10).
+- Shiny, alfa, erranti e sciami (D2) **non** sono controllati qui: il filtro è
+  del lancio.
+- Per la fase 3: il nome della mossa nuova (D4) non c'è, `Apply` dà solo i
+  livelli saliti.
+
+### 5.2 Fase 2, com'è stata fatta (23/12)
+
+- **`src/overworld_auto_battle_field.c`** (nuovo) muove i due; R, L e pannello
+  restano in `overworld_catch.c`. Trappole: `.claude/rules/overworld_auto_battle.md`
+  (creata ora, la fase 5 la completa).
+- **Lo scontro**: braccio alzato, corsa fino alla casella prima del selvatico,
+  due saltelli a testa (`SE_EFFECTIVE`), il selvatico sconfitto lampeggia e
+  sparisce, ritorno di corsa. In tutto 160-220 frame, come in §3.4.
+- **Selvatico subito davanti** (distanza 1): il follower gira da un lato; se
+  sono chiusi tutti e due combatte dalla casella del giocatore.
+- **Ritorno**: segue le caselle fatte dal giocatore, più veloce se è lontano;
+  oltre 16 caselle, o cambiando mappa, rientra nella Ball e riesce al passo dopo.
+- **Rifiuti**: shiny, alfa, erranti, sciami, 1 PS, strada chiusa (acqua,
+  sporgenze, scale laterali, dislivelli), in bici. Per ora solo un suono (`SE_FAILURE`).
+- Tolti `THROW_MON_MODE`, `ScrollMon`, `monSlot` e `gOverworldThrowLeadSlot` (D1).
+- **Bug trovati provando**: correndo verso nord il follower copriva il
+  giocatore; dopo una sconfitta il selvatico inseguiva il follower e apriva una
+  lotta; il follower saliva su una casella a quota d'acqua (ferrovia della Route 32).
+- **Verificato in emulatore** (mGBA, squadra Lv 60, Route 11 salvo dove detto):
+  - quattro direzioni a distanza 1, 3 e 5, col follower dietro, di lato e
+    davanti; vittoria e sconfitta fotografate (170 → 85 PS, +116 Esp. come
+    `AutoBattle_GetExp`);
+  - camminando durante lo scontro (via dritto, in tondo, avanti e indietro, 24
+    caselle, contro il selvatico) il follower si riaggancia e non parte niente;
+  - rifiutati shiny, alfa ed erranti; R davanti a Suicune (Route 25) non fa niente;
+  - Safari di Fucsia: R dice che non si lancia e L non cambia modalità, mentre
+    lì a flag spento lo scontro parte;
+  - OVERWORLD CATCH spenta: niente; una Master Ball cattura come prima;
+  - riva della Route 32: selvatico in acqua accanto si combatte, con acqua in mezzo no;
+  - in anticipo sulla fase 3: lotta, warp, schermata intera, follower o selvatico
+    tolti e bici a metà scontro, sempre con follower al suo posto, selvatico libero e PS ed
+    Esp. dati una volta.
+  - `make check BUILD=hns TEST_SCOPE=core` (155 passati, 6 fallimenti attesi) e
+    `smoke.py --maps` (484 mappe) verdi. ROM 96,16%, EWRAM 95,40%.
+- **Trovati da `/pr-review` sulla PR #270** e corretti, ognuno riprodotto in
+  emulatore o letto sul codice: uno script metteva lo scontro in pausa e il suo
+  `release` lo troncava (ora P10: si chiude prima, a controlli bloccati); con
+  BUTTON MODE L=A si restava in modalità Pokémon senza poter lanciare Ball; L+R
+  (ricerca DexNav) cambiava modalità; saltando una sporgenza il follower finiva
+  sulla casella del giocatore; chiudendo a metà di un salto o dell'uscita dalla
+  Ball lo sprite restava fuori posto.
+- **Non provato**: Gara, Pike, Piramide e Trainer Hill (stesso controllo della
+  Safari); un secondo selvatico naturale che tocca a metà scontro (fase 3); la
+  console vera.
+
+**Handoff per la fase 3 (Sonnet)**
+
+- **Banner**: l'esito è in `sFight.outcome`; i livelli saliti li torna
+  `AutoBattle_Apply`, che `ApplyOutcome` oggi ignora. È l'unico punto che
+  applica, anche per `AutoBattle_Finish`: accoda da lì. Con una lotta che parte
+  il banner va **dopo** (P8); `TryStartResults` aspetta già la fine dello scontro.
+  Il nome della mossa nuova (D4) non c'è ancora.
+- **Faccina triste**: al rientro in `FIGHT_RETURN` dopo una sconfitta.
+- **Script a metà scontro (P10)**: fatto, `OverworldCatch_UpdatePanel` chiude lo
+  scontro appena i controlli si bloccano. Resta da provare parlando davvero con
+  un incontro fisso (qui lo script partiva da GDB).
+- **Follower assente**: `AutoBattle_TryStart` torna FALSE per tutti i rifiuti;
+  per il messaggio serve distinguere quello (`IsFollowerVisible`, `NULL`).
+- **Nuzlocke (D5)**: niente ancora.
+- Lotta, warp e schermate sono già chiuse da `AutoBattle_Finish`: provare con
+  un secondo selvatico **naturale** (qui la lotta partiva da GDB).
+- Per la fase 4: il contatto con un secondo selvatico avvia uno script, quindi
+  oggi lo scontro è **già chiuso** quando la lotta parte: la doppia (D12) deve
+  intercettare prima di quella chiusura. `hopsDone` (0-4) in `sFight` è la parte di perdita già mostrata (P7).
+
+### 5.3 Fase 3, com'è stata fatta (23/12)
+
+- **Banner** (`OverworldCatch_AddFightBanner`, chiamato da `ApplyOutcome`,
+  quindi anche quando lo scontro è chiuso a metà): è un foglietto della pila
+  delle catture (`CatchBanner.kind`). Font più stretto se il nome non ci sta.
+- **Scelte di D11** (non dette dall'utente una per una, si cambiano se non
+  piacciono): un **solo** foglietto per scontro (nella pila si legge solo
+  quello sopra); con un livello la riga 1 è `grew to Lv. N!` **al posto**
+  dell'Esp.; la riga 2 è `It can now relearn X.` al posto dei PS, con la
+  **prima** mossa nuova se sono più d'una; con Esp. 0 (0X, cap) resta
+  `gained 0 Exp. Points!`.
+- **Faccina triste** all'inizio del ritorno (`ObjectEventEmote`, ora non più
+  `static`). Guardando a sud il follower è in alto e il foglietto la copre in
+  parte nei primi istanti.
+- **Follower assente**: `Your POKéMON isn't following you!`, detto solo con un
+  selvatico nel mirino. Gli altri rifiuti restano col solo suono.
+- **Nuzlocke (D5)**: `NuzlockeUseZone` (`nuzlocke.c`), usata anche dalla
+  cattura lanciata.
+- **Trovato leggendo il codice**: il popup del nome mappa butta i foglietti,
+  quindi dopo un warp a metà scontro l'esito non si vedeva mai. Ora quelli mai
+  disegnati (`unseen`) restano e aspettano che il popup se ne vada.
+- **Verificato** (libmgba, script usa-e-getta, Route 31, partita nuova):
+  - banner di vittoria, livello, mossa nuova, sconfitta, nickname di 12 `W`,
+    tema chiaro e scuro; faccina; PS 170 → 85;
+  - secondo selvatico toccato a metà: nei saltelli lotta singola, Esp. data una
+    volta, banner dopo; nella corsa di andata niente Esp. né banner;
+  - script di Suicune su un personaggio accanto, premendo A a metà: lotta
+    fissa singola, Esp. già data, banner dopo, follower al primo passo. Il
+    Suicune vero non ha selvatici intorno e Gyarados si raggiunge solo in Surf;
+  - warp a metà: banner dopo il nome della mappa;
+  - Nuzlocke: zona segnata con la vittoria, non con la sconfitta;
+  - salva, reset, Continue dopo uno scontro: PS, livello ed Esp. invariati;
+  - test `core` (156 passati, 6 fallimenti attesi), `smoke.py --maps` (484).
+    ROM 96,19%, EWRAM 95,43%.
+- **Trovato dalla revisione della PR #272** e corretto: passando a piedi nella
+  mappa accanto a metà scontro si segnava la zona Nuzlocke sbagliata. Riprodotto
+  dal Percorso 30 al 31 (segnata la 78 invece della 77), poi giusto.
+- **Non provato**: la console vera.
+
+**Handoff per la fase 4 (Opus)**
+
+- Il contatto col secondo selvatico apre uno script: oggi
+  `OverworldCatch_UpdatePanel` chiude lo scontro (`AutoBattle_Finish`) prima
+  della lotta. La doppia (D12) deve intercettare **prima**.
+- `Finish` nei saltelli passa da `ApplyOutcome`, che ora fa anche zona
+  Nuzlocke e banner: per la doppia non va chiamato (niente Esp. sua, niente
+  banner). La zona la segna la lotta in doppio a parte (§3.2).
+- `hopsDone` (0-4) resta la parte di perdita già mostrata (P7).
+- Prove: `tools/smoke/rom.py` basta (selvatici spostati con
+  `MoveObjectEventToMapCoords`); non camminare per farli nascere, ti toccano.
+
+### 5.4 Fase 4, com'è stata fatta (23/12)
+
+- **`AutoBattle_TryJoin`**, chiamata dal contatto (`TryTriggerOverworldWildEncounter`)
+  e da A su un selvatico, prima che lo script blocchi i controlli: segna lo
+  scontro come "raggiunto" solo durante i saltelli e se la doppia si può fare
+  (P8). `OverworldCatch_UpdatePanel` allora non lo chiude.
+- **`AutoBattle_TrySetUpDoubleBattle`** (da `StartWildBattleWithOWE`) mette il
+  selvatico dello scontro in `gEnemyParty[1]` e toglie i PS
+  (`AutoBattle_ApplyPartial`); **`AutoBattle_OnBattleLoaded`** (da
+  `DespawnOWEOnBattleStart`, a schermo coperto) lo toglie dalla mappa e rimette
+  il follower al suo posto. Niente Esp. sua né foglietto.
+- Il selvatico della simulazione ora sta in `sFight.foeMon` (100 byte di EWRAM,
+  non più sullo stack): in lotta entra **quello**, stessi IV e natura.
+- **Scelte piccole**: un saltello già iniziato al contatto finisce durante lo
+  script, quindi conta; la perdita si arrotonda per eccesso.
+- **Nuzlocke, non previsto dal piano**: le regole (Species Clause, One Type,
+  zona) guardavano solo `gEnemyParty[0]`. Nella doppia valgono **per ciascuno**
+  (`SetNuzlockeChecksForDouble`): Ball rifiutata o no secondo chi è rimasto, icona
+  giusta accanto a ogni barra. La zona si consuma, con qualunque esito, se
+  almeno uno dei due contava.
+- **Verificato** (libmgba, `tools/smoke/rom.py`, Percorso 31, Typhlosion e Furret
+  Lv 20; PS letti da `gPlayerParty` e `gEnemyParty`):
+  - contatto col giocatore, A su un selvatico, contatto col Pokémon in campo
+    (anche **naturale**, da un inseguitore): doppia, nuovo arrivato in 0;
+  - PS: 2 saltelli su 4 con vittoria decisa, selvatico 23/47 e nostro 63/63; 3 su
+    4 con sconfitta decisa, 39/63 e 36/85; contatto a metà del primo, 55/63 e 68/85;
+  - vittoria, fuga, sconfitta (Centro Pokémon) e cattura dell'ultimo rimasto, a
+    sinistra e a destra: tutti e due spariti dalla mappa, follower che segue;
+    con due selvatici la Ball è rifiutata;
+  - singola con un solo Pokémon, col secondo esausto, col nuovo arrivato di
+    uno sciame, durante la corsa di andata, dopo la sconfitta del selvatico e al ritorno;
+  - alfa come nuovo arrivato: +1 alle cinque statistiche a lui, 0 all'altro;
+  - Nuzlocke: zona segnata se almeno uno conta, non se le due specie sono già
+    prese; Ball permessa sul nuovo e rifiutata su quello già preso.
+  - test `core` (157 passati, 6 fallimenti attesi), `smoke.py --maps` (484).
+    ROM 96,19%, EWRAM 95,47%.
+- **Trovati dalla revisione della PR #275**, riprodotti e corretti:
+  - **MIRROR MODE** copiava i selvatici al posto della squadra (e con MIRROR
+    THIEF la perdeva): chiedeva `BATTLE_TYPE_DOUBLE`, ora solo un allenatore,
+    come dice l'opzione. Prima nessuna doppia selvatica era raggiungibile;
+  - passando nella mappa accanto a metà scontro, i due selvatici usavano la zona
+    Nuzlocke del giocatore: ora quello dello scontro usa la sua (`mapSec`).
+- **Non provato**: vagante come nuovo arrivato (stesso controllo dello sciame,
+  `IsOWEBattleOnly`); la doppia con One Type accesa; la console vera.
+
+**Handoff per la fase 5 (Opus)**
+
+- Il codice è completo: restano documenti, revisione dell'intero diff, taratura
+  di D6 (un terzo, §3.4) con l'utente, ROM e PR di chiusura.
+- La regola `overworld_auto_battle.md` è già in pari; mancano l'indice di
+  `CLAUDE.md`, `overworld_catch.md` (D17), FAQ e forse `OPTIONS.md`.
+- Da dire all'utente per conferma: D11 come scelto in fase 3 (§5.3), saltello
+  iniziato che conta, regole Nuzlocke per ciascuno dei due.
+- Utile il suo `.srm` per provare con una squadra vera.
+
+### 5.5 Fase 5, com'è stata fatta (23/12)
+
+- **Documenti**: FAQ (sei domande in *Catching on the map*), README,
+  `AT_A_GLANCE.md`, CHANGELOG riscritto a punti, rapporto dei port, regole
+  `overworld_auto_battle.md` e `game_modes.md`. `overworld_catch.md` (D17) e
+  l'indice di `CLAUDE.md` erano già in pari. La descrizione di OVERWORLD CATCH
+  ora nomina il tocco di L: prima niente nel gioco lo diceva.
+- **Trovato da `/code-review` sull'intero diff** e corretto: con SURVIVE POISON
+  spento, il veleno che manda a 0 PS chi lotta a metà scontro chiudeva lo scontro
+  come vinto. Il foglietto annunciava un'Esp. mai data, il selvatico spariva e la
+  zona Nuzlocke era consumata. Ora lo scontro è nullo (`AutoBattle_Finish`).
+- **Verificato** con libmgba e il `.srm` dell'utente (squadra Lv 57, Ampharos in
+  testa, statistiche di Arceus, tema scuro; Percorso 31):
+  - veleno a metà scontro, con un passo vero, SURVIVE POISON spento: prima
+    `gained 24 Exp. Points!` con `HP 0/316` e selvatico sparito; dopo niente
+    foglietto e selvatico al suo posto. Con SURVIVE POISON acceso l'esito resta;
+  - vittoria (Lv 19, +24 Esp., nessun PS perso), sconfitta contro un Tyranitar Lv 100
+    (316 → 158, faccina), ritorno del follower;
+  - doppia contro Mareep Lv 45 e Pichu Lv 40 (45/91 PS all'ingresso), vinta: nessun
+    selvatico rimasto, follower al suo posto, Esp. della sola lotta;
+  - Start chiuso durante lo scontro; salva, reset, Continue: squadra identica;
+  - la descrizione nuova sta nel riquadro;
+  - test `core` (157 passati, 6 fallimenti attesi), `smoke.py --maps` (484),
+    controlli Python della CI. ROM 96,19%, EWRAM 95,47%.
+- **Segnalato dall'utente** e corretto (errore di prima del piano): pannello e
+  foglietti blu su blu col tema scuro dopo una chiamata del Pokégear partita da
+  uno script. Trappola in `dark_ui.md`; riprodotto con la chiamata di Elm a
+  Violapoli: testo da `#AD9494` su `#394263` a `#E7FFFF` su `#102931`.
+- **Non provato**: la console vera.
+- **Da confermare con l'utente** (sono scelte già nel gioco, si cambiano con poco):
+  - la frazione di Esp. (D6): lasciata a **un terzo** (`AUTO_BATTLE_EXP_DIVISOR`);
+  - i testi dei banner (§5.3), il saltello già iniziato che conta e le regole
+    Nuzlocke per ciascuno dei due selvatici (§5.4).
+
 ## 6. Scartato, e perché
 
+- **Moltiplicatore per ogni tipo del difensore e tipo migliore di chi attacca**
+  (prima versione della fase 1): l'utente vuole solo il primo tipo (D13).
 - **Scelta di un altro della squadra** con L (era una fase a sé): la decide
   l'ordine della squadra (D1). Avrebbe voluto uno sprite in più in VRAM e un
   punto da cui farlo comparire, ora che non c'è la Ball (D9).

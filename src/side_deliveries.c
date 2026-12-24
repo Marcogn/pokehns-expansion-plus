@@ -211,6 +211,25 @@ static u32 GetContestScarf(struct Pokemon *mon)
     return scarf;
 }
 
+// ---- A Mighty Flash ----
+
+// Met as a Mareep or a Flaaffy. The level alone does not tell: level scaling,
+// alphas and the DexNav take the Flaaffy of Route 43 well past Lv. 30. Where
+// the two are wild there is no Ampharos, not even a Trainer's for the TcloneR.
+static bool32 WasRaisedToAmpharos(struct Pokemon *mon)
+{
+    if (GetMonData(mon, MON_DATA_MET_LEVEL) < GUIDING_LIGHT_MET_BELOW)
+        return TRUE;
+    switch (GetMonData(mon, MON_DATA_MET_LOCATION))
+    {
+    case MAPSEC_ROUTE_31:
+    case MAPSEC_ROUTE_32:
+    case MAPSEC_ROUTE_43:
+        return TRUE;
+    }
+    return FALSE;
+}
+
 // SIDE_SHOW_* of a party slot for a "show me" quest.
 static u32 CheckShownMon(u32 quest, struct Pokemon *mon)
 {
@@ -227,7 +246,7 @@ static u32 CheckShownMon(u32 quest, struct Pokemon *mon)
         return SIDE_SHOW_WRONG;
     if (quest == QUEST_MAGIKARP && GetMonData(mon, MON_DATA_LEVEL) < MAGIKARP_QUEST_LEVEL)
         return SIDE_SHOW_LOW_LEVEL;
-    if (quest == QUEST_GUIDING_LIGHT && GetMonData(mon, MON_DATA_MET_LEVEL) >= GUIDING_LIGHT_MET_BELOW)
+    if (quest == QUEST_GUIDING_LIGHT && !WasRaisedToAmpharos(mon))
         return SIDE_SHOW_NOT_RAISED;
     return SIDE_SHOW_OK;
 }
@@ -253,8 +272,9 @@ static bool32 IsOpen(u32 quest)
         return VarGet(VAR_FAN_CLUB_CLEFAIRY) >= 3;
     case QUEST_HELP_WANTED:
         // One Type without Normal can't have a Chansey in the party: the Center
-        // would stay closed for the whole game.
-        return DoesSpeciesPassOneTypeChallenge(SPECIES_CHANSEY);
+        // would stay closed for the whole game. The same with a party of one:
+        // she never takes the last Pokémon that can battle.
+        return DoesSpeciesPassOneTypeChallenge(SPECIES_CHANSEY) && GetMaxPartySize() > 1;
     case QUEST_TOWER_SHADOW:
         // The Elder too: the monks hide while the shadow is there, and he gives Flash.
         return FlagGet(FLAG_BADGE01_GET) && FlagGet(FLAG_RECEIVED_HM_FLASH) && VarGet(VAR_SPROUT_TOWER) >= 1;
@@ -662,6 +682,8 @@ void HelpWanted_FixLastHealLocation(void)
 }
 
 // VAR_RESULT: TRUE if only one Pokémon in the party will do; VAR_0x8004: its slot.
+// With random wild Pokémon it may be one the player never meant to give away:
+// she only names a Chansey, so the player always picks it.
 void HelpWanted_FindOnlyOne(void)
 {
     u32 count = 0;
@@ -674,7 +696,7 @@ void HelpWanted_FindOnlyOne(void)
             count++;
         }
     }
-    gSpecialVar_Result = count == 1;
+    gSpecialVar_Result = count == 1 && !RandomizerFeatureEnabled(RANDOMIZE_WILD_MON);
 }
 
 // VAR_0x8004: the party slot. VAR_RESULT: SIDE_SHOW_*. Changes nothing.

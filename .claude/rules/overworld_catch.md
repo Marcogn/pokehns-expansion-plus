@@ -111,28 +111,24 @@ OWE in generale: `overworld_encounters.md`.
   ridisegnati; il popup del nome mappa li cancella; in ricerca DexNav la pila
   scende. **Pal 14 caricata da noi** (`LoadCatchFrameGfx`): dopo il Continue
   c'è quella del titolo. Soprannome solo con la Nuzlocke.
-- **Pokémon lanciato**: `gOverworldThrowLeadSlot` (azzerato da
-  `SetBattlePartyIds` e a controlli liberi). Roamer e sciami: lotta. Spento
-  in Safari, Gara, Pike, Piramide, Trainer Hill.
+- Roamer e sciami: la Ball fa partire la lotta. Spento in Safari, Gara, Pike,
+  Piramide, Trainer Hill.
 
 ## Pannello della scelta (D18, `UpdatePanel`)
 
-- Finestra BG0 12x3 a (2,16), base 8, pal 15, cornice pal 14 come il banner
-  (tema scuro da sé, **dopo** che le pal 14/15 sono ricaricate).
-  **`SetStandardWindowBorderStyle` riempie con 1: `PIXEL_FILL(0)` dopo rende
-  il fondo trasparente.**
+- Aspetto, palette e tile: `catch_panel.md`.
 - **Tile e posto condivisi**: base 8 come banner, descrizione oggetto, menu
-  Start e **finestra della ricerca DexNav** (stessa base e (1,16)): spento con
+  Start e **finestra della ricerca DexNav** (stessa base): spento con
   `DN_FLAG_SEARCHING`. Pannello e foglietti si nascondono **all'inizio del
   CB2** (`OverworldCatch_UpdatePanel`, prima di `ScriptContext_RunScript`),
   prima che uno script disegni. **Menu Start e debug si aprono nel CB1 e
   disegnano subito**: `OverworldCatch_ClearScreenForMenu()` prima di
   `ShowStartMenu`/`Debug_ShowMainMenu`, se no ci aprivano buchi.
 - Su con L tenuto o `panelTimer` (120 frame); giù a controlli bloccati, con
-  `L=A` o a cattura spenta. **Modalità Pokémon (D17) spenta**:
-  `THROW_MON_MODE` FALSE (#170), `monMode` resta FALSE.
-- **Popup del nome mappa**: stessa pal 14 e scorre tutto il BG0. Col
-  pannello su il popup si chiude (`IsMapNamePopupShown`, cornice ricaricata) e
+  `L=A` o a cattura spenta. **Tocco di L = Ball/Pokémon** (`monMode`; mai dove
+  non si lancia): R manda chi ti segue, `overworld_auto_battle.md`.
+- **Popup del nome mappa**: scorre tutto il BG0. Col
+  pannello su il popup si chiude (`IsMapNamePopupShown`) e
   **torna quando il pannello va giù** (`popupDeferred`; non se a controlli
   bloccati o in dissolvenza).
 

@@ -1624,9 +1624,12 @@ static bool32 MatchCall_EndCall(u8 taskId)
     {
         DestroyNamebox();
         ChangeBgY(0, 0, BG_COORD_SET);
+        // Hasep: after a script's call too. The Pokégear's icon has taken
+        // palette 15, the text's, and what is printed next without a message
+        // box (the Ball panel, the notes of overworld_catch.c) had its colors.
+        LoadMessageBoxAndBorderGfx();
         if (!sMatchCallState.triggeredFromScript)
         {
-            LoadMessageBoxAndBorderGfx();
             playerObjectId = GetObjectEventIdByLocalIdAndMap(LOCALID_PLAYER, 0, 0);
             ObjectEventClearHeldMovementIfFinished(&gObjectEvents[playerObjectId]);
             ScriptMovement_UnfreezeObjectEvents();
