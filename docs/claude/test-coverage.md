@@ -27,6 +27,7 @@ Tre livelli:
 | Libro delle missioni: stati, NEW, preferiti, testi presenti | `quest_log.c` | schermata; condizioni di The Journey e Legends & Mysteries passo per passo |
 | Pokémon alfa: segno, abilità, mossa, livello, stadi in lotta | `plus_features.c`, `battle/plus_features.c` | comparsa e dimensione dello sprite |
 | DexNav: catena, livello di ricerca, tiri shiny | `dexnav.c` | schermata e ricerca nel campo |
+| Ordinamento delle scatole del PC | `box_sort.c` | menu, SEARCH |
 | Ricorda mosse, Barattolo di caramelle | `plus_features.c` | schermate |
 | Pokémon da cavalcare: chi porta, nuota, vola | `plus_features.c` | movimento, collisioni, medaglie per nuotare e volare |
 | Opzioni di Plus: lo zero è il comportamento di prima | `plus_features.c` | |
@@ -46,4 +47,3 @@ Tre livelli:
 | Sfondi di lotta, pannello della palla, titolo, musiche | come sopra | a mano |
 | Pokémon visibili nel campo: andature, percezione, comparsa; lancio della Ball; lotta nel campo mentre si gioca | servono mappa, sprite e tempo che scorre: nel runner non c'è una mappa caricata | smoke per una cattura; il resto a mano |
 | Script delle mappe (dialoghi, cutscene, lotte da script) | servono mappa e tasti | smoke per il caricamento; il resto a mano |
-| Ordinamento delle scatole del PC | la logica è `static`, legata al menu | a mano. **Si può coprire** separando l'ordinamento dal menu |
