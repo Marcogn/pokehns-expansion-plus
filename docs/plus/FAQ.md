@@ -35,8 +35,8 @@ tiles straight ahead and hits the first thing on that line. Trees, walls,
 ledges and people stop it; your following Pokémon steps aside. If the
 Pokémon stays in the Ball it is yours, no battle needed.
 
-- **Hold L** to see the panel at the bottom left; **L + Left/Right** picks
-  the Ball.
+- **Hold L** to see the selected Ball at the bottom left, with how many you
+  have; **L + Left/Right** picks another, if there are dots beside it.
 - It works on land, from the shore onto the water and while surfing, also
   from the Mach and Acro Bikes.
 - It needs **OVERWORLD CATCH** on (it is on in a new game).
@@ -107,8 +107,8 @@ mass outbreak Pokémon always start a battle.
 
 <details><summary><b>How do I send my Pokémon to fight on the map?</b></summary>
 
-**Tap L** to switch from the Ball to the Pokémon that follows you (the panel
-shows its name), face a wild Pokémon up to 5 tiles away and press **R**. It
+**Tap L** to switch from the Ball to the Pokémon that follows you (the ball at
+the bottom left shows it), face a wild Pokémon up to 5 tiles away and press **R**. It
 runs there, the two clash and it runs back, with no battle screen; you can
 keep walking meanwhile. Tap **L** again to go back to the Balls.
 

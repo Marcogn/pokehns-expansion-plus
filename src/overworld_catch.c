@@ -8,6 +8,7 @@
 #include "battle_pyramid.h"
 #include "bg.h"
 #include "bug_contest.h"
+#include "catch_panel.h"
 #include "event_data.h"
 #include "event_object_movement.h"
 #include "field_message_box.h"
@@ -223,11 +224,8 @@ struct OverworldCatch
     u8 bannerEdges;     // edges drawn under it
     u8 pileUp:1;        // the fields above are valid (a zeroed EWRAM is window 0, sprite 0)
     u8 pileHidden:1;    // notes kept but not drawn: a battle, a message or a menu is up
-    u8 panelWindowId;   // valid only while panelUp (zeroed EWRAM is window 0)
-    u8 panelUp:1;
     u8 popupDeferred:1; // a map name pop-up was closed for the panel: shown when it goes
     u8 panelTimer;      // frames the panel stays up after a change or a throw
-    u32 panelKey;       // what the window shows now, to redraw only on a change
 };
 
 static EWRAM_DATA struct OverworldCatch sCatch = {0};
@@ -332,6 +330,20 @@ static void ScrollBall(s32 delta)
             return;
         }
     }
+}
+
+// Something to scroll to: the panel's dots.
+static bool32 HasSecondBall(void)
+{
+    u32 current = GetSelectedBall();
+
+    for (u32 i = 0; i < gBagPockets[POCKET_POKE_BALLS].capacity; i++)
+    {
+        u32 item = GetBagItemId(POCKET_POKE_BALLS, i);
+        if (item != current && IsThrowableBall(item))
+            return TRUE;
+    }
+    return FALSE;
 }
 
 static bool32 IsThrowDisabledHere(void);
@@ -1480,24 +1492,19 @@ static void UpdateThrow(struct PendingThrow *throw)
 
 // ---------------------------------------------------------------------------
 // Selection panel (D18): bottom left, while L is held and ~2 s after a change
-// or a throw. Same frame and text palettes as the catch banner (and so the
-// same dark theme), no sprites.
+// or a throw. Its looks are catch_panel.c.
 // ---------------------------------------------------------------------------
 
-static const u8 sText_PanelBall[] = _("Ball ×");
-static const u8 sText_PanelLevel[] = _("Lv. ");
 static const u8 sText_PanelNoBalls[] = _("No Balls");
 static const u8 sText_PanelNoMon[] = _("Nobody can fight");
-static const u8 sText_PanelBallLine[] = _("Ball");
-static const u8 sText_PanelMonLine[] = _("Pokémon");
 
 #define BANNER_FRAME_TILE   0x214
 #define BANNER_FRAME_PAL    14
 
-// The frame of the panel and of the catch notes: the player's choice, its
+// The frame of the catch notes: the player's choice, its
 // palette in 14, darkened with the theme. Loaded here, not taken as found:
 // after a save is loaded palette 14 holds whatever the title screen left
-// until a message or a menu loads the frame, and the panel and the notes
+// until a message or a menu loads the frame, and the notes
 // came out with a white border (user, 21/11). Not during a DexNav search,
 // whose window puts its own palette in 14 (LoadDexNavWindowGfx). The text's
 // palette, 15, for the same reason: a Pokégear call leaves its icon's there.
@@ -1513,42 +1520,24 @@ static void LoadCatchFrameGfx(void)
 
 static void HideCatchBanners(void);
 
-static void HidePanel(void)
+static void GetPanelContent(struct CatchPanelContent *content)
 {
-    if (!sCatch.panelUp)
-        return;
-    sCatch.panelUp = FALSE;
-    ClearStdWindowAndFrameToTransparent(sCatch.panelWindowId, FALSE);
-    CopyWindowToVram(sCatch.panelWindowId, COPYWIN_FULL);
-    RemoveWindow(sCatch.panelWindowId);
-}
-
-// Two lines: the name of the Ball or the Pokémon, and "Ball ×12" or "Lv. 30".
-static void DrawPanel(u32 windowId, u32 key)
-{
-    u8 *line1 = gStringVar4;
-    u8 *line2 = gStringVar3;
-
-    // Colour 1 is the box's white: SetStandardWindowBorderStyle fills the
-    // window with it, and a transparent fill would show the map through.
-    FillWindowPixelBuffer(windowId, PIXEL_FILL(1));
+    memset(content, 0, sizeof(*content));
+    content->isMon = sCatch.monMode;
     if (sCatch.monMode)
     {
         struct Pokemon *mon = GetFirstLiveMon();
 
         if (mon == NULL)
         {
-            StringCopy(line1, sText_PanelMonLine);
-            StringCopy(line2, sText_PanelNoMon);
+            StringCopy(content->name, sText_PanelNoMon);
+            return;
         }
-        else
-        {
-            GetMonData(mon, MON_DATA_NICKNAME, line1);
-            StringGet_Nickname(line1);
-            StringCopy(line2, sText_PanelLevel);
-            ConvertIntToDecimalStringN(gStringVar1, GetMonData(mon, MON_DATA_LEVEL), STR_CONV_MODE_LEFT_ALIGN, 3);
-            StringAppend(line2, gStringVar1);
-        }
+        content->id = GetMonData(mon, MON_DATA_SPECIES);
+        content->personality = GetMonData(mon, MON_DATA_PERSONALITY);
+        content->number = GetMonData(mon, MON_DATA_LEVEL);
+        GetMonData(mon, MON_DATA_NICKNAME, content->name);
+        StringGet_Nickname(content->name);
     }
     else
     {
@@ -1556,25 +1545,20 @@ static void DrawPanel(u32 windowId, u32 key)
 
         if (ball == ITEM_NONE)
         {
-            StringCopy(line1, sText_PanelBallLine);
-            StringCopy(line2, sText_PanelNoBalls);
+            StringCopy(content->name, sText_PanelNoBalls);
+            return;
         }
-        else
-        {
-            StringCopy(line1, GetItemName(ball));
-            StringCopy(line2, sText_PanelBall);
-            ConvertIntToDecimalStringN(gStringVar1, CountTotalItemQuantityInBag(ball), STR_CONV_MODE_LEFT_ALIGN, 4);
-            StringAppend(line2, gStringVar1);
-        }
+        content->id = ball;
+        content->number = CountTotalItemQuantityInBag(ball);
+        content->canScroll = HasSecondBall();
+        StringCopyN(content->name, GetItemName(ball), CATCH_PANEL_NAME_LENGTH);
+        content->name[CATCH_PANEL_NAME_LENGTH] = EOS;
     }
-    AddTextPrinterParameterized(windowId, FONT_SMALL, line1, 2, 0, 0, NULL);
-    AddTextPrinterParameterized(windowId, FONT_SMALL, line2, 2, 12, 0, NULL);
-    CopyWindowToVram(windowId, COPYWIN_FULL);
-    sCatch.panelKey = key;
 }
 
 static void UpdatePanel(void)
 {
+    struct CatchPanelContent content;
     bool32 show = FlagGet(FLAG_SYS_POKEMON_GET) && (sCatch.lHeld || sCatch.panelTimer != 0);
 
     // A message, a menu or a script owns the bottom of the screen, and a
@@ -1588,7 +1572,7 @@ static void UpdatePanel(void)
 
     if (!show)
     {
-        HidePanel();
+        CatchPanel_Hide();
         // The name the panel closed (below) comes now: closing it for good
         // lost it, and throwing on across a map border never showed it
         // (user, 14/12). A lock or a fade means a warp or a script: a warp
@@ -1602,49 +1586,16 @@ static void UpdatePanel(void)
         return;
     }
 
+    // The map name pop-up scrolls all of BG0 while it slides. The panel wins,
+    // as the catch banner does (AddBanner): the player is using it, and the
+    // name waits for it to go (popupDeferred).
+    if (IsMapNamePopupShown())
     {
-        // Mode, selection, quantity or level: a change redraws.
-        struct Pokemon *mon = GetFirstLiveMon();
-        u32 ball = GetSelectedBall();
-        u32 key = sCatch.monMode ? (1 | (mon != NULL ? (mon - gPlayerParty) << 1 | GetMonData(mon, MON_DATA_LEVEL) << 8 : PARTY_SIZE << 1))
-                                 : (ball << 1 | CountTotalItemQuantityInBag(ball) << 16);
-
-        // The map name pop-up loads BG0 palette 14, the panel's frame, and
-        // scrolls all of BG0 while it slides: with both up, the one drawn
-        // last recoloured the other (user, 13/12: leave a house, throw while
-        // the name shows). The panel wins, as the catch banner does
-        // (AddBanner): the player is using it, and the name waits for it to
-        // go (popupDeferred). A pop-up that came with the panel already up (a
-        // map border crossed with the controls free) has overwritten the
-        // palette, so it is loaded again.
-        if (IsMapNamePopupShown())
-        {
-            HideMapNamePopUpWindow();
-            sCatch.popupDeferred = TRUE;
-            if (sCatch.panelUp)
-                LoadCatchFrameGfx();
-        }
-
-        if (!sCatch.panelUp)
-        {
-            struct WindowTemplate template;
-
-            SetWindowTemplateFields(&template, 0, 2, 16, 12, 3, 15, 8);
-            sCatch.panelWindowId = AddWindow(&template);
-            if (sCatch.panelWindowId == WINDOW_NONE)
-                return;
-            sCatch.panelUp = TRUE;
-            LoadCatchFrameGfx();
-            PutWindowTilemap(sCatch.panelWindowId);
-            SetStandardWindowBorderStyle(sCatch.panelWindowId, FALSE);
-            DrawStdFrameWithCustomTileAndPalette(sCatch.panelWindowId, FALSE, 0x214, 14);
-            DrawPanel(sCatch.panelWindowId, key);
-        }
-        else if (key != sCatch.panelKey)
-        {
-            DrawPanel(sCatch.panelWindowId, key);
-        }
+        HideMapNamePopUpWindow();
+        sCatch.popupDeferred = TRUE;
     }
+    GetPanelContent(&content);
+    CatchPanel_Show(&content);
 }
 
 // Every frame of the overworld, first thing in CB2: before the script and
@@ -1674,7 +1625,7 @@ void OverworldCatch_UpdatePanel(void)
 // kept and come back when the menu closes.
 void OverworldCatch_ClearScreenForMenu(void)
 {
-    HidePanel();
+    CatchPanel_Hide();
     if (sCatch.numBanners != 0 && !sCatch.pileHidden)
         HideCatchBanners();
 }
@@ -1755,8 +1706,8 @@ bool32 OverworldCatch_TryStartResults(void)
 // 21/11): the newest one lies on top and is the one shown; each older one
 // shows only the bottom edge of its frame, one tile lower and narrower per
 // note, and they go from the bottom of the pile up, each ~3 s after it came.
-// BG0 tiles from 92, past the DexNav search window (8-91) and the panel
-// (8-43); the edges are the frame's own tiles. The map name pop-up scrolls
+// BG0 tiles from 92, past the DexNav search window and the panel (8-91
+// both); the edges are the frame's own tiles. The map name pop-up scrolls
 // all of BG0 while it slides: a banner hides it and it clears the banners
 // (ShowMapNamePopup). During a DexNav search its window can be at the top,
 // so the pile moves down under it.

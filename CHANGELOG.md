@@ -30,6 +30,12 @@ feature; [`README.md`](README.md) is the short tour for players.
   - Everything else: [FAQ](docs/plus/FAQ.md#catching-on-the-map).
 
 ### Changed
+- **New look for the Ball / Pokémon selection** at the bottom left of the map: a
+  round window with the picture of the selected Ball or of your Pokémon, its name
+  under it on a tab like the Start menu's, and how many Balls are left or its
+  level. Dots on both sides when **L + Left/Right** has other Balls to pick; a tap
+  of **L** drops the ball and brings it back up with the other choice. White or
+  black inside with DARK UI off or on, and it follows COLOR.
 - **"The Strongest of All" is now two quests.** **Cody** (Cherrygrove) takes
   care of Johto's 20 routes, **Cara** (Vermilion) of Kanto's 18, each with their
   own Quest Book entry, Pokégear number and calls; a Bottle Cap every fifth prize
