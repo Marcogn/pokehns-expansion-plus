@@ -274,3 +274,55 @@ TEST("Help Wanted: while FUCHSIA's Pokémon Center is closed a blackout goes els
     center = GetHealLocation(HEAL_LOCATION_FUCHSIA_CITY_HNS);
     EXPECT_EQ(gSaveBlock1Ptr->lastHealLocation.mapNum, center->mapNum);
 }
+
+TEST("Side quests that wait for more than one thing open with the last of them")
+{
+    static const struct { u16 quest; u16 flags[2]; struct { u16 var, value; } vars[3]; } sGates[] =
+    {
+        { QUEST_TOWER_SHADOW,  { FLAG_BADGE01_GET, FLAG_RECEIVED_HM_FLASH }, { { VAR_SPROUT_TOWER, 1 } } },
+        { QUEST_RAGING_BULL,   { 0 }, { { VAR_ROUTE39_BARN, 5 } } },
+        { QUEST_GUIDING_LIGHT, { 0 }, { { VAR_OLIVINE_CITY_STATE, 5 } } },
+        { QUEST_FOG_SHADOW,    { 0 }, { { VAR_BILLS_GRANDPA, 6 }, { VAR_SUICUNE_ENCOUNTERS, 8 }, { VAR_CERULEAN_CITY_STATE, 3 } } },
+    };
+
+    for (u32 i = 0; i < ARRAY_COUNT(sGates); i++)
+    {
+        u32 quest = sGates[i].quest;
+
+        for (u32 j = 0; j < 2; j++)
+            FlagSet(sGates[i].flags[j]);
+        for (u32 j = 0; j < 3 && sGates[i].vars[j].var != 0; j++)
+            VarSet(sGates[i].vars[j].var, sGates[i].vars[j].value);
+        EXPECT_EQ(SideDelivery_GetState(quest), DELIVERY_STATE_NEW);
+        for (u32 j = 0; j < 2 && sGates[i].flags[j] != 0; j++) // each one alone keeps it closed
+        {
+            FlagClear(sGates[i].flags[j]);
+            EXPECT_EQ(SideDelivery_GetState(quest), DELIVERY_STATE_LOCKED);
+            FlagSet(sGates[i].flags[j]);
+        }
+        for (u32 j = 0; j < 3 && sGates[i].vars[j].var != 0; j++)
+        {
+            VarSet(sGates[i].vars[j].var, sGates[i].vars[j].value - 1);
+            EXPECT_EQ(SideDelivery_GetState(quest), DELIVERY_STATE_LOCKED);
+            VarSet(sGates[i].vars[j].var, sGates[i].vars[j].value);
+        }
+    }
+}
+
+TEST("Show a Pokémon: each quest wants its own")
+{
+    u32 quest = 0, species = SPECIES_NONE;
+    PARAMETRIZE { quest = QUEST_CONTESTANT;    species = SPECIES_SNUBBULL; }
+    PARAMETRIZE { quest = QUEST_ORIGINAL_COPY; species = SPECIES_DITTO; }
+    PARAMETRIZE { quest = QUEST_PRESENTS;      species = SPECIES_DELIBIRD; }
+
+    gSaveBlock3Ptr->challengeSettings.tx_Random_WildPokemon = FALSE;
+    ZeroPlayerPartyMons();
+    MakeMon(0, SPECIES_RATTATA, 20);
+    MakeMon(1, species, 20);
+    QuestLog_SetState(quest, QUEST_STATE_ACTIVE);
+    EXPECT_EQ(Show(quest, 0), SIDE_SHOW_WRONG);
+    EXPECT_EQ(SideDelivery_GetState(quest), DELIVERY_STATE_READY);
+    EXPECT_EQ(Show(quest, 1), SIDE_SHOW_OK);
+    EXPECT_EQ(SideDelivery_GetState(quest), DELIVERY_STATE_REWARD);
+}

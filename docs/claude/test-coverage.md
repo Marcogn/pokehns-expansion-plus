@@ -22,7 +22,7 @@ Tre livelli:
 | Randomizer: voci, seme, Gen 1-3, tipi, strumenti, mosse | `challenges.c`, `plus_features.c` | evoluzioni, starter e uova scelti |
 | POISON SURVIVE, FAST WEATHER | `plus_features.c`, `battle/plus_features.c` | |
 | TcloneR | `tcloner.c` | |
-| Missioni secondarie (tutte): conteggi, stati, premi, migrazione | `side_quests.c`, `side_deliveries.c` | script delle mappe, scene, lotte da script |
+| Missioni secondarie: conteggi, stati, quando si aprono, migrazione | `side_quests.c`, `side_deliveries.c` | script delle mappe, scene, lotte da script; Deadly Buzz, Raging Bull, Tower Shadow e Fog Shadow oltre l'apertura (il resto è nello script) |
 | Percorso di Rosso, Superquattro, Rocket infiltrati | `story_quests.c` | scene, posizione degli NPC |
 | Libro delle missioni: stati, NEW, preferiti, testi presenti | `quest_log.c` | schermata; condizioni di The Journey e Legends & Mysteries passo per passo |
 | Pokémon alfa: segno, abilità, mossa, livello, stadi in lotta | `plus_features.c`, `battle/plus_features.c` | comparsa e dimensione dello sprite |
