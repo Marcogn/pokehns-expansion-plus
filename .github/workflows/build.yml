@@ -144,7 +144,6 @@ jobs:
           sys.exit(pct >= 99.5)
           " | tee -a "$GITHUB_STEP_SUMMARY"
 
-  # Gate job: satisfies the "build" branch protection rule.
   # The tests that are not battles (test/*.c): saves of every version loaded
   # back, daycare, Pokerus, gift Pokemon, texts that have to fit a window. The
   # battle ones (test/battle) are in battle-tests.yml.
@@ -164,6 +163,7 @@ jobs:
         # TEST_SKIP_IS_FAIL: see battle-tests.yml
         run: make check BUILD=hns TEST_SCOPE=core TEST_SKIP_IS_FAIL='\x01' -j$(nproc) -O
 
+  # Gate job: satisfies the "build" branch protection rule.
   build:
     if: github.actor != 'allcontributors[bot]'
     runs-on: ubuntu-latest

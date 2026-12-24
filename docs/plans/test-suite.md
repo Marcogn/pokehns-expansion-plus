@@ -93,7 +93,7 @@ Senza questo piano il gioco funziona allo stesso modo: è una rete di sicurezza,
 
 **Fatto**
 - `.github/workflows/battle-tests.yml`: suite intera sulle PR che toccano i suoi `paths` e con `workflow_dispatch`. File a parte perché GitHub filtra i percorsi per workflow, non per job. Non è un controllo obbligatorio: con un filtro, le altre PR resterebbero in attesa di un run che non parte.
-- `paths`: la lista del §2 più quella dell'handoff, `include/config/**`, costanti e dati di lotta, specie, strumenti e tipi, e i `.c` fuori dal motore che `test/battle` prova (`caps.c`, `overworld_catch.c`, `wild_encounter_ow.c`, `move.c`). La regola per tenerla in pari è in `tests.md`.
+- `paths`: la lista del §2 più quella dell'handoff, `include/config/**`, costanti e dati di lotta, specie, strumenti e tipi, e i file fuori dal motore che `test/battle` prova o che il motore chiama (`caps.c`, `overworld_catch.c`, `wild_encounter_ow.c`, `move.c`; dalla review: header di lotta, macro degli script, `trainer_pools.c`, `level_scaling.c`, `randomizer.c`, `nuzlocke.c`). La regola per tenerla in pari è in `tests.md`.
 - **Trovato**: in questo repo un `ASSUMPTION_FAIL` usciva con 0, perché il `Makefile` imposta `TEST_SKIP_IS_FAIL` solo per l'organizzazione di expansion. Ora lo passano entrambi i job di test.
 
 **Verifiche**

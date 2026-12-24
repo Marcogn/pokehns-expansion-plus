@@ -158,7 +158,8 @@ expansion: `docs/INDEX.md`. I file di upstream restano dove sono (sync).
 
 `make all/firered/leafgreen` falliscono su `src/mom_savings.c`. **`make check
 BUILD=hns` intero è verde** (10 min, `tests.md`): lancialo se tocchi la lotta
-(in CI: `battle-tests.yml`, solo sulle PR che la toccano). **Verdi e in CI:
+(in CI: `battle-tests.yml`, solo sulle PR che la toccano; in locale un
+`ASSUMPTION_FAIL` esce con 0: leggi il riepilogo). **Verdi e in CI:
 `make check BUILD=hns TEST_SCOPE=core`** (1 min e mezzo) **e `tools/smoke/smoke.py --maps`**
 (18 s): lanciali prima di consegnare. La CI (`build.yml`) costruisce **solo** `make hns`
 con `UNUSED_ERROR=0` (con 1 fallirebbe su 40 funzioni spente dietro `IS_HNS`) e

@@ -22,12 +22,27 @@ on:
       - 'include/config/**'
       - 'include/constants/battle*'
       - 'include/constants/generational_changes.h'
+      - 'include/battle*.h'
+      - 'asm/macros/battle*'
+      - 'include/move.h'
+      - 'include/pokemon.h'
+      - 'include/item.h'
+      - 'include/random.h'
+      - 'include/trainer_pools.h'
+      - 'include/caps.h'
+      - 'include/constants/moves.h'
+      - 'include/constants/abilities.h'
+      - 'include/constants/items.h'
+      - 'include/constants/species.h'
+      - 'include/constants/hold_effects.h'
       # data the damage, the types and the battlers are made of
       - 'src/data/moves_info.h'
       - 'src/data/abilities.h'
       - 'src/data/items.h'
       - 'src/data/types_info.h'
       - 'src/data/pokemon/**'
+      - 'src/data/hold_effects.h'
+      - 'src/data/gimmicks.h'
       # outside the engine, but read by what test/battle checks: stats, items,
       # field abilities, game modes, level cap, catching, alphas
       - 'src/pokemon.c'
@@ -38,11 +53,19 @@ on:
       - 'src/caps.c'
       - 'src/overworld_catch.c'
       - 'src/wild_encounter_ow.c'
+      # battle_main.c calls into these
+      - 'src/trainer_pools.c'
+      - 'src/level_scaling.c'
+      - 'src/randomizer.c'
+      - 'src/nuzlocke.c'
+      - 'src/random.c'
       # the tests themselves and how they are built and run
       - 'test/**'
       - 'include/test/**'
       - 'tools/mgba-rom-test-hydra/**'
       - 'Makefile'
+      - 'ld_script_test.ld'
+      - 'trainer_rules.mk'
       - '.github/workflows/battle-tests.yml'
 
 # A new push to the same pull request makes the previous run useless.
