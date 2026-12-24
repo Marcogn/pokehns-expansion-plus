@@ -15,6 +15,9 @@ I quattro posti e la borsa: `bag.md`. Qui la ruota sul campo, `item_wheel.c`.
   conto parte dalla pressione, anche a metà passo; rilasciato oltre la soglia ma prima della
   fine del passo = niente, non un tocco). `SELECT_HOLD_DONE` = la ruota ha già avuto
   la sua occasione: SELECT ancora giù dopo B non la riapre e non vale come tocco.
+- **Il rilascio si legge solo dentro il blocco "fermo su una casella e non a velocità
+  massima"**: un SELECT lasciato fuori di lì (Mach Bike lanciata, corrente, ghiaccio) va
+  dimenticato subito, o vale come tocco secondi dopo, quando il giocatore rallenta.
 - Croce = sceglie, rilascio = usa, B = chiude. **Rilasciare senza aver scelto non
   usa niente**: per l'ultimo usato c'è il tocco. Posto vuoto o strumento non in
   borsa = palla vuota, non si sceglie; il posto resta scritto (lo libera il

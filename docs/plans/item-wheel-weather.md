@@ -1,6 +1,7 @@
 # Piano: ruota degli strumenti e meteo dinamico (item-wheel-weather)
 
-**Stato (24/12): aperto, fasi 1-4 fatte (§7.1-§7.4).** Prossima: fase 5, l'ultima. Branch:
+**Stato (24/12): tutte e cinque le fasi fatte (§7.1-§7.5).** Resta la PR di chiusura
+`plan/item-wheel-weather` -> `master`, dopo la prova dell'utente. Branch:
 `plan/item-wheel-weather`.
 
 Nasce dalla richiesta dell'utente del 24/12, dopo aver visto
@@ -100,7 +101,7 @@ Scelte tecniche proposte qui (l'utente può cambiarle):
 - Rotta 25: la missione *A Shadow in the Fog* (`data/scripts/fog_shadow.inc`)
   usa `WEATHER_FOG_HORIZONTAL` come segnale: **niente nebbia nel suo clima**.
 - `GetCurrentWeather()` entra anche nelle evoluzioni (`src/pokemon.c:7006`):
-  effetto voluto, da scrivere nelle FAQ.
+  effetto voluto. Riguarda **solo Sliggoo** (pioggia o nebbia), visto in fase 5.
 - `WEATHER_COUNT` è 24 ed è la misura delle tabelle di `field_weather.c` e del
   menu debug: un `WEATHER_DYNAMIC` nuovo è solo un valore da **tradurre**, mai
   salvato né passato a `SetNextWeather`.
@@ -363,3 +364,30 @@ Salvataggio (`.claude/rules/save.md`):
   il Lago in alta marea non cambiano), uno screenshot per feature.
 - Permesso degli autori e pesi: già decisi (D8, D9), niente da chiedere.
 - Cambiare un peso è una riga di `gClimateWeights` (somma 100).
+
+### 7.5 Fase 5, com'è stata fatta (24/12)
+
+- **Documenti**: FAQ con due capitoli nuovi (*Item wheel*, *Dynamic weather*: quando
+  cambia, tabella dei climi dal §7.4, lotta, posti che tengono il loro), README (voci,
+  opzione, tre screenshot), AT_A_GLANCE, INDEX, CHANGELOG. Le due regole c'erano già.
+- **Crediti di D6**: nel README c'erano; ora anche nei titoli di coda (`PAGE_PLUS_WHEEL`,
+  `PAGE_PLUS_WEATHER`) e in AT_A_GLANCE. GruntLucas, Pokabbie e Jaizu ricontrollati sui
+  commit di aarant (`5676593d`, `488df883`; di Jaizu `acf87f6d` e `fb37a8ea`).
+- **Correzione al handoff della fase 4**: "evoluzioni con la pioggia" è quasi niente.
+  L'unica che guarda il meteo è quella di Sliggoo, che tra i selvatici non c'è.
+- **`/code-review` medium sull'intero diff**, tre difetti, tutti riprodotti sulla ROM di
+  prima e corretti:
+  - SELECT premuto mentre la Mach Bike accelera e lasciato a velocità massima usava
+    lo strumento secondi dopo, frenando (6 combinazioni di tempi su 12; ora nessuna);
+  - sole forte: ombre nere piene dopo un teletrasporto (`BLDALPHA` 0x0010), sparite
+    dopo nuvole o nebbia (0x1000). Ora 0x0C08, come col sereno;
+  - nuvole senza una palette OBJ libera: disegnate con quella di un altro. Ora niente nuvole.
+- **Verificato** con libmgba, partita nuova: i tre casi sopra con le due ROM; titoli di coda
+  dall'inizio alla fine, con le due pagine lette in foto; ruota, pioggia ad Azalina, neve a Ebanopoli.
+- `make check` core 164 verdi (6 attesi rossi), `smoke.py --maps` verde (484 mappe).
+- Spazio: ROM 32 334 276 byte (96,36%, +320 sulla fase 4), EWRAM invariata (251 392).
+- **Non provato**: hardware vero; il rilascio di SELECT su ghiaccio e corrente (stessa
+  condizione della bici); lotta con un allenatore sotto il meteo nuovo.
+
+**Per la chiusura**: PR `plan/item-wheel-weather` -> `master` con merge commit, dopo la CI
+verde e la ROM provata dall'utente. Se `test-suite` entra prima in `master`, va unito qui.

@@ -26,6 +26,10 @@
   <img src="docs/screenshots/color_gold_dark.png" width="260" alt="A battle with COLOR on GOLD and the dark UI">
   <img src="docs/screenshots/color_silver_light.png" width="260" alt="The summary with COLOR on SILVER, light">
   <img src="docs/screenshots/color_crystal_dark.png" width="260" alt="The party menu with COLOR on CRYSTAL and the dark UI">
+  <br>
+  <img src="docs/screenshots/item_wheel.png" width="260" alt="The item wheel, open around the player">
+  <img src="docs/screenshots/weather_rain.png" width="260" alt="Rain in Azalea Town with DYNAMIC WEATHER">
+  <img src="docs/screenshots/weather_snow.png" width="260" alt="Snow in Blackthorn City with DYNAMIC WEATHER">
 </p>
 
 **Heart and Soul Plus** is an unofficial fan game built on
@@ -101,6 +105,10 @@ shows it too: quote it when you report a bug.
   and go faster, the faster the higher its base Speed; **L**/**R** switch
   mount, and Kanto badges unlock ledges, water and flight. Details:
   [FAQ](docs/plus/FAQ.md#riding-pokémon).
+- **Dynamic weather** (optional): each town and route of Johto and Kanto has its
+  climate, and the sky changes with the hour: clouds, fog, rain, storms, a rare
+  harsh sun, snow in the mountains. It counts in battle too. Where and when:
+  [FAQ](docs/plus/FAQ.md#dynamic-weather).
 - **Item descriptions**: every item you find or receive shows its icon and
   what it does at the top of the screen.
 - **Pokémon Centers at night** play the Diamond and Pearl night theme.
@@ -136,6 +144,8 @@ shows it too: quote it when you report a bug.
   DexNav, Party, Bag, Quests, Options) with the day and time; **Start**
   saves, **L** opens the Trainer Card, **R** the Pokégear, **Select** moves
   an icon.
+- **Item wheel**: up to four items on SELECT. Hold it, choose with the D-pad and
+  let go; a tap uses the last one again.
 - **Quest book**: what to do next and where, for the main story (*The
   Journey*, with the sixteen Gyms) and the side quests below, with a picture
   for each; START sorts it A-Z or in story order. A banner tells you when a quest is added to it.
@@ -245,6 +255,7 @@ with what each choice does: [OPTIONS](docs/plus/OPTIONS.md).
 | `ENHANCED DEXNAV` | Options · OVERWORLD | **ON** / OFF |
 | `OVERWORLD CATCH` | Options · OVERWORLD | **ON** / OFF: off brings back R for the DexNav, the classic sight and hearing and more Pokémon on the map |
 | `WILD BATTLES` | Options · OVERWORLD | **ON** / OFF: off means no wild Pokémon at all |
+| `DYNAMIC WEATHER` | Options · OVERWORLD | **OFF** / ON |
 | `BATTLE TERRAIN` | Options · BATTLE | OLD / **MODERN**: MODERN has the new backgrounds |
 | `BATTLE SPEED` | Options · BATTLE | 1x / **2x** / 3x |
 | `ARCEUS FORMULAS` | Options · BATTLE | **OFF** / ON |
