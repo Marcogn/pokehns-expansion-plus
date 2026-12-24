@@ -129,10 +129,13 @@ and EVs, level cap, One Type, TcloneR, overworld Pokémon).
   you caught yourself. Gyarados, Eggs and gifts do not count, and he says so.
 - **Stubborn Magikarp** (Lake of Rage): a fisherman believes in Magikarp. Show him
   one at Lv. 50 or higher.
-- **Guiding Light** (Olivine Lighthouse, once Amphy is well): a sailor would like
+- **A Mighty Flash** (Olivine Lighthouse, once Amphy is well): a sailor would like
   to know another Ampharos, raised by its Trainer.
 - **Contest Star** (Contest lobby, Viridian City): a judge wants to see a Pokémon
   with a Contest ribbon; the prize is the scarf of its category.
+- **A Shadow in the Fog** (Route 25, after Bill's Grandpa): the old man has a story
+  about a song that comes from the sea. Spend a night on the cape with him: a scene,
+  and an alpha you can catch whatever your Badges. If it goes wrong, talk to him again.
 - **The Mahogany shop sells Tiny Mushrooms**, once Team Rocket is gone.
 - **The story order of the Quest Book is new**, with every quest at the place where
   you meet it: Johto, eastern Kanto, western Kanto, what opens after the 16th Badge.

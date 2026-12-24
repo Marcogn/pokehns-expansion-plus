@@ -1,9 +1,8 @@
 # Piano: missioni secondarie, secondo blocco (23 missioni)
 
-**Stato (23/12): fatte le missioni 1-10, 12, 13, 15-22 (§5.2-§5.5, §5.8) e la fase A (§5.7);
-resta la 25. Prossimo passo: **fase D** (25), handoff in fondo al §5.8. La **23 è eliminata** e la
-**24 è in standby** (decisione dell'utente, 24/12): la fase C non si fa. Dialoghi: li
-scrive l'utente nella pagina del §5.1. Branch: `plan/side-quests-2`.**
+**Stato (24/12): fatte tutte le missioni del piano: 1-10, 12, 13, 15-22 e 25 (§5.2-§5.5, §5.8, §5.9) e la fase A
+(§5.7). La **23 è eliminata** e la **24 è in standby** (decisione dell'utente, 24/12). Prossimo passo: **fase E**,
+chiusura; handoff in fondo al §5.9. Branch: `plan/side-quests-2`.**
 
 Prima del codice leggere `.claude/rules/quest_book.md`, la ricetta `/add-quest` e
 `docs/plans/side-quests.md` §2 (D1, regola dei dialoghi).
@@ -439,6 +438,32 @@ questo piano. La **24 è in standby**, senza data.
 rileggere la pagina dei dialoghi prima del codice. Posti: **id 53**, il primo libero, e **slot 20** (la divisione del
 §5.7 fra 23, 24 e 25 non vale più: restano liberi slot 21, bit 5-31 e flag 0x4F7-0x4FE). Si offre solo a *Bill's
 Grandpa* conclusa. Poi la fase E chiude il piano. 50 missioni secondarie nei documenti (45 nostre e 5 di HnS).
+
+### 5.9 Fase D, com'è stata fatta (24/12)
+
+**25** "A Shadow in the Fog": id 53, slot 20, nessun flag salvato. Script `data/scripts/fog_shadow.inc`, sprite e controlli
+`src/fog_shadow.c`; trappole nella regola `side_deliveries.md`. Dialoghi dell'utente; di Claude solo la domanda breve di
+quando si torna dal nonno.
+
+- **Quando**: *Bill's Grandpa* conclusa, `VAR_SUICUNE_ENCOUNTERS` ≥ 8 e `VAR_CERULEAN_CITY_STATE` ≥ 3 (Misty e Suicune usano
+  le stesse caselle). Sentire la storia accetta la missione; il secondo "no" la lascia attiva.
+- **Scena tutta da script** (dubbio dell'utente: e se vola via?): il giocatore non ha mai i comandi. Notte e nebbia sempre;
+  il canto è il verso di Dragonite rallentato (`CRY_MODE_DYNAMAX`), senza musica; i **due occhi bianchi** nella nebbia
+  vengono dal racconto del nonno.
+- **Come si chiude** (domanda dell'utente): il nonno raggiunge il giocatore, dice la battuta dell'esito e si torna a casa
+  sua. Solo la cattura conclude; battuto o fuggito si ritenta subito, senza limite di giorni.
+- **21, corretta**: nella fase B non erano stati riletti i dialoghi dell'utente. Ora sono i suoi, il nome è "A Mighty Flash" e
+  il Pokémon esce dalla Ball prima del lampo. I due promemoria dell'utente si contraddicevano su Flaaffy: vale l'ultimo
+  scritto (un Flaaffy catturato va bene), che è la regola già in uso (incontrato sotto Lv 30).
+- **Verificato** in libmgba col `.srm`: i tre "no", le tre condizioni di apertura, presa (Lv 65, 70 con lo scaling dell'utente;
+  alfa, in squadra), battuto e fuggito **due volte di fila**, sconfitta; ora, tempo e musica veri al ritorno; partenza di giorno e
+  di notte; salvataggio e riavvio; Nuzlocke, ONE TYPE e Randomizer dei fissi; libro nei due temi; capo in una
+  visita normale (Misty al suo posto, niente notte); 21 intera con borsa piena. `core` 143 passati, smoke 484 mappe.
+- **Non provato**: con la musica in ascolto (il driver non dà audio): il silenzio è letto dai valori, non sentito.
+
+**Handoff per la fase E** (chiusura; Opus 5.6): PR `plan/side-quests-2` → `master`, `/pr-review` sull'intero diff,
+documenti (51 missioni secondarie: 46 nostre e 5 di HnS), ROM del branch provata. Liberi: slot 21, bit 5-31, flag
+0x4F7-0x4FE, id da 54. **Da chiedere all'utente**: i testi di Claude di 20, 22 e i pezzi aggiunti di 19.
 
 ## 6. Scartato, e perché
 

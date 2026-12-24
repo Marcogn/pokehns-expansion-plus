@@ -78,13 +78,14 @@
 #define QUEST_MAGIKARP       50
 #define QUEST_GUIDING_LIGHT  51
 #define QUEST_CONTEST_STAR   52
+#define QUEST_FOG_SHADOW     53
 
 #if QUEST_BOOK_TEST_QUESTS
-#define QUEST_TEST_STEPS  53
-#define QUEST_TEST_BADGES 54
-#define QUEST_COUNT       55
+#define QUEST_TEST_STEPS  54
+#define QUEST_TEST_BADGES 55
+#define QUEST_COUNT       56
 #else
-#define QUEST_COUNT       53
+#define QUEST_COUNT       54
 #endif
 
 // Quests that keep their state in the quest book because the game has it
@@ -109,7 +110,8 @@
 #define QUEST_OWN_SLOT_MAGIKARP       17
 #define QUEST_OWN_SLOT_GUIDING_LIGHT  18
 #define QUEST_OWN_SLOT_CONTEST_STAR   19
-#define QUEST_OWN_SLOT_COUNT          20
+#define QUEST_OWN_SLOT_FOG_SHADOW     20
+#define QUEST_OWN_SLOT_COUNT          21
 
 // Subquests that keep their own done bit (QUEST_SOURCE_OWN subquests): each
 // quest that has them takes a run of bits starting at its subquestBitStart.

@@ -462,10 +462,10 @@ where each quest stands, with a picture and the place to go next.
 | [The Moon Dance](#deliveries) | Amy, a scientist | **Mt. Moon Square**, at the east end of the lawn, on the way to a hidden clearing | in Kanto, at night |
 | [Living Fossils](#living-fossils) | a scientist | **Pewter City**, the Museum, ground floor | in Kanto |
 | [From Zero to 68](#from-zero-to-68) | a veteran, with his Pidgeot | **Indigo Plateau**, Pokémon Center | when you get there |
-| [A Shining Memory](#a-shining-memory-stubborn-magikarp-guiding-light-contest-star) | a photographer | **National Park**, the square in the south | from the start |
-| [Stubborn Magikarp](#a-shining-memory-stubborn-magikarp-guiding-light-contest-star) | a Fisherman | **Lake of Rage**, on the southern shore | from the start |
-| [Guiding Light](#a-shining-memory-stubborn-magikarp-guiding-light-contest-star) | a Sailor | **Olivine City**, the Lighthouse, ground floor | once Amphy is well again |
-| [Contest Star](#a-shining-memory-stubborn-magikarp-guiding-light-contest-star) | the judge | **Viridian City**, the Contest lobby | in Kanto |
+| [A Shining Memory](#a-shining-memory-stubborn-magikarp-a-mighty-flash-contest-star) | a photographer | **National Park**, the square in the south | from the start |
+| [Stubborn Magikarp](#a-shining-memory-stubborn-magikarp-a-mighty-flash-contest-star) | a Fisherman | **Lake of Rage**, on the southern shore | from the start |
+| [A Mighty Flash](#a-shining-memory-stubborn-magikarp-a-mighty-flash-contest-star) | a Sailor | **Olivine City**, the Lighthouse, ground floor | once Amphy is well again |
+| [Contest Star](#a-shining-memory-stubborn-magikarp-a-mighty-flash-contest-star) | the judge | **Viridian City**, the Contest lobby | in Kanto |
 | [Help Wanted](#help-wanted) | the nurse | **Fuchsia City**, Pokémon Center | in Kanto |
 | [Flickering Lights](#shadow-on-the-tower-and-flickering-lights) | an engineer | **Power Plant**, near the entrance | once you are the Champion and the generator runs again |
 | [Rebuilding Cinnabar](#deliveries) | Blaine | **Cinnabar Island** | after the 16th Badge (Blue) |
@@ -487,6 +487,7 @@ where each quest stands, with a picture and the place to go next.
 | [Legends & Mysteries](#legends--mysteries) | nobody: it opens by itself | the **Quest Book** | from the start |
 | [Forest Creatures](#side-stories) | Kurt | **Azalea Town**, Kurt's house | when you bring him the GS Ball |
 | [Bill's Grandpa](#side-stories) | Bill's grandpa | **Route 25**, Bill's house | in Kanto |
+| [A Shadow in the Fog](#a-shadow-in-the-fog) | Bill's grandpa | **Route 25**, Bill's house | once he has seen his five Pokémon, and Misty and Suicune are done at the cape |
 | [Baoba's Business](#side-stories) | Baoba, on the phone | **Fuchsia City** | when he calls you there |
 | [Alola Tour](#side-stories) | a captain | **Route 13**, by the sea | in Kanto, with or without the strange souvenir |
 | [Sinjoh Tour](#side-stories) | Meara | **Mt. Silver**, the Pokémon Center | with or without the flute |
@@ -1106,7 +1107,19 @@ Those hatched from an Egg count, and so does your starter. You keep it. The priz
 **Gold Bottle Cap**.
 </details>
 
-### A Shining Memory, Stubborn Magikarp, Guiding Light, Contest Star
+### A Shadow in the Fog
+
+<details><summary><b>What happens on the cape?</b></summary>
+
+It is always night there, whatever the time, and you do not move until the battle: an
+**alpha Dragonite at Lv. 65** (more with level scaling), which can be caught with any number of
+Badges. Only **catching it** ends the quest. If you beat it, run or lose, talk to Bill's grandpa
+again: he takes you back as many times as you like, without telling the whole story.
+
+With **random fixed Pokémon**, the one you fight is another species.
+</details>
+
+### A Shining Memory, Stubborn Magikarp, A Mighty Flash, Contest Star
 
 <details><summary><b>Which Pokémon will do, and what do they give?</b></summary>
 
@@ -1116,7 +1129,7 @@ The Pokémon has to be in your party, and it stays yours. An Egg does not count.
 | --- | --- | --- |
 | A Shining Memory | any **shiny you caught**, but no Gyarados | Bottle Cap |
 | Stubborn Magikarp | a **Magikarp at Lv. 50** or higher | Leftovers |
-| Guiding Light | an **Ampharos you met below Lv. 30** (as a Mareep or a Flaaffy, or hatched) | Magnet |
+| A Mighty Flash | an **Ampharos you met below Lv. 30** (as a Mareep or a Flaaffy, or hatched) | Magnet |
 | Contest Star | a Pokémon with a **ribbon won in a Contest**, any category and rank | the scarf of the category where it went furthest: Red (Cool), Blue (Beauty), Pink (Cute), Green (Smart), Yellow (Tough) |
 
 For *A Shining Memory*, shinies from an Egg, a trade or one of the gifts that are always

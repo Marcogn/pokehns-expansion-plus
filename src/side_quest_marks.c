@@ -341,6 +341,7 @@ static u8 GetMark_FromZero(void)      { return GetDeliveryMark(QUEST_FROM_ZERO);
 static u8 GetMark_ShiningMemory(void) { return GetDeliveryMark(QUEST_SHINING_MEMORY); }
 static u8 GetMark_Magikarp(void)      { return GetDeliveryMark(QUEST_MAGIKARP); }
 static u8 GetMark_GuidingLight(void)  { return GetDeliveryMark(QUEST_GUIDING_LIGHT); }
+static u8 GetMark_FogShadow(void)     { return GetDeliveryMark(QUEST_FOG_SHADOW); }
 static u8 GetMark_ContestStar(void)   { return GetDeliveryMark(QUEST_CONTEST_STAR); }
 
 // He runs with the "!" over his head until the swarm is gone (owner's choice).
@@ -399,6 +400,7 @@ static const struct QuestMarkNpc sQuestMarkNpcs[] =
     {MAP_LAKE_OF_RAGE_HNS,                        LOCALID_LAKEOFRAGE_MAGIKARP_FAN,    GetMark_Magikarp},
     {MAP_OLIVINE_CITY_LIGHTHOUSE_HNS,             LOCALID_LIGHTHOUSE_SAILOR,          GetMark_GuidingLight},
     {MAP_LILYCOVE_CITY_CONTEST_LOBBY_HNS,         LOCALID_CONTEST_LOBBY_JUDGE,        GetMark_ContestStar},
+    {MAP_ROUTE25_BILLS_HOUSE_HNS,                LOCALID_BILLS_GRANDPA,              GetMark_FogShadow},
 };
 
 // ---- The sprites ----

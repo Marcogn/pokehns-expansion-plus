@@ -105,20 +105,20 @@ Heart & Soul can be a hard game. These are aids and dials, all optional.
 | **Arceus formulas**: stats, damage and catch odds as in Legends: Arceus (hits land harder on both sides) | `ARCEUS FORMULAS` | NEW |
 | Red's Path Gym Leaders fight with the Smart Trainer AI | | NEW |
 
-## 5. More to do: 50 side quests
+## 5. More to do: 51 side quests
 
-45 written for this fork and 5 stories of Heart & Soul, in the Quest Book, none required. A quest says where it
+46 written for this fork and 5 stories of Heart & Soul, in the Quest Book, none required. A quest says where it
 starts and what it asks; prizes are in the [FAQ](FAQ.md#side-quests).
 
 | Kind | Quests |
 | --- | --- |
 | A story | **The TcloneR** (five meetings, along Team Rocket's plot), **Rocket Infiltrators** (15 grunts hidden in Kanto), **Lorelei's Watch**, **The Nameless Grave**, **The Hundredth Defeat**, **The First Scale** (the first Elite Four, with their Red and Blue teams) |
-| A new fight | **The Deadly Buzz** (National Park, three Beedrill in a row), **The Raging Bull** (Route 39, an alpha Tauros), **Shadow on the Tower** (Sprout Tower, at night), **Flickering Lights** (Power Plant, as Champion), **Dojo Leaders** (find the 16 Gym Leaders, then rematches), **Red's Path** (replay each Kanto Gym as Red, with his team of the time), **The Strongest in Johto** and **in Kanto** (every Trainer of the region) |
+| A new fight | **The Deadly Buzz** (National Park, three Beedrill in a row), **The Raging Bull** (Route 39, an alpha Tauros), **Shadow on the Tower** (Sprout Tower, at night), **Flickering Lights** (Power Plant, as Champion), **A Shadow in the Fog** (Route 25, a night on the cape), **Dojo Leaders** (find the 16 Gym Leaders, then rematches), **Red's Path** (replay each Kanto Gym as Red, with his team of the time), **The Strongest in Johto** and **in Kanto** (every Trainer of the region) |
 | Stealth and skill | **Throw Master**, **Ninja School** (catch or battle before they notice you) |
 | Collections | **The Johto Pokédex**, **Type Collector**, **Kurt's Balls**, **Unown Report**, **Egg Survey**, **Safari Challenge**, **Catch'em all**, **Alpha Hunter**, **Legends & Mysteries** |
 | Small stories | **Eevee in the Sun**, **Oak's Starters**, **The Moon Dance**, **Rebuilding Cinnabar**, **Help Wanted** (the Fuchsia Pokémon Center is closed until you find a Chansey) |
 | Heart & Soul's own stories, now in the book | **Forest Creatures**, **Sinjoh Tour**, **Alola Tour**, **Baoba's Business**, **Bill's Grandpa** |
-| Favors | Bring something: **The Famous Soup**, **A Sea of Milk**, **Friends in the Woods**. Show a Pokémon: **The Delivery**, **A New Contestant**, **A Real Clefairy**, **Original Copy**, **Living Fossils** (all five), **From Zero to 68** (one you raised yourself), **A Shining Memory** (a shiny you caught), **Stubborn Magikarp**, **Guiding Light**, **Contest Star** |
+| Favors | Bring something: **The Famous Soup**, **A Sea of Milk**, **Friends in the Woods**. Show a Pokémon: **The Delivery**, **A New Contestant**, **A Real Clefairy**, **Original Copy**, **Living Fossils** (all five), **From Zero to 68** (one you raised yourself), **A Shining Memory** (a shiny you caught), **Stubborn Magikarp**, **A Mighty Flash**, **Contest Star** |
 | Training | **Hyper Training**, then the **IV and EV editor** |
 
 ## 6. The Plus options at a glance
