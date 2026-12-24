@@ -2,8 +2,10 @@
 # than the core tests of build.yml, so it runs only on pull requests that
 # touch what a battle depends on, and by hand (docs/plans/test-suite.md).
 #
-# Running it by hand needs this file on the default branch:
-# https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow
+# By hand: GitHub documents it for workflows on the default branch
+# (https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
+# Observed on 24/12: the REST API also dispatched it on another branch, after
+# it had already run once from a pull request.
 #
 # Not a required check: a required check behind a path filter would leave every
 # other pull request waiting for a run that never starts.

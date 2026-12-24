@@ -18,7 +18,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | --- | --- | --- |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 | [`item-wheel-weather.md`](item-wheel-weather.md) | tutto: 5 fasi (ruota di quattro strumenti su SELECT; DYNAMIC WEATHER a Johto e Kanto, senza pozzanghere) | nuovo, 24/12 |
-| [`test-suite.md`](test-suite.md) | fase 3 (CI ridotta) e chiusura in `master`. Branch `plan/test-suite` | 24/12 |
+| [`test-suite.md`](test-suite.md) | chiusura in `master` (fasi 1-3 fatte). Branch `plan/test-suite` | 24/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
 gioco: `/next-phase` non la propone da sola.
