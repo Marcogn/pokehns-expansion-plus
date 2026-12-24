@@ -17,7 +17,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | Piano | Cosa resta | Fermo dal |
 | --- | --- | --- |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
-| [`test-suite.md`](test-suite.md) | solo il passo 4, i test di lotta, quando servirà (quelli non di lotta sono in CI) | 22/12 |
+| [`test-suite.md`](test-suite.md) | fase 2 (pochi test nuovi: Arceus e opzioni spente), fase 3 (CI ridotta). Branch `plan/test-suite` | 24/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
 gioco: `/next-phase` non la propone da sola.

@@ -6,6 +6,7 @@
 #include "load_save.h"
 #include "main.h"
 #include "malloc.h"
+#include "new_game.h"
 #include "random.h"
 #include "task.h"
 #include "constants/characters.h"
@@ -204,6 +205,8 @@ static void ClearSaveBlocks(void)
     // Zero is TYPE_NORMAL's challenge, not "off": every other type would go to
     // the PC and never reach the party.
     gSaveBlock3Ptr->challengeSettings.tx_Challenges_OneTypeChallenge = ONE_TYPE_OFF;
+    // Zero is every mode off (no Fairy type, no Sturdy...), which no new game has.
+    SetRecommendedGameMode();
 }
 
 void CB2_TestRunner(void)

@@ -118,6 +118,7 @@ SINGLE_BATTLE_TEST("Encore forces the last move used before the target flinched"
 SINGLE_BATTLE_TEST("Encore forces the last move used while asleep")
 {
     GIVEN {
+        WITH_CONFIG(B_SLEEP_TURNS, GEN_5);
         WITH_CONFIG(B_ENCORE_TARGET, GEN_3);
         PLAYER(SPECIES_WOBBUFFET) { Speed(50); Moves(MOVE_CELEBRATE, MOVE_SPORE, MOVE_ENCORE); }
         OPPONENT(SPECIES_WOBBUFFET) { Speed(100); Moves(MOVE_GRASS_KNOT, MOVE_SCRATCH, MOVE_CELEBRATE); }

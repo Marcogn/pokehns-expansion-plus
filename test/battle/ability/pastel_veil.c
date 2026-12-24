@@ -48,7 +48,7 @@ SINGLE_BATTLE_TEST("Pastel Veil immediately cures Mold Breaker poison")
         ANIMATION(ANIM_TYPE_MOVE, MOVE_TOXIC, player);
         STATUS_ICON(opponent, badPoison: TRUE);
         ABILITY_POPUP(opponent, ABILITY_PASTEL_VEIL);
-        MESSAGE("The opposing Ponyta's Pastel Veil cured its poison problem!");
+        MESSAGE("The opposing Ponyta-G's Pastel Veil cured its poison problem!");
         STATUS_ICON(opponent, none: TRUE);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, opponent);
     }
@@ -80,7 +80,7 @@ SINGLE_BATTLE_TEST("Pastel Veil prevents Toxic bad poison")
     } SCENE {
         MESSAGE("Wobbuffet used Toxic!");
         ABILITY_POPUP(opponent, ABILITY_PASTEL_VEIL);
-        MESSAGE("It doesn't affect the opposing Ponyta…");
+        MESSAGE("It doesn't affect the opposing Ponyta-G…");
         NOT STATUS_ICON(opponent, badPoison: TRUE);
     }
 }
@@ -130,7 +130,7 @@ SINGLE_BATTLE_TEST("Pastel Veil prevents Toxic Spikes poison")
         TURN { MOVE(player, MOVE_TOXIC_SPIKES); }
         TURN { SWITCH(opponent, 1); }
     } SCENE {
-        MESSAGE("2 sent out Ponyta!");
+        MESSAGE("2 sent out Ponyta-G!");
         NOT STATUS_ICON(opponent, poison: TRUE);
     }
 }
@@ -163,7 +163,7 @@ DOUBLE_BATTLE_TEST("Pastel Veil cures partner's poison on initial switch in")
     } WHEN {
         TURN {}
     } SCENE {
-        MESSAGE("2 sent out Wobbuffet and Ponyta!");
+        MESSAGE("2 sent out Wobbuffet and Ponyta-G!");
         ABILITY_POPUP(opponentRight, ABILITY_PASTEL_VEIL);
         MESSAGE("The opposing Wobbuffet was cured of its poisoning!");
         STATUS_ICON(opponentLeft, none: TRUE);
@@ -181,7 +181,7 @@ DOUBLE_BATTLE_TEST("Pastel Veil cures partner's poison on switch in")
     } WHEN {
         TURN { SWITCH(opponentRight, 2); }
     } SCENE {
-        MESSAGE("2 sent out Ponyta!");
+        MESSAGE("2 sent out Ponyta-G!");
         ABILITY_POPUP(opponentRight, ABILITY_PASTEL_VEIL);
         MESSAGE("The opposing Wobbuffet was cured of its poisoning!");
         STATUS_ICON(opponentLeft, none: TRUE);
