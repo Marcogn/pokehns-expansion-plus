@@ -1,7 +1,8 @@
 # Piano: missioni secondarie, secondo blocco (23 missioni)
 
-**Stato (23/12): fatte le missioni 1-10, 12, 13, 15-18 (§5.2-§5.5) e la fase A (§5.7);
-restano 19-25. Prossimo passo: **fase B** (19-22), handoff in fondo al §5.7. Dialoghi: li
+**Stato (23/12): fatte le missioni 1-10, 12, 13, 15-22 (§5.2-§5.5, §5.8) e la fase A (§5.7);
+resta la 25. Prossimo passo: **fase D** (25), handoff in fondo al §5.8. La **23 è eliminata** e la
+**24 è in standby** (decisione dell'utente, 24/12): la fase C non si fa. Dialoghi: li
 scrive l'utente nella pagina del §5.1. Branch: `plan/side-quests-2`.**
 
 Prima del codice leggere `.claude/rules/quest_book.md`, la ricetta `/add-quest` e
@@ -9,7 +10,7 @@ Prima del codice leggere `.claude/rules/quest_book.md`, la ricetta `/add-quest` 
 
 ## 1. Cosa si fa
 
-23 missioni nuove. Con le 25 visibili oggi (Dojo Leaders e Superquattro compresi) il
+23 missioni previste (21 dal 24/12: §5.8). Con le 25 visibili oggi (Dojo Leaders e Superquattro compresi) il
 libro arriva a **48** (50 id: due sono nascosti). Nomi provvisori; i numeri sono
 quelli della proposta discussa con l'utente (11 e 14 scartati, §6).
 
@@ -35,8 +36,8 @@ quelli della proposta discussa con l'utente (11 e 14 scartati, §6).
 | 20 | Il Magikarp testardo | `LakeOfRage_hns` | Magikarp a Lv ≥ 50 | Avanzi |
 | 21 | La luce del faro | `OlivineCity_Lighthouse_hns` | Ampharos allevato da Mareep (Percorsi 31-32) | Calamita |
 | 22 | Stella delle Gare | sala Gare di Smeraldopoli | Pokémon con un fiocco vinto in Gara | sciarpa da Gara |
-| 23 | Lo scambio infinito | sei NPC, da Borgo Foglianova a Ebanopoli | catena di scambi di oggetti | oggetto raro finale |
-| 24 | Lettere sul mare | Olivinopoli e Aranciopoli (M/N Acqua) | consegne avanti e indietro | da decidere |
+| ~~23~~ | **eliminata** (24/12): la sostituirà Snowveil, `new_quests.md`. Era: Lo scambio infinito | sei NPC, da Borgo Foglianova a Ebanopoli | catena di scambi di oggetti | oggetto raro finale |
+| ~~24~~ | **in standby** (24/12): Lettere sul mare | Olivinopoli e Aranciopoli (M/N Acqua) | consegne avanti e indietro | da decidere |
 | 25 | Il gigante nella nebbia | Capo Celeste (`Route25_hns`), nonno di Bill | lotta: **Dragonite alfa Lv 65** | cattura |
 
 ## 2. Decisioni prese (utente, 22/12)
@@ -305,7 +306,7 @@ Script: `data/scripts/side_battles_2.inc`; corsa: `src/run_loop.c`.
 | --- | --- | --- |
 | **A** | salvataggio per 72 id e unione con la #268 (sotto). **Serve il `.srm`** | build verde; il `.srm` tiene preferiti, "NEW" e stati; nuova partita dopo una vecchia: zero; un id ≥ 48 tiene preferito e visto dopo salvataggio e riavvio; le 16 missioni nostre e le 6 della #268 nel libro, nei due temi |
 | **B** | 19, 20, 21, 22 | rifiuti, premio una volta sola, borsa piena, Randomizer, ONE TYPE |
-| **C** | 23, 24 (catene) | catena intera, ogni passo una volta |
+| ~~**C**~~ | non si fa (24/12): 23 eliminata, 24 in standby. Era: 23, 24 (catene) | catena intera, ogni passo una volta |
 | **D** | 25 (Dragonite, §3.3) | di giorno e di notte, ogni esito, Suicune e Misty intatti |
 | **E** | documenti, `/pr-review` sull'intero diff, merge in `master`. **Serve il `.srm`** | CI verde, ROM sotto il 98 % |
 
@@ -409,6 +410,35 @@ numeri dei §5.2-§5.5 sono quelli vecchi**: id +6 (33-48), flag +4 (0x4F2-0x4F6
   Olivinopoli, la 25 dopo Bill's Grandpa.
 - Dialoghi: rileggere l'artifact del §5.1. Al 23/12 mancavano 21-25.
 - Conteggi nei documenti: 46 missioni secondarie (41 nostre e 5 di HnS).
+
+### 5.8 Fase B, com'è stata fatta (23/12)
+
+Id 49-52, slot 16-19, nessun flag. Script: `data/scripts/side_shows_2.inc`; condizioni: `CheckShownMon`
+(`side_deliveries.c`). Trappole nella regola `side_deliveries.md`.
+
+- **19** "A Shining Memory": fotografo al Parco (19,46). Testi dell'utente per richiesta, no, promemoria e "non è
+  shiny", il resto di Claude. Rifiutato **ogni** Gyarados, non solo il rosso: è quello che dice il testo ("non
+  Gyarados, quello ce l'ho già"), e con lo scaling il rosso non si distingue. Rifiutati anche starter shiny, premi di
+  Cody, Cara e TcloneR. Col Randomizer dei fissi il rosso diventa un'altra specie e **vale**.
+- **20** "Stubborn Magikarp": pescatore al Lago d'Ira (39,35). **21** "Guiding Light": il marinaio che c'era già
+  al Faro, 1F, solo ad Amphy guarita (`VAR_OLIVINE_CITY_STATE` ≥ 5). **22** "Contest Star": giudice in sala
+  Gare (6,2: fra due quadri, non davanti). Testi e nomi tutti di Claude, **da approvare** (21 e 22 erano vuote nella pagina).
+- **22, premio**: la sciarpa della categoria in cui il fiocco è più alto (scelta di Claude).
+- **Trovato e corretto**: a borsa piena `giveitem` taceva in tutte le missioni con uno strumento in premio (Help
+  Wanted aveva già la sua riga). Ora dicono che la borsa è piena.
+- **Verificato** in libmgba col `.srm` dell'utente: 34 casi di `CheckShownMon` (livelli 49/50 e 29/30, uova,
+  regali, scambi, Randomizer, cinque fiocchi); le quattro conversazioni intere, con borsa piena, salvataggio
+  e riavvio a premio in sospeso (primi slot ≥ 16), un solo premio; libro nei due temi. `core` 143 passati, smoke 484 mappe.
+- **Non provato**: un fiocco vinto davvero in una Gara (scritto a mano sul Pokémon), ONE TYPE in gioco.
+
+**Decisioni dell'utente dopo la fase B (24/12)**: per la 19 lo Shiny Genome **vale** (costa 30.000, era 1000: non
+va riconosciuto né rifiutato). La **23 è eliminata**: al suo posto entrerà la hack Snowveil (`new_quests.md`), fuori da
+questo piano. La **24 è in standby**, senza data.
+
+**Handoff per la fase D** (25, Dragonite alfa a Capo Celeste; Opus 5.6): §3.3 e §5.6. I testi li **scrive l'utente**:
+rileggere la pagina dei dialoghi prima del codice. Posti: **id 53**, il primo libero, e **slot 20** (la divisione del
+§5.7 fra 23, 24 e 25 non vale più: restano liberi slot 21, bit 5-31 e flag 0x4F7-0x4FE). Si offre solo a *Bill's
+Grandpa* conclusa. Poi la fase E chiude il piano. 50 missioni secondarie nei documenti (45 nostre e 5 di HnS).
 
 ## 6. Scartato, e perché
 

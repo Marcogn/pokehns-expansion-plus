@@ -1693,7 +1693,7 @@ const struct ItemInfo gItemsInfo[] =
     {
         .name = ITEM_NAME("SHINY GENOME"),
         .pluralName = ITEM_PLURAL_NAME("Shiny Genomes"),
-        .price = 1000, // HnS: sold in Viridian City
+        .price = 30000, // HnS: sold in Viridian City (was 1000)
         .description = COMPOUND_STRING(
             "A genome capable\n"
             "of turning Pokémon\n"

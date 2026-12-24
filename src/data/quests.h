@@ -2350,6 +2350,61 @@ static const struct QuestStep sFromZeroSteps[] =
 
 static const struct QuestStep sFromZeroDone = { sText_FromZeroDone, sText_FromZeroMap, OBJ_EVENT_GFX_GENTLEMAN_HNS, QUEST_SPRITE_OBJECT };
 
+static const u8 sText_ShiningMemoryName[] = _("A Shining Memory");
+static const u8 sText_ShiningMemoryMap[] = _("National Park");
+static const u8 sText_ShiningMemory[] = _("Show the photographer a shiny you\ncaught. No Gyarados: he has one.");
+static const u8 sText_ShiningMemoryDone[] = _("The photo of a lifetime hangs over\nhis desk.");
+
+static const struct QuestStep sShiningMemorySteps[] =
+{
+    { sText_ShiningMemory, sText_ShiningMemoryMap, OBJ_EVENT_GFX_SUPER_NERD_HNS, QUEST_SPRITE_OBJECT },
+    { sText_DeliveryReward, sText_ShiningMemoryMap, OBJ_EVENT_GFX_SUPER_NERD_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sShiningMemoryDone = { sText_ShiningMemoryDone, sText_ShiningMemoryMap, OBJ_EVENT_GFX_SUPER_NERD_HNS, QUEST_SPRITE_OBJECT };
+
+static const u8 sText_MagikarpName[] = _("Stubborn Magikarp");
+static const u8 sText_MagikarpMap[] = _("Lake of Rage");
+static const u8 sText_Magikarp[] = _("Show a {STR_VAR_1} at Lv. 50\nor higher to the fisherman.");
+static const u8 sText_MagikarpDone[] = _("He believes in Magikarp more than\never. The others stopped laughing.");
+
+static const struct QuestStep sMagikarpSteps[] =
+{
+    { sText_Magikarp, sText_MagikarpMap, OBJ_EVENT_GFX_FISHERMAN_HNS, QUEST_SPRITE_OBJECT },
+    { sText_DeliveryReward, sText_MagikarpMap, OBJ_EVENT_GFX_FISHERMAN_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sMagikarpDone = { sText_MagikarpDone, sText_MagikarpMap, OBJ_EVENT_GFX_FISHERMAN_HNS, QUEST_SPRITE_OBJECT };
+
+static void BufferMagikarpText(void) { SideShow_BufferTarget(QUEST_MAGIKARP); }
+
+static const u8 sText_GuidingLightName[] = _("Guiding Light");
+static const u8 sText_GuidingLightMap[] = _("Olivine Lighthouse");
+static const u8 sText_GuidingLight[] = _("The sailor wants to see your own\n{STR_VAR_1}, met below Lv. 30.");
+static const u8 sText_GuidingLightDone[] = _("Amphy has somebody to count on.\nThe sea of Olivine is never dark.");
+
+static const struct QuestStep sGuidingLightSteps[] =
+{
+    { sText_GuidingLight, sText_GuidingLightMap, OBJ_EVENT_GFX_SAILOR_HNS, QUEST_SPRITE_OBJECT },
+    { sText_DeliveryReward, sText_GuidingLightMap, OBJ_EVENT_GFX_SAILOR_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sGuidingLightDone = { sText_GuidingLightDone, sText_GuidingLightMap, OBJ_EVENT_GFX_SAILOR_HNS, QUEST_SPRITE_OBJECT };
+
+static void BufferGuidingLightText(void) { SideShow_BufferTarget(QUEST_GUIDING_LIGHT); }
+
+static const u8 sText_ContestStarName[] = _("Contest Star");
+static const u8 sText_ContestStarMap[] = _("Viridian Contest Hall");
+static const u8 sText_ContestStar[] = _("Show the judge a Pokémon with a\nribbon won in a Contest.");
+static const u8 sText_ContestStarDone[] = _("The judge wrote down the name of a\nnew star.");
+
+static const struct QuestStep sContestStarSteps[] =
+{
+    { sText_ContestStar, sText_ContestStarMap, OBJ_EVENT_GFX_WOMAN_3_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sContestStarDone = { sText_ContestStarDone, sText_ContestStarMap, OBJ_EVENT_GFX_WOMAN_3_HNS, QUEST_SPRITE_OBJECT };
+
 #if QUEST_BOOK_TEST_QUESTS
 #include "constants/event_objects.h"
 #include "constants/flags.h"
@@ -2995,14 +3050,14 @@ static const struct QuestStep sGrandpaDone = GRANDPA_STEP(sText_GrandpaDone);
     X(QUEST_DEXNAV_CENSUS) X(QUEST_DEXNAV_KANTO) X(QUEST_ACE_TRAINERS) X(QUEST_ACE_KANTO) X(QUEST_TYPE_COLLECTOR) \
     X(QUEST_ALPHA_HUNT) X(QUEST_TOWER_SHADOW) X(QUEST_UNOWN_REPORT) \
     X(QUEST_TCLONER) X(QUEST_FAMOUS_SOUP) X(QUEST_KURT_BALLS) X(QUEST_FOREST) X(QUEST_EGG_SURVEY) \
-    X(QUEST_DEADLY_BUZZ) X(QUEST_THROW_MASTER) X(QUEST_RAGING_BULL) X(QUEST_SEA_OF_MILK) X(QUEST_PRESENTS) \
-    X(QUEST_FROM_ZERO) \
+    X(QUEST_DEADLY_BUZZ) X(QUEST_SHINING_MEMORY) X(QUEST_THROW_MASTER) X(QUEST_RAGING_BULL) X(QUEST_SEA_OF_MILK) \
+    X(QUEST_GUIDING_LIGHT) X(QUEST_MAGIKARP) X(QUEST_PRESENTS) X(QUEST_FROM_ZERO) \
     /* Kanto, east side: the ship, the Power Plant, Saffron and Cerulean, Route 13, Fuchsia. */ \
     X(QUEST_DOJO_LEADERS) X(QUEST_ROCKET_INFILTRATORS) X(QUEST_FLICKERING_LIGHTS) \
     X(QUEST_REAL_CLEFAIRY) X(QUEST_ORIGINAL_COPY) X(QUEST_HYPER) X(QUEST_BILLS_GRANDPA) X(QUEST_ALOLA) \
     X(QUEST_BAOBA) X(QUEST_HELP_WANTED) X(QUEST_NINJA) X(QUEST_SAFARI) \
     /* West side, once the Snorlax of Vermilion is gone. */ \
-    X(QUEST_LIVING_FOSSILS) X(QUEST_MOON_DANCE) X(QUEST_FOREST_FRIENDS) X(QUEST_CONTESTANT) \
+    X(QUEST_LIVING_FOSSILS) X(QUEST_MOON_DANCE) X(QUEST_FOREST_FRIENDS) X(QUEST_CONTESTANT) X(QUEST_CONTEST_STAR) \
     X(QUEST_REDS_PATH) X(QUEST_OAK_STARTERS) X(QUEST_EEVEE) \
     /* After the 16th Badge. */ \
     X(QUEST_CINNABAR) X(QUEST_E4_LORELEI) X(QUEST_E4_AGATHA) X(QUEST_E4_BRUNO) X(QUEST_E4_LANCE) \
@@ -3546,6 +3601,44 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .ownSlot = QUEST_OWN_SLOT_FROM_ZERO,
         .steps = sFromZeroSteps,
         .done = &sFromZeroDone,
+    },
+    [QUEST_SHINING_MEMORY] =
+    {
+        .name = sText_ShiningMemoryName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sShiningMemorySteps),
+        .ownSlot = QUEST_OWN_SLOT_SHINING_MEMORY,
+        .steps = sShiningMemorySteps,
+        .done = &sShiningMemoryDone,
+    },
+    [QUEST_MAGIKARP] =
+    {
+        .name = sText_MagikarpName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sMagikarpSteps),
+        .ownSlot = QUEST_OWN_SLOT_MAGIKARP,
+        .steps = sMagikarpSteps,
+        .done = &sMagikarpDone,
+        .bufferText = BufferMagikarpText,
+    },
+    [QUEST_GUIDING_LIGHT] =
+    {
+        .name = sText_GuidingLightName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sGuidingLightSteps),
+        .ownSlot = QUEST_OWN_SLOT_GUIDING_LIGHT,
+        .steps = sGuidingLightSteps,
+        .done = &sGuidingLightDone,
+        .bufferText = BufferGuidingLightText,
+    },
+    [QUEST_CONTEST_STAR] =
+    {
+        .name = sText_ContestStarName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sContestStarSteps),
+        .ownSlot = QUEST_OWN_SLOT_CONTEST_STAR,
+        .steps = sContestStarSteps,
+        .done = &sContestStarDone,
     },
 #if QUEST_BOOK_TEST_QUESTS
     [QUEST_TEST_STEPS] =

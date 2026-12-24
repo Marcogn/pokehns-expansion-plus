@@ -13,6 +13,7 @@
 #include "string_util.h"
 #include "wild_encounter_ow.h"
 #include "text.h"
+#include "constants/region_map_sections.h"
 #include "battle_main.h"
 #include "challenge_menu.h"
 #include "field_effect.h"
@@ -20,6 +21,7 @@
 #include "heal_location.h"
 #include "overworld.h"
 #include "pokemon_storage_system.h"
+#include "constants/contest.h"
 #include "constants/field_effects.h"
 #include "constants/heal_locations.h"
 #include "constants/event_objects.h"
@@ -71,6 +73,8 @@ static const struct SideShow sShows[] =
     {QUEST_REAL_CLEFAIRY, SPECIES_CLEFAIRY},
     {QUEST_ORIGINAL_COPY, SPECIES_DITTO},
     {QUEST_PRESENTS,      SPECIES_DELIBIRD},
+    {QUEST_MAGIKARP,      SPECIES_MAGIKARP},  // at a level: CheckShownMon
+    {QUEST_GUIDING_LIGHT, SPECIES_AMPHAROS},  // raised: CheckShownMon
     {QUEST_HELP_WANTED,   SPECIES_CHANSEY}, // this one is given away: HelpWanted_*, below
 };
 
@@ -123,11 +127,116 @@ static bool32 IsRightMon(struct Pokemon *mon, u32 species)
     return FALSE;
 }
 
-static bool32 IsRightMonInParty(u32 species)
+// ---- A Shining Memory ----
+
+// Every shiny the game hands out for certain is met at Lv. 5, in a town where
+// nothing wild is that low, but for the last three of the TcloneR's (Lv. 50).
+static const metloc_u8_t sShinyGiftPlaces[] =
+{
+    MAPSEC_NEW_BARK_TOWN,    // the starter
+    MAPSEC_CHERRYGROVE_CITY, // Cody's Larvitar
+    MAPSEC_VERMILION_CITY,   // Cara's Dratini
+    MAPSEC_AZALEA_TOWN,      // from here on the TcloneR's scientists
+    MAPSEC_MAHOGANY_TOWN,
+    MAPSEC_ROCKET_HIDEOUT_HNS,
+    MAPSEC_GOLDENROD_CITY,
+    MAPSEC_CERULEAN_CITY,
+    MAPSEC_PALLET_TOWN,
+};
+
+// Only what the player caught counts (plan, D10): the Eggs of the old Elite
+// Four and Blaine's are shiny for certain, and would make the quest a gift.
+static bool32 WasCaughtByPlayer(struct Pokemon *mon)
+{
+    u32 metLevel = GetMonData(mon, MON_DATA_MET_LEVEL);
+    u32 metLocation = GetMonData(mon, MON_DATA_MET_LOCATION);
+    u32 species = GetMonData(mon, MON_DATA_SPECIES);
+    u8 otName[PLAYER_NAME_LENGTH + 1];
+
+    if (metLevel == 0 || metLocation == METLOC_IN_GAME_TRADE)
+        return FALSE;
+    GetMonData(mon, MON_DATA_OT_NAME, otName);
+    if (IsOtherTrainer(GetMonData(mon, MON_DATA_OT_ID), otName))
+        return FALSE;
+    if (metLevel != 5 && !(metLevel == 50 && (species == SPECIES_WEEZING || species == SPECIES_ARBOK
+                                           || species == SPECIES_MEOWTH || species == SPECIES_PERSIAN)))
+        return TRUE;
+    for (u32 i = 0; i < ARRAY_COUNT(sShinyGiftPlaces); i++)
+    {
+        if (metLocation == sShinyGiftPlaces[i])
+            return FALSE;
+    }
+    return TRUE;
+}
+
+static u32 CheckShinyMon(struct Pokemon *mon)
+{
+    if (GetMonData(mon, MON_DATA_SPECIES_OR_EGG) == SPECIES_EGG)
+        return SIDE_SHOW_NOT_CAUGHT;
+    if (!IsMonShiny(mon))
+        return SIDE_SHOW_WRONG;
+    // Any Gyarados: with level scaling on nothing tells the Lake's red one.
+    if (GetMonData(mon, MON_DATA_SPECIES) == SPECIES_GYARADOS)
+        return SIDE_SHOW_GYARADOS;
+    return WasCaughtByPlayer(mon) ? SIDE_SHOW_OK : SIDE_SHOW_NOT_CAUGHT;
+}
+
+// ---- Contest Star ----
+
+// By Contest category, as the Contests themselves reward them (contest.c).
+static const u16 sContestScarves[CONTEST_CATEGORIES_COUNT] =
+{
+    [CONTEST_CATEGORY_COOL]   = ITEM_RED_SCARF,
+    [CONTEST_CATEGORY_BEAUTY] = ITEM_BLUE_SCARF,
+    [CONTEST_CATEGORY_CUTE]   = ITEM_PINK_SCARF,
+    [CONTEST_CATEGORY_SMART]  = ITEM_GREEN_SCARF,
+    [CONTEST_CATEGORY_TOUGH]  = ITEM_YELLOW_SCARF,
+};
+
+// The scarf of the category where it went furthest; ITEM_NONE without a ribbon.
+static u32 GetContestScarf(struct Pokemon *mon)
+{
+    u32 best = 0, scarf = ITEM_NONE;
+
+    for (u32 i = 0; i < CONTEST_CATEGORIES_COUNT; i++)
+    {
+        u32 rank = GetMonData(mon, MON_DATA_COOL_RIBBON + i);
+
+        if (rank > best)
+        {
+            best = rank;
+            scarf = sContestScarves[i];
+        }
+    }
+    return scarf;
+}
+
+// SIDE_SHOW_* of a party slot for a "show me" quest.
+static u32 CheckShownMon(u32 quest, struct Pokemon *mon)
+{
+    if (GetMonData(mon, MON_DATA_SPECIES) == SPECIES_NONE)
+        return SIDE_SHOW_WRONG;
+    switch (quest)
+    {
+    case QUEST_SHINING_MEMORY:
+        return CheckShinyMon(mon);
+    case QUEST_CONTEST_STAR:
+        return GetContestScarf(mon) != ITEM_NONE ? SIDE_SHOW_OK : SIDE_SHOW_WRONG;
+    }
+    if (!IsRightMon(mon, GetShowSpecies(quest)))
+        return SIDE_SHOW_WRONG;
+    if (quest == QUEST_MAGIKARP && GetMonData(mon, MON_DATA_LEVEL) < MAGIKARP_QUEST_LEVEL)
+        return SIDE_SHOW_LOW_LEVEL;
+    if (quest == QUEST_GUIDING_LIGHT && GetMonData(mon, MON_DATA_MET_LEVEL) >= GUIDING_LIGHT_MET_BELOW)
+        return SIDE_SHOW_NOT_RAISED;
+    return SIDE_SHOW_OK;
+}
+
+static bool32 IsRightMonInParty(u32 quest)
 {
     for (u32 i = 0; i < PARTY_SIZE; i++)
     {
-        if (IsRightMon(&gPlayerParty[i], species))
+        if (CheckShownMon(quest, &gPlayerParty[i]) == SIDE_SHOW_OK)
             return TRUE;
     }
     return FALSE;
@@ -155,6 +264,9 @@ static bool32 IsOpen(u32 quest)
     case QUEST_RAGING_BULL:
         // The farm's own Miltank first: until she is well there is no milk to miss.
         return VarGet(VAR_ROUTE39_BARN) >= 5;
+    case QUEST_GUIDING_LIGHT:
+        // Amphy is well again: before that the sailor only talks of the Trainers.
+        return VarGet(VAR_OLIVINE_CITY_STATE) >= 5;
     }
     return TRUE;
 }
@@ -284,7 +396,6 @@ void FromZero_CheckChosen(void)
 u32 SideDelivery_GetState(u32 quest)
 {
     const struct Delivery *delivery;
-    u32 species;
 
     switch (QuestLog_GetState(quest))
     {
@@ -299,9 +410,8 @@ u32 SideDelivery_GetState(u32 quest)
         return FindNewFossil(NULL) != FOSSIL_NONE ? DELIVERY_STATE_READY : DELIVERY_STATE_ACTIVE;
     if (quest == QUEST_FROM_ZERO)
         return IsFromZeroMonInParty() ? DELIVERY_STATE_READY : DELIVERY_STATE_ACTIVE;
-    species = GetShowSpecies(quest);
-    if (species != SPECIES_NONE)
-        return IsRightMonInParty(species) ? DELIVERY_STATE_READY : DELIVERY_STATE_ACTIVE;
+    if (quest == QUEST_SHINING_MEMORY || quest == QUEST_CONTEST_STAR || GetShowSpecies(quest) != SPECIES_NONE)
+        return IsRightMonInParty(quest) ? DELIVERY_STATE_READY : DELIVERY_STATE_ACTIVE;
     delivery = GetDelivery(quest);
     return delivery != NULL && HasAllItems(delivery) ? DELIVERY_STATE_READY : DELIVERY_STATE_ACTIVE;
 }
@@ -389,24 +499,28 @@ void SideQuest_GiveStoryMon(void)
 // ---- Show a Pokémon ----
 
 // After ChoosePartyMon. VAR_0x8004: the party slot, VAR_0x8005: the quest.
-// VAR_RESULT: SIDE_SHOW_*; VAR_0x8006: the species, for its cry.
+// VAR_RESULT: SIDE_SHOW_*; VAR_0x8006: the species, for its cry; VAR_0x8008:
+// Contest Star's scarf.
 void SideShow_CheckChosen(void)
 {
     u32 slot = gSpecialVar_0x8004;
+    u32 quest = gSpecialVar_0x8005;
 
     if (slot >= PARTY_SIZE)
     {
         gSpecialVar_Result = SIDE_SHOW_CANCELED;
         return;
     }
-    if (!IsRightMon(&gPlayerParty[slot], GetShowSpecies(gSpecialVar_0x8005)))
-    {
-        gSpecialVar_Result = SIDE_SHOW_WRONG;
+    gSpecialVar_Result = CheckShownMon(quest, &gPlayerParty[slot]);
+    if (gSpecialVar_Result != SIDE_SHOW_OK)
         return;
-    }
     gSpecialVar_0x8006 = GetMonData(&gPlayerParty[slot], MON_DATA_SPECIES);
-    gSpecialVar_Result = SIDE_SHOW_OK;
-    QuestLog_SetState(gSpecialVar_0x8005, QUEST_STATE_REWARD);
+    // No REWARD state for Contest Star: the prize depends on the Pokémon, so
+    // with a full Bag it has to be shown again.
+    if (quest == QUEST_CONTEST_STAR)
+        gSpecialVar_0x8008 = GetContestScarf(&gPlayerParty[slot]);
+    else
+        QuestLog_SetState(quest, QUEST_STATE_REWARD);
 }
 
 // VAR_0x8005: the quest. VAR_RESULT: TRUE with the wild randomizer on, and then

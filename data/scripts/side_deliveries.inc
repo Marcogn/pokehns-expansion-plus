@@ -7,6 +7,17 @@ SideDelivery_EventScript_End::
 	release
 	end
 
+@ giveitem says nothing when there is no room: the prize waits for the next talk.
+SideDelivery_EventScript_BagFull::
+	call SideDelivery_EventScript_SayBagFull
+	goto SideDelivery_EventScript_End
+
+SideDelivery_EventScript_SayBagFull::
+	speakeroff
+	call Common_EventScript_BagIsFull
+	speakeron
+	return
+
 @ VAR_0x8004: the quest.
 SideDelivery_EventScript_HandOver::
 	special SideDelivery_HandOver
@@ -74,7 +85,7 @@ ForestFriends_EventScript_HandOver::
 ForestFriends_EventScript_Prize::
 	msgbox ForestFriends_Text_Prize, MSGBOX_DEFAULT
 	giveitem ITEM_NET_BALL, 5
-	goto_if_eq VAR_RESULT, FALSE, SideDelivery_EventScript_End
+	goto_if_eq VAR_RESULT, FALSE, SideDelivery_EventScript_BagFull
 	questlog QUEST_LOG_SET_STATE, QUEST_FOREST_FRIENDS, QUEST_STATE_COMPLETED
 	goto SideDelivery_EventScript_End
 
@@ -148,7 +159,7 @@ SeaOfMilk_EventScript_HandOver::
 SeaOfMilk_EventScript_Prize::
 	msgbox SeaOfMilk_Text_Prize, MSGBOX_DEFAULT
 	giveitem ITEM_EXP_CANDY_M, 3
-	goto_if_eq VAR_RESULT, FALSE, SideDelivery_EventScript_End
+	goto_if_eq VAR_RESULT, FALSE, SideDelivery_EventScript_BagFull
 	questlog QUEST_LOG_SET_STATE, QUEST_SEA_OF_MILK, QUEST_STATE_COMPLETED
 	goto SideDelivery_EventScript_End
 
@@ -226,7 +237,7 @@ FamousSoup_EventScript_HandOver::
 FamousSoup_EventScript_Prize::
 	msgbox FamousSoup_Text_Prize, MSGBOX_DEFAULT
 	giveitem ITEM_LEAF_STONE
-	goto_if_eq VAR_RESULT, FALSE, SideDelivery_EventScript_End
+	goto_if_eq VAR_RESULT, FALSE, SideDelivery_EventScript_BagFull
 	questlog QUEST_LOG_SET_STATE, QUEST_FAMOUS_SOUP, QUEST_STATE_COMPLETED
 	goto SideDelivery_EventScript_End
 

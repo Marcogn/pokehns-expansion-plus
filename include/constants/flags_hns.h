@@ -856,7 +856,7 @@
 #define HNS_CONTENT_FLAGS_END                       0x308
 
 // Extended content flags (0x36A – 0x495)
-// 300 slots for new content; 0x4D4–0x4FF reserved for future expansion
+// 300 slots for new content; only 0x4F7–0x4FE still free (not 0x4FF: the debug menu's Try Battle sets it)
 // (0x496-0x497 DexNav, 0x498-0x4CE side quests, 0x4CF PokeRide, 0x4D0-0x4D3 Rocket infiltrators).
 //
 // WARNING: this block butts directly against the trainer registered (match call)
@@ -868,8 +868,8 @@
 // while decorations are touched via FLAG_DECORATION_1 + gSpecialVar_0x8004 in
 // secret_base.c. Note MAX_REMATCH_ENTRIES is 100, so the saveblock reserves 10 more
 // entries than there is flag room for -- the reservation is NOT the safe limit here.
-// If the rematch table needs to grow, move this whole block up into the free
-// 0x4D4-0x4FF window first (or wherever there is room), do not extend downward.
+// If the rematch table needs to grow, this whole block has to move first: 0x4F7-0x4FE
+// is all that is free above it, so it takes new flag room. Do not extend downward.
 #define HNS_EXTENDED_CONTENT_START                  0x36A
 #define FLAG_DECORATION_1                           (HNS_EXTENDED_CONTENT_START + 0)
 #define FLAG_DECORATION_2                           (HNS_EXTENDED_CONTENT_START + 1)

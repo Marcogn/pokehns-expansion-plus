@@ -25,6 +25,7 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **The world notices what you did**: 22 townspeople have something new to say
   after the Radio Tower, the League, the Kanto League or Red, and 13 Gym
   Leaders greet the Champion in their Gyms.
+- The **Shiny Genome** (Viridian City) costs 30,000 instead of 1000.
 
 ### Fixed
 - **Lines of dialogue nobody could read**: in 18 maps a line was printed below
@@ -124,6 +125,14 @@ and EVs, level cap, One Type, TcloneR, overworld Pokémon).
   bones asks for all five revivable fossils, alive. You keep them.
 - **From Zero to 68** (Pokémon Center of the Indigo Plateau): a veteran wants to
   see a Pokémon you met at Lv. 10 or lower and raised to Lv. 68 or higher.
+- **A Shining Memory** (National Park): a photographer looks for a shiny Pokémon
+  you caught yourself. Gyarados, Eggs and gifts do not count, and he says so.
+- **Stubborn Magikarp** (Lake of Rage): a fisherman believes in Magikarp. Show him
+  one at Lv. 50 or higher.
+- **Guiding Light** (Olivine Lighthouse, once Amphy is well): a sailor would like
+  to know another Ampharos, raised by its Trainer.
+- **Contest Star** (Contest lobby, Viridian City): a judge wants to see a Pokémon
+  with a Contest ribbon; the prize is the scarf of its category.
 - **The Mahogany shop sells Tiny Mushrooms**, once Team Rocket is gone.
 - **The story order of the Quest Book is new**, with every quest at the place where
   you meet it: Johto, eastern Kanto, western Kanto, what opens after the 16th Badge.

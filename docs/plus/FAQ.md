@@ -141,7 +141,7 @@ Town stock is added to the usual badge-based list, never in place of it.
 Other things sold: Ability Patch 100 and Ability Capsule 75 (Violet City),
 the six vitamins 700, the EV-lowering Berries at Goldenrod Department Store
 4F, Nature Mints 100 at the Goldenrod flower shop (from the third badge, with
-the challenge menu's `MINTS` on), the **Shiny Genome** 1000 at the Viridian
+the challenge menu's `MINTS` on), the **Shiny Genome** 30000 at the Viridian
 City Mart, and **Bottle Caps** 20000 / **Gold Bottle Caps** 60000 from a
 Hiker in Victory Road, near the way out to the Indigo Plateau.
 </details>
@@ -462,6 +462,10 @@ where each quest stands, with a picture and the place to go next.
 | [The Moon Dance](#deliveries) | Amy, a scientist | **Mt. Moon Square**, at the east end of the lawn, on the way to a hidden clearing | in Kanto, at night |
 | [Living Fossils](#living-fossils) | a scientist | **Pewter City**, the Museum, ground floor | in Kanto |
 | [From Zero to 68](#from-zero-to-68) | a veteran, with his Pidgeot | **Indigo Plateau**, Pokémon Center | when you get there |
+| [A Shining Memory](#a-shining-memory-stubborn-magikarp-guiding-light-contest-star) | a photographer | **National Park**, the square in the south | from the start |
+| [Stubborn Magikarp](#a-shining-memory-stubborn-magikarp-guiding-light-contest-star) | a Fisherman | **Lake of Rage**, on the southern shore | from the start |
+| [Guiding Light](#a-shining-memory-stubborn-magikarp-guiding-light-contest-star) | a Sailor | **Olivine City**, the Lighthouse, ground floor | once Amphy is well again |
+| [Contest Star](#a-shining-memory-stubborn-magikarp-guiding-light-contest-star) | the judge | **Viridian City**, the Contest lobby | in Kanto |
 | [Help Wanted](#help-wanted) | the nurse | **Fuchsia City**, Pokémon Center | in Kanto |
 | [Flickering Lights](#shadow-on-the-tower-and-flickering-lights) | an engineer | **Power Plant**, near the entrance | once you are the Champion and the generator runs again |
 | [Rebuilding Cinnabar](#deliveries) | Blaine | **Cinnabar Island** | after the 16th Badge (Blue) |
@@ -1100,6 +1104,28 @@ may not be able to finish it.
 One you **met at Lv. 10 or lower** (see its summary) that is now at **Lv. 68 or higher**.
 Those hatched from an Egg count, and so does your starter. You keep it. The prize is a
 **Gold Bottle Cap**.
+</details>
+
+### A Shining Memory, Stubborn Magikarp, Guiding Light, Contest Star
+
+<details><summary><b>Which Pokémon will do, and what do they give?</b></summary>
+
+The Pokémon has to be in your party, and it stays yours. An Egg does not count.
+
+| Quest | Show | Prize |
+| --- | --- | --- |
+| A Shining Memory | any **shiny you caught**, but no Gyarados | Bottle Cap |
+| Stubborn Magikarp | a **Magikarp at Lv. 50** or higher | Leftovers |
+| Guiding Light | an **Ampharos you met below Lv. 30** (as a Mareep or a Flaaffy, or hatched) | Magnet |
+| Contest Star | a Pokémon with a **ribbon won in a Contest**, any category and rank | the scarf of the category where it went furthest: Red (Cool), Blue (Beauty), Pink (Cute), Green (Smart), Yellow (Tough) |
+
+For *A Shining Memory*, shinies from an Egg, a trade or one of the gifts that are always
+shiny (your starter, the prizes of Cody, Cara and the TcloneR's scientists) are refused.
+A Pokémon you caught and then made shiny with a Shiny Genome is fine. Mareep live on Routes 31 and 32.
+
+With **random wild Pokémon**, any Water type will do for Magikarp and any Electric type
+for Ampharos, with the same levels. With the **One Type** challenge you may not be able to
+have the right one in the party: those two quests stay open.
 </details>
 
 ### Rocket Infiltrators
