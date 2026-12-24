@@ -391,3 +391,11 @@ Salvataggio (`.claude/rules/save.md`):
 
 **Per la chiusura**: PR `plan/item-wheel-weather` -> `master` con merge commit, dopo la CI
 verde e la ROM provata dall'utente. Se `test-suite` entra prima in `master`, va unito qui.
+
+**Dopo il merge di `test-suite` in `master` (24/12, sera).** Unito `master` nel
+branch del piano (conflitto solo in `docs/plans/README.md`) e aggiunti i test
+che ora sono obbligatori: `test/item_wheel.c`, `test/dynamic_weather.c`,
+`test/save.c` (passo 20). Ognuna delle 16 righe di gioco provate, tolta da
+sola, fa cadere il suo test. SELECT lasciato sul ghiaccio, mai provato in
+emulatore, ha adesso il suo test. Fuori dal runner: disegno della ruota e dei
+meteo, script delle mappe, lotta sotto il meteo.

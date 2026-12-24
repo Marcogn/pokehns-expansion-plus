@@ -1,11 +1,13 @@
 #include "global.h"
 #include "candy_jar.h"
 #include "event_data.h"
+#include "item.h"
 #include "load_save.h"
 #include "new_game.h"
 #include "pokemon_storage_system.h"
 #include "save.h"
 #include "constants/flags.h"
+#include "constants/items.h"
 #include "test/test.h"
 
 // The offsets of the fields are pinned by the STATIC_ASSERTs in src/save.c. A
@@ -66,6 +68,11 @@ static void SaveAsVersionAndReload(u32 version)
     memset(gSaveBlock2Ptr->pokedex.tclonerTrainerFlags, 0xFF, sizeof(gSaveBlock2Ptr->pokedex.tclonerTrainerFlags));
     memset(gSaveBlock2Ptr->pokedex.censusPrizes, 0xFF, sizeof(gSaveBlock2Ptr->pokedex.censusPrizes));
     memset(&gSaveBlock2Ptr->pokedex.questLogMore, 0xFF, sizeof(gSaveBlock2Ptr->pokedex.questLogMore));
+    memset(gSaveBlock1Ptr->registeredItemsMore, 0xFF, sizeof(gSaveBlock1Ptr->registeredItemsMore));
+    gSaveBlock1Ptr->lastRegisteredSlot = 1; // a slot with an item: junk out of the four is ignored anyway
+    // What was on a tap and on a hold of SELECT: in every version.
+    gSaveBlock1Ptr->registeredItem = ITEM_GOOD_ROD;
+    gSaveBlock3Ptr->registeredItemHold = ITEM_BICYCLE;
     gSaveBlock3Ptr->challengeSettings.noOverworldCatch = TRUE;
     gSaveBlock3Ptr->challengeSettings.overworldSpeed = 2;
     gSaveBlock1Ptr->saveVersion = version;
@@ -106,6 +113,11 @@ TEST("Saves of every version load with the fields added since at zero")
     EXPECT_FIELD(gSaveBlock3Ptr->pokeRide, version < 18 ? 0 : 0xFF);
     EXPECT_FIELD(gSaveBlock2Ptr->pokedex.censusPrizes, version < 19 ? 0 : 0xFF);
     EXPECT_FIELD(gSaveBlock2Ptr->pokedex.questLogMore, version < 19 ? 0 : 0xFF);
+    // The item wheel: the two items of before are up and right, the rest is empty.
+    EXPECT_FIELD(gSaveBlock1Ptr->registeredItemsMore, 0);
+    EXPECT_EQ(GetRegisteredItem(0), ITEM_GOOD_ROD);
+    EXPECT_EQ(GetRegisteredItem(1), ITEM_BICYCLE);
+    EXPECT_EQ(GetLastRegisteredItemSlot(), 0);
 }
 
 TEST("A save of the current version loads unchanged")
@@ -116,6 +128,8 @@ TEST("A save of the current version loads unchanged")
     EXPECT_FIELD(gSaveBlock2Ptr->pokedex.tclonerTrainerFlags, 0xFF);
     EXPECT_FIELD(gSaveBlock2Ptr->pokedex.censusPrizes, 0xFF);
     EXPECT_FIELD(gSaveBlock2Ptr->pokedex.questLogMore, 0xFF);
+    EXPECT_FIELD(gSaveBlock1Ptr->registeredItemsMore, 0xFF);
+    EXPECT_EQ(GetLastRegisteredItemSlot(), 1);
     EXPECT_EQ((u32)gSaveBlock3Ptr->challengeSettings.noOverworldCatch, TRUE);
 }
 
@@ -132,4 +146,6 @@ TEST("A new game after a save leaves nothing of it behind")
     EXPECT_FIELD(gSaveBlock3Ptr->questLog, 0);
     EXPECT_EQ(gSaveBlock3Ptr->unownLettersCaught, 0);
     EXPECT_FIELD(gSaveBlock3Ptr->pokeRide, 0);
+    for (u32 slot = 0; slot < REGISTERED_ITEM_SLOTS; slot++)
+        EXPECT_EQ(GetRegisteredItem(slot), ITEM_NONE);
 }
