@@ -1,6 +1,6 @@
 # Piano: far girare i test che servono a Hasep
 
-**Stato (24/12): fase 1 scritta, cancello in verifica; restano la 2 e la 3.** Branch: `plan/test-suite`. I test non di lotta sono verdi e in CI dal 22/12 ([`polish-1.md`](polish-1.md) §3). Chiude #7.
+**Stato (24/12): fase 1 fatta, restano la 2 e la 3.** Branch: `plan/test-suite`. I test non di lotta sono verdi e in CI dal 22/12 ([`polish-1.md`](polish-1.md) §3). Chiude #7.
 
 ## 1. Serve davvero? (domanda dell'utente, 24/12)
 
@@ -30,7 +30,16 @@ Senza questo piano il gioco funziona allo stesso modo: è una rete di sicurezza,
 
 ### 4.1 Fase 1, com'è stata fatta (24/12)
 
-**Cancello: suite intera in corso, esito da scrivere qui.** Finché manca, le note che la dicono verde (`CLAUDE.md` §8, `upstream-sync`) sono da confermare.
+**Cancello passato** (ROM e suite costruite su `44a30372` più questa fase):
+
+| suite intera | PASS | FAIL | INVALID | ASSUMPTION_FAIL | TO_DO | KNOWN_FAILING |
+| --- | --- | --- | --- | --- | --- | --- |
+| prima (`15042b6f`) | 2565 | 1871 | 17 | 37 | 628 | 10 |
+| dopo | 4486 | 0 | 0 | 0 | 629 | 11 |
+
+- Durata 8 min 40 s su 4 core, con la build della ROM in parallelo. I totali (5.136 e 5.132) non si confrontano: un `ASSUMPTION_FAIL` può essere contato da più processi. Per nome, i test sono gli stessi più 2 del libro delle missioni.
+- `TEST_SCOPE=core` verde (159), `make hns` verde (96,34% dei 32 MB), `smoke.py --maps` verde (484 mappe).
+- `TO_DO` e `KNOWN_FAILING` sono di expansion: test mai scritti e difetti già noti a loro.
 
 **Perché erano rossi 1.871 test**
 - Quasi tutti per due motivi del **runner**, non della lotta: i nomi in maiuscolo di HnS e le modalità tutte a zero (niente Folletto, niente Vigore...), che nessuna partita nuova ha. Ora il runner chiama `SetRecommendedGameMode()`, la stessa funzione della partita nuova (`src/new_game.c`), così i due elenchi non possono divergere.

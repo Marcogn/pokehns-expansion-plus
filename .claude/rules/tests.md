@@ -8,7 +8,7 @@ paths:
 
 Piano e storia: `docs/plans/test-suite.md`.
 
-**Lanciarli.** `TEST_SCOPE=core` = solo `test/*.c` (in CI). Tutto: circa 11
+**Lanciarli.** `TEST_SCOPE=core` = solo `test/*.c` (in CI). Tutto: circa 10
 minuti su 4 core, dopo circa 6 di build da zero. `TESTS="nome"` filtra per
 prefisso, `TESTS="test/battle/x.c"` per file. La ROM di prova sta in
 `build/hns-test`. Il riepilogo elenca **solo i primi 50** falliti: gli altri

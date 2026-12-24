@@ -157,7 +157,7 @@ expansion: `docs/INDEX.md`. I file di upstream restano dove sono (sync).
 ## 8. Rotture preesistenti (non tue)
 
 `make all/firered/leafgreen` falliscono su `src/mom_savings.c`. **`make check
-BUILD=hns` intero è verde** (11 min, `tests.md`): lancialo se tocchi la lotta. **Verdi e in CI:
+BUILD=hns` intero è verde** (10 min, `tests.md`): lancialo se tocchi la lotta. **Verdi e in CI:
 `make check BUILD=hns TEST_SCOPE=core`** (1 min e mezzo) **e `tools/smoke/smoke.py --maps`**
 (18 s): lanciali prima di consegnare. La CI (`build.yml`) costruisce **solo** `make hns`
 con `UNUSED_ERROR=0` (con 1 fallirebbe su 40 funzioni spente dietro `IS_HNS`) e
