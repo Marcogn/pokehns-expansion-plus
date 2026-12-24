@@ -36,6 +36,7 @@ TEST("Options of Plus: an old save, all zeroes, reads the default of each")
     EXPECT(!IsGuaranteedCatchEnabled());
     EXPECT(!ShouldSkipNicknamePrompt());
     EXPECT(!IsFastWeatherEnabled());
+    EXPECT(!IsDynamicWeatherEnabled());
     EXPECT(!IsDarkUiEnabled());
     gSaveBlock3Ptr->challengeSettings.noOverworldCatch = TRUE;
     EXPECT(!IsOverworldCatchEnabled());

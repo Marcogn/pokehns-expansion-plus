@@ -254,6 +254,14 @@ azzera anche i 12 byte di filler dopo. Provato con due `.sav` v18 scritti dalla
 ROM di `master` 89639814 con i 21 byte a `FF`: caricati, tutti a zero;
 `VAR_SQ_DEXNAV_CENSUS` e le flag dei primi 18 premi intatte (`3F` e `FFFF`).
 
+#### `SAVE_VERSION 20`: ruota degli strumenti su SELECT (24/12)
+
+Piano `item-wheel-weather`, fase 1 (§7.1). `MAX_REMATCH_ENTRIES` da 100 a 90 (la
+tabella ne ha 90) e i 10 byte a SB1 +0x1142 alla ruota; `objectEvents` resta a
+0x114C. Provato sul `.srm` dell'utente (v18) e sullo stesso salvato dalla ROM di
+`daf1b376` (v19), con i 10 byte a `C6026A03030102030405`: a zero dopo il
+caricamento, 710 e 874 ancora registrati, i 90 byte di rivincite identici.
+
 #### C'è già un sistema di migrazione dei salvataggi: usalo
 
 Scoperto portando il Candy Jar, dopo aver scritto a mano un marker magico che

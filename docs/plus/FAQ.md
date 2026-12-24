@@ -1,7 +1,8 @@
 # Heart and Soul Plus · FAQ
 
 Questions players ask about **alpha Pokémon**, the **side quests**,
-**catching and fighting on the map**, **riding Pokémon**, the **formulas** and the **battle options** of this fork. Every answer is
+**catching and fighting on the map**, **riding Pokémon**, the **formulas**, the **item wheel**,
+**dynamic weather** and the **battle options** of this fork. Every answer is
 hidden: open only the ones you want spoiled.
 
 Back to the [README](../../README.md) · [Options](OPTIONS.md) · [Changelog](../../CHANGELOG.md) · [All documents](../INDEX.md)
@@ -14,7 +15,9 @@ Back to the [README](../../README.md) · [Options](OPTIONS.md) · [Changelog](..
 4. [Riding Pokémon](#riding-pokémon)
 5. [Formulas](#formulas)
 6. [Interface colors](#interface-colors)
-7. [Battles](#battles)
+7. [Item wheel](#item-wheel)
+8. [Dynamic weather](#dynamic-weather)
+9. [Battles](#battles)
 
 A few words used below:
 
@@ -1296,7 +1299,8 @@ Red.
 <details><summary><b>How do I ride a Pokémon, and which one do I get?</b></summary>
 
 Use the **RIDE CAPSULE** from the Key Items pocket of the Bag (or register it
-to **SELECT**, on a tap or on a hold, so it can share the button with the Bike). There is no menu: you get on the **first Pokémon of your party
+to **SELECT**, which holds up to four items, so it can share the button with the Bike:
+hold SELECT, choose with the D-pad and let go). There is no menu: you get on the **first Pokémon of your party
 that can be ridden**, in party order. Within the same play session the Capsule
 remembers your last mount and tries it first; after loading a save it starts
 again from the top of the party. So the simplest way to choose is to put your
@@ -1509,6 +1513,120 @@ DARK UI only (dark or warm light), not the COLOR theme.
 Only FRAME TYPE 1 takes the theme (and TYPE 21, a double-line nod to Game Boy
 Color Gold and Silver, which also changes the dialog box). TYPE 2-20 keep
 their colors; only their inside follows the theme.
+</details>
+
+---
+
+## Item wheel
+
+<details><summary><b>How do I put items on SELECT and use them?</b></summary>
+
+SELECT holds up to **four items**, one per direction. In the Bag choose
+**REGISTER** on an item and press the direction you want; what was there is
+replaced. **DESELECT** takes an item off. The **SEL** badge next to an item shows
+its direction.
+
+- **Hold SELECT**: the wheel opens around you. Choose with the D-pad and **let
+  go** to use the item; **B** closes the wheel. Letting go before choosing uses
+  nothing, so you can open it just to look.
+- **Tap SELECT**: the last item used, the one with the red badge.
+</details>
+
+<details><summary><b>I had two items on SELECT. Where are they?</b></summary>
+
+Both are on the wheel: the one you used with a tap is **up**, the one you used
+by holding SELECT is **right**. A tap still uses the first.
+</details>
+
+<details><summary><b>Why does the wheel not open, or show an empty ball?</b></summary>
+
+An **empty ball** is a direction with nothing on it, or with an item you no
+longer have in the Bag. The wheel does **not open** during a DexNav search,
+while your Pokémon is fighting on the map, or where registered items cannot be
+used. It does open on the Bike, on a mount and while surfing.
+</details>
+
+---
+
+## Dynamic weather
+
+<details><summary><b>What does DYNAMIC WEATHER do?</b></summary>
+
+It is in the options, overworld tab, and starts **OFF**: every place then has
+the weather Heart & Soul gave it. **ON**, the towns and routes of Johto and Kanto
+get a climate, and the sky changes with the place and the hour: clear, drifting
+cloud shadows, overcast, fog, rain, thunderstorm, harsh sun (rare, only from
+10:00 to 18:00) and snow (only in the mountains). Never sandstorms or ash.
+Neighbouring places share the same sky: if one is stormy, the next is likely wet too.
+</details>
+
+<details><summary><b>When does the weather change?</b></summary>
+
+The day has six parts, starting at **6:00, 10:00, 14:00, 18:00, 22:00 and 2:00**.
+Each new part may or may not bring a change: the same weather usually lasts from
+4 to 16 hours. You see the new one when you **move to another map**, never while
+you stand still. Saving and loading, or going out and in again
+in the same part of the day, does not change it. If you turn the option off, the sky clears at once.
+</details>
+
+<details><summary><b>Where does it rain, and where does it snow?</b></summary>
+
+Roughly how often you find each weather over a year (harsh sun, always under 3%, is
+left out):
+
+| Places | Clear or cloudy | Fog | Rain or storm | Snow |
+| --- | --- | --- | --- | --- |
+| Pallet, Viridian, Saffron, Celadon | 81% | 2% | 14% | |
+| Violet, Goldenrod, National Park, Pewter, Cerulean | 73% | 4% | 23% | |
+| New Bark, Cherrygrove, Olivine, Cianwood, Vermilion, Fuchsia, Cinnabar | 73% | 5% | 21% | |
+| Sea routes (19-21, 41) | 69% | 4% | 26% | |
+| Route 25 | 77% | never | 21% | |
+| Ecruteak, Routes 2 and 36-38 | 65% | 8% | 26% | |
+| Azalea, Route 33 | 61% | 8% | 31% | |
+| Lavender, Ruins of Alph | 63% | 20% | 16% | |
+| Mahogany, Lake of Rage, Mt. Moon, Indigo Plateau | 74% | 7% | 17% | |
+| Blackthorn, Routes 28 and 44 | 68% | 8% | 12% | 11% |
+| The foot of Mt. Silver | 54% | 9% | 4% | 33% |
+
+The other routes are like the towns around them.
+</details>
+
+<details><summary><b>What does it change in battle?</b></summary>
+
+Battles on the map's grass or water, and with Trainers outdoors, start with the
+weather you see:
+
+- **rain** and **thunderstorm**: rain;
+- **harsh sun**: harsh sunlight;
+- **snow**: snow (Defense up for Ice types, no damage), not hail;
+- **clear, clouds, overcast, fog**: nothing.
+
+It lasts the whole battle unless a move or an Ability replaces it. This is how
+Heart & Soul already treats places with their own weather; the option only makes
+it happen in more of them. `FAST WEATHER` skips the message every turn.
+</details>
+
+<details><summary><b>Does it matter outside battle?</b></summary>
+
+A **Castform** that follows you takes the form of the weather. **Evolutions**: the
+only one that looks at the weather is Sliggoo's (rain or fog), and you will not
+find it in the wild here.
+</details>
+
+<details><summary><b>Why does some place always have the same weather?</b></summary>
+
+Because its weather belongs to the place or to the story, and the option leaves
+those alone:
+
+- **Route 17** always rains; **Ilex Forest** and **Viridian Forest** are always in the
+  shade; it always snows on the **snowfield and the summit of Mt. Silver**.
+- **Olivine City, Route 40, Route 41 and Cianwood City** stay in the rain until
+  you have brought the medicine to Ampharos at the Lighthouse. After that they
+  follow the option.
+- **Lake of Rage** is stormy at **high tide** and follows the option at low tide.
+- **Route 41** is stormy again at one point of Lugia's story.
+- During *A Shadow in the Fog* the fog on **Route 25** is part of the quest.
+- Event islands, Alola, Sinjoh, houses and caves have no climate.
 </details>
 
 ---

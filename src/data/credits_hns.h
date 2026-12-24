@@ -8,6 +8,8 @@ enum
     PAGE_PLUS_MENUS,
     PAGE_PLUS_RIDE,
     PAGE_PLUS_WILD,
+    PAGE_PLUS_WHEEL,
+    PAGE_PLUS_WEATHER,
     PAGE_HNS_DIRECTOR,
     PAGE_HNS_DEVS,
     PAGE_HNS_DEVS_2,
@@ -482,6 +484,13 @@ static const u8 sCreditsText_WildTitle[] = _("Wild Pokémon On The Map");
 static const u8 sCreditsText_Bivurnum[] = _("Bivurnum");
 static const u8 sCreditsText_HashtagMarky[] = _("HashtagMarky");
 static const u8 sCreditsText_YoDreh[] = _("YoDrehDenSwagAuf");
+static const u8 sCreditsText_WheelTitle[] = _("Item Wheel");
+static const u8 sCreditsText_Aarant[] = _("aarant (Ariel A)");
+static const u8 sCreditsText_WheelFixes[] = _("GruntLucas, Pokabbie, Jaizu");
+static const u8 sCreditsText_WeatherTitle[] = _("Dynamic Weather");
+static const u8 sCreditsText_Jtebbe[] = _("jtebbe");
+static const u8 sCreditsText_Kurrokin[] = _("Kurrokin");
+static const u8 sCreditsText_Je19921[] = _("je19921"); // on both pages
 static const u8 sCreditsText_AiTitle[] = _("About This Hack");
 static const u8 sCreditsText_Ai1[] = _("Claude was used while developing");
 static const u8 sCreditsText_Ai2[] = _("the new parts of Plus only.");
@@ -516,6 +525,13 @@ static const struct CreditsEntry sCreditsEntry_WildTitle = {11, TRUE, sCreditsTe
 static const struct CreditsEntry sCreditsEntry_Bivurnum = {11, FALSE, sCreditsText_Bivurnum};
 static const struct CreditsEntry sCreditsEntry_HashtagMarky = {11, FALSE, sCreditsText_HashtagMarky};
 static const struct CreditsEntry sCreditsEntry_YoDreh = {11, FALSE, sCreditsText_YoDreh};
+static const struct CreditsEntry sCreditsEntry_WheelTitle = {11, TRUE, sCreditsText_WheelTitle};
+static const struct CreditsEntry sCreditsEntry_Aarant = {11, FALSE, sCreditsText_Aarant};
+static const struct CreditsEntry sCreditsEntry_WheelFixes = {11, FALSE, sCreditsText_WheelFixes};
+static const struct CreditsEntry sCreditsEntry_WeatherTitle = {11, TRUE, sCreditsText_WeatherTitle};
+static const struct CreditsEntry sCreditsEntry_Jtebbe = {11, FALSE, sCreditsText_Jtebbe};
+static const struct CreditsEntry sCreditsEntry_Kurrokin = {11, FALSE, sCreditsText_Kurrokin};
+static const struct CreditsEntry sCreditsEntry_Je19921 = {11, FALSE, sCreditsText_Je19921};
 static const struct CreditsEntry sCreditsEntry_AiTitle = {11, TRUE, sCreditsText_AiTitle};
 static const struct CreditsEntry sCreditsEntry_Ai1 = {11, FALSE, sCreditsText_Ai1};
 static const struct CreditsEntry sCreditsEntry_Ai2 = {11, FALSE, sCreditsText_Ai2};
@@ -838,6 +854,20 @@ static const struct CreditsEntry *const sCreditsEntryPointerTable[PAGE_COUNT][EN
         &sCreditsEntry_Bivurnum,
         &sCreditsEntry_HashtagMarky,
         &sCreditsEntry_YoDreh,
+        _,
+    },
+    [PAGE_PLUS_WHEEL] = {
+        &sCreditsEntry_WheelTitle,
+        &sCreditsEntry_Aarant,
+        &sCreditsEntry_WheelFixes,
+        &sCreditsEntry_Je19921,
+        _,
+    },
+    [PAGE_PLUS_WEATHER] = {
+        &sCreditsEntry_WeatherTitle,
+        &sCreditsEntry_Jtebbe,
+        &sCreditsEntry_Kurrokin,
+        &sCreditsEntry_Je19921,
         _,
     },
     [PAGE_HNS_DIRECTOR] = {

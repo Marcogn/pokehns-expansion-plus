@@ -10,7 +10,7 @@ list is right about **Heart and Soul Plus**.
 | --- | --- |
 | [README](../README.md) | what Plus adds, how to install the patch, the Plus options |
 | [At a glance](plus/AT_A_GLANCE.md) | the whole hack on one page: what is new, ported or changed, by what it does for you |
-| [FAQ](plus/FAQ.md) | alphas, side quests (who starts them, where, and every prize), catching and fighting on the map, riding Pokémon (the RIDE CAPSULE), the formulas. Answers are hidden behind spoilers |
+| [FAQ](plus/FAQ.md) | alphas, side quests (who starts them, where, and every prize), catching and fighting on the map, riding Pokémon (the RIDE CAPSULE), the formulas, the item wheel, dynamic weather. Answers are hidden behind spoilers |
 | [OPTIONS](plus/OPTIONS.md) | every option and challenge, what each choice does and the value a new game starts with. Generated from the code |
 | [CHANGELOG](../CHANGELOG.md) | every release of Plus, with the details |
 

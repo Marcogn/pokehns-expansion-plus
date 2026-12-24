@@ -102,6 +102,12 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **The story order of the Quest Book is new**, with every quest at the place where
   you meet it: Johto, eastern Kanto, western Kanto, what opens after the 16th Badge.
   Favorites and **NEW** marks of an old save stay on the same quests.
+- **Four items on SELECT** instead of two: **REGISTER** in the Bag asks for a
+  direction, and the **SEL** badge shows which one an item is on. A tap on SELECT
+  uses the last one (red badge). **Hold SELECT** for the **item wheel**: choose
+  with the D-pad, let go to use it, B closes. It follows DARK UI and COLOR, like
+  the Ball / Pokémon selection. The two items of an old save stay: the one on
+  "tap" is up, the one on "hold" is right.
 - **Dojo Leaders**, a new quest: after the voyage to Kanto the Quest Book tells
   where each of the 16 Gym Leaders is waiting to be invited to the Fighting Dojo
   for rematches. Leaders already invited count.
@@ -113,6 +119,18 @@ feature; [`README.md`](README.md) is the short tour for players.
   Zone, Mt. Silver), with its own quest in the Quest Book, the same prizes per
   area, calls on the Pokégear and, for the whole of Kanto, a **partner
   Pikachu** (Lv. 5, all IVs 31) and a Gold Bottle Cap.
+
+- **`DYNAMIC WEATHER`** (Options, OVERWORLD; OFF by default): the weather changes
+  with the place and the hour, on the map and in battle. Clear sky, drifting
+  cloud shadows, overcast, fog, rain, storms and, rarely and only by day, harsh
+  sun. It changes when you move to another map, and lasts through a save. All of
+  Johto and Kanto has a climate of its own: Azalea Town is rainy, Lavender Town
+  and the Ruins of Alph misty, the open sea stormy, and it snows only around
+  Blackthorn City and Mt. Silver. Places with their own weather keep it. Where, when
+  and what it does: [FAQ](docs/plus/FAQ.md#dynamic-weather).
+- **End credits**: two pages for the people behind the ideas of the item wheel
+  (aarant, GruntLucas, Pokabbie, Jaizu, je19921) and of the dynamic weather (jtebbe,
+  Kurrokin, je19921).
 
 ### Changed
 - **New look for the Ball / Pokémon selection** at the bottom left of the map: a

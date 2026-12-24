@@ -17,7 +17,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | Piano | Cosa resta | Fermo dal |
 | --- | --- | --- |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
-| [`item-wheel-weather.md`](item-wheel-weather.md) | tutto: 5 fasi (ruota di quattro strumenti su SELECT; DYNAMIC WEATHER a Johto e Kanto, senza pozzanghere) | nuovo, 24/12 |
+| [`item-wheel-weather.md`](item-wheel-weather.md) | solo la PR di chiusura in `master`, dopo la prova dell'utente. Fatte tutte e 5 le fasi (quattro strumenti su SELECT e la ruota, DYNAMIC WEATHER con i climi di Johto e Kanto, documenti e crediti) | 24/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
 gioco: `/next-phase` non la propone da sola.

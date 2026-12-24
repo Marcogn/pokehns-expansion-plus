@@ -98,6 +98,11 @@ class Rom:
                     self._by_address[value] = name
         return self._by_address.get(address, hex(address))
 
+    def clock(self, days, hours, minutes=0):
+        """The cartridge clock, counted from the morning the driver starts on
+        (2026-06-15). The game's own time is this minus localTimeOffset."""
+        self.command(f"clock {1781481600 + ((days * 24 + hours) * 60 + minutes) * 60}")
+
     def shot(self, path):
         self.command(f"shot {path}")
 

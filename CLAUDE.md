@@ -64,8 +64,8 @@ dell'utente si copia come `pokehns.sav` accanto alla ROM, mai nel git.
 Layout, polarità, migrazioni: `.claude/rules/save.md`.
 
 - `ChallengeSettings` (32 byte) e `soundAndFieldOptions` sono **pieni**. Una
-  nuova opzione va nei **2 bit liberi di `ExtraOptions`** (SB3 +96, già
-  azzerati dal passo 15: niente passo nuovo); poi un flag o un campo in coda.
+  nuova opzione va nell'**ultimo bit libero di `ExtraOptions`** (SB3 +96, già
+  azzerato dal passo 15: niente passo nuovo); poi un flag o un campo in coda.
 - **Polarità**: un salvataggio vecchio legge zero, quindi zero = comportamento
   di prima; l'etichetta del valore zero viene prima nella lista.
 - Campo nuovo in SaveBlock3: in **fondo**, `STATIC_ASSERT` sull'offset in
@@ -134,6 +134,8 @@ cui una feature è spenta senza che nessun flag lo dica.
 | `game_modes` | modalità insieme: Nuzlocke, randomizer, IV/EV, level cap (cosa deve rispettare una feature nuova) |
 | `trainer_catch`, `reds_path`, `level_scaling`, `overworld_encounters`, `overworld_catch`, `alpha` | TcloneR; Red's Path; level scaling; OWE; andature, percezione e lancio della Ball nell'overworld; Pokémon alfa |
 | `catch_panel` | la palla in basso a sinistra (Ball o Pokémon scelto): finestra, icona, scorrimento |
+| `item_wheel` | ruota di SELECT sul campo: tasti, palette delle icone, look del pannello |
+| `dynamic_weather` | opzione DYNAMIC WEATHER: `WEATHER_DYNAMIC`, fasce, fronti, climi per zona, ombre delle nuvole |
 | `overworld_auto_battle` | lotta automatica nel campo: esito, movimento dei due, ritorno a scia |
 | `rocket_infiltrators` | Rocket infiltrati a Kanto: 15 reclute, Bellocchio, premi a 5/10/15 (libro: `quest_book` §O) |
 | `elite_four_quests` | missioni di Lorelei, Agatha, Bruno e Lance: stati, uovo shiny, sprite FRLG |

@@ -373,7 +373,8 @@ struct ExtraOptions
     u8 normalSizePartyAlphas:1; // ALPHA SIZE: 0 = the player's alphas (follower, mounts) drawn 1.5x (default), 1 = at their real size; wild alphas always 1.5x
     u8 uiTheme:2;        // COLOR: enum UiTheme, 0 = DEFAULT, today's look (default)
     u8 fastTransition:1; // FAST TRANSITION: 0 = off, the usual wipes from the map to the battle (default)
-    u8 unused:2;         // zeroed by SAVE_VERSION 15, free without a new step
+    u8 dynamicWeather:1; // DYNAMIC WEATHER: 0 = off, the maps keep their weather (default)
+    u8 unused:1;         // zeroed by SAVE_VERSION 15, free without a new step
 };
 
 // PokeRide state kept in SaveBlock3 (SAVE_VERSION 18). All zero is on foot.
@@ -440,7 +441,7 @@ struct SaveBlock3
     u8 apricornTrees[NUM_APRICORN_TREE_BYTES];
 #endif
     struct ChallengeSettings challengeSettings;
-    u16 registeredItemHold;
+    u16 registeredItemHold; // SELECT wheel, right (it was "hold SELECT")
     // Appended, never inserted: everything above keeps its offset, and the
     // 116-byte chunk means SaveBlock3 still fits in a single sector's tail.
     // Saves written before this existed carry junk here, which the SAVE_VERSION
@@ -1335,7 +1336,7 @@ struct SaveBlock1
     /*0x238*/ struct Pokemon playerParty[PARTY_SIZE];
     /*0x490*/ u32 money;
     /*0x494*/ u16 coins;
-    /*0x496*/ u16 registeredItem; // registered for use with SELECT button
+    /*0x496*/ u16 registeredItem; // SELECT wheel, up (GetRegisteredItem in src/item.c)
     /*0x498*/ struct ItemSlot pcItems[PC_ITEMS_COUNT];
     /*0x560 -> 0x848 is bag storage*/
     /*0x560*/ struct Bag bag;
@@ -1350,6 +1351,12 @@ struct SaveBlock1
     /*0x9C8*/ u16 trainerRematchStepCounter;
     /*0x9CA*/ u8 trainerRematches[MAX_REMATCH_ENTRIES];
 #endif //FREE_MATCH_CALL
+    // The SELECT wheel (SAVE_VERSION 20), in the 10 bytes trainerRematches
+    // reserved past the end of its table: nothing after them moves. The first
+    // two slots are registeredItem and SaveBlock3's registeredItemHold.
+    u16 registeredItemsMore[REGISTERED_ITEM_SLOTS - 2]; // down, left
+    u8 lastRegisteredSlot; // the one a tap on SELECT uses
+    u8 unusedRematchTail[5]; // zeroed by SAVE_VERSION 20
     /*0xA2E*/ //u8 padding3[2];
     /*0xA30*/ struct ObjectEvent objectEvents[OBJECT_EVENTS_COUNT];
     /*0xC70*/ struct ObjectEventTemplate objectEventTemplates[OBJECT_EVENT_TEMPLATES_COUNT];

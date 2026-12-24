@@ -11,7 +11,7 @@ The Plus is about **playing it more comfortably, seeing it better, getting help
 with the hard parts, and having more to do**. About fifty changes, grouped here
 by what they do for you. Almost everything has an option to turn it off.
 
-Written against **2.0.6.PLUS.19**. Numbers, prize tables and spoilers:
+Written against **2.0.6.PLUS.20**. Numbers, prize tables and spoilers:
 [FAQ](FAQ.md). Every setting: [OPTIONS](OPTIONS.md). Every release:
 [CHANGELOG](../../CHANGELOG.md).
 
@@ -34,6 +34,7 @@ behavior that is different now).
 | **Critical captures for everyone** | 1 throw in 100 (1 in 10 with the Catching Charm), in battle and on the map: one shake instead of four | | CHANGED |
 | **Shiny stars** | A shiny on the map sparkles, then a small star rises over it until you meet it | | NEW |
 | **DexNav that always works** | The search always finds a spot and the Pokémon stays put; the list shows every species of the area, seen or not | `ENHANCED DEXNAV` | ON + PORT |
+| **Dynamic weather** | 73 towns and routes of Johto and Kanto have a climate: clouds, fog, rain, storms, rare harsh sun by day, snow in the mountains. It changes with the hour and counts in battle ([where](FAQ.md#dynamic-weather)) | `DYNAMIC WEATHER` | NEW |
 | **Riding Pokémon** | The RIDE CAPSULE lets you mount a party Pokémon: faster the higher its Speed; Kanto badges unlock ledges, water and flight | | PORT |
 
 ## 2. Quality of life
@@ -55,6 +56,7 @@ behavior that is different now).
 | What | |
 | --- | --- |
 | **Pause menu strip**: a band of icons (Pokédex, DexNav, Party, Bag, Quests, Options) with day and time; L Trainer Card, R Pokégear, Select moves an icon, Start saves | PORT |
+| **Item wheel**: four items on SELECT; hold it, choose with the D-pad, let go. A tap uses the last one | NEW |
 | **PC boxes**: sort a box or all by number or name, search a species across every box | NEW |
 | **Move relearner from the summary**: level-up, TM, egg and tutor moves one left/right away, with type icons and contest data | ON + PORT |
 | **Pokédex from the party menu** | NEW |
@@ -138,6 +140,7 @@ The value in **bold** is what a new game starts with.
 | `WILD BATTLES` | Options · OVERWORLD | **ON** / OFF |
 | `ENHANCED DEXNAV` | Options · OVERWORLD | **ON** / OFF |
 | `OVERWORLD CATCH` | Options · OVERWORLD | **ON** / OFF |
+| `DYNAMIC WEATHER` | Options · OVERWORLD | ON / **OFF** |
 | `BATTLE SPEED` | Options · BATTLE | 1x / **2x** / 3x |
 | `ARCEUS FORMULAS` | Options · BATTLE | ON / **OFF** |
 | `FAST WEATHER` | Options · BATTLE | ON / **OFF** |
@@ -164,6 +167,8 @@ Plus stands on a lot of other people's work. The credits per feature are in the
 | **PokemonSanFran** | Quest Book screen |
 | **pollythadon** | Pause menu strip |
 | **Pokabbie**, **Aio Silver**, **Lucky Capybara** | Riding system |
+| **aarant**, with GruntLucas, Pokabbie and Jaizu; **je19921** (*HnS Legends Redux*) | The idea of the item wheel, and of hold, choose, let go |
+| **jtebbe**, **Kurrokin** (*Perfect Emerald*), **je19921** | The idea of dynamic weather, of its climates, and of having it in Johto and Kanto |
 | **Team Aqua's Hideout**, Pokémon Emerald Legacy Enhanced | IV and EV editor |
 | **Marcogn** | Direction of the fork, the TcloneR story and dialogue |
 | **Claude Code** (Anthropic) | The code of the new parts, under Marcogn's direction ([AI disclosure](../../README.md#ai-disclosure)) |

@@ -13,7 +13,7 @@ paths:
 
 Cronaca di ogni `SAVE_VERSION` (come fu provata, checksum, byte): `docs/claude/save-history.md`.
 
-## Mappa dei blocchi (stato a `SAVE_VERSION 19`)
+## Mappa dei blocchi (stato a `SAVE_VERSION 20`)
 
 | Dove | Cosa | Versione |
 | --- | --- | --- |
@@ -21,10 +21,11 @@ Cronaca di ogni `SAVE_VERSION` (come fu provata, checksum, byte): `docs/claude/s
 | SB3 +56 | `struct SoundAndFieldOptions` (1 byte di bitfield; `sizeof` è 4 per `-mabi=apcs-gnu`) | 8 |
 | SB3 +60 | `struct QuestLogSaveData`, 32 byte dalla v13 (`seenHigh` a +24 della struct) | 12, 13 |
 | SB3 +92 | `stripMenuOrder[4]` (un nibble per posto, id icona + 1) | 14 |
-| SB3 +96 | `struct ExtraOptions`: `arceusFormulas` bit 0, `fastWeather` bit 1 (FAST WEATHER, `IsFastWeatherEnabled`), `normalSizePartyAlphas` bit 2 (ALPHA SIZE), `uiTheme` bit 3-4 (COLOR, `GetUiTheme`, `ui-theme`), `fastTransition` bit 5 (FAST TRANSITION) + **2 bit liberi già azzerati** (`sizeof` 4) | 15 |
+| SB3 +96 | `struct ExtraOptions`: `arceusFormulas` bit 0, `fastWeather` bit 1 (FAST WEATHER), `normalSizePartyAlphas` bit 2, `uiTheme` bit 3-4 (COLOR, `ui-theme`), `fastTransition` bit 5 (FAST TRANSITION), `dynamicWeather` bit 6 (DYNAMIC WEATHER) + **1 bit libero già azzerato** (`sizeof` 4) | 15 |
 | SB3 +100 | `unownLettersCaught` (u32, un bit per lettera, A = bit 0; `side_quests.c`) | 16 |
 | SB3 +104 | `struct PokeRide` (6 byte, `sizeof` 8): cavalcatura e volo, riscritta a ogni frame in sella (`pokeride.c`); zero = a piedi | 18 |
 | SB3 | 112 byte su `SAVE_BLOCK_3_CHUNK_SIZE` 116: **4 liberi** (un `u32`) | |
+| SB1 +0x1142 | ruota di SELECT, nei 10 byte di scorta di `trainerRematches`: `registeredItemsMore[2]`, `lastRegisteredSlot`, `unusedRematchTail[5]` (**5 liberi già azzerati**). I primi due posti sono `registeredItem` (SB1) e `registeredItemHold` (SB3 +48) | 20 |
 | SB2 +0x28 | `pokedex.tclonerTrainerFlags`, 83 byte (dal vecchio `filler` del Pokédex) | 9, 10 |
 | SB2 +0x7B | `pokedex.censusPrizes`, 9 byte (premi del censimento, id 18-86; 3 bit liberi) | 19 |
 | SB2 +0x84 | `pokedex.questLogMore`, 12 byte: libro oltre 48 id e 16 slot (`quest_book.md`). **Il `filler` è finito** | 19 |
@@ -39,7 +40,7 @@ Cronaca di ogni `SAVE_VERSION` (come fu provata, checksum, byte): `docs/claude/s
 `noNightCenterMusic` 1 (**invertito**), `levelScaling` 1, più due bit ignorati
 (`unusedOverworldMonsBit`, `unusedLevelScalingBit`) che nei salvataggi di build
 passate possono valere 1: **il byte è pieno** finché una migrazione non li
-azzera. Una nuova opzione: i 2 bit di `ExtraOptions.unused` (sotto).
+azzera. Una nuova opzione: il bit di `ExtraOptions.unused` (sotto).
 
 ## Bit liberi
 
@@ -48,10 +49,9 @@ azzera. Una nuova opzione: i 2 bit di `ExtraOptions.unused` (sotto).
 `< 15` lo azzera (oltre al `< 9`). Nel `.sav` dell'utente valeva 1: TRAINER
 CATCH acceso, perché quel file è a **`saveVersion` 8** (scritto da PLUS.2-5,
 non da PLUS.11 come pensavamo). **Leggi la versione del `.sav` prima di dedurre
-da un bit**: u16 a SB1 +0, magic a SB1 +0x10E0. La prossima opzione va nei **2 bit di
-`ExtraOptions.unused`** (azzerati dal passo 15: si usano senza passo nuovo).
-`autoRun` (`bool8`) ha i 7 bit alti a zero in quel `.sav`, ma non sono mai stati
-azzerati da una migrazione.
+da un bit**: u16 a SB1 +0, magic a SB1 +0x10E0. La prossima opzione va nell'**ultimo bit di
+`ExtraOptions.unused`** (azzerato dal passo 15: si usa senza passo nuovo).
+I 7 bit alti di `autoRun` non sono mai stati azzerati da una migrazione.
 Riusare un bit che ha già avuto un significato vuol dire che nei salvataggi
 passati per quelle build può valere 1 (per questo `< 7` azzerò il bit di
 DEXNAV SOULGOLD, oggi `noOverworldCatch`); stessa cautela per `FLAG_FORCE_SHINY` (ex `FLAG_UNUSED_3`).
@@ -70,8 +70,7 @@ zero viene prima nella lista di scelte** (`sChoices_OnOff` = ON per primo,
 scorrimento (`sChoices_OnOff`), 1 = OFF, default di una partita nuova. Chi lo
 legge passa da `IsBattleIntroSlideSkipped()` (`battle_intro.c`) o dalla stessa
 espressione (`battle_main.c`, `battle_controllers.c`): una lettura senza `!`
-inverte l'opzione. Misurato col `.sav` dell'utente (#216): salta in ogni lotta,
-dopo Opzioni e dopo salva-carica; restano fuori solo le lotte in link.
+inverte l'opzione. Restano fuori solo le lotte in link (#216).
 
 **A schermo** ogni riga ON/OFF mostra ON a sinistra (#159): `GetDisplayedChoices`
 (in `option_menu.c` e in `challenge_menu.c`) disegna le righe `sChoices_OffOn`
@@ -98,6 +97,7 @@ del PC (confrontano valori) non cambiano; `gen_options_doc.py` fa lo stesso scam
 
 ## Trappole
 
+- **Gli offset nei commenti di `SaveBlock1` (`global.h`) sono di Emerald**: `trainerRematches` è a 0x10E8, non a 0x9CA. Si misurano compilando un `offsetof`.
 - **`NewGameInitData` non chiama `ClearSav2()`**: azzera SB1 e SB3, di SB2 solo
   i campi azzerati a mano (Pokédex, frontier…). `ClearSav2` gira solo da
   `Sav2_ClearSetDefault` (salvataggio vuoto o corrotto). Un campo di gioco in
@@ -107,8 +107,6 @@ del PC (confrontano valori) non cambiano; `gen_options_doc.py` fa lo stesso scam
   `ClearSav1()`.
 - Alzare `TCLONER_TRAINER_FLAGS_BYTES` o le capienze `QUEST_SAVE_MAX_*` allarga
   la struct: serve un passo nuovo. Il passo 10 azzerò solo il byte 82.
-- `DrawChoices_Many` mostra solo la scelta corrente: un'opzione con più di 4
-  scelte (BATTLE MUSIC ne ha 7) si vede bene solo in emulatore.
 - **Provare una migrazione**: porta a mano un `.sav` alla versione N-1 con i
   byte sporchi e ricalcola il checksum del settore (somma di u32 sui soli `size`
   byte di dati, `(s >> 16) + s` a 16 bit, a `0xFF6`; slot attivo = `counter`
