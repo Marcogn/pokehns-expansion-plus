@@ -49,7 +49,9 @@ valore esatto `WITH_RNG(RNG_DAMAGE_MODIFIER, 0)`, uno solo per mossa.
   `gCurrentTurnActionNumber` (`test/battle/plus_features.c`, cattura critica).
 - Personalità bassa con allenatore 0 è **shiny**: `NOT_SHINY`.
 - `gTrainers` dei test è un'altra tabella: niente nomi né squadre di HnS.
-- Le scatole del PC non sono pronte: `ResetPokemonStorageSystem()`. Un task
+- **Squadra e scatole non vengono svuotate** fra un test e l'altro:
+  `ZeroPlayerPartyMons()` e `ResetPokemonStorageSystem()` in ogni test che le
+  usa. Da solo il file è verde, in CI (altro ordine) no: provare con `core`. Un task
   lasciato vivo fa fallire il test: `ResetTasks()`.
 
 **Testi attesi**

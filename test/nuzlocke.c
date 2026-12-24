@@ -135,6 +135,8 @@ TEST("NUZLOCKE: a fainted Pokémon leaves the party and its item goes to the Bag
 
     StartNuzlocke();
     gSaveBlock3Ptr->challengeSettings.tx_Nuzlocke_Deletion = deletion;
+    ZeroPlayerPartyMons(); // the test before may have left some
+    ResetPokemonStorageSystem();
     CreateMonWithIVs(&gPlayerParty[0], SPECIES_SENTRET, 5, 0, OTID_STRUCT_PRESET(0), 0);
     SetMonData(&gPlayerParty[0], MON_DATA_HP, &hp);
     SetMonData(&gPlayerParty[0], MON_DATA_HELD_ITEM, &item);
@@ -142,7 +144,6 @@ TEST("NUZLOCKE: a fainted Pokémon leaves the party and its item goes to the Bag
     CreateMonWithIVs(&gPlayerParty[2], SPECIES_TOGEPI, 5, 0, OTID_STRUCT_PRESET(0), 0);
     SetMonData(&gPlayerParty[2], MON_DATA_HP, &hp);
     SetMonData(&gPlayerParty[2], MON_DATA_IS_EGG, &isEgg);
-    ZeroBoxMonAt(0, 0);
 
     NuzlockeDeleteFaintedPartyPokemon();
     EXPECT_EQ(GetMonData(&gPlayerParty[0], MON_DATA_SPECIES), SPECIES_PIDGEY);
