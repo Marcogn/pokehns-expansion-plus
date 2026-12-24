@@ -54,7 +54,7 @@ Walking around: followers, running, speed, wild Pokémon and the DexNav.
 | EASIER FISHING | **ON** / OFF | ON: Automatically reel while fishing.<br>OFF: Manually reel while fishing. Fish like you always fished! |
 | WILD BATTLES **(Plus)** | **ON** / OFF | ON: Wild Pokémon appear as usual.<br>OFF: No wild Pokémon at all: grass, caves, fishing, Rock Smash and Sweet Scent.<br>*OFF also removes the Pokémon walking on the map, alphas included.* |
 | ENHANCED DEXNAV **(Plus)** | **ON** / OFF | ON: SOULGOLD's search, and every Pokémon in the area is listed, seen or not.<br>OFF: HnS's search, and the DEXNAV hides Pokémon you have never seen. |
-| OVERWORLD CATCH **(Plus)** | **ON** / OFF | ON: Throw BALLS at wild Pokémon with R, hold B to sneak up on them.<br>OFF: No throwing: R searches with the DEXNAV and there is no sneaking.<br>*How it works: [FAQ, Catching on the map](FAQ.md#catching-on-the-map).* |
+| OVERWORLD CATCH **(Plus)** | **ON** / OFF | ON: R throws a BALL. Tap L to send your Pokémon instead. Hold B to sneak.<br>OFF: No throwing: R searches with the DEXNAV and there is no sneaking.<br>*How it works: [FAQ, Catching on the map](FAQ.md#catching-on-the-map).* |
 
 ### BATTLE
 

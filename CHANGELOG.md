@@ -11,18 +11,23 @@ feature; [`README.md`](README.md) is the short tour for players.
 ### Added
 - **Your Pokémon fights on the map.** With OVERWORLD CATCH on, tap **L** to
   switch from the Ball to the Pokémon that follows you, then press **R** in
-  front of a wild one, up to 5 tiles away: it runs there and the two fight without a battle
-  screen. If it wins, the wild Pokémon is gone and it earns a third
-  of the usual Exp., perhaps with some HP lost; if it loses, it comes back with half of its maximum HP
-  less (never below 1). Shiny, alpha, roaming and outbreak Pokémon are left alone.
-  A note at the top says what happened: Exp. and HP, a new level and a move the
-  Move Relearner can now teach, or a defeat (and your Pokémon comes back with a
-  sad face). No evolution and no new moves on the spot. In a Nuzlocke, a win
-  uses up the area's encounter; a defeat does not.
-  If **another wild Pokémon touches you or your Pokémon** while they fight, it
-  becomes a real **double battle**: your first two Pokémon against both, with
-  the HP lost so far. It is a single battle if you have only one Pokémon able to
-  fight. In a Nuzlocke the double battle uses up the area's encounter.
+  front of a wild one, up to 5 tiles away: it runs there and the two fight
+  without a battle screen, while you keep walking.
+  - **It wins:** the wild Pokémon is gone and yours earns a third of the usual
+    Exp., at the cost of up to 25% of its maximum HP.
+  - **It loses:** it comes back with a sad face and half of its maximum HP less,
+    never below 1.
+  - A note at the top of the screen says what happened: Exp. and HP, a new
+    level, a move the Move Relearner can now teach, or a defeat. No evolution
+    and no new moves on the spot.
+  - Shiny, alpha, roaming and outbreak Pokémon are left alone, and so are the
+    Pokémon of the story.
+  - **Another wild Pokémon touches you or your Pokémon** while they fight: it
+    becomes a real **double battle**, your first two Pokémon against both, with
+    the HP lost so far. With only one Pokémon able to battle, a normal one.
+  - In a Nuzlocke a win uses up the area's encounter, a defeat does not; the
+    double battle does.
+  - Everything else: [FAQ](docs/plus/FAQ.md#catching-on-the-map).
 
 ### Changed
 - **"The Strongest of All" is now two quests.** **Cody** (Cherrygrove) takes
@@ -43,6 +48,10 @@ feature; [`README.md`](README.md) is the short tour for players.
   Leaders greet the Champion in their Gyms.
 
 ### Fixed
+- **Hard-to-read panel and notes after a call**: once Elm, Mom or anyone else in
+  the story had called on the Pokégear, the Ball panel and the notes at the top
+  of the screen kept the call's colors (blue on blue with the dark UI) until the
+  next message.
 - **Lines of dialogue nobody could read**: in 18 maps a line was printed below
   the message box. Also a few typos and doubled words.
 - The description of the train Pass no longer runs out of its window.

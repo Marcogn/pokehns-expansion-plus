@@ -28,7 +28,11 @@ Audit completo e prove: `docs/claude/game-modes-audit.md`.
   `ObtainItemRandomize` estrae di nuovo: si controlla con `PeekObtainedItem`, che ricorda
   l'estrazione finché l'oggetto è dato.
 - **Aggiunge Esp. o livelli?** Limite `GetCurrentLevelCap()`, ma **mai abbassare**
-  l'Esp. di chi è già sopra il cap (clone, alfa, scambio, dono).
+  l'Esp. di chi è già sopra il cap (clone, alfa, scambio, dono):
+  `LimitExpToLevelCap` (`battle_script_commands.c`), dopo `ApplyExperienceMultipliers`.
+- **Toglie o cattura un selvatico fuori dalla lotta?** Segna la zona Nuzlocke con
+  `NuzlockeUseZone`, controlli letti **prima** di toccare il Pokédex e zona di
+  dove è stato incontrato. Due selvatici in una lotta: `overworld_auto_battle.md`.
 - **Il menu squadra ha due stili** e SWSH è il predefinito: un blocco messo
   solo in `party_menu.c` nel gioco normale non c'è. Il codice comune va in
   `party_menu_shared.inc.c`.

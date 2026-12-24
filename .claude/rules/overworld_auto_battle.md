@@ -10,8 +10,7 @@ paths:
 
 # Lotta automatica nel campo
 
-Piano, decisioni D/P e verifiche: `docs/plans/overworld-auto-battle.md`
-(aperto: manca la chiusura).
+Piano, decisioni D/P e verifiche: `docs/plans/overworld-auto-battle.md`.
 Tasti, pannello, bersaglio: `overworld_catch.md`.
 
 - **Due file**: `overworld_auto_battle.c` decide l'esito (`Decide`, senza
@@ -40,7 +39,9 @@ Tasti, pannello, bersaglio: `overworld_catch.md`.
   la `subpriority` del giocatore + 1, da togliere alla fine.
 - **`AutoBattle_Finish`** chiude sul posto: lotta che parte
   (`OverworldCatch_OnBattleStart`), warp, campo ricostruito, follower tolto.
-  L'esito già deciso vale, quello non deciso non è mai successo.
+  L'esito già deciso vale, quello non deciso non è mai successo. **Eccezione: chi
+  lotta è a 0 PS** (veleno, con SURVIVE POISON spento): scontro nullo, o il
+  foglietto annuncia un'Esp. mai data e il selvatico sparisce.
 - **Controlli bloccati = scontro chiuso** (`OverworldCatch_UpdatePanel`, prima di
   `ScriptContext_RunScript`). In pausa non può restare: `release` toglie l'azione
   al follower, e lo script può curare o riordinare la squadra (`partySlot`).

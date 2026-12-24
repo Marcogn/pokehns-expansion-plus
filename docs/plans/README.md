@@ -17,7 +17,6 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | Piano | Cosa resta | Fermo dal |
 | --- | --- | --- |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
-| [`overworld-auto-battle.md`](overworld-auto-battle.md) | fase 5 (documenti, taratura Esp., chiusura) | 23/12 |
 | [`test-suite.md`](test-suite.md) | solo il passo 4, i test di lotta, quando servirà (quelli non di lotta sono in CI) | 22/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
@@ -33,6 +32,7 @@ gioco: `/next-phase` non la propone da sola.
 
 | Piano | Chiuso | Regola dell'area |
 | --- | --- | --- |
+| [`overworld-auto-battle.md`](overworld-auto-battle.md) | 23/12, 5 fasi: chi ti segue lotta sulla mappa (L poi R), un terzo dell'Esp., lotta in doppio se un altro selvatico si intromette; #269, #270, #272, #275 e la PR della fase 5. Frazione di Esp. da confermare con l'utente | `overworld_auto_battle.md`, `overworld_catch.md` |
 | [`elite-four-quests.md`](elite-four-quests.md) | 23/12: quattro missioni dopo la 16ª medaglia (ricordo da riportare, lotta con la squadra di Rosso/Blu, uovo shiny); #259, chiusura #261. Difficoltà delle lotte non ancora giocata | `elite_four_quests.md`, `quest_book.md` |
 | [`polish-1.md`](polish-1.md) | 23/12: testi tagliati, 35 reazioni, missione *Dojo Leaders*, FAST TRANSITION (#230), test non di lotta e smoke test in CI (#7, passi 1-3); #259, chiusura #261 | `quest_book.md`, `docs/claude/emulator.md` |
 | [`ev-editor.md`](ev-editor.md) | 21/12, 2 fasi più D10: editor di IV ed EV (Team Aqua's Hideout + Legacy) dal Tizio di Zafferanopoli, missione J a due rami (PLAYER IVs), 100.000 ₽, rispetta PLAYER EVs = NO; #244, #245, #247, #249, #250, chiusura #248 | `ev_editor.md`, `quest_book.md` |

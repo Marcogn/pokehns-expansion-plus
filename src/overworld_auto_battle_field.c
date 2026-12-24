@@ -606,18 +606,23 @@ static void PutFollowerBack(void)
 
 // Ends the fight on the spot (P8, P10): a battle or a script starts, or
 // something took the follower away (a mount, a warp, a screen that rebuilt the
-// field). What was decided counts, what was not never happened.
+// field). What was decided counts, what was not never happened. Nor did the
+// fight of a Pokémon that poison has just made faint: its script is the one
+// starting, and a Pokémon at 0 HP takes no Exp. (AutoBattle_Apply), so the note
+// would lie, and the wild one and the area's encounter would go for nothing.
 void AutoBattle_Finish(void)
 {
     enum FightState state = sFight.state;
+    bool32 isDecided;
 
     // The double battle has taken it over (AutoBattle_OnBattleLoaded).
     if (state == FIGHT_NONE || sFight.join == JOIN_BATTLE)
         return;
 
-    if (state == FIGHT_CLASH)
+    isDecided = (state == FIGHT_CLASH && GetMonData(&gPlayerParty[sFight.partySlot], MON_DATA_HP) != 0);
+    if (isDecided)
         ApplyOutcome();
-    if (state == FIGHT_DEFEATED || (state == FIGHT_CLASH && sFight.outcome.won))
+    if (state == FIGHT_DEFEATED || (isDecided && sFight.outcome.won))
         RemoveFoe();
     else
         ReleaseFoe();
