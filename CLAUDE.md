@@ -142,6 +142,7 @@ cui una feature è spenta senza che nessun flag lo dica.
 | `arceus` | ARCEUS FORMULAS: statistiche, cattura, danno e cure di Leggende Arceus |
 | `battle_messages` | messaggio unico per più statistiche (batch di SG), FAST WEATHER |
 | `speaker_names` | targhette del nome: parlante della conversazione, ruoli per aspetto, allenatori, `speakeroff` |
+| `tests` | obbligo di test, `make check`, dove va un test nuovo, trappole del runner, testi attesi, `WITH_CONFIG` |
 | `hasep_symbols` | tabella `HASEPSYM` per il fork di PokeDaisy |
 
 **Skill** (`/<nome>`): `upstream-sync`, `next-phase`, `new-plan`, `add-quest`,
@@ -157,16 +158,26 @@ expansion: `docs/INDEX.md`. I file di upstream restano dove sono (sync).
 
 ## 8. Rotture preesistenti (non tue)
 
-`make all/firered/leafgreen` falliscono su `src/mom_savings.c`; `make check`
-intero ha ancora i test di lotta rossi (`docs/plans/test-suite.md`). **Verdi e in CI:
+`make all/firered/leafgreen` falliscono su `src/mom_savings.c`. **`make check
+BUILD=hns` intero è verde** (10 min, `tests.md`): lancialo se tocchi la lotta
+(in CI: `battle-tests.yml`, solo sulle PR che la toccano; in locale un
+`ASSUMPTION_FAIL` esce con 0: leggi il riepilogo). **Verdi e in CI:
 `make check BUILD=hns TEST_SCOPE=core`** (1 min e mezzo) **e `tools/smoke/smoke.py --maps`**
 (18 s): lanciali prima di consegnare. La CI (`build.yml`) costruisce **solo** `make hns`
 con `UNUSED_ERROR=0` (con 1 fallirebbe su 40 funzioni spente dietro `IS_HNS`) e
-scrive quanto dei 32 MB è usato: **avviso dal 98%, errore dal 99,5%** (le mega da
+salta build e test se cambiano solo documenti
+(`tools/ci_needs_build.sh`), e scrive quanto dei 32 MB è usato: **avviso dal 98%, errore dal 99,5%** (le mega da
 sole: 99,46%, `megas.md`).
 
-## 9. Stile
+## 9. Test obbligatori e stile
 
+- **Ogni funzione nuova, port, correzione o cambio di comportamento arriva con
+  un test, nello stesso commit** (decisione dell'utente, 24/12). Il test deve
+  **fallire** se si toglie la riga di gioco che prova: si controlla davvero.
+  Cosa non si può provare dal runner (disegno, script delle mappe) si dice
+  nella PR, con la verifica fatta al suo posto. Mai togliere, saltare o
+  allentare un test per il verde. Come si scrivono: `tests.md`; cosa è
+  coperto, da tenere in pari: `docs/claude/test-coverage.md`.
 - Commenti e commit **in inglese**, conversazione con l'utente in italiano.
 - Commenti sul **perché**; di un valore derivato di' da dove (palette:
   `// was RGB(...)`). Commit: cosa è rotto, perché, come si è verificato.

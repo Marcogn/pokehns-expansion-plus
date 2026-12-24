@@ -19,7 +19,10 @@ SINGLE_BATTLE_TEST("Zen Mode switches Darmanitan's form when HP is half or less 
     } WHEN {
             TURN { MOVE(player, MOVE_CELEBRATE); MOVE(opponent, MOVE_SCRATCH); }
     } SCENE {
-        MESSAGE("Darmanitan used Celebrate!");
+        if (standardSpecies == SPECIES_DARMANITAN_GALAR_STANDARD)
+            MESSAGE("Darmanitan-G used Celebrate!");
+        else
+            MESSAGE("Darmanitan used Celebrate!");
         MESSAGE("The opposing Wobbuffet used Scratch!");
         HP_BAR(player);
         ABILITY_POPUP(player, ABILITY_ZEN_MODE);
@@ -52,14 +55,20 @@ SINGLE_BATTLE_TEST("Zen Mode switches Darmanitan's form to Standard when swapped
         TURN { SWITCH(player, 1); MOVE(opponent, MOVE_CELEBRATE); }
         TURN { SWITCH(player, 0); MOVE(opponent, MOVE_CELEBRATE); }
     } SCENE {
-        MESSAGE("Darmanitan used Celebrate!");
+        if (standardSpecies == SPECIES_DARMANITAN_GALAR_STANDARD)
+            MESSAGE("Darmanitan-G used Celebrate!");
+        else
+            MESSAGE("Darmanitan used Celebrate!");
         MESSAGE("The opposing Wobbuffet used Celebrate!");
         ABILITY_POPUP(player, ABILITY_ZEN_MODE);
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_FORM_CHANGE, player);
         MESSAGE("Zen Mode triggered!");
         MESSAGE("Go! Wobbuffet!");
         MESSAGE("The opposing Wobbuffet used Celebrate!");
-        MESSAGE("Go! Darmanitan!");
+        if (standardSpecies == SPECIES_DARMANITAN_GALAR_STANDARD)
+            MESSAGE("Go! Darmanitan-G!");
+        else
+            MESSAGE("Go! Darmanitan!");
         MESSAGE("The opposing Wobbuffet used Celebrate!");
         ABILITY_POPUP(player, ABILITY_ZEN_MODE);
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_FORM_CHANGE, player);
@@ -89,12 +98,18 @@ SINGLE_BATTLE_TEST("Zen Mode switches Darmanitan's form when HP is healed above 
         TURN { MOVE(player, MOVE_CELEBRATE); MOVE(opponent, MOVE_CELEBRATE); }
         TURN { MOVE(player, MOVE_CELEBRATE); MOVE(opponent, MOVE_HEAL_PULSE); }
     } SCENE {
-        MESSAGE("Darmanitan used Celebrate!");
+        if (standardSpecies == SPECIES_DARMANITAN_GALAR_STANDARD)
+            MESSAGE("Darmanitan-G used Celebrate!");
+        else
+            MESSAGE("Darmanitan used Celebrate!");
         MESSAGE("The opposing Wobbuffet used Celebrate!");
         ABILITY_POPUP(player, ABILITY_ZEN_MODE);
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_FORM_CHANGE, player);
         MESSAGE("Zen Mode triggered!");
-        MESSAGE("Darmanitan used Celebrate!");
+        if (standardSpecies == SPECIES_DARMANITAN_GALAR_STANDARD)
+            MESSAGE("Darmanitan-G used Celebrate!");
+        else
+            MESSAGE("Darmanitan used Celebrate!");
         MESSAGE("The opposing Wobbuffet used Heal Pulse!");
         HP_BAR(player);
         ABILITY_POPUP(player, ABILITY_ZEN_MODE);

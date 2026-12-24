@@ -694,7 +694,8 @@ AI_MULTI_BATTLE_TEST("Trainer Slide: Multi: Last Switchin")
         TURN { 
             EXPECT_MOVE(opponentLeft, MOVE_MEMENTO, target: playerRight); EXPECT_SEND_OUT(opponentLeft,1); 
             MOVE(playerRight, MOVE_MEMENTO, target: opponentRight); SEND_OUT(playerRight,4); 
-            EXPECT_MOVE(opponentRight, MOVE_MEMENTO, target: playerRight); EXPECT_SEND_OUT(opponentRight,4); 
+            // No target: without AI flags every battler scores 100, the user included, and TARGET_TIE_HI picks the user.
+            EXPECT_MOVE(opponentRight, MOVE_MEMENTO); EXPECT_SEND_OUT(opponentRight,4); 
         }
     } SCENE {
         MESSAGE("The opposing Wobbuffet fainted!");

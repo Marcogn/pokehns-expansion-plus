@@ -157,6 +157,7 @@ DOUBLE_BATTLE_TEST("Spread Move: Heals the correct amount from all Pokemon")
     s16 healed[3];
 
     GIVEN {
+        WITH_CONFIG(B_MULTIPLE_TARGETS_DMG, GEN_4);
         ASSUME(GetMoveEffect(MOVE_PARABOLIC_CHARGE) == EFFECT_ABSORB);
         PLAYER(SPECIES_RAICHU) { HP(1); }
         PLAYER(SPECIES_SQUIRTLE);

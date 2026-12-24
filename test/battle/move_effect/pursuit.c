@@ -470,7 +470,7 @@ SINGLE_BATTLE_TEST("Pursuited mon correctly switches out after it got hit and ac
     } WHEN {
         TURN { SWITCH(player, 1); MOVE(opponent, MOVE_PURSUIT); }
     } SCENE {
-        SWITCH_OUT_MESSAGE("Dugtrio");
+        SWITCH_OUT_MESSAGE("Dugtrio-A");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_PURSUIT, opponent);
         ABILITY_POPUP(player, ABILITY_TANGLING_HAIR);
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, opponent);
@@ -490,7 +490,7 @@ DOUBLE_BATTLE_TEST("Pursuited mon correctly switches out after it got hit and ac
     } WHEN {
         TURN { SWITCH(playerLeft, 2); MOVE(opponentLeft, MOVE_PURSUIT, target: playerLeft); MOVE(opponentRight, MOVE_PURSUIT, target: playerLeft); }
     } SCENE {
-        SWITCH_OUT_MESSAGE("Dugtrio");
+        SWITCH_OUT_MESSAGE("Dugtrio-A");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_PURSUIT, opponentLeft);
         ABILITY_POPUP(playerLeft, ABILITY_TANGLING_HAIR);
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, opponentLeft);
@@ -513,7 +513,7 @@ SINGLE_BATTLE_TEST("Pursuited mon correctly switches out after it got hit and ac
     } WHEN {
         TURN { SWITCH(player, 1); MOVE(opponent, MOVE_PURSUIT); }
     } SCENE {
-        SWITCH_OUT_MESSAGE("Dugtrio");
+        SWITCH_OUT_MESSAGE("Dugtrio-A");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_PURSUIT, opponent);
         ABILITY_POPUP(player, ABILITY_TANGLING_HAIR);
         ABILITY_POPUP(opponent, ABILITY_MIRROR_ARMOR);

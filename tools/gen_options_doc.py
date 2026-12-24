@@ -62,7 +62,7 @@ MOVED_FROM_HNS = {'CLOCK TYPE', 'ALT SHINY'}
 # says where). Keyed by item enum.
 SPECIAL_DEFAULTS = {
     # Derived from whether the MODE fields match the RECOMMENDED preset, and
-    # SetDefaultChallengeSettings() sets exactly that preset.
+    # SetRecommendedGameMode() sets exactly that preset.
     'ITEM_MODE_GAMEMODE': 0,
     # On if any randomizer field is set; a new game sets none.
     'ITEM_RANDOM_OFF_ON': 0,
@@ -254,7 +254,7 @@ class Menu:
 
 
 def parse_defaults():
-    """Field values a new game starts with: the two SetDefault* functions."""
+    """Field values a new game starts with: the functions that set them."""
     src = strip_comments(open(NEW_GAME, encoding='utf-8').read())
     consts = {}
     for d, dirs, files in os.walk(os.path.join(ROOT, 'include')):
@@ -276,7 +276,7 @@ def parse_defaults():
         return int(v)
 
     out = {}
-    for fn in ('SetDefaultOptions', 'SetDefaultChallengeSettings'):
+    for fn in ('SetDefaultOptions', 'SetRecommendedGameMode', 'SetDefaultChallengeSettings'):
         m = re.search(r'void %s\(void\)' % fn, src)
         body = find_block(src, m.end())
         for field, v in re.findall(r'(?:gSaveBlock2Ptr->|challengeSettings\.)(\w+)\s*=\s*(\w+);', body):

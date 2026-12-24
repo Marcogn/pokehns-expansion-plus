@@ -65,6 +65,7 @@ DOUBLE_BATTLE_TEST("Levitate does not cause single remaining target to take high
 {
     s16 damage[3];
     GIVEN {
+        WITH_CONFIG(B_MULTIPLE_TARGETS_DMG, GEN_4);
         PLAYER(SPECIES_REGIROCK)  { Speed(1); }
         PLAYER(SPECIES_WOBBUFFET) { Speed(4); }
         OPPONENT(SPECIES_LUNATONE) { Speed(3); }

@@ -17,6 +17,7 @@ AI_DOUBLE_BATTLE_TEST("AI_FLAG_ATTACKS_PARTNER is willing to kill either the par
     PARAMETRIZE { move = MOVE_MIGHTY_CLEAVE; level = 50; }
 
     GIVEN {
+        WITH_CONFIG(B_MULTIPLE_TARGETS_DMG, GEN_4);
         ASSUME(GetMovePower(MOVE_OVERDRIVE) == 80);
         ASSUME(GetMovePower(MOVE_BRUTAL_SWING) == 60);
         ASSUME(GetMovePower(MOVE_MIGHTY_CLEAVE) == 95);
