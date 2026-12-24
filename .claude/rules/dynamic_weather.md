@@ -47,6 +47,10 @@ Opzione DYNAMIC WEATHER (OVERWORLD, OFF prima): `extraOptions.dynamicWeather`,
   Fiorlisopoli e Percorso 41; Percorso 40 e Lago d'Ira in bassa marea hanno il loro.
   A storia finita dicono `WEATHER_DYNAMIC`. Percorso 41 con Lugia tornato e Lago
   d'Ira in alta marea restano in temporale; Percorso 17 sempre in pioggia (header).
+- **VRAM degli sprite piena**: uno sprite creato senza il suo foglio mostra tessere di
+  altri. Nuvole, nebbia e pioggia passano da `CreateWeatherSprite` (o dallo stesso
+  controllo) e restano senza sprite; `rainSprites[i]` può essere `NULL`. La neve
+  abbassa il suo obiettivo, o `Snow_InitAll` gira per sempre.
 - **Un temporale ci mette ~10 s a finire** (`Thunderstorm_Finish`, come in Emerald): al
   cambio di mappa a piedi `GetCurrentWeather()` è ancora quello vecchio,
   `GetSavedWeather()` è già il nuovo.

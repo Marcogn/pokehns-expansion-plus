@@ -31,6 +31,8 @@ Dell'utente (24/12), definitive:
 | D5 | Meteo ammessi: sereno, nuvole, coperto, nebbia, pioggia, temporale; **sole forte raro e solo di giorno**; neve solo in montagna. Mai tempesta di sabbia o cenere. Le mappe di storia tengono il loro. |
 | D6 | Crediti a chi l'ha fatto **per primo**, poi a chi l'ha portato avanti (§3.1). |
 | D7 | (24/12) La ruota ha il look del pannello della cattura (palla in basso a sinistra, striscia di Start), coi temi chiaro, scuro e COLOR. |
+| D8 | (24/12) Non si scrive agli autori (§3.1): bastano i crediti giusti. |
+| D9 | (24/12) I pesi dei climi del §7.4 vanno bene così. |
 
 Scelte tecniche proposte qui (l'utente può cambiarle):
 
@@ -345,15 +347,19 @@ Salvataggio (`.claude/rules/save.md`):
     Dragonite catturato, missione completata, poi di nuovo temporale;
   - a piedi da Mogania (temporale) al Percorso 44 (neve) e ritorno.
 - `make check` core 164 verdi (1 nuovo, 6 attesi rossi), `smoke.py --maps` verde (484 mappe).
-- Spazio: ROM +80 byte (32 333 828, 96,36%), EWRAM invariata.
+- **Dalla `/pr-review`**, un difetto corretto: con la memoria degli sprite piena
+  (Safari, tanti selvatici in campo) nuvole, nebbia e pioggia disegnavano tessere a caso
+  e `Snow_InitAll` non finiva più (gioco bloccato). Riprodotto occupando tutte le
+  tile con `AllocSpriteTiles`; ora il tempo resta senza i suoi sprite. In gioco il
+  tratto libero più corto visto è di 92 tile (Percorso 18), alla nebbia ne servono 64.
+- Spazio: ROM +208 byte (32 333 956, 96,36%), EWRAM invariata.
 - **Non provato**: lotta con un allenatore sotto il meteo nuovo (stesso codice dei
   selvatici), hardware vero.
 
 **Handoff per la fase 5 (Opus 5.5)**
 
-- Le due regole (e l'indice di `CLAUDE.md`), `save.md` e CHANGELOG sono a posto. **Mancano**:
-  crediti di D6 nel README, AT_A_GLANCE, FAQ (ruota; evoluzioni con la pioggia; perché il Percorso 17 e
+- Le due regole (e l'indice di `CLAUDE.md`), `save.md` e CHANGELOG sono a posto. I crediti di D6 sono nel README.
+  **Mancano**: quelli nei titoli di coda del gioco (pagine Plus), AT_A_GLANCE, FAQ (ruota; evoluzioni con la pioggia; perché il Percorso 17 e
   il Lago in alta marea non cambiano), uno screenshot per feature.
-- **Da chiedere all'utente**: il permesso degli autori (§3.1) e se i pesi qui
-  sopra gli vanno bene. Cambiarli è una riga di `gClimateWeights` (somma 100).
-- Il codice della ruota e del meteo è nostro (§7.2, §7.3): da dire nella domanda.
+- Permesso degli autori e pesi: già decisi (D8, D9), niente da chiedere.
+- Cambiare un peso è una riga di `gClimateWeights` (somma 100).
