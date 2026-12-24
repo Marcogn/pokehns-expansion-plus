@@ -7,6 +7,7 @@
 //   w ADDR HEX       writes bytes
 //   call ADDR A B C D  calls a Thumb function between two frames, prints r0
 //   shot FILE        the screen as a binary PPM
+//   clock SECONDS    sets the cartridge clock (Unix time, stands still)
 //   reset            the reset button (the battery save is kept)
 //   save FILE / load FILE   a savestate
 #include <fcntl.h>
@@ -89,6 +90,7 @@ int main(int argc, char **argv)
         return fprintf(stderr, "cannot load %s\n", argv[1]), 2;
     core->loadSave(core, VFileOpen(argv[2], O_CREAT | O_RDWR));
     // A clock that does not depend on the day the test runs: 2026-06-15 12:00.
+    // "clock" moves it.
     core->rtc.override = RTC_FAKE_EPOCH;
     core->rtc.value = 1781524800000LL;
     core->reset(core);
@@ -96,6 +98,7 @@ int main(int argc, char **argv)
     while (fgets(line, sizeof(line), stdin))
     {
         unsigned a, b, args[4] = {0}, i;
+        long long seconds;
 
         if (sscanf(line, "run %u", &a) == 1)
         {
@@ -136,6 +139,10 @@ int main(int argc, char **argv)
             for (i = 0; i < width * height; i++)
                 fwrite(&sScreen[i / width * 256 + i % width], 1, 3, file);
             fclose(file);
+        }
+        else if (sscanf(line, "clock %lld", &seconds) == 1)
+        {
+            core->rtc.value = seconds * 1000;
         }
         else if (strncmp(line, "reset", 5) == 0)
         {

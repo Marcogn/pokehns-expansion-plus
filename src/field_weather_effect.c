@@ -1,7 +1,9 @@
 #include "global.h"
 #include "battle_anim.h"
+#include "dynamic_weather.h"
 #include "event_object_movement.h"
 #include "fieldmap.h"
+#include "option_menu.h"
 #include "field_weather.h"
 #include "overworld.h"
 #include "random.h"
@@ -49,6 +51,26 @@ static const struct Coords16 sCloudSpriteMapCoords[] =
     { 0, 66},
     { 5, 73},
     {10, 78},
+};
+
+// With DYNAMIC WEATHER any map can be cloudy. Those three would be on none of them,
+// and being the reflection in Route 120's water they only show on the lowest layer
+// (on grass, in a doorway here and there). So the same clouds are shadows on the
+// ground: in front of the two lower layers, black, as dark as the shadows of the
+// characters. They start from these places on the screen and come back in from
+// the other side; the area is wider than the screen plus a cloud, so they turn
+// round out of sight.
+#define CLOUD_AREA_WIDTH   (DISPLAY_WIDTH + 96)
+#define CLOUD_AREA_HEIGHT  (DISPLAY_HEIGHT + 96)
+#define CLOUD_AREA_MARGIN  48
+
+static const u16 sCloudShadowPalette[16] = {0};
+
+static const struct Coords16 sCloudShadowScreenCoords[] =
+{
+    { 40,  30},
+    {152, 130},
+    {264,  70},
 };
 
 static const struct SpriteSheet sCloudSpriteSheet =
@@ -122,7 +144,10 @@ void Clouds_Main(void)
         gWeatherPtr->initStep++;
         break;
     case 1:
-        Weather_SetTargetBlendCoeffs(12, 8, 1);
+        if (IsDynamicWeatherEnabled())
+            Weather_SetTargetBlendCoeffs(8, BASE_SHADOW_INTENSITY, 1);
+        else
+            Weather_SetTargetBlendCoeffs(12, 8, 1);
         gWeatherPtr->initStep++;
         break;
     case 2:
@@ -178,6 +203,8 @@ bool8 Sunny_Finish(void)
     return FALSE;
 }
 
+#define sIsShadow data[1]
+
 static void CreateCloudSprites(void)
 {
     u16 i;
@@ -188,7 +215,7 @@ static void CreateCloudSprites(void)
         return;
 
     LoadSpriteSheet(&sCloudSpriteSheet);
-    LoadCustomWeatherSpritePalette(gCloudsWeatherPalette);
+    LoadCustomWeatherSpritePalette(IsDynamicWeatherEnabled() ? sCloudShadowPalette : gCloudsWeatherPalette);
     for (i = 0; i < NUM_CLOUD_SPRITES; i++)
     {
         spriteId = CreateSprite(&sCloudSpriteTemplate, 0, 0, 0xFF);
@@ -196,7 +223,17 @@ static void CreateCloudSprites(void)
         {
             gWeatherPtr->sprites.s1.cloudSprites[i] = &gSprites[spriteId];
             sprite = gWeatherPtr->sprites.s1.cloudSprites[i];
-            SetSpritePosToMapCoords(sCloudSpriteMapCoords[i].x + MAP_OFFSET, sCloudSpriteMapCoords[i].y + MAP_OFFSET, &sprite->x, &sprite->y);
+            sprite->sIsShadow = IsDynamicWeatherEnabled();
+            if (sprite->sIsShadow)
+            {
+                sprite->oam.priority = 2;
+                sprite->x = sCloudShadowScreenCoords[i].x - gSpriteCoordOffsetX;
+                sprite->y = sCloudShadowScreenCoords[i].y - gSpriteCoordOffsetY;
+            }
+            else
+            {
+                SetSpritePosToMapCoords(sCloudSpriteMapCoords[i].x + MAP_OFFSET, sCloudSpriteMapCoords[i].y + MAP_OFFSET, &sprite->x, &sprite->y);
+            }
             sprite->coordOffsetEnabled = TRUE;
         }
         else
@@ -231,7 +268,21 @@ static void UpdateCloudSprite(struct Sprite *sprite)
     sprite->data[0] = (sprite->data[0] + 1) & 1;
     if (sprite->data[0])
         sprite->x--;
+
+    if (sprite->sIsShadow)
+    {
+        while (sprite->x + gSpriteCoordOffsetX < -CLOUD_AREA_MARGIN)
+            sprite->x += CLOUD_AREA_WIDTH;
+        while (sprite->x + gSpriteCoordOffsetX >= CLOUD_AREA_WIDTH - CLOUD_AREA_MARGIN)
+            sprite->x -= CLOUD_AREA_WIDTH;
+        while (sprite->y + gSpriteCoordOffsetY < -CLOUD_AREA_MARGIN)
+            sprite->y += CLOUD_AREA_HEIGHT;
+        while (sprite->y + gSpriteCoordOffsetY >= CLOUD_AREA_HEIGHT - CLOUD_AREA_MARGIN)
+            sprite->y -= CLOUD_AREA_HEIGHT;
+    }
 }
+
+#undef sIsShadow
 
 //------------------------------------------------------------------------------
 // WEATHER_DROUGHT
@@ -2529,7 +2580,12 @@ u8 GetSavedWeather(void)
 void SetSavedWeatherFromCurrMapHeader(void)
 {
     u8 oldWeather = gSaveBlock1Ptr->weather;
-    gSaveBlock1Ptr->weather = TranslateWeatherNum(gMapHeader.weather);
+    // DYNAMIC WEATHER comes in only where the map has no weather of its own, and
+    // before RunOnTransitionMapScript: a setweather of the map wins.
+    if (gMapHeader.weather == WEATHER_NONE)
+        gSaveBlock1Ptr->weather = TranslateWeatherNum(WEATHER_DYNAMIC);
+    else
+        gSaveBlock1Ptr->weather = TranslateWeatherNum(gMapHeader.weather);
     UpdateRainCounter(gSaveBlock1Ptr->weather, oldWeather);
 }
 
@@ -2621,6 +2677,7 @@ static u8 TranslateWeatherNum(u8 weather)
     case WEATHER_UNDERWATER_BUBBLES: return WEATHER_UNDERWATER_BUBBLES;
     case WEATHER_ABNORMAL:           return WEATHER_ABNORMAL;
     case WEATHER_LEAVES:             return WEATHER_LEAVES;
+    case WEATHER_DYNAMIC:            return GetDynamicWeather();
     case WEATHER_ROUTE119_CYCLE:     return sWeatherCycleRoute119[gSaveBlock1Ptr->weatherCycleStage];
     case WEATHER_ROUTE123_CYCLE:     return sWeatherCycleRoute123[gSaveBlock1Ptr->weatherCycleStage];
     default:                         return WEATHER_NONE;
