@@ -1,11 +1,22 @@
 Route25_hns_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, Route25_MapScript_OnTransition
 	map_script MAP_SCRIPT_ON_RESUME, SetTimeEncounters
+	map_script MAP_SCRIPT_ON_FRAME_TABLE, Route25_OnFrame
+	map_script MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE, Route25_OnWarp
 	.byte 0
+
+Route25_OnWarp:
+	map_script_2 VAR_TEMP_4, 1, FogShadow_EventScript_FaceNorth
+	.2byte 0
+
+Route25_OnFrame:
+	map_script_2 VAR_TEMP_1, 1, FogShadow_EventScript_Cape
+	.2byte 0
 
 Route25_MapScript_OnTransition::
 	callnative SetTimeBasedEncounters
 	rocket_infiltrator_transition TRAINER_ROCKET_INFILTRATOR_15_HNS
+	call FogShadow_EventScript_PrepareCape
 	goto_if_eq VAR_SUICUNE_ENCOUNTERS, 7, Route25_EventScript_SetSuicuneSceneMid
 	end
 

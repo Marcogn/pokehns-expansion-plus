@@ -6,11 +6,13 @@ paths:
   - "data/scripts/side_deliveries.inc"
   - "data/scripts/side_shows.inc"
   - "data/scripts/side_battles*.inc"
+  - "data/scripts/fog_shadow.inc"
+  - "src/fog_shadow.c"
 ---
 
 # Missioni del secondo blocco: consegne, "mostra un Pokémon", lotte
 
-- Nuova = riga in `sDeliveries` o `sShows`, slot proprio (usati 0-19; **liberi 20-21**, bit di `subquests` 5-31), script con
+- Nuova = riga in `sDeliveries` o `sShows`, slot proprio (usati 0-20; **libero 21**, bit di `subquests` 5-31), script con
   `deliverygoto`, riga nei punti esclamativi. REWARD = **ultimo** step.
 - Più giri = più righe con `doneFlag` (liberi 0x4F7-0x4FE); l'ultima ha 0.
 - Oggetti tolti **prima** del premio: a borsa piena si ridà solo il premio.
@@ -35,3 +37,13 @@ paths:
   a una copre il giocatore. Non catturabile = `FLAG_NO_WILD_CATCHING` **dopo** `setwildbattle`
   (prima salta il level scaling); non brucia la zona Nuzlocke.
 - Sala Gare: con 16 oggetti vivi su 16 a x 16-18, NPC nuovi solo a x ≤ 6.
+- **Capo Celeste (25, `fog_shadow.inc`, `fog_shadow.c`)**: uno script muore col warp e le `VAR_TEMP` si azzerano:
+  `FogShadow_Arm` prima del warp, `FogShadow_IsArmed` (che la consuma) in OnTransition. Notte, nebbia e NPC spostati
+  valgono **solo per quella visita**. `gDisableMapMusicChangeOnMapLoad` va rimesso a posto **appena caricata** la mappa:
+  una sconfitta porterebbe il silenzio al Centro. Dopo un warp il giocatore guarda a sud: `ON_WARP_INTO_MAP`.
+- Con la nebbia orizzontale `addobject` carica una palette **non** scurita: `UpdateSpritePaletteWithWeather` (`Task_Emerge`). Uno sprite con
+  `.images` e `gDummySpriteAnimTable` **non disegna niente**: serve un'animazione con un fotogramma.
+- `dowildbattle` non chiama `SetNuzlockeChecks`: Nuzlocke e ONE TYPE **non** fermano la Ball in una lotta da script.
+- `fadeoutbgm` **ferma lo script** finché la musica non è spenta: per sfumare insieme allo schermo `FadeOutMapMusic`.
+- `FLAG_TEMP_n` per nascondere un oggetto: prima cerca **nel `map.json`** chi lo usa già. `FLAG_TEMP_1` è
+  spesso quello degli alberi da tagliare: messo in OnTransition li fa sparire (Percorso 25, trovato in revisione).

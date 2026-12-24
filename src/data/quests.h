@@ -2378,7 +2378,7 @@ static const struct QuestStep sMagikarpDone = { sText_MagikarpDone, sText_Magika
 
 static void BufferMagikarpText(void) { SideShow_BufferTarget(QUEST_MAGIKARP); }
 
-static const u8 sText_GuidingLightName[] = _("Guiding Light");
+static const u8 sText_GuidingLightName[] = _("A Mighty Flash");
 static const u8 sText_GuidingLightMap[] = _("Olivine Lighthouse");
 static const u8 sText_GuidingLight[] = _("The sailor wants to see your own\n{STR_VAR_1}, met below Lv. 30.");
 static const u8 sText_GuidingLightDone[] = _("Amphy has somebody to count on.\nThe sea of Olivine is never dark.");
@@ -2404,6 +2404,17 @@ static const struct QuestStep sContestStarSteps[] =
 };
 
 static const struct QuestStep sContestStarDone = { sText_ContestStarDone, sText_ContestStarMap, OBJ_EVENT_GFX_WOMAN_3_HNS, QUEST_SPRITE_OBJECT };
+
+static const u8 sText_FogShadowName[] = _("A Shadow in the Fog");
+static const u8 sText_FogShadow[] = _("On the right night, look for what sings\nat sea with Bill's grandpa.");
+static const u8 sText_FogShadowDone[] = _("Dragonite no longer wanders the sea\nlooking for its Trainer.");
+
+static const struct QuestStep sFogShadowSteps[] =
+{
+    { sText_FogShadow, sText_PlaceRoute25, OBJ_EVENT_GFX_OLD_MAN_HNS, QUEST_SPRITE_OBJECT },
+};
+
+static const struct QuestStep sFogShadowDone = { sText_FogShadowDone, sText_PlaceRoute25, SPECIES_DRAGONITE, QUEST_SPRITE_MON };
 
 #if QUEST_BOOK_TEST_QUESTS
 #include "constants/event_objects.h"
@@ -3054,7 +3065,7 @@ static const struct QuestStep sGrandpaDone = GRANDPA_STEP(sText_GrandpaDone);
     X(QUEST_GUIDING_LIGHT) X(QUEST_MAGIKARP) X(QUEST_PRESENTS) X(QUEST_FROM_ZERO) \
     /* Kanto, east side: the ship, the Power Plant, Saffron and Cerulean, Route 13, Fuchsia. */ \
     X(QUEST_DOJO_LEADERS) X(QUEST_ROCKET_INFILTRATORS) X(QUEST_FLICKERING_LIGHTS) \
-    X(QUEST_REAL_CLEFAIRY) X(QUEST_ORIGINAL_COPY) X(QUEST_HYPER) X(QUEST_BILLS_GRANDPA) X(QUEST_ALOLA) \
+    X(QUEST_REAL_CLEFAIRY) X(QUEST_ORIGINAL_COPY) X(QUEST_HYPER) X(QUEST_BILLS_GRANDPA) X(QUEST_FOG_SHADOW) X(QUEST_ALOLA) \
     X(QUEST_BAOBA) X(QUEST_HELP_WANTED) X(QUEST_NINJA) X(QUEST_SAFARI) \
     /* West side, once the Snorlax of Vermilion is gone. */ \
     X(QUEST_LIVING_FOSSILS) X(QUEST_MOON_DANCE) X(QUEST_FOREST_FRIENDS) X(QUEST_CONTESTANT) X(QUEST_CONTEST_STAR) \
@@ -3639,6 +3650,15 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .ownSlot = QUEST_OWN_SLOT_CONTEST_STAR,
         .steps = sContestStarSteps,
         .done = &sContestStarDone,
+    },
+    [QUEST_FOG_SHADOW] =
+    {
+        .name = sText_FogShadowName,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sFogShadowSteps),
+        .ownSlot = QUEST_OWN_SLOT_FOG_SHADOW,
+        .steps = sFogShadowSteps,
+        .done = &sFogShadowDone,
     },
 #if QUEST_BOOK_TEST_QUESTS
     [QUEST_TEST_STEPS] =

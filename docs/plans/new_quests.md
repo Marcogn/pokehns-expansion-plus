@@ -2,7 +2,7 @@
 
 **Stato (30/11):** la 2 e la 3 sono diventate D (*Oak's Starters*) e C (*Eevee in the Sun*) di [`side-quests.md`](side-quests.md). Resta la 1, che chiede una mappa nuova: per farla serve prima un piano (`/new-plan`).
 
-**Capienza**: 72 id (`QUEST_SAVE_MAX_QUESTS`), usati 53, 54 quando `side-quests-2` è
+**Capienza**: 72 id (`QUEST_SAVE_MAX_QUESTS`), usati 54, gli stessi quando `side-quests-2` è
 finito. Oltre serve altro posto nel salvataggio. Ordine di storia rifatto il 23/12.
 
 | # | Missione | Cosa racconta | Dipende da | Note per il quest book |

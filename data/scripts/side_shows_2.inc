@@ -1,8 +1,7 @@
 @ Side quests 2 (docs/plans/side-quests-2.md): A Shining Memory, Stubborn
-@ Magikarp, Guiding Light, Contest Star. "Show me a Pokémon" with a condition of
-@ their own (CheckShownMon, src/side_deliveries.c). Dialogues: the owner of the
-@ project's for the first, in Italian, but for those marked "added"; the other
-@ three quests are all added.
+@ Magikarp, A Mighty Flash (GuidingLight_* here), Contest Star. "Show me a Pokémon"
+@ with a condition of their own (CheckShownMon, src/side_deliveries.c). Dialogues:
+@ the owner of the project's, in Italian, but for those marked "added".
 
 @ ---- A Shining Memory: National Park ----
 
@@ -267,11 +266,28 @@ GuidingLight_EventScript_Wait::
 	goto_if_eq VAR_RESULT, SIDE_SHOW_NOT_RAISED, GuidingLight_EventScript_NotRaised
 	msgbox GuidingLight_Text_Show, MSGBOX_DEFAULT
 	closemessage
-	fadescreen FADE_TO_WHITE
+	@ It comes out next to him, and lights up the whole room.
+	hidefollower
+	special SideShow_PrepareFlash
+	setobjectxyperm LOCALID_LIGHTHOUSE_SHOWN_MON, VAR_0x8008, VAR_0x8009
+	clearflag FLAG_TEMP_1
+	playse SE_BALL_OPEN
+	addobject LOCALID_LIGHTHOUSE_SHOWN_MON
+	delay 20
+	playmoncry VAR_0x8006, CRY_MODE_NORMAL
+	applymovement2 LOCALID_LIGHTHOUSE_SHOWN_MON, GuidingLight_Movement_Charges
+	waitmovement LOCALID_LIGHTHOUSE_SHOWN_MON
+	waitmoncry
 	playse SE_M_THUNDERBOLT2
-	waitse
+	fadescreen FADE_TO_WHITE
+	delay 10
 	fadescreen FADE_FROM_WHITE
+	waitse
 	msgbox GuidingLight_Text_Thanks, MSGBOX_DEFAULT
+	closemessage
+	playse SE_BALL_OPEN
+	removeobject LOCALID_LIGHTHOUSE_SHOWN_MON
+	delay 20
 GuidingLight_EventScript_Prize::
 	msgbox GuidingLight_Text_Prize, MSGBOX_DEFAULT
 	giveitem ITEM_MAGNET
@@ -291,57 +307,54 @@ GuidingLight_EventScript_Done::
 	msgbox GuidingLight_Text_Done, MSGBOX_DEFAULT
 	goto SideDelivery_EventScript_End
 
-@ Added.
+GuidingLight_Movement_Charges:
+	jump_in_place_down
+	jump_in_place_down
+	face_down
+	delay_16
+	step_end
+
 GuidingLight_Text_Ask:
-	.string "AMPHY is well again, and the light\n"
-	.string "is back on. You should have heard\l"
-	.string "the cheers down at the port!\p"
-	.string "But when it was sick, every ship out\n"
-	.string "there was sailing blind.\p"
-	.string "What if it happens again? I'd feel\n"
-	.string "better knowing there's another\l"
-	.string "AMPHAROS to call on.\p"
-	.string "Not just any AMPHAROS, though: one\n"
-	.string "raised by its TRAINER from when it\l"
-	.string "was small, like AMPHY with JASMINE.\p"
-	.string "Would you show me one?$"
+	.string "Hey TRAINER, got a moment? Things\n"
+	.string "got really rough with AMPHY sick.\p"
+	.string "I want to know if an AMPHAROS raised\n"
+	.string "from a MAREEP can shine as bright\l"
+	.string "as our AMPHY.\p"
+	.string "Feel like giving me a hand? Just so\n"
+	.string "we have a spare light bulb. Ha ha\l"
+	.string "ha ha!$"
 
-@ Added.
 GuidingLight_Text_Refused:
-	.string "Aye, I understand. It's no small\n"
-	.string "thing to raise one.$"
+	.string "Oh, okay. I'll look for somebody\n"
+	.string "else willing to help us.$"
 
-@ Added.
+@ The last line is added: this box asks yes or no.
 GuidingLight_Text_Wait:
-	.string "There are MAREEP on ROUTE 31 and\n"
-	.string "ROUTE 32. Every great light starts\l"
-	.string "out small and woolly!\p"
-	.string "Have you raised an AMPHAROS?$"
+	.string "I want to see a MAREEP that evolved\n"
+	.string "into AMPHAROS.\p"
+	.string "Not an AMPHAROS caught as one! Only\n"
+	.string "one that evolved from a FLAAFFY you\l"
+	.string "caught, or from a MAREEP. Got it?\p"
+	.string "So, have you got one with you?$"
 
-@ Added.
 GuidingLight_Text_Wrong:
-	.string "That's a fine POKéMON, but it won't\n"
-	.string "guide any ship home.\p"
-	.string "It's an AMPHAROS that I need.$"
+	.string "No, that POKéMON could never make as\n"
+	.string "much light as AMPHY.$"
 
-@ Added.
 GuidingLight_Text_NotRaised:
-	.string "It shines, all right. But it was\n"
-	.string "already grown when you two met.\p"
-	.string "I'm looking for one that you raised\n"
-	.string "yourself, from when it was small.$"
+	.string "I want to see a MAREEP that evolved\n"
+	.string "into AMPHAROS.\p"
+	.string "Not an AMPHAROS caught as an\n"
+	.string "AMPHAROS. Got it?$"
 
-@ Added.
 GuidingLight_Text_Show:
-	.string "So you raised it yourself? Let's\n"
-	.string "see that light, then!$"
+	.string "There, that's just what I meant!\n"
+	.string "Shall we see?$"
 
-@ Added.
 GuidingLight_Text_Thanks:
-	.string "My eyes! Ha ha! They must have seen\n"
-	.string "that all the way to CIANWOOD!\p"
-	.string "If AMPHY ever needs a rest, I know\n"
-	.string "who to call.$"
+	.string "Yes, that's plenty of light.\p"
+	.string "Now we know what to do, and we can\n"
+	.string "give our AMPHY some rest.$"
 
 @ Added.
 GuidingLight_Text_Prize:
@@ -349,11 +362,9 @@ GuidingLight_Text_Prize:
 	.string "used to sit next to our compass…\l"
 	.string "We kept ending up in the wrong port!$"
 
-@ Added.
 GuidingLight_Text_Done:
-	.string "The sea is calm and the light is on.\p"
-	.string "And if it ever goes out, there's\n"
-	.string "your AMPHAROS. I sleep like a baby!$"
+	.string "Now we can all rest easier. Even\n"
+	.string "JASMINE and AMPHY!$"
 
 @ ---- Contest Star: Contest lobby, Viridian City ----
 @ The scarf is that of the category the ribbon is from (VAR_0x8008).

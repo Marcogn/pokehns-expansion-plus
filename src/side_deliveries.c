@@ -267,6 +267,11 @@ static bool32 IsOpen(u32 quest)
     case QUEST_GUIDING_LIGHT:
         // Amphy is well again: before that the sailor only talks of the Trainers.
         return VarGet(VAR_OLIVINE_CITY_STATE) >= 5;
+    case QUEST_FOG_SHADOW:
+        // His own quest first, and the cape free: Misty's date and Suicune's
+        // battle happen on the same tiles.
+        return VarGet(VAR_BILLS_GRANDPA) >= 6 && VarGet(VAR_SUICUNE_ENCOUNTERS) >= 8
+            && VarGet(VAR_CERULEAN_CITY_STATE) >= 3;
     }
     return TRUE;
 }
@@ -579,22 +584,37 @@ static u32 GetCopyGraphicsId(void)
     return OBJ_EVENT_GFX_SPECIES(DITTO);
 }
 
-// The Copycat's scene: a free tile next to her for the player's Ditto
-// (VAR_0x8008, VAR_0x8009) and what it turns into (OBJ_EVENT_GFX_VAR_0).
-void SideShow_PrepareCopycat(void)
+// A free tile next to somebody: VAR_0x8008, VAR_0x8009.
+static void FindFreeTileNextTo(u32 localId)
 {
     static const s8 sOffsets[][2] = {{1, 0}, {-1, 0}, {1, 1}, {-1, 1}, {1, -1}, {-1, -1}};
-    const struct ObjectEvent *copycat = &gObjectEvents[GetObjectEventIdByLocalId(LOCALID_COPYCAT)];
+    const struct ObjectEvent *npc = &gObjectEvents[GetObjectEventIdByLocalId(localId)];
     u32 i;
 
     for (i = 0; i < ARRAY_COUNT(sOffsets) - 1; i++)
     {
-        if (IsTileFree(copycat->currentCoords.x + sOffsets[i][0], copycat->currentCoords.y + sOffsets[i][1]))
+        if (IsTileFree(npc->currentCoords.x + sOffsets[i][0], npc->currentCoords.y + sOffsets[i][1]))
             break;
     }
-    gSpecialVar_0x8008 = copycat->currentCoords.x + sOffsets[i][0] - MAP_OFFSET;
-    gSpecialVar_0x8009 = copycat->currentCoords.y + sOffsets[i][1] - MAP_OFFSET;
+    gSpecialVar_0x8008 = npc->currentCoords.x + sOffsets[i][0] - MAP_OFFSET;
+    gSpecialVar_0x8009 = npc->currentCoords.y + sOffsets[i][1] - MAP_OFFSET;
+}
+
+// The Copycat's scene: a tile for the player's Ditto and what it turns into
+// (OBJ_EVENT_GFX_VAR_0).
+void SideShow_PrepareCopycat(void)
+{
+    FindFreeTileNextTo(LOCALID_COPYCAT);
     VarSet(VAR_OBJ_GFX_ID_0, GetCopyGraphicsId());
+}
+
+// The same for the Ampharos of A Mighty Flash. VAR_0x8004: its party slot.
+void SideShow_PrepareFlash(void)
+{
+    struct Pokemon *mon = &gPlayerParty[gSpecialVar_0x8004];
+
+    FindFreeTileNextTo(LOCALID_LIGHTHOUSE_SAILOR);
+    VarSet(VAR_OBJ_GFX_ID_0, GetGraphicsIdForMon(GetMonData(mon, MON_DATA_SPECIES), IsMonShiny(mon), GetMonGender(mon) == MON_FEMALE));
 }
 
 // VAR_0x8005: a local id, VAR_0x8006: SIDE_EMOTE_*. The balloon of the
@@ -747,6 +767,8 @@ bool32 SideBattle_IsAlphaObject(const struct ObjectEvent *objectEvent)
         return objectEvent->localId == LOCALID_R39_TAUROS;
     case MAP_NATIONAL_PARK_NORMAL_HNS:
         return objectEvent->localId == LOCALID_PARK_ALPHA_BEEDRILL;
+    case MAP_ROUTE25_HNS:
+        return objectEvent->localId == LOCALID_ROUTE25_DRAGONITE;
     }
     return FALSE;
 }

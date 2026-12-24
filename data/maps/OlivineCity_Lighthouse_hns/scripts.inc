@@ -1,5 +1,10 @@
 OlivineCity_Lighthouse_hns_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, OlivineLighthouse_OnTransition
 	.byte 0
+
+OlivineLighthouse_OnTransition:
+	setflag FLAG_TEMP_1 @ the Pokemon shown to the sailor (A Mighty Flash)
+	end
 
 OlivineLighthouse_EventScript_Item_Ether::
     finditem ITEM_ETHER

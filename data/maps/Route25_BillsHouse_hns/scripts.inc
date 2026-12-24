@@ -1,11 +1,17 @@
 Route25_BillsHouse_hns_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, Route25_BillsHouse_hns_OnTransition
+	map_script MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE, Route25_BillsHouse_hns_OnWarp
 	.byte 0
+
+Route25_BillsHouse_hns_OnWarp:
+	map_script_2 VAR_TEMP_4, 1, FogShadow_EventScript_FaceNorth
+	.2byte 0
 
 Route25_BillsHouse_hns_OnTransition::
 	setflag FLAG_TEMP_1
 	setflag FLAG_TEMP_2
 	setflag FLAG_TEMP_3
+	call FogShadow_EventScript_PrepareHouse
 	end
 
 Route25_BillsHouse_hns_EventScript_TeleporterTest::
@@ -500,6 +506,10 @@ Route25_BillsHouse_EventScript_Gramps_SlowpokeReward::
 	end
 
 Route25_BillsHouse_EventScript_Gramps_ShownAll::
+	deliverygoto QUEST_FOG_SHADOW, DELIVERY_STATE_LOCKED, Route25_BillsHouse_EventScript_Gramps_Thanks
+	goto FogShadow_EventScript_Start
+
+Route25_BillsHouse_EventScript_Gramps_Thanks::
 	msgbox Route25_BillsHouse_Text_ShownAll, MSGBOX_DEFAULT
 	closemessage
 	release

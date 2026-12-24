@@ -805,6 +805,7 @@ gSpecials::
 	def_special SideShow_CheckChosen
 	def_special SideShow_GetRandomizerType
 	def_special SideShow_PrepareCopycat
+	def_special SideShow_PrepareFlash
 	def_special SideQuest_GiveStoryEgg
 	def_special SideQuest_GiveStoryMon
 	def_special SideQuest_Emote
@@ -818,6 +819,15 @@ gSpecials::
 	def_special SideBattle_Paw
 	def_special SideBattle_Charge
 	def_special SideBattle_FlyIn
+	def_special FogShadow_Arm
+	def_special FogShadow_IsArmed
+	def_special FogShadow_StopMusic
+	def_special FogShadow_AllowMusic
+	def_special FogShadow_SetNight
+	def_special FogShadow_ShowEyes
+	def_special FogShadow_SetFlight
+	def_special FogShadow_Emerge
+	def_special FogShadow_CloseEyes
 	def_special Fossils_ShowNext
 	def_special Fossils_BufferMissing
 	def_special FromZero_CheckChosen
