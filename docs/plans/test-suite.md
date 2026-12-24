@@ -1,6 +1,6 @@
 # Piano: far girare i test che servono a Hasep
 
-**Stato (24/12): fasi 1-3 fatte (la 3 in #290), resta la chiusura in `master`.** Branch: `plan/test-suite`. I test non di lotta sono verdi e in CI dal 22/12 ([`polish-1.md`](polish-1.md) §3). Chiude #7.
+**Stato (24/12): chiuso: 3 fasi (#284, #287, #290), in `master` con #292.** Branch: `plan/test-suite`. I test non di lotta sono verdi e in CI dal 22/12 ([`polish-1.md`](polish-1.md) §3). Chiude #7.
 
 ## 1. Serve davvero? (domanda dell'utente, 24/12)
 

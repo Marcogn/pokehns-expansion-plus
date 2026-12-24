@@ -122,7 +122,8 @@ what stops someone from re-evaluating them.
 - Never call a change "verified" when it was only built. Say "compila, non
   provato in gioco".
 - `make check BUILD=hns` is green here since 24/12 (`.claude/rules/tests.md`):
-  run it after a sync that touches battle code; a new red is either a
+  run it after a sync that touches battle code (read the summary: a local
+  `ASSUMPTION_FAIL` exits 0); a new red is either a
   regression or a rule HnS changed on purpose, find out which. The fork's CI (`build-hns`)
   must stay green; passing it proves the build, not the game.
 

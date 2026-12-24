@@ -37,6 +37,7 @@ Tre livelli:
 ## 2. Controllato da un altro strumento
 
 - Percorsi degli Ace Trainer, aree del Census, tabelle dei premi, testi, parlanti, `OPTIONS.md`, simboli `HASEPSYM`: script Python in CI (`tools/check_*.py`).
+- Quali modifiche saltano build e test (`ci_needs_build.sh`): `tools/test_ci_needs_build.sh`, in CI.
 - Menu principali, lotta, cattura nel campo, salvataggio, caricamento di ogni mappa: smoke.
 
 ## 3. Senza test, e perché

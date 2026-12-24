@@ -163,7 +163,8 @@ BUILD=hns` intero è verde** (10 min, `tests.md`): lancialo se tocchi la lotta
 `make check BUILD=hns TEST_SCOPE=core`** (1 min e mezzo) **e `tools/smoke/smoke.py --maps`**
 (18 s): lanciali prima di consegnare. La CI (`build.yml`) costruisce **solo** `make hns`
 con `UNUSED_ERROR=0` (con 1 fallirebbe su 40 funzioni spente dietro `IS_HNS`) e
-scrive quanto dei 32 MB è usato: **avviso dal 98%, errore dal 99,5%** (le mega da
+salta build e test se cambiano solo documenti
+(`tools/ci_needs_build.sh`), e scrive quanto dei 32 MB è usato: **avviso dal 98%, errore dal 99,5%** (le mega da
 sole: 99,46%, `megas.md`).
 
 ## 9. Test obbligatori e stile
