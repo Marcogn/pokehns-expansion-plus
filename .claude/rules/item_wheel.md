@@ -22,7 +22,7 @@ I quattro posti e la borsa: `bag.md`. Qui la ruota sul campo, `item_wheel.c`.
   colori da `CatchPanel_LoadPalette`, indici `PANEL_COLOR_*`. `OFF`/`OFF_LIGHT`
   sono solo gli anelli non scelti. Un colore si cambia in `catch_panel.c`, per tutti e due.
 - **Nessuno sprite**: le palette OBJ sul campo possono essere finite e in grotta
-  buia ogni sprite vuole un gemello. Tutto su BG0, tile 8-137, spostato di 4 px
+  buia ogni sprite vuole un gemello. Tutto su BG0, tile 8-119, spostato di 4 px
   (`ChangeBgX`, da rimettere a 0) perché palle e linguetta sono larghe tile dispari.
 - **Due icone per palette** (BG 14 e 15), con i colori più vicini fusi
   (`MergeIconColors`): entry 1 = interno della palla, 2-15 le icone. Nessun
