@@ -139,7 +139,7 @@ Ricetta: `add-quest`.
 - `QUEST_BOOK_TEST_QUESTS` a 0 prima del commit.
 - **Ordine di storia** = `QUEST_STORY_ORDER` (X-macro, `data/quests.h`), non gli id
   (bit salvati). **Missione nuova: una voce lì** (`STATIC_ASSERT`), dove il giocatore la
-  incontra (tabella nel piano `side-quests-2`, §5.7); solo Legends resta in fondo.
+  incontra (tabella nel piano `side-quests-2`, §5.10; la FAQ segue lo stesso ordine); solo Legends resta in fondo.
 - **Id ≥ 48 e slot ≥ 16 stanno in SaveBlock2** (`pokedex.questLogMore`, 72 id e 22 slot):
   passare sempre da `GET_QUEST_BIT`/`SET_QUEST_BIT`/`GetOwnStateByte`, mai da `questLog`.
 

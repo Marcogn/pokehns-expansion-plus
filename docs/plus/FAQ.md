@@ -521,57 +521,59 @@ where each quest stands, with a picture and the place to go next.
 
 <details><summary><b>Where does each quest start?</b></summary>
 
+In the story order of the Quest Book.
+
 | Quest | Who | Where | Available |
 | --- | --- | --- | --- |
-| [The TcloneR](#the-tcloner) | a scientist, Elm's former assistant | **Azalea Town**, by the Slowpoke Well entrance | from the start |
-| [Throw Master](#throw-master) | a Camper | **Route 36**, east end, next to Violet City | from the start |
-| [Alpha Hunter](#alpha-hunter) | a Camper | **Violet City**, south-west, by the road to Route 32 | from the start |
-| [Egg Survey](#egg-survey) | the Day Care couple's grandson | **Route 34**, inside the Day Care | from the start |
-| [The Strongest in Johto / in Kanto](#the-strongest-in-johto-and-in-kanto) | Cody (Johto), Cara (Kanto) | **Cherrygrove City**, north-east; **Vermilion City**, near the Mart | once you have the Pokégear |
 | [The Johto Pokédex](#the-johto-pokédex) | Prof. Elm | **New Bark Town**, Elm's lab | back from Mr. Pokémon, once the aide has given you the Poké Balls |
-| [Type Collector](#type-collector) | a new aide | **New Bark Town**, Elm's lab | once you have the Pokédex |
 | [Catch'em all](#catchem-all) | Al, Elm's aide | **New Bark Town**, outdoors, west side toward Route 29 | as *The Johto Pokédex* |
-| [The Famous Soup](#deliveries) | a Cook | **Azalea Town**, Pokémon Center | from the start |
-| [A Sea of Milk](#deliveries) | the owner | **Olivine City**, the Cafe | from the start |
-| [The Deadly Buzz](#the-deadly-buzz-and-the-raging-bull) | a Camper on the run | **National Park** | from the start |
-| [The Raging Bull](#the-deadly-buzz-and-the-raging-bull) | a farmhand | **Route 39**, the barn | once the farm's sick Miltank is well |
+| [The Strongest in Johto / in Kanto](#the-strongest-in-johto-and-in-kanto) | Cody (Johto), Cara (Kanto) | **Cherrygrove City**, north-east; **Vermilion City**, near the Mart | once you have the Pokégear |
+| [Type Collector](#type-collector) | a new aide | **New Bark Town**, Elm's lab | once you have the Pokédex |
+| [Alpha Hunter](#alpha-hunter) | a Camper | **Violet City**, south-west, by the road to Route 32 | from the start |
 | [Shadow on the Tower](#shadow-on-the-tower-and-flickering-lights) | a Sage | **Sprout Tower**, ground floor | after Falkner, once the Elder has given you Flash |
-| [The Delivery](#show-me-a-pokémon) | a little boy | **Mahogany Town**, a house | from the start |
-| [Friends in the Woods](#deliveries) | a Bug Catcher | **Route 2**, south gate of Viridian Forest | in Kanto |
-| [The Moon Dance](#deliveries) | Amy, a scientist | **Mt. Moon Square**, at the east end of the lawn, on the way to a hidden clearing | in Kanto, at night |
-| [Living Fossils](#living-fossils) | a scientist | **Pewter City**, the Museum, ground floor | in Kanto |
-| [From Zero to 68](#from-zero-to-68) | a veteran, with his Pidgeot | **Indigo Plateau**, Pokémon Center | when you get there |
+| [Unown Report](#unown-report) | a scientist | **Ruins of Alph**, research center | after the Zephyr Badge |
+| [The TcloneR](#the-tcloner) | a scientist, Elm's former assistant | **Azalea Town**, by the Slowpoke Well entrance | from the start |
+| [The Famous Soup](#deliveries) | a Cook | **Azalea Town**, Pokémon Center | from the start |
+| [Kurt's Balls](#kurts-balls) | Kurt | **Azalea Town**, Kurt's house | after the Slowpoke Well |
+| [Forest Creatures](#side-stories) | Kurt | **Azalea Town**, Kurt's house | when you bring him the GS Ball |
+| [Egg Survey](#egg-survey) | the Day Care couple's grandson | **Route 34**, inside the Day Care | from the start |
+| [The Deadly Buzz](#the-deadly-buzz-and-the-raging-bull) | a Camper on the run | **National Park** | from the start |
 | [A Shining Memory](#a-shining-memory-stubborn-magikarp-a-mighty-flash-contest-star) | a photographer | **National Park**, the square in the south | from the start |
-| [Stubborn Magikarp](#a-shining-memory-stubborn-magikarp-a-mighty-flash-contest-star) | a Fisherman | **Lake of Rage**, on the southern shore | from the start |
+| [Throw Master](#throw-master) | a Camper | **Route 36**, east end, next to Violet City | from the start |
+| [The Raging Bull](#the-deadly-buzz-and-the-raging-bull) | a farmhand | **Route 39**, the barn | once the farm's sick Miltank is well |
+| [A Sea of Milk](#deliveries) | the owner | **Olivine City**, the Cafe | from the start |
 | [A Mighty Flash](#a-shining-memory-stubborn-magikarp-a-mighty-flash-contest-star) | a Sailor | **Olivine City**, the Lighthouse, ground floor | once Amphy is well again |
-| [Contest Star](#a-shining-memory-stubborn-magikarp-a-mighty-flash-contest-star) | the judge | **Viridian City**, the Contest lobby | in Kanto |
-| [Help Wanted](#help-wanted) | the nurse | **Fuchsia City**, Pokémon Center | in Kanto |
+| [The Delivery](#show-me-a-pokémon) | a little boy | **Mahogany Town**, a house | from the start |
+| [Stubborn Magikarp](#a-shining-memory-stubborn-magikarp-a-mighty-flash-contest-star) | a Fisherman | **Lake of Rage**, on the southern shore | from the start |
+| [From Zero to 68](#from-zero-to-68) | a veteran, with his Pidgeot | **Indigo Plateau**, Pokémon Center | when you get there |
+| [Dojo Leaders](#dojo-leaders) | nobody: it opens by itself | the **Quest Book** | when the ship lands in Kanto |
+| [Rocket Infiltrators](#rocket-infiltrators) | Looker | **Lavender Town** | after you become the Champion |
 | [Flickering Lights](#shadow-on-the-tower-and-flickering-lights) | an engineer | **Power Plant**, near the entrance | once you are the Champion and the generator runs again |
-| [Rebuilding Cinnabar](#deliveries) | Blaine | **Cinnabar Island** | after the 16th Badge (Blue) |
-| [A New Contestant](#show-me-a-pokémon) | a lady | **Viridian City**, the Contest lobby | in Kanto |
 | [A Real Clefairy](#show-me-a-pokémon) | the Clefairy fan | **Vermilion City**, Pokémon Fan Club | once he has given you the lost doll |
 | [Original Copy](#show-me-a-pokémon) | the Copycat | **Saffron City**, her house | once she has her doll back |
-| [Unown Report](#unown-report) | a scientist | **Ruins of Alph**, research center | after the Zephyr Badge |
-| [Kurt's Balls](#kurts-balls) | Kurt | **Azalea Town**, Kurt's house | after the Slowpoke Well |
+| [Hyper Training](#hyper-training) | a black belt | **Saffron City**, outside the Fighting Dojo | in Kanto |
+| [Bill's Grandpa](#side-stories) | Bill's grandpa | **Route 25**, Bill's house | in Kanto |
+| [A Shadow in the Fog](#a-shadow-in-the-fog) | Bill's grandpa | **Route 25**, Bill's house | once he has seen his five Pokémon, and Misty and Suicune are done at the cape |
+| [Alola Tour](#side-stories) | a captain | **Route 13**, by the sea | in Kanto, with or without the strange souvenir |
+| [Baoba's Business](#side-stories) | Baoba, on the phone | **Fuchsia City** | when he calls you there |
+| [Help Wanted](#help-wanted) | the nurse | **Fuchsia City**, Pokémon Center | in Kanto |
+| [Ninja School](#ninja-school) | a student of Janine's | **Fuchsia City**, outside the Gym | in Kanto |
+| [Safari Challenge](#safari-challenge) | a warden | **Fuchsia City**, Safari Zone entrance | after the Soul Badge (Janine) |
+| [Living Fossils](#living-fossils) | a scientist | **Pewter City**, the Museum, ground floor | in Kanto |
+| [The Moon Dance](#deliveries) | Amy, a scientist | **Mt. Moon Square**, at the east end of the lawn, on the way to a hidden clearing | in Kanto, at night |
+| [Friends in the Woods](#deliveries) | a Bug Catcher | **Route 2**, south gate of Viridian Forest | in Kanto |
+| [A New Contestant](#show-me-a-pokémon) | a lady | **Viridian City**, the Contest lobby | in Kanto |
+| [Contest Star](#a-shining-memory-stubborn-magikarp-a-mighty-flash-contest-star) | the judge | **Viridian City**, the Contest lobby | in Kanto |
 | [Red's Path](#reds-path) | the guide of each Kanto Gym | at the entrance of each **Kanto Gym** (Blaine's is in the **Seafoam Islands**) | once that Gym's Leader is beaten |
 | [Oak's Starters](#oaks-starters) | Prof. Oak | **Pallet Town**, Oak's lab | after 3 *Red's Path* challenges |
 | [Eevee in the Sun](#eevee-in-the-sun) | the old lady managing the mansion | **Celadon City**, Celadon Mansion 1F | after the whole *Red's Path* |
-| [Ninja School](#ninja-school) | a student of Janine's | **Fuchsia City**, outside the Gym | in Kanto |
-| [Dojo Leaders](#dojo-leaders) | nobody: it opens by itself | the **Quest Book** | when the ship lands in Kanto |
-| [Rocket Infiltrators](#rocket-infiltrators) | Looker | **Lavender Town** | after you become the Champion |
+| [Rebuilding Cinnabar](#deliveries) | Blaine | **Cinnabar Island** | after the 16th Badge (Blue) |
 | [Lorelei's Watch](#the-old-elite-four) | a Fisherman | **Fuchsia City**, south, by the sea | after the 16th Badge (Blue) |
 | [The Nameless Grave](#the-old-elite-four) | Prof. Oak | **Pallet Town**, Oak's lab | after the 16th Badge (Blue) |
 | [The Hundredth Defeat](#the-old-elite-four) | the Dojo Master | **Saffron City**, Fighting Dojo | after the 16th Badge (Blue) |
 | [The First Scale](#the-old-elite-four) | Clair | **Blackthorn City**, the Gym | after the 16th Badge (Blue) |
-| [Legends & Mysteries](#legends--mysteries) | nobody: it opens by itself | the **Quest Book** | from the start |
-| [Forest Creatures](#side-stories) | Kurt | **Azalea Town**, Kurt's house | when you bring him the GS Ball |
-| [Bill's Grandpa](#side-stories) | Bill's grandpa | **Route 25**, Bill's house | in Kanto |
-| [A Shadow in the Fog](#a-shadow-in-the-fog) | Bill's grandpa | **Route 25**, Bill's house | once he has seen his five Pokémon, and Misty and Suicune are done at the cape |
-| [Baoba's Business](#side-stories) | Baoba, on the phone | **Fuchsia City** | when he calls you there |
-| [Alola Tour](#side-stories) | a captain | **Route 13**, by the sea | in Kanto, with or without the strange souvenir |
 | [Sinjoh Tour](#side-stories) | Meara | **Mt. Silver**, the Pokémon Center | with or without the flute |
-| [Safari Challenge](#safari-challenge) | a warden | **Fuchsia City**, Safari Zone entrance | after the Soul Badge (Janine) |
-| [Hyper Training](#hyper-training) | a black belt | **Saffron City**, outside the Fighting Dojo | in Kanto |
+| [Legends & Mysteries](#legends--mysteries) | nobody: it opens by itself | the **Quest Book** | from the start |
 
 One more character belongs to the quests without starting one: **Elm's
 Aide** in the **Violet City Pokémon Center** gives you the **Candy Jar** (with

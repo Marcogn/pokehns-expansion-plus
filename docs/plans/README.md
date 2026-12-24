@@ -26,16 +26,17 @@ gioco: `/next-phase` non la propone da sola.
 
 | File | Cosa |
 | --- | --- |
-| [`new_quests.md`](new_quests.md) | §1 **Il giardino segreto di Bill** (mappa nuova); §2 e §3 sono diventate D e C di `side-quests.md` |
+| [`new_quests.md`](new_quests.md) | §1 **Il giardino segreto di Bill** (mappa nuova); §2 e §3 sono diventate D e C di `side-quests.md`; §4 **Snowveil** (al posto della 23 di `side-quests-2`); §5 **Lettere sul mare** (la 24, in standby) |
 
 ## Chiusi (archivio)
 
 | Piano | Chiuso | Regola dell'area |
 | --- | --- | --- |
-| [`side-quests-2.md`](side-quests-2.md) | 24/12: 21 missioni nuove (consegne, "mostra un Pokémon", lotte, scene, Dragonite nella nebbia), 72 id nel libro, ordine di storia rifatto; #258, #271, #276, #280, fase E. 23 eliminata, 24 in standby (`new_quests.md`) | `side_deliveries.md`, `quest_book.md`, `quest_stories.md` |
+| [`side-quests-2.md`](side-quests-2.md) | 24/12: 21 missioni nuove (consegne, "mostra un Pokémon", lotte, scene, Dragonite nella nebbia), 72 id nel libro, ordine di storia rifatto; #258, #271, #276, #280, #281, chiusura #282. 23 eliminata, 24 in standby (`new_quests.md`) | `side_deliveries.md`, `quest_book.md`, `quest_stories.md` |
 | [`overworld-auto-battle.md`](overworld-auto-battle.md) | 23/12, 5 fasi: chi ti segue lotta sulla mappa (L poi R), un terzo dell'Esp., lotta in doppio se un altro selvatico si intromette; #269, #270, #272, #275, #277, chiusura #278. Frazione di Esp. da confermare con l'utente | `overworld_auto_battle.md`, `overworld_catch.md` |
 | [`elite-four-quests.md`](elite-four-quests.md) | 23/12: quattro missioni dopo la 16ª medaglia (ricordo da riportare, lotta con la squadra di Rosso/Blu, uovo shiny); #259, chiusura #261. Difficoltà delle lotte non ancora giocata | `elite_four_quests.md`, `quest_book.md` |
 | [`polish-1.md`](polish-1.md) | 23/12: testi tagliati, 35 reazioni, missione *Dojo Leaders*, FAST TRANSITION (#230), test non di lotta e smoke test in CI (#7, passi 1-3); #259, chiusura #261 | `quest_book.md`, `docs/claude/emulator.md` |
+| [`dexnav-census.md`](dexnav-census.md) | 22/12, 3 fasi: censimento DexNav esteso a tutto Johto e, dal Campione, a Kanto (*Catch'em all*), un premio per area (#223); in `master` con #255 | `quest_book.md` |
 | [`ev-editor.md`](ev-editor.md) | 21/12, 2 fasi più D10: editor di IV ed EV (Team Aqua's Hideout + Legacy) dal Tizio di Zafferanopoli, missione J a due rami (PLAYER IVs), 100.000 ₽, rispetta PLAYER EVs = NO; #244, #245, #247, #249, #250, chiusura #248 | `ev_editor.md`, `quest_book.md` |
 | [`gen8-ui.md`](gen8-ui.md) | 21/12, 2 fasi: icone dei tipi Gen 8 di missiri (#214), negozio di Mudskip scuro (tutto, D4) e chiaro pesca; PR di chiusura in `master` | `battle_ui.md`, `field.md`, `dark_ui.md` |
 | [`open-issues-2.md`](open-issues-2.md) | 20/12, 14 fasi (#198, #191, #215, #226, #212, #222, #219, #197, #216, #225, #192, #224, #220, #221, #213, #218; crash dello stagno di Violapoli, title screen PLUS); revisione finale in fase 14, unito in `master` con la PR di chiusura | `overworld_encounters.md`, `speaker_names.md`, `battle_backgrounds.md`, `trainer_catch.md` |
