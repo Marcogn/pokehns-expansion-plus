@@ -117,6 +117,21 @@ static void SetDefaultOptions(void)
     gSaveBlock2Ptr->regionMapZoom = FALSE;
 }
 
+// Also what the test runner plays with (test/test_runner.c).
+void SetRecommendedGameMode(void)
+{
+    // Challenge menu — "RECOMMENDED" defaults
+    gSaveblock3.challengeSettings.tx_Mode_Modern_Moves       = 1;
+    gSaveblock3.challengeSettings.tx_Mode_Synchronize        = 1;
+    gSaveblock3.challengeSettings.tx_Mode_Sturdy             = 1;
+    gSaveblock3.challengeSettings.tx_Mode_New_Citrus         = 1;
+    gSaveblock3.challengeSettings.tx_Mode_Fairy_Types        = 1;
+    gSaveblock3.challengeSettings.tx_Mode_Legendary_Abilities = 1;
+    gSaveblock3.challengeSettings.tx_Mode_InfiniteTMs        = 1;
+    gSaveblock3.challengeSettings.tx_Mode_Mints              = 1;
+    gSaveblock3.challengeSettings.tx_Mode_PoisonSurvive      = 1;
+}
+
 void SetDefaultChallengeSettings(void)
 {
     gSaveblock3.challengeSettings.followerEnable = 0;
@@ -156,16 +171,7 @@ void SetDefaultChallengeSettings(void)
     // OVERWORLD CATCH is stored inverted and defaults to ON, like the DexNav.
     gSaveblock3.challengeSettings.noOverworldCatch = FALSE;
 
-    // Challenge menu — "RECOMMENDED" defaults
-    gSaveblock3.challengeSettings.tx_Mode_Modern_Moves       = 1;
-    gSaveblock3.challengeSettings.tx_Mode_Synchronize        = 1;
-    gSaveblock3.challengeSettings.tx_Mode_Sturdy             = 1;
-    gSaveblock3.challengeSettings.tx_Mode_New_Citrus         = 1;
-    gSaveblock3.challengeSettings.tx_Mode_Fairy_Types        = 1;
-    gSaveblock3.challengeSettings.tx_Mode_Legendary_Abilities = 1;
-    gSaveblock3.challengeSettings.tx_Mode_InfiniteTMs        = 1;
-    gSaveblock3.challengeSettings.tx_Mode_Mints              = 1;
-    gSaveblock3.challengeSettings.tx_Mode_PoisonSurvive      = 1;
+    SetRecommendedGameMode();
 
     // Randomizer defaults (shown when Randomizer is ON)
     gSaveblock3.challengeSettings.tx_Random_Similar          = 1;

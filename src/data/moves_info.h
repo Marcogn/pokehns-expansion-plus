@@ -2545,7 +2545,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
         .argument = { .nonVolatileStatus = MOVE_EFFECT_TOXIC },
         .zMove = { .effect = Z_EFFECT_DEF_UP_1 },
         .magicCoatAffected = TRUE,
-        .alwaysHitsOnSameType = B_TOXIC_NEVER_MISS >= GEN_6,
+        .alwaysHitsOnSameType = TESTING || B_TOXIC_NEVER_MISS >= GEN_6, // tests pick the rule with WITH_CONFIG (move.h)
         .contestEffect = CONTEST_EFFECT_WORSEN_CONDITION_OF_PREV_MONS,
         .contestCategory = CONTEST_CATEGORY_SMART,
         .contestComboStarterId = COMBO_STARTER_TOXIC,

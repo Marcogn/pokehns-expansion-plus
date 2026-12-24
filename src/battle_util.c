@@ -7466,9 +7466,9 @@ static inline uq4_12_t GetTargetDamageModifier(struct BattleContext *ctx)
     if (IsDoubleBattle())
     {
         if (GetMoveTargetCount(ctx) == 2)
-            return B_MULTIPLE_TARGETS_DMG >= GEN_4 ? UQ_4_12(0.75) : UQ_4_12(0.5);
+            return GetConfig(B_MULTIPLE_TARGETS_DMG) >= GEN_4 ? UQ_4_12(0.75) : UQ_4_12(0.5);
         else if (GetMoveTargetCount(ctx) >= 3)
-            return B_MULTIPLE_TARGETS_DMG >= GEN_4 ? UQ_4_12(0.75) : UQ_4_12(1.0);
+            return GetConfig(B_MULTIPLE_TARGETS_DMG) >= GEN_4 ? UQ_4_12(0.75) : UQ_4_12(1.0);
     }
     return UQ_4_12(1.0);
 }
