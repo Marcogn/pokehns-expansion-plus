@@ -1,7 +1,7 @@
 # Piano: lotta automatica nel campo
 
-**Stato (23/12): chiuso, 5 fasi fatte (§5.1-§5.5)**, resta il merge della PR di
-chiusura `plan/overworld-auto-battle` → `master`.
+**Stato (23/12): chiuso, 5 fasi fatte (§5.1-§5.5)**, in `master` dal 24/12
+(PR di chiusura #278).
 
 Nata da #170 (la modalità Pokémon di OVERWORLD CATCH, spenta con
 `THROW_MON_MODE`). Ispirata alla modalità Vai di Scarlatto e Violetto (SV).
