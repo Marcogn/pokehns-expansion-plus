@@ -1114,9 +1114,9 @@ good. Chansey lives on **Routes 12-15**, and by day on **Route 47** in Johto.
 - Until then, if you lose you wake up where you last used a Pokémon Center. A save
   whose last one was Fuchsia goes to Celadon City, or to Vermilion City if you have
   never been to Celadon. You can still Fly to Fuchsia.
-- With **random wild Pokémon** any Normal-type will do.
+- With **random wild Pokémon** any Normal-type will do, and you always pick which one.
 - With the **One Type** challenge, if your type rules Chansey out the Center works as
-  usual and there is no quest.
+  usual and there is no quest. The same with a **party limit of 1**.
 </details>
 
 ### Shadow on the Tower and Flickering Lights
@@ -1208,7 +1208,7 @@ The Pokémon has to be in your party, and it stays yours. An Egg does not count.
 | --- | --- | --- |
 | A Shining Memory | any **shiny you caught**, but no Gyarados | Bottle Cap |
 | Stubborn Magikarp | a **Magikarp at Lv. 50** or higher | Leftovers |
-| A Mighty Flash | an **Ampharos you met below Lv. 30** (as a Mareep or a Flaaffy, or hatched) | Magnet |
+| A Mighty Flash | an **Ampharos you raised**: hatched, met below Lv. 30, or caught as a Mareep or a Flaaffy on Routes 31, 32 and 43 at any level | Magnet |
 | Contest Star | a Pokémon with a **ribbon won in a Contest**, any category and rank | the scarf of the category where it went furthest: Red (Cool), Blue (Beauty), Pink (Cute), Green (Smart), Yellow (Tough) |
 
 For *A Shining Memory*, shinies from an Egg, a trade or one of the gifts that are always

@@ -344,6 +344,6 @@
 #define FROM_ZERO_LEVEL         68
 
 #define MAGIKARP_QUEST_LEVEL       50
-#define GUIDING_LIGHT_MET_BELOW    30 // Flaaffy evolves here; the wild ones stay under it on Routes 31-32, scaling included
+#define GUIDING_LIGHT_MET_BELOW    30 // Flaaffy evolves here; from here up the place decides (WasRaisedToAmpharos)
 
 #endif // GUARD_CONSTANTS_SIDE_QUESTS_H

@@ -70,7 +70,7 @@ feature; [`README.md`](README.md) is the short tour for players.
   City (Vermilion City if you have never been there), or at the last Center you
   used. You can still Fly to Fuchsia. The Chansey does not come back; the prize
   is a Lucky Egg. With the One Type challenge on a type that rules Chansey out,
-  the Center works as it always did.
+  or with a party limit of 1, the Center works as it always did.
 - **Shadow on the Tower** (Sprout Tower, after Falkner): something laughs on the
   top floor at night. Go and see: a battle, and a Pokémon you can catch.
 - **Flickering Lights** (Power Plant, once you are the Champion): something too

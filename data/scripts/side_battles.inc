@@ -142,11 +142,19 @@ HelpWanted_EventScript_Welcome::
 	msgbox HelpWanted_Text_Welcome, MSGBOX_YESNO
 HelpWanted_EventScript_YesNo::
 	setvar VAR_0x8004, 0
-	goto_if_eq VAR_RESULT, YES, EventScript_PkmnCenterNurse_HealPkmn
-	goto EventScript_PkmnCenterNurse_Goodbye
+	goto_if_eq VAR_RESULT, NO, EventScript_PkmnCenterNurse_Goodbye
+	call EventScript_PkmnCenterNurse_HealPkmn
+	goto HelpWanted_EventScript_NurseReturned
 
 HelpWanted_EventScript_UsualNurse::
-	goto Common_EventScript_PkmnCenterNurse
+	call Common_EventScript_PkmnCenterNurse
+@ She ends the script herself but for the one time she explains the Pokérus:
+@ there she returns with her message still on the screen.
+HelpWanted_EventScript_NurseReturned::
+	waitmessage
+	waitbuttonpress
+	release
+	end
 
 FuchsiaCity_PokemonCenter_EventScript_Chansey::
 	deliverygoto QUEST_HELP_WANTED, DELIVERY_STATE_LOCKED, CherryGrove_Pokecenter_Chansey

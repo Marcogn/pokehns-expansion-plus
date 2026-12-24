@@ -1,8 +1,8 @@
 # Piano: missioni secondarie, secondo blocco (23 missioni)
 
-**Stato (24/12): fatte tutte le missioni del piano: 1-10, 12, 13, 15-22 e 25 (§5.2-§5.5, §5.8, §5.9) e la fase A
-(§5.7). La **23 è eliminata** e la **24 è in standby** (decisione dell'utente, 24/12). Prossimo passo: **fase E**,
-chiusura; handoff in fondo al §5.9. Branch: `plan/side-quests-2`.**
+**Stato: CHIUSO (24/12).** Fatte 1-10, 12, 13, 15-22 e 25 (§5.2-§5.5, §5.8, §5.9), fondamenta e ordine di storia
+(§5.7), chiusura (§5.10). La **23 è eliminata** e la **24 è in standby** (decisione dell'utente): vivono in
+`new_quests.md`. Branch: `plan/side-quests-2`; PR #258, #271, #276, #280 e la fase E.
 
 Prima del codice leggere `.claude/rules/quest_book.md`, la ricetta `/add-quest` e
 `docs/plans/side-quests.md` §2 (D1, regola dei dialoghi).
@@ -464,6 +464,25 @@ quando si torna dal nonno.
 **Handoff per la fase E** (chiusura; Opus 5.6): PR `plan/side-quests-2` → `master`, `/pr-review` sull'intero diff,
 documenti (51 missioni secondarie: 46 nostre e 5 di HnS), ROM del branch provata. Liberi: slot 21, bit 5-31, flag
 0x4F7-0x4FE, id da 54. **Da chiedere all'utente**: i testi di Claude di 20, 22 e i pezzi aggiunti di 19.
+
+### 5.10 Fase E, com'è stata fatta (24/12)
+
+- **`master` unito** (lotta automatica nel campo, #278 e #279): nessun conflitto; salvataggio, flag e `SAVE_VERSION` non si
+  toccano. Nel CHANGELOG restavano due "Added" per la stessa versione: ora una.
+- **Testi di Claude di 19, 20 e 22** approvati dall'utente ("tutto il resto è ok").
+- **Revisione sull'intero diff**: quattro difetti, riprodotti in emulatore prima e dopo la correzione.
+  - Centro di Fucsiapoli: la spiegazione della Pokérus (una volta per partita) lasciava il messaggio a schermo e i personaggi fermi.
+  - Limite di squadra 1: la missione 10 non si poteva chiudere e il Centro restava chiuso per sempre. Ora è come ONE TYPE.
+  - Randomizer dei selvatici: con un solo Pokémon Normale in squadra Joy se lo prendeva senza dire quale. Ora si sceglie sempre.
+  - 21: con lo scaling i Flaaffy del Percorso 43 arrivano a Lv 38 (alfa e DexNav oltre) ed erano rifiutati come "catturato da
+    Ampharos". Ai Percorsi 31, 32 e 43 ora vale ogni livello: lì Ampharos non c'è, nemmeno degli allenatori (TcloneR).
+- **Segnali temporanei**: tutte le mappe del piano ricontrollate dopo l'albero del Percorso 25; nessun altro condiviso per errore.
+- **Verificato** sulla ROM unita col `.srm` dell'utente: le 21 missioni giocate dall'offerta al premio (le lotte con la cattura),
+  un solo premio, salvataggio e riavvio; 25 anche vinta, persa e in Nuzlocke; consegna col Randomizer (rinuncia e scelta).
+  `core` 159 passati, smoke 484 mappe, testi 0 problemi. ROM 96,34 %, EWRAM 95,90 %.
+- **Non provato**: l'audio della 25; un fiocco vinto davvero in Gara (22); una lotta automatica in corso mentre parte il Tauros.
+
+**Liberi per chi viene dopo**: id da 54 (72 al massimo), slot 21, bit di sottomissioni 5-31, flag 0x4F7-0x4FE.
 
 ## 6. Scartato, e perché
 
