@@ -37,9 +37,13 @@ jobs:
           fetch-depth: 0
           filter: blob:none
 
+      - name: The documents rule does what it says
+        run: tools/test_ci_needs_build.sh
+
       - name: Anything besides documents?
         id: diff
-        # A pull request is judged on its whole diff, a push on what it adds.
+        # A pull request is judged on its whole diff, a push on what it adds:
+        # a documents-only push after a red one therefore shows no failure.
         # --no-renames: code renamed to a document must still show its old path.
         # If the diff cannot be made (new branch, force push), build.
         env:
@@ -198,7 +202,8 @@ jobs:
         # TEST_SKIP_IS_FAIL: see battle-tests.yml
         run: make check BUILD=hns TEST_SCOPE=core TEST_SKIP_IS_FAIL='\x01' -j$(nproc) -O
 
-  # Gate job: satisfies the "build" branch protection rule.
+  # One result for the two jobs above. Not the required check: the protection
+  # on master asks for build-hns.
   build:
     if: github.actor != 'allcontributors[bot]'
     runs-on: ubuntu-latest
