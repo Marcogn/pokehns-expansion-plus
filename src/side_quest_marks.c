@@ -7,10 +7,12 @@
 #include "main.h"
 #include "palette.h"
 #include "pokemon.h"
+#include "side_deliveries.h"
 #include "side_quests.h"
 #include "sprite.h"
 #include "constants/map_event_ids.h"
 #include "constants/maps.h"
+#include "constants/quests.h"
 #include "constants/side_quests.h"
 #include "constants/species.h"
 
@@ -309,6 +311,47 @@ static u8 GetMark_AgathaEgg(void)    { return GetMark_EliteFourEgg(E4_AGATHA); }
 static u8 GetMark_BrunoEgg(void)     { return GetMark_EliteFourEgg(E4_BRUNO); }
 static u8 GetMark_LanceEgg(void)     { return GetMark_EliteFourEgg(E4_LANCE); }
 
+static u8 GetDeliveryMark(u32 quest)
+{
+    switch (SideDelivery_GetState(quest))
+    {
+    case DELIVERY_STATE_NEW:    return MARK_NEW;
+    case DELIVERY_STATE_READY:
+    case DELIVERY_STATE_REWARD: return MARK_REWARD;
+    }
+    return MARK_NONE;
+}
+
+static u8 GetMark_ForestFriends(void) { return GetDeliveryMark(QUEST_FOREST_FRIENDS); }
+static u8 GetMark_SeaOfMilk(void)     { return GetDeliveryMark(QUEST_SEA_OF_MILK); }
+static u8 GetMark_FamousSoup(void)    { return GetDeliveryMark(QUEST_FAMOUS_SOUP); }
+static u8 GetMark_MoonDance(void)     { return GetDeliveryMark(QUEST_MOON_DANCE); }
+static u8 GetMark_Cinnabar(void)      { return GetDeliveryMark(QUEST_CINNABAR); }
+static u8 GetMark_Contestant(void)    { return GetDeliveryMark(QUEST_CONTESTANT); }
+static u8 GetMark_RealClefairy(void)  { return GetDeliveryMark(QUEST_REAL_CLEFAIRY); }
+static u8 GetMark_OriginalCopy(void)  { return GetDeliveryMark(QUEST_ORIGINAL_COPY); }
+static u8 GetMark_Presents(void)      { return GetDeliveryMark(QUEST_PRESENTS); }
+static u8 GetMark_HelpWanted(void)    { return GetDeliveryMark(QUEST_HELP_WANTED); }
+static u8 GetMark_TowerShadow(void)   { return GetDeliveryMark(QUEST_TOWER_SHADOW); }
+static u8 GetMark_Flickering(void)    { return GetDeliveryMark(QUEST_FLICKERING_LIGHTS); }
+
+static u8 GetMark_LivingFossils(void) { return GetDeliveryMark(QUEST_LIVING_FOSSILS); }
+static u8 GetMark_RagingBull(void)    { return GetDeliveryMark(QUEST_RAGING_BULL); }
+static u8 GetMark_FromZero(void)      { return GetDeliveryMark(QUEST_FROM_ZERO); }
+static u8 GetMark_ShiningMemory(void) { return GetDeliveryMark(QUEST_SHINING_MEMORY); }
+static u8 GetMark_Magikarp(void)      { return GetDeliveryMark(QUEST_MAGIKARP); }
+static u8 GetMark_GuidingLight(void)  { return GetDeliveryMark(QUEST_GUIDING_LIGHT); }
+static u8 GetMark_FogShadow(void)     { return GetDeliveryMark(QUEST_FOG_SHADOW); }
+static u8 GetMark_ContestStar(void)   { return GetDeliveryMark(QUEST_CONTEST_STAR); }
+
+// He runs with the "!" over his head until the swarm is gone (owner's choice).
+static u8 GetMark_DeadlyBuzz(void)
+{
+    if (SideDelivery_GetState(QUEST_DEADLY_BUZZ) == DELIVERY_STATE_ACTIVE)
+        return MARK_NEW;
+    return GetDeliveryMark(QUEST_DEADLY_BUZZ);
+}
+
 // Every NPC who starts a quest of the plan. An NPC hidden by its flag has no
 // object, so no mark either.
 static const struct QuestMarkNpc sQuestMarkNpcs[] =
@@ -336,6 +379,28 @@ static const struct QuestMarkNpc sQuestMarkNpcs[] =
     {MAP_LAVENDER_TOWN_SOUL_HOUSE_HNS,          LOCALID_SOUL_HOUSE_AGATHA,          GetMark_AgathaEgg},
     {MAP_SAFFRON_CITY_FIGHTING_DOJO_HNS,        LOCALID_FIGHTING_DOJO_BRUNO,        GetMark_BrunoEgg},
     {MAP_DRAGONS_DEN_CAVERN_HNS,                LOCALID_DRAGONS_DEN_LANCE_QUEST,    GetMark_LanceEgg},
+    // docs/plans/side-quests-2.md
+    {MAP_GATE_ROUTE2_VIRIDIAN_FOREST_HNS,       LOCALID_VIRIDIAN_GATE_BUG_CATCHER,  GetMark_ForestFriends},
+    {MAP_OLIVINE_CITY_CAFE_HNS,                 LOCALID_CAFE_OWNER,                 GetMark_SeaOfMilk},
+    {MAP_AZALEA_TOWN_POKEMON_CENTER_HNS,        LOCALID_AZALEA_SOUP_COOK,           GetMark_FamousSoup},
+    {MAP_MT_MOON_OUTSIDE_HNS,                    LOCALID_MTMOON_AMY,                 GetMark_MoonDance},
+    {MAP_CINNABAR_ISLAND_HNS,                    LOCALID_CINNABAR_BLAINE,            GetMark_Cinnabar},
+    {MAP_LILYCOVE_CITY_CONTEST_LOBBY_HNS,        LOCALID_CONTEST_LOBBY_SNUBBULL_FAN, GetMark_Contestant},
+    {MAP_VERMILION_CITY_FAN_CLUB_HNS,            LOCALID_FAN_CLUB_CLEFAIRY_GUY,      GetMark_RealClefairy},
+    {MAP_SAFFRON_CITY_COPY_CATS_HOUSE_2F_HNS,    LOCALID_COPYCAT,                    GetMark_OriginalCopy},
+    {MAP_MAHOGANY_TOWN_HOUSE1_HNS,               LOCALID_MAHOGANY_HOUSE_BOY,         GetMark_Presents},
+    {MAP_FUCHSIA_CITY_POKEMON_CENTER_HNS,        LOCALID_NURSE,                      GetMark_HelpWanted},
+    {MAP_SPROUT_TOWER_1F_HNS,                    LOCALID_SPROUT_TOWER_QUEST_SAGE,    GetMark_TowerShadow},
+    {MAP_ROUTE10_POWER_PLANT_ENTRANCE_HNS,       LOCALID_POWERPLANT_ENGINEER,        GetMark_Flickering},
+    {MAP_PEWTER_CITY_MUSEUM_1F_HNS,              LOCALID_MUSEUM_FOSSIL_FAN,          GetMark_LivingFossils},
+    {MAP_ROUTE39_BARN_HNS,                       LOCALID_R39_BARN_FARMHAND,          GetMark_RagingBull},
+    {MAP_NATIONAL_PARK_NORMAL_HNS,               LOCALID_PARK_RUNNER,                GetMark_DeadlyBuzz},
+    {MAP_INDIGO_PLATEAU_POKEMON_CENTER_HNS,      LOCALID_INDIGO_VETERAN,             GetMark_FromZero},
+    {MAP_NATIONAL_PARK_NORMAL_HNS,                LOCALID_PARK_PHOTOGRAPHER,          GetMark_ShiningMemory},
+    {MAP_LAKE_OF_RAGE_HNS,                        LOCALID_LAKEOFRAGE_MAGIKARP_FAN,    GetMark_Magikarp},
+    {MAP_OLIVINE_CITY_LIGHTHOUSE_HNS,             LOCALID_LIGHTHOUSE_SAILOR,          GetMark_GuidingLight},
+    {MAP_LILYCOVE_CITY_CONTEST_LOBBY_HNS,         LOCALID_CONTEST_LOBBY_JUDGE,        GetMark_ContestStar},
+    {MAP_ROUTE25_BILLS_HOUSE_HNS,                LOCALID_BILLS_GRANDPA,              GetMark_FogShadow},
 };
 
 // ---- The sprites ----
@@ -476,6 +541,17 @@ static void ReadMarks(void)
 void SideQuestMarks_SetDirty(void)
 {
     sMarksDirty = TRUE;
+}
+
+// callnative from a scene that shows a balloon over an NPC with a mark: they
+// come back when the script ends, which reads them again.
+void SideQuestMarks_Hide(void)
+{
+    for (u32 i = 0; i < sNpcCount; i++)
+    {
+        DestroyMark(i);
+        sMarks[i] = MARK_NONE;
+    }
 }
 
 // OverworldBasic, every frame in the field.

@@ -328,6 +328,7 @@ void MovementType_WalkSequenceLeftDownRightUp(struct Sprite *sprite);
 void MovementType_WalkSequenceRightUpLeftDown(struct Sprite *sprite);
 void MovementType_WalkSequenceUpRightDownLeft(struct Sprite *sprite);
 void MovementType_WalkSequenceDownLeftUpRight(struct Sprite *sprite);
+void MovementType_RunLoop(struct Sprite *sprite);
 void MovementType_WalkSequenceLeftUpRightDown(struct Sprite *sprite);
 void MovementType_WalkSequenceRightDownLeftUp(struct Sprite *sprite);
 void MovementType_CopyPlayer(struct Sprite *sprite);

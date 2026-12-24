@@ -31,6 +31,7 @@ Route39_FarmHouse_EventScript_FarmerM::
 	lock
 	faceplayer
 	goto_if_lt VAR_ROUTE39_BARN, 5, Route39_FarmHouse_EventScript_FarmerM_Sick
+	deliverygoto QUEST_RAGING_BULL, DELIVERY_STATE_ACTIVE, RagingBull_EventScript_NoMilk
 	showmoneybox 0, 0
 	msgbox Route39_Text_FarmerMBuyMilk, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, TRUE, Route39_FarmHouse_EventScript_FarmerMBuyMilk

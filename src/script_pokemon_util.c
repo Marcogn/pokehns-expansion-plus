@@ -699,6 +699,16 @@ u32 ScriptGiveMon(u16 species, u8 level, enum Item item)
     return GiveScriptedMonToPlayer(&mon, PARTY_SIZE);
 }
 
+// A Pokémon the player has just seen on the map and heard named: always of this
+// species, even with the randomizer on (as ScriptGiveStoryEgg).
+u32 ScriptGiveStoryMon(u16 species, u8 level)
+{
+    struct Pokemon mon;
+
+    CreateRandomMon(&mon, species, level);
+    return GiveScriptedMonToPlayer(&mon, PARTY_SIZE);
+}
+
 #define PARSE_FLAG(n, default_) (flags & (1 << (n))) ? VarGet(ScriptReadHalfword(ctx)) : (default_)
 
 #define ADD_MOVE_IF_NOT_DEFAULT(i, move)               \

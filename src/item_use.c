@@ -50,6 +50,7 @@
 #include "constants/items.h"
 #include "constants/songs.h"
 #include "nuzlocke.h"
+#include "side_deliveries.h"
 
 static void SetUpItemUseCallback(u8);
 static void FieldCB_UseItemOnField(void);
@@ -1338,6 +1339,7 @@ static bool32 IsCatchingBattlerUncatchableAlpha(void)
     if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
         return FALSE;
     return GetMonData(GetBattlerMon(battler), MON_DATA_IS_ALPHA)
+        && !SideBattle_IsQuestAlpha(GetBattlerMon(battler)) // a quest's is the prize
         && !IsAlphaCatchable(gBattleMons[battler].level);
 }
 

@@ -1,5 +1,6 @@
 #include "global.h"
 #include "overworld_catch.h"
+#include "side_deliveries.h"
 #include "side_quests.h"
 #include "battle_partner.h"
 #include "overworld.h"
@@ -54,6 +55,7 @@
 #include "palette.h"
 #include "line_break.h"
 #include "play_time.h"
+#include "run_loop.h"
 #include "pokeride.h"
 #include "random.h"
 #include "roamer.h"
@@ -2009,6 +2011,7 @@ static void OverworldBasic(void)
     UpdateOverworldWildEncounter();
     OverworldCatch_Update();
     SideQuestMarks_Update();
+    RunLoop_Update();
 }
 
 // This CB2 is used when starting
@@ -2358,6 +2361,9 @@ void CB2_ContinueSavedGame(void)
     else
         LoadSaveblockObjEventScripts();
 
+#if IS_HNS
+    HelpWanted_FixLastHealLocation();
+#endif
     UnfreezeObjectEvents();
     DoTimeBasedEvents();
     UpdateMiscOverworldStates();

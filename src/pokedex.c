@@ -1518,6 +1518,8 @@ void ResetPokedex(void)
     memset(gSaveBlock2Ptr->pokedex.tclonerTrainerFlags, 0, sizeof(gSaveBlock2Ptr->pokedex.tclonerTrainerFlags));
     // The same for the DexNav Census prizes.
     memset(gSaveBlock2Ptr->pokedex.censusPrizes, 0, sizeof(gSaveBlock2Ptr->pokedex.censusPrizes));
+    // And for the quests past the ones SaveBlock3 holds.
+    memset(&gSaveBlock2Ptr->pokedex.questLogMore, 0, sizeof(gSaveBlock2Ptr->pokedex.questLogMore));
     DisableNationalPokedex();
     for (i = 0; i < NUM_DEX_FLAG_BYTES; i++)
     {

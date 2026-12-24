@@ -1,5 +1,27 @@
 MtMoon_Outside_hns_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, MtMoon_Outside_OnTransition
 	.byte 0
+
+@ The dancers of The Moon Dance are only there for the scene; CLEFFA waits next
+@ to AMY if there was no room for it.
+MtMoon_Outside_OnTransition:
+	setflag FLAG_TEMP_1
+	setflag FLAG_TEMP_2
+	setvar VAR_0x8004, QUEST_MOON_DANCE
+	special SideDelivery_GetScriptState
+	call_if_eq VAR_RESULT, DELIVERY_STATE_REWARD, MtMoon_Outside_EventScript_ShowCleffa
+	call_if_eq VAR_RESULT, DELIVERY_STATE_REWARD, MtMoon_Outside_EventScript_AmyInClearing
+	call_if_eq VAR_RESULT, DELIVERY_STATE_DONE, MtMoon_Outside_EventScript_AmyInClearing
+	end
+
+@ Before the dance she stands on the only way to the clearing.
+MtMoon_Outside_EventScript_AmyInClearing:
+	setobjectxyperm LOCALID_MTMOON_AMY, 41, 9
+	return
+
+MtMoon_Outside_EventScript_ShowCleffa:
+	clearflag FLAG_TEMP_2
+	return
 
 MtMoon_EventScript_Moonstone::
 	finditem ITEM_MOON_STONE

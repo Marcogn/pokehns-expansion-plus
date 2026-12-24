@@ -57,28 +57,78 @@
 #define QUEST_BAOBA         31 // the exotic Pokémon for Baoba
 #define QUEST_BILLS_GRANDPA 32 // the Pokémon Bill's grandpa wants to see
 
+// docs/plans/side-quests-2.md. Deliveries: src/side_deliveries.c.
+#define QUEST_FOREST_FRIENDS 33
+#define QUEST_SEA_OF_MILK    34
+#define QUEST_FAMOUS_SOUP    35
+#define QUEST_MOON_DANCE     36
+#define QUEST_CINNABAR       37
+#define QUEST_CONTESTANT     38
+#define QUEST_REAL_CLEFAIRY  39
+#define QUEST_ORIGINAL_COPY  40
+#define QUEST_PRESENTS       41
+#define QUEST_HELP_WANTED    42
+#define QUEST_TOWER_SHADOW   43
+#define QUEST_FLICKERING_LIGHTS 44
+#define QUEST_LIVING_FOSSILS 45
+#define QUEST_RAGING_BULL    46
+#define QUEST_DEADLY_BUZZ    47
+#define QUEST_FROM_ZERO      48
+#define QUEST_SHINING_MEMORY 49
+#define QUEST_MAGIKARP       50
+#define QUEST_GUIDING_LIGHT  51
+#define QUEST_CONTEST_STAR   52
+#define QUEST_FOG_SHADOW     53
+
 #if QUEST_BOOK_TEST_QUESTS
-#define QUEST_TEST_STEPS  33
-#define QUEST_TEST_BADGES 34
-#define QUEST_COUNT       35
+#define QUEST_TEST_STEPS  54
+#define QUEST_TEST_BADGES 55
+#define QUEST_COUNT       56
 #else
-#define QUEST_COUNT       33
+#define QUEST_COUNT       54
 #endif
 
 // Quests that keep their state in the quest book because the game has it
 // nowhere else take one of these slots (QUEST_SOURCE_OWN). Same rule: append.
-#define QUEST_OWN_SLOT_COUNT 0
+#define QUEST_OWN_SLOT_FOREST_FRIENDS 0
+#define QUEST_OWN_SLOT_SEA_OF_MILK    1
+#define QUEST_OWN_SLOT_FAMOUS_SOUP    2
+#define QUEST_OWN_SLOT_MOON_DANCE     3
+#define QUEST_OWN_SLOT_CINNABAR       4
+#define QUEST_OWN_SLOT_CONTESTANT     5
+#define QUEST_OWN_SLOT_REAL_CLEFAIRY  6
+#define QUEST_OWN_SLOT_ORIGINAL_COPY  7
+#define QUEST_OWN_SLOT_PRESENTS       8
+#define QUEST_OWN_SLOT_HELP_WANTED    9
+#define QUEST_OWN_SLOT_TOWER_SHADOW   10
+#define QUEST_OWN_SLOT_FLICKERING_LIGHTS 11
+#define QUEST_OWN_SLOT_LIVING_FOSSILS 12
+#define QUEST_OWN_SLOT_RAGING_BULL    13
+#define QUEST_OWN_SLOT_DEADLY_BUZZ    14
+#define QUEST_OWN_SLOT_FROM_ZERO      15
+#define QUEST_OWN_SLOT_SHINING_MEMORY 16
+#define QUEST_OWN_SLOT_MAGIKARP       17
+#define QUEST_OWN_SLOT_GUIDING_LIGHT  18
+#define QUEST_OWN_SLOT_CONTEST_STAR   19
+#define QUEST_OWN_SLOT_FOG_SHADOW     20
+#define QUEST_OWN_SLOT_COUNT          21
 
 // Subquests that keep their own done bit (QUEST_SOURCE_OWN subquests): each
 // quest that has them takes a run of bits starting at its subquestBitStart.
 // Same rule: append.
-#define QUEST_OWN_SUBQUEST_COUNT 0
+#define QUEST_FOSSILS_SUBQUEST_START 0
+#define QUEST_FOSSILS_SUBQUEST_COUNT 5 // Living Fossils: seen, in sFossils' order (side_deliveries.c)
+#define QUEST_OWN_SUBQUEST_COUNT     5
 
-// What struct QuestLogSaveData has room for. Raising any of these grows the
-// struct, which needs a new save migration for the bytes it adds.
-#define QUEST_SAVE_MAX_QUESTS    48
-#define QUEST_SAVE_MAX_OWN_SLOTS 16
-#define QUEST_SAVE_MAX_SUBQUESTS 32
+// What the save has room for. The BASE part is struct QuestLogSaveData, in
+// SaveBlock3, which is full; what goes past it is struct QuestLogMoreSaveData,
+// in SaveBlock2 (include/global.h). Raising a MAX grows the second one, which
+// needs a new save migration for the bytes it adds; a BASE never changes.
+#define QUEST_SAVE_BASE_QUESTS    48
+#define QUEST_SAVE_MAX_QUESTS     72
+#define QUEST_SAVE_BASE_OWN_SLOTS 16
+#define QUEST_SAVE_MAX_OWN_SLOTS  22
+#define QUEST_SAVE_MAX_SUBQUESTS  32
 
 // Where a quest reads its progress from.
 #define QUEST_SOURCE_VAR  0 // a script var the game already has (TcloneR)

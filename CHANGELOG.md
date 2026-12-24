@@ -28,6 +28,91 @@ feature; [`README.md`](README.md) is the short tour for players.
   - In a Nuzlocke a win uses up the area's encounter, a defeat does not; the
     double battle does.
   - Everything else: [FAQ](docs/plus/FAQ.md#catching-on-the-map).
+- **The old Elite Four**, four new quests after the 16th Badge: **Lorelei's Watch**,
+  **The Nameless Grave** (Agatha), **The Hundredth Defeat** (Bruno) and **The First
+  Scale** (Lance). Somebody tells you a story, somebody else has a keepsake to
+  bring back, and at the end each of them battles you with the Pokémon they had in
+  Red and Blue (Lv. 70-76) and gives you an **Egg that is always shiny**:
+  Lapras, Gastly, Machop, Dratini. The Eggs keep their species with the
+  randomizer on. Their Pokémon cannot be caught with the TcloneR. The battles
+  against Bruno and Lance at the League do not change.
+- **Five stories of Heart & Soul are now in the Quest Book**: **Forest Creatures** (the
+  GS Ball, Celebi and the Spiky-eared Pichu), **Sinjoh Tour**, **Alola Tour**, **Baoba's
+  Business** and **Bill's Grandpa**. They open by themselves the first time you talk to
+  Kurt with the GS Ball, to Meara, to the Route 13 captain, to Baoba (his call in Fuchsia
+  City) and to Bill's grandpa, and show each step until the end. Old saves find them at the
+  right step. **Sinjoh Tour** also lists its sixteen Plates: once you have met Steven at
+  the ruins, each one still missing shows where it is.
+- **Legends & Mysteries**, a new quest, last in the story order and open from the
+  start: the 29 legendary and mythical Pokémon you can catch, ticked as they enter the
+  Pokédex as caught (those of an old save count). Once you are the Champion, each one
+  still missing shows where it is, and nothing else.
+- **Three delivery quests**: **The Famous Soup** (a cook in the Azalea Pokémon
+  Center), **A Sea of Milk** (the owner of the Olivine Cafe) and **Friends in the
+  Woods** (a Bug Catcher at the south gate of Viridian Forest). Bring what they ask
+  for and get a prize; with a full Bag the prize is kept for you.
+- **Six more quests around Johto and Kanto:**
+  - **The Moon Dance** (Mt. Moon Square, at night): Amy studies the Clefairy.
+    Bring what she needs and spy on their dance from behind the trees: Crystal's
+    dance, with four Clefairy around the doll. The corner east of the square is now a hidden
+    clearing behind two big trees; the small trees around it hold no Pokémon.
+  - **Rebuilding Cinnabar** (Blaine): three rounds of materials for his Gym, and
+    an Egg of his Magcargo's. Blaine no longer leaves the island for good after
+    one talk, and the rematch at the Fighting Dojo stays as it was.
+  - **A New Contestant** (Contest lobby, Viridian City), **A Real Clefairy**
+    (Fan Club, Vermilion City), **Original Copy** (the Copycat, Saffron City) and
+    **The Delivery** (Mahogany Town): somebody wants to see a Pokémon. Show one
+    from your party: you keep it. With random wild Pokémon, any of the same type
+    will do. The middle two open after the Copycat's lost doll.
+- **Help Wanted**: the nurse's Chansey is hurt, and the **Fuchsia City Pokémon
+  Center heals nobody until you give her another one** (Routes 12-15 and 47).
+  Old saves too: if you lose a battle in the meantime you wake up in Celadon
+  City (Vermilion City if you have never been there), or at the last Center you
+  used. You can still Fly to Fuchsia. The Chansey does not come back; the prize
+  is a Lucky Egg. With the One Type challenge on a type that rules Chansey out,
+  or with a party limit of 1, the Center works as it always did.
+- **Shadow on the Tower** (Sprout Tower, after Falkner): something laughs on the
+  top floor at night. Go and see: a battle, and a Pokémon you can catch.
+- **Flickering Lights** (Power Plant, once you are the Champion): something too
+  fast to see is after the generators. It fights like a totem Pokémon, with
+  every stat raised and Electric Terrain from the first turn; you can catch it.
+- **The Deadly Buzz** (National Park): a boy runs round and round the park, and
+  what he runs from is close behind. Three Beedrill in a row, with no rest in
+  between; only the last one, an alpha, can be caught.
+- **The Raging Bull** (Route 39, once the farm's Miltank is well): an alpha
+  Tauros has taken over the pasture and charges at whoever comes near. While it is there the
+  Miltank stay in the barn and **the farm sells no Moomoo Milk**. You can catch
+  it whatever your Badges.
+- **Living Fossils** (Pewter City Museum): a scientist who has only ever seen
+  bones asks for all five revivable fossils, alive. You keep them.
+- **From Zero to 68** (Pokémon Center of the Indigo Plateau): a veteran wants to
+  see a Pokémon you met at Lv. 10 or lower and raised to Lv. 68 or higher.
+- **A Shining Memory** (National Park): a photographer looks for a shiny Pokémon
+  you caught yourself. Gyarados, Eggs and gifts do not count, and he says so.
+- **Stubborn Magikarp** (Lake of Rage): a fisherman believes in Magikarp. Show him
+  one at Lv. 50 or higher.
+- **A Mighty Flash** (Olivine Lighthouse, once Amphy is well): a sailor would like
+  to know another Ampharos, raised by its Trainer.
+- **Contest Star** (Contest lobby, Viridian City): a judge wants to see a Pokémon
+  with a Contest ribbon; the prize is the scarf of its category.
+- **A Shadow in the Fog** (Route 25, after Bill's Grandpa): the old man has a story
+  about a song that comes from the sea. Spend a night on the cape with him: a scene,
+  and an alpha you can catch whatever your Badges. If it goes wrong, talk to him again.
+- **The Mahogany shop sells Tiny Mushrooms**, once Team Rocket is gone.
+- **The story order of the Quest Book is new**, with every quest at the place where
+  you meet it: Johto, eastern Kanto, western Kanto, what opens after the 16th Badge.
+  Favorites and **NEW** marks of an old save stay on the same quests.
+- **Dojo Leaders**, a new quest: after the voyage to Kanto the Quest Book tells
+  where each of the 16 Gym Leaders is waiting to be invited to the Fighting Dojo
+  for rematches. Leaders already invited count.
+- **`FAST TRANSITION`** (Options, BATTLE; OFF by default) (#230): a short fade in
+  place of the flashes and wipes before a battle. Gym Leaders, the Elite Four and
+  the rival keep theirs.
+- **Catch'em all in Kanto!** (#223): once you are the Champion, Al asks for Kanto too,
+  **39 areas** (routes, cities with Pokémon on the water, caves, the Safari
+  Zone, Mt. Silver), with its own quest in the Quest Book, the same prizes per
+  area, calls on the Pokégear and, for the whole of Kanto, a **partner
+  Pikachu** (Lv. 5, all IVs 31) and a Gold Bottle Cap.
 
 ### Changed
 - **New look for the Ball / Pokémon selection** at the bottom left of the map: a
@@ -52,6 +137,7 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **The world notices what you did**: 22 townspeople have something new to say
   after the Radio Tower, the League, the Kanto League or Red, and 13 Gym
   Leaders greet the Champion in their Gyms.
+- The **Shiny Genome** (Viridian City) costs 30,000 instead of 1000.
 
 ### Fixed
 - **DexNav search with L + R**: its window came up with the background and the
@@ -96,38 +182,6 @@ and EVs, level cap, One Type, TcloneR, overworld Pokémon).
   a full party offered to swap it in, then sent **both** Pokémon to the PC and left
   an empty first slot. It now goes straight to the PC.
 - **Poison that is survived** no longer gives 65,535 HP to a fainted Pokémon.
-
-### Added
-- **The old Elite Four**, four new quests after the 16th Badge: **Lorelei's Watch**,
-  **The Nameless Grave** (Agatha), **The Hundredth Defeat** (Bruno) and **The First
-  Scale** (Lance). Somebody tells you a story, somebody else has a keepsake to
-  bring back, and at the end each of them battles you with the Pokémon they had in
-  Red and Blue (Lv. 70-76) and gives you an **Egg that is always shiny**:
-  Lapras, Gastly, Machop, Dratini. The Eggs keep their species with the
-  randomizer on. Their Pokémon cannot be caught with the TcloneR. The battles
-  against Bruno and Lance at the League do not change.
-- **Five stories of Heart & Soul are now in the Quest Book**: **Forest Creatures** (the
-  GS Ball, Celebi and the Spiky-eared Pichu), **Sinjoh Tour**, **Alola Tour**, **Baoba's
-  Business** and **Bill's Grandpa**. They open by themselves the first time you talk to
-  Kurt with the GS Ball, to Meara, to the Route 13 captain, to Baoba (his call in Fuchsia
-  City) and to Bill's grandpa, and show each step until the end. Old saves find them at the
-  right step. **Sinjoh Tour** also lists its sixteen Plates: once you have met Steven at
-  the ruins, each one still missing shows where it is.
-- **Legends & Mysteries**, a new quest, last in the Quest Book and open from the
-  start: the 29 legendary and mythical Pokémon you can catch, ticked as they enter the
-  Pokédex as caught (those of an old save count). Once you are the Champion, each one
-  still missing shows where it is, and nothing else.
-- **Dojo Leaders**, a new quest: after the voyage to Kanto the Quest Book tells
-  where each of the 16 Gym Leaders is waiting to be invited to the Fighting Dojo
-  for rematches. Leaders already invited count.
-- **`FAST TRANSITION`** (Options, BATTLE; OFF by default) (#230): a short fade in
-  place of the flashes and wipes before a battle. Gym Leaders, the Elite Four and
-  the rival keep theirs.
-- **Catch'em all in Kanto!** (#223): once you are the Champion, Al asks for Kanto too,
-  **39 areas** (routes, cities with Pokémon on the water, caves, the Safari
-  Zone, Mt. Silver), with its own quest in the Quest Book, the same prizes per
-  area, calls on the Pokégear and, for the whole of Kanto, a **partner
-  Pikachu** (Lv. 5, all IVs 31) and a Gold Bottle Cap.
 
 ## 2.0.6.PLUS.19
 

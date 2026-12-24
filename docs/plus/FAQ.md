@@ -220,7 +220,7 @@ Town stock is added to the usual badge-based list, never in place of it.
 Other things sold: Ability Patch 100 and Ability Capsule 75 (Violet City),
 the six vitamins 700, the EV-lowering Berries at Goldenrod Department Store
 4F, Nature Mints 100 at the Goldenrod flower shop (from the third badge, with
-the challenge menu's `MINTS` on), the **Shiny Genome** 1000 at the Viridian
+the challenge menu's `MINTS` on), the **Shiny Genome** 30000 at the Viridian
 City Mart, and **Bottle Caps** 20000 / **Gold Bottle Caps** 60000 from a
 Hiker in Victory Road, near the way out to the Indigo Plateau.
 </details>
@@ -521,36 +521,59 @@ where each quest stands, with a picture and the place to go next.
 
 <details><summary><b>Where does each quest start?</b></summary>
 
+In the story order of the Quest Book.
+
 | Quest | Who | Where | Available |
 | --- | --- | --- | --- |
-| [The TcloneR](#the-tcloner) | a scientist, Elm's former assistant | **Azalea Town**, by the Slowpoke Well entrance | from the start |
-| [Throw Master](#throw-master) | a Camper | **Route 36**, east end, next to Violet City | from the start |
-| [Alpha Hunter](#alpha-hunter) | a Camper | **Violet City**, south-west, by the road to Route 32 | from the start |
-| [Egg Survey](#egg-survey) | the Day Care couple's grandson | **Route 34**, inside the Day Care | from the start |
-| [The Strongest in Johto / in Kanto](#the-strongest-in-johto-and-in-kanto) | Cody (Johto), Cara (Kanto) | **Cherrygrove City**, north-east; **Vermilion City**, near the Mart | once you have the Pokégear |
 | [The Johto Pokédex](#the-johto-pokédex) | Prof. Elm | **New Bark Town**, Elm's lab | back from Mr. Pokémon, once the aide has given you the Poké Balls |
-| [Type Collector](#type-collector) | a new aide | **New Bark Town**, Elm's lab | once you have the Pokédex |
 | [Catch'em all](#catchem-all) | Al, Elm's aide | **New Bark Town**, outdoors, west side toward Route 29 | as *The Johto Pokédex* |
+| [The Strongest in Johto / in Kanto](#the-strongest-in-johto-and-in-kanto) | Cody (Johto), Cara (Kanto) | **Cherrygrove City**, north-east; **Vermilion City**, near the Mart | once you have the Pokégear |
+| [Type Collector](#type-collector) | a new aide | **New Bark Town**, Elm's lab | once you have the Pokédex |
+| [Alpha Hunter](#alpha-hunter) | a Camper | **Violet City**, south-west, by the road to Route 32 | from the start |
+| [Shadow on the Tower](#shadow-on-the-tower-and-flickering-lights) | a Sage | **Sprout Tower**, ground floor | after Falkner, once the Elder has given you Flash |
 | [Unown Report](#unown-report) | a scientist | **Ruins of Alph**, research center | after the Zephyr Badge |
+| [The TcloneR](#the-tcloner) | a scientist, Elm's former assistant | **Azalea Town**, by the Slowpoke Well entrance | from the start |
+| [The Famous Soup](#deliveries) | a Cook | **Azalea Town**, Pokémon Center | from the start |
 | [Kurt's Balls](#kurts-balls) | Kurt | **Azalea Town**, Kurt's house | after the Slowpoke Well |
+| [Forest Creatures](#side-stories) | Kurt | **Azalea Town**, Kurt's house | when you bring him the GS Ball |
+| [Egg Survey](#egg-survey) | the Day Care couple's grandson | **Route 34**, inside the Day Care | from the start |
+| [The Deadly Buzz](#the-deadly-buzz-and-the-raging-bull) | a Camper on the run | **National Park** | from the start |
+| [A Shining Memory](#a-shining-memory-stubborn-magikarp-a-mighty-flash-contest-star) | a photographer | **National Park**, the square in the south | from the start |
+| [Throw Master](#throw-master) | a Camper | **Route 36**, east end, next to Violet City | from the start |
+| [The Raging Bull](#the-deadly-buzz-and-the-raging-bull) | a farmhand | **Route 39**, the barn | once the farm's sick Miltank is well |
+| [A Sea of Milk](#deliveries) | the owner | **Olivine City**, the Cafe | from the start |
+| [A Mighty Flash](#a-shining-memory-stubborn-magikarp-a-mighty-flash-contest-star) | a Sailor | **Olivine City**, the Lighthouse, ground floor | once Amphy is well again |
+| [The Delivery](#show-me-a-pokémon) | a little boy | **Mahogany Town**, a house | from the start |
+| [Stubborn Magikarp](#a-shining-memory-stubborn-magikarp-a-mighty-flash-contest-star) | a Fisherman | **Lake of Rage**, on the southern shore | from the start |
+| [From Zero to 68](#from-zero-to-68) | a veteran, with his Pidgeot | **Indigo Plateau**, Pokémon Center | when you get there |
+| [Dojo Leaders](#dojo-leaders) | nobody: it opens by itself | the **Quest Book** | when the ship lands in Kanto |
+| [Rocket Infiltrators](#rocket-infiltrators) | Looker | **Lavender Town** | after you become the Champion |
+| [Flickering Lights](#shadow-on-the-tower-and-flickering-lights) | an engineer | **Power Plant**, near the entrance | once you are the Champion and the generator runs again |
+| [A Real Clefairy](#show-me-a-pokémon) | the Clefairy fan | **Vermilion City**, Pokémon Fan Club | once he has given you the lost doll |
+| [Original Copy](#show-me-a-pokémon) | the Copycat | **Saffron City**, her house | once she has her doll back |
+| [Hyper Training](#hyper-training) | a black belt | **Saffron City**, outside the Fighting Dojo | in Kanto |
+| [Bill's Grandpa](#side-stories) | Bill's grandpa | **Route 25**, Bill's house | in Kanto |
+| [A Shadow in the Fog](#a-shadow-in-the-fog) | Bill's grandpa | **Route 25**, Bill's house | once he has seen his five Pokémon, and Misty and Suicune are done at the cape |
+| [Alola Tour](#side-stories) | a captain | **Route 13**, by the sea | in Kanto, with or without the strange souvenir |
+| [Baoba's Business](#side-stories) | Baoba, on the phone | **Fuchsia City** | when he calls you there |
+| [Help Wanted](#help-wanted) | the nurse | **Fuchsia City**, Pokémon Center | in Kanto |
+| [Ninja School](#ninja-school) | a student of Janine's | **Fuchsia City**, outside the Gym | in Kanto |
+| [Safari Challenge](#safari-challenge) | a warden | **Fuchsia City**, Safari Zone entrance | after the Soul Badge (Janine) |
+| [Living Fossils](#living-fossils) | a scientist | **Pewter City**, the Museum, ground floor | in Kanto |
+| [The Moon Dance](#deliveries) | Amy, a scientist | **Mt. Moon Square**, at the east end of the lawn, on the way to a hidden clearing | in Kanto, at night |
+| [Friends in the Woods](#deliveries) | a Bug Catcher | **Route 2**, south gate of Viridian Forest | in Kanto |
+| [A New Contestant](#show-me-a-pokémon) | a lady | **Viridian City**, the Contest lobby | in Kanto |
+| [Contest Star](#a-shining-memory-stubborn-magikarp-a-mighty-flash-contest-star) | the judge | **Viridian City**, the Contest lobby | in Kanto |
 | [Red's Path](#reds-path) | the guide of each Kanto Gym | at the entrance of each **Kanto Gym** (Blaine's is in the **Seafoam Islands**) | once that Gym's Leader is beaten |
 | [Oak's Starters](#oaks-starters) | Prof. Oak | **Pallet Town**, Oak's lab | after 3 *Red's Path* challenges |
 | [Eevee in the Sun](#eevee-in-the-sun) | the old lady managing the mansion | **Celadon City**, Celadon Mansion 1F | after the whole *Red's Path* |
-| [Ninja School](#ninja-school) | a student of Janine's | **Fuchsia City**, outside the Gym | in Kanto |
-| [Dojo Leaders](#dojo-leaders) | nobody: it opens by itself | the **Quest Book** | when the ship lands in Kanto |
-| [Rocket Infiltrators](#rocket-infiltrators) | Looker | **Lavender Town** | after you become the Champion |
+| [Rebuilding Cinnabar](#deliveries) | Blaine | **Cinnabar Island** | after the 16th Badge (Blue) |
 | [Lorelei's Watch](#the-old-elite-four) | a Fisherman | **Fuchsia City**, south, by the sea | after the 16th Badge (Blue) |
 | [The Nameless Grave](#the-old-elite-four) | Prof. Oak | **Pallet Town**, Oak's lab | after the 16th Badge (Blue) |
 | [The Hundredth Defeat](#the-old-elite-four) | the Dojo Master | **Saffron City**, Fighting Dojo | after the 16th Badge (Blue) |
 | [The First Scale](#the-old-elite-four) | Clair | **Blackthorn City**, the Gym | after the 16th Badge (Blue) |
-| [Legends & Mysteries](#legends--mysteries) | nobody: it opens by itself | the **Quest Book** | from the start |
-| [Forest Creatures](#side-stories) | Kurt | **Azalea Town**, Kurt's house | when you bring him the GS Ball |
-| [Bill's Grandpa](#side-stories) | Bill's grandpa | **Route 25**, Bill's house | in Kanto |
-| [Baoba's Business](#side-stories) | Baoba, on the phone | **Fuchsia City** | when he calls you there |
-| [Alola Tour](#side-stories) | a captain | **Route 13**, by the sea | in Kanto, with or without the strange souvenir |
 | [Sinjoh Tour](#side-stories) | Meara | **Mt. Silver**, the Pokémon Center | with or without the flute |
-| [Safari Challenge](#safari-challenge) | a warden | **Fuchsia City**, Safari Zone entrance | after the Soul Badge (Janine) |
-| [Hyper Training](#hyper-training) | a black belt | **Saffron City**, outside the Fighting Dojo | in Kanto |
+| [Legends & Mysteries](#legends--mysteries) | nobody: it opens by itself | the **Quest Book** | from the start |
 
 One more character belongs to the quests without starting one: **Elm's
 Aide** in the **Violet City Pokémon Center** gives you the **Candy Jar** (with
@@ -1030,6 +1053,173 @@ League afterwards; their battles there do not change.
 No to both. With a full party the Egg goes to the PC; if the PC is full as well, it
 is kept for you: make room and talk to them again. It is always shiny and always that
 species. It counts for the *Egg Survey*.
+</details>
+
+### Deliveries
+
+<details><summary><b>What do they ask for, and what do they give?</b></summary>
+
+| Quest | Bring | Where to find it | Prize |
+| --- | --- | --- | --- |
+| The Famous Soup | 5 Tiny Mushrooms | wild **Paras** often hold one (Ilex Forest); the **Mahogany Town** shop sells them once Team Rocket is gone | Leaf Stone |
+| A Sea of Milk | 6 Moomoo Milk | the farm on **Route 39**, once Miltank is well | 3 Exp. Candies M |
+| Friends in the Woods | 3 Repels | the shop at **Mt. Moon**, or Goldenrod's Department Store | 5 Net Balls |
+| The Moon Dance | 1 Poké Doll and 3 Lemonades | the shop on the same square | a **Cleffa**, Lv. 20 |
+| Rebuilding Cinnabar | 7 Fresh Waters, then 6 Max Potions, then 5 Escape Ropes | shops and vending machines | a **shiny Slugma** Egg |
+
+Cleffa is always a Cleffa and the Egg always a Slugma, even with the randomizer.
+
+If the Bag (or the party and the PC) has no room for the prize, make some and talk
+to them again.
+</details>
+
+<details><summary><b>Where did Blaine go?</b></summary>
+
+He is back on Cinnabar Island once you have beaten Blue. If *Lorelei's Watch* is
+open he talks about that first: talk to him again for the materials.
+
+If you tell him no he leaves for the Fighting Dojo in Saffron City, but he is back on
+the island the next time you get there. At the Dojo he asks you as well: say no to
+go straight to the rematch.
+</details>
+
+### Show me a Pokémon
+
+<details><summary><b>Which Pokémon do they want, and what do they give?</b></summary>
+
+The Pokémon has to be in your party, and it stays yours. An Egg does not count.
+
+| Quest | Show | Where to find it | Prize |
+| --- | --- | --- | --- |
+| The Delivery | Delibird | **Ice Path**, at night | an Egg of **Smoochum** |
+| A New Contestant | Snubbull | Routes 34-35 and 5-8 | Pink Scarf |
+| A Real Clefairy | Clefairy | Mt. Moon; Routes 3-4 at night | Moon Stone |
+| Original Copy | Ditto | Routes 34-35 | Quick Powder |
+
+With **random wild Pokémon**, any Pokémon of the same type is accepted: Ice for
+Delibird, Fairy for Snubbull and Clefairy, Normal for Ditto. With the **One Type**
+challenge a Pokémon of another type goes to the PC, so you may not be able to show the
+right one: those quests stay open.
+</details>
+
+### Help Wanted
+
+<details><summary><b>Why does the Fuchsia Pokémon Center not heal my Pokémon?</b></summary>
+
+The nurse's Chansey is hurt. Bring her another one and the Center opens again, for
+good. Chansey lives on **Routes 12-15**, and by day on **Route 47** in Johto.
+
+- You **give it away**: it does not come back. Take back the item it holds first.
+  If you have more than one with you, you choose which.
+- She does not take the last Pokémon you have able to battle.
+- The prize is a **Lucky Egg**.
+- Until then, if you lose you wake up where you last used a Pokémon Center. A save
+  whose last one was Fuchsia goes to Celadon City, or to Vermilion City if you have
+  never been to Celadon. You can still Fly to Fuchsia.
+- With **random wild Pokémon** any Normal-type will do, and you always pick which one.
+- With the **One Type** challenge, if your type rules Chansey out the Center works as
+  usual and there is no quest. The same with a **party limit of 1**.
+</details>
+
+### Shadow on the Tower and Flickering Lights
+
+<details><summary><b>What do I have to do?</b></summary>
+
+**Shadow on the Tower**: climb to the top of Sprout Tower **at night** and walk up to
+the wall at the back. A **Gengar**, Lv. 25, attacks you. By day nothing happens.
+
+**Flickering Lights**: in the Power Plant, walk to the southern end of the generator
+room, east of the entrance. A **Manectric**, Lv. 55, runs at you: every stat of its
+is one stage up and Electric Terrain lasts for the whole battle. Then go back to the
+engineer.
+
+You can catch both, and that is the prize. If you beat one instead, the quest is
+done and it is gone. If you run or lose, it waits for you: go back.
+</details>
+
+### The Deadly Buzz and The Raging Bull
+
+<details><summary><b>What do I have to do?</b></summary>
+
+**The Deadly Buzz**: the boy in the National Park never stops running: stand in his way
+and talk to him. Three **Beedrill** attack one after the other, Lv. 16, 17 and 19, and
+you cannot heal between one battle and the next. The first two cannot be caught; the
+third is an **alpha**, and it can. The prize is a **Poison Barb**. If you run or lose,
+he goes back to running, and the next time you start again from the first.
+
+**The Raging Bull**: say yes to the farmhand in the barn, then walk into the pasture.
+An alpha **Tauros**, Lv. 30, charges as soon as you are close. Catch it or beat it,
+then go back to the barn: the prize is **3 Moomoo Milk**. If you run or lose, it is back
+the next time you come to Route 39.
+
+- You can catch both alphas **with any number of Badges**, unlike those you meet around.
+- While the Tauros is there the farm sells **no Moomoo Milk**, and the Miltank are in the
+  barn. Get your bottles for *A Sea of Milk* before saying yes, or send the Tauros away.
+- In a **Nuzlocke**, the first two Beedrill do not use up the National Park's encounter.
+</details>
+
+### Living Fossils
+
+<details><summary><b>Where are the five fossils?</b></summary>
+
+| Pokémon | Fossil | Where |
+| --- | --- | --- |
+| Omanyte | Helix Fossil | **Ruins of Alph**, a puzzle |
+| Kabuto | Dome Fossil | **Ruins of Alph**, a puzzle |
+| Aerodactyl | Old Amber | **Ruins of Alph**, a puzzle |
+| Lileep | Root Fossil | **Pewter City Museum**, on the counter |
+| Anorith | Claw Fossil | **Pewter City Museum**, on the counter |
+
+The Museum revives them. Bring them in your party, all together or a few at a time:
+the quest book keeps the list of those he has seen. **Evolved ones count**, and you keep
+them all. The prize is an **Ability Patch**.
+
+If fossils revive as **random Pokémon**, one that is Water, Water, Flying, Grass or Bug
+type is needed for each of the five, in that order. With the **One Type** challenge you
+may not be able to finish it.
+</details>
+
+### From Zero to 68
+
+<details><summary><b>Which Pokémon will do?</b></summary>
+
+One you **met at Lv. 10 or lower** (see its summary) that is now at **Lv. 68 or higher**.
+Those hatched from an Egg count, and so does your starter. You keep it. The prize is a
+**Gold Bottle Cap**.
+</details>
+
+### A Shadow in the Fog
+
+<details><summary><b>What happens on the cape?</b></summary>
+
+It is always night there, whatever the time, and you do not move until the battle: an
+**alpha Dragonite at Lv. 65** (more with level scaling), which can be caught with any number of
+Badges. Only **catching it** ends the quest. If you beat it, run or lose, talk to Bill's grandpa
+again: he takes you back as many times as you like, without telling the whole story.
+
+With **random fixed Pokémon**, the one you fight is another species.
+</details>
+
+### A Shining Memory, Stubborn Magikarp, A Mighty Flash, Contest Star
+
+<details><summary><b>Which Pokémon will do, and what do they give?</b></summary>
+
+The Pokémon has to be in your party, and it stays yours. An Egg does not count.
+
+| Quest | Show | Prize |
+| --- | --- | --- |
+| A Shining Memory | any **shiny you caught**, but no Gyarados | Bottle Cap |
+| Stubborn Magikarp | a **Magikarp at Lv. 50** or higher | Leftovers |
+| A Mighty Flash | an **Ampharos you raised**: hatched, met below Lv. 30, or caught as a Mareep or a Flaaffy on Routes 31, 32 and 43 at any level | Magnet |
+| Contest Star | a Pokémon with a **ribbon won in a Contest**, any category and rank | the scarf of the category where it went furthest: Red (Cool), Blue (Beauty), Pink (Cute), Green (Smart), Yellow (Tough) |
+
+For *A Shining Memory*, shinies from an Egg, a trade or one of the gifts that are always
+shiny (your starter, the prizes of Cody, Cara and the TcloneR's scientists) are refused.
+A Pokémon you caught and then made shiny with a Shiny Genome is fine. Mareep live on Routes 31 and 32.
+
+With **random wild Pokémon**, any Water type will do for Magikarp and any Electric type
+for Ampharos, with the same levels. With the **One Type** challenge you may not be able to
+have the right one in the party: those two quests stay open.
 </details>
 
 ### Rocket Infiltrators

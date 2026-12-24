@@ -1833,6 +1833,12 @@ EventScript_PalletTown_PlayersHouse_2F_TurnOnPC::
 #if IS_HNS
 	.include "data/scripts/rocket_infiltrators.inc"
 	.include "data/scripts/elite_four_quests.inc"
+	.include "data/scripts/side_deliveries.inc"
+	.include "data/scripts/side_shows.inc"
+	.include "data/scripts/side_battles.inc"
+	.include "data/scripts/side_battles_2.inc"
+	.include "data/scripts/side_shows_2.inc"
+	.include "data/scripts/fog_shadow.inc"
 #endif
 	.include "data/scripts/item_ball_scripts.inc"
 	.include "data/scripts/profile_man.inc"

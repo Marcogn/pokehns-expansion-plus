@@ -6064,9 +6064,10 @@ static void HandleEndTurn_FinishBattle(void)
                 // An off-type mon under the One Type Challenge could never have been
                 // caught, so it must not burn the route's Nuzlocke encounter.
                 // The Safari Zone / Bug Contest suspend the one-encounter-per-zone
-                // rule, so a catch there must not burn the zone either.
+                // rule, so a catch there must not burn the zone either. Nor must
+                // a set piece that no Ball can catch.
                 if (!NuzlockeIsSpeciesClauseActive && !OneTypeChallengeCaptureBlocked
-                 && !IsNuzlockeCaptureSuspended())
+                 && !IsNuzlockeCaptureSuspended() && !FlagGet(B_FLAG_NO_CATCHING))
                     NuzlockeFlagSet(NuzlockeGetCurrentRegionMapSectionId());
             }
         }

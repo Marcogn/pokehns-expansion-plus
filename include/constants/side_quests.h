@@ -304,4 +304,46 @@
 #define ALPHA_HUNT_STATE_FINAL  3 // thirty alphas: the Master Ball
 #define ALPHA_HUNT_STATE_DONE   4
 
+// Deliveries (src/side_deliveries.c): bring some items, get a prize. The quest's
+// own slot in the quest book keeps the state; READY is ACTIVE with the items in
+// the Bag, REWARD is items handed over and the prize still to be given.
+#define DELIVERY_STATE_NEW    0
+#define DELIVERY_STATE_ACTIVE 1
+#define DELIVERY_STATE_READY  2
+#define DELIVERY_STATE_REWARD 3
+#define DELIVERY_STATE_DONE   4
+#define DELIVERY_STATE_LOCKED 5 // something else has to happen first
+
+// "Show me a Pokémon" quests (same file, same states): READY is a right one in
+// the party. SideShow_CheckChosen's VAR_RESULT:
+#define SIDE_SHOW_CANCELED 0
+#define SIDE_SHOW_WRONG    1
+#define SIDE_SHOW_OK       2 // the quest is on REWARD now
+// HelpWanted_CheckChosen only: the right one, but it cannot be taken.
+#define SIDE_SHOW_LAST_ABLE 3
+#define SIDE_SHOW_HAS_ITEM  4
+// Met young (From Zero to 68) or the right one, not yet at the level.
+#define SIDE_SHOW_LOW_LEVEL 5
+#define SIDE_SHOW_GYARADOS   6 // A Shining Memory: shiny, but he has that one
+#define SIDE_SHOW_NOT_CAUGHT 7 // A Shining Memory: shiny, but an Egg's or a gift
+#define SIDE_SHOW_NOT_RAISED 8 // Guiding Light: met as an Ampharos
+
+// SideQuest_Emote (FOLLOWER_EMOTION_* is an enum scripts cannot see).
+#define SIDE_EMOTE_THINKING 0
+#define SIDE_EMOTE_LOVE     1
+
+// Fossils_ShowNext: which one is seen now, or that there is no new one.
+#define FOSSIL_OMANYTE    0
+#define FOSSIL_KABUTO     1
+#define FOSSIL_AERODACTYL 2
+#define FOSSIL_LILEEP     3
+#define FOSSIL_ANORITH    4
+#define FOSSIL_NONE       5
+
+#define FROM_ZERO_MAX_MET_LEVEL 10
+#define FROM_ZERO_LEVEL         68
+
+#define MAGIKARP_QUEST_LEVEL       50
+#define GUIDING_LIGHT_MET_BELOW    30 // Flaaffy evolves here; from here up the place decides (WasRaisedToAmpharos)
+
 #endif // GUARD_CONSTANTS_SIDE_QUESTS_H

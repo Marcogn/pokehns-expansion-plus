@@ -418,7 +418,7 @@ Basta Sonnet, o Haiku se la condizione esiste già.
    salvati finiscono sulla missione sbagliata.
 4. Verifica in emulatore con un caso che fallisce prima della condizione.
 
-**Capienza**: la struct salvata ha posto per 48 missioni (`QUEST_SAVE_MAX_*`);
+**Capienza**: 72 missioni e 22 slot propri dal 23/12 (`QUEST_SAVE_MAX_*`; all'inizio 48 e 16);
 oltre serve un passo di migrazione. Una missione che legge lo stato del
 gioco costa 3 bit (preferita, livello visto a 2 bit), una con stato proprio
 7, una sottomissione propria 1. In SaveBlock3 restano 24 byte dopo il
@@ -486,8 +486,8 @@ comparire vanno confermati mappa per mappa.
 (`sLegendsSubquests`).
 
 **Fatte (23/12)**: *Forest Creatures*, *Sinjoh Tour*, *Alola Tour*, *Baoba's Business*,
-*Bill's Grandpa*: storie già presenti in HnS, aperte dal primo dialogo. Stanno in fondo
-all'ordine, prima di *Legends & Mysteries*, in attesa del riordino generale.
+*Bill's Grandpa*: storie già presenti in HnS, aperte dal primo dialogo. Il loro
+posto nell'ordine: `side-quests-2.md` §5.7.
 
 | Pokémon | Mappa |
 | --- | --- |

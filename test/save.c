@@ -65,7 +65,7 @@ static void SaveAsVersionAndReload(u32 version)
     memset(&gSaveBlock3Ptr->candyJarExp, 0xFF, sizeof(struct SaveBlock3) - offsetof(struct SaveBlock3, candyJarExp));
     memset(gSaveBlock2Ptr->pokedex.tclonerTrainerFlags, 0xFF, sizeof(gSaveBlock2Ptr->pokedex.tclonerTrainerFlags));
     memset(gSaveBlock2Ptr->pokedex.censusPrizes, 0xFF, sizeof(gSaveBlock2Ptr->pokedex.censusPrizes));
-    memset(gSaveBlock2Ptr->pokedex.filler, 0xFF, sizeof(gSaveBlock2Ptr->pokedex.filler));
+    memset(&gSaveBlock2Ptr->pokedex.questLogMore, 0xFF, sizeof(gSaveBlock2Ptr->pokedex.questLogMore));
     gSaveBlock3Ptr->challengeSettings.noOverworldCatch = TRUE;
     gSaveBlock3Ptr->challengeSettings.overworldSpeed = 2;
     gSaveBlock1Ptr->saveVersion = version;
@@ -105,7 +105,7 @@ TEST("Saves of every version load with the fields added since at zero")
     EXPECT_EQ(gSaveBlock3Ptr->unownLettersCaught, version < 16 ? 0 : 0xFFFFFFFF);
     EXPECT_FIELD(gSaveBlock3Ptr->pokeRide, version < 18 ? 0 : 0xFF);
     EXPECT_FIELD(gSaveBlock2Ptr->pokedex.censusPrizes, version < 19 ? 0 : 0xFF);
-    EXPECT_FIELD(gSaveBlock2Ptr->pokedex.filler, version < 19 ? 0 : 0xFF);
+    EXPECT_FIELD(gSaveBlock2Ptr->pokedex.questLogMore, version < 19 ? 0 : 0xFF);
 }
 
 TEST("A save of the current version loads unchanged")
@@ -115,6 +115,7 @@ TEST("A save of the current version loads unchanged")
     EXPECT(IsFilledWith(&gSaveBlock3Ptr->candyJarExp, sizeof(struct SaveBlock3) - offsetof(struct SaveBlock3, candyJarExp), 0xFF));
     EXPECT_FIELD(gSaveBlock2Ptr->pokedex.tclonerTrainerFlags, 0xFF);
     EXPECT_FIELD(gSaveBlock2Ptr->pokedex.censusPrizes, 0xFF);
+    EXPECT_FIELD(gSaveBlock2Ptr->pokedex.questLogMore, 0xFF);
     EXPECT_EQ((u32)gSaveBlock3Ptr->challengeSettings.noOverworldCatch, TRUE);
 }
 
@@ -127,6 +128,7 @@ TEST("A new game after a save leaves nothing of it behind")
 
     EXPECT_FIELD(gSaveBlock2Ptr->pokedex.tclonerTrainerFlags, 0);
     EXPECT_FIELD(gSaveBlock2Ptr->pokedex.censusPrizes, 0);
+    EXPECT_FIELD(gSaveBlock2Ptr->pokedex.questLogMore, 0);
     EXPECT_FIELD(gSaveBlock3Ptr->questLog, 0);
     EXPECT_EQ(gSaveBlock3Ptr->unownLettersCaught, 0);
     EXPECT_FIELD(gSaveBlock3Ptr->pokeRide, 0);

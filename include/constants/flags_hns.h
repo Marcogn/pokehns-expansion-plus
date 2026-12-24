@@ -856,7 +856,7 @@
 #define HNS_CONTENT_FLAGS_END                       0x308
 
 // Extended content flags (0x36A – 0x495)
-// 300 slots for new content; 0x4D4–0x4FF reserved for future expansion
+// 300 slots for new content; only 0x4F7–0x4FE still free (not 0x4FF: the debug menu's Try Battle sets it)
 // (0x496-0x497 DexNav, 0x498-0x4CE side quests, 0x4CF PokeRide, 0x4D0-0x4D3 Rocket infiltrators).
 //
 // WARNING: this block butts directly against the trainer registered (match call)
@@ -868,8 +868,8 @@
 // while decorations are touched via FLAG_DECORATION_1 + gSpecialVar_0x8004 in
 // secret_base.c. Note MAX_REMATCH_ENTRIES is 100, so the saveblock reserves 10 more
 // entries than there is flag room for -- the reservation is NOT the safe limit here.
-// If the rematch table needs to grow, move this whole block up into the free
-// 0x4D4-0x4FF window first (or wherever there is room), do not extend downward.
+// If the rematch table needs to grow, this whole block has to move first: 0x4F7-0x4FE
+// is all that is free above it, so it takes new flag room. Do not extend downward.
 #define HNS_EXTENDED_CONTENT_START                  0x36A
 #define FLAG_DECORATION_1                           (HNS_EXTENDED_CONTENT_START + 0)
 #define FLAG_DECORATION_2                           (HNS_EXTENDED_CONTENT_START + 1)
@@ -1281,7 +1281,19 @@
 #define FLAG_QUEST_ALOLA_OPEN                       0x4F0 // first talk with the Route 13 captain, with or without the souvenir
 #define FLAG_CAUGHT_SPIKY_EARED_PICHU               0x4F1 // the Pokédex does not tell it from a Pichu
 
-// 0x4F2–0x4FF remaining reserved for future expansion (cleared by step 17)
+// Rebuilding Cinnabar (docs/plans/side-quests-2.md): rounds already handed over.
+#define FLAG_SQ_CINNABAR_WATER                      0x4F2
+#define FLAG_SQ_CINNABAR_POTIONS                    0x4F3
+
+// Flickering Lights: the Pokémon was caught, for what the engineer says.
+#define FLAG_SQ_FLICKERING_CAUGHT                   0x4F4
+
+// The Raging Bull: met at least once, and caught, for what the farmhand says.
+#define FLAG_SQ_TAUROS_FOUGHT                       0x4F5
+#define FLAG_SQ_TAUROS_CAUGHT                       0x4F6
+
+// 0x4F7–0x4FE remaining reserved for future expansion (cleared by step 17). Not 0x4FF:
+// Try Battle of the debug menu sets it.
 
 // Trainer registered (match call) flags — one per rematchable trainer
 #define TRAINER_REGISTERED_FLAGS_START               0x310

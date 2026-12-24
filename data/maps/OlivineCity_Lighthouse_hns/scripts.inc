@@ -1,5 +1,10 @@
 OlivineCity_Lighthouse_hns_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, OlivineLighthouse_OnTransition
 	.byte 0
+
+OlivineLighthouse_OnTransition:
+	setflag FLAG_TEMP_1 @ the Pokemon shown to the sailor (A Mighty Flash)
+	end
 
 OlivineLighthouse_EventScript_Item_Ether::
     finditem ITEM_ETHER
@@ -24,6 +29,10 @@ OlivineLighthouse_EventScript_Item_Protein::
 OlivineLighthouse_EventScript_1FSailor::
 	lock
 	faceplayer
+	deliverygoto QUEST_GUIDING_LIGHT, DELIVERY_STATE_LOCKED, OlivineLighthouse_EventScript_1FSailorTalk
+	goto GuidingLight_EventScript_Start
+
+OlivineLighthouse_EventScript_1FSailorTalk::
 	msgbox OlivineLighthouse_Text_1FSailor, MSGBOX_DEFAULT
 	closemessage
 	release
