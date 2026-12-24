@@ -134,6 +134,7 @@ cui una feature è spenta senza che nessun flag lo dica.
 | `game_modes` | modalità insieme: Nuzlocke, randomizer, IV/EV, level cap (cosa deve rispettare una feature nuova) |
 | `trainer_catch`, `reds_path`, `level_scaling`, `overworld_encounters`, `overworld_catch`, `alpha` | TcloneR; Red's Path; level scaling; OWE; andature, percezione e lancio della Ball nell'overworld; Pokémon alfa |
 | `catch_panel` | la palla in basso a sinistra (Ball o Pokémon scelto): finestra, icona, scorrimento |
+| `item_wheel` | ruota di SELECT sul campo: tasti, palette delle icone, look del pannello |
 | `overworld_auto_battle` | lotta automatica nel campo: esito, movimento dei due, ritorno a scia |
 | `rocket_infiltrators` | Rocket infiltrati a Kanto: 15 reclute, Bellocchio, premi a 5/10/15 (libro: `quest_book` §O) |
 | `elite_four_quests` | missioni di Lorelei, Agatha, Bruno e Lance: stati, uovo shiny, sprite FRLG |

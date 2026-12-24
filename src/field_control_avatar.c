@@ -26,6 +26,7 @@
 #include "fldeff_misc.h"
 #include "follower_npc.h"
 #include "item_menu.h"
+#include "item_wheel.h"
 #include "link.h"
 #include "match_call.h"
 #include "metatile_behavior.h"
@@ -110,6 +111,7 @@ void FieldClearPlayerInput(struct FieldInput *input)
     input->input_field_1_2 = FALSE;
     input->input_field_1_3 = FALSE;
     input->tappedSelectButton = FALSE;
+    input->heldSelectButton = FALSE;
     input->dpadDirection = 0;
 }
 
@@ -127,6 +129,11 @@ static bool32 IsDexNavSearchCombo(void)
 #define R_PRESS_BUFFER_FRAMES 16
 static EWRAM_DATA u8 sRPressBuffer = 0;
 
+// Less is a tap, the last item used; from here on it is the wheel.
+#define SELECT_HOLD_FRAMES 20
+// The wheel had its chance: SELECT does nothing more until it is pressed again.
+#define SELECT_HOLD_DONE 0xFF
+
 void FieldGetPlayerInput(struct FieldInput *input, u16 newKeys, u16 heldKeys)
 {
     u8 tileTransitionState = gPlayerAvatar.tileTransitionState;
@@ -142,6 +149,13 @@ void FieldGetPlayerInput(struct FieldInput *input, u16 newKeys, u16 heldKeys)
     else if (sRPressBuffer != 0)
         sRPressBuffer--;
 
+    // Counted from the press, in the middle of a step too: the wheel opens, or
+    // the tap is used, at the end of it. Not where that end may be far away.
+    if ((heldKeys & SELECT_BUTTON) && sPlayerSelectHoldFrames != 0 && sPlayerSelectHoldFrames < SELECT_HOLD_FRAMES)
+        sPlayerSelectHoldFrames++;
+    else if ((newKeys & SELECT_BUTTON) && !forcedMove && GetPlayerSpeed() != PLAYER_SPEED_FASTEST && !ArePlayerFieldControlsLocked())
+        sPlayerSelectHoldFrames = 1;
+
     if ((tileTransitionState == T_TILE_CENTER && forcedMove == FALSE) || tileTransitionState == T_NOT_MOVING)
     {
         if (GetPlayerSpeed() != PLAYER_SPEED_FASTEST)
@@ -151,10 +165,20 @@ void FieldGetPlayerInput(struct FieldInput *input, u16 newKeys, u16 heldKeys)
             if (newKeys & SELECT_BUTTON)
                 input->pressedSelectButton = TRUE;
             if (heldKeys & SELECT_BUTTON)
-                sPlayerSelectHoldFrames = sPlayerSelectHoldFrames < 0xFF ? sPlayerSelectHoldFrames + 1 : 0xFF;
+            {
+                if (sPlayerSelectHoldFrames == 0)
+                    sPlayerSelectHoldFrames = 1;
+                else if (sPlayerSelectHoldFrames != SELECT_HOLD_DONE && sPlayerSelectHoldFrames >= SELECT_HOLD_FRAMES)
+                {
+                    input->heldSelectButton = TRUE;
+                    sPlayerSelectHoldFrames = SELECT_HOLD_DONE;
+                }
+            }
             else if (sPlayerSelectHoldFrames != 0)
             {
-                if (sPlayerSelectHoldFrames < 60)
+                // Held long enough but let go before the end of the step:
+                // neither, an item the player did not ask for is worse.
+                if (sPlayerSelectHoldFrames < SELECT_HOLD_FRAMES)
                     input->tappedSelectButton = TRUE;
                 sPlayerSelectHoldFrames = 0;
             }
@@ -305,6 +329,8 @@ int ProcessPlayerFieldInput(struct FieldInput *input)
         return TRUE;
 
     if (input->tappedSelectButton && UseRegisteredKeyItemOnField() == TRUE)
+        return TRUE;
+    if (input->heldSelectButton && ItemWheel_TryOpen())
         return TRUE;
 
 #if IS_HNS

@@ -35,10 +35,6 @@
 #define PANEL_WIDTH         12
 #define PANEL_HEIGHT        7
 #define PANEL_BASE_BLOCK    8   // to 91: the catch notes start at 92
-// The one BG palette the maps, the dialogues (15) and the frames (14) leave
-// free, and that neither the time of day nor the weather tints
-// (sBasePaletteColorMapTypes, field_weather.c).
-#define PANEL_PAL           13
 
 #define TAG_PANEL_ICON      0x1310
 #define PALTAG_PANEL_ICON   (0x1310 | BLEND_IMMUNE_FLAG)
@@ -57,21 +53,6 @@
 #define NUMBER_Y            27
 #define NUMBER_HEIGHT       12
 
-// Entries of the panel's palette, as drawn in graphics/overworld_catch
-enum
-{
-    PANEL_COLOR_TEXT = 1,
-    PANEL_COLOR_TEXT_SHADOW,
-    PANEL_COLOR_DOT,
-    PANEL_COLOR_DOT_RIM,
-    PANEL_COLOR_EDGE,
-    PANEL_COLOR_RING,
-    PANEL_COLOR_RING_LIGHT,
-    PANEL_COLOR_INSIDE,
-    PANEL_COLOR_TAB,
-    PANEL_COLOR_COUNT
-};
-
 static const u32 sPanelBallGfx[] = INCBIN_U32("graphics/overworld_catch/panel_ball.4bpp");
 static const u32 sPanelBaseGfx[] = INCBIN_U32("graphics/overworld_catch/panel_base.4bpp"); // as wide as the window; tile row 0 the dots, 1-2 the tab
 
@@ -89,6 +70,8 @@ static const u16 sPanelPal[2][PANEL_COLOR_COUNT] =
         [PANEL_COLOR_RING_LIGHT]  = RGB(31, 20, 20),
         [PANEL_COLOR_INSIDE]      = RGB(31, 31, 31),
         [PANEL_COLOR_TAB]         = RGB(7, 7, 7),
+        [PANEL_COLOR_OFF]         = RGB(14, 14, 14),
+        [PANEL_COLOR_OFF_LIGHT]   = RGB(20, 20, 20),
     },
     [TRUE] = {
         [PANEL_COLOR_TEXT]        = RGB(31, 31, 31),
@@ -100,6 +83,8 @@ static const u16 sPanelPal[2][PANEL_COLOR_COUNT] =
         [PANEL_COLOR_RING_LIGHT]  = RGB(26, 11, 12),
         [PANEL_COLOR_INSIDE]      = RGB(2, 2, 2),
         [PANEL_COLOR_TAB]         = RGB(4, 4, 5),
+        [PANEL_COLOR_OFF]         = RGB(8, 8, 9),
+        [PANEL_COLOR_OFF_LIGHT]   = RGB(12, 12, 13),
     },
 };
 
@@ -112,6 +97,8 @@ static const struct UiThemeEntry sPanelThemeEntries[] =
     UI_THEME_ENTRY(PANEL_COLOR_RING_LIGHT, FRAME_LIGHT),
     UI_THEME_ENTRY(PANEL_COLOR_INSIDE, BG),
     UI_THEME_MIX(PANEL_COLOR_TAB, FRAME_DARK, FRAME, 2),
+    UI_THEME_MIX(PANEL_COLOR_OFF, FRAME_DARK, FRAME, 2),
+    UI_THEME_MIX(PANEL_COLOR_OFF_LIGHT, FRAME_DARK, FRAME, 4),
 };
 
 static const u8 sPanelTextColors[] = {TEXT_COLOR_TRANSPARENT, PANEL_COLOR_TEXT, PANEL_COLOR_TEXT_SHADOW};
@@ -162,7 +149,8 @@ struct CatchPanel
 
 static EWRAM_DATA struct CatchPanel sPanel = {0};
 
-static void LoadPanelPalette(void)
+// Also for the item wheel (item_wheel.c), which has the panel's look.
+void CatchPanel_LoadPalette(void)
 {
     const u16 *theme = GetUiThemeColors();
     bool32 dark = IsDarkUiEnabled() ? TRUE : FALSE;
@@ -177,7 +165,7 @@ static void LoadPanelPalette(void)
         if (dark)
             pal[PANEL_COLOR_INSIDE] = theme[UI_COLOR_FRAME_DARK];
     }
-    LoadPalette(pal, BG_PLTT_ID(PANEL_PAL), PLTT_SIZE_4BPP);
+    LoadPalette(pal, BG_PLTT_ID(CATCH_PANEL_PAL), PLTT_SIZE_4BPP);
 }
 
 static const u16 *GetMonIconPal(u32 species, u32 personality)
@@ -369,13 +357,13 @@ static bool32 OpenPanel(void)
 {
     struct WindowTemplate template;
 
-    SetWindowTemplateFields(&template, 0, PANEL_LEFT, PANEL_TOP, PANEL_WIDTH, PANEL_HEIGHT, PANEL_PAL, PANEL_BASE_BLOCK);
+    SetWindowTemplateFields(&template, 0, PANEL_LEFT, PANEL_TOP, PANEL_WIDTH, PANEL_HEIGHT, CATCH_PANEL_PAL, PANEL_BASE_BLOCK);
     sPanel.windowId = AddWindow(&template);
     if (sPanel.windowId == WINDOW_NONE)
         return FALSE;
     sPanel.up = TRUE;
     sPanel.slide = 0;
-    LoadPanelPalette();
+    CatchPanel_LoadPalette();
     FillWindowPixelBuffer(sPanel.windowId, PIXEL_FILL(0));
     PutWindowTilemap(sPanel.windowId);
     CopyWindowToVram(sPanel.windowId, COPYWIN_MAP);

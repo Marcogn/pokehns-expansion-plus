@@ -36,5 +36,7 @@ lo decide `UpdatePanel` (`overworld_catch.md`); **come**, `catch_panel.c`.
   solo se ce n'è un secondo tipo. Per scegliere il Pokémon non basta accenderli:
   lotta e pannello usano `GetFirstLiveMon()`, chi segue il giocatore (D1 di
   `overworld-auto-battle.md`).
+- **La ruota di SELECT usa palette e colori di questo pannello**
+  (`CatchPanel_LoadPalette`, `item_wheel.md`): un colore cambiato qui cambia anche lì.
 - Colori: quelli della striscia di Start (`sStripThemeEntries`); dentro la palla
   `BG` col chiaro e `FRAME_DARK` con lo scuro (bianco o nero, utente).

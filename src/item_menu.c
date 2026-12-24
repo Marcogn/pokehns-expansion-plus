@@ -2539,31 +2539,41 @@ static void Task_ItemContext_GiveToPC(u8 taskId)
 
 #define tUsingRegisteredKeyItem data[3] // See usage in item_use.c
 
-// A tap on SELECT: the last item used.
-bool8 UseRegisteredKeyItemOnField(void)
+bool32 CanUseRegisteredItemsHere(void)
+{
+    return !(InUnionRoom() == TRUE || CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE || InBattlePike() || InMultiPartnerRoom() == TRUE);
+}
+
+// The item has to be in the bag.
+void UseRegisteredItemSlotOnField(u32 slot)
 {
     u8 taskId;
+
+    LockPlayerFieldControls();
+    FreezeObjectEvents();
+    PlayerFreeze();
+    StopPlayerAvatar();
+    SetLastRegisteredItemSlot(slot);
+    gSpecialVar_ItemId = GetRegisteredItem(slot);
+    taskId = CreateTask(GetItemFieldFunc(gSpecialVar_ItemId), 8);
+    gTasks[taskId].tUsingRegisteredKeyItem = TRUE;
+}
+
+// A tap on SELECT: the last item used. Held, it is the wheel (item_wheel.c).
+bool8 UseRegisteredKeyItemOnField(void)
+{
     u32 slot;
 
-    if (InUnionRoom() == TRUE || CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE || InBattlePike() || InMultiPartnerRoom() == TRUE)
+    if (!CanUseRegisteredItemsHere())
         return FALSE;
     HideMapNamePopUpWindow();
     ChangeBgY_ScreenOff(0, 0, BG_COORD_SET);
     // An item that left the bag is freed, and the next one takes its place.
     while ((slot = GetLastRegisteredItemSlot()) < REGISTERED_ITEM_SLOTS)
     {
-        u16 item = GetRegisteredItem(slot);
-
-        if (CheckBagHasItem(item, 1) == TRUE)
+        if (CheckBagHasItem(GetRegisteredItem(slot), 1) == TRUE)
         {
-            LockPlayerFieldControls();
-            FreezeObjectEvents();
-            PlayerFreeze();
-            StopPlayerAvatar();
-            SetLastRegisteredItemSlot(slot);
-            gSpecialVar_ItemId = item;
-            taskId = CreateTask(GetItemFieldFunc(item), 8);
-            gTasks[taskId].tUsingRegisteredKeyItem = TRUE;
+            UseRegisteredItemSlotOnField(slot);
             return TRUE;
         }
         SetRegisteredItem(slot, ITEM_NONE);
