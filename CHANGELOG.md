@@ -54,6 +54,8 @@ feature; [`README.md`](README.md) is the short tour for players.
   Leaders greet the Champion in their Gyms.
 
 ### Fixed
+- **DexNav search with L + R**: its window came up with the background and the
+  text half erased.
 - **Hard-to-read panel and notes after a call**: once Elm, Mom or anyone else in
   the story had called on the Pokégear, the Ball panel and the notes at the top
   of the screen kept the call's colors (blue on blue with the dark UI) until the

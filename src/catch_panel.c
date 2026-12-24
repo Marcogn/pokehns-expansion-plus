@@ -36,7 +36,8 @@
 #define PANEL_HEIGHT        7
 #define PANEL_BASE_BLOCK    8   // to 91: the catch notes start at 92
 // The one BG palette the maps, the dialogues (15) and the frames (14) leave
-// free, and that the time of day does not tint.
+// free, and that neither the time of day nor the weather tints
+// (sBasePaletteColorMapTypes, field_weather.c).
 #define PANEL_PAL           13
 
 #define TAG_PANEL_ICON      0x1310
@@ -279,15 +280,15 @@ static void CreatePanelIconSprites(void)
     struct SpritePalette palette = {.data = gMonIconPaletteTable[0].data, .tag = PALTAG_PANEL_ICON};
 
     sPanel.spriteId = sPanel.twinSpriteId = MAX_SPRITES;
-    // Any of the two can be full on a crowded map: no icon then.
+    // Any of the two can be full on a crowded map: no icon then. The palettes
+    // are looked at first, because on the map LoadSpritePalette makes room by
+    // removing the oldest wild Pokémon, a shiny too: not for an icon.
+    if (IndexOfSpritePaletteTag(TAG_NONE) == 0xFF)
+        return;
     LoadSpriteSheet(&sheet);
     if (GetSpriteTileStartByTag(TAG_PANEL_ICON) == TAG_NONE)
         return;
-    if (LoadSpritePalette(&palette) == 0xFF)
-    {
-        FreeSpriteTilesByTag(TAG_PANEL_ICON);
-        return;
-    }
+    LoadSpritePalette(&palette);
     sPanel.spriteId = CreateSprite(&sPanelIconTemplate, 0, 0, 0);
     if (GetFlashLevel() > 0 || InBattlePyramid_())
     {
