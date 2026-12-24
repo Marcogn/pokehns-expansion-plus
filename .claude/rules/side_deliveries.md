@@ -45,3 +45,5 @@ paths:
   `.images` e `gDummySpriteAnimTable` **non disegna niente**: serve un'animazione con un fotogramma.
 - `dowildbattle` non chiama `SetNuzlockeChecks`: Nuzlocke e ONE TYPE **non** fermano la Ball in una lotta da script.
 - `fadeoutbgm` **ferma lo script** finché la musica non è spenta: per sfumare insieme allo schermo `FadeOutMapMusic`.
+- `FLAG_TEMP_n` per nascondere un oggetto: prima cerca **nel `map.json`** chi lo usa già. `FLAG_TEMP_1` è
+  spesso quello degli alberi da tagliare: messo in OnTransition li fa sparire (Percorso 25, trovato in revisione).

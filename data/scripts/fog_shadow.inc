@@ -48,7 +48,8 @@ FogShadow_EventScript_Done::
 @ From Route 25's OnTransition. Night, fog and who stands there are this visit's
 @ only: the next map load undoes them.
 FogShadow_EventScript_PrepareCape::
-	setflag FLAG_TEMP_1
+	@ Not FLAG_TEMP_1: it hides the Cut tree of this map.
+	setflag FLAG_TEMP_3
 	setflag FLAG_TEMP_2
 	specialvar VAR_RESULT, FogShadow_IsArmed
 	goto_if_eq VAR_RESULT, FALSE, FogShadow_EventScript_Return
@@ -157,7 +158,7 @@ FogShadow_EventScript_GoHome::
 
 @ From the sea to in front of the player at (98, 16), the camera with it.
 FogShadow_EventScript_FlyIn::
-	clearflag FLAG_TEMP_1
+	clearflag FLAG_TEMP_3
 	addobject LOCALID_ROUTE25_DRAGONITE
 	setvar VAR_0x8004, LOCALID_ROUTE25_DRAGONITE
 	special FogShadow_Emerge
@@ -200,7 +201,7 @@ FogShadow_EventScript_FlyAway::
 	applymovement LOCALID_ROUTE25_DRAGONITE, FogShadow_Movement_DragoniteLeaves
 	waitmovement LOCALID_ROUTE25_DRAGONITE
 	removeobject LOCALID_ROUTE25_DRAGONITE
-	setflag FLAG_TEMP_1
+	setflag FLAG_TEMP_3
 	playmoncry SPECIES_DRAGONITE, CRY_MODE_DYNAMAX
 	waitmoncry
 	return
