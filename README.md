@@ -80,6 +80,11 @@ shows it too: quote it when you report a bug.
   Pokémon in front of you, with a real throw: if it holds, the Pokémon is yours
   without a battle. **L + Left/Right** picks the Ball. Catch it before it notices you and the odds
   double: with `AUTORUN` on, hold **B** to creep.
+- **Your Pokémon fights on the map.** Tap **L**, then **R**: the Pokémon that
+  follows you runs at the wild one, fights it with no battle screen and comes back
+  with a third of the usual Exp., or with half of its HP gone. If another wild
+  Pokémon joins in, it becomes a double battle. Rules and risks:
+  [FAQ](docs/plus/FAQ.md#catching-on-the-map).
 - **Alpha Pokémon** (with OVERWORLD CATCH on): now and then a wild Pokémon
   comes out half again as large, 10 levels higher and always aggressive. It
   starts battles with its stats raised, like a totem, and can only be caught

@@ -29,6 +29,7 @@ behavior that is different now).
 | --- | --- | --- | --- |
 | **Wild Pokémon on the map** | Up to 3 walk the grass, 2 on water and in caves, and they stop random battles there. Each species family has a temperament: wanders, watches, approaches, chases, flees, vanishes. They hear you run from 5 tiles and walk from 2, and see only in front of them, never through walls or trees | `OVERWORLD CATCH`, `WILD BATTLES` | ON + NEW |
 | **Throw Balls from the map** | **R** throws the selected Ball at the Pokémon in front of you; **L + ←/→** picks the Ball. A real throw, no battle. Creep up with **B** for double odds | `OVERWORLD CATCH` | NEW |
+| **Your Pokémon fights on the map** | Tap **L**, then **R**: the Pokémon that follows you runs at the wild one and they fight with no battle screen, for a third of the Exp. If another wild one joins in, it is a double battle | `OVERWORLD CATCH` | NEW |
 | **Alpha Pokémon** | 1 in 20 is bigger, 10 levels higher and aggressive, with raised stats at the start of the battle. Caught, it keeps a Hidden Ability, an exclusive move and a red α | `OVERWORLD CATCH`, `ALPHA SIZE` | NEW |
 | **Critical captures for everyone** | 1 throw in 100 (1 in 10 with the Catching Charm), in battle and on the map: one shake instead of four | | CHANGED |
 | **Shiny stars** | A shiny on the map sparkles, then a small star rises over it until you meet it | | NEW |

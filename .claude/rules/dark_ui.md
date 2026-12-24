@@ -79,6 +79,10 @@ pal 14, testo pal 15. DexNav: solo strisce, barre e riquadro HIDDEN.
 
 ## Trappole
 
+- **La telefonata del Pokégear mette la sua icona sulla pal 15** (testo):
+  `MatchCall_EndCall` la ripristina, anche per `pokenavcall`. Chi stampa nel
+  campo senza aprire una box (i foglietti) se la carica da sé.
+
 - **Una box è la cornice di una palette attorno a una finestra stampata con
   un'altra.** Scurire tutti i caricamenti della cornice
   (`LoadUserWindowBorderGfx`) lasciava nella borsa un anello scuro attorno a un

@@ -170,7 +170,7 @@ static const u8 ALIGNED(2) sBasePaletteColorMapTypes[32] =
     COLOR_MAP_DARK_CONTRAST,
     COLOR_MAP_DARK_CONTRAST,
     COLOR_MAP_DARK_CONTRAST,
-    COLOR_MAP_DARK_CONTRAST,
+    COLOR_MAP_NONE, // Hasep: 13 is no map's (NUM_PALS_TOTAL), only windows use it (catch_panel.c, money boxes)
     COLOR_MAP_NONE,
     COLOR_MAP_NONE,
     // sprite palettes
