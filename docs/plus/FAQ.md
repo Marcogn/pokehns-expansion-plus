@@ -116,6 +116,9 @@ keep walking meanwhile. Tap **L** again to go back to the Balls.
   that can still battle. To send another, change the order of the party.
 - One fight at a time: until it is back, **R** does nothing and the Start menu
   stays closed.
+- If a **Trainer** spots you meanwhile, their battle starts at once and your
+  Pokémon is back with you. If the two were already clashing, the result counts;
+  if it was still running there, nothing happened.
 - It needs **OVERWORLD CATCH** on and a Pokémon following you, so not while
   surfing, riding or on a bike. With BUTTON MODE `L=A` you cannot switch.
 - Not where Balls cannot be thrown on the map (see above).
