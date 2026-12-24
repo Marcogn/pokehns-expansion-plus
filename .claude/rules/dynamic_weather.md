@@ -23,6 +23,11 @@ Opzione DYNAMIC WEATHER (OVERWORLD, OFF prima): `extraOptions.dynamicWeather`,
   `WEATHER_NONE` a opzione spenta, senza clima o al chiuso.
 - **Niente da salvare**: `GetDynamicWeatherAt(mapsec, id allenatore, giorno, ora)` è
   una funzione pura (la usano i test e la simulazione dei climi).
+- **`gSaveBlock1Ptr->weather` ha il bit 7** (`SAVED_WEATHER_IS_DYNAMIC`) se il tempo l'ha
+  scelto l'opzione: spegnerla lo toglie (`ClearSavedDynamicWeather`) senza toccare
+  quello di una mappa o di uno script. Leggere **sempre** con `GetSavedWeather()`.
+- **`gLocalTime.days` può essere molto negativo** (CLOCK TYPE cambiato a partita
+  iniziata): la fascia del giorno viene solo dalle ore, mai da `giorni * 24`.
 - **Fasce**: sei da 4 ore dalle 6. La 1 e la 2 (10-18) sono tutto il `TIME_DAY`:
   il sole forte esce solo lì, altrove diventa sereno. Due `STATIC_ASSERT` lo
   legano a `rtc.h`. 22-2 è una fascia sola: prima delle 6 conta il giorno prima.

@@ -2565,28 +2565,42 @@ static void CreateAbnormalWeatherTask(void)
 static u8 TranslateWeatherNum(u8);
 static void UpdateRainCounter(u8, u8);
 
+// Set in SaveBlock1.weather when DYNAMIC WEATHER chose it, so that turning the
+// option off can take back that weather and not one of a map or a script.
+#define SAVED_WEATHER_IS_DYNAMIC  (1 << 7)
+STATIC_ASSERT(WEATHER_COUNT <= SAVED_WEATHER_IS_DYNAMIC, SavedWeatherLeavesTheFlagFree);
+
 void SetSavedWeather(u32 weather)
 {
-    u8 oldWeather = gSaveBlock1Ptr->weather;
-    gSaveBlock1Ptr->weather = TranslateWeatherNum(weather);
-    UpdateRainCounter(gSaveBlock1Ptr->weather, oldWeather);
+    u8 oldWeather = GetSavedWeather();
+    u8 newWeather = TranslateWeatherNum(weather);
+
+    gSaveBlock1Ptr->weather = newWeather;
+    if (weather == WEATHER_DYNAMIC && newWeather != WEATHER_NONE)
+        gSaveBlock1Ptr->weather |= SAVED_WEATHER_IS_DYNAMIC;
+    UpdateRainCounter(newWeather, oldWeather);
 }
 
 u8 GetSavedWeather(void)
 {
-    return gSaveBlock1Ptr->weather;
+    return gSaveBlock1Ptr->weather & ~SAVED_WEATHER_IS_DYNAMIC;
+}
+
+// The map picks the change up when it resumes its weather.
+void ClearSavedDynamicWeather(void)
+{
+    if (gSaveBlock1Ptr->weather & SAVED_WEATHER_IS_DYNAMIC)
+        SetSavedWeather(WEATHER_NONE);
 }
 
 void SetSavedWeatherFromCurrMapHeader(void)
 {
-    u8 oldWeather = gSaveBlock1Ptr->weather;
     // DYNAMIC WEATHER comes in only where the map has no weather of its own, and
     // before RunOnTransitionMapScript: a setweather of the map wins.
     if (gMapHeader.weather == WEATHER_NONE)
-        gSaveBlock1Ptr->weather = TranslateWeatherNum(WEATHER_DYNAMIC);
+        SetSavedWeather(WEATHER_DYNAMIC);
     else
-        gSaveBlock1Ptr->weather = TranslateWeatherNum(gMapHeader.weather);
-    UpdateRainCounter(gSaveBlock1Ptr->weather, oldWeather);
+        SetSavedWeather(gMapHeader.weather);
 }
 
 void SetWeather(u32 weather)

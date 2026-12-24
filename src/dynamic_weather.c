@@ -91,10 +91,13 @@ u32 GetDynamicWeatherAt(u32 mapSec, u32 seed, s32 days, u32 hours)
         return WEATHER_NONE;
 
     // Before the first slot it is still the night of the day before: the slot
-    // across midnight is one. Counted from a day earlier to stay positive.
-    hoursFromFirstSlot = (days + 1) * HOURS_PER_DAY + hours - MORNING_HOUR_BEGIN;
+    // across midnight is one.
+    // days can be thousands below zero (CLOCK TYPE switched in a game that began
+    // on the other clock), so the slot of the day comes from the hours alone and
+    // only the number of the slot wraps, by whole slots.
+    hoursFromFirstSlot = hours + HOURS_PER_DAY - MORNING_HOUR_BEGIN;
     slotOfDay = hoursFromFirstSlot % HOURS_PER_DAY / DYNAMIC_WEATHER_SLOT_HOURS;
-    draw = GetFrontDraw(gClimateZones[mapSec].front, seed, hoursFromFirstSlot / DYNAMIC_WEATHER_SLOT_HOURS);
+    draw = GetFrontDraw(gClimateZones[mapSec].front, seed, days * DYNAMIC_WEATHER_SLOTS + hoursFromFirstSlot / DYNAMIC_WEATHER_SLOT_HOURS);
 
     weights = gClimateWeights[climate];
     for (kind = 0; kind < DYNAMIC_WEATHER_KIND_COUNT - 1; kind++)

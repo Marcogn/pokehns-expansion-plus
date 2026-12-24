@@ -43,10 +43,14 @@ TEST("(Dynamic weather) The weather is the same for the whole slot, midnight inc
 
 TEST("(Dynamic weather) Harsh sun comes only by day, and the weather does change")
 {
-    s32 day;
+    s32 day, firstDay = 0;
     u32 hour, suns = 0, changes = 0, previous = WEATHER_NONE;
 
-    for (day = 0; day < 365; day++)
+    // Below zero too: the fake clock in a game that began on the real one.
+    PARAMETRIZE { firstDay = 0; }
+    PARAMETRIZE { firstDay = -9600; }
+
+    for (day = firstDay; day < firstDay + 365; day++)
     {
         for (hour = 0; hour < HOURS_PER_DAY; hour++)
         {

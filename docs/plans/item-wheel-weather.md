@@ -274,10 +274,14 @@ Salvataggio (`.claude/rules/save.md`):
   - voce del menu coi tasti: OFF di partenza, si salva, gli altri bit non cambiano;
   - nuvole, nebbia e pioggia entrano in VRAM sulle 104 mappe senza meteo.
 - `make check` core 163 verdi (4 nuovi, 6 attesi rossi), `smoke.py --maps` verde (484 mappe).
-- Spazio: ROM +1 056 byte (32 333 588, 96,36%), EWRAM invariata (251 392).
+- Spazio: ROM +1 216 byte (32 333 748, 96,36%), EWRAM invariata (251 392).
 - **CLOCK TYPE finto** (provato dopo la consegna): 1 minuto vero = 24 di gioco, quindi
   una fascia dura 10 minuti di gioco acceso. 72 fasce su 72 col tempo previsto;
   Salva e Continue tengono ora e pioggia, anche spostando l'orologio della cartuccia.
+- **Dalla `/pr-review`**, due difetti corretti e riprovati (falliscono sulla ROM di
+  prima): spegnere l'opzione lasciava il tempo già scelto fino al cambio di mappa,
+  anche dopo Continue; passando all'orologio finto in una partita iniziata su
+  quello vero i giorni sono negativi (-9599) e il sole forte usciva di notte.
 - **Neve**: Monte Argento (`MtSilver_Snow` e le due cime) nevica già di suo, dall'header,
   e resta così con l'opzione accesa. `MtSilver_Outside`, `MtSilver_MountainSide` e
   il Percorso 28 hanno `WEATHER_NONE`: sono sereni finché la fase 4 non dà un clima.

@@ -7,6 +7,7 @@
 #include "list_menu.h"
 #include "main.h"
 #include "nuzlocke.h"
+#include "field_weather.h"
 #include "overworld.h"
 #include "constants/party_menu.h"
 #include "malloc.h"
@@ -1592,6 +1593,8 @@ static void Task_Save(u8 taskId)
     gSaveBlock3Ptr->extraOptions.fastTransition = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_FAST_TRANSITION);
     gSaveBlock3Ptr->extraOptions.normalSizePartyAlphas = *GetSelectionPtr(TAB_OVERWORLD, ITEM_OVERWORLD_ALPHA_SIZE);
     gSaveBlock3Ptr->extraOptions.dynamicWeather = *GetSelectionPtr(TAB_OVERWORLD, ITEM_OVERWORLD_DYNAMIC_WEATHER);
+    if (!gSaveBlock3Ptr->extraOptions.dynamicWeather)
+        ClearSavedDynamicWeather();
     gSaveBlock3Ptr->extraOptions.uiTheme = *GetSelectionPtr(TAB_GENERAL, ITEM_GENERAL_UI_THEME);
 
     if (gSaveBlock3Ptr->extraOptions.arceusFormulas != *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_ARCEUS_FORMULAS))
