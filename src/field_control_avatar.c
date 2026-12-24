@@ -149,9 +149,12 @@ void FieldGetPlayerInput(struct FieldInput *input, u16 newKeys, u16 heldKeys)
     else if (sRPressBuffer != 0)
         sRPressBuffer--;
 
-    // Counted in the middle of a step too: the wheel opens at the end of it.
+    // Counted from the press, in the middle of a step too: the wheel opens, or
+    // the tap is used, at the end of it. Not where that end may be far away.
     if ((heldKeys & SELECT_BUTTON) && sPlayerSelectHoldFrames != 0 && sPlayerSelectHoldFrames < SELECT_HOLD_FRAMES)
         sPlayerSelectHoldFrames++;
+    else if ((newKeys & SELECT_BUTTON) && !forcedMove && GetPlayerSpeed() != PLAYER_SPEED_FASTEST && !ArePlayerFieldControlsLocked())
+        sPlayerSelectHoldFrames = 1;
 
     if ((tileTransitionState == T_TILE_CENTER && forcedMove == FALSE) || tileTransitionState == T_NOT_MOVING)
     {
@@ -173,7 +176,9 @@ void FieldGetPlayerInput(struct FieldInput *input, u16 newKeys, u16 heldKeys)
             }
             else if (sPlayerSelectHoldFrames != 0)
             {
-                if (sPlayerSelectHoldFrames != SELECT_HOLD_DONE)
+                // Held long enough but let go before the end of the step:
+                // neither, an item the player did not ask for is worse.
+                if (sPlayerSelectHoldFrames < SELECT_HOLD_FRAMES)
                     input->tappedSelectButton = TRUE;
                 sPlayerSelectHoldFrames = 0;
             }

@@ -12,7 +12,8 @@ I quattro posti e la borsa: `bag.md`. Qui la ruota sul campo, `item_wheel.c`.
 
 - **Tasti** (`FieldGetPlayerInput`): meno di 20 frame = tocco, ultimo usato; da
   `SELECT_HOLD_FRAMES` si apre, appena il giocatore è fermo su una casella (il
-  conto va avanti anche a metà passo). `SELECT_HOLD_DONE` = la ruota ha già avuto
+  conto parte dalla pressione, anche a metà passo; rilasciato oltre la soglia ma prima della
+  fine del passo = niente, non un tocco). `SELECT_HOLD_DONE` = la ruota ha già avuto
   la sua occasione: SELECT ancora giù dopo B non la riapre e non vale come tocco.
 - Croce = sceglie, rilascio = usa, B = chiude. **Rilasciare senza aver scelto non
   usa niente**: per l'ultimo usato c'è il tocco. Posto vuoto o strumento non in
@@ -32,5 +33,6 @@ I quattro posti e la borsa: `bag.md`. Qui la ruota sul campo, `item_wheel.c`.
   16,3 px dal centro, l'anello comincia a 16,4. Più spesso entra nelle tile
   dell'icona, che non hanno i suoi colori.
 - Chiusa in ricerca DexNav (stesse tile, sua palette 14) e dove il tocco non va
-  (`CanUseRegisteredItemsHere`). In sella, in bici, con una Ball fuori si apre; la
-  lotta automatica si chiude, come col menu Start.
+  (`CanUseRegisteredItemsHere`). In sella, in bici, in Surf, con una Ball fuori si apre.
+  **Non a lotta automatica in corso** (`AutoBattle_IsActive`): bloccare i controlli
+  la annulla senza esito; anche il menu Start lì non si apre.

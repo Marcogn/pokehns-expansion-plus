@@ -15,6 +15,7 @@
 #include "map_name_popup.h"
 #include "menu.h"
 #include "overworld.h"
+#include "overworld_auto_battle.h"
 #include "overworld_catch.h"
 #include "palette.h"
 #include "script.h"
@@ -271,6 +272,11 @@ bool32 ItemWheel_TryOpen(void)
     // The window of a DexNav search is on the same tiles, and has its own
     // colours in palette 14.
     if (FlagGet(DN_FLAG_SEARCHING))
+        return FALSE;
+    // Locking the controls ends the fight on the map with no outcome
+    // (OverworldCatch_UpdatePanel): not for a look at the wheel. The Start menu
+    // does not open either.
+    if (AutoBattle_IsActive())
         return FALSE;
 
     sWheel = AllocZeroed(sizeof(*sWheel));
