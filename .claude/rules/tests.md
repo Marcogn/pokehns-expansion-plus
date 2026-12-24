@@ -31,6 +31,11 @@ prefisso, `TESTS="test/battle/x.c"` per file. La ROM di prova sta in
 `build/hns-test`. Il riepilogo elenca **solo i primi 50** falliti: gli altri
 si cercano nel log o file per file. `INVALID` e `ASSUMPTION_FAIL` non sono verdi.
 
+**In CI**: `build.yml` fa `core` a ogni PR, `battle-tests.yml` la suite intera
+solo se la PR tocca i suoi `paths`: **un file nuovo che cambia la lotta fuori
+di lì va aggiunto alla lista**. Entrambi passano `TEST_SKIP_IS_FAIL='\x01'`:
+senza, qui un `ASSUMPTION_FAIL` esce con 0 (`Makefile`, `TEST_SKIP_IS_FAIL`).
+
 **Con cosa gioca il runner.** `ClearSaveBlocks()` azzera tutto, poi
 `SetRecommendedGameMode()` (la stessa della partita nuova). Una modalità
 nuova che cambia la lotta va lì, non copiata nel runner. Un test che vuole

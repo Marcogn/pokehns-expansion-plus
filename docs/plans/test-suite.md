@@ -1,6 +1,6 @@
 # Piano: far girare i test che servono a Hasep
 
-**Stato (24/12): fasi 1 e 2 fatte, resta la 3.** Branch: `plan/test-suite`. I test non di lotta sono verdi e in CI dal 22/12 ([`polish-1.md`](polish-1.md) §3). Chiude #7.
+**Stato (24/12): fasi 1-3 fatte (la 3 in #290), resta la chiusura in `master`.** Branch: `plan/test-suite`. I test non di lotta sono verdi e in CI dal 22/12 ([`polish-1.md`](polish-1.md) §3). Chiude #7.
 
 ## 1. Serve davvero? (domanda dell'utente, 24/12)
 
@@ -88,6 +88,24 @@ Senza questo piano il gioco funziona allo stesso modo: è una rete di sicurezza,
 - I test nuovi in `test/*.c` girano già in CI con `core-tests`; quelli in `test/battle/` solo col job da fare.
 - La lista dei percorsi del §2 non basta: danno, tipi e modalità passano anche da `src/pokemon.c`, `src/item.c`, `src/ow_abilities.c` e `src/new_game.c`. Aggiungerli, o scrivere qui perché no.
 - Il job ha bisogno degli stessi pacchetti di `core-tests` (`libelf-dev` compreso) e di `make check BUILD=hns -j$(nproc) -O`.
+
+### 4.4 Fase 3, com'è stata fatta (24/12)
+
+**Fatto**
+- `.github/workflows/battle-tests.yml`: suite intera sulle PR che toccano i suoi `paths` e con `workflow_dispatch`. File a parte perché GitHub filtra i percorsi per workflow, non per job. Non è un controllo obbligatorio: con un filtro, le altre PR resterebbero in attesa di un run che non parte.
+- `paths`: la lista del §2 più quella dell'handoff, `include/config/**`, costanti e dati di lotta, specie, strumenti e tipi, e i file fuori dal motore che `test/battle` prova o che il motore chiama (`caps.c`, `overworld_catch.c`, `wild_encounter_ow.c`, `move.c`; dalla review: header di lotta, macro degli script, `trainer_pools.c`, `level_scaling.c`, `randomizer.c`, `nuzlocke.c`). La regola per tenerla in pari è in `tests.md`.
+- **Trovato**: in questo repo un `ASSUMPTION_FAIL` usciva con 0, perché il `Makefile` imposta `TEST_SKIP_IS_FAIL` solo per l'organizzazione di expansion. Ora lo passano entrambi i job di test.
+
+**Verifiche**
+- Test usa-e-getta con `ASSUME(FALSE)`: senza il flag uscita 0, con il flag uscita 2.
+- Suite intera in locale col flag: uscita 0, 4.625 PASS, 11 min 13 s build compresa.
+- Job dalla PR #290: verde, 13 min 24 s, 4.625 PASS.
+- Job a mano (API REST, ref del branch di sessione): verde, 12 min 22 s. La [documentazione](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) chiede il file sul branch di default: l'API lo ha accettato lo stesso dopo il primo run da PR. Il pulsante nella pagina Actions non è stato provato.
+- **Non verificato**: che una PR di soli documenti non lo avvii. Il filtro guarda l'intero diff della PR ([sintassi, "Git diff comparisons"](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)), quindi su #290 parte a ogni push. Si vede alla prima PR di soli documenti dopo il merge.
+- Limite della stessa pagina: con oltre 3.000 file nel diff il filtro può non far partire il job (riguarda al più un `/upstream-sync` enorme: lì si lancia a mano).
+
+**Handoff per la chiusura**
+- Dopo il merge di #290: PR `plan/test-suite` → `master` (skill `next-phase` §4b), con CI verde, `/pr-review` sull'intero diff e la ROM del branch provata in emulatore (si tocca `src/`, fasi 1 e 2).
 
 ## 5. Archivio: la situazione fino al 22/12
 

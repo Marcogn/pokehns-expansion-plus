@@ -144,10 +144,9 @@ jobs:
           sys.exit(pct >= 99.5)
           " | tee -a "$GITHUB_STEP_SUMMARY"
 
-  # Gate job: satisfies the "build" branch protection rule.
   # The tests that are not battles (test/*.c): saves of every version loaded
   # back, daycare, Pokerus, gift Pokemon, texts that have to fit a window. The
-  # battle ones (test/battle) are run by hand: docs/plans/test-suite.md.
+  # battle ones (test/battle) are in battle-tests.yml.
   core-tests:
     if: github.actor != 'allcontributors[bot]'
     runs-on: ubuntu-latest
@@ -161,8 +160,10 @@ jobs:
           sudo apt-get install -y --no-install-recommends binutils-arm-none-eabi gcc-arm-none-eabi libnewlib-arm-none-eabi libpng-dev libelf-dev python3
 
       - name: Core tests
-        run: make check BUILD=hns TEST_SCOPE=core -j$(nproc) -O
+        # TEST_SKIP_IS_FAIL: see battle-tests.yml
+        run: make check BUILD=hns TEST_SCOPE=core TEST_SKIP_IS_FAIL='\x01' -j$(nproc) -O
 
+  # Gate job: satisfies the "build" branch protection rule.
   build:
     if: github.actor != 'allcontributors[bot]'
     runs-on: ubuntu-latest

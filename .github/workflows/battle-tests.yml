@@ -1,0 +1,101 @@
+# The whole test suite, battles included (test/battle). It takes minutes more
+# than the core tests of build.yml, so it runs only on pull requests that
+# touch what a battle depends on, and by hand (docs/plans/test-suite.md).
+#
+# By hand: GitHub documents it for workflows on the default branch
+# (https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
+# Observed on 24/12: the REST API also dispatched it on another branch, after
+# it had already run once from a pull request.
+#
+# Not a required check: a required check behind a path filter would leave every
+# other pull request waiting for a run that never starts.
+name: Battle tests
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      # the battle engine, its scripts and its rules
+      - 'src/battle*'
+      - 'data/battle*'
+      - 'src/data/battle*'
+      - 'include/config/**'
+      - 'include/constants/battle*'
+      - 'include/constants/generational_changes.h'
+      - 'include/battle*.h'
+      - 'asm/macros/battle*'
+      - 'include/move.h'
+      - 'include/pokemon.h'
+      - 'include/item.h'
+      - 'include/random.h'
+      - 'include/trainer_pools.h'
+      - 'include/caps.h'
+      - 'include/constants/moves.h'
+      - 'include/constants/abilities.h'
+      - 'include/constants/items.h'
+      - 'include/constants/species.h'
+      - 'include/constants/hold_effects.h'
+      # data the damage, the types and the battlers are made of
+      - 'src/data/moves_info.h'
+      - 'src/data/abilities.h'
+      - 'src/data/items.h'
+      - 'src/data/types_info.h'
+      - 'src/data/pokemon/**'
+      - 'src/data/hold_effects.h'
+      - 'src/data/gimmicks.h'
+      # outside the engine, but read by what test/battle checks: stats, items,
+      # field abilities, game modes, level cap, catching, alphas
+      - 'src/pokemon.c'
+      - 'src/item.c'
+      - 'src/move.c'
+      - 'src/ow_abilities.c'
+      - 'src/new_game.c'
+      - 'src/caps.c'
+      - 'src/overworld_catch.c'
+      - 'src/wild_encounter_ow.c'
+      # battle_main.c calls into these
+      - 'src/trainer_pools.c'
+      - 'src/level_scaling.c'
+      - 'src/randomizer.c'
+      - 'src/nuzlocke.c'
+      - 'src/random.c'
+      # the tests themselves and how they are built and run
+      - 'test/**'
+      - 'include/test/**'
+      - 'tools/mgba-rom-test-hydra/**'
+      - 'Makefile'
+      - 'ld_script_test.ld'
+      - 'trainer_rules.mk'
+      - '.github/workflows/battle-tests.yml'
+
+# A new push to the same pull request makes the previous run useless.
+concurrency:
+  group: battle-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GAME_REVISION: 0
+  GAME_LANGUAGE: ENGLISH
+  COMPARE: 0
+  UNUSED_ERROR: 0
+  DEPRECATED_ERROR: 1
+
+jobs:
+  battle-tests:
+    if: github.actor != 'allcontributors[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install binutils
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends binutils-arm-none-eabi gcc-arm-none-eabi libnewlib-arm-none-eabi libpng-dev libelf-dev python3
+
+      - name: All tests
+        # TEST_SKIP_IS_FAIL: the Makefile only sets it for expansion's own
+        # organisation, and without it a test skipped by a false ASSUME
+        # (ASSUMPTION_FAIL) still exits 0.
+        run: make check BUILD=hns TEST_SKIP_IS_FAIL='\x01' -j$(nproc) -O
