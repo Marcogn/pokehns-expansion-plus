@@ -82,7 +82,7 @@ Senza questo piano il gioco funziona allo stesso modo: è una rete di sicurezza,
 - **Codice di gioco**: solo `SortBoxSlots` non più `static`, per poterla provare. Nessun bug trovato nel gioco.
 - **Prova che falliscono**: circa 120 modifiche a `src/`, una alla volta; ogni test nuovo è caduto almeno una volta. In `EvolveSpeciesForLevel` due controlli si coprono a vicenda con i dati di oggi: togliendone uno solo non cambia niente, togliendoli entrambi il test cade.
 - **Rosso in CI, corretto**: un test del Nuzlocke contava sulla squadra vuota, e il runner non la svuota. Ripetuti tutti i `test/*.c` con squadra e scatole riempite prima di ogni test: era l'unico.
-- **Verifiche**: suite intera prima della correzione qui sopra 4.622 PASS e quel solo FAIL, da ripetere sul codice corretto; `core` 279 PASS; `make hns` e `smoke.py --maps` verdi (484 mappe).
+- **Verifiche**: suite intera 4.623 PASS, 0 FAIL, INVALID e ASSUMPTION_FAIL (prima degli ultimi 2 test, che stanno in `core`); `core` 279 PASS; `make hns` e `smoke.py --maps` verdi (484 mappe).
 
 **Handoff per la fase 3 (Sonnet 5.6)**
 - I test nuovi in `test/*.c` girano già in CI con `core-tests`; quelli in `test/battle/` solo col job da fare.
