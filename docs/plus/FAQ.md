@@ -1,7 +1,7 @@
 # Heart and Soul Plus · FAQ
 
 Questions players ask about **alpha Pokémon**, the **side quests**,
-**catching on the map**, **riding Pokémon**, the **formulas** and the **battle options** of this fork. Every answer is
+**catching and fighting on the map**, **riding Pokémon**, the **formulas** and the **battle options** of this fork. Every answer is
 hidden: open only the ones you want spoiled.
 
 Back to the [README](../../README.md) · [Options](OPTIONS.md) · [Changelog](../../CHANGELOG.md) · [All documents](../INDEX.md)
@@ -103,6 +103,85 @@ battle and on the map. It is the final prize of *Throw Master* (Route 36).
 In the Safari Zone, during the Bug-Catching Contest and in the Battle
 Frontier facilities (Pike, Pyramid, Trainer Hill). Roaming legendaries and
 mass outbreak Pokémon always start a battle.
+</details>
+
+<details><summary><b>How do I send my Pokémon to fight on the map?</b></summary>
+
+**Tap L** to switch from the Ball to the Pokémon that follows you (the panel
+shows its name), face a wild Pokémon up to 5 tiles away and press **R**. It
+runs there, the two clash and it runs back, with no battle screen; you can
+keep walking meanwhile. Tap **L** again to go back to the Balls.
+
+- The one that fights is the one that **follows you**: the first in your party
+  that can still battle. To send another, change the order of the party.
+- One fight at a time: until it is back, **R** does nothing and the Start menu
+  stays closed.
+- If a **Trainer** spots you meanwhile, their battle starts at once and your
+  Pokémon is back with you. If the two were already clashing, the result counts;
+  if it was still running there, nothing happened.
+- It needs **OVERWORLD CATCH** on and a Pokémon following you, so not while
+  surfing, riding or on a bike. With BUTTON MODE `L=A` you cannot switch.
+- Not where Balls cannot be thrown on the map (see above).
+</details>
+
+<details><summary><b>What do I win, and what do I risk?</b></summary>
+
+| | Your Pokémon | The wild one |
+| --- | --- | --- |
+| **You win** | **a third** of the Exp. of a normal battle, and 0 to 25% of its maximum HP lost | gone |
+| **You lose** | half of its maximum HP lost, no Exp. | stays there |
+
+It **never faints** this way: 1 HP always stays, and with 1 HP it does not go.
+Only the one that fought gets Exp., and no EVs. It can grow a level, but it
+**does not evolve** on the spot (it will at the next level it gains in a real
+battle, or with a Rare Candy) and learns no moves: if there is a new one the
+note says so, and the Move Relearner teaches it. The level cap, the Exp.
+multiplier and the Exp. boosts count as in battle.
+</details>
+
+<details><summary><b>Who wins a fight on the map?</b></summary>
+
+Level and type decide, luck very little. Each one hits with the higher of
+Attack and Sp. Atk; moves, Abilities and held items do not count, and a Pokémon
+with two types counts as its **first type only**, both hitting and being hit.
+The fight is always worked out from full HP, so a hurt Pokémon wins as often as
+a healthy one; the HP it loses then come off what it has left.
+
+The HP it loses depends on how close the fight was: none if it would have
+ended with 75% of its HP or more, 5% from 50%, 10% from 25%, 25% below that.
+The formula is the one Bulbapedia gives for the *Let's Go!* mode of Scarlet and
+Violet.
+</details>
+
+<details><summary><b>Why does my Pokémon refuse to go?</b></summary>
+
+A low sound means no. It does not fight **shiny** Pokémon, **alphas**, roaming
+legendaries and mass outbreak Pokémon, so you cannot lose one by mistake. It
+also stays if it has 1 HP, or if it cannot walk there: water or a ledge in
+between. With a wall or a person in the way nothing happens at all.
+
+The Pokémon of the story that stand on the map, like the red Gyarados,
+are not a target either: speak to them.
+</details>
+
+<details><summary><b>What if another wild Pokémon touches us during the fight?</b></summary>
+
+It becomes a real **double battle**: your first two Pokémon against the two
+wild ones, with the HP lost so far. The fight on the map is called off, the
+battle gives its own Exp. As in any battle against two, a Ball can be thrown
+only when one is left.
+
+It is a normal battle against the newcomer if you have only one Pokémon able
+to battle, if the newcomer is a roaming or mass outbreak Pokémon, or if the two
+were not clashing yet or had already finished.
+</details>
+
+<details><summary><b>How does it work in a Nuzlocke?</b></summary>
+
+**Winning uses up the area's encounter**, as if you had met and defeated that
+Pokémon in battle; a defeat does not. Pokémon the rules do not count (Species
+Clause, One Type) do not use it up. The double battle uses it up however it
+ends, if at least one of the two counts.
 </details>
 
 <details><summary><b>Why does a Pokémon walk away, come closer or chase me?</b></summary>

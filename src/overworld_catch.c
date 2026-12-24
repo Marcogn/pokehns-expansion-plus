@@ -1,5 +1,6 @@
 #include "global.h"
 #include "option_menu.h"
+#include "overworld_auto_battle.h"
 #include "overworld_catch.h"
 #include "battle.h"
 #include "battle_controllers.h"
@@ -49,17 +50,13 @@
 
 // Hasep: overworld catching, phases 3 and 4 of docs/plans/overworld-catch.md
 // (the decision numbers D.. and P.. below are that plan's). R throws the
-// selected Ball, or the selected party Pokémon, straight ahead at a visible
-// wild Pokémon (OWE). A throw is a record: the outcome is decided when the
+// selected Ball straight ahead at a visible wild Pokémon (OWE), or sends the
+// following Pokémon at it (docs/plans/overworld-auto-battle.md,
+// overworld_auto_battle_field.c). A throw is a record: the outcome is decided when the
 // Ball arrives ("impact", D15) and the Pokémon is given at once; what follows
 // (the Pokémon drawn in, the fall, the shakes, the click or the break-out) is
 // only animation, driven by the record's state and timer.
 
-#define THROW_RANGE             5   // tiles, straight ahead (P2)
-// Pokémon mode (D17: R sends the chosen party Pokémon into battle instead of
-// a Ball) is off: tapping L no longer switches to it (issue #170). Its code
-// stays for the auto-battle idea (docs/plans/overworld-auto-battle.md).
-#define THROW_MON_MODE          FALSE
 #define THROW_MAX_PENDING       3   // Balls in the air, and catches waiting for their banner (D15)
 #define THROW_COOLDOWN          30  // frames between two throws, about half a second (D15)
 // Flight time in frames: base + per tile, 16 to 48. Longer than the cooldown
@@ -107,6 +104,7 @@ enum ThrowBlock
     THROW_BLOCK_NUZLOCKE_ZONE,
     THROW_BLOCK_NUZLOCKE_SPECIES,
     THROW_BLOCK_NUZLOCKE_ALREADY_CAUGHT,
+    THROW_BLOCK_NO_FOLLOWER,    // Pokémon mode with nobody following
 };
 
 enum ThrowTarget
@@ -170,16 +168,34 @@ struct CatchResult
     u8 boxPos;
 };
 
-// A catch banner: a note in a pile at the top of the screen, gone by itself
-// after BANNER_SHOW_FRAMES or when a newer catch needs room (user, 20-21/11).
-// The world goes on meanwhile.
+enum BannerKind
+{
+    BANNER_CAUGHT,
+    BANNER_ALPHA_REFUSED,   // not a catch: an alpha too strong shrugged the Ball off (P15)
+    BANNER_FIGHT_WON,       // the last three: the fight on the map (auto battle plan, D11)
+    BANNER_FIGHT_LEVEL,
+    BANNER_FIGHT_LOST,
+};
+
+// A banner: a note in a pile at the top of the screen, gone by itself after
+// BANNER_SHOW_FRAMES or when a newer one needs room (user, 20-21/11). The
+// world goes on meanwhile.
 struct CatchBanner
 {
     u32 personality;
     u16 species;
     u16 timer;
+    u8 kind;
     u8 toParty:1;
-    u8 alphaRefused:1;  // not a catch: an alpha too strong shrugged the Ball off (P15)
+    u8 unseen:1;        // never drawn: a map name pop-up does not take it away
+    // The fight's notes. The name is kept: the party can be reordered before
+    // the note shows.
+    u8 level;
+    u16 move;           // one to relearn, MOVE_NONE if none
+    u16 hp;
+    u16 maxHp;
+    u32 exp;
+    u8 nickname[POKEMON_NAME_LENGTH + 1];
 };
 
 #define BANNER_MAX          3
@@ -192,10 +208,9 @@ struct OverworldCatch
     u8 numResults;
     u8 nicknameIndex;
     u8 cooldown;
-    u8 monMode:1;   // FALSE: R throws a Ball. TRUE: R sends out a Pokémon (D17)
+    u8 monMode:1;   // FALSE: R throws a Ball. TRUE: R sends the following Pokémon
     u8 lHeld:1;
     u8 lScrolled:1;
-    u8 monSlot;
     u8 blockReason;
     struct CatchBanner banners[BANNER_MAX];
     u8 numBanners;      // banners[0] is the oldest, at the bottom of the pile
@@ -219,8 +234,6 @@ static EWRAM_DATA struct OverworldCatch sCatch = {0};
 
 #define PANEL_SHOW_FRAMES   120   // ~2 s (D18)
 
-EWRAM_DATA u8 gOverworldThrowLeadSlot = 0; // 0 is the usual lead, so a zeroed EWRAM changes nothing
-
 extern const u8 OverworldCatch_EventScript_Blocked[];
 extern const u8 OverworldCatch_EventScript_Battle[];
 extern const u8 OverworldCatch_EventScript_Results[];
@@ -232,6 +245,7 @@ static const u8 sText_NuzlockeZone[] = _("You already used your\nencounter for t
 static const u8 sText_NuzlockeSpecies[] = _("Species Clause: a POKéMON in\nthis evolution line was caught!");
 static const u8 sText_NuzlockeAlreadyCaught[] = _("You have already caught\nthis POKéMON!");
 static const u8 sText_OneType[] = _("This POKéMON doesn't match\nyour type challenge!");
+static const u8 sText_NoFollower[] = _("Your POKéMON isn't\nfollowing you!");
 
 static const u8 *const sBlockTexts[] =
 {
@@ -243,6 +257,7 @@ static const u8 *const sBlockTexts[] =
     [THROW_BLOCK_NUZLOCKE_ZONE] = sText_NuzlockeZone,
     [THROW_BLOCK_NUZLOCKE_SPECIES] = sText_NuzlockeSpecies,
     [THROW_BLOCK_NUZLOCKE_ALREADY_CAUGHT] = sText_NuzlockeAlreadyCaught,
+    [THROW_BLOCK_NO_FOLLOWER] = sText_NoFollower,
 };
 
 static const u8 sText_YouCaught[] = _("You caught {STR_VAR_1}");
@@ -253,6 +268,13 @@ static const u8 sText_Exclamation[] = _("!");
 // name (KANGASKHAN), 166 with twelve of the widest letters; the second line 155.
 static const u8 sText_AlphaShrugged[] = _("{STR_VAR_1} shrugged off the Ball!");
 static const u8 sText_AlphaTooStrong[] = _("This alpha is too strong to catch.");
+// The fight on the map (auto battle plan, D11). Printed in a narrower font
+// if a long name does not fit.
+static const u8 sText_FightGained[] = _("{STR_VAR_1} gained {STR_VAR_2} Exp. Points!");
+static const u8 sText_FightGrew[] = _("{STR_VAR_1} grew to Lv. {STR_VAR_2}!");
+static const u8 sText_FightLost[] = _("{STR_VAR_1} lost and came back!");
+static const u8 sText_FightHp[] = _("HP {STR_VAR_2}/{STR_VAR_3}");
+static const u8 sText_FightRelearn[] = _("It can now relearn {STR_VAR_1}.");
 
 // ---------------------------------------------------------------------------
 // Selection: which Ball, which Pokémon
@@ -312,6 +334,8 @@ static void ScrollBall(s32 delta)
     }
 }
 
+static bool32 IsThrowDisabledHere(void);
+
 static bool32 CanMonBeThrown(u32 slot)
 {
     struct Pokemon *mon = &gPlayerParty[slot];
@@ -322,56 +346,25 @@ static bool32 CanMonBeThrown(u32 slot)
         && GetMonData(mon, MON_DATA_HP) != 0;
 }
 
-// The chosen party slot if it can still fight, otherwise the first that can.
-// PARTY_SIZE with nobody.
-static u32 GetSelectedMonSlot(void)
-{
-    if (CanMonBeThrown(sCatch.monSlot))
-        return sCatch.monSlot;
-
-    for (u32 i = 0; i < PARTY_SIZE; i++)
-    {
-        if (CanMonBeThrown(i))
-            return i;
-    }
-    return PARTY_SIZE;
-}
-
-static void ScrollMon(s32 delta)
-{
-    u32 current = GetSelectedMonSlot();
-    u32 slot = current;
-
-    if (current == PARTY_SIZE)
-        return;
-
-    for (u32 i = 0; i < PARTY_SIZE; i++)
-    {
-        slot = (slot + PARTY_SIZE + delta) % PARTY_SIZE;
-        if (CanMonBeThrown(slot))
-        {
-            if (slot != current)
-                PlaySE(SE_SELECT);
-            sCatch.monSlot = slot;
-            sCatch.panelTimer = PANEL_SHOW_FRAMES;
-            return;
-        }
-    }
-}
-
-// L pressed and released switches between Ball and Pokémon (only with
-// THROW_MON_MODE, off: issue #170); L held with Left/Right scrolls the Balls
-// or the Pokémon (D1). Returns TRUE while L is
+// L pressed and released switches between Ball and Pokémon; L held with
+// Left/Right scrolls the Balls. The Pokémon is always the one that follows, so
+// there is nothing to scroll (auto battle plan, D1). Returns TRUE while L is
 // held: the caller then keeps the player still. With BUTTON MODE on L=A the
-// L button is an A press (main.c) and none of this exists (P21): R still
-// throws whatever is selected.
+// L button is an A press (main.c) and none of this exists (P21): R throws the
+// selected Ball.
 bool32 OverworldCatch_HandleLButton(u16 newKeys, u16 heldKeys)
 {
+    // The Safari Zone and the like: Balls only (auto battle plan, D7, P6).
+    if (sCatch.monMode && IsThrowDisabledHere())
+        sCatch.monMode = FALSE;
+
     // OVERWORLD CATCH off (plan D20): L does nothing on the map, as before.
     if (gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_L_EQUALS_A
      || !FlagGet(FLAG_SYS_POKEMON_GET)
      || !IsOverworldCatchEnabled())
     {
+        // Pokémon mode could not be left any more, and no panel would show it.
+        sCatch.monMode = FALSE;
         sCatch.lHeld = FALSE;
         return FALSE;
     }
@@ -383,14 +376,15 @@ bool32 OverworldCatch_HandleLButton(u16 newKeys, u16 heldKeys)
             sCatch.lHeld = TRUE;
             sCatch.lScrolled = FALSE;
         }
+        // L + R is the DexNav search (#225): that L is used, not a tap.
+        if (heldKeys & R_BUTTON)
+            sCatch.lScrolled = TRUE;
         if (newKeys & (DPAD_LEFT | DPAD_RIGHT))
         {
             s32 delta = (newKeys & DPAD_RIGHT) ? 1 : -1;
 
             sCatch.lScrolled = TRUE;
-            if (sCatch.monMode)
-                ScrollMon(delta);
-            else
+            if (!sCatch.monMode)
                 ScrollBall(delta);
         }
         return TRUE;
@@ -399,10 +393,10 @@ bool32 OverworldCatch_HandleLButton(u16 newKeys, u16 heldKeys)
     if (sCatch.lHeld)
     {
         sCatch.lHeld = FALSE;
-        if (THROW_MON_MODE && !sCatch.lScrolled)
+        if (!sCatch.lScrolled)
         {
-            // Pokémon mode needs somebody to send.
-            if (sCatch.monMode || GetSelectedMonSlot() != PARTY_SIZE)
+            // Pokémon mode needs somebody to send, and a place for it.
+            if (sCatch.monMode || (GetFirstLiveMon() != NULL && !IsThrowDisabledHere()))
             {
                 sCatch.monMode ^= 1;
                 sCatch.panelTimer = PANEL_SHOW_FRAMES;
@@ -419,8 +413,8 @@ bool32 OverworldCatch_HandleLButton(u16 newKeys, u16 heldKeys)
 
 static void FinishThrow(struct PendingThrow *throw);
 static void ShowCatchBanner(struct PendingThrow *throw);
-static void AddBanner(u32 species, u32 personality, bool32 toParty, bool32 alphaRefused);
-static void DismissCatchBanners(void);
+static void AddBanner(const struct CatchBanner *note);
+static void AddCatchNote(u32 species, u32 personality, bool32 toParty, u32 kind);
 static void HideCatchBanners(void);
 static void UpdateBanners(void);
 
@@ -802,6 +796,10 @@ bool32 OverworldCatch_TryThrow(void)
     if (!FlagGet(FLAG_SYS_POKEMON_GET) || !IsOverworldCatchEnabled())
         return FALSE;
 
+    // One fight at a time, and no Ball meanwhile (auto battle plan, P9).
+    if (AutoBattle_IsActive())
+        return FALSE;
+
     target = FindThrowTarget(&objectEventId, &distance);
     if (target == THROW_TARGET_OWE)
         owe = &gObjectEvents[objectEventId];
@@ -816,13 +814,22 @@ bool32 OverworldCatch_TryThrow(void)
 
     if (sCatch.monMode)
     {
-        u32 slot = GetSelectedMonSlot();
-
-        // Nothing to hit: nothing happens (D17).
-        if (owe == NULL || slot == PARTY_SIZE)
+        // Nothing to hit, or a Ball still out: nothing happens.
+        if (owe == NULL || OverworldCatch_IsBallOut())
             return FALSE;
-        gOverworldThrowLeadSlot = slot;
-        return StartBattleWithTarget(owe, objectEventId);
+        // Surfing, riding, the follower option off, an NPC in tow...
+        if (GetFollowerObject() == NULL || !IsFollowerVisible())
+            return StartBlockedScript(THROW_BLOCK_NO_FOLLOWER);
+        // It says no: a shiny, an alpha, a roamer, water in between...
+        if (!AutoBattle_TryStart(owe, distance))
+        {
+            PlaySE(SE_FAILURE);
+            return FALSE;
+        }
+        // The panel would cover the fight (auto battle plan, D10).
+        sCatch.panelTimer = 0;
+        StartThrowPose();
+        return FALSE;
     }
 
     u32 ball = GetSelectedBall();
@@ -1043,6 +1050,7 @@ static void FinishThrow(struct PendingThrow *throw)
 // which makes it a miss.
 void OverworldCatch_OnBattleStart(void)
 {
+    AutoBattle_Finish();
     HideCatchBanners();
     sCatch.battleStarting = TRUE;
     for (u32 i = 0; i < THROW_MAX_PENDING; i++)
@@ -1197,10 +1205,8 @@ static bool32 GiveCaughtMon(struct PendingThrow *throw, struct Pokemon *mon, str
     HandleSetPokedexFlag(dexNum, FLAG_SET_CAUGHT, personality);
     IncrementGameStat(GAME_STAT_POKEMON_CAPTURES);
 
-    // As at the end of a wild battle (battle_main.c): the area's encounter
-    // is used, unless the catch was one the rules do not count.
-    if (IsNuzlockeActive() && !checks.speciesClause && !checks.oneTypeBlocked && !IsNuzlockeCaptureSuspended())
-        NuzlockeFlagSet(NuzlockeGetCurrentRegionMapSectionId());
+    // As at the end of a wild battle.
+    NuzlockeUseZone(&checks, NuzlockeGetCurrentRegionMapSectionId());
 
     // The side quests hear of a catch here as they do from a battle
     // (RecordSideQuestCatch in battle_script_commands.c).
@@ -1293,7 +1299,7 @@ static void ResolveImpact(struct PendingThrow *throw, struct ObjectEvent *owe)
     {
         PlaySE(SE_BALL_BOUNCE_1);
         ForceOWEToNoticePlayer(owe);
-        AddBanner(GetMonData(&mon, MON_DATA_SPECIES), GetMonData(&mon, MON_DATA_PERSONALITY), FALSE, TRUE);
+        AddCatchNote(GetMonData(&mon, MON_DATA_SPECIES), GetMonData(&mon, MON_DATA_PERSONALITY), FALSE, BANNER_ALPHA_REFUSED);
         StartBallFall(throw);
         return;
     }
@@ -1493,13 +1499,16 @@ static const u8 sText_PanelMonLine[] = _("Pokémon");
 // after a save is loaded palette 14 holds whatever the title screen left
 // until a message or a menu loads the frame, and the panel and the notes
 // came out with a white border (user, 21/11). Not during a DexNav search,
-// whose window puts its own palette in 14 (LoadDexNavWindowGfx).
+// whose window puts its own palette in 14 (LoadDexNavWindowGfx). The text's
+// palette, 15, for the same reason: a Pokégear call leaves its icon's there.
 static void LoadCatchFrameGfx(void)
 {
     if (FlagGet(DN_FLAG_SEARCHING))
         return;
     LoadUserWindowBorderGfxOnBg(0, BANNER_FRAME_TILE, BG_PLTT_ID(BANNER_FRAME_PAL));
     ApplyUiThemeWindowFramePalette(BG_PLTT_ID(BANNER_FRAME_PAL));
+    LoadPalette(GetOverworldTextboxPalettePtr(), BG_PLTT_ID(15), PLTT_SIZE_4BPP);
+    ApplyUiThemeMessageBoxPalette(BG_PLTT_ID(15));
 }
 
 static void HideCatchBanners(void);
@@ -1525,19 +1534,19 @@ static void DrawPanel(u32 windowId, u32 key)
     FillWindowPixelBuffer(windowId, PIXEL_FILL(1));
     if (sCatch.monMode)
     {
-        u32 slot = GetSelectedMonSlot();
+        struct Pokemon *mon = GetFirstLiveMon();
 
-        if (slot == PARTY_SIZE)
+        if (mon == NULL)
         {
             StringCopy(line1, sText_PanelMonLine);
             StringCopy(line2, sText_PanelNoMon);
         }
         else
         {
-            GetMonData(&gPlayerParty[slot], MON_DATA_NICKNAME, line1);
+            GetMonData(mon, MON_DATA_NICKNAME, line1);
             StringGet_Nickname(line1);
             StringCopy(line2, sText_PanelLevel);
-            ConvertIntToDecimalStringN(gStringVar1, GetMonData(&gPlayerParty[slot], MON_DATA_LEVEL), STR_CONV_MODE_LEFT_ALIGN, 3);
+            ConvertIntToDecimalStringN(gStringVar1, GetMonData(mon, MON_DATA_LEVEL), STR_CONV_MODE_LEFT_ALIGN, 3);
             StringAppend(line2, gStringVar1);
         }
     }
@@ -1595,9 +1604,9 @@ static void UpdatePanel(void)
 
     {
         // Mode, selection, quantity or level: a change redraws.
-        u32 slot = GetSelectedMonSlot();
+        struct Pokemon *mon = GetFirstLiveMon();
         u32 ball = GetSelectedBall();
-        u32 key = sCatch.monMode ? (1 | slot << 1 | (slot < PARTY_SIZE ? GetMonData(&gPlayerParty[slot], MON_DATA_LEVEL) : 0) << 8)
+        u32 key = sCatch.monMode ? (1 | (mon != NULL ? (mon - gPlayerParty) << 1 | GetMonData(mon, MON_DATA_LEVEL) << 8 : PARTY_SIZE << 1))
                                  : (ball << 1 | CountTotalItemQuantityInBag(ball) << 16);
 
         // The map name pop-up loads BG0 palette 14, the panel's frame, and
@@ -1648,6 +1657,12 @@ static void UpdatePanel(void)
 // one, and would erase it where the two overlap (by reading, not seen).
 void OverworldCatch_UpdatePanel(void)
 {
+    // A script is about to run: the fight on the map is closed first (auto
+    // battle plan, P10). The script may heal or reorder the party the outcome
+    // goes to, and its release would cut the follower's movement halfway.
+    // Not when it is the script of a second wild Pokémon joining in (D12).
+    if (ArePlayerFieldControlsLocked() && !AutoBattle_HasJoiner())
+        AutoBattle_Finish();
     UpdatePanel();
     UpdateBanners();
 }
@@ -1684,14 +1699,9 @@ void OverworldCatch_Update(void)
         return;
     }
 
-    // A Pokémon sent out is the lead of the battle its script starts, and
-    // that script keeps the controls locked until SetBattlePartyIds has read
-    // the slot. Controls free again with the slot still set mean the battle
-    // never started (the target was gone): it must not lead the next one.
-    gOverworldThrowLeadSlot = PARTY_SIZE;
-
     for (u32 i = 0; i < THROW_MAX_PENDING; i++)
         UpdateThrow(&sCatch.throws[i]);
+    AutoBattle_Update();
 }
 
 // ---------------------------------------------------------------------------
@@ -1700,10 +1710,10 @@ void OverworldCatch_Update(void)
 
 // A Ball is out (in the air or on the ground) until its record is free: no
 // Start menu meanwhile. The throw lives in EWRAM, and a menu rebuilds the
-// field's sprites under it.
+// field's sprites under it. The same for a Pokémon fighting on the map.
 bool32 OverworldCatch_IsBallOut(void)
 {
-    return CountThrows(THROW_FREE) != THROW_MAX_PENDING;
+    return CountThrows(THROW_FREE) != THROW_MAX_PENDING || AutoBattle_IsActive();
 }
 
 // A Ball lying on this tile (or about to: falling onto it): nobody walks
@@ -1729,7 +1739,7 @@ bool32 OverworldCatch_IsBallOnGroundAt(s16 x, s16 y)
 bool32 OverworldCatch_TryStartResults(void)
 {
     if (sCatch.numResults == 0 || sCatch.numBanners != 0
-     || CountThrows(THROW_FREE) != THROW_MAX_PENDING)
+     || OverworldCatch_IsBallOut())
         return FALSE;
 
     sCatch.nicknameIndex = 0;
@@ -1811,6 +1821,48 @@ static void ErasePile(void)
     }
 }
 
+static void PrintNoteLine(u32 windowId, const u8 *text, u32 y)
+{
+    u32 fontId = GetFontIdToFit(text, FONT_SMALL, 0, 28 * 8 - BANNER_TEXT_X);
+
+    AddTextPrinterParameterized(windowId, fontId, text, BANNER_TEXT_X, y, TEXT_SKIP_DRAW, NULL);
+}
+
+// What the fight on the map did to the Pokémon (auto battle plan, D11): a
+// level takes the place of the Exp., a move to relearn that of the HP.
+static void DrawFightNote(const struct CatchBanner *banner, u32 windowId)
+{
+    const u8 *first = sText_FightLost;
+
+    StringCopy(gStringVar1, banner->nickname);
+    if (banner->kind == BANNER_FIGHT_WON)
+    {
+        first = sText_FightGained;
+        ConvertIntToDecimalStringN(gStringVar2, banner->exp, STR_CONV_MODE_LEFT_ALIGN, 7);
+    }
+    else if (banner->kind == BANNER_FIGHT_LEVEL)
+    {
+        first = sText_FightGrew;
+        ConvertIntToDecimalStringN(gStringVar2, banner->level, STR_CONV_MODE_LEFT_ALIGN, 3);
+    }
+    StringExpandPlaceholders(gStringVar4, first);
+    PrintNoteLine(windowId, gStringVar4, 0);
+
+    if (banner->move != MOVE_NONE)
+    {
+        StringCopy(gStringVar1, GetMoveName(banner->move));
+        StringExpandPlaceholders(gStringVar4, sText_FightRelearn);
+    }
+    else
+    {
+        ConvertIntToDecimalStringN(gStringVar2, banner->hp, STR_CONV_MODE_LEFT_ALIGN, 3);
+        ConvertIntToDecimalStringN(gStringVar3, banner->maxHp, STR_CONV_MODE_LEFT_ALIGN, 3);
+        StringExpandPlaceholders(gStringVar4, sText_FightHp);
+    }
+    PrintNoteLine(windowId, gStringVar4, 12);
+    CopyWindowToVram(windowId, COPYWIN_FULL);
+}
+
 // "You caught XXX♂!" and "It was added to your party." or "It was sent to
 // the PC.", on the note at the given tile row.
 static void DrawTopNote(const struct CatchBanner *banner, u32 row)
@@ -1856,8 +1908,14 @@ static void DrawTopNote(const struct CatchBanner *banner, u32 row)
     else if (sCatch.bannerIconSpriteId2 != MAX_SPRITES)
         sCatch.bannerIconPaletteNum = gSprites[sCatch.bannerIconSpriteId2].oam.paletteNum;
 
+    if (banner->kind >= BANNER_FIGHT_WON)
+    {
+        DrawFightNote(banner, windowId);
+        return;
+    }
+
     StringCopy(gStringVar1, GetSpeciesName(banner->species));
-    if (banner->alphaRefused)
+    if (banner->kind == BANNER_ALPHA_REFUSED)
     {
         StringExpandPlaceholders(gStringVar4, sText_AlphaShrugged);
         AddTextPrinterParameterized(windowId, FONT_SMALL, gStringVar4, BANNER_TEXT_X, 0, TEXT_SKIP_DRAW, NULL);
@@ -1981,13 +2039,6 @@ static void RemoveOldestBanner(void)
         sCatch.banners[i] = sCatch.banners[i + 1];
 }
 
-static void DismissCatchBanners(void)
-{
-    ErasePile();
-    sCatch.numBanners = 0;
-    sCatch.pileHidden = FALSE;
-}
-
 // A battle, a message or a menu: the notes leave the screen but are kept,
 // and come back, each with its full time, once the player is free again. A
 // battle that starts while a Ball shakes used to drop them, and the player
@@ -2000,32 +2051,48 @@ static void HideCatchBanners(void)
 }
 
 // Called from ShowMapNamePopup: the pop-up scrolls all of BG0 while it
-// slides. The notes were seen already: they go.
+// slides. The notes seen already go; one that came up during the warp itself
+// (a fight closed by it) waits for the pop-up to leave (UpdateBanners).
 void OverworldCatch_DismissBanners(void)
 {
-    if (sCatch.numBanners != 0)
-        DismissCatchBanners();
+    u32 kept = 0;
+
+    if (sCatch.numBanners == 0)
+        return;
+    ErasePile();
+    for (u32 i = 0; i < sCatch.numBanners; i++)
+    {
+        if (sCatch.banners[i].unseen)
+            sCatch.banners[kept++] = sCatch.banners[i];
+    }
+    sCatch.numBanners = kept;
+    sCatch.pileHidden = (kept != 0);
 }
 
-// A catch: its note on top of the pile, the oldest dropped if the pile is
-// full. A short sound, no fanfare: the music goes on (user, 20/11).
-static void AddBanner(u32 species, u32 personality, bool32 toParty, bool32 alphaRefused)
+// A short sound with the note, no fanfare: the music goes on (user, 20/11).
+// Nothing for bad news.
+static void PlayNoteSound(u32 kind)
+{
+    if (kind != BANNER_ALPHA_REFUSED && kind != BANNER_FIGHT_LOST)
+        PlaySE(SE_SUCCESS);
+}
+
+// A note on top of the pile, the oldest dropped if the pile is full.
+static void AddBanner(const struct CatchBanner *note)
 {
     struct CatchBanner *banner;
 
     while (sCatch.numBanners >= BANNER_MAX)
         RemoveOldestBanner();
     banner = &sCatch.banners[sCatch.numBanners++];
-    banner->species = species;
-    banner->personality = personality;
-    banner->toParty = toParty;
-    banner->alphaRefused = alphaRefused;
+    *banner = *note;
     banner->timer = BANNER_SHOW_FRAMES;
     // A battle starting (the Balls on the ground finish before it) or a
     // message up: the note waits for the player to be free (UpdateBanners).
     // A fade too: the frame's palette load would light it up early.
     if (sCatch.battleStarting || ArePlayerFieldControlsLocked() || gPaletteFade.active)
     {
+        banner->unseen = TRUE;
         HideCatchBanners();
         return;
     }
@@ -2033,14 +2100,43 @@ static void AddBanner(u32 species, u32 personality, bool32 toParty, bool32 alpha
     HideMapNamePopUpWindow();
     sCatch.pileHidden = FALSE;
     RedrawPile(TRUE);
-    if (!alphaRefused)
-        PlaySE(SE_SUCCESS);
+    PlayNoteSound(banner->kind);
+}
+
+static void AddCatchNote(u32 species, u32 personality, bool32 toParty, u32 kind)
+{
+    struct CatchBanner note = {0};
+
+    note.species = species;
+    note.personality = personality;
+    note.toParty = toParty;
+    note.kind = kind;
+    AddBanner(&note);
 }
 
 static void ShowCatchBanner(struct PendingThrow *throw)
 {
     throw->bannerShown = TRUE;
-    AddBanner(throw->caughtSpecies, throw->caughtPersonality, throw->caughtToParty, FALSE);
+    AddCatchNote(throw->caughtSpecies, throw->caughtPersonality, throw->caughtToParty, BANNER_CAUGHT);
+}
+
+// The outcome of a fight on the map has just been given to mon. level: the
+// one reached if it grew, 0 if not.
+void OverworldCatch_AddFightBanner(struct Pokemon *mon, bool32 won, u32 exp, u32 level, enum Move move)
+{
+    struct CatchBanner note = {0};
+
+    note.species = GetMonData(mon, MON_DATA_SPECIES);
+    note.personality = GetMonData(mon, MON_DATA_PERSONALITY);
+    note.kind = !won ? BANNER_FIGHT_LOST : (level != 0 ? BANNER_FIGHT_LEVEL : BANNER_FIGHT_WON);
+    note.exp = exp;
+    note.level = level;
+    note.move = move;
+    note.hp = GetMonData(mon, MON_DATA_HP);
+    note.maxHp = GetMonData(mon, MON_DATA_MAX_HP);
+    GetMonData(mon, MON_DATA_NICKNAME, note.nickname);
+    StringGet_Nickname(note.nickname);
+    AddBanner(&note);
 }
 
 // Each frame, first thing in CB2 (with the panel): a message, a menu or a
@@ -2059,15 +2155,19 @@ static void UpdateBanners(void)
         return;
     }
     // Back from a battle or a menu: the notes come back, the oldest still
-    // first to go.
+    // first to go. After a warp they wait for the map's name.
     if (sCatch.pileHidden)
     {
+        if (IsMapNamePopupShown())
+            return;
         sCatch.pileHidden = FALSE;
         for (u32 i = 0; i < sCatch.numBanners; i++)
+        {
             sCatch.banners[i].timer = BANNER_SHOW_FRAMES + 30 * i;
-        HideMapNamePopUpWindow();
+            sCatch.banners[i].unseen = FALSE;
+        }
         RedrawPile(TRUE);
-        PlaySE(SE_SUCCESS);
+        PlayNoteSound(sCatch.banners[sCatch.numBanners - 1].kind);
         return;
     }
     for (u32 i = 0; i < sCatch.numBanners; i++)

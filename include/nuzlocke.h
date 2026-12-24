@@ -33,6 +33,10 @@ struct CaptureChallengeChecks
     u8 speciesClause;   // Nuzlocke Species Clause: 1 = evolution line caught, 2 = this species caught
 };
 void GetCaptureChallengeChecks(u16 species, bool32 isShiny, bool32 isFateful, struct CaptureChallengeChecks *checks);
+void NuzlockeUseZone(const struct CaptureChallengeChecks *checks, u32 mapsec);
 u8 NuzlockeIsCaptureBlockedBySpeciesClause(u16 species);
+void SetNuzlockeChecksForDouble(u32 secondMapsec);
+void NuzlockeSelectDoubleOpponent(u32 enemyPartyIndex);
+void NuzlockeEndDouble(void);
 
 #endif // GUARD_NUZLOCKE_H

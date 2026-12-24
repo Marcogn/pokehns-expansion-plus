@@ -6,6 +6,8 @@
 
 #define CAPTURE_GUARANTEED -1
 
+#define THROW_RANGE 5   // tiles, straight ahead (P2)
+
 // What the capture formula needs to know. In battle it is filled from the
 // battlers (ComputeCaptureOdds, battle_script_commands.c), in the overworld
 // from the object and the party (overworld_catch.c).
@@ -39,10 +41,6 @@ u32 ComputeBallShakeOdds(u32 odds);
 // single shake that decides the catch.
 bool32 CriticalCapture(u32 odds);
 
-// Party slot that leads the next wild battle, PARTY_SIZE for none. Set by a
-// thrown Pokémon, read and cleared by SetBattlePartyIds.
-extern u8 gOverworldThrowLeadSlot;
-
 // Two elevations a throw cannot cross (water and ground count as one level).
 bool32 OverworldCatch_AreLevelsApart(u32 a, u32 b);
 void OverworldCatch_UpdatePanel(void);
@@ -55,6 +53,7 @@ void OverworldCatch_OnBattleStart(void);
 bool32 OverworldCatch_IsOWEInBall(const struct ObjectEvent *owe);
 bool32 OverworldCatch_IsBallOnGroundAt(s16 x, s16 y);
 void OverworldCatch_DismissBanners(void);
+void OverworldCatch_AddFightBanner(struct Pokemon *mon, bool32 won, u32 exp, u32 level, enum Move move);
 void OverworldCatch_ClearScreenForMenu(void);
 
 #endif // GUARD_OVERWORLD_CATCH_H

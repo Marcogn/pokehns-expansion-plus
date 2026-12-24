@@ -10,7 +10,7 @@ list is right about **Heart and Soul Plus**.
 | --- | --- |
 | [README](../README.md) | what Plus adds, how to install the patch, the Plus options |
 | [At a glance](plus/AT_A_GLANCE.md) | the whole hack on one page: what is new, ported or changed, by what it does for you |
-| [FAQ](plus/FAQ.md) | alphas, side quests (who starts them, where, and every prize), catching on the map, riding Pokémon (the RIDE CAPSULE), the formulas. Answers are hidden behind spoilers |
+| [FAQ](plus/FAQ.md) | alphas, side quests (who starts them, where, and every prize), catching and fighting on the map, riding Pokémon (the RIDE CAPSULE), the formulas. Answers are hidden behind spoilers |
 | [OPTIONS](plus/OPTIONS.md) | every option and challenge, what each choice does and the value a new game starts with. Generated from the code |
 | [CHANGELOG](../CHANGELOG.md) | every release of Plus, with the details |
 
@@ -40,7 +40,8 @@ Where FEATURES.md is out of date for Plus:
 
 - **Overworld Pokémon** are described as background decoration ("just for the
   vibes"). In Plus they are real wild Pokémon: walking into one starts the
-  battle, you can throw Balls at them, and some are alphas ([FAQ](plus/FAQ.md)).
+  battle, you can throw Balls at them or send your Pokémon to fight them there,
+  and some are alphas ([FAQ](plus/FAQ.md)).
 - **Level Cap** lists Off / Easy / Hard; the menu says OFF / NORMAL / HARD.
 - **Clock Type** and **Alt Shiny** are under the challenge menu there; in Plus
   they are in Options · GENERAL. The Plus options are missing:

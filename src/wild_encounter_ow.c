@@ -1,6 +1,7 @@
 #include "global.h"
 #include "side_quests.h"
 #include "wild_encounter_ow.h"
+#include "overworld_auto_battle.h"
 #include "overworld_catch.h"
 #include "option_menu.h"
 #include "battle.h"
@@ -932,6 +933,13 @@ void StartWildBattleWithOWE(struct ScriptContext *ctx)
     if (StartWildBattleWithOWE_CheckMassOutbreak(category, speciesId))
         return;
 
+    // Hasep: it joined the fight on the map (overworld_auto_battle_field.c).
+    if (AutoBattle_TrySetUpDoubleBattle())
+    {
+        BattleSetup_StartDoubleWildBattle();
+        return;
+    }
+
     if (StartWildBattleWithOWE_CheckDoubleBattle(owe, headerId))
         return;
 
@@ -1565,7 +1573,9 @@ void TryTriggerOverworldWildEncounter(struct ObjectEvent *obstacle, struct Objec
     struct ObjectEvent *wildMon = playerFollowerIsColliderOWE ? obstacle : collider;
     // Hasep: a Pokémon inside a thrown Ball is not there to fight until it
     // breaks out (overworld_catch.c); bumping into the Ball does nothing.
-    if (OverworldCatch_IsOWEInBall(wildMon))
+    // Nor is the one the following Pokémon is fighting on the map: the player
+    // bumps into it and nothing starts (overworld_auto_battle_field.c).
+    if (OverworldCatch_IsOWEInBall(wildMon) || AutoBattle_IsFoe(wildMon))
         return;
     enum CategoryOWE category = GetOWECategory(wildMon);
     if (category < ROAMER_COUNT
@@ -1575,6 +1585,7 @@ void TryTriggerOverworldWildEncounter(struct ObjectEvent *obstacle, struct Objec
         return;
     }
 
+    AutoBattle_TryJoin(wildMon);
     gSpecialVar_LastTalked = wildMon->localId;
     gSelectedObjectEvent = GetObjectEventIdByLocalId(wildMon->localId);
     // Side quest B: the first argument is the one that moved. A wild
@@ -2069,6 +2080,11 @@ bool32 TryAndDespawnOldestGeneratedOWE_ToFreeObject(u8 *objectEventId)
 
 void DespawnOWEOnBattleStart(void)
 {
+    // Hasep: the second one of a double battle begun as a fight on the map.
+    struct ObjectEvent *second = AutoBattle_OnBattleLoaded();
+    if (second != NULL)
+        ClearObjectEvent(second);
+
     // Hasep: this runs at the start of every battle, also with OWEs off, and
     // LastTalked need not name an active object. Upstream indexes gObjectEvents
     // with the OBJECT_EVENTS_COUNT "not found" result, reading (and possibly

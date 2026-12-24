@@ -1,5 +1,6 @@
 #include "global.h"
 #include "option_menu.h"
+#include "overworld_auto_battle.h"
 #include "overworld_catch.h"
 #include "battle_setup.h"
 #include "bike.h"
@@ -523,6 +524,10 @@ static const u8 *GetInteractedObjectEventScript(struct MapPosition *position, u8
             return NULL;
     }
 
+    // Hasep: the two of a battle on the map are busy.
+    if (AutoBattle_IsFighter(&gObjectEvents[objectEventId]))
+        return NULL;
+
     gSelectedObjectEvent = objectEventId;
     gSpecialVar_LastTalked = gObjectEvents[objectEventId].localId;
 
@@ -531,7 +536,10 @@ static const u8 *GetInteractedObjectEventScript(struct MapPosition *position, u8
     else if (PlayerHasFollowerNPC() && objectEventId == GetFollowerNPCObjectId())
         script = GetFollowerNPCScriptPointer();
     else if (IsOverworldWildEncounter(&gObjectEvents[objectEventId], OWE_ANY))
+    {
+        AutoBattle_TryJoin(&gObjectEvents[objectEventId]);
         script = GetOverworlWildEncounterScript(objectEventId);
+    }
     else
         script = GetObjectEventScriptPointerByObjectEventId(objectEventId);
 
