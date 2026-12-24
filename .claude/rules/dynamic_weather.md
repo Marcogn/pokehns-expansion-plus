@@ -37,6 +37,23 @@ Opzione DYNAMIC WEATHER (OVERWORLD, OFF prima): `extraOptions.dynamicWeather`,
 - **Fronte**: le zone con lo stesso `front` leggono lo stesso tiro 0-99, su una scala
   dal secco al bagnato (`enum DynamicWeatherKind`). L'ordine dell'enum **è** la
   scala: due climi diversi dello stesso fronte restano coerenti.
+- **Undici climi, undici fronti** (massimo 15 e 16: due nibble). Un fronte tiene
+  zone vicine: fra due fronti i cieli non c'entrano niente. Fuori dalla tabella,
+  apposta: isole evento, Alola, Sinjoh, Parco Lotta, Torre Latta, Trainer Hill.
+- **Percorso 25 senza nebbia** (`CLIMATE_CAPE`): lì vuol dire *A Shadow in the Fog*.
+  **Neve solo** in `CLIMATE_MOUNTAIN` e `CLIMATE_PEAK` (Percorsi 28 e 44, Ebanopoli,
+  Monte Argento). Tutte e due le cose le controlla `make check`.
+- **Mappe con meteo di storia**: `OlivineCity_MapScript_ClearWeather` serve anche porto,
+  Fiorlisopoli e Percorso 41; Percorso 40 e Lago d'Ira in bassa marea hanno il loro.
+  A storia finita dicono `WEATHER_DYNAMIC`. Percorso 41 con Lugia tornato e Lago
+  d'Ira in alta marea restano in temporale; Percorso 17 sempre in pioggia (header).
+- **VRAM degli sprite piena**: uno sprite creato senza il suo foglio mostra tessere di
+  altri. Nuvole, nebbia e pioggia passano da `CreateWeatherSprite` (o dallo stesso
+  controllo) e restano senza sprite; `rainSprites[i]` può essere `NULL`. La neve
+  abbassa il suo obiettivo, o `Snow_InitAll` gira per sempre.
+- **Un temporale ci mette ~10 s a finire** (`Thunderstorm_Finish`, come in Emerald): al
+  cambio di mappa a piedi `GetCurrentWeather()` è ancora quello vecchio,
+  `GetSavedWeather()` è già il nuovo.
 - **Zone per mapsec** (`gClimateZones`), non per mappa: tetti, porti e Safari prendono
   quella della città. `IsMapTypeOutdoors` tiene fuori case e grotte.
 - **Bitfield e `-mabi=apcs-gnu`**: senza `PACKED` una struct di due nibble occupa 4

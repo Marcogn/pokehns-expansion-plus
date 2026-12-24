@@ -8,7 +8,7 @@ Route40_MapScript_OnTransition::
 	end
 
 Route40_MapScript_ClearWeather::
-	setweather WEATHER_NONE
+	setweather WEATHER_DYNAMIC
 	end
 
 Route40_EventScript_Simon::

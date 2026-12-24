@@ -390,6 +390,20 @@ of **Pokabbie** (from *Emerald Rogue*), adapted by **Aio Silver** and
 **Lucky Capybara**. The riding sprites of Gold and Kris are derived from this
 fork's own walking sprites.
 
+The item wheel on SELECT and `DYNAMIC WEATHER` are written for this fork, on
+other people's ideas:
+
+- **The item wheel**: [**aarant**](https://github.com/aarant/pokeemerald/tree/key-item-wheel)
+  (Ariel A), whose key item wheel is the first we know of, with fixes by
+  **GruntLucas**, **Pokabbie** and **Jaizu**. Holding SELECT, choosing with the
+  D-pad and letting go to use the item comes from **je19921**'s
+  [*HnS Legends Redux*](https://github.com/je19921/HnS-Legends-Redux).
+- **Dynamic weather**: **jtebbe**, for a weather that maps leave to the game
+  ([`pokeemerald-expansion` #9877](https://github.com/rh-hideout/pokeemerald-expansion/pull/9877));
+  **Kurrokin**, for the climates and the weather that lasts
+  ([*Perfect Emerald*](https://github.com/Kurrokin/Perfect-Emerald)); and
+  **je19921**, who brought it to Johto and Kanto in *HnS Legends Redux*.
+
 **The chain below** applies to this fork unchanged: **`pokemonHnS-expansion`**,
 RHH's **`pokeemerald-expansion`**, resetes12's **`Modern Emerald`** and pret's
 **`pokeemerald`** decompilation. If you use this fork, credit **Pokémon Heart &

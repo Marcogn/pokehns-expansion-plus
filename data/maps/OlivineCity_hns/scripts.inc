@@ -9,8 +9,10 @@ OlivineCity_MapScript_OnTransition::
 	goto_if_ge VAR_OLIVINE_CITY_STATE, 5, OlivineCity_MapScript_ClearWeather
 	end
 
+@ Also Cianwood City, Route 41 and the port. WEATHER_DYNAMIC is WEATHER_NONE with
+@ the option off.
 OlivineCity_MapScript_ClearWeather::
-	setweather WEATHER_NONE
+	setweather WEATHER_DYNAMIC
 	end
 
 OlivineCity_OnFrame::

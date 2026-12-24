@@ -20,6 +20,16 @@
 
 EWRAM_DATA static u8 sCurrentAbnormalWeather = 0;
 
+// A map full of big sprites (overworld encounters) can have no room left for the
+// tiles of the weather. A sprite made without them shows somebody else's: then
+// the weather goes without its sprites.
+static u32 CreateWeatherSprite(const struct SpriteTemplate *template, s32 x, s32 y, u32 subpriority)
+{
+    if (GetSpriteTileStartByTag(template->tileTag) == TAG_NONE)
+        return MAX_SPRITES;
+    return CreateSpriteAtEnd(template, x, y, subpriority);
+}
+
 const u16 gCloudsWeatherPalette[] = INCBIN_U16("graphics/weather/cloud.gbapal");
 const u16 gSandstormWeatherPalette[] = INCBIN_U16("graphics/weather/sandstorm.gbapal");
 const u8 gWeatherFogDiagonalTiles[] = INCBIN_U8("graphics/weather/fog_diagonal.4bpp");
@@ -218,7 +228,10 @@ static void CreateCloudSprites(void)
     LoadCustomWeatherSpritePalette(IsDynamicWeatherEnabled() ? sCloudShadowPalette : gCloudsWeatherPalette);
     for (i = 0; i < NUM_CLOUD_SPRITES; i++)
     {
-        spriteId = CreateSprite(&sCloudSpriteTemplate, 0, 0, 0xFF);
+        if (GetSpriteTileStartByTag(GFXTAG_CLOUD) == TAG_NONE)
+            spriteId = MAX_SPRITES; // as in CreateWeatherSprite
+        else
+            spriteId = CreateSprite(&sCloudSpriteTemplate, 0, 0, 0xFF);
         if (spriteId != MAX_SPRITES)
         {
             gWeatherPtr->sprites.s1.cloudSprites[i] = &gSprites[spriteId];
@@ -731,7 +744,7 @@ static bool8 CreateRainSprite(void)
         return FALSE;
 
     spriteIndex = gWeatherPtr->rainSpriteCount;
-    spriteId = CreateSpriteAtEnd(&sRainSpriteTemplate,
+    spriteId = CreateWeatherSprite(&sRainSpriteTemplate,
       sRainSpriteCoords[spriteIndex].x, sRainSpriteCoords[spriteIndex].y, 78);
 
     if (spriteId != MAX_SPRITES)
@@ -778,16 +791,23 @@ static bool8 UpdateVisibleRainSprites(void)
 
     if (++gWeatherPtr->rainSpriteVisibleCounter > gWeatherPtr->rainSpriteVisibleDelay)
     {
+        struct Sprite *sprite; // NULL if it could not be created
+
         gWeatherPtr->rainSpriteVisibleCounter = 0;
         if (gWeatherPtr->curRainSpriteIndex < gWeatherPtr->targetRainSpriteCount)
         {
-            gWeatherPtr->sprites.s1.rainSprites[gWeatherPtr->curRainSpriteIndex++]->tActive = TRUE;
+            sprite = gWeatherPtr->sprites.s1.rainSprites[gWeatherPtr->curRainSpriteIndex++];
+            if (sprite != NULL)
+                sprite->tActive = TRUE;
         }
         else
         {
-            gWeatherPtr->curRainSpriteIndex--;
-            gWeatherPtr->sprites.s1.rainSprites[gWeatherPtr->curRainSpriteIndex]->tActive = FALSE;
-            gWeatherPtr->sprites.s1.rainSprites[gWeatherPtr->curRainSpriteIndex]->invisible = TRUE;
+            sprite = gWeatherPtr->sprites.s1.rainSprites[--gWeatherPtr->curRainSpriteIndex];
+            if (sprite != NULL)
+            {
+                sprite->tActive = FALSE;
+                sprite->invisible = TRUE;
+            }
         }
     }
     return TRUE;
@@ -888,7 +908,11 @@ static bool8 UpdateVisibleSnowflakeSprites(void)
     {
         gWeatherPtr->snowflakeVisibleCounter = 0;
         if (gWeatherPtr->snowflakeSpriteCount < gWeatherPtr->targetSnowflakeSpriteCount)
-            CreateSnowflakeSprite();
+        {
+            // No room: Snow_InitAll would wait forever for the missing ones.
+            if (!CreateSnowflakeSprite())
+                gWeatherPtr->targetSnowflakeSpriteCount = gWeatherPtr->snowflakeSpriteCount;
+        }
         else
             DestroySnowflakeSprite();
     }
@@ -1538,7 +1562,7 @@ static void CreateFogHorizontalSprites(void)
         LoadSpriteSheet(&fogHorizontalSpriteSheet);
         for (i = 0; i < NUM_FOG_HORIZONTAL_SPRITES; i++)
         {
-            spriteId = CreateSpriteAtEnd(&sFogHorizontalSpriteTemplate, 0, 0, 0xFF);
+            spriteId = CreateWeatherSprite(&sFogHorizontalSpriteTemplate, 0, 0, 0xFF);
             if (spriteId != MAX_SPRITES)
             {
                 sprite = &gSprites[spriteId];

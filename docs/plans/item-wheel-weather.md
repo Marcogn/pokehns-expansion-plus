@@ -1,6 +1,6 @@
 # Piano: ruota degli strumenti e meteo dinamico (item-wheel-weather)
 
-**Stato (24/12): aperto, fasi 1, 2 e 3 fatte (§7.1-§7.3).** Prossima: fase 4. Branch:
+**Stato (24/12): aperto, fasi 1-4 fatte (§7.1-§7.4).** Prossima: fase 5, l'ultima. Branch:
 `plan/item-wheel-weather`.
 
 Nasce dalla richiesta dell'utente del 24/12, dopo aver visto
@@ -31,6 +31,8 @@ Dell'utente (24/12), definitive:
 | D5 | Meteo ammessi: sereno, nuvole, coperto, nebbia, pioggia, temporale; **sole forte raro e solo di giorno**; neve solo in montagna. Mai tempesta di sabbia o cenere. Le mappe di storia tengono il loro. |
 | D6 | Crediti a chi l'ha fatto **per primo**, poi a chi l'ha portato avanti (§3.1). |
 | D7 | (24/12) La ruota ha il look del pannello della cattura (palla in basso a sinistra, striscia di Start), coi temi chiaro, scuro e COLOR. |
+| D8 | (24/12) Non si scrive agli autori (§3.1): bastano i crediti giusti. |
+| D9 | (24/12) I pesi dei climi del §7.4 vanno bene così. |
 
 Scelte tecniche proposte qui (l'utente può cambiarle):
 
@@ -306,3 +308,58 @@ Salvataggio (`.claude/rules/save.md`):
   sposta i giorni: il giorno del gioco è in `gLocalTime`) e si usa `rom.clock`.
 - Per la fase 5: `dynamic_weather.md` c'è già. Mancano README, AT_A_GLANCE e FAQ
   (evoluzioni con la pioggia comprese); nel CHANGELOG va tolto "For now".
+
+### 7.4 Fase 4, com'è stata fatta (24/12)
+
+- **73 zone, 11 climi, 11 fronti** in `gClimateZones` e `gClimateWeights`
+  (`src/dynamic_weather.c`); trappole in `.claude/rules/dynamic_weather.md`. I climi sono
+  scelte nostre, l'utente può cambiarli.
+- **Storia finita**: tre `setweather WEATHER_NONE` diventati `WEATHER_DYNAMIC`
+  (Olivinopoli, Percorso 40, Lago d'Ira in bassa marea). Quello di Olivinopoli serve
+  anche porto, **Fiorlisopoli** e Percorso 41, che il §3.3 non diceva.
+- **Un anno simulato** con `GetDynamicWeatherAt` della ROM (365 giorni, 6 fasce, tutte le
+  zone, un solo seme):
+
+| Clima | Dove | Sole forte | Sereno | Nuvole | Coperto | Nebbia | Pioggia | Temporale | Neve |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| MILD | Pallet, Viridian, Saffron, Celadon, Percorsi 1, 6-8, 16, 22 | 2,4% | 58,3% | 15,0% | 8,0% | 2,1% | 10,7% | 3,6% | |
+| TEMPERATE | Violet, Goldenrod, Parco Nazionale, Pewter, Cerulean, Safari, Percorsi 5, 24, 29-32, 34, 35, 39 | 1,3% | 48,1% | 14,1% | 10,4% | 3,5% | 16,1% | 6,4% | |
+| COAST | New Bark, Cherrygrove, Olivine, Cianwood, Vermilion, Fuchsia, Cinnabar, Percorsi 11-15, 18, 26, 27, 40, 47, 48 | 1,5% | 45,0% | 17,2% | 10,4% | 5,4% | 14,6% | 5,9% | |
+| SEA | Percorsi 19-21, 41 | 1,7% | 38,6% | 17,9% | 12,1% | 3,9% | 15,5% | 10,3% | |
+| CAPE | Percorso 25 | 1,7% | 48,4% | 19,6% | 9,3% | 0 | 14,5% | 6,5% | |
+| WOODS | Ecruteak, Percorsi 2, 36-38 | 0,6% | 40,5% | 13,2% | 11,7% | 7,8% | 20,7% | 5,4% | |
+| WET | Azalea, Percorso 33 | 0,7% | 32,1% | 13,3% | 15,1% | 7,5% | 22,4% | 8,9% | |
+| MISTY | Lavender, Rovine d'Alfa | 0,8% | 34,4% | 11,4% | 17,5% | 19,7% | 11,8% | 4,3% | |
+| HIGHLAND | Mahogany, Lago d'Ira, Mt. Moon, Indigo, Percorsi 3, 4, 9, 10, 42, 43, 45, 46 | 1,2% | 46,1% | 16,6% | 11,6% | 7,3% | 11,5% | 5,8% | |
+| MOUNTAIN | Blackthorn, Percorsi 28, 44 | 0,8% | 41,2% | 13,7% | 12,6% | 8,2% | 9,4% | 2,7% | 11,4% |
+| PEAK | Monte Argento, ai piedi | 0,3% | 29,1% | 12,2% | 13,1% | 8,7% | 4,0% | 0 | 32,7% |
+
+  Sole forte solo nelle fasce 10-14 e 14-18. Sul Percorso 29 un tempo dura in media 7,5 ore.
+- **Verificato** con libmgba, partita nuova, contro la ROM di `f0e77177`:
+  - 125 mappe all'aperto, in tre stati della storia (in corso, finita, Lugia
+    tornato): a OFF meteo uguale a prima su tutte; a ON 93, 98 e 97 seguono il
+    clima col tempo previsto, le altre tengono il loro;
+  - foto di tutti gli otto tempi, neve anche di notte; con la storia finita, a OFF
+    Olivinopoli, porto, Percorsi 40 e 41, Fiorlisopoli e Lago in bassa marea sono sereni;
+  - lotta selvatica: pioggia (anche col temporale), sole e neve col loro messaggio;
+    niente con nebbia e sereno;
+  - *A Shadow in the Fog* dalla casa di Bill con temporale previsto: nebbia al capo,
+    Dragonite catturato, missione completata, poi di nuovo temporale;
+  - a piedi da Mogania (temporale) al Percorso 44 (neve) e ritorno.
+- `make check` core 164 verdi (1 nuovo, 6 attesi rossi), `smoke.py --maps` verde (484 mappe).
+- **Dalla `/pr-review`**, un difetto corretto: con la memoria degli sprite piena
+  (Safari, tanti selvatici in campo) nuvole, nebbia e pioggia disegnavano tessere a caso
+  e `Snow_InitAll` non finiva più (gioco bloccato). Riprodotto occupando tutte le
+  tile con `AllocSpriteTiles`; ora il tempo resta senza i suoi sprite. In gioco il
+  tratto libero più corto visto è di 92 tile (Percorso 18), alla nebbia ne servono 64.
+- Spazio: ROM +208 byte (32 333 956, 96,36%), EWRAM invariata.
+- **Non provato**: lotta con un allenatore sotto il meteo nuovo (stesso codice dei
+  selvatici), hardware vero.
+
+**Handoff per la fase 5 (Opus 5.5)**
+
+- Le due regole (e l'indice di `CLAUDE.md`), `save.md` e CHANGELOG sono a posto. I crediti di D6 sono nel README.
+  **Mancano**: quelli nei titoli di coda del gioco (pagine Plus), AT_A_GLANCE, FAQ (ruota; evoluzioni con la pioggia; perché il Percorso 17 e
+  il Lago in alta marea non cambiano), uno screenshot per feature.
+- Permesso degli autori e pesi: già decisi (D8, D9), niente da chiedere.
+- Cambiare un peso è una riga di `gClimateWeights` (somma 100).
