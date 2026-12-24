@@ -449,12 +449,12 @@ quando si torna dal nonno.
   le stesse caselle). Sentire la storia accetta la missione; il secondo "no" la lascia attiva.
 - **Scena tutta da script** (dubbio dell'utente: e se vola via?): il giocatore non ha mai i comandi. Notte e nebbia sempre;
   il canto è il verso di Dragonite rallentato (`CRY_MODE_DYNAMAX`), senza musica; i **due occhi bianchi** nella nebbia
-  vengono dal racconto del nonno.
+  vengono dal racconto del nonno e sono i suoi: il corpo prende forma intorno a loro (appunto dell'utente), poi vola da lì.
 - **Come si chiude** (domanda dell'utente): il nonno raggiunge il giocatore, dice la battuta dell'esito e si torna a casa
-  sua. Solo la cattura conclude; battuto o fuggito si ritenta subito, senza limite di giorni.
+  sua. Solo la cattura conclude; battuto o fuggito si ritenta subito, senza limite di giorni (approvato dall'utente).
 - **21, corretta**: nella fase B non erano stati riletti i dialoghi dell'utente. Ora sono i suoi, il nome è "A Mighty Flash" e
   il Pokémon esce dalla Ball prima del lampo. I due promemoria dell'utente si contraddicevano su Flaaffy: vale l'ultimo
-  scritto (un Flaaffy catturato va bene), che è la regola già in uso (incontrato sotto Lv 30).
+  scritto (un Flaaffy catturato va bene, confermato), che è la regola già in uso (incontrato sotto Lv 30).
 - **Verificato** in libmgba col `.srm`: i tre "no", le tre condizioni di apertura, presa (Lv 65, 70 con lo scaling dell'utente;
   alfa, in squadra), battuto e fuggito **due volte di fila**, sconfitta; ora, tempo e musica veri al ritorno; partenza di giorno e
   di notte; salvataggio e riavvio; Nuzlocke, ONE TYPE e Randomizer dei fissi; libro nei due temi; capo in una

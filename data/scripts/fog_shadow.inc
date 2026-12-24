@@ -26,11 +26,10 @@ FogShadow_EventScript_Again::
 FogShadow_EventScript_Tea::
 	msgbox FogShadow_Text_Tea, MSGBOX_DEFAULT
 	closemessage
-	fadeoutbgm 4
-	fadescreen FADE_TO_BLACK
-	delay 60
-	special FogShadow_Arm
 	special FogShadow_StopMusic
+	fadescreen FADE_TO_BLACK
+	delay 20
+	special FogShadow_Arm
 	warpsilent MAP_ROUTE25_HNS, 98, 19
 	waitstate
 	release
@@ -105,7 +104,7 @@ FogShadow_EventScript_Cape::
 	applymovement LOCALID_CAMERA, FogShadow_Movement_CameraToSea
 	waitmovement 0
 	delay 40
-	setvar VAR_0x8004, 109
+	setvar VAR_0x8004, 110
 	setvar VAR_0x8005, 16
 	special FogShadow_ShowEyes
 	delay 150
@@ -161,15 +160,21 @@ FogShadow_EventScript_FlyIn::
 	clearflag FLAG_TEMP_1
 	addobject LOCALID_ROUTE25_DRAGONITE
 	setvar VAR_0x8004, LOCALID_ROUTE25_DRAGONITE
-	special FogShadow_TintObject
-	setvar VAR_0x8005, 32
-	setvar VAR_0x8006, 32
+	special FogShadow_Emerge
+	@ 12: where its eyes are the two that were already there.
+	setvar VAR_0x8005, 12
+	setvar VAR_0x8006, 12
+	special FogShadow_SetFlight
+	applymovement LOCALID_ROUTE25_DRAGONITE, FogShadow_Movement_DragoniteHovers
+	waitmovement LOCALID_ROUTE25_DRAGONITE
+	special FogShadow_CloseEyes
+	setvar VAR_0x8005, 24
 	special FogShadow_SetFlight
 	playse SE_M_WING_ATTACK
 	applymovement LOCALID_ROUTE25_DRAGONITE, FogShadow_Movement_DragoniteFromSea
-	delay 32
+	delay 16
 	applymovement LOCALID_CAMERA, FogShadow_Movement_CameraBack
-	delay 24
+	delay 48
 	playse SE_M_WING_ATTACK
 	@ Lower before it turns up: over the edge of the screen it would lose its head.
 	setvar VAR_0x8005, 10
@@ -249,10 +254,19 @@ FogShadow_Movement_CameraBack:
 	walk_fast_up
 	step_end
 
-@ (113, 16) to (98, 14): two tiles from the player, it is an alpha.
+FogShadow_Movement_DragoniteHovers:
+	walk_in_place_down
+	walk_in_place_down
+	walk_in_place_down
+	walk_in_place_down
+	walk_in_place_down
+	walk_in_place_down
+	walk_in_place_down
+	walk_in_place_down
+	step_end
+
+@ (110, 18) to (98, 14): two tiles from the player, it is an alpha.
 FogShadow_Movement_DragoniteFromSea:
-	walk_fast_left
-	walk_fast_left
 	walk_fast_left
 	walk_fast_left
 	walk_fast_left
@@ -264,8 +278,9 @@ FogShadow_Movement_DragoniteFromSea:
 	lock_facing_direction
 	walk_fast_up
 	walk_fast_up
+	walk_fast_up
+	walk_fast_up
 	unlock_facing_direction
-	walk_fast_left
 	walk_fast_left
 	walk_fast_left
 	walk_fast_left

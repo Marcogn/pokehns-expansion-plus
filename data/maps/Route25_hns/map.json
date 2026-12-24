@@ -330,8 +330,8 @@
     {
       "local_id": "LOCALID_ROUTE25_DRAGONITE",
       "graphics_id": "OBJ_EVENT_GFX_SPECIES(DRAGONITE)",
-      "x": 113,
-      "y": 16,
+      "x": 110,
+      "y": 18,
       "elevation": 0,
       "movement_type": "MOVEMENT_TYPE_NONE",
       "movement_range_x": 0,

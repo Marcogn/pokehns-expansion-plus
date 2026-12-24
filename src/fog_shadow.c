@@ -5,9 +5,12 @@
 #include "fieldmap.h"
 #include "overworld.h"
 #include "palette.h"
+#include "sound.h"
 #include "sprite.h"
 #include "task.h"
 #include "trig.h"
+#include "constants/map_event_ids.h"
+#include "constants/rgb.h"
 
 // A Shadow in the Fog (docs/plans/side-quests-2.md): the night on the cape with
 // Bill's grandpa. The scene is data/scripts/fog_shadow.inc.
@@ -23,8 +26,10 @@ void FogShadow_Arm(void)
 }
 
 // Only the song on the cape: silent until FogShadow_AllowMusic.
+// It fades out with the screen: fadeoutbgm would hold the script for it.
 void FogShadow_StopMusic(void)
 {
+    FadeOutMapMusic(4);
     gDisableMapMusicChangeOnMapLoad = MUSIC_DISABLE_STOP;
 }
 
@@ -74,29 +79,47 @@ static const struct OamData sOamData_FogEyes =
     .priority = 1, // over the fog (priority 2)
 };
 
-// Open, and shut (hidden), in turn; the last one is for good.
-static const u8 sEyesFrames[] = {70, 6, 50, 6, 8, 6, 100};
+// Open, and shut (hidden), in turn; then open until FogShadow_CloseEyes.
+static const u8 sEyesFrames[] = {70, 6, 50, 6, 8, 6};
+
+// From the object's centre to the eyes of the Dragonite looking south, drawn
+// 1.5 times as big with its feet in the same place.
+#define EYES_OFFSET_Y (-12)
+
+static struct Sprite *GetDragoniteSprite(void)
+{
+    u32 id = GetObjectEventIdByLocalId(LOCALID_ROUTE25_DRAGONITE);
+
+    if (id >= OBJECT_EVENTS_COUNT || gObjectEvents[id].spriteId >= MAX_SPRITES)
+        return NULL;
+    return &gSprites[gObjectEvents[id].spriteId];
+}
 
 static void SpriteCB_FogEyes(struct Sprite *sprite)
 {
+    struct Sprite *dragonite = GetDragoniteSprite();
     u32 passed = 0;
     u32 i;
+    s32 y2;
 
-    sprite->sTimer++;
+    if (sprite->sTimer < 0x7FFF)
+        sprite->sTimer++;
     for (i = 0; i < ARRAY_COUNT(sEyesFrames); i++)
     {
         passed += sEyesFrames[i];
         if (sprite->sTimer < passed)
             break;
     }
-    if (i == ARRAY_COUNT(sEyesFrames))
-    {
-        FreeSpritePaletteByTag(TAG_FOG_EYES);
-        DestroySprite(sprite);
-        return;
-    }
     sprite->invisible = i % 2;
-    sprite->y2 = Sin((sprite->sTimer * 2) & 0xFF, 2);
+    // They are its eyes: once it is there they move with it.
+    if (dragonite != NULL)
+        y2 = dragonite->y + dragonite->y2 + EYES_OFFSET_Y - sprite->y;
+    else
+        y2 = Sin((sprite->sTimer * 2) & 0xFF, 2);
+    if (sprite->y2 < y2)
+        sprite->y2++;
+    else if (sprite->y2 > y2)
+        sprite->y2--;
 }
 
 static const struct SpriteTemplate sSpriteTemplate_FogEyes =
@@ -110,7 +133,7 @@ static const struct SpriteTemplate sSpriteTemplate_FogEyes =
     .callback = SpriteCB_FogEyes,
 };
 
-// VAR_0x8004, VAR_0x8005: the tile. They blink and go out by themselves.
+// VAR_0x8004, VAR_0x8005: the tile.
 void FogShadow_ShowEyes(void)
 {
     s16 x = gSpecialVar_0x8004 + MAP_OFFSET;
@@ -129,7 +152,63 @@ void FogShadow_ShowEyes(void)
     gSprites[spriteId].coordOffsetEnabled = TRUE;
 }
 
+void FogShadow_CloseEyes(void)
+{
+    for (u32 i = 0; i < MAX_SPRITES; i++)
+    {
+        if (gSprites[i].inUse && gSprites[i].callback == SpriteCB_FogEyes)
+        {
+            DestroySprite(&gSprites[i]);
+            FreeSpritePaletteByTag(TAG_FOG_EYES);
+        }
+    }
+}
+
 #undef sTimer
+
+// ---- Out of the fog ----
+
+#define tTimer data[0]
+
+// Half see-through like the fog, whose blend (12 of the sprite, 8 of what is
+// under it) needs two thirds of the sea's color to look like nothing at all.
+// The sea by night in the fog, measured on the screen: (87, 101, 166).
+#define FOG_COLOR           RGB(7, 8, 14)
+#define EMERGE_FRAMES_STEP  5
+
+static void Task_Emerge(u8 taskId)
+{
+    s16 *data = gTasks[taskId].data;
+    struct Sprite *sprite = GetDragoniteSprite();
+    u32 step = tTimer++ / EMERGE_FRAMES_STEP;
+    u16 *palette;
+
+    if (sprite == NULL)
+    {
+        DestroyTask(taskId);
+        return;
+    }
+    // Its colors were loaded after the fade in, which is what darkens
+    // everybody else's: from the night's ones each time.
+    UpdateSpritePaletteWithWeather(sprite->oam.paletteNum, FALSE);
+    if (step >= 16)
+    {
+        sprite->oam.objMode = ST_OAM_OBJ_NORMAL;
+        DestroyTask(taskId);
+        return;
+    }
+    sprite->oam.objMode = ST_OAM_OBJ_BLEND;
+    palette = &gPlttBufferFaded[OBJ_PLTT_ID(sprite->oam.paletteNum)];
+    BlendPalettesFine(1, palette, palette, 16 - step, FOG_COLOR);
+}
+
+// Right after the Dragonite's addobject. Wait 80 frames.
+void FogShadow_Emerge(void)
+{
+    Task_Emerge(CreateTask(Task_Emerge, 80));
+}
+
+#undef tTimer
 
 // ---- Flight ----
 
@@ -177,14 +256,4 @@ void FogShadow_SetFlight(void)
     gTasks[taskId].tLocalId = gSpecialVar_0x8004;
     gTasks[taskId].tTarget = gSpecialVar_0x8005;
     Task_Flight(taskId);
-}
-
-// VAR_0x8004: a local id just added. Its colors were loaded after the fade in,
-// which is what darkens everybody else's.
-void FogShadow_TintObject(void)
-{
-    u32 id = GetObjectEventIdByLocalId(gSpecialVar_0x8004);
-
-    if (id < OBJECT_EVENTS_COUNT && gObjectEvents[id].spriteId < MAX_SPRITES)
-        UpdateSpritePaletteWithWeather(gSprites[gObjectEvents[id].spriteId].oam.paletteNum, FALSE);
 }

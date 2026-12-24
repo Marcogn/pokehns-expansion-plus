@@ -41,6 +41,7 @@ paths:
   `FogShadow_Arm` prima del warp, `FogShadow_IsArmed` (che la consuma) in OnTransition. Notte, nebbia e NPC spostati
   valgono **solo per quella visita**. `gDisableMapMusicChangeOnMapLoad` va rimesso a posto **appena caricata** la mappa:
   una sconfitta porterebbe il silenzio al Centro. Dopo un warp il giocatore guarda a sud: `ON_WARP_INTO_MAP`.
-- Con la nebbia orizzontale `addobject` carica una palette **non** scurita: `FogShadow_TintObject`. Uno sprite con
+- Con la nebbia orizzontale `addobject` carica una palette **non** scurita: `UpdateSpritePaletteWithWeather` (`Task_Emerge`). Uno sprite con
   `.images` e `gDummySpriteAnimTable` **non disegna niente**: serve un'animazione con un fotogramma.
 - `dowildbattle` non chiama `SetNuzlockeChecks`: Nuzlocke e ONE TYPE **non** fermano la Ball in una lotta da script.
+- `fadeoutbgm` **ferma lo script** finché la musica non è spenta: per sfumare insieme allo schermo `FadeOutMapMusic`.

@@ -826,7 +826,8 @@ gSpecials::
 	def_special FogShadow_SetNight
 	def_special FogShadow_ShowEyes
 	def_special FogShadow_SetFlight
-	def_special FogShadow_TintObject
+	def_special FogShadow_Emerge
+	def_special FogShadow_CloseEyes
 	def_special Fossils_ShowNext
 	def_special Fossils_BufferMissing
 	def_special FromZero_CheckChosen
