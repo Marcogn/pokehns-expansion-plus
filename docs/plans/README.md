@@ -17,7 +17,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | Piano | Cosa resta | Fermo dal |
 | --- | --- | --- |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
-| [`item-wheel-weather.md`](item-wheel-weather.md) | fasi 4-5: i climi di Johto e Kanto, poi chiusura. Fatte la 1 e la 2 (quattro strumenti su SELECT e la ruota a schermo) e la 3 (motore e opzione DYNAMIC WEATHER, un clima di prova) | 24/12 |
+| [`item-wheel-weather.md`](item-wheel-weather.md) | fase 5: documenti, crediti (permesso degli autori: decide l'utente), revisione e chiusura. Fatte la 1 e la 2 (quattro strumenti su SELECT e la ruota a schermo), la 3 e la 4 (DYNAMIC WEATHER: motore e climi di Johto e Kanto) | 24/12 |
 | [`test-suite.md`](test-suite.md) | solo il passo 4, i test di lotta, quando servirà (quelli non di lotta sono in CI) | 22/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in

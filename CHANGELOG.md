@@ -123,8 +123,10 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **`DYNAMIC WEATHER`** (Options, OVERWORLD; OFF by default): the weather changes
   with the place and the hour, on the map and in battle. Clear sky, drifting
   cloud shadows, overcast, fog, rain, storms and, rarely and only by day, harsh
-  sun. It changes when you move to another map, and lasts through a save. For now
-  from New Bark Town to Violet City.
+  sun. It changes when you move to another map, and lasts through a save. All of
+  Johto and Kanto has a climate of its own: Azalea Town is rainy, Lavender Town
+  and the Ruins of Alph misty, the open sea stormy, and it snows only around
+  Blackthorn City and Mt. Silver. Places with their own weather keep it.
 
 ### Changed
 - **New look for the Ball / Pokémon selection** at the bottom left of the map: a

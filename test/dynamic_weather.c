@@ -75,3 +75,22 @@ TEST("(Dynamic weather) Zones without a climate keep the weather of their map")
     EXPECT_EQ(GetDynamicWeatherAt(MAPSEC_NONE, TEST_SEED, 10, 12), WEATHER_NONE);
     EXPECT_EQ(GetDynamicWeatherAt(MAPSEC_COUNT + 5, TEST_SEED, 10, 12), WEATHER_NONE);
 }
+
+#if IS_HNS
+TEST("(Dynamic weather) No fog on Route 25, snow only on the mountains")
+{
+    u32 mapSec, climate = gClimateZones[MAPSEC_ROUTE_25].climate;
+
+    // The fog on the cape has to mean A Shadow in the Fog (fog_shadow.inc).
+    EXPECT_NE(climate, CLIMATE_NONE);
+    EXPECT_EQ(gClimateWeights[climate][DYNAMIC_WEATHER_FOG], 0);
+
+    for (mapSec = 0; mapSec < MAPSEC_COUNT; mapSec++)
+    {
+        climate = gClimateZones[mapSec].climate;
+        if (gClimateWeights[climate][DYNAMIC_WEATHER_SNOW] != 0)
+            EXPECT(mapSec == MAPSEC_ROUTE_44 || mapSec == MAPSEC_BLACKTHORN_CITY
+                || mapSec == MAPSEC_ROUTE_28 || mapSec == MAPSEC_MT_SILVER);
+    }
+}
+#endif

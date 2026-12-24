@@ -11,7 +11,7 @@ LakeOfRage_OnTransition::
 	goto LakeOfRage_EventScript_SetLowTide
 
 LakeOfRage_EventScript_SetLowTide::
-	setweather WEATHER_NONE
+	setweather WEATHER_DYNAMIC
 	setmaplayoutindex LAYOUT_LAKE_OF_RAGE_LOW_TIDE_HNS
 	end
 
