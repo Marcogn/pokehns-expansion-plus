@@ -1,9 +1,8 @@
 # Backlog: missioni nuove (idee dell'utente)
 
-**Stato (30/11):** la 2 e la 3 sono diventate D (*Oak's Starters*) e C (*Eevee in the Sun*) di [`side-quests.md`](side-quests.md). Resta la 1, che chiede una mappa nuova: per farla serve prima un piano (`/new-plan`).
+**Stato (24/12):** la 2 e la 3 sono diventate D (*Oak's Starters*) e C (*Eevee in the Sun*) di [`side-quests.md`](side-quests.md). Restano la 1 (mappa nuova), la 4 (Snowveil) e la 5 (in standby): per farle serve prima un piano (`/new-plan`).
 
-**Capienza**: 72 id (`QUEST_SAVE_MAX_QUESTS`), usati 54, gli stessi quando `side-quests-2` è
-finito. Oltre serve altro posto nel salvataggio. Ordine di storia rifatto il 23/12.
+**Capienza**: 72 id (`QUEST_SAVE_MAX_QUESTS`), usati 54 a `side-quests-2` finito. Oltre serve altro posto nel salvataggio. Ordine di storia rifatto il 23/12.
 
 | # | Missione | Cosa racconta | Dipende da | Note per il quest book |
 | --- | --- | --- | --- | --- |

@@ -1,16 +1,16 @@
-# Piano: missioni secondarie, secondo blocco (23 missioni)
+# Piano: missioni secondarie, secondo blocco (21 missioni)
 
 **Stato: CHIUSO (24/12).** Fatte 1-10, 12, 13, 15-22 e 25 (§5.2-§5.5, §5.8, §5.9), fondamenta e ordine di storia
 (§5.7), chiusura (§5.10). La **23 è eliminata** e la **24 è in standby** (decisione dell'utente): vivono in
-`new_quests.md`. Branch: `plan/side-quests-2`; PR #258, #271, #276, #280 e la fase E.
+`new_quests.md`. Branch: `plan/side-quests-2`; PR #258, #271, #276, #280, #281; chiusura #282.
 
 Prima del codice leggere `.claude/rules/quest_book.md`, la ricetta `/add-quest` e
 `docs/plans/side-quests.md` §2 (D1, regola dei dialoghi).
 
 ## 1. Cosa si fa
 
-23 missioni previste (21 dal 24/12: §5.8). Con le 25 visibili oggi (Dojo Leaders e Superquattro compresi) il
-libro arriva a **48** (50 id: due sono nascosti). Nomi provvisori; i numeri sono
+Previste 23, **fatte 21** (la 23 eliminata, la 24 in standby: §5.8). Il libro mostra **52** missioni, The Journey
+compresa (54 id: due sono nascosti). Nomi provvisori, quelli veri nei §5; i numeri sono
 quelli della proposta discussa con l'utente (11 e 14 scartati, §6).
 
 | # | Missione | Dove | Cosa chiede | Premio |
@@ -382,6 +382,8 @@ numeri dei §5.2-§5.5 sono quelli vecchi**: id +6 (33-48), flag +4 (0x4F2-0x4F6
   in fondo "in attesa"). Regola: il posto in cui la missione si apre, letto dagli script; la
   spina dorsale resta l'elenco dell'utente (`story-quests.md`, D5):
 
+(tabella del 23/12: l'ordine **finale**, con le cinque missioni arrivate dopo, è nel §5.10)
+
 | Tratto | Missioni, in ordine |
 | --- | --- |
 | Johto | The Journey, Johto Pokédex, Catch'em all (Johto, Kanto), The Strongest (Johto, Kanto), Type Collector, Alpha Hunter, Shadow on the Tower, Unown Report, The TcloneR, The Famous Soup, Kurt's Balls, **Forest Creatures**, Egg Survey, The Deadly Buzz, Throw Master, The Raging Bull, A Sea of Milk, The Delivery, From Zero to 68 |
@@ -428,7 +430,7 @@ Id 49-52, slot 16-19, nessun flag. Script: `data/scripts/side_shows_2.inc`; cond
 - **Verificato** in libmgba col `.srm` dell'utente: 34 casi di `CheckShownMon` (livelli 49/50 e 29/30, uova,
   regali, scambi, Randomizer, cinque fiocchi); le quattro conversazioni intere, con borsa piena, salvataggio
   e riavvio a premio in sospeso (primi slot ≥ 16), un solo premio; libro nei due temi. `core` 143 passati, smoke 484 mappe.
-- **Non provato**: un fiocco vinto davvero in una Gara (scritto a mano sul Pokémon), ONE TYPE in gioco.
+- **Non provato**: ONE TYPE in gioco (il fiocco di una Gara vera è provato nel §5.10).
 
 **Decisioni dell'utente dopo la fase B (24/12)**: per la 19 lo Shiny Genome **vale** (costa 30.000, era 1000: non
 va riconosciuto né rifiutato). La **23 è eliminata**: al suo posto entrerà la hack Snowveil (`new_quests.md`), fuori da
@@ -454,7 +456,7 @@ quando si torna dal nonno.
   sua. Solo la cattura conclude; battuto o fuggito si ritenta subito, senza limite di giorni (approvato dall'utente).
 - **21, corretta**: nella fase B non erano stati riletti i dialoghi dell'utente. Ora sono i suoi, il nome è "A Mighty Flash" e
   il Pokémon esce dalla Ball prima del lampo. I due promemoria dell'utente si contraddicevano su Flaaffy: vale l'ultimo
-  scritto (un Flaaffy catturato va bene, confermato), che è la regola già in uso (incontrato sotto Lv 30).
+  scritto (un Flaaffy catturato va bene, confermato), che è la regola già in uso (incontrato sotto Lv 30; allargata nel §5.10).
 - **Verificato** in libmgba col `.srm`: i tre "no", le tre condizioni di apertura, presa (Lv 65, 70 con lo scaling dell'utente;
   alfa, in squadra), battuto e fuggito **due volte di fila**, sconfitta; ora, tempo e musica veri al ritorno; partenza di giorno e
   di notte; salvataggio e riavvio; Nuzlocke, ONE TYPE e Randomizer dei fissi; libro nei due temi; capo in una
@@ -486,6 +488,17 @@ documenti (51 missioni secondarie: 46 nostre e 5 di HnS), ROM del branch provata
   sconfitto, ritorno) e girando l'angolo da solo: lotta sempre singola, scontro chiuso, Esp. e PS dati una volta e solo a
   esito deciso, foglietto dopo la lotta, follower che torna. Un selvatico rimasto sulla strada viene coperto dal Tauros: solo estetico.
 - **Non provato**: l'audio della 25.
+
+- **Ordine finale del libro** (ricontrollato su richiesta dell'utente, condizione di apertura per condizione): *The
+  Delivery* ora sta prima di *Stubborn Magikarp*, perché a Mogania si passa prima che al Lago d'Ira. La tabella della FAQ
+  segue lo stesso ordine.
+
+| Tratto | Missioni, in ordine |
+| --- | --- |
+| Johto | The Journey, The Johto Pokédex, Catch'em all in Johto!, Catch'em all in Kanto!, The Strongest in Johto, The Strongest in Kanto, Type Collector, Alpha Hunter, Shadow on the Tower, Unown Report, The TcloneR, The Famous Soup, Kurt's Balls, Forest Creatures, Egg Survey, The Deadly Buzz, A Shining Memory, Throw Master, The Raging Bull, A Sea of Milk, A Mighty Flash, The Delivery, Stubborn Magikarp, From Zero to 68 |
+| Kanto est | Dojo Leaders, Rocket Infiltrators, Flickering Lights, A Real Clefairy, Original Copy, Hyper Training, Bill's Grandpa, A Shadow in the Fog, Alola Tour, Baoba's Business, Help Wanted, Ninja School, Safari Challenge |
+| Kanto ovest | Living Fossils, The Moon Dance, Friends in the Woods, A New Contestant, Contest Star, Red's Path, Oak's Starters, Eevee in the Sun |
+| 16ª medaglia | Rebuilding Cinnabar, Lorelei's Watch, The Nameless Grave, The Hundredth Defeat, The First Scale, Sinjoh Tour, Legends & Mysteries |
 
 **Liberi per chi viene dopo**: id da 54 (72 al massimo), slot 21, bit di sottomissioni 5-31, flag 0x4F7-0x4FE.
 

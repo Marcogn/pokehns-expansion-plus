@@ -2,8 +2,8 @@
 
 **Stato (20/12): fasi 1-14 fatte (#198, #191, #215, #226, #212, #222, #219,
 #197, #216, #225, #192, #224, #220, #221, #213, #218), più il crash dello
-stagno di Violapoli (5.10b). Piano chiuso: resta il merge della PR di chiusura
-`plan/open-issues-2` → `master` (utente, merge commit).** Branch:
+stagno di Violapoli (5.10b). Piano chiuso, in `master` con la
+PR #236.** Branch:
 `plan/open-issues-2`.
 
 Raccoglie le issue aperte al 19/12 fra #191 e #226 **tranne** #223
