@@ -225,8 +225,10 @@ Salvataggio (`.claude/rules/save.md`):
   - i 32 strumenti chiave usabili dal campo, usati dalla ruota: tutti tornano al campo.
 - `make check` core 159 verdi (6 attesi rossi), `smoke.py --maps` verde (484 mappe).
 - Spazio: ROM +4 800 byte (32 332 628, 96,36%), EWRAM +4 byte.
-- **Non provato**: Surf e palette OBJ tutte piene (la ruota non ne usa nessuna);
-  hardware vero.
+- **In Surf** (Rotta 41, dopo la consegna): si apre da 24 punti di un passo, chiusa
+  si nuota ancora, solo la palette 13 cambia, il pannello torna. Dalla ruota: Good
+  Rod pesca, GB Player suona, bici e Ride Capsule danno il messaggio di Elm.
+- **Non provato**: palette OBJ tutte piene (la ruota non ne usa nessuna); hardware vero.
 
 **Handoff per la fase 3 (Opus 5.5)**
 
