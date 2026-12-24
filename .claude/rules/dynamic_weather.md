@@ -50,7 +50,11 @@ Opzione DYNAMIC WEATHER (OVERWORLD, OFF prima): `extraOptions.dynamicWeather`,
 - **VRAM degli sprite piena**: uno sprite creato senza il suo foglio mostra tessere di
   altri. Nuvole, nebbia e pioggia passano da `CreateWeatherSprite` (o dallo stesso
   controllo) e restano senza sprite; `rainSprites[i]` può essere `NULL`. La neve
-  abbassa il suo obiettivo, o `Snow_InitAll` gira per sempre.
+  abbassa il suo obiettivo, o `Snow_InitAll` gira per sempre. Le nuvole hanno anche una
+  palette loro (`PALTAG_WEATHER_2`): senza, si disegnano coi colori di un altro.
+- **Ogni meteo imposta il blend delle ombre** (`Weather_SetBlendCoeffs(8,
+  BASE_SHADOW_INTENSITY)` nel suo `InitVars`), o resta quello di prima: a
+  `Drought_InitVars` mancava (ombre nere piene dopo un teletrasporto, sparite dopo la nebbia).
 - **Un temporale ci mette ~10 s a finire** (`Thunderstorm_Finish`, come in Emerald): al
   cambio di mappa a piedi `GetCurrentWeather()` è ancora quello vecchio,
   `GetSavedWeather()` è già il nuovo.
@@ -64,5 +68,5 @@ Opzione DYNAMIC WEATHER (OVERWORLD, OFF prima): `extraOptions.dynamicWeather`,
   personaggi, e rientrano dall'altro lato (`sIsShadow`). A opzione spenta il
   percorso è quello di prima.
 - `GetCurrentWeather()` entra in lotta (`battle_util.c`, pioggia, sole, neve) e nelle
-  evoluzioni (`pokemon.c`): voluto.
+  evoluzioni (`pokemon.c`, solo Sliggoo; Castform che segue cambia forma): voluto.
 - Prove: `rom.clock(giorni, ore, minuti)` in `tools/smoke/rom.py` sposta l'orologio.

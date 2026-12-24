@@ -126,7 +126,11 @@ feature; [`README.md`](README.md) is the short tour for players.
   sun. It changes when you move to another map, and lasts through a save. All of
   Johto and Kanto has a climate of its own: Azalea Town is rainy, Lavender Town
   and the Ruins of Alph misty, the open sea stormy, and it snows only around
-  Blackthorn City and Mt. Silver. Places with their own weather keep it.
+  Blackthorn City and Mt. Silver. Places with their own weather keep it. Where, when
+  and what it does: [FAQ](docs/plus/FAQ.md#dynamic-weather).
+- **End credits**: two pages for the people behind the ideas of the item wheel
+  (aarant, GruntLucas, Pokabbie, Jaizu, je19921) and of the dynamic weather (jtebbe,
+  Kurrokin, je19921).
 
 ### Changed
 - **New look for the Ball / Pokémon selection** at the bottom left of the map: a

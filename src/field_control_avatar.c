@@ -155,6 +155,10 @@ void FieldGetPlayerInput(struct FieldInput *input, u16 newKeys, u16 heldKeys)
         sPlayerSelectHoldFrames++;
     else if ((newKeys & SELECT_BUTTON) && !forcedMove && GetPlayerSpeed() != PLAYER_SPEED_FASTEST && !ArePlayerFieldControlsLocked())
         sPlayerSelectHoldFrames = 1;
+    // Let go at the Mach Bike's top speed or while being carried: forgotten, or
+    // the tap would use the item seconds later, when the player slows down.
+    if (!(heldKeys & SELECT_BUTTON) && (GetPlayerSpeed() == PLAYER_SPEED_FASTEST || (forcedMove && tileTransitionState != T_NOT_MOVING)))
+        sPlayerSelectHoldFrames = 0;
 
     if ((tileTransitionState == T_TILE_CENTER && forcedMove == FALSE) || tileTransitionState == T_NOT_MOVING)
     {

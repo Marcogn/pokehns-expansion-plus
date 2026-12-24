@@ -228,8 +228,9 @@ static void CreateCloudSprites(void)
     LoadCustomWeatherSpritePalette(IsDynamicWeatherEnabled() ? sCloudShadowPalette : gCloudsWeatherPalette);
     for (i = 0; i < NUM_CLOUD_SPRITES; i++)
     {
-        if (GetSpriteTileStartByTag(GFXTAG_CLOUD) == TAG_NONE)
-            spriteId = MAX_SPRITES; // as in CreateWeatherSprite
+        // As in CreateWeatherSprite. Clouds also have a palette of their own to find room for.
+        if (GetSpriteTileStartByTag(GFXTAG_CLOUD) == TAG_NONE || IndexOfSpritePaletteTag(PALTAG_WEATHER_2) == 0xFF)
+            spriteId = MAX_SPRITES;
         else
             spriteId = CreateSprite(&sCloudSpriteTemplate, 0, 0, 0xFF);
         if (spriteId != MAX_SPRITES)
@@ -309,6 +310,7 @@ void Drought_InitVars(void)
     gWeatherPtr->weatherGfxLoaded = FALSE;
     gWeatherPtr->targetColorMapIndex = 0;
     gWeatherPtr->colorMapStepDelay = 0;
+    Weather_SetBlendCoeffs(8, BASE_SHADOW_INTENSITY); // or the shadows are solid black after a warp, gone after clouds or fog
     gWeatherPtr->noShadows = FALSE;
 }
 
