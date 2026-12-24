@@ -58,6 +58,10 @@ Go through the diff for each; every hit is a finding with file:line.
 - **New symbols**: no collision (`nm --defined-only build/hns/src/<file>.o`).
 - **`LoadPalette` between a fade to black and the next screen**, screens
   without their own `SetVBlankCallback`.
+- **Tests** (CLAUDE.md §9): every new or changed behaviour has a test in the
+  diff that fails without it (undo the line and run it for the riskiest
+  ones), and its row in `docs/claude/test-coverage.md`. No test and no reason
+  in the PR is a **blocking** finding; so is a test removed, skipped or loosened.
 - **Test switches left on**: `QUEST_BOOK_TEST_QUESTS 0`, `debug.inc`
   restored, no throwaway boot hooks or instrumented code.
 - **Docs**: run the `doc-sync` checklist; CHANGELOG section for the next

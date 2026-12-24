@@ -1,13 +1,13 @@
 # Piano: far girare i test che servono a Hasep
 
-**Stato (24/12): fase 1 fatta, restano la 2 e la 3.** Branch: `plan/test-suite`. I test non di lotta sono verdi e in CI dal 22/12 ([`polish-1.md`](polish-1.md) §3). Chiude #7.
+**Stato (24/12): fasi 1 e 2 fatte, resta la 3.** Branch: `plan/test-suite`. I test non di lotta sono verdi e in CI dal 22/12 ([`polish-1.md`](polish-1.md) §3). Chiude #7.
 
 ## 1. Serve davvero? (domanda dell'utente, 24/12)
 
 Senza questo piano il gioco funziona allo stesso modo: è una rete di sicurezza, non una correzione. Il taglio deciso:
 
 - **Fase 1, serve.** Hasep modifica il codice di lotta e `/upstream-sync` porta quello degli altri: con 1.871 rossi fissi un bug nuovo non si vede.
-- **Fase 2, solo in parte.** ARCEUS FORMULAS e le opzioni spente. Level scaling, Nuzlocke, TcloneR e alfa: un test quando si tocca di nuovo quel codice, non prima.
+- **Fase 2, solo in parte.** ARCEUS FORMULAS e le opzioni spente. ~~Level scaling, Nuzlocke, TcloneR e alfa: un test quando si tocca di nuovo quel codice.~~ **Superato lo stesso giorno dall'utente**: tutto ciò che c'è va reso verificabile e i test sono obbligatori (§4.3).
 - **Fase 3, ridotta.** A mano e sulle PR che toccano la lotta, non a ogni push.
 
 **Nessun test va disattivato o saltato per far tornare il verde.** Uno che non ha più senso si toglie con il commit che spiega perché.
@@ -54,6 +54,40 @@ Senza questo piano il gioco funziona allo stesso modo: è una rete di sicurezza,
 **Handoff per la fase 2 (Opus 5.6)**
 - Come si lanciano e le trappole: `.claude/rules/tests.md`.
 - Tre prototipi già provati, da riscrivere: danno Arceus (Lv 50, attacco e difesa 100, potenza 40, HP 300: classico 19, Arceus 50); Dragartigli su Clefable con il Folletto acceso e spento; Megacalcio su Geodude con Vigore acceso e spento. Le opzioni si cambiano in `GIVEN` scrivendo in `gSaveBlock3Ptr->challengeSettings`: il runner le rimette a posto prima di ogni test.
+
+### 4.2 Fase 2, com'è stata fatta (24/12)
+
+**Cancello passato.** 25 test nuovi, solo in `test/` (nessuna riga di gioco toccata). Suite intera: 4.511 PASS (4.486 + 25), 0 FAIL, INVALID e ASSUMPTION_FAIL, 9 min su 4 core.
+
+| file | cosa prova |
+| --- | --- |
+| `test/arceus_formulas.c` (6) | statistiche, natura, PS in proporzione al cambio (squadra, box, Pensione), prelievo a 0 PS invece di 65.000, pozioni dal menu |
+| `test/battle/arceus_formulas.c` (9) | danno base, stadi, STAB, doppia debolezza e resistenza, Divinazione, selvatici ridotti per medaglie (e non il giocatore né gli allenatori), pozioni in lotta |
+| `test/game_modes.c` (5) | mosse moderne (livello e uovo), abilità leggendarie, Sincronismo, Baccacedro dal menu |
+| `test/battle/game_modes.c` (5) | tipo Folletto (Pokémon e mosse), Vigore, Baccacedro tenuta e usata |
+
+- **Valori attesi indipendenti dal gioco**: le statistiche vengono dalle formule di PKHeX rifatte in Python in `float` a 32 bit; il danno è calcolato a mano dalla formula. Mew ai livelli 58 e 59 distingue i `float` dalla matematica esatta (166 contro 167, 241 contro 242).
+- **Prova che falliscono**: 29 modifiche a `src/`, provate a gruppi che non si toccano, almeno una per test. Ogni volta è caduto il test previsto.
+- **La prova è servita**: il primo test di Divinazione restava verde anche senza la sua formula. Il calcolo a parte vale solo se chi l'ha usata è uscito dal campo; ora il test fa il cambio.
+- Nessun bug trovato nel gioco.
+
+**Non coperto**: la stima delle pozioni dell'IA (`battle_ai_items.c`) e della Baccacedro nei suoi cambi (`battle_ai_switch.c`).
+
+### 4.3 Estensione chiesta dall'utente: tutte le funzioni di Plus (24/12)
+
+"Ogni funzione la vorrei testata e vorrei che ci fosse scritto che devono essere fatti i test."
+
+- **114 test nuovi.** Cosa copre ogni file e cosa resta fuori, con il motivo: [`test-coverage.md`](../claude/test-coverage.md). Restano fuori disegno, script delle mappe e Pokémon nel campo: il runner non ha una mappa né un occhio.
+- **L'obbligo è scritto** in CLAUDE.md §9, `tests.md` e nelle skill `next-phase`, `new-plan`, `pr-review` (senza test né motivo: bloccante), `add-quest`, `doc-sync`.
+- **Codice di gioco**: solo `SortBoxSlots` non più `static`, per poterla provare. Nessun bug trovato nel gioco.
+- **Prova che falliscono**: circa 120 modifiche a `src/`, una alla volta; ogni test nuovo è caduto almeno una volta. In `EvolveSpeciesForLevel` due controlli si coprono a vicenda con i dati di oggi: togliendone uno solo non cambia niente, togliendoli entrambi il test cade.
+- **Rosso in CI, corretto**: un test del Nuzlocke contava sulla squadra vuota, e il runner non la svuota. Ripetuti tutti i `test/*.c` con squadra e scatole riempite prima di ogni test: era l'unico.
+- **Verifiche**: suite intera 4.623 PASS, 0 FAIL, INVALID e ASSUMPTION_FAIL (prima degli ultimi 2 test, che stanno in `core`); `core` 279 PASS; `make hns` e `smoke.py --maps` verdi (484 mappe).
+
+**Handoff per la fase 3 (Sonnet 5.6)**
+- I test nuovi in `test/*.c` girano già in CI con `core-tests`; quelli in `test/battle/` solo col job da fare.
+- La lista dei percorsi del §2 non basta: danno, tipi e modalità passano anche da `src/pokemon.c`, `src/item.c`, `src/ow_abilities.c` e `src/new_game.c`. Aggiungerli, o scrivere qui perché no.
+- Il job ha bisogno degli stessi pacchetti di `core-tests` (`libelf-dev` compreso) e di `make check BUILD=hns -j$(nproc) -O`.
 
 ## 5. Archivio: la situazione fino al 22/12
 

@@ -3761,7 +3761,8 @@ static s32 CompareBoxSortEntries(const struct BoxSortEntry *a, const struct BoxS
     return a->slot - b->slot;
 }
 
-static void SortBoxSlots(u32 firstSlot, u32 count, bool32 byName)
+// Not static for test/box_sort.c.
+void SortBoxSlots(u32 firstSlot, u32 count, bool32 byName)
 {
     static const u16 sGaps[] = {301, 132, 57, 23, 10, 4, 1};
     struct BoxSortEntry *entries = Alloc(count * sizeof(*entries));

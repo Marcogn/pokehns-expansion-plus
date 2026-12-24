@@ -6,7 +6,24 @@ paths:
 
 # Test (`make check BUILD=hns`)
 
-Piano e storia: `docs/plans/test-suite.md`.
+Piano e storia: `docs/plans/test-suite.md`. Cosa è coperto e cosa no:
+`docs/claude/test-coverage.md`.
+
+**È un obbligo** (utente, 24/12): ogni funzione nuova, port, correzione o
+cambio di comportamento ha un test nello stesso commit, e la sua riga in
+`test-coverage.md`. Un bug corretto ha un test che prima falliva.
+1. Il valore atteso viene dalla **regola scritta** (piano, FAQ, formula fatta a
+   mano), non da quello che stampa il gioco: copiarlo approva anche il bug.
+2. **Si toglie la riga di gioco che copre e si guarda il test cadere**, una
+   modifica alla volta: se resta verde prova un'altra strada (successo con
+   Divinazione, piano §4.2).
+3. Logica in una funzione `static` chiusa in un menu: si separa e si espone,
+   come `SortBoxSlots`.
+4. Disegno e script delle mappe: smoke o emulatore, scritto nella PR.
+
+**Dove va.** `test/*.c` (in CI a ogni PR) se basta lo stato del gioco;
+`test/battle/` solo se serve una lotta. Un file per area; le funzioni piccole
+in `plus_features.c`, le righe del menu sfide in `challenges.c`.
 
 **Lanciarli.** `TEST_SCOPE=core` = solo `test/*.c` (in CI). Tutto: circa 10
 minuti su 4 core, dopo circa 6 di build da zero. `TESTS="nome"` filtra per
@@ -17,7 +34,25 @@ si cercano nel log o file per file. `INVALID` e `ASSUMPTION_FAIL` non sono verdi
 **Con cosa gioca il runner.** `ClearSaveBlocks()` azzera tutto, poi
 `SetRecommendedGameMode()` (la stessa della partita nuova). Una modalità
 nuova che cambia la lotta va lì, non copiata nel runner. Un test che vuole
-un'opzione diversa la scrive in `gSaveBlock3Ptr` nel suo `GIVEN`.
+un'opzione diversa la scrive in `gSaveBlock3Ptr` nel suo `GIVEN`. L'azzeramento
+è **fra un test e l'altro, non fra i `PARAMETRIZE`**: ogni caso scrive il suo
+valore, anche lo zero (e `FlagClear` sui flag messi con `FlagSet`; `FLAG_SET`
+ne accetta uno solo).
+
+**Danno**: il tiro di default è il **più basso** (85%), non il più alto. Per un
+valore esatto `WITH_RNG(RNG_DAMAGE_MODIFIER, 0)`, uno solo per mossa.
+
+**Trappole**
+- In un `TEST` senza lotta `RandomUniform` dà **sempre il valore più alto**: un
+  tiro si prova in lotta con `WITH_RNG` (`Random()` invece è libero).
+- `WITH_RNG` vale solo durante l'azione di chi lo porta: in `THEN` va rimesso
+  `gCurrentTurnActionNumber` (`test/battle/plus_features.c`, cattura critica).
+- Personalità bassa con allenatore 0 è **shiny**: `NOT_SHINY`.
+- `gTrainers` dei test è un'altra tabella: niente nomi né squadre di HnS.
+- **Squadra e scatole non vengono svuotate** fra un test e l'altro:
+  `ZeroPlayerPartyMons()` e `ResetPokemonStorageSystem()` in ogni test che le
+  usa. Da solo il file è verde, in CI (altro ordine) no: provare con `core`. Un task
+  lasciato vivo fa fallire il test: `ResetTasks()`.
 
 **Testi attesi**
 - Maiuscole e minuscole valgono uguale (`FoldCase`): si scrive "Wobbuffet".
