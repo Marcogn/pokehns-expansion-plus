@@ -21,11 +21,48 @@ env:
   DEPRECATED_ERROR: 1
 
 jobs:
+  # A change to documents only builds nothing (tools/ci_needs_build.sh). The
+  # jobs are skipped with `if:`, not the workflow with `paths-ignore`: a
+  # skipped job reports success, a skipped workflow leaves the required check
+  # pending and blocks the merge.
+  # https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: The documents rule does what it says
+        run: tools/test_ci_needs_build.sh
+
+      - name: Anything besides documents?
+        id: diff
+        # A pull request is judged on its whole diff, a push on what it adds:
+        # a documents-only push after a red one therefore shows no failure.
+        # --no-renames: code renamed to a document must still show its old path.
+        # If the diff cannot be made (new branch, force push), build.
+        env:
+          RANGE: ${{ github.event_name == 'pull_request' && format('{0}...{1}', github.event.pull_request.base.sha, github.event.pull_request.head.sha) || format('{0}..{1}', github.event.before, github.sha) }}
+        run: |
+          if files=$(git diff --name-only --no-renames "$RANGE"); then
+            code=$(printf '%s\n' "$files" | tools/ci_needs_build.sh)
+          else
+            code=true
+          fi
+          echo "code=$code" | tee -a "$GITHUB_OUTPUT"
+
   # Hasep ships one ROM, `make hns`. The inherited Emerald/FireRed/LeafGreen/
   # release/test jobs never built it, and all of them were already red on a
   # clean master (CLAUDE.md section 8), so they protected nothing.
   build-hns:
-    if: github.actor != 'allcontributors[bot]'
+    needs: changes
+    # also when `changes` failed: never skip for lack of an answer
+    if: ${{ !cancelled() && github.actor != 'allcontributors[bot]' && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -144,12 +181,13 @@ jobs:
           sys.exit(pct >= 99.5)
           " | tee -a "$GITHUB_STEP_SUMMARY"
 
-  # Gate job: satisfies the "build" branch protection rule.
   # The tests that are not battles (test/*.c): saves of every version loaded
   # back, daycare, Pokerus, gift Pokemon, texts that have to fit a window. The
-  # battle ones (test/battle) are run by hand: docs/plans/test-suite.md.
+  # battle ones (test/battle) are in battle-tests.yml.
   core-tests:
-    if: github.actor != 'allcontributors[bot]'
+    needs: changes
+    # also when `changes` failed: never skip for lack of an answer
+    if: ${{ !cancelled() && github.actor != 'allcontributors[bot]' && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -161,8 +199,11 @@ jobs:
           sudo apt-get install -y --no-install-recommends binutils-arm-none-eabi gcc-arm-none-eabi libnewlib-arm-none-eabi libpng-dev libelf-dev python3
 
       - name: Core tests
-        run: make check BUILD=hns TEST_SCOPE=core -j$(nproc) -O
+        # TEST_SKIP_IS_FAIL: see battle-tests.yml
+        run: make check BUILD=hns TEST_SCOPE=core TEST_SKIP_IS_FAIL='\x01' -j$(nproc) -O
 
+  # One result for the two jobs above. Not the required check: the protection
+  # on master asks for build-hns.
   build:
     if: github.actor != 'allcontributors[bot]'
     runs-on: ubuntu-latest

@@ -27,10 +27,10 @@ SINGLE_BATTLE_TEST("Mimicry changes the battler's type based on Terrain")
         ABILITY_POPUP(opponent);
         switch (terrainMove)
         {
-        case MOVE_ELECTRIC_TERRAIN: MESSAGE("The opposing Stunfisk's type changed to Electric!"); break;
-        case MOVE_PSYCHIC_TERRAIN:  MESSAGE("The opposing Stunfisk's type changed to Psychic!"); break;
-        case MOVE_GRASSY_TERRAIN:   MESSAGE("The opposing Stunfisk's type changed to Grass!"); break;
-        case MOVE_MISTY_TERRAIN:    MESSAGE("The opposing Stunfisk's type changed to Fairy!"); break;
+        case MOVE_ELECTRIC_TERRAIN: MESSAGE("The opposing Stunfisk-G's type changed to Electric!"); break;
+        case MOVE_PSYCHIC_TERRAIN:  MESSAGE("The opposing Stunfisk-G's type changed to Psychic!"); break;
+        case MOVE_GRASSY_TERRAIN:   MESSAGE("The opposing Stunfisk-G's type changed to Grass!"); break;
+        case MOVE_MISTY_TERRAIN:    MESSAGE("The opposing Stunfisk-G's type changed to Fairy!"); break;
         default: break;
         }
     } THEN {
@@ -85,11 +85,11 @@ DOUBLE_BATTLE_TEST("Mimicry can trigger multiple times in a turn")
     } SCENE {
         MESSAGE("The opposing Bagon used Electric Terrain!");
         ABILITY_POPUP(playerLeft, ABILITY_MIMICRY);
-        MESSAGE("Stunfisk's type changed to Electric!");
+        MESSAGE("Stunfisk-G's type changed to Electric!");
         // igglybuff
         MESSAGE("The opposing Igglybuff used Misty Terrain!");
         ABILITY_POPUP(playerLeft, ABILITY_MIMICRY);
-        MESSAGE("Stunfisk's type changed to Fairy!");
+        MESSAGE("Stunfisk-G's type changed to Fairy!");
     } THEN {
         EXPECT_EQ(gBattleMons[0].types[0], TYPE_FAIRY);
         EXPECT_EQ(gBattleMons[0].types[1], TYPE_FAIRY);
@@ -113,12 +113,12 @@ DOUBLE_BATTLE_TEST("Mimicry triggers after Skill Swap")
         // turn 1
         MESSAGE("Shiftry used Grassy Terrain!");
         ABILITY_POPUP(playerLeft, ABILITY_MIMICRY);
-        MESSAGE("Stunfisk's type changed to Grass!");
+        MESSAGE("Stunfisk-G's type changed to Grass!");
         // turn 2
         MESSAGE("Shiftry used Skill Swap!");
         ABILITY_POPUP(playerRight, ABILITY_MIMICRY);
         MESSAGE("Shiftry's type changed to Grass!");
-        MESSAGE("Stunfisk used Splash!"); // make sure popup occurs before the subsequent move
+        MESSAGE("Stunfisk-G used Splash!"); // make sure popup occurs before the subsequent move
     } THEN {
         EXPECT_EQ(playerLeft->types[0], TYPE_GRASS);
         EXPECT_EQ(playerLeft->types[1], TYPE_GRASS);
