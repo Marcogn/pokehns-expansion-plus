@@ -85,7 +85,8 @@ claim the gate passed. The save is used as `pokehns.sav` next to the ROM
   its row in `docs/claude/test-coverage.md`. What the runner cannot reach
   (drawing, map scripts) is listed in the PR with the check done instead.
 - `make hns -j$(nproc) -O`, `make check BUILD=hns TEST_SCOPE=core` (the whole
-  suite if battle code changed), then the phase's gate exactly as the table
+  suite if battle code changed; a local `ASSUMPTION_FAIL` exits 0, read the
+  summary), then the phase's gate exactly as the table
   states it. Screenshots looked at, pixels measured; a case that fails
   without the change.
 - A save layout change follows `.claude/rules/save.md` (field at the end,

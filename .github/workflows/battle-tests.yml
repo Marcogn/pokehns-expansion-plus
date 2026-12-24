@@ -59,6 +59,12 @@ on:
       - 'src/randomizer.c'
       - 'src/nuzlocke.c'
       - 'src/random.c'
+      - 'src/trainer_slide.c'
+      - 'include/trainer_slide.h'
+      - 'src/generational_changes.c'
+      - 'include/generational_changes.h'
+      - 'src/recorded_battle.c'
+      - 'include/recorded_battle.h'
       # the tests themselves and how they are built and run
       - 'test/**'
       - 'include/test/**'

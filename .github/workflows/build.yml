@@ -21,11 +21,44 @@ env:
   DEPRECATED_ERROR: 1
 
 jobs:
+  # A change to documents only builds nothing (tools/ci_needs_build.sh). The
+  # jobs are skipped with `if:`, not the workflow with `paths-ignore`: a
+  # skipped job reports success, a skipped workflow leaves the required check
+  # pending and blocks the merge.
+  # https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Anything besides documents?
+        id: diff
+        # A pull request is judged on its whole diff, a push on what it adds.
+        # --no-renames: code renamed to a document must still show its old path.
+        # If the diff cannot be made (new branch, force push), build.
+        env:
+          RANGE: ${{ github.event_name == 'pull_request' && format('{0}...{1}', github.event.pull_request.base.sha, github.event.pull_request.head.sha) || format('{0}..{1}', github.event.before, github.sha) }}
+        run: |
+          if files=$(git diff --name-only --no-renames "$RANGE"); then
+            code=$(printf '%s\n' "$files" | tools/ci_needs_build.sh)
+          else
+            code=true
+          fi
+          echo "code=$code" | tee -a "$GITHUB_OUTPUT"
+
   # Hasep ships one ROM, `make hns`. The inherited Emerald/FireRed/LeafGreen/
   # release/test jobs never built it, and all of them were already red on a
   # clean master (CLAUDE.md section 8), so they protected nothing.
   build-hns:
-    if: github.actor != 'allcontributors[bot]'
+    needs: changes
+    # also when `changes` failed: never skip for lack of an answer
+    if: ${{ !cancelled() && github.actor != 'allcontributors[bot]' && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -148,7 +181,9 @@ jobs:
   # back, daycare, Pokerus, gift Pokemon, texts that have to fit a window. The
   # battle ones (test/battle) are in battle-tests.yml.
   core-tests:
-    if: github.actor != 'allcontributors[bot]'
+    needs: changes
+    # also when `changes` failed: never skip for lack of an answer
+    if: ${{ !cancelled() && github.actor != 'allcontributors[bot]' && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
