@@ -482,7 +482,7 @@ documenti (51 missioni secondarie: 46 nostre e 5 di HnS), ROM del branch provata
   `core` 159 passati, smoke 484 mappe, testi 0 problemi. ROM 96,34 %, EWRAM 95,90 %.
 - **22, con una Gara vera** (rango Normal, solo tasti, condizione del Pokémon al massimo): vinte SMART e TOUGH, fiocco,
   salvataggio e riavvio, foulard giusto e uno solo; arrivando secondi (COOL e BEAUTY) niente fiocco e niente premio.
-- **13, Tauros che carica a scontro automatico in corso**, in ogni fase (chiamata, corsa, saltelli vinti e persi, selvatico
+- **16, Tauros che carica a scontro automatico in corso**, in ogni fase (chiamata, corsa, saltelli vinti e persi, selvatico
   sconfitto, ritorno) e girando l'angolo da solo: lotta sempre singola, scontro chiuso, Esp. e PS dati una volta e solo a
   esito deciso, foglietto dopo la lotta, follower che torna. Un selvatico rimasto sulla strada viene coperto dal Tauros: solo estetico.
 - **Non provato**: l'audio della 25.
