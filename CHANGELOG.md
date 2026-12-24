@@ -28,77 +28,6 @@ feature; [`README.md`](README.md) is the short tour for players.
   - In a Nuzlocke a win uses up the area's encounter, a defeat does not; the
     double battle does.
   - Everything else: [FAQ](docs/plus/FAQ.md#catching-on-the-map).
-
-### Changed
-- **New look for the Ball / Pokémon selection** at the bottom left of the map: a
-  round window with the picture of the selected Ball or of your Pokémon, its name
-  under it on a tab like the Start menu's, and how many Balls are left or its
-  level. Dots on both sides when **L + Left/Right** has other Balls to pick; a tap
-  of **L** drops the ball and brings it back up with the other choice. White or
-  black inside with DARK UI off or on, and it follows COLOR.
-- **"The Strongest of All" is now two quests.** **Cody** (Cherrygrove) takes
-  care of Johto's 20 routes, **Cara** (Vermilion) of Kanto's 18, each with their
-  own Quest Book entry, Pokégear number and calls; a Bottle Cap every fifth prize
-  (Cody) or every third (Cara), and a Gold Bottle Cap at the end; then a **shiny Larvitar** (Johto) or a
-  **shiny Dratini** (Kanto). Prizes already collected stay collected.
-- **The DexNav Census is now "Catch'em all in Johto!" and covers the whole of
-  Johto** (#223): besides Routes 29-46, now
-  also Routes 26, 27, 47 and 48, the caves, towers and forests (one entry each,
-  all floors together), the Safari Zone and the cities with Pokémon on the
-  water: **48 areas**, each with its own Exp. Candy and Bottle Cap, and a Gold
-  Bottle Cap every sixth prize. Old saves keep the prizes already collected;
-  whoever had closed the census can collect the new areas' prizes, but not the
-  final one again.
-- **The world notices what you did**: 22 townspeople have something new to say
-  after the Radio Tower, the League, the Kanto League or Red, and 13 Gym
-  Leaders greet the Champion in their Gyms.
-- The **Shiny Genome** (Viridian City) costs 30,000 instead of 1000.
-
-### Fixed
-- **DexNav search with L + R**: its window came up with the background and the
-  text half erased.
-- **Hard-to-read panel and notes after a call**: once Elm, Mom or anyone else in
-  the story had called on the Pokégear, the Ball panel and the notes at the top
-  of the screen kept the call's colors (blue on blue with the dark UI) until the
-  next message.
-- **Lines of dialogue nobody could read**: in 18 maps a line was printed below
-  the message box. Also a few typos and doubled words.
-- The description of the train Pass no longer runs out of its window.
-- The totem Alolan Raticate belongs to the Alolan forms, not to Kanto's.
-
-An audit of the challenge modes against each other (Nuzlocke, randomizer, IVs
-and EVs, level cap, One Type, TcloneR, overworld Pokémon).
-- **LEVEL CAP:** in the SwSh party menu several Rare Candies at once went past
-  the cap, and one Exp. Candy could use up the whole stack. An Exp. Candy used
-  on a Pokémon already above the cap took its levels away.
-- **PLAYER EVs: NO** did not stop the vitamins in the SwSh party menu.
-- **Nuzlocke:**
-  - After a defeat an Egg could be overwritten, or stay behind an empty slot,
-    and losing a battle fought with a partner replaced the first Pokémon even
-    if it was alive. The Rattata given with an empty PC now has its moves.
-  - Southern Island, Birth Island, the Power Plant, the Embedded Tower, the
-    Olivine Lighthouse, the Indigo Plateau and the S.S. Aqua shared their
-    encounter with other areas: each has its own.
-  - EASY: Revives no longer work in battle, as its description says.
-  - Compulsory nicknames win over NICKNAMES OFF for wild catches too.
-- **Randomizer:**
-  - The DexNav lists and finds the randomized Pokémon with MAP SEEDED; without
-    it, or with CHAOS, every encounter is drawn anew and the list is empty.
-  - Alphas are the randomized Pokémon of the area too.
-  - With random items and CHAOS, a quest prize could remove items from the bag.
-  - The "Catch'em all" quests are closed with CHAOS, which has no fixed areas.
-  - A random evolution by trade no longer changes the Pokémon's level.
-  - Random types no longer give Fairy with ADD FAIRY TYPE off.
-- **TcloneR:** a caught Pokémon follows PLAYER IVs and PLAYER EVs, and never has
-  more than 510 EVs (TRAINER EVs EXTREM gave 1008).
-- **One Type Challenge:** the block of one wild battle no longer stays on for the
-  Trainer or scripted battle after it.
-- **One Type Challenge with the TcloneR:** cloning a Pokémon of the wrong type with
-  a full party offered to swap it in, then sent **both** Pokémon to the PC and left
-  an empty first slot. It now goes straight to the PC.
-- **Poison that is survived** no longer gives 65,535 HP to a fainted Pokémon.
-
-### Added
 - **The old Elite Four**, four new quests after the 16th Badge: **Lorelei's Watch**,
   **The Nameless Grave** (Agatha), **The Hundredth Defeat** (Bruno) and **The First
   Scale** (Lance). Somebody tells you a story, somebody else has a keepsake to
@@ -184,6 +113,75 @@ and EVs, level cap, One Type, TcloneR, overworld Pokémon).
   Zone, Mt. Silver), with its own quest in the Quest Book, the same prizes per
   area, calls on the Pokégear and, for the whole of Kanto, a **partner
   Pikachu** (Lv. 5, all IVs 31) and a Gold Bottle Cap.
+
+### Changed
+- **New look for the Ball / Pokémon selection** at the bottom left of the map: a
+  round window with the picture of the selected Ball or of your Pokémon, its name
+  under it on a tab like the Start menu's, and how many Balls are left or its
+  level. Dots on both sides when **L + Left/Right** has other Balls to pick; a tap
+  of **L** drops the ball and brings it back up with the other choice. White or
+  black inside with DARK UI off or on, and it follows COLOR.
+- **"The Strongest of All" is now two quests.** **Cody** (Cherrygrove) takes
+  care of Johto's 20 routes, **Cara** (Vermilion) of Kanto's 18, each with their
+  own Quest Book entry, Pokégear number and calls; a Bottle Cap every fifth prize
+  (Cody) or every third (Cara), and a Gold Bottle Cap at the end; then a **shiny Larvitar** (Johto) or a
+  **shiny Dratini** (Kanto). Prizes already collected stay collected.
+- **The DexNav Census is now "Catch'em all in Johto!" and covers the whole of
+  Johto** (#223): besides Routes 29-46, now
+  also Routes 26, 27, 47 and 48, the caves, towers and forests (one entry each,
+  all floors together), the Safari Zone and the cities with Pokémon on the
+  water: **48 areas**, each with its own Exp. Candy and Bottle Cap, and a Gold
+  Bottle Cap every sixth prize. Old saves keep the prizes already collected;
+  whoever had closed the census can collect the new areas' prizes, but not the
+  final one again.
+- **The world notices what you did**: 22 townspeople have something new to say
+  after the Radio Tower, the League, the Kanto League or Red, and 13 Gym
+  Leaders greet the Champion in their Gyms.
+- The **Shiny Genome** (Viridian City) costs 30,000 instead of 1000.
+
+### Fixed
+- **DexNav search with L + R**: its window came up with the background and the
+  text half erased.
+- **Hard-to-read panel and notes after a call**: once Elm, Mom or anyone else in
+  the story had called on the Pokégear, the Ball panel and the notes at the top
+  of the screen kept the call's colors (blue on blue with the dark UI) until the
+  next message.
+- **Lines of dialogue nobody could read**: in 18 maps a line was printed below
+  the message box. Also a few typos and doubled words.
+- The description of the train Pass no longer runs out of its window.
+- The totem Alolan Raticate belongs to the Alolan forms, not to Kanto's.
+
+An audit of the challenge modes against each other (Nuzlocke, randomizer, IVs
+and EVs, level cap, One Type, TcloneR, overworld Pokémon).
+- **LEVEL CAP:** in the SwSh party menu several Rare Candies at once went past
+  the cap, and one Exp. Candy could use up the whole stack. An Exp. Candy used
+  on a Pokémon already above the cap took its levels away.
+- **PLAYER EVs: NO** did not stop the vitamins in the SwSh party menu.
+- **Nuzlocke:**
+  - After a defeat an Egg could be overwritten, or stay behind an empty slot,
+    and losing a battle fought with a partner replaced the first Pokémon even
+    if it was alive. The Rattata given with an empty PC now has its moves.
+  - Southern Island, Birth Island, the Power Plant, the Embedded Tower, the
+    Olivine Lighthouse, the Indigo Plateau and the S.S. Aqua shared their
+    encounter with other areas: each has its own.
+  - EASY: Revives no longer work in battle, as its description says.
+  - Compulsory nicknames win over NICKNAMES OFF for wild catches too.
+- **Randomizer:**
+  - The DexNav lists and finds the randomized Pokémon with MAP SEEDED; without
+    it, or with CHAOS, every encounter is drawn anew and the list is empty.
+  - Alphas are the randomized Pokémon of the area too.
+  - With random items and CHAOS, a quest prize could remove items from the bag.
+  - The "Catch'em all" quests are closed with CHAOS, which has no fixed areas.
+  - A random evolution by trade no longer changes the Pokémon's level.
+  - Random types no longer give Fairy with ADD FAIRY TYPE off.
+- **TcloneR:** a caught Pokémon follows PLAYER IVs and PLAYER EVs, and never has
+  more than 510 EVs (TRAINER EVs EXTREM gave 1008).
+- **One Type Challenge:** the block of one wild battle no longer stays on for the
+  Trainer or scripted battle after it.
+- **One Type Challenge with the TcloneR:** cloning a Pokémon of the wrong type with
+  a full party offered to swap it in, then sent **both** Pokémon to the PC and left
+  an empty first slot. It now goes straight to the PC.
+- **Poison that is survived** no longer gives 65,535 HP to a fainted Pokémon.
 
 ## 2.0.6.PLUS.19
 
