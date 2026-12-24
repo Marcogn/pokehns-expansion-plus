@@ -480,7 +480,12 @@ documenti (51 missioni secondarie: 46 nostre e 5 di HnS), ROM del branch provata
 - **Verificato** sulla ROM unita col `.srm` dell'utente: le 21 missioni giocate dall'offerta al premio (le lotte con la cattura),
   un solo premio, salvataggio e riavvio; 25 anche vinta, persa e in Nuzlocke; consegna col Randomizer (rinuncia e scelta).
   `core` 159 passati, smoke 484 mappe, testi 0 problemi. ROM 96,34 %, EWRAM 95,90 %.
-- **Non provato**: l'audio della 25; un fiocco vinto davvero in Gara (22); una lotta automatica in corso mentre parte il Tauros.
+- **22, con una Gara vera** (rango Normal, solo tasti, condizione del Pokémon al massimo): vinte SMART e TOUGH, fiocco,
+  salvataggio e riavvio, foulard giusto e uno solo; arrivando secondi (COOL e BEAUTY) niente fiocco e niente premio.
+- **13, Tauros che carica a scontro automatico in corso**, in ogni fase (chiamata, corsa, saltelli vinti e persi, selvatico
+  sconfitto, ritorno) e girando l'angolo da solo: lotta sempre singola, scontro chiuso, Esp. e PS dati una volta e solo a
+  esito deciso, foglietto dopo la lotta, follower che torna. Un selvatico rimasto sulla strada viene coperto dal Tauros: solo estetico.
+- **Non provato**: l'audio della 25.
 
 **Liberi per chi viene dopo**: id da 54 (72 al massimo), slot 21, bit di sottomissioni 5-31, flag 0x4F7-0x4FE.
 
