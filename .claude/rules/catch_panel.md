@@ -21,6 +21,12 @@ lo decide `UpdatePanel` (`overworld_catch.md`); **come**, `catch_panel.c`.
   resto funziona. Gli sprite stanno **sopra** BG0: per farla sparire dietro la
   linguetta si azzerano le sue righe (`DrawPanelIcon`), e il numero parte da
   x 58, fuori dai suoi 32 px.
+- **Mai `BlitBitmapRectToWindow` a ogni passo**: va un pixel alla volta, e il
+  gioco perdeva 16-21 fotogrammi su 44 a ogni cambio (utente, 24/12; ora circa
+  0). Le immagini stanno su tile intere e si copiano a parole
+  (`DrawPanelBall`); nome e linguetta solo quando cambia il contenuto. Misura:
+  `panelTimer` cala di 1 per giro del gioco, i fotogrammi in cui non cala sono
+  persi.
 - **Cambio con L**: `sSlide`, 2 frame a passo; il contenuto cambia a
   `SLIDE_BOTTOM`, a palla nascosta. Ball scorsa o lanciata: subito.
 - **I pallini promettono uno scorrimento** (`canScroll`): solo per le Ball e

@@ -42,10 +42,14 @@
 #define TAG_PANEL_ICON      0x1310
 #define PALTAG_PANEL_ICON   (0x1310 | BLEND_IMMUNE_FLAG)
 
-// In the window's pixels
+// In the window's pixels. The pictures sit on whole tiles, so they are copied
+// 8 pixels at a time (DrawPanelBall).
 #define BALL_CENTER_X       42
 #define BALL_CENTER_Y       20
-#define BALL_SIZE           40  // of the picture; the ball is 37 across
+#define BALL_TILE_X         2   // the picture: 6x5 tiles, the ball in it is 37 px across
+#define BALL_TILES_WIDE     6
+#define BALL_HEIGHT         40
+#define DOTS_TILE_Y         2
 #define TAB_Y               40
 #define TAB_TEXT_WIDTH      60  // between the slanted sides
 #define NUMBER_X            58  // right of a 32 px icon: the sprite is above BG0
@@ -67,8 +71,8 @@ enum
     PANEL_COLOR_COUNT
 };
 
-static const u8 sPanelBallGfx[] = INCBIN_U8("graphics/overworld_catch/panel_ball.4bpp");
-static const u8 sPanelBaseGfx[] = INCBIN_U8("graphics/overworld_catch/panel_base.4bpp"); // rows 0-7 the dots, 8-23 the tab
+static const u32 sPanelBallGfx[] = INCBIN_U32("graphics/overworld_catch/panel_ball.4bpp");
+static const u32 sPanelBaseGfx[] = INCBIN_U32("graphics/overworld_catch/panel_base.4bpp"); // as wide as the window; tile row 0 the dots, 1-2 the tab
 
 // With COLOR on DEFAULT: the Start menu's colours (graphics/strip_start_menu,
 // bg.pal and bg_dark.pal: 1-3 text, 10 bar, 11 name tab, 13 lit band).
@@ -315,29 +319,49 @@ static void DrawPanelNumber(void)
     PrintPanelText(text, FONT_SMALL, NUMBER_X + 3, NUMBER_Y - 1);
 }
 
-static void DrawPanel(void)
+#define TILE_ROW_WORDS      (PANEL_WIDTH * TILE_SIZE_4BPP / sizeof(u32))
+
+// All that is above the tab: the ball where the slide has it, the dots, the
+// number once it stands still. Word by word, not with BlitBitmapRectToWindow:
+// that goes pixel by pixel, and redrawing the panel with it took over two
+// frames for each step of the slide (user, 24/12: the game slowed down).
+static void DrawPanelBall(void)
 {
+    u32 *window = (u32 *)GetWindowAttribute(sPanel.windowId, WINDOW_TILE_DATA);
     s32 dy = sSlide[sPanel.slide];
-    s32 ballY = BALL_CENTER_Y - BALL_SIZE / 2 + dy;
-    s32 srcY = (ballY < 0) ? -ballY : 0;
-    u32 fontId;
+    s32 ballY = BALL_CENTER_Y - BALL_HEIGHT / 2 + dy;
 
-    FillWindowPixelBuffer(sPanel.windowId, PIXEL_FILL(0));
+    CpuFastFill(0, window, TAB_Y / 8 * TILE_ROW_WORDS * sizeof(u32));
+    for (s32 y = max(ballY, 0); y < min(ballY + BALL_HEIGHT, TAB_Y); y++)
+    {
+        u32 srcY = y - ballY;
+        const u32 *src = &sPanelBallGfx[srcY / 8 * BALL_TILES_WIDE * 8 + srcY % 8];
+        u32 *dest = &window[y / 8 * TILE_ROW_WORDS + BALL_TILE_X * 8 + y % 8];
+
+        for (u32 tile = 0; tile < BALL_TILES_WIDE; tile++)
+            dest[tile * 8] = src[tile * 8];
+    }
+    // The dots share tiles with the ball but no pixels.
     if (sPanel.shown.canScroll)
-        BlitBitmapRectToWindow(sPanel.windowId, sPanelBaseGfx, 0, 0, 96, 24, 0, BALL_CENTER_Y - 4, 96, 8);
-    if (ballY < TAB_Y)
-        BlitBitmapRectToWindow(sPanel.windowId, sPanelBallGfx, 0, srcY, BALL_SIZE, BALL_SIZE,
-                               BALL_CENTER_X - BALL_SIZE / 2, ballY + srcY,
-                               BALL_SIZE, min(BALL_SIZE - srcY, TAB_Y - ballY - srcY));
-    BlitBitmapRectToWindow(sPanel.windowId, sPanelBaseGfx, 0, 8, 96, 24, 0, TAB_Y, 96, 16);
-
-    fontId = GetFontIdToFit(sPanel.shown.name, FONT_SMALL, 0, TAB_TEXT_WIDTH);
-    PrintPanelText(sPanel.shown.name, fontId,
-                   BALL_CENTER_X - GetStringWidth(fontId, sPanel.shown.name, 0) / 2, TAB_Y);
+    {
+        for (u32 i = 0; i < TILE_ROW_WORDS; i++)
+            window[DOTS_TILE_Y * TILE_ROW_WORDS + i] |= sPanelBaseGfx[i];
+    }
     if (sPanel.shown.number != 0 && sPanel.slide == 0)
         DrawPanelNumber();
-    CopyWindowToVram(sPanel.windowId, COPYWIN_GFX);
+    CopyWindowRectToVram(sPanel.windowId, COPYWIN_GFX, 0, 0, PANEL_WIDTH, TAB_Y / 8);
     DrawPanelIcon(dy);
+}
+
+static void DrawPanelTab(void)
+{
+    u32 *window = (u32 *)GetWindowAttribute(sPanel.windowId, WINDOW_TILE_DATA);
+    u32 fontId = GetFontIdToFit(sPanel.shown.name, FONT_SMALL, 0, TAB_TEXT_WIDTH);
+
+    CpuFastCopy(&sPanelBaseGfx[TILE_ROW_WORDS], &window[TAB_Y / 8 * TILE_ROW_WORDS], 2 * TILE_ROW_WORDS * sizeof(u32));
+    PrintPanelText(sPanel.shown.name, fontId,
+                   BALL_CENTER_X - GetStringWidth(fontId, sPanel.shown.name, 0) / 2, TAB_Y);
+    CopyWindowRectToVram(sPanel.windowId, COPYWIN_GFX, 0, TAB_Y / 8, PANEL_WIDTH, 2);
 }
 
 static bool32 OpenPanel(void)
@@ -396,10 +420,11 @@ void CatchPanel_Show(const struct CatchPanelContent *content)
     {
         sPanel.shown = *content;
         LoadPanelIcon();
+        DrawPanelTab();
         redraw = TRUE;
     }
     if (redraw)
-        DrawPanel();
+        DrawPanelBall();
 }
 
 void CatchPanel_Hide(void)
