@@ -1,0 +1,51 @@
+---
+paths:
+  - "src/dynamic_weather.c"
+  - "include/dynamic_weather.h"
+  - "test/dynamic_weather.c"
+  - "src/field_weather_effect.c"
+  - "src/field_weather.c"
+  - "include/constants/weather.h"
+---
+
+# Meteo dinamico (piano `item-wheel-weather`, fasi 3-4)
+
+Opzione DYNAMIC WEATHER (OVERWORLD, OFF prima): `extraOptions.dynamicWeather`,
+`IsDynamicWeatherEnabled()`.
+
+- **Un solo ingresso**: `SetSavedWeatherFromCurrMapHeader`, e solo se l'header dice
+  `WEATHER_NONE`. Gira prima di `RunOnTransitionMapScript`: un `setweather` di
+  mappa vince. Il tempo cambia **solo al cambio di mappa**; Continue tiene
+  quello salvato.
+- **`WEATHER_DYNAMIC` non è un meteo**: vale `WEATHER_COUNT`, quindi è fuori da ogni
+  tabella. Lo traduce `TranslateWeatherNum`; mai in `SetNextWeather` né nel
+  salvataggio. Da script: `setweather WEATHER_DYNAMIC` = clima della zona, o
+  `WEATHER_NONE` a opzione spenta, senza clima o al chiuso.
+- **Niente da salvare**: `GetDynamicWeatherAt(mapsec, id allenatore, giorno, ora)` è
+  una funzione pura (la usano i test e la simulazione dei climi).
+- **`gSaveBlock1Ptr->weather` ha il bit 7** (`SAVED_WEATHER_IS_DYNAMIC`) se il tempo l'ha
+  scelto l'opzione: spegnerla lo toglie (`ClearSavedDynamicWeather`) senza toccare
+  quello di una mappa o di uno script. Leggere **sempre** con `GetSavedWeather()`.
+- **`gLocalTime.days` può essere molto negativo** (CLOCK TYPE cambiato a partita
+  iniziata): la fascia del giorno viene solo dalle ore, mai da `giorni * 24`.
+- **Fasce**: sei da 4 ore dalle 6. La 1 e la 2 (10-18) sono tutto il `TIME_DAY`:
+  il sole forte esce solo lì, altrove diventa sereno. Due `STATIC_ASSERT` lo
+  legano a `rtc.h`. 22-2 è una fascia sola: prima delle 6 conta il giorno prima.
+- **Durata**: ogni fascia ha il 60% di tirare di nuovo, altrimenti vale il tiro della
+  precedente, fino a 3 indietro. Il tiro non dipende dalla durata, quindi i pesi
+  di un clima sono le percentuali vere (tranne il sole forte, vedi sopra).
+- **Fronte**: le zone con lo stesso `front` leggono lo stesso tiro 0-99, su una scala
+  dal secco al bagnato (`enum DynamicWeatherKind`). L'ordine dell'enum **è** la
+  scala: due climi diversi dello stesso fronte restano coerenti.
+- **Zone per mapsec** (`gClimateZones`), non per mappa: tetti, porti e Safari prendono
+  quella della città. `IsMapTypeOutdoors` tiene fuori case e grotte.
+- **Bitfield e `-mabi=apcs-gnu`**: senza `PACKED` una struct di due nibble occupa 4
+  byte (`STATIC_ASSERT` nell'header).
+- **Le nuvole di Emerald** stanno a coordinate fisse del Percorso 120 e sono un
+  riflesso nell'acqua (priorità 3: su prato e strade si vedono a pezzi). A opzione
+  accesa sono **ombre**: priorità 2, palette nera, blend delle ombre dei
+  personaggi, e rientrano dall'altro lato (`sIsShadow`). A opzione spenta il
+  percorso è quello di prima.
+- `GetCurrentWeather()` entra in lotta (`battle_util.c`, pioggia, sole, neve) e nelle
+  evoluzioni (`pokemon.c`): voluto.
+- Prove: `rom.clock(giorni, ore, minuti)` in `tools/smoke/rom.py` sposta l'orologio.

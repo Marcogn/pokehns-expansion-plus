@@ -22,6 +22,10 @@
 #define WEATHER_FOG                     22  // Aggregate of WEATHER_FOG_HORIZONTAL and WEATHER_FOG_DIAGONAL
 #define WEATHER_LEAVES                  23
 #define WEATHER_COUNT                   24
+// Not a weather: what the zone's climate gives at this hour, or WEATHER_NONE with
+// DYNAMIC WEATHER off. Only setweather and map headers may say it (TranslateWeatherNum),
+// it is never saved and is past the end of every table by weather.
+#define WEATHER_DYNAMIC                 WEATHER_COUNT
 
 // These are used in maps' coord_weather_event entries.
 // They are not a one-to-one mapping with the engine's

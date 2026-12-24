@@ -7,6 +7,7 @@
 #include "list_menu.h"
 #include "main.h"
 #include "nuzlocke.h"
+#include "field_weather.h"
 #include "overworld.h"
 #include "constants/party_menu.h"
 #include "malloc.h"
@@ -75,6 +76,7 @@ enum {
     ITEM_OVERWORLD_NO_ENCOUNTERS,
     ITEM_OVERWORLD_ENHANCED_DEXNAV,
     ITEM_OVERWORLD_CATCH,
+    ITEM_OVERWORLD_DYNAMIC_WEATHER,
     ITEM_OVERWORLD_COUNT,
 };
 
@@ -525,6 +527,10 @@ static const u8 *const sDesc_FastTransition[] = {
     COMPOUND_STRING("The usual wipes from the map to\nthe battle."),
     COMPOUND_STRING("A quick fade from the map to the\nbattle. GYM LEADERS keep theirs."),
 };
+static const u8 *const sDesc_DynamicWeather[] = {
+    COMPOUND_STRING("Every place keeps its usual weather."),
+    COMPOUND_STRING("Weather changes by place and hour,\nboth on the map and in battle."),
+};
 static const u8 *const sDesc_Sound[] = {
     COMPOUND_STRING("Sound is the same in all speakers.\nRecommended for original hardware."),
     COMPOUND_STRING("Play the left and right audio channel\nseparately. Great with headphones."),
@@ -712,6 +718,13 @@ static const struct OptionMenuItem sTabItems_Overworld[] = {
         // ON first: the stored bit is noOverworldCatch, and zero - what an
         // older save reads after the SAVE_VERSION 15 step - is the ON side.
         .choiceNames  = sChoices_OnOff,
+    },
+    [ITEM_OVERWORLD_DYNAMIC_WEATHER] = {
+        .name         = COMPOUND_STRING("DYNAMIC WEATHER"),
+        .descriptions = sDesc_DynamicWeather,
+        .numChoices   = 2,
+        // OFF first: zero, what saves older than the option read, is OFF.
+        .choiceNames  = sChoices_OffOn,
     },
 };
 
@@ -906,6 +919,12 @@ bool8 ArePartyAlphasBig(void)
 bool8 IsFastWeatherEnabled(void)
 {
     return gSaveBlock3Ptr->extraOptions.fastWeather;
+}
+
+// Read by GetDynamicWeather (dynamic_weather.c).
+bool8 IsDynamicWeatherEnabled(void)
+{
+    return gSaveBlock3Ptr->extraOptions.dynamicWeather;
 }
 
 // Read by GetWildBattleTransition and GetTrainerBattleTransition.
@@ -1573,6 +1592,9 @@ static void Task_Save(u8 taskId)
     gSaveBlock3Ptr->extraOptions.fastWeather = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_FAST_WEATHER);
     gSaveBlock3Ptr->extraOptions.fastTransition = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_FAST_TRANSITION);
     gSaveBlock3Ptr->extraOptions.normalSizePartyAlphas = *GetSelectionPtr(TAB_OVERWORLD, ITEM_OVERWORLD_ALPHA_SIZE);
+    gSaveBlock3Ptr->extraOptions.dynamicWeather = *GetSelectionPtr(TAB_OVERWORLD, ITEM_OVERWORLD_DYNAMIC_WEATHER);
+    if (!gSaveBlock3Ptr->extraOptions.dynamicWeather)
+        ClearSavedDynamicWeather();
     gSaveBlock3Ptr->extraOptions.uiTheme = *GetSelectionPtr(TAB_GENERAL, ITEM_GENERAL_UI_THEME);
 
     if (gSaveBlock3Ptr->extraOptions.arceusFormulas != *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_ARCEUS_FORMULAS))
@@ -1704,6 +1726,7 @@ void CB2_InitOptionMenu(void)
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_FAST_WEATHER)    = gSaveBlock3Ptr->extraOptions.fastWeather;
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_FAST_TRANSITION) = gSaveBlock3Ptr->extraOptions.fastTransition;
         *GetSelectionPtr(TAB_OVERWORLD, ITEM_OVERWORLD_ALPHA_SIZE) = gSaveBlock3Ptr->extraOptions.normalSizePartyAlphas;
+        *GetSelectionPtr(TAB_OVERWORLD, ITEM_OVERWORLD_DYNAMIC_WEATHER) = gSaveBlock3Ptr->extraOptions.dynamicWeather;
 
         *GetSelectionPtr(TAB_SOUND, ITEM_SOUND_MUSIC)      = cs->musicOnOff;
         *GetSelectionPtr(TAB_SOUND, ITEM_SOUND_BIKE_MUSIC) = cs->bikeMusic;

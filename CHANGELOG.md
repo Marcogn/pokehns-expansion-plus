@@ -120,6 +120,12 @@ feature; [`README.md`](README.md) is the short tour for players.
   area, calls on the Pokégear and, for the whole of Kanto, a **partner
   Pikachu** (Lv. 5, all IVs 31) and a Gold Bottle Cap.
 
+- **`DYNAMIC WEATHER`** (Options, OVERWORLD; OFF by default): the weather changes
+  with the place and the hour, on the map and in battle. Clear sky, drifting
+  cloud shadows, overcast, fog, rain, storms and, rarely and only by day, harsh
+  sun. It changes when you move to another map, and lasts through a save. For now
+  from New Bark Town to Violet City.
+
 ### Changed
 - **New look for the Ball / Pokémon selection** at the bottom left of the map: a
   round window with the picture of the selected Ball or of your Pokémon, its name

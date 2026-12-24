@@ -12,6 +12,7 @@
 #include "link.h"
 #include "load_save.h"
 #include "metatile_behavior.h"
+#include "field_weather.h"
 #include "overworld.h"
 #include "ow_synchronize.h"
 #include "pokeblock.h"
@@ -754,9 +755,9 @@ static bool8 WildEncounterCheck(u32 encounterRate, bool8 ignoreAbility)
             encounterRate /= 2;
         else if (ability == ABILITY_ARENA_TRAP)
             encounterRate *= 2;
-        else if (ability == ABILITY_SAND_VEIL && gSaveBlock1Ptr->weather == WEATHER_SANDSTORM)
+        else if (ability == ABILITY_SAND_VEIL && GetSavedWeather() == WEATHER_SANDSTORM)
             encounterRate /= 2;
-        else if (ability == ABILITY_SNOW_CLOAK && gSaveBlock1Ptr->weather == WEATHER_SNOW)
+        else if (ability == ABILITY_SNOW_CLOAK && GetSavedWeather() == WEATHER_SNOW)
             encounterRate /= 2;
         else if (ability == ABILITY_QUICK_FEET)
             encounterRate /= 2;

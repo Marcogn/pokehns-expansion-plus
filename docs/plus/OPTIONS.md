@@ -55,6 +55,7 @@ Walking around: followers, running, speed, wild Pokémon and the DexNav.
 | WILD BATTLES **(Plus)** | **ON** / OFF | ON: Wild Pokémon appear as usual.<br>OFF: No wild Pokémon at all: grass, caves, fishing, Rock Smash and Sweet Scent.<br>*OFF also removes the Pokémon walking on the map, alphas included.* |
 | ENHANCED DEXNAV **(Plus)** | **ON** / OFF | ON: SOULGOLD's search, and every Pokémon in the area is listed, seen or not.<br>OFF: HnS's search, and the DEXNAV hides Pokémon you have never seen. |
 | OVERWORLD CATCH **(Plus)** | **ON** / OFF | ON: R throws a BALL. Tap L to send your Pokémon instead. Hold B to sneak.<br>OFF: No throwing: R searches with the DEXNAV and there is no sneaking.<br>*How it works: [FAQ, Catching on the map](FAQ.md#catching-on-the-map).* |
+| DYNAMIC WEATHER **(Plus)** | ON / **OFF** | ON: Weather changes by place and hour, both on the map and in battle.<br>OFF: Every place keeps its usual weather. |
 
 ### BATTLE
 

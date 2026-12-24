@@ -1,6 +1,6 @@
 # Piano: ruota degli strumenti e meteo dinamico (item-wheel-weather)
 
-**Stato (24/12): aperto, fasi 1 e 2 fatte (§7.1, §7.2).** Prossima: fase 3. Branch:
+**Stato (24/12): aperto, fasi 1, 2 e 3 fatte (§7.1-§7.3).** Prossima: fase 4. Branch:
 `plan/item-wheel-weather`.
 
 Nasce dalla richiesta dell'utente del 24/12, dopo aver visto
@@ -244,3 +244,65 @@ Salvataggio (`.claude/rules/save.md`):
   argomento (in fase 2 lo faceva una copia usa-e-getta).
 - Per la fase 5: `item_wheel.md` c'è già, mancano crediti nel README, FAQ della
   ruota e uno screenshot.
+
+### 7.3 Fase 3, com'è stata fatta (24/12)
+
+- **`src/dynamic_weather.c`**, trappole in `.claude/rules/dynamic_weather.md`. Codice
+  nostro: da expansion l'idea del valore "lascia fare al gioco", da Kurrokin climi e
+  durata; nessuna riga copiata (i loro repo non sono stati aperti in questa fase).
+- **Scelte**: sei fasce da 4 ore dalle 6 (le quattro del gioco vanno da 1 a 11 ore,
+  inutili per chi gioca la sera); 60% di cambio a ogni fascia, durata massima 4 fasce;
+  **fronti**: zone vicine leggono lo stesso tiro su una scala dal secco al bagnato.
+- Clima di prova `CLIMATE_TEMPERATE` da Borgo Foglianova a Violapoli (6 mapsec:
+  Percorsi 29, 30, 31 e tre città), fronte `JOHTO_EAST`.
+- **Nuvole ridisegnate** (non previsto): quelle di Emerald stanno a coordinate fisse
+  del Percorso 120 e sono riflessi nell'acqua. A opzione accesa sono ombre che
+  scorrono sul terreno; a opzione spenta il percorso è quello di prima.
+- `tools/smoke`: comando `clock` nel driver, `Rom.clock(giorni, ore, minuti)`.
+- **Verificato** con libmgba, partita nuova, contro la ROM di `7fc12fd5`:
+  - OFF: meteo salvato, corrente e prossimo uguali su tutte le 560 mappe `_hns`
+    (alle 12, e alle 21 di un altro giorno). La Pike Room non si carica con un teletrasporto nemmeno nella ROM di prima;
+  - ON: cambiano solo le 6 mappe del clima di prova. I 7 tempi visti sul
+    Percorso 29, col tempo previsto; Mart e Percorso 32 senza meteo;
+  - pioggia, menu Salva, reset, Continue: ancora pioggia, e ancora dopo un cambio
+    di mappa più tardi nella fascia; fermi oltre la fascia non cambia, al cambio di mappa sì;
+  - `setweather` vince: Percorso 25 messo nel clima di prova in una copia della ROM,
+    temporale previsto, con *A Shadow in the Fog* c'è la nebbia. `setweather
+    WEATHER_DYNAMIC` da script: sereno a OFF, il tempo della zona a ON;
+  - a piedi Violapoli-Percorso 32 e ritorno con pioggia, sole, nebbia, nuvole;
+  - selvatico: pioggia con pioggia e temporale, sole col sole forte, niente con gli altri;
+  - voce del menu coi tasti: OFF di partenza, si salva, gli altri bit non cambiano;
+  - nuvole, nebbia e pioggia entrano in VRAM sulle 104 mappe senza meteo.
+- `make check` core 163 verdi (4 nuovi, 6 attesi rossi), `smoke.py --maps` verde (484 mappe).
+- Spazio: ROM +1 216 byte (32 333 748, 96,36%), EWRAM invariata (251 392).
+- **CLOCK TYPE finto** (provato dopo la consegna): 1 minuto vero = 24 di gioco, quindi
+  una fascia dura 10 minuti di gioco acceso. 72 fasce su 72 col tempo previsto;
+  Salva e Continue tengono ora e pioggia, anche spostando l'orologio della cartuccia.
+- **Dalla `/pr-review`**, due difetti corretti e riprovati (falliscono sulla ROM di
+  prima): spegnere l'opzione lasciava il tempo già scelto fino al cambio di mappa,
+  anche dopo Continue; passando all'orologio finto in una partita iniziata su
+  quello vero i giorni sono negativi (-9599) e il sole forte usciva di notte.
+- **Neve**: Monte Argento (`MtSilver_Snow` e le due cime) nevica già di suo, dall'header,
+  e resta così con l'opzione accesa. `MtSilver_Outside`, `MtSilver_MountainSide` e
+  il Percorso 28 hanno `WEATHER_NONE`: sono sereni finché la fase 4 non dà un clima.
+- **Non provato**: la neve estratta da un clima (nessuno ce l'ha), hardware vero.
+
+**Handoff per la fase 4 (Sonnet 5.5)**
+
+- Si tocca quasi solo `gClimateWeights` e `gClimateZones` (più gli enum `Climate` e
+  `WeatherFront`, massimo 16 l'uno). Ogni riga somma a 100: lo controlla `make check`.
+- Il clima si dà alla **mapsec**: tutte le sue mappe all'aperto con header
+  `WEATHER_NONE` lo prendono. Da tenere fuori le zone evento (Alola, Isola
+  Suprema, Parco Lotta, Torre Latta...). La neve solo in montagna (D5) è una riga dei pesi.
+- Il sole forte fuori dalle 10-18 diventa sereno: la sua percentuale vera su 24
+  ore è un terzo del peso.
+- `MAPSEC_ROUTE_25`: niente nebbia nel suo clima (§3.3), quindi un clima a parte.
+- Olivinopoli, Percorso 40: `setweather WEATHER_NONE` di fine storia ->
+  `WEATHER_DYNAMIC`, e la zona nella tabella. **Lago d'Ira in bassa marea**: header
+  `WEATHER_NONE`, basta la tabella; `LakeOfRage_hns` ha lo script.
+- Simulazione di un anno: `rom.call("GetDynamicWeatherAt", mapsec, seme, giorno,
+  ora)` (migliaia di chiamate al secondo) o un test come `test/dynamic_weather.c`.
+- Trovare un tempo preciso: si cerca il giorno con quella funzione (`localTimeOffset`
+  sposta i giorni: il giorno del gioco è in `gLocalTime`) e si usa `rom.clock`.
+- Per la fase 5: `dynamic_weather.md` c'è già. Mancano README, AT_A_GLANCE e FAQ
+  (evoluzioni con la pioggia comprese); nel CHANGELOG va tolto "For now".
