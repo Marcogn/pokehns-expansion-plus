@@ -1,0 +1,506 @@
+#!/usr/bin/env python3
+"""Mockups of the UI restyle (docs/plans/ui-restyle.md), 240x160, from the
+game's own fonts, icons, sprites and palettes.
+
+    python3 docs/plans/ui-restyle/mockup.py OUTDIR [BW_DIR]
+
+BW_DIR is graphics/summary_screen/bw of ravepossum/pokeemerald-expansion,
+branch bw_summary_screen_expansion: without it the summary is skipped.
+"""
+import os
+import re
+import struct
+import sys
+
+from PIL import Image, ImageDraw
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
+G = os.path.join(ROOT, "graphics")
+W, H = 240, 160
+
+
+# --- fonts -----------------------------------------------------------------
+def charmap():
+    table = {}
+    for line in open(os.path.join(ROOT, "charmap.txt"), encoding="utf-8"):
+        m = re.match(r"^'(\\?.)'\s*=\s*([0-9A-F]{2})\s*(@.*)?$", line.strip())
+        if m:
+            table.setdefault(m[1][-1], int(m[2], 16))
+    return table
+
+
+CHARS = charmap()
+FONTS = {}
+SOURCE = open(os.path.join(ROOT, "src/fonts.c")).read()
+for key, png, array in (("small", "latin_small", "Small"), ("normal", "latin_normal", "Normal"),
+                        ("narrow", "latin_narrow", "Narrow"), ("snarrow", "latin_small_narrower", "SmallNarrower"),
+                        ("short", "latin_short", "Short")):
+    widths = re.search(rf"gFont{array}LatinGlyphWidths\[\] = \{{(.*?)\}};", SOURCE, re.S)[1]
+    FONTS[key] = (Image.open(f"{G}/fonts/{png}.png"), [int(n) for n in re.findall(r"\d+", widths)])
+
+
+def width(text, font="small"):
+    return sum(FONTS[font][1][CHARS[c]] for c in text)
+
+
+# --- themes ----------------------------------------------------------------
+def rgb5(r, g, b):
+    return tuple(v * 255 // 31 for v in (r, g, b))
+
+
+def mix(a, b, n):
+    return tuple(x + (y - x) * n // 8 for x, y in zip(a, b))
+
+
+def color_table():
+    """sUiThemeColors, read from src/ui_theme.c."""
+    src = open(os.path.join(ROOT, "src/ui_theme.c")).read()
+    table = {}
+    for name, body in re.findall(r"\[UI_THEME_(\w+)\] = \{\n(.*?)\n    \},", src, re.S):
+        for dark, rows in re.findall(r"\[(FALSE|TRUE)\] = \{\n(.*?)\n        \}", body, re.S):
+            table[name, dark == "TRUE"] = {
+                role: rgb5(int(r), int(g), int(b))
+                for role, r, g, b in re.findall(r"\[UI_COLOR_(\w+)\]\s*= RGB\((\d+), (\d+), (\d+)\)", rows)}
+    return table
+
+
+def make_theme(name, dark):
+    if name == "DEFAULT":  # bg.pal / bg_dark.pal of the strip, sPanelPal of the ball
+        if dark:
+            return dict(base=(16, 16, 20), tab=(36, 36, 44), low=(108, 24, 38), lit=(140, 30, 46), rim=(84, 84, 96),
+                        tab2=(56, 56, 68), page=(30, 30, 38), line=(44, 44, 54), text=(248, 248, 248),
+                        shadow=(82, 82, 92), accent=(255, 150, 140), glow=(214, 90, 98), dark=True)
+        return dict(base=(40, 40, 40), tab=(56, 56, 56), low=(184, 40, 56), lit=(216, 48, 64), rim=(192, 192, 192),
+                    tab2=(216, 216, 216), page=(240, 240, 240), line=(222, 222, 222), text=(56, 56, 56),
+                    shadow=(208, 208, 208), accent=(200, 40, 56), glow=(255, 165, 165), dark=False)
+    c = color_table()[name, dark]
+    return dict(base=c["FRAME_DARK"], tab=mix(c["FRAME_DARK"], c["FRAME"], 2), low=mix(c["FRAME"], c["FRAME_DARK"], 4),
+                lit=mix(c["FRAME"], c["FRAME_DARK"], 2), rim=c["FRAME"], tab2=c["SELECT"], page=c["BG"],
+                line=mix(c["BG"], c["SHADOW"], 4), text=c["TEXT"], shadow=c["SHADOW"], accent=c["ACCENT"],
+                glow=c["FRAME_LIGHT"], dark=dark)
+
+
+WHITE, GREY = (255, 255, 255), (98, 98, 98)
+
+
+class Screen:
+    def __init__(self, theme):
+        self.t = theme
+        self.im = Image.new("RGB", (W, H), theme["page"])
+        self.d = ImageDraw.Draw(self.im)
+
+    def text(self, x, y, text, color=None, shadow=None, font="small", right=False, center=False):
+        sheet, widths = FONTS[font]
+        color = color or self.t["text"]
+        shadow = shadow or (self.t["shadow"] if color == self.t["text"] else GREY)
+        if right:
+            x -= width(text, font)
+        if center:
+            x -= width(text, font) // 2
+        for c in text:
+            g = CHARS[c]
+            cell = sheet.crop(((g % 16) * 16, (g // 16) * 16, (g % 16) * 16 + widths[g], (g // 16) * 16 + 16))
+            for j in range(16):
+                for i in range(cell.width):
+                    v = cell.getpixel((i, j))
+                    if v in (1, 2) and 0 <= x + i < W and 0 <= y + j < H:
+                        self.im.putpixel((x + i, y + j), color if v == 1 else shadow)
+            x += widths[g]
+        return x
+
+    def lean(self, x0, y0, x1, y1, fill, left=True, right=True, slope=2):
+        """A band with "/" ends, like the strip's name tab: one pixel every
+        `slope` rows. x0/x1 are the ends at the top row."""
+        n = y1 - y0
+        for y in range(n + 1):
+            k = y // slope if slope > 0 else 0
+            a = x0 - (k if left else 0)
+            b = x1 - (k if right else 0)
+            self.d.line([(a, y0 + y), (b, y0 + y)], fill=fill)
+
+    def page(self):
+        """Faint diagonals behind everything, the direction of the tabs."""
+        for x in range(-80, W + 90, 48):
+            self.lean(x + 80, 0, x + 94, H - 1, self.t["line"])
+
+    def header(self, title, right=None, middle=None):
+        t = self.t
+        self.d.rectangle((0, 0, W, 15), fill=t["base"])
+        w = width(title) + 16
+        self.lean(0, 0, w + 8, 15, t["tab"], left=False)
+        self.lean(w + 10, 0, w + 13, 15, t["lit"])
+        self.text(8, 1, title, WHITE)
+        if right:
+            w = width(right) + 14
+            self.lean(W - w - 2, 0, W, 15, t["rim"], right=False)
+            self.lean(W - w, 0, W, 15, t["tab2"], right=False)
+            self.text(W - 6, 1, right, WHITE if t["dark"] else (56, 56, 56),
+                      GREY if t["dark"] else (180, 180, 180), right=True)
+        if middle:
+            self.text(150, 1, middle, WHITE, center=True)
+
+    def footer(self, hints):
+        self.d.rectangle((0, 148, W, H), fill=self.t["base"])
+        x = W - 4
+        for key, label in reversed(hints):
+            x -= width(label, "snarrow")
+            self.text(x, 147, label, WHITE, font="snarrow")
+            w = width(key, "snarrow") + 5
+            x -= w + 3
+            self.d.rounded_rectangle((x, 150, x + w - 1, 157), 2, fill=WHITE)
+            self.text(x + 3, 147, key, GREY, WHITE, font="snarrow")
+            x -= 6
+
+    def band(self, x0, y0, x1, y1, left=True, right=True):
+        """The selected row: the strip's red band, lit on the left."""
+        cut = x0 + (x1 - x0) * 5 // 8
+        self.lean(x0, y0, x1, y1, self.t["low"], left, right)
+        self.lean(x0, y0, cut, y1, self.t["lit"], left, True)
+
+    def ball(self, cx, cy, r, on=True, fill=None):
+        t = self.t
+        inside = fill or ((250, 250, 250) if not t["dark"] else t["base"])
+        ring = (t["lit"], t["glow"]) if on else ((112, 112, 112), (160, 160, 160)) if not t["dark"] \
+            else ((66, 66, 74), (98, 98, 107))
+        for rad, color in ((r, t["base"]), (r - 1, ring[0]), (r - 2, ring[1]), (r - 3, inside)):
+            for y in range(-rad, rad + 1):
+                for x in range(-rad, rad + 1):
+                    if x * x + y * y <= rad * rad + rad // 2 and 0 <= cx + x < W and 0 <= cy + y < H:
+                        self.im.putpixel((cx + x, cy + y), color)
+
+    def art(self, path, x, y, box=None, pal=None, grey=False):
+        im = Image.open(os.path.join(G, path))
+        if im.mode != "P":
+            im = im.convert("P")
+        colors = im.getpalette()
+        if pal:
+            rows = open(os.path.join(G, pal)).read().split("\n")[3:19]
+            colors = [int(v) for r in rows for v in r.split()]
+        if box:
+            im = im.crop(box)
+        for j in range(im.height):
+            for i in range(im.width):
+                v = im.getpixel((i, j))
+                if v % 16 and 0 <= x + i < W and 0 <= y + j < H:
+                    c = tuple(colors[v * 3:v * 3 + 3])
+                    if grey:
+                        c = mix(self.t["page"], self.t["shadow"], 6)
+                    self.im.putpixel((x + i, y + j), c)
+
+    def mon_icon(self, species, x, y, **kw):
+        self.art(f"pokemon/{species}/icon.png", x, y, (0, 0, 32, 32), **kw)
+
+    def mon(self, species, x, y):
+        self.art(f"pokemon/{species}/anim_front.png", x, y, (0, 0, 64, 64), pal=f"pokemon/{species}/normal.pal")
+
+    def hp(self, x, y, w, part):
+        color = (88, 208, 128) if part > .5 else (248, 200, 40) if part > .2 else (240, 80, 56)
+        self.d.rectangle((x - 1, y - 1, x + w, y + 2), fill=self.t["base"])
+        self.d.rectangle((x, y, x + int(w * part) - 1, y + 1), fill=color)
+
+    def label(self, x, y, text, on=False, w=None):
+        """A small oblique tab for a section or a field."""
+        w = w or width(text) + 10
+        self.lean(x + 6, y, x + w + 6, y + 11, self.t["lit"] if on else self.t["tab"])
+        self.text(x + 7, y - 2, text, WHITE)
+
+
+# --- screens ---------------------------------------------------------------
+TEAM = (("typhlosion", "TYPHLOSION", 60, 170, 170, "♂"), ("ampharos", "AMPHAROS", 34, 61, 107, "♂"),
+        ("gyarados", "GYARADOS", 35, 114, 114, "♀"), ("espeon", "ESPEON", 33, 90, 90, "♂"),
+        ("scizor", "SCIZOR", 34, 15, 97, "♀"), ("heracross", "HERACROSS", 33, 98, 98, "♂"))
+
+
+def gender(s, x, y, g):
+    s.text(x, y, g, (90, 170, 255) if g == "♂" else (255, 130, 130))
+
+
+def party(t):
+    s = Screen(t)
+    s.page()
+    # The portrait's side: a big ring behind the sprite, cut by the edge.
+    s.ball(196, 72, 42)
+    s.mon("typhlosion", 164, 40)
+    for i, (species, name, level, hp, full, g) in enumerate(TEAM):
+        y = 17 + i * 22
+        if i == 0:
+            s.band(6, y, 146, y + 19)
+        else:
+            s.lean(6, y, 140, y + 19, t["tab"])
+        s.text(36, y - 2, name, WHITE)
+        gender(s, 100, y - 2, g)
+        s.text(136, y - 2, f"Lv{level}", WHITE, right=True)
+        s.hp(37, y + 13, 48, hp / full)
+        s.text(136, y + 7, f"{hp}/{full}", WHITE, right=True)
+        s.mon_icon(species, 0, y - 9)
+    s.header("Party", "6/6")
+    s.lean(158, 118, W, 131, t["tab"], right=False)
+    s.text(162, 118, "TYPHLOSION", WHITE)
+    s.lean(151, 132, W, 146, t["tab2"], right=False)
+    s.text(156, 132, "No item", WHITE if t["dark"] else (56, 56, 56), GREY if t["dark"] else (180, 180, 180))
+    s.footer((("A", "Menu"), ("SELECT", "Move"), ("B", "Back")))
+    return s.im
+
+
+def quests(t):
+    s = Screen(t)
+    s.page()
+    rows = (("The Journey", "Active"), ("Falkner's Lost Feather", "New"), ("Catch 'em all: Route 31", "4/8"),
+            ("Letters for the Lighthouse", "Active"), ("Forest Creatures", "Done"))
+    for i, (name, state) in enumerate(rows):
+        y = 18 + i * 16
+        if i == 0:
+            s.band(6, y, 238, y + 13)
+        elif i % 2 == 0:
+            s.lean(6, y, 238, y + 13, t["line"])
+        color = WHITE if i == 0 else None
+        s.text(12, y - 1, name, color)
+        states = {"New": t["accent"], "Done": (56, 160, 72) if not t["dark"] else (120, 220, 130)}
+        s.text(226, y - 1, state, color or states.get(state), None if i == 0 else t["shadow"], right=True)
+    s.header("All Quests", "2/52")
+    s.d.rectangle((0, 99, W, 148), fill=t["base"])
+    s.lean(0, 99, 60, 147, t["tab"], left=False)
+    s.ball(26, 123, 21)
+    s.mon_icon("noctowl", 10, 104)
+    s.text(60, 100, "Route 30", t["glow"])
+    s.text(60, 114, "Run Prof. Elm's errand: visit", WHITE)
+    s.text(60, 128, "Mr. Pokémon north of Cherrygrove.", WHITE)
+    s.footer((("A", "Steps"), ("R", "Type"), ("SELECT", "Favorite"), ("B", "Back")))
+    return s.im
+
+
+def dexnav(t):
+    s = Screen(t)
+    s.page()
+
+    def cells(label, y, names, count, slots, row0=0):
+        s.lean(8, y, 156, y + 1, t["tab"])
+        s.label(0, y, label)
+        s.text(146, y - 2, count, right=True)
+
+        for i in range(slots):
+            cx, cy = 15 + (i % 6) * 25, y + 23 + (i // 6) * 24
+            on = label == "Grass" and i == 2
+            s.ball(cx, cy, 11, on, None if on else (t["page"]))
+            if i < len(names):
+                s.mon_icon(names[i], cx - 16, cy - 20)
+            else:
+                s.text(cx, cy - 7, "?", t["shadow"], t["page"], center=True)
+
+    cells("Water", 17, ("poliwag", "poliwhirl"), "2/2", 2)
+    cells("Grass", 52, ("ledyba", "caterpie", "hoppip", "ampharos", "bellsprout", "pichu"), "6/9", 9)
+    s.lean(166, 16, W, 148, t["tab"], right=False, slope=16)
+    for i, (k, v) in enumerate((("Species", "HOPPIP"), ("Level", "Lv4-6"), ("Search", "12"), ("Chain", "3"))):
+        y = 18 + i * 24
+        s.label(160 - i, y, k, on=i == 0, w=48)
+        s.text(234, y + 10, v, WHITE, right=True)
+    s.label(156, 114, "Hidden Ability", w=80)
+    s.text(234, 124, "Capture first!", WHITE, right=True)
+    cells("Hidden", 112, (), "0/3", 3)
+    s.header("DexNav", "Route 31")
+    s.footer((("A", "Search"), ("R", "Register"), ("B", "Back")))
+    return s.im
+
+
+def options(t):
+    s = Screen(t)
+    s.page()
+    rows = (("Text speed", ("MID", "FAST", "FASTER"), 1), ("Button mode", ("NORMAL", "LR", "L=A"), 0),
+            ("Faster joy", ("ON", "OFF"), 1), ("Dark UI", ("OFF", "ON"), int(t["dark"])),
+            ("Color", ("DEF", "GOLD", "SILV", "CRYS"), t.get("index", 0)), ("Match calls", ("ON", "OFF"), 0))
+    for i, (name, values, chosen) in enumerate(rows):
+        y = 18 + i * 16
+        if i == 0:
+            s.band(6, y, 238, y + 13)
+        elif i % 2 == 0:
+            s.lean(6, y, 238, y + 13, t["line"])
+        s.text(12, y - 1, name, WHITE if i == 0 else None)
+        x = 230
+        for k in range(len(values) - 1, -1, -1):
+            w = width(values[k])
+            x -= w
+            if k == chosen:
+                s.lean(x - 3, y + 1, x + w + 7, y + 12, WHITE if i == 0 else t["lit"])
+                s.text(x, y - 1, values[k], t["low"] if i == 0 else WHITE, (222, 200, 200) if i == 0 else t["low"])
+            else:
+                s.text(x, y - 1, values[k], (238, 200, 204) if i == 0 and not t["dark"] else (190, 170, 174) if i == 0
+                       else mix(t["text"], t["page"], 4), t["low"] if i == 0 else t["shadow"])
+            x -= 12
+    s.header("General", "1/7")
+    for k in range(7):
+        s.lean(110 + k * 9, 5, 115 + k * 9, 10, t["glow"] if k == 0 else t["rim"] if t["dark"] else (112, 112, 112))
+    s.d.rectangle((0, 116, W, 148), fill=t["base"])
+    s.lean(0, 116, 6, 147, t["lit"], left=False)
+    s.text(14, 117, "Choose one of the four text-display", WHITE)
+    s.text(14, 131, "speeds.", WHITE)
+    s.footer((("L", ""), ("R", "Page"), ("A", "Save"), ("B", "Back")))
+    return s.im
+
+
+def bag(t):
+    s = Screen(t)
+    s.page()
+    rows = (("Potion", 5, "potion"), ("Super Potion", 12, 0), ("Antidote", 3, 0), ("Escape Rope", 2, 0),
+            ("Repel", 8, 0), ("Rare Candy", 99, 0))
+    for i, (name, n, _) in enumerate(rows):
+        y = 17 + i * 16
+        if i == 0:
+            s.band(98, y, 238, y + 13)
+        elif i % 2 == 0:
+            s.lean(98, y, 238, y + 13, t["line"])
+        s.text(104, y - 1, name, WHITE if i == 0 else None)
+        s.text(228, y - 1, f"×{n}", WHITE if i == 0 else None, right=True)
+    s.lean(0, 16, 96, 114, t["tab"], left=False, slope=12)
+    s.ball(44, 64, 34)
+    s.art("bag/hns/bag_male.png", 12, 32, (0, 0, 64, 64), pal="bag/hns/bag.pal")
+    s.header("Items", "6/30")
+    for k in range(6):
+        s.lean(110 + k * 9, 5, 115 + k * 9, 10, t["glow"] if k == 0 else t["rim"] if t["dark"] else (112, 112, 112))
+    s.d.rectangle((0, 114, W, 148), fill=t["base"])
+    s.ball(18, 131, 15)
+    s.art("items/icons/potion.png", 6, 119, pal="items/icon_palettes/potion.pal")
+    s.text(42, 116, "Restores the HP of a Pokémon by", WHITE)
+    s.text(42, 130, "20 points.", WHITE)
+    s.footer((("A", "Use"), ("L", ""), ("R", "Pocket"), ("SELECT", "Wheel"), ("B", "Back")))
+    return s.im
+
+
+def pokedex(t):
+    s = Screen(t)
+    s.page()
+    s.ball(196, 62, 38)
+    s.mon("typhlosion", 164, 30)
+    rows = (("155", "CYNDAQUIL", 1), ("156", "QUILAVA", 1), ("157", "TYPHLOSION", 1), ("158", "TOTODILE", 0),
+            ("159", "----------", 0), ("160", "----------", 0), ("161", "SENTRET", 1), ("162", "FURRET", 1))
+    for i, (n, name, own) in enumerate(rows):
+        y = 17 + i * 16
+        if i == 2:
+            s.band(6, y, 150, y + 13)
+        elif i % 2 == 0:
+            s.lean(6, y, 146, y + 13, t["line"])
+        c = WHITE if i == 2 else None
+        if own:
+            s.ball(14, y + 7, 5, True)
+        s.text(26, y - 1, n, c)
+        s.text(50, y - 1, name, c)
+    s.header("Pokédex", "Seen 88  Own 61")
+    s.lean(158, 108, W, 121, t["tab"], right=False)
+    s.text(164, 108, "Volcano", WHITE)
+    s.art("types/fire.png", 154, 126)
+    s.text(234, 126, "1.7 m", right=True)
+    s.footer((("A", "Info"), ("START", "Menu"), ("SELECT", "Search"), ("B", "Back")))
+    return s.im
+
+
+# --- summary: RavePossum's own tiles and tilemaps, colours by role ----------
+BW = None
+
+
+def bw_layer(s, name):
+    t = s.t
+    tiles = Image.open(f"{BW}/tiles.png")
+    light = not t["dark"]
+    paper = t["page"] if light else mix(t["page"], t["tab2"], 4)
+    # Entries counted on tiles.png: 1 paper, 2-4 its lines, 5 bright line,
+    # 9 dim line, 7/8 label pills, 10/11 edges, 12 panel, 13 grid fill, 14 grid.
+    roles = {1: paper, 2: mix(paper, t["shadow"], 5), 3: t["shadow"], 4: mix(t["shadow"], t["tab"], 3), 5: t["lit"] if light else t["glow"],
+             6: (88, 208, 128), 7: mix(t["tab"], WHITE, 3), 8: mix(t["tab"], WHITE, 2), 9: t["low"],
+             10: mix(t["tab"], WHITE, 1), 11: mix(t["tab"], WHITE, 1), 12: t["tab"],
+             13: mix(t["page"], t["shadow"], 4) if light else t["base"], 14: t["shadow"] if light else t["tab"],
+             15: t["base"]}
+    data = open(f"{BW}/{name}.bin", "rb").read()
+    for i in range(1024):
+        cell = struct.unpack_from("<H", data, i * 2)[0]
+        cx, cy, tile = i % 32 * 8, i // 32 * 8, cell & 1023
+        if cx >= W or cy >= H:
+            continue
+        # Entry 1 is the paper and also the labels' text and the page dots: in
+        # dark they need two colours, so those cells take another palette.
+        cell_roles = roles
+        if cy < 16:
+            off = mix(t["base"], WHITE, 3)
+            cell_roles = {**roles, 1: WHITE, 2: off, 3: off, 4: off, 7: off, 8: off}
+        elif not light and ((name in ("page_info", "page_skills") and cx < 64 and cy < 104)
+                            or (name == "page_skills" and cy == 120 and 136 <= cx < 224)):
+            cell_roles = {**roles, 1: WHITE, 2: mix(t["tab"], WHITE, 4)}
+        for y in range(8):
+            for x in range(8):
+                v = tiles.getpixel((tile % 16 * 8 + (7 - x if cell & 0x400 else x),
+                                    tile // 16 * 8 + (7 - y if cell & 0x800 else y)))
+                if v % 16:
+                    s.im.putpixel((cx + x, cy + y), cell_roles[v % 16])
+
+
+def summary_base(t, tilemap, title):
+    s = Screen(t)
+    bw_layer(s, "scroll_bg")
+    bw_layer(s, tilemap)
+    s.text(6, 0, title, WHITE)
+    s.mon("typhlosion", 174, 46)
+    s.text(164, 15, "TYPHLOSION")
+    s.text(164, 27, "Lv60")
+    gender(s, 226, 15, "♂")
+    return s
+
+
+def summary_info(t):
+    s = summary_base(t, "page_info", "INFO")
+    s.text(234, 0, "A POKéDEX", WHITE, right=True)
+    for i, v in enumerate(("157", "TYPHLOSION", None, "GOLD", "14979", "Charcoal")):
+        if v:
+            s.text(70, 23 + i * 12, v)
+    s.art("types/fire.png", 70, 46, (0, 1, 32, 14))
+    s.text(20, 106, "Rash nature, met at Lv5,")
+    s.text(20, 118, "New Bark Town.")
+    s.text(20, 131, "Blaze: ups Fire moves in a pinch.")
+    return s.im
+
+
+def summary_skills(t):
+    s = summary_base(t, "page_skills", "SKILLS")
+    s.text(234, 0, "START EVs", WHITE, right=True)
+    s.text(70, 15, "170/170")
+    s.d.rectangle((73, 31, 125, 32), fill=(88, 208, 128))
+    for i, (v, c) in enumerate(((121, None), (105, None), (167, (216, 56, 56)), (100, (64, 128, 232)), (125, None))):
+        s.text(70, 35 + i * 12, str(v), c, t["shadow"])
+    s.text(10, 106, "211060")
+    s.text(180, 106, "Next 11462", right=True)
+    s.d.rectangle((161, 124, 200, 125), fill=(90, 170, 255))
+    s.text(32, 121, "BLAZE")
+    s.text(32, 135, "Ups Fire moves in a pinch.")
+    return s.im
+
+
+def summary_moves(t):
+    s = summary_base(t, "page_battle_moves", "BATTLE MOVES")
+    s.text(234, 0, "START Relearn", WHITE, right=True)
+    for i, (name, kind, pp) in enumerate((("Lava Plume", "fire", "15/15"), ("Flamethrower", "fire", "15/15"),
+                                          ("Inferno", "fire", "5/5"), ("Double-Edge", "normal", "15/15"))):
+        y = 18 + i * 28
+        s.art(f"types/{kind}.png", 36, y + 13, (0, 1, 32, 13))
+        s.text(16, y, name, WHITE)
+        s.text(110, y + 11, pp, WHITE, right=True)
+    return s.im
+
+
+SCREENS = (("party", party), ("quests", quests), ("dexnav", dexnav), ("options", options), ("bag", bag),
+           ("pokedex", pokedex))
+SUMMARY = (("summary_info", summary_info), ("summary_skills", summary_skills), ("summary_moves", summary_moves))
+
+
+def main():
+    global BW
+    out = sys.argv[1]
+    BW = sys.argv[2] if len(sys.argv) > 2 else None
+    os.makedirs(out, exist_ok=True)
+    screens = SCREENS + (SUMMARY if BW else ())
+    for index, name in enumerate(("DEFAULT", "GOLD", "SILVER", "CRYSTAL")):
+        for dark in (False, True):
+            theme = make_theme(name, dark)
+            theme["index"] = index
+            for screen, draw in screens:
+                draw(theme).save(f"{out}/{screen}_{name.lower()}_{'dark' if dark else 'light'}.png")
+
+
+if __name__ == "__main__":
+    main()

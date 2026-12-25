@@ -1,0 +1,135 @@
+# Piano: un solo stile per tutti i menu
+
+**Stato (25/12): bozza, in attesa delle decisioni del §2.2 (issue #302). Nessuna fase iniziata. Branch: `plan/ui-restyle` (da creare dopo il merge di questo piano).**
+
+## 1. Cosa si fa
+
+Il menu Start, la ruota di SELECT e la palla della cattura diventano il
+linguaggio di tutta l'interfaccia: squadra, libro delle missioni, DexNav,
+opzioni, borsa, Pokédex e le schermate minori. Il summary diventa quello di
+**Bianco e Nero**, port di RavePossum, che ha già diagonali e linguette
+oblique. Tutto in chiaro e scuro, con DEFAULT e i tre colori di COLOR.
+Cambia l'aspetto, non cosa fanno le schermate.
+
+Mockup, con confronto oggi/proposta nelle otto combinazioni:
+<https://claude.ai/artifact/CmyfiyTiSBTAo7PjRYjmkt>. Fogli del DEFAULT:
+[`chiaro`](ui-restyle/mockup-default-light.png),
+[`scuro`](ui-restyle/mockup-default-dark.png). Si rifanno con
+[`ui-restyle/mockup.py`](ui-restyle/mockup.py), che disegna con font, icone,
+sprite e palette del gioco: una variante si prova lì, prima del codice.
+
+## 2. Decisioni
+
+### 2.1 Prese dall'utente
+
+| # | Decisione |
+| --- | --- |
+| D1 | Lo stile nuovo vale **anche con COLOR = DEFAULT** (issue #302, scritta per missioni, squadra e DexNav; estesa a tutti i menu il 25/12). |
+| D2 | Riferimento: menu Start, ruota di SELECT, cattura e lotta nell'overworld (25/12). |
+| D3 | Nell'ambito: ogni menu, DexNav, libro missioni, opzioni (25/12). |
+| D4 | Summary nello stile di Bianco e Nero (25/12, "magari"). |
+
+### 2.2 Da confermare prima della fase 1
+
+| # | Domanda | Proposta |
+| --- | --- | --- |
+| Q1 | I mockup vanno bene come direzione? | |
+| Q2 | Il summary BW sostituisce quello di oggi o è un'opzione? | **Sostituisce.** Due summary sono due copie di ogni fix: è il problema che `party-menu-dedup` ha dovuto chiudere |
+| Q3 | Squadra: solo SwSh o anche la classica? | **Solo SwSh**; la classica resta com'è per chi la sceglie |
+| Q4 | Pokégear, scheda allenatore, PC, mappa del Volo? | **Fuori da qui**, piano a parte se lo stile piace in gioco: hanno molte schermate proprie (la scheda usa il colore per le stelle, D8 di `ui-theme`) |
+
+## 3. Fatti verificati (25/12, `master` acb7f4e4)
+
+### 3.1 Il summary Bianco/Nero
+
+- Fonte: `ravepossum/pokeemerald-expansion`, branch
+  `bw_summary_screen_expansion`, commit `83ab2da0` (31/01/2026), su expansion
+  **1.14.0**; qui la base è 1.15.2. `src/bw_summary_screen.c`, 5538 righe,
+  `graphics/summary_screen/bw/`, `graphics/types_bw/`, un font nuovo
+  (`FONT_BW_SUMMARY_SCREEN`) e un ritocco a `pokemon.c` per l'ombra.
+- **Condizione d'uso** ([wiki](https://github.com/ravepossum/pokeemerald-expansion/wiki)):
+  citare lui e gli autori elencati: Againsts (tile), Sphericalice (voti),
+  Vexx (descrizioni), Buffelsaft (IV/EV), DizzyEgg (nature), Zeturic (testo),
+  Greenphx9, Skeli (cuore), Zatsu (tipi Teracristal), Lhea (stati). Vanno in
+  `CREDITS.md` e nei crediti di gioco (RavePossum c'è già, `credits_hns.h:125`).
+- Scartato: `Shiny-Miner/New-BW-summary-screen`, è per la ROM binaria di Rosso Fuoco.
+- Il port usa **una palette sola**, 14 colori, per pagine e sfondo: si tematizza
+  con una tabella di ruoli (in `mockup.py`, `bw_layer`).
+- **Trappola già vista nei mockup**: la entry 1 è la carta **e** il testo delle
+  etichette e i pallini delle pagine. Col tema scuro le etichette spariscono.
+  Le celle delle etichette vanno su un'altra palette BG; quelle a y 104 (EXP.)
+  hanno etichetta e carta **nella stessa tile** e vogliono un indice nuovo.
+- **Funzioni nostre che il port non ha**: icona alfa, `GetAdjustedIvData`
+  (modalità IV), ricorda mosse a più liste (START, `TryUpdateRelearnType`),
+  apertura del Pokédex da A, DARK UI e COLOR. IV/EV li ha (`BW_IV_EV_PRECISE`)
+  ma spenti. È il motivo per cui il lavoro vero è **riportare le nostre
+  funzioni**, non copiare il file.
+- **Firme diverse**: `ShowSelectMovePokemonSummaryScreen` là ha `maxMonIndex`,
+  qui no; `ShowPokemonSummaryScreenHandleDeoxys` qui non c'è (CLAUDE.md §6,
+  prima lezione). Chi apre il summary sta in 12 file: squadra (tre), PC,
+  scambio, evoluzione, ricorda mosse, lotta, Fabbrica, `chooseboxmon`,
+  `field_specials`, `pokemon`.
+
+### 3.2 Le schermate di oggi
+
+- Colori di riferimento: `graphics/strip_start_menu/bg.pal` e `bg_dark.pal`,
+  `sStripThemeEntries` (`strip_start_menu.c:342`), `sPanelPal`
+  (`catch_panel.c`). La ruota usa già la palette del pannello.
+- `GetUiThemeColors()` è **`NULL` con DEFAULT**: lo stile nuovo vuole una sua
+  tabella con due colonne DEFAULT (chiaro/scuro), non un tema in più.
+- Opzioni e sfide (`option_menu.c`, `challenge_menu.c`), Pokégear, scheda e PC
+  oggi **non seguono DARK UI** con DEFAULT: col kit le opzioni lo seguono.
+- DexNav: 12 specie a terra, 5 in acqua, 3 nascoste, al massimo: entrano tutte
+  nella disposizione del mockup (6 per riga, passo 25 px).
+- Righe di testo più strette: la descrizione della missione passa da 200 px
+  (`FONT_NARROW`, da x 40) a circa 176. **Ogni testo va misurato** prima di
+  fissare la disposizione, non solo quello del mockup.
+- La PR #303, aperta, tocca `quest_book.c`: la fase 3 parte dopo il suo merge.
+
+## 4. Spazio misurato
+
+- ROM: 32.334.388 byte su 33.554.432 (**96,36%**). Fino all'avviso (98%)
+  restano 536 KB, fino all'errore (99,5%) circa 1 MB.
+- Grafica del summary BW non compressa: 39 KB in tutto (25 di tile, 14 di
+  tilemap). L'oggetto del summary di oggi è 29 KB: sostituirlo costa poco.
+- Salvataggio: niente, se Q2 = sostituisce. Con un'opzione, l'ultimo bit libero
+  di `ExtraOptions` (CLAUDE.md §4).
+- VRAM e palette: **non misurate**, primo compito di ogni fase. Il rischio è
+  dove ci sono già molti sprite (DexNav, squadra, Pokédex): le palle si
+  disegnano su BG, mai come sprite.
+
+## 5. Fasi
+
+Modelli: famiglia; per la versione vale il limite scritto in `/new-plan`.
+Cancello comune a tutte: build verde, `make check BUILD=hns TEST_SCOPE=core` e
+smoke verdi, screenshot delle otto combinazioni guardati uno a uno, ogni tasto
+di prima provato, `CHANGELOG.md`, regola dell'area aggiornata.
+
+| # | Fase | Modello | Cancello per passare oltre |
+| --- | --- | --- | --- |
+| 1 | **Kit** (`src/ui_kit.c`: palette per modo e colore, testata, fascia, linguetta, palla, suggerimenti) e **opzioni + sfide** come prima schermata | Opus | test sulla tabella dei colori: ogni modo ha testo leggibile sul suo fondo (contrasto minimo scritto nel test); tutte le pagine delle opzioni e delle sfide, anche dalla nuova partita; con tutte le descrizioni misurate |
+| 2 | **Squadra SwSh**, con scelta, scambio, uso di uno strumento, lotta, doppia | Opus | tutti gli stati della riga (KO, alterato, uovo, compagno, scelto); caramella e MT usate; memoria video misurata |
+| 3 | **Libro missioni** (dopo #303) | Sonnet | test: ogni testo del libro sta nel nuovo spazio; immagini, preferiti, sottomissioni |
+| 4 | **DexNav** | Sonnet | erba, acqua e nascosti pieni; ricerca avviata e chiusa; una zona vuota |
+| 5 | **Borsa**, da campo e in lotta, e **negozio** | Sonnet | tutte le tasche, vendita, ruota di SELECT, cessione a un Pokémon; barattolo |
+| 6 | **Summary BW, port**: pagine, animazioni e tutti i 12 ingressi | Opus | ogni ingresso aperto e chiuso; imparare una mossa con quattro già note; uovo; crediti aggiunti |
+| 7 | **Summary BW, funzioni nostre**: IV/EV, ricorda mosse, Pokédex, alfa, COLOR e DARK UI; tolto il vecchio | Opus | confronto voce per voce col summary di oggi; test su IV mostrati nelle modalità; etichette leggibili allo scuro |
+| 8 | **Pokédex**: elenco, ricerca, scheda e pagine interne | Sonnet | ogni pagina; la 0 della pal 0 non toccata (`ui_theme.md`) |
+| 9 | **Ricorda mosse, editor IV/EV** e resti (messaggi e scelte dentro i menu) | Sonnet | nessuna schermata dell'ambito col look vecchio |
+| 10 | **Chiusura**: documenti, immagini del README, `/code-review`, PR in `master` | Opus | revisione sull'intero diff, ROM provata e consegnata |
+
+Il `.srm` dell'utente serve nelle fasi 2, 5, 6 e 8 (squadra, borsa e Pokédex
+pieni); per le altre basta la partita di prova.
+
+L'ordine mette prima le schermate della issue #302. **Il punto di giudizio è
+dopo la fase 2**: opzioni e squadra provate in gioco dicono se lo stile regge
+prima di ridisegnare il resto.
+
+## 6. Scartato, e perché
+
+- **Solo ricolorare** le schermate: seguono già COLOR (piano `ui-theme`); è la
+  forma che le fa sembrare di giochi diversi.
+- **Un'opzione "stile vecchio/nuovo"** per tutta l'interfaccia: due grafiche e
+  due disposizioni per schermata, da provare in 16 combinazioni.
+- **Schermate SwSh di Montblanc** (summary, borsa, PC): coerenti fra loro, non
+  col menu Start, che è il riferimento scelto.
