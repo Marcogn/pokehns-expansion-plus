@@ -21,7 +21,7 @@
   <br>
   <img src="docs/screenshots/party_swsh.png" width="260" alt="The Sword/Shield-style party menu, dark">
   <img src="docs/screenshots/bag.png" width="260" alt="Soulgold's bag screen, dark">
-  <img src="docs/screenshots/options.png" width="260" alt="The OVERWORLD tab of the options">
+  <img src="docs/screenshots/options.png" width="260" alt="The OVERWORLD tab of the options, on DYNAMIC WEATHER">
   <br>
   <img src="docs/screenshots/color_gold_dark.png" width="260" alt="A battle with COLOR on GOLD and the dark UI">
   <img src="docs/screenshots/color_silver_light.png" width="260" alt="The summary with COLOR on SILVER, light">
@@ -30,6 +30,10 @@
   <img src="docs/screenshots/item_wheel.png" width="260" alt="The item wheel, open around the player">
   <img src="docs/screenshots/weather_rain.png" width="260" alt="Rain in Azalea Town with DYNAMIC WEATHER">
   <img src="docs/screenshots/weather_snow.png" width="260" alt="Snow in Blackthorn City with DYNAMIC WEATHER">
+  <br>
+  <img src="docs/screenshots/map_battle.png" width="260" alt="Typhlosion fighting a wild Caterpie on the map of Route 30">
+  <img src="docs/screenshots/shop.png" width="260" alt="The new shop screen with the special Balls, dark">
+  <img src="docs/screenshots/stat_editor.png" width="260" alt="The IV and EV editor in four color themes">
 </p>
 
 **Heart and Soul Plus** is an unofficial fan game built on
