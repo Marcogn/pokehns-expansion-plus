@@ -16,7 +16,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 
 | Piano | Cosa resta | Fermo dal |
 | --- | --- | --- |
-| [`ui-restyle.md`](ui-restyle.md) | bozza: un solo stile per tutti i menu e summary Bianco/Nero (#302), 10 fasi; mockup approvati, mancano le risposte a Q2-Q4 del §2.2 | 25/12 |
+| [`ui-restyle.md`](ui-restyle.md) | bozza: un solo stile per tutti i menu e summary Bianco/Nero (#302), 11 fasi; decisioni prese, manca Q5 (dialoghi, §2.2) | 25/12 |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in

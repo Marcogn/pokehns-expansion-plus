@@ -1,6 +1,6 @@
 # Piano: un solo stile per tutti i menu
 
-**Stato (25/12): bozza, stile approvato, in attesa di Q2-Q4 del §2.2 (issue #302). Nessuna fase iniziata. Branch: `plan/ui-restyle` (da creare dopo il merge di questo piano).**
+**Stato (25/12): bozza, decisioni prese, manca solo Q5 (dialoghi, §2.2; issue #302). Nessuna fase iniziata. Branch: `plan/ui-restyle` (da creare dopo il merge di questo piano).**
 
 ## 1. Cosa si fa
 
@@ -29,14 +29,15 @@ sprite e palette del gioco: una variante si prova lì, prima del codice.
 | D3 | Nell'ambito: ogni menu, DexNav, libro missioni, opzioni (25/12). |
 | D4 | Summary nello stile di Bianco e Nero (25/12), layout approvato sui mockup. |
 | D5 | **Mockup approvati** (25/12) con due correzioni: niente cerchio attorno allo zaino della borsa; nel DexNav le icone stanno libere, senza cerchio, e solo la scelta poggia su una linguetta. |
+| D6 | Il summary BW **sostituisce** quello di oggi, niente opzione (25/12): due summary sono due copie di ogni fix. |
+| D7 | Squadra: **solo SwSh**; la classica resta com'è (25/12). |
+| D8 | **Pokégear con tutte le schermate collegate**, scheda allenatore, PC e mappa del Volo: fuori da qui, da valutare insieme in un secondo piano, dopo aver provato lo stile in gioco (25/12). |
 
 ### 2.2 Da confermare prima della fase 1
 
 | # | Domanda | Proposta |
 | --- | --- | --- |
-| Q2 | Il summary BW sostituisce quello di oggi o è un'opzione? | **Sostituisce.** Due summary sono due copie di ogni fix: è il problema che `party-menu-dedup` ha dovuto chiudere |
-| Q3 | Squadra: solo SwSh o anche la classica? | **Solo SwSh**; la classica resta com'è per chi la sceglie |
-| Q4 | Pokégear, scheda allenatore, PC, mappa del Volo? | **Fuori da qui**, piano a parte se lo stile piace in gioco: hanno molte schermate proprie (la scheda usa il colore per le stelle, D8 di `ui-theme`) |
+| Q5 | I dialoghi cambiano anche forma, e per chi? | **FRAME TYPE 22**, come il 21 di `ui-theme` (D4 lì): cornice, box, targhetta e cartello nello stile nuovo; predefinita nelle partite nuove, i salvataggi esistenti tengono la loro. Le altre 21 restano |
 
 ## 3. Fatti verificati (25/12, `master` acb7f4e4)
 
@@ -92,6 +93,24 @@ sprite e palette del gioco: una variante si prova lì, prima del codice.
   (`FONT_NARROW`, da x 40) a circa 176. **Ogni testo va misurato** prima di
   fissare la disposizione, non solo quello del mockup.
 
+### 3.3 Dialoghi, cartelli, Sì/No
+
+- **Seguono già DARK UI e COLOR**, nelle otto combinazioni (visti in emulatore
+  il 25/12: dialogo, salvataggio, Sì/No): `ApplyUiTheme*Palette` in
+  `text_window.c`, che copre anche targhetta e cartello. Cambiano i colori,
+  non la forma; con DEFAULT chiaro sono quelli di sempre.
+- Precedente per la forma: **FRAME TYPE 21** (`WINDOW_FRAME_GBC`) cambia
+  cornice **e** box (`LoadMessageBoxGfx`, per ogni chiamante, lotta compresa).
+  Il 22 è lo stesso schema: `WINDOW_FRAMES_COUNT` a 22, `optionsWindowFrameType`
+  ha 5 bit, **nessuna migrazione**. `WINDOW_FRAME_GBC` è definito come
+  `WINDOW_FRAMES_COUNT - 1`: va fissato a 20, o il 21 diventa il 22.
+- Il default sta in `new_game.c:113` (oggi 0 = TYPE 1).
+- La **fascia sulla risposta scelta** del Sì/No non è una cornice: oggi il
+  cursore è un carattere (▶), quindi è codice in `menu.c`, condiviso da molti
+  menu. È il pezzo più rischioso della fase; se non regge, resta il ▶.
+- Fuori: i cartelli col nome della zona (`map_name_popup.c`, un disegno per
+  tipo di luogo, non seguono COLOR) e la forma dei riquadri di lotta.
+
 ## 4. Spazio misurato
 
 - ROM: 32.334.388 byte su 33.554.432 (**96,36%**). Fino all'avviso (98%)
@@ -115,16 +134,17 @@ di prima provato, `CHANGELOG.md`, regola dell'area aggiornata.
 | --- | --- | --- | --- |
 | 1 | **Kit** (`src/ui_kit.c`: palette per modo e colore, testata, fascia, linguetta, palla, suggerimenti) e **opzioni + sfide** come prima schermata | Opus | test sulla tabella dei colori: ogni modo ha testo leggibile sul suo fondo (contrasto minimo scritto nel test); tutte le pagine delle opzioni e delle sfide, anche dalla nuova partita; con tutte le descrizioni misurate |
 | 2 | **Squadra SwSh**, con scelta, scambio, uso di uno strumento, lotta, doppia | Opus | tutti gli stati della riga (KO, alterato, uovo, compagno, scelto); caramella e MT usate; memoria video misurata |
-| 3 | **Libro missioni** | Sonnet | test: ogni testo del libro sta nel nuovo spazio; immagini, preferiti, sottomissioni |
-| 4 | **DexNav** | Sonnet | erba, acqua e nascosti pieni; ricerca avviata e chiusa; una zona vuota |
-| 5 | **Borsa**, da campo e in lotta, e **negozio** | Sonnet | tutte le tasche, vendita, ruota di SELECT, cessione a un Pokémon; barattolo |
-| 6 | **Summary BW, port**: pagine, animazioni e tutti i 12 ingressi | Opus | ogni ingresso aperto e chiuso; imparare una mossa con quattro già note; uovo; crediti aggiunti |
-| 7 | **Summary BW, funzioni nostre**: IV/EV, ricorda mosse, Pokédex, alfa, COLOR e DARK UI; tolto il vecchio | Opus | confronto voce per voce col summary di oggi; test su IV mostrati nelle modalità; etichette leggibili allo scuro |
-| 8 | **Ricorda mosse** (si apre con START dal summary: deve avere lo stesso look) ed **editor IV/EV** | Sonnet | le quattro liste, la vista gare, imparare e rinunciare; aperto da summary, PC e NPC (`relearner.md`) |
-| 9 | **Pokédex**: elenco, ricerca, scheda e pagine interne; resti (messaggi e scelte dentro i menu) | Sonnet | ogni pagina; la 0 della pal 0 non toccata (`ui_theme.md`); nessuna schermata dell'ambito col look vecchio |
-| 10 | **Chiusura**: documenti, immagini del README, `/code-review`, PR in `master` | Opus | revisione sull'intero diff, ROM provata e consegnata |
+| 3 | **Dialoghi: FRAME TYPE 22** (se Q5 è sì): box, targhetta, cartello, cornice, Sì/No | Opus | test: TYPE 21 e le altre restano sul loro numero; dialogo, cartello, scelta multipla, salvataggio, negozio, lotta e intro; un salvataggio vecchio tiene la sua cornice |
+| 4 | **Libro missioni** | Sonnet | test: ogni testo del libro sta nel nuovo spazio; immagini, preferiti, sottomissioni |
+| 5 | **DexNav** | Sonnet | erba, acqua e nascosti pieni; ricerca avviata e chiusa; una zona vuota |
+| 6 | **Borsa**, da campo e in lotta, e **negozio** | Sonnet | tutte le tasche, vendita, ruota di SELECT, cessione a un Pokémon; barattolo |
+| 7 | **Summary BW, port**: pagine, animazioni e tutti i 12 ingressi | Opus | ogni ingresso aperto e chiuso; imparare una mossa con quattro già note; uovo; crediti aggiunti |
+| 8 | **Summary BW, funzioni nostre**: IV/EV, ricorda mosse, Pokédex, alfa, COLOR e DARK UI; tolto il vecchio | Opus | confronto voce per voce col summary di oggi; test su IV mostrati nelle modalità; etichette leggibili allo scuro |
+| 9 | **Ricorda mosse** (si apre con START dal summary: deve avere lo stesso look) ed **editor IV/EV** | Sonnet | le quattro liste, la vista gare, imparare e rinunciare; aperto da summary, PC e NPC (`relearner.md`) |
+| 10 | **Pokédex**: elenco, ricerca, scheda e pagine interne; resti dell'ambito | Sonnet | ogni pagina; la 0 della pal 0 non toccata (`ui_theme.md`); nessuna schermata dell'ambito col look vecchio |
+| 11 | **Chiusura**: documenti, immagini del README, `/code-review`, PR in `master` | Opus | revisione sull'intero diff, ROM provata e consegnata |
 
-Il `.srm` dell'utente serve nelle fasi 2, 5, 6 e 9 (squadra, borsa e Pokédex
+Il `.srm` dell'utente serve nelle fasi 2, 3, 6, 7 e 10 (squadra, borsa e Pokédex
 pieni); per le altre basta la partita di prova.
 
 L'ordine mette prima le schermate della issue #302. **Il punto di giudizio è

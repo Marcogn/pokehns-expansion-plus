@@ -532,8 +532,31 @@ def relearn(t):
     return s.im
 
 
+def dialogue(t):
+    """The proposed FRAME TYPE 22, on a picture of the map; the text stays
+    where the game prints it (two lines of the normal font)."""
+    s = Screen(t)
+    field = Image.open(os.path.join(ROOT, "docs/screenshots/overworld.png")).convert("RGB").resize((W, H), 0)
+    s.im.paste(field)
+    s.d.rectangle((0, 113, W, H), fill=t["base"])
+    s.lean(9, 116, 238, 157, t["page"], slope=7)
+    s.lean(0, 116, 6, 157, t["lit"], left=False, slope=7)
+    s.lean(0, 101, 78, 115, t["tab"], left=False)
+    s.lean(80, 101, 83, 115, t["lit"])
+    s.text(8, 100, "Prof. Elm", WHITE)
+    s.text(16, 118, "Would you take this Egg", font="normal")
+    s.text(16, 134, "with you?", font="normal")
+    s.d.rectangle((176, 66, 236, 107), fill=t["base"])
+    s.d.rectangle((179, 69, 233, 104), fill=t["page"])
+    s.band(186, 71, 231, 85)
+    s.text(192, 70, "Yes", WHITE, font="normal")
+    s.text(192, 87, "No", font="normal")
+    return s.im
+
+
 SCREENS = (("party", party), ("quests", quests), ("dexnav", dexnav), ("options", options), ("bag", bag),
-           ("pokedex", pokedex), ("relearn", relearn))
+           ("pokedex", pokedex), ("relearn", relearn),
+           ("dialogue", dialogue))
 SUMMARY = (("summary_info", summary_info), ("summary_skills", summary_skills), ("summary_moves", summary_moves),
            ("summary_detail", summary_detail))
 
