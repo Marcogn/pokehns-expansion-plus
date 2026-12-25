@@ -70,13 +70,11 @@ bug delle liste oltre 60 MT): `docs/plans/move-relearner-sg.md`.
 
 - **Ricorda mosse dal riassunto**: è una feature di expansion 1.15.2
   (`P_ENABLE_MOVE_RELEARNERS`), non di Soulgold. Hasep ne aveva però solo metà:
-  `ShowRelearnPrompt()` disegnava il prompt e **nessuno gestiva START**.
+  il prompt era disegnato e **nessuno gestiva START** (oggi il tasto è in testata, `summary.md`).
   **Egg e tutor a pagamento (fase 7 di `overworld-catch`, 20/11)**:
   `P_ENABLE_MOVE_RELEARNERS` **TRUE** come in SG (verificato su `310bf6a9`: SG la
   tiene TRUE e chiude egg/tutor con i suoi `AreEggMovesUnlocked/AreTutorMovesUnlocked`;
-  le MT restano libere, l'ho letto sul suo `CheckRelearnerStateFlag`). Con FALSE la
-  finestra del tag (`tilemapLeft` 22 invece di 18) esce dallo schermo: "TM START"
-  tagliato in "STAR", visto in emulatore, non da codice. Qui egg/tutor sono
+  le MT restano libere, l'ho letto sul suo `CheckRelearnerStateFlag`). Qui egg/tutor sono
   `P_FLAG_EGG_MOVES` = `FLAG_EGG_MOVES_UNLOCKED` (0x304, ex `FLAG_UNUSED_36`,
   `flags_hns.h`) e `P_FLAG_TUTOR_MOVES` = `FLAG_TUTOR_MOVES_UNLOCKED` (0x305),
   controllati **da soli** (senza `|| P_ENABLE`) in `move_relearner.c`, in

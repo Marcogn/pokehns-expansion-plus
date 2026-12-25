@@ -2182,23 +2182,10 @@ extern const u16 gPokenavRibbonsSummaryBg_Pal[];
 extern const u32 gPokenavRibbonsSummaryBg_Gfx[];
 extern const u32 gPokenavRibbonsSummaryBg_Tilemap[];
 
-extern const u32 gSummaryScreen_Gfx[];
-extern const u16 gSummaryScreen_Pal[];
-extern const u32 gSummaryPage_Info_Tilemap[];
-extern const u32 gSummaryPage_InfoEgg_Tilemap[];
-extern const u32 gSummaryPage_Skills_Tilemap[];
-extern const u32 gSummaryPage_BattleMoves_Tilemap[];
-extern const u32 gSummaryPage_ContestMoves_Tilemap[];
 extern const u16 gPPTextPalette[];
 extern const u16 gMoveTypes_Pal[];
 
-extern const u16 gSummaryScreen_MoveEffect_Battle_Tilemap[];
-extern const u16 gSummaryScreen_MoveEffect_Contest_Tilemap[];
-extern const u16 gSummaryScreen_MoveEffect_Cancel_Tilemap[];
-
 extern const u32 gMoveTypes_Gfx[];
-extern const u32 gSummaryMoveSelect_Gfx[];
-extern const u16 gSummaryMoveSelect_Pal[];
 extern const u32 gStatusGfx_Icons[];
 extern const u16 gStatusPal_Icons[];
 extern const u16 gCategoryIcons_Pal[];

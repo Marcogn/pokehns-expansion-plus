@@ -16,7 +16,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 
 | Piano | Cosa resta | Fermo dal |
 | --- | --- | --- |
-| [`ui-restyle.md`](ui-restyle.md) | un solo stile per tutti i menu e summary Bianco/Nero (#302), 12 fasi: fatte 1-6 (kit, opzioni, sfide, squadra SwSh, dialoghi, libro missioni, DexNav, borsa e negozio), prossima la 7 (summary BW, Opus) | 25/12 |
+| [`ui-restyle.md`](ui-restyle.md) | un solo stile per tutti i menu e summary Bianco/Nero (#302), 12 fasi: fatte 1-8 (kit, opzioni, sfide, squadra SwSh, dialoghi, libro missioni, DexNav, borsa e negozio, summary BW), prossima la 9 (ricorda mosse ed editor IV/EV, Sonnet) | 25/12 |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in

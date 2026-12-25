@@ -380,6 +380,13 @@ reading on their own: see the
   contributors) - the gym battle background, also retinted for the Elite Four,
   the Champion and the Battle Tower (CFRU folder of Team Aqua's Asset Repo).
 
+- **RavePossum** - the Black/White style summary screen, whose layout and tiles
+  come from the `bw_summary_screen_expansion` branch of
+  [`ravepossum/pokeemerald-expansion`](https://github.com/ravepossum/pokeemerald-expansion).
+  RavePossum credits **Againsts** (tiles), **Sphericalice**, **Vexx**,
+  **Buffelsaft**, **DizzyEgg**, **Zeturic**, **Greenphx9**, **Skeli**, **Zatsu**
+  and **Lhea**.
+
 **Heart & Soul and pokeemerald-expansion.** The DexNav, the HGSS Pokédex, the
 in-battle type icon code, the move relearner and the wild Pokémon on the map
 (by **Bivurnum** and **HashtagMarky**, who credit Pokabbie's *Emerald Rogue*)

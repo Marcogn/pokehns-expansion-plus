@@ -1,6 +1,6 @@
 # Piano: un solo stile per tutti i menu
 
-**Stato (25/12): fasi 1-6 fatte (§7.1-§7.6); stile approvato dall'utente (25/12), prossima la 7 (summary BW, Opus). Decisioni complete (issue #302). Branch: `plan/ui-restyle`.**
+**Stato (25/12): fasi 1-8 fatte (§7.1-§7.8; la 7 e la 8 in una sola PR); stile approvato dall'utente (25/12), prossima la 9 (ricorda mosse ed editor IV/EV, Sonnet). Decisioni complete (issue #302). Branch: `plan/ui-restyle`.**
 
 ## 1. Cosa si fa
 
@@ -404,3 +404,50 @@ prima di ridisegnare il resto.
   la borsa nuova, e **misurare l'heap** prima di una finestra grande (§7.6).
 - Un'icona 24x24 in uno sprite 32x32 si centra con `+4, +4` (`bag.md`).
 - Si confrontano le schermate con `tools/smoke/rom.py`; il `.srm` dell'utente serve.
+
+### 7.7 Fase 7, com'è stata fatta (25/12)
+
+Con la 8, nella stessa PR (richiesta dell'utente). Fatti e trappole: `.claude/rules/summary.md`.
+
+- **Strada diversa dal §3.1**: non il file di RavePossum con le nostre funzioni sopra, ma il
+  **nostro file con la sua grafica**. Cambia solo il disegno: niente font nuovo (tutto in
+  `FONT_SMALL`, come nei mockup) e niente ritocco a `pokemon.c`, perché l'ombra copia lo
+  sprite del ritratto.
+- `ui-restyle/summary.py` converte tile e tilemap dell'originale: una palette, 265 tile, con
+  `LABEL` staccata dalla carta (la trappola del §3.1).
+- Sfondo fermo; cambio pagina e riquadro della mossa in mosaico (8 e 6 fotogrammi); il
+  ritratto si rianima ogni 5 secondi, senza verso.
+- **Crediti**: README con tutti gli autori chiesti, pagina "Menus" dei crediti di gioco con
+  RavePossum e Againsts. `CREDITS.md` resta quello di upstream, come dice il README.
+- **Verificato** col salvataggio dell'utente: squadra, PC, lotta (squadra SwSh), mossa imparata
+  salendo di livello in lotta, evoluzione, ricorda mosse, Pokédex e ritorno, uovo, Pokémon di
+  sola lettura. Mosse imparate uguali alla ROM di prima. Heap minimo in lotta da 8,8 a 18 KB.
+- **Non provato**: scambio in collegamento e in gioco, Fabbrica, lotta multipla (aprono la
+  stessa funzione, coi modi provati sopra); hardware vero.
+
+### 7.8 Fase 8, com'è stata fatta (25/12)
+
+- IV/EV, voti, natura della menta, alfa, shiny, segni, Pokérus guarito, nastri, stato, ricorda
+  mosse e Pokédex sono rimasti nel codice: hanno un posto nuovo. Strumento sulla prima
+  pagina, abilità su SKILLS, barra PS in più; il titolo dice `SKILLS: IVs` o `EVs`.
+- La testata mostra **un** tasto che lì funziona davvero (mosse: START RELEARN solo se c'è
+  qualcosa da ricordare); A sulle mosse è scritto sotto la lista.
+- **Trovati provando**: icona di stato dietro la pagina; cursore sparito passando fra le due
+  pagine mosse nella scelta della mossa da dimenticare; righe più larghe di uno spazio per un
+  difetto di `BreakStringNaive`. Le descrizioni lunghe delle gare prima uscivano dal riquadro.
+- **Verificato**: 112 sequenze casuali di 28 tasti sulle due ROM (squadra, sola lettura, scelta
+  della mossa con e senza mossa nuova): stessa schermata, stessa squadra, stesso esito a
+  ogni tasto. Otto combinazioni guardate. Sei test in `test/summary_screen.c`, visti cadere;
+  `core` 353 + 6 attesi falliti, smoke `--maps` 484 mappe.
+
+**Handoff per la fase 9 (Sonnet, ricorda mosse ed editor IV/EV)**
+
+- Il ricorda mosse si apre dal summary con START e ci torna: è la schermata accanto, deve
+  avere testata, piastre e riquadro della mossa uguali. Colori: `SummaryScreen_GetPalettes`.
+- Le piastre e il riquadro sono tile in `graphics/summary_screen/bw/tiles.png`; il cursore è
+  lo sprite `move_select.png`. Riusarli costa meno che ridisegnarli col kit.
+- `SummaryScreen_BreakText` spezza le descrizioni; `relearner.md` ha le trappole su categorie
+  e uscite (PC, NPC).
+- Un test può aprire la schermata vera: come in `test/summary_screen.c` (`VBlankIntrWait` a
+  ogni fotogramma, e **un nome al giocatore**, o `DoesMonOTMatchOwner` scrive a caso in EWRAM).
+- Confronto con la ROM di prima: `tools/smoke/rom.py`, stesse sequenze di tasti.

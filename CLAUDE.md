@@ -77,7 +77,7 @@ Layout, polarità, migrazioni: `.claude/rules/save.md`.
 ## 5. Tema scuro
 
 Accessore `IsDarkUiEnabled()`; tema COLOR sopra: `GetUiThemeColors()`, mappa in `ui_theme.md`; mappa in `battle_ui.md` (lotta, borsa) e
-`dark_ui.md` (dialoghi, menu, summary, squadra). In SG l'opzione copre solo
+`dark_ui.md` (dialoghi, menu, squadra). In SG l'opzione copre solo
 lotta e borsa: il resto non è un port.
 
 ---
@@ -129,7 +129,7 @@ cui una feature è spenta senza che nessun flag lo dica.
 | `ui_kit` | kit dello stile nuovo dei menu (`ui_kit.c`): ruoli della palette, disegno, opzioni e sfide (`settings_screen.c`) |
 | `side_deliveries` | missioni di `side-quests-2`: consegne, mostra un Pokémon, lotte da script, corridore |
 | `dexnav`, `relearner`, `candy_jar`, `pc_box`, `bag`, `music`, `megas`, `pokeride`, `ev_editor` | una per feature |
-| `party_menu`, `pokedex`, `strip_menu`, `quest_book` | menu e schermate |
+| `party_menu`, `summary`, `pokedex`, `strip_menu`, `quest_book` | menu e schermate |
 | `quest_stories` | missioni lette dalla storia: The Journey, Legends & Mysteries, storie di HnS |
 | `field` | script MN `_hns`, negozi, nickname, descrizione oggetto, Testata |
 | `game_modes` | modalità insieme: Nuzlocke, randomizer, IV/EV, level cap (cosa deve rispettare una feature nuova) |

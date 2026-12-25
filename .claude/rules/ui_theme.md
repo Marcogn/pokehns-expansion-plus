@@ -44,8 +44,8 @@ nella regola dell'area** (colonna "Dove").
 | Lotta, healthbox, shiny rubino | `ApplyUiThemeBattlePalettes` (`battle_bg.c:171`), `ApplyUiThemeHealthboxPalettes` (`battle_gfx_sfx_util.c:428`) | `battle_ui.md` |
 | Menu a striscia | `sStripThemeEntries` (`strip_start_menu.c`) | `strip_menu.md` |
 | Palla della scelta in campo, ruota di SELECT | `sPanelThemeEntries` (`catch_panel.c`) | `catch_panel.md`, `item_wheel.md` |
-| Summary, squadra classica | `ApplyPartyMenuBgColors` (`party_menu.c`), `LoadUiThemeSummaryPalettes` (`pokemon_summary_screen.c:1737`) | `dark_ui.md`, `party_menu.md` |
-| Opzioni, sfide, squadra SwSh, borsa, negozio, libro missioni, DexNav | `UiKit_GetPalette` (`ui_kit.c`); righe in più: `GetSlotPalette`, `BagScreen_GetRowPalette`, `QuestBook_GetRowPalette` | `ui_kit.md`, `party_menu.md`, `bag.md`, `quest_book.md`, `dexnav.md` |
+| Squadra classica | `ApplyPartyMenuBgColors` (`party_menu.c`) | `dark_ui.md`, `party_menu.md` |
+| Opzioni, sfide, squadra SwSh, borsa, negozio, libro missioni, DexNav, summary | `UiKit_GetPalette` (`ui_kit.c`); in più: `SummaryScreen_GetPalettes`, `GetSlotPalette`, `BagScreen_GetRowPalette`, `QuestBook_GetRowPalette` | `ui_kit.md`, `party_menu.md`, `bag.md`, `quest_book.md`, `dexnav.md`, `summary.md` |
 | Pokédex, ricorda mosse | `ApplyDexThemeToBgPalettes` (`pokedex_plus_hgss.c`) | `pokedex.md`, `dark_ui.md` |
 | PC (solo dialoghi) | `ApplyStorageUiTheme{Text,Frame}` (`pokemon_storage_system.c:988,994`) | `pc_box.md` |
 
@@ -55,7 +55,7 @@ box, barre HP/EXP, tipi, genere, icone, sprite.
 ## Trappole
 
 - **Una entry, due disegni**: contare *tutti* i disegni che la usano prima di
-  tematizzarla (barra HP, popup abilità, summary pal 6 entry 8): `battle_ui.md`.
+  tematizzarla (barra HP, popup abilità): `battle_ui.md`.
 - **La entry 0 non si tematizza**: `ApplyUiThemeToLoadedBgPalette` scrive
   1-15. In pal 0 la 0 è lo sfondo, e il Pokédex HGSS carica da 1: riscriverla
   dal buffer rimetteva il magenta del file nelle lettere "VU" della pagina

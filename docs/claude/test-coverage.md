@@ -43,6 +43,7 @@ Tre livelli:
 | Opzioni e sfide: descrizioni in due righe, scelte che non toccano il nome, spazio per la cornice e per Sì/No | `ui_kit.c` | tasti (confronto con la ROM di prima, piano `ui-restyle` §7.1), aspetto |
 | Borsa e negozio: cornice, box dei messaggi e menu a strisce obliqui con ogni FRAME TYPE, colonne attaccate, celle vuote senza striscia | `text_window.c` | aspetto delle strisce e dei riquadri (a mano in mGBA) |
 | Borsa e negozio: descrizioni di oggetti e decorazioni nelle due righe della barra, parole spezzate riunite, tasti nello schermo, font delle righe ridipinte, numeri delle MT leggibili | `bag.c` | aspetto, icona nella palla, menu; borsa in lotta (heap) e acquisti (a mano in mGBA) |
+| Summary: contrasto nelle otto combinazioni, descrizioni di mosse, gare, abilità e uova nel loro spazio, IV con l'Allenamento Speciale, EV e statistiche con R, L e START, barra PS, cambio Pokémon, cursore della mossa da dimenticare fra le due pagine (schermata vera, aperta e chiusa dal test) | `summary_screen.c` | aspetto, animazioni; tasti (112 sequenze casuali sulla ROM di prima e su quella nuova, piano `ui-restyle` §7.8) |
 | Libro missioni: testi nel loro spazio, contrasto di preferite e completate | `quest_book.c` | schermata |
 | DexNav: nomi stretti, riga dei tasti | `dexnav.c` | schermata, riquadro di ricerca |
 | Salvataggi e migrazioni, velocità nel campo | `save.c`, `overworld_speedup.c` | |
