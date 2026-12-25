@@ -243,10 +243,10 @@
 #define CENSUS_STATE_DONE      6
 #define CENSUS_STATE_RANDOM    7 // wild randomizer on without MAP BASED: no fixed list, Al cannot work
 
-// Census_PrepareClaim (VAR_RESULT)
+// Census_Claim (VAR_RESULT)
 #define CENSUS_CLAIM_NONE    0
-#define CENSUS_CLAIM_OK      1 // VAR_0x8005 = the Exp. Candy; Census_GetClaimGold says if a Gold Cap follows
-#define CENSUS_CLAIM_NO_ROOM 2
+#define CENSUS_CLAIM_OK      1 // given: tell it (SideQuests_NextClaimedItem), then claim again for what is left
+#define CENSUS_CLAIM_NO_ROOM 2 // nothing given: the bag does not take the next prize
 
 // ---- K: Ace Trainers (Cherrygrove City and Vermilion City) ----
 //
@@ -276,13 +276,10 @@
 #define ACE_STATE_DONE      4 // every prize collected and the final Pokemon given
 #define ACE_STATE_FINAL     5 // every prize collected, the final Pokemon waiting
 
-// AceTrainers_PrepareClaim (VAR_RESULT)
+// AceTrainers_Claim (VAR_RESULT)
 #define ACE_CLAIM_NONE    0
-#define ACE_CLAIM_OK      1 // VAR_0x8005 = the item, VAR_0x8008 = the caps (ACE_CAPS_*; giveitem takes 0x8006/7), STR_VAR_1 = the route
-#define ACE_CLAIM_NO_ROOM 2
-
-#define ACE_CAPS_NONE   0
-#define ACE_CAPS_BOTTLE 1 // the Gold Bottle Cap comes with the final Pokemon
+#define ACE_CLAIM_OK      1 // given: tell it (SideQuests_BufferClaimedItems), then claim again for what is left
+#define ACE_CLAIM_NO_ROOM 2 // nothing given: the bag does not take the next prize
 
 // ---- N: Alpha Hunter (Violet City; plan overworld-catch, phase 14) ----
 //

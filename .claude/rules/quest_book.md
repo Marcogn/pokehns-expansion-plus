@@ -85,7 +85,8 @@ Tabelle dei premi in `side_quests.c` = `quests.h`: CI `tools/check_quest_prizes.
   bit salvato, mai rinumerare**; specie dagli header.
 - Un solo Al: `Census_SelectRegion` a inizio dialogo (`VAR_0x8006` = regione,
   `giveitem` lo sovrascrive: richiamare `Census_GetScriptState`).
-- Ritiro tutto o niente: `DoesBagTakeAll` sugli id **già randomizzati**.
+- Ritiro **in C e tutto insieme** (`Census_Claim`, `AceTrainers_Claim`): tutto o niente
+  per area, lo script racconta soltanto (#298).
 - **Chiamata solo da cattura nuova** (`newDexEntry`; due catture senza passi
   perdono la prima chiamata, non il premio).
 - Chiamate di L e K **dopo Safari e Gara** (il `return` salterebbe passi o timer).

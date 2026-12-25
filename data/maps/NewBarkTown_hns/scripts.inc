@@ -379,40 +379,33 @@ NewBarkTown_EventScript_CensusAideNo::
 	msgbox NewBarkTown_Text_CensusAideNo, MSGBOX_DEFAULT
 	goto NewBarkTown_EventScript_CensusAideEnd
 
-@ The room is checked before the reward line, so a full bag does not hear
-@ "here's your reward" first.
+@ Census_Claim puts every waiting prize in the bag, area by area, and the
+@ messages only tell what went in, each item once. It comes before the reward
+@ line, so a full bag does not hear "here's your reward" first.
 NewBarkTown_EventScript_CensusAideReward::
-	special Census_PrepareClaim
+	special Census_Claim
 	goto_if_eq VAR_RESULT, CENSUS_CLAIM_NO_ROOM, Common_EventScript_ShowBagIsFull
 	msgbox NewBarkTown_Text_CensusAideReward, MSGBOX_DEFAULT
-	goto NewBarkTown_EventScript_CensusAideClaim
+	goto NewBarkTown_EventScript_CensusAideTellClaimed
 
 NewBarkTown_EventScript_CensusAideRewards::
-	special Census_PrepareClaim
+	special Census_Claim
 	goto_if_eq VAR_RESULT, CENSUS_CLAIM_NO_ROOM, Common_EventScript_ShowBagIsFull
 	msgbox NewBarkTown_Text_CensusAideRewards, MSGBOX_DEFAULT
-@ One route at a time, lowest first: Census_PrepareClaim checks the bag takes
-@ the whole route's prize before anything is given (so the claim never stops
-@ half way), every giveitem is checked anyway (the randomizer can change one).
-NewBarkTown_EventScript_CensusAideClaim::
-	special Census_PrepareClaim
-	goto_if_eq VAR_RESULT, CENSUS_CLAIM_NONE, NewBarkTown_EventScript_CensusAideClaimed
+NewBarkTown_EventScript_CensusAideTellClaimed::
+	special SideQuests_NextClaimedItem
+	goto_if_eq VAR_RESULT, FALSE, NewBarkTown_EventScript_CensusAideClaimRest
+	call EventScript_ObtainItemMessage
+	goto NewBarkTown_EventScript_CensusAideTellClaimed
+
+@ What did not fit stays waiting for the next visit.
+NewBarkTown_EventScript_CensusAideClaimRest::
+	special Census_Claim
+	goto_if_eq VAR_RESULT, CENSUS_CLAIM_OK, NewBarkTown_EventScript_CensusAideTellClaimed
 	goto_if_eq VAR_RESULT, CENSUS_CLAIM_NO_ROOM, Common_EventScript_ShowBagIsFull
-	giveitem VAR_0x8005
-	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
-	giveitem ITEM_BOTTLE_CAP
-	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
-	special Census_GetClaimGold
-	goto_if_eq VAR_RESULT, FALSE, NewBarkTown_EventScript_CensusAideMarkClaimed
-	giveitem ITEM_GOLD_BOTTLE_CAP
-	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
-NewBarkTown_EventScript_CensusAideMarkClaimed::
-	special Census_MarkClaimed
-	goto NewBarkTown_EventScript_CensusAideClaim
 
 @ Every prize collected: the final one comes next, in the same visit, or else
 @ the other region's prizes if some are waiting.
-NewBarkTown_EventScript_CensusAideClaimed::
 	special Census_GetScriptState
 	goto_if_eq VAR_RESULT, CENSUS_STATE_FINAL, NewBarkTown_EventScript_CensusAideFinal
 @ Johto done with for now: on to Kanto's offer or prizes, if any.

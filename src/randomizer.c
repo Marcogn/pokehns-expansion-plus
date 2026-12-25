@@ -600,23 +600,27 @@ u16 PeekObtainedItem(u16 item)
     return roll.result;
 }
 
-void ObtainItemRandomize_NativeCall(struct ScriptContext *ctx)
+// The item handed over for `item`, spending the roll a check left: what
+// giveitem does, for the prizes given in C too (side_quests.c).
+u16 TakeObtainedItem(u16 item)
 {
     struct ItemRoll *roll;
 
     if (!RandomizerFeatureEnabled(RANDOMIZE_FIELD_ITEMS))
-        return;
+        return item;
 
-    roll = IsChaosMode() ? FindItemRoll(gSpecialVar_0x8000) : NULL;
+    roll = IsChaosMode() ? FindItemRoll(item) : NULL;
     if (roll != NULL && roll->item != ITEM_NONE)
     {
-        gSpecialVar_0x8000 = roll->result;
         roll->item = ITEM_NONE;
+        return roll->result;
     }
-    else
-    {
-        gSpecialVar_0x8000 = RollObtainedItem(gSpecialVar_0x8000);
-    }
+    return RollObtainedItem(item);
+}
+
+void ObtainItemRandomize_NativeCall(struct ScriptContext *ctx)
+{
+    gSpecialVar_0x8000 = TakeObtainedItem(gSpecialVar_0x8000);
 }
 
 static inline bool32 IsRandomizerLegendary(u16 species)
