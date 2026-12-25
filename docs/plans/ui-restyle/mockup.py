@@ -546,11 +546,14 @@ def dialogue(t):
     s.text(8, 100, "Prof. Elm", WHITE)
     s.text(16, 118, "Would you take this Egg", font="normal")
     s.text(16, 134, "with you?", font="normal")
-    s.d.rectangle((176, 66, 236, 107), fill=t["base"])
-    s.d.rectangle((179, 69, 233, 104), fill=t["page"])
-    s.band(186, 71, 231, 85)
-    s.text(192, 70, "Yes", WHITE, font="normal")
-    s.text(192, 87, "No", font="normal")
+    # The answers: strips on the map, no box around them. The one-pixel dark
+    # edge keeps the white one visible on snow and sand.
+    for y in (76, 94):
+        s.lean(187, y - 1, 241, y + 15, t["base"])
+    s.band(187, 76, 239, 90)
+    s.lean(187, 94, 239, 108, t["page"])
+    s.text(194, 75, "Yes", WHITE, font="normal")
+    s.text(194, 93, "No", font="normal")
     return s.im
 
 

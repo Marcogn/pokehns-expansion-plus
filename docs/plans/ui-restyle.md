@@ -32,6 +32,7 @@ sprite e palette del gioco: una variante si prova lì, prima del codice.
 | D6 | Il summary BW **sostituisce** quello di oggi, niente opzione (25/12): due summary sono due copie di ogni fix. |
 | D7 | Squadra: **solo SwSh**; la classica resta com'è (25/12). |
 | D8 | **Pokégear con tutte le schermate collegate**, scheda allenatore, PC e mappa del Volo: fuori da qui, da valutare insieme in un secondo piano, dopo aver provato lo stile in gioco (25/12). |
+| D9 | **Sì/No senza riquadro**, in ogni modo e colore (25/12): solo le strisce sulla mappa, del colore del tema quella scelta, chiara o scura secondo il modo l'altra. |
 
 ### 2.2 Da confermare prima della fase 1
 
@@ -105,9 +106,14 @@ sprite e palette del gioco: una variante si prova lì, prima del codice.
   ha 5 bit, **nessuna migrazione**. `WINDOW_FRAME_GBC` è definito come
   `WINDOW_FRAMES_COUNT - 1`: va fissato a 20, o il 21 diventa il 22.
 - Il default sta in `new_game.c:113` (oggi 0 = TYPE 1).
-- La **fascia sulla risposta scelta** del Sì/No non è una cornice: oggi il
-  cursore è un carattere (▶), quindi è codice in `menu.c`, condiviso da molti
-  menu. È il pezzo più rischioso della fase; se non regge, resta il ▶.
+- Le **strisce del Sì/No** (D9) non sono una cornice: oggi il cursore è un
+  carattere (▶) e `RedrawMenuCursor` (`menu.c:704`) riempie con l'indice 1, il
+  fondo pieno della finestra. Servono un disegno proprio su pixel trasparenti
+  (0) e un bordo scuro di 1 px, o la striscia chiara sparisce su neve e sabbia.
+  `menu.c` è condiviso da molti menu: le strisce valgono solo per le scelte
+  aperte sul campo con la cornice 22. **Da misurare in fase**: colori liberi
+  nella palette della finestra, liste lunghe (nel mockup il passo è 18 px, oggi
+  è 16) e scelte che scorrono. È il pezzo più rischioso della fase.
 - Fuori: i cartelli col nome della zona (`map_name_popup.c`, un disegno per
   tipo di luogo, non seguono COLOR) e la forma dei riquadri di lotta.
 
