@@ -136,6 +136,39 @@ TEST("UI kit: an oblique band moves a pixel left every two rows and stays in its
     Free(tiles);
 }
 
+TEST("UI kit: a stripe goes behind a row that is already drawn and comes off again")
+{
+    const u32 windowId = 0;
+    struct Window before = gWindows[windowId];
+    u8 *tiles = AllocZeroed(4 * 2 * TILE_SIZE_4BPP);
+    u8 *drawn = Alloc(4 * 2 * TILE_SIZE_4BPP);
+    u8 *plain = Alloc(4 * 2 * TILE_SIZE_4BPP);
+
+    gWindows[windowId] = (struct Window){ .window = { .width = 4, .height = 2 }, .tileData = tiles };
+    // "Text" in every other color over the page, then the same over a stripe.
+    for (u32 pass = 0; pass < 2; pass++)
+    {
+        memset(tiles, 0, 4 * 2 * TILE_SIZE_4BPP);
+        if (pass == 1)
+            UiKit_FillLean(windowId, 9, 1, 27, 14, UI_KIT_LINE, UI_KIT_LEAN_BOTH);
+        for (u32 color = 1; color < UI_KIT_COLOR_COUNT; color++)
+        {
+            if (color != UI_KIT_LINE)
+                UiKit_FillRect(windowId, color * 2, color - 1, color * 2, color - 1, color);
+        }
+        memcpy(pass ? drawn : plain, tiles, 4 * 2 * TILE_SIZE_4BPP);
+    }
+    memcpy(tiles, plain, 4 * 2 * TILE_SIZE_4BPP);
+    UiKit_SetStripe(windowId, 9, 1, 27, 14, TRUE);
+    EXPECT_EQ(memcmp(tiles, drawn, 4 * 2 * TILE_SIZE_4BPP), 0);
+    UiKit_SetStripe(windowId, 9, 1, 27, 14, FALSE);
+    EXPECT_EQ(memcmp(tiles, plain, 4 * 2 * TILE_SIZE_4BPP), 0);
+    gWindows[windowId] = before;
+    Free(plain);
+    Free(drawn);
+    Free(tiles);
+}
+
 TEST("Options and challenges: every description fits its two lines")
 {
     u32 tab = 0;

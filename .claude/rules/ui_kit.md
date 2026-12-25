@@ -39,8 +39,10 @@ schermata a tutto schermo. Riferimento visivo: `ui-restyle/mockup.py`.
   finestre va dato a mano (`SetBgTilemapBuffer`), e tolto prima di liberarlo.
 - **Il costo è il testo**, non le bande: due righe 4 fotogrammi, sei righe 8; un
   tasto tenuto ripete ogni 5. Una lista che scorre sposta i pixel e ridisegna solo le
-  righe cambiate (`ScrollRows`): perciò la riga alterna va per **voce**
-  (`scroll + slot`), non per posto.
+  righe cambiate (`ScrollRows`).
+- **Lo sfondo sta fermo** (utente, 25/12): la riga alterna va per **posto** sullo
+  schermo, non per voce, o a ogni passo chiaro e scuro si scambiano. Le righe
+  spostate a pixel prendono il fondo del posto nuovo con `UiKit_SetStripe`.
 - `UiKitList_Move`: stesse regole di `list_menu.c` (oltre la metà si muove la
   lista; il giro da un capo all'altro solo con una pressione nuova).
 
