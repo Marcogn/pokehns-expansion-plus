@@ -21,7 +21,7 @@ enum UiKitColor
     UI_KIT_TEXT,        // text on the page
     UI_KIT_DIM,         // text on the page that is not chosen, or locked
     UI_KIT_BAND_DIM,    // the same on the selected row
-    UI_KIT_LINE,        // the page's stripes
+    UI_KIT_LINE,        // a quiet ground on the page: an empty slot, a scroll bar
     UI_KIT_BASE,        // header, description, hints
     UI_KIT_TAB,         // tab on them
     UI_KIT_BAND_LOW,    // selected row, right part
@@ -38,7 +38,6 @@ enum UiKitColor
 #define UI_KIT_LEAN_BOTH    (UI_KIT_LEAN_LEFT | UI_KIT_LEAN_RIGHT)
 
 #define UI_KIT_HEADER_HEIGHT    16
-#define UI_KIT_PAGE_TILES       12
 
 // The palette for the current COLOR and DARK UI. Unlike GetUiThemeColors(),
 // DEFAULT has its own colors, light and dark.
@@ -46,10 +45,6 @@ void UiKit_GetPalette(u16 *palette);
 void UiKit_LoadPalette(u32 palNum);
 // The one of COLOR on DEFAULT, light or dark whatever the options say.
 const u16 *UiKit_GetDefaultPalette(bool32 dark);
-
-// The striped page: UI_KIT_PAGE_TILES tiles at baseTile and the whole tilemap
-// of the BG, which has to have a buffer.
-void UiKit_LoadPage(u32 bg, u32 baseTile, u32 palNum);
 
 // Rows y0 to y1 included, columns x0 to x1 included at the top row, one pixel
 // further left every two rows. Clipped to the window.

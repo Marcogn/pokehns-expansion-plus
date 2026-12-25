@@ -70,18 +70,10 @@ struct BagPosition
 extern struct BagPosition gBagPosition;
 
 
-enum BagBackground
-{
-    BAG_MENU_BG_NORMAL,
-    BAG_MENU_BG_SCROLLING,
-    NUM_BAG_BACKGROUNDS,
-};
-
 struct BagMenu
 {
     MainCallback newScreenCallback;
-    // One for the panel, one for the page behind it.
-    u8 tilemapBuffer[NUM_BAG_BACKGROUNDS][BG_SCREEN_SIZE];
+    u8 tilemapBuffer[BG_SCREEN_SIZE]; // of the panel
     u8 spriteIds[ITEMMENUSPRITE_COUNT];
     u8 windowIds[ITEMWIN_COUNT];
     u8 toSwapPos;

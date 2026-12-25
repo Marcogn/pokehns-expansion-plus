@@ -25,7 +25,6 @@ enum
     BG_ROWS,
     BG_BARS,  // header, description, hints
     BG_FRAME, // the sample of a window frame, on the description
-    BG_PAGE,
 };
 
 enum
@@ -39,7 +38,6 @@ enum
 #define PAL_FRAME   7
 
 // Tiles, from the character block the four BGs share. 0 stays empty.
-#define TILE_PAGE       1   // to 12
 #define TILE_FRAME      16  // to 24
 #define TILE_HEADER     32
 #define TILE_ROWS       92
@@ -99,7 +97,6 @@ static const struct BgTemplate sBgTemplates[] =
     { .bg = BG_ROWS,  .charBaseIndex = 1, .mapBaseIndex = 28, .priority = 2 },
     { .bg = BG_BARS,  .charBaseIndex = 1, .mapBaseIndex = 29, .priority = 1 },
     { .bg = BG_FRAME, .charBaseIndex = 1, .mapBaseIndex = 30, .priority = 0 },
-    { .bg = BG_PAGE,  .charBaseIndex = 1, .mapBaseIndex = 31, .priority = 3 },
 };
 
 struct SettingsScreen
@@ -107,7 +104,6 @@ struct SettingsScreen
     SettingsGetRowFunc getRow;
     struct UiKitList *cursor;
     u8 answer;
-    u8 pageTilemap[BG_SCREEN_SIZE];
     u8 frameTilemap[BG_SCREEN_SIZE];
 };
 
@@ -155,7 +151,6 @@ void SettingsScreen_Init(SettingsGetRowFunc getRow)
     ResetBgsAndClearDma3BusyFlags(0);
     InitBgsFromTemplates(0, sBgTemplates, ARRAY_COUNT(sBgTemplates));
     ResetBgPositions();
-    SetBgTilemapBuffer(BG_PAGE, sScreen->pageTilemap);
     SetBgTilemapBuffer(BG_FRAME, sScreen->frameTilemap);
     InitWindows(sWinTemplates);
     DeactivateAllTextPrinters();
@@ -166,7 +161,6 @@ void SettingsScreen_LoadGraphics(void)
     u32 i;
 
     UiKit_LoadPalette(PAL_KIT);
-    UiKit_LoadPage(BG_PAGE, TILE_PAGE, PAL_KIT);
     CopyBgTilemapBufferToVram(BG_FRAME);
     for (i = WIN_HEADER; i <= WIN_BOTTOM; i++)
     {
@@ -182,7 +176,7 @@ void SettingsScreen_FadeIn(void)
     for (i = WIN_HEADER; i <= WIN_BOTTOM; i++)
         CopyWindowToVram(i, COPYWIN_FULL);
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);
-    for (i = BG_ROWS; i <= BG_PAGE; i++)
+    for (i = BG_ROWS; i <= BG_FRAME; i++)
         ShowBg(i);
     BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);
     SetVBlankCallback(VBlankCB);
@@ -192,7 +186,6 @@ void SettingsScreen_FadeIn(void)
 void SettingsScreen_Free(void)
 {
     FreeAllWindowBuffers();
-    UnsetBgTilemapBuffer(BG_PAGE);
     UnsetBgTilemapBuffer(BG_FRAME);
     FREE_AND_SET_NULL(sScreen);
 }

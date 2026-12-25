@@ -18,7 +18,7 @@ e negozio (`shop.c`). Storia: piano `ui-restyle` §7.6.
   byte: schermata blu). Resta in memoria solo la striscia dietro la lista;
   testata, linguetta e barra si disegnano in finestre temporanee copiate in VRAM
   e tolte (`DrawStrip`). Non unirle.
-- BG0/1 testo e menu (char block 0), BG2 pannello, BG3 pagina (char block 2,
+- BG0/1 testo e menu (char block 0), BG2 pannello (char block 2,
   tile `BAG_TILE_*` < 768: oltre cominciano le tilemap).
 - La riga scelta è bianca sulla fascia: `list_menu` la stampa come le altre, poi
   `RepaintRow` la ridipinge. Dopo `RedrawListMenu` va rifatto **e ricopiato in
@@ -64,3 +64,5 @@ mappa di indici e renderizzarla con la palette vera.
   contestuali: mai aperti insieme) e `Task_ChooseRegisterSlot` legge la croce.
 - I posti si leggono solo con le funzioni di `item.c` (`GetRegisteredItem`,
   `FindRegisteredItemSlot`): sono sparsi fra SaveBlock1 e SaveBlock3.
+- **Zaino all'80%** (`BAG_SPRITE_SCALE`): `StartSpriteAffineAnim` riparte da 256, quindi ogni
+  animazione affine dello zaino comincia con un frame assoluto a quella scala.

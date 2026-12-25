@@ -57,13 +57,12 @@
 #define POPUP_BASE_BLOCK                       (MESSAGE_BASE_BLOCK + 30 * 4)
 #define SECOND_POPUP_BASE_BLOCK                (POPUP_BASE_BLOCK + 12 * DISPLAY_TILE_HEIGHT)
 #define LEVEL_UP_EDGE_TILE                     (SECOND_POPUP_BASE_BLOCK + 8 * 4)
-// BG1 and BG3 share the blocks 2 and 3, up to the tilemaps (from block 27).
-#define PAGE_BASE_TILE                         1
-#define HEADER_BASE_BLOCK                      (PAGE_BASE_TILE + UI_KIT_PAGE_TILES)
+// BG1 has the blocks 2 and 3, up to the tilemaps (from block 28).
+#define HEADER_BASE_BLOCK                      1
 #define PORTRAIT_BASE_BLOCK                    (HEADER_BASE_BLOCK + 30 * 2)
 #define INFO_BASE_BLOCK                        (PORTRAIT_BASE_BLOCK + PORTRAIT_WINDOW_SIZE * PORTRAIT_WINDOW_SIZE)
-STATIC_ASSERT(LEVEL_UP_EDGE_TILE < 0x8000 / TILE_SIZE_4BPP, partyPopupsFitBeforeThePage);
-STATIC_ASSERT(INFO_BASE_BLOCK + INFO_WINDOW_WIDTH * INFO_WINDOW_HEIGHT <= (27 * 0x800 - 0x8000) / TILE_SIZE_4BPP, partyChromeFitsBeforeTheTilemaps);
+STATIC_ASSERT(LEVEL_UP_EDGE_TILE < 0x8000 / TILE_SIZE_4BPP, partyPopupsFitBeforeTheChrome);
+STATIC_ASSERT(INFO_BASE_BLOCK + INFO_WINDOW_WIDTH * INFO_WINDOW_HEIGHT <= (28 * 0x800 - 0x8000) / TILE_SIZE_4BPP, partyChromeFitsBeforeTheTilemaps);
 
 // UI_KIT_BASE with the band's color on its first pixels
 static const u32 sLevelUpEdgeTile[] =
@@ -113,7 +112,7 @@ static const struct BgTemplate sPartyMenuBgTemplates[] =
     },
     {
         .bg = 1,
-        .charBaseIndex = 2, // with the page: 0 and 1 are full of the slots and what opens over them
+        .charBaseIndex = 2, // 0 and 1 are full of the slots and what opens over them
         .mapBaseIndex = 30,
         .screenSize = 0,
         .paletteMode = 0,
@@ -127,15 +126,6 @@ static const struct BgTemplate sPartyMenuBgTemplates[] =
         .screenSize = 1,
         .paletteMode = 0,
         .priority = 0,
-        .baseTile = 0
-    },
-    {
-        .bg = 3,
-        .charBaseIndex = 2,
-        .mapBaseIndex = 27,
-        .screenSize = 0,
-        .paletteMode = 0,
-        .priority = 3,
         .baseTile = 0
     },
 };

@@ -1,10 +1,17 @@
 #include "global.h"
 #include "bag_screen.h"
 #include "challenge_menu.h"
+#include "decompress.h"
+#include "dexnav.h"
+#include "gpu_regs.h"
+#include "item_menu_icons.h"
 #include "main.h"
 #include "malloc.h"
 #include "option_menu.h"
+#include "overworld.h"
 #include "quest_book.h"
+#include "sprite.h"
+#include "task.h"
 #include "settings_screen.h"
 #include "string_util.h"
 #include "text.h"
@@ -149,13 +156,13 @@ static void PressOnScreen(u32 key, u32 frames)
     }
 }
 
-TEST("UI kit: the rows of a list have no ground of their own, so the page's stripes run through them")
+TEST("UI kit: the page behind a list is plain, and its rows have no ground of their own")
 {
-    // Every other row used to be in the stripes' color: the two made a checkerboard.
+    // Oblique stripes and grey rows together made a checkerboard, and tired the eyes.
     MainCallback testCallback = gMain.callback2, testVBlank = gMain.vblankCallback, testSaved = gMain.savedCallback;
     u32 testState = gMain.state;
     u32 screen = 0, line[2] = {0}, text[2] = {0};
-    bool32 closed;
+    bool32 closed, pageLayer;
 
     PARAMETRIZE { screen = 0; }
     PARAMETRIZE { screen = 1; }
@@ -167,6 +174,7 @@ TEST("UI kit: the rows of a list have no ground of their own, so the page's stri
     else
         QuestBook_Init(CB2_ScreenClosed);
     PressOnScreen(0, 60);
+    pageLayer = (GetGpuReg(REG_OFFSET_DISPCNT) & DISPCNT_BG3_ON) != 0; // the stripes' own
     line[0] = CountPixels(1, UI_KIT_LINE); // WIN_ROWS, in both
     text[0] = CountPixels(1, UI_KIT_TEXT) + CountPixels(1, UI_KIT_DIM); // a new game's quests are locked
     for (u32 i = 0; i < 5; i++) // far enough for the list to scroll
@@ -183,6 +191,7 @@ TEST("UI kit: the rows of a list have no ground of their own, so the page's stri
     gMain.newKeys = gMain.newAndRepeatedKeys = 0;
 
     EXPECT(closed);
+    EXPECT(!pageLayer);
     for (u32 i = 0; i < 2; i++)
     {
         EXPECT_GT(text[i], 100);
@@ -190,7 +199,7 @@ TEST("UI kit: the rows of a list have no ground of their own, so the page's stri
     }
 }
 
-TEST("Bag screen: the rows have no ground of their own, so the page's stripes run through them")
+TEST("Bag screen: the rows have no ground of their own")
 {
     const u32 windowId = 0;
     struct Window before = gWindows[windowId];
@@ -205,6 +214,66 @@ TEST("Bag screen: the rows have no ground of their own, so the page's stripes ru
     }
     gWindows[windowId] = before;
     Free(tiles);
+}
+
+TEST("Bag screen: the bag stays on the dark panel in every pocket")
+{
+    const struct CompressedSpriteSheet *sheet = NULL;
+    u8 *tiles = Alloc(0x3000);
+    s32 margin = DISPLAY_WIDTH, top = DISPLAY_HEIGHT, bottom = 0;
+
+    PARAMETRIZE { sheet = &gBagMaleSpriteSheet; }
+    PARAMETRIZE { sheet = &gBagFemaleSpriteSheet; }
+
+    DecompressDataWithHeaderWram(sheet->data, tiles);
+    for (u32 i = 0; i < 0x3000 * 2; i++) // pixels of the 64x64 pictures, one after the other
+    {
+        u32 tile = i / 64;
+        s32 x = BAG_SPRITE_X + ((s32)((tile % 8) * 8 + i % 8) - 32) * BAG_SPRITE_SCALE / 256;
+        s32 y = BAG_SPRITE_Y + ((s32)((tile / 8 % 8) * 8 + i / 8 % 8) - 32) * BAG_SPRITE_SCALE / 256;
+
+        if (((tiles[i / 2] >> (i % 2 * 4)) & 0xF) == 0)
+            continue;
+        margin = min(margin, x);
+        margin = min(margin, BAG_PANEL_RIGHT - (y - BAG_LIST_TOP) / 2 - x);
+        top = min(top, y);
+        bottom = max(bottom, y);
+    }
+    Free(tiles);
+    EXPECT_GE(margin, 8);
+    // In the middle of the panel's height; hers is a little shorter at the top.
+    EXPECT_LE(abs((top - BAG_LIST_TOP) - (BAG_BAR_TOP - 1 - bottom)), 8);
+}
+
+TEST("DexNav: the labels of the panel stay on its dark ground")
+{
+    MainCallback testCallback = gMain.callback2, testVBlank = gMain.vblankCallback;
+    u32 testState = gMain.state, page, white, header;
+    bool32 closed;
+
+    gMain.state = 0;
+    CreateTask(Task_OpenDexNavFromStartMenu, 0);
+    RunTasks();
+    PressOnScreen(0, 60);
+    page = CountPixels(2, UI_KIT_PAGE); // WINDOW_PANEL
+    white = CountPixels(2, UI_KIT_WHITE);
+    header = GetGpuReg(REG_OFFSET_BG0CNT) >> 8 & 0x1F; // the BG of all the windows
+    gMain.newKeys = B_BUTTON;
+    for (u32 i = 0; i < 90 && gMain.callback2 != CB2_ReturnToFieldWithOpenMenu; i++)
+    {
+        gMain.callback2();
+        gMain.newKeys = 0;
+        VBlankIntrWait();
+    }
+    closed = gMain.callback2 == CB2_ReturnToFieldWithOpenMenu;
+    SetVBlankCallback(testVBlank);
+    gMain.callback2 = testCallback;
+    gMain.state = testState;
+
+    EXPECT(closed);
+    EXPECT_GT(white, 100);
+    EXPECT_EQ(page, 0);
+    EXPECT_EQ(header, 31);
 }
 
 TEST("Options and challenges: every description fits its two lines")

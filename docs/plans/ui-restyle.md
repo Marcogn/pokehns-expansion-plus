@@ -439,14 +439,18 @@ Con la 8, nella stessa PR (richiesta dell'utente). Fatti e trappole: `.claude/ru
   della mossa con e senza mossa nuova): stessa schermata, stessa squadra, stesso esito a
   ogni tasto. Otto combinazioni guardate. Sei test in `test/summary_screen.c`, visti cadere;
   `core` 353 + 6 attesi falliti, smoke `--maps` 484 mappe.
-- **Via le righe grigie alterne** da opzioni, sfide, libro missioni, borsa e negozio (chiesto
-  dall'utente guardando la PR): avevano il colore delle strisce oblique della pagina e insieme
-  facevano una scacchiera. Restano le strisce, come nel DexNav. Il summary tiene la griglia
-  sottile di RavePossum. `UiKit_SetStripe` serviva solo a quelle righe: tolta col suo test.
+- **Pagina liscia** in opzioni, sfide, libro missioni, borsa, negozio, DexNav e squadra SWSH
+  (chiesto dall'utente guardando la PR): via le righe grigie alterne, che con le strisce
+  oblique facevano una scacchiera, poi anche le strisce, che stancavano la vista. Tolti
+  `UiKit_SetStripe`, `UiKit_LoadPage` e il loro BG (2 KB di heap in meno per schermata).
+  I mockup hanno ancora le strisce. Il summary tiene righe e griglia sottili di RavePossum.
+- **Borsa**: lo zaino usciva dal riquadro scuro; ora è all'80% (con la matrice affine, la grafica
+  non cambia) e a metà altezza del riquadro, con almeno 8 px di margine in ogni tasca. **DexNav**: pannello a bordo dritto e fino alla
+  barra, le punte delle etichette restano dentro.
 
 **Handoff per la fase 9 (Sonnet, ricorda mosse ed editor IV/EV)**
 
-- Nelle liste nuove niente righe di fondo alterne: solo le strisce della pagina.
+- Fondo liscio: niente strisce dietro al testo né righe alterne.
 
 - Il ricorda mosse si apre dal summary con START e ci torna: è la schermata accanto, deve
   avere testata, piastre e riquadro della mossa uguali. Colori: `SummaryScreen_GetPalettes`.

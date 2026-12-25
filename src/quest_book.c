@@ -53,7 +53,6 @@
 #define PAL_ROWS            1
 
 // Tiles, from the character block the three BGs share. 0 stays empty.
-#define TILE_PAGE           1   // to 12
 #define TILE_HEADER         32  // to 91
 #define TILE_ROWS           92  // to 391
 #define TILE_BOTTOM         392 // to 631
@@ -81,7 +80,6 @@ enum
 {
     BG_ROWS,
     BG_BARS,  // header, footer, hints
-    BG_PAGE = 3,
 };
 
 enum
@@ -104,7 +102,6 @@ enum
 struct QuestBook
 {
     MainCallback savedCallback;
-    u8 *tilemap;            // of the page
     u8 *rowNames;
     u8 *rowNew;             // whether each row still shows "New"
     u8 *order;              // the quests the list shows, in order
@@ -161,7 +158,6 @@ static const struct BgTemplate sBgTemplates[] =
 {
     { .bg = BG_ROWS, .charBaseIndex = 1, .mapBaseIndex = 29, .priority = 2 },
     { .bg = BG_BARS, .charBaseIndex = 1, .mapBaseIndex = 30, .priority = 1 },
-    { .bg = BG_PAGE, .charBaseIndex = 1, .mapBaseIndex = 31, .priority = 3 },
 };
 
 static const struct WindowTemplate sWindowTemplates[] =
@@ -278,8 +274,6 @@ static void FreeBook(void)
     if (sBook == NULL)
         return;
     FreeAllWindowBuffers();
-    UnsetBgTilemapBuffer(BG_PAGE);
-    Free(sBook->tilemap);
     Free(sBook->rowNames);
     Free(sBook->rowNew);
     Free(sBook->order);
@@ -341,15 +335,12 @@ static void QuestBook_Setup(void)
         ResetTasks();
         ResetAllBgsCoordinates();
         ResetBgsAndClearDma3BusyFlags(0);
-        sBook->tilemap = Alloc(BG_SCREEN_SIZE);
-        if (sBook->tilemap == NULL || !AllocRows())
+        if (!AllocRows())
         {
             BailOut();
             return;
         }
-        memset(sBook->tilemap, 0, BG_SCREEN_SIZE);
         InitBgsFromTemplates(0, sBgTemplates, ARRAY_COUNT(sBgTemplates));
-        SetBgTilemapBuffer(BG_PAGE, sBook->tilemap);
         gMain.state++;
         break;
     case 1:
@@ -358,7 +349,6 @@ static void QuestBook_Setup(void)
         UiKit_LoadPalette(PAL_KIT);
         QuestBook_GetRowPalette(rowPalette);
         LoadPalette(rowPalette, BG_PLTT_ID(PAL_ROWS), sizeof(rowPalette));
-        UiKit_LoadPage(BG_PAGE, TILE_PAGE, PAL_KIT);
         for (i = WIN_HEADER; i <= WIN_BOTTOM; i++)
         {
             FillWindowPixelBuffer(i, PIXEL_FILL(UI_KIT_PAGE));
@@ -368,7 +358,6 @@ static void QuestBook_Setup(void)
         SetGpuReg(REG_OFFSET_BLDCNT, 0);
         ShowBg(BG_ROWS);
         ShowBg(BG_BARS);
-        ShowBg(BG_PAGE);
         ScheduleBgCopyTilemapToVram(BG_ROWS);
         ScheduleBgCopyTilemapToVram(BG_BARS);
         gMain.state++;

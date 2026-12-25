@@ -16,7 +16,6 @@
 #define LIST_X          (BAG_LIST_TILE_LEFT * 8)    // screen x of that window
 #define LIST_LEFT       98
 #define LIST_RIGHT      236
-#define PANEL_RIGHT     96
 #define SCROLL_X        238
 
 const u8 *const gBagHintTexts[BAG_HINTS_COUNT] =
@@ -126,7 +125,6 @@ void BagScreen_Init(u32 listWindowId)
     UiKit_LoadPalette(0);
     BagScreen_GetRowPalette(palette);
     LoadPalette(palette, BG_PLTT_ID(1), sizeof(palette));
-    UiKit_LoadPage(3, BAG_TILE_PAGE, 0);
     FillWindowPixelBuffer(listWindowId, PIXEL_FILL(0));
     PutWindowTilemap(listWindowId);
 }
@@ -183,7 +181,7 @@ static void DrawHeaderStrip(u32 windowId, const void *data)
 // The tab behind the bag, with x relative to a window starting at left.
 static void DrawBagTab(u32 windowId, s32 left)
 {
-    UiKit_FillLean(windowId, -left, 0, PANEL_RIGHT - left, BAG_BAR_TOP - BAG_LIST_TOP - 1, UI_KIT_TAB, UI_KIT_LEAN_RIGHT);
+    UiKit_FillLean(windowId, -left, 0, BAG_PANEL_RIGHT - left, BAG_BAR_TOP - BAG_LIST_TOP - 1, UI_KIT_TAB, UI_KIT_LEAN_RIGHT);
 }
 
 static void DrawLeftStrip(u32 windowId, const void *data)

@@ -169,12 +169,13 @@ static const union AnimCmd *const sBagSpriteAnimTable[] =
 
 static const union AffineAnimCmd sSpriteAffineAnim_BagNormal[] =
 {
-    AFFINEANIMCMD_FRAME(256, 256, 0, 0),
+    AFFINEANIMCMD_FRAME(BAG_SPRITE_SCALE, BAG_SPRITE_SCALE, 0, 0),
     AFFINEANIMCMD_END
 };
 
 static const union AffineAnimCmd sSpriteAffineAnim_BagShake[] =
 {
+    AFFINEANIMCMD_FRAME(BAG_SPRITE_SCALE, BAG_SPRITE_SCALE, 0, 0), // an animation starts from full size
     AFFINEANIMCMD_FRAME(0, 0, 254, 2),
     AFFINEANIMCMD_FRAME(0, 0, 2, 4),
     AFFINEANIMCMD_FRAME(0, 0, 254, 4),
@@ -451,7 +452,7 @@ void RemoveBagSprite(u8 id)
 void AddBagVisualSprite(u8 bagPocketId)
 {
     u8 *spriteId = &gBagMenu->spriteIds[ITEMMENUSPRITE_BAG];
-    *spriteId = CreateSprite(&sBagSpriteTemplate, 44, 64, 0);
+    *spriteId = CreateSprite(&sBagSpriteTemplate, BAG_SPRITE_X, BAG_SPRITE_Y, 0);
     SetBagVisualPocketId(bagPocketId, FALSE);
 }
 

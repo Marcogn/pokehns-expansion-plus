@@ -102,7 +102,7 @@ struct MartInfo
 
 struct ShopData
 {
-    u16 tilemapBuffers[2][0x400]; // panel (BG2), striped page (BG3)
+    u16 panelTilemap[0x400]; // BG2
     u32 totalCost;
     u16 itemsShowed;
     u16 selectedRow;
@@ -1027,8 +1027,8 @@ static const struct ListMenuTemplate sShopBuyMenuListTemplate =
     .textNarrowWidth = 88,
 };
 
-// BG 0 holds the windows, BG 2 the panel drawn with the UI kit and BG 3 the
-// striped page, as in the bag (src/bag_screen.c).
+// BG 0 holds the windows and BG 2 the panel drawn with the UI kit, as in the
+// bag (src/bag_screen.c).
 static const struct BgTemplate sShopBuyMenuBgTemplates[] =
 {
     {
@@ -1047,15 +1047,6 @@ static const struct BgTemplate sShopBuyMenuBgTemplates[] =
         .screenSize = 0,
         .paletteMode = 0,
         .priority = 2,
-        .baseTile = 0
-    },
-    {
-        .bg = 3,
-        .charBaseIndex = BAG_CHAR_BASE,
-        .mapBaseIndex = 28,
-        .screenSize = 0,
-        .paletteMode = 0,
-        .priority = 3,
         .baseTile = 0
     },
 };
@@ -1441,7 +1432,6 @@ static void CB2_InitBuyMenu(void)
         BuyMenuInitBgs();
         FillBgTilemapBufferRect_Palette0(0, 0, 0, 0, 0x20, 0x20);
         FillBgTilemapBufferRect_Palette0(2, 0, 0, 0, 0x20, 0x20);
-        FillBgTilemapBufferRect_Palette0(3, 0, 0, 0, 0x20, 0x20);
         BuyMenuInitWindows();
         BagScreen_Init(WIN_PANEL);
         gMain.state++;
@@ -1686,8 +1676,7 @@ static void BuyMenuInitBgs(void)
 {
     ResetBgsAndClearDma3BusyFlags(0);
     InitBgsFromTemplates(0, sShopBuyMenuBgTemplates, ARRAY_COUNT(sShopBuyMenuBgTemplates));
-    SetBgTilemapBuffer(2, sShopData->tilemapBuffers[0]);
-    SetBgTilemapBuffer(3, sShopData->tilemapBuffers[1]);
+    SetBgTilemapBuffer(2, sShopData->panelTilemap);
     SetGpuReg(REG_OFFSET_BG0HOFS, 0);
     SetGpuReg(REG_OFFSET_BG0VOFS, 0);
     SetGpuReg(REG_OFFSET_BG1HOFS, 0);
@@ -1700,7 +1689,6 @@ static void BuyMenuInitBgs(void)
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_MODE_0 | DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);
     ShowBg(0);
     ShowBg(2);
-    ShowBg(3);
 }
 
 static void BuyMenuInitWindows(void)
