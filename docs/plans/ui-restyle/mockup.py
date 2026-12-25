@@ -557,9 +557,149 @@ def dialogue(t):
     return s.im
 
 
+def strip(t):
+    """A strip lying on the page: in the dark `tab` alone melts into it."""
+    return mix(t["tab"], t["rim"], 2) if t["dark"] else t["tab"]
+
+
+def main_menu(t):
+    s = Screen(t)
+    s.page()
+    s.header("Main menu")
+    s.lean(33, 21, 238, 77, t["base"], slope=4)
+    s.lean(32, 22, 236, 76, t["low"], slope=4)
+    s.lean(32, 22, 150, 76, t["lit"], slope=4)
+    s.text(40, 22, "CONTINUE", WHITE, font="normal")
+    for x, y, key, value in ((36, 40, "PLAYER", "GOLD"), (130, 40, "TIME", "12:34"),
+                             (32, 56, "POKéDEX", "152"), (126, 56, "BADGES", "08")):
+        s.text(x, y, key, mix(t["glow"], WHITE, 5))
+        s.text(x + 84, y, value, WHITE, right=True)
+    for y, name in ((84, "NEW GAME"), (106, "OPTION")):
+        s.lean(32, y, 236, y + 17, strip(t), slope=4)
+        s.text(38, y + 1, name, WHITE, font="normal")
+    s.footer((("A", "Select"), ("B", "Title screen")))
+    return s.im
+
+
+def naming(t):
+    s = Screen(t)
+    s.page()
+    s.header("Nickname")
+    s.lean(20, 20, 236, 47, strip(t), slope=4)
+    s.mon_icon("pikachu", 22, 14)
+    s.text(62, 18, "PIKACHU's nickname?", WHITE)
+    for i in range(12):
+        x = 62 + i * 12
+        if i < 5:
+            s.text(x + 4, 31, "SPARK"[i], WHITE, center=True)
+        s.d.rectangle((x, 45, x + 8, 46), fill=t["glow"] if i == 5 else t["rim"])
+    s.d.rectangle((0, 53, W, 54), fill=t["base"])
+    rows = ("ABCDEF .", "GHIJKL ,", "MNOPQRS", "TUVWXYZ")
+    for j, row in enumerate(rows):
+        for i, c in enumerate(row):
+            x, y = 22 + i * 20, 60 + j * 21
+            if (i, j) == (4, 0):
+                s.band(x - 5, y, x + 13, y + 15)
+            if c != " ":
+                s.text(x + 3, y, c, WHITE if (i, j) == (4, 0) else None, font="normal", center=True)
+    for y, name, on in ((60, "UPPER", True), (81, "lower", False), (102, "Others", False), (126, "OK", False)):
+        s.lean(188, y, W, y + 15, t["lit"] if on else strip(t), right=False)
+        s.text(194, y, name, WHITE)
+    s.footer((("SELECT", "Letters"), ("B", "Delete"), ("START", "OK")))
+    return s.im
+
+
+def search(t):
+    """The DexNav search box, on the map: three rows of tiles at the bottom, as
+    today (AddSearchWindow). No ring around the icon (user)."""
+    s = Screen(t)
+    field = Image.open(os.path.join(ROOT, "docs/screenshots/overworld.png")).convert("RGB").resize((W, H), 0)
+    s.im.paste(field)
+    s.d.rectangle((0, 125, W, 156), fill=t["base"])
+    s.lean(48, 127, 238, 154, t["page"], slope=4)
+    s.lean(0, 127, 44, 154, t["lit"], left=False, slope=4)
+    s.mon_icon("hoppip", 6, 119)
+    s.text(52, 126, "HOPPIP")
+    s.text(108, 126, "Lv6")
+    s.text(132, 126, "Encore", t["accent"], t["shadow"])
+    s.text(48, 140, "Miracle Seed")
+    s.text(132, 140, "Leaf Guard")
+    s.text(230, 140, "3", right=True)
+    s.lean(198, 141, 220, 152, t["tab"])
+    s.text(196, 139, "Chain", WHITE, font="snarrow")
+    for k in range(5):  # where to go
+        s.d.line([(222 + k, 129 + k), (222 + k, 137 - k)], fill=t["accent"])
+    return s.im
+
+
+def battle_field(t):
+    """Everything of a battle but the bottom panel, on a clean capture."""
+    s = Screen(t)
+    s.im.paste(Image.open(os.path.join(ROOT, "docs/plans/ui-restyle/battle_field.png")).convert("RGB"))
+    # The enemy: from the left edge, the player's from the right one.
+    s.lean(0, 16, 104, 38, t["base"], left=False)
+    s.lean(0, 17, 102, 37, t["page"], left=False)
+    s.lean(0, 17, 3, 37, t["lit"], left=False, right=False)
+    s.text(8, 16, "PIDGEY")
+    gender(s, 46, 16, "♀")
+    s.text(92, 16, "Lv8", right=True)
+    s.hp(9, 32, 78, .62)
+    s.lean(146, 74, W, 108, t["base"], right=False)
+    s.lean(148, 75, W, 107, t["page"], right=False)
+    s.d.rectangle((237, 75, W, 107), fill=t["lit"])
+    s.text(152, 74, "TYPHLOSION")
+    gender(s, 206, 74, "♂")
+    s.text(235, 74, "Lv60", right=True)
+    s.hp(150, 90, 80, 1)
+    s.text(232, 92, "170/170", right=True)
+    s.d.rectangle((146, 105, 232, 106), fill=t["shadow"])
+    s.d.rectangle((146, 105, 190, 106), fill=(80, 160, 248))
+    s.d.rectangle((0, 112, W, H), fill=t["base"])
+    return s
+
+
+def battle_menu(t):
+    s = battle_field(t)
+    s.lean(9, 115, 116, 157, t["page"], slope=7)
+    s.lean(0, 115, 6, 157, t["lit"], left=False, slope=7)
+    s.text(14, 118, "What will", font="normal")
+    s.text(14, 134, "TYPHLOSION do?", font="normal")
+    for i, name in enumerate(("BATTLE", "BAG", "POKéMON", "RUN")):
+        x, y = 128 + (i % 2) * 58 - (i // 2) * 5, 117 + (i // 2) * 20
+        if i == 0:
+            s.band(x, y, x + 54, y + 17)
+        else:
+            s.lean(x, y, x + 54, y + 17, t["tab"])
+        s.text(x + 3, y + 1, name, WHITE)
+    # The Ball of the catch panel, as on the map.
+    s.ball(16, 66, 14)
+    s.art("items/icons/poke_ball.png", 4, 54)
+    s.d.rounded_rectangle((11, 47, 21, 55), 2, fill=WHITE, outline=t["base"])
+    s.text(14, 45, "R", GREY, WHITE, font="snarrow")
+    return s.im
+
+
+def battle_moves(t):
+    s = battle_field(t)
+    moves = (("LAVA PLUME", "fire"), ("FLAMETHROWER", "fire"), ("INFERNO", "fire"), ("DOUBLE-EDGE", "normal"))
+    for i, (name, kind) in enumerate(moves):
+        x, y = 10 + (i % 2) * 84 - (i // 2) * 5, 117 + (i // 2) * 20
+        if i == 0:
+            s.band(x, y, x + 80, y + 17)
+        else:
+            s.lean(x, y, x + 80, y + 17, t["tab"])
+        s.text(x + 3, y + 1, name, WHITE)
+    s.lean(184, 115, W, 157, t["page"], right=False, slope=7)
+    s.text(188, 116, "PP")
+    s.text(234, 116, "15/15", right=True)
+    s.art("types/fire.png", 194, 137, pal=None)
+    return s.im
+
+
 SCREENS = (("party", party), ("quests", quests), ("dexnav", dexnav), ("options", options), ("bag", bag),
            ("pokedex", pokedex), ("relearn", relearn),
-           ("dialogue", dialogue))
+           ("dialogue", dialogue), ("main_menu", main_menu), ("naming", naming), ("search", search),
+           ("battle_menu", battle_menu), ("battle_moves", battle_moves))
 SUMMARY = (("summary_info", summary_info), ("summary_skills", summary_skills), ("summary_moves", summary_moves),
            ("summary_detail", summary_detail))
 

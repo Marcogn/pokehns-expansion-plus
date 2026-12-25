@@ -1,6 +1,6 @@
 # Piano: un solo stile per tutti i menu
 
-**Stato (25/12): bozza, decisioni prese, manca solo Q6 (schermate da aggiungere, §2.2; issue #302). Nessuna fase iniziata. Branch: `plan/ui-restyle` (da creare dopo il merge di questo piano).**
+**Stato (25/12): bozza, decisioni complete (issue #302). Nessuna fase iniziata. Branch: `plan/ui-restyle` (da creare dopo il merge di questo piano).**
 
 ## 1. Cosa si fa
 
@@ -34,12 +34,7 @@ sprite e palette del gioco: una variante si prova lì, prima del codice.
 | D8 | **Pokégear con tutte le schermate collegate**, scheda allenatore, PC e mappa del Volo: fuori da qui, da valutare insieme in un secondo piano, dopo aver provato lo stile in gioco (25/12). |
 | D9 | **Sì/No senza riquadro**, in ogni modo e colore (25/12): solo le strisce sulla mappa, del colore del tema quella scelta, chiara o scura secondo il modo l'altra. |
 | D10 | **FRAME TYPE 22** (25/12), come il 21 di `ui-theme`: cornice, box, targhetta e cartello nello stile nuovo. **Predefinita nelle partite nuove**; i salvataggi esistenti tengono la loro cornice, le altre 21 restano. |
-
-### 2.2 Da confermare prima della fase 1
-
-| # | Domanda | Proposta |
-| --- | --- | --- |
-| Q6 | Il censimento del §3.4 ha trovato schermate fuori dal piano: quali entrano? | **Entrano** menu iniziale, tastiera dei nomi e riquadro di ricerca del DexNav; **la lotta va nel secondo piano** (D8); minigiochi e scene restano come sono |
+| D11 | **Entrano** anche menu iniziale, tastiera dei nomi e riquadro di ricerca del DexNav; **la lotta va nel secondo piano** di D8 (25/12). I mockup della lotta sono la base di quel piano, non lavoro di questo. |
 
 ## 3. Fatti verificati (25/12, `master` acb7f4e4)
 
@@ -125,10 +120,10 @@ le righe con (E) sono state aperte in emulatore, DEFAULT chiaro e Oro scuro.
 
 | Schermata | Oggi | Dove va |
 | --- | --- | --- |
-| Menu iniziale, CONTINUE / NEW GAME (E) | sfondo lilla fisso, **ignora** COLOR e DARK UI (`main_menu.c`) | Q6: entra |
-| Tastiera dei nomi: giocatore, soprannomi, box, codici (E) | grafica GBA, **ignora** i temi (`naming_screen.c`) | Q6: entra |
-| Riquadro di ricerca del DexNav, sul campo | `AddSearchWindowText` (`dexnav.c`), non aperto | Q6: entra, fase DexNav |
-| Lotta: barre della vita, comandi, mosse (E) | segue i temi, forma classica | Q6: secondo piano |
+| Menu iniziale, CONTINUE / NEW GAME (E) | sfondo lilla fisso, **ignora** COLOR e DARK UI (`main_menu.c`) | entra (D11), fase 11 |
+| Tastiera dei nomi: giocatore, soprannomi, box, codici (E) | grafica GBA, **ignora** i temi (`naming_screen.c`) | entra (D11), fase 11 |
+| Riquadro di ricerca del DexNav, sul campo (E) | nero fisso, **ignora** i temi (`AddSearchWindow`, `dexnav.c`) | entra (D11), fase 5 |
+| Lotta: barre della vita, comandi, mosse (E) | segue i temi, forma classica | secondo piano (D8, D11) |
 | Evoluzione, Sala d'Onore (E), schiusa | scena propria, il riquadro del testo è condiviso | il testo segue D10, la scena resta |
 | Soldi, gettoni, PC del giocatore, negozi | finestre standard | seguono D10, da guardare nella fase 3 |
 | Nome della zona (E) | un disegno per tipo di luogo | resta |
@@ -136,14 +131,21 @@ le righe con (E) sono state aperte in emulatore, DEFAULT chiaro e Oro scuro.
 | Parco Lotta, Union Room, Dono Segreto | grafica propria | resta |
 | Scelta dello starter di Hoenn (`starter_choose.c`) (E) | non usata: in HnS si sceglie dal laboratorio | niente |
 
+### 3.5 Lotta: appunti per il secondo piano
+
+- Mockup `battle_menu` e `battle_moves` su `ui-restyle/battle_field.png`, una
+  cattura della ROM con gli sprite dell'interfaccia nascosti.
+- Da risolvere lì: nomi di 12 lettere nella barra, stato, icone dei tipi e
+  dell'alfa, lotte in doppio (quattro barre), mega e Tera, INFO della mossa.
+  Le barre sono sprite: il taglio obliquo va nel disegno, non nella finestra.
+
 ## 4. Spazio misurato
 
 - ROM: 32.334.388 byte su 33.554.432 (**96,36%**). Fino all'avviso (98%)
   restano 536 KB, fino all'errore (99,5%) circa 1 MB.
 - Grafica del summary BW non compressa: 39 KB in tutto (25 di tile, 14 di
   tilemap). L'oggetto del summary di oggi è 29 KB: sostituirlo costa poco.
-- Salvataggio: niente, se Q2 = sostituisce. Con un'opzione, l'ultimo bit libero
-  di `ExtraOptions` (CLAUDE.md §4).
+- Salvataggio: niente (D6; la cornice 22 sta nei 5 bit di oggi).
 - VRAM e palette: **non misurate**, primo compito di ogni fase. Il rischio è
   dove ci sono già molti sprite (DexNav, squadra, Pokédex): le palle si
   disegnano su BG, mai come sprite.
@@ -161,13 +163,13 @@ di prima provato, `CHANGELOG.md`, regola dell'area aggiornata.
 | 2 | **Squadra SwSh**, con scelta, scambio, uso di uno strumento, lotta, doppia | Opus | tutti gli stati della riga (KO, alterato, uovo, compagno, scelto); caramella e MT usate; memoria video misurata |
 | 3 | **Dialoghi: FRAME TYPE 22** (D10): box, targhetta, cartello, cornice, Sì/No | Opus | test: TYPE 21 e le altre restano sul loro numero; dialogo, cartello, scelta multipla, salvataggio, negozio, lotta e intro; un salvataggio vecchio tiene la sua cornice |
 | 4 | **Libro missioni** | Sonnet | test: ogni testo del libro sta nel nuovo spazio; immagini, preferiti, sottomissioni |
-| 5 | **DexNav**, con il riquadro di ricerca sul campo (Q6) | Sonnet | erba, acqua e nascosti pieni; ricerca avviata e chiusa; una zona vuota |
+| 5 | **DexNav**, con il riquadro di ricerca sul campo: finestra di 28x3 tile, in alto se la meta è sotto | Sonnet | erba, acqua e nascosti pieni; ricerca avviata e chiusa; una zona vuota |
 | 6 | **Borsa**, da campo e in lotta, e **negozio** | Sonnet | tutte le tasche, vendita, ruota di SELECT, cessione a un Pokémon; barattolo |
 | 7 | **Summary BW, port**: pagine, animazioni e tutti i 12 ingressi | Opus | ogni ingresso aperto e chiuso; imparare una mossa con quattro già note; uovo; crediti aggiunti |
 | 8 | **Summary BW, funzioni nostre**: IV/EV, ricorda mosse, Pokédex, alfa, COLOR e DARK UI; tolto il vecchio | Opus | confronto voce per voce col summary di oggi; test su IV mostrati nelle modalità; etichette leggibili allo scuro |
 | 9 | **Ricorda mosse** (si apre con START dal summary: deve avere lo stesso look) ed **editor IV/EV** | Sonnet | le quattro liste, la vista gare, imparare e rinunciare; aperto da summary, PC e NPC (`relearner.md`) |
 | 10 | **Pokédex**: elenco, ricerca, scheda e pagine interne; resti dell'ambito | Sonnet | ogni pagina; la 0 della pal 0 non toccata (`ui_theme.md`); nessuna schermata dell'ambito col look vecchio |
-| 11 | **Menu iniziale e tastiera dei nomi** (Q6) | Sonnet | senza salvataggio, con uno valido e con uno rotto; nome, soprannome, box e codice; il menu iniziale legge COLOR e DARK UI dal salvataggio già caricato |
+| 11 | **Menu iniziale e tastiera dei nomi** | Sonnet | senza salvataggio, con uno valido e con uno rotto; nome, soprannome, box e codice; il menu iniziale legge COLOR e DARK UI dal salvataggio già caricato |
 | 12 | **Chiusura**: documenti, immagini del README, `/code-review`, PR in `master` | Opus | revisione sull'intero diff, ROM provata e consegnata |
 
 Il `.srm` dell'utente serve nelle fasi 2, 3, 6, 7 e 10 (squadra, borsa e Pokédex
