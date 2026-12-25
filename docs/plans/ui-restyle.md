@@ -1,6 +1,6 @@
 # Piano: un solo stile per tutti i menu
 
-**Stato (25/12): fasi 1 e 2 fatte (§7.1, §7.2); prima della 3 il punto di giudizio dell'utente (§5). Decisioni complete (issue #302). Branch: `plan/ui-restyle`.**
+**Stato (25/12): fasi 1 e 2 fatte (§7.1, §7.2); stile approvato dall'utente (25/12), prossima la 3. Decisioni complete (issue #302). Branch: `plan/ui-restyle`.**
 
 ## 1. Cosa si fa
 
@@ -257,6 +257,10 @@ prima di ridisegnare il resto.
   delle mosse in lotta e i loro suggerimenti di tasti.
 - **Corretto per strada**: undici azioni uscivano dallo schermo in alto; con Ricarica il
   nome e l'icona dello strumento a destra non seguivano il cursore.
+- **Giudizio dell'utente** (25/12): lo stile piace. Provata la squadra senza le strisce
+  della pagina; **restano, ma ferme**: non devono muoversi con il cursore, in nessuna schermata.
+  Misurato su 99 fotogrammi nella squadra e 169 nelle opzioni: fuori da righe, ritratto e testi
+  nessun pixel della pagina cambia.
 - **Verificato**:
   - otto combinazioni; righe normale, scelta, KO, KO scelto, alterata, uovo, compagno, prima
     dello scambio, vuota;
@@ -276,8 +280,6 @@ prima di ridisegnare il resto.
 
 **Handoff per la fase 3 (Opus, dialoghi: FRAME TYPE 22)**
 
-- **Prima il giudizio dell'utente** su opzioni e squadra (§5): se lo stile cambia, si
-  cambia nel kit prima di toccare i dialoghi.
 - Le liste oblique (`DrawPopupRow`, `OpenPopup`, `Popup_ProcessInput`) e la striscia dei
   messaggi (`DrawMessageStrip`) stanno in `swsh_party_menu.c`, non nel kit: se la fase 3 le
   vuole uguali, si spostano in `ui_kit.c` adesso, con due schermate che le usano.
