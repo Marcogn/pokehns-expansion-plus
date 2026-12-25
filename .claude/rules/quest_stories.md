@@ -14,10 +14,14 @@ Il resto del libro: `quest_book.md`.
 
 ### P, Legends & Mysteries (id 27)
 
-- Senza NPC né premio; riga = specie **catturata nel Pokédex**. `getSubquestMap` ≠ NULL
-  → riga non fatta con **solo** il luogo (da `FLAG_IS_CHAMPION`), altrimenti l'`hint`.
+- Senza NPC né premio; riga = specie **catturata nel Pokédex**. Nome `??????` fino alla
+  cattura (`hideSubquestNames`). `getSubquestMap` ≠ NULL → riga non fatta con **solo** il
+  luogo, altrimenti l'`hint`. Luoghi per regione: `sLegendTiers`, `GetStoryTier()`
+  (Campione = Johto, 8 medaglie di Kanto = Kanto, Rosso = il resto; **Rosso si legge per
+  primo**: il secondo sbarco a Kanto azzera le medaglie 9-16).
 - `RANDOMIZE_FIXED_MON` estrae **a ogni lotta**: niente luoghi, tranne vaganti e Arceus
-  (mai randomizzati). Leggendario nuovo: riga in `sLegendsSubquests` e il 29 nei testi.
+  (mai randomizzati). Leggendario nuovo: riga in `sLegendsSubquests`, in
+  `sLegendTiers` e il 29 nei testi.
 
 ### Q, storie di HnS (id 28-32)
 
@@ -26,7 +30,12 @@ Il resto del libro: `quest_book.md`.
 - Baoba si apre con la **telefonata** (`VAR_BAOBA_QUEST_STATE` 1). Il banner ricarica le
   palette (`LoadMessageBoxAndBorderGfx`): una chiamata lascia le sue in 14 e 15.
 - **Pichu Spunzorek**: il Pokédex non lo distingue; `FLAG_CAUGHT_SPIKY_EARED_PICHU` dallo
-  script, e nei vecchi salvataggi la ricerca in squadra e PC (la Lega lo fa tornare anche se preso).
+  script, e nei vecchi salvataggi la ricerca in squadra, PC e Pensione (la Lega lo fa tornare
+  anche se preso). La Pensione del Percorso 5 ha script solo in FRLG.
+- **GS Ball**: è una Ball (si consuma) e serve a Kurt. `CanItemBeDiscarded` (`item.c`) la
+  blocca in vendita, borsa, PC e squadra finché manca `FLAG_CAUGHT_CELEBI`; **non** con
+  `.importance`, che la renderebbe infinita in lotta. Persa, torna con la Sala d'Onore
+  (`FLAG_ITEM_GS_BALL`): passi `FOREST_STEP_NO_BALL` e `_OTHER_BALL`.
 - **Lastre di Sinjoh** (`sSinjohPlates` e `sSinjohPlateHolders`, stesso ordine): fatte
   quando è battuto chi le teneva, non dallo strumento (si vende). Un regale è battuto con
   var 2 **e** flag HIDE: la sola var dice che il flauto l'ha chiamato. Luoghi da storia 6.

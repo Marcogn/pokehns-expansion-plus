@@ -581,15 +581,11 @@ static void BuildQuestRowName(u8 *dst, u32 quest)
 
 static void BuildSubquestRowName(u8 *dst, u32 quest, u32 subquest)
 {
-    const struct QuestInfo *info = QuestLog_GetInfo(quest);
+    const u8 *name = QuestLog_GetSubquestName(quest, subquest);
 
     ConvertIntToDecimalStringN(dst, subquest + 1, STR_CONV_MODE_LEFT_ALIGN, 2);
     AppendBounded(dst, sText_DotSpace);
-    if (info->subquestInfo != NULL
-     && (QuestLog_IsSubquestDone(quest, subquest) || info->subquestInfo[subquest].hint != NULL))
-        AppendBounded(dst, info->subquestInfo[subquest].name);
-    else
-        AppendBounded(dst, sText_Locked);
+    AppendBounded(dst, name != NULL ? name : sText_Locked);
 }
 
 static void BuildItems(void)
@@ -964,7 +960,8 @@ static void ShowQuestDetails(u32 quest)
 
     if (state == QUEST_STATE_LOCKED)
     {
-        PrintFooter(NULL, NULL, NULL);
+        // Far enough in the story, where it starts, and nothing else.
+        PrintFooter(QuestLog_GetStartPlace(quest), NULL, NULL);
         ShowPicture(0, QUEST_SPRITE_NONE);
         return;
     }

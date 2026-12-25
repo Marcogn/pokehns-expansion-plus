@@ -341,6 +341,28 @@ const u8 *QuestLog_GetName(u32 quest)
     return info->name;
 }
 
+const u8 *QuestLog_GetSubquestName(u32 quest, u32 subquest)
+{
+    const struct QuestInfo *info = GetQuest(quest);
+
+    if (info == NULL || info->subquestInfo == NULL || subquest >= info->numSubquests)
+        return NULL;
+    if (QuestLog_IsSubquestDone(quest, subquest)
+     || (info->subquestInfo[subquest].hint != NULL && !info->hideSubquestNames))
+        return info->subquestInfo[subquest].name;
+    return NULL;
+}
+
+const u8 *QuestLog_GetStartPlace(u32 quest)
+{
+    const struct QuestInfo *info = GetQuest(quest);
+
+    if (info == NULL || info->startPlace == NULL || QuestLog_GetState(quest) != QUEST_STATE_LOCKED
+     || GetStoryTier() < info->startTier)
+        return NULL;
+    return info->startPlace;
+}
+
 const struct QuestInfo *QuestLog_GetInfo(u32 quest)
 {
     return GetQuest(quest);

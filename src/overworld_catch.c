@@ -287,8 +287,10 @@ static bool32 IsThrowableBall(u32 item)
 }
 
 // The last Ball thrown, in battle or here, if there is still one; otherwise
-// the first of the Balls pocket (P1). ITEM_NONE with no Balls.
-static u32 GetSelectedBall(void)
+// the first of the Balls pocket (P1). ITEM_NONE with no Balls. The GS Ball is
+// never picked for the player, only by scrolling to it: R would throw away the
+// Ball Kurt and the shrine need (issue #274).
+u32 OverworldCatch_GetSelectedBall(void)
 {
     if (IsThrowableBall(gLastThrownBall))
         return gLastThrownBall;
@@ -296,7 +298,7 @@ static u32 GetSelectedBall(void)
     for (u32 i = 0; i < gBagPockets[POCKET_POKE_BALLS].capacity; i++)
     {
         u32 item = GetBagItemId(POCKET_POKE_BALLS, i);
-        if (IsThrowableBall(item))
+        if (item != ITEM_GS_BALL && IsThrowableBall(item))
             return item;
     }
     return ITEM_NONE;
@@ -306,12 +308,11 @@ static u32 GetSelectedBall(void)
 static void ScrollBall(s32 delta)
 {
     u32 capacity = gBagPockets[POCKET_POKE_BALLS].capacity;
-    u32 current = GetSelectedBall();
+    u32 current = OverworldCatch_GetSelectedBall();
     u32 pos;
 
-    if (current == ITEM_NONE)
-        return;
-
+    // ITEM_NONE (only the GS Ball, or nothing): found in an empty slot, or
+    // past the end, and the loop below looks at every slot anyway.
     for (pos = 0; pos < capacity; pos++)
     {
         if (GetBagItemId(POCKET_POKE_BALLS, pos) == current)
@@ -335,7 +336,7 @@ static void ScrollBall(s32 delta)
 // Something to scroll to: the panel's dots.
 static bool32 HasSecondBall(void)
 {
-    u32 current = GetSelectedBall();
+    u32 current = OverworldCatch_GetSelectedBall();
 
     for (u32 i = 0; i < gBagPockets[POCKET_POKE_BALLS].capacity; i++)
     {
@@ -844,7 +845,7 @@ bool32 OverworldCatch_TryThrow(void)
         return FALSE;
     }
 
-    u32 ball = GetSelectedBall();
+    u32 ball = OverworldCatch_GetSelectedBall();
     if (ball == ITEM_NONE)
         return FALSE;
 
@@ -1541,8 +1542,9 @@ static void GetPanelContent(struct CatchPanelContent *content)
     }
     else
     {
-        u32 ball = GetSelectedBall();
+        u32 ball = OverworldCatch_GetSelectedBall();
 
+        content->canScroll = HasSecondBall();
         if (ball == ITEM_NONE)
         {
             StringCopy(content->name, sText_PanelNoBalls);
@@ -1550,7 +1552,6 @@ static void GetPanelContent(struct CatchPanelContent *content)
         }
         content->id = ball;
         content->number = CountTotalItemQuantityInBag(ball);
-        content->canScroll = HasSecondBall();
         StringCopyN(content->name, GetItemName(ball), CATCH_PANEL_NAME_LENGTH);
         content->name[CATCH_PANEL_NAME_LENGTH] = EOS;
     }

@@ -31,6 +31,32 @@
 #include "constants/vars.h"
 #include "string_util.h"
 
+// ---- How far the story is, for what the book reveals by itself ----
+
+enum StoryTier
+{
+    STORY_TIER_NONE, // nothing: also the tier of a quest whose start is never revealed
+    STORY_TIER_CHAMPION,
+    STORY_TIER_KANTO_BADGES, // all eight, so all sixteen
+    STORY_TIER_RED,
+};
+
+static enum StoryTier GetStoryTier(void)
+{
+    // Highest first: a second landing in Kanto takes its Badges back
+    // (SSAqua_1F_EventScript_LeaveBoat), Red beaten stays.
+    if (FlagGet(FLAG_DEFEATED_RED))
+        return STORY_TIER_RED;
+    if (!FlagGet(FLAG_IS_CHAMPION))
+        return STORY_TIER_NONE;
+    for (u32 flag = FLAG_BADGE09_GET; flag <= FLAG_BADGE16_GET; flag++)
+    {
+        if (!FlagGet(flag))
+            return STORY_TIER_CHAMPION;
+    }
+    return STORY_TIER_KANTO_BADGES;
+}
+
 // ---- The Journey: the main story, one step per mandatory event ----
 //
 // docs/plans/story-quests.md. Nothing is saved: every step is read from the
@@ -83,6 +109,7 @@ static const u8 sText_PlaceRoute25[] = _("Route 25");
 // The sixteen Gyms, Johto then Kanto. Kanto's order is the list's, not the
 // game's (it has none); Blue is last because he only takes challengers with
 // the other fifteen badges.
+STATIC_ASSERT(FLAG_BADGE16_GET - FLAG_BADGE09_GET == 7, KantoBadgeFlagsAreARun); // GetStoryTier
 static const u16 sGymBadgeFlags[] =
 {
     FLAG_BADGE01_GET, FLAG_BADGE02_GET, FLAG_BADGE03_GET, FLAG_BADGE04_GET,
@@ -2502,18 +2529,24 @@ static bool32 IsTestBadgeDone(u32 subquest)
 // ---- Legends & Mysteries ----
 //
 // Every legendary and mythical Pokémon the player can meet and catch, in National
-// Pokédex order. No NPC, open from the start. The names always show; the place is the
-// only clue, and shows once the player is the Champion. The places come from the map
-// scripts that start each battle (seteventmon, setwildbossbattle for Arceus) and from
-// src/roamer.c. A line is done once the species is caught in the Pokédex.
+// Pokédex order. No NPC, open from the start. A line is "??????" until it is done; the
+// place is the only clue, and shows from the tier of its region on (sLegendTiers): Johto
+// for a Champion, Kanto with the 16 Badges, everywhere else after Red. The places come
+// from the map scripts that start each battle (seteventmon, setwildbossbattle for Arceus)
+// and from src/roamer.c. A line is done once the species is caught in the Pokédex.
 
 static const u8 sText_LegendsName[] = _("Legends & Mysteries");
-static const u8 sText_LegendsActive[] = _("Legendary Pokémon caught: {STR_VAR_1}/29.\nA Champion would hear where they are.");
-static const u8 sText_LegendsChampion[] = _("Legendary Pokémon caught: {STR_VAR_1}/29.\nThe list says where the others are.");
+static const u8 sText_LegendsActive[] = _("Legendary Pokémon caught: {STR_VAR_1}/29.\nA Champion would hear about Johto's.");
+static const u8 sText_LegendsJohto[] = _("Legendary Pokémon caught: {STR_VAR_1}/29.\nThe list says where Johto's are.");
+static const u8 sText_LegendsKanto[] = _("Legendary Pokémon caught: {STR_VAR_1}/29.\nIt says where Johto's and Kanto's are.");
+static const u8 sText_LegendsAll[] = _("Legendary Pokémon caught: {STR_VAR_1}/29.\nThe list says where the others are.");
 static const u8 sText_LegendsRandom[] = _("Legendary Pokémon caught: {STR_VAR_1}/29.\nThe others could be anywhere.");
 static const u8 sText_LegendsDone[] = _("Every legend has been caught, and\nevery mystery solved.");
 static const u8 sText_LegendsHint[] = _("{STR_VAR_3}");
 static const u8 sText_LegendsHintLeague[] = _("Nobody will say where it is, not\nbefore you are the Champion.");
+// The same line for every place still hidden: it must not say which region it is in.
+static const u8 sText_LegendsHintBadges[] = _("Nobody will say where it is yet.\nWin all sixteen Badges, then ask.");
+static const u8 sText_LegendsHintRed[] = _("Few know where it is. Beat Red, and\nyou will hear.");
 static const u8 sText_LegendsHintRandom[] = _("It could be anywhere.");
 static const u8 sText_LegendsCaught[] = _("Caught, and registered in the\nPokédex.");
 static const u8 sText_LegendsTag[] = _("Caught");
@@ -2570,12 +2603,52 @@ static const struct QuestSubquestInfo sLegendsSubquests[] =
 
 STATIC_ASSERT(NELEMS(sLegendsSubquests) == 29, LegendsCountMatchesTexts); // written in sText_Legends*
 
-enum { LEGENDS_STEP_START, LEGENDS_STEP_CHAMPION, LEGENDS_STEP_RANDOM, LEGENDS_STEP_COUNT };
+// When each place shows, in the same order: by the region of its map. Mt. Silver counts
+// as Kanto (as in the DexNav census), the Embedded Tower is on Route 47. The Sinjoh
+// Ruins, Alola and the event islands are in neither.
+static const u8 sLegendTiers[] =
+{
+    STORY_TIER_KANTO_BADGES, // Articuno
+    STORY_TIER_KANTO_BADGES, // Zapdos
+    STORY_TIER_KANTO_BADGES, // Moltres
+    STORY_TIER_KANTO_BADGES, // Mewtwo
+    STORY_TIER_RED,          // Mew
+    STORY_TIER_CHAMPION,     // Raikou
+    STORY_TIER_CHAMPION,     // Entei
+    STORY_TIER_KANTO_BADGES, // Suicune
+    STORY_TIER_CHAMPION,     // Lugia
+    STORY_TIER_CHAMPION,     // Ho-Oh
+    STORY_TIER_CHAMPION,     // Celebi
+    STORY_TIER_RED,          // Regirock
+    STORY_TIER_RED,          // Regice
+    STORY_TIER_RED,          // Registeel
+    STORY_TIER_RED,          // Latias: the one that roams Kanto earlier, GetLegendPlace
+    STORY_TIER_RED,          // Latios: as Latias
+    STORY_TIER_KANTO_BADGES, // Kyogre
+    STORY_TIER_KANTO_BADGES, // Groudon
+    STORY_TIER_CHAMPION,     // Rayquaza
+    STORY_TIER_KANTO_BADGES, // Jirachi
+    STORY_TIER_RED,          // Deoxys
+    STORY_TIER_RED,          // Regigigas
+    STORY_TIER_RED,          // Arceus
+    STORY_TIER_RED,          // Tapu Koko
+    STORY_TIER_RED,          // Tapu Lele
+    STORY_TIER_RED,          // Tapu Bulu
+    STORY_TIER_RED,          // Tapu Fini
+    STORY_TIER_RED,          // Regieleki
+    STORY_TIER_RED,          // Regidrago
+};
+
+STATIC_ASSERT(NELEMS(sLegendTiers) == NELEMS(sLegendsSubquests), LegendTiersMatchSubquests);
+
+enum { LEGENDS_STEP_START, LEGENDS_STEP_JOHTO, LEGENDS_STEP_KANTO, LEGENDS_STEP_ALL, LEGENDS_STEP_RANDOM, LEGENDS_STEP_COUNT };
 
 static const struct QuestStep sLegendsSteps[LEGENDS_STEP_COUNT] =
 {
     [LEGENDS_STEP_START]    = { sText_LegendsActive,   NULL, SPECIES_MEW, QUEST_SPRITE_MON },
-    [LEGENDS_STEP_CHAMPION] = { sText_LegendsChampion, NULL, SPECIES_MEW, QUEST_SPRITE_MON },
+    [LEGENDS_STEP_JOHTO]    = { sText_LegendsJohto,    NULL, SPECIES_MEW, QUEST_SPRITE_MON },
+    [LEGENDS_STEP_KANTO]    = { sText_LegendsKanto,    NULL, SPECIES_MEW, QUEST_SPRITE_MON },
+    [LEGENDS_STEP_ALL]      = { sText_LegendsAll,      NULL, SPECIES_MEW, QUEST_SPRITE_MON },
     [LEGENDS_STEP_RANDOM]   = { sText_LegendsRandom,   NULL, SPECIES_MEW, QUEST_SPRITE_MON },
 };
 static const struct QuestStep sLegendsDoneStep = { sText_LegendsDone, NULL, SPECIES_MEW, QUEST_SPRITE_MON };
@@ -2605,25 +2678,33 @@ static u32 CountLegendsCaught(void)
     return count;
 }
 
+// Steven asks in Vermilion which of the two was seen on TV (0 is Latias): that one
+// roams Kanto, the other waits on Southern Island.
+static bool32 IsLatiRoaming(u32 species)
+{
+    return FlagGet(FLAG_LATIOS_OR_LATIAS_ROAMING)
+        && (VarGet(VAR_ROAMER_POKEMON_HNS) == 0) == (species == SPECIES_LATIAS);
+}
+
 static const u8 *GetLegendPlace(u32 subquest)
 {
     u32 species = sLegendsSubquests[subquest].sprite;
     bool32 random = AreLegendPlacesRandom();
+    enum StoryTier tier = GetStoryTier();
 
-    if (!FlagGet(FLAG_IS_CHAMPION))
+    if ((species == SPECIES_LATIAS || species == SPECIES_LATIOS)
+     && tier >= STORY_TIER_KANTO_BADGES && IsLatiRoaming(species))
+        return sText_LegendsRoamKanto;
+    if (tier < sLegendTiers[subquest])
         return NULL;
 
     switch (species)
     {
     case SPECIES_LATIAS:
     case SPECIES_LATIOS:
-        // Steven asks in Vermilion which of the two was seen on TV (0 is Latias): that
-        // one roams Kanto, the other waits on Southern Island.
-        if (!FlagGet(FLAG_LATIOS_OR_LATIAS_ROAMING))
-            return random ? NULL : sText_LegendsLatiEither;
-        if ((VarGet(VAR_ROAMER_POKEMON_HNS) == 0) == (species == SPECIES_LATIAS))
-            return sText_LegendsRoamKanto;
-        return random ? NULL : sText_LegendsSouthern;
+        if (random)
+            return NULL;
+        return FlagGet(FLAG_LATIOS_OR_LATIAS_ROAMING) ? sText_LegendsSouthern : sText_LegendsLatiEither;
     case SPECIES_RAIKOU:
     case SPECIES_ENTEI:
     case SPECIES_ARCEUS:
@@ -2639,16 +2720,31 @@ static const u8 *GetLegendPlace(u32 subquest)
 static void GetLegendsProgress(struct QuestProgress *progress)
 {
     progress->state = CountLegendsCaught() == NELEMS(sLegendsSubquests) ? QUEST_STATE_COMPLETED : QUEST_STATE_ACTIVE;
-    if (!FlagGet(FLAG_IS_CHAMPION))
-        progress->step = LEGENDS_STEP_START;
-    else
-        progress->step = AreLegendPlacesRandom() ? LEGENDS_STEP_RANDOM : LEGENDS_STEP_CHAMPION;
+    progress->step = LEGENDS_STEP_START + GetStoryTier();
+    if (progress->step != LEGENDS_STEP_START && AreLegendPlacesRandom())
+        progress->step = LEGENDS_STEP_RANDOM;
+}
+
+STATIC_ASSERT(LEGENDS_STEP_START + STORY_TIER_RED == LEGENDS_STEP_ALL, LegendsStepsFollowTheTiers);
+
+static const u8 *GetLegendsHint(void)
+{
+    static const u8 *const sHints[] =
+    {
+        [STORY_TIER_NONE]         = sText_LegendsHintLeague,
+        [STORY_TIER_CHAMPION]     = sText_LegendsHintBadges,
+        [STORY_TIER_KANTO_BADGES] = sText_LegendsHintRed,
+        [STORY_TIER_RED]          = sText_LegendsHintRandom, // every place shows but those drawn at random
+    };
+    enum StoryTier tier = GetStoryTier();
+
+    return tier != STORY_TIER_NONE && AreLegendPlacesRandom() ? sText_LegendsHintRandom : sHints[tier];
 }
 
 static void BufferLegendsText(void)
 {
     ConvertIntToDecimalStringN(gStringVar1, CountLegendsCaught(), STR_CONV_MODE_LEFT_ALIGN, 2);
-    StringCopy(gStringVar3, FlagGet(FLAG_IS_CHAMPION) ? sText_LegendsHintRandom : sText_LegendsHintLeague);
+    StringCopy(gStringVar3, GetLegendsHint());
 }
 
 // ---- Side stories ----
@@ -2672,6 +2768,8 @@ static const u8 sText_ForestName[] = _("Forest Creatures");
 static const u8 sText_ForestSound[] = _("The GS Ball shook, and something was\nheard. Go outside with Kurt.");
 static const u8 sText_ForestShrine[] = _("Ilex Forest is restless. Take the GS\nBall to the shrine.");
 static const u8 sText_ForestKurtAgain[] = _("Celebi got away. Let Kurt look at the\nGS Ball again.");
+static const u8 sText_ForestNoBall[] = _("No GS Ball in the Bag. One more turns\nup when you win at the League again.");
+static const u8 sText_ForestOtherBall[] = _("No GS Ball in the Bag. Another one is\nunderground, where the first was.");
 static const u8 sText_ForestCelebi[] = _("Celebi feels another forest. Walk in\nwith it first, following, at full HP.");
 static const u8 sText_ForestNoCelebi[] = _("It was not Celebi. Only a real one can\nlead you on, wherever it is.");
 static const u8 sText_ForestFollow[] = _("A Pichu with a spiky ear runs away as\nyou come close. Keep after it.");
@@ -2679,13 +2777,15 @@ static const u8 sText_ForestCatch[] = _("The Pichu with the spiky ear has\nnowhe
 static const u8 sText_ForestGone[] = _("The Pichu got away. It comes back when\nyou win at the League again.");
 static const u8 sText_ForestDone[] = _("Celebi's friend from Viridian Forest\nis with you."); // another species, if randomized
 
-enum { FOREST_STEP_SOUND, FOREST_STEP_SHRINE, FOREST_STEP_KURT_AGAIN, FOREST_STEP_CELEBI, FOREST_STEP_NO_CELEBI, FOREST_STEP_FOLLOW, FOREST_STEP_CATCH, FOREST_STEP_GONE, FOREST_STEP_COUNT };
+enum { FOREST_STEP_SOUND, FOREST_STEP_SHRINE, FOREST_STEP_KURT_AGAIN, FOREST_STEP_NO_BALL, FOREST_STEP_OTHER_BALL, FOREST_STEP_CELEBI, FOREST_STEP_NO_CELEBI, FOREST_STEP_FOLLOW, FOREST_STEP_CATCH, FOREST_STEP_GONE, FOREST_STEP_COUNT };
 
 static const struct QuestStep sForestSteps[FOREST_STEP_COUNT] =
 {
     [FOREST_STEP_SOUND]      = { sText_ForestSound,     sText_Azalea,    OBJ_EVENT_GFX_KURT_HNS, QUEST_SPRITE_OBJECT },
     [FOREST_STEP_SHRINE]     = { sText_ForestShrine,    sText_PlaceIlex, ITEM_GS_BALL, QUEST_SPRITE_ITEM },
     [FOREST_STEP_KURT_AGAIN] = { sText_ForestKurtAgain, sText_Azalea,    ITEM_GS_BALL, QUEST_SPRITE_ITEM },
+    [FOREST_STEP_NO_BALL]    = { sText_ForestNoBall,    sText_RuinsOfAlph, ITEM_GS_BALL, QUEST_SPRITE_ITEM },
+    [FOREST_STEP_OTHER_BALL] = { sText_ForestOtherBall, sText_RuinsOfAlph, ITEM_GS_BALL, QUEST_SPRITE_ITEM },
     [FOREST_STEP_CELEBI]     = { sText_ForestCelebi,    sText_StoryViridianForest, SPECIES_CELEBI, QUEST_SPRITE_MON },
     [FOREST_STEP_NO_CELEBI]  = { sText_ForestNoCelebi,  sText_TcloneMap, ITEM_GS_BALL, QUEST_SPRITE_ITEM },
     [FOREST_STEP_FOLLOW]     = { sText_ForestFollow,    sText_StoryViridianForest, SPECIES_PICHU_SPIKY_EARED, QUEST_SPRITE_MON },
@@ -2697,6 +2797,13 @@ static const struct QuestStep sForestDone = { sText_ForestDone, sText_StoryVirid
 static bool32 OwnsSpikyEaredPichu(void)
 {
     u32 box, pos;
+
+    // Not the Route 5 Day Care's slot: only FireRed's map has a script for it.
+    for (pos = 0; pos < DAYCARE_MON_COUNT; pos++)
+    {
+        if (GetBoxMonData(&gSaveBlock1Ptr->daycare.mons[pos].mon, MON_DATA_SPECIES) == SPECIES_PICHU_SPIKY_EARED)
+            return TRUE;
+    }
 
     for (pos = 0; pos < PARTY_SIZE; pos++)
     {
@@ -2743,8 +2850,10 @@ static void GetForestProgress(struct QuestProgress *progress)
         progress->step = FOREST_STEP_SHRINE;
     else if (FlagGet(FLAG_CAUGHT_CELEBI)) // whatever the shrine held, if randomized; CheckCelebi wants a Celebi
         progress->step = GetSetPokedexFlag(SpeciesToNationalPokedexNum(SPECIES_CELEBI), FLAG_GET_CAUGHT) ? FOREST_STEP_CELEBI : FOREST_STEP_NO_CELEBI;
-    else
+    else if (CheckBagHasItem(ITEM_GS_BALL, 1))
         progress->step = FOREST_STEP_KURT_AGAIN;
+    else // Kurt checks the bag; the Hall of Fame puts another one where the first was
+        progress->step = FlagGet(FLAG_ITEM_GS_BALL) ? FOREST_STEP_NO_BALL : FOREST_STEP_OTHER_BALL;
 }
 
 // Sinjoh Tour: VAR_SINJOH_STORYLINE walks it, 0 is before Meara takes the player to the
@@ -3087,6 +3196,15 @@ STATIC_ASSERT(QUEST_COUNT < 64, QuestStoryOrderMaskFitsU64);
 STATIC_ASSERT((0 QUEST_STORY_ORDER(STORY_ORDER_COUNT) QUEST_HIDDEN_QUESTS(STORY_ORDER_COUNT)) == QUEST_COUNT, QuestStoryOrderCount);
 STATIC_ASSERT((0ull QUEST_STORY_ORDER(STORY_ORDER_MASK) QUEST_HIDDEN_QUESTS(STORY_ORDER_MASK)) == (1ull << QUEST_COUNT) - 1, QuestStoryOrderCoversAll);
 
+// startTier and startPlace: where a quest nobody has opened yet begins, shown without
+// its name once the story is that far (QuestLog_GetStartPlace). Johto's for a Champion,
+// Kanto's with its eight Badges, after Red those that open with the 16th Badge and what
+// is outside both. The place is the map of the script that opens the quest (questadded),
+// also when it still asks for something else first. None for The Journey, Dojo Leaders
+// and Legends & Mysteries, which open by themselves.
+static const u8 sText_StartSproutTower[] = _("Sprout Tower");
+static const u8 sText_StartRoute34[] = _("Route 34, Day Care");
+
 static const struct QuestInfo sQuests[QUEST_COUNT] =
 {
     [QUEST_JOHTO_BADGES] = { .name = sText_JohtoName, .source = QUEST_SOURCE_FUNC },
@@ -3107,6 +3225,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_TCLONER] =
     {
         .name = sText_TcloneName,
+        .startTier = STORY_TIER_CHAMPION,
+        .startPlace = sText_Azalea,
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sTcloneSteps),
         .getProgress = GetTclonerProgress,
@@ -3121,6 +3241,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_REDS_PATH] =
     {
         .name = sText_RedsName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_RedsMap,
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sRedsSteps),
         .getProgress = GetRedsPathProgress,
@@ -3134,6 +3256,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_THROW_MASTER] =
     {
         .name = sText_ThrowMasterName,
+        .startTier = STORY_TIER_CHAMPION,
+        .startPlace = sText_Route36,
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sThrowMasterSteps),
         .getProgress = GetThrowMasterProgress,
@@ -3148,6 +3272,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_NINJA] =
     {
         .name = sText_NinjaName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_Fuchsia,
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sNinjaSteps),
         .getProgress = GetNinjaProgress,
@@ -3158,6 +3284,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_EEVEE] =
     {
         .name = sText_EeveeName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_CeladonMansion,
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sEeveeSteps),
         .getProgress = GetEeveeProgress,
@@ -3167,6 +3295,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_OAK_STARTERS] =
     {
         .name = sText_OakName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_PalletTown,
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sOakSteps),
         .getProgress = GetOakProgress,
@@ -3177,6 +3307,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_HYPER] =
     {
         .name = sText_HyperName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_Saffron,
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sHyperSteps),
         .getProgress = GetHyperProgress,
@@ -3186,6 +3318,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_JOHTO_DEX] =
     {
         .name = sText_JohtoDexName,
+        .startTier = STORY_TIER_CHAMPION,
+        .startPlace = sText_NewBarkTown,
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sJohtoDexBookSteps),
         .getProgress = GetJohtoDexProgress,
@@ -3196,6 +3330,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_TYPE_COLLECTOR] =
     {
         .name = sText_TypeCollectorName,
+        .startTier = STORY_TIER_CHAMPION,
+        .startPlace = sText_NewBarkTown,
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sTypeCollectorSteps),
         .getProgress = GetTypeCollectorProgress,
@@ -3210,6 +3346,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_KURT_BALLS] =
     {
         .name = sText_KurtBallsName,
+        .startTier = STORY_TIER_CHAMPION,
+        .startPlace = sText_Azalea,
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sKurtBallsSteps),
         .getProgress = GetKurtBallsProgress,
@@ -3224,6 +3362,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_UNOWN_REPORT] =
     {
         .name = sText_UnownReportName,
+        .startTier = STORY_TIER_CHAMPION,
+        .startPlace = sText_RuinsOfAlph,
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sUnownReportSteps),
         .getProgress = GetUnownReportProgress,
@@ -3234,6 +3374,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_EGG_SURVEY] =
     {
         .name = sText_EggSurveyName,
+        .startTier = STORY_TIER_CHAMPION,
+        .startPlace = sText_StartRoute34,
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sEggSurveySteps),
         .getProgress = GetEggSurveyProgress,
@@ -3244,6 +3386,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_SAFARI] =
     {
         .name = sText_SafariName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_Fuchsia,
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sSafariSteps),
         .getProgress = GetSafariProgress,
@@ -3258,6 +3402,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_DEXNAV_CENSUS] =
     {
         .name = sText_CensusName,
+        .startTier = STORY_TIER_CHAMPION,
+        .startPlace = sText_NewBarkTown,
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sCensusSteps),
         .getProgress = GetCensusProgress,
@@ -3272,6 +3418,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_DEXNAV_KANTO] =
     {
         .name = sText_CensusKantoName,
+        .startTier = STORY_TIER_CHAMPION,
+        .startPlace = sText_NewBarkTown,
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sCensusSteps),
         .getProgress = GetCensusKantoProgress,
@@ -3286,6 +3434,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_ACE_TRAINERS] =
     {
         .name = sText_AceName,
+        .startTier = STORY_TIER_CHAMPION,
+        .startPlace = sText_AceCherrygrove,
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sAceSteps),
         .getProgress = GetAceProgress,
@@ -3300,6 +3450,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_ACE_KANTO] =
     {
         .name = sText_AceKantoName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_Vermilion,
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sAceKantoSteps),
         .getProgress = GetAceKantoProgress,
@@ -3314,6 +3466,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_ALPHA_HUNT] =
     {
         .name = sText_AlphaHuntName,
+        .startTier = STORY_TIER_CHAMPION,
+        .startPlace = sText_Violet,
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sAlphaHuntSteps),
         .getProgress = GetAlphaHuntProgress,
@@ -3324,6 +3478,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_ROCKET_INFILTRATORS] =
     {
         .name = sText_RocketName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_RocketLavender,
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sRocketSteps),
         .getProgress = GetRocketProgress,
@@ -3352,6 +3508,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_E4_LORELEI] =
     {
         .name = sText_E4LoreleiName,
+        .startTier = STORY_TIER_RED,
+        .startPlace = sText_Fuchsia,
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sE4LoreleiSteps),
         .getProgress = GetLoreleiProgress,
@@ -3361,6 +3519,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_E4_AGATHA] =
     {
         .name = sText_E4AgathaName,
+        .startTier = STORY_TIER_RED,
+        .startPlace = sText_PalletTown,
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sE4AgathaSteps),
         .getProgress = GetAgathaProgress,
@@ -3370,6 +3530,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_E4_BRUNO] =
     {
         .name = sText_E4BrunoName,
+        .startTier = STORY_TIER_RED,
+        .startPlace = sText_E4PlaceDojo,
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sE4BrunoSteps),
         .getProgress = GetBrunoProgress,
@@ -3379,6 +3541,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_E4_LANCE] =
     {
         .name = sText_E4LanceName,
+        .startTier = STORY_TIER_RED,
+        .startPlace = sText_Blackthorn,
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sE4LanceSteps),
         .getProgress = GetLanceProgress,
@@ -3398,11 +3562,14 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .done = &sLegendsDoneStep,
         .subquestInfo = sLegendsSubquests,
         .getSubquestMap = GetLegendPlace,
+        .hideSubquestNames = TRUE,
         .bufferText = BufferLegendsText,
     },
     [QUEST_FOREST] =
     {
         .name = sText_ForestName,
+        .startTier = STORY_TIER_CHAMPION,
+        .startPlace = sText_Azalea,
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sForestSteps),
         .getProgress = GetForestProgress,
@@ -3412,6 +3579,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_SINJOH] =
     {
         .name = sText_SinjohName,
+        .startTier = STORY_TIER_RED,
+        .startPlace = sText_PlaceMtSilver,
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sSinjohSteps),
         .getProgress = GetSinjohProgress,
@@ -3427,6 +3596,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_ALOLA] =
     {
         .name = sText_AlolaName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_StoryRoute13,
         .source = QUEST_SOURCE_FUNC,
         .numSteps = NELEMS(sAlolaSteps),
         .getProgress = GetAlolaProgress,
@@ -3437,6 +3608,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_BAOBA] =
     {
         .name = sText_BaobaName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_Fuchsia,
         .source = QUEST_SOURCE_VAR,
         .numSteps = NELEMS(sBaobaSteps),
         .var = VAR_BAOBA_QUEST_STATE,
@@ -3447,6 +3620,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_BILLS_GRANDPA] =
     {
         .name = sText_GrandpaName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_PlaceRoute25,
         .source = QUEST_SOURCE_VAR,
         .numSteps = NELEMS(sGrandpaSteps),
         .var = VAR_BILLS_GRANDPA,
@@ -3457,6 +3632,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_FOREST_FRIENDS] =
     {
         .name = sText_ForestFriendsName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_RocketPlaceRoute2,
         .source = QUEST_SOURCE_OWN,
         .numSteps = NELEMS(sForestFriendsSteps),
         .ownSlot = QUEST_OWN_SLOT_FOREST_FRIENDS,
@@ -3467,6 +3644,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_SEA_OF_MILK] =
     {
         .name = sText_SeaOfMilkName,
+        .startTier = STORY_TIER_CHAMPION,
+        .startPlace = sText_Olivine,
         .source = QUEST_SOURCE_OWN,
         .numSteps = NELEMS(sSeaOfMilkSteps),
         .ownSlot = QUEST_OWN_SLOT_SEA_OF_MILK,
@@ -3477,6 +3656,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_FAMOUS_SOUP] =
     {
         .name = sText_FamousSoupName,
+        .startTier = STORY_TIER_CHAMPION,
+        .startPlace = sText_Azalea,
         .source = QUEST_SOURCE_OWN,
         .numSteps = NELEMS(sFamousSoupSteps),
         .ownSlot = QUEST_OWN_SLOT_FAMOUS_SOUP,
@@ -3487,6 +3668,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_MOON_DANCE] =
     {
         .name = sText_MoonDanceName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_MoonDanceMap,
         .source = QUEST_SOURCE_OWN,
         .numSteps = NELEMS(sMoonDanceSteps),
         .ownSlot = QUEST_OWN_SLOT_MOON_DANCE,
@@ -3497,6 +3680,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_CINNABAR] =
     {
         .name = sText_RebuildName,
+        .startTier = STORY_TIER_RED,
+        .startPlace = sText_Cinnabar,
         .source = QUEST_SOURCE_OWN,
         .numSteps = NELEMS(sCinnabarSteps),
         .ownSlot = QUEST_OWN_SLOT_CINNABAR,
@@ -3507,6 +3692,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_CONTESTANT] =
     {
         .name = sText_ContestantName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_ContestantMap,
         .source = QUEST_SOURCE_OWN,
         .numSteps = NELEMS(sContestantSteps),
         .ownSlot = QUEST_OWN_SLOT_CONTESTANT,
@@ -3517,6 +3704,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_REAL_CLEFAIRY] =
     {
         .name = sText_RealClefairyName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_Vermilion,
         .source = QUEST_SOURCE_OWN,
         .numSteps = NELEMS(sRealClefairySteps),
         .ownSlot = QUEST_OWN_SLOT_REAL_CLEFAIRY,
@@ -3527,6 +3716,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_ORIGINAL_COPY] =
     {
         .name = sText_OriginalCopyName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_Saffron,
         .source = QUEST_SOURCE_OWN,
         .numSteps = NELEMS(sOriginalCopySteps),
         .ownSlot = QUEST_OWN_SLOT_ORIGINAL_COPY,
@@ -3537,6 +3728,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_PRESENTS] =
     {
         .name = sText_PresentsName,
+        .startTier = STORY_TIER_CHAMPION,
+        .startPlace = sText_Mahogany,
         .source = QUEST_SOURCE_OWN,
         .numSteps = NELEMS(sPresentsSteps),
         .ownSlot = QUEST_OWN_SLOT_PRESENTS,
@@ -3547,6 +3740,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_HELP_WANTED] =
     {
         .name = sText_HelpWantedName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_Fuchsia,
         .source = QUEST_SOURCE_OWN,
         .numSteps = NELEMS(sHelpWantedSteps),
         .ownSlot = QUEST_OWN_SLOT_HELP_WANTED,
@@ -3557,6 +3752,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_TOWER_SHADOW] =
     {
         .name = sText_TowerShadowName,
+        .startTier = STORY_TIER_CHAMPION,
+        .startPlace = sText_StartSproutTower,
         .source = QUEST_SOURCE_OWN,
         .numSteps = NELEMS(sTowerShadowSteps),
         .ownSlot = QUEST_OWN_SLOT_TOWER_SHADOW,
@@ -3566,6 +3763,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_FLICKERING_LIGHTS] =
     {
         .name = sText_FlickeringName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_FlickeringMap,
         .source = QUEST_SOURCE_OWN,
         .numSteps = NELEMS(sFlickeringSteps),
         .ownSlot = QUEST_OWN_SLOT_FLICKERING_LIGHTS,
@@ -3575,6 +3774,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_LIVING_FOSSILS] =
     {
         .name = sText_FossilsName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_Pewter,
         .source = QUEST_SOURCE_OWN,
         .numSteps = NELEMS(sFossilsSteps),
         .ownSlot = QUEST_OWN_SLOT_LIVING_FOSSILS,
@@ -3589,6 +3790,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_RAGING_BULL] =
     {
         .name = sText_RagingBullName,
+        .startTier = STORY_TIER_CHAMPION,
+        .startPlace = sText_RagingBullMap,
         .source = QUEST_SOURCE_OWN,
         .numSteps = NELEMS(sRagingBullSteps),
         .ownSlot = QUEST_OWN_SLOT_RAGING_BULL,
@@ -3598,6 +3801,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_DEADLY_BUZZ] =
     {
         .name = sText_DeadlyBuzzName,
+        .startTier = STORY_TIER_CHAMPION,
+        .startPlace = sText_DeadlyBuzzMap,
         .source = QUEST_SOURCE_OWN,
         .numSteps = NELEMS(sDeadlyBuzzSteps),
         .ownSlot = QUEST_OWN_SLOT_DEADLY_BUZZ,
@@ -3607,6 +3812,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_FROM_ZERO] =
     {
         .name = sText_FromZeroName,
+        .startTier = STORY_TIER_CHAMPION,
+        .startPlace = sText_FromZeroMap,
         .source = QUEST_SOURCE_OWN,
         .numSteps = NELEMS(sFromZeroSteps),
         .ownSlot = QUEST_OWN_SLOT_FROM_ZERO,
@@ -3616,6 +3823,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_SHINING_MEMORY] =
     {
         .name = sText_ShiningMemoryName,
+        .startTier = STORY_TIER_CHAMPION,
+        .startPlace = sText_ShiningMemoryMap,
         .source = QUEST_SOURCE_OWN,
         .numSteps = NELEMS(sShiningMemorySteps),
         .ownSlot = QUEST_OWN_SLOT_SHINING_MEMORY,
@@ -3625,6 +3834,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_MAGIKARP] =
     {
         .name = sText_MagikarpName,
+        .startTier = STORY_TIER_CHAMPION,
+        .startPlace = sText_MagikarpMap,
         .source = QUEST_SOURCE_OWN,
         .numSteps = NELEMS(sMagikarpSteps),
         .ownSlot = QUEST_OWN_SLOT_MAGIKARP,
@@ -3635,6 +3846,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_GUIDING_LIGHT] =
     {
         .name = sText_GuidingLightName,
+        .startTier = STORY_TIER_CHAMPION,
+        .startPlace = sText_Olivine,
         .source = QUEST_SOURCE_OWN,
         .numSteps = NELEMS(sGuidingLightSteps),
         .ownSlot = QUEST_OWN_SLOT_GUIDING_LIGHT,
@@ -3645,6 +3858,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_CONTEST_STAR] =
     {
         .name = sText_ContestStarName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_ContestStarMap,
         .source = QUEST_SOURCE_OWN,
         .numSteps = NELEMS(sContestStarSteps),
         .ownSlot = QUEST_OWN_SLOT_CONTEST_STAR,
@@ -3654,6 +3869,8 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
     [QUEST_FOG_SHADOW] =
     {
         .name = sText_FogShadowName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_PlaceRoute25,
         .source = QUEST_SOURCE_OWN,
         .numSteps = NELEMS(sFogShadowSteps),
         .ownSlot = QUEST_OWN_SLOT_FOG_SHADOW,
