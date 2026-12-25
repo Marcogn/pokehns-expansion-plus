@@ -660,8 +660,6 @@ static void ApplyDroughtColorMapWithBlend(s8 colorMapIndex, u8 blendCoeff, u32 b
     }
 }
 
-// This is only called during fade-in/fade-out in fog
-// blendCoeff & blendColor are the *fade* colors, not fog colors
 // How much the fog lightens a marked sprite palette, out of 16: the least when the
 // screen is dark. It was min((gTimeOfDay + 1) * 4, 12), written for a TimeOfDay that
 // started from the night: with TIME_NIGHT last, the night got 12, on a scene that the
@@ -678,6 +676,8 @@ static u32 GetFogSpriteCoeff(void)
     }
 }
 
+// This is only called during fade-in/fade-out in fog
+// blendCoeff & blendColor are the *fade* colors, not fog colors
 static void ApplyFogBlend(u8 blendCoeff, u32 blendColor)
 {
     u32 curPalIndex;
