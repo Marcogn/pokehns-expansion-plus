@@ -40,6 +40,7 @@ u32 SwShPartyMenu_TestGetSlotState(u32 slot, bool32 selected);
 void SwShPartyMenu_TestGetButtonHints(u8 *text, bool32 chooseHalf);
 u32 SwShPartyMenu_TestGetNextPopupRow(u32 cursor, u32 count, bool32 down, bool32 wrap);
 u32 SwShPartyMenu_TestGetPopupRowHeight(u32 count);
+void SwShPartyMenu_TestDrawNumbers(u32 windowId, u32 hpBefore, u32 hpAfter, u32 maxhp, bool32 wholeSlot);
 u32 SwShPartyMenu_TestCountFieldActions(u32 slot, bool32 *fit);
 #endif
 

@@ -1,9 +1,11 @@
 #include "global.h"
+#include "malloc.h"
 #include "party_menu.h"
 #include "pokemon.h"
 #include "string_util.h"
 #include "swsh_party_menu.h"
 #include "ui_theme.h"
+#include "window.h"
 #include "test/test.h"
 #include "constants/characters.h"
 #include "constants/moves.h"
@@ -149,6 +151,27 @@ TEST("SwSh party: the hints name only the buttons that do something")
     SwShPartyMenu_TestGetButtonHints(text, FALSE);
     EXPECT(!Contains(text, sBack));
     gPartyMenu = before;
+}
+
+TEST("SwSh party: new HP over old ones look as if the slot was drawn again")
+{
+    static const u16 sHP[][3] = { {99, 100, 107}, {1, 714, 714}, {714, 1, 714}, {88, 8, 888}, {1, 1428, 1428}, {1000, 999, 1428} };
+    const u32 windowId = 0, size = 18 * 3 * TILE_SIZE_4BPP;
+    struct Window before = gWindows[windowId];
+    u8 *tiles = AllocZeroed(size);
+    u8 *whole = Alloc(size);
+
+    gWindows[windowId] = (struct Window){ .window = { .width = 18, .height = 3 }, .tileData = tiles };
+    for (u32 i = 0; i < ARRAY_COUNT(sHP); i++)
+    {
+        SwShPartyMenu_TestDrawNumbers(windowId, sHP[i][0], sHP[i][1], sHP[i][2], TRUE);
+        memcpy(whole, tiles, size);
+        SwShPartyMenu_TestDrawNumbers(windowId, sHP[i][0], sHP[i][1], sHP[i][2], FALSE);
+        EXPECT_EQ(memcmp(tiles, whole, size), 0);
+    }
+    gWindows[windowId] = before;
+    Free(whole);
+    Free(tiles);
 }
 
 TEST("SwSh party: a list goes round only where the Menu module's did")

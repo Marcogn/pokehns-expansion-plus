@@ -87,7 +87,9 @@ paths:
   usano sempre gli stessi indici (`SLOT_COLOR_*`, `include/swsh_party_menu.h`). Un
   colore nuovo passa da `test/swsh_party_menu.c` (contrasto, otto combinazioni).
 - Nome, livello e numeri si toccano: **si ridisegna tutta la riga**
-  (`DisplayPartyPokemonData`), mai un pezzo. `DrawSlotBody` ignora i rettangoli parziali.
+  (`DisplayPartyPokemonData`), mai un pezzo. Unica eccezione i PS che scorrono
+  (`RedrawPartyPokemonHP`, solo i numeri): tutta la riga a ogni punto costa più di un
+  fotogramma e la barra rallentava (86 contro 56 per una Pozione). `DrawSlotBody` ignora i rettangoli parziali.
 - **Pokémon sotto il cursore = `*GetCurrentPartySlotPtr()`**, non `gPartyMenu.slotId`:
   in Scambia, Sposta, Fusione e Ricarica il cursore è `slotId2`.
 - **Nome, strumento e tasti si nascondono** con una lista o un messaggio aperti

@@ -9,6 +9,8 @@
 #define SLOT_GENDER_X                          99
 #define SLOT_TEXT_RIGHT                        133  // level
 #define SLOT_NUMBERS_RIGHT                     129  // HP: lower, so more to the left
+#define SLOT_NUMBERS_LEFT                      90   // after the HP bar, all on the right color
+#define SLOT_NUMBERS_TOP                       12   // under the shadow of the level
 #define SLOT_WINDOW_TOP_TILES                  2    // below the header
 #define SLOT_FAINTED_RED                       RGB(27, 5, 5)
 

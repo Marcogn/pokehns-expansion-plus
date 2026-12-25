@@ -275,8 +275,11 @@ prima di ridisegnare il resto.
     squadra aperta 65.600 byte sul campo (era 68.696) e 16.864 in lotta (era 19.960);
   - `core` 323 verdi, smoke `--maps` 484 mappe; ogni test nuovo visto cadere annullando la
     riga che copre.
-- **Non provato**: hardware vero; posta, fusioni, catalogo di Rotom e Parco Lotta (usano le stesse
-  liste e gli stessi messaggi, ma non sono stati aperti).
+- **Revisione della PR** (#306): la barra dei PS si riempiva più piano di prima, perché ogni
+  punto ridisegnava la riga; ora solo i numeri, un fotogramma a punto. Aperti anche posta, catalogo di
+  Rotom, Cubo Zygarde, pietra, menta, capsula, vitamina, Ball e Cenere Magica: squadra uguale alla ROM
+  di prima. Le fusioni sono spente nel gioco (`P_FUSION_FORMS` FALSE).
+- **Non provato**: hardware vero; Parco Lotta.
 
 **Handoff per la fase 3 (Opus, dialoghi: FRAME TYPE 22)**
 

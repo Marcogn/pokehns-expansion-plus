@@ -2473,15 +2473,25 @@ static void DisplayPartyPokemonGender(u8 gender, u16 species, u8 *nickname, stru
                                  gender == MON_MALE ? 1 : 2, &menuBox->infoRects->dimensions[8]);
 }
 
-// Numbers, name and level are too close to erase one without the others.
+// While the HP go up or down this runs for every point: a whole slot takes
+// more than a frame, and the bar would fill slowly.
+static void RedrawPartyPokemonHP(u16 hp, u16 maxhp, struct PartyMenuBox *menuBox)
+{
+    UiKit_FillRect(menuBox->windowId, SLOT_NUMBERS_LEFT, SLOT_NUMBERS_TOP, SLOT_NUMBERS_RIGHT, SLOT_BOTTOM, SLOT_COLOR_RIGHT);
+    DisplayPartyPokemonHP(hp, maxhp, menuBox);
+    DisplayPartyPokemonMaxHP(maxhp, menuBox);
+}
+
 static void DisplayPartyPokemonHPCheck(struct Pokemon *mon, struct PartyMenuBox *menuBox, u8 redraw)
 {
+    u32 hp = GetMonData(mon, MON_DATA_HP), maxhp = GetMonData(mon, MON_DATA_MAX_HP);
+
     if (GetMonData(mon, MON_DATA_SPECIES) == SPECIES_NONE)
         return;
     if (redraw)
-        DisplayPartyPokemonData(menuBox - sPartyMenuBoxes);
+        RedrawPartyPokemonHP(hp, maxhp, menuBox);
     else
-        DisplayPartyPokemonHP(GetMonData(mon, MON_DATA_HP), GetMonData(mon, MON_DATA_MAX_HP), menuBox);
+        DisplayPartyPokemonHP(hp, maxhp, menuBox);
 }
 
 static u32 GetHPFont(u16 maxhp)
@@ -6587,6 +6597,20 @@ u32 SwShPartyMenu_TestGetNextPopupRow(u32 cursor, u32 count, bool32 down, bool32
 u32 SwShPartyMenu_TestGetPopupRowHeight(u32 count)
 {
     return GetPopupRowHeight(count);
+}
+
+// The level and the HP of a slot whose HP went from one value to another, by
+// redrawing the numbers or the whole slot.
+void SwShPartyMenu_TestDrawNumbers(u32 windowId, u32 hpBefore, u32 hpAfter, u32 maxhp, bool32 wholeSlot)
+{
+    struct PartyMenuBox menuBox = { .infoRects = &sPartyBoxInfoRects[PARTY_BOX_SWSH_COLUMN], .windowId = windowId };
+
+    DrawSlotBody(windowId, 0, 0, 0, 0, FALSE);
+    DisplayPartyPokemonLevel(MAX_LEVEL, &menuBox);
+    DisplayPartyPokemonHP(wholeSlot ? hpAfter : hpBefore, maxhp, &menuBox);
+    DisplayPartyPokemonMaxHP(maxhp, &menuBox);
+    if (!wholeSlot)
+        RedrawPartyPokemonHP(hpAfter, maxhp, &menuBox);
 }
 
 // The actions of a Pokémon on the field: how many, and whether they fit.
