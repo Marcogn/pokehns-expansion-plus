@@ -34,7 +34,7 @@ Text, menus and the look of the game.
 | Nicknames **(Plus)** | **ON** / OFF | ON: Ask for a nickname when you catch or receive a Pokémon.<br>OFF: Never ask for a nickname. |
 | Dark UI **(Plus)** | **LIGHT** / DARK | LIGHT: Use the normal light interface.<br>DARK: Darken battles, BAG, party, summary, menus and messages. |
 | Color **(Plus)** | **DEFAULT** / GOLD / SILVER / CRYSTAL | DEFAULT: The interface colors of HEART and SOUL.<br>GOLD: Gold interface colors. Dark UI picks light or dark.<br>SILVER: Silver interface colors. Dark UI picks light or dark.<br>CRYSTAL: Crystal interface colors. Dark UI picks light or dark. |
-| Frame | TYPE 1-21; default **TYPE 1** | Choose the frame surrounding the windows. |
+| Frame | TYPE 1-22; default **TYPE 22** | Choose the frame surrounding the windows. |
 | Clock type | **RTC** / FAKE RTC | RTC: Use vanilla Real Time Clock.<br>FAKE RTC: Use a fake Real Time Clock. 1h in real life = 1 day in-game.<br>*Moved here from the challenge menu in Plus.* |
 | Alt shiny | ON / **OFF** | ON: Some shiny Pokémon have brand new color palettes.<br>OFF: Original shiny color palette for all Pokémon. Default.<br>*Moved here from the challenge menu in Plus.* |
 

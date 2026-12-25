@@ -78,6 +78,11 @@ static const struct UiThemeEntry sThemeEntries[] =
     UI_THEME_ENTRY(UI_KIT_TAB_LIGHT, SELECT),
 };
 
+const u16 *UiKit_GetDefaultPalette(bool32 dark)
+{
+    return sDefaultPalettes[dark ? TRUE : FALSE];
+}
+
 void UiKit_GetPalette(u16 *palette)
 {
     const u16 *theme = GetUiThemeColors();

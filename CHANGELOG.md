@@ -20,6 +20,11 @@ feature; [`README.md`](README.md) is the short tour for players.
   bottom. A fainted Pokémon is dark red, the one you are moving is white. The follower
   toggle shows if it is on, long lists of actions no longer run off the screen, and
   the background stands still. Same buttons, and CLASSIC is as it was.
+- **FRAME TYPE 22: dialogues have the same look.** Message box, name plate, signs and
+  windows are slanted, in the colors of COLOR and DARK UI, and the choices on the map
+  (Yes/No, shop, PC, lists) are strips without a box; long lists that scroll keep their
+  window. New games start with it. **Your save keeps the frame it has**: TYPE 22 is in
+  OPTIONS, under FRAME, and the other 21 have not changed.
 - **Legends & Mysteries keeps its secrets longer.** Every line is `??????` until
   you catch that Pokémon, and the places show by region: Johto's once you are the
   **Champion**, Kanto's with the **16 Badges**, the rest after you beat **Red**.

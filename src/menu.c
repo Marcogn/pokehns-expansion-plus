@@ -14,6 +14,7 @@
 #include "match_call.h"
 #include "menu.h"
 #include "menu_helpers.h"
+#include "overworld.h"
 #include "palette.h"
 #include "pokedex.h"
 #include "pokemon_icon.h"
@@ -48,9 +49,14 @@ struct Menu
     u8 columns;
     u8 rows;
     bool8 APressMuted;
+    bool8 strips;       // the choices are strips on the map, see TryStartStrips
+    bool8 stripsLean;   // both ends are oblique, not only the left one
 };
 
 static u16 AddWindowParameterized(u8, u8, u8, u8, u8, u8, u16);
+static bool32 TryStartStrips(void);
+static void MoveStripsCursor(u32 oldPos, u32 newPos);
+static void WindowFunc_DrawSlantBox(u8, u8, u8, u8, u8, u8);
 static void WindowFunc_DrawStandardFrame(u8, u8, u8, u8, u8, u8);
 static void WindowFunc_DrawSignFrame(u8, u8, u8, u8, u8, u8);
 static inline void *GetWindowFunc_DialogueFrame(void);
@@ -97,6 +103,19 @@ static const struct WindowTemplate sYesNo_WindowTemplates =
     .tilemapLeft = 21,
     .tilemapTop = 9,
     .width = 5,
+    .height = 4,
+    .paletteNum = 15,
+    .baseBlock = 0x125
+};
+
+// The same as strips (FRAME TYPE 22): where the frame's right side was there
+// is nothing, so they reach the edge of the screen.
+static const struct WindowTemplate sYesNoStrips_WindowTemplate =
+{
+    .bg = 0,
+    .tilemapLeft = 24,
+    .tilemapTop = 9,
+    .width = 6,
     .height = 4,
     .paletteNum = 15,
     .baseBlock = 0x125
@@ -246,6 +265,8 @@ static void WindowFunc_DrawSignFrame(u8 bg, u8 left, u8 top, u8 width, u8 height
 
 static inline void *GetWindowFunc_DialogueFrame(void)
 {
+    if (IsSlantFrame())
+        return WindowFunc_DrawSlantBox;
     return (gMsgIsSignPost ? WindowFunc_DrawSignFrame : WindowFunc_DrawDialogueFrame);
 }
 
@@ -273,7 +294,7 @@ void RedrawDialogueFrame(void)
 {
     if (IsMatchCallTaskActive())
         RedrawMatchCallTextBoxBorder();
-    else
+    else if (!IsSlantFrame()) // there the name plate stands above the box, not on its edge
         CallWindowFunction(0, WindowFunc_RedrawDialogueFrame);
 }
 
@@ -319,8 +340,37 @@ static void WindowFunc_DrawStandardFrame(u8 bg, u8 left, u8 top, u8 width, u8 he
     FillMenuTilemapBufferRect(bg, 8, left + width, top + height, 1,          1);
 }
 
+// message_box_22.4bpp: the two ends are oblique, so every row of tiles has its
+// own (drawn for the usual four rows of text; a taller box repeats the last
+// but one). Also for the battles that draw their box by hand.
+void DrawSlantMessageBox(u32 bg, u32 left, u32 top, u32 width, u32 height, u32 baseTile, u32 paletteNum)
+{
+    static const u8 sRightTiles[] = {7, 8, 10, 11, 12, 13};
+    u32 row;
+
+    for (row = 0; row < height + 2; row++)
+    {
+        u32 art = row == height + 1 ? ARRAY_COUNT(sRightTiles) - 1 : min(row, ARRAY_COUNT(sRightTiles) - 2);
+        u32 middle = row == 0 ? 6 : row == height + 1 ? BG_TILE_V_FLIP(6) : 9;
+
+        WriteSequenceToBgTilemapBuffer(bg, baseTile + art, left - 2, top - 1 + row, 1, 1, paletteNum, 0);
+        WriteSequenceToBgTilemapBuffer(bg, baseTile + middle, left - 1, top - 1 + row, width + 1, 1, paletteNum, 0);
+        WriteSequenceToBgTilemapBuffer(bg, baseTile + sRightTiles[art], left + width, top - 1 + row, 1, 1, paletteNum, 0);
+    }
+}
+
+static void WindowFunc_DrawSlantBox(u8 bg, u8 left, u8 top, u8 width, u8 height, u8 paletteNum)
+{
+    DrawSlantMessageBox(bg, left, top, width, height, sTileNum, sPaletteNum);
+}
+
 static void WindowFunc_DrawDialogueFrame(u8 bg, u8 left, u8 top, u8 width, u8 height, u8 paletteNum)
 {
+    if (IsSlantFrame())
+    {
+        WindowFunc_DrawSlantBox(bg, left, top, width, height, paletteNum);
+        return;
+    }
     FillMenuTilemapBufferRect(bg,  1, left - 2,         top - 1,         1, 1);
     FillMenuTilemapBufferRect(bg,  3, left - 1,         top - 1,         1, 1);
     FillMenuTilemapBufferRect(bg,  4, left,             top - 1, width - 1, 1);
@@ -387,14 +437,22 @@ void DisplayItemMessageOnField(u8 taskId, const u8 *string, TaskFunc callback)
     CopyWindowToVram(0, COPYWIN_FULL);
 }
 
+// The strips stand on the map, and take their colors from the palette of the
+// frame the box would have: only the field is sure to have both. The menus of
+// the PC open again while the field is still coming back.
+bool32 Menu_CanUseStrips(void)
+{
+    return IsSlantFrame() && (gMain.callback2 == CB2_Overworld || gMain.callback2 == CB2_ReturnToFieldLocal);
+}
+
 void DisplayYesNoMenuDefaultYes(void)
 {
-    CreateYesNoMenu(&sYesNo_WindowTemplates, STD_WINDOW_BASE_TILE_NUM, STD_WINDOW_PALETTE_NUM, 0);
+    DisplayYesNoMenuWithDefault(0);
 }
 
 void DisplayYesNoMenuWithDefault(u8 initialCursorPos)
 {
-    CreateYesNoMenu(&sYesNo_WindowTemplates, STD_WINDOW_BASE_TILE_NUM, STD_WINDOW_PALETTE_NUM, initialCursorPos);
+    CreateYesNoMenu(Menu_CanUseStrips() ? &sYesNoStrips_WindowTemplate : &sYesNo_WindowTemplates, STD_WINDOW_BASE_TILE_NUM, STD_WINDOW_PALETTE_NUM, initialCursorPos);
 }
 
 u8 AddStartMenuWindow(u8 numActions)
@@ -676,6 +734,8 @@ static u8 InitMenu(u8 windowId, u8 fontId, u8 left, u8 top, u8 cursorHeight, u8 
     sMenu.windowId = windowId;
     sMenu.fontId = fontId;
     sMenu.optionHeight = cursorHeight;
+    sMenu.optionWidth = min(WindowWidthPx(windowId), 255);
+    sMenu.columns = 1;
     sMenu.APressMuted = muteAPress;
 
     pos = initialCursorPos;
@@ -685,6 +745,7 @@ static u8 InitMenu(u8 windowId, u8 fontId, u8 left, u8 top, u8 cursorHeight, u8 
     else
         sMenu.cursorPos = pos;
 
+    sMenu.strips = TryStartStrips();
     Menu_MoveCursor(0);
     return sMenu.cursorPos;
 }
@@ -701,10 +762,187 @@ static u8 UNUSED InitMenuDefaultCursorHeight(u8 windowId, u8 fontId, u8 left, u8
     return InitMenuNormal(windowId, fontId, left, top, cursorHeight, numChoices, initialCursorPos);
 }
 
+// ---------------------------------------------------------------------------
+// FRAME TYPE 22: a choice made on the field is a strip on the map for each
+// answer, with no box (plan ui-restyle, D9).
+//
+// Whoever opens the menu has drawn a frame and printed the answers in black on
+// white, one every optionHeight pixels, and knows nothing of this. The strips
+// are made of those pixels: each one is the ground, a letter or its shadow,
+// and moving the cursor gives the three another color. The window takes the
+// frame's palette, whose entries (docs/plans/ui-restyle/frame22.py) are:
+#define STRIP_CHOSEN_TEXT       1
+#define STRIP_SHADOW            3
+#define STRIP_TEXT              6
+#define STRIP_CHOSEN_SHADOW     8   // the color of 12, but it can be told from it
+#define STRIP_EDGE              10
+#define STRIP_CHOSEN_LOW        12
+#define STRIP_CHOSEN_LIT        13
+#define STRIP_GROUND            14
+
+#define STRIP_LEFT              7   // of its top row: the text starts at 8
+// Rows of the window that are not an answer: a frame drawn around more than
+// that (a title, a picture) is not a list of answers.
+#define STRIPS_MAX_OTHER_ROWS   16
+
+enum StripPixel
+{
+    STRIP_PIXEL_GROUND,
+    STRIP_PIXEL_TEXT,
+    STRIP_PIXEL_SHADOW,
+};
+
+// As printed: ground, letters and shadow, then three pairs of the colored ones.
+static const u8 sPrintedPixels[16] =
+{
+    [TEXT_COLOR_DARK_GRAY] = STRIP_PIXEL_TEXT,
+    [TEXT_COLOR_LIGHT_GRAY] = STRIP_PIXEL_SHADOW,
+    [TEXT_COLOR_RED] = STRIP_PIXEL_TEXT,
+    [TEXT_COLOR_LIGHT_RED] = STRIP_PIXEL_SHADOW,
+    [TEXT_COLOR_GREEN] = STRIP_PIXEL_TEXT,
+    [TEXT_COLOR_LIGHT_GREEN] = STRIP_PIXEL_SHADOW,
+    [TEXT_COLOR_BLUE] = STRIP_PIXEL_TEXT,
+    [TEXT_COLOR_LIGHT_BLUE] = STRIP_PIXEL_SHADOW,
+};
+
+static const u8 sStripPixels[16] =
+{
+    [STRIP_TEXT] = STRIP_PIXEL_TEXT,
+    [STRIP_CHOSEN_TEXT] = STRIP_PIXEL_TEXT,
+    [STRIP_SHADOW] = STRIP_PIXEL_SHADOW,
+    [STRIP_CHOSEN_SHADOW] = STRIP_PIXEL_SHADOW,
+};
+
+static inline u32 *GetWindowPixelRow(const struct Window *window, u32 x, u32 y)
+{
+    return (u32 *)(window->tileData + ((y / 8) * window->window.width + x / 8) * TILE_SIZE_4BPP) + y % 8;
+}
+
+static s32 GetStripTop(u32 pos)
+{
+    return (s32)(pos / sMenu.columns * sMenu.optionHeight) + sMenu.top - 1; // the text is one pixel below
+}
+
+static void DrawStrip(u32 pos, const u8 *pixels, bool32 chosen)
+{
+    const struct Window *window = &gWindows[sMenu.windowId];
+    s32 windowWidth = window->window.width * 8, windowHeight = window->window.height * 8;
+    s32 start = (pos % sMenu.columns) * sMenu.optionWidth;
+    s32 end = min(start + sMenu.optionWidth, windowWidth) - 1;
+    s32 top = GetStripTop(pos), height = sMenu.optionHeight;
+    s32 cut = (end - start) * 5 / 8; // as UiKit_DrawBand
+    s32 x, y;
+
+    for (y = 0; y < height && top + y < windowHeight; y++)
+    {
+        s32 left = start + max(STRIP_LEFT - y / 2, 0);
+        s32 right = sMenu.stripsLean ? end - y / 2 : end;
+        s32 lit = start + STRIP_LEFT + cut - y / 2;
+
+        if (top + y < 0)
+            continue;
+        for (x = start; x <= end; x++)
+        {
+            u32 *row = GetWindowPixelRow(window, x, top + y);
+            u32 shift = (x % 8) * 4;
+            u32 pixel = pixels[(*row >> shift) & 0xF];
+            u32 color;
+
+            if (x < left || x > right)
+                color = 0;
+            // One dark line around: under every strip, and over the first one
+            // and the bit of the others that sticks out of the one above.
+            else if (x == left || x == right || y == height - 1
+                  || (y == 0 && (pos < sMenu.columns || (sMenu.stripsLean && x > end - (height - 1) / 2))))
+                color = STRIP_EDGE;
+            else if (pixel == STRIP_PIXEL_TEXT)
+                color = chosen ? STRIP_CHOSEN_TEXT : STRIP_TEXT;
+            else if (pixel == STRIP_PIXEL_SHADOW)
+                color = chosen ? STRIP_CHOSEN_SHADOW : STRIP_SHADOW;
+            else
+                color = !chosen ? STRIP_GROUND : x <= lit ? STRIP_CHOSEN_LIT : STRIP_CHOSEN_LOW;
+            *row = (*row & ~(0xF << shift)) | (color << shift);
+        }
+    }
+}
+
+// Whether an oblique right end would leave some letter on the map: windows
+// are as wide as their longest answer.
+static bool32 IsThereRoomForSlant(void)
+{
+    const struct Window *window = &gWindows[sMenu.windowId];
+    s32 windowWidth = window->window.width * 8, windowHeight = window->window.height * 8;
+    s32 pos, x, y;
+
+    for (pos = 0; pos <= sMenu.maxCursorPos; pos++)
+    {
+        s32 end = min((pos % sMenu.columns + 1) * sMenu.optionWidth, windowWidth) - 1;
+        s32 top = GetStripTop(pos);
+
+        for (y = 0; y < sMenu.optionHeight && top + y < windowHeight; y++)
+        {
+            for (x = end - y / 2; x <= end; x++)
+            {
+                if (sPrintedPixels[(*GetWindowPixelRow(window, x, top + y) >> (x % 8 * 4)) & 0xF] != STRIP_PIXEL_GROUND)
+                    return FALSE;
+            }
+        }
+    }
+    return TRUE;
+}
+
+static bool32 TryStartStrips(void)
+{
+    const struct Window *window = &gWindows[sMenu.windowId];
+    struct WindowTemplate template = window->window;
+    const u16 *tilemap = GetBgTilemapBuffer(template.bg);
+    s32 rows = DIV_ROUND_UP(sMenu.maxCursorPos + 1, sMenu.columns);
+    s32 height = template.height * 8, y;
+    u32 pos;
+
+    if (!Menu_CanUseStrips() || tilemap == NULL || template.tilemapLeft == 0 || template.tilemapTop == 0)
+        return FALSE;
+    // In the field's own frame, or filled again after it became strips.
+    if (template.paletteNum != STD_WINDOW_PALETTE_NUM
+     && tilemap[(template.tilemapTop - 1) * 32 + template.tilemapLeft - 1] != (STD_WINDOW_BASE_TILE_NUM | (STD_WINDOW_PALETTE_NUM << 12)))
+        return FALSE;
+    if (height > rows * sMenu.optionHeight + STRIPS_MAX_OTHER_ROWS)
+        return FALSE;
+
+    sMenu.stripsLean = IsThereRoomForSlant();
+    for (pos = 0; pos <= sMenu.maxCursorPos; pos++)
+        DrawStrip(pos, sPrintedPixels, FALSE);
+    y = GetStripTop(0);
+    if (y > 0)
+        FillWindowPixelRect(sMenu.windowId, PIXEL_FILL(0), 0, 0, template.width * 8, y);
+    y += rows * sMenu.optionHeight;
+    if (y < height)
+        FillWindowPixelRect(sMenu.windowId, PIXEL_FILL(0), 0, y, template.width * 8, height - y);
+
+    SetWindowAttribute(sMenu.windowId, WINDOW_PALETTE_NUM, STD_WINDOW_PALETTE_NUM);
+    FillBgTilemapBufferRect(template.bg, 0, template.tilemapLeft - 1, template.tilemapTop - 1, template.width + 2, template.height + 2, 0);
+    PutWindowTilemap(sMenu.windowId);
+    CopyWindowToVram(sMenu.windowId, COPYWIN_FULL);
+    return TRUE;
+}
+
+static void MoveStripsCursor(u32 oldPos, u32 newPos)
+{
+    if (oldPos != newPos)
+        DrawStrip(oldPos, sStripPixels, FALSE);
+    DrawStrip(newPos, sStripPixels, TRUE);
+    CopyWindowToVram(sMenu.windowId, COPYWIN_GFX);
+}
+
 void RedrawMenuCursor(u8 oldPos, u8 newPos)
 {
     u8 width, height;
 
+    if (sMenu.strips)
+    {
+        MoveStripsCursor(oldPos, newPos);
+        return;
+    }
     width = GetMenuCursorDimensionByFont(sMenu.fontId, 0);
     height = GetMenuCursorDimensionByFont(sMenu.fontId, 1);
     FillWindowPixelRect(sMenu.windowId, PIXEL_FILL(1), sMenu.left, sMenu.optionHeight * oldPos + sMenu.top, width, height);
@@ -1066,6 +1304,7 @@ static u8 InitMenuGrid(u8 windowId, u8 fontId, u8 left, u8 top, u8 optionWidth, 
     else
         sMenu.cursorPos = pos;
 
+    sMenu.strips = TryStartStrips();
     // Why call this when it's not gonna move?
     ChangeMenuGridCursorPosition(MENU_CURSOR_DELTA_NONE, MENU_CURSOR_DELTA_NONE);
     return sMenu.cursorPos;
@@ -1086,6 +1325,12 @@ static void MoveMenuGridCursor(u8 oldCursorPos, u8 newCursorPos)
 
     u8 xPos = (oldCursorPos % sMenu.columns) * sMenu.optionWidth + sMenu.left;
     u8 yPos = (oldCursorPos / sMenu.columns) * sMenu.optionHeight + sMenu.top;
+
+    if (sMenu.strips)
+    {
+        MoveStripsCursor(oldCursorPos, newCursorPos);
+        return;
+    }
     FillWindowPixelRect(sMenu.windowId, PIXEL_FILL(1), xPos, yPos, cursorWidth, cursorHeight);
 
     xPos = (newCursorPos % sMenu.columns) * sMenu.optionWidth + sMenu.left;
@@ -1334,6 +1579,8 @@ u8 InitMenuInUpperLeftCorner(u8 windowId, u8 itemCount, u8 initialCursorPos, boo
     sMenu.windowId = windowId;
     sMenu.fontId = FONT_NORMAL;
     sMenu.optionHeight = 16;
+    sMenu.optionWidth = min(WindowWidthPx(windowId), 255);
+    sMenu.columns = 1;
     sMenu.APressMuted = APressMuted;
 
     pos = initialCursorPos;
@@ -1343,6 +1590,7 @@ u8 InitMenuInUpperLeftCorner(u8 windowId, u8 itemCount, u8 initialCursorPos, boo
     else
         sMenu.cursorPos = pos;
 
+    sMenu.strips = TryStartStrips();
     return Menu_MoveCursor(0);
 }
 
@@ -1482,6 +1730,7 @@ u8 InitMenuActionGrid(u8 windowId, u8 optionWidth, u8 columns, u8 rows, u8 initi
     else
         sMenu.cursorPos = pos;
 
+    sMenu.strips = TryStartStrips();
     // Why call this when it's not gonna move?
     ChangeMenuGridCursorPosition(MENU_CURSOR_DELTA_NONE, MENU_CURSOR_DELTA_NONE);
     return sMenu.cursorPos;

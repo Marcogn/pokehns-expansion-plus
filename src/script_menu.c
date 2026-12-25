@@ -466,6 +466,13 @@ static void DrawMultichoiceMenuDynamic(u8 left, u8 top, u8 argc, struct ListMenu
     }
 }
 
+// The strips of FRAME TYPE 22 need room for their oblique end. The frame's
+// right side, which is not there, has taken as much.
+static u32 GetMultichoiceTileWidth(int width)
+{
+    return min(ConvertPixelWidthToTileWidth(width) + (Menu_CanUseStrips() ? 1 : 0), MAX_MULTICHOICE_WIDTH);
+}
+
 void DrawMultichoiceMenuInternal(u8 left, u8 top, u8 multichoiceId, bool8 ignoreBPress, u8 cursorPos, const struct MenuAction *actions, int count)
 {
     int i;
@@ -478,7 +485,7 @@ void DrawMultichoiceMenuInternal(u8 left, u8 top, u8 multichoiceId, bool8 ignore
         width = DisplayTextAndGetWidth(actions[i].text, width);
     }
 
-    newWidth = ConvertPixelWidthToTileWidth(width);
+    newWidth = GetMultichoiceTileWidth(width);
     left = ScriptMenu_AdjustLeftCoordFromWidth(left, newWidth);
     windowId = CreateWindowFromRect(left, top, newWidth, count * 2);
     SetStandardWindowBorderStyle(windowId, FALSE);
@@ -698,7 +705,7 @@ bool8 ScriptMenu_MultichoiceGrid(u8 left, u8 top, u8 multichoiceId, bool8 ignore
             width = DisplayTextAndGetWidth(sMultichoiceLists[multichoiceId].list[i].text, width);
         }
 
-        newWidth = ConvertPixelWidthToTileWidth(width);
+        newWidth = GetMultichoiceTileWidth(width);
 
         left = ScriptMenu_AdjustLeftCoordFromWidth(left, columnCount * newWidth);
         rowCount = sMultichoiceLists[multichoiceId].count / columnCount;
@@ -775,7 +782,7 @@ static void CreatePCMultichoice(void)
         pixelWidth = DisplayTextAndGetWidth(gText_HallOfFame, pixelWidth);
     }
 
-    width = ConvertPixelWidthToTileWidth(pixelWidth);
+    width = GetMultichoiceTileWidth(pixelWidth);
 
     // Include Hall of Fame option if player is champion
     if (FlagGet(FLAG_SYS_GAME_CLEAR))
@@ -958,7 +965,7 @@ static void CreateLilycoveSSTidalMultichoice(void)
             }
         }
 
-        width = ConvertPixelWidthToTileWidth(pixelWidth);
+        width = GetMultichoiceTileWidth(pixelWidth);
         windowId = CreateWindowFromRect(MAX_MULTICHOICE_WIDTH - width, (6 - count) * 2, width, count * 2);
         SetStandardWindowBorderStyle(windowId, FALSE);
 

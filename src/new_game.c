@@ -26,6 +26,7 @@
 #include "tv.h"
 #include "coins.h"
 #include "text.h"
+#include "text_window.h"
 #include "overworld.h"
 #include "constants/party_menu.h"
 #include "mail.h"
@@ -110,7 +111,7 @@ static void InitPlayerTrainerId(void)
 static void SetDefaultOptions(void)
 {
     gSaveBlock2Ptr->optionsTextSpeed = OPTIONS_TEXT_SPEED_FAST;
-    gSaveBlock2Ptr->optionsWindowFrameType = 0;
+    gSaveBlock2Ptr->optionsWindowFrameType = WINDOW_FRAME_SLANT;
     gSaveBlock2Ptr->optionsSound = OPTIONS_SOUND_MONO;
     gSaveBlock2Ptr->optionsBattleStyle = OPTIONS_BATTLE_STYLE_SHIFT;
     gSaveBlock2Ptr->optionsBattleSceneOff = FALSE;
