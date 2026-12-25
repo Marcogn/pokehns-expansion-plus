@@ -1966,13 +1966,7 @@ extern const u8 gMenuInfoElements_Gfx[];
 
 // item menu graphics
 extern const u32 gBagScreen_Gfx[];
-extern const u32 gBagScreen_GfxTileMap[];
-extern const u16 gBagScreenFemale_Pal[];
 extern const u16 gBagFemalePalette[];
-extern const u32 gBagScreenScrollingBgTilemap[];
-extern const u16 gBagScreenDarkMale_Pal[];
-extern const u16 gBagScreenDarkFemale_Pal[];
-extern const u16 gBagScreenMale_Pal[];
 extern const u8 gBagMenuHMIcon_Gfx[];
 
 // item menu icons graphics
@@ -2210,12 +2204,7 @@ extern const u16 gStatusPal_Icons[];
 extern const u16 gCategoryIcons_Pal[];
 extern const u32 gCategoryIcons_Gfx[];
 
-extern const u32 gShopMenu_Gfx[];
-extern const u32 gShopMenu_Tilemap[];
 extern const u16 gShopMenu_Pal[];
-extern const u16 gShopMenuLight_Pal[];
-extern const u32 gShopMenu_ScrollGfx[];
-extern const u32 gShopMenu_ScrollTilemap[];
 extern const u32 gShopMenuMoney_Gfx[];
 extern const u32 gShopMenuBP_Gfx[];
 

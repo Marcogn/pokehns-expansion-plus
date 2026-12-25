@@ -1,5 +1,7 @@
 #include "global.h"
 #include "bg.h"
+#include "bag_screen.h"
+#include "ui_kit.h"
 #include "data.h"
 #include "decompress.h"
 #include "decoration.h"
@@ -48,15 +50,13 @@
 #include "event_data.h"
 #endif
 
-#define TAG_SCROLL_ARROW   2100
 #define TAG_ITEM_ICON_BASE 9110 // immune to time blending
 #define TAG_BERRY_ICON     9150
 #define TAG_QUANTITY_BERRY 9151
 
-#define MAX_ITEMS_SHOWN 8
+#define MAX_ITEMS_SHOWN BAG_ROWS_SHOWN
 // Mudskip's menu.bin and scroll.bin already carry palette 12 in every entry.
 // With no map view behind the menu any slot below the windows' 13-15 is free.
-#define SHOP_MENU_PALETTE_ID 12
 
 enum {
     WIN_BUY_SELL_QUIT,
@@ -71,12 +71,13 @@ enum {
     WIN_QUANTITY_PRICE,
     WIN_MESSAGE,
     WIN_BERRIES,
+    WIN_PANEL, // behind the list, drawn with the UI kit
 };
 
 enum {
     COLORID_NORMAL,      // Item descriptions, quantity in bag, and quantity/price
     COLORID_ITEM_LIST,   // The text in the item list, and the cursor normally
-    COLORID_GRAY_CURSOR, // When the cursor has selected an item to purchase
+    COLORID_CHOSEN, // When the cursor has selected an item to purchase
 };
 
 enum {
@@ -101,15 +102,16 @@ struct MartInfo
 
 struct ShopData
 {
-    u16 tilemapBuffers[2][0x400]; // panel (BG1), scrolling background (BG2)
+    u16 tilemapBuffers[2][0x400]; // panel (BG2), striped page (BG3)
     u32 totalCost;
     u16 itemsShowed;
     u16 selectedRow;
     u16 scrollOffset;
     u16 maxQuantity;
-    u8 scrollIndicatorsTaskId;
     u8 iconSlot;
     u8 itemSpriteIds[2];
+    s16 chosenIndex; // the row painted with the band; -1 for none
+    u8 rowColor;     // the colors the row being printed takes
 };
 
 struct KurtBallMapping
@@ -148,12 +150,10 @@ static void MapPostLoadHook_ReturnToShopMenu(void);
 static void Task_ReturnToShopMenu(u8 taskId);
 static void ShowShopMenuAfterExitingBuyOrSellMenu(u8 taskId);
 static void BuyMenuDrawGraphics(void);
-static void BuyMenuAddScrollIndicatorArrows(void);
 static void Task_BuyMenu(u8 taskId);
 static void BuyMenuBuildListMenuTemplate(void);
 static void BuyMenuInitBgs(void);
 static void BuyMenuInitWindows(void);
-static void BuyMenuDecompressBgGraphics(void);
 static void BuyMenuSetListEntry(struct ListMenuItem *, enum Item, u8 *);
 static void BuyMenuAddItemIcon(enum Item, u8);
 static void BuyMenuRemoveItemIcon(enum Item, u8);
@@ -175,6 +175,7 @@ static void Task_HandleShopMenuBuy(u8 taskId);
 static void Task_HandleShopMenuSell(u8 taskId);
 static void BuyMenuPrintItemDescriptionAndShowItemIcon(s32 item, bool8 onInit, struct ListMenu *list);
 static void BuyMenuPrintPriceInList(u8 windowId, u32 itemId, u8 y);
+static void BuyMenuRepaintRow(struct ListMenu *list, s32 index, u32 color);
 
 static u16 GetBerryFromBall(u16 ballItem)
 {
@@ -246,7 +247,7 @@ static void AddBerryIcon(u16 berryItem)
     {
         sBerryIconSpriteId = spriteId;
         gSprites[spriteId].x = 22;
-        gSprites[spriteId].y = 24;
+        gSprites[spriteId].y = 40; // on the box of WIN_BERRIES
         gSprites[spriteId].oam.priority = 0;
     }
 }
@@ -1015,22 +1016,24 @@ static const struct ListMenuTemplate sShopBuyMenuListTemplate =
     .item_X = 8,
     .cursor_X = 0,
     .upText_Y = 1,
-    .cursorPal = 2,
+    .cursorPal = UI_KIT_TEXT,
     .fillValue = 0,
-    .cursorShadowPal = 3,
+    .cursorShadowPal = UI_KIT_SHADOW,
     .lettersSpacing = 0,
     .itemVerticalPadding = 0,
     .scrollMultiple = LIST_NO_MULTIPLE_SCROLL,
     .fontId = FONT_NARROW,
-    .cursorKind = CURSOR_BLACK_ARROW,
-    .textNarrowWidth = 84,
+    .cursorKind = CURSOR_INVISIBLE, // the chosen row has a band behind it
+    .textNarrowWidth = 88,
 };
 
+// BG 0 holds the windows, BG 2 the panel drawn with the UI kit and BG 3 the
+// striped page, as in the bag (src/bag_screen.c).
 static const struct BgTemplate sShopBuyMenuBgTemplates[] =
 {
     {
         .bg = 0,
-        .charBaseIndex = 2,
+        .charBaseIndex = 0,
         .mapBaseIndex = 31,
         .screenSize = 0,
         .paletteMode = 0,
@@ -1038,21 +1041,21 @@ static const struct BgTemplate sShopBuyMenuBgTemplates[] =
         .baseTile = 0
     },
     {
-        .bg = 1,
-        .charBaseIndex = 0,
-        .mapBaseIndex = 30,
-        .screenSize = 0,
-        .paletteMode = 0,
-        .priority = 1,
-        .baseTile = 0
-    },
-    {
         .bg = 2,
-        .charBaseIndex = 0,
+        .charBaseIndex = BAG_CHAR_BASE,
         .mapBaseIndex = 29,
         .screenSize = 0,
         .paletteMode = 0,
         .priority = 2,
+        .baseTile = 0
+    },
+    {
+        .bg = 3,
+        .charBaseIndex = BAG_CHAR_BASE,
+        .mapBaseIndex = 28,
+        .screenSize = 0,
+        .paletteMode = 0,
+        .priority = 3,
         .baseTile = 0
     },
 };
@@ -1062,7 +1065,7 @@ static const struct WindowTemplate sShopBuyMenuWindowTemplates[] =
     [WIN_MONEY] = {
         .bg = 0,
         .tilemapLeft = 1,
-        .tilemapTop = 1,
+        .tilemapTop = 3,
         .width = 10,
         .height = 2,
         .paletteNum = 15,
@@ -1070,27 +1073,27 @@ static const struct WindowTemplate sShopBuyMenuWindowTemplates[] =
     },
     [WIN_ITEM_LIST] = {
         .bg = 0,
-        .tilemapLeft = 14,
-        .tilemapTop = 2,
-        .width = 15,
-        .height = 16,
-        .paletteNum = 15,
+        .tilemapLeft = BAG_LIST_TILE_LEFT + 1,
+        .tilemapTop = BAG_LIST_TOP / 8,
+        .width = 18,
+        .height = 12,
+        .paletteNum = 1,
         .baseBlock = 0x0032,
     },
     [WIN_ITEM_DESCRIPTION] = {
         .bg = 0,
-        .tilemapLeft = 0,
-        .tilemapTop = 13,
-        .width = 14,
-        .height = 6,
-        .paletteNum = 15,
-        .baseBlock = 0x0122,
+        .tilemapLeft = BAG_DESC_X / 8,
+        .tilemapTop = BAG_BAR_TOP / 8,
+        .width = 25,
+        .height = 4,
+        .paletteNum = 1,
+        .baseBlock = 0x0248,
     },
     [WIN_QUANTITY_IN_BAG] = {
         .bg = 0,
         .tilemapLeft = 1,
-        .tilemapTop = 11,
-        .width = 12,
+        .tilemapTop = 8,
+        .width = 10,
         .height = 2,
         .paletteNum = 15,
         .baseBlock = 0x0176,
@@ -1116,11 +1119,20 @@ static const struct WindowTemplate sShopBuyMenuWindowTemplates[] =
     [WIN_BERRIES] = {
         .bg = 0,
         .tilemapLeft = 1,
-        .tilemapTop = 1,
+        .tilemapTop = 3,
         .width = 10,
         .height = 3,
         .paletteNum = 15,
         .baseBlock = 0x0222,
+    },
+    [WIN_PANEL] = { // behind the list, drawn with the UI kit
+        .bg = 2,
+        .tilemapLeft = BAG_LIST_TILE_LEFT,
+        .tilemapTop = BAG_LIST_TOP / 8,
+        .width = BAG_LIST_TILE_WIDTH,
+        .height = BAG_ROWS_SHOWN * BAG_ROW_HEIGHT / 8,
+        .paletteNum = 0,
+        .baseBlock = BAG_TILE_LIST,
     },
     DUMMY_WIN_TEMPLATE
 };
@@ -1139,8 +1151,8 @@ static const struct WindowTemplate sShopBuyMenuYesNoWindowTemplates =
 static const u8 sShopBuyMenuTextColors[][3] =
 {
     [COLORID_NORMAL]      = {1, 2, 3},
-    [COLORID_ITEM_LIST]   = {0, 2, 3},
-    [COLORID_GRAY_CURSOR] = {0, 3, 2},
+    [COLORID_ITEM_LIST]   = {0, UI_KIT_TEXT, UI_KIT_SHADOW},
+    [COLORID_CHOSEN]      = {0, UI_KIT_WHITE, UI_KIT_BAND_LOW},
 };
 
 static u8 CreateShopMenu(u8 martType)
@@ -1384,7 +1396,7 @@ static void ShowShopMenuAfterExitingBuyOrSellMenu(u8 taskId)
     DestroyTask(taskId);
 }
 
-static void CB2_BuyMenu(void)
+void CB2_BuyMenu(void)
 {
     RunTasks();
     AnimateSprites();
@@ -1398,8 +1410,6 @@ static void VBlankCB_BuyMenu(void)
     LoadOam();
     ProcessSpriteCopyRequests();
     TransferPlttBuffer();
-    // Mudskip's background drifts upwards by 96/256 px a frame.
-    ChangeBgY(2, 96, BG_COORD_SUB);
 }
 
 static void CB2_InitBuyMenu(void)
@@ -1421,7 +1431,8 @@ static void CB2_InitBuyMenu(void)
         ResetTasks();
         ClearScheduledBgCopiesToVram();
         sShopData = AllocZeroed(sizeof(struct ShopData));
-        sShopData->scrollIndicatorsTaskId = TASK_NONE;
+        sShopData->chosenIndex = -1;
+        sShopData->rowColor = COLORID_ITEM_LIST;
         sShopData->itemSpriteIds[0] = SPRITE_NONE;
         sShopData->itemSpriteIds[1] = SPRITE_NONE;
         sBerryIconSpriteId = SPRITE_NONE;
@@ -1429,10 +1440,10 @@ static void CB2_InitBuyMenu(void)
         BuyMenuBuildListMenuTemplate();
         BuyMenuInitBgs();
         FillBgTilemapBufferRect_Palette0(0, 0, 0, 0, 0x20, 0x20);
-        FillBgTilemapBufferRect_Palette0(1, 0, 0, 0, 0x20, 0x20);
         FillBgTilemapBufferRect_Palette0(2, 0, 0, 0, 0x20, 0x20);
+        FillBgTilemapBufferRect_Palette0(3, 0, 0, 0, 0x20, 0x20);
         BuyMenuInitWindows();
-        BuyMenuDecompressBgGraphics();
+        BagScreen_Init(WIN_PANEL);
         gMain.state++;
         break;
     case 1:
@@ -1441,7 +1452,6 @@ static void CB2_InitBuyMenu(void)
         break;
     default:
         BuyMenuDrawGraphics();
-        BuyMenuAddScrollIndicatorArrows();
         taskId = CreateTask(Task_BuyMenu, 8);
         gTasks[taskId].tListTaskId = ListMenuInit(&gMultiuseListMenuTemplate, 0, 0);
         BlendPalettes(PALETTES_ALL, 16, RGB_BLACK);
@@ -1541,8 +1551,36 @@ static void BuyMenuPrintItemDescriptionAndShowItemIcon(s32 item, bool8 onInit, s
         }
     }
 
-    FillWindowPixelBuffer(WIN_ITEM_DESCRIPTION, PIXEL_FILL(0));
-    BuyMenuPrint(WIN_ITEM_DESCRIPTION, description, 3, 1, 0, COLORID_NORMAL);
+    BagScreen_PrintDescription(WIN_ITEM_DESCRIPTION, description);
+
+    // The chosen row is white on the band.
+    if (onInit == TRUE)
+        sShopData->chosenIndex = -1;
+    if (sShopData->chosenIndex >= 0)
+        BuyMenuRepaintRow(list, sShopData->chosenIndex, COLORID_ITEM_LIST);
+    sShopData->chosenIndex = list->scrollOffset + list->selectedRow;
+    BuyMenuRepaintRow(list, sShopData->chosenIndex, COLORID_CHOSEN);
+    BagScreen_DrawRowBand(WIN_PANEL, list->selectedRow);
+    BagScreen_DrawScrollBar(WIN_PANEL, list->scrollOffset, list->template.maxShowed, list->template.totalItems);
+    CopyWindowToVram(WIN_PANEL, COPYWIN_GFX);
+}
+
+// Paints a row of the list again, when it is on screen, in other colors.
+static void BuyMenuRepaintRow(struct ListMenu *list, s32 index, u32 color)
+{
+    s32 row = index - list->scrollOffset;
+    u32 y;
+
+    if (index < 0 || row < 0 || row >= list->template.maxShowed || index >= list->template.totalItems)
+        return;
+    y = row * BAG_ROW_HEIGHT + list->template.upText_Y;
+    FillWindowPixelRect(WIN_ITEM_LIST, PIXEL_FILL(0), 0, y, WindowWidthPx(WIN_ITEM_LIST), BAG_ROW_HEIGHT);
+    sShopData->rowColor = color;
+    BuyMenuPrintPriceInList(WIN_ITEM_LIST, list->template.items[index].id, y);
+    AddTextPrinterParameterized4(WIN_ITEM_LIST, BagScreen_GetRowFont(&list->template, list->template.items[index].name),
+                                 list->template.item_X, y, 0, 0, sShopBuyMenuTextColors[color], TEXT_SKIP_DRAW,
+                                 list->template.items[index].name);
+    sShopData->rowColor = COLORID_ITEM_LIST;
 }
 
 static void BuyMenuPrintPriceInList(u8 windowId, u32 itemId, u8 y)
@@ -1557,8 +1595,8 @@ static void BuyMenuPrintPriceInList(u8 windowId, u32 itemId, u8 y)
         {
             u8 *ptr = ConvertIntToDecimalStringN(gStringVar4, GetBPCostForItem((u16)itemId), STR_CONV_MODE_LEFT_ALIGN, 4);
             StringCopy(ptr, gText_BP);
-            x = GetStringRightAlignXOffset(FONT_NARROW, gStringVar4, 120);
-            AddTextPrinterParameterized4(windowId, FONT_NARROW, x, y, 0, 0, sShopBuyMenuTextColors[COLORID_ITEM_LIST], TEXT_SKIP_DRAW, gStringVar4);
+            x = GetStringRightAlignXOffset(FONT_NARROW, gStringVar4, 132);
+            AddTextPrinterParameterized4(windowId, FONT_NARROW, x, y, 0, 0, sShopBuyMenuTextColors[sShopData->rowColor], TEXT_SKIP_DRAW, gStringVar4);
             return;
         }
         else if (sMartInfo.martType == MART_TYPE_KURT)
@@ -1570,8 +1608,8 @@ static void BuyMenuPrintPriceInList(u8 windowId, u32 itemId, u8 y)
                 gStringVar4[StringLength(gStringVar4) - 6] = EOS;
                 StringAppend(gStringVar4, gText_Space);
                 StringAppend(gStringVar4, gText_xOne);
-                x = GetStringRightAlignXOffset(FONT_NARROW, gStringVar4, 120);
-                AddTextPrinterParameterized4(windowId, FONT_NARROW, x, y, 0, 0, sShopBuyMenuTextColors[COLORID_ITEM_LIST], TEXT_SKIP_DRAW, gStringVar4);
+                x = GetStringRightAlignXOffset(FONT_NARROW, gStringVar4, 132);
+                AddTextPrinterParameterized4(windowId, FONT_NARROW, x, y, 0, 0, sShopBuyMenuTextColors[sShopData->rowColor], TEXT_SKIP_DRAW, gStringVar4);
             }
             return;
         }
@@ -1597,40 +1635,9 @@ static void BuyMenuPrintPriceInList(u8 windowId, u32 itemId, u8 y)
             StringCopy(gStringVar4, gText_SoldOut);
         else
             StringExpandPlaceholders(gStringVar4, gText_PokedollarVar1);
-        x = GetStringRightAlignXOffset(FONT_NARROW, gStringVar4, 120);
-        AddTextPrinterParameterized4(windowId, FONT_NARROW, x, y, 0, 0, sShopBuyMenuTextColors[COLORID_ITEM_LIST], TEXT_SKIP_DRAW, gStringVar4);
+        x = GetStringRightAlignXOffset(FONT_NARROW, gStringVar4, 132);
+        AddTextPrinterParameterized4(windowId, FONT_NARROW, x, y, 0, 0, sShopBuyMenuTextColors[sShopData->rowColor], TEXT_SKIP_DRAW, gStringVar4);
     }
-}
-
-static void BuyMenuAddScrollIndicatorArrows(void)
-{
-    if (sShopData->scrollIndicatorsTaskId == TASK_NONE && sMartInfo.itemCount + 1 > MAX_ITEMS_SHOWN)
-    {
-        sShopData->scrollIndicatorsTaskId = AddScrollIndicatorArrowPairParameterized(
-            SCROLL_ARROW_UP,
-            172,
-            12,
-            148,
-            sMartInfo.itemCount - (MAX_ITEMS_SHOWN - 1),
-            TAG_SCROLL_ARROW,
-            TAG_SCROLL_ARROW,
-            &sShopData->scrollOffset);
-    }
-}
-
-static void BuyMenuRemoveScrollIndicatorArrows(void)
-{
-    if (sShopData->scrollIndicatorsTaskId != TASK_NONE)
-    {
-        RemoveScrollIndicatorArrowPair(sShopData->scrollIndicatorsTaskId);
-        sShopData->scrollIndicatorsTaskId = TASK_NONE;
-    }
-}
-
-static void BuyMenuPrintCursor(u8 scrollIndicatorsTaskId, u8 colorSet)
-{
-    u8 y = ListMenuGetYCoordForPrintingArrowCursor(scrollIndicatorsTaskId);
-    BuyMenuPrint(WIN_ITEM_LIST, gText_SelectorArrow2, 0, y, 0, colorSet);
 }
 
 static void BuyMenuAddItemIcon(enum Item item, u8 iconSlot)
@@ -1650,13 +1657,14 @@ static void BuyMenuAddItemIcon(enum Item item, u8 iconSlot)
         if (spriteId != MAX_SPRITES)
         {
             *spriteIdPtr = spriteId;
-            gSprites[spriteId].x2 = 24;
-            gSprites[spriteId].y2 = 88;
+            // In the ball of the description bar, as in the bag.
+            gSprites[spriteId].x2 = BAG_BALL_X + 4; // see AddBagItemIconSprite
+            gSprites[spriteId].y2 = BAG_BALL_Y + 4;
         }
     }
     else
     {
-        spriteId = AddDecorationIconObject(item, 20, 84, 1, iconSlot + TAG_ITEM_ICON_BASE, iconSlot + TAG_ITEM_ICON_BASE);
+        spriteId = AddDecorationIconObject(item, BAG_BALL_X, BAG_BALL_Y, 1, iconSlot + TAG_ITEM_ICON_BASE, iconSlot + TAG_ITEM_ICON_BASE);
         if (spriteId != MAX_SPRITES)
             *spriteIdPtr = spriteId;
     }
@@ -1678,8 +1686,8 @@ static void BuyMenuInitBgs(void)
 {
     ResetBgsAndClearDma3BusyFlags(0);
     InitBgsFromTemplates(0, sShopBuyMenuBgTemplates, ARRAY_COUNT(sShopBuyMenuBgTemplates));
-    SetBgTilemapBuffer(1, sShopData->tilemapBuffers[0]);
-    SetBgTilemapBuffer(2, sShopData->tilemapBuffers[1]);
+    SetBgTilemapBuffer(2, sShopData->tilemapBuffers[0]);
+    SetBgTilemapBuffer(3, sShopData->tilemapBuffers[1]);
     SetGpuReg(REG_OFFSET_BG0HOFS, 0);
     SetGpuReg(REG_OFFSET_BG0VOFS, 0);
     SetGpuReg(REG_OFFSET_BG1HOFS, 0);
@@ -1691,47 +1699,8 @@ static void BuyMenuInitBgs(void)
     SetGpuReg(REG_OFFSET_BLDCNT, 0);
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_MODE_0 | DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);
     ShowBg(0);
-    ShowBg(1);
     ShowBg(2);
-}
-
-// Entries 1-9 of the dark panel palette. Counted on menu.bin + menu.png:
-// 1 (box fill), 4 (box outline), 8 and 9 (the boxes' right edge fading into
-// the panel, 9 also their rounded corners) are drawn by the two boxes only;
-// 2, 3, 5, 6 and 7 keep Mudskip's colours (3/5 are also the background).
-#define SHOP_BOX_FIRST_ENTRY 1
-static const u16 sShopDarkBoxColors[] =
-{
-    DARK_UI_BG_COLOR, // 1, was RGB(31, 31, 31): same as the windows' background
-    RGB(25, 25, 25),  // 2, unused
-    RGB(6, 7, 8),     // 3, panel outline and background
-    RGB(14, 14, 16),  // 4, was RGB(9, 9, 9): an outline lighter than the dark box
-    RGB(12, 12, 14),  // 5, panel and background pattern
-    RGB(8, 7, 5),     // 6, unused
-    RGB(16, 16, 17),  // 7, stripes
-    RGB(10, 10, 12),  // 8, was RGB(20, 20, 20): box edge, between 9 and the panel
-    RGB(7, 7, 8),     // 9, was RGB(25, 25, 25): box edge and corners
-};
-
-static void BuyMenuDecompressBgGraphics(void)
-{
-    // BG1 and BG2 share char block 0: the background's 4 tiles first, then the
-    // panel's from tile 4, which is where Mudskip's menu.bin points.
-    DecompressAndCopyTileDataToVram(1, gShopMenu_Gfx, 0, 4, 0);
-    DecompressAndCopyTileDataToVram(2, gShopMenu_ScrollGfx, 0, 0, 0);
-    DecompressDataWithHeaderWram(gShopMenu_Tilemap, sShopData->tilemapBuffers[0]);
-    DecompressDataWithHeaderWram(gShopMenu_ScrollTilemap, sShopData->tilemapBuffers[1]);
-    if (IsDarkUiEnabled())
-    {
-        LoadPalette(gShopMenu_Pal, BG_PLTT_ID(SHOP_MENU_PALETTE_ID), PLTT_SIZE_4BPP);
-        // Mudskip drew the description and icon boxes white on the dark
-        // panel; here they go dark like the windows printed on them.
-        LoadPalette(sShopDarkBoxColors, BG_PLTT_ID(SHOP_MENU_PALETTE_ID) + SHOP_BOX_FIRST_ENTRY, sizeof(sShopDarkBoxColors));
-    }
-    else
-    {
-        LoadPalette(gShopMenuLight_Pal, BG_PLTT_ID(SHOP_MENU_PALETTE_ID), PLTT_SIZE_4BPP);
-    }
+    ShowBg(3);
 }
 
 static void BuyMenuInitWindows(void)
@@ -1743,14 +1712,12 @@ static void BuyMenuInitWindows(void)
 
     moneyWindowId = (sMartInfo.martType == MART_TYPE_KURT) ? WIN_BERRIES : WIN_MONEY;
 
-    // The buy menu never loaded palette 15 and printed with whatever the field
-    // left there. It loads the plain one now and darkens all three halves
-    // itself (text 15, message box 14, frame 13) with the dark UI only: the
-    // shop follows light/dark, not the COLOR theme (gen8-ui D3).
+    // Palettes as in the Bag: 15 text, 14 the slanted frame (the strips of
+    // Yes/No need it there) and 13 the message box, in COLOR and DARK UI.
     LoadPalette(GetOverworldTextboxPalettePtr(), BG_PLTT_ID(15), PLTT_SIZE_4BPP);
-    LoadUserWindowBorderGfx(moneyWindowId, 1, BG_PLTT_ID(13));
-    LoadMessageBoxGfx(moneyWindowId, 0xA, BG_PLTT_ID(14));
-    ApplyDarkUiBoxPalettes(BG_PLTT_ID(15), BG_PLTT_ID(14), BG_PLTT_ID(13));
+    ApplyUiThemeTextPalette(BG_PLTT_ID(15));
+    LoadSlantWindowBorderGfx(moneyWindowId, 1, BG_PLTT_ID(14));
+    LoadSlantMessageBoxGfx(moneyWindowId, 0xA, BG_PLTT_ID(13));
     PutWindowTilemap(moneyWindowId);
     PutWindowTilemap(WIN_ITEM_LIST);
     PutWindowTilemap(WIN_ITEM_DESCRIPTION);
@@ -1763,15 +1730,40 @@ static void BuyMenuPrint(u8 windowId, const u8 *text, u8 x, u8 y, s8 speed, u8 c
 
 static void BuyMenuDisplayMessage(u8 taskId, const u8 *text, TaskFunc callback)
 {
-    DisplayMessageAndContinueTask(taskId, WIN_MESSAGE, 10, 14, FONT_NORMAL, GetPlayerTextSpeedDelay(), text, callback);
+    DisplayMessageAndContinueTask(taskId, WIN_MESSAGE, 10, 13, FONT_NORMAL, GetPlayerTextSpeedDelay(), text, callback);
     ScheduleBgCopyTilemapToVram(0);
+}
+
+static const u8 sTitle_Decorations[] = _("DECORATIONS");
+static const u8 sTitle_Kurt[] = _("KURT'S BALLS");
+static const u8 sTitle_BP[] = _("BP SHOP");
+static const u8 sTitle_Mart[] = _("MART");
+
+static const u8 *GetShopTitle(void)
+{
+    switch (sMartInfo.martType)
+    {
+    case MART_TYPE_DECOR:
+    case MART_TYPE_DECOR2:
+        return sTitle_Decorations;
+    case MART_TYPE_KURT:
+        return sTitle_Kurt;
+    case MART_TYPE_BP:
+    case MART_TYPE_BP_ITEM:
+    case MART_TYPE_BP_DECOR:
+        return sTitle_BP;
+    default:
+        return sTitle_Mart;
+    }
 }
 
 static void BuyMenuDrawGraphics(void)
 {
+    BagScreen_DrawPanel(WIN_PANEL, GetShopTitle(), 0, 1, FALSE, gBagHintTexts[BAG_HINTS_BUY]);
+    CopyWindowToVram(WIN_PANEL, COPYWIN_GFX);
     if (sMartInfo.martType == MART_TYPE_KURT)
     {
-        DrawStdFrameWithCustomTileAndPalette(WIN_BERRIES, FALSE, 1, 13);
+        DrawStdFrameWithCustomTileAndPalette(WIN_BERRIES, FALSE, 1, 14);
         if (sMartInfo.itemCount > 0)
         {
             u16 firstBall = sMartInfo.itemList[0];
@@ -1783,17 +1775,16 @@ static void BuyMenuDrawGraphics(void)
         || sMartInfo.martType == MART_TYPE_BP_ITEM
         || sMartInfo.martType == MART_TYPE_BP_DECOR)
     {
-        DrawStdFrameWithCustomTileAndPalette(WIN_MONEY, FALSE, 1, 13);
+        DrawStdFrameWithCustomTileAndPalette(WIN_MONEY, FALSE, 1, 14);
         PrintBPAmountInMoneyBox(WIN_MONEY, gSaveBlock2Ptr->frontier.battlePoints, 0);
-        AddBPLabelObject(19, 11);
+        AddBPLabelObject(19, 27);
     }
     else
     {
-        AddMoneyLabelObject(19, 11);
-        PrintMoneyAmountInMoneyBoxWithBorder(WIN_MONEY, 1, 13, GetMoney(&gSaveBlock1Ptr->money));
+        AddMoneyLabelObject(19, 27);
+        PrintMoneyAmountInMoneyBoxWithBorder(WIN_MONEY, 1, 14, GetMoney(&gSaveBlock1Ptr->money));
     }
     ScheduleBgCopyTilemapToVram(0);
-    ScheduleBgCopyTilemapToVram(1);
     ScheduleBgCopyTilemapToVram(2);
 }
 
@@ -1820,8 +1811,6 @@ static void Task_BuyMenu(u8 taskId)
             PlaySE(SE_SELECT);
             tItemId = itemId;
             ClearWindowTilemap(WIN_ITEM_DESCRIPTION);
-            BuyMenuRemoveScrollIndicatorArrows();
-            BuyMenuPrintCursor(tListTaskId, COLORID_GRAY_CURSOR);
 
             if (sMartInfo.martType == MART_TYPE_NORMAL)
                 sShopData->totalCost = (GetItemPrice(itemId) >> IsPokeNewsActive(POKENEWS_SLATEPORT));
@@ -1946,12 +1935,12 @@ static void Task_BuyHowManyDialogueInit(u8 taskId)
     u16 quantityInBag = CountTotalItemQuantityInBag(tItemId);
     u16 maxQuantity;
 
-    DrawStdFrameWithCustomTileAndPalette(WIN_QUANTITY_IN_BAG, FALSE, 1, 13);
+    DrawStdFrameWithCustomTileAndPalette(WIN_QUANTITY_IN_BAG, FALSE, 1, 14);
     ConvertIntToDecimalStringN(gStringVar1, quantityInBag, STR_CONV_MODE_RIGHT_ALIGN, MAX_ITEM_DIGITS + 1);
     StringExpandPlaceholders(gStringVar4, gText_InBagVar1);
     BuyMenuPrint(WIN_QUANTITY_IN_BAG, gStringVar4, 0, 1, 0, COLORID_NORMAL);
     tItemCount = 1;
-    DrawStdFrameWithCustomTileAndPalette(WIN_QUANTITY_PRICE, FALSE, 1, 13);
+    DrawStdFrameWithCustomTileAndPalette(WIN_QUANTITY_PRICE, FALSE, 1, 14);
     BuyMenuPrintItemQuantityAndPrice(taskId);
     ScheduleBgCopyTilemapToVram(0);
 
@@ -2038,7 +2027,7 @@ static void Task_BuyHowManyDialogueHandleInput(u8 taskId)
 
 static void BuyMenuConfirmPurchase(u8 taskId)
 {
-    CreateYesNoMenuWithCallbacks(taskId, &sShopBuyMenuYesNoWindowTemplates, 1, 0, 0, 1, 13, &sShopPurchaseYesNoFuncs);
+    CreateYesNoMenuWithCallbacks(taskId, &sShopBuyMenuYesNoWindowTemplates, 1, 0, 0, 1, 14, &sShopPurchaseYesNoFuncs);
 }
 
 static void BuyMenuTryMakePurchase(u8 taskId)
@@ -2214,11 +2203,11 @@ static void BuyMenuReturnToItemList(u8 taskId)
 
     ClearDialogWindowAndFrameToTransparent(WIN_MESSAGE, FALSE);
     RedrawListMenu(tListTaskId);
-    BuyMenuPrintCursor(tListTaskId, COLORID_ITEM_LIST);
+    BuyMenuRepaintRow((struct ListMenu *)gTasks[tListTaskId].data, sShopData->chosenIndex, COLORID_CHOSEN);
+    CopyWindowToVram(WIN_ITEM_LIST, COPYWIN_GFX);
     PutWindowTilemap(WIN_ITEM_LIST);
     PutWindowTilemap(WIN_ITEM_DESCRIPTION);
     ScheduleBgCopyTilemapToVram(0);
-    BuyMenuAddScrollIndicatorArrows();
     gTasks[taskId].func = Task_BuyMenu;
 }
 

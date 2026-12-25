@@ -2,6 +2,7 @@
 paths:
   - "src/ui_kit.c"
   - "include/ui_kit.h"
+  - "src/bag_screen.c"
   - "src/settings_screen.c"
   - "include/settings_screen.h"
   - "src/option_menu.c"
@@ -40,6 +41,7 @@ schermata a tutto schermo. Riferimento visivo: `ui-restyle/mockup.py`.
 - **Il costo è il testo**, non le bande: due righe 4 fotogrammi, sei righe 8; un
   tasto tenuto ripete ogni 5. Una lista che scorre sposta i pixel e ridisegna solo le
   righe cambiate (`ScrollRows`).
+- Borsa e negozio hanno un modulo loro sopra il kit, `bag_screen.c` (`bag.md`).
 - **Lo sfondo sta fermo** (utente, 25/12): la riga alterna va per **posto** sullo
   schermo, non per voce, o a ogni passo chiaro e scuro si scambiano. Le righe
   spostate a pixel prendono il fondo del posto nuovo con `UiKit_SetStripe`.

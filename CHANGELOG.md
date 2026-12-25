@@ -34,6 +34,16 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **Al, Cody and Cara hand over every waiting prize at once.** Al tells each item
   once, with how many you got; Cody and Cara list everything in a single message.
   With a full Bag, the prizes of the areas and routes that do not fit wait for you.
+- **The quest book has the same look**: rows with the state on the right, the picture
+  in a large ball at the bottom, COLOR and DARK UI in every combination. Same buttons.
+- **DexNav and its search box have the same look**, with the buttons written at the
+  bottom. Same buttons.
+- **The bag and the shop have the same look**: six rows with the chosen one on a band,
+  the pocket in the header, the item's picture in a ball and its description at the
+  bottom. Their menus (use, sort, Yes/No) are slanted strips, and their messages and
+  the money, quantity and register boxes are slanted too, whatever FRAME you chose.
+  The shop now follows COLOR as well as DARK UI. Item descriptions are no longer cut
+  in the middle of a word.
 
 ### Fixed
 - **Sacred Ash in the SWSH party menu:** the large picture, the name and the item

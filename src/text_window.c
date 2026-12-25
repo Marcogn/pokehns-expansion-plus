@@ -96,8 +96,6 @@ static const struct TilesPal sWindowFrames[WINDOW_FRAMES_COUNT] =
     [WINDOW_FRAME_SLANT] = {sTextWindowFrame22_Gfx, sTextWindowFrame22_Pal},
 };
 
-static const u16 sTextWindowDexNavFrame[] = INCBIN_U16("graphics/text_window/dexnav_pal.gbapal");
-static const struct TilesPal sDexNavWindowFrame = {gTextWindowFrame1_Gfx, sTextWindowDexNavFrame};
 
 // code
 bool32 IsSlantFrame(void)
@@ -360,24 +358,6 @@ void ApplyUiThemeWindowFramePaletteForType(u16 palOffset, u8 frameType)
 
 #undef THEME
 
-// The dark UI alone, whatever the COLOR theme, on the three palettes of a
-// screen that follows light/dark only (the buy menu, docs/plans/gen8-ui.md D3):
-// text, message box and the user's frame, as the dialogue boxes get them.
-void ApplyDarkUiBoxPalettes(u16 textPalOffset, u16 messageBoxPalOffset, u16 framePalOffset)
-{
-    if (!IsDarkUiEnabled())
-        return;
-    LoadDarkEntries(sDarkTextColors, ARRAY_COUNT(sDarkTextColors), textPalOffset);
-    LoadDarkEntries(sDarkTextColors, ARRAY_COUNT(sDarkTextColors), messageBoxPalOffset);
-    LoadDarkEntries(sDarkMessageBoxColors, ARRAY_COUNT(sDarkMessageBoxColors), messageBoxPalOffset);
-    LoadPalette(&sDarkUiBgColor, framePalOffset + USER_WINDOW_FRAME_FILL_PAL_INDEX, PLTT_SIZEOF(1));
-    if (IsSlantFrame())
-    {
-        LoadSlantBoxEntries(UiKit_GetDefaultPalette(TRUE), UI_KIT_BAND_LIT, UI_KIT_BASE, messageBoxPalOffset);
-        LoadSlantFrameEntries(UiKit_GetDefaultPalette(TRUE), DARK_UI_BG_COLOR, framePalOffset);
-    }
-}
-
 void LoadMessageBoxGfx(u8 windowId, u16 destOffset, u8 palOffset)
 {
     bool32 gbc = gSaveBlock2Ptr->optionsWindowFrameType == WINDOW_FRAME_GBC;
@@ -396,6 +376,19 @@ void LoadMessageBoxGfx(u8 windowId, u16 destOffset, u8 palOffset)
     {
         LoadSlantBoxEntries(UiKit_GetDefaultPalette(FALSE), UI_KIT_BAND_LIT, UI_KIT_BASE, palOffset);
     }
+}
+
+// The slanted message box in its colors whatever FRAME TYPE is saved, as
+// LoadSlantWindowBorderGfx does for the frame.
+void LoadSlantMessageBoxGfx(u8 windowId, u16 destOffset, u8 palOffset)
+{
+    u16 kit[UI_KIT_COLOR_COUNT];
+
+    LoadBgTiles(GetWindowAttribute(windowId, WINDOW_BG), sMessageBoxSlant_Gfx, sizeof(sMessageBoxSlant_Gfx), destOffset);
+    LoadPalette(GetOverworldTextboxPalettePtr(), palOffset, PLTT_SIZE_4BPP);
+    ApplyUiThemeMessageBoxPalette(palOffset);
+    UiKit_GetPalette(kit);
+    LoadSlantBoxEntries(kit, UI_KIT_BAND_LIT, UI_KIT_BASE, palOffset);
 }
 
 void LoadStdWindowGfx(u8 windowId, u16 destOffset, u8 palOffset)
@@ -424,6 +417,14 @@ void LoadWindowGfx(u8 windowId, u8 frameId, u16 destOffset, u8 palOffset)
 {
     LoadBgTiles(GetWindowAttribute(windowId, WINDOW_BG), sWindowFrames[frameId].tiles, 0x120, destOffset);
     LoadPalette(sWindowFrames[frameId].pal, palOffset, PLTT_SIZE_4BPP);
+}
+
+// The slanted frame in its colors whatever FRAME TYPE is saved, for a screen
+// that has the new look (the Bag).
+void LoadSlantWindowBorderGfx(u8 windowId, u16 destOffset, u8 palOffset)
+{
+    LoadWindowGfx(windowId, WINDOW_FRAME_SLANT, destOffset, palOffset);
+    ApplyUiThemeWindowFramePaletteForType(palOffset, WINDOW_FRAME_SLANT);
 }
 
 void LoadUserWindowBorderGfx(u8 windowId, u16 destOffset, u8 palOffset)
@@ -513,10 +514,4 @@ void LoadUserWindowBorderGfxOnBg(u8 bg, u16 destOffset, u8 palOffset)
 {
     LoadBgTiles(bg, sWindowFrames[gSaveBlock2Ptr->optionsWindowFrameType].tiles, 0x120, destOffset);
     LoadPalette(GetWindowFrameTilesPal(gSaveBlock2Ptr->optionsWindowFrameType)->pal, palOffset, PLTT_SIZE_4BPP);
-}
-
-void LoadDexNavWindowGfx(u8 windowId, u16 destOffset, u8 palOffset)
-{
-    LoadBgTiles(GetWindowAttribute(windowId, WINDOW_BG), sDexNavWindowFrame.tiles, 0x120, destOffset);
-    LoadPalette(sDexNavWindowFrame.pal, palOffset, 32);
 }

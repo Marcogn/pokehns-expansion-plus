@@ -42,11 +42,11 @@ nella regola dell'area** (colonna "Dove").
 | Dialoghi, targhetta, cartello, cornice TYPE 1, 21 e 22, Sì/No, menu | `ApplyUiTheme{Text,MessageBox,Signpost,WindowFrame}Palette` (`text_window.c:210,220,240,260`) | `dark_ui.md` §COLOR |
 | Box GBC (FRAME TYPE 21) e obliqua (TYPE 22) | `LoadMessageBoxGfx` (`text_window.c`), `WINDOW_FRAME_GBC`, `WINDOW_FRAME_SLANT` | `dark_ui.md` |
 | Lotta, healthbox, shiny rubino | `ApplyUiThemeBattlePalettes` (`battle_bg.c:171`), `ApplyUiThemeHealthboxPalettes` (`battle_gfx_sfx_util.c:428`) | `battle_ui.md` |
-| Menu a striscia, borsa, libro missioni | `sStripThemeEntries` (`strip_start_menu.c:342`), `LoadBagThemePalette` (`item_menu.c:532`), `sQuestThemeEntries` (`quest_book.c:145`) | `strip_menu.md`, `bag.md`, `quest_book.md` |
+| Menu a striscia | `sStripThemeEntries` (`strip_start_menu.c`) | `strip_menu.md` |
 | Palla della scelta in campo, ruota di SELECT | `sPanelThemeEntries` (`catch_panel.c`) | `catch_panel.md`, `item_wheel.md` |
 | Summary, squadra classica | `ApplyPartyMenuBgColors` (`party_menu.c`), `LoadUiThemeSummaryPalettes` (`pokemon_summary_screen.c:1737`) | `dark_ui.md`, `party_menu.md` |
-| Opzioni, sfide, squadra SwSh | `UiKit_GetPalette` (`ui_kit.c`), `GetSlotPalette` (`swsh_party_menu.c`) | `ui_kit.md`, `party_menu.md` |
-| Pokédex, DexNav, ricorda mosse | `ApplyDexThemeToBgPalettes` (`pokedex_plus_hgss.c:1211`), `ApplyDexNavGuiTheme` (`dexnav.c:214`) | `pokedex.md`, `dark_ui.md`, `dexnav.md` |
+| Opzioni, sfide, squadra SwSh, borsa, negozio, libro missioni, DexNav | `UiKit_GetPalette` (`ui_kit.c`); righe in più: `GetSlotPalette`, `BagScreen_GetRowPalette`, `QuestBook_GetRowPalette` | `ui_kit.md`, `party_menu.md`, `bag.md`, `quest_book.md`, `dexnav.md` |
+| Pokédex, ricorda mosse | `ApplyDexThemeToBgPalettes` (`pokedex_plus_hgss.c`) | `pokedex.md`, `dark_ui.md` |
 | PC (solo dialoghi) | `ApplyStorageUiTheme{Text,Frame}` (`pokemon_storage_system.c:988,994`) | `pc_box.md` |
 
 Fuori per scelta (D8/D10): Pokégear, mappa del Volo, Trainer Card, sfondi dei
@@ -69,7 +69,7 @@ box, barre HP/EXP, tipi, genere, icone, sprite.
   (`LoadAreaLabelThemePalette`). Con DEFAULT nessuna delle due carica niente.
 - **Una box è la cornice di una palette attorno a una finestra di un'altra**:
   il tema lo applica chi carica *entrambe* le metà.
-- **Con un tema la borsa ignora il genere** (D2); con DEFAULT il genere resta.
+- **La borsa non ha più palette per genere**: il pannello è del kit; resta di genere solo lo zaino.
 - **TYPE 2-20 restano le loro** (D3): col tema cambia solo l'interno (entry 14).
 - **Con FRAME TYPE 21 la targhetta del nome cambia anche con DEFAULT**:
   `name_box.4bpp` usa le entry 13-14 della box, che `LoadMessageBoxGfx`

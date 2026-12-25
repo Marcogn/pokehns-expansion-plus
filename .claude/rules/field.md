@@ -30,20 +30,14 @@ paths:
 - **Negozi**: tutti i Poké Mart normali usano `pokemart 0`, cioè un inventario unico
   scalato sui medaglieri (`sShopInventories` in `src/shop.c`). Per vendere qualcosa
   in una sola città si **appendono** extra a quella lista (`sMartExtras`), non si dà
-  una lista fissa alla città. Nessun tetto al numero di oggetti: `MAX_ITEMS_SHOWN 8`
-  è solo quante righe si vedono.
-- **Schermata d'acquisto di Mudskip** (piano `gen8-ui` fase 2): niente più vista
-  della mappa (`BuyMenuDrawMapGraphics` e compagnia tolti). BG1 pannello e BG2
-  sfondo dividono il char block 0: 4 tile dello sfondo da 0, pannello da 4
-  (è lì che punta `menu.bin`), palette 12 già scritta nelle entry dei due `.bin`
-  (`SHOP_MENU_PALETTE_ID`). Sfondo: `ChangeBgY(2, 96, BG_COORD_SUB)` nel VBlank.
-  Pal 12 = `menu.png` (scuro) o `menu_light.pal` (pesca, scelto dall'utente);
-  entry 3 e 5 servono **sia** al pannello (contorno, corpo) **sia** allo sfondo,
-  1/4/8/9 solo ai riquadri descrizione e icona. Le finestre (13/14/15) restano
-  quelle di prima; la lista usa `{0, 2, 3}` in tutti e due i temi perché anche
-  la pal 15 si scurisce. Prove: Azalea Mart, Kurt e BP via `special` in uno
-  script di debug usa-e-getta (`CreateKurtBallShop`, `CreateBPVitaminShop`: 10
-  voci, scorre).
+  una lista fissa alla città. Nessun tetto al numero di oggetti: `MAX_ITEMS_SHOWN`
+  (`BAG_ROWS_SHOWN`, 6) è solo quante righe si vedono.
+- **Schermata d'acquisto** (piano `ui-restyle` fase 6): testata, lista e barra
+  sono quelle della borsa (`bag_screen.c`, `bag.md`); BG0 (char block 0) ha le
+  finestre, BG2/BG3 (char block 2) pannello e pagina. Di Mudskip resta solo
+  `gShopMenu_Pal`, palette delle etichette MONEY/BP (`money.c`). Prove: Cherrygrove,
+  `CreateBPVitaminShop`, `CreateKurtBallShop`, `CreateDecorationShop1Menu`
+  chiamate da GDB/`rom.py`.
 - **Ball speciali nella lista per medaglie** (`overworld-catch` fase 9): Heal,
   Nest, Repeat da 0, Net/Dive/Dusk/Timer/Luxury da 1, le 7 di Kurt (500) da 2,
   anche nelle liste `_PC` della sfida. Lista più lunga: 39 (Eight `_PC`);
