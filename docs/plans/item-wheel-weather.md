@@ -1,8 +1,7 @@
 # Piano: ruota degli strumenti e meteo dinamico (item-wheel-weather)
 
-**Stato (24/12): tutte e cinque le fasi fatte (§7.1-§7.5).** Resta la PR di chiusura
-`plan/item-wheel-weather` -> `master`, dopo la prova dell'utente. Branch:
-`plan/item-wheel-weather`.
+**Stato: chiuso il 24/12**, cinque fasi (§7.1-§7.5), in `master` con #295, uscito in
+2.0.6.PLUS.20. Quello che non è mai stato provato è in fondo al §7.5.
 
 Nasce dalla richiesta dell'utente del 24/12, dopo aver visto
 [HnS Legends Redux](https://github.com/je19921/HnS-Legends-Redux). Quel repo (e
@@ -399,3 +398,13 @@ che ora sono obbligatori: `test/item_wheel.c`, `test/dynamic_weather.c`,
 sola, fa cadere il suo test. SELECT lasciato sul ghiaccio, mai provato in
 emulatore, ha adesso il suo test. Fuori dal runner: disegno della ruota e dei
 meteo, script delle mappe, lotta sotto il meteo.
+
+**Provato in emulatore dopo l'unione** (partita nuova, ROM di `504d59d3`):
+- lotta con un allenatore (Allen, Percorso 44) con ognuno degli otto tempi: pioggia,
+  temporale, sole forte e neve entrano in lotta, gli altri quattro no; vinta la lotta
+  il tempo in campo è lo stesso, persa ci si sveglia al chiuso, senza meteo;
+- SELECT toccato mentre si scivola a Via Gelata 1F, in 7 punti della scivolata: ignorato.
+  Da fermo sulla stessa casella lo strumento si apre.
+
+**Resta non provato**: hardware vero; SELECT lasciato su una corrente d'acqua (stesso
+controllo del ghiaccio, `MetatileBehavior_IsForcedMovementTile`).

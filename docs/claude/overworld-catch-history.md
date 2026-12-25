@@ -1349,6 +1349,8 @@ Fatti da una nuova partita con il debug, senza `.srm`: nove PNG a 2x (`convert
 - Erba con OWE vicina a un warp: Route 30, warp 0 (gruppo 0, mappa 12), due passi a
   destra. Il nord della Route 29 (warp 0) è solo alberi.
 - PRESS START lampeggia: più scatti a 0,4 s e si tiene quello con la scritta.
+- Dal 25/12 si fanno con `tools/smoke/rom.py`, senza Xvfb (`shot`, poi lo stesso `convert`).
+  **Il titolo mostra la versione**: `title.png` va rifatto quando resta troppo indietro.
 
 
 ## Fase 12: alfa sulla mappa, ricette di prova (06/12)

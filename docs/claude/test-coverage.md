@@ -28,7 +28,7 @@ Tre livelli:
 | Pokémon alfa: segno, abilità, mossa, livello, stadi in lotta | `plus_features.c`, `battle/plus_features.c` | comparsa e dimensione dello sprite |
 | DexNav: catena, livello di ricerca, tiri shiny | `dexnav.c` | schermata e ricerca nel campo |
 | Ruota di SELECT: quattro posti, ultimo usato, tocco o tenuto, bici | `item_wheel.c`, `save.c` (dai salvataggi vecchi) | disegno della ruota, icone fuse, uso dello strumento, REGISTER dalla borsa |
-| DYNAMIC WEATHER: climi, fasce, quando entra, spegnerla, sprite che non ci stanno | `dynamic_weather.c` | aspetto dei meteo, lotta sotto il meteo, script delle mappe |
+| DYNAMIC WEATHER: climi, fasce, quando entra, spegnerla, sprite che non ci stanno | `dynamic_weather.c` | aspetto dei meteo, script delle mappe, lotta sotto il meteo (provata a mano, piano §7.5) |
 | Ordinamento delle scatole del PC | `box_sort.c` | menu, SEARCH |
 | Ricorda mosse, Barattolo di caramelle | `plus_features.c` | schermate |
 | Pokémon da cavalcare: chi porta, nuota, vola | `plus_features.c` | movimento, collisioni, medaglie per nuotare e volare |
