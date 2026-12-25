@@ -1,5 +1,11 @@
 #include "global.h"
+#include "bag_screen.h"
 #include "battle.h"
+#include "decoration.h"
+#include "line_break.h"
+#include "string_util.h"
+#include "text.h"
+#include "constants/decorations.h"
 #include "event_data.h"
 #include "item.h"
 #include "item_menu.h"
@@ -207,4 +213,60 @@ TEST("An item left in the pocket it had before moves to its own")
     EXPECT_EQ(GetBagItemId(POCKET_POKE_BALLS, 0), ITEM_GREAT_BALL);
     EXPECT_EQ(GetBagItemQuantity(POCKET_POKE_BALLS, 0), 5);
     EXPECT_EQ(GetBagItemId(POCKET_POKE_BALLS, 1), ITEM_NONE);
+}
+
+// The bar of the bag and of the shop is BAG_DESC_WIDTH wide and two lines tall.
+static void ExpectDescriptionFitsTheBar(const u8 *description)
+{
+    u8 buffer[256];
+    u32 font = BagScreen_FormatDescription(buffer, description);
+    u32 lines = 1, i;
+
+    for (i = 0; buffer[i] != EOS; i++)
+    {
+        if (buffer[i] == CHAR_NEWLINE || buffer[i] == CHAR_PROMPT_SCROLL || buffer[i] == CHAR_PROMPT_CLEAR)
+            lines++;
+    }
+    EXPECT_LE(lines, 2);
+    EXPECT_LE(GetStringWidth(font, buffer, 0), BAG_DESC_WIDTH);
+}
+
+TEST("Bag screen: every item's description fits the two lines of the bar")
+{
+    u32 item;
+
+    for (item = ITEM_NONE + 1; item < ITEMS_COUNT; item++)
+        ExpectDescriptionFitsTheBar(GetItemDescription(item));
+}
+
+TEST("Bag screen: every decoration's description fits the two lines of the shop's bar")
+{
+    u32 decor;
+
+    for (decor = DECOR_NONE + 1; decor <= NUM_DECORATIONS; decor++)
+        ExpectDescriptionFitsTheBar(gDecorations[decor].description);
+}
+
+TEST("Bag screen: a word the source broke over two lines is put back together")
+{
+    u8 buffer[256];
+    static const u8 broken[] = _("Switches a Poké-\nmon's ability.");
+    static const u8 compound[] = _("Powers up Psychic-\ntype moves.");
+    static const u8 whole[] = _("Switches a Pokémon's ability.");
+    static const u8 hyphenated[] = _("Powers up Psychic-type moves.");
+
+    BagScreen_FormatDescription(buffer, broken);
+    StripLineBreaks(buffer);
+    EXPECT_EQ(StringCompare(buffer, whole), 0);
+    BagScreen_FormatDescription(buffer, compound);
+    StripLineBreaks(buffer);
+    EXPECT_EQ(StringCompare(buffer, hyphenated), 0);
+}
+
+TEST("Bag screen: the buttons of the bar fit the screen")
+{
+    u32 hints;
+
+    for (hints = 0; hints < BAG_HINTS_COUNT; hints++)
+        EXPECT_LE(GetStringWidth(FONT_SMALL_NARROWER, gBagHintTexts[hints], 0), DISPLAY_WIDTH - 4);
 }

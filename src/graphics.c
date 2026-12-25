@@ -1825,35 +1825,20 @@ const u32 gBagMaleTiles[] = INCBIN_U32("graphics/bag/soulgold/bag_male.4bpp.smol
 const u32 gBagFemaleTiles[] = INCBIN_U32("graphics/bag/soulgold/bag_female.4bpp.smol");
 const u16 gBagPalette[] = INCBIN_U16("graphics/bag/soulgold/bag.gbapal");
 const u16 gBagFemalePalette[] = INCBIN_U16("graphics/bag/soulgold/bag_female.gbapal");
-const u16 gBagScreenMale_Pal[] = INCBIN_U16("graphics/bag/soulgold/menu_male.gbapal");
-const u16 gBagScreenFemale_Pal[] = INCBIN_U16("graphics/bag/soulgold/menu_female.gbapal");
-const u16 gBagScreenDarkMale_Pal[] = INCBIN_U16("graphics/bag/soulgold/menu_male_dark.gbapal");
-const u16 gBagScreenDarkFemale_Pal[] = INCBIN_U16("graphics/bag/soulgold/menu_female_dark.gbapal");
 #elif IS_HNS
 const u32 gBagMaleTiles[] = INCBIN_U32("graphics/bag/hns/bag_male.4bpp.smol");
 const u32 gBagFemaleTiles[] = INCBIN_U32("graphics/bag/hns/bag_female.4bpp.smol");
 const u16 gBagPalette[] = INCBIN_U16("graphics/bag/hns/bag.gbapal");
-const u16 gBagScreenMale_Pal[] = INCBIN_U16("graphics/bag/hns/menu_male.gbapal");
-const u16 gBagScreenFemale_Pal[] = INCBIN_U16("graphics/bag/hns/menu_female.gbapal");
 #else
 const u32 gBagMaleTiles[] = INCBIN_U32("graphics/bag/bag_male.4bpp.smol");
 const u32 gBagFemaleTiles[] = INCBIN_U32("graphics/bag/bag_female.4bpp.smol");
 const u16 gBagPalette[] = INCBIN_U16("graphics/bag/bag.gbapal");
-const u16 gBagScreenMale_Pal[] = INCBIN_U16("graphics/bag/menu_male.gbapal");
-const u16 gBagScreenFemale_Pal[] = INCBIN_U16("graphics/bag/menu_female.gbapal");
 #endif
 
 #if BAG_SCREEN_SOULGOLD
 const u32 gBagScreen_Gfx[] = INCBIN_U32("graphics/bag/soulgold/menu.4bpp.smol");
-const u32 gBagScreen_GfxTileMap[] = INCBIN_U32("graphics/bag/soulgold/menu.bin.smolTM");
-const u32 gBagScreenScrollingBgTilemap[] = INCBIN_U32("graphics/bag/soulgold/scrolling_bg.bin.smolTM");
 #else
 const u32 gBagScreen_Gfx[] = INCBIN_U32("graphics/bag/menu.4bpp.smol");
-#if I_COMBINE_BAG_POCKETS == TRUE
-const u32 gBagScreen_GfxTileMap[] = INCBIN_U32("graphics/bag/menu_6.bin.smolTM");
-#else
-const u32 gBagScreen_GfxTileMap[] = INCBIN_U32("graphics/bag/menu_8.bin.smolTM");
-#endif
 #endif
 
 const u32 gBattlePyramidBag_Gfx[]          = INCBIN_U32("graphics/bag/bag_pyramid.4bpp.smol");
@@ -1864,14 +1849,9 @@ const u16 gBattlePyramidBagInterface_Pal[] = INCBIN_U16("graphics/bag/menu_pyram
 const u32 gSwapLineGfx[] = INCBIN_U32("graphics/interface/swap_line.4bpp.smol");
 const u16 gSwapLinePal[] = INCBIN_U16("graphics/interface/swap_line.gbapal");
 
-const u32 gShopMenu_Gfx[] = INCBIN_U32("graphics/shop/menu.4bpp.smol");
+// Palette of the MONEY and BP labels; from Mudskip's shop menu (Team Aqua's
+// Asset Repo), whose panel the UI kit replaced.
 const u16 gShopMenu_Pal[] = INCBIN_U16("graphics/shop/menu.gbapal");
-const u32 gShopMenu_Tilemap[] = INCBIN_U32("graphics/shop/menu.bin.smolTM");
-// Shop panel and scrolling background by Mudskip (Team Aqua's Asset Repo): one
-// palette for both, dark as drawn, plus a light one derived from it.
-const u16 gShopMenuLight_Pal[] = INCBIN_U16("graphics/shop/menu_light.gbapal");
-const u32 gShopMenu_ScrollGfx[] = INCBIN_U32("graphics/shop/scroll.4bpp.smol");
-const u32 gShopMenu_ScrollTilemap[] = INCBIN_U32("graphics/shop/scroll.bin.smolTM");
 const u32 gShopMenuMoney_Gfx[] = INCBIN_U32("graphics/shop/money.4bpp.smol");
 const u32 gShopMenuBP_Gfx[] = INCBIN_U32("graphics/shop/bp.4bpp.smol");
 

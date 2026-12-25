@@ -63,7 +63,6 @@ struct BagPosition
     MainCallback exitCallback;
     u8 location;
     u8 pocket;
-    u16 pocketSwitchArrowPos;
     u16 cursorPosition[POCKETS_COUNT];
     u16 scrollPosition[POCKETS_COUNT];
 };
@@ -81,13 +80,8 @@ enum BagBackground
 struct BagMenu
 {
     MainCallback newScreenCallback;
-#if BAG_SCREEN_SOULGOLD
-    // The soulgold screen keeps a second tilemap for the scrolling starfield
-    // that sits behind the window on its own BG.
+    // One for the panel, one for the page behind it.
     u8 tilemapBuffer[NUM_BAG_BACKGROUNDS][BG_SCREEN_SIZE];
-#else
-    u8 tilemapBuffer[BG_SCREEN_SIZE];
-#endif
     u8 spriteIds[ITEMMENUSPRITE_COUNT];
     u8 windowIds[ITEMWIN_COUNT];
     u8 toSwapPos;
@@ -96,17 +90,12 @@ struct BagMenu
     u8 inhibitItemDescriptionPrint:1;
     u8 hideCloseBagText:1;
     u8 unused1[2];
-    u8 pocketScrollArrowsTask;
-    u8 pocketSwitchArrowsTask;
     const u8 *contextMenuItemsPtr;
     u8 contextMenuItemsBuffer[4];
     u8 contextMenuNumItems;
     u8 numItemStacks[POCKETS_COUNT];
     u8 numShownItems[POCKETS_COUNT];
     s16 graphicsLoadState;
-    u8 unused2[14];
-    u8 ALIGNED(4) pocketNameBuffer[32][32];
-    u8 unused3[4];
 };
 
 extern struct BagMenu *gBagMenu;

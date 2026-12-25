@@ -51,13 +51,11 @@
 #include "menu_helpers.h"
 #include "window.h"
 #include "apprentice.h"
+#include "bag_screen.h"
 #include "battle_pike.h"
 #include "constants/items.h"
 #include "constants/rgb.h"
 #include "constants/songs.h"
-
-#define TAG_POCKET_SCROLL_ARROW 110
-#define TAG_BAG_SCROLL_ARROW    111
 
 // The buffer for the bag item list needs to be large enough to hold the maximum
 // number of item slots that could fit in a single pocket, + 1 for Cancel.
@@ -69,8 +67,8 @@
                             max(BAG_KEYITEMS_COUNT,          \
                                 BAG_POKEBALLS_COUNT))))) + 1)
 
-// Up to 8 item slots can be visible at a time
-#define MAX_ITEMS_SHOWN 8
+// Up to 6 item slots can be visible at a time
+#define MAX_ITEMS_SHOWN BAG_ROWS_SHOWN
 
 enum {
     SWITCH_POCKET_NONE,
@@ -103,10 +101,10 @@ enum {
 enum {
     WIN_ITEM_LIST,
     WIN_DESCRIPTION,
-    WIN_POCKET_NAME,
     WIN_TMHM_INFO_ICONS,
     WIN_TMHM_INFO,
     WIN_MESSAGE, // Identical to ITEMWIN_MESSAGE. Unused?
+    WIN_PANEL, // behind the list, drawn with the UI kit
 };
 
 // Item list ID for toSwapPos to indicate an item is not currently being swapped
@@ -136,22 +134,12 @@ static bool8 LoadBagMenu_Graphics(void);
 static void LoadBagMenuTextWindows(void);
 static void AllocateBagItemListBuffers(void);
 static void LoadBagItemListBuffers(u8);
-static void PrintPocketNames(const u8 *, const u8 *);
-static void CopyPocketNameToWindow(u32);
-static void DrawPocketIndicatorSquare(u8, bool8);
-#if BAG_SCREEN_SOULGOLD
-static void DrawPocketIndicatorSquares(u8);
-#endif
-static void CreatePocketScrollArrowPair(void);
-static void CreatePocketSwitchArrowPair(void);
-static void DestroyPocketSwitchArrowPair(void);
 static void PrepareTMHMMoveWindow(void);
 static bool8 IsWallysBag(void);
 static void Task_WallyTutorialBagMenu(u8);
 static void Task_BagMenu_HandleInput(u8);
 static void GetItemNameFromPocket(u8 *dest, enum Item itemId);
 static void PrintItemDescription(int);
-static void BagMenu_PrintCursorAtPos(u8, u8);
 static void BagMenu_Print(u8, u8, const u8 *, u8, u8, u8, u8, u8, u8);
 static void Task_CloseBagMenu(u8);
 static u8 AddItemMessageWindow(u8);
@@ -201,7 +189,9 @@ static void UpdatePocketItemLists(void);
 static void InitPocketListPositions(void);
 static void InitPocketScrollPositions(void);
 static u8 CreateBagInputHandlerTask(u8);
-static void DrawItemListBgRow(u8);
+static void DrawBagPanel(u8 pocket);
+static const u8 *GetBagHints(void);
+static void SetTmHmPanelShown(bool32);
 static void BagMenu_MoveCursorCallback(s32, bool8, struct ListMenu *);
 static void BagMenu_ItemPrintCallback(u8, u32, u8);
 static void ItemMenu_UseOutOfBattle(u8);
@@ -244,6 +234,8 @@ static s32 CompareItemsByMost(enum Pocket pocketId, struct ItemSlot item1, struc
 static s32 CompareItemsByType(enum Pocket pocketId, struct ItemSlot item1, struct ItemSlot item2);
 static s32 CompareItemsByIndex(enum Pocket pocketId, struct ItemSlot item1, struct ItemSlot item2);
 
+// BG 0 and 1 hold the text and the menus, BG 2 the panel drawn with the UI
+// kit and BG 3 the striped page.
 static const struct BgTemplate sBgTemplates_ItemMenu[] =
 {
     {
@@ -266,26 +258,22 @@ static const struct BgTemplate sBgTemplates_ItemMenu[] =
     },
     {
         .bg = 2,
-        .charBaseIndex = 3,
+        .charBaseIndex = 2,
         .mapBaseIndex = 29,
         .screenSize = 0,
         .paletteMode = 0,
         .priority = 2,
         .baseTile = 0,
     },
-#if BAG_SCREEN_SOULGOLD
     {
-        // Scrolling starfield, behind everything else. It shares BG 2's char
-        // base because its tiles come from the same tileset.
         .bg = 3,
-        .charBaseIndex = 3,
+        .charBaseIndex = 2,
         .mapBaseIndex = 28,
         .screenSize = 0,
         .paletteMode = 0,
         .priority = 3,
         .baseTile = 0,
     },
-#endif
 };
 
 static const struct ListMenuTemplate sItemListMenu =
@@ -300,14 +288,14 @@ static const struct ListMenuTemplate sItemListMenu =
     .item_X = 8,
     .cursor_X = 0,
     .upText_Y = 1,
-    .cursorPal = 1,
+    .cursorPal = UI_KIT_TEXT,
     .fillValue = 0,
-    .cursorShadowPal = 3,
+    .cursorShadowPal = UI_KIT_SHADOW,
     .lettersSpacing = 0,
     .itemVerticalPadding = 0,
     .scrollMultiple = LIST_NO_MULTIPLE_SCROLL,
     .fontId = FONT_NARROW,
-    .cursorKind = CURSOR_BLACK_ARROW
+    .cursorKind = CURSOR_INVISIBLE // the chosen row has a band behind it
 };
 
 static const u8 sText_NothingToSort[] = _("There's nothing to sort!");
@@ -437,192 +425,71 @@ static const struct YesNoFuncTable sYesNoTossFunctions = {ConfirmToss, CancelTos
 
 static const struct YesNoFuncTable sYesNoSellItemFunctions = {ConfirmSell, CancelSell};
 
-static const struct ScrollArrowsTemplate sBagScrollArrowsTemplate = {
-    .firstArrowType = SCROLL_ARROW_LEFT,
-    .firstX = 28,
-    .firstY = 16,
-    .secondArrowType = SCROLL_ARROW_RIGHT,
-    .secondX = 100,
-    .secondY = 16,
-    .fullyUpThreshold = -1,
-    .fullyDownThreshold = -1,
-    .tileTag = TAG_BAG_SCROLL_ARROW,
-    .palTag = TAG_BAG_SCROLL_ARROW,
-    .palNum = 0,
-};
-
 // One 24x16 badge per slot of the SELECT wheel, then the same four in red for
 // the slot a tap uses.
 #define SELECT_BADGE_SIZE (3 * 2 * TILE_SIZE_4BPP)
 static const u8 sRegisteredSelect_Gfx[] = INCBIN_U8("graphics/bag/select_slots.4bpp");
 
 enum {
-    COLORID_NORMAL,
-    COLORID_NORMAL_DARK,
-    COLORID_POCKET_NAME,
-    COLORID_GRAY_CURSOR,
-    COLORID_UNUSED,
+    COLORID_NORMAL,     // a row of the list
+    COLORID_CHOSEN,     // the row with the band
+    COLORID_MOVING,     // the row of the item being moved
+    COLORID_BAR,        // text on the description bar
     COLORID_TMHM_INFO,
-    COLORID_NONE = 0xFF
 };
 static const u8 sFontColorTable[][3] = {
                             // bgColor, textColor, shadowColor
-    [COLORID_NORMAL]      = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,      TEXT_COLOR_LIGHT_GRAY},
-    // The light grey shadow reads as a halo against the dark bag background,
-    // so the dark theme drops it. Ported from Soulgold 1.1.4.
-    [COLORID_NORMAL_DARK] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,      TEXT_COLOR_TRANSPARENT},
-    [COLORID_POCKET_NAME] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,      TEXT_COLOR_RED},
-    [COLORID_GRAY_CURSOR] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_LIGHT_GRAY, TEXT_COLOR_GREEN},
-    [COLORID_UNUSED]      = {TEXT_COLOR_DARK_GRAY,   TEXT_COLOR_WHITE,      TEXT_COLOR_LIGHT_GRAY},
-    [COLORID_TMHM_INFO]   = {TEXT_COLOR_TRANSPARENT, TEXT_DYNAMIC_COLOR_5,  TEXT_DYNAMIC_COLOR_1}
+    [COLORID_NORMAL]    = {TEXT_COLOR_TRANSPARENT, UI_KIT_TEXT,          UI_KIT_SHADOW},
+    [COLORID_CHOSEN]    = {TEXT_COLOR_TRANSPARENT, UI_KIT_WHITE,         UI_KIT_BAND_LOW},
+    [COLORID_MOVING]    = {TEXT_COLOR_TRANSPARENT, UI_KIT_ACCENT,        UI_KIT_SHADOW},
+    [COLORID_BAR]       = {TEXT_COLOR_TRANSPARENT, UI_KIT_WHITE,         UI_KIT_GREY},
+    [COLORID_TMHM_INFO] = {TEXT_COLOR_TRANSPARENT, TEXT_DYNAMIC_COLOR_5, TEXT_DYNAMIC_COLOR_1}
 };
 
-#if BAG_SCREEN_SOULGOLD
-#define DARK_BAG_POCKET_INDICATOR_INACTIVE_PAL 10
-#define DARK_BAG_POCKET_INDICATOR_ACTIVE_PAL   11
-#define DARK_BAG_BG_COLOR RGB(5, 5, 5)
+static const u16 sBagTmHmTextAndIconColor = RGB_WHITE;
+static const u16 sBagTmHmTextAndIconShadowColor = RGB(1, 1, 1);
 
-static const u16 sDarkBagStandardMenuPalette[16] =
-{
-    [0] = RGB_WHITE,
-    [1] = DARK_BAG_BG_COLOR,
-    [2] = RGB_WHITE,
-    [3] = RGB(1, 1, 1),
-    [4] = RGB(28, 1, 1),
-    [5] = RGB(31, 23, 14),
-    [6] = RGB(4, 19, 1),
-    [7] = RGB(18, 30, 18),
-    [8] = RGB(6, 10, 25),
-    [9] = RGB(20, 24, 30),
-};
-
-static const u16 sDarkBagMessageBoxColors[] =
-{
-    RGB(8, 9, 11),
-    RGB(7, 8, 10),
-    RGB(6, 7, 9),
-    DARK_BAG_BG_COLOR,
-    RGB(4, 4, 5),
-};
-
-static const u16 sDarkBagTmHmTextAndIconColor = RGB_WHITE;
-static const u16 sDarkBagTmHmTextAndIconShadowColor = RGB(1, 1, 1);
-
-// COLOR theme for the soulgold bag background, BG palette 0 only (palette 1 is
-// the list and its text, see .claude/rules/bag.md). Counted on menu.png with
-// menu.bin and scrolling_bg.bin, visible 30x20 cells: menu 1 the panels
-// (27311 px), 2 the thin lines of the top strip, 4 the panel borders (1333),
-// 7 the inner edge of the rounded box (490), 9 the outlines (1305); scrolling
-// 10 the sky (37901), 3/6/8 the dim stars (257/86/62), 2 and 1 the bright ones.
-// The theme replaces the gender colour (decision D2), so it paints over the
-// male palette; 11-15 are not background and stay as they are.
-static const struct UiThemeEntry sBagThemeEntries[] =
-{
-    UI_THEME_ENTRY(1, BG),
-    UI_THEME_ENTRY(2, FRAME_LIGHT),
-    UI_THEME_MIX(3, FRAME_DARK, FRAME, 5),
-    UI_THEME_ENTRY(4, FRAME),
-    UI_THEME_MIX(6, FRAME_DARK, FRAME, 3),
-    UI_THEME_MIX(7, FRAME_DARK, FRAME, 2),
-    UI_THEME_MIX(8, FRAME_DARK, FRAME, 2),
-    UI_THEME_ENTRY(9, FRAME_DARK),
-    UI_THEME_ENTRY(10, FRAME_DARK),
-};
-
-static void LoadBagThemePalette(const u16 *theme)
-{
-    u16 pal[2 * PLTT_SIZE_4BPP / sizeof(u16)];
-
-    CpuCopy16(IsDarkUiEnabled() ? gBagScreenDarkMale_Pal : gBagScreenMale_Pal, pal, sizeof(pal));
-    ApplyUiThemeEntries(pal, theme, sBagThemeEntries, ARRAY_COUNT(sBagThemeEntries));
-    LoadPalette(pal, BG_PLTT_ID(0), sizeof(pal));
-}
-
-static const u16 sDarkBagPocketArrowPalette[16] =
-{
-    [1] = RGB(31, 31, 25),
-    [2] = RGB(29, 25, 16),
-};
-
-// Light theme + COLOR: the dots' ink (entry 9 of palette 0) is re-tinted to
-// FRAME_DARK, the same colour as the sky behind them (entry 10), so they vanished
-// (#212; measured on the emulator: ink == sky, only the 4 centre pixels of the
-// active dot stayed visible). The dots get palettes of their own, the ones the
-// dark theme already uses (10/11, referenced by no other tile), tinted from the
-// theme so nothing shared is touched. Light without COLOR keeps palette 0.
-static void LoadBagThemedPocketIndicatorPalettes(const u16 *theme)
-{
-    u16 inactive[16] = {};
-    u16 active[16] = {};
-
-    inactive[9] = theme[UI_COLOR_FRAME];
-    active[1] = theme[UI_COLOR_BG];
-    active[9] = theme[UI_COLOR_FRAME_LIGHT];
-    LoadPalette(inactive, BG_PLTT_ID(DARK_BAG_POCKET_INDICATOR_INACTIVE_PAL), PLTT_SIZE_4BPP);
-    LoadPalette(active, BG_PLTT_ID(DARK_BAG_POCKET_INDICATOR_ACTIVE_PAL), PLTT_SIZE_4BPP);
-}
-
-static const u16 sDarkBagPocketIndicatorInactivePalette[16] =
-{
-    [0] = DARK_BAG_BG_COLOR,
-    [9] = RGB(14, 14, 14),
-};
-
-static const u16 sDarkBagPocketIndicatorActivePalette[16] =
-{
-    [0] = DARK_BAG_BG_COLOR,
-    [1] = RGB_WHITE,
-    [9] = RGB(31, 25, 10),
-};
-
-#endif
+// The row painted with the band, as a position in the list; -1 for none.
+static EWRAM_DATA s16 sChosenIndex = 0;
+static EWRAM_DATA u8 sRowColor = 0;
 
 static const struct WindowTemplate sDefaultBagWindows[] =
 {
     [WIN_ITEM_LIST] = {
         .bg = 0,
-        .tilemapLeft = 14,
-        .tilemapTop = 2,
-        .width = 15,
-        .height = 16,
+        .tilemapLeft = 12,
+        .tilemapTop = BAG_LIST_TOP / 8,
+        .width = 18,
+        .height = BAG_ROWS_SHOWN * BAG_ROW_HEIGHT / 8,
         .paletteNum = 1,
         .baseBlock = 0x27,
     },
     [WIN_DESCRIPTION] = {
         .bg = 0,
-        .tilemapLeft = 0,
-        .tilemapTop = 13,
-        .width = 14,
-        .height = 6,
+        .tilemapLeft = BAG_DESC_X / 8,
+        .tilemapTop = BAG_BAR_TOP / 8,
+        .width = 25,
+        .height = 4,
         .paletteNum = 1,
         .baseBlock = 0x117,
-    },
-    [WIN_POCKET_NAME] = {
-        .bg = 0,
-        .tilemapLeft = 4,
-        .tilemapTop = 1,
-        .width = 8,
-        .height = 2,
-        .paletteNum = 1,
-        .baseBlock = 0x1A1,
     },
     [WIN_TMHM_INFO_ICONS] = {
         .bg = 0,
         .tilemapLeft = 1,
-        .tilemapTop = 13,
+        .tilemapTop = 14,
         .width = 5,
         .height = 6,
         .paletteNum = 12,
-        .baseBlock = 0x16B,
+        .baseBlock = 0x17B,
     },
     [WIN_TMHM_INFO] = {
         .bg = 0,
         .tilemapLeft = 7,
-        .tilemapTop = 13,
+        .tilemapTop = 14,
         .width = 4,
         .height = 6,
         .paletteNum = 12,
-        .baseBlock = 0x189,
+        .baseBlock = 0x199,
     },
     [WIN_MESSAGE] = {
         .bg = 1,
@@ -633,15 +500,25 @@ static const struct WindowTemplate sDefaultBagWindows[] =
         .paletteNum = 15,
         .baseBlock = 0x1B1,
     },
+    [WIN_PANEL] = {
+        .bg = 2,
+        .tilemapLeft = BAG_LIST_TILE_LEFT,
+        .tilemapTop = BAG_LIST_TOP / 8,
+        .width = BAG_LIST_TILE_WIDTH,
+        .height = BAG_ROWS_SHOWN * BAG_ROW_HEIGHT / 8,
+        .paletteNum = 0,
+        .baseBlock = BAG_TILE_LIST,
+    },
     DUMMY_WIN_TEMPLATE,
 };
 
+// The menus stand on the description bar, so that what it says stays readable.
 static const struct WindowTemplate sContextMenuWindowTemplates[] =
 {
     [ITEMWIN_1x1] = {
         .bg = 1,
         .tilemapLeft = 22,
-        .tilemapTop = 17,
+        .tilemapTop = 11,
         .width = 7,
         .height = 2,
         .paletteNum = 15,
@@ -650,7 +527,7 @@ static const struct WindowTemplate sContextMenuWindowTemplates[] =
     [ITEMWIN_1x2] = {
         .bg = 1,
         .tilemapLeft = 22,
-        .tilemapTop = 15,
+        .tilemapTop = 9,
         .width = 7,
         .height = 4,
         .paletteNum = 15,
@@ -659,7 +536,7 @@ static const struct WindowTemplate sContextMenuWindowTemplates[] =
     [ITEMWIN_2x2] = {
         .bg = 1,
         .tilemapLeft = 15,
-        .tilemapTop = 15,
+        .tilemapTop = 9,
         .width = 14,
         .height = 4,
         .paletteNum = 15,
@@ -668,7 +545,7 @@ static const struct WindowTemplate sContextMenuWindowTemplates[] =
     [ITEMWIN_2x3] = {
         .bg = 1,
         .tilemapLeft = 15,
-        .tilemapTop = 13,
+        .tilemapTop = 7,
         .width = 14,
         .height = 6,
         .paletteNum = 15,
@@ -686,7 +563,7 @@ static const struct WindowTemplate sContextMenuWindowTemplates[] =
     [ITEMWIN_YESNO_LOW] = { // Yes/No tucked in corner, for toss confirm
         .bg = 1,
         .tilemapLeft = 24,
-        .tilemapTop = 15,
+        .tilemapTop = 9,
         .width = 5,
         .height = 4,
         .paletteNum = 15,
@@ -704,7 +581,7 @@ static const struct WindowTemplate sContextMenuWindowTemplates[] =
     [ITEMWIN_QUANTITY] = { // Used for quantity of items to Toss/Deposit
         .bg = 1,
         .tilemapLeft = 24,
-        .tilemapTop = 17,
+        .tilemapTop = 11,
         .width = 5,
         .height = 2,
         .paletteNum = 15,
@@ -731,7 +608,7 @@ static const struct WindowTemplate sContextMenuWindowTemplates[] =
     [ITEMWIN_REGISTER] = { // What is on each direction of the SELECT wheel
         .bg = 1,
         .tilemapLeft = 15,
-        .tilemapTop = 11,
+        .tilemapTop = 5,
         .width = 14,
         .height = 8,
         .paletteNum = 15,
@@ -835,8 +712,6 @@ void GoToBagMenu(u8 location, u8 pocket, MainCallback exitCallback)
             gBagMenu->pocketSwitchDisabled = TRUE;
         gBagMenu->newScreenCallback = NULL;
         gBagMenu->toSwapPos = NOT_SWAPPING;
-        gBagMenu->pocketScrollArrowsTask = TASK_NONE;
-        gBagMenu->pocketSwitchArrowsTask = TASK_NONE;
         memset(gBagMenu->spriteIds, SPRITE_NONE, sizeof(gBagMenu->spriteIds));
         memset(gBagMenu->windowIds, WINDOW_NONE, sizeof(gBagMenu->windowIds));
         SetMainCallback2(CB2_Bag);
@@ -940,13 +815,7 @@ static bool8 SetupBagMenu(void)
         gMain.state++;
         break;
     case 13:
-        PrintPocketNames(gPocketNamesStringsTable[gBagPosition.pocket], 0);
-        CopyPocketNameToWindow(0);
-#if BAG_SCREEN_SOULGOLD
-        DrawPocketIndicatorSquares(gBagPosition.pocket);
-#else
-        DrawPocketIndicatorSquare(gBagPosition.pocket, TRUE);
-#endif
+        DrawBagPanel(gBagPosition.pocket);
         gMain.state++;
         break;
     case 14:
@@ -965,8 +834,6 @@ static bool8 SetupBagMenu(void)
         gMain.state++;
         break;
     case 17:
-        CreatePocketScrollArrowPair();
-        CreatePocketSwitchArrowPair();
         gMain.state++;
         break;
     case 18:
@@ -1002,24 +869,16 @@ static void BagMenu_InitBGs(void)
     memset(gBagMenu->tilemapBuffer, 0, sizeof(gBagMenu->tilemapBuffer));
     ResetBgsAndClearDma3BusyFlags(0);
     InitBgsFromTemplates(0, sBgTemplates_ItemMenu, ARRAY_COUNT(sBgTemplates_ItemMenu));
-#if BAG_SCREEN_SOULGOLD
     SetBgTilemapBuffer(2, gBagMenu->tilemapBuffer[BAG_MENU_BG_NORMAL]);
     SetBgTilemapBuffer(3, gBagMenu->tilemapBuffer[BAG_MENU_BG_SCROLLING]);
-#else
-    SetBgTilemapBuffer(2, gBagMenu->tilemapBuffer);
-#endif
     ResetAllBgsCoordinates();
     ScheduleBgCopyTilemapToVram(2);
-#if BAG_SCREEN_SOULGOLD
     ScheduleBgCopyTilemapToVram(3);
-#endif
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);
     ShowBg(0);
     ShowBg(1);
     ShowBg(2);
-#if BAG_SCREEN_SOULGOLD
     ShowBg(3);
-#endif
     SetGpuReg(REG_OFFSET_BLDCNT, 0);
 }
 
@@ -1028,82 +887,17 @@ static bool8 LoadBagMenu_Graphics(void)
     switch (gBagMenu->graphicsLoadState)
     {
     case 0:
-        ResetTempTileDataBuffers();
-        DecompressAndCopyTileDataToVram(2, gBagScreen_Gfx, 0, 0, 0);
-        gBagMenu->graphicsLoadState++;
-        break;
-    case 1:
-        if (FreeTempTileDataBuffersIfPossible() != TRUE)
-        {
-#if BAG_SCREEN_SOULGOLD
-            DecompressDataWithHeaderWram(gBagScreen_GfxTileMap, gBagMenu->tilemapBuffer[BAG_MENU_BG_NORMAL]);
-#else
-            DecompressDataWithHeaderWram(gBagScreen_GfxTileMap, gBagMenu->tilemapBuffer);
-#endif
-            gBagMenu->graphicsLoadState++;
-        }
-        break;
-#if BAG_SCREEN_SOULGOLD
-    case 2:
-        // Its own step, as in soulgold: decompressing both tilemaps in one
-        // pass shares a temp buffer between them.
-        DecompressDataWithHeaderVram(gBagScreenScrollingBgTilemap, gBagMenu->tilemapBuffer[BAG_MENU_BG_SCROLLING]);
-        gBagMenu->graphicsLoadState++;
-        break;
-    case 3:
-#else
-    case 2:
-#endif
-#if BAG_SCREEN_SOULGOLD
-        if (GetUiThemeColors() != NULL)
-            LoadBagThemePalette(GetUiThemeColors());
-        else if (!IsWallysBag() && gSaveBlock2Ptr->playerGender != MALE)
-            LoadPalette(IsDarkUiEnabled() ? gBagScreenDarkFemale_Pal : gBagScreenFemale_Pal,
-                        BG_PLTT_ID(0), 2 * PLTT_SIZE_4BPP);
-        else
-            LoadPalette(IsDarkUiEnabled() ? gBagScreenDarkMale_Pal : gBagScreenMale_Pal,
-                        BG_PLTT_ID(0), 2 * PLTT_SIZE_4BPP);
-        if (IsDarkUiEnabled())
-        {
-            LoadPalette(sDarkBagPocketIndicatorInactivePalette, BG_PLTT_ID(DARK_BAG_POCKET_INDICATOR_INACTIVE_PAL), PLTT_SIZE_4BPP);
-            LoadPalette(sDarkBagPocketIndicatorActivePalette, BG_PLTT_ID(DARK_BAG_POCKET_INDICATOR_ACTIVE_PAL), PLTT_SIZE_4BPP);
-        }
-        else if (GetUiThemeColors() != NULL)
-        {
-            LoadBagThemedPocketIndicatorPalettes(GetUiThemeColors());
-        }
-#else
-        if (!IsWallysBag() && gSaveBlock2Ptr->playerGender != MALE)
-            LoadPalette(gBagScreenFemale_Pal, BG_PLTT_ID(0), 2 * PLTT_SIZE_4BPP);
-        else
-            LoadPalette(gBagScreenMale_Pal, BG_PLTT_ID(0), 2 * PLTT_SIZE_4BPP);
-#endif
-        gBagMenu->graphicsLoadState++;
-        break;
-#if BAG_SCREEN_SOULGOLD
-    case 4:
-#else
-    case 3:
-#endif
         if (IsWallysBag() == TRUE || gSaveBlock2Ptr->playerGender == MALE)
             LoadCompressedSpriteSheet(&gBagMaleSpriteSheet);
         else
             LoadCompressedSpriteSheet(&gBagFemaleSpriteSheet);
         gBagMenu->graphicsLoadState++;
         break;
-#if BAG_SCREEN_SOULGOLD
-    case 5:
-#else
-    case 4:
-#endif
-#if BAG_SCREEN_SOULGOLD
+    case 1:
         if (IsWallysBag() == TRUE || gSaveBlock2Ptr->playerGender == MALE)
             LoadSpritePalette(&gBagPaletteTable);
         else
             LoadSpritePalette(&gBagFemalePaletteTable);
-#else
-        LoadSpritePalette(&gBagPaletteTable);
-#endif
         gBagMenu->graphicsLoadState++;
         break;
     default:
@@ -1163,10 +957,6 @@ static void LoadBagItemListBuffers(u8 pocketId)
     gMultiuseListMenuTemplate.totalItems = gBagMenu->numItemStacks[pocketId];
     gMultiuseListMenuTemplate.items = sListBuffer1->subBuffers;
     gMultiuseListMenuTemplate.maxShowed = gBagMenu->numShownItems[pocketId];
-    // Same reason as COLORID_NORMAL_DARK: the list cursor's shadow is a light
-    // grey that only works over the light bag. Ported from Soulgold 1.1.4.
-    if (IsDarkUiEnabled())
-        gMultiuseListMenuTemplate.cursorShadowPal = TEXT_COLOR_TRANSPARENT;
 }
 
 static void GetItemNameFromPocket(u8 *dest, enum Item itemId)
@@ -1203,13 +993,44 @@ static void GetItemNameFromPocket(u8 *dest, enum Item itemId)
     }
 }
 
+// Paints a row of the list again, when it is on screen: list_menu printed it
+// in the colors of the others, and the chosen one is white on the band.
+static void RepaintRow(struct ListMenu *list, s32 index, u32 color)
+{
+    s32 row = index - list->scrollOffset;
+    u32 y;
+
+    if (index < 0 || row < 0 || row >= list->template.maxShowed || index >= list->template.totalItems)
+        return;
+    y = row * BAG_ROW_HEIGHT + list->template.upText_Y;
+    FillWindowPixelRect(WIN_ITEM_LIST, PIXEL_FILL(0), 0, y, WindowWidthPx(WIN_ITEM_LIST), BAG_ROW_HEIGHT);
+    sRowColor = color;
+    BagMenu_ItemPrintCallback(WIN_ITEM_LIST, list->template.items[index].id, y);
+    BagMenu_Print(WIN_ITEM_LIST, list->template.fontId, list->template.items[index].name,
+                  list->template.item_X, y, 0, 0, TEXT_SKIP_DRAW, color);
+    sRowColor = COLORID_NORMAL;
+}
+
 static void BagMenu_MoveCursorCallback(s32 itemIndex, bool8 onInit, struct ListMenu *list)
 {
+    s32 position = list->scrollOffset + list->selectedRow;
+
     if (onInit != TRUE)
     {
         PlaySECursorMove(SE_SELECT);
         ShakeBagSprite();
     }
+    else
+    {
+        sChosenIndex = -1;
+    }
+    if (sChosenIndex != position && sChosenIndex >= 0)
+        RepaintRow(list, sChosenIndex, gBagMenu->toSwapPos == sChosenIndex ? COLORID_MOVING : COLORID_NORMAL);
+    sChosenIndex = position;
+    RepaintRow(list, position, COLORID_CHOSEN);
+    BagScreen_DrawRowBand(WIN_PANEL, list->selectedRow);
+    BagScreen_DrawScrollBar(WIN_PANEL, list->scrollOffset, list->template.maxShowed, list->template.totalItems);
+    CopyWindowToVram(WIN_PANEL, COPYWIN_GFX);
     if (gBagMenu->toSwapPos == NOT_SWAPPING)
     {
         RemoveBagItemIconSprite(gBagMenu->itemIconSlot ^ 1);
@@ -1228,17 +1049,13 @@ static void BagMenu_ItemPrintCallback(u8 windowId, u32 itemIndex, u8 y)
     if (itemIndex != LIST_CANCEL)
     {
         s32 offset;
-
-        if (gBagMenu->toSwapPos != NOT_SWAPPING)
-        {
-            // Swapping items, draw cursor at original item's location
-            if (gBagMenu->toSwapPos == (u8)itemIndex)
-                BagMenu_PrintCursorAtPos(y, COLORID_GRAY_CURSOR);
-            else
-                BagMenu_PrintCursorAtPos(y, COLORID_NONE);
-        }
-
         struct ItemSlot itemSlot = GetBagItemIdAndQuantity(gBagPosition.pocket, itemIndex);
+        // The number follows the row's colors; the name of the item being
+        // moved is printed by list_menu, so its number marks it.
+        u32 color = sRowColor;
+
+        if (color == COLORID_NORMAL && gBagMenu->toSwapPos == (u8)itemIndex)
+            color = COLORID_MOVING;
 
         // Draw HM icon
         if (gBagPosition.pocket == POCKET_TM_HM && GetItemTMHMIndex(itemSlot.itemId) > NUM_TECHNICAL_MACHINES)
@@ -1249,8 +1066,8 @@ static void BagMenu_ItemPrintCallback(u8 windowId, u32 itemIndex, u8 y)
             // Print item quantity
             ConvertIntToDecimalStringN(gStringVar1, itemSlot.quantity, STR_CONV_MODE_RIGHT_ALIGN, MAX_ITEM_DIGITS);
             StringExpandPlaceholders(gStringVar4, gText_xVar1);
-            offset = GetStringRightAlignXOffset(FONT_NARROW, gStringVar4, 119);
-            BagMenu_Print(windowId, FONT_NARROW, gStringVar4, offset, y, 0, 0, TEXT_SKIP_DRAW, COLORID_NORMAL);
+            offset = GetStringRightAlignXOffset(FONT_NARROW, gStringVar4, 132);
+            BagMenu_Print(windowId, FONT_NARROW, gStringVar4, offset, y, 0, 0, TEXT_SKIP_DRAW, color);
         }
         else
         {
@@ -1259,7 +1076,7 @@ static void BagMenu_ItemPrintCallback(u8 windowId, u32 itemIndex, u8 y)
             if (slot < REGISTERED_ITEM_SLOTS)
             {
                 u32 badge = (slot == GetLastRegisteredItemSlot()) ? REGISTERED_ITEM_SLOTS + slot : slot;
-                BlitBitmapToWindow(windowId, &sRegisteredSelect_Gfx[badge * SELECT_BADGE_SIZE], 96, y - 1, 24, 16);
+                BlitBitmapToWindow(windowId, &sRegisteredSelect_Gfx[badge * SELECT_BADGE_SIZE], 108, y - 1, 24, 16);
             }
         }
     }
@@ -1279,61 +1096,7 @@ static void PrintItemDescription(int itemIndex)
         StringExpandPlaceholders(gStringVar4, gText_ReturnToVar1);
         str = gStringVar4;
     }
-    FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));
-    BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, str, 3, 1, 0, 0, 0, COLORID_NORMAL);
-}
-
-static void BagMenu_PrintCursor(u8 listTaskId, u8 colorIndex)
-{
-    BagMenu_PrintCursorAtPos(ListMenuGetYCoordForPrintingArrowCursor(listTaskId), colorIndex);
-}
-
-static void BagMenu_PrintCursorAtPos(u8 y, u8 colorIndex)
-{
-    if (colorIndex == COLORID_NONE)
-        FillWindowPixelRect(WIN_ITEM_LIST, PIXEL_FILL(0), 0, y, GetMenuCursorDimensionByFont(FONT_NORMAL, 0), GetMenuCursorDimensionByFont(FONT_NORMAL, 1));
-    else
-        BagMenu_Print(WIN_ITEM_LIST, FONT_NORMAL, gText_SelectorArrow2, 0, y, 0, 0, 0, colorIndex);
-
-}
-
-static void CreatePocketScrollArrowPair(void)
-{
-    if (gBagMenu->pocketScrollArrowsTask == TASK_NONE)
-        gBagMenu->pocketScrollArrowsTask = AddScrollIndicatorArrowPairParameterized(
-            SCROLL_ARROW_UP,
-            172,
-            12,
-            148,
-            gBagMenu->numItemStacks[gBagPosition.pocket] - gBagMenu->numShownItems[gBagPosition.pocket],
-            TAG_POCKET_SCROLL_ARROW,
-            TAG_POCKET_SCROLL_ARROW,
-            &gBagPosition.scrollPosition[gBagPosition.pocket]);
-}
-
-void BagDestroyPocketScrollArrowPair(void)
-{
-    if (gBagMenu->pocketScrollArrowsTask != TASK_NONE)
-    {
-        RemoveScrollIndicatorArrowPair(gBagMenu->pocketScrollArrowsTask);
-        gBagMenu->pocketScrollArrowsTask = TASK_NONE;
-    }
-    DestroyPocketSwitchArrowPair();
-}
-
-static void CreatePocketSwitchArrowPair(void)
-{
-    if (gBagMenu->pocketSwitchDisabled != TRUE && gBagMenu->pocketSwitchArrowsTask == TASK_NONE)
-        gBagMenu->pocketSwitchArrowsTask = AddScrollIndicatorArrowPair(&sBagScrollArrowsTemplate, &gBagPosition.pocketSwitchArrowPos);
-}
-
-static void DestroyPocketSwitchArrowPair(void)
-{
-    if (gBagMenu->pocketSwitchArrowsTask != TASK_NONE)
-    {
-        RemoveScrollIndicatorArrowPair(gBagMenu->pocketSwitchArrowsTask);
-        gBagMenu->pocketSwitchArrowsTask = TASK_NONE;
-    }
+    BagScreen_PrintDescription(WIN_DESCRIPTION, str);
 }
 
 static void FreeBagMenu(void)
@@ -1381,7 +1144,6 @@ static void Task_CloseBagMenu(u8 taskId)
         else
             SetMainCallback2(gBagPosition.exitCallback);
 
-        BagDestroyPocketScrollArrowPair();
         ResetSpriteData();
         FreeAllSpritePalettes();
         FreeBagMenu();
@@ -1499,10 +1261,6 @@ static void PrintItemSoldAmount(int windowId, int numSold, int moneyEarned)
 
 static void Task_BagMenu_HandleInput(u8 taskId)
 {
-#if BAG_SCREEN_SOULGOLD
-    // Drift the starfield behind the bag window.
-    ChangeBgY(3, 128, BG_COORD_ADD);
-#endif
     s16 *data = gTasks[taskId].data;
     u16 *scrollPos = &gBagPosition.scrollPosition[gBagPosition.pocket];
     u16 *cursorPos = &gBagPosition.cursorPosition[gBagPosition.pocket];
@@ -1553,8 +1311,6 @@ static void Task_BagMenu_HandleInput(u8 taskId)
                         gSpecialVar_ItemId = tempItem.itemId;
 
                     PlaySE(SE_SELECT);
-                    BagDestroyPocketScrollArrowPair();
-                    BagMenu_PrintCursor(tListTaskId, COLORID_GRAY_CURSOR);
                     ListMenuGetScrollAndRow(data[0], scrollPos, cursorPos);
                     gTasks[taskId].func = Task_LoadBagSortOptions;
                     return;
@@ -1583,8 +1339,6 @@ static void Task_BagMenu_HandleInput(u8 taskId)
             {
                 struct ItemSlot itemSlot = GetBagItemIdAndQuantity(gBagPosition.pocket, listPosition);
                 PlaySE(SE_SELECT);
-                BagDestroyPocketScrollArrowPair();
-                BagMenu_PrintCursor(tListTaskId, COLORID_GRAY_CURSOR);
                 tListPosition = listPosition;
                 gSpecialVar_ItemId = itemSlot.itemId;
                 tQuantity = itemSlot.quantity;
@@ -1595,10 +1349,21 @@ static void Task_BagMenu_HandleInput(u8 taskId)
     }
 }
 
+// The move's data take the whole bar: the ball, the item's icon and the
+// buttons leave it while they are up.
+static void SetTmHmPanelShown(bool32 shown)
+{
+    u32 spriteId = gBagMenu->spriteIds[ITEMMENUSPRITE_ITEM + (gBagMenu->itemIconSlot ^ 1)];
+
+    if (spriteId != SPRITE_NONE)
+        gSprites[spriteId].invisible = shown;
+    BagScreen_DrawBar(shown ? NULL : GetBagHints());
+}
+
 static void ReturnToItemList(u8 taskId)
 {
-    CreatePocketScrollArrowPair();
-    CreatePocketSwitchArrowPair();
+    if (gBagPosition.pocket == POCKET_TM_HM)
+        SetTmHmPanelShown(FALSE);
     ClearWindowTilemap(WIN_TMHM_INFO_ICONS);
     ClearWindowTilemap(WIN_TMHM_INFO);
     PutWindowTilemap(WIN_DESCRIPTION);
@@ -1637,10 +1402,6 @@ static void ChangeBagPocketId(u8 *bagPocketId, s8 deltaBagPocketId)
 
 static void SwitchBagPocket(u8 taskId, s16 deltaBagPocketId, bool16 skipEraseList)
 {
-#if BAG_SCREEN_SOULGOLD
-    // Drift the starfield behind the bag window.
-    ChangeBgY(3, 128, BG_COORD_ADD);
-#endif
     s16 *data = gTasks[taskId].data;
     u8 newPocket;
 
@@ -1654,34 +1415,11 @@ static void SwitchBagPocket(u8 taskId, s16 deltaBagPocketId, bool16 skipEraseLis
         DestroyListMenuTask(tListTaskId, &gBagPosition.scrollPosition[gBagPosition.pocket], &gBagPosition.cursorPosition[gBagPosition.pocket]);
         ScheduleBgCopyTilemapToVram(0);
         gSprites[gBagMenu->spriteIds[ITEMMENUSPRITE_ITEM + (gBagMenu->itemIconSlot ^ 1)]].invisible = TRUE;
-        BagDestroyPocketScrollArrowPair();
     }
     newPocket = gBagPosition.pocket;
     ChangeBagPocketId(&newPocket, deltaBagPocketId);
-    if (deltaBagPocketId == MENU_CURSOR_DELTA_RIGHT)
-    {
-        PrintPocketNames(gPocketNamesStringsTable[gBagPosition.pocket], gPocketNamesStringsTable[newPocket]);
-        CopyPocketNameToWindow(0);
-    }
-    else
-    {
-        PrintPocketNames(gPocketNamesStringsTable[newPocket], gPocketNamesStringsTable[gBagPosition.pocket]);
-        CopyPocketNameToWindow(8);
-    }
-    DrawPocketIndicatorSquare(gBagPosition.pocket, FALSE);
-    DrawPocketIndicatorSquare(newPocket, TRUE);
-#if BAG_SCREEN_SOULGOLD
-    // Blank tile in soulgold's tileset. Its tile 11, which this repo uses, is
-    // three transparent columns followed by opaque ones, so erasing with it
-    // left the scrolling BG showing through in vertical bands.
-    FillBgTilemapBufferRect_Palette0(2, 8, 14, 2, 15, 16);
-#else
-    FillBgTilemapBufferRect_Palette0(2, 11, 14, 2, 15, 16);
-#endif
-    ScheduleBgCopyTilemapToVram(2);
+    DrawBagPanel(newPocket);
     SetBagVisualPocketId(newPocket, TRUE);
-    RemoveBagSprite(ITEMMENUSPRITE_BALL);
-    AddSwitchPocketRotatingBallSprite(deltaBagPocketId);
     SetTaskFuncWithFollowupFunc(taskId, Task_SwitchBagPocket, gTasks[taskId].func);
 }
 
@@ -1708,15 +1446,8 @@ static void Task_SwitchBagPocket(u8 taskId)
     switch (tPocketSwitchState)
     {
     case 0:
-        DrawItemListBgRow(tPocketSwitchTimer);
-        if (!(++tPocketSwitchTimer & 1))
-        {
-            if (tPocketSwitchDir == MENU_CURSOR_DELTA_RIGHT)
-                CopyPocketNameToWindow((u8)(tPocketSwitchTimer >> 1));
-            else
-                CopyPocketNameToWindow((u8)(8 - (tPocketSwitchTimer >> 1)));
-        }
-        if (tPocketSwitchTimer == 16)
+        // As long as the bag takes to settle.
+        if (++tPocketSwitchTimer == 8)
             tPocketSwitchState++;
         break;
     case 1:
@@ -1724,60 +1455,9 @@ static void Task_SwitchBagPocket(u8 taskId)
         LoadBagItemListBuffers(gBagPosition.pocket);
         tListTaskId = ListMenuInit(&gMultiuseListMenuTemplate, gBagPosition.scrollPosition[gBagPosition.pocket], gBagPosition.cursorPosition[gBagPosition.pocket]);
         PutWindowTilemap(WIN_DESCRIPTION);
-        PutWindowTilemap(WIN_POCKET_NAME);
         ScheduleBgCopyTilemapToVram(0);
-        CreatePocketScrollArrowPair();
-        CreatePocketSwitchArrowPair();
         SwitchTaskToFollowupFunc(taskId);
     }
-}
-
-// The background of the item list is a lighter color than the surrounding menu
-// When the pocket is switched this lighter background is redrawn row by row
-static void DrawItemListBgRow(u8 y)
-{
-    FillBgTilemapBufferRect_Palette0(2, 17, 14, y + 2, 15, 1);
-    ScheduleBgCopyTilemapToVram(2);
-}
-
-#if BAG_SCREEN_SOULGOLD
-// soulgold's tilemap has no indicators baked in, so every pocket's square is
-// drawn from code. This repo's own tilemap carries the inactive ones at row 3,
-// which is why it only ever draws the active one.
-static void DrawPocketIndicatorSquares(u8 currentPocket)
-{
-    u8 i;
-
-    for (i = 0; i < POCKETS_COUNT; i++)
-        DrawPocketIndicatorSquare(i, i == currentPocket);
-}
-#endif
-
-static void DrawPocketIndicatorSquare(u8 x, bool8 isCurrentPocket)
-{
-#if I_COMBINE_BAG_POCKETS
-    // Six pockets, so the row starts a tile further right to stay centred.
-    const u8 xOffset = 5;
-#else
-    const u8 xOffset = 4;
-#endif
-
-#if BAG_SCREEN_SOULGOLD
-    // The indicators are tilemap cells, not sprites, so they name tiles by
-    // index into the bag tileset. soulgold's tileset puts them at 0xC and
-    // 0x34; this repo's are at 0x17 and 0x2B, horizontally flipped. Swapping
-    // the artwork without swapping these draws whatever happens to sit at the
-    // old indices.
-    u16 palette = 0;
-
-    if (IsDarkUiEnabled() || GetUiThemeColors() != NULL)
-        palette = isCurrentPocket ? DARK_BAG_POCKET_INDICATOR_ACTIVE_PAL : DARK_BAG_POCKET_INDICATOR_INACTIVE_PAL;
-
-    FillBgTilemapBufferRect(2, isCurrentPocket ? 0x34 : 0xC, x + xOffset, 3, 1, 1, palette);
-#else
-    FillBgTilemapBufferRect_Palette0(2, isCurrentPocket ? 0x102B : 0x1017, x + xOffset, 3, 1, 1);
-#endif
-    ScheduleBgCopyTilemapToVram(2);
 }
 
 static bool8 CanSwapItems(void)
@@ -1798,25 +1478,17 @@ static void StartItemSwap(u8 taskId)
 {
     s16 *data = gTasks[taskId].data;
 
-    ListMenuSetTemplateField(tListTaskId, LISTFIELD_CURSORKIND, CURSOR_INVISIBLE);
     tListPosition = gBagPosition.scrollPosition[gBagPosition.pocket] + gBagPosition.cursorPosition[gBagPosition.pocket];
     gBagMenu->toSwapPos = tListPosition;
     CopyItemName(GetBagItemId(gBagPosition.pocket, tListPosition), gStringVar1);
     StringExpandPlaceholders(gStringVar4, gText_MoveVar1Where);
-    FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));
-    BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, gStringVar4, 3, 1, 0, 0, 0, COLORID_NORMAL);
+    BagScreen_PrintDescription(WIN_DESCRIPTION, gStringVar4);
     UpdateItemMenuSwapLinePos(tListPosition);
-    DestroyPocketSwitchArrowPair();
-    BagMenu_PrintCursor(tListTaskId, COLORID_GRAY_CURSOR);
     gTasks[taskId].func = Task_HandleSwappingItemsInput;
 }
 
 static void Task_HandleSwappingItemsInput(u8 taskId)
 {
-#if BAG_SCREEN_SOULGOLD
-    // Drift the starfield behind the bag window.
-    ChangeBgY(3, 128, BG_COORD_ADD);
-#endif
     s16 *data = gTasks[taskId].data;
 
     if (MenuHelpers_ShouldWaitForLinkRecv() != TRUE)
@@ -1875,7 +1547,6 @@ static void DoItemSwap(u8 taskId)
         LoadBagItemListBuffers(gBagPosition.pocket);
         tListTaskId = ListMenuInit(&gMultiuseListMenuTemplate, *scrollPos, *cursorPos);
         SetItemMenuSwapLineInvisibility(TRUE);
-        CreatePocketSwitchArrowPair();
         gTasks[taskId].func = Task_BagMenu_HandleInput;
     }
 }
@@ -1893,7 +1564,6 @@ static void CancelItemSwap(u8 taskId)
     LoadBagItemListBuffers(gBagPosition.pocket);
     tListTaskId = ListMenuInit(&gMultiuseListMenuTemplate, *scrollPos, *cursorPos);
     SetItemMenuSwapLineInvisibility(TRUE);
-    CreatePocketSwitchArrowPair();
     gTasks[taskId].func = Task_BagMenu_HandleInput;
 }
 
@@ -2028,6 +1698,7 @@ static void OpenContextMenu(u8 taskId)
     if (gBagPosition.pocket == POCKET_TM_HM)
     {
         ClearWindowTilemap(WIN_DESCRIPTION);
+        SetTmHmPanelShown(TRUE);
         PrintTMHMMoveData(gSpecialVar_ItemId);
         PutWindowTilemap(WIN_TMHM_INFO_ICONS);
         PutWindowTilemap(WIN_TMHM_INFO);
@@ -2038,8 +1709,7 @@ static void OpenContextMenu(u8 taskId)
         u8 *end = CopyItemName(gSpecialVar_ItemId, gStringVar1);
         WrapFontIdToFit(gStringVar1, end, FONT_NORMAL, WindowWidthPx(WIN_DESCRIPTION) - 10 - 6);
         StringExpandPlaceholders(gStringVar4, gText_Var1IsSelected);
-        FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));
-        BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, gStringVar4, 3, 1, 0, 0, 0, COLORID_NORMAL);
+        BagScreen_PrintDescription(WIN_DESCRIPTION, gStringVar4);
     }
     if (gBagMenu->contextMenuNumItems == 1)
         PrintContextMenuItems(BagMenu_AddWindow(ITEMWIN_1x1));
@@ -2077,10 +1747,6 @@ static void Task_ItemContext_Normal(u8 taskId)
 
 static void Task_ItemContext_SingleRow(u8 taskId)
 {
-#if BAG_SCREEN_SOULGOLD
-    // Drift the starfield behind the bag window.
-    ChangeBgY(3, 128, BG_COORD_ADD);
-#endif
     if (MenuHelpers_ShouldWaitForLinkRecv() != TRUE)
     {
         s8 selection = Menu_ProcessInputNoWrap();
@@ -2102,10 +1768,6 @@ static void Task_ItemContext_SingleRow(u8 taskId)
 
 static void Task_ItemContext_MultipleRows(u8 taskId)
 {
-#if BAG_SCREEN_SOULGOLD
-    // Drift the starfield behind the bag window.
-    ChangeBgY(3, 128, BG_COORD_ADD);
-#endif
     if (MenuHelpers_ShouldWaitForLinkRecv() != TRUE)
     {
         s8 cursorPos = Menu_GetCursorPos();
@@ -2213,8 +1875,7 @@ static void ItemMenu_Toss(u8 taskId)
         u8 *end = CopyItemNameHandlePlural(gSpecialVar_ItemId, gStringVar1, 2);
         WrapFontIdToFit(gStringVar1, end, FONT_NORMAL, WindowWidthPx(WIN_DESCRIPTION) - 10 - 6);
         StringExpandPlaceholders(gStringVar4, gText_TossHowManyVar1s);
-        FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));
-        BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, gStringVar4, 3, 1, 0, 0, 0, COLORID_NORMAL);
+        BagScreen_PrintDescription(WIN_DESCRIPTION, gStringVar4);
         AddItemQuantityWindow(ITEMWIN_QUANTITY);
         gTasks[taskId].func = Task_ChooseHowManyToToss;
     }
@@ -2228,8 +1889,7 @@ static void AskTossItems(u8 taskId)
     WrapFontIdToFit(gStringVar1, end, FONT_NORMAL, WindowWidthPx(WIN_DESCRIPTION) - 10 - 6);
     ConvertIntToDecimalStringN(gStringVar2, tItemCount, STR_CONV_MODE_LEFT_ALIGN, MAX_ITEM_DIGITS);
     StringExpandPlaceholders(gStringVar4, gText_ConfirmTossItems);
-    FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));
-    BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, gStringVar4, 3, 1, 0, 0, 0, COLORID_NORMAL);
+    BagScreen_PrintDescription(WIN_DESCRIPTION, gStringVar4);
     BagMenu_YesNo(taskId, ITEMWIN_YESNO_LOW, &sYesNoTossFunctions);
 }
 
@@ -2238,7 +1898,6 @@ static void CancelToss(u8 taskId)
     s16 *data = gTasks[taskId].data;
 
     PrintItemDescription(tListPosition);
-    BagMenu_PrintCursor(tListTaskId, COLORID_NORMAL);
     ReturnToItemList(taskId);
 }
 
@@ -2272,8 +1931,7 @@ static void ConfirmToss(u8 taskId)
     WrapFontIdToFit(gStringVar1, end, FONT_NORMAL, WindowWidthPx(WIN_DESCRIPTION) - 10 - 6);
     ConvertIntToDecimalStringN(gStringVar2, tItemCount, STR_CONV_MODE_LEFT_ALIGN, MAX_ITEM_DIGITS);
     StringExpandPlaceholders(gStringVar4, gText_ThrewAwayVar2Var1s);
-    FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));
-    BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, gStringVar4, 3, 1, 0, 0, 0, COLORID_NORMAL);
+    BagScreen_PrintDescription(WIN_DESCRIPTION, gStringVar4);
     if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE || FlagGet(FLAG_STORING_ITEMS_IN_PYRAMID_BAG) == TRUE)
         gTasks[taskId].func = Task_RemoveItemFromBag;
     else
@@ -2349,8 +2007,7 @@ static void ItemMenu_Register(u8 taskId)
     }
 
     RemoveContextWindow();
-    FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));
-    BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, sText_RegisterWhere, 3, 1, 0, 0, 0, COLORID_NORMAL);
+    BagScreen_PrintDescription(WIN_DESCRIPTION, sText_RegisterWhere);
     windowId = BagMenu_AddWindow(ITEMWIN_REGISTER);
     for (slot = 0; slot < REGISTERED_ITEM_SLOTS; slot++)
     {
@@ -2377,10 +2034,6 @@ static void Task_ChooseRegisterSlot(u8 taskId)
 {
     u32 slot;
 
-#if BAG_SCREEN_SOULGOLD
-    // Drift the starfield behind the bag window.
-    ChangeBgY(3, 128, BG_COORD_ADD);
-#endif
     if (JOY_NEW(B_BUTTON))
     {
         PlaySE(SE_SELECT);
@@ -2468,7 +2121,6 @@ static void ItemMenu_Cancel(u8 taskId)
     PrintItemDescription(tListPosition);
     ScheduleBgCopyTilemapToVram(0);
     ScheduleBgCopyTilemapToVram(1);
-    BagMenu_PrintCursor(tListTaskId, COLORID_NORMAL);
     ReturnToItemList(taskId);
 }
 
@@ -2632,11 +2284,9 @@ static void AskSellItems(u8 taskId)
 
 static void CancelSell(u8 taskId)
 {
-    s16 *data = gTasks[taskId].data;
 
     RemoveMoneyWindow();
     RemoveItemMessageWindow(ITEMWIN_MESSAGE);
-    BagMenu_PrintCursor(tListTaskId, COLORID_NORMAL);
     ReturnToItemList(taskId);
 }
 
@@ -2667,7 +2317,6 @@ static void Task_ChooseHowManyToSell(u8 taskId)
     else if (JOY_NEW(B_BUTTON))
     {
         PlaySE(SE_SELECT);
-        BagMenu_PrintCursor(tListTaskId, COLORID_NORMAL);
         RemoveMoneyWindow();
         BagMenu_RemoveWindow(ITEMWIN_QUANTITY_WIDE);
         RemoveItemMessageWindow(ITEMWIN_MESSAGE);
@@ -2699,7 +2348,6 @@ static void SellItem(u8 taskId)
     UpdatePocketListPosition(gBagPosition.pocket);
     LoadBagItemListBuffers(gBagPosition.pocket);
     tListTaskId = ListMenuInit(&gMultiuseListMenuTemplate, *scrollPos, *cursorPos);
-    BagMenu_PrintCursor(tListTaskId, COLORID_GRAY_CURSOR);
     PrintMoneyAmountInMoneyBox(gBagMenu->windowIds[ITEMWIN_MONEY], GetMoney(&gSaveBlock1Ptr->money), 0);
     gTasks[taskId].func = WaitAfterItemSell;
 }
@@ -2728,8 +2376,7 @@ static void Task_ItemContext_Deposit(u8 taskId)
         u8 *end = CopyItemNameHandlePlural(gSpecialVar_ItemId, gStringVar1, 2);
         WrapFontIdToFit(gStringVar1, end, FONT_NORMAL, WindowWidthPx(WIN_DESCRIPTION) - 10 - 6);
         StringExpandPlaceholders(gStringVar4, sText_DepositHowManyVar1);
-        FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));
-        BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, gStringVar4, 3, 1, 0, 0, 0, COLORID_NORMAL);
+        BagScreen_PrintDescription(WIN_DESCRIPTION, gStringVar4);
         AddItemQuantityWindow(ITEMWIN_QUANTITY);
         gTasks[taskId].func = Task_ChooseHowManyToDeposit;
     }
@@ -2753,7 +2400,6 @@ static void Task_ChooseHowManyToDeposit(u8 taskId)
     {
         PlaySE(SE_SELECT);
         PrintItemDescription(tListPosition);
-        BagMenu_PrintCursor(tListTaskId, COLORID_NORMAL);
         BagMenu_RemoveWindow(ITEMWIN_QUANTITY);
         ReturnToItemList(taskId);
     }
@@ -2763,11 +2409,10 @@ static void TryDepositItem(u8 taskId)
 {
     s16 *data = gTasks[taskId].data;
 
-    FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));
     if (GetItemImportance(gSpecialVar_ItemId))
     {
         // Can't deposit important items
-        BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, sText_CantStoreImportantItems, 3, 1, 0, 0, 0, COLORID_NORMAL);
+        BagScreen_PrintDescription(WIN_DESCRIPTION, sText_CantStoreImportantItems);
         gTasks[taskId].func = WaitDepositErrorMessage;
     }
     else if (AddPCItem(gSpecialVar_ItemId, tItemCount) == TRUE)
@@ -2777,13 +2422,13 @@ static void TryDepositItem(u8 taskId)
         WrapFontIdToFit(gStringVar1, end, FONT_NORMAL, WindowWidthPx(WIN_DESCRIPTION) - 10 - 6);
         ConvertIntToDecimalStringN(gStringVar2, tItemCount, STR_CONV_MODE_LEFT_ALIGN, MAX_ITEM_DIGITS);
         StringExpandPlaceholders(gStringVar4, sText_DepositedVar2Var1s);
-        BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, gStringVar4, 3, 1, 0, 0, 0, COLORID_NORMAL);
+        BagScreen_PrintDescription(WIN_DESCRIPTION, gStringVar4);
         gTasks[taskId].func = Task_RemoveItemFromBag;
     }
     else
     {
         // No room to deposit
-        BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, sText_NoRoomForItems, 3, 1, 0, 0, 0, COLORID_NORMAL);
+        BagScreen_PrintDescription(WIN_DESCRIPTION, sText_NoRoomForItems);
         gTasks[taskId].func = WaitDepositErrorMessage;
     }
 }
@@ -2796,7 +2441,6 @@ static void WaitDepositErrorMessage(u8 taskId)
     {
         PlaySE(SE_SELECT);
         PrintItemDescription(tListPosition);
-        BagMenu_PrintCursor(tListTaskId, COLORID_NORMAL);
         ReturnToItemList(taskId);
     }
 }
@@ -2875,7 +2519,6 @@ static void Task_WallyTutorialBagMenu(u8 taskId)
             break;
         case WALLY_BAG_DELAY * 2:
             PlaySE(SE_SELECT);
-            BagMenu_PrintCursor(tListTaskId, COLORID_GRAY_CURSOR);
             gSpecialVar_ItemId = ITEM_POKE_BALL;
             OpenContextMenu(taskId);
             tTimer++;
@@ -2941,40 +2584,21 @@ static void CB2_QuizLadyExitBagMenu(void)
     SetMainCallback2(CB2_ReturnToField);
 }
 
-static void PrintPocketNames(const u8 *pocketName1, const u8 *pocketName2)
+static const u8 *GetBagHints(void)
 {
-    struct WindowTemplate window = {0};
-    u16 windowId;
-    int offset;
+    bool32 use = gBagPosition.location == ITEMMENULOCATION_FIELD || gBagPosition.location == ITEMMENULOCATION_BATTLE;
 
-    window.width = 16;
-    window.height = 2;
-    windowId = AddWindow(&window);
-    FillWindowPixelBuffer(windowId, PIXEL_FILL(0));
-    offset = GetStringCenterAlignXOffset(FONT_NORMAL, pocketName1, 0x40);
-    BagMenu_Print(windowId, FONT_NORMAL, pocketName1, offset, 1, 0, 0, TEXT_SKIP_DRAW, COLORID_POCKET_NAME);
-    if (pocketName2)
-    {
-        offset = GetStringCenterAlignXOffset(FONT_NORMAL, pocketName2, 0x40);
-        BagMenu_Print(windowId, FONT_NORMAL, pocketName2, offset + 0x40, 1, 0, 0, TEXT_SKIP_DRAW, COLORID_POCKET_NAME);
-    }
-    CpuCopy32((u8 *)GetWindowAttribute(windowId, WINDOW_TILE_DATA), gBagMenu->pocketNameBuffer, sizeof(gBagMenu->pocketNameBuffer));
-    RemoveWindow(windowId);
+    return gBagHintTexts[use ? BAG_HINTS_USE : BAG_HINTS_CHOOSE];
 }
 
-static void CopyPocketNameToWindow(u32 a)
+static void DrawBagPanel(u8 pocket)
 {
-    u8 (*tileDataBuffer)[32][32];
-    u8 *windowTileData;
-    int b;
-    if (a > 8)
-        a = 8;
-    tileDataBuffer = &gBagMenu->pocketNameBuffer;
-    windowTileData = (u8 *)GetWindowAttribute(2, WINDOW_TILE_DATA);
-    CpuCopy32(&tileDataBuffer[0][a], windowTileData, 0x100); // Top half of pocket name
-    b = a + 16;
-    CpuCopy32(&tileDataBuffer[0][b], windowTileData + 0x100, 0x100); // Bottom half of pocket name
-    CopyWindowToVram(WIN_POCKET_NAME, COPYWIN_GFX);
+    BagScreen_DrawPanel(WIN_PANEL, gPocketNamesStringsTable[pocket], pocket, POCKETS_COUNT,
+                        gBagMenu->numItemStacks[pocket] - !gBagMenu->hideCloseBagText,
+                        gBagPockets[pocket].capacity, !gBagMenu->pocketSwitchDisabled,
+                        GetBagHints());
+    CopyWindowToVram(WIN_PANEL, COPYWIN_FULL);
+    ScheduleBgCopyTilemapToVram(2);
 }
 
 static void LoadBagMenuTextWindows(void)
@@ -2987,12 +2611,13 @@ static void LoadBagMenuTextWindows(void)
     LoadMessageBoxGfx(0, 10, BG_PLTT_ID(13));
     ListMenuLoadStdPalAt(BG_PLTT_ID(12), 1);
     LoadPalette(&gStandardMenuPalette, BG_PLTT_ID(15), PLTT_SIZE_4BPP);
+    BagScreen_Init(WIN_PANEL);
     // The context menus and messages are framed by palettes 14 and 13 but
     // printed with palette 15, so all three go dark together.
     ApplyUiThemeWindowFramePalette(BG_PLTT_ID(14));
     ApplyUiThemeMessageBoxPalette(BG_PLTT_ID(13));
     ApplyUiThemeTextPalette(BG_PLTT_ID(15));
-    for (i = 0; i <= WIN_POCKET_NAME; i++)
+    for (i = 0; i <= WIN_DESCRIPTION; i++)
     {
         FillWindowPixelBuffer(i, PIXEL_FILL(0));
         PutWindowTilemap(i);
@@ -3003,9 +2628,6 @@ static void LoadBagMenuTextWindows(void)
 
 static void BagMenu_Print(u8 windowId, u8 fontId, const u8 *str, u8 left, u8 top, u8 letterSpacing, u8 lineSpacing, u8 speed, u8 colorIndex)
 {
-    if (IsDarkUiEnabled() && colorIndex == COLORID_NORMAL)
-        colorIndex = COLORID_NORMAL_DARK;
-
     AddTextPrinterParameterized4(windowId, fontId, left, top, letterSpacing, lineSpacing, sFontColorTable[colorIndex], speed, str);
 }
 
@@ -3209,8 +2831,7 @@ static void AddBagSortSubMenu(void)
     }
 
     StringExpandPlaceholders(gStringVar4, sText_SortItemsHow);
-    FillWindowPixelBuffer(1, PIXEL_FILL(0));
-    BagMenu_Print(1, 1, gStringVar4, 3, 1, 0, 0, 0, 0);
+    BagScreen_PrintDescription(WIN_DESCRIPTION, gStringVar4);
 
     if (gBagMenu->contextMenuNumItems == 2)
         PrintContextMenuItems(BagMenu_AddWindow(ITEMWIN_1x2));
