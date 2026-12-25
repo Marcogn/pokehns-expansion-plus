@@ -74,6 +74,7 @@
 #include "sprite.h"
 #include "start_menu.h"
 #include "string_util.h"
+#include "swsh_party_menu.h"
 #include "strings.h"
 #include "task.h"
 #include "text.h"
@@ -95,6 +96,7 @@
 #include "constants/pokemon_icon.h"
 #include "constants/rgb.h"
 #include "constants/songs.h"
+#include "ui_kit.h"
 #include "ui_theme.h"
 
 #if SWSH_PARTY_MENU || PARTY_MENU_STYLE_OPTION
@@ -172,25 +174,12 @@ enum {
 };
 
 #define TAG_HELD_ITEM               55120
-#define TAG_HOVER_CURSOR            55121
 #define TAG_HOVER_ITEM              55122
 #define TAG_HELD_ITEM_ICON_BASE     55123
-#define TAG_SELECT_FRAME            55130
 #define TAG_MON_SHADOW              55140
 #define TAG_SWITCH_ITEM_1           55141
 #define TAG_SWITCH_ITEM_2           55142
-#define TAG_MESSAGE_WINDOW          55150
-#define TAG_MULTIUSE_WINDOW         55151
-#define TAG_MOVE_TYPES              55160
 #define TAG_SELECTED_MON_ITEM_ICON  55170
-
-#define PARTY_PAL_SELECTED     (1 << 0)
-#define PARTY_PAL_FAINTED      (1 << 1)
-#define PARTY_PAL_TO_SWITCH    (1 << 2)
-#define PARTY_PAL_MULTI_ALT    (1 << 3)
-#define PARTY_PAL_TO_SOFTBOIL  (1 << 5)
-#define PARTY_PAL_NO_MON       (1 << 6)
-#define PARTY_PAL_UNUSED       (1 << 7)
 
 #define MENU_DIR_DOWN     1
 #define MENU_DIR_UP      -1
@@ -200,6 +189,25 @@ enum {
 enum {
     // Window ids 0-5 are implicitly assigned to each party Pokémon in InitPartyMenuBoxes
     WIN_MSG = PARTY_SIZE,
+    WIN_HEADER,
+    WIN_PORTRAIT,
+    WIN_INFO, // name, level and item of the selected Pokémon, and the buttons
+};
+
+#define POPUP_ROWS_MAX 12
+
+// The list that opens over the menu: actions, items, moves, Yes/No.
+struct PartyPopup
+{
+    const u8 *texts[POPUP_ROWS_MAX];
+    u8 colors[POPUP_ROWS_MAX]; // of the text while the row is not selected
+    u8 windowId;
+    u8 count;
+    u8 cursor;
+    u8 rowHeight;
+    u8 switchRow; // the row with an on/off ball at its end, POPUP_ROWS_MAX for none
+    bool8 switchOn;
+    bool8 silent; // A makes no sound here: the action does
 };
 
 struct PartyMenuBoxInfoRects
@@ -210,12 +218,6 @@ struct PartyMenuBoxInfoRects
     u8 descTextTop;
     u8 descTextWidth;
     u8 descTextHeight;
-};
-
-struct PartyMenuMoveBoxInfoRects
-{
-    void (*blitFunc)(u8, u8, u8, u8, u8, bool8);
-    u8 dimensions[8];
 };
 
 struct PartyMenuInternal
@@ -241,14 +243,10 @@ struct PartyMenuInternal
     bool8 inItemMode;
 
     u8 windowId[3];
-    u8 promptWindowId;
     u8 actions[12];
     u8 numActions;
-    // In vanilla Emerald, only the first 0xB0 hwords (0x160 bytes) are actually used.
-    // However, a full 0x100 hwords (0x200 bytes) are allocated.
-    // It is likely that the 0x160 value used below is a constant defined by
-    // bin2c, the utility used to encode the compressed palette data.
-    u16 palBuffer[BG_PLTT_SIZE / sizeof(u16)];
+    struct PartyPopup popup;
+    bool8 messageOpen;
     s16 switchCounter;
     s16 data[16];
 };
@@ -264,20 +262,12 @@ struct PartyMenuBox
     u8 statusSpriteId;
 };
 
-enum {
-    BUTTON_PROMPT_NONE,
-    BUTTON_PROMPT_CONFIRM,
-    BUTTON_PROMPT_SWITCH,
-    BUTTON_PROMPT_BOXES,
-};
-
 // EWRAM vars
 static EWRAM_DATA struct PartyMenuInternal *sPartyMenuInternal = NULL;
 #if !PARTY_MENU_STYLE_OPTION
 EWRAM_DATA struct PartyMenu gPartyMenu = {0};
 #endif
 static EWRAM_DATA struct PartyMenuBox *sPartyMenuBoxes = NULL;
-static EWRAM_DATA u8 *sPartyBgGfxTilemap = NULL;
 static EWRAM_DATA u8 *sPartyBgTilemapBuffer = NULL;
 static EWRAM_DATA u8 *sPartyBg3TilemapBuffer = NULL;
 #if !PARTY_MENU_STYLE_OPTION
@@ -304,20 +294,11 @@ static EWRAM_DATA u16 sFusionFirstMonSpecies = 0; // Fusion item: selected first
 static EWRAM_DATA u8 sInitialLevel = 0;
 static EWRAM_DATA u8 sFinalLevel = 0;
 static EWRAM_DATA bool8 sLevelUpMoveLearningInProgress = FALSE;
-static EWRAM_DATA u8 sHoverCursorSpriteId = 0;
 static EWRAM_DATA u8 sItemIconSpriteId = 0;
-static EWRAM_DATA u8 sSelectFrameSpriteIds[7] = {0}; // Left + 5 middle + Right
-static EWRAM_DATA u8 sMessageWindowSpriteIds[16] = {0}; // 8 across * 2 rows
-static EWRAM_DATA u8 sMultiuseWindowSpriteIds[6] = {0}; // 3 across * 2 rows
 static EWRAM_DATA u8 sMonSpriteId = 0;
-static EWRAM_DATA u8 sMoveWindowIds[MAX_MON_MOVES];
-static EWRAM_DATA u8 sAbilityWindowId;
 static EWRAM_DATA u8 sMonShadowSpriteId = 0;
 static EWRAM_DATA u8 sSelectedMonItemSpriteId = 0;
-static EWRAM_DATA u8 sPartyTitleWindowId = 0;
-static EWRAM_DATA u8 sSelectedMonHeldItemInfoWindowId = 0;
 static EWRAM_DATA u16 sMonAnimTimer = 0;
-static EWRAM_DATA u8 sMoveTypeSpriteIds[MAX_MON_MOVES];
 // Saved party menu state for reopening after opening the PC Move Pokémon UI
 #if SWSH_PARTY_MENU_PC_ACCESS
 static EWRAM_DATA u8 sSavedPartyMenuType = 0;
@@ -359,14 +340,10 @@ static void DestroyMonSprite(void);
 static void UpdateSelectedMonItemSprite(void);
 static void DestroySelectedMonItemSprite(void);
 static void UpdatePartyMonSprite(u8);
+static void ShowSelectedMon(u8);
 static void SpriteCB_PartyMonPokemon(struct Sprite *);
 static void RunMonAnimTimer(void);
-static void PartyPaletteBufferCopy(u8);
-static void ApplyFaintedPartyBoxFrameColors(void);
-static void ApplyDarkPartyMenuColors(void);
-static void ApplyUiThemePartyMenuColors(void);
 static void DisplayPartyPokemonDataForMultiBattle(u8);
-static void LoadPartyBoxPalette(struct PartyMenuBox *, u8);
 static void DrawEmptySlot(u8 windowId);
 static void DisplayPartyPokemonDataForRelearner(u8);
 static void DisplayPartyPokemonDataForContest(u8);
@@ -402,29 +379,19 @@ static void CreatePartyMonStatusSpriteParameterized(u16, u8, struct PartyMenuBox
 static void CreatePartyMonHeldItemSprite(struct Pokemon *, struct PartyMenuBox *);
 static void CreatePartyMonIconSprite(struct Pokemon *, struct PartyMenuBox *, u32);
 static void CreatePartyMonStatusSprite(struct Pokemon *, struct PartyMenuBox *);
-static void CreateHoverSprite(struct PartyMenuBox *, u8);
-static void CreateMessageWindowSprite(void);
-static void DestroyMessageWindowSprite(void);
-static void CreateMultiuseWindowSprite(void);
-static void DestroyMultiuseWindowSprite(void);
-static void DestroyHoverSprite(void);
 static void CreateItemIconSprite(struct PartyMenuBox *, u8, enum Item);
 static void CreateItemMoveSprite(u8, u8, enum Item);
 static void DestroyItemIconSprite(void);
-static void CreateSelectFrame(struct PartyMenuBox *, u8);
-static void DestroySelectFrame(void);
 static void AnimateSelectedPartyIcon(u8, u8);
 static void PartyMenuStartSpriteAnim(u8, u8);
-static u8 GetPartyBoxPaletteFlags(u8, u8);
+static enum SlotState GetSlotState(u8, bool32);
+static void LoadSlotPalette(u8, enum SlotState);
+static void CreateCursorItemSprite(u8);
+static void CloseMessage(void);
+static void UpdateSelectedMonInfoVisibility(void);
+static s8 Popup_ProcessYesNoInput(void);
 static bool8 PartyBoxPal_ParnterOrDisqualifiedInArena(u8);
 static u8 GetPartyIdFromBattleSlot(u8);
-static void BlitBitmapToPartyMoveWindow_SwSh(u8, u8, u8, u8, u8, bool8);
-static void UpdatePartyMoveWindows(u8);
-static void DestroyMoveTypeSprites(void);
-static void DisplayPartyPokemonMoves(u8, struct Pokemon *, int);
-static void DisplayPartyPokemonAbility(u8, u8);
-static bool8 ShouldShowBattleDetails(void);
-static u8 *GetPartyMenuBgTile(u16);
 static void Task_ClosePartyMenuAndSetCB2(u8);
 static void UpdatePartyToFieldOrder(void);
 static void HandleChooseMonCancel(u8, s8 *);
@@ -442,12 +409,6 @@ static void TryGiveItemOrMailToSelectedMon(u8);
 static void SwitchSelectedMons(u8);
 static void TryEnterMonForMinigame(u8, u8);
 static void Task_TryCreateSelectionWindow(u8);
-static inline u8 GetButtonPromptType(void);
-static void ShowButtonPrompt(u8 type);
-static void RefreshSelectedMonInfoAndPrompt(void);
-static void PrintButtonIcon(u8 windowId, u8 buttonType, u32 x, u32 y);
-static void PrintTextOnWindowWithFont(u8 windowId, const u8 *string, u8 x, u8 y, u8 lineSpacing, u8 colorId, u32 fontId);
-static void PrintTextOnWindowToFit(u8 windowId, const u8 *string, u8 x, u8 y, u32 width, u8 colorId, u32 fontId);
 static void FinishTwoMonAction(u8);
 static void CancelParticipationPrompt(u8);
 static bool8 DisplayCancelChooseMonYesNo(u8);
@@ -470,7 +431,6 @@ static bool16 IsMonAllowedInPokemonJump(struct Pokemon *);
 static bool16 IsMonAllowedInDodrioBerryPicking(struct Pokemon *);
 static void Task_CancelParticipationYesNo(u8);
 static void Task_HandleCancelParticipationYesNoInput(u8);
-static bool8 ShouldUseChooseMonText(void);
 static void SetPartyMonFieldSelectionActions(struct Pokemon *, u8);
 static void SetPartyMonLearnMoveSelectionActions(struct Pokemon*, u8);
 static u8 GetPartyMenuActionsTypeInBattle(struct Pokemon *);
@@ -597,8 +557,7 @@ static void Task_ChooseMonForMoveRelearner(u8);
 static void CB2_ChooseMonForMoveRelearner(void);
 static void Task_BattlePyramidChooseMonHeldItems(u8);
 static void ShiftMoveSlot(struct BoxPokemon *, u8, u8);
-static void BlitBitmapToPartyWindow(u8, const u8 *, u8, u8, u8, u8, u8);
-static void BlitBitmapToPartyWindow_SwSh(u8, u8, u8, u8, u8, bool8);
+static void DrawSlotBody(u8, u8, u8, u8, u8, bool8);
 static void CursorCb_Summary(u8);
 static void CursorCb_Switch(u8);
 static void CursorCb_Cancel1(u8);
@@ -707,7 +666,6 @@ static void GiveItemToMon(struct Pokemon *mon, enum Item item);
 static u8 TryTakeMonItem(struct Pokemon *mon);
 static void BufferBagFullCantTakeItemMessage(u16 itemUnused);
 static void ResetHPTaskData(u8 taskId, u8 caseId, u32 hp);
-static u16 *GetPartyMenuPalBufferPtr(u8 paletteId);
 static void RemoveLevelUpStatsWindow(void);
 static void SetPartyMonSelectionActions(struct Pokemon *mons, u8 slotId, u8 action);
 static bool8 TryMovePartySlot(s16 x, s16 width, u8 *leftMove, u8 *newX, u8 *newWidth);
@@ -740,6 +698,8 @@ static void PartyMenu_Oak_PrintText(u8 windowId, const u8 *str);
 static void FirstBattleEnterParty_DestroyVoiceoverWindow(u8 windowId);
 static void RestoreLevelAfterMoveSummary(struct Pokemon *mon);
 static void ResetLevelUpMoveLearningState(void);
+static void Task_PartyMenuModifyHP(u8 taskId);
+static void MoveAndBufferPartySlot(const void *rectSrc, s16 x, s16 y, s16 width, s16 height, s16 dir);
 
 // code
 static void InitPartyMenu(u8 menuType, u8 layout, u8 partyAction, bool8 keepCursorPos, u8 messageId, TaskFunc task, MainCallback callback)
@@ -780,6 +740,7 @@ static void InitPartyMenu(u8 menuType, u8 layout, u8 partyAction, bool8 keepCurs
             sPartyMenuInternal->slotSpriteOffsets[i] = 0;
 
         sPartyMenuInternal->inItemMode = FALSE;
+        sPartyMenuInternal->messageOpen = FALSE;
         sPartyMenuInternal->comfyAnimX = INVALID_COMFY_ANIM;
         sPartyMenuInternal->comfyAnimY = INVALID_COMFY_ANIM;
         sPartyMenuInternal->offsetCursorSpriteId = MAX_SPRITES;
@@ -814,9 +775,7 @@ static void CB2_UpdatePartyMenu(void)
 {
     RunTasks();
     u8 cursorSpriteId = MAX_SPRITES;
-    if (sHoverCursorSpriteId != MAX_SPRITES)
-        cursorSpriteId = sHoverCursorSpriteId;
-    else if (sItemIconSpriteId != MAX_SPRITES)
+    if (sItemIconSpriteId != MAX_SPRITES)
         cursorSpriteId = sItemIconSpriteId;
 
     if (cursorSpriteId != MAX_SPRITES)
@@ -872,8 +831,6 @@ static void VBlankCB_PartyMenu(void)
     LoadOam();
     ProcessSpriteCopyRequests();
     TransferPlttBuffer();
-    ChangeBgX(3, 64, BG_COORD_ADD);
-    ChangeBgY(3, 64, BG_COORD_ADD);
     if (SWSH_PARTY_MON_IDLE_ANIMS && sMonSpriteId != 0 && sMonSpriteId != MAX_SPRITES)
     {
         RunMonAnimTimer();
@@ -961,22 +918,11 @@ static bool8 ShowPartyMenu(void)
         }
         break;
     case 14:
-        {
-            u8 promptType = GetButtonPromptType();
-            if (promptType != BUTTON_PROMPT_NONE
-                && sPartyMenuInternal != NULL
-                && sPartyMenuInternal->promptWindowId != WINDOW_NONE)
-            {
-                ShowButtonPrompt(promptType);
-                PutWindowTilemap(sPartyMenuInternal->promptWindowId);
-                ScheduleBgCopyTilemapToVram(0);
-            }
-        }
         gMain.state++;
         break;
     case 15:
         AnimatePartySlot(gPartyMenu.slotId, 1);
-        CreateHoverSprite(&sPartyMenuBoxes[gPartyMenu.slotId], gPartyMenu.slotId);
+        CreateCursorItemSprite(gPartyMenu.slotId);
         InitPartySlotAnimations();
         InitPartySlotScanlineEffect();
         gMain.state++;
@@ -986,8 +932,7 @@ static bool8 ShowPartyMenu(void)
         gMain.state++;
         break;
     case 17:
-        if (!ShouldShowBattleDetails()
-            && gPartyMenu.menuType != PARTY_MENU_TYPE_MULTI_SHOWCASE
+        if (gPartyMenu.menuType != PARTY_MENU_TYPE_MULTI_SHOWCASE
             && gPartyMenu.slotId < gPlayerPartyCount
             && GetMonData(&gPlayerParty[gPartyMenu.slotId], MON_DATA_SPECIES) != SPECIES_NONE)
         {
@@ -1003,8 +948,7 @@ static bool8 ShowPartyMenu(void)
         gMain.state++;
         break;
     case 19:
-        if (!ShouldShowBattleDetails()
-            && gPartyMenu.menuType != PARTY_MENU_TYPE_MULTI_SHOWCASE
+        if (gPartyMenu.menuType != PARTY_MENU_TYPE_MULTI_SHOWCASE
             && gPartyMenu.slotId < gPlayerPartyCount
             && GetMonData(&gPlayerParty[gPartyMenu.slotId], MON_DATA_SPECIES) != SPECIES_NONE)
         {
@@ -1039,7 +983,6 @@ static bool8 ShowPartyMenu(void)
 
 static bool8 ReloadPartyMenu(void)
 {
-    u8 i;
     switch (gMain.state)
     {
     case 0:
@@ -1048,8 +991,6 @@ static bool8 ReloadPartyMenu(void)
         gMain.state++;
         break;
     case 1:
-        for (i = 0; i < MAX_MON_MOVES; i++)
-            sMoveTypeSpriteIds[i] = MAX_SPRITES;
         gMain.state++;
         break;
     case 2:
@@ -1063,6 +1004,7 @@ static bool8 ReloadPartyMenu(void)
         break;
     case 4:
         ResetSpriteData();
+        sItemIconSpriteId = MAX_SPRITES;
         gMain.state++;
         break;
     case 5:
@@ -1102,17 +1044,6 @@ static bool8 ReloadPartyMenu(void)
         }
         break;
     case 12:
-        {
-            u8 promptType = GetButtonPromptType();
-            if (promptType != BUTTON_PROMPT_NONE
-                && sPartyMenuInternal != NULL
-                && sPartyMenuInternal->promptWindowId != WINDOW_NONE)
-            {
-                ShowButtonPrompt(promptType);
-                PutWindowTilemap(sPartyMenuInternal->promptWindowId);
-                ScheduleBgCopyTilemapToVram(0);
-            }
-        }
         gMain.state++;
         break;
     case 13:
@@ -1120,8 +1051,7 @@ static bool8 ReloadPartyMenu(void)
         gMain.state++;
         break;
     case 14:
-        if (!ShouldShowBattleDetails()
-            && gPartyMenu.menuType != PARTY_MENU_TYPE_MULTI_SHOWCASE
+        if (gPartyMenu.menuType != PARTY_MENU_TYPE_MULTI_SHOWCASE
             && gPartyMenu.slotId < gPlayerPartyCount
             && GetMonData(&gPlayerParty[gPartyMenu.slotId], MON_DATA_SPECIES) != SPECIES_NONE)
         {
@@ -1137,8 +1067,7 @@ static bool8 ReloadPartyMenu(void)
         gMain.state++;
         break;
     case 16:
-        if (!ShouldShowBattleDetails()
-            && gPartyMenu.menuType != PARTY_MENU_TYPE_MULTI_SHOWCASE
+        if (gPartyMenu.menuType != PARTY_MENU_TYPE_MULTI_SHOWCASE
             && gPartyMenu.slotId < gPlayerPartyCount
             && GetMonData(&gPlayerParty[gPartyMenu.slotId], MON_DATA_SPECIES) != SPECIES_NONE)
         {
@@ -1171,38 +1100,15 @@ static bool8 ReloadPartyMenu(void)
 
 static void ResetPartyMenu(void)
 {
-    u8 i;
     sPartyMenuInternal = NULL;
     sPartyBgTilemapBuffer = NULL;
     sPartyBg3TilemapBuffer = NULL;
     sPartyMenuBoxes = NULL;
-    sPartyBgGfxTilemap = NULL;
-    sHoverCursorSpriteId = MAX_SPRITES;
     sItemIconSpriteId = MAX_SPRITES;
     sMonSpriteId = MAX_SPRITES;
     sMonShadowSpriteId = MAX_SPRITES;
     sSelectedMonItemSpriteId = MAX_SPRITES;
-    sPartyTitleWindowId = WINDOW_NONE;
-    sSelectedMonHeldItemInfoWindowId = WINDOW_NONE;
     sMonAnimTimer = 0;
-    for (i = 0; i < ARRAY_COUNT(sSelectFrameSpriteIds); i++)
-        sSelectFrameSpriteIds[i] = MAX_SPRITES;
-    for (i = 0; i < ARRAY_COUNT(sMessageWindowSpriteIds); i++)
-        sMessageWindowSpriteIds[i] = MAX_SPRITES;
-    for (i = 0; i < ARRAY_COUNT(sMultiuseWindowSpriteIds); i++)
-        sMultiuseWindowSpriteIds[i] = MAX_SPRITES;
-    for (i = 0; i < MAX_MON_MOVES; ++i)
-    {
-        sMoveWindowIds[i] = WINDOW_NONE;
-        sMoveTypeSpriteIds[i] = MAX_SPRITES;
-    }
-    sAbilityWindowId = WINDOW_NONE;
-}
-
-static bool8 ShouldShowBattleDetails(void)
-{
-    return SWSH_PARTY_BATTLE_DETAILS
-        && gPartyMenu.menuType == PARTY_MENU_TYPE_IN_BATTLE;
 }
 
 static bool8 AllocPartyMenuBg(void)
@@ -1226,7 +1132,7 @@ static bool8 AllocPartyMenuBg(void)
     ScheduleBgCopyTilemapToVram(3);
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);
 
-    SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT2_BG3 | BLDCNT_TGT2_BG2 | BLDCNT_EFFECT_BLEND);
+    SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT2_BG3 | BLDCNT_TGT2_BG2 | BLDCNT_TGT2_BG1 | BLDCNT_EFFECT_BLEND);
     SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(14, 6));
 
     ShowBg(0);
@@ -1238,322 +1144,93 @@ static bool8 AllocPartyMenuBg(void)
 
 static bool8 DecompressGraphics(void)
 {
-    u32 sizeout;
-
     switch (sPartyMenuInternal->switchCounter)
     {
     case 0:
-        if (sPartyBgGfxTilemap == NULL)
-            sPartyBgGfxTilemap = malloc_and_decompress(sPartyMenuBg_Gfx_SwSh, &sizeout);
-        else
-            sizeout = GetDecompressedDataSize(sPartyMenuBg_Gfx_SwSh);
-        LoadBgTiles(1, sPartyBgGfxTilemap, sizeout, 0);
+        UiKit_LoadPalette(0);
+        UiKit_LoadPage(3, PAGE_BASE_TILE, 0);
+        LoadBgTiles(2, sLevelUpEdgeTile, sizeof(sLevelUpEdgeTile), LEVEL_UP_EDGE_TILE);
         sPartyMenuInternal->switchCounter++;
         break;
     case 1:
-        if (!IsDma3ManagerBusyWithBgCopy())
-        {
-            DecompressDataWithHeaderWram(sPartyMenuBg_Main_Tilemap_SwSh, sPartyBgTilemapBuffer);
-            sPartyMenuInternal->switchCounter++;
-        }
-        break;
-    case 2:
-        DecompressDataWithHeaderWram(sPartyMenuBg_Scroll_Tilemap_SwSh, sPartyBg3TilemapBuffer);
-        ScheduleBgCopyTilemapToVram(3);
-        sPartyMenuInternal->switchCounter++;
-        break;
-    case 3:
-        LoadPalette(sPartyMenuBg_Pal_SwSh, BG_PLTT_ID(0), 11 * PLTT_SIZE_4BPP);
-        CpuCopy16(gPlttBufferUnfaded, sPartyMenuInternal->palBuffer, 11 * PLTT_SIZE_4BPP);
-        ApplyFaintedPartyBoxFrameColors();
-        ApplyDarkPartyMenuColors();
-        ApplyUiThemePartyMenuColors();
-        sPartyMenuInternal->switchCounter++;
-        break;
-    case 4:
-        PartyPaletteBufferCopy(4);
-        sPartyMenuInternal->switchCounter++;
-        break;
-    case 5:
-        PartyPaletteBufferCopy(5);
-        sPartyMenuInternal->switchCounter++;
-        break;
-    case 6:
-        PartyPaletteBufferCopy(6);
-        sPartyMenuInternal->switchCounter++;
-        break;
-    case 7:
-        PartyPaletteBufferCopy(7);
-        sPartyMenuInternal->switchCounter++;
-        break;
-    case 8:
-        PartyPaletteBufferCopy(8);
-        sPartyMenuInternal->switchCounter++;
-        break;
-    case 9:
         LoadSpriteSheet(&gSpriteSheet_HeldItem);
-        sPartyMenuInternal->switchCounter++;
-        break;
-    case 10:
         LoadSpritePalette(&sSpritePalette_HeldItem);
         sPartyMenuInternal->switchCounter++;
         break;
-    case 11:
-        LoadCompressedSpriteSheet(&sSpriteSheet_SelectFrame);
-        sPartyMenuInternal->switchCounter++;
-        break;
-    case 12:
-        LoadSpritePalette(&sSpritePal_SelectFrame);
-        sPartyMenuInternal->switchCounter++;
-        break;
-    case 13:
-        LoadCompressedSpriteSheet(&sSpriteSheet_HoverCursor);
-        sPartyMenuInternal->switchCounter++;
-        break;
-    case 14:
+    case 2:
         LoadCompressedSpriteSheet(&sSpriteSheet_StatusIcons);
-        sPartyMenuInternal->switchCounter++;
-        break;
-    case 15:
         LoadSpritePalette(&sSpritePalette_StatusIcons);
         sPartyMenuInternal->switchCounter++;
         break;
-    case 16:
+    case 3:
         LoadMonIconPalettes();
-        sPartyMenuInternal->switchCounter++;
-        break;
-    case 17:
-        LoadCompressedSpriteSheet(&sSpriteSheet_MessageWindow);
-        sPartyMenuInternal->switchCounter++;
-        break;
-    case 18:
-        LoadSpritePalette(&sSpritePal_MessageWindow);
-        sPartyMenuInternal->switchCounter++;
-        break;
-    case 19:
-        LoadCompressedSpriteSheet(&sSpriteSheet_MultiuseWindow);
-        sPartyMenuInternal->switchCounter++;
-        break;
-    case 20:
-        LoadSpritePalette(&sSpritePal_MultiuseWindow);
-        sPartyMenuInternal->switchCounter++;
-        break;
-    case 21:
-        if (ShouldShowBattleDetails())
-            LoadCompressedSpriteSheet(&sSpriteSheet_MoveTypes);
         sPartyMenuInternal->switchCounter = 0;
         return TRUE;
     }
     return FALSE;
 }
 
-static void ApplyFaintedPartyBoxFrameColors(void)
+// What a slot is drawn with, in the entries of the kit's palette.
+struct SlotLook
 {
-    // The source palette leaves the visible slot fill unchanged and uses orange
-    // accents. Replace the fill and accents while keeping text and HP bars intact.
-    sPartyMenuInternal->palBuffer[sPartyBoxFaintedPalIds1[1]] = RGB(31, 8, 8);
-    sPartyMenuInternal->palBuffer[sPartyBoxFaintedPalIds1[2]] = RGB(22, 3, 3);
-    sPartyMenuInternal->palBuffer[sPartyBoxFaintedPalIds2[0]] = RGB(15, 4, 4);
-    sPartyMenuInternal->palBuffer[sPartyBoxFaintedPalIds2[1]] = RGB(27, 5, 5);
-    sPartyMenuInternal->palBuffer[sPartyBoxFaintedPalIds2[2]] = RGB(22, 3, 3);
-    sPartyMenuInternal->palBuffer[sPartyBoxCurrSelectionFaintedPalIds[1]] = RGB(31, 14, 14);
-    sPartyMenuInternal->palBuffer[sPartyBoxCurrSelectionFaintedPalIds[2]] = RGB(26, 6, 6);
-    sPartyMenuInternal->palBuffer[sPartyBoxCurrSelectionFaintedPalIds2[0]] = RGB(31, 18, 18);
-    sPartyMenuInternal->palBuffer[sPartyBoxCurrSelectionFaintedPalIds2[1]] = RGB(31, 12, 12);
-    sPartyMenuInternal->palBuffer[sPartyBoxCurrSelectionFaintedPalIds2[2]] = RGB(26, 6, 6);
+    u8 left;
+    u8 right;
+    u8 text;
+    u8 shadow;
+};
+
+static const struct SlotLook sSlotLooks[SLOT_STATE_COUNT] =
+{
+    [SLOT_NORMAL]           = {UI_KIT_TAB,       UI_KIT_TAB,       UI_KIT_WHITE,    UI_KIT_GREY},
+    [SLOT_SELECTED]         = {UI_KIT_BAND_LIT,  UI_KIT_BAND_LOW,  UI_KIT_WHITE,    UI_KIT_BAND_LOW},
+    [SLOT_FAINTED]          = {UI_KIT_TAB,       UI_KIT_TAB,       UI_KIT_BAND_DIM, UI_KIT_BASE},
+    [SLOT_FAINTED_SELECTED] = {UI_KIT_BAND_LIT,  UI_KIT_TAB,       UI_KIT_WHITE,    UI_KIT_BASE},
+    [SLOT_PARTNER]          = {UI_KIT_TAB_LIGHT, UI_KIT_TAB_LIGHT, UI_KIT_TEXT,     UI_KIT_SHADOW},
+    [SLOT_PICKED]           = {UI_KIT_WHITE,     UI_KIT_WHITE,     UI_KIT_BAND_LOW, UI_KIT_WHITE},
+    [SLOT_EMPTY]            = {UI_KIT_LINE,      UI_KIT_LINE,      UI_KIT_LINE,     UI_KIT_LINE},
+};
+
+static void GetSlotPalette(u16 *palette, enum SlotState state)
+{
+    const struct SlotLook *look = &sSlotLooks[state];
+    u16 kit[UI_KIT_COLOR_COUNT];
+    bool32 lightBody;
+
+    UiKit_GetPalette(kit);
+    palette[SLOT_COLOR_TRANSPARENT] = kit[UI_KIT_PAGE];
+    palette[SLOT_COLOR_TROUGH] = kit[UI_KIT_BASE];
+    palette[SLOT_COLOR_LEFT] = kit[look->left];
+    palette[SLOT_COLOR_RIGHT] = kit[look->right];
+    palette[SLOT_COLOR_TEXT] = kit[look->text];
+    palette[SLOT_COLOR_SHADOW] = kit[look->shadow];
+
+    // Fainted keeps its red in every theme (ui-theme.md, D10), dark enough
+    // not to be taken for the band of the selected slot.
+    if (state == SLOT_FAINTED || state == SLOT_FAINTED_SELECTED)
+    {
+        palette[SLOT_COLOR_RIGHT] = MixUiThemeColor(kit[UI_KIT_BASE], SLOT_FAINTED_RED, 3);
+        if (state == SLOT_FAINTED)
+            palette[SLOT_COLOR_LEFT] = palette[SLOT_COLOR_RIGHT];
+    }
+    if (state == SLOT_PICKED)
+        palette[SLOT_COLOR_SHADOW] = MixUiThemeColor(kit[UI_KIT_WHITE], kit[UI_KIT_BAND_LOW], 2);
+
+    // The bar has its own dark trough, so its colors are the same everywhere.
+    palette[SLOT_COLOR_HP_GREEN] = RGB(0, 27, 0);
+    palette[SLOT_COLOR_HP_YELLOW] = RGB(31, 23, 0);
+    palette[SLOT_COLOR_HP_RED] = RGB(31, 9, 9);
+
+    lightBody = state == SLOT_PICKED || (state == SLOT_PARTNER && !IsDarkUiEnabled());
+    palette[SLOT_COLOR_MALE] = lightBody ? RGB(3, 10, 24) : RGB(17, 25, 31);
+    palette[SLOT_COLOR_FEMALE] = lightBody ? RGB(24, 3, 5) : RGB(31, 21, 21);
 }
 
-// ---------------------------------------------------------------------------
-// Dark UI
-//
-// Soulgold leaves this screen light with either setting (checked in mGBA on
-// SG 1.2.1, with its dark option on), so these values are derived from
-// graphics/party_menu/swsh/tiles, rendered with tiles.bin:
-//
-//  - The background is palette 0 only: 1 is the right-hand panel and the
-//    lower half of its two boxes, 2 the Poke Ball emblem, 3 and 7 the strips
-//    under the species name and "Held Item", 4 and 5 the stripes of the left
-//    panel, 6, 8 and 10 its border.
-//  - Palette 1 prints the species, level and held item: 12 is the dark glyph
-//    and 7 its shadow ("Dark text on light panels"), 4 and 1 the light text.
-//  - The slots take their colours from palBuffer (see LoadPartyBoxPalette):
-//    the unselected slot is dark already; the selected one is filled from
-//    palette 6 entries 1, 7 and 8 and printed black on white (ids 51/115).
-//    A slot picked for Switch or Soft-Boiled is filled from palette 10
-//    entries 1, 7 and 8 and printed with palette 6 entries 2/3.
-// ---------------------------------------------------------------------------
-
-struct DarkPartyEntry
+static void LoadSlotPalette(u8 slot, enum SlotState state)
 {
-    u8 offset;  // palette * 16 + entry
-    u16 color;
-};
+    u16 palette[SLOT_COLOR_COUNT];
 
-static const struct DarkPartyEntry sDarkPartyBgColors[] =
-{
-    {  0 * 16 + 1,  RGB(6, 6, 7)      },  // was RGB(28, 28, 28)
-    {  0 * 16 + 2,  RGB(9, 9, 10)     },  // was RGB(23, 23, 23)
-    {  0 * 16 + 3,  RGB(12, 12, 13)   },  // was RGB(18, 18, 18)
-    {  0 * 16 + 4,  RGB(4, 7, 10)     },  // was RGB(16, 25, 29)
-    {  0 * 16 + 5,  RGB(3, 6, 9)      },  // was RGB(15, 24, 29)
-    {  0 * 16 + 6,  RGB(3, 8, 12)     },  // was RGB(8, 19, 26)
-    {  0 * 16 + 7,  RGB(10, 10, 11)   },  // was RGB(15, 15, 16)
-    {  0 * 16 + 8,  RGB(2, 7, 10)     },  // was RGB(6, 17, 24)
-    {  0 * 16 + 10, RGB(2, 5, 8)      },  // was RGB(4, 15, 22)
-    {  1 * 16 + 12, RGB(28, 28, 28)   },  // was RGB(0, 0, 0)
-    {  1 * 16 + 7,  RGB(3, 3, 3)      },  // was RGB(20, 19, 16)
-};
-
-static const struct DarkPartyEntry sDarkPartySelectedSlotColors[] =
-{
-    {  6 * 16 + 1,  RGB(7, 12, 18)    },  // fill, was RGB(25, 25, 24)
-    {  6 * 16 + 7,  RGB(7, 12, 18)    },  // was RGB(25, 25, 24)
-    {  6 * 16 + 8,  RGB(7, 12, 18)    },  // was RGB(25, 25, 24)
-    {  6 * 16 + 2,  RGB(28, 28, 28)   },  // picked slot text, was RGB(18, 18, 18)
-    { 10 * 16 + 1,  RGB(11, 16, 22)   },  // picked slot fill, was RGB(29, 29, 29)
-    { 10 * 16 + 7,  RGB(11, 16, 22)   },  // was RGB(29, 29, 29)
-    { 10 * 16 + 8,  RGB(11, 16, 22)   },  // was RGB(29, 29, 29)
-};
-
-static void ApplyDarkPartyMenuColors(void)
-{
-    u32 i;
-
-    if (!IsDarkUiEnabled())
-        return;
-
-    for (i = 0; i < ARRAY_COUNT(sDarkPartyBgColors); i++)
-        LoadPalette(&sDarkPartyBgColors[i].color, BG_PLTT_ID(0) + sDarkPartyBgColors[i].offset, PLTT_SIZEOF(1));
-    for (i = 0; i < ARRAY_COUNT(sDarkPartySelectedSlotColors); i++)
-        sPartyMenuInternal->palBuffer[sDarkPartySelectedSlotColors[i].offset] = sDarkPartySelectedSlotColors[i].color;
-}
-
-// ---------------------------------------------------------------------------
-// COLOR (docs/plans/ui-theme.md, phase 6)
-//
-// Painted over the light or dark palette above, on the entries counted on
-// tiles.png with tiles.bin and slot.bin (remapped by RemapPartyMenuTile_SwSh):
-//
-//  - Palette 0: 4 and 5 the stripes of the left panel, 6, 8 and 10 its border
-//    and 9 its outer rim; 1 the right panel, 2 the Poke Ball emblem, 3 and 7
-//    the strips under the species name and "Held Item", 11 the outline of
-//    those two boxes. The strips carry light text in both modes, so they stay
-//    mid to dark; the panel carries palette 1's text, which follows the mode.
-//  - Palette 3 entry 12 is the slot outline: it is copied to the slot window
-//    palettes 4-8 after this runs (PartyPaletteBufferCopy).
-//  - A slot draws its fill with entry 1 and its lower band with entry 3,
-//    which is also the shadow of the text (glyph 2, sFontColorTable[0]). The
-//    values come from palBuffer by state (LoadPartyBoxPalette): unselected
-//    49/50/51, selected fill 97/103/104 with text 51/115 in light and 50/51
-//    in dark, picked for Soft-Boiled or Fusion fill 161/167/168 with text
-//    98/99 (Switch marks the picked slot as selected, see
-//    GetPartyBoxPaletteFlags). Fainted (red) keeps its colour: it says
-//    something (D10). The empty slot draws only tile 0, all transparent.
-// ---------------------------------------------------------------------------
-
-#define PARTY_PAL(pal, entry) ((pal) * 16 + (entry))
-
-static const struct UiThemeEntry sThemePartyBgEntries[] =
-{
-    UI_THEME_ENTRY(1, BG),                      // right panel
-    UI_THEME_MIX(2, BG, FRAME, 2),              // emblem
-    UI_THEME_MIX(3, FRAME_DARK, FRAME, 4),      // species strip, white text
-    UI_THEME_ENTRY(4, SELECT),                  // stripes
-    UI_THEME_MIX(5, SELECT, FRAME, 1),
-    UI_THEME_ENTRY(6, FRAME),                   // border
-    UI_THEME_MIX(7, FRAME_DARK, FRAME, 3),      // held item strip, white text
-    UI_THEME_MIX(8, FRAME, FRAME_DARK, 2),
-    UI_THEME_ENTRY(9, FRAME_DARK),              // outer rim
-    UI_THEME_MIX(10, FRAME, FRAME_DARK, 4),
-    UI_THEME_ENTRY(11, FRAME_DARK),             // box outline
-};
-
-static const struct UiThemeEntry sThemePartySlotOutlineEntries[] =
-{
-    UI_THEME_ENTRY(12, FRAME_DARK),
-};
-
-// palBuffer entries, by palette. The unselected slot stays dark under its
-// light glyph (entry 2, untouched) in both modes; its band is also the glyph
-// of the light selected slot, so FRAME_DARK reads on SELECT too.
-static const struct UiThemeEntry sThemePartySlotPal3Entries[] =
-{
-    UI_THEME_MIX(1, FRAME_DARK, FRAME, 2),      // unselected fill
-    UI_THEME_ENTRY(3, FRAME_DARK),              // band and shadow; light selected glyph
-};
-
-static const struct UiThemeEntry sThemePartySlotPal4Entries[] =
-{
-    UI_THEME_MIX(1, FRAME_DARK, FRAME, 2),      // multi battle partner: as unselected
-    UI_THEME_ENTRY(3, FRAME_DARK),
-};
-
-// Selected slot: light fill with dark text in light, a lighter fill than the
-// unselected slot with light text in dark.
-static const struct UiThemeEntry sThemePartySelectedEntries[2][3] =
-{
-    [FALSE] = {
-        UI_THEME_ENTRY(1, BG),
-        UI_THEME_ENTRY(7, BG),
-        UI_THEME_ENTRY(8, BG),
-    },
-    [TRUE] = {
-        UI_THEME_MIX(1, SELECT, FRAME, 3),
-        UI_THEME_MIX(7, SELECT, FRAME, 3),
-        UI_THEME_MIX(8, SELECT, FRAME, 3),
-    },
-};
-
-// Pal 7 entry 3 (id 115): the light selected band and shadow. In dark mode the
-// selected slot prints with 50/51 instead, and 115 is left only to the
-// selected fainted slot (sPartyBoxCurrSelectionFaintedPalIds3 {51, 115}, both
-// modes): there it stays white under the dark glyph 51, as in DEFAULT.
-static const struct UiThemeEntry sThemePartySelectedBandEntries[] =
-{
-    UI_THEME_ENTRY(3, SELECT),
-};
-
-// Picked for Switch or Soft-Boiled: a tint of the cursor colour, text in the
-// theme's own text pair (TEXT and SHADOW follow the mode).
-static const struct UiThemeEntry sThemePartyPickedTextEntries[] =
-{
-    UI_THEME_ENTRY(2, TEXT),
-    UI_THEME_ENTRY(3, SHADOW),
-};
-
-static const struct UiThemeEntry sThemePartyPickedEntries[2][3] =
-{
-    [FALSE] = {
-        UI_THEME_MIX(1, BG, ACCENT, 2),
-        UI_THEME_MIX(7, BG, ACCENT, 2),
-        UI_THEME_MIX(8, BG, ACCENT, 2),
-    },
-    [TRUE] = {
-        UI_THEME_MIX(1, SELECT, ACCENT, 3),
-        UI_THEME_MIX(7, SELECT, ACCENT, 3),
-        UI_THEME_MIX(8, SELECT, ACCENT, 3),
-    },
-};
-
-static void ApplyUiThemePartyMenuColors(void)
-{
-    const u16 *theme = GetUiThemeColors();
-    u16 *buf = sPartyMenuInternal->palBuffer;
-    u32 dark = IsDarkUiEnabled() ? TRUE : FALSE;
-
-    if (theme == NULL)
-        return;
-
-    ApplyUiThemeToLoadedBgPalette(0, theme, sThemePartyBgEntries, ARRAY_COUNT(sThemePartyBgEntries));
-    ApplyUiThemeToLoadedBgPalette(3, theme, sThemePartySlotOutlineEntries, ARRAY_COUNT(sThemePartySlotOutlineEntries));
-
-    ApplyUiThemeEntries(&buf[PARTY_PAL(3, 0)], theme, sThemePartySlotPal3Entries, ARRAY_COUNT(sThemePartySlotPal3Entries));
-    ApplyUiThemeEntries(&buf[PARTY_PAL(4, 0)], theme, sThemePartySlotPal4Entries, ARRAY_COUNT(sThemePartySlotPal4Entries));
-    ApplyUiThemeEntries(&buf[PARTY_PAL(6, 0)], theme, sThemePartySelectedEntries[dark], ARRAY_COUNT(sThemePartySelectedEntries[dark]));
-    ApplyUiThemeEntries(&buf[PARTY_PAL(6, 0)], theme, sThemePartyPickedTextEntries, ARRAY_COUNT(sThemePartyPickedTextEntries));
-    if (!dark)
-        ApplyUiThemeEntries(&buf[PARTY_PAL(7, 0)], theme, sThemePartySelectedBandEntries, ARRAY_COUNT(sThemePartySelectedBandEntries));
-    ApplyUiThemeEntries(&buf[PARTY_PAL(10, 0)], theme, sThemePartyPickedEntries[dark], ARRAY_COUNT(sThemePartyPickedEntries[dark]));
+    GetSlotPalette(palette, state);
+    LoadPalette(palette, BG_PLTT_ID(GetWindowAttribute(sPartyMenuBoxes[slot].windowId, WINDOW_PALETTE_NUM)), sizeof(palette));
 }
 
 static void FreePartyPointers(void)
@@ -1561,7 +1238,6 @@ static void FreePartyPointers(void)
     ScanlineEffect_Stop();
     DestroyMonSprite();
     DestroyMonSpritesGfxManager(MON_SPR_GFX_MANAGER_A);
-    DestroyMoveTypeSprites();
     // Clear alpha blending from party mon shadows
     SetGpuReg(REG_OFFSET_BLDCNT, 0);
     SetGpuReg(REG_OFFSET_BLDALPHA, 0);
@@ -1584,11 +1260,6 @@ static void FreePartyPointers(void)
     {
         Free(sPartyBg3TilemapBuffer);
         sPartyBg3TilemapBuffer = NULL;
-    }
-    if (sPartyBgGfxTilemap)
-    {
-        Free(sPartyBgGfxTilemap);
-        sPartyBgGfxTilemap = NULL;
     }
     if (sPartyMenuBoxes)
     {
@@ -1621,9 +1292,9 @@ static void RenderPartyMenuBox(u8 slot)
     {
         DisplayPartyPokemonDataForMultiBattle(slot);
         if (gMultiPartnerParty[slot - MULTI_PARTY_SIZE].species == SPECIES_NONE)
-            LoadPartyBoxPalette(&sPartyMenuBoxes[slot], PARTY_PAL_NO_MON);
+            LoadSlotPalette(slot, SLOT_EMPTY);
         else
-            LoadPartyBoxPalette(&sPartyMenuBoxes[slot], PARTY_PAL_MULTI_ALT);
+            LoadSlotPalette(slot, gMultiPartnerParty[slot - MULTI_PARTY_SIZE].hp == 0 ? SLOT_FAINTED : SLOT_PARTNER);
         CopyWindowToVram(sPartyMenuBoxes[slot].windowId, COPYWIN_GFX);
         PutWindowTilemap(sPartyMenuBoxes[slot].windowId);
         ScheduleBgCopyTilemapToVram(2);
@@ -1633,7 +1304,7 @@ static void RenderPartyMenuBox(u8 slot)
         if (GetMonData(&gPlayerParty[slot], MON_DATA_SPECIES) == SPECIES_NONE)
         {
             DrawEmptySlot(sPartyMenuBoxes[slot].windowId);
-            LoadPartyBoxPalette(&sPartyMenuBoxes[slot], PARTY_PAL_NO_MON);
+            LoadSlotPalette(slot, SLOT_EMPTY);
             CopyWindowToVram(sPartyMenuBoxes[slot].windowId, COPYWIN_GFX);
         }
         else
@@ -1659,75 +1330,10 @@ static void RenderPartyMenuBox(u8 slot)
                 AnimatePartySlot(slot, 0);
         }
         PutWindowTilemap(sPartyMenuBoxes[slot].windowId);
-        if (ShouldShowBattleDetails() && gPartyMenu.slotId == slot)
-        {
-            UpdatePartyMoveWindows(slot);
-        }
         ScheduleBgCopyTilemapToVram(0);
     }
 }
 
-
-static void UpdatePartyMoveWindows(u8 slot)
-{
-    int m;
-    const u8 *tm;
-
-    if (!ShouldShowBattleDetails())
-        return;
-
-    DestroyMoveTypeSprites();
-    for (m = 0; m < MAX_MON_MOVES; ++m)
-    {
-        if (sMoveWindowIds[m] == WINDOW_NONE)
-            continue;
-
-        FillWindowPixelBuffer(sMoveWindowIds[m], PIXEL_FILL(0));
-        tm = (GetMonData(&gPlayerParty[slot], MON_DATA_MOVE1 + m) != MOVE_NONE) ? sMoveTilemap_Main_SwSh : sMoveTilemap_Empty_SwSh;
-        BlitBitmapToPartyWindow(sMoveWindowIds[m], tm, 14, 0, 0, 14, 2);
-        {
-            struct Pokemon *mon = &gPlayerParty[slot];
-            enum Move move = GetMonData(mon, MON_DATA_MOVE1 + m);
-            if (move != MOVE_NONE)
-            {
-                DisplayPartyPokemonMoves(sMoveWindowIds[m], mon, m);
-            }
-        }
-        CopyWindowToVram(sMoveWindowIds[m], COPYWIN_GFX);
-    }
-    if (sAbilityWindowId != WINDOW_NONE)
-        DisplayPartyPokemonAbility(sAbilityWindowId, slot);
-}
-
-static void DisplayPartyPokemonAbility(u8 windowId, u8 slot)
-{
-    if (windowId == WINDOW_NONE)
-        return;
-
-    u8 abilityNum;
-    u16 species;
-    enum Ability ability;
-    const u8 *name;
-    int x;
-    int y = 16;
-
-    FillWindowPixelBuffer(windowId, PIXEL_FILL(0));
-    BlitBitmapToPartyWindow(windowId, sAbilityTilemap_SwSh, 13, 0, 0, 13, 4);
-
-    {
-        struct Pokemon *mon = &gPlayerParty[slot];
-        if (GetMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE && !GetMonData(mon, MON_DATA_IS_EGG))
-        {
-            abilityNum = GetMonData(mon, MON_DATA_ABILITY_NUM);
-            species = GetMonData(mon, MON_DATA_SPECIES);
-            ability = GetAbilityBySpecies(species, abilityNum);
-            name = gAbilitiesInfo[ability].name;
-            x = GetStringCenterAlignXOffset(FONT_SMALL, name, 104);
-            AddTextPrinterParameterized3(windowId, FONT_SMALL, x, y, sFontColorTable[9], 0, name);
-        }
-    }
-    CopyWindowToVram(windowId, COPYWIN_GFX);
-}
 
 enum ItemUseType
 {
@@ -1866,7 +1472,7 @@ void AnimatePartySlot(u8 slot, u8 animNum)
     default:
         if (GetMonData(&gPlayerParty[slot], MON_DATA_SPECIES) != SPECIES_NONE)
         {
-            LoadPartyBoxPalette(&sPartyMenuBoxes[slot], GetPartyBoxPaletteFlags(slot, animNum));
+            LoadSlotPalette(slot, GetSlotState(slot, animNum == 1));
             AnimateSelectedPartyIcon(sPartyMenuBoxes[slot].monSpriteId, animNum);
             ApplyPartySlotOffsetToSprite(&sPartyMenuBoxes[slot], sPartyMenuBoxes[slot].monSpriteId);
             PartyMenuStartSpriteAnim(sPartyMenuBoxes[slot].pokeballSpriteId, animNum);
@@ -1911,29 +1517,18 @@ void AnimatePartySlot(u8 slot, u8 animNum)
     // Disabled: ScheduleBgCopyTilemapToVram(1);
 }
 
-static u8 GetPartyBoxPaletteFlags(u8 slot, u8 animNum)
+static enum SlotState GetSlotState(u8 slot, bool32 selected)
 {
-    u8 palFlags = 0;
-
-    if (animNum == 1)
-        palFlags |= PARTY_PAL_SELECTED;
-    if (GetMonData(&gPlayerParty[slot], MON_DATA_HP) == 0)
-        palFlags |= PARTY_PAL_FAINTED;
+    // The one picked first stays marked while the cursor looks for the second.
+    if (slot == gPartyMenu.slotId && GetCurrentPartySlotPtr() == &gPartyMenu.slotId2)
+        return SLOT_PICKED;
+    if (GetMonData(&gPlayerParty[slot], MON_DATA_HP) == 0 && !GetMonData(&gPlayerParty[slot], MON_DATA_IS_EGG))
+        return selected ? SLOT_FAINTED_SELECTED : SLOT_FAINTED;
+    if (selected)
+        return SLOT_SELECTED;
     if (PartyBoxPal_ParnterOrDisqualifiedInArena(slot) == TRUE)
-        palFlags |= PARTY_PAL_MULTI_ALT;
-    if ((gPartyMenu.action == PARTY_ACTION_SWITCH
-         || gPartyMenu.action == PARTY_ACTION_MOVE_ITEM)
-        && slot == gPartyMenu.slotId)
-        palFlags |= PARTY_PAL_SELECTED;
-    if (gPartyMenu.action == PARTY_ACTION_FUSION)
-    {
-        if (slot == gPartyMenu.slotId)
-            palFlags |= PARTY_PAL_TO_SWITCH;
-    }
-    if (gPartyMenu.action == PARTY_ACTION_SOFTBOILED && slot == gPartyMenu.slotId )
-        palFlags |= PARTY_PAL_TO_SOFTBOIL;
-
-    return palFlags;
+        return SLOT_PARTNER;
+    return SLOT_NORMAL;
 }
 
 // Save states to recreate the party menu when exiting PC storage
@@ -2038,7 +1633,7 @@ static s8 *GetCurrentPartySlotPtr(void)
 
 static void Task_HandleSendMonToBoxYesNoInput(u8 taskId)
 {
-    switch (Menu_ProcessInputNoWrapClearOnChoose())
+    switch (Popup_ProcessYesNoInput())
     {
     case 0:
         PlaySE(SE_SELECT);
@@ -2076,7 +1671,6 @@ static void HandleChooseMonSelection(u8 taskId, s8 *slotPtr)
             if (IsSelectedMonNotEgg((u8 *)slotPtr))
             {
                 PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
-                CreateSelectFrame(&sPartyMenuBoxes[gPartyMenu.slotId], gPartyMenu.slotId); // TODO: review why this doesn't work
                 Task_TryUseSoftboiledOnPartyMon(taskId);
             }
             break;
@@ -2200,7 +1794,6 @@ static void HandleChooseMonCancel(u8 taskId, s8 *slotPtr)
     case PARTY_ACTION_MOVE_ITEM:
     case PARTY_ACTION_FUSION:
         PlaySE(SE_SELECT);
-        DestroySelectFrame();
         FinishTwoMonAction(taskId);
         break;
     case PARTY_ACTION_MINIGAME:
@@ -2299,8 +1892,7 @@ static void UpdatePartyMonSprite(u8 slotId)
     s16 state;
     u8 spriteId;
 
-    if (!ShouldShowBattleDetails()
-        && gPartyMenu.menuType != PARTY_MENU_TYPE_MULTI_SHOWCASE
+    if (gPartyMenu.menuType != PARTY_MENU_TYPE_MULTI_SHOWCASE
         && slotId < gPlayerPartyCount
         && GetMonData(&gPlayerParty[slotId], MON_DATA_SPECIES) != SPECIES_NONE)
     {
@@ -2326,6 +1918,14 @@ static void UpdatePartyMonSprite(u8 slotId)
     }
 }
 
+// What follows the selection outside the slots: the item in use, the portrait,
+// the name and the held item.
+static void ShowSelectedMon(u8 slot)
+{
+    CreateCursorItemSprite(slot);
+    UpdatePartyMonSprite(slot);
+}
+
 static void UpdateCurrentPartySelection(s8 *slotPtr, s8 movementDir)
 {
     s8 newSlotId = *slotPtr;
@@ -2341,19 +1941,14 @@ static void UpdateCurrentPartySelection(s8 *slotPtr, s8 movementDir)
         PlaySE(SE_SELECT);
         AnimatePartySlot(newSlotId, 0);
         AnimatePartySlot(*slotPtr, 1);
-        CreateHoverSprite(&sPartyMenuBoxes[*slotPtr], *slotPtr);
-        if (ShouldShowBattleDetails())
-            UpdatePartyMoveWindows(*slotPtr);
-
-        UpdatePartyMonSprite(*slotPtr);
+        ShowSelectedMon(*slotPtr);
     }
 }
 
 static bool8 ShouldOffsetPartySlot(u8 slot)
 {
-    return !ShouldShowBattleDetails()
-        && gPartyMenu.menuType != PARTY_MENU_TYPE_MULTI_SHOWCASE
-        && gPartyMenu.slotId == slot
+    return gPartyMenu.menuType != PARTY_MENU_TYPE_MULTI_SHOWCASE
+        && *GetCurrentPartySlotPtr() == slot
         && slot < gPlayerPartyCount
         && GetMonData(&gPlayerParty[slot], MON_DATA_SPECIES) != SPECIES_NONE;
 }
@@ -2376,7 +1971,7 @@ static void InitPartySlotAnimations(void)
 
     for (slot = 0; slot < PARTY_SIZE; slot++)
     {
-        s32 target = ShouldOffsetPartySlot(slot) ? -Q_24_8(SWSH_PARTY_SELECTED_SLOT_X_OFFSET) : 0;
+        s32 target = ShouldOffsetPartySlot(slot) ? Q_24_8(SWSH_PARTY_SELECTED_SLOT_X_OFFSET) : 0;
 
         sPartyMenuInternal->slotSpriteOffsets[slot] = 0;
         StartPartySlotAnimation(&sPartyMenuInternal->slotAnims[slot], 0, target);
@@ -2441,7 +2036,7 @@ static void UpdatePartySlotAnimations(void)
     {
         s16 xOffset;
         s16 spriteDelta;
-        s32 target = ShouldOffsetPartySlot(slot) ? -Q_24_8(SWSH_PARTY_SELECTED_SLOT_X_OFFSET) : 0;
+        s32 target = ShouldOffsetPartySlot(slot) ? Q_24_8(SWSH_PARTY_SELECTED_SLOT_X_OFFSET) : 0;
         struct ComfyAnim *anim = &sPartyMenuInternal->slotAnims[slot];
 
         if (anim->config.type != COMFY_ANIM_TYPE_EASING || anim->config.data.easing.to != target)
@@ -2465,14 +2060,12 @@ static void UpdatePartySlotAnimations(void)
         }
     }
 
-    if (sHoverCursorSpriteId < MAX_SPRITES && gSprites[sHoverCursorSpriteId].inUse)
-        cursorSpriteId = sHoverCursorSpriteId;
-    else if (sItemIconSpriteId < MAX_SPRITES && gSprites[sItemIconSpriteId].inUse)
+    if (sItemIconSpriteId < MAX_SPRITES && gSprites[sItemIconSpriteId].inUse)
         cursorSpriteId = sItemIconSpriteId;
 
     if (cursorSpriteId != MAX_SPRITES)
     {
-        s16 target = (gPartyMenu.slotId < PARTY_SIZE) ? -SWSH_PARTY_SELECTED_SLOT_X_OFFSET : 0;
+        s16 target = (gPartyMenu.slotId < PARTY_SIZE) ? SWSH_PARTY_SELECTED_SLOT_X_OFFSET : 0;
 
         if (sPartyMenuInternal->offsetCursorSpriteId != cursorSpriteId)
         {
@@ -2618,17 +2211,49 @@ u8 *GetMonNickname(struct Pokemon *mon, u8 *dest)
 
 #define tKeepOpen  data[0]
 
+static void DrawMessageStrip(void)
+{
+    UiKit_FillLean(WIN_MSG, 0, 0, MESSAGE_STRIP_WIDTH - 1, MESSAGE_HEIGHT - 1, UI_KIT_BAND_LIT, UI_KIT_LEAN_RIGHT);
+}
+
+// The lists and the messages stand on the name, the item and the button hints,
+// and would let them show at their oblique edges.
+static void UpdateSelectedMonInfoVisibility(void)
+{
+    bool32 hide = sPartyMenuInternal->messageOpen || sPartyMenuInternal->windowId[0] != WINDOW_NONE;
+
+    if (hide)
+        ClearWindowTilemap(WIN_INFO);
+    else
+        PutWindowTilemap(WIN_INFO);
+    if (sSelectedMonItemSpriteId < MAX_SPRITES)
+        gSprites[sSelectedMonItemSpriteId].invisible = hide;
+    ScheduleBgCopyTilemapToVram(1);
+}
+
+static void CloseMessage(void)
+{
+    ClearWindowTilemap(WIN_MSG);
+    ScheduleBgCopyTilemapToVram(2);
+    sPartyMenuInternal->messageOpen = FALSE;
+    UpdateSelectedMonInfoVisibility();
+}
+
 static void Task_PrintAndWaitForText(u8 taskId)
 {
-    if (RunTextPrintersRetIsActive(WIN_MSG) != TRUE)
+    bool32 active = RunTextPrintersRetIsActive(WIN_MSG);
+
+    // A new page of text clears the whole window, the strip at its left too.
+    if ((*(u32 *)gWindows[WIN_MSG].tileData & 0xF) != UI_KIT_BAND_LIT)
     {
+        DrawMessageStrip();
+        CopyWindowToVram(WIN_MSG, COPYWIN_GFX);
+    }
+    if (!active)
+    {
+        gTextFlags.useAlternateDownArrow = FALSE;
         if (gTasks[taskId].tKeepOpen == FALSE)
-        {
-            ClearStdWindowAndFrameToTransparent(WIN_MSG, FALSE);
-            ClearWindowTilemap(WIN_MSG);
-            DestroyMessageWindowSprite();
-            ScheduleBgCopyTilemapToVram(2);
-        }
+            CloseMessage();
         DestroyTask(taskId);
     }
 }
@@ -2647,21 +2272,7 @@ static void Task_ReturnToChooseMonAfterText(u8 taskId)
 {
     if (IsPartyMenuTextPrinterActive() != TRUE)
     {
-        ClearStdWindowAndFrameToTransparent(WIN_MSG, FALSE);
-        ClearWindowTilemap(WIN_MSG);
-        DestroyMessageWindowSprite();
-        ScheduleBgCopyTilemapToVram(2);
-        {
-            u8 promptType = GetButtonPromptType();
-            if (promptType != BUTTON_PROMPT_NONE
-                && sPartyMenuInternal != NULL
-                && sPartyMenuInternal->promptWindowId != WINDOW_NONE)
-            {
-                ShowButtonPrompt(promptType);
-                PutWindowTilemap(sPartyMenuInternal->promptWindowId);
-                ScheduleBgCopyTilemapToVram(0);
-            }
-        }
+        CloseMessage();
         if (MenuHelpers_IsLinkActive() == TRUE)
         {
             gTasks[taskId].func = Task_WaitForLinkAndReturnToChooseMon;
@@ -2679,29 +2290,6 @@ static void Task_ReturnToChooseMonAfterText(u8 taskId)
 #define tHPToAdd      data[3]
 #define tPartyId      data[4]
 #define tStartHP      data[5]
-
-static void Task_PartyMenuModifyHP(u8 taskId)
-{
-    s16 *data = gTasks[taskId].data;
-
-    tHP += tHPIncrement;
-    tHPToAdd--;
-    SetMonData(&gPlayerParty[tPartyId], MON_DATA_HP, &tHP);
-    DisplayPartyPokemonHPCheck(&gPlayerParty[tPartyId], &sPartyMenuBoxes[tPartyId], 1);
-    DisplayPartyPokemonHPBarCheck(&gPlayerParty[tPartyId], &sPartyMenuBoxes[tPartyId]);
-    if (tHPToAdd == 0 || tHP == 0 || tHP == tMaxHP)
-    {
-        // If HP was recovered, buffer the amount recovered
-        if (tHP > tStartHP)
-            ConvertIntToDecimalStringN(gStringVar2, tHP - tStartHP, STR_CONV_MODE_LEFT_ALIGN, 3);
-
-        SwitchTaskToFollowupFunc(taskId);
-
-        // Handle destroying selection frame during Soft-boiled
-        if (gPartyMenu.action == PARTY_ACTION_SOFTBOILED)
-            DestroySelectFrame();
-    }
-}
 
 #undef tHP
 #undef tMaxHP
@@ -2722,7 +2310,7 @@ static void InitPartyMenuWindows(u8 layout)
         InitWindows(sDoublePartyMenuWindowTemplate_SwSh);
         break;
     case PARTY_LAYOUT_MULTI:
-        InitWindows(sMultiPartyMenuWindowTemplate_SwSh);
+        InitWindows(sDoublePartyMenuWindowTemplate_SwSh);
         break;
     default: // PARTY_LAYOUT_MULTI_SHOWCASE
         InitWindows(sShowcaseMultiPartyMenuWindowTemplate_SwSh);
@@ -2733,839 +2321,486 @@ static void InitPartyMenuWindows(u8 layout)
 
 static void LoadPartyMenuWindows(void)
 {
+    u8 count[8];
+    u8 *end;
     u32 i;
+
     DeactivateAllTextPrinters();
     for (i = 0; i < PARTY_SIZE; i++)
         FillWindowPixelBuffer(i, PIXEL_FILL(0));
+    ClearWindowTilemap(WIN_MSG);
 
-    if (gPartyMenu.layout == PARTY_LAYOUT_SINGLE)
-    {
-        sPartyMenuInternal->promptWindowId = PARTY_LABEL_WINDOW_PROMPT;
-        FillWindowPixelBuffer(PARTY_LABEL_WINDOW_PROMPT, PIXEL_FILL(0));
-        CopyWindowToVram(PARTY_LABEL_WINDOW_PROMPT, COPYWIN_GFX);
-    }
-    else
-    {
-        sPartyMenuInternal->promptWindowId = WINDOW_NONE;
-    }
-    LoadUserWindowBorderGfx(0, 0x63, BG_PLTT_ID(13));
-    LoadPalette(GetOverworldTextboxPalettePtr(), BG_PLTT_ID(14), PLTT_SIZE_4BPP);
-    LoadPalette(gStandardMenuPalette, BG_PLTT_ID(15), PLTT_SIZE_4BPP);
-    // Every window printed with palette 14 or 15 sits inside a frame drawn
-    // with palette 13, so the three go dark together.
-    ApplyUiThemeWindowFramePalette(BG_PLTT_ID(13));
-    ApplyUiThemeMessageBoxPalette(BG_PLTT_ID(14));
-    ApplyUiThemeTextPalette(BG_PLTT_ID(15));
+    end = ConvertIntToDecimalStringN(count, gPlayerPartyCount, STR_CONV_MODE_LEFT_ALIGN, 1);
+    *end++ = CHAR_SLASH;
+    ConvertIntToDecimalStringN(end, PARTY_SIZE, STR_CONV_MODE_LEFT_ALIGN, 1);
+    UiKit_DrawHeader(WIN_HEADER, sText_Party, 0, 1, count);
+    PutWindowTilemap(WIN_HEADER);
+    CopyWindowToVram(WIN_HEADER, COPYWIN_GFX);
+
+    FillWindowPixelBuffer(WIN_PORTRAIT, PIXEL_FILL(UI_KIT_PAGE));
+    UiKit_DrawBall(WIN_PORTRAIT, PORTRAIT_CENTER, PORTRAIT_CENTER, PORTRAIT_RADIUS,
+                   gPartyMenu.menuType != PARTY_MENU_TYPE_MULTI_SHOWCASE && gPlayerPartyCount != 0,
+                   IsDarkUiEnabled() ? UI_KIT_BASE : UI_KIT_WHITE);
+    PutWindowTilemap(WIN_PORTRAIT);
+    CopyWindowToVram(WIN_PORTRAIT, COPYWIN_GFX);
+
     ShowSelectedMonInfo();
-
-    if (ShouldShowBattleDetails())
-    {
-        int i;
-        for (i = 0; i < MAX_MON_MOVES; ++i)
-        {
-            sMoveWindowIds[i] = AddWindow(&sMoveInfoWindowTemplate_SwSh[i]);
-            if (sMoveWindowIds[i] != WINDOW_NONE)
-            {
-                FillWindowPixelBuffer(sMoveWindowIds[i], PIXEL_FILL(0));
-                PutWindowTilemap(sMoveWindowIds[i]);
-                CopyWindowToVram(sMoveWindowIds[i], COPYWIN_GFX);
-            }
-        }
-        sAbilityWindowId = AddWindow(&sAbilityInfoWindowTemplate);
-        if (sAbilityWindowId != WINDOW_NONE)
-        {
-            PutWindowTilemap(sAbilityWindowId);
-            DisplayPartyPokemonAbility(sAbilityWindowId, gPartyMenu.slotId);
-        }
-    }
 }
 
-static void PrintButtonIcon(u8 windowId, u8 buttonType, u32 x, u32 y)
+static bool32 CanSwitchWithL(void)
 {
-    static const struct {
-        u8 width;
-        u8 height;
-    } sButtonDimensions[] = {
-        [BUTTON_START]  = {32, 8},
-        [BUTTON_SELECT] = {16, 8},
-        [BUTTON_L]      = {16, 8},
-        [BUTTON_R]      = {16, 8},
-    };
+    u32 actionsType;
 
-    const u8 *button = NULL;
-    u8 width = 0;
-    u8 height = 0;
+    if (gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_L_EQUALS_A)
+        return FALSE;
+    actionsType = GetPartyMenuActionsType(&gPlayerParty[gPartyMenu.slotId]);
+    return actionsType == ACTIONS_SWITCH
+        || (actionsType == ACTIONS_NONE
+            && !InBattlePike()
+            && GetMonData(&gPlayerParty[1], MON_DATA_SPECIES) != SPECIES_NONE);
+}
 
-    if (buttonType <= BUTTON_R)
+// What the buttons do now: this menu never asks "Choose a Pokémon".
+static void GetButtonHints(u8 *text, bool32 chooseHalf)
+{
+    const u8 *choose = sText_HintChoose;
+    const u8 *back = sText_HintBack;
+
+    switch (gPartyMenu.action)
     {
-        button = sButtons_Gfx[buttonType];
-        width = sButtonDimensions[buttonType].width;
-        height = sButtonDimensions[buttonType].height;
+    case PARTY_ACTION_SWITCH:
+    case PARTY_ACTION_MOVE_ITEM:
+        choose = sText_HintMove;
+        break;
+    case PARTY_ACTION_USE_ITEM:
+        choose = sText_HintUse;
+        break;
+    case PARTY_ACTION_GIVE_ITEM:
+        choose = sText_HintGive;
+        break;
+    case PARTY_ACTION_SEND_OUT:
+    case PARTY_ACTION_CHOOSE_FAINTED_MON:
+        back = NULL; // B is refused
+        break;
+    case PARTY_ACTION_CHOOSE_MON:
+        choose = sText_HintMenu;
+        break;
     }
 
-    if (button == NULL || width == 0 || height == 0)
-        return;
-
-    BlitBitmapToWindow(windowId, button, x, y, width, height);
+    StringCopy(text, choose);
+    if (chooseHalf)
+        StringAppend(text, sText_HintConfirm);
+    else if (gPartyMenu.action == PARTY_ACTION_CHOOSE_MON && CanSwitchWithL())
+        StringAppend(text, sText_HintSwitch);
+    if (back != NULL)
+        StringAppend(text, back);
 }
 
-static void PrintTextOnWindowWithFont(u8 windowId, const u8 *string, u8 x, u8 y, u8 lineSpacing, u8 colorId, u32 fontId)
+static void DrawButtonHints(void)
 {
-    AddTextPrinterParameterized4(windowId, fontId, x, y, 0, lineSpacing, sFontColorTable[colorId], 0, string);
-}
+    u8 text[48];
 
-static void PrintTextOnWindowToFit(u8 windowId, const u8 *string, u8 x, u8 y, u32 width, u8 colorId, u32 fontId)
-{
-    AddTextPrinterParameterized4(windowId, GetFontIdToFit(string, fontId, 0, width), x, y, 0, 0, sFontColorTable[colorId], 0, string);
+    GetButtonHints(text, sPartyMenuInternal->chooseHalf);
+    UiKit_FillLean(WIN_INFO, 10, 33, INFO_RIGHT, 46, UI_KIT_BASE, UI_KIT_LEAN_LEFT);
+    UiKit_Print(WIN_INFO, FONT_SMALL_NARROWER, INFO_RIGHT - 2 - GetStringWidth(FONT_SMALL_NARROWER, text, 0), 32,
+                UI_KIT_WHITE, UI_KIT_GREY, text);
 }
 
 static void ShowSelectedMonInfo(void)
 {
-    bool8 hasMon = FALSE;
-    u8 slotId = gPartyMenu.slotId;
+    u8 slot = *GetCurrentPartySlotPtr();
 
-    if (gPartyMenu.action == PARTY_ACTION_SWITCH
-        || gPartyMenu.action == PARTY_ACTION_MOVE_ITEM)
-        slotId = gPartyMenu.slotId2;
-
-    if (sPartyTitleWindowId == WINDOW_NONE)
-        sPartyTitleWindowId = AddWindow(&sPartyTitleWindowTemplate_SwSh);
-    if (sSelectedMonHeldItemInfoWindowId == WINDOW_NONE)
-        sSelectedMonHeldItemInfoWindowId = AddWindow(&sSelectedHeldItemInfoWindowTemplate_SwSh);
-
-    if (sPartyTitleWindowId == WINDOW_NONE || sSelectedMonHeldItemInfoWindowId == WINDOW_NONE)
-        return;
-
-    FillWindowPixelBuffer(sPartyTitleWindowId, PIXEL_FILL(0));
-    FillWindowPixelBuffer(sSelectedMonHeldItemInfoWindowId, PIXEL_FILL(0));
-
-    if (slotId < gPlayerPartyCount
-        && GetMonData(&gPlayerParty[slotId], MON_DATA_SPECIES) != SPECIES_NONE)
+    FillWindowPixelBuffer(WIN_INFO, PIXEL_FILL(UI_KIT_PAGE));
+    if (gPartyMenu.menuType != PARTY_MENU_TYPE_MULTI_SHOWCASE
+        && slot < gPlayerPartyCount
+        && GetMonData(&gPlayerParty[slot], MON_DATA_SPECIES) != SPECIES_NONE)
     {
-        struct Pokemon *mon = &gPlayerParty[slotId];
-        u8 level = GetMonData(mon, MON_DATA_LEVEL);
+        struct Pokemon *mon = &gPlayerParty[slot];
         enum Item item = GetMonData(mon, MON_DATA_HELD_ITEM);
+        const u8 *name = sText_EggNickname;
+        s32 right = INFO_RIGHT - 3;
 
-        if (GetMonData(mon, MON_DATA_IS_EGG))
-            StringCopy(gStringVar1, sText_EggNickname);
-        else
-            StringCopy(gStringVar1, GetSpeciesName(GetMonData(mon, MON_DATA_SPECIES)));
-        StringCopy(gStringVar2, gText_LevelSymbol);
-        ConvertIntToDecimalStringN(gStringVar3, level, STR_CONV_MODE_LEFT_ALIGN, 3);
-        StringAppend(gStringVar2, gStringVar3);
-
-        if (item != ITEM_NONE)
-            CopyItemName(item, gStringVar3);
-        else
-            StringCopy(gStringVar3, gText_None);
-
-        hasMon = TRUE;
-    }
-
-    if (hasMon)
-    {
-        PrintTextOnWindowWithFont(sPartyTitleWindowId, gStringVar1, SWSH_PARTY_SPECIES_TEXT_X, SWSH_PARTY_SPECIES_TEXT_Y, 0, SWSH_PARTY_FONT_COLOR_LIGHT, FONT_NORMAL);
-        PrintTextOnWindowWithFont(sPartyTitleWindowId, gStringVar2, SWSH_PARTY_LEVEL_TEXT_X, SWSH_PARTY_LEVEL_TEXT_Y, 0, SWSH_PARTY_FONT_COLOR_BLACK, FONT_SMALL);
-        PrintTextOnWindowWithFont(sSelectedMonHeldItemInfoWindowId, sText_HeldItem, SWSH_PARTY_HELD_ITEM_LABEL_TEXT_X, SWSH_PARTY_HELD_ITEM_LABEL_TEXT_Y, 0, SWSH_PARTY_FONT_COLOR_LIGHT, FONT_SMALL);
-        PrintTextOnWindowToFit(sSelectedMonHeldItemInfoWindowId, gStringVar3, SWSH_PARTY_HELD_ITEM_NAME_TEXT_X, SWSH_PARTY_HELD_ITEM_NAME_TEXT_Y, SWSH_PARTY_HELD_ITEM_INFO_WIDTH, SWSH_PARTY_FONT_COLOR_BLACK, FONT_NORMAL);
-    }
-
-    PutWindowTilemap(sPartyTitleWindowId);
-    PutWindowTilemap(sSelectedMonHeldItemInfoWindowId);
-    CopyWindowToVram(sPartyTitleWindowId, COPYWIN_GFX);
-    CopyWindowToVram(sSelectedMonHeldItemInfoWindowId, COPYWIN_GFX);
-    ScheduleBgCopyTilemapToVram(2);
-    ScheduleBgCopyTilemapToVram(0);
-}
-
-static inline u8 GetButtonPromptType(void)
-{
-#if SWSH_PARTY_MENU_PC_ACCESS
-    if (gPartyMenu.action == PARTY_ACTION_CHOOSE_MON
-        && gPartyMenu.layout == PARTY_LAYOUT_SINGLE
-        && (gPartyMenu.menuType == PARTY_MENU_TYPE_FIELD
-            || gPartyMenu.menuType == PARTY_MENU_TYPE_DAYCARE))
-        return BUTTON_PROMPT_BOXES;
-#endif
-
-    return BUTTON_PROMPT_NONE;
-}
-
-static const struct {
-    u8 iconType;
-    u8 iconOffset;
-    const u8 *text;
-    u8 totalWidth;
-} sPromptButtonInfo[] = {
-    [BUTTON_PROMPT_NONE]    = {BUTTON_NONE,    0,              NULL,  0},
-    [BUTTON_PROMPT_CONFIRM] = {BUTTON_START,  25, sMenuText_Confirm, 60},
-    [BUTTON_PROMPT_SWITCH]  = {BUTTON_L,      15,  sMenuText_Switch, 45},
-    [BUTTON_PROMPT_BOXES]   = {BUTTON_R,      15,   sMenuText_Boxes, 41},
-};
-
-static void ShowButtonPrompt(u8 type)
-{
-    if (type == BUTTON_PROMPT_NONE
-        || sPartyMenuInternal == NULL
-        || sPartyMenuInternal->promptWindowId == WINDOW_NONE)
-        return;
-    u8 promptWindowId = sPartyMenuInternal->promptWindowId;
-
-    // Determine availability of SWITCH and BOXES prompts
-    struct Pokemon *mon = &gPlayerParty[gPartyMenu.slotId];
-    bool8 canShowSwitch = FALSE;
-    bool8 canShowBoxes = FALSE;
-    u8 actionsType = GetPartyMenuActionsType(mon);
-    if (gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_L_EQUALS_A)
-    {
-        canShowSwitch = FALSE;
-    }
-    else if (actionsType == ACTIONS_SWITCH)
-    {
-        canShowSwitch = TRUE;
-    }
-    else if (actionsType == ACTIONS_NONE
-             && !InBattlePike()
-             && GetMonData(&gPlayerParty[1], MON_DATA_SPECIES) != SPECIES_NONE)
-    {
-        canShowSwitch = TRUE;
-    };
-
-#if SWSH_PARTY_MENU_PC_ACCESS
-    if (gPartyMenu.action == PARTY_ACTION_CHOOSE_MON
-        && gPartyMenu.layout == PARTY_LAYOUT_SINGLE
-        && (gPartyMenu.menuType == PARTY_MENU_TYPE_FIELD
-            || gPartyMenu.menuType == PARTY_MENU_TYPE_DAYCARE))
-    {
-        canShowBoxes = TRUE;
-    }
-#endif
-
-    // Build ordered draw list (Switch first when present)
-    u8 drawList[2];
-    u8 drawCount = 0;
-    if (canShowSwitch)
-        drawList[drawCount++] = BUTTON_PROMPT_SWITCH;
-    if (canShowBoxes)
-        drawList[drawCount++] = BUTTON_PROMPT_BOXES;
-
-    if (drawCount > 0)
-    {
-        // Draw the prompts in order using totalWidth and a 4px gap
-        int i;
-        int gap = (drawCount > 1) ? 6 : 0;
-        int combinedWidth = 0;
-        for (i = 0; i < drawCount; ++i)
-            combinedWidth += sPromptButtonInfo[drawList[i]].totalWidth;
-        combinedWidth += gap * (drawCount - 1);
-
-        int curLeft = 104 - combinedWidth;
-        for (i = 0; i < drawCount; ++i)
+        UiKit_FillLean(WIN_INFO, 17, 1, 20, 14, UI_KIT_BAND_LIT, UI_KIT_LEAN_BOTH);
+        UiKit_FillLean(WIN_INFO, 23, 1, INFO_RIGHT, 14, UI_KIT_TAB, UI_KIT_LEAN_LEFT);
+        if (!GetMonData(mon, MON_DATA_IS_EGG))
         {
-            u8 idx = drawList[i];
-            const u8 *text = sPromptButtonInfo[idx].text;
-            int stringXPos = GetStringRightAlignXOffset(FONT_SMALL, text, sPromptButtonInfo[idx].totalWidth) + curLeft;
-            int iconXPos = stringXPos - sPromptButtonInfo[idx].iconOffset;
-            if (iconXPos < 0)
-                iconXPos = 0;
-            PrintButtonIcon(promptWindowId, sPromptButtonInfo[idx].iconType, iconXPos, 4);
-            PrintTextOnWindowWithFont(promptWindowId, text, stringXPos, 0, 0, SWSH_PARTY_FONT_COLOR_BLACK, FONT_SMALL);
-            curLeft += sPromptButtonInfo[idx].totalWidth + gap;
+            u8 level[8];
+
+            name = GetSpeciesName(GetMonData(mon, MON_DATA_SPECIES));
+            ConvertIntToDecimalStringN(StringCopy(level, gText_LevelSymbol), GetMonData(mon, MON_DATA_LEVEL), STR_CONV_MODE_LEFT_ALIGN, 3);
+            right -= GetStringWidth(FONT_SMALL, level, 0);
+            UiKit_Print(WIN_INFO, FONT_SMALL, right, 0, UI_KIT_GLOW, UI_KIT_BASE, level);
         }
-        CopyWindowToVram(promptWindowId, COPYWIN_GFX);
+        UiKit_Print(WIN_INFO, GetFontIdToFit(name, FONT_SMALL, 0, right - INFO_NAME_X - 2), INFO_NAME_X, 0, UI_KIT_WHITE, UI_KIT_GREY, name);
+
+        UiKit_FillLean(WIN_INFO, 19, 17, INFO_RIGHT, 30, UI_KIT_LINE, UI_KIT_LEAN_LEFT);
+        name = item != ITEM_NONE ? GetItemName(item) : gText_None;
+        UiKit_Print(WIN_INFO, GetFontIdToFit(name, FONT_SMALL, 0, INFO_RIGHT - INFO_ITEM_X - 1), INFO_ITEM_X, 16,
+                    item != ITEM_NONE ? UI_KIT_TEXT : UI_KIT_DIM, UI_KIT_SHADOW, name);
+
+        DrawButtonHints();
+    }
+    CopyWindowToVram(WIN_INFO, COPYWIN_GFX);
+    UpdateSelectedMonInfoVisibility();
+}
+
+// The whole slot, without what is written on it. A part of it is asked for
+// only when the level comes back after a cure (DisplayPartyPokemonLevelCheck),
+// on a spot where nothing was written: there is nothing to erase.
+static void DrawSlotBody(u8 windowId, u8 x, u8 y, u8 width, u8 height, bool8 hideHP)
+{
+    if (width != 0 || height != 0)
         return;
-    }
-
-    const u8 *text = sPromptButtonInfo[type].text;
-    if (text == NULL)
-        return;
-
-    int stringXPos = GetStringRightAlignXOffset(FONT_SMALL, text, 104);
-    const u8 iconType = sPromptButtonInfo[type].iconType;
-    int iconXPos = stringXPos - sPromptButtonInfo[type].iconOffset;
-    if (iconXPos < 0)
-        iconXPos = 0;
-    PrintButtonIcon(promptWindowId, iconType, iconXPos, 4);
-    PrintTextOnWindowWithFont(promptWindowId, text, stringXPos, 0, 0, SWSH_PARTY_FONT_COLOR_BLACK, FONT_SMALL);
-    CopyWindowToVram(promptWindowId, COPYWIN_GFX);
-    ScheduleBgCopyTilemapToVram(GetWindowAttribute(promptWindowId, WINDOW_BG));
-}
-
-static void RefreshSelectedMonInfoAndPrompt(void)
-{
-    u8 promptType;
-    u8 promptWindowId;
-
-    if (sPartyMenuInternal == NULL || sPartyMenuInternal->promptWindowId == WINDOW_NONE)
-    {
-        ShowSelectedMonInfo();
-        return;
-    }
-
-    promptWindowId = sPartyMenuInternal->promptWindowId;
-    FillWindowPixelBuffer(promptWindowId, PIXEL_FILL(0));
-    ClearWindowTilemap(promptWindowId);
-
-    // The held-item and prompt windows overlap. Restore the held-item window
-    // first, then place Confirm over its item-name row when selection is full.
-    ShowSelectedMonInfo();
-    promptType = GetButtonPromptType();
-    if (promptType != BUTTON_PROMPT_NONE)
-    {
-        ShowButtonPrompt(promptType);
-        PutWindowTilemap(promptWindowId);
-    }
-    else
-    {
-        CopyWindowToVram(promptWindowId, COPYWIN_GFX);
-    }
-    ScheduleBgCopyTilemapToVram(0);
-}
-
-static u16 RemapPartyMenuTile_SwSh(u8 tileId)
-{
-    if (tileId == 0)
-        return SWSH_PARTY_MENU_BLANK_TILE;
-    if (tileId >= SWSH_PARTY_MENU_LEGACY_FRAME_TILE && tileId < SWSH_PARTY_MENU_LEGACY_FRAME_TILE + SWSH_PARTY_MENU_FRAME_TILE_COUNT)
-        return SWSH_PARTY_MENU_FRAME_TILE + (tileId - SWSH_PARTY_MENU_LEGACY_FRAME_TILE);
-    return tileId;
-}
-
-static void BlitBitmapToPartyWindow(u8 windowId, const u8 *b, u8 c, u8 x, u8 y, u8 width, u8 height)
-{
-    u8 *pixels = AllocZeroed(height * width * 32);
-    u8 i, j;
-
-    if (pixels != NULL)
-    {
-        for (i = 0; i < height; i++)
-        {
-            for (j = 0; j < width; j++)
-            {
-                u16 tileId = RemapPartyMenuTile_SwSh(b[x + j + ((y + i) * c)]);
-
-                CpuCopy16(GetPartyMenuBgTile(tileId), &pixels[(i * width + j) * 32], 32);
-            }
-        }
-        BlitBitmapToWindow(windowId, pixels, x * 8, y * 8, width * 8, height * 8);
-        Free(pixels);
-    }
-}
-
-static void BlitBitmapToPartyWindow_SwSh(u8 windowId, u8 x, u8 y, u8 width, u8 height, bool8 hideHP)
-{
-    if (width == 0 && height == 0)
-    {
-        width = 14;
-        height = 3;
-    }
-    BlitBitmapToPartyWindow(windowId, sSlotTilemap_Main_SwSh, 14, x, y, width, height);
-}
-
-static void BlitBitmapToPartyMoveWindow_SwSh(u8 windowId, u8 x, u8 y, u8 width, u8 height, bool8 isEmpty)
-{
-    if (width == 0 && height == 0)
-    {
-        width = 14;
-        height = 2;
-    }
-    if (isEmpty)
-        BlitBitmapToPartyWindow(windowId, sMoveTilemap_Empty_SwSh, 14, x, y, width, height);
-    else
-        BlitBitmapToPartyWindow(windowId, sMoveTilemap_Main_SwSh, 14, x, y, width, height);
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(SLOT_COLOR_TRANSPARENT));
+    UiKit_FillLean(windowId, SLOT_LEFT, SLOT_TOP, SLOT_RIGHT, SLOT_BOTTOM, SLOT_COLOR_RIGHT, UI_KIT_LEAN_BOTH);
+    UiKit_FillLean(windowId, SLOT_LEFT, SLOT_TOP, SLOT_LEFT + (SLOT_RIGHT - SLOT_LEFT) * 5 / 8, SLOT_BOTTOM, SLOT_COLOR_LEFT, UI_KIT_LEAN_BOTH);
 }
 
 static void DrawEmptySlot(u8 windowId)
 {
-    BlitBitmapToPartyWindow(windowId, sSlotTilemap_Empty_SwSh, 14, 0, 0, 14, 3);
+    DrawSlotBody(windowId, 0, 0, 0, 0, TRUE);
 }
 
-#define LOAD_PARTY_BOX_PAL(paletteIds, paletteOffsets)                                                    \
-{                                                                                                         \
-    LoadPalette(GetPartyMenuPalBufferPtr(paletteIds[0]), paletteOffsets[0] + palOffset, PLTT_SIZEOF(1));  \
-    LoadPalette(GetPartyMenuPalBufferPtr(paletteIds[1]), paletteOffsets[1] + palOffset, PLTT_SIZEOF(1));  \
-    LoadPalette(GetPartyMenuPalBufferPtr(paletteIds[2]), paletteOffsets[2] + palOffset, PLTT_SIZEOF(1));  \
-}
-
-#define LOAD_PARTY_TEXT_PAL(paletteIds, paletteOffsets)                                                   \
-{                                                                                                         \
-    LoadPalette(GetPartyMenuPalBufferPtr(paletteIds[0]), paletteOffsets[0] + palOffset, PLTT_SIZEOF(1));  \
-    LoadPalette(GetPartyMenuPalBufferPtr(paletteIds[1]), paletteOffsets[1] + palOffset, PLTT_SIZEOF(1));  \
-}
-
-static void LoadPartyBoxPalette(struct PartyMenuBox *menuBox, u8 palFlags)
+static void DisplayPartyPokemonLevel(u8 level, struct PartyMenuBox *menuBox)
 {
-    u8 palOffset = BG_PLTT_ID(GetWindowAttribute(menuBox->windowId, WINDOW_PALETTE_NUM));
+    const u8 *dimensions = &menuBox->infoRects->dimensions[4];
+    u8 align[2] = {dimensions[0] + dimensions[2], dimensions[1]};
 
-    if (palFlags & PARTY_PAL_NO_MON)
-    {
-        LOAD_PARTY_BOX_PAL(sPartyBoxNoMonPalIds, sPartyBoxNoMonPalOffsets);
-    }
-    else if (palFlags & PARTY_PAL_TO_SOFTBOIL)
-    {
-        if (palFlags & PARTY_PAL_SELECTED)
-        {
-            LOAD_PARTY_BOX_PAL(sPartyBoxSelectedForActionPalIds1, sPartyBoxPalOffsets1);
-            LOAD_PARTY_BOX_PAL(sPartyBoxCurrSelectionPalIds2, sPartyBoxPalOffsets2);
-            LOAD_PARTY_TEXT_PAL(sPartyBoxSelectedForActionPalIds3, sPartyBoxPalOffsets3);
-        }
-        else
-        {
-            LOAD_PARTY_BOX_PAL(sPartyBoxSelectedForActionPalIds1, sPartyBoxPalOffsets1);
-            LOAD_PARTY_BOX_PAL(sPartyBoxSelectedForActionPalIds2, sPartyBoxPalOffsets2);
-            LOAD_PARTY_TEXT_PAL(sPartyBoxSelectedForActionPalIds3, sPartyBoxPalOffsets3);
-        }
-    }
-    else if (palFlags & PARTY_PAL_TO_SWITCH)
-    {
-        if (palFlags & PARTY_PAL_SELECTED)
-        {
-            LOAD_PARTY_BOX_PAL(sPartyBoxSelectedForActionPalIds1, sPartyBoxPalOffsets1);
-            LOAD_PARTY_BOX_PAL(sPartyBoxCurrSelectionPalIds2, sPartyBoxPalOffsets2);
-            LOAD_PARTY_TEXT_PAL(sPartyBoxSelectedForActionPalIds3, sPartyBoxPalOffsets3);
-        }
-        else
-        {
-            LOAD_PARTY_BOX_PAL(sPartyBoxSelectedForActionPalIds1, sPartyBoxPalOffsets1);
-            LOAD_PARTY_BOX_PAL(sPartyBoxSelectedForActionPalIds2, sPartyBoxPalOffsets2);
-            LOAD_PARTY_TEXT_PAL(sPartyBoxSelectedForActionPalIds3, sPartyBoxPalOffsets3);
-        }
-    }
-    else if (palFlags & PARTY_PAL_FAINTED)
-    {
-        if (palFlags & PARTY_PAL_SELECTED)
-        {
-            LOAD_PARTY_BOX_PAL(sPartyBoxCurrSelectionFaintedPalIds, sPartyBoxPalOffsets1);
-            LOAD_PARTY_BOX_PAL(sPartyBoxCurrSelectionFaintedPalIds2, sPartyBoxPalOffsets2);
-            LOAD_PARTY_TEXT_PAL(sPartyBoxCurrSelectionFaintedPalIds3, sPartyBoxPalOffsets3);
-        }
-        else
-        {
-            LOAD_PARTY_BOX_PAL(sPartyBoxFaintedPalIds1, sPartyBoxPalOffsets1);
-            LOAD_PARTY_BOX_PAL(sPartyBoxFaintedPalIds2, sPartyBoxPalOffsets2);
-            LOAD_PARTY_TEXT_PAL(sPartyBoxFaintedPalIds3, sPartyBoxPalOffsets3);
-        }
-    }
-    else if (palFlags & PARTY_PAL_MULTI_ALT)
-    {
-        if (palFlags & PARTY_PAL_SELECTED)
-        {
-            LOAD_PARTY_BOX_PAL(sPartyBoxCurrSelectionMultiPalIds, sPartyBoxPalOffsets1);
-            LOAD_PARTY_BOX_PAL(sPartyBoxCurrSelectionPalIds2, sPartyBoxPalOffsets2);
-            // Same dark fill as the plain selected slot, so the same light text.
-            LOAD_PARTY_TEXT_PAL((IsDarkUiEnabled() ? sPartyBoxEmptySlotPalIds3 : sPartyBoxCurrSelectionMultiPalIds3), sPartyBoxPalOffsets3);
-        }
-        else
-        {
-            LOAD_PARTY_BOX_PAL(sPartyBoxMultiPalIds1, sPartyBoxPalOffsets1);
-            LOAD_PARTY_BOX_PAL(sPartyBoxMultiPalIds2, sPartyBoxPalOffsets2);
-            LOAD_PARTY_TEXT_PAL(sPartyBoxMultiPalIds3, sPartyBoxPalOffsets3);
-        }
-    }
-    else if (palFlags & PARTY_PAL_SELECTED)
-    {
-        LOAD_PARTY_BOX_PAL(sPartyBoxCurrSelectionPalIds1, sPartyBoxPalOffsets1);
-        LOAD_PARTY_BOX_PAL(sPartyBoxCurrSelectionPalIds2, sPartyBoxPalOffsets2);
-        // The dark selected slot keeps the unselected slot's light text.
-        LOAD_PARTY_TEXT_PAL((IsDarkUiEnabled() ? sPartyBoxEmptySlotPalIds3 : sPartyBoxCurrSelectionPalIds3), sPartyBoxPalOffsets3);
-    }
-    else
-    {
-        LOAD_PARTY_BOX_PAL(sPartyBoxEmptySlotPalIds1, sPartyBoxPalOffsets1);
-        LOAD_PARTY_BOX_PAL(sPartyBoxEmptySlotPalIds2, sPartyBoxPalOffsets2);
-        LOAD_PARTY_TEXT_PAL(sPartyBoxEmptySlotPalIds3, sPartyBoxPalOffsets3);
-    }
+    ConvertIntToDecimalStringN(StringCopy(gStringVar1, gText_LevelSymbol), level, STR_CONV_MODE_LEFT_ALIGN, 3);
+    align[0] -= GetStringWidth(FONT_SMALL, gStringVar1, 0);
+    DisplayPartyPokemonBarDetail(menuBox->windowId, gStringVar1, 0, align);
 }
 
-static u8 GetPPFontColorIndexForMove(struct Pokemon *mon, enum Move move, int m)
+static void DisplayPartyPokemonGender(u8 gender, u16 species, u8 *nickname, struct PartyMenuBox *menuBox)
 {
-    u8 currentPP = GetMonData(mon, MON_DATA_PP1 + m);
-    u8 ppBonuses = GetMonData(mon, MON_DATA_PP_BONUSES);
-    u8 maxPP = CalculatePPWithBonus(move, ppBonuses, m);
-    u8 ppState = GetCurrentPpToMaxPpState(currentPP, maxPP);
-
-    return 7 + ppState;
-}
-
-static void PrintMovePPToWindow(u8 windowId, u8 fontId, struct Pokemon *mon, int m, int xBase, int y, int areaWidth)
-{
-    enum Move move = GetMonData(mon, MON_DATA_MOVE1 + m);
-    u8 bufDigits = 3;
-
-    ConvertIntToDecimalStringN(gStringVar1, GetMonData(mon, MON_DATA_PP1 + m), STR_CONV_MODE_RIGHT_ALIGN, bufDigits);
-    int ppX = xBase + GetStringRightAlignXOffset(fontId, gStringVar1, areaWidth);
-    AddTextPrinterParameterized3(windowId, fontId, ppX, y, sFontColorTable[GetPPFontColorIndexForMove(mon, move, m)], 0, gStringVar1);
-}
-
-static void DisplayPartyPokemonMoves(u8 windowId, struct Pokemon *mon, int m)
-{
-    enum Move move = GetMonData(mon, MON_DATA_MOVE1 + m);
-    const struct PartyMenuMoveBoxInfoRects *info = &sPartyMoveBoxInfoRects[0];
-
-    if (move == MOVE_NONE)
+    if (species == SPECIES_NONE || (gender != MON_MALE && gender != MON_FEMALE))
         return;
-
-    const u8 *name = GetMoveName(move);
-    u8 type = gMovesInfo[move].type;
-    struct SpriteTemplate template = sSpriteTemplate_MoveTypes;
-    template.paletteTag = POKE_ICON_BASE_PAL_TAG + sMoveTypeToPalOffset[type];
-
-    sMoveTypeSpriteIds[m] = CreateSprite(&template, 204, 24 + 16 * m, 1);
-    if (sMoveTypeSpriteIds[m] != MAX_SPRITES)
-    {
-        StartSpriteAnim(&gSprites[sMoveTypeSpriteIds[m]], type);
-    }
-    AddTextPrinterParameterized3(windowId, GetFontIdToFit(name, FONT_SMALL, 0, info->dimensions[2]),
-                                 info->dimensions[0], info->dimensions[1], sFontColorTable[0], 0, name);
-    PrintMovePPToWindow(windowId, FONT_SMALL, mon, m, info->dimensions[4], info->dimensions[5], info->dimensions[6]);
+    if ((species == SPECIES_NIDORAN_M || species == SPECIES_NIDORAN_F) && StringCompare(nickname, GetSpeciesName(species)) == 0)
+        return;
+    DisplayPartyPokemonBarDetail(menuBox->windowId, gender == MON_MALE ? gText_MaleSymbol : gText_FemaleSymbol,
+                                 gender == MON_MALE ? 1 : 2, &menuBox->infoRects->dimensions[8]);
 }
 
-// Mont note: because of how cramped together nickname, HP, and MaxHP are in the party menu boxes,
-// we clear and redraw both HP and MaxHP areas together to avoid visual glitches
-static void RedrawPartyMonInfo(struct Pokemon *mon, struct PartyMenuBox *menuBox, bool8 redrawHp, bool8 redrawMaxHP, bool8 redrawLevel, bool8 redrawGender)
+// While the HP go up or down this runs for every point: a whole slot takes
+// more than a frame, and the bar would fill slowly.
+static void RedrawPartyPokemonHP(u16 hp, u16 maxhp, struct PartyMenuBox *menuBox)
 {
-    int left = menuBox->infoRects->dimensions[12];
-    int top = menuBox->infoRects->dimensions[13];
-    int right = left + menuBox->infoRects->dimensions[14] + 8;
-    int bottom = top + menuBox->infoRects->dimensions[15];
-
-    if (redrawMaxHP)
-    {
-        int l = menuBox->infoRects->dimensions[16];
-        int t = menuBox->infoRects->dimensions[17];
-        int r = l + menuBox->infoRects->dimensions[18];
-        int b = t + menuBox->infoRects->dimensions[19];
-
-        if (l < left) left = l;
-        if (t < top) top = t;
-        if (r > right) right = r;
-        if (b > bottom) bottom = b;
-    }
-
-    if (redrawLevel)
-    {
-        int l = menuBox->infoRects->dimensions[4];
-        int t = menuBox->infoRects->dimensions[5];
-        int r = l + menuBox->infoRects->dimensions[6];
-        int b = t + menuBox->infoRects->dimensions[7];
-
-        if (l < left) left = l;
-        if (t < top) top = t;
-        if (r > right) right = r;
-        if (b > bottom) bottom = b;
-    }
-
-    if (redrawGender)
-    {
-        int l = menuBox->infoRects->dimensions[8];
-        int t = menuBox->infoRects->dimensions[9];
-        int r = l + menuBox->infoRects->dimensions[10];
-        int b = t + menuBox->infoRects->dimensions[11];
-
-        if (l < left) left = l;
-        if (t < top) top = t;
-        if (r > right) right = r;
-        if (b > bottom) bottom = b;
-    }
-
-    if (left < right && top < bottom)
-       menuBox->infoRects->blitFunc(menuBox->windowId, left >> 3, top >> 3,
-                                    ((right - 1) >> 3) - (left >> 3) + 1,
-                                    ((bottom - 1) >> 3) - (top >> 3) + 1,
-                                    FALSE);
-
-    if (redrawMaxHP)
-        DisplayPartyPokemonMaxHP(GetMonData(mon, MON_DATA_MAX_HP), menuBox);
-    if (redrawHp)
-        DisplayPartyPokemonHP(GetMonData(mon, MON_DATA_HP), GetMonData(mon, MON_DATA_MAX_HP), menuBox);
-    if (redrawLevel)
-        DisplayPartyPokemonLevelCheck(mon, menuBox, 0);
-    if (redrawGender)
-        DisplayPartyPokemonGenderNidoranCheck(mon, menuBox, 0);
-
-    DisplayPartyPokemonNickname(mon, menuBox, 0);
+    UiKit_FillRect(menuBox->windowId, SLOT_NUMBERS_LEFT, SLOT_NUMBERS_TOP, SLOT_NUMBERS_RIGHT, SLOT_BOTTOM, SLOT_COLOR_RIGHT);
+    DisplayPartyPokemonHP(hp, maxhp, menuBox);
+    DisplayPartyPokemonMaxHP(maxhp, menuBox);
 }
 
-static void DisplayPartyPokemonHPCheck(struct Pokemon *mon, struct PartyMenuBox *menuBox, u8 c)
+static void DisplayPartyPokemonHPCheck(struct Pokemon *mon, struct PartyMenuBox *menuBox, u8 redraw)
 {
-    if (GetMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE)
-    {
-        if (c != 0)
-            RedrawPartyMonInfo(mon, menuBox, FALSE, TRUE, FALSE, FALSE);
-        if (c != 2)
-            DisplayPartyPokemonHP(GetMonData(mon, MON_DATA_HP), GetMonData(mon, MON_DATA_MAX_HP), menuBox);
-    }
+    u32 hp = GetMonData(mon, MON_DATA_HP), maxhp = GetMonData(mon, MON_DATA_MAX_HP);
+
+    if (GetMonData(mon, MON_DATA_SPECIES) == SPECIES_NONE)
+        return;
+    if (redraw)
+        RedrawPartyPokemonHP(hp, maxhp, menuBox);
+    else
+        DisplayPartyPokemonHP(hp, maxhp, menuBox);
 }
 
-static void DisplayParty4DigitsHP_ShiftRight(struct PartyMenuBox *menuBox, const u8 *str, const u8 *origAlings, u32 toAdd)
+static u32 GetHPFont(u16 maxhp)
 {
-    u8 newAligns[4];
-
-    memcpy(newAligns, origAlings, sizeof(newAligns));
-    newAligns[0] += toAdd; // x, shift right for SwSh style
-    DisplayPartyPokemonBarDetail(menuBox->windowId, str, 0, newAligns);
+    return maxhp >= 1000 ? FONT_SMALL_NARROWER : FONT_SMALL;
 }
 
+// "107/107", from the right end: the maximum with its slash, then the rest.
 static void DisplayPartyPokemonHP(u16 hp, u16 maxhp, struct PartyMenuBox *menuBox)
 {
-    bool32 fourDigits = (maxhp >= 1000);
-    u8 *strOut = ConvertIntToDecimalStringN(gStringVar1, hp, STR_CONV_MODE_RIGHT_ALIGN, fourDigits ? 4 : 3);
+    const u8 *dimensions = &menuBox->infoRects->dimensions[16];
+    u32 fontId = GetHPFont(maxhp);
 
-    strOut[0] = CHAR_SLASH;
-    strOut[1] = EOS;
+    StringCopy(gStringVar1, gText_Slash);
+    ConvertIntToDecimalStringN(gStringVar1 + 1, maxhp, STR_CONV_MODE_LEFT_ALIGN, 4);
+    u32 right = dimensions[0] + dimensions[2] - GetStringWidth(fontId, gStringVar1, 0);
 
-    DisplayPartyPokemonBarDetail(menuBox->windowId, gStringVar1, 0, &menuBox->infoRects->dimensions[12]);
+    ConvertIntToDecimalStringN(gStringVar1, hp, STR_CONV_MODE_LEFT_ALIGN, 4);
+    AddTextPrinterParameterized3(menuBox->windowId, fontId, right - GetStringWidth(fontId, gStringVar1, 0),
+                                 dimensions[1], sFontColorTable[0], 0, gStringVar1);
 }
 
-static void DisplayPartyPokemonMaxHPCheck(struct Pokemon *mon, struct PartyMenuBox *menuBox, u8 c)
+static void DisplayPartyPokemonMaxHPCheck(struct Pokemon *mon, struct PartyMenuBox *menuBox, u8 redraw)
 {
-    if (GetMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE)
-    {
-        if (c != 0)
-            RedrawPartyMonInfo(mon, menuBox, TRUE, TRUE, FALSE, FALSE);
-        if (c != 2)
-            DisplayPartyPokemonMaxHP(GetMonData(mon, MON_DATA_MAX_HP), menuBox);
-    }
+    if (GetMonData(mon, MON_DATA_SPECIES) == SPECIES_NONE)
+        return;
+    if (redraw)
+        DisplayPartyPokemonData(menuBox - sPartyMenuBoxes);
+    else
+        DisplayPartyPokemonMaxHP(GetMonData(mon, MON_DATA_MAX_HP), menuBox);
 }
 
 static void DisplayPartyPokemonMaxHP(u16 maxhp, struct PartyMenuBox *menuBox)
 {
-    bool32 fourDigits = (maxhp >= 1000);
+    const u8 *dimensions = &menuBox->infoRects->dimensions[16];
+    u32 fontId = GetHPFont(maxhp);
 
-    ConvertIntToDecimalStringN(gStringVar2, maxhp, STR_CONV_MODE_RIGHT_ALIGN, fourDigits ? 4 : 3);
     StringCopy(gStringVar1, gText_Slash);
-    StringAppend(gStringVar1, gStringVar2);
-
-    if (fourDigits)
-        DisplayParty4DigitsHP_ShiftRight(menuBox, gStringVar1, &menuBox->infoRects->dimensions[16], 5);
-    else
-        DisplayPartyPokemonBarDetail(menuBox->windowId, gStringVar1, 0, &menuBox->infoRects->dimensions[16]);
+    ConvertIntToDecimalStringN(gStringVar1 + 1, maxhp, STR_CONV_MODE_LEFT_ALIGN, 4);
+    AddTextPrinterParameterized3(menuBox->windowId, fontId, dimensions[0] + dimensions[2] - GetStringWidth(fontId, gStringVar1, 0),
+                                 dimensions[1], sFontColorTable[0], 0, gStringVar1);
 }
 
 static void DisplayPartyPokemonHPBar(u16 hp, u16 maxhp, struct PartyMenuBox *menuBox)
 {
-    u8 palOffset = BG_PLTT_ID(GetWindowAttribute(menuBox->windowId, WINDOW_PALETTE_NUM));
-    u8 hpFraction;
+    s32 x = menuBox->infoRects->dimensions[20];
+    s32 y = menuBox->infoRects->dimensions[21];
+    s32 width = menuBox->infoRects->dimensions[22];
+    s32 bottom = y + menuBox->infoRects->dimensions[23] - 1;
+    s32 filled = GetScaledHPFraction(hp, maxhp, width);
+    u32 color;
 
     switch (GetHPBarLevel(hp, maxhp))
     {
     case HP_BAR_GREEN:
     case HP_BAR_FULL:
-        LoadPalette(GetPartyMenuPalBufferPtr(sHPBarGreenPalIds[0]), sHPBarPalOffsets[0] + palOffset, PLTT_SIZEOF(1));
-        LoadPalette(GetPartyMenuPalBufferPtr(sHPBarGreenPalIds[1]), sHPBarPalOffsets[1] + palOffset, PLTT_SIZEOF(1));
+        color = SLOT_COLOR_HP_GREEN;
         break;
     case HP_BAR_YELLOW:
-        LoadPalette(GetPartyMenuPalBufferPtr(sHPBarYellowPalIds[0]), sHPBarPalOffsets[0] + palOffset, PLTT_SIZEOF(1));
-        LoadPalette(GetPartyMenuPalBufferPtr(sHPBarYellowPalIds[1]), sHPBarPalOffsets[1] + palOffset, PLTT_SIZEOF(1));
+        color = SLOT_COLOR_HP_YELLOW;
         break;
     default:
-        LoadPalette(GetPartyMenuPalBufferPtr(sHPBarRedPalIds[0]), sHPBarPalOffsets[0] + palOffset, PLTT_SIZEOF(1));
-        LoadPalette(GetPartyMenuPalBufferPtr(sHPBarRedPalIds[1]), sHPBarPalOffsets[1] + palOffset, PLTT_SIZEOF(1));
+        color = SLOT_COLOR_HP_RED;
         break;
     }
-
-    hpFraction = GetScaledHPFraction(hp, maxhp, menuBox->infoRects->dimensions[22]);
-    FillWindowPixelRect(menuBox->windowId, sHPBarPalOffsets[1], menuBox->infoRects->dimensions[20], menuBox->infoRects->dimensions[21], hpFraction, menuBox->infoRects->dimensions[23]);
-    if (hpFraction != menuBox->infoRects->dimensions[22])
-    {
-        // This appears to be an alternating fill
-        FillWindowPixelRect(menuBox->windowId, 0x0D, menuBox->infoRects->dimensions[20] + hpFraction, menuBox->infoRects->dimensions[21], menuBox->infoRects->dimensions[22] - hpFraction, menuBox->infoRects->dimensions[23]);
-    }
+    UiKit_FillRect(menuBox->windowId, x - 1, y - 1, x + width, bottom + 1, SLOT_COLOR_TROUGH);
+    if (filled != 0)
+        UiKit_FillRect(menuBox->windowId, x, y, x + filled - 1, bottom, color);
     CopyWindowToVram(menuBox->windowId, COPYWIN_GFX);
 }
 
-static void DisplayPartyPokemonDescriptionText(u8 stringID, struct PartyMenuBox *menuBox, u8 c)
+static void DisplayPartyPokemonDescriptionText(u8 stringID, struct PartyMenuBox *menuBox, u8 redraw)
 {
-    if (c)
-    {
-        int width = ((menuBox->infoRects->descTextLeft % 8) + menuBox->infoRects->descTextWidth + 7) / 8;
-        int height = ((menuBox->infoRects->descTextTop % 8) + menuBox->infoRects->descTextHeight + 7) / 8;
-        menuBox->infoRects->blitFunc(menuBox->windowId, menuBox->infoRects->descTextLeft >> 3, menuBox->infoRects->descTextTop >> 3, width, height, TRUE);
-
-        // Redraw nickname, gender, and level after clearing area for description area (for SWSH layout where their windows overlap)
-        u8 slot = menuBox->windowId;
-        struct Pokemon *mon = &gPlayerParty[slot];
-        if (GetMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE)
-        {
-            DisplayPartyPokemonNickname(mon, menuBox, 0);
-            DisplayPartyPokemonGenderNidoranCheck(mon, menuBox, 0);
-            DisplayPartyPokemonLevelCheck(mon, menuBox, 0);
-        }
-    }
-    if (c != 2)
-    {
+    if (redraw)
+        DisplayPartyPokemonDescriptionData(menuBox - sPartyMenuBoxes, stringID); // comes back here for the text
+    else
         AddTextPrinterParameterized3(menuBox->windowId, FONT_SMALL, menuBox->infoRects->descTextLeft, menuBox->infoRects->descTextTop, sFontColorTable[0], 0, sDescriptionStringTable[stringID]);
+}
+
+// Here the button hints say what to choose, never a message: what is left of
+// this function is to close the one that is open.
+void DisplayPartyMenuStdMessage(u32 stringId)
+{
+    PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
+    if (stringId != PARTY_MSG_NONE)
+    {
+        CloseMessage();
+        ShowSelectedMonInfo(); // what the buttons do may have changed
     }
 }
 
-void UNUSED DisplayPartyMenuStdMessage(u32 stringId)
+static void PartyMenuRemoveWindow(u8 *ptr)
 {
-    u8 *windowPtr = &sPartyMenuInternal->windowId[1];
-
-    if (*windowPtr != WINDOW_NONE)
-        PartyMenuRemoveWindow(windowPtr);
-
-    // Suppress certain party menu prompts
-    switch (stringId)
+    if (*ptr != WINDOW_NONE)
     {
-    case PARTY_MSG_CHOOSE_MON:
-    case PARTY_MSG_CHOOSE_MON_2:
-    case PARTY_MSG_MOVE_TO_WHERE:
-    case PARTY_MSG_TEACH_WHICH_MON:
-    case PARTY_MSG_USE_ON_WHICH_MON:
-    case PARTY_MSG_GIVE_TO_WHICH_MON:
-    case PARTY_MSG_RESTORE_WHICH_MOVE:
-    case PARTY_MSG_BOOST_PP_WHICH_MOVE:
-    case PARTY_MSG_CHOOSE_MON_FOR_BOX:
-        // Clear WIN_MSG for prompts that appear after item operations
-        ClearStdWindowAndFrameToTransparent(WIN_MSG, FALSE);
-        ClearWindowTilemap(WIN_MSG);
-        DestroyMessageWindowSprite();
+        ClearStdWindowAndFrameToTransparent(*ptr, FALSE);
+        RemoveWindow(*ptr);
+        *ptr = WINDOW_NONE;
         ScheduleBgCopyTilemapToVram(2);
-        return;
-
-    case PARTY_MSG_DO_WHAT_WITH_MON:
-    case PARTY_MSG_DO_WHAT_WITH_ITEM:
-    case PARTY_MSG_DO_WHAT_WITH_MAIL:
-    case PARTY_MSG_MOVE_ITEM_WHERE:
-        // Suppress these prompts without clearing WIN_MSG
-        return;
+        if (ptr == &sPartyMenuInternal->windowId[0])
+            UpdateSelectedMonInfoVisibility();
     }
+}
 
-    if (stringId != PARTY_MSG_NONE)
+static void DrawPopupRow(u32 row)
+{
+    const struct PartyPopup *popup = &sPartyMenuInternal->popup;
+    s32 right = WindowWidthPx(popup->windowId) - 1;
+    s32 y = gWindows[popup->windowId].window.height * TILE_HEIGHT - (popup->count - row) * popup->rowHeight;
+    s32 bottom = y + popup->rowHeight - 2;
+    bool32 selected = row == popup->cursor;
+
+    UiKit_FillRect(popup->windowId, 0, y, right, bottom + 1, UI_KIT_PAGE);
+    // The line under the row: dark, or the portrait shows through it.
+    UiKit_FillLean(popup->windowId, selected ? POPUP_SELECTED_LEFT : POPUP_LEFT, y, right, bottom + 1, UI_KIT_BASE, UI_KIT_LEAN_LEFT);
+    if (selected)
+        UiKit_DrawBand(popup->windowId, POPUP_SELECTED_LEFT, y, right + POPUP_ROW_HEIGHT, bottom);
+    else
+        UiKit_FillLean(popup->windowId, POPUP_LEFT, y, right, bottom, UI_KIT_TAB, UI_KIT_LEAN_LEFT);
+    UiKit_Print(popup->windowId, GetFontIdToFit(popup->texts[row], FONT_NORMAL, 0, right - POPUP_TEXT_X - 1), POPUP_TEXT_X, y,
+                selected ? UI_KIT_WHITE : popup->colors[row],
+                selected ? UI_KIT_BAND_LOW : popup->colors[row] == UI_KIT_GLOW ? UI_KIT_BASE : UI_KIT_GREY, popup->texts[row]);
+    if (row == popup->switchRow)
+        UiKit_DrawBall(popup->windowId, right - 8, y + 7, 6, popup->switchOn, popup->switchOn ? UI_KIT_WHITE : UI_KIT_BASE);
+}
+
+static void SetPopupRow(u32 row, const u8 *text, u32 color)
+{
+    sPartyMenuInternal->popup.texts[row] = text;
+    sPartyMenuInternal->popup.colors[row] = color;
+}
+
+// Eleven actions (four field moves and the relearner on the Pokémon that
+// follows) are more than the screen is high.
+static u32 GetPopupRowHeight(u32 count)
+{
+    return min(POPUP_ROW_HEIGHT, DISPLAY_HEIGHT / count);
+}
+
+// The rows are already set, by SetPopupRow. They end on the line above bottom.
+static u8 OpenPopup(u32 count, u32 left, u32 bottom, u32 baseBlock, bool32 silent)
+{
+    struct PartyPopup *popup = &sPartyMenuInternal->popup;
+    struct WindowTemplate window;
+    u32 i, height;
+
+    popup->rowHeight = GetPopupRowHeight(count);
+    height = DIV_ROUND_UP(count * popup->rowHeight, TILE_HEIGHT);
+    SetWindowTemplateFields(&window, 2, left, bottom - height, DISPLAY_TILE_WIDTH - left, height, 0, baseBlock);
+    popup->windowId = AddWindow(&window);
+    popup->count = count;
+    popup->cursor = 0;
+    popup->silent = silent;
+    popup->switchRow = POPUP_ROWS_MAX;
+    for (i = 0; i < count; i++)
+        DrawPopupRow(i);
+    PutWindowTilemap(popup->windowId);
+    CopyWindowToVram(popup->windowId, COPYWIN_GFX);
+    ScheduleBgCopyTilemapToVram(2);
+    return popup->windowId;
+}
+
+static void SetPopupSwitch(u32 row, bool32 on)
+{
+    sPartyMenuInternal->popup.switchRow = row;
+    sPartyMenuInternal->popup.switchOn = on;
+    DrawPopupRow(row);
+    CopyWindowToVram(sPartyMenuInternal->popup.windowId, COPYWIN_GFX);
+}
+
+static u32 GetNextPopupRow(u32 cursor, u32 count, bool32 down, bool32 wrap)
+{
+    if (down)
+        return cursor + 1 < count ? cursor + 1 : wrap ? 0 : cursor;
+    return cursor != 0 ? cursor - 1 : wrap ? count - 1 : cursor;
+}
+
+// The buttons of the Menu module (Menu_ProcessInput and the others), which
+// can't draw a cursor other than the arrow.
+static s8 Popup_ProcessInput(bool32 wrap, bool32 repeat)
+{
+    struct PartyPopup *popup = &sPartyMenuInternal->popup;
+    u32 keys = (repeat ? gMain.newAndRepeatedKeys : gMain.newKeys) & DPAD_ANY;
+    u32 before = popup->cursor;
+
+    if (JOY_NEW(A_BUTTON))
     {
-        switch (stringId)
-        {
-        case PARTY_MSG_ALREADY_HOLDING_ONE:
-            *windowPtr = AddWindow(&sAlreadyHoldingOneMsgWindowTemplate);
-            break;
-        case PARTY_MSG_WHICH_APPLIANCE:
-            *windowPtr = AddWindow(&sOrderWhichApplianceMsgWindowTemplate);
-            break;
-        default:
-            *windowPtr = AddWindow(&sDefaultPartyMsgWindowTemplate);
-            break;
-        }
+        if (!popup->silent)
+            PlaySE(SE_SELECT);
+        return popup->cursor;
+    }
+    if (JOY_NEW(B_BUTTON))
+        return MENU_B_PRESSED;
+    if (keys != DPAD_UP && keys != DPAD_DOWN)
+        return MENU_NOTHING_CHOSEN;
 
-        if (stringId == PARTY_MSG_CHOOSE_MON)
-        {
-            if (sPartyMenuInternal->chooseHalf)
-                stringId = PARTY_MSG_CHOOSE_MON_AND_CONFIRM;
-            else if (!ShouldUseChooseMonText())
-                stringId = PARTY_MSG_CHOOSE_MON_OR_CANCEL;
+    popup->cursor = GetNextPopupRow(before, popup->count, keys == DPAD_DOWN, wrap);
+    if (popup->cursor != before)
+    {
+        PlaySE(SE_SELECT);
+        DrawPopupRow(before);
+        DrawPopupRow(popup->cursor);
+        CopyWindowToVram(popup->windowId, COPYWIN_GFX);
+    }
+    return MENU_NOTHING_CHOSEN;
+}
 
-            if (gPlayerPartyCount == 0)
-                stringId = PARTY_MSG_NO_POKEMON;
-        }
-        DrawStdFrameWithCustomTileAndPalette(*windowPtr, FALSE, 0x63, 13);
-        StringExpandPlaceholders(gStringVar4, sActionStringTable[stringId]);
-        AddTextPrinterParameterized(*windowPtr, FONT_NORMAL, gStringVar4, 0, 1, 0, 0);
+static s8 Popup_ProcessYesNoInput(void)
+{
+    s8 input = Popup_ProcessInput(FALSE, FALSE);
+
+    if (input != MENU_NOTHING_CHOSEN)
+    {
+        ClearWindowTilemap(sPartyMenuInternal->popup.windowId);
+        RemoveWindow(sPartyMenuInternal->popup.windowId);
         ScheduleBgCopyTilemapToVram(2);
     }
+    return input;
 }
 
 static u8 DisplaySelectionWindow(u8 windowType)
 {
-    struct WindowTemplate window;
-    u8 cursorDimension;
-    u8 letterSpacing;
-    u8 i;
-
-    switch (windowType)
-    {
-    case SELECTWINDOW_ACTIONS:
-        SetWindowTemplateFields(&window, 2, 19, 19 - (sPartyMenuInternal->numActions * 2), 10, sPartyMenuInternal->numActions * 2, 14, 0x2E9);
-        break;
-    case SELECTWINDOW_ITEM:
-        window = sItemGiveTakeWindowTemplate;
-        break;
-    case SELECTWINDOW_MAIL:
-        window = sMailReadTakeWindowTemplate;
-        break;
-    case SELECTWINDOW_CATALOG:
-        window = sCatalogSelectWindowTemplate;
-        break;
-    case SELECTWINDOW_ZYGARDECUBE:
-        window = sZygardeCubeSelectWindowTemplate;
-        break;
-    default: // SELECTWINDOW_MOVES
-        window = sMoveSelectWindowTemplate;
-        break;
-    }
-
-    sPartyMenuInternal->windowId[0] = AddWindow(&window);
-    DrawStdFrameWithCustomTileAndPalette(sPartyMenuInternal->windowId[0], FALSE, 0x63, 13);
-    if (windowType == SELECTWINDOW_MOVES)
-        return sPartyMenuInternal->windowId[0];
-    cursorDimension = GetMenuCursorDimensionByFont(FONT_NORMAL, 0);
-    letterSpacing = GetFontAttribute(FONT_NORMAL, FONTATTR_LETTER_SPACING);
+    u32 i, follower = POPUP_ROWS_MAX;
 
     for (i = 0; i < sPartyMenuInternal->numActions; i++)
     {
-        const u8 *text;
-        u8 fontColorsId = 3;
+        u32 action = sPartyMenuInternal->actions[i];
 
-        if (sPartyMenuInternal->actions[i] >= MENU_FIELD_MOVES)
-            fontColorsId = 4;
-        if (sPartyMenuInternal->actions[i] >= MENU_LEVEL_UP_MOVES && sPartyMenuInternal->actions[i] <= MENU_SUB_MOVES)
-            fontColorsId = 6;
-        if (sPartyMenuInternal->actions[i] == MENU_PKMN_FOLLOWER)
-            fontColorsId = (gSaveBlock3Ptr->challengeSettings.followerEnable) ? 0 : 4; // Blue if enabled, Gray if disabled
-
-        if (sPartyMenuInternal->actions[i] >= MENU_FIELD_MOVES)
-            text = GetMoveName(FieldMove_GetMoveId(sPartyMenuInternal->actions[i] - MENU_FIELD_MOVES));
+        // Another color for what is done on the field and for the moves to relearn
+        if (action >= MENU_FIELD_MOVES)
+            SetPopupRow(i, GetMoveName(FieldMove_GetMoveId(action - MENU_FIELD_MOVES)), UI_KIT_GLOW);
         else
-            text = sCursorOptions[sPartyMenuInternal->actions[i]].text;
-
-        AddTextPrinterParameterized4(sPartyMenuInternal->windowId[0], FONT_NORMAL, cursorDimension, (i * 16) + 1, letterSpacing, 0, sFontColorTable[fontColorsId], 0, text);
+            SetPopupRow(i, sCursorOptions[action].text, action >= MENU_LEVEL_UP_MOVES && action <= MENU_SUB_MOVES ? UI_KIT_GLOW : UI_KIT_WHITE);
+        if (action == MENU_PKMN_FOLLOWER)
+            follower = i;
     }
-
-    InitMenuInUpperLeftCorner(sPartyMenuInternal->windowId[0], sPartyMenuInternal->numActions, 0, TRUE);
-    ScheduleBgCopyTilemapToVram(2);
-
+    sPartyMenuInternal->windowId[0] = OpenPopup(sPartyMenuInternal->numActions, POPUP_WINDOW_LEFT, DISPLAY_TILE_HEIGHT, POPUP_BASE_BLOCK, TRUE);
+    UpdateSelectedMonInfoVisibility();
+    if (follower != POPUP_ROWS_MAX)
+        SetPopupSwitch(follower, !gSaveBlock3Ptr->challengeSettings.followerEnable); // 0 is on
     return sPartyMenuInternal->windowId[0];
+}
+
+static void CursorCb_PkmnFollower(u8 taskId)
+{
+    PlaySE(SE_SELECT);
+    gSaveBlock3Ptr->challengeSettings.followerEnable ^= 1;
+    SetPopupSwitch(sPartyMenuInternal->popup.cursor, !gSaveBlock3Ptr->challengeSettings.followerEnable);
+    gTasks[taskId].data[0] = sPartyMenuInternal->popup.cursor;
+    gTasks[taskId].func = Task_HandleSelectionMenuInput;
+}
+
+static void ShowMoveSelectWindow(u8 slot)
+{
+    u32 i;
+
+    for (i = 0; i < MAX_MON_MOVES; i++)
+    {
+        enum Move move = GetMonData(&gPlayerParty[slot], MON_DATA_MOVE1 + i);
+
+        if (move == MOVE_NONE)
+            break;
+        SetPopupRow(i, GetMoveName(move), UI_KIT_WHITE);
+    }
+    sPartyMenuInternal->windowId[0] = OpenPopup(i, POPUP_WINDOW_LEFT, DISPLAY_TILE_HEIGHT, POPUP_BASE_BLOCK, FALSE);
+    UpdateSelectedMonInfoVisibility();
 }
 
 static void PrintMessage(const u8 *text)
 {
-    // Under the dark theme the SwSh box (a frameless dark grey sprite) sank
-    // into the dark background, and its white text came out hollow: palette 14
-    // has entry 1 remapped to the dark fill and entry 2 to light. Draw it as the
-    // classic menu and every other dark box do instead: the player's frame on
-    // palette 13 and the standard dialogue colours, which the remap turns into
-    // light text on the dark fill. Every path that closes WIN_MSG already uses
-    // ClearStdWindowAndFrameToTransparent, so the frame goes with it.
-    if (IsDarkUiEnabled())
-    {
-        DrawStdFrameWithCustomTileAndPalette(WIN_MSG, FALSE, 0x63, 13);
-        FillWindowPixelBuffer(WIN_MSG, PIXEL_FILL(TEXT_COLOR_WHITE));
-        PutWindowTilemap(WIN_MSG);
-        CopyWindowToVram(WIN_MSG, COPYWIN_GFX);
-        ScheduleBgCopyTilemapToVram(2);
-        gTextFlags.canABSpeedUpPrint = TRUE;
-        AddTextPrinterParameterized2(WIN_MSG, FONT_NORMAL, text, GetPlayerTextSpeedDelay(), 0, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_GRAY);
-        return;
-    }
+    static const u8 sColors[] = {UI_KIT_BASE, UI_KIT_WHITE, UI_KIT_GREY};
 
-    CreateMessageWindowSprite();
-    FillBgTilemapBufferRect(2, SWSH_PARTY_MENU_BLANK_TILE, 1, 15, 28, 4, 14);
+    FillWindowPixelBuffer(WIN_MSG, PIXEL_FILL(UI_KIT_BASE));
+    DrawMessageStrip();
     PutWindowTilemap(WIN_MSG);
-    FillWindowPixelBuffer(WIN_MSG, PIXEL_FILL(0));
+    sPartyMenuInternal->messageOpen = TRUE;
+    UpdateSelectedMonInfoVisibility();
     CopyWindowToVram(WIN_MSG, COPYWIN_GFX);
     ScheduleBgCopyTilemapToVram(2);
     gTextFlags.canABSpeedUpPrint = TRUE;
-    AddTextPrinterParameterized2(WIN_MSG, FONT_NORMAL, text, GetPlayerTextSpeedDelay(), 0, TEXT_COLOR_WHITE, TEXT_COLOR_TRANSPARENT, TEXT_COLOR_DARK_GRAY);
+    gTextFlags.useAlternateDownArrow = TRUE; // drawn with entries 1 and 2: white and grey here
+    AddTextPrinterParameterized4(WIN_MSG, FONT_NORMAL, MESSAGE_TEXT_X, 0, 0, 0, sColors, GetPlayerTextSpeedDelay(), text);
 }
 
 static void PartyMenuDisplayYesNoMenu(void)
 {
-    CreateYesNoMenu(&sPartyMenuYesNoWindowTemplate, 0x63, 13, 0);
+    SetPopupRow(0, sText_Yes, UI_KIT_WHITE);
+    SetPopupRow(1, sText_No, UI_KIT_WHITE);
+    OpenPopup(2, YES_NO_WINDOW_LEFT, MESSAGE_WINDOW_TOP, SECOND_POPUP_BASE_BLOCK, FALSE);
 }
 
 static u8 CreateLevelUpStatsWindow(void)
 {
-    sPartyMenuInternal->windowId[0] = AddWindow(&sLevelUpStatsWindowTemplate);
-    DrawStdFrameWithCustomTileAndPalette(sPartyMenuInternal->windowId[0], FALSE, 0x63, 13);
+    const struct WindowTemplate *window = &sLevelUpStatsWindowTemplate;
+
+    sPartyMenuInternal->windowId[0] = AddWindow(window);
+    UpdateSelectedMonInfoVisibility();
+    PutWindowTilemap(sPartyMenuInternal->windowId[0]);
+    // The margin: the numbers fill the window from its first column.
+    // PartyMenuRemoveWindow clears a tile around the window, this one too.
+    FillBgTilemapBufferRect(2, LEVEL_UP_EDGE_TILE, window->tilemapLeft - 1, window->tilemapTop, 1, window->height, 0);
     return sPartyMenuInternal->windowId[0];
 }
 
@@ -3709,8 +2944,6 @@ static void SwitchSelectedMons(u8 taskId)
     s16 *data = gTasks[taskId].data;
     u8 windowIds[2];
 
-    DestroySelectFrame();
-    DestroyHoverSprite();
     DestroyMonSprite();
 
     if (gPartyMenu.slotId2 == gPartyMenu.slotId)
@@ -3745,18 +2978,6 @@ static void SwitchSelectedMons(u8 taskId)
         AnimatePartySlot(gPartyMenu.slotId2, 1);
         SlidePartyMenuBoxOneStep(taskId);
         gTasks[taskId].func = Task_SlideSelectedSlotsOffscreen;
-    }
-}
-
-static void MoveAndBufferPartySlot(const void *rectSrc, s16 x, s16 y, s16 width, s16 height, s16 dir)
-{
-    u8 srcX, newX, newWidth;
-
-    if (TryMovePartySlot(x, width, &srcX, &newX, &newWidth))
-    {
-        FillBgTilemapBufferRect_Palette0(0, SWSH_PARTY_MENU_BLANK_TILE, newX, y, newWidth, height);
-        if (TryMovePartySlot(x + dir, width, &srcX, &newX, &newWidth))
-            CopyRectToBgTilemapBufferRect(0, rectSrc, srcX, 0, width, height, newX, y, newWidth, height, 17, 0, 0);
     }
 }
 
@@ -3841,7 +3062,7 @@ static void FinishTwoMonAction(u8 taskId)
     gPartyMenu.slotId = gPartyMenu.slotId2;
     AnimatePartySlot(gPartyMenu.slotId2, 1);
     UpdatePartyMonSprite(gPartyMenu.slotId);
-    CreateHoverSprite(&sPartyMenuBoxes[gPartyMenu.slotId], gPartyMenu.slotId);
+    CreateCursorItemSprite(gPartyMenu.slotId);
 
     // Reset item icons to generic if we were in item mode
     if (sPartyMenuInternal->inItemMode)
@@ -3887,7 +3108,7 @@ static void CursorCb_Cancel1(u8 taskId)
     PlaySE(SE_SELECT);
     PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[0]);
     PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
-    RefreshSelectedMonInfoAndPrompt();
+    ShowSelectedMonInfo();
     gTasks[taskId].func = Task_HandleChooseMonInput;
 }
 
@@ -3963,8 +3184,7 @@ static void Task_GiveHoldItem(u8 taskId)
         // Visually update cursor and held item sprites
         UpdatePartyMonHeldItemSprite(&gPlayerParty[gPartyMenu.slotId], &sPartyMenuBoxes[gPartyMenu.slotId]);
         gSpecialVar_ItemId = ITEM_NONE;
-        DestroyHoverSprite();
-        CreateHoverSprite(&sPartyMenuBoxes[gPartyMenu.slotId], gPartyMenu.slotId);
+        CreateCursorItemSprite(gPartyMenu.slotId);
 
         DisplayGaveHeldItemMessage(&gPlayerParty[gPartyMenu.slotId], item, FALSE, 0);
         gTasks[taskId].func = Task_UpdateHeldItemSprite;
@@ -4029,7 +3249,7 @@ bool32 SwShPartyMenu_TestCancelHeldItemSwitch(enum Item item)
 
 static void Task_HandleSwitchItemsYesNoInput(u8 taskId)
 {
-    switch (Menu_ProcessInputNoWrapClearOnChoose())
+    switch (Popup_ProcessYesNoInput())
     {
     case 0: // Yes, switch items
         RemoveBagItem(gSpecialVar_ItemId, 1);
@@ -4057,8 +3277,7 @@ static void Task_HandleSwitchItemsYesNoInput(u8 taskId)
             // Visually update cursor and held item sprites
             UpdatePartyMonHeldItemSprite(&gPlayerParty[gPartyMenu.slotId], &sPartyMenuBoxes[gPartyMenu.slotId]);
             gSpecialVar_ItemId = ITEM_NONE;
-            DestroyHoverSprite();
-            CreateHoverSprite(&sPartyMenuBoxes[gPartyMenu.slotId], gPartyMenu.slotId);
+            CreateCursorItemSprite(gPartyMenu.slotId);
 
             DisplaySwitchedHeldItemMessage(newItem, sPartyMenuItemId, TRUE);
             gTasks[taskId].func = Task_UpdateHeldItemSprite;
@@ -4112,8 +3331,7 @@ static void Task_UpdateHeldItemSprite(u8 taskId)
             sPartyMenuInternal->inItemMode = FALSE;
             for (i = 0; i < PARTY_SIZE; i++)
                 UpdatePartyMonHeldItemSprite(&gPlayerParty[i], &sPartyMenuBoxes[i]);
-            DestroyHoverSprite();
-            CreateHoverSprite(&sPartyMenuBoxes[gPartyMenu.slotId], gPartyMenu.slotId);
+            CreateCursorItemSprite(gPartyMenu.slotId);
         }
 
         // The held-item info window overlaps WIN_MSG on BG2. Clear the message
@@ -4230,7 +3448,7 @@ static void CursorCb_Enter(u8 taskId)
             PlaySE(SE_SELECT);
             gSelectedOrderFromParty[i] = gPartyMenu.slotId + 1;
             DisplayPartyPokemonDescriptionText(i + PARTYBOX_DESC_FIRST, &sPartyMenuBoxes[gPartyMenu.slotId], 1);
-            RefreshSelectedMonInfoAndPrompt();
+            ShowSelectedMonInfo();
             if (i == maxBattlers - 1)
                 gPartyMenu.task(taskId);
             else
@@ -4270,13 +3488,13 @@ static void CursorCb_NoEntry(u8 taskId)
         if (gSelectedOrderFromParty[i] != 0)
             DisplayPartyPokemonDescriptionText(i + PARTYBOX_DESC_FIRST, &sPartyMenuBoxes[gSelectedOrderFromParty[i] - 1], 1);
     }
-    RefreshSelectedMonInfoAndPrompt();
+    ShowSelectedMonInfo();
     gTasks[taskId].func = Task_HandleChooseMonInput;
 }
 
 static void CursorCb_FieldMove(u8 taskId)
 {
-    u8 fieldMove = sPartyMenuInternal->actions[Menu_GetCursorPos()] - MENU_FIELD_MOVES;
+    u8 fieldMove = sPartyMenuInternal->actions[sPartyMenuInternal->popup.cursor] - MENU_FIELD_MOVES;
     const struct MapHeader *mapHeader;
 
     PlaySE(SE_SELECT);
@@ -4439,26 +3657,9 @@ static s16 GetPartyMenuHeldItemSpriteY(const struct PartyMenuBox *menuBox)
 static void AnimateSelectedPartyIcon(u8 spriteId, u8 animNum)
 {
     gSprites[spriteId].data[0] = 0;
-    if (animNum == 0)
-    {
-        if (gSprites[spriteId].x == 16)
-        {
-            gSprites[spriteId].x2 = 0;
-            gSprites[spriteId].y2 = -4;
-        }
-        else
-        {
-            gSprites[spriteId].x2 = -2;
-            gSprites[spriteId].y2 = 0;
-        }
-        gSprites[spriteId].callback = SpriteCB_UpdatePartyMonIcon;
-    }
-    else
-    {
-        gSprites[spriteId].x2 = 0;
-        gSprites[spriteId].y2 = 0;
-        gSprites[spriteId].callback = SpriteCB_BouncePartyMonIcon;
-    }
+    gSprites[spriteId].x2 = 0;
+    gSprites[spriteId].y2 = 0;
+    gSprites[spriteId].callback = animNum == 0 ? SpriteCB_UpdatePartyMonIcon : SpriteCB_BouncePartyMonIcon;
 }
 
 static const union AffineAnimCmd sAffineAnim_ItemIcon_Small[] =
@@ -4475,10 +3676,11 @@ static const union AffineAnimCmd *const sAffineAnims_ItemIcon[] =
 
 static bool8 ShouldShowSelectedMonItemSprite(void)
 {
+    u32 slot = *GetCurrentPartySlotPtr(); // with Soft-Boiled the cursor is slotId2
+
     if (sMonSpriteId == MAX_SPRITES || sMonSpriteId == SPRITE_NONE)
         return FALSE;
-    if (ShouldShowBattleDetails()
-        || gPartyMenu.menuType == PARTY_MENU_TYPE_MULTI_SHOWCASE)
+    if (gPartyMenu.menuType == PARTY_MENU_TYPE_MULTI_SHOWCASE)
         return FALSE;
     if (gPartyMenu.slotId >= gPlayerPartyCount)
         return FALSE;
@@ -4496,7 +3698,7 @@ static bool8 ShouldShowSelectedMonItemSprite(void)
             || gPartyMenu.action == PARTY_ACTION_GIVE_ITEM))
         return FALSE;
 
-    return GetMonData(&gPlayerParty[gPartyMenu.slotId], MON_DATA_HELD_ITEM) != ITEM_NONE;
+    return slot < PARTY_SIZE && GetMonData(&gPlayerParty[slot], MON_DATA_HELD_ITEM) != ITEM_NONE;
 }
 
 static void DestroySelectedMonItemSprite(void)
@@ -4515,7 +3717,7 @@ static void UpdateSelectedMonItemSprite(void)
 {
     enum Item item;
 
-    RefreshSelectedMonInfoAndPrompt();
+    ShowSelectedMonInfo();
 
     if (!ShouldShowSelectedMonItemSprite())
     {
@@ -4523,7 +3725,7 @@ static void UpdateSelectedMonItemSprite(void)
         return;
     }
 
-    item = GetMonData(&gPlayerParty[gPartyMenu.slotId], MON_DATA_HELD_ITEM);
+    item = GetMonData(&gPlayerParty[*GetCurrentPartySlotPtr()], MON_DATA_HELD_ITEM);
 
     DestroySelectedMonItemSprite();
     sSelectedMonItemSpriteId = AddItemIconSprite(TAG_SELECTED_MON_ITEM_ICON, TAG_SELECTED_MON_ITEM_ICON, item);
@@ -4541,6 +3743,7 @@ static void UpdateSelectedMonItemSprite(void)
         InitSpriteAffineAnim(sprite);
         StartSpriteAffineAnim(sprite, 0);
     }
+    UpdateSelectedMonInfoVisibility();
 }
 
 static void CreatePartyMonCustomItemIcon(struct PartyMenuBox *menuBox, enum Item item)
@@ -4718,33 +3921,6 @@ bool32 SwShPartyMenu_TestEmptyHeldItemSlotIsIgnored(bool8 inItemMode)
 }
 #endif
 
-static void DestroyMoveTypeSprites(void)
-{
-    u8 i;
-    for (i = 0; i < MAX_MON_MOVES; i++)
-    {
-        if (sMoveTypeSpriteIds[i] != MAX_SPRITES)
-        {
-            DestroySprite(&gSprites[sMoveTypeSpriteIds[i]]);
-            sMoveTypeSpriteIds[i] = MAX_SPRITES;
-        }
-    }
-}
-
-static void DestroyHoverSprite(void)
-{
-    if (sHoverCursorSpriteId != MAX_SPRITES && sHoverCursorSpriteId != 0)
-    {
-        DestroySprite(&gSprites[sHoverCursorSpriteId]);
-        sHoverCursorSpriteId = MAX_SPRITES;
-        if (sPartyMenuInternal != NULL)
-        {
-            sPartyMenuInternal->offsetCursorSpriteId = MAX_SPRITES;
-            sPartyMenuInternal->cursorSpriteOffset = 0;
-        }
-    }
-}
-
 static void InitPartyMenuCursorMove(u8 spriteId, s16 targetX, s16 targetY)
 {
     struct ComfyAnimEasingConfig config;
@@ -4770,9 +3946,24 @@ static void InitPartyMenuCursorMove(u8 spriteId, s16 targetX, s16 targetY)
     sPartyMenuInternal->comfyAnimY = CreateComfyAnim_Easing(&config);
 }
 
+static void ReleaseCursorAnims(void)
+{
+    if (sPartyMenuInternal->comfyAnimX != INVALID_COMFY_ANIM)
+    {
+        ReleaseComfyAnim(sPartyMenuInternal->comfyAnimX);
+        sPartyMenuInternal->comfyAnimX = INVALID_COMFY_ANIM;
+    }
+    if (sPartyMenuInternal->comfyAnimY != INVALID_COMFY_ANIM)
+    {
+        ReleaseComfyAnim(sPartyMenuInternal->comfyAnimY);
+        sPartyMenuInternal->comfyAnimY = INVALID_COMFY_ANIM;
+    }
+}
+
+// The item being used, given or moved, at the right end of the slot.
 static void CreateItemIconSprite(struct PartyMenuBox *menuBox, u8 slot, enum Item item)
 {
-    u8 x = menuBox->spriteCoords[0] - 8;
+    u8 x = menuBox->spriteCoords[0] + SWSH_PARTY_CURSOR_ITEM_X_OFFSET;
     u8 y = menuBox->spriteCoords[1];
 
     if (sItemIconSpriteId != MAX_SPRITES && gSprites[sItemIconSpriteId].inUse)
@@ -4791,16 +3982,7 @@ static void CreateItemIconSprite(struct PartyMenuBox *menuBox, u8 slot, enum Ite
             gSprites[sItemIconSpriteId].y = y;
             gSprites[sItemIconSpriteId].oam.priority = 1;
             gSprites[sItemIconSpriteId].subpriority = 2;
-            if (sPartyMenuInternal->comfyAnimX != INVALID_COMFY_ANIM)
-            {
-                ReleaseComfyAnim(sPartyMenuInternal->comfyAnimX);
-                sPartyMenuInternal->comfyAnimX = INVALID_COMFY_ANIM;
-            }
-            if (sPartyMenuInternal->comfyAnimY != INVALID_COMFY_ANIM)
-            {
-                ReleaseComfyAnim(sPartyMenuInternal->comfyAnimY);
-                sPartyMenuInternal->comfyAnimY = INVALID_COMFY_ANIM;
-            }
+            ReleaseCursorAnims();
         }
     }
 }
@@ -4822,59 +4004,18 @@ static void DestroyItemIconSprite(void)
     }
 }
 
-static void CreateHoverSprite(struct PartyMenuBox *menuBox, u8 slot)
+// The selected slot shows itself; only an item goes with the cursor.
+static void CreateCursorItemSprite(u8 slot)
 {
-    // Do not show hover cursor in MULTI_SHOWCASE
-    if (gPartyMenu.menuType == PARTY_MENU_TYPE_MULTI_SHOWCASE)
-    {
-        DestroyHoverSprite();
-        DestroyItemIconSprite();
-        return;
-    }
-
-    // When using or giving an item, show the item icon instead of the select cursor
-    if (gSpecialVar_ItemId != ITEM_NONE
+    if (gPartyMenu.menuType != PARTY_MENU_TYPE_MULTI_SHOWCASE
+        && gSpecialVar_ItemId != ITEM_NONE
         && (gPartyMenu.action == PARTY_ACTION_USE_ITEM
             || gPartyMenu.action == PARTY_ACTION_GIVE_ITEM
             || gPartyMenu.action == PARTY_ACTION_MOVE_ITEM
-            || gPartyMenu.action == PARTY_ACTION_FUSION)
-        )
-    {
-        DestroyHoverSprite();
-        CreateItemIconSprite(menuBox, slot, gSpecialVar_ItemId);
-    }
+            || gPartyMenu.action == PARTY_ACTION_FUSION))
+        CreateItemIconSprite(&sPartyMenuBoxes[slot], slot, gSpecialVar_ItemId);
     else
-    {
         DestroyItemIconSprite();
-
-        u8 x = menuBox->spriteCoords[0] - 18;
-        u8 y = menuBox->spriteCoords[1] + 3;
-
-        if (sHoverCursorSpriteId != MAX_SPRITES && gSprites[sHoverCursorSpriteId].inUse)
-        {
-            InitPartyMenuCursorMove(sHoverCursorSpriteId, x, y);
-        }
-        else
-        {
-            sHoverCursorSpriteId = CreateSprite(&sSpriteTemplate_HoverCursor, x, y, 1);
-
-            if (sHoverCursorSpriteId != MAX_SPRITES)
-            {
-                gSprites[sHoverCursorSpriteId].oam.priority = 1;
-                gSprites[sHoverCursorSpriteId].subpriority = 2;
-                if (sPartyMenuInternal->comfyAnimX != INVALID_COMFY_ANIM)
-                {
-                    ReleaseComfyAnim(sPartyMenuInternal->comfyAnimX);
-                    sPartyMenuInternal->comfyAnimX = INVALID_COMFY_ANIM;
-                }
-                if (sPartyMenuInternal->comfyAnimY != INVALID_COMFY_ANIM)
-                {
-                    ReleaseComfyAnim(sPartyMenuInternal->comfyAnimY);
-                    sPartyMenuInternal->comfyAnimY = INVALID_COMFY_ANIM;
-                }
-            }
-        }
-    }
 }
 
 // Temp item sprite traveling from mon1 held-item position (fromSlot) to the mon2 (destSlot)
@@ -4959,32 +4100,11 @@ static void CreateItemMoveSprite(u8 fromSlot, u8 toSlot, enum Item item)
     enum Item item2 = GetMonData(&gPlayerParty[fromSlot], MON_DATA_HELD_ITEM);
     enum Item item1 = item;
 
-    // 1. Reset from item sprite to hover cursor
+    // 1. The item leaves the cursor
     DestroyItemIconSprite();
     sItemIconSpriteId = MAX_SPRITES;
+    ReleaseCursorAnims();
     DestroySelectedMonItemSprite();
-
-    DestroyHoverSprite();
-    // Create stationary cursor at fromSlot
-    sHoverCursorSpriteId = CreateSprite(&sSpriteTemplate_HoverCursor,
-                                        sPartyMenuBoxes[fromSlot].spriteCoords[0] - 18,
-                                        sPartyMenuBoxes[fromSlot].spriteCoords[1] + 3,
-                                        1);
-    if (sHoverCursorSpriteId != MAX_SPRITES)
-    {
-        gSprites[sHoverCursorSpriteId].oam.priority = 1;
-        gSprites[sHoverCursorSpriteId].subpriority = 2;
-        if (sPartyMenuInternal->comfyAnimX != INVALID_COMFY_ANIM)
-        {
-            ReleaseComfyAnim(sPartyMenuInternal->comfyAnimX);
-            sPartyMenuInternal->comfyAnimX = INVALID_COMFY_ANIM;
-        }
-        if (sPartyMenuInternal->comfyAnimY != INVALID_COMFY_ANIM)
-        {
-            ReleaseComfyAnim(sPartyMenuInternal->comfyAnimY);
-            sPartyMenuInternal->comfyAnimY = INVALID_COMFY_ANIM;
-        }
-    }
 
     // 2. Prep sprites
     // clear existing specific icons before creating animation sprites to make sure
@@ -5018,7 +4138,7 @@ static void CreateItemMoveSprite(u8 fromSlot, u8 toSlot, enum Item item)
             sprite->y = GetPartyMenuHeldItemSpriteY(&sPartyMenuBoxes[fromSlot]);
             sprite->oam.priority = 1;
             sprite->subpriority = 1;
-            InitItemSwapMotion(sprite, toSlot, TAG_HOVER_CURSOR + 20);
+            InitItemSwapMotion(sprite, toSlot, TAG_SWITCH_ITEM_1);
         }
     }
 
@@ -5094,156 +4214,6 @@ bool32 SwShPartyMenu_TestMissingSlotSpritesAreIgnored(void)
     return result;
 }
 #endif
-
-// Sprite bg for message window
-static void CreateMessageWindowSprite(void)
-{
-    s16 x=16;
-    s16 y=128;
-    int i;
-    u8 spriteId;
-
-    if (sMessageWindowSpriteIds[0] != MAX_SPRITES)
-        return;
-
-    for (i = 0; i < ARRAY_COUNT(sMessageWindowSpriteIds); i++)
-    {
-        u8 row = i / 8;
-        u8 col = i % 8;
-        u8 animNum;
-        s16 spriteX, spriteY;
-
-        if (col <= 4)
-            spriteX = x + (col * 32);
-        else
-            spriteX = x + (4 * 32) + 16 + ((col - 5) * 32);
-
-        spriteY = y + (row * 16);
-
-        if (col == 0) // Left edge
-            animNum = (row == 0) ? 0 : 3;
-        else if (col == 7) // Right edge
-            animNum = (row == 0) ? 2 : 5;
-        else // Middle body
-            animNum = (row == 0) ? 1 : 4;
-
-        spriteId = CreateSprite(&sSpriteTemplate_MessageWindow, spriteX, spriteY, 0);
-        if (spriteId != MAX_SPRITES)
-        {
-            StartSpriteAnim(&gSprites[spriteId], animNum);
-            gSprites[spriteId].oam.priority = 1;
-            gSprites[spriteId].subpriority = 0;
-            sMessageWindowSpriteIds[i] = spriteId;
-        }
-    }
-}
-
-static void DestroyMessageWindowSprite(void)
-{
-    int i;
-    for (i = 0; i < ARRAY_COUNT(sMessageWindowSpriteIds); i++)
-    {
-        if (sMessageWindowSpriteIds[i] != MAX_SPRITES)
-        {
-            DestroySprite(&gSprites[sMessageWindowSpriteIds[i]]);
-            sMessageWindowSpriteIds[i] = MAX_SPRITES;
-        }
-    }
-}
-
-static void CreateMultiuseWindowSprite(void)
-{
-    s16 x=160;
-    s16 y=88;
-    int i;
-    u8 spriteId;
-
-    if (sMultiuseWindowSpriteIds[0] != MAX_SPRITES)
-        return;
-
-    for (i = 0; i < ARRAY_COUNT(sMultiuseWindowSpriteIds); i++)
-    {
-        u8 animNum;
-        s16 spriteX = x + ((i % 3) * 32);
-        s16 spriteY = (i < 3) ? y : y + 16;
-
-        if (i < 3) // Top row
-            animNum = (i == 0) ? 0 : 1;
-        else // Bottom row
-            animNum = (i == 3) ? 2 : 3;
-
-        spriteId = CreateSprite(&sSpriteTemplate_MultiuseWindow, spriteX, spriteY, 0);
-        if (spriteId != MAX_SPRITES)
-        {
-            StartSpriteAnim(&gSprites[spriteId], animNum);
-            gSprites[spriteId].oam.priority = 1;
-            gSprites[spriteId].subpriority = 0;
-            sMultiuseWindowSpriteIds[i] = spriteId;
-        }
-    }
-}
-
-static void DestroyMultiuseWindowSprite(void)
-{
-    int i;
-    for (i = 0; i < ARRAY_COUNT(sMultiuseWindowSpriteIds); i++)
-    {
-        if (sMultiuseWindowSpriteIds[i] != MAX_SPRITES)
-        {
-            DestroySprite(&gSprites[sMultiuseWindowSpriteIds[i]]);
-            sMultiuseWindowSpriteIds[i] = MAX_SPRITES;
-        }
-    }
-}
-
-static void DestroySelectFrame(void)
-{
-    u8 i;
-    for (i = 0; i < ARRAY_COUNT(sSelectFrameSpriteIds); i++)
-    {
-        if (sSelectFrameSpriteIds[i] != MAX_SPRITES)
-        {
-            DestroySprite(&gSprites[sSelectFrameSpriteIds[i]]);
-            sSelectFrameSpriteIds[i] = MAX_SPRITES;
-        }
-    }
-}
-
-static void CreateSelectFrame(struct PartyMenuBox *menuBox, u8 slot)
-{
-    u8 i;
-    s16 x = menuBox->spriteCoords[0] - 10;
-    s16 y = menuBox->spriteCoords[1] + 7;
-
-    DestroySelectFrame();
-
-    for (i = 0; i < ARRAY_COUNT(sSelectFrameSpriteIds); i++)
-    {
-        u8 animNum;
-        s16 spriteX = x;
-
-        if (i == 0) // Left end
-            animNum = 0;
-        else if (i == ARRAY_COUNT(sSelectFrameSpriteIds) - 1) // Right end
-        {
-            animNum = 1;
-            spriteX = x + 16 + (5 * 16);
-        }
-        else // Middle
-        {
-            animNum = 2;
-            spriteX = x + 16 + ((i - 1) * 16);
-        }
-
-        sSelectFrameSpriteIds[i] = CreateSprite(&sSpriteTemplate_SelectFrame, spriteX, y, 1);
-        if (sSelectFrameSpriteIds[i] != MAX_SPRITES)
-        {
-            StartSpriteAnim(&gSprites[sSelectFrameSpriteIds[i]], animNum);
-            gSprites[sSelectFrameSpriteIds[i]].oam.priority = 1;
-            gSprites[sSelectFrameSpriteIds[i]].subpriority = 6;
-        }
-    }
-}
 
 static void CreatePartyMonStatusSprite(struct Pokemon *mon, struct PartyMenuBox *menuBox)
 {
@@ -5350,6 +4320,15 @@ static u8 CreateMonSprite(struct Pokemon *mon, bool32 isShadow)
 
     return spriteId;
 }
+
+#if TESTING
+// The Pokémon in the portrait of the open menu, from the tag of its palette:
+// the animation of the sprite clears sSpecies.
+u32 SwShPartyMenu_TestGetPortraitSpecies(void)
+{
+    return sMonSpriteId < MAX_SPRITES ? GetSpritePaletteTagByPaletteNum(gSprites[sMonSpriteId].oam.paletteNum) : SPECIES_NONE;
+}
+#endif
 
 static void DestroyMonSprite(void)
 {
@@ -5625,7 +4604,7 @@ void Task_AbilityCapsule(u8 taskId)
         }
         break;
     case 2:
-        switch (Menu_ProcessInputNoWrapClearOnChoose())
+        switch (Popup_ProcessYesNoInput())
         {
         case 0:
             tState++;
@@ -5636,9 +4615,7 @@ void Task_AbilityCapsule(u8 taskId)
             PlaySE(SE_SELECT);
             ScheduleBgCopyTilemapToVram(2);
             // Don't exit party selections screen, return to choosing a mon.
-            ClearStdWindowAndFrameToTransparent(6, 0);
-            ClearWindowTilemap(6);
-            DestroyMessageWindowSprite();
+            CloseMessage();
             gTasks[taskId].func = (void *)GetWordTaskArg(taskId, tOldFunc);
             return;
         }
@@ -5698,7 +4675,7 @@ void Task_AbilityPatch(u8 taskId)
         }
         break;
     case 2:
-        switch (Menu_ProcessInputNoWrapClearOnChoose())
+        switch (Popup_ProcessYesNoInput())
         {
         case 0:
             tState++;
@@ -5709,9 +4686,7 @@ void Task_AbilityPatch(u8 taskId)
             PlaySE(SE_SELECT);
             ScheduleBgCopyTilemapToVram(2);
             // Don't exit party selections screen, return to choosing a mon.
-            ClearStdWindowAndFrameToTransparent(6, 0);
-            ClearWindowTilemap(6);
-            DestroyMessageWindowSprite();
+            CloseMessage();
             gTasks[taskId].func = (void *)GetWordTaskArg(taskId, tOldFunc);
             return;
         }
@@ -5780,7 +4755,7 @@ void Task_ShinGenome(u8 taskId)
         }
         break;
     case 2:
-        switch (Menu_ProcessInputNoWrapClearOnChoose())
+        switch (Popup_ProcessYesNoInput())
         {
         case 0:
             tState++;
@@ -5790,9 +4765,7 @@ void Task_ShinGenome(u8 taskId)
             gPartyMenuUseExitCallback = FALSE;
             PlaySE(SE_SELECT);
             ScheduleBgCopyTilemapToVram(2);
-            ClearStdWindowAndFrameToTransparent(6, 0);
-            ClearWindowTilemap(6);
-            DestroyMessageWindowSprite();
+            CloseMessage();
             gTasks[taskId].func = (void *)GetWordTaskArg(taskId, tOldFunc);
             return;
         }
@@ -5876,7 +4849,7 @@ void Task_Mint(u8 taskId)
         }
         break;
     case 2:
-        switch (Menu_ProcessInputNoWrapClearOnChoose())
+        switch (Popup_ProcessYesNoInput())
         {
         case 0:
             tState++;
@@ -5887,9 +4860,7 @@ void Task_Mint(u8 taskId)
             PlaySE(SE_SELECT);
             ScheduleBgCopyTilemapToVram(2);
             // Don't exit party selections screen, return to choosing a mon.
-            ClearStdWindowAndFrameToTransparent(6, 0);
-            ClearWindowTilemap(6);
-            DestroyMessageWindowSprite();
+            CloseMessage();
             gTasks[taskId].func = (void *)GetWordTaskArg(taskId, tOldFunc);
             return;
         }
@@ -6027,7 +4998,7 @@ static void Task_HandleStopLearningMoveYesNoInput(u8 taskId)
 {
     struct Pokemon *mon = &gPlayerParty[gPartyMenu.slotId];
 
-    switch (Menu_ProcessInputNoWrapClearOnChoose())
+    switch (Popup_ProcessYesNoInput())
     {
     case 0:
         GetMonNickname(mon, gStringVar1);
@@ -6127,8 +5098,8 @@ void ItemUseCB_RareCandy(u8 taskId, TaskFunc task)
 static void UpdateMonDisplayInfoAfterRareCandy(u8 slot, struct Pokemon *mon)
 {
     SetPartyMonAilmentGfx(mon, &sPartyMenuBoxes[slot]);
-    RedrawPartyMonInfo(mon, &sPartyMenuBoxes[slot], TRUE, TRUE, TRUE, TRUE);
-    DisplayPartyPokemonHPBarCheck(mon, &sPartyMenuBoxes[slot]);
+    DisplayPartyPokemonData(slot);
+    ShowSelectedMonInfo();
     UpdatePartyMonHPBar(sPartyMenuBoxes[slot].monSpriteId, mon);
     AnimatePartySlot(slot, 1);
     ScheduleBgCopyTilemapToVram(0);
@@ -6895,8 +5866,7 @@ static void GiveItemToSelectedMon(u8 taskId)
         // Visually update cursor and held item sprites
         UpdatePartyMonHeldItemSprite(&gPlayerParty[gPartyMenu.slotId], &sPartyMenuBoxes[gPartyMenu.slotId]);
         gSpecialVar_ItemId = ITEM_NONE;
-        DestroyHoverSprite();
-        CreateHoverSprite(&sPartyMenuBoxes[gPartyMenu.slotId], gPartyMenu.slotId);
+        CreateCursorItemSprite(gPartyMenu.slotId);
 
         DisplayGaveHeldItemMessage(&gPlayerParty[gPartyMenu.slotId], item, FALSE, 1);
         gTasks[taskId].func = Task_UpdateHeldItemSpriteAndClosePartyMenu;
@@ -6907,7 +5877,7 @@ static void Task_HandleSwitchItemsFromBagYesNoInput(u8 taskId)
 {
     enum Item item;
 
-    switch (Menu_ProcessInputNoWrapClearOnChoose())
+    switch (Popup_ProcessYesNoInput())
     {
     case 0: // Yes, switch items
         item = gPartyMenu.bagItem;
@@ -6931,8 +5901,7 @@ static void Task_HandleSwitchItemsFromBagYesNoInput(u8 taskId)
             // Visually update cursor and held item sprites
             UpdatePartyMonHeldItemSprite(&gPlayerParty[gPartyMenu.slotId], &sPartyMenuBoxes[gPartyMenu.slotId]);
             gSpecialVar_ItemId = ITEM_NONE;
-            DestroyHoverSprite();
-            CreateHoverSprite(&sPartyMenuBoxes[gPartyMenu.slotId], gPartyMenu.slotId);
+            CreateCursorItemSprite(gPartyMenu.slotId);
 
             DisplaySwitchedHeldItemMessage(item, sPartyMenuItemId, TRUE);
             gTasks[taskId].func = Task_UpdateHeldItemSpriteAndClosePartyMenu;
@@ -7017,7 +5986,7 @@ static void Task_ShowChosenHalfPartyYesNo(u8 taskId)
 
 static void Task_HandleChosenHalfPartyYesNoInput(u8 taskId)
 {
-    switch (Menu_ProcessInputNoWrapClearOnChoose())
+    switch (Popup_ProcessYesNoInput())
     {
     case 0:
         Task_ClosePartyMenu(taskId);
@@ -7054,7 +6023,7 @@ static void UnselectLastBattleEntry(void)
         if (gSelectedOrderFromParty[i] != 0)
             DisplayPartyPokemonDescriptionText(i + PARTYBOX_DESC_FIRST, &sPartyMenuBoxes[gSelectedOrderFromParty[i] - 1], 1);
     }
-    RefreshSelectedMonInfoAndPrompt();
+    ShowSelectedMonInfo();
 }
 
 static void Task_ContinueChoosingHalfParty(u8 taskId)
@@ -7189,11 +6158,6 @@ void CursorCb_MoveItemCallback(u8 taskId)
             StringExpandPlaceholders(gStringVar4, buffer);
         }
 
-        // WIN_MSG is one tile shorter than the overlapping held-item window.
-        // Hide the full info window so its bottom text row cannot remain visible.
-        if (sSelectedMonHeldItemInfoWindowId != WINDOW_NONE)
-            ClearWindowTilemap(sSelectedMonHeldItemInfoWindowId);
-
         // display the string
         DisplayPartyMenuMessage(gStringVar4, TRUE);
 
@@ -7203,9 +6167,8 @@ void CursorCb_MoveItemCallback(u8 taskId)
         AnimatePartySlot(gPartyMenu.slotId, 1);
 
         // return to the main party menu
-        DestroySelectFrame();
         ScheduleBgCopyTilemapToVram(2);
-        CreateHoverSprite(&sPartyMenuBoxes[gPartyMenu.slotId], gPartyMenu.slotId);
+        CreateCursorItemSprite(gPartyMenu.slotId);
         gTasks[taskId].func = Task_UpdateHeldItemSprite;
         break;
     }
@@ -7235,7 +6198,7 @@ void CursorCb_MoveItem(u8 taskId)
         if (sPartyMenuBoxes[gPartyMenu.slotId].itemSpriteId != MAX_SPRITES)
             gSprites[sPartyMenuBoxes[gPartyMenu.slotId].itemSpriteId].invisible = TRUE;
 
-        CreateHoverSprite(&sPartyMenuBoxes[gPartyMenu.slotId], gPartyMenu.slotId);
+        CreateCursorItemSprite(gPartyMenu.slotId);
 
         // set up callback
         gTasks[taskId].func = CursorCb_MoveItemCallback;
@@ -7346,25 +6309,22 @@ static void ClearHowManyItemsWindow(u8 taskId)
     s16 *data = gTasks[taskId].data;
 
     PlaySE(SE_SELECT);
-    ClearStdWindowAndFrameToTransparent(tWindowId, FALSE);
-    ClearStdWindowAndFrameToTransparent(WIN_MSG, FALSE);
     ClearWindowTilemap(tWindowId);
-    ClearWindowTilemap(WIN_MSG);
-    DestroyMessageWindowSprite();
-    DestroyMultiuseWindowSprite();
-    FillBgTilemapBufferRect(2, SWSH_PARTY_MENU_BLANK_TILE, 23, 10, 6, 4, 13);
-    ScheduleBgCopyTilemapToVram(2);
+    RemoveWindow(tWindowId);
+    CloseMessage();
 }
 
 static void PrintHowManyItemsWindow(u8 taskId)
 {
     s16 *data = gTasks[taskId].data;
+    s32 right = WindowWidthPx(tWindowId) - 1;
 
-    CreateMultiuseWindowSprite();
-    FillWindowPixelBuffer(tWindowId, PIXEL_FILL(0));
+    FillWindowPixelBuffer(tWindowId, PIXEL_FILL(UI_KIT_PAGE));
+    UiKit_DrawBand(tWindowId, POPUP_SELECTED_LEFT, 0, right + POPUP_ROW_HEIGHT, POPUP_ROW_HEIGHT - 2);
     ConvertIntToDecimalStringN(gStringVar1, tItemCount, STR_CONV_MODE_LEADING_ZEROS, MAX_ITEM_DIGITS);
     StringExpandPlaceholders(gStringVar3, gText_xVar1);
-    AddTextPrinterParameterized4(tWindowId, FONT_NORMAL, 4, 0, 0, -2, sFontColorTable[11], TEXT_SPEED_INSTANT, gStringVar3);
+    UiKit_Print(tWindowId, FONT_NORMAL, right - 4 - GetStringWidth(FONT_NORMAL, gStringVar3, 0), 0, UI_KIT_WHITE, UI_KIT_BAND_LOW, gStringVar3);
+    CopyWindowToVram(tWindowId, COPYWIN_GFX);
 }
 
 static void Task_GiveHowManyItems(u8 taskId)
@@ -7374,10 +6334,8 @@ static void Task_GiveHowManyItems(u8 taskId)
     if (IsPartyMenuTextPrinterActive() != TRUE)
     {
         tWindowId = AddWindow(&sGiveHowManyItemsWindowTemplate);
-        FillBgTilemapBufferRect(2, SWSH_PARTY_MENU_BLANK_TILE, 23, 10, 6, 4, 13);
         PutWindowTilemap(tWindowId);
         PrintHowManyItemsWindow(taskId);
-        CopyWindowToVram(tWindowId, COPYWIN_GFX);
         ScheduleBgCopyTilemapToVram(2);
 
         gTasks[taskId].func = Task_GiveHowManyItemsHandleInput;
@@ -7621,5 +6579,71 @@ bool8 PlayerHasMove(enum Move move)
     return CheckBagHasItem(item, 1);
 }
 
+// What the shared code asks of this variant. Its lists are the popups drawn
+// here, not the ones of the Menu module.
+#define PARTY_NICKNAME_WIDTH                    SLOT_NAME_WIDTH
+#define LEVEL_UP_STATS_COLORS                   UI_KIT_BASE, UI_KIT_WHITE, UI_KIT_GREY
+#define Menu_GetCursorPos()                     (sPartyMenuInternal->popup.cursor)
+#define Menu_ProcessInput()                     Popup_ProcessInput(TRUE, FALSE)
+#define ProcessMenuInput_other()                Popup_ProcessInput(TRUE, TRUE)
+#define Menu_ProcessInputNoWrapAround_other()   Popup_ProcessInput(FALSE, TRUE)
+#define Menu_ProcessInputNoWrapClearOnChoose()  Popup_ProcessYesNoInput()
+#define SHOW_SELECTED_MON(slot) ShowSelectedMon(slot)
 #include "party_menu_shared.inc.c"
+
+#if TESTING
+void SwShPartyMenu_TestGetSlotPalette(u16 *palette, u32 state)
+{
+    GetSlotPalette(palette, state);
+}
+
+u32 SwShPartyMenu_TestGetSlotState(u32 slot, bool32 selected)
+{
+    return GetSlotState(slot, selected);
+}
+
+void SwShPartyMenu_TestGetButtonHints(u8 *text, bool32 chooseHalf)
+{
+    GetButtonHints(text, chooseHalf);
+}
+
+u32 SwShPartyMenu_TestGetNextPopupRow(u32 cursor, u32 count, bool32 down, bool32 wrap)
+{
+    return GetNextPopupRow(cursor, count, down, wrap);
+}
+
+u32 SwShPartyMenu_TestGetPopupRowHeight(u32 count)
+{
+    return GetPopupRowHeight(count);
+}
+
+// The level and the HP of a slot whose HP went from one value to another, by
+// redrawing the numbers or the whole slot.
+void SwShPartyMenu_TestDrawNumbers(u32 windowId, u32 hpBefore, u32 hpAfter, u32 maxhp, bool32 wholeSlot)
+{
+    struct PartyMenuBox menuBox = { .infoRects = &sPartyBoxInfoRects[PARTY_BOX_SWSH_COLUMN], .windowId = windowId };
+
+    DrawSlotBody(windowId, 0, 0, 0, 0, FALSE);
+    DisplayPartyPokemonLevel(MAX_LEVEL, &menuBox);
+    DisplayPartyPokemonHP(wholeSlot ? hpAfter : hpBefore, maxhp, &menuBox);
+    DisplayPartyPokemonMaxHP(maxhp, &menuBox);
+    if (!wholeSlot)
+        RedrawPartyPokemonHP(hpAfter, maxhp, &menuBox);
+}
+
+// The actions of a Pokémon on the field: how many, and whether they fit.
+u32 SwShPartyMenu_TestCountFieldActions(u32 slot, bool32 *fit)
+{
+    struct PartyMenuInternal *previous = sPartyMenuInternal;
+    u32 count;
+
+    sPartyMenuInternal = AllocZeroed(sizeof(struct PartyMenuInternal));
+    SetPartyMonFieldSelectionActions(gPlayerParty, slot);
+    count = sPartyMenuInternal->numActions;
+    *fit = count <= ARRAY_COUNT(sPartyMenuInternal->actions) && count <= ARRAY_COUNT(sPartyMenuInternal->popup.texts);
+    Free(sPartyMenuInternal);
+    sPartyMenuInternal = previous;
+    return count;
+}
+#endif
 #endif // SWSH_PARTY_MENU || PARTY_MENU_STYLE_OPTION

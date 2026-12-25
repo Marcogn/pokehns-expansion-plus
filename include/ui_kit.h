@@ -54,6 +54,10 @@ void UiKit_LoadPage(u32 bg, u32 baseTile, u32 palNum);
 void UiKit_FillLean(u32 windowId, s32 x0, s32 y0, s32 x1, s32 y1, u32 color, u32 lean);
 void UiKit_FillRect(u32 windowId, s32 x0, s32 y0, s32 x1, s32 y1, u32 color);
 void UiKit_DrawBand(u32 windowId, s32 x0, s32 y0, s32 x1, s32 y1);
+// Turns the ground of a row that is already drawn into a stripe or back into
+// the page, around its text: for the rows of a list that scrolls, so that the
+// stripes stay where they are. Inside the window, with both ends oblique.
+void UiKit_SetStripe(u32 windowId, s32 x0, s32 y0, s32 x1, s32 y1, bool32 on);
 // Ring in the band's colors, or grey when off, around a disc of insideColor.
 void UiKit_DrawBall(u32 windowId, s32 centerX, s32 centerY, s32 radius, bool32 on, u32 insideColor);
 

@@ -1,6 +1,6 @@
 # Piano: un solo stile per tutti i menu
 
-**Stato (25/12): fase 1 fatta (§7.1), prossima la 2. Decisioni complete (issue #302). Branch: `plan/ui-restyle`.**
+**Stato (25/12): fasi 1 e 2 fatte (§7.1, §7.2); stile approvato dall'utente (25/12), prossima la 3. Decisioni complete (issue #302). Branch: `plan/ui-restyle`.**
 
 ## 1. Cosa si fa
 
@@ -235,3 +235,63 @@ prima di ridisegnare il resto.
 - Serve il `.srm` dell'utente (squadra piena con stati veri).
 - README e FAQ dicono che COLOR su DEFAULT lascia i colori di HnS: dalla fase 1
   non vale più per opzioni e sfide. Da riscrivere insieme agli screenshot, fase 12.
+
+### 7.2 Fase 2, com'è stata fatta (25/12)
+
+- **Sfondo fermo nelle liste** (chiesto dall'utente dopo la fase 1): la riga
+  alterna di opzioni e sfide segue il posto sullo schermo e non la voce, che a ogni
+  passo scambiava chiaro e scuro. Fermo anche lo sfondo della squadra, che scorreva.
+- **Squadra SwSh** ridisegnata col kit: sei righe oblique di 24 px, Pokémon scelto
+  nella palla, sotto nome, livello, strumento e tasti; messaggi, azioni, Sì/No e
+  quantità come strisce. Circa 2200 righe in meno; tolti i disegni che nessuno usava più.
+  Trappole in `.claude/rules/party_menu.md`. La classica non cambia (D7).
+- **Scelte mie, da confermare in gioco**:
+  - KO rosso scuro in ogni tema (D10 di `ui-theme`); se è scelto, solo la metà destra;
+  - il primo dei due in uno scambio è **bianco**: nel DEFAULT di prima aveva lo stesso
+    colore del cursore;
+  - niente freccia: il cursore è la fascia; lo strumento da usare lo segue a destra;
+  - i tasti stanno sotto il Pokémon, non in fondo a tutto lo schermo: sei righe e una
+    striscia intera non entrano in 160 px;
+  - l'interruttore del Pokémon che segue è una palla accesa o spenta.
+- **Tolto codice spento** da sempre qui (`SWSH_PARTY_BATTLE_DETAILS` FALSE): dettagli
+  delle mosse in lotta e i loro suggerimenti di tasti.
+- **Corretto per strada**: undici azioni uscivano dallo schermo in alto; con Ricarica il
+  nome e l'icona dello strumento a destra non seguivano il cursore.
+- **Giudizio dell'utente** (25/12): lo stile piace. Provata la squadra senza le strisce
+  della pagina; **restano, ma ferme**: non devono muoversi con il cursore, in nessuna schermata.
+  Misurato su 99 fotogrammi nella squadra e 169 nelle opzioni: fuori da righe, ritratto e testi
+  nessun pixel della pagina cambia.
+- **Verificato**:
+  - otto combinazioni; righe normale, scelta, KO, KO scelto, alterata, uovo, compagno, prima
+    dello scambio, vuota;
+  - Pozione, Cura Totale, Caramella Rara (quantità, due pagine di statistiche), MT (non
+    compatibile, quattro mosse note, rinuncia), Etere, Ricarica, dare, togliere, spostare,
+    scambiare, scelta di tre; lotta singola, doppia, invio obbligato, arrivo del compagno;
+  - tasti: 72 sequenze casuali (2568 tasti) sulla ROM di prima e sulla nuova dagli stessi stati
+    (squadra, Pozione, Cura Totale, Etere, Caramella, MT): dopo ogni tasto schermata, cursore
+    e 600 byte della squadra uguali;
+  - classica: 28 fotografie uguali pixel per pixel alla ROM di prima;
+  - memoria video: gli `STATIC_ASSERT` in testa a `swsh_party_menu.h`; heap libero con la
+    squadra aperta 65.600 byte sul campo (era 68.696) e 16.864 in lotta (era 19.960);
+  - `core` 323 verdi, smoke `--maps` 484 mappe; ogni test nuovo visto cadere annullando la
+    riga che copre.
+- **Revisione della PR** (#306): la barra dei PS si riempiva più piano di prima, perché ogni
+  punto ridisegnava la riga; ora solo i numeri, un fotogramma a punto. Aperti anche posta, catalogo di
+  Rotom, Cubo Zygarde, pietra, menta, capsula, vitamina, Ball e Cenere Magica: squadra uguale alla ROM
+  di prima. Le fusioni sono spente nel gioco (`P_FUSION_FORMS` FALSE).
+- **Cenere Magica** (chiesto dall'utente): ritratto, nome, oggetto e icona dello strumento seguono il
+  Pokémon che guarisce (`ShowSelectedMon`, la stessa del cursore); prima restavano sul primo, anche
+  nel menu vecchio.
+- **Non provato**: hardware vero; Parco Lotta.
+
+**Handoff per la fase 3 (Opus, dialoghi: FRAME TYPE 22)**
+
+- Le liste oblique (`DrawPopupRow`, `OpenPopup`, `Popup_ProcessInput`) e la striscia dei
+  messaggi (`DrawMessageStrip`) stanno in `swsh_party_menu.c`, non nel kit: se la fase 3 le
+  vuole uguali, si spostano in `ui_kit.c` adesso, con due schermate che le usano.
+- La freccia "continua" dei messaggi usa i pixel 1 e 2 (`gTextFlags.useAlternateDownArrow`):
+  sulla palette del kit sono bianco e grigio; quella normale prenderebbe colori a caso.
+- Una pagina nuova di testo (`\p`) svuota tutta la finestra, bordo obliquo compreso: va
+  ridisegnato (`Task_PrintAndWaitForText`).
+- Serve il `.srm` dell'utente (tiene la sua cornice).
+- README, FAQ e `docs/plus/`: gli screenshot della squadra sono quelli vecchi, fase 12.

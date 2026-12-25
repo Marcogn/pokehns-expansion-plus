@@ -28,9 +28,8 @@ dice "in SG è scuro", controlla prima quale opzione e quale schermata.
 | --- | --- | --- |
 | Box dei messaggi, cornici, Sì/No, scelte, salvataggio, menu debug | `ApplyUiTheme*Palette` in `text_window.c` (tema scuro **e** COLOR: con un tema i suoi ruoli, con DEFAULT lo scuro di sempre), da `LoadMessageBoxAndBorderGfx`, `LoadSignPostWindowFrameGfx`, `LoadMessageBoxAndFrameGfx` (`menu.c`) | testo 1/2/3 e coppie 4/5, 6/7, 8/9; box 11/12; cartello 11; cornice entry 14 |
 | Menu della borsa | `LoadBagMenuTextWindows` (`item_menu.c`) | cornice pal 14, box pal 13, testo pal 15 |
-| Menu e messaggi della squadra (entrambe le varianti) | dopo il caricamento di pal 13/14/15 | |
-| Messaggi della squadra SwSh | `PrintMessage` (`swsh_party_menu.c`) | con il tema scuro niente sprite SwSh (box grigio senza cornice, sparito sullo sfondo scuro): cornice dell'utente pal 13 (tile 0x63) e colori standard del dialogo sulla pal 14, come la squadra classica. Bianco 1 rimappato al fondo: stampare `WHITE` su quel box dava un testo "vuoto" (issue #79). Ogni chiusura usa già `ClearStdWindowAndFrameToTransparent` |
-| Squadra SwSh | `ApplyDarkPartyMenuColors` (`swsh_party_menu.c`) | sfondo = solo pal 0; testo pannello destro pal 1 (12/7); riquadri da `palBuffer` (selezionato pal 6, scelto per Switch pal 10) |
+| Menu e messaggi della squadra classica | dopo il caricamento di pal 13/14/15 | |
+| Squadra SwSh | kit (`UiKit_GetPalette`), righe `GetSlotPalette` | `party_menu.md` |
 | Squadra classica | `ApplyPartyMenuBgColors` (`party_menu.c`, solo `IS_HNS`) | scuro = solo lo sfondo, pal 1 entry 3 cornice, 4/5 strisce (prima restava chiaro); i riquadri azzurri restano |
 | Negozio (acquisti) | `ApplyDarkUiBoxPalettes` (`text_window.c`, solo scuro, **mai COLOR**: D3 di `gen8-ui`) da `BuyMenuInitWindows`; pannello `sShopDarkBoxColors` (`shop.c`) | testo 15, box 14, cornice 13; pannello pal 12 entry 1/4/8/9 = solo i due riquadri (`field.md`) |
 | Summary | `LoadDarkSummaryPalettes` (`pokemon_summary_screen.c`, solo `IS_HNS`) | pagine pal 0..3 (5 pannello, 12 pannello colorato, 13 bordo, 14/15 cornice e fondo), pal 4 barra, **pal 5 ritratto dello shiny** (3/4, `SetMonPicBackgroundPalette`), pal 6/7 testo, pal 8 PP = `gDarkPPTextPalette` |
@@ -54,19 +53,12 @@ DEFAULT, come restava chiaro; il menu acquisti è scuro o chiaro e basta. Le chi
 **Squadra e summary** (fase 6): il tema va **sopra** la palette del modo e
 non tocca le entry del testo, quindi una superficie con testo resta chiara in
 chiaro e scura in scuro (`BG`/`SELECT`, tirati verso `FRAME`); dove i due
-modi vogliono ruoli diversi c'è una lista `[dark]`. SwSh
-(`ApplyUiThemePartyMenuColors`): pal 0 dello sfondo, pal 3 entry 12
-(contorno, copiato poi sulle pal 4-8) e `palBuffer` per stato; nel riquadro 1
-fondo, 3 fascia **e** ombra del glifo 2. Classica (`ApplyPartyMenuBgColors`):
+modi vogliono ruoli diversi c'è una lista `[dark]`. Classica (`ApplyPartyMenuBgColors`):
 pal 1 e `palBuffer` (riquadro 1 contorno, 7/8 filo interno, 5 fondo, 4 fascia;
 glifo bianco 3 fisso). Summary (`LoadUiThemeSummaryPalettes`): pal 0-3 entry 5,
 12-15, ritratto 3/4, barra pal 4 3/6-9; le testate (1, 2, 6-11) restano, le
-pagine si distinguono; ritratto dello shiny pal 5 (3/4, la 4 tinta verso `ACCENT`). Nella SwSh l'id 115 (fascia del selezionato chiaro) si tema solo in chiaro: in scuro lo usa l'esausto selezionato sotto il glifo scuro 51. Fissi: esausto (rosso), compagno (giallo), scelto per
+pagine si distinguono; ritratto dello shiny pal 5 (3/4, la 4 tinta verso `ACCENT`). Fissi: esausto (rosso), compagno (giallo), scelto per
 Switch nella classica (verde).
-
-- **Nella SwSh lo Switch non ha un colore suo**: `GetPartyBoxPaletteFlags`
-  dà al Pokémon scelto `PARTY_PAL_SELECTED`, come al cursore (anche in
-  DEFAULT); la pal 10 (`PARTY_PAL_TO_SWITCH`) serve a Fusione e Soft-Boiled.
 
 **Pokédex e schermate piccole** (fase 7): `HGSS_DARK_MODE` = `IsDarkUiEnabled()`
 in `pokedex_plus_hgss.c` (DEFAULT scuro = palette di upstream: testata e tasti

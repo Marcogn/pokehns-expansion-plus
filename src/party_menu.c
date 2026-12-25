@@ -609,6 +609,8 @@ static void FirstBattleEnterParty_DestroyVoiceoverWindow(u8 windowId);
 static u8 GetPartyMenuActionsType(struct Pokemon *mon);
 static void RestoreLevelAfterMoveSummary(struct Pokemon *mon);
 static void ResetLevelUpMoveLearningState(void);
+static void Task_PartyMenuModifyHP(u8 taskId);
+static void MoveAndBufferPartySlot(const void *rectSrc, s16 x, s16 y, s16 width, s16 height, s16 dir);
 
 // code
 static void InitPartyMenu(u8 menuType, u8 layout, u8 partyAction, bool8 keepCursorPos, u8 messageId, TaskFunc task, MainCallback callback)
@@ -1884,25 +1886,6 @@ static void Task_ReturnToChooseMonAfterText(u8 taskId)
 #define tPartyId      data[4]
 #define tStartHP      data[5]
 
-static void Task_PartyMenuModifyHP(u8 taskId)
-{
-    s16 *data = gTasks[taskId].data;
-
-    tHP += tHPIncrement;
-    tHPToAdd--;
-    SetMonData(&gPlayerParty[tPartyId], MON_DATA_HP, &tHP);
-    DisplayPartyPokemonHPCheck(&gPlayerParty[tPartyId], &sPartyMenuBoxes[tPartyId], 1);
-    DisplayPartyPokemonHPBarCheck(&gPlayerParty[tPartyId], &sPartyMenuBoxes[tPartyId]);
-    if (tHPToAdd == 0 || tHP == 0 || tHP == tMaxHP)
-    {
-        // If HP was recovered, buffer the amount recovered
-        if (tHP > tStartHP)
-            ConvertIntToDecimalStringN(gStringVar2, tHP - tStartHP, STR_CONV_MODE_LEFT_ALIGN, 3);
-
-        SwitchTaskToFollowupFunc(taskId);
-    }
-}
-
 #undef tHP
 #undef tMaxHP
 #undef tHPIncrement
@@ -2580,18 +2563,6 @@ static void SwitchSelectedMons(u8 taskId)
         AnimatePartySlot(gPartyMenu.slotId2, 1);
         SlidePartyMenuBoxOneStep(taskId);
         gTasks[taskId].func = Task_SlideSelectedSlotsOffscreen;
-    }
-}
-
-static void MoveAndBufferPartySlot(const void *rectSrc, s16 x, s16 y, s16 width, s16 height, s16 dir)
-{
-    u8 srcX, newX, newWidth;
-
-    if (TryMovePartySlot(x, width, &srcX, &newX, &newWidth))
-    {
-        FillBgTilemapBufferRect_Palette0(0, 0, newX, y, newWidth, height);
-        if (TryMovePartySlot(x + dir, width, &srcX, &newX, &newWidth))
-            CopyRectToBgTilemapBufferRect(0, rectSrc, srcX, 0, width, height, newX, y, newWidth, height, 17, 0, 0);
     }
 }
 
@@ -4646,4 +4617,138 @@ static void Task_FirstBattleEnterParty_StartPrintMsg2(u8 taskId)
     gTasks[taskId].func = Task_FirstBattleEnterParty_RunPrinterMsg2;
 }
 
+static void PartyPaletteBufferCopy(u8 palNum)
+{
+    u8 offset = PLTT_ID(palNum);
+    CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(3)], &gPlttBufferUnfaded[offset], PLTT_SIZE_4BPP);
+    CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(3)], &gPlttBufferFaded[offset], PLTT_SIZE_4BPP);
+}
+
+static u8 *GetPartyMenuBgTile(u16 tileId)
+{
+    return &sPartyBgGfxTilemap[tileId << 5];
+}
+
+static u16 *GetPartyMenuPalBufferPtr(u8 paletteId)
+{
+    return &sPartyMenuInternal->palBuffer[paletteId];
+}
+
+static void DisplayPartyPokemonLevel(u8 level, struct PartyMenuBox *menuBox)
+{
+    ConvertIntToDecimalStringN(gStringVar2, level, STR_CONV_MODE_LEFT_ALIGN, 3);
+    StringCopy(gStringVar1, gText_LevelSymbol);
+    StringAppend(gStringVar1, gStringVar2);
+    DisplayPartyPokemonBarDetail(menuBox->windowId, gStringVar1, 0, &menuBox->infoRects->dimensions[4]);
+}
+
+static void DisplayPartyPokemonGender(u8 gender, u16 species, u8 *nickname, struct PartyMenuBox *menuBox)
+{
+    u8 palOffset = BG_PLTT_ID(GetWindowAttribute(menuBox->windowId, WINDOW_PALETTE_NUM));
+
+    if (species == SPECIES_NONE)
+        return;
+    if ((species == SPECIES_NIDORAN_M || species == SPECIES_NIDORAN_F) && StringCompare(nickname, GetSpeciesName(species)) == 0)
+        return;
+    switch (gender)
+    {
+    case MON_MALE:
+        LoadPalette(GetPartyMenuPalBufferPtr(sGenderMalePalIds[0]), sGenderPalOffsets[0] + palOffset, PLTT_SIZEOF(1));
+        LoadPalette(GetPartyMenuPalBufferPtr(sGenderMalePalIds[1]), sGenderPalOffsets[1] + palOffset, PLTT_SIZEOF(1));
+        DisplayPartyPokemonBarDetail(menuBox->windowId, gText_MaleSymbol, 2, &menuBox->infoRects->dimensions[8]);
+        break;
+    case MON_FEMALE:
+        LoadPalette(GetPartyMenuPalBufferPtr(sGenderFemalePalIds[0]), sGenderPalOffsets[0] + palOffset, PLTT_SIZEOF(1));
+        LoadPalette(GetPartyMenuPalBufferPtr(sGenderFemalePalIds[1]), sGenderPalOffsets[1] + palOffset, PLTT_SIZEOF(1));
+        DisplayPartyPokemonBarDetail(menuBox->windowId, gText_FemaleSymbol, 2, &menuBox->infoRects->dimensions[8]);
+        break;
+    }
+}
+
+static bool8 ShouldUseChooseMonText(void)
+{
+    struct Pokemon *party = gPlayerParty;
+    u8 i;
+    u8 numAliveMons = 0;
+
+    if (gPartyMenu.action == PARTY_ACTION_SEND_OUT)
+        return TRUE;
+
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        if (GetMonData(&party[i], MON_DATA_SPECIES) != SPECIES_NONE && (GetMonData(&party[i], MON_DATA_HP) != 0 || GetMonData(&party[i], MON_DATA_IS_EGG)))
+            numAliveMons++;
+        if (numAliveMons > 1)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+static void ShowMoveSelectWindow(u8 slot)
+{
+    u8 i;
+    u8 moveCount = 0;
+    u8 windowId = DisplaySelectionWindow(SELECTWINDOW_MOVES);
+    enum Move move;
+
+    for (i = 0; i < MAX_MON_MOVES; i++)
+    {
+        move = GetMonData(&gPlayerParty[slot], MON_DATA_MOVE1 + i);
+        u8 fontId = GetFontIdToFit(GetMoveName(move), FONT_NORMAL, 0, 72);
+        AddTextPrinterParameterized(windowId, fontId, GetMoveName(move), 8, (i * 16) + 1, TEXT_SKIP_DRAW, NULL);
+        if (move != MOVE_NONE)
+            moveCount++;
+    }
+    InitMenuInUpperLeftCornerNormal(windowId, moveCount, 0);
+    ScheduleBgCopyTilemapToVram(2);
+}
+
+static void CursorCb_PkmnFollower(u8 taskId)
+{
+    u8 cursorPos;
+    u8 cursorDimension;
+    u8 letterSpacing;
+    u8 i;
+    u8 fontColorsId;
+
+    PlaySE(SE_SELECT);
+    cursorPos = Menu_GetCursorPos();
+    // Toggle the follower setting (0 = enabled, 1 = disabled)
+    gSaveBlock3Ptr->challengeSettings.followerEnable ^= 1;
+
+    for (i = 0; i < sPartyMenuInternal->numActions; i++)
+    {
+        if (sPartyMenuInternal->actions[i] == MENU_PKMN_FOLLOWER)
+        {
+            // Redraw only this line, blue if enabled and gray if disabled
+            cursorDimension = GetMenuCursorDimensionByFont(FONT_NORMAL, 0);
+            letterSpacing = GetFontAttribute(FONT_NORMAL, FONTATTR_LETTER_SPACING);
+            fontColorsId = (gSaveBlock3Ptr->challengeSettings.followerEnable) ? 0 : 4;
+
+            FillWindowPixelRect(sPartyMenuInternal->windowId[0], PIXEL_FILL(1), cursorDimension, (i * 16) + 1, 80 - cursorDimension, 16);
+            AddTextPrinterParameterized4(sPartyMenuInternal->windowId[0], FONT_NORMAL, cursorDimension, (i * 16) + 1, letterSpacing, 0, sFontColorTable[fontColorsId], 0, sCursorOptions[MENU_PKMN_FOLLOWER].text);
+            CopyWindowToVram(sPartyMenuInternal->windowId[0], COPYWIN_GFX);
+            break;
+        }
+    }
+
+    gTasks[taskId].data[0] = cursorPos;
+    gTasks[taskId].func = Task_HandleSelectionMenuInput;
+}
+
+static void PartyMenuRemoveWindow(u8 *ptr)
+{
+    if (*ptr != WINDOW_NONE)
+    {
+        ClearStdWindowAndFrameToTransparent(*ptr, FALSE);
+        RemoveWindow(*ptr);
+        *ptr = WINDOW_NONE;
+        ScheduleBgCopyTilemapToVram(2);
+    }
+}
+
+// What the shared code asks of this variant.
+#define PARTY_NICKNAME_WIDTH    50
+#define LEVEL_UP_STATS_COLORS   TEXT_COLOR_WHITE, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_LIGHT_GRAY
+#define SHOW_SELECTED_MON(slot) // nothing outside the slots shows the selected Pokémon
 #include "party_menu_shared.inc.c"

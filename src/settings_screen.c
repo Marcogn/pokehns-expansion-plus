@@ -268,7 +268,7 @@ static void DrawRow(u32 slot)
 
     if (selected)
         UiKit_DrawBand(WIN_ROWS, ROW_LEFT, y, ROW_RIGHT, y + ROW_HEIGHT - 1);
-    else if ((cursor->scroll + slot) % 2 == 0) // of the item, so that a row can be moved as it is
+    else if (slot % 2 == 0) // of the place, not of the item: the page stays still while the list scrolls
         UiKit_FillLean(WIN_ROWS, ROW_LEFT, y, ROW_RIGHT, y + ROW_HEIGHT - 1, UI_KIT_LINE, UI_KIT_LEAN_BOTH);
 
     if (selected)
@@ -315,21 +315,29 @@ static void DrawScrollbar(void)
 
 // One step of the list under a still cursor. Six rows of text take longer than
 // a held key's five frames, so the pixels move and only the rows that change
-// are drawn: the one coming in, the one selected and the one that was.
+// are drawn: the one coming in, the one selected and the one that was. The
+// others only take the ground of their new place.
 static void ScrollRows(bool32 down)
 {
     const u32 step = sWinTemplates[WIN_ROWS].width * TILE_SIZE_4BPP * ROW_STEP / 8;
     const u32 size = sWinTemplates[WIN_ROWS].width * TILE_SIZE_4BPP * sWinTemplates[WIN_ROWS].height - step;
     u8 *pixels = gWindows[WIN_ROWS].tileData;
-    u32 row = sScreen->cursor->row;
+    u32 row = sScreen->cursor->row, before = down ? row - 1 : row + 1, incoming = down ? SETTINGS_ROWS_SHOWN - 1 : 0;
+    u32 i;
 
     if (down)
         memmove(pixels, pixels + step, size);
     else
         memmove(pixels + step, pixels, size);
-    DrawRow(down ? row - 1 : row + 1);
-    DrawRow(row);
-    DrawRow(down ? SETTINGS_ROWS_SHOWN - 1 : 0);
+    for (i = 0; i < SETTINGS_ROWS_SHOWN; i++)
+    {
+        s32 y = ROW_Y + i * ROW_STEP;
+
+        if (i == row || i == before || i == incoming)
+            DrawRow(i);
+        else
+            UiKit_SetStripe(WIN_ROWS, ROW_LEFT, y, ROW_RIGHT, y + ROW_HEIGHT - 1, i % 2 == 0);
+    }
     DrawScrollbar();
     CopyWindowToVram(WIN_ROWS, COPYWIN_GFX);
 }
