@@ -1506,7 +1506,7 @@ static const u8 sText_PanelNoMon[] = _("Nobody can fight");
 // after a save is loaded palette 14 holds whatever the title screen left
 // until a message or a menu loads the frame, and the notes
 // came out with a white border (user, 21/11). Not during a DexNav search,
-// whose window puts its own palette in 14 (LoadDexNavWindowGfx). The text's
+// whose window puts its own palette in 14 (AddSearchWindow). The text's
 // palette, 15, for the same reason: a Pokégear call leaves its icon's there.
 static void LoadCatchFrameGfx(void)
 {
