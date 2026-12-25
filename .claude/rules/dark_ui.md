@@ -1,6 +1,7 @@
 ---
 paths:
   - "src/text_window.c"
+  - "src/menu.c"
   - "include/text_window.h"
   - "src/shop.c"
   - "src/region_map.c"
@@ -102,3 +103,18 @@ pal 14, testo pal 15. DexNav: solo strisce, barre e riquadro HIDDEN.
   mosse e DexNav seguono solo il tema COLOR (DEFAULT: com'era).
 
 Il tema COLOR (Oro/Argento/Cristallo) ha la sua mappa in `ui_theme.md`.
+
+## FRAME TYPE 22 (piano `ui-restyle` fase 3)
+
+- Entry di box e targhetta: 11 strisce oblique, 12 dietro il testo, 13 bordo, 14 cuneo a
+  destra, 15 targhetta (`LoadSlantBoxEntries`). Cornice = palette del kit, ma 14 interno e
+  **8 = secondo `BAND_LOW`** (`LoadSlantFrameEntries`). Grafica: `frame22.py`.
+- **Strisce** (`TryStartStrips`, `menu.c`): ogni `InitMenu*` sul campo ricolora i pixel già
+  stampati e passa la finestra alla pal 14. Partono solo con la 22, `CB2_Overworld`, la cornice
+  standard (tile 0x214, pal 14) già nell'angolo e al massimo 16 righe che non sono risposte.
+  Perciò **prima cornice e testo, poi `InitMenu*`**; chi ristampa dopo scrive coi colori sbagliati.
+- L'ombra scelta (8) e la fascia (12) hanno lo stesso colore ma indici diversi: servono a
+  distinguere lettere e fondo quando il cursore se ne va.
+- Le liste di `list_menu.c` non passano di lì: restano nel riquadro.
+- La targhetta sta una riga più in alto (top 12, sinistra 1): `RedrawDialogueFrame` non fa niente.
+- `WINDOW_FRAME_GBC` è 20 fisso: una cornice nuova va **in fondo**, il numero è nei salvataggi.

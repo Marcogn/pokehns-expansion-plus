@@ -44,6 +44,8 @@ enum UiKitColor
 // DEFAULT has its own colors, light and dark.
 void UiKit_GetPalette(u16 *palette);
 void UiKit_LoadPalette(u32 palNum);
+// The one of COLOR on DEFAULT, light or dark whatever the options say.
+const u16 *UiKit_GetDefaultPalette(bool32 dark);
 
 // The striped page: UI_KIT_PAGE_TILES tiles at baseTile and the whole tilemap
 // of the BG, which has to have a buffer.

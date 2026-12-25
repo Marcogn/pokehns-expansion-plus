@@ -158,7 +158,8 @@ shows it too: quote it when you report a bug.
 - **Interface colors**: COLOR gives the whole interface the colors of Gold,
   Silver or Crystal, light or dark as DARK UI says (DEFAULT keeps Heart &
   Soul's); with Gold a shiny's health box is ruby. **FRAME TYPE 21** is a
-  double line in the style of the Game Boy Color games.
+  double line in the style of the Game Boy Color games; **TYPE 22**, the default of
+  a new game, has the slanted look of the START menu, with choices as strips on the map.
 - **Name plates**: the name of whoever speaks above the message box, for
   passers-by (by role), named characters and Trainers, with a color per
   Trainer class.

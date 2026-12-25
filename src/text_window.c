@@ -7,6 +7,7 @@
 #include "graphics.h"
 #include "menu.h"
 #include "option_menu.h"
+#include "ui_kit.h"
 #include "ui_theme.h"
 #include "constants/rgb.h"
 
@@ -33,6 +34,7 @@ static const u8 sTextWindowFrame18_Gfx[] = INCBIN_U8("graphics/text_window/18.4b
 static const u8 sTextWindowFrame19_Gfx[] = INCBIN_U8("graphics/text_window/19.4bpp");
 static const u8 sTextWindowFrame20_Gfx[] = INCBIN_U8("graphics/text_window/20.4bpp");
 static const u8 sTextWindowFrame21_Gfx[] = INCBIN_U8("graphics/text_window/21.4bpp");
+static const u8 sTextWindowFrame22_Gfx[] = INCBIN_U8("graphics/text_window/22.4bpp");
 
 const u16 gTextWindowFrame1_Pal[] = INCBIN_U16("graphics/text_window/1.gbapal");
 static const u16 sTextWindowFrame2_Pal[] = INCBIN_U16("graphics/text_window/2.gbapal");
@@ -55,6 +57,9 @@ static const u16 sTextWindowFrame18_Pal[] = INCBIN_U16("graphics/text_window/18.
 static const u16 sTextWindowFrame19_Pal[] = INCBIN_U16("graphics/text_window/19.gbapal");
 static const u16 sTextWindowFrame20_Pal[] = INCBIN_U16("graphics/text_window/20.gbapal");
 static const u16 sTextWindowFrame21_Pal[] = INCBIN_U16("graphics/text_window/21.gbapal");
+static const u16 sTextWindowFrame22_Pal[] = INCBIN_U16("graphics/text_window/22.gbapal");
+
+static const u8 sMessageBoxSlant_Gfx[] = INCBIN_U8("graphics/text_window/hns/message_box_22.4bpp");
 
 static const u16 sTextWindowPalettes[][16] =
 {
@@ -87,13 +92,19 @@ static const struct TilesPal sWindowFrames[WINDOW_FRAMES_COUNT] =
     {sTextWindowFrame18_Gfx, sTextWindowFrame18_Pal},
     {sTextWindowFrame19_Gfx, sTextWindowFrame19_Pal},
     {sTextWindowFrame20_Gfx, sTextWindowFrame20_Pal},
-    {sTextWindowFrame21_Gfx, sTextWindowFrame21_Pal}
+    [WINDOW_FRAME_GBC] = {sTextWindowFrame21_Gfx, sTextWindowFrame21_Pal},
+    [WINDOW_FRAME_SLANT] = {sTextWindowFrame22_Gfx, sTextWindowFrame22_Pal},
 };
 
 static const u16 sTextWindowDexNavFrame[] = INCBIN_U16("graphics/text_window/dexnav_pal.gbapal");
 static const struct TilesPal sDexNavWindowFrame = {gTextWindowFrame1_Gfx, sTextWindowDexNavFrame};
 
 // code
+bool32 IsSlantFrame(void)
+{
+    return gSaveBlock2Ptr->optionsWindowFrameType == WINDOW_FRAME_SLANT;
+}
+
 const struct TilesPal *GetWindowFrameTilesPal(u8 id)
 {
     if (id >= WINDOW_FRAMES_COUNT)
@@ -119,7 +130,7 @@ const struct TilesPal *GetWindowFrameTilesPal(u8 id)
 //    dark already, and stay as they are.
 //  - signpost.4bpp, drawn with text_pal1, uses entry 1 for its interior, 11
 //    for the inner bevel and 15 for the outline.
-//  - The 20 user frames all fill their interior from entry 14 (see
+//  - The user frames all fill their interior from entry 14 (see
 //    USER_WINDOW_FRAME_FILL_PAL_INDEX).
 //
 // None of this is applied by the plain loaders above: a box is the frame of
@@ -207,6 +218,33 @@ static void LoadThemeTextEntries(const u16 *theme, u16 palOffset)
         LoadDarkEntries(&sDarkTextColors[3], ARRAY_COUNT(sDarkTextColors) - 3, palOffset);
 }
 
+// FRAME TYPE 22 (WINDOW_FRAME_SLANT): its graphics (docs/plans/ui-restyle/
+// frame22.py) take the UI kit's colors, in every COLOR and DARK UI.
+//
+// message_box_22.4bpp and name_box_22.4bpp: 11 the oblique stripes, 12 behind
+// the text (left to the caller: it is the text's own background), 13 the bar
+// around, 14 the wedge at the right end, 15 the body of the name plate. A sign
+// has the same shape with both ends grey: no one is speaking.
+static void LoadSlantBoxEntries(const u16 *kit, u32 stripe, u32 wedge, u16 palOffset)
+{
+    LoadThemeEntry(kit[stripe], palOffset, 11);
+    LoadThemeEntry(kit[UI_KIT_BASE], palOffset, 13);
+    LoadThemeEntry(kit[wedge], palOffset, 14);
+    LoadThemeEntry(kit[UI_KIT_TAB], palOffset, 15);
+}
+
+// 22.4bpp: the kit's entries, but for the inside (14 in every frame) and for
+// the second BAND_LOW that menu.c needs on 8.
+static void LoadSlantFrameEntries(const u16 *kit, u16 inside, u16 palOffset)
+{
+    u16 palette[UI_KIT_COLOR_COUNT];
+
+    memcpy(palette, kit, sizeof(palette));
+    palette[UI_KIT_BAND_DIM] = kit[UI_KIT_BAND_LOW];
+    palette[USER_WINDOW_FRAME_FILL_PAL_INDEX] = inside;
+    LoadPalette(&palette[1], palOffset + 1, sizeof(palette) - sizeof(palette[0]));
+}
+
 void ApplyUiThemeTextPalette(u16 palOffset)
 {
     const u16 *theme = GetUiThemeColors();
@@ -235,6 +273,13 @@ void ApplyUiThemeMessageBoxPalette(u16 palOffset)
         LoadDarkEntries(sDarkTextColors, ARRAY_COUNT(sDarkTextColors), palOffset);
         LoadDarkEntries(sDarkMessageBoxColors, ARRAY_COUNT(sDarkMessageBoxColors), palOffset);
     }
+    if (IsSlantFrame())
+    {
+        u16 kit[UI_KIT_COLOR_COUNT];
+
+        UiKit_GetPalette(kit);
+        LoadSlantBoxEntries(kit, UI_KIT_BAND_LIT, UI_KIT_BASE, palOffset);
+    }
 }
 
 void ApplyUiThemeSignpostPalette(u16 palOffset)
@@ -252,11 +297,20 @@ void ApplyUiThemeSignpostPalette(u16 palOffset)
         LoadDarkEntries(sDarkTextColors, ARRAY_COUNT(sDarkTextColors), palOffset);
         LoadDarkEntries(sDarkSignpostColors, ARRAY_COUNT(sDarkSignpostColors), palOffset);
     }
+    if (IsSlantFrame())
+    {
+        u16 kit[UI_KIT_COLOR_COUNT];
+
+        UiKit_GetPalette(kit);
+        LoadSlantBoxEntries(kit, UI_KIT_RIM, UI_KIT_RIM, palOffset);
+        // Behind the text: signpost.4bpp used the text's own background, 1.
+        LoadThemeEntry(theme != NULL ? THEME(BG) : IsDarkUiEnabled() ? DARK_UI_BG_COLOR : RGB_WHITE, palOffset, 12);
+    }
 }
 
 // The user's frame around a window printed with a themed text palette. Only
-// TYPE 1 and TYPE 21 (the GBC frame) take the theme's colors (D3); every other frame keeps its own and
-// only its interior follows the text background, as with the dark UI.
+// TYPE 1, TYPE 21 (the GBC frame) and TYPE 22 take the theme's colors (D3);
+// every other frame keeps its own and only its interior follows the text background, as with the dark UI.
 void ApplyUiThemeWindowFramePalette(u16 palOffset)
 {
     ApplyUiThemeWindowFramePaletteForType(palOffset, gSaveBlock2Ptr->optionsWindowFrameType);
@@ -268,7 +322,14 @@ void ApplyUiThemeWindowFramePaletteForType(u16 palOffset, u8 frameType)
 {
     const u16 *theme = GetUiThemeColors();
 
-    if (theme != NULL)
+    if (frameType == WINDOW_FRAME_SLANT)
+    {
+        u16 kit[UI_KIT_COLOR_COUNT];
+
+        UiKit_GetPalette(kit);
+        LoadSlantFrameEntries(kit, theme != NULL ? THEME(BG) : IsDarkUiEnabled() ? DARK_UI_BG_COLOR : RGB_WHITE, palOffset);
+    }
+    else if (theme != NULL)
     {
         if (frameType == 0)
         {
@@ -310,13 +371,19 @@ void ApplyDarkUiBoxPalettes(u16 textPalOffset, u16 messageBoxPalOffset, u16 fram
     LoadDarkEntries(sDarkTextColors, ARRAY_COUNT(sDarkTextColors), messageBoxPalOffset);
     LoadDarkEntries(sDarkMessageBoxColors, ARRAY_COUNT(sDarkMessageBoxColors), messageBoxPalOffset);
     LoadPalette(&sDarkUiBgColor, framePalOffset + USER_WINDOW_FRAME_FILL_PAL_INDEX, PLTT_SIZEOF(1));
+    if (IsSlantFrame())
+    {
+        LoadSlantBoxEntries(UiKit_GetDefaultPalette(TRUE), UI_KIT_BAND_LIT, UI_KIT_BASE, messageBoxPalOffset);
+        LoadSlantFrameEntries(UiKit_GetDefaultPalette(TRUE), DARK_UI_BG_COLOR, framePalOffset);
+    }
 }
 
 void LoadMessageBoxGfx(u8 windowId, u16 destOffset, u8 palOffset)
 {
     bool32 gbc = gSaveBlock2Ptr->optionsWindowFrameType == WINDOW_FRAME_GBC;
 
-    LoadBgTiles(GetWindowAttribute(windowId, WINDOW_BG), gbc ? gMessageBoxGbc_Gfx : gMessageBox_Gfx, 0x1C0, destOffset);
+    STATIC_ASSERT(sizeof(sMessageBoxSlant_Gfx) == 0x1C0, slantMessageBoxHasFourteenTiles);
+    LoadBgTiles(GetWindowAttribute(windowId, WINDOW_BG), IsSlantFrame() ? sMessageBoxSlant_Gfx : gbc ? gMessageBoxGbc_Gfx : gMessageBox_Gfx, 0x1C0, destOffset);
     LoadPalette(GetOverworldTextboxPalettePtr(), palOffset, PLTT_SIZE_4BPP);
     if (gbc)
     {
@@ -324,6 +391,10 @@ void LoadMessageBoxGfx(u8 windowId, u16 destOffset, u8 palOffset)
         // DEFAULT gets the neutral grays of 21.png (line = TYPE 1 outline).
         LoadThemeEntry(RGB(5, 6, 6), palOffset, 13);
         LoadThemeEntry(RGB(16, 16, 16), palOffset, 14);
+    }
+    else if (IsSlantFrame())
+    {
+        LoadSlantBoxEntries(UiKit_GetDefaultPalette(FALSE), UI_KIT_BAND_LIT, UI_KIT_BASE, palOffset);
     }
 }
 
@@ -335,8 +406,13 @@ void LoadStdWindowGfx(u8 windowId, u16 destOffset, u8 palOffset)
 
 void LoadSignBoxGfx(u8 windowId, u16 destOffset, u8 palOffset)
 {
-    LoadBgTiles(GetWindowAttribute(windowId, WINDOW_BG), gSignpostWindow_Gfx, 0x1C0, destOffset);
+    LoadBgTiles(GetWindowAttribute(windowId, WINDOW_BG), IsSlantFrame() ? sMessageBoxSlant_Gfx : gSignpostWindow_Gfx, 0x1C0, destOffset);
     LoadPalette(GetTextWindowPalette(1), palOffset, PLTT_SIZE_4BPP);
+    if (IsSlantFrame())
+    {
+        LoadSlantBoxEntries(UiKit_GetDefaultPalette(FALSE), UI_KIT_RIM, UI_KIT_RIM, palOffset);
+        LoadThemeEntry(RGB_WHITE, palOffset, 12);
+    }
 }
 
 void LoadUserWindowBorderGfx_(u8 windowId, u16 destOffset, u8 palOffset)

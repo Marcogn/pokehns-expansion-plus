@@ -79,7 +79,7 @@ behavior that is different now).
 | --- | --- | --- |
 | **New battle backgrounds**: painted scenes for grass, beach, sea, lake, mountain, path, snow, underwater and every cave type, with night and sunset versions, platforms that match the ground, a real gym for Gym Leaders, Elite Four, Champion and Battle Tower | `BATTLE TERRAIN` | PORT + NEW |
 | **Dark UI** for battle, bag, summary, party screen, and every message and menu outside battle | `DARK UI` | PORT + NEW |
-| **Interface colors**: Gold, Silver or Crystal, light or dark, on the whole interface; **FRAME TYPE 21**, a Game Boy Color double line | `COLOR` | NEW |
+| **Interface colors**: Gold, Silver or Crystal, light or dark, on the whole interface; **FRAME TYPE 21**, a Game Boy Color double line, and **TYPE 22**, slanted like the START menu | `COLOR` | NEW |
 | **Sword/Shield party menu** (or the classic one) and a redesigned **bag screen** | `PARTY MENU` | PORT |
 | **Gen 8 type icons** in the summary, Pokédex, DexNav and relearner; type labels in battle | | PORT |
 | **New shop screen**: a panel over a scrolling Poké Ball background | | PORT |

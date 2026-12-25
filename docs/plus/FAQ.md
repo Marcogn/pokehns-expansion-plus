@@ -1532,9 +1532,11 @@ DARK UI only (dark or warm light), not the COLOR theme.
 
 <details><summary><b>Why does my FRAME look the same with a theme?</b></summary>
 
-Only FRAME TYPE 1 takes the theme (and TYPE 21, a double-line nod to Game Boy
-Color Gold and Silver, which also changes the dialog box). TYPE 2-20 keep
-their colors; only their inside follows the theme.
+Only FRAME TYPE 1, TYPE 21 (a double-line nod to Game Boy Color Gold and
+Silver) and TYPE 22 (the slanted look of the START menu) take the theme; the
+last two also change the dialog box. TYPE 2-20 keep their colors; only their
+inside follows the theme. New games start with TYPE 22; an older save keeps the
+frame it had.
 </details>
 
 ---

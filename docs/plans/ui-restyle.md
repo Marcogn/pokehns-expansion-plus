@@ -1,6 +1,6 @@
 # Piano: un solo stile per tutti i menu
 
-**Stato (25/12): fasi 1 e 2 fatte (§7.1, §7.2); stile approvato dall'utente (25/12), prossima la 3. Decisioni complete (issue #302). Branch: `plan/ui-restyle`.**
+**Stato (25/12): fasi 1, 2 e 3 fatte (§7.1-§7.3); stile approvato dall'utente (25/12), prossima la 4 (libro missioni, Sonnet). Decisioni complete (issue #302). Branch: `plan/ui-restyle`.**
 
 ## 1. Cosa si fa
 
@@ -295,3 +295,52 @@ prima di ridisegnare il resto.
   ridisegnato (`Task_PrintAndWaitForText`).
 - Serve il `.srm` dell'utente (tiene la sua cornice).
 - README, FAQ e `docs/plus/`: gli screenshot della squadra sono quelli vecchi, fase 12.
+
+### 7.3 Fase 3, com'è stata fatta (25/12)
+
+- **FRAME TYPE 22** (`WINDOW_FRAME_SLANT` = 21 nel salvataggio): cornice, box, targhetta e
+  cartello obliqui, coi colori del kit nelle otto combinazioni. La grafica la genera
+  [`ui-restyle/frame22.py`](ui-restyle/frame22.py). Predefinita nelle partite nuove
+  (`new_game.c`); nessuna migrazione (5 bit, valore 21). `WINDOW_FRAME_GBC` fissato a 20.
+- **Strisce al posto dei riquadri** per le scelte aperte sul campo (`menu.c`, `TryStartStrips`):
+  Sì/No, scelte multiple, griglie, PC, negozio, salvataggio. Chi apre il menu non sa niente: i
+  pixel già stampati cambiano colore sul posto. Trappole in `.claude/rules/dark_ui.md`.
+- **Scelte mie, da confermare in gioco**:
+  - il passo resta 16 px (18 nel mockup): cambiarlo sposterebbe tutte le liste;
+  - la destra di una striscia è obliqua solo se nessuna lettera ci finisce sopra, se no è dritta
+    (menu del PC di Bill e del proprio PC);
+  - il cartello ha i due lati grigi: non parla nessuno;
+  - la targhetta tiene il colore della classe degli allenatori;
+  - **restano nel riquadro**, con la cornice 22: le liste che scorrono (`dynmultichoice`,
+    `ShowScrollableMultichoice`, elenchi del PC), perché il loro cursore è di `list_menu.c`, e i
+    Sì/No fuori dal campo (introduzione, negozio in acquisto, borsa, scambio, §3.3).
+- Le liste oblique della squadra (`DrawPopupRow`) **non** sono andate nel kit: là si disegna la
+  striscia e poi il testo, qui si ricolora un testo già stampato. Non c'era codice in comune.
+- **Verificato** (salvataggio dell'utente, ROM di prima contro nuova):
+  - il salvataggio tiene la sua TYPE 1; dopo salva, reset e Continua la 22 resta 22; una partita
+    nuova parte dalla 22;
+  - TYPE 1 e TYPE 21: 21 fotografie (dialogo, griglia, salvataggio, PC, scatole, negozio, borsa,
+    squadra, opzioni, lotta, menu Start), **zero pixel di differenza** con la ROM di prima;
+  - le 170 scelte multiple degli script, nella loro posizione: 5 sequenze di tasti ciascuna, stesso
+    risultato della ROM di prima; guardate tutte con la 22;
+  - otto combinazioni: dialogo con targhetta, cartello, Sì/No con immagine, negozio. In quattro
+    anche la targhetta di classe; in tre negozio in acquisto, lotta e telefonata;
+  - opzioni: FRAME gira 20, 21, 22, 1 col campione giusto e salva il valore;
+  - `core` 330 verdi, smoke `--maps` 484 mappe; ogni test di `test/text_window.c` visto cadere
+    annullando la riga che copre.
+- **Non è un difetto della 22**: con il cartello del nome della zona ancora aperto, un'immagine
+  (`showmonpic`) perde l'angolo in alto a sinistra quando quello si chiude. Succede uguale nella ROM di
+  prima, e solo se lo script parte subito dopo l'arrivo.
+- **Non provato**: hardware vero; collegamento; Parco Lotta; Sala d'Onore e tastiera dei nomi con la 22.
+
+**Handoff per la fase 4 (Sonnet, libro missioni)**
+
+- `quest_book.c` ha una palette sua (`sQuestThemeEntries`): col kit diventa `UiKit_GetPalette`, e
+  DEFAULT + DARK UI diventa scuro (D1). Leggere `.claude/rules/ui_kit.md` e `quest_book.md`.
+- Le strisce di questa fase valgono solo con `CB2_Overworld`: nel libro non partono, un Sì/No lì
+  va disegnato col kit, come in `settings_screen.c`.
+- Lo sfondo sta fermo quando si scorre (§7.2): la riga alterna segue il posto, non la voce.
+- Per confrontare due ROM pixel per pixel: stesso salvataggio, stessi tasti, stessa cornice, con
+  `tools/smoke/rom.py`. Un confronto a zero va provato anche fra due cornici diverse, o non prova niente.
+- `.srm` dell'utente utile per missioni a metà, preferiti e sottomissioni.
+- README, FAQ: gli screenshot dei dialoghi sono quelli vecchi, fase 12.
