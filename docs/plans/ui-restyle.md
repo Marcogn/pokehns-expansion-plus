@@ -1,6 +1,6 @@
 # Piano: un solo stile per tutti i menu
 
-**Stato (25/12): bozza, in attesa delle decisioni del §2.2 (issue #302). Nessuna fase iniziata. Branch: `plan/ui-restyle` (da creare dopo il merge di questo piano).**
+**Stato (25/12): bozza, stile approvato, in attesa di Q2-Q4 del §2.2 (issue #302). Nessuna fase iniziata. Branch: `plan/ui-restyle` (da creare dopo il merge di questo piano).**
 
 ## 1. Cosa si fa
 
@@ -27,13 +27,13 @@ sprite e palette del gioco: una variante si prova lì, prima del codice.
 | D1 | Lo stile nuovo vale **anche con COLOR = DEFAULT** (issue #302, scritta per missioni, squadra e DexNav; estesa a tutti i menu il 25/12). |
 | D2 | Riferimento: menu Start, ruota di SELECT, cattura e lotta nell'overworld (25/12). |
 | D3 | Nell'ambito: ogni menu, DexNav, libro missioni, opzioni (25/12). |
-| D4 | Summary nello stile di Bianco e Nero (25/12, "magari"). |
+| D4 | Summary nello stile di Bianco e Nero (25/12), layout approvato sui mockup. |
+| D5 | **Mockup approvati** (25/12) con due correzioni: niente cerchio attorno allo zaino della borsa; nel DexNav le icone stanno libere, senza cerchio, e solo la scelta poggia su una linguetta. |
 
 ### 2.2 Da confermare prima della fase 1
 
 | # | Domanda | Proposta |
 | --- | --- | --- |
-| Q1 | I mockup vanno bene come direzione? | |
 | Q2 | Il summary BW sostituisce quello di oggi o è un'opzione? | **Sostituisce.** Due summary sono due copie di ogni fix: è il problema che `party-menu-dedup` ha dovuto chiudere |
 | Q3 | Squadra: solo SwSh o anche la classica? | **Solo SwSh**; la classica resta com'è per chi la sceglie |
 | Q4 | Pokégear, scheda allenatore, PC, mappa del Volo? | **Fuori da qui**, piano a parte se lo stile piace in gioco: hanno molte schermate proprie (la scheda usa il colore per le stelle, D8 di `ui-theme`) |
@@ -59,6 +59,13 @@ sprite e palette del gioco: una variante si prova lì, prima del codice.
   etichette e i pallini delle pagine. Col tema scuro le etichette spariscono.
   Le celle delle etichette vanno su un'altra palette BG; quelle a y 104 (EXP.)
   hanno etichetta e carta **nella stessa tile** e vogliono un indice nuovo.
+- **A sulla pagina mosse** (`SwitchToMoveSelection`, `Task_ShowEffectTilemap`):
+  si apre un riquadro in basso a destra (BG1, da x 120 e y 84) con potenza,
+  precisione, categoria e descrizione, e copre i piedi del Pokémon. Su/giù
+  cambiano mossa, A la scambia, B chiude: come oggi. Descrizioni in 119 px per 4
+  righe: con `FONT_SMALL`, su 886 lette da `moves_info.h`, solo Disable ne
+  vuole 5 e 4 non sono misurate (caratteri speciali). Il testo da misurare
+  davvero è col font del port.
 - **Funzioni nostre che il port non ha**: icona alfa, `GetAdjustedIvData`
   (modalità IV), ricorda mosse a più liste (START, `TryUpdateRelearnType`),
   apertura del Pokédex da A, DARK UI e COLOR. IV/EV li ha (`BW_IV_EV_PRECISE`)
@@ -84,7 +91,6 @@ sprite e palette del gioco: una variante si prova lì, prima del codice.
 - Righe di testo più strette: la descrizione della missione passa da 200 px
   (`FONT_NARROW`, da x 40) a circa 176. **Ogni testo va misurato** prima di
   fissare la disposizione, non solo quello del mockup.
-- La PR #303, aperta, tocca `quest_book.c`: la fase 3 parte dopo il suo merge.
 
 ## 4. Spazio misurato
 
@@ -109,16 +115,16 @@ di prima provato, `CHANGELOG.md`, regola dell'area aggiornata.
 | --- | --- | --- | --- |
 | 1 | **Kit** (`src/ui_kit.c`: palette per modo e colore, testata, fascia, linguetta, palla, suggerimenti) e **opzioni + sfide** come prima schermata | Opus | test sulla tabella dei colori: ogni modo ha testo leggibile sul suo fondo (contrasto minimo scritto nel test); tutte le pagine delle opzioni e delle sfide, anche dalla nuova partita; con tutte le descrizioni misurate |
 | 2 | **Squadra SwSh**, con scelta, scambio, uso di uno strumento, lotta, doppia | Opus | tutti gli stati della riga (KO, alterato, uovo, compagno, scelto); caramella e MT usate; memoria video misurata |
-| 3 | **Libro missioni** (dopo #303) | Sonnet | test: ogni testo del libro sta nel nuovo spazio; immagini, preferiti, sottomissioni |
+| 3 | **Libro missioni** | Sonnet | test: ogni testo del libro sta nel nuovo spazio; immagini, preferiti, sottomissioni |
 | 4 | **DexNav** | Sonnet | erba, acqua e nascosti pieni; ricerca avviata e chiusa; una zona vuota |
 | 5 | **Borsa**, da campo e in lotta, e **negozio** | Sonnet | tutte le tasche, vendita, ruota di SELECT, cessione a un Pokémon; barattolo |
 | 6 | **Summary BW, port**: pagine, animazioni e tutti i 12 ingressi | Opus | ogni ingresso aperto e chiuso; imparare una mossa con quattro già note; uovo; crediti aggiunti |
 | 7 | **Summary BW, funzioni nostre**: IV/EV, ricorda mosse, Pokédex, alfa, COLOR e DARK UI; tolto il vecchio | Opus | confronto voce per voce col summary di oggi; test su IV mostrati nelle modalità; etichette leggibili allo scuro |
-| 8 | **Pokédex**: elenco, ricerca, scheda e pagine interne | Sonnet | ogni pagina; la 0 della pal 0 non toccata (`ui_theme.md`) |
-| 9 | **Ricorda mosse, editor IV/EV** e resti (messaggi e scelte dentro i menu) | Sonnet | nessuna schermata dell'ambito col look vecchio |
+| 8 | **Ricorda mosse** (si apre con START dal summary: deve avere lo stesso look) ed **editor IV/EV** | Sonnet | le quattro liste, la vista gare, imparare e rinunciare; aperto da summary, PC e NPC (`relearner.md`) |
+| 9 | **Pokédex**: elenco, ricerca, scheda e pagine interne; resti (messaggi e scelte dentro i menu) | Sonnet | ogni pagina; la 0 della pal 0 non toccata (`ui_theme.md`); nessuna schermata dell'ambito col look vecchio |
 | 10 | **Chiusura**: documenti, immagini del README, `/code-review`, PR in `master` | Opus | revisione sull'intero diff, ROM provata e consegnata |
 
-Il `.srm` dell'utente serve nelle fasi 2, 5, 6 e 8 (squadra, borsa e Pokédex
+Il `.srm` dell'utente serve nelle fasi 2, 5, 6 e 9 (squadra, borsa e Pokédex
 pieni); per le altre basta la partita di prova.
 
 L'ordine mette prima le schermate della issue #302. **Il punto di giudizio è

@@ -280,12 +280,12 @@ def dexnav(t):
 
         for i in range(slots):
             cx, cy = 15 + (i % 6) * 25, y + 23 + (i // 6) * 24
-            on = label == "Grass" and i == 2
-            s.ball(cx, cy, 11, on, None if on else (t["page"]))
+            if label == "Grass" and i == 2:  # the selected one stands on a tab
+                s.band(cx - 7, cy - 10, cx + 17, cy + 11)
             if i < len(names):
                 s.mon_icon(names[i], cx - 16, cy - 20)
             else:
-                s.text(cx, cy - 7, "?", t["shadow"], t["page"], center=True)
+                s.text(cx, cy - 7, "?", mix(t["text"], t["page"], 4), t["shadow"], center=True)
 
     cells("Water", 17, ("poliwag", "poliwhirl"), "2/2", 2)
     cells("Grass", 52, ("ledyba", "caterpie", "hoppip", "ampharos", "bellsprout", "pichu"), "6/9", 9)
@@ -351,7 +351,6 @@ def bag(t):
         s.text(104, y - 1, name, WHITE if i == 0 else None)
         s.text(228, y - 1, f"×{n}", WHITE if i == 0 else None, right=True)
     s.lean(0, 16, 96, 114, t["tab"], left=False, slope=12)
-    s.ball(44, 64, 34)
     s.art("bag/hns/bag_male.png", 12, 32, (0, 0, 64, 64), pal="bag/hns/bag.pal")
     s.header("Items", "6/30")
     for k in range(6):
@@ -419,9 +418,10 @@ def bw_layer(s, name):
         cell_roles = roles
         if cy < 16:
             off = mix(t["base"], WHITE, 3)
-            cell_roles = {**roles, 1: WHITE, 2: off, 3: off, 4: off, 7: off, 8: off}
+            cell_roles = {**roles, 1: WHITE, 2: off, 3: off, 4: off, 7: off, 8: off, 13: t["base"], 14: t["base"]}
         elif not light and ((name in ("page_info", "page_skills") and cx < 64 and cy < 104)
-                            or (name == "page_skills" and cy == 120 and 136 <= cx < 224)):
+                            or (name == "page_skills" and cy == 120 and 136 <= cx < 224)
+                            or (name == "effect_battle" and cx < 184 and cy < 104)):
             cell_roles = {**roles, 1: WHITE, 2: mix(t["tab"], WHITE, 4)}
         for y in range(8):
             for x in range(8):
@@ -471,21 +471,71 @@ def summary_skills(t):
     return s.im
 
 
-def summary_moves(t):
+MOVES = (("Lava Plume", "fire", "15/15"), ("Flamethrower", "fire", "15/15"), ("Inferno", "fire", "5/5"),
+         ("Double-Edge", "normal", "15/15"))
+
+
+def summary_moves(t, chosen=None):
     s = summary_base(t, "page_battle_moves", "BATTLE MOVES")
-    s.text(234, 0, "START Relearn", WHITE, right=True)
-    for i, (name, kind, pp) in enumerate((("Lava Plume", "fire", "15/15"), ("Flamethrower", "fire", "15/15"),
-                                          ("Inferno", "fire", "5/5"), ("Double-Edge", "normal", "15/15"))):
+    s.text(234, 0, "START Relearn" if chosen is None else "A Switch", WHITE, right=True)
+    for i, (name, kind, pp) in enumerate(MOVES):
         y = 18 + i * 28
+        if i == chosen:  # the plate, filled: its slanted ends are 7 px wide
+            for k in range(26):
+                e = abs(k - 13) // 2
+                s.d.line([(1 + e, y + 2 + k), (118 - e, y + 2 + k)], fill=t["lit"] if k < 13 else t["low"])
         s.art(f"types/{kind}.png", 36, y + 13, (0, 1, 32, 13))
         s.text(16, y, name, WHITE)
         s.text(110, y + 11, pp, WHITE, right=True)
+    return s if chosen is not None else s.im
+
+
+def summary_detail(t):
+    """A on the moves page: the port's own window, over the sprite's feet."""
+    s = summary_moves(t, 1)
+    bw_layer(s, "effect_battle")
+    s.text(190, 83, "90")
+    s.text(190, 95, "100")
+    s.art("interface/category_icons.png", 215, 88, (0, 16, 16, 32))
+    s.text(124, 110, "A powerful fire attack")
+    s.text(124, 122, "that may inflict a burn.")
+    return s.im
+
+
+def relearn(t):
+    s = Screen(t)
+    s.page()
+    rows = ("Eruption", "Gyro Ball", "Tackle", "Leer", "Smokescreen", "Ember")
+    for i, name in enumerate(rows):
+        y = 18 + i * 16
+        if i == 0:
+            s.band(124, y, 238, y + 13)
+        elif i % 2 == 0:
+            s.lean(124, y, 238, y + 13, t["line"])
+        s.text(130, y - 1, name, WHITE if i == 0 else None)
+    s.lean(0, 16, 118, 114, t["tab"], left=False, slope=12)
+    s.mon_icon("typhlosion", 2, 12)
+    s.text(38, 22, "TYPHLOSION", WHITE)
+    s.art("types/fire.png", 8, 46, (0, 1, 32, 13))
+    s.art("interface/category_icons.png", 48, 44, (0, 16, 16, 32))
+    for i, (k, v) in enumerate((("Power", "150"), ("Accuracy", "100"), ("PP", "5"))):
+        s.text(8, 60 + i * 16, k, WHITE)
+        s.text(98, 60 + i * 16, v, WHITE, right=True)
+    s.header("Level-Up Moves", "1/14")
+    for k in range(4):
+        s.lean(128 + k * 9, 5, 133 + k * 9, 10, t["glow"] if k == 0 else t["rim"] if t["dark"] else (112, 112, 112))
+    s.d.rectangle((0, 114, W, 148), fill=t["base"])
+    s.lean(0, 114, 6, 147, t["lit"], left=False)
+    s.text(14, 116, "The higher the user's HP,", WHITE)
+    s.text(14, 130, "the more damage caused.", WHITE)
+    s.footer((("A", "Teach"), ("L", ""), ("R", "List"), ("SELECT", "Contest"), ("B", "Back")))
     return s.im
 
 
 SCREENS = (("party", party), ("quests", quests), ("dexnav", dexnav), ("options", options), ("bag", bag),
-           ("pokedex", pokedex))
-SUMMARY = (("summary_info", summary_info), ("summary_skills", summary_skills), ("summary_moves", summary_moves))
+           ("pokedex", pokedex), ("relearn", relearn))
+SUMMARY = (("summary_info", summary_info), ("summary_skills", summary_skills), ("summary_moves", summary_moves),
+           ("summary_detail", summary_detail))
 
 
 def main():
