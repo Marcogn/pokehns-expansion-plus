@@ -6,6 +6,31 @@ tag `v2.0.6.PLUS.3`) as the release notes, and refuses to run without one:
 add the section before releasing. This file has the full detail of every
 feature; [`README.md`](README.md) is the short tour for players.
 
+## 2.0.6.PLUS.21
+
+### Changed
+- **Legends & Mysteries keeps its secrets longer.** Every line is `??????` until
+  you catch that Pokémon, and the places show by region: Johto's once you are the
+  **Champion**, Kanto's with the **16 Badges**, the rest after you beat **Red**.
+- **The Quest Book says where quests start.** A quest you have not found yet is
+  still `??????`, but shows the place where it begins: Johto's quests once you are the
+  Champion, Kanto's with the 16 Badges, the others after Red.
+- **Al, Cody and Cara hand over every waiting prize at once.** Al tells each item
+  once, with how many you got; Cody and Cara list everything in a single message.
+  With a full Bag, the prizes of the areas and routes that do not fit wait for you.
+
+### Fixed
+- **Fog on the water at night:** the Pokémon you surf on, the wild ones in the water
+  and the reflections were almost white when the fog was already there. They now
+  look like the rest of the scene, and splashes and grass shine less at night.
+- **The GS Ball can no longer be lost by mistake.** Until you catch Celebi it cannot
+  be sold or thrown away, and the overworld catch never picks it as the Ball to throw
+  unless you scroll to it.
+- **Forest Creatures** without a GS Ball no longer sends you to Kurt, who had nothing
+  to say: it tells you how to find another one.
+- **Forest Creatures** of an old save is completed also when the Spiky-eared Pichu is at
+  the Day Care, not only in the party or in the PC.
+
 ## 2.0.6.PLUS.20
 
 ### Added

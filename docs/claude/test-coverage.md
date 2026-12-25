@@ -24,7 +24,10 @@ Tre livelli:
 | TcloneR | `tcloner.c` | |
 | Missioni secondarie: conteggi, stati, quando si aprono, migrazione | `side_quests.c`, `side_deliveries.c` | script delle mappe, scene, lotte da script; Deadly Buzz, Raging Bull, Tower Shadow e Fog Shadow oltre l'apertura (il resto è nello script) |
 | Percorso di Rosso, Superquattro, Rocket infiltrati | `story_quests.c` | scene, posizione degli NPC |
-| Libro delle missioni: stati, NEW, preferiti, testi presenti | `quest_log.c` | schermata; condizioni di The Journey e Legends & Mysteries passo per passo |
+| Libro delle missioni: stati, NEW, preferiti, testi presenti; nomi e luoghi rivelati per regione; Forest Creatures con la Pensione e senza GS Ball | `quest_log.c` | schermata; condizioni di The Journey passo per passo |
+| Premi di Al, Cody e Cara consegnati insieme: totali, borsa piena, randomizer, testo in riga | `side_quests.c` | script che li racconta (a mano) |
+| GS Ball: non si vende né si butta, mai scelta da sola nel campo | `bag.c`, `overworld_catch.c` | messaggi dei menu |
+| Nebbia: Pokémon in acqua non schiariti, meno di notte | `fog_palettes.c` | riflessi (a mano) |
 | Pokémon alfa: segno, abilità, mossa, livello, stadi in lotta | `plus_features.c`, `battle/plus_features.c` | comparsa e dimensione dello sprite |
 | DexNav: catena, livello di ricerca, tiri shiny | `dexnav.c` | schermata e ricerca nel campo |
 | Ruota di SELECT: quattro posti, ultimo usato, tocco o tenuto, bici | `item_wheel.c`, `save.c` (dai salvataggi vecchi) | disegno della ruota, icone fuse, uso dello strumento, REGISTER dalla borsa |
