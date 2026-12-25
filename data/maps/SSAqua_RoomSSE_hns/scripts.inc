@@ -27,11 +27,13 @@ SSAqua_RoomSSE_EventScript_ReuinionScene::
 	applymovement LOCALID_SSAQUA_ROOM_SSE_GRANDDAUGTHER, SSAqua_RoomSSE_Movement_GirlEnter
     waitmovement 0
     turnobject LOCALID_SSAQUA_ROOM_SSE_GRANDFATHER, DIR_EAST
+    setspeaker SSAqua_Text_LittleGirlName
     msgbox SSAqua_RoomSSE_Text_GranddaughterWasPlaying, MSGBOX_DEFAULT
     closemessage
     applymovement OBJ_EVENT_ID_PLAYER, SSAqua_RoomSSE_Movement_PlayerEnter
     waitmovement 0
     turnobject LOCALID_SSAQUA_ROOM_SSE_GRANDFATHER, DIR_SOUTH
+    setspeaker SSAqua_Text_GrandpaName
     msgbox SSAqua_RoomSSE_Text_EntertainedGranddaughter, MSGBOX_DEFAULT
     msgbox SSAqua_RoomSSE_Text_GrandpaHaveThis, MSGBOX_DEFAULT
     giveitem ITEM_METAL_COAT
@@ -42,6 +44,7 @@ SSAqua_RoomSSE_EventScript_ReuinionScene::
 
 SSAqua_RoomSSE_EventScript_Grandpa::
 	lock
+	setspeaker SSAqua_Text_GrandpaName
 	faceplayer
 	goto_if_ge VAR_SSAQUA_STATE, 4, SSAqua_RoomSSE_EventScript_GrandpaAfter
 	msgbox SSAqua_RoomSSE_Text_CantFindGranddaughter, MSGBOX_DEFAULT
@@ -56,6 +59,7 @@ SSAqua_RoomSSE_EventScript_GrandpaAfter::
 	end
 
 SSAqua_RoomSSE_EventScript_GrandDaughter::
+	setspeaker SSAqua_Text_LittleGirlName
 	msgbox SSAqua_RoomSSE_Text_GranddaughterHadFun, MSGBOX_NPC
 	end
 
@@ -79,7 +83,7 @@ SSAqua_RoomSSE_Text_CantFindGranddaughter:
     .string "If she's on the ship,\n"
     .string "that's OK.\p"
     .string "She's an energetic child,\n"
-    .string "so she may be bugging someone\l"
+    .string "so she may be bugging someone.\l"
     .string "I'm worried…$"
 
 SSAqua_RoomSSE_Text_EntertainedGranddaughter:

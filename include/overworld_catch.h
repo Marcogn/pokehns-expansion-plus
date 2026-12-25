@@ -43,7 +43,6 @@ bool32 CriticalCapture(u32 odds);
 
 // Two elevations a throw cannot cross (water and ground count as one level).
 bool32 OverworldCatch_AreLevelsApart(u32 a, u32 b);
-u32 OverworldCatch_GetSelectedBall(void); // ITEM_NONE if there is none to throw
 void OverworldCatch_UpdatePanel(void);
 void OverworldCatch_Update(void);
 bool32 OverworldCatch_HandleLButton(u16 newKeys, u16 heldKeys);

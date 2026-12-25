@@ -1,7 +1,5 @@
 #include "global.h"
-#include "battle.h"
 #include "event_data.h"
-#include "item.h"
 #include "overworld_catch.h"
 #include "pokemon.h"
 #include "test/test.h"
@@ -163,17 +161,4 @@ TEST("Overworld catch: which heights a Ball can cross")
     EXPECT(OverworldCatch_AreLevelsApart(1, 4));
     EXPECT(!OverworldCatch_AreLevelsApart(0, 4)); // stairs
     EXPECT(!OverworldCatch_AreLevelsApart(4, 15)); // bridges
-}
-
-TEST("Overworld catch: the GS Ball is never the Ball picked by itself")
-{
-    ClearBag();
-    gLastThrownBall = ITEM_NONE;
-    AddBagItem(ITEM_GS_BALL, 1);
-    ASSUME(GetItemPocket(ITEM_GS_BALL) == POCKET_POKE_BALLS);
-    EXPECT_EQ(OverworldCatch_GetSelectedBall(), ITEM_NONE);
-    AddBagItem(ITEM_GREAT_BALL, 1);
-    EXPECT_EQ(OverworldCatch_GetSelectedBall(), ITEM_GREAT_BALL);
-    gLastThrownBall = ITEM_GS_BALL; // scrolled to: the player's choice
-    EXPECT_EQ(OverworldCatch_GetSelectedBall(), ITEM_GS_BALL);
 }

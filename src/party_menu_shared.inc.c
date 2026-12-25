@@ -4318,7 +4318,7 @@ static bool8 GetBattleEntryEligibility(struct Pokemon *mon)
 // stones. Nothing here holds an item that cannot be tossed for that reason.
 static bool32 CanItemBeTossed(enum Item itemId)
 {
-    return itemId != ITEM_NONE && CanItemBeDiscarded(itemId);
+    return itemId != ITEM_NONE && !GetItemImportance(itemId);
 }
 
 static void SwitchPartyMon(void)

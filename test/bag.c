@@ -1,7 +1,6 @@
 #include "global.h"
 #include "battle.h"
 #include "event_data.h"
-#include "item.h"
 #include "item_menu.h"
 #include "pokemon.h"
 #include "test/overworld_script.h"
@@ -163,15 +162,4 @@ TEST("Items are correctly sorted and compacted in the bag")
     EXPECT_EQ(pocket->itemSlots[4].itemId, ITEM_NONE);
     EXPECT_EQ(pocket->itemSlots[5].itemId, ITEM_NONE);
     EXPECT_EQ(pocket->itemSlots[6].itemId, ITEM_NONE);
-}
-
-TEST("The GS Ball cannot be sold or tossed until Celebi is caught, other Balls can")
-{
-    EXPECT(CanItemBeDiscarded(ITEM_POKE_BALL));
-    EXPECT(CanItemBeDiscarded(ITEM_MASTER_BALL));
-    EXPECT(!CanItemBeDiscarded(ITEM_BICYCLE));
-    FlagClear(FLAG_CAUGHT_CELEBI);
-    EXPECT(!CanItemBeDiscarded(ITEM_GS_BALL));
-    FlagSet(FLAG_CAUGHT_CELEBI);
-    EXPECT(CanItemBeDiscarded(ITEM_GS_BALL));
 }

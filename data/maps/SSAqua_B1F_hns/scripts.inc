@@ -5,6 +5,7 @@ SSAqua_B1F_EventScript_Trigger::
 	lock
 	turnobject LOCALID_SSAQUA_B1F_SAILORLOOKING, DIR_EAST
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_WEST
+	setspeaker SSAqua_B1F_Text_SailorName
 	msgbox SSAqua_B1F_Text_FastShipOnDutySailor, MSGBOX_DEFAULT
 	closemessage
 	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_WalkDown1
@@ -41,6 +42,9 @@ SSAqua_B1F_EventScript_SleepySailor::
 SSAqua_B1F_EventScript_Barfcan::
 	msgbox SSAqua_B1F_Text_BarfCan, MSGBOX_SIGN
 	end
+
+SSAqua_B1F_Text_SailorName:
+	.string "SAILOR$"
 
 SSAqua_B1F_Text_BarfCan:
     .string "Yuck!\n"

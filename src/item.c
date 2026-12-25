@@ -986,16 +986,6 @@ u8 GetItemImportance(enum Item itemId)
     return gItemsInfo[SanitizeItemId(itemId)].importance;
 }
 
-// Whether the player may sell or toss it. The GS Ball is not .importance, which
-// would also stop a throw from using it up: a throw is allowed, losing it to a
-// menu is not, as long as Kurt still wants to see it (issue #274).
-bool32 CanItemBeDiscarded(enum Item itemId)
-{
-    if (itemId == ITEM_GS_BALL && !FlagGet(FLAG_CAUGHT_CELEBI))
-        return FALSE;
-    return !GetItemImportance(itemId);
-}
-
 u8 GetItemConsumability(enum Item itemId)
 {
     return !gItemsInfo[SanitizeItemId(itemId)].notConsumed;

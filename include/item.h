@@ -242,7 +242,6 @@ u32 GetItemHoldEffectParam(enum Item itemId);
 const u8 *GetItemDescription(enum Item itemId);
 u32 GetArceusPotionHealAmount(enum Item itemId, u32 amount);
 u8 GetItemImportance(enum Item itemId);
-bool32 CanItemBeDiscarded(enum Item itemId);
 u8 GetItemConsumability(enum Item itemId);
 enum Pocket GetItemPocket(enum Item itemId);
 enum ItemType GetItemType(enum Item itemId);
