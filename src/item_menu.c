@@ -435,7 +435,6 @@ enum {
     COLORID_CHOSEN,     // the row with the band
     COLORID_MOVING,     // the row of the item being moved
     COLORID_BAR,        // text on the description bar
-    COLORID_TMHM_INFO,
 };
 static const u8 sFontColorTable[][3] = {
                             // bgColor, textColor, shadowColor
@@ -443,11 +442,7 @@ static const u8 sFontColorTable[][3] = {
     [COLORID_CHOSEN]    = {TEXT_COLOR_TRANSPARENT, UI_KIT_WHITE,         UI_KIT_BAND_LOW},
     [COLORID_MOVING]    = {TEXT_COLOR_TRANSPARENT, UI_KIT_ACCENT,        UI_KIT_SHADOW},
     [COLORID_BAR]       = {TEXT_COLOR_TRANSPARENT, UI_KIT_WHITE,         UI_KIT_GREY},
-    [COLORID_TMHM_INFO] = {TEXT_COLOR_TRANSPARENT, TEXT_DYNAMIC_COLOR_5, TEXT_DYNAMIC_COLOR_1}
 };
-
-static const u16 sBagTmHmTextAndIconColor = RGB_WHITE;
-static const u16 sBagTmHmTextAndIconShadowColor = RGB(1, 1, 1);
 
 // The row painted with the band, as a position in the list; -1 for none.
 static EWRAM_DATA s16 sChosenIndex = 0;
@@ -1006,7 +1001,7 @@ static void RepaintRow(struct ListMenu *list, s32 index, u32 color)
     FillWindowPixelRect(WIN_ITEM_LIST, PIXEL_FILL(0), 0, y, WindowWidthPx(WIN_ITEM_LIST), BAG_ROW_HEIGHT);
     sRowColor = color;
     BagMenu_ItemPrintCallback(WIN_ITEM_LIST, list->template.items[index].id, y);
-    BagMenu_Print(WIN_ITEM_LIST, list->template.fontId, list->template.items[index].name,
+    BagMenu_Print(WIN_ITEM_LIST, BagScreen_GetRowFont(&list->template, list->template.items[index].name), list->template.items[index].name,
                   list->template.item_X, y, 0, 0, TEXT_SKIP_DRAW, color);
     sRowColor = COLORID_NORMAL;
 }
@@ -2709,6 +2704,12 @@ static void PrepareTMHMMoveWindow(void)
     CopyWindowToVram(WIN_TMHM_INFO_ICONS, COPYWIN_GFX);
 }
 
+// y is the icon's: the numbers are taller, and the last one would be cut.
+static void PrintMoveData(const u8 *text, s32 y)
+{
+    AddTextPrinterParameterized4(WIN_TMHM_INFO, FONT_NORMAL, 7, max(y - 2, 0), 0, 0, gBagMoveDataColors, TEXT_SKIP_DRAW, text);
+}
+
 static void PrintTMHMMoveData(enum Item itemId)
 {
     u8 i;
@@ -2719,7 +2720,7 @@ static void PrintTMHMMoveData(enum Item itemId)
     if (itemId == ITEM_NONE)
     {
         for (i = 0; i < 4; i++)
-            BagMenu_Print(WIN_TMHM_INFO, FONT_NORMAL, gText_ThreeDashes, 7, i * 12, 0, 0, TEXT_SKIP_DRAW, COLORID_TMHM_INFO);
+            PrintMoveData(gText_ThreeDashes, i * 12);
         CopyWindowToVram(WIN_TMHM_INFO, COPYWIN_GFX);
     }
     else
@@ -2738,7 +2739,7 @@ static void PrintTMHMMoveData(enum Item itemId)
             ConvertIntToDecimalStringN(gStringVar1, power, STR_CONV_MODE_RIGHT_ALIGN, 3);
             text = gStringVar1;
         }
-        BagMenu_Print(WIN_TMHM_INFO, FONT_NORMAL, text, 7, 12, 0, 0, TEXT_SKIP_DRAW, COLORID_TMHM_INFO);
+        PrintMoveData(text, 12);
 
         u32 accuracy = GetMoveAccuracy(move);
         // Print TMHM accuracy
@@ -2751,11 +2752,11 @@ static void PrintTMHMMoveData(enum Item itemId)
             ConvertIntToDecimalStringN(gStringVar1, accuracy, STR_CONV_MODE_RIGHT_ALIGN, 3);
             text = gStringVar1;
         }
-        BagMenu_Print(WIN_TMHM_INFO, FONT_NORMAL, text, 7, 24, 0, 0, TEXT_SKIP_DRAW, COLORID_TMHM_INFO);
+        PrintMoveData(text, 24);
 
         // Print TMHM pp
         ConvertIntToDecimalStringN(gStringVar1, GetMovePP(move), STR_CONV_MODE_RIGHT_ALIGN, 3);
-        BagMenu_Print(WIN_TMHM_INFO, FONT_NORMAL, gStringVar1, 7, 36, 0, 0, TEXT_SKIP_DRAW, COLORID_TMHM_INFO);
+        PrintMoveData(gStringVar1, 36);
 
         CopyWindowToVram(WIN_TMHM_INFO, COPYWIN_GFX);
     }

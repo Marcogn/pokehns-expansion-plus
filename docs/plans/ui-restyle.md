@@ -390,6 +390,9 @@ prima di ridisegnare il resto.
   `ApplyDarkUiBoxPalettes`); le strisce su due colonne si toccano. Test in
   `test/text_window.c` visti cadere. Restano com'erano BUY/SELL/QUIT e il dialogo del
   commesso sul campo, che seguono FRAME.
+- **Review**: riga toccata del negozio in un font diverso, numeri delle MT scuri sulla barra (e
+  PP tagliato), striscia vuota accanto a CANCEL sulle MT, ultima striscia di una griglia
+  dispari senza bordo. Corretti, con tre test visti cadere.
 - **Non provato**: hardware vero; borsa dalle schermate della Fiera e dalle signore del Quiz e
   del Favore; scambio in collegamento.
 

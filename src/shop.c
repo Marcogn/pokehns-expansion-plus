@@ -1577,7 +1577,9 @@ static void BuyMenuRepaintRow(struct ListMenu *list, s32 index, u32 color)
     FillWindowPixelRect(WIN_ITEM_LIST, PIXEL_FILL(0), 0, y, WindowWidthPx(WIN_ITEM_LIST), BAG_ROW_HEIGHT);
     sShopData->rowColor = color;
     BuyMenuPrintPriceInList(WIN_ITEM_LIST, list->template.items[index].id, y);
-    BuyMenuPrint(WIN_ITEM_LIST, list->template.items[index].name, list->template.item_X, y, TEXT_SKIP_DRAW, color);
+    AddTextPrinterParameterized4(WIN_ITEM_LIST, BagScreen_GetRowFont(&list->template, list->template.items[index].name),
+                                 list->template.item_X, y, 0, 0, sShopBuyMenuTextColors[color], TEXT_SKIP_DRAW,
+                                 list->template.items[index].name);
     sShopData->rowColor = COLORID_ITEM_LIST;
 }
 

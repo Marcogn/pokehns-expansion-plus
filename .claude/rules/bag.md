@@ -36,6 +36,12 @@ e negozio (`shop.c`). Storia: piano `ui-restyle` §7.6.
   va aggiunta lì e deve caricare entrambi. BUY/SELL/QUIT sul campo segue FRAME.
 - Due colonne: la striscia sinistra entra nella cella accanto fino al bordo
   obliquo della destra, unica linea fra le due (`DrawStrip`).
+- Una cella vuota della griglia (`ACTION_DUMMY`) o che manca non ha striscia
+  (`FindBlankStrips`), e quella accanto si chiude da sé.
+- **Chi ridipinge una riga usa `BagScreen_GetRowFont`**: `list_menu` stringe i nomi a
+  `textNarrowWidth`, e nel negozio la riga toccata restava in `FONT_NORMAL`.
+- Numeri della MT: `gBagMoveDataColors` (pal 12, `menu_info2`): la entry 14 come
+  testo è scura quanto la barra.
 - Testata **senza contatore**: la capienza è il numero di posti, non quante MT
   esistono (l'utente l'ha fatto togliere).
 - I menu contestuali stanno sopra la barra; il riquadro MT la prende tutta

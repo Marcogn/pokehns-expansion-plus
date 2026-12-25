@@ -5,6 +5,7 @@
 // drawn with the UI kit behind the list and the description, and the colors
 // of the text over it. The logic of the Bag stays in item_menu.c.
 
+#include "list_menu.h"
 #include "ui_kit.h"
 
 #define BAG_ROWS_SHOWN      6
@@ -44,6 +45,7 @@ enum BagHints
     BAG_HINTS_COUNT,
 };
 
+extern const u8 gBagMoveDataColors[3];
 extern const u8 *const gBagHintTexts[BAG_HINTS_COUNT];
 
 void BagScreen_GetRowPalette(u16 *palette);
@@ -60,6 +62,7 @@ void BagScreen_DrawPanel(u32 listWindowId, const u8 *pocketName, u32 pocket, u32
 void BagScreen_DrawBar(const u8 *hints);
 // The band under the chosen row of the list, or none when row is negative.
 void BagScreen_DrawRowBand(u32 listWindowId, s32 row);
+u32 BagScreen_GetRowFont(const struct ListMenuTemplate *template, const u8 *name);
 void BagScreen_DrawScrollBar(u32 listWindowId, u32 scroll, u32 shown, u32 total);
 
 #endif // GUARD_BAG_SCREEN_H

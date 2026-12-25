@@ -340,3 +340,54 @@ TEST("The Bag and the buy menu have the slanted message box with any FRAME TYPE"
     FreeAllWindowBuffers();
     Free(tilemap);
 }
+
+TEST("Strips: a gap or a missing answer in a grid has no strip, and the ones around it are closed")
+{
+    static const struct BgTemplate sBg = { .bg = 0, .charBaseIndex = 2, .mapBaseIndex = 31 };
+    static const struct WindowTemplate sWindows[] =
+    {
+        { .bg = 0, .tilemapLeft = 15, .tilemapTop = 9, .width = 14, .height = 4, .paletteNum = 15, .baseBlock = 0x125 },
+        DUMMY_WIN_TEMPLATE,
+    };
+    static const u8 sLetter[] = _("A");
+    static const u8 sNothing[] = _("");
+    struct MenuAction answers[4];
+    MainCallback callback = gMain.callback2;
+    u16 *tilemap = AllocZeroed(BG_SCREEN_SIZE);
+    u32 blank = 0, inBlank, i;
+
+    PARAMETRIZE { blank = 2; } // TMs in the Bag: nothing beside CANCEL
+    PARAMETRIZE { blank = 3; }
+
+#define GRID_PIXEL(x, y) ((((u8 *)gWindows[0].tileData)[((y) / 8 * 14 + (x) / 8) * TILE_SIZE_4BPP + (y) % 8 * 4 + (x) % 8 / 2] >> ((x) % 2 * 4)) & 0xF)
+
+    for (i = 0; i < 4; i++)
+        answers[i] = (struct MenuAction){i == blank ? sNothing : sLetter, {NULL}};
+    gMain.callback2 = CB2_BagMenuRun;
+    ResetBgsAndClearDma3BusyFlags(0);
+    InitBgsFromTemplates(0, &sBg, 1);
+    SetBgTilemapBuffer(0, tilemap);
+    InitWindows(sWindows);
+    DrawStdFrameWithCustomTileAndPalette(0, FALSE, 1, STD_WINDOW_PALETTE_NUM);
+    FillWindowPixelBuffer(0, PIXEL_FILL(TEXT_COLOR_WHITE));
+    PrintMenuActionGrid(0, FONT_NARROW, 8, 1, 56, 2, 2, answers, (const u8[]){0, 1, 2, 3});
+    InitMenuActionGrid(0, 56, 2, 2, 0);
+    gMain.callback2 = callback;
+
+    inBlank = GRID_PIXEL(blank == 2 ? 30 : 86, 24);
+    EXPECT_EQ(inBlank, 0);
+    if (blank == 2)
+    {
+        EXPECT_EQ(GRID_PIXEL(57, 24), 0);  // before CANCEL's slant
+        EXPECT_EQ(GRID_PIXEL(59, 24), 10); // its own left edge
+    }
+    else
+    {
+        EXPECT_EQ(GRID_PIXEL(51, 24), 10); // the last strip has a right edge
+        EXPECT_EQ(GRID_PIXEL(60, 24), 0);
+    }
+#undef GRID_PIXEL
+
+    FreeAllWindowBuffers();
+    Free(tilemap);
+}

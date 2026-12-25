@@ -52,6 +52,7 @@ struct Menu
     u8 rows;
     bool8 APressMuted;
     bool8 strips;       // the choices are strips on the map, see TryStartStrips
+    u32 blankStrips;    // a bit for each cell of a grid with nothing written in it
     bool8 stripsLean;   // both ends are oblique, not only the left one
 };
 
@@ -834,6 +835,13 @@ static s32 GetStripTop(u32 pos)
     return (s32)(pos / sMenu.columns * sMenu.optionHeight) + sMenu.top - 1; // the text is one pixel below
 }
 
+// A cell of a grid with no strip: past the last answer, or a gap the menu
+// leaves on purpose (the Bag's ACTION_DUMMY).
+static bool32 IsStripBlank(u32 pos)
+{
+    return pos > (u32)sMenu.maxCursorPos || (pos < 32 && (sMenu.blankStrips & (1u << pos)));
+}
+
 static void DrawStrip(u32 pos, const u8 *pixels, bool32 chosen)
 {
     const struct Window *window = &gWindows[sMenu.windowId];
@@ -842,7 +850,9 @@ static void DrawStrip(u32 pos, const u8 *pixels, bool32 chosen)
     s32 end = min(start + sMenu.optionWidth, windowWidth) - 1;
     // With a column beside it a strip runs on into that cell, up to where the
     // next one leans in: that one's left edge is the only line between them.
-    bool32 hasNext = pos % sMenu.columns + 1 < sMenu.columns;
+    bool32 hasNext = pos % sMenu.columns + 1 < sMenu.columns && !IsStripBlank(pos + 1);
+    bool32 hasPrevious = pos % sMenu.columns != 0 && !IsStripBlank(pos - 1);
+    bool32 hasAbove = pos >= sMenu.columns && !IsStripBlank(pos - sMenu.columns);
     s32 nextLeft = end + 1 + STRIP_LEFT;
     s32 top = GetStripTop(pos), height = sMenu.optionHeight;
     s32 cut = (end - start) * 5 / 8; // as UiKit_DrawBand
@@ -853,7 +863,7 @@ static void DrawStrip(u32 pos, const u8 *pixels, bool32 chosen)
         s32 left = start + max(STRIP_LEFT - y / 2, 0);
         s32 right = hasNext ? nextLeft - y / 2 - 1 : sMenu.stripsLean ? end - y / 2 : end;
         // The strip on the left reaches into this cell: leave it alone.
-        s32 first = pos % sMenu.columns ? left : start;
+        s32 first = hasPrevious ? left : start;
         s32 last = hasNext ? right : end;
         s32 bottomRight = hasNext ? nextLeft - (height - 1) / 2 - 1 : end - (height - 1) / 2;
         s32 lit = start + STRIP_LEFT + cut - y / 2;
@@ -872,7 +882,7 @@ static void DrawStrip(u32 pos, const u8 *pixels, bool32 chosen)
             // One dark line around: under every strip, and over the first one
             // and the bit of the others that sticks out of the one above.
             else if (x == left || (x == right && !hasNext) || y == height - 1
-                  || (y == 0 && (pos < sMenu.columns || ((hasNext || sMenu.stripsLean) && x > bottomRight))))
+                  || (y == 0 && (!hasAbove || ((hasNext || sMenu.stripsLean) && x > bottomRight))))
                 color = STRIP_EDGE;
             else if (pixel == STRIP_PIXEL_TEXT)
                 color = chosen ? STRIP_CHOSEN_TEXT : STRIP_TEXT;
@@ -910,6 +920,32 @@ static bool32 IsThereRoomForSlant(void)
     return TRUE;
 }
 
+static u32 FindBlankStrips(u32 cells)
+{
+    const struct Window *window = &gWindows[sMenu.windowId];
+    s32 windowWidth = window->window.width * 8, windowHeight = window->window.height * 8;
+    u32 pos, blank = 0;
+    bool32 anyWritten = FALSE;
+
+    for (pos = 0; pos < min(cells, 32); pos++)
+    {
+        s32 start = (pos % sMenu.columns) * sMenu.optionWidth;
+        s32 end = min(start + sMenu.optionWidth, windowWidth);
+        s32 top = GetStripTop(pos), x, y;
+        bool32 written = FALSE;
+
+        for (y = max(top, 0); y < min(top + sMenu.optionHeight, windowHeight) && !written; y++)
+            for (x = start; x < end && !written; x++)
+                written = sPrintedPixels[(*GetWindowPixelRow(window, x, y) >> (x % 8 * 4)) & 0xF] != STRIP_PIXEL_GROUND;
+        if (!written)
+            blank |= 1u << pos;
+        else
+            anyWritten = TRUE;
+    }
+    // Nothing printed yet: every cell is an answer.
+    return anyWritten ? blank : 0;
+}
+
 static bool32 TryStartStrips(void)
 {
     const struct Window *window = &gWindows[sMenu.windowId];
@@ -930,8 +966,19 @@ static bool32 TryStartStrips(void)
         return FALSE;
 
     sMenu.stripsLean = IsThereRoomForSlant();
+    sMenu.blankStrips = FindBlankStrips(rows * sMenu.columns);
+    // The blank ones first: a strip can reach into the cell on its right.
+    for (pos = 0; pos < rows * sMenu.columns; pos++)
+    {
+        if (IsStripBlank(pos))
+            FillWindowPixelRect(sMenu.windowId, PIXEL_FILL(0), (pos % sMenu.columns) * sMenu.optionWidth, max(GetStripTop(pos), 0),
+                                sMenu.optionWidth, sMenu.optionHeight);
+    }
     for (pos = 0; pos <= sMenu.maxCursorPos; pos++)
-        DrawStrip(pos, sPrintedPixels, FALSE);
+    {
+        if (!IsStripBlank(pos))
+            DrawStrip(pos, sPrintedPixels, FALSE);
+    }
     y = GetStripTop(0);
     if (y > 0)
         FillWindowPixelRect(sMenu.windowId, PIXEL_FILL(0), 0, 0, template.width * 8, y);

@@ -103,6 +103,11 @@ u32 BagScreen_FormatDescription(u8 *dst, const u8 *text)
     }
 }
 
+// A move's numbers on the bar, in the palette of the move icons beside them
+// (menu_info2.pal): white with the grey of the icons' pills. Entry 14 as the
+// text, which the light Bag had, is as dark as the bar.
+const u8 gBagMoveDataColors[3] = {TEXT_COLOR_TRANSPARENT, TEXT_DYNAMIC_COLOR_6, TEXT_DYNAMIC_COLOR_5};
+
 void BagScreen_PrintDescription(u32 windowId, const u8 *text)
 {
     static const u8 colors[3] = {TEXT_COLOR_TRANSPARENT, UI_KIT_WHITE, UI_KIT_GREY};
@@ -238,6 +243,14 @@ void BagScreen_DrawRowBand(u32 listWindowId, s32 row)
 
     for (i = 0; i < BAG_ROWS_SHOWN; i++)
         DrawRowGround(listWindowId, i, (s32)i == row);
+}
+
+// The font list_menu.c prints a row in: who paints a row again has to agree.
+u32 BagScreen_GetRowFont(const struct ListMenuTemplate *template, const u8 *name)
+{
+    if (template->textNarrowWidth == 0)
+        return template->fontId;
+    return GetFontIdToFit(name, template->fontId, template->lettersSpacing, template->textNarrowWidth);
 }
 
 void BagScreen_DrawScrollBar(u32 listWindowId, u32 scroll, u32 shown, u32 total)

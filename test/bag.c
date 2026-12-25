@@ -3,7 +3,11 @@
 #include "battle.h"
 #include "decoration.h"
 #include "line_break.h"
+#include "list_menu.h"
+#include "menu.h"
+#include "palette.h"
 #include "string_util.h"
+#include "ui_theme.h"
 #include "text.h"
 #include "constants/decorations.h"
 #include "event_data.h"
@@ -269,4 +273,38 @@ TEST("Bag screen: the buttons of the bar fit the screen")
 
     for (hints = 0; hints < BAG_HINTS_COUNT; hints++)
         EXPECT_LE(GetStringWidth(FONT_SMALL_NARROWER, gBagHintTexts[hints], 0), DISPLAY_WIDTH - 4);
+}
+
+TEST("Bag screen: a long name in the shop is painted again in the font of the list, clear of the price")
+{
+    struct ListMenuTemplate template = {.fontId = FONT_NARROW, .textNarrowWidth = 88};
+    static const u8 shortName[] = _("POTION");
+    static const u8 longName[] = _("BALLOON OF THE LONG NAME");
+    u32 font = BagScreen_GetRowFont(&template, longName);
+
+    EXPECT_EQ(BagScreen_GetRowFont(&template, shortName), FONT_NARROW);
+    EXPECT_GT(GetStringWidth(FONT_NARROW, longName, 0), 88);
+    EXPECT_NE(font, FONT_NARROW);
+    template.textNarrowWidth = 0; // the Bag narrows its names itself
+    EXPECT_EQ(BagScreen_GetRowFont(&template, longName), FONT_NARROW);
+}
+
+static u32 Luminance(u16 color)
+{
+    return ((color & 31) * 299 + ((color >> 5) & 31) * 587 + ((color >> 10) & 31) * 114) / 310;
+}
+
+TEST("Bag screen: a TM's numbers can be read on the bar in every color and mode")
+{
+    u32 theme = 0, dark = 0;
+    u16 kit[UI_KIT_COLOR_COUNT];
+
+    for (u32 i = 0; i < UI_THEME_COUNT * 2; i++)
+        PARAMETRIZE { theme = i / 2; dark = i % 2; }
+
+    gSaveBlock3Ptr->extraOptions.uiTheme = theme;
+    gSaveBlock3Ptr->challengeSettings.darkUi = dark;
+    UiKit_GetPalette(kit);
+    ListMenuLoadStdPalAt(BG_PLTT_ID(12), 1);
+    EXPECT_GE(Luminance(gPlttBufferUnfaded[BG_PLTT_ID(12) + gBagMoveDataColors[1]]), Luminance(kit[UI_KIT_BASE]) + 45);
 }
