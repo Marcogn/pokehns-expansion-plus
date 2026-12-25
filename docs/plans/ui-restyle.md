@@ -1,6 +1,6 @@
 # Piano: un solo stile per tutti i menu
 
-**Stato (25/12): bozza, decisioni complete (issue #302). Nessuna fase iniziata. Branch: `plan/ui-restyle` (da creare dopo il merge di questo piano).**
+**Stato (25/12): fase 1 fatta (§7.1), prossima la 2. Decisioni complete (issue #302). Branch: `plan/ui-restyle`.**
 
 ## 1. Cosa si fa
 
@@ -187,3 +187,51 @@ prima di ridisegnare il resto.
   due disposizioni per schermata, da provare in 16 combinazioni.
 - **Schermate SwSh di Montblanc** (summary, borsa, PC): coerenti fra loro, non
   col menu Start, che è il riferimento scelto.
+
+## 7. Diario delle fasi
+
+### 7.1 Fase 1, com'è stata fatta (25/12)
+
+- **Kit**: `src/ui_kit.c` (palette, pagina a strisce, bande oblique, testata con
+  pallini e linguetta chiara, suggerimenti, palla, cursore delle liste). Trappole e
+  ruoli in `.claude/rules/ui_kit.md`. La palla c'è ma nessuna schermata la usa ancora.
+- **Opzioni e sfide**: erano due copie dello stesso disegno; ora è uno solo,
+  `src/settings_screen.c`, e i due file tengono voci, valori e blocchi (1050
+  righe in meno nei due file, 492 in quello comune). Con DEFAULT seguono DARK UI.
+- **Scelte mie rispetto al mockup**, da confermare in gioco:
+  - barra a destra per dire quante righe restano (nel mockup non c'era niente);
+  - suggerimenti con quello che i tasti fanno davvero: nelle opzioni B salva ed esce e
+    A non fa nulla (il mockup scriveva "A Save, B Back");
+  - la cornice scelta con FRAME si vede in un campione accanto alla descrizione: prima
+    era la cornice del menu stesso, che non c'è più;
+  - Sì/No della conferma già come strisce (D9), disegnate dalla schermata;
+  - nomi delle voci in minuscolo come nel mockup; le scelte restano in maiuscolo.
+- **Verificato**:
+  - otto combinazioni, le 9 pagine in cima e in fondo più FRAME e la conferma, 168
+    schermate in otto fogli;
+  - tasti: 54 sequenze casuali di 140 tasti sulla ROM di prima e sulla nuova,
+    dagli stessi stati (opzioni, sfide da PC, sfide da partita nuova): byte salvati
+    uguali in 53; l'altra ha solo un tipo diverso, tirato a sorte da ONE TYPE = RANDOM;
+  - lo scorrimento a pixel uguale al ridisegno intero in 306 passi su 306;
+  - opzioni aperte dal menu iniziale con un salvataggio valido, e ritorno;
+  - `core` verde, smoke `--maps` verde (484 mappe). Ogni test nuovo
+    visto cadere rovinando la riga che copre.
+- **Non provato**: hardware vero.
+
+**Handoff per la fase 2 (Opus, squadra SwSh)**
+
+- Il kit vuole una palette BG intera, con la 0 come pagina. La squadra SwSh usa
+  già molte pal (`dark_ui.md`, `party_menu.md`): **contarle prima**, e decidere se il kit
+  sta in pal 0.
+- Le finestre delle righe devono restare con i pixel trasparenti a 0 per
+  mostrare la pagina; le icone sono sprite sopra le bande.
+- Barra dei PS: verde, giallo e rosso non sono nel kit (16 ruoli pieni): servono
+  un'altra pal o gli sprite di oggi.
+- `UiKit_DrawBall` va guardata per la prima volta in uno screenshot lì.
+- Gli stati "compagno" ed "esausto" non hanno un ruolo: vanno decisi sui colori di oggi.
+- Per provare i tasti: stesso stato iniziale sulle due ROM (`tools/smoke/rom.py`),
+  tasti casuali con lo stesso seme, confronto della RAM all'uscita. Mascherare
+  `candyJarExp` (SB3 +52, cifrato con una chiave casuale) e il tempo di gioco.
+- Serve il `.srm` dell'utente (squadra piena con stati veri).
+- README e FAQ dicono che COLOR su DEFAULT lascia i colori di HnS: dalla fase 1
+  non vale più per opzioni e sfide. Da riscrivere insieme agli screenshot, fase 12.

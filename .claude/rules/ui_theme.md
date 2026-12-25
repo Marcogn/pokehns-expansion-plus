@@ -29,7 +29,8 @@ nella regola dell'area** (colonna "Dove").
   `MixUiThemeColor` (`:100`, ottavi).
 - **DEFAULT è il gioco di prima, anche con DARK UI**: ogni funzione del tema
   deve far niente (o ciò che faceva lo scuro) con `NULL`. Una schermata che non
-  ha mai avuto un look scuro (PC, OPTIONS) non deve scurirsi con DARK UI+DEFAULT.
+  ha mai avuto un look scuro (PC) non deve scurirsi con DARK UI+DEFAULT.
+  **Le schermate del kit fanno eccezione** (`ui_kit.md`): DEFAULT ha lì colori suoi, chiari e scuri.
   **Eccezioni volute**, non da "riparare": Pokédex HGSS (D7, `HGSS_DARK_MODE`
   è `IsDarkUiEnabled()`, `pokedex_plus_hgss.c:62`) e fondo della squadra
   CLASSIC (`ApplyPartyMenuBgColors`, fase 6) si scuriscono anche con DEFAULT.
@@ -44,7 +45,8 @@ nella regola dell'area** (colonna "Dove").
 | Menu a striscia, borsa, libro missioni | `sStripThemeEntries` (`strip_start_menu.c:342`), `LoadBagThemePalette` (`item_menu.c:532`), `sQuestThemeEntries` (`quest_book.c:145`) | `strip_menu.md`, `bag.md`, `quest_book.md` |
 | Palla della scelta in campo, ruota di SELECT | `sPanelThemeEntries` (`catch_panel.c`) | `catch_panel.md`, `item_wheel.md` |
 | Squadra, summary | `ApplyUiThemePartyMenuColors` (`swsh_party_menu.c:1537`), `LoadUiThemeSummaryPalettes` (`pokemon_summary_screen.c:1737`) | `dark_ui.md`, `party_menu.md` |
-| Pokédex, opzioni, sfide, DexNav, ricorda mosse | `ApplyDexThemeToBgPalettes` (`pokedex_plus_hgss.c:1211`), `ApplyUiThemeOptionMenuPalettes` (`ui_theme.c:176`), `ApplyDexNavGuiTheme` (`dexnav.c:214`) | `pokedex.md`, `dark_ui.md`, `dexnav.md` |
+| Opzioni, sfide | `UiKit_GetPalette` (`ui_kit.c`) | `ui_kit.md` |
+| Pokédex, DexNav, ricorda mosse | `ApplyDexThemeToBgPalettes` (`pokedex_plus_hgss.c:1211`), `ApplyDexNavGuiTheme` (`dexnav.c:214`) | `pokedex.md`, `dark_ui.md`, `dexnav.md` |
 | PC (solo dialoghi) | `ApplyStorageUiTheme{Text,Frame}` (`pokemon_storage_system.c:988,994`) | `pc_box.md` |
 
 Fuori per scelta (D8/D10): Pokégear, mappa del Volo, Trainer Card, sfondi dei

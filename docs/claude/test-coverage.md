@@ -37,6 +37,8 @@ Tre livelli:
 | Pokémon da cavalcare: chi porta, nuota, vola | `plus_features.c` | movimento, collisioni, medaglie per nuotare e volare |
 | Opzioni di Plus: lo zero è il comportamento di prima | `plus_features.c` | |
 | Opzione COLOR: tema scelto, mescolanza, voci cambiate | `ui_theme.c` | aspetto delle schermate |
+| Kit dei menu: contrasto dei colori nelle otto combinazioni, cursore delle liste, bande oblique, palla | `ui_kit.c` | aspetto delle schermate |
+| Opzioni e sfide: descrizioni in due righe, scelte che non toccano il nome, spazio per la cornice e per Sì/No | `ui_kit.c` | tasti (confronto con la ROM di prima, piano `ui-restyle` §7.1), aspetto |
 | Salvataggi e migrazioni, velocità nel campo | `save.c`, `overworld_speedup.c` | |
 
 ## 2. Controllato da un altro strumento
