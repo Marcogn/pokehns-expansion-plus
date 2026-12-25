@@ -1396,7 +1396,7 @@ static void ShowShopMenuAfterExitingBuyOrSellMenu(u8 taskId)
     DestroyTask(taskId);
 }
 
-static void CB2_BuyMenu(void)
+void CB2_BuyMenu(void)
 {
     RunTasks();
     AnimateSprites();
@@ -1710,14 +1710,12 @@ static void BuyMenuInitWindows(void)
 
     moneyWindowId = (sMartInfo.martType == MART_TYPE_KURT) ? WIN_BERRIES : WIN_MONEY;
 
-    // The buy menu never loaded palette 15 and printed with whatever the field
-    // left there. It loads the plain one now and darkens all three halves
-    // itself (text 15, message box 14, frame 13) with the dark UI only: the
-    // shop follows light/dark, not the COLOR theme (gen8-ui D3).
+    // Palettes as in the Bag: 15 text, 14 the slanted frame (the strips of
+    // Yes/No need it there) and 13 the message box, in COLOR and DARK UI.
     LoadPalette(GetOverworldTextboxPalettePtr(), BG_PLTT_ID(15), PLTT_SIZE_4BPP);
-    LoadUserWindowBorderGfx(moneyWindowId, 1, BG_PLTT_ID(13));
-    LoadMessageBoxGfx(moneyWindowId, 0xA, BG_PLTT_ID(14));
-    ApplyDarkUiBoxPalettes(BG_PLTT_ID(15), BG_PLTT_ID(14), BG_PLTT_ID(13));
+    ApplyUiThemeTextPalette(BG_PLTT_ID(15));
+    LoadSlantWindowBorderGfx(moneyWindowId, 1, BG_PLTT_ID(14));
+    LoadSlantMessageBoxGfx(moneyWindowId, 0xA, BG_PLTT_ID(13));
     PutWindowTilemap(moneyWindowId);
     PutWindowTilemap(WIN_ITEM_LIST);
     PutWindowTilemap(WIN_ITEM_DESCRIPTION);
@@ -1730,7 +1728,7 @@ static void BuyMenuPrint(u8 windowId, const u8 *text, u8 x, u8 y, s8 speed, u8 c
 
 static void BuyMenuDisplayMessage(u8 taskId, const u8 *text, TaskFunc callback)
 {
-    DisplayMessageAndContinueTask(taskId, WIN_MESSAGE, 10, 14, FONT_NORMAL, GetPlayerTextSpeedDelay(), text, callback);
+    DisplayMessageAndContinueTask(taskId, WIN_MESSAGE, 10, 13, FONT_NORMAL, GetPlayerTextSpeedDelay(), text, callback);
     ScheduleBgCopyTilemapToVram(0);
 }
 
@@ -1763,7 +1761,7 @@ static void BuyMenuDrawGraphics(void)
     CopyWindowToVram(WIN_PANEL, COPYWIN_GFX);
     if (sMartInfo.martType == MART_TYPE_KURT)
     {
-        DrawStdFrameWithCustomTileAndPalette(WIN_BERRIES, FALSE, 1, 13);
+        DrawStdFrameWithCustomTileAndPalette(WIN_BERRIES, FALSE, 1, 14);
         if (sMartInfo.itemCount > 0)
         {
             u16 firstBall = sMartInfo.itemList[0];
@@ -1775,14 +1773,14 @@ static void BuyMenuDrawGraphics(void)
         || sMartInfo.martType == MART_TYPE_BP_ITEM
         || sMartInfo.martType == MART_TYPE_BP_DECOR)
     {
-        DrawStdFrameWithCustomTileAndPalette(WIN_MONEY, FALSE, 1, 13);
+        DrawStdFrameWithCustomTileAndPalette(WIN_MONEY, FALSE, 1, 14);
         PrintBPAmountInMoneyBox(WIN_MONEY, gSaveBlock2Ptr->frontier.battlePoints, 0);
         AddBPLabelObject(19, 27);
     }
     else
     {
         AddMoneyLabelObject(19, 27);
-        PrintMoneyAmountInMoneyBoxWithBorder(WIN_MONEY, 1, 13, GetMoney(&gSaveBlock1Ptr->money));
+        PrintMoneyAmountInMoneyBoxWithBorder(WIN_MONEY, 1, 14, GetMoney(&gSaveBlock1Ptr->money));
     }
     ScheduleBgCopyTilemapToVram(0);
     ScheduleBgCopyTilemapToVram(2);
@@ -1935,12 +1933,12 @@ static void Task_BuyHowManyDialogueInit(u8 taskId)
     u16 quantityInBag = CountTotalItemQuantityInBag(tItemId);
     u16 maxQuantity;
 
-    DrawStdFrameWithCustomTileAndPalette(WIN_QUANTITY_IN_BAG, FALSE, 1, 13);
+    DrawStdFrameWithCustomTileAndPalette(WIN_QUANTITY_IN_BAG, FALSE, 1, 14);
     ConvertIntToDecimalStringN(gStringVar1, quantityInBag, STR_CONV_MODE_RIGHT_ALIGN, MAX_ITEM_DIGITS + 1);
     StringExpandPlaceholders(gStringVar4, gText_InBagVar1);
     BuyMenuPrint(WIN_QUANTITY_IN_BAG, gStringVar4, 0, 1, 0, COLORID_NORMAL);
     tItemCount = 1;
-    DrawStdFrameWithCustomTileAndPalette(WIN_QUANTITY_PRICE, FALSE, 1, 13);
+    DrawStdFrameWithCustomTileAndPalette(WIN_QUANTITY_PRICE, FALSE, 1, 14);
     BuyMenuPrintItemQuantityAndPrice(taskId);
     ScheduleBgCopyTilemapToVram(0);
 
@@ -2027,7 +2025,7 @@ static void Task_BuyHowManyDialogueHandleInput(u8 taskId)
 
 static void BuyMenuConfirmPurchase(u8 taskId)
 {
-    CreateYesNoMenuWithCallbacks(taskId, &sShopBuyMenuYesNoWindowTemplates, 1, 0, 0, 1, 13, &sShopPurchaseYesNoFuncs);
+    CreateYesNoMenuWithCallbacks(taskId, &sShopBuyMenuYesNoWindowTemplates, 1, 0, 0, 1, 14, &sShopPurchaseYesNoFuncs);
 }
 
 static void BuyMenuTryMakePurchase(u8 taskId)

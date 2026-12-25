@@ -29,12 +29,13 @@ e negozio (`shop.c`). Storia: piano `ui-restyle` §7.6.
   parole spezzate dal sorgente. Una parola nuova spezzata va in `sWordTails`.
 - `COMPOUND_STRING` dentro una funzione ha durata automatica: non restituirne il
   puntatore.
-- **Menu a strisce con ogni FRAME TYPE**: `LoadSlantWindowBorderGfx` (cornice 22 al
-  tile 1, pal 14) e `Menu_CanUseStrips` vero con `CB2_BagMenuRun`; `TryStartStrips`
-  cerca lì il tile 1, non `STD_WINDOW_BASE_TILE_NUM`. Il messaggio di vendita e
-  deposito resta la box del FRAME TYPE scelto.
-- Due colonne: la striscia sinistra entra nella cella accanto fino a `STRIP_GAP`
-  (2 px) dall'obliquo della destra, che perciò non deve scrivere lì (`DrawStrip`).
+- **Stile obliquo con ogni FRAME TYPE** in borsa e negozio: `Menu_HasSlantLook`
+  (`CB2_BagMenuRun`, `CB2_BuyMenu`) abilita strisce e box dei messaggi;
+  `LoadSlantWindowBorderGfx` (tile 1, **pal 14**: le strisce la vogliono lì) e
+  `LoadSlantMessageBoxGfx` (tile 0xA, pal 13). Un'altra schermata che lo volesse
+  va aggiunta lì e deve caricare entrambi. BUY/SELL/QUIT sul campo segue FRAME.
+- Due colonne: la striscia sinistra entra nella cella accanto fino al bordo
+  obliquo della destra, unica linea fra le due (`DrawStrip`).
 - Testata **senza contatore**: la capienza è il numero di posti, non quante MT
   esistono (l'utente l'ha fatto togliere).
 - I menu contestuali stanno sopra la barra; il riquadro MT la prende tutta

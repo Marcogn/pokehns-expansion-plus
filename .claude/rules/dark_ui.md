@@ -32,7 +32,7 @@ dice "in SG è scuro", controlla prima quale opzione e quale schermata.
 | Menu e messaggi della squadra classica | dopo il caricamento di pal 13/14/15 | |
 | Squadra SwSh | kit (`UiKit_GetPalette`), righe `GetSlotPalette` | `party_menu.md` |
 | Squadra classica | `ApplyPartyMenuBgColors` (`party_menu.c`, solo `IS_HNS`) | scuro = solo lo sfondo, pal 1 entry 3 cornice, 4/5 strisce (prima restava chiaro); i riquadri azzurri restano |
-| Negozio: soldi, quantità, messaggi | `ApplyDarkUiBoxPalettes` (`text_window.c`, solo scuro, **mai COLOR**: D3 di `gen8-ui`) da `BuyMenuInitWindows` | testo 15, box 14, cornice 13; il resto della schermata è del kit, col tema (`bag.md`) |
+| Negozio: soldi, quantità, messaggi | `BuyMenuInitWindows`, come la borsa (COLOR e scuro) | testo 15, cornice 14, box 13; `bag.md` |
 | Summary | `LoadDarkSummaryPalettes` (`pokemon_summary_screen.c`, solo `IS_HNS`) | pagine pal 0..3 (5 pannello, 12 pannello colorato, 13 bordo, 14/15 cornice e fondo), pal 4 barra, **pal 5 ritratto dello shiny** (3/4, `SetMonPicBackgroundPalette`), pal 6/7 testo, pal 8 PP = `gDarkPPTextPalette` |
 
 ## COLOR (piano `ui-theme`)
@@ -81,7 +81,7 @@ pal 14, testo pal 15. DexNav, libro, borsa: kit (`ui_kit.md`).
   menu bianco (il suo testo usa `gStandardMenuPalette` su pal 15): i caricatori
   semplici restano neutri, lo scuro lo applica chi carica **entrambe** le metà.
 - **Una schermata che non diventa scura e usa la pal 15 senza caricarla deve
-  ricaricare quella chiara**: negozio (che poi la scurisce da sé), mappa del Volo (`region_map.c`), mappa
+  ricaricare quella chiara**: negozio (che poi la ricolora da sé), mappa del Volo (`region_map.c`), mappa
   della città (`field_region_map.c`), Sì/No della schiusa (`egg_hatch.c`); la
   Trainer Card carica le due metà senza scurirle. Idioma già in `pokedex.c` e
   `mail.c`: `LoadPalette(GetOverworldTextboxPalettePtr(), BG_PLTT_ID(15), ...)`.
@@ -110,7 +110,7 @@ Il tema COLOR (Oro/Argento/Cristallo) ha la sua mappa in `ui_theme.md`.
   destra, 15 targhetta (`LoadSlantBoxEntries`). Cornice = palette del kit, ma 14 interno e
   **8 = secondo `BAND_LOW`** (`LoadSlantFrameEntries`). Grafica: `frame22.py`.
 - **Strisce** (`TryStartStrips`, `menu.c`): ogni `InitMenu*` sul campo ricolora i pixel già
-  stampati e passa la finestra alla pal 14. Partono con la 22 sul campo (o mentre torna) e sempre in borsa (`bag.md`), la cornice
+  stampati e passa la finestra alla pal 14. Partono con la 22 sul campo (o mentre torna) e sempre in borsa e negozio (`bag.md`), la cornice
   standard (tile 0x214, pal 14) già nell'angolo e al massimo 16 righe che non sono risposte.
   Perciò **prima cornice e testo, poi `InitMenu*`**; chi ristampa dopo scrive coi colori sbagliati.
 - L'ombra scelta (8) e la fascia (12) hanno lo stesso colore ma indici diversi: servono a

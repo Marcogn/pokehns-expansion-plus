@@ -358,24 +358,6 @@ void ApplyUiThemeWindowFramePaletteForType(u16 palOffset, u8 frameType)
 
 #undef THEME
 
-// The dark UI alone, whatever the COLOR theme, on the three palettes of a
-// screen that follows light/dark only (the buy menu, docs/plans/gen8-ui.md D3):
-// text, message box and the user's frame, as the dialogue boxes get them.
-void ApplyDarkUiBoxPalettes(u16 textPalOffset, u16 messageBoxPalOffset, u16 framePalOffset)
-{
-    if (!IsDarkUiEnabled())
-        return;
-    LoadDarkEntries(sDarkTextColors, ARRAY_COUNT(sDarkTextColors), textPalOffset);
-    LoadDarkEntries(sDarkTextColors, ARRAY_COUNT(sDarkTextColors), messageBoxPalOffset);
-    LoadDarkEntries(sDarkMessageBoxColors, ARRAY_COUNT(sDarkMessageBoxColors), messageBoxPalOffset);
-    LoadPalette(&sDarkUiBgColor, framePalOffset + USER_WINDOW_FRAME_FILL_PAL_INDEX, PLTT_SIZEOF(1));
-    if (IsSlantFrame())
-    {
-        LoadSlantBoxEntries(UiKit_GetDefaultPalette(TRUE), UI_KIT_BAND_LIT, UI_KIT_BASE, messageBoxPalOffset);
-        LoadSlantFrameEntries(UiKit_GetDefaultPalette(TRUE), DARK_UI_BG_COLOR, framePalOffset);
-    }
-}
-
 void LoadMessageBoxGfx(u8 windowId, u16 destOffset, u8 palOffset)
 {
     bool32 gbc = gSaveBlock2Ptr->optionsWindowFrameType == WINDOW_FRAME_GBC;
@@ -394,6 +376,19 @@ void LoadMessageBoxGfx(u8 windowId, u16 destOffset, u8 palOffset)
     {
         LoadSlantBoxEntries(UiKit_GetDefaultPalette(FALSE), UI_KIT_BAND_LIT, UI_KIT_BASE, palOffset);
     }
+}
+
+// The slanted message box in its colors whatever FRAME TYPE is saved, as
+// LoadSlantWindowBorderGfx does for the frame.
+void LoadSlantMessageBoxGfx(u8 windowId, u16 destOffset, u8 palOffset)
+{
+    u16 kit[UI_KIT_COLOR_COUNT];
+
+    LoadBgTiles(GetWindowAttribute(windowId, WINDOW_BG), sMessageBoxSlant_Gfx, sizeof(sMessageBoxSlant_Gfx), destOffset);
+    LoadPalette(GetOverworldTextboxPalettePtr(), palOffset, PLTT_SIZE_4BPP);
+    ApplyUiThemeMessageBoxPalette(palOffset);
+    UiKit_GetPalette(kit);
+    LoadSlantBoxEntries(kit, UI_KIT_BAND_LIT, UI_KIT_BASE, palOffset);
 }
 
 void LoadStdWindowGfx(u8 windowId, u16 destOffset, u8 palOffset)

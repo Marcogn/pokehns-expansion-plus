@@ -2606,15 +2606,14 @@ static void LoadBagMenuTextWindows(void)
 
     InitWindows(sDefaultBagWindows);
     DeactivateAllTextPrinters();
-    LoadMessageBoxGfx(0, 10, BG_PLTT_ID(13));
     ListMenuLoadStdPalAt(BG_PLTT_ID(12), 1);
     LoadPalette(&gStandardMenuPalette, BG_PLTT_ID(15), PLTT_SIZE_4BPP);
     BagScreen_Init(WIN_PANEL);
     // The context menus and messages are framed by palettes 14 and 13 but
-    // printed with palette 15, so all three go dark together. The menus have
-    // the slanted frame and become strips with any FRAME TYPE.
+    // printed with palette 15, so all three go dark together. Both have the
+    // slanted look with any FRAME TYPE (Menu_HasSlantLook).
     LoadSlantWindowBorderGfx(0, 1, BG_PLTT_ID(14));
-    ApplyUiThemeMessageBoxPalette(BG_PLTT_ID(13));
+    LoadSlantMessageBoxGfx(0, 10, BG_PLTT_ID(13));
     ApplyUiThemeTextPalette(BG_PLTT_ID(15));
     for (i = 0; i <= WIN_DESCRIPTION; i++)
     {

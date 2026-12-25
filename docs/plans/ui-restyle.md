@@ -385,10 +385,11 @@ prima di ridisegnare il resto.
   decorazioni; otto palette su borsa e Mart. Quattro test in `test/bag.c` visti cadere; `core`
   340 + 6 attesi falliti, smoke `--maps` 484 mappe.
 - **Dopo la prova dell'utente**: via il contatore `presi/posti` in testata (sulle MT non
-  dice quante ce ne sono); menu di ordinamento, azioni, Sì/No a strisce e quantità/REGISTER
-  con la cornice 22 con ogni FRAME TYPE (`LoadSlantWindowBorderGfx`). Due test in
-  `test/text_window.c` visti cadere. Le due colonne sono
-  accostate (`STRIP_GAP`), con un terzo test.
+  dice quante ce ne sono); in borsa e negozio menu a strisce, cornice 22 e box dei messaggi
+  obliqua con ogni FRAME TYPE (`Menu_HasSlantLook`); il negozio ora segue anche COLOR (via
+  `ApplyDarkUiBoxPalettes`); le strisce su due colonne si toccano. Test in
+  `test/text_window.c` visti cadere. Restano com'erano BUY/SELL/QUIT e il dialogo del
+  commesso sul campo, che seguono FRAME.
 - **Non provato**: hardware vero; borsa dalle schermate della Fiera e dalle signore del Quiz e
   del Favore; scambio in collegamento.
 

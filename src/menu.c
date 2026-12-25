@@ -9,6 +9,7 @@
 #include "gpu_regs.h"
 #include "graphics.h"
 #include "item_menu.h"
+#include "shop.h"
 #include "main.h"
 #include "malloc.h"
 #include "map_name_popup.h"
@@ -367,7 +368,7 @@ static void WindowFunc_DrawSlantBox(u8 bg, u8 left, u8 top, u8 width, u8 height,
 
 static void WindowFunc_DrawDialogueFrame(u8 bg, u8 left, u8 top, u8 width, u8 height, u8 paletteNum)
 {
-    if (IsSlantFrame())
+    if (IsSlantFrame() || Menu_HasSlantLook())
     {
         WindowFunc_DrawSlantBox(bg, left, top, width, height, paletteNum);
         return;
@@ -441,10 +442,16 @@ void DisplayItemMessageOnField(u8 taskId, const u8 *string, TaskFunc callback)
 // The strips stand on the map, and take their colors from the palette of the
 // frame the box would have: only the field is sure to have both. The menus of
 // the PC open again while the field is still coming back.
+// The Bag and the buy menu have the new look with any FRAME TYPE: they load
+// the slanted frame (tile 1, palette 14) and message box themselves.
+bool32 Menu_HasSlantLook(void)
+{
+    return gMain.callback2 == CB2_BagMenuRun || gMain.callback2 == CB2_BuyMenu;
+}
+
 bool32 Menu_CanUseStrips(void)
 {
-    // The Bag has the new look with any FRAME TYPE (LoadSlantWindowBorderGfx).
-    if (gMain.callback2 == CB2_BagMenuRun)
+    if (Menu_HasSlantLook())
         return TRUE;
     return IsSlantFrame() && (gMain.callback2 == CB2_Overworld || gMain.callback2 == CB2_ReturnToFieldLocal);
 }
@@ -785,7 +792,6 @@ static u8 UNUSED InitMenuDefaultCursorHeight(u8 windowId, u8 fontId, u8 left, u8
 #define STRIP_GROUND            14
 
 #define STRIP_LEFT              7   // of its top row: the text starts at 8
-#define STRIP_GAP               2   // between two columns, along the slant
 // Rows of the window that are not an answer: a frame drawn around more than
 // that (a title, a picture) is not a list of answers.
 #define STRIPS_MAX_OTHER_ROWS   16
@@ -835,7 +841,7 @@ static void DrawStrip(u32 pos, const u8 *pixels, bool32 chosen)
     s32 start = (pos % sMenu.columns) * sMenu.optionWidth;
     s32 end = min(start + sMenu.optionWidth, windowWidth) - 1;
     // With a column beside it a strip runs on into that cell, up to where the
-    // next one leans in: both edges slant alike and STRIP_GAP is all between.
+    // next one leans in: that one's left edge is the only line between them.
     bool32 hasNext = pos % sMenu.columns + 1 < sMenu.columns;
     s32 nextLeft = end + 1 + STRIP_LEFT;
     s32 top = GetStripTop(pos), height = sMenu.optionHeight;
@@ -845,11 +851,11 @@ static void DrawStrip(u32 pos, const u8 *pixels, bool32 chosen)
     for (y = 0; y < height && top + y < windowHeight; y++)
     {
         s32 left = start + max(STRIP_LEFT - y / 2, 0);
-        s32 right = hasNext ? nextLeft - y / 2 - 1 - STRIP_GAP : sMenu.stripsLean ? end - y / 2 : end;
+        s32 right = hasNext ? nextLeft - y / 2 - 1 : sMenu.stripsLean ? end - y / 2 : end;
         // The strip on the left reaches into this cell: leave it alone.
-        s32 first = pos % sMenu.columns ? left - STRIP_GAP : start;
+        s32 first = pos % sMenu.columns ? left : start;
         s32 last = hasNext ? right : end;
-        s32 bottomRight = hasNext ? nextLeft - (height - 1) / 2 - 1 - STRIP_GAP : end - (height - 1) / 2;
+        s32 bottomRight = hasNext ? nextLeft - (height - 1) / 2 - 1 : end - (height - 1) / 2;
         s32 lit = start + STRIP_LEFT + cut - y / 2;
 
         if (top + y < 0)
@@ -865,7 +871,7 @@ static void DrawStrip(u32 pos, const u8 *pixels, bool32 chosen)
                 color = 0;
             // One dark line around: under every strip, and over the first one
             // and the bit of the others that sticks out of the one above.
-            else if (x == left || x == right || y == height - 1
+            else if (x == left || (x == right && !hasNext) || y == height - 1
                   || (y == 0 && (pos < sMenu.columns || ((hasNext || sMenu.stripsLean) && x > bottomRight))))
                 color = STRIP_EDGE;
             else if (pixel == STRIP_PIXEL_TEXT)
@@ -911,8 +917,7 @@ static bool32 TryStartStrips(void)
     const u16 *tilemap = GetBgTilemapBuffer(template.bg);
     s32 rows = DIV_ROUND_UP(sMenu.maxCursorPos + 1, sMenu.columns);
     s32 height = template.height * 8, y;
-    // The Bag loads its frame at tile 1, not where the field has it.
-    u32 frameTile = gMain.callback2 == CB2_BagMenuRun ? 1 : STD_WINDOW_BASE_TILE_NUM;
+    u32 frameTile = Menu_HasSlantLook() ? 1 : STD_WINDOW_BASE_TILE_NUM;
     u32 pos;
 
     if (!Menu_CanUseStrips() || tilemap == NULL || template.tilemapLeft == 0 || template.tilemapTop == 0)

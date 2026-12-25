@@ -40,10 +40,10 @@ feature; [`README.md`](README.md) is the short tour for players.
   bottom. Same buttons.
 - **The bag and the shop have the same look**: six rows with the chosen one on a band,
   the pocket in the header, the item's picture in a ball and its description at the
-  bottom. The bag's menus (use, sort, Yes/No) are slanted strips and its quantity and
-  register boxes have the slanted frame, whatever FRAME you chose. The shop keeps its
-  money, quantity and Yes/No windows. Item descriptions are no longer cut in the
-  middle of a word.
+  bottom. Their menus (use, sort, Yes/No) are slanted strips, and their messages and
+  the money, quantity and register boxes are slanted too, whatever FRAME you chose.
+  The shop now follows COLOR as well as DARK UI. Item descriptions are no longer cut
+  in the middle of a word.
 
 ### Fixed
 - **Sacred Ash in the SWSH party menu:** the large picture, the name and the item

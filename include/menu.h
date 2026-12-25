@@ -137,6 +137,7 @@ u8 GetSecondaryPopUpWindowId(void);
 void RemoveSecondaryPopUpWindow(void);
 void HBlankCB_DoublePopupWindow(void);
 void RedrawDialogueFrame(void);
+bool32 Menu_HasSlantLook(void);
 bool32 Menu_CanUseStrips(void);
 void DrawSlantMessageBox(u32 bg, u32 left, u32 top, u32 width, u32 height, u32 baseTile, u32 paletteNum);
 void StartBlendTask(u8 eva_start, u8 evb_start, u8 eva_end, u8 evb_end, u8 ev_step, u8 priority);

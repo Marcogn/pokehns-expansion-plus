@@ -37,6 +37,7 @@ void LoadSignBoxGfx(u8 windowId, u16 destOffset, u8 palOffset);
 void LoadWindowGfx(u8 windowId, u8 frameId, u16 destOffset, u8 palOffset);
 void LoadUserWindowBorderGfx(u8 windowId, u16 destOffset, u8 palOffset);
 void LoadUserWindowBorderGfx_(u8 windowId, u16 destOffset, u8 palOffset);
+void LoadSlantMessageBoxGfx(u8 windowId, u16 destOffset, u8 palOffset);
 void LoadSlantWindowBorderGfx(u8 windowId, u16 destOffset, u8 palOffset);
 void LoadUserWindowBorderGfxOnBg(u8 bg, u16 destOffset, u8 palOffset);
 void DrawTextBorderOuter(u8 windowId, u16 tileNum, u8 palNum);
@@ -52,6 +53,5 @@ void ApplyUiThemeMessageBoxPalette(u16 palOffset);
 void ApplyUiThemeSignpostPalette(u16 palOffset);
 void ApplyUiThemeWindowFramePalette(u16 palOffset);
 void ApplyUiThemeWindowFramePaletteForType(u16 palOffset, u8 frameType);
-void ApplyDarkUiBoxPalettes(u16 textPalOffset, u16 messageBoxPalOffset, u16 framePalOffset);
 
 #endif // GUARD_TEXT_WINDOW_H
