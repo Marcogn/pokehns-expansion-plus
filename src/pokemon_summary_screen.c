@@ -1499,7 +1499,8 @@ static void SetDefaultTilemaps(void)
 static void FreeSummaryScreen(void)
 {
     FreeAllWindowBuffers();
-    Free(sMonSummaryScreen);
+    // MainCB2 has a frame to finish after the task that comes here.
+    FREE_AND_SET_NULL(sMonSummaryScreen);
 }
 
 static bool8 CanShowPokedexForCurrentMon(void)
@@ -3640,6 +3641,8 @@ static void PrintMoveDetails(enum Move move)
     {
         DestroyCategoryIcon();
         ClearWindowTilemap(windowId);
+        // PssScroll puts every open window back: this one must have nothing to show.
+        CopyWindowToVram(windowId, COPYWIN_GFX);
     }
 
     ScheduleBgCopyTilemapToVram(0);
@@ -4027,9 +4030,11 @@ static void CreateMonShadowSprite(void)
 // The picture moves again every five seconds, without the cry.
 static void RunIdleAnim(void)
 {
-    u32 spriteId = sMonSummaryScreen->spriteIds[SPRITE_ARR_ID_MON];
-    u32 i;
+    u32 spriteId, i;
 
+    if (sMonSummaryScreen == NULL) // closed by the task that has just run
+        return;
+    spriteId = sMonSummaryScreen->spriteIds[SPRITE_ARR_ID_MON];
     if (spriteId == SPRITE_NONE || sMonSummaryScreen->summary.isEgg || gPaletteFade.active
      || gSprites[spriteId].callback != SpriteCallbackDummy)
         return;
@@ -4231,10 +4236,17 @@ static void CB2_PssChangePokemonNickname(void)
 }
 
 #if TESTING
+bool32 SummaryScreen_TestIsFreed(void)
+{
+    return sMonSummaryScreen == NULL;
+}
+
 // FALSE while the screen is not open.
 bool32 SummaryScreen_TestGetState(struct SummaryScreenTestState *state)
 {
+    const struct WindowTemplate *template;
     struct PokeSummary *summary;
+    const u32 *tiles;
     u16 *bar;
 
     if (sMonSummaryScreen == NULL || gMain.callback2 != MainCB2)
@@ -4256,6 +4268,11 @@ bool32 SummaryScreen_TestGetState(struct SummaryScreenTestState *state)
     bar = &sMonSummaryScreen->pageTilemaps[PSS_PAGE_SKILLS][HP_BAR_TILEMAP_START];
     for (u32 i = 0; i < BAR_TILES; i++)
         state->hpBarPixels += bar[i] - TILE_HP_BAR_TOP;
+    state->detailsInVram = FALSE;
+    template = &sPageMovesTemplate[PSS_DATA_WINDOW_MOVE_DETAILS];
+    tiles = (const u32 *)(BG_CHAR_ADDR(GetBgAttribute(template->bg, BG_ATTR_CHARBASEINDEX)) + template->baseBlock * TILE_SIZE_4BPP);
+    for (u32 i = 0; i < template->width * template->height * TILE_SIZE_4BPP / sizeof(u32); i++)
+        state->detailsInVram |= tiles[i] != 0;
     return TRUE;
 }
 #endif // TESTING

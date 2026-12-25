@@ -238,3 +238,48 @@ TEST("Summary: the cursor of the move to forget follows from one moves page to t
     EXPECT(closed);
     EXPECT_EQ(slot, 2);
 }
+
+TEST("Summary: at the Move Deleter CANCEL has no move details, on the other page too")
+{
+    MainCallback testCallback = gMain.callback2, testVBlank = gMain.vblankCallback;
+    u32 testState = gMain.state;
+    struct SummaryScreenTestState move = {0}, cancel = {0};
+    bool32 closed, freed;
+
+    StringCopy(gSaveBlock2Ptr->playerName, COMPOUND_STRING("TEST"));
+    ZeroPlayerPartyMons();
+    CreateMonWithIVs(&gPlayerParty[0], SPECIES_WOBBUFFET, 50, 0, OTID_STRUCT_PLAYER_ID, 7);
+    for (u32 i = 0; i < MAX_MON_MOVES; i++)
+    {
+        u32 id = MOVE_POUND + i;
+        SetMonData(&gPlayerParty[0], MON_DATA_MOVE1 + i, &id);
+    }
+    CalculateMonStats(&gPlayerParty[0]);
+    CalculatePlayerPartyCount();
+
+    ShowPokemonSummaryScreen(SUMMARY_MODE_SELECT_MOVE, gPlayerParty, 0, 0, CB2_SummaryClosed);
+    PressOnSummary(0, 60);
+    for (u32 i = 0; i < MAX_MON_MOVES - 1; i++)
+        PressOnSummary(DPAD_DOWN, 10);
+    SummaryScreen_TestGetState(&move);
+    PressOnSummary(DPAD_DOWN, 10);
+    PressOnSummary(DPAD_RIGHT, 25);
+    SummaryScreen_TestGetState(&cancel);
+    PressOnSummary(B_BUTTON, 60);
+    closed = gMain.callback2 == CB2_SummaryClosed;
+    // The frame that closes the screen goes on after its memory is gone.
+    freed = SummaryScreen_TestIsFreed();
+
+    SetVBlankCallback(testVBlank);
+    gMain.callback2 = testCallback;
+    gMain.state = testState;
+    gMain.newKeys = 0;
+
+    EXPECT_EQ(move.cursorRow, MAX_MON_MOVES - 1);
+    EXPECT(move.detailsInVram);
+    EXPECT_EQ(cancel.page, PSS_PAGE_CONTEST_MOVES);
+    EXPECT_EQ(cancel.cursorRow, MAX_MON_MOVES);
+    EXPECT(!cancel.detailsInVram);
+    EXPECT(closed);
+    EXPECT(freed);
+}
