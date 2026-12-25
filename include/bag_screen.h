@@ -55,7 +55,7 @@ u32 BagScreen_FormatDescription(u8 *dst, const u8 *text);
 void BagScreen_PrintDescription(u32 windowId, const u8 *text);
 void BagScreen_Init(u32 listWindowId);
 void BagScreen_DrawPanel(u32 listWindowId, const u8 *pocketName, u32 pocket, u32 pocketCount,
-                         u32 count, u32 capacity, bool32 showPips, const u8 *hints);
+                         bool32 showPips, const u8 *hints);
 // The description bar with its ball and buttons; bare when hints is NULL.
 void BagScreen_DrawBar(const u8 *hints);
 // The band under the chosen row of the list, or none when row is negative.

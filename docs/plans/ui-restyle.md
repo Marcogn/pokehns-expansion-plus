@@ -384,6 +384,11 @@ prima di ridisegnare il resto.
   deposita, dai, REGISTER su SELECT, MT, borsa in lotta, Candy Jar; negozi Mart, BP, Kurt,
   decorazioni; otto palette su borsa e Mart. Quattro test in `test/bag.c` visti cadere; `core`
   340 + 6 attesi falliti, smoke `--maps` 484 mappe.
+- **Dopo la prova dell'utente**: via il contatore `presi/posti` in testata (sulle MT non
+  dice quante ce ne sono); menu di ordinamento, azioni, Sì/No a strisce e quantità/REGISTER
+  con la cornice 22 con ogni FRAME TYPE (`LoadSlantWindowBorderGfx`). Due test in
+  `test/text_window.c` visti cadere. Le due colonne sono
+  accostate (`STRIP_GAP`), con un terzo test.
 - **Non provato**: hardware vero; borsa dalle schermate della Fiera e dalle signore del Quiz e
   del Favore; scambio in collegamento.
 

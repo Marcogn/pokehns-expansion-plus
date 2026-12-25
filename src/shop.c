@@ -1759,7 +1759,7 @@ static const u8 *GetShopTitle(void)
 
 static void BuyMenuDrawGraphics(void)
 {
-    BagScreen_DrawPanel(WIN_PANEL, GetShopTitle(), 0, 1, 0, 0, FALSE, gBagHintTexts[BAG_HINTS_BUY]);
+    BagScreen_DrawPanel(WIN_PANEL, GetShopTitle(), 0, 1, FALSE, gBagHintTexts[BAG_HINTS_BUY]);
     CopyWindowToVram(WIN_PANEL, COPYWIN_GFX);
     if (sMartInfo.martType == MART_TYPE_KURT)
     {

@@ -8,6 +8,7 @@
 #include "field_weather.h"
 #include "gpu_regs.h"
 #include "graphics.h"
+#include "item_menu.h"
 #include "main.h"
 #include "malloc.h"
 #include "map_name_popup.h"
@@ -442,6 +443,9 @@ void DisplayItemMessageOnField(u8 taskId, const u8 *string, TaskFunc callback)
 // the PC open again while the field is still coming back.
 bool32 Menu_CanUseStrips(void)
 {
+    // The Bag has the new look with any FRAME TYPE (LoadSlantWindowBorderGfx).
+    if (gMain.callback2 == CB2_BagMenuRun)
+        return TRUE;
     return IsSlantFrame() && (gMain.callback2 == CB2_Overworld || gMain.callback2 == CB2_ReturnToFieldLocal);
 }
 
@@ -781,6 +785,7 @@ static u8 UNUSED InitMenuDefaultCursorHeight(u8 windowId, u8 fontId, u8 left, u8
 #define STRIP_GROUND            14
 
 #define STRIP_LEFT              7   // of its top row: the text starts at 8
+#define STRIP_GAP               2   // between two columns, along the slant
 // Rows of the window that are not an answer: a frame drawn around more than
 // that (a title, a picture) is not a list of answers.
 #define STRIPS_MAX_OTHER_ROWS   16
@@ -829,6 +834,10 @@ static void DrawStrip(u32 pos, const u8 *pixels, bool32 chosen)
     s32 windowWidth = window->window.width * 8, windowHeight = window->window.height * 8;
     s32 start = (pos % sMenu.columns) * sMenu.optionWidth;
     s32 end = min(start + sMenu.optionWidth, windowWidth) - 1;
+    // With a column beside it a strip runs on into that cell, up to where the
+    // next one leans in: both edges slant alike and STRIP_GAP is all between.
+    bool32 hasNext = pos % sMenu.columns + 1 < sMenu.columns;
+    s32 nextLeft = end + 1 + STRIP_LEFT;
     s32 top = GetStripTop(pos), height = sMenu.optionHeight;
     s32 cut = (end - start) * 5 / 8; // as UiKit_DrawBand
     s32 x, y;
@@ -836,12 +845,16 @@ static void DrawStrip(u32 pos, const u8 *pixels, bool32 chosen)
     for (y = 0; y < height && top + y < windowHeight; y++)
     {
         s32 left = start + max(STRIP_LEFT - y / 2, 0);
-        s32 right = sMenu.stripsLean ? end - y / 2 : end;
+        s32 right = hasNext ? nextLeft - y / 2 - 1 - STRIP_GAP : sMenu.stripsLean ? end - y / 2 : end;
+        // The strip on the left reaches into this cell: leave it alone.
+        s32 first = pos % sMenu.columns ? left - STRIP_GAP : start;
+        s32 last = hasNext ? right : end;
+        s32 bottomRight = hasNext ? nextLeft - (height - 1) / 2 - 1 - STRIP_GAP : end - (height - 1) / 2;
         s32 lit = start + STRIP_LEFT + cut - y / 2;
 
         if (top + y < 0)
             continue;
-        for (x = start; x <= end; x++)
+        for (x = first; x <= last; x++)
         {
             u32 *row = GetWindowPixelRow(window, x, top + y);
             u32 shift = (x % 8) * 4;
@@ -853,7 +866,7 @@ static void DrawStrip(u32 pos, const u8 *pixels, bool32 chosen)
             // One dark line around: under every strip, and over the first one
             // and the bit of the others that sticks out of the one above.
             else if (x == left || x == right || y == height - 1
-                  || (y == 0 && (pos < sMenu.columns || (sMenu.stripsLean && x > end - (height - 1) / 2))))
+                  || (y == 0 && (pos < sMenu.columns || ((hasNext || sMenu.stripsLean) && x > bottomRight))))
                 color = STRIP_EDGE;
             else if (pixel == STRIP_PIXEL_TEXT)
                 color = chosen ? STRIP_CHOSEN_TEXT : STRIP_TEXT;
@@ -898,13 +911,15 @@ static bool32 TryStartStrips(void)
     const u16 *tilemap = GetBgTilemapBuffer(template.bg);
     s32 rows = DIV_ROUND_UP(sMenu.maxCursorPos + 1, sMenu.columns);
     s32 height = template.height * 8, y;
+    // The Bag loads its frame at tile 1, not where the field has it.
+    u32 frameTile = gMain.callback2 == CB2_BagMenuRun ? 1 : STD_WINDOW_BASE_TILE_NUM;
     u32 pos;
 
     if (!Menu_CanUseStrips() || tilemap == NULL || template.tilemapLeft == 0 || template.tilemapTop == 0)
         return FALSE;
     // In the field's own frame, or filled again after it became strips.
     if (template.paletteNum != STD_WINDOW_PALETTE_NUM
-     && tilemap[(template.tilemapTop - 1) * 32 + template.tilemapLeft - 1] != (STD_WINDOW_BASE_TILE_NUM | (STD_WINDOW_PALETTE_NUM << 12)))
+     && tilemap[(template.tilemapTop - 1) * 32 + template.tilemapLeft - 1] != (frameTile | (STD_WINDOW_PALETTE_NUM << 12)))
         return FALSE;
     if (height > rows * sMenu.optionHeight + STRIPS_MAX_OTHER_ROWS)
         return FALSE;

@@ -167,20 +167,12 @@ struct HeaderData
     const u8 *pocketName;
     u32 pocket;
     u32 pageCount;
-    u32 count;
-    u32 capacity;
 };
 
 static void DrawHeaderStrip(u32 windowId, const void *data)
 {
     const struct HeaderData *header = data;
-    u8 right[12];
-    u8 *end = ConvertIntToDecimalStringN(right, header->count, STR_CONV_MODE_LEFT_ALIGN, 3);
-
-    *end++ = CHAR_SLASH;
-    ConvertIntToDecimalStringN(end, header->capacity, STR_CONV_MODE_LEFT_ALIGN, 3);
-    UiKit_DrawHeader(windowId, header->pocketName, header->pocket, header->pageCount,
-                     header->capacity != 0 ? right : NULL);
+    UiKit_DrawHeader(windowId, header->pocketName, header->pocket, header->pageCount, NULL);
 }
 
 // The tab behind the bag, with x relative to a window starting at left.
@@ -221,9 +213,9 @@ static void DrawRowGround(u32 windowId, u32 row, bool32 chosen)
 }
 
 void BagScreen_DrawPanel(u32 listWindowId, const u8 *pocketName, u32 pocket, u32 pocketCount,
-                         u32 count, u32 capacity, bool32 showPips, const u8 *hints)
+                         bool32 showPips, const u8 *hints)
 {
-    struct HeaderData header = {pocketName, pocket, showPips ? pocketCount : 1, count, capacity};
+    struct HeaderData header = {pocketName, pocket, showPips ? pocketCount : 1};
     u32 i;
 
     DrawStrip(&sHeaderStrip, DrawHeaderStrip, &header);

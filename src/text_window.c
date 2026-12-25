@@ -424,6 +424,14 @@ void LoadWindowGfx(u8 windowId, u8 frameId, u16 destOffset, u8 palOffset)
     LoadPalette(sWindowFrames[frameId].pal, palOffset, PLTT_SIZE_4BPP);
 }
 
+// The slanted frame in its colors whatever FRAME TYPE is saved, for a screen
+// that has the new look (the Bag).
+void LoadSlantWindowBorderGfx(u8 windowId, u16 destOffset, u8 palOffset)
+{
+    LoadWindowGfx(windowId, WINDOW_FRAME_SLANT, destOffset, palOffset);
+    ApplyUiThemeWindowFramePaletteForType(palOffset, WINDOW_FRAME_SLANT);
+}
+
 void LoadUserWindowBorderGfx(u8 windowId, u16 destOffset, u8 palOffset)
 {
     LoadWindowGfx(windowId, gSaveBlock2Ptr->optionsWindowFrameType, destOffset, palOffset);

@@ -2594,8 +2594,7 @@ static const u8 *GetBagHints(void)
 static void DrawBagPanel(u8 pocket)
 {
     BagScreen_DrawPanel(WIN_PANEL, gPocketNamesStringsTable[pocket], pocket, POCKETS_COUNT,
-                        gBagMenu->numItemStacks[pocket] - !gBagMenu->hideCloseBagText,
-                        gBagPockets[pocket].capacity, !gBagMenu->pocketSwitchDisabled,
+                        !gBagMenu->pocketSwitchDisabled,
                         GetBagHints());
     CopyWindowToVram(WIN_PANEL, COPYWIN_FULL);
     ScheduleBgCopyTilemapToVram(2);
@@ -2607,14 +2606,14 @@ static void LoadBagMenuTextWindows(void)
 
     InitWindows(sDefaultBagWindows);
     DeactivateAllTextPrinters();
-    LoadUserWindowBorderGfx(0, 1, BG_PLTT_ID(14));
     LoadMessageBoxGfx(0, 10, BG_PLTT_ID(13));
     ListMenuLoadStdPalAt(BG_PLTT_ID(12), 1);
     LoadPalette(&gStandardMenuPalette, BG_PLTT_ID(15), PLTT_SIZE_4BPP);
     BagScreen_Init(WIN_PANEL);
     // The context menus and messages are framed by palettes 14 and 13 but
-    // printed with palette 15, so all three go dark together.
-    ApplyUiThemeWindowFramePalette(BG_PLTT_ID(14));
+    // printed with palette 15, so all three go dark together. The menus have
+    // the slanted frame and become strips with any FRAME TYPE.
+    LoadSlantWindowBorderGfx(0, 1, BG_PLTT_ID(14));
     ApplyUiThemeMessageBoxPalette(BG_PLTT_ID(13));
     ApplyUiThemeTextPalette(BG_PLTT_ID(15));
     for (i = 0; i <= WIN_DESCRIPTION; i++)

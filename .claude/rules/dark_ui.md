@@ -110,7 +110,7 @@ Il tema COLOR (Oro/Argento/Cristallo) ha la sua mappa in `ui_theme.md`.
   destra, 15 targhetta (`LoadSlantBoxEntries`). Cornice = palette del kit, ma 14 interno e
   **8 = secondo `BAND_LOW`** (`LoadSlantFrameEntries`). Grafica: `frame22.py`.
 - **Strisce** (`TryStartStrips`, `menu.c`): ogni `InitMenu*` sul campo ricolora i pixel già
-  stampati e passa la finestra alla pal 14. Partono solo con la 22, sul campo (o mentre torna), la cornice
+  stampati e passa la finestra alla pal 14. Partono con la 22 sul campo (o mentre torna) e sempre in borsa (`bag.md`), la cornice
   standard (tile 0x214, pal 14) già nell'angolo e al massimo 16 righe che non sono risposte.
   Perciò **prima cornice e testo, poi `InitMenu*`**; chi ristampa dopo scrive coi colori sbagliati.
 - L'ombra scelta (8) e la fascia (12) hanno lo stesso colore ma indici diversi: servono a

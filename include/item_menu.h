@@ -109,6 +109,7 @@ void CB2_BagMenuFromBattle(void);
 void UpdatePocketListPosition(u8 pocketId);
 void CB2_ReturnToBagMenuPocket(void);
 void CB2_BagMenuFromStartMenu(void);
+void CB2_BagMenuRun(void); // the Bag on screen, see Menu_CanUseStrips
 u8 GetItemListPosition(u8 pocketId);
 bool32 CanUseRegisteredItemsHere(void);
 void UseRegisteredItemSlotOnField(u32 slot);
