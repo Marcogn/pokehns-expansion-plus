@@ -13,19 +13,25 @@
 #define BAG_LIST_TOP        16      // screen y of the list window
 #define BAG_BAR_TOP         112     // description bar
 #define BAG_HINTS_Y         147
+// The dark panel on the left: its right edge at the top, a pixel less every two
+// rows. The bag is in the middle of its height, at 80% to fit there: of the sizes
+// around it, the one that keeps the seams of the picture.
+#define BAG_PANEL_RIGHT     96
+#define BAG_SPRITE_X        32      // centre
+#define BAG_SPRITE_Y        63
+#define BAG_SPRITE_SCALE    205     // of 256
 #define BAG_BALL_X          18
 #define BAG_BALL_Y          131
 #define BAG_DESC_X          40
 #define BAG_DESC_WIDTH      196     // pixels for the description text
 #define BAG_DESC_LINE_STEP  14
 
-// The tiles of BG 2 and 3, in the same char block.
+// The tiles of BG 2.
 #define BAG_CHAR_BASE       2
 #define BAG_TILE_HEADER     1       // 60 tiles
 #define BAG_TILE_LEFT       61      // 132
 #define BAG_TILE_LIST       193     // 228, the only window that stays
 #define BAG_TILE_BAR        421     // 180
-#define BAG_TILE_PAGE       601
 #define BAG_LIST_TILE_LEFT  11
 #define BAG_LIST_TILE_WIDTH (DISPLAY_TILE_WIDTH - BAG_LIST_TILE_LEFT)
 

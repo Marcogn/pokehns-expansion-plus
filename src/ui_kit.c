@@ -10,12 +10,10 @@
 #include "window.h"
 #include "constants/rgb.h"
 
-#define PAGE_PATTERN_WIDTH  6   // tiles: the stripes are 48 px apart
 #define PIP_WIDTH           6
 #define PIP_STEP            9
 #define PIPS_CENTER_X       130
 
-static const u32 sPageGfx[] = INCBIN_U32("graphics/ui_kit/page.4bpp");
 
 // COLOR on DEFAULT. 10-15 are bg.pal and bg_dark.pal of the Start menu's
 // strip; the others the values of the approved mockups (make_theme() in
@@ -103,23 +101,6 @@ void UiKit_LoadPalette(u32 palNum)
     LoadPalette(palette, BG_PLTT_ID(palNum), sizeof(palette));
 }
 
-void UiKit_LoadPage(u32 bg, u32 baseTile, u32 palNum)
-{
-    u32 x, y;
-
-    LoadBgTiles(bg, sPageGfx, sizeof(sPageGfx), baseTile);
-    // 16 rows down the stripes are 8 px further left: the next column.
-    for (y = 0; y < DISPLAY_TILE_HEIGHT; y++)
-    {
-        for (x = 0; x < DISPLAY_TILE_WIDTH; x++)
-        {
-            u32 tile = (y % 2) * PAGE_PATTERN_WIDTH + (x + y / 2) % PAGE_PATTERN_WIDTH;
-            FillBgTilemapBufferRect(bg, baseTile + tile, x, y, 1, 1, palNum);
-        }
-    }
-    CopyBgTilemapBufferToVram(bg);
-}
-
 // FillWindowPixelRect works a pixel at a time; a page of bands is some twenty
 // thousand of them, so here a whole tile's row is one write.
 static void FillSpan(u32 windowId, s32 x0, s32 x1, s32 y, u32 color)
@@ -162,35 +143,6 @@ void UiKit_FillLean(u32 windowId, s32 x0, s32 y0, s32 x1, s32 y1, u32 color, u32
 void UiKit_FillRect(u32 windowId, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
 {
     UiKit_FillLean(windowId, x0, y0, x1, y1, color, UI_KIT_LEAN_NONE);
-}
-
-void UiKit_SetStripe(u32 windowId, s32 x0, s32 y0, s32 x1, s32 y1, bool32 on)
-{
-    const struct Window *window = &gWindows[windowId];
-    s32 y;
-
-    for (y = y0; y <= y1; y++)
-    {
-        s32 left = x0 - (y - y0) / 2, right = x1 - (y - y0) / 2, tile;
-        u32 *row = (u32 *)(window->tileData + (y / 8) * window->window.width * TILE_SIZE_4BPP) + y % 8;
-
-        for (tile = left / 8; tile * 8 <= right; tile++)
-        {
-            u32 pixels = row[tile * 8], other, mask = 0xFFFFFFFF;
-
-            // One bit per pixel that is not the one to replace.
-            other = on ? pixels : pixels ^ (UI_KIT_LINE * 0x11111111u);
-            other = (other | other >> 1 | other >> 2 | other >> 3) & 0x11111111;
-            if (other == 0x11111111)
-                continue;
-            if (tile * 8 < left)
-                mask <<= (left - tile * 8) * 4;
-            if (tile * 8 + 7 > right)
-                mask &= 0xFFFFFFFF >> ((tile * 8 + 7 - right) * 4);
-            mask &= (other ^ 0x11111111) * 0xF;
-            row[tile * 8] = (pixels & ~mask) | (on ? (UI_KIT_LINE * 0x11111111u) & mask : 0);
-        }
-    }
 }
 
 void UiKit_DrawBand(u32 windowId, s32 x0, s32 y0, s32 x1, s32 y1)

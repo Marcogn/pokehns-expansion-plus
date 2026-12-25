@@ -235,7 +235,7 @@ static s32 CompareItemsByType(enum Pocket pocketId, struct ItemSlot item1, struc
 static s32 CompareItemsByIndex(enum Pocket pocketId, struct ItemSlot item1, struct ItemSlot item2);
 
 // BG 0 and 1 hold the text and the menus, BG 2 the panel drawn with the UI
-// kit and BG 3 the striped page.
+// kit.
 static const struct BgTemplate sBgTemplates_ItemMenu[] =
 {
     {
@@ -263,15 +263,6 @@ static const struct BgTemplate sBgTemplates_ItemMenu[] =
         .screenSize = 0,
         .paletteMode = 0,
         .priority = 2,
-        .baseTile = 0,
-    },
-    {
-        .bg = 3,
-        .charBaseIndex = 2,
-        .mapBaseIndex = 28,
-        .screenSize = 0,
-        .paletteMode = 0,
-        .priority = 3,
         .baseTile = 0,
     },
 };
@@ -864,16 +855,13 @@ static void BagMenu_InitBGs(void)
     memset(gBagMenu->tilemapBuffer, 0, sizeof(gBagMenu->tilemapBuffer));
     ResetBgsAndClearDma3BusyFlags(0);
     InitBgsFromTemplates(0, sBgTemplates_ItemMenu, ARRAY_COUNT(sBgTemplates_ItemMenu));
-    SetBgTilemapBuffer(2, gBagMenu->tilemapBuffer[BAG_MENU_BG_NORMAL]);
-    SetBgTilemapBuffer(3, gBagMenu->tilemapBuffer[BAG_MENU_BG_SCROLLING]);
+    SetBgTilemapBuffer(2, gBagMenu->tilemapBuffer);
     ResetAllBgsCoordinates();
     ScheduleBgCopyTilemapToVram(2);
-    ScheduleBgCopyTilemapToVram(3);
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);
     ShowBg(0);
     ShowBg(1);
     ShowBg(2);
-    ShowBg(3);
     SetGpuReg(REG_OFFSET_BLDCNT, 0);
 }
 

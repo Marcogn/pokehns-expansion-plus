@@ -269,7 +269,6 @@ EWRAM_DATA struct PartyMenu gPartyMenu = {0};
 #endif
 static EWRAM_DATA struct PartyMenuBox *sPartyMenuBoxes = NULL;
 static EWRAM_DATA u8 *sPartyBgTilemapBuffer = NULL;
-static EWRAM_DATA u8 *sPartyBg3TilemapBuffer = NULL;
 #if !PARTY_MENU_STYLE_OPTION
 EWRAM_DATA bool8 gPartyMenuUseExitCallback = 0;
 EWRAM_DATA u8 gSelectedMonPartyId = 0;
@@ -1102,7 +1101,6 @@ static void ResetPartyMenu(void)
 {
     sPartyMenuInternal = NULL;
     sPartyBgTilemapBuffer = NULL;
-    sPartyBg3TilemapBuffer = NULL;
     sPartyMenuBoxes = NULL;
     sItemIconSpriteId = MAX_SPRITES;
     sMonSpriteId = MAX_SPRITES;
@@ -1117,28 +1115,20 @@ static bool8 AllocPartyMenuBg(void)
     if (sPartyBgTilemapBuffer == NULL)
         return FALSE;
 
-    sPartyBg3TilemapBuffer = Alloc(0x800);
-    if (sPartyBg3TilemapBuffer == NULL)
-        return FALSE;
-
     memset(sPartyBgTilemapBuffer, 0, 0x800);
-    memset(sPartyBg3TilemapBuffer, 0, 0x800);
     ResetBgsAndClearDma3BusyFlags(0);
     InitBgsFromTemplates(0, sPartyMenuBgTemplates, ARRAY_COUNT(sPartyMenuBgTemplates));
     SetBgTilemapBuffer(1, sPartyBgTilemapBuffer);
-    SetBgTilemapBuffer(3, sPartyBg3TilemapBuffer);
     ResetAllBgsCoordinates();
     ScheduleBgCopyTilemapToVram(1);
-    ScheduleBgCopyTilemapToVram(3);
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);
 
-    SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT2_BG3 | BLDCNT_TGT2_BG2 | BLDCNT_TGT2_BG1 | BLDCNT_EFFECT_BLEND);
+    SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT2_BD | BLDCNT_TGT2_BG2 | BLDCNT_TGT2_BG1 | BLDCNT_EFFECT_BLEND);
     SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(14, 6));
 
     ShowBg(0);
     ShowBg(1);
     ShowBg(2);
-    ShowBg(3);
     return TRUE;
 }
 
@@ -1148,7 +1138,6 @@ static bool8 DecompressGraphics(void)
     {
     case 0:
         UiKit_LoadPalette(0);
-        UiKit_LoadPage(3, PAGE_BASE_TILE, 0);
         LoadBgTiles(2, sLevelUpEdgeTile, sizeof(sLevelUpEdgeTile), LEVEL_UP_EDGE_TILE);
         sPartyMenuInternal->switchCounter++;
         break;
@@ -1255,11 +1244,6 @@ static void FreePartyPointers(void)
     {
         Free(sPartyBgTilemapBuffer);
         sPartyBgTilemapBuffer = NULL;
-    }
-    if (sPartyBg3TilemapBuffer)
-    {
-        Free(sPartyBg3TilemapBuffer);
-        sPartyBg3TilemapBuffer = NULL;
     }
     if (sPartyMenuBoxes)
     {

@@ -36,15 +36,15 @@ schermata a tutto schermo. Riferimento visivo: `ui-restyle/mockup.py`.
 - Tutto in software sui pixel di una finestra; `FillSpan` scrive una tile per
   volta. La pendenza è sempre "/": **un pixel a sinistra ogni due righe**, e le x
   sono quelle della riga in alto.
-- `UiKit_LoadPage` vuole un BG con un buffer della tilemap: se il BG non ha
-  finestre va dato a mano (`SetBgTilemapBuffer`), e tolto prima di liberarlo.
 - **Il costo è il testo**, non le bande: due righe 4 fotogrammi, sei righe 8; un
   tasto tenuto ripete ogni 5. Una lista che scorre sposta i pixel e ridisegna solo le
   righe cambiate (`ScrollRows`).
 - Borsa e negozio hanno un modulo loro sopra il kit, `bag_screen.c` (`bag.md`).
-- **Lo sfondo sta fermo** (utente, 25/12): la riga alterna va per **posto** sullo
-  schermo, non per voce, o a ogni passo chiaro e scuro si scambiano. Le righe
-  spostate a pixel prendono il fondo del posto nuovo con `UiKit_SetStripe`.
+- **Pagina liscia, righe senza fondo** (utente, 25/12): niente strisce oblique dietro al
+  testo e niente righe grigie alterne, stancavano la vista. La pagina è il colore di
+  sfondo (pal 0 entry 0), senza un BG suo. `UI_KIT_LINE` resta per posti vuoti e barre.
+- **La tabella dei `BgTemplate` senza dimensione** (`[]`): una voce vuota vale `.bg = 0`
+  e sovrascrive il BG 0 (testata del DexNav illeggibile).
 - `UiKitList_Move`: stesse regole di `list_menu.c` (oltre la metà si muove la
   lista; il giro da un capo all'altro solo con una pressione nuova).
 

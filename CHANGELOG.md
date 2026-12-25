@@ -44,8 +44,15 @@ feature; [`README.md`](README.md) is the short tour for players.
   the money, quantity and register boxes are slanted too, whatever FRAME you chose.
   The shop now follows COLOR as well as DARK UI. Item descriptions are no longer cut
   in the middle of a word.
+- **The summary is in the style of Black and White**, from RavePossum's screen, in the
+  colors of COLOR and DARK UI. The Pokémon is on the right with its shadow and moves
+  now and then; the held item is on the first page, the ability on SKILLS, and there is
+  a bar for the HP. **A** on a moves page opens power, accuracy and description beside
+  the list. IVs, EVs, the Pokédex, the relearner, contest moves and the alpha mark work
+  as before, with the same buttons.
 
 ### Fixed
+- **Long contest descriptions in the summary** ran out of their box and were cut.
 - **Sacred Ash in the SWSH party menu:** the large picture, the name and the item
   stayed on the first Pokémon healed. They now follow the one that is recovering.
 - **Fog on the water at night:** the Pokémon you surf on, the wild ones in the water

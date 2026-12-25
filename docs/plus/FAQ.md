@@ -246,7 +246,7 @@ for you as soon as it notices you. In battle it starts like a totem, with
 
 Caught, it **stays an alpha**:
 
-- a red **α** next to its name in the summary, and in the corner of its
+- a red **α** by its picture in the summary, and in the corner of its
   picture in the PC;
 - its **Hidden Ability**, if its species has one;
 - **one extra move its species does not learn by level** (an Egg move, or a

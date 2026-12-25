@@ -1,6 +1,6 @@
 # Piano: un solo stile per tutti i menu
 
-**Stato (25/12): fasi 1-6 fatte (§7.1-§7.6); stile approvato dall'utente (25/12), prossima la 7 (summary BW, Opus). Decisioni complete (issue #302). Branch: `plan/ui-restyle`.**
+**Stato (25/12): fasi 1-8 fatte (§7.1-§7.8; la 7 e la 8 in una sola PR); stile approvato dall'utente (25/12), prossima la 9 (ricorda mosse ed editor IV/EV, Sonnet). Decisioni complete (issue #302). Branch: `plan/ui-restyle`.**
 
 ## 1. Cosa si fa
 
@@ -17,6 +17,7 @@ Mockup, con confronto oggi/proposta nelle otto combinazioni:
 [`scuro`](ui-restyle/mockup-default-dark.png). Si rifanno con
 [`ui-restyle/mockup.py`](ui-restyle/mockup.py), che disegna con font, icone,
 sprite e palette del gioco: una variante si prova lì, prima del codice.
+L'artifact mostra le schermate fatte prese dalla ROM (aggiornato alla fase 8) e i mockup delle altre.
 
 ## 2. Decisioni
 
@@ -344,7 +345,7 @@ prima di ridisegnare il resto.
   DEFAULT + DARK UI diventa scuro (D1). Leggere `.claude/rules/ui_kit.md` e `quest_book.md`.
 - Le strisce di questa fase valgono solo sul campo (`Menu_CanUseStrips`): nel libro non partono, un Sì/No lì
   va disegnato col kit, come in `settings_screen.c`.
-- Lo sfondo sta fermo quando si scorre (§7.2): la riga alterna segue il posto, non la voce.
+- Lo sfondo sta fermo quando si scorre (§7.2); le righe alterne sono state tolte dopo (§7.8).
 - Per confrontare due ROM pixel per pixel: stesso salvataggio, stessi tasti, stessa cornice, con
   `tools/smoke/rom.py`. Un confronto a zero va provato anche fra due cornici diverse, o non prova niente.
 - `.srm` dell'utente utile per missioni a metà, preferiti e sottomissioni.
@@ -404,3 +405,60 @@ prima di ridisegnare il resto.
   la borsa nuova, e **misurare l'heap** prima di una finestra grande (§7.6).
 - Un'icona 24x24 in uno sprite 32x32 si centra con `+4, +4` (`bag.md`).
 - Si confrontano le schermate con `tools/smoke/rom.py`; il `.srm` dell'utente serve.
+
+### 7.7 Fase 7, com'è stata fatta (25/12)
+
+Con la 8, nella stessa PR (richiesta dell'utente). Fatti e trappole: `.claude/rules/summary.md`.
+
+- **Strada diversa dal §3.1**: non il file di RavePossum con le nostre funzioni sopra, ma il
+  **nostro file con la sua grafica**. Cambia solo il disegno: niente font nuovo (tutto in
+  `FONT_SMALL`, come nei mockup) e niente ritocco a `pokemon.c`, perché l'ombra copia lo
+  sprite del ritratto.
+- `ui-restyle/summary.py` converte tile e tilemap dell'originale: una palette, 265 tile, con
+  `LABEL` staccata dalla carta (la trappola del §3.1).
+- Sfondo fermo; cambio pagina e riquadro della mossa in mosaico (8 e 6 fotogrammi); il
+  ritratto si rianima ogni 5 secondi, senza verso.
+- **Crediti**: README con tutti gli autori chiesti, pagina "Menus" dei crediti di gioco con
+  RavePossum e Againsts. `CREDITS.md` resta quello di upstream, come dice il README.
+- **Verificato** col salvataggio dell'utente: squadra, PC, lotta (squadra SwSh), mossa imparata
+  salendo di livello in lotta, evoluzione, ricorda mosse, Pokédex e ritorno, uovo, Pokémon di
+  sola lettura. Mosse imparate uguali alla ROM di prima. Heap minimo in lotta da 8,8 a 18 KB.
+- **Non provato**: scambio in collegamento e in gioco, Fabbrica, lotta multipla (aprono la
+  stessa funzione, coi modi provati sopra); hardware vero.
+
+### 7.8 Fase 8, com'è stata fatta (25/12)
+
+- IV/EV, voti, natura della menta, alfa, shiny, segni, Pokérus guarito, nastri, stato, ricorda
+  mosse e Pokédex sono rimasti nel codice: hanno un posto nuovo. Strumento sulla prima
+  pagina, abilità su SKILLS, barra PS in più; il titolo dice `SKILLS: IVs` o `EVs`.
+- La testata mostra **un** tasto che lì funziona davvero (mosse: START RELEARN solo se c'è
+  qualcosa da ricordare); A sulle mosse è scritto sotto la lista.
+- **Trovati provando**: icona di stato dietro la pagina; cursore sparito passando fra le due
+  pagine mosse nella scelta della mossa da dimenticare; righe più larghe di uno spazio per un
+  difetto di `BreakStringNaive`. Le descrizioni lunghe delle gare prima uscivano dal riquadro.
+- **Verificato**: 112 sequenze casuali di 28 tasti sulle due ROM (squadra, sola lettura, scelta
+  della mossa con e senza mossa nuova): stessa schermata, stessa squadra, stesso esito a
+  ogni tasto. Otto combinazioni guardate. Sei test in `test/summary_screen.c`, visti cadere;
+  `core` 353 + 6 attesi falliti, smoke `--maps` 484 mappe.
+- **Pagina liscia** in opzioni, sfide, libro missioni, borsa, negozio, DexNav e squadra SWSH
+  (chiesto dall'utente guardando la PR): via le righe grigie alterne, che con le strisce
+  oblique facevano una scacchiera, poi anche le strisce, che stancavano la vista. Tolti
+  `UiKit_SetStripe`, `UiKit_LoadPage` e il loro BG (2 KB di heap in meno per schermata).
+  I mockup hanno ancora le strisce. Il summary tiene righe e griglia sottili di RavePossum.
+- **Borsa**: lo zaino usciva dal riquadro scuro; ora è all'80% (con la matrice affine, la grafica
+  non cambia) e a metà altezza del riquadro, con almeno 8 px di margine in ogni tasca. **DexNav**: pannello a bordo dritto e fino alla
+  barra, le punte delle etichette restano dentro.
+
+**Handoff per la fase 9 (Sonnet, ricorda mosse ed editor IV/EV)**
+
+- Fondo liscio: niente strisce dietro al testo né righe alterne.
+
+- Il ricorda mosse si apre dal summary con START e ci torna: è la schermata accanto, deve
+  avere testata, piastre e riquadro della mossa uguali. Colori: `SummaryScreen_GetPalettes`.
+- Le piastre e il riquadro sono tile in `graphics/summary_screen/bw/tiles.png`; il cursore è
+  lo sprite `move_select.png`. Riusarli costa meno che ridisegnarli col kit.
+- `SummaryScreen_BreakText` spezza le descrizioni; `relearner.md` ha le trappole su categorie
+  e uscite (PC, NPC).
+- Un test può aprire la schermata vera: come in `test/summary_screen.c` (`VBlankIntrWait` a
+  ogni fotogramma, e **un nome al giocatore**, o `DoesMonOTMatchOwner` scrive a caso in EWRAM).
+- Confronto con la ROM di prima: `tools/smoke/rom.py`, stesse sequenze di tasti.

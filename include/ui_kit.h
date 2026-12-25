@@ -21,7 +21,7 @@ enum UiKitColor
     UI_KIT_TEXT,        // text on the page
     UI_KIT_DIM,         // text on the page that is not chosen, or locked
     UI_KIT_BAND_DIM,    // the same on the selected row
-    UI_KIT_LINE,        // the page's stripes and every other row
+    UI_KIT_LINE,        // a quiet ground on the page: an empty slot, a scroll bar
     UI_KIT_BASE,        // header, description, hints
     UI_KIT_TAB,         // tab on them
     UI_KIT_BAND_LOW,    // selected row, right part
@@ -38,7 +38,6 @@ enum UiKitColor
 #define UI_KIT_LEAN_BOTH    (UI_KIT_LEAN_LEFT | UI_KIT_LEAN_RIGHT)
 
 #define UI_KIT_HEADER_HEIGHT    16
-#define UI_KIT_PAGE_TILES       12
 
 // The palette for the current COLOR and DARK UI. Unlike GetUiThemeColors(),
 // DEFAULT has its own colors, light and dark.
@@ -47,19 +46,11 @@ void UiKit_LoadPalette(u32 palNum);
 // The one of COLOR on DEFAULT, light or dark whatever the options say.
 const u16 *UiKit_GetDefaultPalette(bool32 dark);
 
-// The striped page: UI_KIT_PAGE_TILES tiles at baseTile and the whole tilemap
-// of the BG, which has to have a buffer.
-void UiKit_LoadPage(u32 bg, u32 baseTile, u32 palNum);
-
 // Rows y0 to y1 included, columns x0 to x1 included at the top row, one pixel
 // further left every two rows. Clipped to the window.
 void UiKit_FillLean(u32 windowId, s32 x0, s32 y0, s32 x1, s32 y1, u32 color, u32 lean);
 void UiKit_FillRect(u32 windowId, s32 x0, s32 y0, s32 x1, s32 y1, u32 color);
 void UiKit_DrawBand(u32 windowId, s32 x0, s32 y0, s32 x1, s32 y1);
-// Turns the ground of a row that is already drawn into a stripe or back into
-// the page, around its text: for the rows of a list that scrolls, so that the
-// stripes stay where they are. Inside the window, with both ends oblique.
-void UiKit_SetStripe(u32 windowId, s32 x0, s32 y0, s32 x1, s32 y1, bool32 on);
 // Ring in the band's colors, or grey when off, around a disc of insideColor.
 void UiKit_DrawBall(u32 windowId, s32 centerX, s32 centerY, s32 radius, bool32 on, u32 insideColor);
 

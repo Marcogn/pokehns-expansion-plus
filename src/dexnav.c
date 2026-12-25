@@ -151,7 +151,6 @@ struct DexNavGUI
 
 EWRAM_DATA static struct DexNavSearch *sDexNavSearchDataPtr = NULL;
 EWRAM_DATA static struct DexNavGUI *sDexNavUiDataPtr = NULL;
-EWRAM_DATA static u8 *sBg1TilemapBuffer = NULL;
 EWRAM_DATA u16 gDexNavSpecies = SPECIES_NONE;
 
 //// Function Declarations
@@ -221,7 +220,6 @@ static const u8 sText_ArrowDown[] = _("{DOWN_ARROW}");
 #define TILE_GRID       61  // to 380
 #define TILE_PANEL      381 // to 540
 #define TILE_HINTS      541 // to 600
-#define TILE_PAGE       601 // to 612
 
 #define GRID_TOP        16  // screen y of the grid and the panel
 
@@ -1745,10 +1743,9 @@ static u8 GetEncounterLevelFromMapData(u16 species, enum EncounterType environme
 ///////////
 /// GUI ///
 ///////////
-static const struct BgTemplate sDexNavMenuBgTemplates[2] =
+static const struct BgTemplate sDexNavMenuBgTemplates[] =
 {
     { .bg = 0, .charBaseIndex = 0, .mapBaseIndex = 31, .priority = 1 }, // the windows
-    { .bg = 1, .charBaseIndex = 0, .mapBaseIndex = 30, .priority = 3 }, // the page
 };
 
 static void DexNav_VBlankCB(void)
@@ -1767,30 +1764,20 @@ static void DexNav_MainCB(void)
     UpdatePaletteFade();
 }
 
-static bool8 DexNav_InitBgs(void)
+static void DexNav_InitBgs(void)
 {
     ResetVramOamAndBgCntRegs();
     ResetAllBgsCoordinates();
-    sBg1TilemapBuffer = Alloc(0x800);
-    if (sBg1TilemapBuffer == NULL)
-        return FALSE;
-
-    memset(sBg1TilemapBuffer, 0, 0x800);
     ResetBgsAndClearDma3BusyFlags(0);
     InitBgsFromTemplates(0, sDexNavMenuBgTemplates, NELEMS(sDexNavMenuBgTemplates));
-    SetBgTilemapBuffer(1, sBg1TilemapBuffer);
-    ScheduleBgCopyTilemapToVram(1);
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_1D_MAP | DISPCNT_OBJ_ON);
     SetGpuReg(REG_OFFSET_BLDCNT , 0);
     ShowBg(0);
-    ShowBg(1);
-    return TRUE;
 }
 
 static void DexNav_LoadGraphics(void)
 {
     UiKit_LoadPalette(0);
-    UiKit_LoadPage(1, TILE_PAGE, 0);
 }
 
 u32 DexNav_FitFont(const u8 *text, u32 width)
@@ -2019,7 +2006,6 @@ static void DexNav_InitWindows(void)
 static void DexNavGuiFreeResources(void)
 {
     Free(sDexNavUiDataPtr);
-    Free(sBg1TilemapBuffer);
     FreeAllWindowBuffers();
 }
 
@@ -2054,14 +2040,6 @@ static void Task_DexNavFadeAndExit(u8 taskId)
         DexNavGuiFreeResources();
         DestroyTask(taskId);
     }
-}
-
-static void DexNavFadeAndExit(void)
-{
-    BeginNormalPaletteFade(0xFFFFFFFF, 0, 0, 16, RGB_BLACK);
-    CreateTask(Task_DexNavFadeAndExit, 0);
-    SetVBlankCallback(DexNav_VBlankCB);
-    SetMainCallback2(DexNav_MainCB);
 }
 
 static bool8 SpeciesInArray(u16 species, u8 section)
@@ -2344,7 +2322,6 @@ static void PrintCurrentSpeciesInfo(void)
     u16 species = DexNavGetSpecies();
     enum NationalDexOrder dexNum = SpeciesToNationalPokedexNum(species);
     enum Type type1, type2;
-    u32 i;
     // Capturing is what unlocks the details, not seeing. The grid draws the
     // same icon either way, so without this the panel was the only place the
     // two states could differ and it did not - worst with ENHANCED DEXNAV on,
@@ -2352,10 +2329,9 @@ static void PrintCurrentSpeciesInfo(void)
     bool32 caught = (species != SPECIES_NONE)
                  && GetSetPokedexFlag(dexNum, FLAG_GET_CAUGHT);
 
-    // The panel leans a little: a pixel every sixteen rows.
-    FillWindowPixelBuffer(WINDOW_PANEL, PIXEL_FILL(0));
-    for (i = 0; i < 8; i++)
-        UiKit_FillRect(WINDOW_PANEL, 7 - i, i * 16, 79, i * 16 + 15, UI_KIT_TAB);
+    // The whole window, with a straight edge: the oblique ends of the labels
+    // stay inside it.
+    FillWindowPixelBuffer(WINDOW_PANEL, PIXEL_FILL(UI_KIT_TAB));
 
     DrawPanelLabel(PANEL_SPECIES_Y, sText_DexNav_Species, TRUE);
     DrawPanelValue(PANEL_SPECIES_Y, species == SPECIES_NONE ? sText_DexNav_NoInfo : GetSpeciesName(species));
@@ -2421,6 +2397,8 @@ static void PrintSearchableSpecies(u16 species)
 
     DexNav_BuildHints(hints, species);
     FillWindowPixelBuffer(WINDOW_HINTS, PIXEL_FILL(0));
+    // The panel goes on down to the bar.
+    UiKit_FillRect(WINDOW_HINTS, DEXNAV_PANEL_X, 0, DISPLAY_WIDTH - 1, 3, UI_KIT_TAB);
     UiKit_DrawHints(WINDOW_HINTS, 4, hints);
     CopyWindowToVram(WINDOW_HINTS, COPYWIN_GFX);
 }
@@ -2469,16 +2447,9 @@ static bool8 DexNav_DoGfxSetup(void)
         gMain.state++;
         break;
     case 4:
-        if (DexNav_InitBgs())
-        {
-            sDexNavUiDataPtr->state = 0;
-            gMain.state++;
-        }
-        else
-        {
-            DexNavFadeAndExit();
-            return TRUE;
-        }
+        DexNav_InitBgs();
+        sDexNavUiDataPtr->state = 0;
+        gMain.state++;
         break;
     case 5:
         DexNav_LoadGraphics();

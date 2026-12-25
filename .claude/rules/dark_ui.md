@@ -8,7 +8,6 @@ paths:
   - "src/field_region_map.c"
   - "src/egg_hatch.c"
   - "src/trainer_card.c"
-  - "src/pokemon_summary_screen.c"
   - "src/swsh_party_menu.c"
   - "src/party_menu.c"
   - "include/option_menu.h"
@@ -33,7 +32,7 @@ dice "in SG è scuro", controlla prima quale opzione e quale schermata.
 | Squadra SwSh | kit (`UiKit_GetPalette`), righe `GetSlotPalette` | `party_menu.md` |
 | Squadra classica | `ApplyPartyMenuBgColors` (`party_menu.c`, solo `IS_HNS`) | scuro = solo lo sfondo, pal 1 entry 3 cornice, 4/5 strisce (prima restava chiaro); i riquadri azzurri restano |
 | Negozio: soldi, quantità, messaggi | `BuyMenuInitWindows`, come la borsa (COLOR e scuro) | testo 15, cornice 14, box 13; `bag.md` |
-| Summary | `LoadDarkSummaryPalettes` (`pokemon_summary_screen.c`, solo `IS_HNS`) | pagine pal 0..3 (5 pannello, 12 pannello colorato, 13 bordo, 14/15 cornice e fondo), pal 4 barra, **pal 5 ritratto dello shiny** (3/4, `SetMonPicBackgroundPalette`), pal 6/7 testo, pal 8 PP = `gDarkPPTextPalette` |
+| Summary | `summary.md` | dal kit |
 
 ## COLOR (piano `ui-theme`)
 
@@ -51,14 +50,12 @@ da `LoadMessageBoxGfx` (che carica la box GBC per **ogni** chiamante). Chi non c
 DEFAULT, come restava chiaro; il menu acquisti è scuro o chiaro e basta. Le chiamate del Pokégear usano la loro finestra
 (pal 14, `match_call.c`): fase 8.
 
-**Squadra e summary** (fase 6): il tema va **sopra** la palette del modo e
+**Squadra classica** (fase 6): il tema va **sopra** la palette del modo e
 non tocca le entry del testo, quindi una superficie con testo resta chiara in
 chiaro e scura in scuro (`BG`/`SELECT`, tirati verso `FRAME`); dove i due
 modi vogliono ruoli diversi c'è una lista `[dark]`. Classica (`ApplyPartyMenuBgColors`):
 pal 1 e `palBuffer` (riquadro 1 contorno, 7/8 filo interno, 5 fondo, 4 fascia;
-glifo bianco 3 fisso). Summary (`LoadUiThemeSummaryPalettes`): pal 0-3 entry 5,
-12-15, ritratto 3/4, barra pal 4 3/6-9; le testate (1, 2, 6-11) restano, le
-pagine si distinguono; ritratto dello shiny pal 5 (3/4, la 4 tinta verso `ACCENT`). Fissi: esausto (rosso), compagno (giallo), scelto per
+glifo bianco 3 fisso). Fissi: esausto (rosso), compagno (giallo), scelto per
 Switch nella classica (verde).
 
 **Pokédex e schermate piccole** (fase 7): `HGSS_DARK_MODE` = `IsDarkUiEnabled()`
@@ -87,17 +84,7 @@ pal 14, testo pal 15. DexNav, libro, borsa: kit (`ui_kit.md`).
   `mail.c`: `LoadPalette(GetOverworldTextboxPalettePtr(), BG_PLTT_ID(15), ...)`.
   Candidati non visti: `daycare.c`, `field_specials.c`.
   Lo stesso vale per una **finestra** su pal 15 in una schermata che non la
-  carica: il tag "START RELEARN" del summary la ereditava (lettere vuote col
-  tema scuro aprendo dal menu, giuste tornando dal relearner, che carica
-  `gStandardMenuPalette`). Ora è su **pal 9** (`RELEARN_PROMPT_PAL`, il summary
-  carica solo 0-8): copia della 7 (testo 3/4, che il tema non tocca) con
-  1/2 = entry 6/2 della pal 2, il grigio e il bianco dei badge START/L/R della
-  pagina statistiche (13/12, utente: era nero). L'ombra dell'icona usa la 2
-  come le lettere: `ShowRelearnPrompt` la cancella a mano. Esce solo dove START
-  apre il relearner (`ShowRelearnPrompt` anche da `CloseMoveSelectMode`: prima
-  compariva sulle mosse gara dopo A/B).
-- Nel summary la entry 8 della pal 6 è **sia** un colore del testo (`{COLOR}{08}`)
-  **sia** l'ombra del glifo 7 (♂): resta il valore originale, che va per entrambi.
+  carica: eredita quella del chiamante.
 - Restano chiari, coerenti come prima: PC dei box (con DARK UI e DEFAULT; col tema COLOR i suoi dialoghi lo seguono, `pc_box.md`),
   Trainer Card, mappa del Volo, mappa della città, schiusa. Ricorda
   mosse segue solo il tema COLOR (DEFAULT: com'era).
