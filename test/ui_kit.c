@@ -1,0 +1,224 @@
+#include "global.h"
+#include "challenge_menu.h"
+#include "malloc.h"
+#include "settings_screen.h"
+#include "string_util.h"
+#include "text.h"
+#include "text_window.h"
+#include "ui_kit.h"
+#include "ui_theme.h"
+#include "window.h"
+#include "test/test.h"
+#include "constants/rgb.h"
+
+static const struct SettingsTab *GetTab(u32 i)
+{
+    return i < OPTION_MENU_TAB_COUNT ? &gOptionMenuTabs[i] : &gChallengeMenuTabs[i - OPTION_MENU_TAB_COUNT];
+}
+
+#define TAB_TOTAL (OPTION_MENU_TAB_COUNT + CHALLENGE_MENU_TAB_COUNT)
+
+// Relative luminance of WCAG 2 (https://www.w3.org/TR/WCAG22/#dfn-relative-luminance)
+// times 10000; the table is its sRGB curve for the 32 levels of a channel.
+static u32 Luminance(u16 color)
+{
+    static const u16 sLinear[32] = {
+        0, 25, 54, 95, 151, 223, 311, 417, 542, 685, 849, 1034, 1240, 1468, 1720, 1994,
+        2293, 2616, 2964, 3338, 3738, 4165, 4619, 5100, 5610, 6148, 6715, 7312, 7938, 8595, 9282, 10000,
+    };
+    return (2126 * sLinear[color & 31] + 7152 * sLinear[(color >> 5) & 31] + 722 * sLinear[(color >> 10) & 31]) / 10000;
+}
+
+// Contrast ratio times 10: 45 is WCAG's 4.5:1 for text, 30 its 3:1 for large
+// text and the parts of an interface.
+static u32 Contrast(u16 a, u16 b)
+{
+    u32 la = Luminance(a) + 500, lb = Luminance(b) + 500;
+    return la > lb ? la * 10 / lb : lb * 10 / la;
+}
+
+TEST("UI kit: in every color and mode the text can be read on what is behind it")
+{
+    static const struct { u8 text, behind, atLeast; } sPairs[] =
+    {
+        { UI_KIT_TEXT,     UI_KIT_PAGE,      45 },
+        { UI_KIT_TEXT,     UI_KIT_LINE,      45 },
+        { UI_KIT_TEXT,     UI_KIT_TAB_LIGHT, 45 },
+        { UI_KIT_WHITE,    UI_KIT_BASE,      45 },
+        { UI_KIT_WHITE,    UI_KIT_TAB,       45 },
+        { UI_KIT_WHITE,    UI_KIT_GREY,      45 }, // the chosen value of a locked row
+        { UI_KIT_BAND_LOW, UI_KIT_WHITE,     40 }, // the chosen value of the selected row: Gold's is 4.2
+        { UI_KIT_ACCENT,   UI_KIT_PAGE,      30 },
+        { UI_KIT_GLOW,     UI_KIT_BASE,      30 },
+        { UI_KIT_WHITE,    UI_KIT_BAND_LOW,  30 }, // bands keep the strip's colors
+        { UI_KIT_WHITE,    UI_KIT_BAND_LIT,  30 },
+        { UI_KIT_DIM,      UI_KIT_PAGE,      30 }, // the values that are not chosen
+        { UI_KIT_DIM,      UI_KIT_LINE,      25 },
+        { UI_KIT_BAND_DIM, UI_KIT_BAND_LIT,  25 },
+    };
+    u32 theme = 0, dark = 0;
+    u16 palette[UI_KIT_COLOR_COUNT];
+
+    for (u32 i = 0; i < UI_THEME_COUNT * 2; i++)
+        PARAMETRIZE { theme = i / 2; dark = i % 2; }
+
+    gSaveBlock3Ptr->extraOptions.uiTheme = theme;
+    gSaveBlock3Ptr->challengeSettings.darkUi = dark;
+    UiKit_GetPalette(palette);
+    for (u32 i = 0; i < ARRAY_COUNT(sPairs); i++)
+        EXPECT_GE(Contrast(palette[sPairs[i].text], palette[sPairs[i].behind]), sPairs[i].atLeast);
+    // DARK UI is dark also with COLOR on DEFAULT.
+    EXPECT_EQ(Luminance(palette[UI_KIT_PAGE]) < Luminance(palette[UI_KIT_TEXT]), dark);
+}
+
+TEST("UI kit: a list scrolls past its middle row and only a new press goes round")
+{
+    struct UiKitList list = { .count = 8, .shown = 6 };
+
+    EXPECT(!UiKitList_Move(&list, FALSE, FALSE));
+    for (u32 i = 1; i < 8; i++)
+    {
+        EXPECT(UiKitList_Move(&list, TRUE, FALSE));
+        EXPECT_EQ(UiKitList_GetSelected(&list), i);
+        // The cursor waits on the fourth row while there is more below.
+        EXPECT_EQ(list.scroll, i <= 3 ? 0 : min(i - 3, 2));
+    }
+    EXPECT(!UiKitList_Move(&list, TRUE, FALSE));
+    EXPECT_EQ(UiKitList_GetSelected(&list), 7);
+    EXPECT(UiKitList_Move(&list, TRUE, TRUE));
+    EXPECT_EQ(UiKitList_GetSelected(&list), 0);
+    EXPECT(UiKitList_Move(&list, FALSE, TRUE));
+    EXPECT_EQ(UiKitList_GetSelected(&list), 7);
+    EXPECT_EQ(list.scroll, 2);
+    for (u32 i = 7; i-- > 0;)
+    {
+        EXPECT(UiKitList_Move(&list, FALSE, FALSE));
+        EXPECT_EQ(UiKitList_GetSelected(&list), i);
+        EXPECT_EQ(list.scroll, i >= 4 ? 2 : i >= 2 ? i - 2 : 0);
+    }
+}
+
+TEST("UI kit: a list shorter than the screen never scrolls")
+{
+    struct UiKitList list = { .count = 3, .shown = 6 };
+
+    for (u32 i = 1; i <= 3; i++)
+    {
+        EXPECT(UiKitList_Move(&list, TRUE, TRUE));
+        EXPECT_EQ(list.row, i % 3);
+        EXPECT_EQ(list.scroll, 0);
+    }
+    EXPECT(UiKitList_Move(&list, FALSE, TRUE));
+    EXPECT_EQ(list.row, 2);
+    EXPECT_EQ(list.scroll, 0);
+}
+
+TEST("UI kit: an oblique band moves a pixel left every two rows and stays in its window")
+{
+    // The runner sets up no windows: one of 4x2 tiles, by hand.
+    const u32 windowId = 0;
+    struct Window before = gWindows[windowId];
+    u8 *tiles = AllocZeroed(4 * 2 * TILE_SIZE_4BPP);
+
+    gWindows[windowId] = (struct Window){ .window = { .width = 4, .height = 2 }, .tileData = tiles };
+    UiKit_FillLean(windowId, 5, 2, 18, 20, 7, UI_KIT_LEAN_BOTH); // past the bottom and the left edge
+    for (s32 y = 0; y < 16; y++)
+    {
+        s32 shift = (y - 2) / 2;
+        for (s32 x = 0; x < 32; x++)
+        {
+            u32 pixels = tiles[((y / 8) * 4 + x / 8) * TILE_SIZE_4BPP + (y % 8) * 4 + (x % 8) / 2];
+            u32 pixel = x % 2 ? pixels >> 4 : pixels & 0xF;
+            EXPECT_EQ(pixel, (y >= 2 && x >= 5 - shift && x <= 18 - shift) ? 7 : 0);
+        }
+    }
+    gWindows[windowId] = before;
+    Free(tiles);
+}
+
+TEST("Options and challenges: every description fits its two lines")
+{
+    u32 tab = 0;
+    for (u32 i = 0; i < TAB_TOTAL; i++)
+        PARAMETRIZE { tab = i; }
+
+    for (u32 i = 0; i < GetTab(tab)->count; i++)
+    {
+        const struct SettingsItem *item = &GetTab(tab)->items[i];
+        // The rows without a list of names (the frame, Next, Save) have one.
+        for (u32 j = 0; j < max(item->numChoices, 1); j++)
+        {
+            const u8 *text = item->descriptions[j];
+            u32 lines = 1;
+            for (u32 k = 0; text[k] != EOS; k++)
+                lines += text[k] == CHAR_NEWLINE;
+            EXPECT_LE(lines, 2);
+            EXPECT_LE(GetStringWidth(SETTINGS_FONT, text, 0), SETTINGS_DESC_WIDTH);
+        }
+    }
+}
+
+TEST("Options and challenges: the choices never touch the name of their row")
+{
+    u32 tab = 0;
+    for (u32 i = 0; i < TAB_TOTAL; i++)
+        PARAMETRIZE { tab = i; }
+
+    for (u32 i = 0; i < GetTab(tab)->count; i++)
+    {
+        const struct SettingsItem *item = &GetTab(tab)->items[i];
+        struct SettingsRow row = { .name = item->name, .choices = item->choiceNames, .choiceCount = item->numChoices };
+        u32 nameEnd = SETTINGS_NAME_X + GetStringWidth(SETTINGS_FONT, item->name, 0);
+
+        if (item->numChoices == 0 || (item->choiceNames != NULL && SettingsScreen_ChoicesFit(&row)))
+            continue;
+        // One at a time, between "<" and ">".
+        EXPECT_LE(nameEnd + SETTINGS_TEXT_GAP, SETTINGS_CYCLE_LEFT);
+        for (u32 j = 0; j < item->numChoices; j++)
+        {
+            const u8 *text = item->choiceNames != NULL ? item->choiceNames[j] : ChallengeMenu_GetOneTypeName(j);
+            // Two arrows of 6 px and the slanted sides of the tab.
+            EXPECT_LE(GetStringWidth(SETTINGS_FONT, text, 0) + 2 * 6 + 2 * 11, SETTINGS_CHOICES_RIGHT - SETTINGS_CYCLE_LEFT);
+        }
+    }
+}
+
+TEST("Options: the text beside the sample of a frame, and the question beside Yes and No, leave them room")
+{
+    const struct SettingsItem *frame = NULL;
+
+    for (u32 i = 0; i < gOptionMenuTabs[0].count; i++)
+    {
+        if (gOptionMenuTabs[0].items[i].choiceNames == NULL)
+            frame = &gOptionMenuTabs[0].items[i];
+    }
+    EXPECT(frame != NULL);
+    EXPECT_LE(SETTINGS_DESC_X + GetStringWidth(SETTINGS_FONT, frame->descriptions[0], 0), SETTINGS_FRAME_LEFT);
+    EXPECT_LE(SETTINGS_DESC_X + GetStringWidth(SETTINGS_FONT, gText_ConfirmChallenges, 0), SETTINGS_CONFIRM_LEFT - 8);
+}
+
+TEST("UI kit: a ball is a ring of the band's colors around its inside, grey when off")
+{
+    const u32 windowId = 0;
+    struct Window before = gWindows[windowId];
+    u8 *tiles = AllocZeroed(4 * 4 * TILE_SIZE_4BPP);
+    static const u8 sOn[] = { UI_KIT_BASE, UI_KIT_BAND_LIT, UI_KIT_GLOW, UI_KIT_ACCENT };
+    static const u8 sOff[] = { UI_KIT_BASE, UI_KIT_GREY, UI_KIT_RIM, UI_KIT_ACCENT };
+
+    gWindows[windowId] = (struct Window){ .window = { .width = 4, .height = 4 }, .tileData = tiles };
+    for (u32 on = 0; on < 2; on++)
+    {
+        UiKit_DrawBall(windowId, 16, 16, 10, on, UI_KIT_ACCENT);
+        // From the edge in, along the row through the middle: both sides.
+        for (u32 i = 0; i < 4; i++)
+        {
+            u32 left = 6 + i, right = 26 - i;
+            const u8 *row = &tiles[2 * 4 * TILE_SIZE_4BPP];
+            EXPECT_EQ((row[left / 8 * TILE_SIZE_4BPP + left % 8 / 2] >> (left % 2 * 4)) & 0xF, on ? sOn[i] : sOff[i]);
+            EXPECT_EQ((row[right / 8 * TILE_SIZE_4BPP + right % 8 / 2] >> (right % 2 * 4)) & 0xF, on ? sOn[i] : sOff[i]);
+        }
+        EXPECT_EQ(tiles[0], 0); // the corner is not the ball's
+    }
+    gWindows[windowId] = before;
+    Free(tiles);
+}

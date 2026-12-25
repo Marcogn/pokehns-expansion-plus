@@ -9,6 +9,12 @@ feature; [`README.md`](README.md) is the short tour for players.
 ## 2.0.6.PLUS.21
 
 ### Changed
+- **Options and challenges have the look of the START menu**: slanted tabs, a colored
+  band on the selected row, six rows at a time with every choice in sight, a bar that
+  shows how far down you are and the buttons written at the bottom. They now follow
+  **DARK UI** also with COLOR on DEFAULT. FRAME shows a sample of the frame beside its
+  description. Same options, same buttons. It is the first step of a new look for all
+  the menus.
 - **Legends & Mysteries keeps its secrets longer.** Every line is `??????` until
   you catch that Pokémon, and the places show by region: Johto's once you are the
   **Champion**, Kanto's with the **16 Badges**, the rest after you beat **Red**.

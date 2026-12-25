@@ -393,7 +393,7 @@ static void LoadStatEditorPalettes(void)
     LoadUserWindowBorderGfx(WIN_INFO, FRAME_TILE, BG_PLTT_ID(PAL_FRAME));
     ApplyUiThemeWindowFramePalette(BG_PLTT_ID(PAL_FRAME));
 
-    // The options menu's backdrop (ApplyUiThemeOptionMenuPalettes).
+    // The backdrop the options menu had before the UI kit.
     if (dark)
         backdrop = MixUiThemeColor(roles[UI_COLOR_FRAME_DARK], roles[UI_COLOR_FRAME], 2);
     else

@@ -1,27 +1,18 @@
 #include "global.h"
 #include "option_menu.h"
 #include "pokemon.h"
-#include "bg.h"
-#include "gpu_regs.h"
-#include "international_string_util.h"
-#include "list_menu.h"
 #include "main.h"
 #include "nuzlocke.h"
 #include "field_weather.h"
 #include "overworld.h"
 #include "constants/party_menu.h"
 #include "malloc.h"
-#include "menu.h"
 #include "palette.h"
-#include "scanline_effect.h"
+#include "settings_screen.h"
 #include "sound.h"
-#include "sprite.h"
 #include "string_util.h"
-#include "strings.h"
 #include "task.h"
-#include "text.h"
 #include "text_window.h"
-#include "window.h"
 #include "gba/m4a_internal.h"
 #include "constants/rgb.h"
 #include "constants/songs.h"
@@ -114,20 +105,6 @@ STATIC_ASSERT(ITEM_GENERAL_COUNT <= MAX_ITEMS_PER_TAB, OptionMenuGeneralTabTooLo
 STATIC_ASSERT(ITEM_OVERWORLD_COUNT <= MAX_ITEMS_PER_TAB, OptionMenuOverworldTabTooLong);
 STATIC_ASSERT(ITEM_BATTLE_COUNT <= MAX_ITEMS_PER_TAB, OptionMenuBattleTabTooLong);
 STATIC_ASSERT(ITEM_SOUND_COUNT <= MAX_ITEMS_PER_TAB, OptionMenuSoundTabTooLong);
-#define ITEMS_VISIBLE 5
-#define Y_DIFF 16
-
-// =============================================================================
-// Menu item descriptor
-// =============================================================================
-
-struct OptionMenuItem
-{
-    const u8 *name;
-    const u8 *const *descriptions;
-    u8 numChoices;
-    const u8 *const *choiceNames;
-};
 
 // =============================================================================
 // EWRAM state
@@ -136,103 +113,11 @@ struct OptionMenuItem
 struct OptionMenuState
 {
     u8 currentTab;
-    u8 listTaskId;
-    u8 arrowTaskId;
-    u16 scrollOffset[TAB_COUNT];
-    u16 selectedRow[TAB_COUNT];
+    struct UiKitList cursors[TAB_COUNT];
     u8 selections[TAB_COUNT * MAX_ITEMS_PER_TAB];
 };
 
 static EWRAM_DATA struct OptionMenuState *sMenu = NULL;
-
-// =============================================================================
-// Window / BG templates
-// =============================================================================
-
-enum {
-    WIN_TOPBAR,
-    WIN_OPTIONS,
-    WIN_DESCRIPTION,
-};
-
-static const struct WindowTemplate sWinTemplates[] = {
-    [WIN_TOPBAR] = {
-        .bg = 1,
-        .tilemapLeft = 0,
-        .tilemapTop = 0,
-        .width = 30,
-        .height = 2,
-        .paletteNum = 1,
-        .baseBlock = 2,
-    },
-    [WIN_OPTIONS] = {
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 3,
-        .width = 26,
-        .height = 10,
-        .paletteNum = 1,
-        .baseBlock = 62,
-    },
-    [WIN_DESCRIPTION] = {
-        .bg = 1,
-        .tilemapLeft = 2,
-        .tilemapTop = 15,
-        .width = 26,
-        .height = 4,
-        .paletteNum = 1,
-        .baseBlock = 500,
-    },
-    DUMMY_WIN_TEMPLATE,
-};
-
-static const struct BgTemplate sBgTemplates[] = {
-    {
-        .bg = 0,
-        .charBaseIndex = 1,
-        .mapBaseIndex = 30,
-        .screenSize = 0,
-        .paletteMode = 0,
-        .priority = 1,
-        .baseTile = 0,
-    },
-    {
-        .bg = 1,
-        .charBaseIndex = 1,
-        .mapBaseIndex = 31,
-        .screenSize = 0,
-        .paletteMode = 0,
-        .priority = 0,
-        .baseTile = 0,
-    },
-};
-
-static const u16 sBgPal[] = {RGB(14, 20, 24)};
-static const u16 sTextPal[] = INCBIN_U16("graphics/interface/option_menu_text_custom.gbapal");
-
-#define TILE_TOP_CORNER_L 0x1A2
-#define TILE_TOP_EDGE     0x1A3
-#define TILE_TOP_CORNER_R 0x1A4
-#define TILE_LEFT_EDGE    0x1A5
-#define TILE_RIGHT_EDGE   0x1A7
-#define TILE_BOT_CORNER_L 0x1A8
-#define TILE_BOT_EDGE     0x1A9
-#define TILE_BOT_CORNER_R 0x1AA
-
-#define TEXT_COLOR_OPTIONS_WHITE              1
-#define TEXT_COLOR_OPTIONS_GRAY_FG            2
-#define TEXT_COLOR_OPTIONS_GRAY_SHADOW        3
-#define TEXT_COLOR_OPTIONS_GRAY_LIGHT_FG      4
-#define TEXT_COLOR_OPTIONS_ORANGE_FG          5
-#define TEXT_COLOR_OPTIONS_ORANGE_SHADOW      6
-#define TEXT_COLOR_OPTIONS_RED_FG             7
-#define TEXT_COLOR_OPTIONS_RED_SHADOW         8
-#define TEXT_COLOR_OPTIONS_GREEN_FG           9
-#define TEXT_COLOR_OPTIONS_GREEN_SHADOW      10
-#define TEXT_COLOR_OPTIONS_GREEN_DARK_FG     11
-#define TEXT_COLOR_OPTIONS_GREEN_DARK_SHADOW 12
-#define TEXT_COLOR_OPTIONS_RED_DARK_FG       13
-#define TEXT_COLOR_OPTIONS_RED_DARK_SHADOW   14
 
 // =============================================================================
 // Choice strings
@@ -350,11 +235,8 @@ static const u8 *const sChoices_RunType[] = {
     COMPOUND_STRING("B"),
 };
 
-static const u8 sText_TopBar_Left[]  = _("{L_BUTTON}");
-static const u8 sText_TopBar_Right[] = _("{R_BUTTON}");
-
 // =============================================================================
-// Frame type — special: draws "TYPE  N" instead of choice text
+// Frame type — special: draws "TYPE N" instead of choice text
 // =============================================================================
 
 // numChoices = 0 signals special handling; we use WINDOW_FRAMES_COUNT for cycling
@@ -477,9 +359,9 @@ static const u8 *const sDesc_DarkUi[] = {
 };
 static const u8 *const sDesc_UiTheme[] = {
     COMPOUND_STRING("The interface colors of\nHEART and SOUL."),
-    COMPOUND_STRING("Gold interface colors.\nDARK UI picks light or dark."),
-    COMPOUND_STRING("Silver interface colors.\nDARK UI picks light or dark."),
-    COMPOUND_STRING("Crystal interface colors.\nDARK UI picks light or dark."),
+    COMPOUND_STRING("Gold interface colors.\nDark UI picks light or dark."),
+    COMPOUND_STRING("Silver interface colors.\nDark UI picks light or dark."),
+    COMPOUND_STRING("Crystal interface colors.\nDark UI picks light or dark."),
 };
 STATIC_ASSERT(ARRAY_COUNT(sChoices_UiTheme) == UI_THEME_COUNT, UiThemeChoicesCount);
 STATIC_ASSERT(ARRAY_COUNT(sDesc_UiTheme) == UI_THEME_COUNT, UiThemeDescCount);
@@ -569,132 +451,132 @@ static const u8 *const sDesc_NightCenter[] = {
 // Tab item tables
 // =============================================================================
 
-static const struct OptionMenuItem sTabItems_General[] = {
+static const struct SettingsItem sTabItems_General[] = {
     [ITEM_GENERAL_TEXTSPEED] = {
-        .name         = COMPOUND_STRING("TEXT SPEED"),
+        .name         = COMPOUND_STRING("Text speed"),
         .descriptions = sDesc_TextSpeed,
         .numChoices   = 4,
         .choiceNames  = sChoices_TextSpeed,
     },
     [ITEM_GENERAL_BUTTONMODE] = {
-        .name         = COMPOUND_STRING("BUTTON MODE"),
+        .name         = COMPOUND_STRING("Button mode"),
         .descriptions = sDesc_ButtonMode,
         .numChoices   = 3,
         .choiceNames  = sChoices_ButtonMode,
     },
     [ITEM_GENERAL_FASTER_JOY] = {
-        .name         = COMPOUND_STRING("FASTER JOY"),
+        .name         = COMPOUND_STRING("Faster Joy"),
         .descriptions = sDesc_FasterJoy,
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
     },
     [ITEM_GENERAL_UNIT_TYPE] = {
-        .name         = COMPOUND_STRING("UNIT SYSTEM"),
+        .name         = COMPOUND_STRING("Unit system"),
         .descriptions = sDesc_UnitType,
         .numChoices   = 2,
         .choiceNames  = sChoices_MetricImperial,
     },
     [ITEM_GENERAL_MATCHCALL] = {
-        .name         = COMPOUND_STRING("MATCH CALLS"),
+        .name         = COMPOUND_STRING("Match calls"),
         .descriptions = sDesc_MatchCall,
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
     },
     [ITEM_GENERAL_PARTY_MENU] = {
-        .name         = COMPOUND_STRING("PARTY MENU"),
+        .name         = COMPOUND_STRING("Party menu"),
         .descriptions = sDesc_PartyMenu,
         .numChoices   = PARTY_MENU_OPTION_COUNT,
         .choiceNames  = sChoices_PartyMenu,
     },
     [ITEM_GENERAL_NICKNAMES] = {
-        .name         = COMPOUND_STRING("NICKNAMES"),
+        .name         = COMPOUND_STRING("Nicknames"),
         .descriptions = sDesc_Nicknames,
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
     },
     [ITEM_GENERAL_DARK_UI] = {
-        .name         = COMPOUND_STRING("DARK UI"),
+        .name         = COMPOUND_STRING("Dark UI"),
         .descriptions = sDesc_DarkUi,
         .numChoices   = 2,
         .choiceNames  = sChoices_LightDark,
     },
     [ITEM_GENERAL_UI_THEME] = {
-        .name         = COMPOUND_STRING("COLOR"),
+        .name         = COMPOUND_STRING("Color"),
         .descriptions = sDesc_UiTheme,
         .numChoices   = UI_THEME_COUNT,
         .choiceNames  = sChoices_UiTheme,
     },
     [ITEM_GENERAL_FRAMETYPE] = {
-        .name         = COMPOUND_STRING("FRAME"),
+        .name         = COMPOUND_STRING("Frame"),
         .descriptions = sDesc_FrameType,
         .numChoices   = FRAME_TYPE_SPECIAL,
         .choiceNames  = NULL,
     },
     [ITEM_GENERAL_RTC_TYPE] = {
-        .name         = COMPOUND_STRING("CLOCK TYPE"),
+        .name         = COMPOUND_STRING("Clock type"),
         .descriptions = sDesc_RtcType,
         .numChoices   = 2,
         .choiceNames  = sChoices_RtcFake,
     },
     [ITEM_GENERAL_SHINY_COLOR] = {
-        .name         = COMPOUND_STRING("ALT SHINY"),
+        .name         = COMPOUND_STRING("Alt shiny"),
         .descriptions = sDesc_ShinyColor,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffOn,
     },
 };
 
-static const struct OptionMenuItem sTabItems_Overworld[] = {
+static const struct SettingsItem sTabItems_Overworld[] = {
     [ITEM_OVERWORLD_FOLLOWER] = {
-        .name         = COMPOUND_STRING("FOLLOWER"),
+        .name         = COMPOUND_STRING("Follower"),
         .descriptions = sDesc_Follower,
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
     },
     [ITEM_OVERWORLD_LARGE_FOLLOWER] = {
-        .name         = COMPOUND_STRING("BIG FOLLOWERS"),
+        .name         = COMPOUND_STRING("Big followers"),
         .descriptions = sDesc_LargeFollower,
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
     },
     [ITEM_OVERWORLD_ALPHA_SIZE] = {
-        .name         = COMPOUND_STRING("ALPHA SIZE"),
+        .name         = COMPOUND_STRING("Alpha size"),
         .descriptions = sDesc_AlphaSize,
         .numChoices   = 2,
         .choiceNames  = sChoices_AlphaSize,
     },
     [ITEM_OVERWORLD_AUTORUN] = {
-        .name         = COMPOUND_STRING("AUTORUN"),
+        .name         = COMPOUND_STRING("Autorun"),
         .descriptions = sDesc_Autorun,
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
     },
     [ITEM_OVERWORLD_AUTORUN_SURF] = {
-        .name         = COMPOUND_STRING("AUTORUN (SURF)"),
+        .name         = COMPOUND_STRING("Autorun (Surf)"),
         .descriptions = sDesc_AutorunSurf,
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
     },
     [ITEM_OVERWORLD_OW_SPEED] = {
-        .name         = COMPOUND_STRING("OW SPEED"),
+        .name         = COMPOUND_STRING("OW speed"),
         .descriptions = sDesc_OwSpeed,
         .numChoices   = OPTIONS_OVERWORLD_SPEED_COUNT,
         .choiceNames  = sChoices_OwSpeed,
     },
     [ITEM_OVERWORLD_FAST_HMS] = {
-        .name         = COMPOUND_STRING("FAST HMS"),
+        .name         = COMPOUND_STRING("Fast HMs"),
         .descriptions = sDesc_FastHms,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffOn,
     },
     [ITEM_OVERWORLD_FISHING] = {
-        .name         = COMPOUND_STRING("EASIER FISHING"),
+        .name         = COMPOUND_STRING("Easier fishing"),
         .descriptions = sDesc_Fishing,
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
     },
     [ITEM_OVERWORLD_NO_ENCOUNTERS] = {
-        .name         = COMPOUND_STRING("WILD BATTLES"),
+        .name         = COMPOUND_STRING("Wild battles"),
         .descriptions = sDesc_NoEncounters,
         .numChoices   = 2,
         // ON first, because the stored bit is noWildEncounters: zero is what an
@@ -703,7 +585,7 @@ static const struct OptionMenuItem sTabItems_Overworld[] = {
         .choiceNames  = sChoices_OnOff,
     },
     [ITEM_OVERWORLD_ENHANCED_DEXNAV] = {
-        .name         = COMPOUND_STRING("ENHANCED DEXNAV"),
+        .name         = COMPOUND_STRING("Enhanced DexNav"),
         .descriptions = sDesc_EnhancedDexNav,
         .numChoices   = 2,
         // ON first, and this is the one option whose default is ON: the field is
@@ -712,7 +594,7 @@ static const struct OptionMenuItem sTabItems_Overworld[] = {
         .choiceNames  = sChoices_OnOff,
     },
     [ITEM_OVERWORLD_CATCH] = {
-        .name         = COMPOUND_STRING("OVERWORLD CATCH"),
+        .name         = COMPOUND_STRING("Overworld catch"),
         .descriptions = sDesc_OverworldCatch,
         .numChoices   = 2,
         // ON first: the stored bit is noOverworldCatch, and zero - what an
@@ -720,7 +602,7 @@ static const struct OptionMenuItem sTabItems_Overworld[] = {
         .choiceNames  = sChoices_OnOff,
     },
     [ITEM_OVERWORLD_DYNAMIC_WEATHER] = {
-        .name         = COMPOUND_STRING("DYNAMIC WEATHER"),
+        .name         = COMPOUND_STRING("Dynamic weather"),
         .descriptions = sDesc_DynamicWeather,
         .numChoices   = 2,
         // OFF first: zero, what saves older than the option read, is OFF.
@@ -729,82 +611,82 @@ static const struct OptionMenuItem sTabItems_Overworld[] = {
 };
 
 
-static const struct OptionMenuItem sTabItems_Battle[] = {
+static const struct SettingsItem sTabItems_Battle[] = {
     [ITEM_BATTLE_BATTLESCENE] = {
-        .name         = COMPOUND_STRING("BATTLE SCENE"),
+        .name         = COMPOUND_STRING("Battle scene"),
         .descriptions = sDesc_BattleScene,
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
     },
     [ITEM_BATTLE_BATTLESTYLE] = {
-        .name         = COMPOUND_STRING("BATTLE STYLE"),
+        .name         = COMPOUND_STRING("Battle style"),
         .descriptions = sDesc_BattleStyle,
         .numChoices   = 2,
         .choiceNames  = sChoices_ShiftSet,
     },
     [ITEM_BATTLE_FAST_INTRO] = {
-        .name         = COMPOUND_STRING("FAST INTRO"),
+        .name         = COMPOUND_STRING("Fast intro"),
         .descriptions = sDesc_FastIntro,
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
     },
     [ITEM_BATTLE_FAST_TRANSITION] = {
-        .name         = COMPOUND_STRING("FAST TRANSITION"),
+        .name         = COMPOUND_STRING("Fast transition"),
         .descriptions = sDesc_FastTransition,
         .numChoices   = 2,
         // OFF first: zero, what saves older than the option read, keeps the wipes.
         .choiceNames  = sChoices_OffOn,
     },
     [ITEM_BATTLE_FAST_BATTLES] = {
-        .name         = COMPOUND_STRING("FAST BATTLES"),
+        .name         = COMPOUND_STRING("Fast battles"),
         .descriptions = sDesc_FastBattles,
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
     },
     [ITEM_BATTLE_SPEED] = {
-        .name         = COMPOUND_STRING("BATTLE SPEED"),
+        .name         = COMPOUND_STRING("Battle speed"),
         .descriptions = sDesc_BattleSpeed,
         .numChoices   = OPTIONS_BATTLE_SPEED_COUNT,
         .choiceNames  = sChoices_BattleSpeed,
     },
     [ITEM_BATTLE_NEW_BACKGROUNDS] = {
-        .name         = COMPOUND_STRING("BATTLE TERRAIN"),
+        .name         = COMPOUND_STRING("Battle terrain"),
         .descriptions = sDesc_NewBackgrounds,
         .numChoices   = 2,
         .choiceNames  = sChoices_OldModern,
     },
     [ITEM_BATTLE_NEW_BATTLEUI] = {
-        .name         = COMPOUND_STRING("BATTLE UI"),
+        .name         = COMPOUND_STRING("Battle UI"),
         .descriptions = sDesc_NewBattleUI,
         .numChoices   = 2,
         .choiceNames  = sChoices_Gen3Gen4,
     },
     [ITEM_BATTLE_BALL_PROMPT] = {
-        .name         = COMPOUND_STRING("BALL PROMPT"),
+        .name         = COMPOUND_STRING("Ball prompt"),
         .descriptions = sDesc_BallPrompt,
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
     },
     [ITEM_BATTLE_RUN_TYPE] = {
-        .name         = COMPOUND_STRING("QUICK RUN"),
+        .name         = COMPOUND_STRING("Quick run"),
         .descriptions = sDesc_RunType,
         .numChoices   = 4,
         .choiceNames  = sChoices_RunType,
     },
     [ITEM_BATTLE_LR_RUN] = {
-        .name         = COMPOUND_STRING("RUN PROMPT"),
+        .name         = COMPOUND_STRING("Run prompt"),
         .descriptions = sDesc_LRRun,
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
     },
     [ITEM_BATTLE_ARCEUS_FORMULAS] = {
-        .name         = COMPOUND_STRING("ARCEUS FORMULAS"),
+        .name         = COMPOUND_STRING("Arceus formulas"),
         .descriptions = sDesc_ArceusFormulas,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffOn,
     },
     [ITEM_BATTLE_FAST_WEATHER] = {
-        .name         = COMPOUND_STRING("FAST WEATHER"),
+        .name         = COMPOUND_STRING("Fast weather"),
         .descriptions = sDesc_FastWeather,
         .numChoices   = 2,
         // OFF first: zero, what saves older than the option read, keeps the message.
@@ -812,39 +694,39 @@ static const struct OptionMenuItem sTabItems_Battle[] = {
     },
 };
 
-static const struct OptionMenuItem sTabItems_Sound[] = {
+static const struct SettingsItem sTabItems_Sound[] = {
     [ITEM_SOUND_SOUND] = {
-        .name         = COMPOUND_STRING("SOUND"),
+        .name         = COMPOUND_STRING("Sound"),
         .descriptions = sDesc_Sound,
         .numChoices   = 2,
         .choiceNames  = sChoices_MonoStereo,
     },
     [ITEM_SOUND_MUSIC] = {
-        .name         = COMPOUND_STRING("MUSIC"),
+        .name         = COMPOUND_STRING("Music"),
         .descriptions = sDesc_Music,
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
     },
     [ITEM_SOUND_BIKE_MUSIC] = {
-        .name         = COMPOUND_STRING("BIKE MUSIC"),
+        .name         = COMPOUND_STRING("Bike music"),
         .descriptions = sDesc_BikeMusic,
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
     },
     [ITEM_SOUND_SURF_MUSIC] = {
-        .name         = COMPOUND_STRING("SURF MUSIC"),
+        .name         = COMPOUND_STRING("Surf music"),
         .descriptions = sDesc_SurfMusic,
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
     },
     [ITEM_SOUND_BATTLE_MUSIC] = {
-        .name         = COMPOUND_STRING("BATTLE MUSIC"),
+        .name         = COMPOUND_STRING("Battle music"),
         .descriptions = sDesc_BattleMusic,
         .numChoices   = BATTLE_MUSIC_THEME_COUNT,
         .choiceNames  = sChoices_BattleMusic,
     },
     [ITEM_SOUND_NIGHT_CENTER] = {
-        .name         = COMPOUND_STRING("NIGHT CENTER"),
+        .name         = COMPOUND_STRING("Night center"),
         .descriptions = sDesc_NightCenter,
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
@@ -854,13 +736,6 @@ static const struct OptionMenuItem sTabItems_Sound[] = {
 // =============================================================================
 // Per-tab metadata
 // =============================================================================
-
-struct TabDef
-{
-    const u8 *tabName;
-    const struct OptionMenuItem *items;
-    u8 count;
-};
 
 // Read by GetBattleBGM(). Clamped so a stray value in the save falls back to the
 // regional themes instead of indexing past the song table.
@@ -933,34 +808,17 @@ bool8 IsFastTransitionEnabled(void)
     return gSaveBlock3Ptr->extraOptions.fastTransition;
 }
 
-static const struct TabDef sTabs[TAB_COUNT] = {
-    [TAB_GENERAL]   = { COMPOUND_STRING("GENERAL"),   sTabItems_General,   ITEM_GENERAL_COUNT },
-    [TAB_OVERWORLD] = { COMPOUND_STRING("OVERWORLD"), sTabItems_Overworld, ITEM_OVERWORLD_COUNT },
-    [TAB_BATTLE]    = { COMPOUND_STRING("BATTLE"),    sTabItems_Battle,    ITEM_BATTLE_COUNT },
-    [TAB_SOUND]     = { COMPOUND_STRING("SOUND"),     sTabItems_Sound,     ITEM_SOUND_COUNT },
+const struct SettingsTab gOptionMenuTabs[TAB_COUNT] = {
+    [TAB_GENERAL]   = { COMPOUND_STRING("General"),   sTabItems_General,   ITEM_GENERAL_COUNT },
+    [TAB_OVERWORLD] = { COMPOUND_STRING("Overworld"), sTabItems_Overworld, ITEM_OVERWORLD_COUNT },
+    [TAB_BATTLE]    = { COMPOUND_STRING("Battle"),    sTabItems_Battle,    ITEM_BATTLE_COUNT },
+    [TAB_SOUND]     = { COMPOUND_STRING("Sound"),     sTabItems_Sound,     ITEM_SOUND_COUNT },
 };
 
-// =============================================================================
-// Forward declarations
-// =============================================================================
-
-static void MainCB2(void);
-static void VBlankCB(void);
 static void Task_FadeIn(u8 taskId);
 static void Task_ProcessInput(u8 taskId);
 static void Task_Save(u8 taskId);
 static void Task_FadeOut(u8 taskId);
-static void InitListMenu(void);
-static void DestroyCurrentListMenu(void);
-static void DrawTopBar(void);
-static void DrawDescription(void);
-static void DrawBgFrames(void);
-static void OptionMenu_MoveCursorFunc(s32 itemIndex, bool8 onInit, struct ListMenu *list);
-static void OptionMenu_ItemPrintFunc(u8 windowId, u32 itemId, u8 y);
-
-static u8 *GetSelectionPtr(u8 tab, u8 itemIndex);
-
-static EWRAM_DATA struct ListMenuItem sListItems[MAX_ITEMS_PER_TAB] = {0};
 
 // =============================================================================
 // Helpers
@@ -971,14 +829,14 @@ static u8 *GetSelectionPtr(u8 tab, u8 itemIndex)
     return &sMenu->selections[tab * MAX_ITEMS_PER_TAB + itemIndex];
 }
 
-static u8 GetCurrentTabItemCount(void)
+static const struct SettingsItem *GetCurrentTabItems(void)
 {
-    return sTabs[sMenu->currentTab].count;
+    return gOptionMenuTabs[sMenu->currentTab].items;
 }
 
-static const struct OptionMenuItem *GetCurrentTabItems(void)
+static u32 GetSelectedItem(void)
 {
-    return sTabs[sMenu->currentTab].items;
+    return UiKitList_GetSelected(&sMenu->cursors[sMenu->currentTab]);
 }
 
 // =============================================================================
@@ -996,155 +854,8 @@ static bool8 CheckConditions(u8 tab, u8 itemIndex)
 }
 
 // =============================================================================
-// Callbacks
+// Drawing
 // =============================================================================
-
-static void MainCB2(void)
-{
-    RunTasks();
-    AnimateSprites();
-    BuildOamBuffer();
-    UpdatePaletteFade();
-}
-
-static void VBlankCB(void)
-{
-    LoadOam();
-    ProcessSpriteCopyRequests();
-    TransferPlttBuffer();
-}
-
-// =============================================================================
-// Row highlight
-// =============================================================================
-
-static void HighlightRow(void)
-{
-    u16 scrollOffset, selectedRow;
-    ListMenuGetScrollAndRow(sMenu->listTaskId, &scrollOffset, &selectedRow);
-    SetGpuReg(REG_OFFSET_WIN0H, WIN_RANGE(Y_DIFF, 224));
-    SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(selectedRow * Y_DIFF + 24, selectedRow * Y_DIFF + 40));
-}
-
-// =============================================================================
-// Right-side choice drawing
-// =============================================================================
-
-static void DrawRightSideChoiceText(const u8 *text, int x, int y, bool8 chosen, bool8 active)
-{
-    u8 color[3];
-    color[0] = TEXT_COLOR_TRANSPARENT;
-    if (active)
-    {
-        color[1] = chosen ? TEXT_COLOR_OPTIONS_RED_FG : TEXT_COLOR_OPTIONS_GRAY_FG;
-        color[2] = chosen ? TEXT_COLOR_OPTIONS_RED_SHADOW : TEXT_COLOR_OPTIONS_GRAY_SHADOW;
-    }
-    else
-    {
-        color[1] = chosen ? TEXT_COLOR_OPTIONS_RED_DARK_FG : TEXT_COLOR_OPTIONS_GRAY_LIGHT_FG;
-        color[2] = chosen ? TEXT_COLOR_OPTIONS_RED_DARK_SHADOW : TEXT_COLOR_OPTIONS_GRAY_SHADOW;
-    }
-    AddTextPrinterParameterized4(WIN_OPTIONS, FONT_NORMAL, x, y, 0, 0, color, TEXT_SKIP_DRAW, text);
-}
-
-static int GetMiddleX(const u8 *txt1, const u8 *txt2, const u8 *txt3)
-{
-    int widthLeft = GetStringWidth(FONT_NORMAL, txt1, 0);
-    int widthMid = GetStringWidth(FONT_NORMAL, txt2, 0);
-    int widthRight = GetStringWidth(FONT_NORMAL, txt3, 0);
-    widthMid -= (198 - 104);
-    return (widthLeft - widthMid - widthRight) / 2 + 104;
-}
-
-static void DrawChoices_Two(const u8 *const *strings, int selection, int y, bool8 active)
-{
-    DrawRightSideChoiceText(strings[0], 104, y + 1, selection == 0, active);
-    DrawRightSideChoiceText(strings[1], GetStringRightAlignXOffset(FONT_NORMAL, strings[1], 198), y + 1, selection == 1, active);
-}
-
-static void DrawChoices_Three(const u8 *const *strings, int selection, int y, bool8 active)
-{
-    int xMid = GetMiddleX(strings[0], strings[1], strings[2]);
-    DrawRightSideChoiceText(strings[0], 104, y + 1, selection == 0, active);
-    DrawRightSideChoiceText(strings[1], xMid, y + 1, selection == 1, active);
-    DrawRightSideChoiceText(strings[2], GetStringRightAlignXOffset(FONT_NORMAL, strings[2], 198), y + 1, selection == 2, active);
-}
-
-static void DrawChoices_Four(const u8 *const *strings, int selection, int y, bool8 active)
-{
-    static const u8 orders[][3] = { {0, 1, 2}, {0, 1, 2}, {1, 2, 3}, {1, 2, 3} };
-    const u8 *order = orders[selection];
-    int xMid = GetMiddleX(strings[order[0]], strings[order[1]], strings[order[2]]);
-    DrawRightSideChoiceText(strings[order[0]], 104, y + 1, selection == order[0], active);
-    DrawRightSideChoiceText(strings[order[1]], xMid, y + 1, selection == order[1], active);
-    DrawRightSideChoiceText(strings[order[2]], GetStringRightAlignXOffset(FONT_NORMAL, strings[order[2]], 198), y + 1, selection == order[2], active);
-}
-
-// DrawChoices_Four shows the names of choices 0-2 or 1-3 between x 104 and
-// 198 with at least a few pixels between them.
-static bool32 FourChoicesFit(const u8 *const *strings)
-{
-    u32 i;
-
-    for (i = 0; i < 2; i++)
-    {
-        u32 width = GetStringWidth(FONT_NORMAL, strings[i], 0)
-                  + GetStringWidth(FONT_NORMAL, strings[i + 1], 0)
-                  + GetStringWidth(FONT_NORMAL, strings[i + 2], 0);
-        if (width + 2 * 4 > 198 - 104)
-            return FALSE;
-    }
-    return TRUE;
-}
-
-// More than four choices do not fit side by side: show only the current one,
-// centred between "<" and ">" (the same cue Soulgold uses for BATTLE MUSIC).
-static void DrawChoices_Many(const u8 *const *strings, int selection, int y, bool8 active)
-{
-    const u8 *text = strings[selection];
-    int width = GetStringWidth(FONT_NORMAL, text, 0);
-
-    DrawRightSideChoiceText(COMPOUND_STRING("<"), 104, y + 1, FALSE, active);
-    DrawRightSideChoiceText(text, 104 + (198 - 104 - width) / 2, y + 1, TRUE, active);
-    DrawRightSideChoiceText(COMPOUND_STRING(">"), GetStringRightAlignXOffset(FONT_NORMAL, COMPOUND_STRING(">"), 198), y + 1, FALSE, active);
-}
-
-// Frame type: draws "TYPE  N" on the right side
-static void DrawFrameTypeChoice(u8 selection, int y, bool8 active)
-{
-    u8 text[16];
-    u8 n = selection + 1;
-    u8 i = 0;
-
-    if (n / 10 != 0)
-    {
-        text[i++] = n / 10 + CHAR_0;
-        text[i++] = n % 10 + CHAR_0;
-    }
-    else
-    {
-        text[i++] = n % 10 + CHAR_0;
-        text[i++] = CHAR_SPACER;
-    }
-    text[i] = EOS;
-
-    DrawRightSideChoiceText(COMPOUND_STRING("TYPE"), 104, y + 1, FALSE, active);
-    DrawRightSideChoiceText(text, 128, y + 1, TRUE, active);
-}
-
-// =============================================================================
-// ListMenu callbacks
-// =============================================================================
-
-static void OptionMenu_MoveCursorFunc(s32 itemIndex, bool8 onInit, struct ListMenu *list)
-{
-    if (!onInit)
-        PlaySE(SE_SELECT);
-
-    ListMenuGetScrollAndRow(sMenu->listTaskId, &sMenu->scrollOffset[sMenu->currentTab], &sMenu->selectedRow[sMenu->currentTab]);
-    HighlightRow();
-    DrawDescription();
-}
 
 // Every ON / OFF row shows ON on the left (issue #159). The rows whose stored
 // value is OFF first (sChoices_OffOn, for the save polarity) are drawn with
@@ -1159,212 +870,60 @@ static const u8 *const *GetDisplayedChoices(const u8 *const *choices, u8 *sel)
     return sChoices_OnOff;
 }
 
-static void OptionMenu_ItemPrintFunc(u8 windowId, u32 itemId, u8 y)
+static void GetRow(u32 itemId, struct SettingsRow *row, u8 *buffer)
 {
-    const struct OptionMenuItem *items = GetCurrentTabItems();
+    const struct SettingsItem *item = &GetCurrentTabItems()[itemId];
+    u8 sel = *GetSelectionPtr(sMenu->currentTab, itemId);
 
-    if (itemId >= GetCurrentTabItemCount())
-        return;
-
-    bool8 active = CheckConditions(sMenu->currentTab, itemId);
-
-    if (!active)
-    {
-        u8 color[3] = { TEXT_COLOR_TRANSPARENT, TEXT_COLOR_OPTIONS_GRAY_LIGHT_FG, TEXT_COLOR_OPTIONS_GRAY_SHADOW };
-        AddTextPrinterParameterized4(windowId, FONT_NORMAL, 8, y + 1, 0, 0, color, TEXT_SKIP_DRAW, items[itemId].name);
-    }
+    row->name = item->name;
+    row->locked = !CheckConditions(sMenu->currentTab, itemId);
 
     // Frame type is special — no choiceNames array
     if (sMenu->currentTab == TAB_GENERAL && itemId == ITEM_GENERAL_FRAMETYPE)
     {
-        DrawFrameTypeChoice(*GetSelectionPtr(sMenu->currentTab, itemId), y, active);
+        static const u8 sText_Type[] = _("TYPE ");
+
+        ConvertIntToDecimalStringN(StringCopy(buffer, sText_Type), sel + 1, STR_CONV_MODE_LEFT_ALIGN, 2);
+        row->single = buffer;
+        row->choices = &row->single;
+        row->choiceCount = 1;
         return;
     }
 
-    if (items[itemId].numChoices == 0 || items[itemId].choiceNames == NULL)
-        return;
-
-    u8 sel = *GetSelectionPtr(sMenu->currentTab, itemId);
-    if (sel >= items[itemId].numChoices)
+    if (sel >= item->numChoices)
         sel = 0;
-
-    // A four-choice row shows three names side by side; when they are wider
-    // than the choice column (COLOR: DEFAULT GOLD SILVER overlapped in the
-    // emulator), show only the current one, like the longer rows.
-    if (items[itemId].numChoices == 4 && !FourChoicesFit(items[itemId].choiceNames))
-    {
-        DrawChoices_Many(items[itemId].choiceNames, sel, y, active);
-        return;
-    }
-
-    switch (items[itemId].numChoices)
-    {
-    case 2:
-    {
-        const u8 *const *choices = GetDisplayedChoices(items[itemId].choiceNames, &sel);
-        DrawChoices_Two(choices, sel, y, active);
-        break;
-    }
-    case 3:
-        DrawChoices_Three(items[itemId].choiceNames, sel, y, active);
-        break;
-    case 4:
-        DrawChoices_Four(items[itemId].choiceNames, sel, y, active);
-        break;
-    default:
-        DrawChoices_Many(items[itemId].choiceNames, sel, y, active);
-        break;
-    }
-}
-
-// =============================================================================
-// List menu init / teardown
-// =============================================================================
-
-static void InitListMenu(void)
-{
-    struct ListMenuTemplate template;
-    const struct OptionMenuItem *items = GetCurrentTabItems();
-    u8 count = GetCurrentTabItemCount();
-
-    for (u8 i = 0; i < count; i++)
-    {
-        sListItems[i].name = items[i].name;
-        sListItems[i].id = i;
-    }
-
-    memset(&template, 0, sizeof(template));
-    template.items = sListItems;
-    template.moveCursorFunc = OptionMenu_MoveCursorFunc;
-    template.itemPrintFunc = OptionMenu_ItemPrintFunc;
-    template.totalItems = count;
-    template.maxShowed = (count < ITEMS_VISIBLE) ? count : ITEMS_VISIBLE;
-    template.windowId = WIN_OPTIONS;
-    template.header_X = 0;
-    template.item_X = 8;
-    template.cursor_X = 0;
-    template.upText_Y = 1;
-    template.cursorPal = TEXT_COLOR_OPTIONS_ORANGE_FG;
-    template.fillValue = 1;
-    template.cursorShadowPal = TEXT_COLOR_OPTIONS_ORANGE_SHADOW;
-    template.lettersSpacing = 0;
-    template.itemVerticalPadding = 0;
-    template.scrollMultiple = LIST_NO_MULTIPLE_SCROLL;
-    template.fontId = FONT_NORMAL;
-    template.cursorKind = CURSOR_INVISIBLE;
-
-    sMenu->listTaskId = ListMenuInit(&template,
-        sMenu->scrollOffset[sMenu->currentTab],
-        sMenu->selectedRow[sMenu->currentTab]);
-
-    HighlightRow();
-
-    if (count > ITEMS_VISIBLE)
-    {
-        sMenu->arrowTaskId = AddScrollIndicatorArrowPairParameterized(
-            SCROLL_ARROW_UP, 240 / 2, 20, 110,
-            count - ITEMS_VISIBLE,
-            110, 110,
-            &sMenu->scrollOffset[sMenu->currentTab]);
-    }
-    else
-    {
-        sMenu->arrowTaskId = TASK_NONE;
-    }
-}
-
-static void DestroyCurrentListMenu(void)
-{
-    DestroyListMenuTask(sMenu->listTaskId,
-        &sMenu->scrollOffset[sMenu->currentTab],
-        &sMenu->selectedRow[sMenu->currentTab]);
-
-    if (sMenu->arrowTaskId != TASK_NONE)
-    {
-        RemoveScrollIndicatorArrowPair(sMenu->arrowTaskId);
-        sMenu->arrowTaskId = TASK_NONE;
-    }
-}
-
-// =============================================================================
-// Drawing
-// =============================================================================
-
-static void DrawTopBar(void)
-{
-    // With a theme the bar text has its own entries (ApplyUiThemeOptionMenuPalettes).
-    bool8 themed = GetUiTheme() != UI_THEME_DEFAULT;
-    const u8 color[3] = { TEXT_DYNAMIC_COLOR_6,
-                          themed ? TEXT_COLOR_OPTIONS_GREEN_FG : TEXT_COLOR_OPTIONS_WHITE,
-                          themed ? TEXT_COLOR_OPTIONS_GREEN_SHADOW : TEXT_COLOR_OPTIONS_GRAY_FG };
-    const u8 *tabName = sTabs[sMenu->currentTab].tabName;
-    int width = GetStringWidth(FONT_SMALL, tabName, 0) / 2;
-
-    FillWindowPixelBuffer(WIN_TOPBAR, PIXEL_FILL(15));
-
-    AddTextPrinterParameterized3(WIN_TOPBAR, FONT_SMALL, 120 - width, 1, color, 0, tabName);
-
-    if (sMenu->currentTab > 0)
-        AddTextPrinterParameterized3(WIN_TOPBAR, FONT_SMALL, 2, 1, color, 0, sText_TopBar_Left);
-    if (sMenu->currentTab < TAB_COUNT - 1)
-        AddTextPrinterParameterized3(WIN_TOPBAR, FONT_SMALL, 222, 1, color, 0, sText_TopBar_Right);
-
-    PutWindowTilemap(WIN_TOPBAR);
-    CopyWindowToVram(WIN_TOPBAR, COPYWIN_FULL);
+    row->choices = GetDisplayedChoices(item->choiceNames, &sel);
+    row->choiceCount = item->numChoices;
+    row->chosen = sel;
 }
 
 static void DrawDescription(void)
 {
-    const u8 color[3] = { TEXT_COLOR_TRANSPARENT, TEXT_COLOR_OPTIONS_GRAY_FG, TEXT_COLOR_OPTIONS_GRAY_SHADOW };
-    u16 scrollOffset, selectedRow;
-    ListMenuGetScrollAndRow(sMenu->listTaskId, &scrollOffset, &selectedRow);
-    u8 itemIndex = scrollOffset + selectedRow;
+    u32 itemIndex = GetSelectedItem();
+    const struct SettingsItem *item = &GetCurrentTabItems()[itemIndex];
+    u8 sel = *GetSelectionPtr(sMenu->currentTab, itemIndex);
 
-    FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(1));
-
-    const struct OptionMenuItem *items = GetCurrentTabItems();
-    if (itemIndex < GetCurrentTabItemCount() && items[itemIndex].descriptions != NULL)
+    if (sMenu->currentTab == TAB_GENERAL && itemIndex == ITEM_GENERAL_FRAMETYPE)
     {
-        u8 sel = *GetSelectionPtr(sMenu->currentTab, itemIndex);
-        u8 descIndex = sel;
-
-        // For items with only 1 description (text speed, frame type), always use index 0
-        if (items[itemIndex].numChoices <= 1 || (sMenu->currentTab == TAB_GENERAL && itemIndex == ITEM_GENERAL_FRAMETYPE))
-            descIndex = 0;
-        else if (descIndex >= items[itemIndex].numChoices)
-            descIndex = 0;
-
-        const u8 *desc = items[itemIndex].descriptions[descIndex];
-        if (desc != NULL)
-        {
-            AddTextPrinterParameterized4(WIN_DESCRIPTION, FONT_NORMAL,
-                8, 1, 0, 0, color, TEXT_SKIP_DRAW, desc);
-        }
+        SettingsScreen_DrawDescription(item->descriptions[0]);
+        SettingsScreen_DrawFrameSample(sel);
+        return;
     }
-
-    CopyWindowToVram(WIN_DESCRIPTION, COPYWIN_FULL);
+    if (sel >= item->numChoices)
+        sel = 0;
+    SettingsScreen_DrawDescription(item->descriptions[sel]);
 }
 
-static void DrawBgFrames(void)
+static void OpenTab(void)
 {
-    FillBgTilemapBufferRect(1, TILE_TOP_CORNER_L,  1,  2,  1,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_TOP_EDGE,      2,  2, 26,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_TOP_CORNER_R, 28,  2,  1,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_LEFT_EDGE,     1,  3,  1, 16,  7);
-    FillBgTilemapBufferRect(1, TILE_RIGHT_EDGE,   28,  3,  1, 16,  7);
+    static const u8 sHints_FirstTab[] = _("{R_BUTTON} Page   {B_BUTTON} Save and exit");
+    static const u8 sHints_LastTab[] = _("{L_BUTTON} Page   {B_BUTTON} Save and exit");
+    static const u8 sHints[] = _("{L_BUTTON}{R_BUTTON} Page   {B_BUTTON} Save and exit");
+    u32 tab = sMenu->currentTab;
 
-    FillBgTilemapBufferRect(1, TILE_BOT_CORNER_L,  1, 13,  1,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_BOT_EDGE,      2, 13, 26,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_BOT_CORNER_R, 28, 13,  1,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_TOP_CORNER_L,  1, 14,  1,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_TOP_EDGE,      2, 14, 26,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_TOP_CORNER_R, 28, 14,  1,  1,  7);
-
-    FillBgTilemapBufferRect(1, TILE_BOT_CORNER_L,  1, 19,  1,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_BOT_EDGE,      2, 19, 26,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_BOT_CORNER_R, 28, 19,  1,  1,  7);
-
-    CopyBgTilemapBufferToVram(1);
+    SettingsScreen_OpenPage(&sMenu->cursors[tab], gOptionMenuTabs[tab].tabName, tab, TAB_COUNT,
+                            tab == 0 ? sHints_FirstTab : tab == TAB_COUNT - 1 ? sHints_LastTab : sHints);
+    DrawDescription();
 }
 
 // =============================================================================
@@ -1378,16 +937,8 @@ static void SwitchTab(s8 direction)
     if (newTab < 0 || newTab >= TAB_COUNT)
         return;
 
-    DestroyCurrentListMenu();
-    FillWindowPixelBuffer(WIN_OPTIONS, PIXEL_FILL(1));
-
     sMenu->currentTab = newTab;
-
-    InitListMenu();
-    DrawTopBar();
-    DrawDescription();
-    CopyWindowToVram(WIN_OPTIONS, COPYWIN_GFX);
-
+    OpenTab();
     PlaySE(SE_SELECT);
 }
 
@@ -1397,13 +948,9 @@ static void SwitchTab(s8 direction)
 
 static void ProcessLeftRight(void)
 {
-    u16 scrollOffset, selectedRow;
-    ListMenuGetScrollAndRow(sMenu->listTaskId, &scrollOffset, &selectedRow);
-    u8 itemIndex = scrollOffset + selectedRow;
+    u32 itemIndex = GetSelectedItem();
+    const struct SettingsItem *items = GetCurrentTabItems();
 
-    const struct OptionMenuItem *items = GetCurrentTabItems();
-    if (itemIndex >= GetCurrentTabItemCount())
-        return;
     if (!CheckConditions(sMenu->currentTab, itemIndex))
         return;
 
@@ -1430,17 +977,8 @@ static void ProcessLeftRight(void)
 
         if (*sel != prev)
         {
-            LoadBgTiles(1, GetWindowFrameTilesPal(*sel)->tiles, 0x120, 0x1A2);
-            LoadPalette(GetWindowFrameTilesPal(*sel)->pal, 0x70, 0x20);
-            // Same rule as on opening (ApplyUiThemeOptionMenuPalettes): with
-            // DEFAULT this menu has no dark look, so the preview must not
-            // darken the frame's inside either.
-            if (GetUiThemeColors() != NULL)
-                ApplyUiThemeWindowFramePaletteForType(0x70, *sel);
             PlaySE(SE_SELECT);
-            RedrawListMenu(sMenu->listTaskId);
-            HighlightRow();
-            CopyWindowToVram(WIN_OPTIONS, COPYWIN_GFX);
+            SettingsScreen_DrawRows();
             DrawDescription();
         }
         return;
@@ -1481,9 +1019,7 @@ static void ProcessLeftRight(void)
         }
 
         PlaySE(SE_SELECT);
-        RedrawListMenu(sMenu->listTaskId);
-        HighlightRow();
-        CopyWindowToVram(WIN_OPTIONS, COPYWIN_GFX);
+        SettingsScreen_DrawRows();
         DrawDescription();
     }
 }
@@ -1524,7 +1060,8 @@ static void Task_ProcessInput(u8 taskId)
         return;
     }
 
-    ListMenu_ProcessInput(sMenu->listTaskId);
+    if (SettingsScreen_MoveCursor())
+        DrawDescription();
 }
 
 static void Task_Save(u8 taskId)
@@ -1614,9 +1151,8 @@ static void Task_FadeOut(u8 taskId)
 {
     if (!gPaletteFade.active)
     {
-        DestroyCurrentListMenu();
         DestroyTask(taskId);
-        FreeAllWindowBuffers();
+        SettingsScreen_Free();
         FREE_AND_SET_NULL(sMenu);
         SetMainCallback2(gMain.savedCallback);
     }
@@ -1632,59 +1168,20 @@ void CB2_InitOptionMenu(void)
     {
     default:
     case 0:
-        SetVBlankCallback(NULL);
+        SettingsScreen_Init(GetRow);
         gMain.state++;
         break;
     case 1:
-        DmaClearLarge16(3, (void *)VRAM, VRAM_SIZE, 0x1000);
-        DmaClear32(3, OAM, OAM_SIZE);
-        DmaClear16(3, PLTT, PLTT_SIZE);
-        SetGpuReg(REG_OFFSET_DISPCNT, 0);
-        ResetBgsAndClearDma3BusyFlags(0);
-        InitBgsFromTemplates(0, sBgTemplates, ARRAY_COUNT(sBgTemplates));
-        ResetBgPositions();
-        InitWindows(sWinTemplates);
-        DeactivateAllTextPrinters();
-        SetGpuReg(REG_OFFSET_WIN0H, WIN_RANGE(16, 224));
-        SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(24, 104));
-        SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_BG0 | WININ_WIN1_BG0 | WININ_WIN0_OBJ);
-        SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR);
-        SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_EFFECT_DARKEN | BLDCNT_TGT1_BG0);
-        SetGpuReg(REG_OFFSET_BLDALPHA, 0);
-        SetGpuReg(REG_OFFSET_BLDY, 4);
-        SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_WIN0_ON | DISPCNT_WIN1_ON | DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);
-        ShowBg(0);
-        ShowBg(1);
+        SettingsScreen_LoadGraphics();
         gMain.state++;
         break;
     case 2:
-        ResetPaletteFade();
-        ScanlineEffect_Stop();
-        ResetTasks();
-        ResetSpriteData();
-        gMain.state++;
-        break;
-    case 3:
-        LoadBgTiles(1, GetWindowFrameTilesPal(gSaveBlock2Ptr->optionsWindowFrameType)->tiles, 0x120, 0x1A2);
-        gMain.state++;
-        break;
-    case 4:
-        LoadPalette(sBgPal, 0, sizeof(sBgPal));
-        LoadPalette(GetWindowFrameTilesPal(gSaveBlock2Ptr->optionsWindowFrameType)->pal, 0x70, 0x20);
-        gMain.state++;
-        break;
-    case 5:
-        LoadPalette(sTextPal, 16, sizeof(sTextPal));
-        ApplyUiThemeOptionMenuPalettes();
-        gMain.state++;
-        break;
-    case 6:
     {
         sMenu = AllocZeroed(sizeof(struct OptionMenuState));
         sMenu->currentTab = TAB_GENERAL;
-        sMenu->arrowTaskId = TASK_NONE;
+        for (u32 i = 0; i < TAB_COUNT; i++)
+            sMenu->cursors[i] = (struct UiKitList){ .count = gOptionMenuTabs[i].count, .shown = SETTINGS_ROWS_SHOWN };
 
-        // Load SaveBlock2 options
         // Load SaveBlock2 options
         *GetSelectionPtr(TAB_GENERAL, ITEM_GENERAL_TEXTSPEED)  = gSaveBlock2Ptr->optionsTextSpeed;
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_BATTLESCENE)  = gSaveBlock2Ptr->optionsBattleSceneOff;
@@ -1740,24 +1237,13 @@ void CB2_InitOptionMenu(void)
         gMain.state++;
         break;
     }
-    case 7:
-        PutWindowTilemap(WIN_TOPBAR);
-        PutWindowTilemap(WIN_OPTIONS);
-        PutWindowTilemap(WIN_DESCRIPTION);
-        DrawTopBar();
-        DrawBgFrames();
-        InitListMenu();
-        DrawDescription();
-        CopyWindowToVram(WIN_TOPBAR, COPYWIN_FULL);
-        CopyWindowToVram(WIN_OPTIONS, COPYWIN_FULL);
-        CopyWindowToVram(WIN_DESCRIPTION, COPYWIN_FULL);
+    case 3:
+        OpenTab();
         gMain.state++;
         break;
-    case 8:
+    case 4:
         CreateTask(Task_FadeIn, 0);
-        BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);
-        SetVBlankCallback(VBlankCB);
-        SetMainCallback2(MainCB2);
+        SettingsScreen_FadeIn();
         break;
     }
 }

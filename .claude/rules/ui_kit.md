@@ -1,0 +1,58 @@
+---
+paths:
+  - "src/ui_kit.c"
+  - "include/ui_kit.h"
+  - "src/settings_screen.c"
+  - "include/settings_screen.h"
+  - "src/option_menu.c"
+  - "src/challenge_menu.c"
+  - "graphics/ui_kit/**"
+---
+
+# Kit dello stile nuovo (piano `docs/plans/ui-restyle.md`)
+
+Lo stile del menu Start, della ruota e della palla come pezzi per qualunque
+schermata a tutto schermo. Riferimento visivo: `ui-restyle/mockup.py`.
+
+## Palette: una sola, 16 ruoli (`enum UiKitColor`)
+
+- `UiKit_GetPalette` dà i 16 colori per COLOR **e** DARK UI. Con DEFAULT ha due
+  colonne sue (`sDefaultPalettes`): qui DEFAULT + DARK UI **è scuro** (D1),
+  al contrario di `GetUiThemeColors()`, che con DEFAULT è `NULL`.
+- **0 = pagina = pixel trasparente.** Caricata in pal 0 fa anche da sfondo;
+  su un'altra pal la schermata deve caricarsi lo sfondo da sé, e i vuoti di
+  una finestra mostrano il BG sotto.
+- **1 bianco e 2 grigio sono fissi**: i tasti `{A_BUTTON}` si disegnano con le
+  entry 1 e 2 (`keypad_icons.png`). **10-15 sono quelle di `bg.pal`** del menu Start.
+- Testo: sulla pagina `TEXT`/`SHADOW`, sulle parti scure `WHITE`/`GREY`, sulla
+  fascia `WHITE`/`BAND_LOW`; non scelto `DIM` (pagina) o `BAND_DIM` (fascia).
+- Un colore cambiato deve passare `test/ui_kit.c` (contrasto WCAG minimo per ogni
+  coppia testo/fondo, otto combinazioni). I più stretti: bianco su `BAND_LIT` in
+  Oro chiaro (3,2), `BAND_LOW` su bianco in Oro chiaro (4,2).
+
+## Disegno
+
+- Tutto in software sui pixel di una finestra; `FillSpan` scrive una tile per
+  volta. La pendenza è sempre "/": **un pixel a sinistra ogni due righe**, e le x
+  sono quelle della riga in alto.
+- `UiKit_LoadPage` vuole un BG con un buffer della tilemap: se il BG non ha
+  finestre va dato a mano (`SetBgTilemapBuffer`), e tolto prima di liberarlo.
+- **Il costo è il testo**, non le bande: due righe 4 fotogrammi, sei righe 8; un
+  tasto tenuto ripete ogni 5. Una lista che scorre sposta i pixel e ridisegna solo le
+  righe cambiate (`ScrollRows`): perciò la riga alterna va per **voce**
+  (`scroll + slot`), non per posto.
+- `UiKitList_Move`: stesse regole di `list_menu.c` (oltre la metà si muove la
+  lista; il giro da un capo all'altro solo con una pressione nuova).
+
+## Opzioni e sfide (`settings_screen.c`)
+
+- Le due schermate danno le righe con una callback (`SettingsGetRowFunc`) e tengono
+  valori, blocchi e salvataggio; il disegno è uno. Voci in `gOptionMenuTabs` e
+  `gChallengeMenuTabs`, letti da `test/ui_kit.c` e da `tools/gen_options_doc.py`.
+- Le scelte si vedono tutte se entrano accanto al nome, se no solo quella corrente
+  fra "<" e ">": lo decide la larghezza, non il loro numero.
+- **I nomi sono in minuscolo** ("Fast HMs"), come nei mockup; HnS li ha in
+  maiuscolo: al sync i conflitti su quelle righe sono attesi, e il generatore li confronta
+  senza guardare le maiuscole. Documenti e note continuano a dire FAST HMS.
+- Tile (char block 1): pagina 1-12, cornice 16-24, testata 32, righe 92, fondo 452-631.
+- Lo smoke test riconosce la schermata da `CB2_SettingsScreen`.
