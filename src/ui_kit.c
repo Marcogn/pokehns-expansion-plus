@@ -164,35 +164,6 @@ void UiKit_FillRect(u32 windowId, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
     UiKit_FillLean(windowId, x0, y0, x1, y1, color, UI_KIT_LEAN_NONE);
 }
 
-void UiKit_SetStripe(u32 windowId, s32 x0, s32 y0, s32 x1, s32 y1, bool32 on)
-{
-    const struct Window *window = &gWindows[windowId];
-    s32 y;
-
-    for (y = y0; y <= y1; y++)
-    {
-        s32 left = x0 - (y - y0) / 2, right = x1 - (y - y0) / 2, tile;
-        u32 *row = (u32 *)(window->tileData + (y / 8) * window->window.width * TILE_SIZE_4BPP) + y % 8;
-
-        for (tile = left / 8; tile * 8 <= right; tile++)
-        {
-            u32 pixels = row[tile * 8], other, mask = 0xFFFFFFFF;
-
-            // One bit per pixel that is not the one to replace.
-            other = on ? pixels : pixels ^ (UI_KIT_LINE * 0x11111111u);
-            other = (other | other >> 1 | other >> 2 | other >> 3) & 0x11111111;
-            if (other == 0x11111111)
-                continue;
-            if (tile * 8 < left)
-                mask <<= (left - tile * 8) * 4;
-            if (tile * 8 + 7 > right)
-                mask &= 0xFFFFFFFF >> ((tile * 8 + 7 - right) * 4);
-            mask &= (other ^ 0x11111111) * 0xF;
-            row[tile * 8] = (pixels & ~mask) | (on ? (UI_KIT_LINE * 0x11111111u) & mask : 0);
-        }
-    }
-}
-
 void UiKit_DrawBand(u32 windowId, s32 x0, s32 y0, s32 x1, s32 y1)
 {
     UiKit_FillLean(windowId, x0, y0, x1, y1, UI_KIT_BAND_LOW, UI_KIT_LEAN_BOTH);

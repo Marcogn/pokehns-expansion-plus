@@ -213,8 +213,7 @@ static void DrawRowGround(u32 windowId, u32 row, bool32 chosen)
     if (chosen)
         UiKit_DrawBand(windowId, LIST_LEFT - LIST_X, y, LIST_RIGHT - LIST_X, y + 13);
     else
-        UiKit_FillLean(windowId, LIST_LEFT - LIST_X, y, LIST_RIGHT - LIST_X, y + 13,
-                       (row & 1) ? UI_KIT_LINE : UI_KIT_PAGE, UI_KIT_LEAN_BOTH);
+        UiKit_FillLean(windowId, LIST_LEFT - LIST_X, y, LIST_RIGHT - LIST_X, y + 13, UI_KIT_PAGE, UI_KIT_LEAN_BOTH);
 }
 
 void BagScreen_DrawPanel(u32 listWindowId, const u8 *pocketName, u32 pocket, u32 pocketCount,

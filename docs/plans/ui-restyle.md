@@ -344,7 +344,7 @@ prima di ridisegnare il resto.
   DEFAULT + DARK UI diventa scuro (D1). Leggere `.claude/rules/ui_kit.md` e `quest_book.md`.
 - Le strisce di questa fase valgono solo sul campo (`Menu_CanUseStrips`): nel libro non partono, un Sì/No lì
   va disegnato col kit, come in `settings_screen.c`.
-- Lo sfondo sta fermo quando si scorre (§7.2): la riga alterna segue il posto, non la voce.
+- Lo sfondo sta fermo quando si scorre (§7.2); le righe alterne sono state tolte dopo (§7.8).
 - Per confrontare due ROM pixel per pixel: stesso salvataggio, stessi tasti, stessa cornice, con
   `tools/smoke/rom.py`. Un confronto a zero va provato anche fra due cornici diverse, o non prova niente.
 - `.srm` dell'utente utile per missioni a metà, preferiti e sottomissioni.
@@ -439,8 +439,14 @@ Con la 8, nella stessa PR (richiesta dell'utente). Fatti e trappole: `.claude/ru
   della mossa con e senza mossa nuova): stessa schermata, stessa squadra, stesso esito a
   ogni tasto. Otto combinazioni guardate. Sei test in `test/summary_screen.c`, visti cadere;
   `core` 353 + 6 attesi falliti, smoke `--maps` 484 mappe.
+- **Via le righe grigie alterne** da opzioni, sfide, libro missioni, borsa e negozio (chiesto
+  dall'utente guardando la PR): avevano il colore delle strisce oblique della pagina e insieme
+  facevano una scacchiera. Restano le strisce, come nel DexNav. Il summary tiene la griglia
+  sottile di RavePossum. `UiKit_SetStripe` serviva solo a quelle righe: tolta col suo test.
 
 **Handoff per la fase 9 (Sonnet, ricorda mosse ed editor IV/EV)**
+
+- Nelle liste nuove niente righe di fondo alterne: solo le strisce della pagina.
 
 - Il ricorda mosse si apre dal summary con START e ci torna: è la schermata accanto, deve
   avere testata, piastre e riquadro della mossa uguali. Colori: `SummaryScreen_GetPalettes`.

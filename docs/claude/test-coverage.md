@@ -37,7 +37,7 @@ Tre livelli:
 | Pokémon da cavalcare: chi porta, nuota, vola | `plus_features.c` | movimento, collisioni, medaglie per nuotare e volare |
 | Opzioni di Plus: lo zero è il comportamento di prima | `plus_features.c` | |
 | Opzione COLOR: tema scelto, mescolanza, voci cambiate | `ui_theme.c` | aspetto delle schermate |
-| Kit dei menu: contrasto dei colori nelle otto combinazioni, cursore delle liste, bande oblique, palla, sfondo fermo mentre la lista scorre | `ui_kit.c` | aspetto delle schermate |
+| Kit dei menu: contrasto dei colori nelle otto combinazioni, cursore delle liste, bande oblique, palla, righe senza fondo grigio in opzioni, libro missioni (schermate vere, anche dopo lo scorrimento) e borsa | `ui_kit.c` | aspetto delle schermate |
 | Squadra SwSh: contrasto e stato di ogni riga nelle otto combinazioni, suggerimenti dei tasti, giro delle liste, undici azioni in uno schermo, PS ridisegnati uguali alla riga intera, ritratto con la Cenere Magica (schermata vera, aperta e chiusa dal test) | `swsh_party_menu.c` | aspetto; tasti (72 sequenze casuali sulla ROM di prima e su quella nuova, piano `ui-restyle` §7.2) |
 | Cornici: numero di quelle nei salvataggi, TYPE 22 nelle partite nuove, contrasto e colori nelle otto combinazioni, strisce delle scelte solo sul campo e con la 22, lettere intatte dopo il cursore, box dell'arbitro dell'Arena | `text_window.c` | aspetto, targhetta; tasti delle 170 scelte (confronto con la ROM di prima, piano `ui-restyle` §7.3) |
 | Opzioni e sfide: descrizioni in due righe, scelte che non toccano il nome, spazio per la cornice e per Sì/No | `ui_kit.c` | tasti (confronto con la ROM di prima, piano `ui-restyle` §7.1), aspetto |

@@ -42,9 +42,9 @@ schermata a tutto schermo. Riferimento visivo: `ui-restyle/mockup.py`.
   tasto tenuto ripete ogni 5. Una lista che scorre sposta i pixel e ridisegna solo le
   righe cambiate (`ScrollRows`).
 - Borsa e negozio hanno un modulo loro sopra il kit, `bag_screen.c` (`bag.md`).
-- **Lo sfondo sta fermo** (utente, 25/12): la riga alterna va per **posto** sullo
-  schermo, non per voce, o a ogni passo chiaro e scuro si scambiano. Le righe
-  spostate a pixel prendono il fondo del posto nuovo con `UiKit_SetStripe`.
+- **Le righe di una lista non hanno un fondo loro** (utente, 25/12): quelle grigie
+  alterne avevano il colore delle strisce della pagina e insieme facevano una
+  scacchiera. `UI_KIT_LINE` è solo delle strisce; lo sfondo sta fermo quando si scorre.
 - `UiKitList_Move`: stesse regole di `list_menu.c` (oltre la metà si muove la
   lista; il giro da un capo all'altro solo con una pressione nuova).
 
