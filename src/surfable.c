@@ -95,7 +95,9 @@ u8 CreateSurfablePokemonSpriteForOWE(u16 species, bool32 isShiny, SpriteCallback
         paletteNum = LoadSpritePalette(&palette);
         if (paletteNum == 0xFF)
             return MAX_SPRITES;
-        UpdateSpritePaletteWithWeather(paletteNum, TRUE);
+        // No fog lightening (#299): on land Pokémon and people do not get it, the fog
+        // sprites over them are enough.
+        UpdateSpritePaletteWithWeather(paletteNum, FALSE);
     }
     paletteNum = IndexOfSpritePaletteTag(palette.tag);
 
@@ -165,7 +167,7 @@ static void LoadSurfOverworldPalette(bool8 isShiny)
     else
         palette = LoadSpritePalette(&sSurfablePokemonPalettes[sCurrentSurfMon]);
 
-    UpdateSpritePaletteWithWeather(palette, TRUE);
+    UpdateSpritePaletteWithWeather(palette, FALSE); // as a wild one in the water, above
 }
 
 u32 CreateSurfablePokemonSprite(void)
