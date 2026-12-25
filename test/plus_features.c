@@ -14,6 +14,7 @@
 #include "task.h"
 #include "wild_encounter.h"
 #include "wild_encounter_ow.h"
+#include "script.h"
 #include "test/test.h"
 #include "constants/event_objects.h"
 #include "constants/field_poison.h"
@@ -316,6 +317,12 @@ TEST("Name plates: a passer-by's role, and what a script says about it")
     gSpeakerName = NULL;
     gObjectEvents[1].graphicsId = OBJ_EVENT_GFX_ITEM_BALL;
     SpeakerName_SetFromObjectEvent(1);
+    SpeakerName_ResolveForMessage();
+    EXPECT(gSpeakerName == NULL);
+
+    // A script that ends with a warp: the next map starts with no speaker.
+    SpeakerName_SetScriptSpeaker(COMPOUND_STRING("SAILOR"));
+    ScriptContext_Init();
     SpeakerName_ResolveForMessage();
     EXPECT(gSpeakerName == NULL);
 }

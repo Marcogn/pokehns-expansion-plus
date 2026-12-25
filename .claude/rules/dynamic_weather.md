@@ -69,4 +69,8 @@ Opzione DYNAMIC WEATHER (OVERWORLD, OFF prima): `extraOptions.dynamicWeather`,
   percorso è quello di prima.
 - `GetCurrentWeather()` entra in lotta (`battle_util.c`, pioggia, sole, neve) e nelle
   evoluzioni (`pokemon.c`, solo Sliggoo; Castform che segue cambia forma): voluto.
+- **Nebbia e palette degli sprite** (#299): `UpdateSpritePaletteWithWeather(slot, TRUE)`
+  la schiarisce verso il bianco: solo per effetti, **mai per Pokémon, persone o
+  riflessi** (`FALSE`). Conta solo ciò che si carica **a nebbia già su**. `TIME_MORNING`
+  è 0 e la notte è l'ultima: niente formule su `gTimeOfDay` (`GetFogSpriteCoeff`).
 - Prove: `rom.clock(giorni, ore, minuti)` in `tools/smoke/rom.py` sposta l'orologio.

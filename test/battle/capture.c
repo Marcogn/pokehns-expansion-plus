@@ -215,7 +215,8 @@ WILD_BATTLE_TEST("Capture: ball data is properly set in captured pokemon")
     u32 item = ITEM_NONE;
     for (enum PokeBall ballId = BALL_STRANGE; ballId < POKEBALL_COUNT; ballId++)
     {
-        PARAMETRIZE(item = gPokeBalls[ballId].itemId);
+        if (GetItemPocket(gPokeBalls[ballId].itemId) == POCKET_POKE_BALLS) // the GS Ball is a Key Item
+            PARAMETRIZE(item = gPokeBalls[ballId].itemId);
     }
 
     GIVEN {

@@ -777,17 +777,16 @@ gSpecials::
 	def_special Census_SelectKanto
 	def_special Census_GetScriptState
 	def_special Census_Accept
-	def_special Census_PrepareClaim
-	def_special Census_GetClaimGold
-	def_special Census_MarkClaimed
+	def_special Census_Claim
+	def_special SideQuests_NextClaimedItem
+	def_special SideQuests_BufferClaimedItems
 	def_special Census_CanGiveFinal
 	def_special Census_GiveFinal
 	def_special Census_BufferCalledRoutes
 	def_special AceTrainers_GetScriptState
 	def_special AceTrainers_Accept
 	def_special AceTrainers_GiveFinal
-	def_special AceTrainers_PrepareClaim
-	def_special AceTrainers_MarkClaimed
+	def_special AceTrainers_Claim
 	def_special AceTrainers_BufferCalledRoutes
 	def_special AlphaHunt_GetScriptState
 	def_special AlphaHunt_Meet

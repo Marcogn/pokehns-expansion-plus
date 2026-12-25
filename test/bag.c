@@ -1,7 +1,9 @@
 #include "global.h"
 #include "battle.h"
 #include "event_data.h"
+#include "item.h"
 #include "item_menu.h"
+#include "pokeball.h"
 #include "pokemon.h"
 #include "test/overworld_script.h"
 #include "test/test.h"
@@ -162,4 +164,47 @@ TEST("Items are correctly sorted and compacted in the bag")
     EXPECT_EQ(pocket->itemSlots[4].itemId, ITEM_NONE);
     EXPECT_EQ(pocket->itemSlots[5].itemId, ITEM_NONE);
     EXPECT_EQ(pocket->itemSlots[6].itemId, ITEM_NONE);
+}
+
+TEST("The GS Ball is a Key Item: not thrown, sold or tossed")
+{
+    ClearBag();
+    EXPECT(AddBagItem(ITEM_GS_BALL, 1));
+    EXPECT(CheckBagHasItem(ITEM_GS_BALL, 1)); // what Kurt and the shrine ask
+    EXPECT_EQ(GetItemPocket(ITEM_GS_BALL), POCKET_KEY_ITEMS);
+    EXPECT(GetItemImportance(ITEM_GS_BALL));
+    EXPECT_EQ(GetItemPrice(ITEM_GS_BALL), 0);
+    EXPECT_EQ(GetItemBattleUsage(ITEM_GS_BALL), 0);
+    // In battle, R + D-Pad goes through gPokeBalls, where it still is.
+    EXPECT(!CheckBagHasBall(BALL_GS));
+    EXPECT(!HasAtLeastOnePokeBall());
+    EXPECT(AddBagItem(ITEM_GREAT_BALL, 1));
+    EXPECT(CheckBagHasBall(BALL_GREAT));
+    EXPECT(HasAtLeastOnePokeBall());
+    // A Pokémon caught with it before keeps its Ball.
+    EXPECT_EQ(ItemIdToBallId(ITEM_GS_BALL), BALL_GS);
+}
+
+TEST("An item left in the pocket it had before moves to its own")
+{
+    struct BagPocket *balls = &gBagPockets[POCKET_POKE_BALLS];
+    bool32 inPyramid = FALSE;
+    PARAMETRIZE { inPyramid = FALSE; }
+    PARAMETRIZE { inPyramid = TRUE; }
+
+    ClearBag();
+    BagPocket_SetSlotData(balls, 0, (struct ItemSlot) {ITEM_GS_BALL, 1});
+    BagPocket_SetSlotData(balls, 1, (struct ItemSlot) {ITEM_GREAT_BALL, 5});
+    BagPocket_SetSlotData(balls, 2, (struct ItemSlot) {ITEM_GS_BALL, 2});
+    if (inPyramid)
+        FlagSet(FLAG_STORING_ITEMS_IN_PYRAMID_BAG);
+    MoveBagItemFromOldPocket(ITEM_GS_BALL, POCKET_POKE_BALLS);
+    MoveBagItemFromOldPocket(ITEM_GS_BALL, POCKET_POKE_BALLS); // nothing left to move
+    FlagClear(FLAG_STORING_ITEMS_IN_PYRAMID_BAG);
+
+    EXPECT_EQ(GetBagItemId(POCKET_KEY_ITEMS, 0), ITEM_GS_BALL);
+    EXPECT_EQ(GetBagItemQuantity(POCKET_KEY_ITEMS, 0), 3);
+    EXPECT_EQ(GetBagItemId(POCKET_POKE_BALLS, 0), ITEM_GREAT_BALL);
+    EXPECT_EQ(GetBagItemQuantity(POCKET_POKE_BALLS, 0), 5);
+    EXPECT_EQ(GetBagItemId(POCKET_POKE_BALLS, 1), ITEM_NONE);
 }

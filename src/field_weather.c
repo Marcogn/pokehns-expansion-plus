@@ -2,6 +2,7 @@
 #include "constants/songs.h"
 #include "constants/weather.h"
 #include "constants/rgb.h"
+#include "constants/rtc.h"
 #include "util.h"
 #include "decompress.h"
 #include "event_object_movement.h"
@@ -659,12 +660,28 @@ static void ApplyDroughtColorMapWithBlend(s8 colorMapIndex, u8 blendCoeff, u32 b
     }
 }
 
+// How much the fog lightens a marked sprite palette, out of 16: the least when the
+// screen is dark. It was min((gTimeOfDay + 1) * 4, 12), written for a TimeOfDay that
+// started from the night: with TIME_NIGHT last, the night got 12, on a scene that the
+// time of day has halved (#299). Morning and day keep what they had.
+static u32 GetFogSpriteCoeff(void)
+{
+    switch (gTimeOfDay)
+    {
+    case TIME_DAY:
+    case TIME_EVENING:
+        return 8;
+    default:
+        return 4;
+    }
+}
+
 // This is only called during fade-in/fade-out in fog
 // blendCoeff & blendColor are the *fade* colors, not fog colors
 static void ApplyFogBlend(u8 blendCoeff, u32 blendColor)
 {
     u32 curPalIndex;
-    u16 fogCoeff = min((gTimeOfDay + 1) * 4, 12);
+    u32 fogCoeff = GetFogSpriteCoeff();
 
     // First blend all palettes with time
     UpdateAltBgPalettes(PALETTES_BG);
@@ -858,7 +875,8 @@ void UpdateSpritePaletteWithWeather(u8 spritePaletteIndex, bool8 allowFog)
     case WEATHER_PAL_STATE_SCREEN_FADING_IN:
         if (gWeatherPtr->fadeInFirstFrame)
         {
-            if (gWeatherPtr->currWeather == WEATHER_FOG_HORIZONTAL)
+            // Only what is lightened with the screen already up (#299).
+            if (allowFog && gWeatherPtr->currWeather == WEATHER_FOG_HORIZONTAL)
                 MarkFogSpritePalToLighten(paletteIndex);
             paletteIndex = PLTT_ID(paletteIndex);
             for (i = 0; i < 16; i++)
@@ -885,13 +903,12 @@ void UpdateSpritePaletteWithWeather(u8 spritePaletteIndex, bool8 allowFog)
             // In horizontal fog, only specific palettes should be fog-blended
             if (allowFog)
             {
-                i = min((gTimeOfDay + 1) * 4, 12); // fog coeff, highest in day and lowest at night
                 paletteIndex = PLTT_ID(paletteIndex);
                 // First blend with time
                 CpuFastCopy(gPlttBufferUnfaded + paletteIndex, gPlttBufferFaded + paletteIndex, PLTT_SIZE_4BPP);
                 UpdateSpritePaletteWithTime(spritePaletteIndex);
                 // Then blend faded->faded with fog coeff
-                BlendPalettesFine(1, gPlttBufferFaded + paletteIndex, gPlttBufferFaded + paletteIndex, i, RGB(28, 31, 28));
+                BlendPalettesFine(1, gPlttBufferFaded + paletteIndex, gPlttBufferFaded + paletteIndex, GetFogSpriteCoeff(), RGB(28, 31, 28));
             }
             else
             {

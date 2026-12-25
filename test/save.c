@@ -75,6 +75,9 @@ static void SaveAsVersionAndReload(u32 version)
     gSaveBlock3Ptr->registeredItemHold = ITEM_BICYCLE;
     gSaveBlock3Ptr->challengeSettings.noOverworldCatch = TRUE;
     gSaveBlock3Ptr->challengeSettings.overworldSpeed = 2;
+    // The GS Ball was in the Balls pocket up to version 20.
+    BagPocket_SetSlotData(&gBagPockets[POCKET_POKE_BALLS], 0, (struct ItemSlot) {ITEM_GS_BALL, 1});
+    BagPocket_SetSlotData(&gBagPockets[POCKET_POKE_BALLS], 1, (struct ItemSlot) {ITEM_GREAT_BALL, 5});
     gSaveBlock1Ptr->saveVersion = version;
 
     ASSUME(TrySavingData(SAVE_NORMAL) == SAVE_STATUS_OK);
@@ -114,10 +117,13 @@ TEST("Saves of every version load with the fields added since at zero")
     EXPECT_FIELD(gSaveBlock2Ptr->pokedex.censusPrizes, version < 19 ? 0 : 0xFF);
     EXPECT_FIELD(gSaveBlock2Ptr->pokedex.questLogMore, version < 19 ? 0 : 0xFF);
     // The item wheel: the two items of before are up and right, the rest is empty.
-    EXPECT_FIELD(gSaveBlock1Ptr->registeredItemsMore, 0);
+    EXPECT_EQ(CheckBagHasItem(ITEM_GS_BALL, 1), version < 21);
+    EXPECT_EQ(GetBagItemId(POCKET_POKE_BALLS, 0), version < 21 ? ITEM_GREAT_BALL : ITEM_GS_BALL);
+    EXPECT(CheckBagHasItem(ITEM_GREAT_BALL, 5));
+    EXPECT_FIELD(gSaveBlock1Ptr->registeredItemsMore, version < 20 ? 0 : 0xFF);
     EXPECT_EQ(GetRegisteredItem(0), ITEM_GOOD_ROD);
     EXPECT_EQ(GetRegisteredItem(1), ITEM_BICYCLE);
-    EXPECT_EQ(GetLastRegisteredItemSlot(), 0);
+    EXPECT_EQ(GetLastRegisteredItemSlot(), version < 20 ? 0 : 1);
 }
 
 TEST("A save of the current version loads unchanged")

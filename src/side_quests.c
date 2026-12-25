@@ -1810,76 +1810,182 @@ void Census_Accept(void)
     FlagSet(sCensusRegions[sCensusScriptRegion].acceptedFlag);
 }
 
-// Whether the bag takes every item at once: they are added for real and taken
-// out again, so two items that need a slot each in a pocket with one left
-// are seen (CheckBagHasSpace checks one item at a time).
-// giveitem turns a prize into another item with the field item randomizer
-// (Std_ObtainItem): PeekObtainedItem says which, so the room is checked for
-// the item the script will really give. The items added are kept, not asked
-// for again: what comes out has to be what went in.
-#define BAG_PROBE_MAX 3
+// ---- Prizes handed out together (Al, Cody and Cara; #298) ----
+//
+// Everything waiting is given in one go, here and not by the script, and the
+// script only tells it: one message per item (Al) or one for all (Cody and
+// Cara), instead of a giveitem per area. An area or a route is the unit: the bag
+// takes all of its prize or none of it, and what does not fit stays waiting.
 
-static bool32 DoesBagTakeAll(const u16 *items, u32 count)
+#define CLAIMED_ITEMS_MAX 24 // different items told at once: Cody's 20 routes and their caps
+#define CLAIM_ITEMS_PER_PRIZE 3
+
+static EWRAM_DATA struct ItemSlot sClaimedItems[CLAIMED_ITEMS_MAX] = {0};
+static EWRAM_DATA u8 sClaimedCount = 0;
+static EWRAM_DATA u8 sClaimedTold = 0;
+
+static void ClearClaimedItems(void)
 {
-    u16 given[BAG_PROBE_MAX];
-    u32 added = 0;
-    bool32 ok;
+    sClaimedCount = 0;
+    sClaimedTold = 0;
+}
 
-    while (added < count && added < BAG_PROBE_MAX)
+static void NoteClaimedItem(u16 item)
+{
+    for (u32 i = 0; i < sClaimedCount; i++)
+    {
+        if (sClaimedItems[i].itemId == item)
+        {
+            sClaimedItems[i].quantity++;
+            return;
+        }
+    }
+    sClaimedItems[sClaimedCount].itemId = item;
+    sClaimedItems[sClaimedCount].quantity = 1;
+    sClaimedCount++;
+}
+
+// giveitem turns a prize into another item with the field item randomizer
+// (Std_ObtainItem), and so does this: PeekObtainedItem says which one before
+// anything is spent, TakeObtainedItem spends the CHAOS roll it left.
+static u16 GetGivenPrize(u16 item)
+{
+#if RANDOMIZER_AVAILABLE
+    return PeekObtainedItem(item);
+#else
+    return item;
+#endif
+}
+
+// One area's or route's prize, all or nothing: the items are added one after
+// the other, so two that need a slot each in a pocket with one left are seen
+// (CheckBagHasSpace checks one item at a time), and taken out again if one
+// does not fit. The items added are kept, not asked for again: what comes out
+// has to be what went in.
+static bool32 GivePrizeTogether(const u16 *items, u32 count)
+{
+    u16 given[CLAIM_ITEMS_PER_PRIZE];
+    u32 added;
+
+    for (added = 0; added < count; added++)
+    {
+        given[added] = GetGivenPrize(items[added]);
+        if (!AddBagItem(given[added], 1))
+        {
+            while (added > 0)
+                RemoveBagItem(given[--added], 1);
+            return FALSE;
+        }
+    }
+    for (u32 i = 0; i < count; i++)
     {
 #if RANDOMIZER_AVAILABLE
-        given[added] = PeekObtainedItem(items[added]);
-#else
-        given[added] = items[added];
+        TakeObtainedItem(items[i]);
 #endif
-        if (!AddBagItem(given[added], 1))
-            break;
-        added++;
+        NoteClaimedItem(given[i]);
     }
-    ok = added == count;
-    while (added > 0)
-        RemoveBagItem(given[--added], 1);
-    return ok;
+    return TRUE;
 }
 
-static u32 sCensusClaimArea; // in sCensusAreas
-static bool8 sCensusClaimGold;
+// Room in the list for one more prize, whatever the randomizer makes of it.
+// Without it the script tells what is there and claims again.
+static bool32 CanNoteAnotherPrize(void)
+{
+    return sClaimedCount + CLAIM_ITEMS_PER_PRIZE <= CLAIMED_ITEMS_MAX;
+}
 
-// Collecting is one area at a time, lowest first, so the Gold Bottle Cap of
-// every sixth prize stays tied to the count of prizes collected in the region.
-// VAR_0x8005 = the candy; the script gives it, a Bottle Cap, and a Gold Bottle
-// Cap if Census_GetClaimGold, then Census_MarkClaimed.
-void Census_PrepareClaim(void)
+// Al's messages: the next item given, in VAR_0x8000 and VAR_0x8001, for
+// EventScript_ObtainItemMessage, which is told it fit (VAR_0x8007).
+// VAR_RESULT = FALSE when they are all told.
+void SideQuests_NextClaimedItem(void)
+{
+    gSpecialVar_Result = sClaimedTold < sClaimedCount;
+    if (!gSpecialVar_Result)
+        return;
+    gSpecialVar_0x8000 = sClaimedItems[sClaimedTold].itemId;
+    gSpecialVar_0x8001 = sClaimedItems[sClaimedTold].quantity;
+    gSpecialVar_0x8006 = gSpecialVar_0x8000; // showitemdescription, as in Std_ObtainItem
+    gSpecialVar_0x8007 = TRUE;
+    sClaimedTold++;
+}
+
+#define CLAIMED_LINE_WIDTH 208
+
+// Cody's and Cara's message, in STR_VAR_4: "Obtained X, 2 Ys and Z!". An item
+// is never split between two lines, and every two lines the box is cleared.
+void SideQuests_BufferClaimedItems(void)
+{
+    u8 word[ITEM_NAME_PLURAL_LENGTH + 16];
+    u8 *dest = StringCopy(gStringVar4, COMPOUND_STRING("Obtained"));
+    u32 width = GetStringWidth(FONT_NORMAL, gStringVar4, 0);
+    u32 lines = 1;
+
+    for (u32 i = 0; i < sClaimedCount; i++)
+    {
+        u32 quantity = sClaimedItems[i].quantity, wordWidth;
+        bool32 isLast = i + 1 == sClaimedCount;
+        u8 *end = word;
+
+        if (isLast && i > 0)
+            end = StringCopy(end, COMPOUND_STRING("and "));
+        if (quantity > 1)
+        {
+            end = ConvertIntToDecimalStringN(end, quantity, STR_CONV_MODE_LEFT_ALIGN, 3);
+            *end++ = CHAR_SPACE;
+        }
+        end = CopyItemNameHandlePlural(sClaimedItems[i].itemId, end, quantity);
+        if (isLast)
+            StringCopy(end, COMPOUND_STRING("!"));
+        else if (i + 2 < sClaimedCount)
+            StringCopy(end, COMPOUND_STRING(","));
+
+        wordWidth = GetStringWidth(FONT_NORMAL, word, 0);
+        if (width + GetGlyphWidth(CHAR_SPACE, FALSE, FONT_NORMAL) + wordWidth > CLAIMED_LINE_WIDTH)
+        {
+            *dest++ = lines % 2 == 0 ? CHAR_PROMPT_CLEAR : CHAR_NEWLINE;
+            lines++;
+            width = wordWidth;
+        }
+        else
+        {
+            *dest++ = CHAR_SPACE;
+            width += GetGlyphWidth(CHAR_SPACE, FALSE, FONT_NORMAL) + wordWidth;
+        }
+        dest = StringCopy(dest, word);
+    }
+}
+
+// Every area waiting, lowest first, so the Gold Bottle Cap of every sixth
+// prize stays tied to the count of prizes collected in the region: a candy and
+// a Bottle Cap each. An area is marked as its prize enters the bag.
+// VAR_RESULT = CENSUS_CLAIM_*.
+void Census_Claim(void)
 {
     const struct CensusRegion *info = &sCensusRegions[sCensusScriptRegion];
-    u32 area = info->first;
-    u16 items[3];
-    u32 count = 0;
 
+    ClearClaimedItems();
     gSpecialVar_Result = CENSUS_CLAIM_NONE;
     RefreshCensusDone(sCensusScriptRegion);
-    while (area < info->first + info->count && !IsCensusAreaPending(area))
-        area++;
-    if (area == info->first + info->count)
-        return;
-    sCensusClaimArea = area;
-    sCensusClaimGold = (Census_CountCollected(sCensusScriptRegion) + 1) % CENSUS_GOLD_EVERY == 0;
-    items[count++] = sCensusAreas[area].candy;
-    items[count++] = ITEM_BOTTLE_CAP;
-    if (sCensusClaimGold)
-        items[count++] = ITEM_GOLD_BOTTLE_CAP;
-    gSpecialVar_0x8005 = items[0];
-    gSpecialVar_Result = DoesBagTakeAll(items, count) ? CENSUS_CLAIM_OK : CENSUS_CLAIM_NO_ROOM;
-}
+    for (u32 area = info->first; area < info->first + info->count && CanNoteAnotherPrize(); area++)
+    {
+        u16 items[CLAIM_ITEMS_PER_PRIZE];
+        u32 count = 0;
 
-void Census_GetClaimGold(void)
-{
-    gSpecialVar_Result = sCensusClaimGold;
-}
-
-void Census_MarkClaimed(void)
-{
-    SetCensusAreaCollected(sCensusClaimArea);
+        if (!IsCensusAreaPending(area))
+            continue;
+        items[count++] = sCensusAreas[area].candy;
+        items[count++] = ITEM_BOTTLE_CAP;
+        if ((Census_CountCollected(sCensusScriptRegion) + 1) % CENSUS_GOLD_EVERY == 0)
+            items[count++] = ITEM_GOLD_BOTTLE_CAP;
+        if (!GivePrizeTogether(items, count))
+        {
+            if (gSpecialVar_Result == CENSUS_CLAIM_NONE)
+                gSpecialVar_Result = CENSUS_CLAIM_NO_ROOM;
+            return;
+        }
+        SetCensusAreaCollected(area);
+        gSpecialVar_Result = CENSUS_CLAIM_OK;
+    }
 }
 
 // The starter that stayed on Elm's table: Silver takes the one after the
@@ -1897,9 +2003,7 @@ static u32 GetCensusStarterIndex(void)
 // Trainers' final uses it too.
 void Census_CanGiveFinal(void)
 {
-    u16 cap = ITEM_GOLD_BOTTLE_CAP;
-
-    gSpecialVar_Result = DoesBagTakeAll(&cap, 1);
+    gSpecialVar_Result = CheckBagHasSpace(GetGivenPrize(ITEM_GOLD_BOTTLE_CAP), 1);
 }
 
 // Johto: the third starter, from the ball Elm kept. Kanto: the partner
@@ -2246,47 +2350,34 @@ static void BufferAceRoute(u8 *dest, u32 index)
     ConvertIntToDecimalStringN(dest, sAceRouteNumbers[index], STR_CONV_MODE_LEFT_ALIGN, 2);
 }
 
-static u32 sAceClaimRoute;
-
-// One route at a time, in order: VAR_0x8005 = the item, VAR_0x8008 = the
-// caps that go with it, STR_VAR_1 = the route. The bag must take all of it
-// (DoesBagTakeAll, the same randomizer-aware probe as the census) or nothing
-// is given; the script gives the items, then AceTrainers_MarkClaimed.
-void AceTrainers_PrepareClaim(void)
+// Every route waiting in the region of VAR_0x800A, in order: its item, and a
+// Bottle Cap every few prizes. VAR_RESULT = ACE_CLAIM_*, as Census_Claim.
+void AceTrainers_Claim(void)
 {
     u32 region = gSpecialVar_0x800A;
     const struct AceRegion *info = &sAceRegions[region];
-    u16 items[2];
-    u32 count = 0, collected = AceTrainers_CountCollected(region), caps = ACE_CAPS_NONE;
-    u32 end = info->first + info->count;
 
+    ClearClaimedItems();
     gSpecialVar_Result = ACE_CLAIM_NONE;
-    for (sAceClaimRoute = info->first; sAceClaimRoute < end; sAceClaimRoute++)
+    for (u32 route = info->first; route < info->first + info->count && CanNoteAnotherPrize(); route++)
     {
-        if (IsAceRoutePending(sAceClaimRoute))
-            break;
-    }
-    if (sAceClaimRoute >= end)
-    {
-        sAceClaimRoute = ACE_ROUTE_COUNT;
-        return;
-    }
-    items[count++] = sAcePrizes[sAceClaimRoute];
-    if ((collected + 1) % info->capEvery == 0)
-    {
-        items[count++] = ITEM_BOTTLE_CAP;
-        caps |= ACE_CAPS_BOTTLE;
-    }
-    gSpecialVar_0x8005 = items[0];
-    gSpecialVar_0x8008 = caps;
-    BufferAceRoute(gStringVar1, sAceClaimRoute);
-    gSpecialVar_Result = DoesBagTakeAll(items, count) ? ACE_CLAIM_OK : ACE_CLAIM_NO_ROOM;
-}
+        u16 items[CLAIM_ITEMS_PER_PRIZE];
+        u32 count = 0;
 
-void AceTrainers_MarkClaimed(void)
-{
-    if (sAceClaimRoute < ACE_ROUTE_COUNT)
-        FlagSet(FLAG_SQ_ACE_PRIZE_START + sAceClaimRoute);
+        if (!IsAceRoutePending(route))
+            continue;
+        items[count++] = sAcePrizes[route];
+        if ((AceTrainers_CountCollected(region) + 1) % info->capEvery == 0)
+            items[count++] = ITEM_BOTTLE_CAP;
+        if (!GivePrizeTogether(items, count))
+        {
+            if (gSpecialVar_Result == ACE_CLAIM_NONE)
+                gSpecialVar_Result = ACE_CLAIM_NO_ROOM;
+            return;
+        }
+        FlagSet(FLAG_SQ_ACE_PRIZE_START + route);
+        gSpecialVar_Result = ACE_CLAIM_OK;
+    }
 }
 
 #define ACE_CALL_SLOTS 2 // 6-bit slots in the 16-bit var

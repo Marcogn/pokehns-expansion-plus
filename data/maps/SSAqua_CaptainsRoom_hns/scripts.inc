@@ -5,13 +5,15 @@ SSAqua_CaptainsRoom_EventScript_Captain::
 	goto_if_eq VAR_TEMP_0, 1, SSAqua_CaptainsRoom_EventScrip_CaptainAfter
 	msgbox SSAqua_CaptainsRoom_Text_CaptainExhausting, MSGBOX_NPC
 	setvar VAR_TEMP_0, 1
+	end
+
 SSAqua_CaptainsRoom_EventScrip_CaptainAfter::
-	msgbox SSAqua_CaptainsRoom_Text_CaptainHowDoYouLike, MSGBOX_DEFAULT
-	closemessage
+	msgbox SSAqua_CaptainsRoom_Text_CaptainHowDoYouLike, MSGBOX_NPC
 	end
 
 SSAqua_CaptainsRoom_EventScript_Granddaughter::
 	lock
+	setspeaker SSAqua_Text_LittleGirlName
 	applymovement LOCALID_SSAQUA_CAPTAINS_ROOM_GRANDDAUGHTER, SSAqua_CaptainsRoom_Movement_Jump
 	waitmovement 0
 	msgbox SSAqua_CaptainsRoom_Text_GranddaughterCaptainPlayWithMe, MSGBOX_DEFAULT

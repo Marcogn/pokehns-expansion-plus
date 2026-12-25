@@ -635,32 +635,25 @@ CherrygroveCity_EventScript_AceTrainerNo::
 	msgbox CherrygroveCity_Text_AceTrainerNo, MSGBOX_DEFAULT
 	goto CherrygroveCity_EventScript_AceTrainerEnd
 
-@ The room is checked before the reward line, so a full bag does not hear
-@ "here's your prize" first.
+@ AceTrainers_Claim puts every waiting prize in the bag, route by route, and a
+@ single message lists them. It comes before the reward line, so a full bag
+@ does not hear it first.
 CherrygroveCity_EventScript_AceTrainerReward::
-	special AceTrainers_PrepareClaim
+	special AceTrainers_Claim
 	goto_if_eq VAR_RESULT, ACE_CLAIM_NO_ROOM, CherrygroveCity_EventScript_AceTrainerBagFull
 	call_if_eq VAR_0x800A, ACE_JOHTO, CherrygroveCity_EventScript_AceTrainerRewardLine
 	call_if_eq VAR_0x800A, ACE_KANTO, VermilionCity_EventScript_AceTrainerRewardLine
-@ One route at a time, in order: AceTrainers_PrepareClaim checks the bag
-@ takes the route's item and its caps before anything is given; every
-@ giveitem is checked anyway (the randomizer can change one).
-CherrygroveCity_EventScript_AceTrainerClaim::
-	special AceTrainers_PrepareClaim
-	goto_if_eq VAR_RESULT, ACE_CLAIM_NONE, CherrygroveCity_EventScript_AceTrainerClaimed
+CherrygroveCity_EventScript_AceTrainerTellClaimed::
+	special SideQuests_BufferClaimedItems
+	playfanfare MUS_OBTAIN_ITEM
+	speakeroff
+	msgbox gStringVar4, MSGBOX_DEFAULT
+	speakeron
+	waitfanfare
+@ What did not fit stays waiting for the next visit.
+	special AceTrainers_Claim
+	goto_if_eq VAR_RESULT, ACE_CLAIM_OK, CherrygroveCity_EventScript_AceTrainerTellClaimed
 	goto_if_eq VAR_RESULT, ACE_CLAIM_NO_ROOM, CherrygroveCity_EventScript_AceTrainerBagFull
-	msgbox CherrygroveCity_Text_AceTrainerRoutePrize, MSGBOX_DEFAULT
-	giveitem VAR_0x8005
-	goto_if_eq VAR_RESULT, FALSE, CherrygroveCity_EventScript_AceTrainerBagFull
-@ Marked as soon as the route's item is in the bag: a cap that then fails
-@ must not let the same item be claimed twice.
-	special AceTrainers_MarkClaimed
-	goto_if_eq VAR_0x8008, ACE_CAPS_NONE, CherrygroveCity_EventScript_AceTrainerClaim
-	giveitem ITEM_BOTTLE_CAP
-	goto_if_eq VAR_RESULT, FALSE, CherrygroveCity_EventScript_AceTrainerBagFull
-	goto CherrygroveCity_EventScript_AceTrainerClaim
-
-CherrygroveCity_EventScript_AceTrainerClaimed::
 	special AceTrainers_GetScriptState
 	goto_if_eq VAR_RESULT, ACE_STATE_FINAL, CherrygroveCity_EventScript_AceTrainerFinal
 	goto CherrygroveCity_EventScript_AceTrainerEnd
@@ -772,10 +765,6 @@ CherrygroveCity_Text_AceTrainerActiveOne:
 CherrygroveCity_Text_AceTrainerReward:
 	.string "Well, I see you've cleared a lot\n"
 	.string "of challenges.$"
-
-CherrygroveCity_Text_AceTrainerRoutePrize:
-	.string "Here's the prize for {STR_VAR_1}.\n"
-	.string "Congratulations!$"
 
 CherrygroveCity_Text_AceTrainerBagFull:
 	.string "Oh, looks like your BAG is full.\p"

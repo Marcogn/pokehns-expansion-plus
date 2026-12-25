@@ -7,6 +7,7 @@
 #include "pokemon_storage_system.h"
 #include "side_quests.h"
 #include "string_util.h"
+#include "text.h"
 #include "battle_setup.h"
 #include "test/test.h"
 #include "constants/items.h"
@@ -46,15 +47,14 @@ void TypeCollector_MarkTypeGiven(void);
 void TypeCollector_MarkDone(void);
 void Census_SelectRegion(void);
 void Census_Accept(void);
-void Census_PrepareClaim(void);
-void Census_GetClaimGold(void);
-void Census_MarkClaimed(void);
+void Census_Claim(void);
+void SideQuests_NextClaimedItem(void);
+void SideQuests_BufferClaimedItems(void);
 void Census_GiveFinal(void);
 void Census_BufferCalledRoutes(void);
 void Census_SelectKanto(void);
 void AceTrainers_Accept(void);
-void AceTrainers_PrepareClaim(void);
-void AceTrainers_MarkClaimed(void);
+void AceTrainers_Claim(void);
 void AceTrainers_GiveFinal(void);
 void AceTrainers_BufferCalledRoutes(void);
 void Hyper_Accept(void);
@@ -456,8 +456,28 @@ TEST("DexNav Census: an area is done with its last species, and AL calls about i
     EXPECT(!Census_ShouldCall());
 }
 
-TEST("DexNav Census: every area can be completed, with a Gold Bottle Cap every sixth")
+// Al's messages: each item once, with as many as there are in a bag that was empty.
+static u32 ExpectClaimedItemsTold(void)
 {
+    u16 told[24];
+    u32 count = 0;
+
+    for (SideQuests_NextClaimedItem(); gSpecialVar_Result; SideQuests_NextClaimedItem())
+    {
+        EXPECT_LT(count, ARRAY_COUNT(told));
+        for (u32 i = 0; i < count; i++)
+            EXPECT_NE(told[i], gSpecialVar_0x8000);
+        EXPECT_EQ(gSpecialVar_0x8001, CountTotalItemQuantityInBag(gSpecialVar_0x8000));
+        EXPECT_EQ(gSpecialVar_0x8006, gSpecialVar_0x8000); // the description box
+        EXPECT_EQ(gSpecialVar_0x8007, TRUE);
+        told[count++] = gSpecialVar_0x8000;
+    }
+    return count;
+}
+
+TEST("DexNav Census: every area can be completed, and collected at once, with a Gold Bottle Cap every sixth")
+{
+    u32 candies;
     static const u16 sFinals[] = { SPECIES_TOTODILE, SPECIES_PIKACHU_STARTER };
 
     EmptyPartyAndBoxes();
@@ -473,19 +493,21 @@ TEST("DexNav Census: every area can be completed, with a Gold Bottle Cap every s
         Census_Accept();
         EXPECT_EQ(Census_GetState(region), CENSUS_STATE_REWARDS);
         for (u32 i = 0; i < Census_GetAreaCount(region); i++)
-        {
             EXPECT(Census_IsAreaDone(region, i));
-            Census_PrepareClaim();
-            EXPECT_EQ(gSpecialVar_Result, CENSUS_CLAIM_OK);
-            EXPECT_GE(gSpecialVar_0x8005, ITEM_EXP_CANDY_XS);
-            EXPECT_LE(gSpecialVar_0x8005, ITEM_EXP_CANDY_XL);
-            Census_GetClaimGold();
-            EXPECT_EQ(gSpecialVar_Result, i % 6 == 5);
-            EXPECT(!Census_IsAreaCollected(region, i));
-            Census_MarkClaimed();
-            EXPECT(Census_IsAreaCollected(region, i));
-            EXPECT_EQ(Census_CountCollected(region), i + 1);
-        }
+        ClearBag();
+        Census_Claim();
+        EXPECT_EQ(gSpecialVar_Result, CENSUS_CLAIM_OK);
+        EXPECT_EQ(Census_CountCollected(region), Census_GetAreaCount(region));
+        // What an area at a time gave: a candy and a cap each, a gold one every six.
+        candies = 0;
+        for (u32 item = ITEM_EXP_CANDY_XS; item <= ITEM_EXP_CANDY_XL; item++)
+            candies += CountTotalItemQuantityInBag(item);
+        EXPECT_EQ(candies, Census_GetAreaCount(region));
+        EXPECT_EQ(CountTotalItemQuantityInBag(ITEM_BOTTLE_CAP), Census_GetAreaCount(region));
+        EXPECT_EQ(CountTotalItemQuantityInBag(ITEM_GOLD_BOTTLE_CAP), Census_GetAreaCount(region) / CENSUS_GOLD_EVERY);
+        EXPECT_LE(ExpectClaimedItemsTold(), 7); // five candies, two caps
+        Census_Claim();
+        EXPECT_EQ(gSpecialVar_Result, CENSUS_CLAIM_NONE);
         EXPECT_EQ(Census_GetState(region), CENSUS_STATE_FINAL);
         Census_GiveFinal();
         EXPECT_EQ(gSpecialVar_Result, MON_GIVEN_TO_PARTY);
@@ -493,6 +515,35 @@ TEST("DexNav Census: every area can be completed, with a Gold Bottle Cap every s
         EXPECT_EQ(Census_GetState(region), CENSUS_STATE_DONE);
     }
     EXPECT(FlagGet(FLAG_HIDE_TOTODILEBALL));
+}
+
+TEST("DexNav Census: with random field items, AL tells what he really gave")
+{
+    u32 chaos;
+
+    PARAMETRIZE { chaos = FALSE; }
+    PARAMETRIZE { chaos = TRUE; }
+
+    FlagSet(FLAG_SYS_POKEDEX_GET);
+    FlagSet(FLAG_RECEIVED_FIRST_BALLS);
+    VarSet(VAR_NEWBARKTOWN_LABSTATE, JOHTO_DEX_LAB_STATE);
+    gSaveBlock3Ptr->challengeSettings.tx_Random_Items = TRUE;
+    gSaveBlock3Ptr->challengeSettings.tx_Random_Chaos = chaos;
+    for (u32 dexNum = 1; dexNum <= NATIONAL_DEX_COUNT; dexNum++)
+        GetSetPokedexFlag(dexNum, FLAG_SET_CAUGHT);
+    Census_SelectRegion();
+    Census_Accept();
+    // Under CHAOS more different items than one claim can tell: it takes several.
+    for (u32 i = 0; i < Census_GetAreaCount(CENSUS_JOHTO); i++)
+    {
+        ClearBag();
+        Census_Claim();
+        if (gSpecialVar_Result != CENSUS_CLAIM_OK)
+            break;
+        EXPECT_GT(ExpectClaimedItemsTold(), 0);
+    }
+    EXPECT_EQ(gSpecialVar_Result, CENSUS_CLAIM_NONE);
+    EXPECT_EQ(Census_CountCollected(CENSUS_JOHTO), Census_GetAreaCount(CENSUS_JOHTO));
 }
 
 TEST("DexNav Census: no census with the wild randomizer without MAP SEEDED")
@@ -530,12 +581,87 @@ TEST("Ace Trainers: a route's last Trainer brings the call and the prize")
 
     EXPECT_EQ(AceTrainers_GetState(ACE_JOHTO), ACE_STATE_REWARD);
     EXPECT_EQ(AceTrainers_CountPending(ACE_JOHTO), 2);
-    AceTrainers_PrepareClaim();
+    ClearBag();
+    AceTrainers_Claim();
     EXPECT_EQ(gSpecialVar_Result, ACE_CLAIM_OK);
-    EXPECT_EQ(gSpecialVar_0x8005, ITEM_MUSCLE_BAND);
-    EXPECT_EQ(gSpecialVar_0x8008, ACE_CAPS_NONE);
-    AceTrainers_MarkClaimed();
-    EXPECT_EQ(AceTrainers_CountPending(ACE_JOHTO), 1);
+    EXPECT_EQ(AceTrainers_CountPending(ACE_JOHTO), 0);
+    EXPECT_EQ(CountTotalItemQuantityInBag(ITEM_MUSCLE_BAND), 1);
+    EXPECT_EQ(CountTotalItemQuantityInBag(ITEM_WIDE_LENS), 1);
+    EXPECT_EQ(CountTotalItemQuantityInBag(ITEM_BOTTLE_CAP), 0);
+    SideQuests_BufferClaimedItems();
+    EXPECT_EQ(StringCompare(gStringVar4, COMPOUND_STRING("Obtained MUSCLE BAND and WIDE LENS!")), 0);
+}
+
+// No line wider than the text box, a new page every two.
+static void ExpectClaimedMessageFits(void)
+{
+    u32 breaks = 0, start = 0;
+
+    SideQuests_BufferClaimedItems();
+    for (u32 i = 0; ; i++)
+    {
+        u8 c = gStringVar4[i];
+
+        if (c != CHAR_NEWLINE && c != CHAR_PROMPT_CLEAR && c != EOS)
+            continue;
+        gStringVar4[i] = EOS;
+        EXPECT_LE(GetStringWidth(FONT_NORMAL, &gStringVar4[start], 0), 208);
+        if (c == EOS)
+            break;
+        EXPECT_EQ(c, breaks % 2 == 0 ? CHAR_NEWLINE : CHAR_PROMPT_CLEAR);
+        breaks++;
+        start = i + 1;
+    }
+    EXPECT_GT(breaks, 2);
+}
+
+static void BeatEveryAceTrainer(void)
+{
+    for (u32 trainer = 1; trainer <= 660; trainer++)
+        SetTrainerFlag(trainer);
+}
+
+TEST("Ace Trainers: with no room for all, what does not fit waits, and nothing is given twice")
+{
+    struct BagPocket *pocket = &gBagPockets[GetItemPocket(ITEM_TERRAIN_EXTENDER)];
+    static const u16 sFirst[] = { ITEM_TERRAIN_EXTENDER, ITEM_PUNCHING_GLOVE, ITEM_MUSCLE_BAND, ITEM_WIDE_LENS, ITEM_METRONOME, ITEM_BOTTLE_CAP };
+    u32 used = 0;
+
+    ASSUME(GetItemPocket(ITEM_METRONOME) == pocket->id && GetItemPocket(ITEM_BOTTLE_CAP) == pocket->id);
+    ClearBag();
+    FlagSet(FLAG_SYS_POKENAV_GET);
+    gSpecialVar_0x800A = ACE_JOHTO;
+    AceTrainers_Accept();
+    BeatEveryAceTrainer();
+    // Five slots left: four routes, and the fifth's item but not its Bottle Cap.
+    for (u32 item = 1; item < ITEMS_COUNT && used < pocket->capacity - 5; item++)
+    {
+        bool32 isPrize = FALSE;
+
+        for (u32 i = 0; i < ARRAY_COUNT(sFirst); i++)
+            isPrize |= sFirst[i] == item;
+        if (!isPrize && GetItemPocket(item) == pocket->id && AddBagItem(item, 1))
+            used++;
+    }
+    ASSUME(used == pocket->capacity - 5);
+    AceTrainers_Claim();
+    EXPECT_EQ(gSpecialVar_Result, ACE_CLAIM_OK);
+    EXPECT_EQ(AceTrainers_CountCollected(ACE_JOHTO), 4);
+    for (u32 i = 0; i < 4; i++)
+        EXPECT_EQ(CountTotalItemQuantityInBag(sFirst[i]), 1);
+    EXPECT_EQ(CountTotalItemQuantityInBag(ITEM_METRONOME), 0); // all of a route or nothing
+    AceTrainers_Claim();
+    EXPECT_EQ(gSpecialVar_Result, ACE_CLAIM_NO_ROOM);
+    EXPECT_EQ(AceTrainers_CountCollected(ACE_JOHTO), 4);
+    EXPECT_EQ(CountTotalItemQuantityInBag(ITEM_WIDE_LENS), 1);
+
+    ClearBag();
+    AceTrainers_Claim();
+    EXPECT_EQ(gSpecialVar_Result, ACE_CLAIM_OK);
+    EXPECT_EQ(AceTrainers_CountPending(ACE_JOHTO), 0);
+    EXPECT_EQ(CountTotalItemQuantityInBag(ITEM_WIDE_LENS), 0);
+    EXPECT_EQ(CountTotalItemQuantityInBag(ITEM_METRONOME), 1);
+    EXPECT_EQ(CountTotalItemQuantityInBag(ITEM_BOTTLE_CAP), 4);
 }
 
 TEST("Ace Trainers: all the routes, the Bottle Caps and the shiny at the end")
@@ -545,22 +671,21 @@ TEST("Ace Trainers: all the routes, the Bottle Caps and the shiny at the end")
 
     EmptyPartyAndBoxes();
     FlagSet(FLAG_SYS_POKENAV_GET);
-    for (u32 trainer = 1; trainer <= 660; trainer++)
-        SetTrainerFlag(trainer);
+    BeatEveryAceTrainer();
     for (u32 region = 0; region < ACE_REGION_COUNT; region++)
     {
         EXPECT_EQ(AceTrainers_GetState(region), ACE_STATE_NEW);
         gSpecialVar_0x800A = region;
         AceTrainers_Accept();
         EXPECT_EQ(AceTrainers_CountTrainersLeft(region), 0);
-        for (u32 i = 0; i < sCounts[region]; i++)
-        {
-            EXPECT_EQ(AceTrainers_GetState(region), ACE_STATE_REWARD);
-            AceTrainers_PrepareClaim();
-            EXPECT_EQ(gSpecialVar_Result, ACE_CLAIM_OK);
-            EXPECT_EQ(gSpecialVar_0x8008, (i + 1) % sCapEvery[region] == 0 ? ACE_CAPS_BOTTLE : ACE_CAPS_NONE);
-            AceTrainers_MarkClaimed();
-        }
+        EXPECT_EQ(AceTrainers_GetState(region), ACE_STATE_REWARD);
+        ClearBag();
+        AceTrainers_Claim();
+        EXPECT_EQ(gSpecialVar_Result, ACE_CLAIM_OK);
+        EXPECT_EQ(AceTrainers_CountCollected(region), sCounts[region]);
+        EXPECT_EQ(CountTotalItemQuantityInBag(ITEM_BOTTLE_CAP), sCounts[region] / sCapEvery[region]);
+        ExpectClaimedMessageFits();
+        EXPECT_EQ(ExpectClaimedItemsTold(), sCounts[region] + 1); // no two routes give the same
         EXPECT_EQ(AceTrainers_GetState(region), ACE_STATE_FINAL);
         AceTrainers_GiveFinal();
         EXPECT_EQ(GetMonData(&gPlayerParty[region], MON_DATA_SPECIES), sFinals[region]);
@@ -690,8 +815,7 @@ TEST("Ace Trainers and DexNav Census: the Match Call flag follows the prizes wai
     SetTrainerFlag(TRAINER_MIKEY_HNS); // all of Route 30
     AceTrainers_RefreshDueFlag(ACE_JOHTO);
     EXPECT(FlagGet(FLAG_SQ_ACE_DUE));
-    AceTrainers_PrepareClaim();
-    AceTrainers_MarkClaimed();
+    AceTrainers_Claim();
     AceTrainers_RefreshDueFlag(ACE_JOHTO);
     EXPECT(!FlagGet(FLAG_SQ_ACE_DUE));
 

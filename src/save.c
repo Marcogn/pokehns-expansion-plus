@@ -1234,6 +1234,14 @@ u8 LoadGameSave(u8 saveType)
         memset(gSaveBlock1Ptr->unusedRematchTail, 0, sizeof(gSaveBlock1Ptr->unusedRematchTail));
         gSaveBlock1Ptr->saveVersion = 20;
     }
+    if (gSaveBlock1Ptr->saveVersion < 21)
+    {
+        // The GS Ball was a Ball, thrown and lost by mistake; now it is a Key
+        // Item. One in the PC or held by a Pokémon goes to the right pocket
+        // when it is taken back.
+        MoveBagItemFromOldPocket(ITEM_GS_BALL, POCKET_POKE_BALLS);
+        gSaveBlock1Ptr->saveVersion = 21;
+    }
 
     // Add version migration steps here:
     // if (gSaveBlock1Ptr->saveVersion < 1)

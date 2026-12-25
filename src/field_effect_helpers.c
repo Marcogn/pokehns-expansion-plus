@@ -214,7 +214,7 @@ static bool32 LoadObjectRegularReflectionPalette(const struct Sprite *mainSprite
         paletteNum = LoadSpritePalette(&filteredPal);
         if (paletteNum == 0xFF)
             return FALSE;
-        UpdateSpritePaletteWithWeather(paletteNum, TRUE);
+        UpdateSpritePaletteWithWeather(paletteNum, FALSE); // no whiter in fog than what it reflects (#299)
     }
     sprite->oam.paletteNum = paletteNum;
     sprite->oam.objMode = ST_OAM_OBJ_BLEND;
@@ -234,7 +234,7 @@ static bool32 LoadObjectHighBridgeReflectionPalette(struct ObjectEvent *objectEv
     if (paletteNum == 0xFF)
         return FALSE;
     sprite->oam.paletteNum = paletteNum;
-    UpdateSpritePaletteWithWeather(paletteNum, TRUE);
+    UpdateSpritePaletteWithWeather(paletteNum, FALSE); // no whiter in fog than what it reflects (#299)
     return TRUE;
 }
 
@@ -393,7 +393,7 @@ static void UpdateObjectReflectionSprite(struct Sprite *reflectionSprite)
                 reflectionSprite->inUse = FALSE;
                 return;
             }
-            UpdateSpritePaletteWithWeather(paletteNum, TRUE);
+            UpdateSpritePaletteWithWeather(paletteNum, FALSE); // no whiter in fog than what it reflects (#299)
         }
         reflectionSprite->oam.paletteNum = paletteNum;
     }

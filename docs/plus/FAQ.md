@@ -524,6 +524,10 @@ where each quest stands, with a picture and the place to go next.
 
 <details><summary><b>Where does each quest start?</b></summary>
 
+The Quest Book tells you too, without the name of the quest: open a `??????` line and
+its place is at the bottom. Johto's show once you are the **Champion**, Kanto's with all
+**16 Badges**, the others after you beat **Red**. Some ask for something else first.
+
 In the story order of the Quest Book.
 
 | Quest | Who | Where | Available |
@@ -752,7 +756,8 @@ Pokégear number:
 | Bottle Caps | with every **5th** prize (4 in all) | with every **3rd** prize (6 in all) |
 | All routes | a **shiny Larvitar** (Lv. 5) + 1 Gold Bottle Cap | a **shiny Dratini** (Lv. 5) + 1 Gold Bottle Cap |
 
-Each of them hands out and calls you about their own routes only. Most of the
+All the prizes waiting are handed over together, in a single message; those that do
+not fit in the Bag stay waiting. Each of them hands out and calls you about their own routes only. Most of the
 held items are found nowhere else in the game. Every Trainer you ever beat
 counts, also before accepting; a rematch does not add anything.
 </details>
@@ -847,6 +852,9 @@ There are two censuses, each with its own entry in the Quest Book:
 | every 6th prize collected in that census | + 1 Gold Bottle Cap |
 | all of Johto | the **third starter** left in Elm's lab (Lv. 5) + 1 Gold Bottle Cap |
 | all of Kanto | a **partner Pikachu** (Lv. 5, all IVs 31, does not evolve) + 1 Gold Bottle Cap |
+
+Al hands over everything that is waiting at once, and tells each item one time with
+how many you got. The prizes of the areas that do not fit in the Bag stay waiting.
 
 The Quest Book lists the areas and ticks the ones you have completed.
 </details>
@@ -961,9 +969,16 @@ at the Dojo are ticked.
 
 <details><summary><b>Which legendary Pokémon can I catch, and where?</b></summary>
 
-The quest book lists all **29** by name from the start. Where they are shows only
-once you are the **Champion**, and it is the place alone: how to get there, or what
-makes the Pokémon appear, is for you to find out. The quest has no prize.
+The quest book has a line for each of the **29**. The name is `??????` until you
+**catch** that Pokémon. The place shows before, region by region, and it is the place
+alone: how to get there, or what makes the Pokémon appear, is for you to find out.
+The quest has no prize.
+
+| Where the Pokémon is | The place shows |
+| --- | --- |
+| Johto (Embedded Tower included) | once you are the **Champion** |
+| Kanto (Mt. Silver included) | with all **16 Badges** |
+| Sinjoh Ruins, Alola, the event islands, Southern Island | after you beat **Red** |
 
 | Pokémon | Where |
 | --- | --- |
@@ -988,7 +1003,7 @@ makes the Pokémon appear, is for you to find out. The quest has no prize.
 A line is ticked when the species is **caught in the Pokédex**, however you got it.
 </details>
 
-<details><summary><b>The list gives no place even though I am the Champion. Why?</b></summary>
+<details><summary><b>The list gives no place even though I beat Red. Why?</b></summary>
 
 The randomizer is on for fixed encounters: what waits in each place is drawn at every
 battle, so the book cannot tell. Only Raikou, Entei, the roaming Latias or Latios and
@@ -1010,6 +1025,13 @@ already in the middle of one finds it at the right step.
 | Alola Tour | the captain, Samson Oak's research on each isle, the Totems, the four guardians | you get the Egg on Ula'ula Isle |
 | Baoba's Business | one exotic Pokémon from each area of the Fuchsia Safari Zone | he has seen all four |
 | Bill's Grandpa | the five Pokémon he describes | he has seen all five |
+</details>
+
+<details><summary><b>I threw or sold the GS Ball in an older version. What now?</b></summary>
+
+Win at the League again: another one appears in the underground of the Ruins of Alph,
+where the first was. The Quest Book says so on the page of *Forest Creatures*. Since
+2.0.6.PLUS.21 it is a Key Item: it cannot be thrown, sold or tossed any more.
 </details>
 
 <details><summary><b>How do I make the Spiky-eared Pichu appear?</b></summary>

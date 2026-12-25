@@ -11,9 +11,9 @@ paths:
 
 # Salvataggi: layout, polarità, migrazioni
 
-Cronaca di ogni `SAVE_VERSION` (come fu provata, checksum, byte): `docs/claude/save-history.md`.
+Cronaca di ogni `SAVE_VERSION`: `docs/claude/save-history.md`.
 
-## Mappa dei blocchi (stato a `SAVE_VERSION 20`)
+## Mappa dei blocchi (`SAVE_VERSION 21`)
 
 | Dove | Cosa | Versione |
 | --- | --- | --- |
@@ -26,6 +26,7 @@ Cronaca di ogni `SAVE_VERSION` (come fu provata, checksum, byte): `docs/claude/s
 | SB3 +104 | `struct PokeRide` (6 byte, `sizeof` 8): cavalcatura e volo, riscritta a ogni frame in sella (`pokeride.c`); zero = a piedi | 18 |
 | SB3 | 112 byte su `SAVE_BLOCK_3_CHUNK_SIZE` 116: **4 liberi** (un `u32`) | |
 | SB1 +0x1142 | ruota di SELECT, nei 10 byte di scorta di `trainerRematches`: `registeredItemsMore[2]`, `lastRegisteredSlot`, `unusedRematchTail[5]` (**5 liberi già azzerati**). I primi due posti sono `registeredItem` (SB1) e `registeredItemHold` (SB3 +48) | 20 |
+| borsa | la GS Ball passa agli strumenti base (`MoveBagItemFromOldPocket`, non `AddBagItem`: in Piramide scrive nell'altra borsa) | 21 |
 | SB2 +0x28 | `pokedex.tclonerTrainerFlags`, 83 byte (dal vecchio `filler` del Pokédex) | 9, 10 |
 | SB2 +0x7B | `pokedex.censusPrizes`, 9 byte (premi del censimento, id 18-86; 3 bit liberi) | 19 |
 | SB2 +0x84 | `pokedex.questLogMore`, 12 byte: libro oltre 48 id e 16 slot (`quest_book.md`). **Il `filler` è finito** | 19 |
@@ -47,13 +48,12 @@ azzera. Una nuova opzione: il bit di `ExtraOptions.unused` (sotto).
 `ChallengeSettings` **non ha più bit liberi**: l'ultimo (byte 31, bit 7, ex
 `unusedTrainerCatchBit`) è `noOverworldCatch` dalla versione 15; il passo
 `< 15` lo azzera (oltre al `< 9`). Nel `.sav` dell'utente valeva 1: TRAINER
-CATCH acceso, perché quel file è a **`saveVersion` 8** (scritto da PLUS.2-5,
-non da PLUS.11 come pensavamo). **Leggi la versione del `.sav` prima di dedurre
+CATCH acceso, perché quel file è a **`saveVersion` 8** (scritto da PLUS.2-5).
+**Leggi la versione del `.sav` prima di dedurre
 da un bit**: u16 a SB1 +0, magic a SB1 +0x10E0. La prossima opzione va nell'**ultimo bit di
 `ExtraOptions.unused`** (azzerato dal passo 15: si usa senza passo nuovo).
 I 7 bit alti di `autoRun` non sono mai stati azzerati da una migrazione.
-Riusare un bit che ha già avuto un significato vuol dire che nei salvataggi
-passati per quelle build può valere 1 (per questo `< 7` azzerò il bit di
+Un bit già usato nei salvataggi vecchi può valere 1 (per questo `< 7` azzerò il bit di
 DEXNAV SOULGOLD, oggi `noOverworldCatch`); stessa cautela per `FLAG_FORCE_SHINY` (ex `FLAG_UNUSED_3`).
 **Fondere due opzioni è anche il modo di recuperare bit.**
 

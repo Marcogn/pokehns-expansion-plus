@@ -472,10 +472,7 @@ static inline bool32 IsKeyItem(u16 itemId)
 
 static inline bool32 ShouldRandomizeItem(u16 itemId)
 {
-    // ITEM_GS_BALL sits in POCKET_POKE_BALLS rather than POCKET_KEY_ITEMS, so the key-item
-    // check below doesn't cover it. It gates Kurt's Celebi chain (checkitem/removeitem in
-    // AzaleaTown_KurtsHouse_hns), so rolling it into something else softlocks that quest.
-    return !(IsItemHM(itemId) || IsKeyItem(itemId) || itemId == ITEM_GS_BALL || itemId == ITEM_NONE);
+    return !(IsItemHM(itemId) || IsKeyItem(itemId) || itemId == ITEM_NONE);
 }
 
 #include "data/randomizer/item_whitelist.h"
@@ -600,23 +597,27 @@ u16 PeekObtainedItem(u16 item)
     return roll.result;
 }
 
-void ObtainItemRandomize_NativeCall(struct ScriptContext *ctx)
+// The item handed over for `item`, spending the roll a check left: what
+// giveitem does, for the prizes given in C too (side_quests.c).
+u16 TakeObtainedItem(u16 item)
 {
     struct ItemRoll *roll;
 
     if (!RandomizerFeatureEnabled(RANDOMIZE_FIELD_ITEMS))
-        return;
+        return item;
 
-    roll = IsChaosMode() ? FindItemRoll(gSpecialVar_0x8000) : NULL;
+    roll = IsChaosMode() ? FindItemRoll(item) : NULL;
     if (roll != NULL && roll->item != ITEM_NONE)
     {
-        gSpecialVar_0x8000 = roll->result;
         roll->item = ITEM_NONE;
+        return roll->result;
     }
-    else
-    {
-        gSpecialVar_0x8000 = RollObtainedItem(gSpecialVar_0x8000);
-    }
+    return RollObtainedItem(item);
+}
+
+void ObtainItemRandomize_NativeCall(struct ScriptContext *ctx)
+{
+    gSpecialVar_0x8000 = TakeObtainedItem(gSpecialVar_0x8000);
 }
 
 static inline bool32 IsRandomizerLegendary(u16 species)
