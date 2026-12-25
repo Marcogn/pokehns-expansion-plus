@@ -340,6 +340,7 @@ static void DestroyMonSprite(void);
 static void UpdateSelectedMonItemSprite(void);
 static void DestroySelectedMonItemSprite(void);
 static void UpdatePartyMonSprite(u8);
+static void ShowSelectedMon(u8);
 static void SpriteCB_PartyMonPokemon(struct Sprite *);
 static void RunMonAnimTimer(void);
 static void DisplayPartyPokemonDataForMultiBattle(u8);
@@ -1917,6 +1918,14 @@ static void UpdatePartyMonSprite(u8 slotId)
     }
 }
 
+// What follows the selection outside the slots: the item in use, the portrait,
+// the name and the held item.
+static void ShowSelectedMon(u8 slot)
+{
+    CreateCursorItemSprite(slot);
+    UpdatePartyMonSprite(slot);
+}
+
 static void UpdateCurrentPartySelection(s8 *slotPtr, s8 movementDir)
 {
     s8 newSlotId = *slotPtr;
@@ -1932,8 +1941,7 @@ static void UpdateCurrentPartySelection(s8 *slotPtr, s8 movementDir)
         PlaySE(SE_SELECT);
         AnimatePartySlot(newSlotId, 0);
         AnimatePartySlot(*slotPtr, 1);
-        CreateCursorItemSprite(*slotPtr);
-        UpdatePartyMonSprite(*slotPtr);
+        ShowSelectedMon(*slotPtr);
     }
 }
 
@@ -4313,6 +4321,15 @@ static u8 CreateMonSprite(struct Pokemon *mon, bool32 isShadow)
     return spriteId;
 }
 
+#if TESTING
+// The Pokémon in the portrait of the open menu, from the tag of its palette:
+// the animation of the sprite clears sSpecies.
+u32 SwShPartyMenu_TestGetPortraitSpecies(void)
+{
+    return sMonSpriteId < MAX_SPRITES ? GetSpritePaletteTagByPaletteNum(gSprites[sMonSpriteId].oam.paletteNum) : SPECIES_NONE;
+}
+#endif
+
 static void DestroyMonSprite(void)
 {
     DestroySelectedMonItemSprite();
@@ -6571,6 +6588,7 @@ bool8 PlayerHasMove(enum Move move)
 #define ProcessMenuInput_other()                Popup_ProcessInput(TRUE, TRUE)
 #define Menu_ProcessInputNoWrapAround_other()   Popup_ProcessInput(FALSE, TRUE)
 #define Menu_ProcessInputNoWrapClearOnChoose()  Popup_ProcessYesNoInput()
+#define SHOW_SELECTED_MON(slot) ShowSelectedMon(slot)
 #include "party_menu_shared.inc.c"
 
 #if TESTING

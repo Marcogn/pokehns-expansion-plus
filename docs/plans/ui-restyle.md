@@ -279,6 +279,9 @@ prima di ridisegnare il resto.
   punto ridisegnava la riga; ora solo i numeri, un fotogramma a punto. Aperti anche posta, catalogo di
   Rotom, Cubo Zygarde, pietra, menta, capsula, vitamina, Ball e Cenere Magica: squadra uguale alla ROM
   di prima. Le fusioni sono spente nel gioco (`P_FUSION_FORMS` FALSE).
+- **Cenere Magica** (chiesto dall'utente): ritratto, nome, oggetto e icona dello strumento seguono il
+  Pokémon che guarisce (`ShowSelectedMon`, la stessa del cursore); prima restavano sul primo, anche
+  nel menu vecchio.
 - **Non provato**: hardware vero; Parco Lotta.
 
 **Handoff per la fase 3 (Opus, dialoghi: FRAME TYPE 22)**

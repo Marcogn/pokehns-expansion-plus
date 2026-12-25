@@ -31,6 +31,8 @@ feature; [`README.md`](README.md) is the short tour for players.
   With a full Bag, the prizes of the areas and routes that do not fit wait for you.
 
 ### Fixed
+- **Sacred Ash in the SWSH party menu:** the large picture, the name and the item
+  stayed on the first Pokémon healed. They now follow the one that is recovering.
 - **Fog on the water at night:** the Pokémon you surf on, the wild ones in the water
   and the reflections were almost white when the fog was already there. They now
   look like the rest of the scene, and splashes and grass shine less at night.

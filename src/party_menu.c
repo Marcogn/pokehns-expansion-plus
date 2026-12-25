@@ -4750,4 +4750,5 @@ static void PartyMenuRemoveWindow(u8 *ptr)
 // What the shared code asks of this variant.
 #define PARTY_NICKNAME_WIDTH    50
 #define LEVEL_UP_STATS_COLORS   TEXT_COLOR_WHITE, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_LIGHT_GRAY
+#define SHOW_SELECTED_MON(slot) // nothing outside the slots shows the selected Pokémon
 #include "party_menu_shared.inc.c"

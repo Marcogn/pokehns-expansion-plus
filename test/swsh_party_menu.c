@@ -1,4 +1,8 @@
 #include "global.h"
+#include "item.h"
+#include "item_menu.h"
+#include "load_save.h"
+#include "main.h"
 #include "malloc.h"
 #include "party_menu.h"
 #include "pokemon.h"
@@ -8,6 +12,7 @@
 #include "window.h"
 #include "test/test.h"
 #include "constants/characters.h"
+#include "constants/items.h"
 #include "constants/moves.h"
 #include "constants/party_menu.h"
 #include "contrast.h"
@@ -172,6 +177,60 @@ TEST("SwSh party: new HP over old ones look as if the slot was drawn again")
     gWindows[windowId] = before;
     Free(whole);
     Free(tiles);
+}
+
+// The real screen, opened and run to its end with A held down.
+TEST("SwSh party: Sacred Ash shows each Pokémon while it recovers")
+{
+    static const u16 sSpecies[] = {SPECIES_WOBBUFFET, SPECIES_WYNAUT, SPECIES_PIKACHU, SPECIES_AMPHAROS};
+    MainCallback testCallback = gMain.callback2, testVBlank = gMain.vblankCallback, open = NULL;
+    u32 testState = gMain.state, style = gSaveblock3.challengeSettings.partyMenuStyle;
+    u32 frames, hp, seen = 0, wrong = 0;
+    u32 before[ARRAY_COUNT(sSpecies)] = {0};
+
+    ZeroPlayerPartyMons();
+    for (u32 i = 0; i < ARRAY_COUNT(sSpecies); i++)
+    {
+        hp = (i == 1 || i == 3) ? 0 : 1;
+        CreateMon(&gPlayerParty[i], sSpecies[i], 50, 0, OTID_STRUCT_PLAYER_ID);
+        CalculateMonStats(&gPlayerParty[i]);
+        SetMonData(&gPlayerParty[i], MON_DATA_HP, &hp);
+        before[i] = hp;
+    }
+    CalculatePlayerPartyCount();
+    gSaveblock3.challengeSettings.partyMenuStyle = PARTY_MENU_OPTION_SWSH;
+    gSpecialVar_ItemId = ITEM_SACRED_ASH;
+    gItemUseCB = ItemUseCB_SacredAsh;
+    AddBagItem(ITEM_SACRED_ASH, 1);
+
+    CB2_ShowPartyMenuForItemUse();
+    for (frames = 0; frames < 3000 && (open == NULL || gMain.callback2 == open); frames++)
+    {
+        gMain.newKeys = A_BUTTON;
+        gMain.callback2();
+        if (open == NULL && SwShPartyMenu_TestGetPortraitSpecies() != SPECIES_NONE && gMain.state == 0)
+            open = gMain.callback2;
+        for (u32 i = 0; i < ARRAY_COUNT(sSpecies); i++)
+        {
+            hp = GetMonData(&gPlayerParty[i], MON_DATA_HP);
+            if (hp != before[i])
+            {
+                before[i] = hp;
+                seen |= 1 << i;
+                if (SwShPartyMenu_TestGetPortraitSpecies() != sSpecies[i])
+                    wrong |= 1 << i;
+            }
+        }
+    }
+    SetVBlankCallback(testVBlank);
+    gMain.callback2 = testCallback;
+    gMain.state = testState;
+    gMain.newKeys = 0;
+    gSaveblock3.challengeSettings.partyMenuStyle = style;
+
+    EXPECT_LT(frames, 3000);
+    EXPECT_EQ(seen, (1 << 1) | (1 << 3));
+    EXPECT_EQ(wrong, 0);
 }
 
 TEST("SwSh party: a list goes round only where the Menu module's did")
