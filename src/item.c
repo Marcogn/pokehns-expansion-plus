@@ -262,10 +262,19 @@ bool32 HasAtLeastOnePokeBall(void)
 {
     for (enum PokeBall ballId = BALL_STRANGE; ballId < POKEBALL_COUNT; ballId++)
     {
-        if (CheckBagHasItem(gPokeBalls[ballId].itemId, 1) == TRUE)
+        if (CheckBagHasBall(ballId))
             return TRUE;
     }
     return FALSE;
+}
+
+// Whether there is one to throw. Not every item of gPokeBalls is a Ball in the
+// Bag: the GS Ball is a Key Item.
+bool32 CheckBagHasBall(enum PokeBall ballId)
+{
+    enum Item itemId = gPokeBalls[ballId].itemId;
+
+    return GetItemPocket(itemId) == POCKET_POKE_BALLS && CheckBagHasItem(itemId, 1);
 }
 
 bool32 CheckBagHasSpace(enum Item itemId, u16 count)
@@ -434,6 +443,25 @@ bool32 RemoveBagItem(enum Item itemId, u16 count)
         return RemovePyramidBagItem(itemId, count);
 
     return BagPocket_RemoveItem(&gBagPockets[GetItemPocket(itemId)], itemId, count);
+}
+
+// For a save from when the item was in another pocket: there, nothing that
+// looks for it would find it. The pockets directly, not AddBagItem: a save
+// made in the Battle Pyramid would put it in the Pyramid's Bag.
+void MoveBagItemFromOldPocket(enum Item itemId, enum Pocket oldPocketId)
+{
+    struct BagPocket *oldPocket = &gBagPockets[oldPocketId];
+    u32 count = 0;
+
+    for (u32 i = 0; i < oldPocket->capacity; i++)
+    {
+        struct ItemSlot slot = BagPocket_GetSlotData(oldPocket, i);
+
+        if (slot.itemId == itemId)
+            count += slot.quantity;
+    }
+    if (count != 0 && BagPocket_AddItem(&gBagPockets[GetItemPocket(itemId)], itemId, count))
+        BagPocket_RemoveItem(oldPocket, itemId, count);
 }
 
 // Unsafe function: Only use with functions that already check the slot and count are valid

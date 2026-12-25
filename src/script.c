@@ -254,6 +254,9 @@ void ScriptContext_Init(void)
 {
     InitScriptContext(&sGlobalScriptContext, gScriptCmdTable, gScriptCmdTableEnd);
     sGlobalScriptContextStatus = CONTEXT_SHUTDOWN;
+    // Hasep (speaker-names): a script that ends with a warp never gets to its
+    // end, and its speaker would talk in the first scene of the next map.
+    SpeakerName_ResetForScript();
 }
 
 // Runs the script until the script makes a wait* call, then returns true if

@@ -11,7 +11,7 @@ paths:
 
 # Targhette del nome (piano `speaker-names`)
 
-Piano (chiuso 18/12): `docs/plans/speaker-names.md`.
+Piano: `docs/plans/speaker-names.md`.
 
 ## Chi decide il nome di una riga (`SpeakerName_ResolveForMessage`)
 
@@ -23,7 +23,9 @@ Per ogni messaggio di campo (`ExpandStringAndStartDrawFieldMessage`), in ordine:
 - **`gSpeakerName` muore con la box**: `DestroyNamebox` lo azzera a ogni
   `closemessage`/`release`. Per questo esiste `sScriptSpeaker`, che dura fino
   alla fine dello script (`ScriptContext_RunScript` → `SpeakerName_ResetForScript`)
-  ed è azzerato all'inizio di ogni script (`ScriptContext_SetupScript`).
+  ed è azzerato all'inizio di ogni script (`ScriptContext_SetupScript`) e in
+  `ScriptContext_Init`: uno script chiuso da un `warp` non arriva alla fine e i
+  trigger a terreno non passano da `SetupScript`.
 - **`setspeaker` scrive tutti e due**: basta una volta in cima allo script,
   vale anche dopo un `closemessage`. `setspeaker SP_NAME_NONE` toglie il nome
   per il resto dello script.
@@ -42,7 +44,7 @@ Per ogni messaggio di campo (`ExpandStringAndStartDrawFieldMessage`), in ordine:
   nessuna targhetta, per scelta (D4). **Le righe in overworld dopo la lotta
   devono averla**: dopo una lotta partita da una scena serve `setspeaker`.
 
-## Personaggi con nome (fase 3)
+## Personaggi con nome
 
 - **Per aspetto**: `NAMES` in `tools/gen_speaker_roles.py` → `sSpeakerNamedLooks`
   (generata), cercata **prima** dei ruoli in `SpeakerName_SetFromObjectEvent`.
@@ -53,16 +55,15 @@ Per ogni messaggio di campo (`ExpandStringAndStartDrawFieldMessage`), in ordine:
   (segnaposto dei gorghi). Kurt: `setspeaker SP_NAME_KURT` in cima agli script.
 - **Costanti**: `SP_NAME_*` in `include/constants/speaker_names.h`, stringhe in
   `src/data/speaker_names.h`, **e** `NAME_*` in `charmap.txt` (stesso ordine).
-  Il rivale è `{RIVAL}` (nome scelto dal giocatore), "???" (`SP_NAME_UNKNOWN`)
+  Il rivale è `{RIVAL}`, "???" (`SP_NAME_UNKNOWN`)
   finché non vede la sua TRAINER CARD (Cherrygrove, Rovine di New Bark).
 - **Scene** (trigger, `map_script_2`, lotte-scena): nessun parlante da solo,
   `setspeaker` in cima o prima della riga. **Il parlante dura fino a fine
   script**: se un altro parla dopo, un `setspeaker` nuovo (o
   `SP_NAME_NONE`); le righe di sistema ("obtained", "handed over") fra
   `speakeroff`/`speakeron`.
-- **Prefissi "NAME: " nel testo**: tolti dove la riga passa da `msgbox`/`message`
-  di campo. **Tenuti** dove il testo va in lotta (`trainerbattle` intro/sconfitta:
-  nessuna targhetta lì) o in `pokenavcall`.
+- **Prefissi "NAME: " nel testo**: solo dove il testo va in lotta (`trainerbattle`
+  intro/sconfitta: nessuna targhetta lì) o in `pokenavcall`.
 
 - **Kanto (fase 4)**: chi ha `setspeaker` è elencato in
   `docs/claude/speaker-names-history.md`. `setspeaker` accetta anche una

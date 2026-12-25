@@ -212,7 +212,7 @@ static u16 GetPrevBall(u16 ballId)
         if (index == -1)
             index = POKEBALL_COUNT - 1;
         newBall = gPokeBalls[index].itemId;
-        if (CheckBagHasItem(newBall, 1))
+        if (CheckBagHasBall(index))
             return newBall;
     }
     return ballId;
@@ -229,7 +229,7 @@ static u32 GetNextBall(u32 ballId)
         if (index == POKEBALL_COUNT)
             index = 0;
         newBall = gPokeBalls[index].itemId;
-        if (CheckBagHasItem(newBall, 1))
+        if (CheckBagHasBall(index))
             return newBall;
     }
     return ballId;

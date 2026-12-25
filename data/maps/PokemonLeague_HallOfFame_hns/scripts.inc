@@ -68,6 +68,11 @@ PokemonLeague_HallOfFame_EventScript_SetFirstGameClearFlags::
 	setvar VAR_SSAQUA_STATE, 0
 	return
 
+@ Not a second one for who still has the first: it is a Key Item.
+PokemonLeague_HallOfFame_EventScript_ResetGSBall::
+	clearflag FLAG_ITEM_GS_BALL
+	return
+
 PokemonLeague_HallOfFame_EventScript_SetGameClearFlags::
 	setflag FLAG_HIDE_CERULEANCAVE_GUARD
 	setflag FLAG_HIDE_AZALEA_TOWN_SLOWPOKE
@@ -85,7 +90,8 @@ PokemonLeague_HallOfFame_EventScript_SetGameClearFlags::
 	clearflag FLAG_HIDE_ZAPDOS
 	clearflag FLAG_HIDE_ARTICUNO
 	clearflag FLAG_HIDE_MOLTRES
-	clearflag FLAG_ITEM_GS_BALL
+	checkitem ITEM_GS_BALL
+	call_if_eq VAR_RESULT, FALSE, PokemonLeague_HallOfFame_EventScript_ResetGSBall
 	setflag FLAG_HIDE_BATTLEFRONTIER_ENGINEER
 	setflag FLAG_IS_KANTO_CHAMPION
 	setvar VAR_COMPLETED_LUGIA, 4

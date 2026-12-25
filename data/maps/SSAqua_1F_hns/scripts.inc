@@ -177,6 +177,7 @@ SSAqua_1F_Trigger_Grandpa::
 	waitmovement 0
 	applymovement LOCALID_SSAQUA_1F_GRANDPA, Common_Movement_WalkRight1
 	waitmovement 0
+	setspeaker SSAqua_Text_GrandpaName
 	msgbox SSAqua_1F_Text_Grandpa, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_SSAQUA_1F_GRANDPA, SSAqua_1F_Movement_GrandpaLeave
@@ -193,6 +194,13 @@ SSAqua_1F_Trigger_Grandpa::
 	setvar VAR_SSAQUA_STATE, 2
 	release
 	end
+
+@ Name plates of the people met in more than one map of the ship.
+SSAqua_Text_GrandpaName:
+	.string "GRANDPA$"
+
+SSAqua_Text_LittleGirlName:
+	.string "LITTLE GIRL$"
 
 SSAqua_1F_EventScript_GrandpaEnterLeft::
 	applymovement LOCALID_SSAQUA_1F_GRANDPA, SSAqua_1F_Movement_GrandpaEnterLeft

@@ -16214,16 +16214,16 @@ const struct ItemInfo gItemsInfo[] =
     [ITEM_GS_BALL] =
     {
         .name = ITEM_NAME("GS BALL"),
-        .price = 1000,
+        .price = 0,
         .description = COMPOUND_STRING(
             "A strange Poké Ball\n"
             "with a gold and\n"
             "silver design."),
-        .pocket = POCKET_POKE_BALLS,
-        .type = ITEM_USE_PARTY_MENU,
-        .fieldUseFunc = ItemUseOutOfBattle_PokeBall,
-        .battleUsage = EFFECT_ITEM_THROW_BALL,
-        .secondaryId = BALL_GS,
+        .importance = 1,
+        .pocket = POCKET_KEY_ITEMS, // Kurt and the shrine need it: never thrown, sold or tossed
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .secondaryId = BALL_GS, // for the Pokémon caught with it while it was a Ball
         .iconPic = gItemIcon_GSBall,
         .iconPalette = gItemIconPalette_GSBall,
     },

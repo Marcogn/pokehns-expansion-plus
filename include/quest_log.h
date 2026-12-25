@@ -25,6 +25,7 @@ struct QuestStep
 // A subquest line. Name, text and picture show once it is done, "??????" before,
 // unless hint is set: then the name and the place show from the start, with hint
 // as the footer text and no picture (the Rocket infiltrators' places are the clue).
+// QuestInfo.hideSubquestNames keeps the name back (Legends & Mysteries).
 struct QuestSubquestInfo
 {
     const u8 *name;
@@ -66,6 +67,9 @@ struct QuestInfo
     // A line not done yet shows the place alone when there is one, its hint
     // when the function returns NULL.
     SubquestMapFunc getSubquestMap;
+    bool8 hideSubquestNames; // a line not done yet stays "??????" even with a hint
+    u8 startTier;            // enum StoryTier (data/quests.h)
+    const u8 *startPlace;    // where a locked quest begins, NULL: never revealed
     // Called before the quest's texts are printed, to fill gStringVar1 and
     // gStringVar3 for them ({STR_VAR_2} is the map). NULL if they use neither.
     void (*bufferText)(void);
@@ -87,6 +91,8 @@ bool32 QuestLog_IsNew(u32 quest, u32 state);
 void QuestLog_MarkSeen(u32 quest);
 void QuestLog_SyncSeen(void);
 const u8 *QuestLog_GetName(u32 quest);
+const u8 *QuestLog_GetSubquestName(u32 quest, u32 subquest); // NULL while it is a secret
+const u8 *QuestLog_GetStartPlace(u32 quest); // of a locked quest, NULL until it is revealed
 const struct QuestInfo *QuestLog_GetInfo(u32 quest);
 
 #endif // GUARD_QUEST_LOG_H
