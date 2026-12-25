@@ -15,6 +15,11 @@ feature; [`README.md`](README.md) is the short tour for players.
   **DARK UI** also with COLOR on DEFAULT. FRAME shows a sample of the frame beside its
   description. Same options, same buttons. It is the first step of a new look for all
   the menus.
+- **The SWSH party menu has the same look**: slanted slots, the selected Pokémon in a
+  large ball on the right with its level and item, and the buttons written at the
+  bottom. A fainted Pokémon is dark red, the one you are moving is white. The follower
+  toggle shows if it is on, long lists of actions no longer run off the screen, and
+  the background stands still. Same buttons, and CLASSIC is as it was.
 - **Legends & Mysteries keeps its secrets longer.** Every line is `??????` until
   you catch that Pokémon, and the places show by region: Johto's once you are the
   **Champion**, Kanto's with the **16 Badges**, the rest after you beat **Red**.
