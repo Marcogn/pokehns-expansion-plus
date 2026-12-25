@@ -342,8 +342,8 @@ static void WindowFunc_DrawStandardFrame(u8 bg, u8 left, u8 top, u8 width, u8 he
 
 // message_box_22.4bpp: the two ends are oblique, so every row of tiles has its
 // own (drawn for the usual four rows of text; a taller box repeats the last
-// but one).
-static void WindowFunc_DrawSlantBox(u8 bg, u8 left, u8 top, u8 width, u8 height, u8 paletteNum)
+// but one). Also for the battles that draw their box by hand.
+void DrawSlantMessageBox(u32 bg, u32 left, u32 top, u32 width, u32 height, u32 baseTile, u32 paletteNum)
 {
     static const u8 sRightTiles[] = {7, 8, 10, 11, 12, 13};
     u32 row;
@@ -353,10 +353,15 @@ static void WindowFunc_DrawSlantBox(u8 bg, u8 left, u8 top, u8 width, u8 height,
         u32 art = row == height + 1 ? ARRAY_COUNT(sRightTiles) - 1 : min(row, ARRAY_COUNT(sRightTiles) - 2);
         u32 middle = row == 0 ? 6 : row == height + 1 ? BG_TILE_V_FLIP(6) : 9;
 
-        FillMenuTilemapBufferRect(bg, art, left - 2, top - 1 + row, 1, 1);
-        FillMenuTilemapBufferRect(bg, middle, left - 1, top - 1 + row, width + 1, 1);
-        FillMenuTilemapBufferRect(bg, sRightTiles[art], left + width, top - 1 + row, 1, 1);
+        WriteSequenceToBgTilemapBuffer(bg, baseTile + art, left - 2, top - 1 + row, 1, 1, paletteNum, 0);
+        WriteSequenceToBgTilemapBuffer(bg, baseTile + middle, left - 1, top - 1 + row, width + 1, 1, paletteNum, 0);
+        WriteSequenceToBgTilemapBuffer(bg, baseTile + sRightTiles[art], left + width, top - 1 + row, 1, 1, paletteNum, 0);
     }
+}
+
+static void WindowFunc_DrawSlantBox(u8 bg, u8 left, u8 top, u8 width, u8 height, u8 paletteNum)
+{
+    DrawSlantMessageBox(bg, left, top, width, height, sTileNum, sPaletteNum);
 }
 
 static void WindowFunc_DrawDialogueFrame(u8 bg, u8 left, u8 top, u8 width, u8 height, u8 paletteNum)
@@ -433,10 +438,11 @@ void DisplayItemMessageOnField(u8 taskId, const u8 *string, TaskFunc callback)
 }
 
 // The strips stand on the map, and take their colors from the palette of the
-// frame the box would have: only the field is sure to have both.
+// frame the box would have: only the field is sure to have both. The menus of
+// the PC open again while the field is still coming back.
 bool32 Menu_CanUseStrips(void)
 {
-    return IsSlantFrame() && gMain.callback2 == CB2_Overworld;
+    return IsSlantFrame() && (gMain.callback2 == CB2_Overworld || gMain.callback2 == CB2_ReturnToFieldLocal);
 }
 
 void DisplayYesNoMenuDefaultYes(void)

@@ -110,11 +110,12 @@ Il tema COLOR (Oro/Argento/Cristallo) ha la sua mappa in `ui_theme.md`.
   destra, 15 targhetta (`LoadSlantBoxEntries`). Cornice = palette del kit, ma 14 interno e
   **8 = secondo `BAND_LOW`** (`LoadSlantFrameEntries`). Grafica: `frame22.py`.
 - **Strisce** (`TryStartStrips`, `menu.c`): ogni `InitMenu*` sul campo ricolora i pixel già
-  stampati e passa la finestra alla pal 14. Partono solo con la 22, `CB2_Overworld`, la cornice
+  stampati e passa la finestra alla pal 14. Partono solo con la 22, sul campo (o mentre torna), la cornice
   standard (tile 0x214, pal 14) già nell'angolo e al massimo 16 righe che non sono risposte.
   Perciò **prima cornice e testo, poi `InitMenu*`**; chi ristampa dopo scrive coi colori sbagliati.
 - L'ombra scelta (8) e la fascia (12) hanno lo stesso colore ma indici diversi: servono a
   distinguere lettere e fondo quando il cursore se ne va.
 - Le liste di `list_menu.c` non passano di lì: restano nel riquadro.
+- Box disegnata a mano (0x31, 0x33…): con la 22 serve `DrawSlantMessageBox`.
 - La targhetta sta una riga più in alto (top 12, sinistra 1): `RedrawDialogueFrame` non fa niente.
 - `WINDOW_FRAME_GBC` è 20 fisso: una cornice nuova va **in fondo**, il numero è nei salvataggi.

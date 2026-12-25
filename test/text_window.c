@@ -1,4 +1,6 @@
 #include "global.h"
+#include "battle.h"
+#include "battle_arena.h"
 #include "bg.h"
 #include "main.h"
 #include "malloc.h"
@@ -110,10 +112,13 @@ TEST("FRAME TYPE 22: on the field the answers are strips, and the letters surviv
     MainCallback callback = gMain.callback2;
     u16 *tilemap = AllocZeroed(BG_SCREEN_SIZE);
     u8 *before = Alloc(MENU_WIDTH * 4 * TILE_SIZE_4BPP);
-    u32 windowId, corner, chosen, other, chosenAfter, otherAfter, ground, same;
+    u32 windowId, corner, chosen, other, chosenAfter, otherAfter, ground, same, comingBack = 0;
+
+    PARAMETRIZE { comingBack = FALSE; }
+    PARAMETRIZE { comingBack = TRUE; } // the PC's menus, after a box or the bag
 
     gSaveBlock2Ptr->optionsWindowFrameType = TYPE_22;
-    gMain.callback2 = CB2_Overworld;
+    gMain.callback2 = comingBack ? CB2_ReturnToFieldLocal : CB2_Overworld;
     windowId = OpenTwoAnswers(tilemap);
     corner = PIXEL(0, 1);
     ground = PIXEL(20, 20);
@@ -125,6 +130,7 @@ TEST("FRAME TYPE 22: on the field the answers are strips, and the letters surviv
     otherAfter = PIXEL(11, 5);
     Menu_MoveCursor(-1);
     same = memcmp(before, gWindows[windowId].tileData, MENU_WIDTH * 4 * TILE_SIZE_4BPP) == 0;
+    gMain.callback2 = callback;
 
     EXPECT_EQ(corner, 0);       // outside the oblique end there is the map
     EXPECT_EQ(ground, 14);
@@ -136,7 +142,6 @@ TEST("FRAME TYPE 22: on the field the answers are strips, and the letters surviv
     EXPECT_EQ(tilemap[4 * 32 + 4], 0); // the frame is gone
     EXPECT_EQ((u32)gWindows[windowId].window.paletteNum, STD_WINDOW_PALETTE_NUM);
 
-    gMain.callback2 = callback;
     FreeAllWindowBuffers();
     Free(before);
     Free(tilemap);
@@ -167,5 +172,27 @@ TEST("FRAME TYPE: with the other frames, or outside the field, a choice stays in
     EXPECT_EQ((u32)gWindows[windowId].window.paletteNum, DLG_WINDOW_PALETTE_NUM);
 
     FreeAllWindowBuffers();
+    Free(tilemap);
+}
+
+TEST("FRAME TYPE 22: the referee of the Battle Arena has the box in the order of its tiles")
+{
+    static const struct BgTemplate sBg = { .bg = 0, .charBaseIndex = 2, .mapBaseIndex = 31 };
+    u16 *tilemap = AllocZeroed(BG_SCREEN_SIZE);
+    u32 frameType = 0, left = 0, edge = 0, inside = 0, bottomRight = 0;
+
+    // First tile of the box, of the top edge, behind the text, last corner.
+    PARAMETRIZE { frameType = TYPE_1;  left = 1; edge = 4; inside = 9; bottomRight = BG_TILE_V_FLIP(6); }
+    PARAMETRIZE { frameType = TYPE_22; left = 0; edge = 6; inside = 9; bottomRight = 13; }
+
+    gSaveBlock2Ptr->optionsWindowFrameType = frameType;
+    ResetBgsAndClearDma3BusyFlags(0);
+    InitBgsFromTemplates(0, &sBg, 1);
+    SetBgTilemapBuffer(0, tilemap);
+    DrawArenaRefereeTextBox();
+    EXPECT_EQ(tilemap[14 * 32], (0x30 + left) | (7 << 12));
+    EXPECT_EQ(tilemap[14 * 32 + 10], (0x30 + edge) | (7 << 12));
+    EXPECT_EQ(tilemap[16 * 32 + 10], (0x30 + inside) | (7 << 12));
+    EXPECT_EQ(tilemap[19 * 32 + 29], (0x30 + bottomRight) | (7 << 12));
     Free(tilemap);
 }

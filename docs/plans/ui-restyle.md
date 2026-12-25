@@ -326,18 +326,23 @@ prima di ridisegnare il resto.
   - otto combinazioni: dialogo con targhetta, cartello, Sì/No con immagine, negozio. In quattro
     anche la targhetta di classe; in tre negozio in acquisto, lotta e telefonata;
   - opzioni: FRAME gira 20, 21, 22, 1 col campione giusto e salva il valore;
-  - `core` 330 verdi, smoke `--maps` 484 mappe; ogni test di `test/text_window.c` visto cadere
+  - `core` 331 verdi, smoke `--maps` 484 mappe; ogni test di `test/text_window.c` visto cadere
     annullando la riga che copre.
 - **Non è un difetto della 22**: con il cartello del nome della zona ancora aperto, un'immagine
   (`showmonpic`) perde l'angolo in alto a sinistra quando quello si chiude. Succede uguale nella ROM di
   prima, e solo se lo script parte subito dopo l'arrivo.
+- **Revisione della PR** (#307), due difetti corretti:
+  - uscendo da una scatola, o dalla borsa aperta dal PC, il menu del PC tornava nel riquadro: si riapre mentre il
+    campo sta ancora tornando (`CB2_ReturnToFieldLocal`);
+  - l'arbitro dell'Arena (e la voce fuori campo di `battle_controller_oak_old_man.c`) disegna la box a mano,
+    coi tile nell'ordine vecchio: ora `DrawSlantMessageBox`. Visto disegnando la box in una lotta qualunque, non in Arena.
 - **Non provato**: hardware vero; collegamento; Parco Lotta; Sala d'Onore e tastiera dei nomi con la 22.
 
 **Handoff per la fase 4 (Sonnet, libro missioni)**
 
 - `quest_book.c` ha una palette sua (`sQuestThemeEntries`): col kit diventa `UiKit_GetPalette`, e
   DEFAULT + DARK UI diventa scuro (D1). Leggere `.claude/rules/ui_kit.md` e `quest_book.md`.
-- Le strisce di questa fase valgono solo con `CB2_Overworld`: nel libro non partono, un Sì/No lì
+- Le strisce di questa fase valgono solo sul campo (`Menu_CanUseStrips`): nel libro non partono, un Sì/No lì
   va disegnato col kit, come in `settings_screen.c`.
 - Lo sfondo sta fermo quando si scorre (§7.2): la riga alterna segue il posto, non la voce.
 - Per confrontare due ROM pixel per pixel: stesso salvataggio, stessi tasti, stessa cornice, con

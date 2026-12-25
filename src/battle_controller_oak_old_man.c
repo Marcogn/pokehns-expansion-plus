@@ -1,4 +1,6 @@
 #include "global.h"
+#include "text_window.h"
+#include "menu.h"
 #include "battle.h"
 #include "battle_anim.h"
 #include "battle_controllers.h"
@@ -935,6 +937,11 @@ void BtlCtrl_DrawVoiceoverMessageFrame(void)
 
     FillBgTilemapBufferRect(0, 0,    254, 14, 1,  6, palNum);
     FillBgTilemapBufferRect(0, 0,    32,  14, 1,  6, palNum);
+    if (IsSlantFrame()) // its tiles are in another order
+    {
+        DrawSlantMessageBox(0, 2, 15, width, 4, 0x30, palNum);
+        return;
+    }
     FillBgTilemapBufferRect(0, 0x31, 0,   14, 1,  1, palNum);
     FillBgTilemapBufferRect(0, 0x33, 1,   14, 1,  1, palNum);
     FillBgTilemapBufferRect(0, 0x34, 2,   14, width, 1, palNum);
