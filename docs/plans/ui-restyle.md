@@ -17,6 +17,7 @@ Mockup, con confronto oggi/proposta nelle otto combinazioni:
 [`scuro`](ui-restyle/mockup-default-dark.png). Si rifanno con
 [`ui-restyle/mockup.py`](ui-restyle/mockup.py), che disegna con font, icone,
 sprite e palette del gioco: una variante si prova lì, prima del codice.
+L'artifact mostra le schermate fatte prese dalla ROM (aggiornato alla fase 8) e i mockup delle altre.
 
 ## 2. Decisioni
 

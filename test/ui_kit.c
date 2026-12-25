@@ -9,6 +9,7 @@
 #include "malloc.h"
 #include "option_menu.h"
 #include "overworld.h"
+#include "palette.h"
 #include "quest_book.h"
 #include "sprite.h"
 #include "task.h"
@@ -252,6 +253,7 @@ TEST("DexNav: the labels of the panel stay on its dark ground")
     bool32 closed;
 
     gMain.state = 0;
+    ResetPaletteFade(); // the task waits for a fade, and another test may have left one
     CreateTask(Task_OpenDexNavFromStartMenu, 0);
     RunTasks();
     PressOnScreen(0, 60);
