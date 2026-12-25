@@ -1,6 +1,6 @@
 # Piano: un solo stile per tutti i menu
 
-**Stato (25/12): fasi 1, 2 e 3 fatte (§7.1-§7.3); stile approvato dall'utente (25/12), prossima la 4 (libro missioni, Sonnet). Decisioni complete (issue #302). Branch: `plan/ui-restyle`.**
+**Stato (25/12): fasi 1-6 fatte (§7.1-§7.6); stile approvato dall'utente (25/12), prossima la 7 (summary BW, Opus). Decisioni complete (issue #302). Branch: `plan/ui-restyle`.**
 
 ## 1. Cosa si fa
 
@@ -349,3 +349,49 @@ prima di ridisegnare il resto.
   `tools/smoke/rom.py`. Un confronto a zero va provato anche fra due cornici diverse, o non prova niente.
 - `.srm` dell'utente utile per missioni a metà, preferiti e sottomissioni.
 - README, FAQ: gli screenshot dei dialoghi sono quelli vecchi, fase 12.
+
+### 7.4 Fase 4, com'è stata fatta (25/12)
+
+- `quest_book.c` non usa più `list_menu`: lista propria, testata col conteggio, stato a destra,
+  immagine in una palla in basso, palette del kit (`QuestBook_GetRowPalette` aggiunge i verdi).
+  DEFAULT + DARK UI è scuro (D1). "Return to" è diventato "Go to": il piede è più stretto.
+- Trappole in `.claude/rules/quest_book.md`. VRAM e OAM si azzerano all'apertura.
+- **Verificato** col salvataggio dell'utente: lista, dettagli, preferiti, sottomissioni, filtri,
+  A-Z, immagini, otto palette; `test/quest_book.c` (testi nel loro spazio, contrasto) visto cadere.
+
+### 7.5 Fase 5, com'è stata fatta (25/12)
+
+- DexNav e riquadro di ricerca (28x3, in alto se la meta è sotto) col kit; via la grafica
+  `graphics/dexnav/gui*`, le altre immagini non più usate e `dexnav_pal.pal`.
+- **Verificato**: erba e acqua piene (Percorso 32), specie registrata, zona vuota (S.S. Aqua),
+  riquadro in alto e in basso, otto palette; due test in `test/dexnav.c` visti cadere.
+- **Non provato**: la riga Hidden è sempre vuota (in `wild_encounters.json` di HnS non ci sono
+  incontri nascosti), quindi la ricerca di un nascosto non è raggiungibile. La palla "presi tutti"
+  sulla riga Hidden vuota c'era già (`CapturedAllHiddenMons`), lasciata.
+
+### 7.6 Fase 6, com'è stata fatta (25/12)
+
+- Disegno comune in `bag_screen.c`, usato da borsa e negozio; trappole in `.claude/rules/bag.md`.
+  Il mockup non aveva il negozio: lista e barra della borsa, finestre di soldi, quantità,
+  messaggio e Sì/No come prima.
+- **In lotta** la finestra a schermo intero non stava nell'heap (schermata blu, 8296 byte): il
+  pannello si disegna a strisce.
+- Via la palla che gira al cambio tasca, le frecce, i puntini di tasca e i fondi che scorrevano
+  (borsa e negozio). I file grafici di upstream restano, senza `INCBIN`.
+- Icona dell'oggetto centrata nella palla dopo una segnalazione dell'utente (era 3 px a
+  sinistra e 1 in alto).
+- **Verificato** col salvataggio dell'utente: tasche, menu, sposta, ordina, butta, vendi,
+  deposita, dai, REGISTER su SELECT, MT, borsa in lotta, Candy Jar; negozi Mart, BP, Kurt,
+  decorazioni; otto palette su borsa e Mart. Quattro test in `test/bag.c` visti cadere; `core`
+  340 + 6 attesi falliti, smoke `--maps` 484 mappe.
+- **Non provato**: hardware vero; borsa dalle schermate della Fiera e dalle signore del Quiz e
+  del Favore; scambio in collegamento.
+
+**Handoff per la fase 7 (Opus, summary BW)**
+
+- Il kit copre ora opzioni, squadra, dialoghi, libro, DexNav, borsa e negozio: restano summary,
+  ricorda mosse, editor IV/EV, Pokédex, menu iniziale e tastiera.
+- La borsa si apre anche dal summary (mosse, strumenti): provare gli ingressi del summary con
+  la borsa nuova, e **misurare l'heap** prima di una finestra grande (§7.6).
+- Un'icona 24x24 in uno sprite 32x32 si centra con `+4, +4` (`bag.md`).
+- Si confrontano le schermate con `tools/smoke/rom.py`; il `.srm` dell'utente serve.

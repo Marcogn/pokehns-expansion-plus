@@ -32,7 +32,7 @@ dice "in SG è scuro", controlla prima quale opzione e quale schermata.
 | Menu e messaggi della squadra classica | dopo il caricamento di pal 13/14/15 | |
 | Squadra SwSh | kit (`UiKit_GetPalette`), righe `GetSlotPalette` | `party_menu.md` |
 | Squadra classica | `ApplyPartyMenuBgColors` (`party_menu.c`, solo `IS_HNS`) | scuro = solo lo sfondo, pal 1 entry 3 cornice, 4/5 strisce (prima restava chiaro); i riquadri azzurri restano |
-| Negozio (acquisti) | `ApplyDarkUiBoxPalettes` (`text_window.c`, solo scuro, **mai COLOR**: D3 di `gen8-ui`) da `BuyMenuInitWindows`; pannello `sShopDarkBoxColors` (`shop.c`) | testo 15, box 14, cornice 13; pannello pal 12 entry 1/4/8/9 = solo i due riquadri (`field.md`) |
+| Negozio: soldi, quantità, messaggi | `ApplyDarkUiBoxPalettes` (`text_window.c`, solo scuro, **mai COLOR**: D3 di `gen8-ui`) da `BuyMenuInitWindows` | testo 15, box 14, cornice 13; il resto della schermata è del kit, col tema (`bag.md`) |
 | Summary | `LoadDarkSummaryPalettes` (`pokemon_summary_screen.c`, solo `IS_HNS`) | pagine pal 0..3 (5 pannello, 12 pannello colorato, 13 bordo, 14/15 cornice e fondo), pal 4 barra, **pal 5 ritratto dello shiny** (3/4, `SetMonPicBackgroundPalette`), pal 6/7 testo, pal 8 PP = `gDarkPPTextPalette` |
 
 ## COLOR (piano `ui-theme`)
@@ -67,7 +67,7 @@ grigi, corpo **chiaro**). Col tema, pal 0 (BG e sprite dell'interfaccia): 1
 fondo, 3 riga **e ombra del testo**, 15 **testo** (`TEXT_DYNAMIC_COLOR_6` =
 0xF), 7/8/9 badge; barre statistiche: solo traccia/etichetta; ricerca: pal
 proprie, 1 = testo **e** contorni. Opzioni/sfide: `ui_kit.md`. Ricorda mosse: cornice
-pal 14, testo pal 15. DexNav: solo strisce, barre e riquadro HIDDEN.
+pal 14, testo pal 15. DexNav, libro, borsa: kit (`ui_kit.md`).
 
 ## Trappole
 
@@ -100,7 +100,7 @@ pal 14, testo pal 15. DexNav: solo strisce, barre e riquadro HIDDEN.
   **sia** l'ombra del glifo 7 (♂): resta il valore originale, che va per entrambi.
 - Restano chiari, coerenti come prima: PC dei box (con DARK UI e DEFAULT; col tema COLOR i suoi dialoghi lo seguono, `pc_box.md`),
   Trainer Card, mappa del Volo, mappa della città, schiusa. Ricorda
-  mosse e DexNav seguono solo il tema COLOR (DEFAULT: com'era).
+  mosse segue solo il tema COLOR (DEFAULT: com'era).
 
 Il tema COLOR (Oro/Argento/Cristallo) ha la sua mappa in `ui_theme.md`.
 

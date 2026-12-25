@@ -41,6 +41,9 @@ Tre livelli:
 | Squadra SwSh: contrasto e stato di ogni riga nelle otto combinazioni, suggerimenti dei tasti, giro delle liste, undici azioni in uno schermo, PS ridisegnati uguali alla riga intera, ritratto con la Cenere Magica (schermata vera, aperta e chiusa dal test) | `swsh_party_menu.c` | aspetto; tasti (72 sequenze casuali sulla ROM di prima e su quella nuova, piano `ui-restyle` §7.2) |
 | Cornici: numero di quelle nei salvataggi, TYPE 22 nelle partite nuove, contrasto e colori nelle otto combinazioni, strisce delle scelte solo sul campo e con la 22, lettere intatte dopo il cursore, box dell'arbitro dell'Arena | `text_window.c` | aspetto, targhetta; tasti delle 170 scelte (confronto con la ROM di prima, piano `ui-restyle` §7.3) |
 | Opzioni e sfide: descrizioni in due righe, scelte che non toccano il nome, spazio per la cornice e per Sì/No | `ui_kit.c` | tasti (confronto con la ROM di prima, piano `ui-restyle` §7.1), aspetto |
+| Borsa e negozio: descrizioni di oggetti e decorazioni nelle due righe della barra, parole spezzate riunite, tasti nello schermo | `bag.c` | aspetto, icona nella palla, menu; borsa in lotta (heap) e acquisti (a mano in mGBA) |
+| Libro missioni: testi nel loro spazio, contrasto di preferite e completate | `quest_book.c` | schermata |
+| DexNav: nomi stretti, riga dei tasti | `dexnav.c` | schermata, riquadro di ricerca |
 | Salvataggi e migrazioni, velocità nel campo | `save.c`, `overworld_speedup.c` | |
 
 ## 2. Controllato da un altro strumento

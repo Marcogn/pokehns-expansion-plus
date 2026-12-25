@@ -149,18 +149,15 @@ Ricetta: `add-quest`.
 - `done` = testo della missione completata (lo step lì è spesso lo 0);
   sottomissione non fatta = `??????`. `{STR_VAR_2}` = mappa dello step,
   `{STR_VAR_1}`/`{STR_VAR_3}` da `bufferText`. `map` NULL: niente "Location".
-- **Nomi ≤ ~20 caratteri** (glifo A e "NEW"); **footer due righe** (FONT_NARROW da x=40).
+- **Nomi ≤ ~20 caratteri** (accanto allo stato e "NEW"); descrizione in basso, due righe.
 
-## Immagini e grafica
+## Immagini e grafica (col kit, `ui-restyle` fase 4)
 
 - Due slot d'immagine; **la stessa non si ricrea** (libera foglio e palette comuni).
-- Palette (indici contati sul `.png`): 1 e 6 = riquadro dell'immagine (**solo
-  lì**), 2 carta, 3 righe, 4/5 cornice, 7/8 margine, 9-12 pannello blu;
-  `menu_dark.pal` ridefinisce 1-12. Senza immagine 1 e 6 vanno al colore 10.
-- **COLOR**: `sBookPalette` (EWRAM) è la pal 0 col tema già applicato, letta
-  anche da `SetPictureBoxVisible`. La 1 **non** si tema (immagini su fondo chiaro).
-- **Testo scuro**: pal 15 = `sDarkTextPalette`; testo chiaro sull'entry 10,
-  **non** sulla 2 (glifi A e R). Intestazione e lista: `GetHeaderColors()`.
+- Lista propria (niente `list_menu`); palette del kit, pal 1 = righe
+  (`QuestBook_GetRowPalette`: in più i due verdi delle completate e preferite).
+- `test/quest_book.c` misura ogni testo nel suo spazio: un testo nuovo troppo
+  largo fa fallire `core`.
 
 ## mGBA
 
