@@ -1027,11 +1027,11 @@ already in the middle of one finds it at the right step.
 | Bill's Grandpa | the five Pokémon he describes | he has seen all five |
 </details>
 
-<details><summary><b>I lost the GS Ball, or threw it at a wild Pokémon. What now?</b></summary>
+<details><summary><b>I threw or sold the GS Ball in an older version. What now?</b></summary>
 
 Win at the League again: another one appears in the underground of the Ruins of Alph,
-where the first was. The Quest Book says so on the page of *Forest Creatures*. Until you
-catch Celebi it cannot be sold or thrown away, but it is still a Ball: thrown, it is used up.
+where the first was. The Quest Book says so on the page of *Forest Creatures*. Since
+2.0.6.PLUS.21 it is a Key Item: it cannot be thrown, sold or tossed any more.
 </details>
 
 <details><summary><b>How do I make the Spiky-eared Pichu appear?</b></summary>

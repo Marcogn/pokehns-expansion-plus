@@ -23,9 +23,14 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **Fog on the water at night:** the Pokémon you surf on, the wild ones in the water
   and the reflections were almost white when the fog was already there. They now
   look like the rest of the scene, and splashes and grass shine less at night.
-- **The GS Ball can no longer be lost by mistake.** Until you catch Celebi it cannot
-  be sold or thrown away, and the overworld catch never picks it as the Ball to throw
-  unless you scroll to it.
+- **The GS Ball is now a Key Item**, as in Crystal: it cannot be thrown, sold or tossed,
+  so Kurt always finds it. In an old save it moves to the KEY ITEMS pocket by itself, and
+  the Pokémon you caught with it keep their Ball.
+- **S.S. Aqua, the lost granddaughter:** the grandfather was called SAILOR in the
+  corridor and had no name in his cabin, and the girl was a TWIN. They are GRANDPA and
+  LITTLE GIRL everywhere. The captain no longer says two lines in a row.
+- **Name plates:** after a trip that starts from a talk (a ship, a guide), the first
+  scene of the new map no longer shows the name of who you were talking to before.
 - **Forest Creatures** without a GS Ball no longer sends you to Kurt, who had nothing
   to say: it tells you how to find another one.
 - **Forest Creatures** of an old save is completed also when the Spiky-eared Pichu is at

@@ -32,10 +32,10 @@ Il resto del libro: `quest_book.md`.
 - **Pichu Spunzorek**: il Pokédex non lo distingue; `FLAG_CAUGHT_SPIKY_EARED_PICHU` dallo
   script, e nei vecchi salvataggi la ricerca in squadra, PC e Pensione (la Lega lo fa tornare
   anche se preso). La Pensione del Percorso 5 ha script solo in FRLG.
-- **GS Ball**: è una Ball (si consuma) e serve a Kurt. `CanItemBeDiscarded` (`item.c`) la
-  blocca in vendita, borsa, PC e squadra finché manca `FLAG_CAUGHT_CELEBI`; **non** con
-  `.importance`, che la renderebbe infinita in lotta. Persa, torna con la Sala d'Onore
-  (`FLAG_ITEM_GS_BALL`): passi `FOREST_STEP_NO_BALL` e `_OTHER_BALL`.
+- **GS Ball**: strumento base dalla `SAVE_VERSION` 21 (prima era una Ball: si lanciava e si
+  perdeva). Resta in `gPokeBalls` e tiene `secondaryId` per i Pokémon già presi: chi scorre
+  quella tabella usa `CheckBagHasBall`. Persa in passato, torna con la Sala d'Onore
+  (`FLAG_ITEM_GS_BALL`, solo a chi non l'ha): `FOREST_STEP_NO_BALL` e `_OTHER_BALL`.
 - **Lastre di Sinjoh** (`sSinjohPlates` e `sSinjohPlateHolders`, stesso ordine): fatte
   quando è battuto chi le teneva, non dallo strumento (si vende). Un regale è battuto con
   var 2 **e** flag HIDE: la sola var dice che il flauto l'ha chiamato. Luoghi da storia 6.

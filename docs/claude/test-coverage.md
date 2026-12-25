@@ -26,7 +26,7 @@ Tre livelli:
 | Percorso di Rosso, Superquattro, Rocket infiltrati | `story_quests.c` | scene, posizione degli NPC |
 | Libro delle missioni: stati, NEW, preferiti, testi presenti; nomi e luoghi rivelati per regione; Forest Creatures con la Pensione e senza GS Ball | `quest_log.c` | schermata; condizioni di The Journey passo per passo |
 | Premi di Al, Cody e Cara consegnati insieme: totali, borsa piena, randomizer, testo in riga | `side_quests.c` | script che li racconta (a mano) |
-| GS Ball: non si vende né si butta, mai scelta da sola nel campo | `bag.c`, `overworld_catch.c` | messaggi dei menu |
+| GS Ball strumento base: tasca, prezzo, non lanciabile, spostata dai salvataggi vecchi (anche dalla Piramide) | `bag.c`, `save.c` | scorrimento con R in lotta, script di Kurt e della Sala d'Onore |
 | Nebbia: Pokémon in acqua non schiariti, meno di notte | `fog_palettes.c` | riflessi (a mano) |
 | Pokémon alfa: segno, abilità, mossa, livello, stadi in lotta | `plus_features.c`, `battle/plus_features.c` | comparsa e dimensione dello sprite |
 | DexNav: catena, livello di ricerca, tiri shiny | `dexnav.c` | schermata e ricerca nel campo |

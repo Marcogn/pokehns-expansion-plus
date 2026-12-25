@@ -254,6 +254,14 @@ azzera anche i 12 byte di filler dopo. Provato con due `.sav` v18 scritti dalla
 ROM di `master` 89639814 con i 21 byte a `FF`: caricati, tutti a zero;
 `VAR_SQ_DEXNAV_CENSUS` e le flag dei primi 18 premi intatte (`3F` e `FFFF`).
 
+#### `SAVE_VERSION 21`: GS Ball strumento base (25/12)
+
+Nessun campo nuovo. La GS Ball era nella tasca Ball: `CheckBagHasItem` guarda
+solo la tasca dell'oggetto, quindi Kurt non l'avrebbe più vista. Il passo `< 21`
+la sposta con `MoveBagItemFromOldPocket`. Nel PC o in mano a un Pokémon non
+serve: riprenderla la mette nella tasca giusta. Prova: `test/save.c` (tutte le
+versioni da 5 a 20) e `test/bag.c` (salvataggio fatto nella Piramide).
+
 #### `SAVE_VERSION 20`: ruota degli strumenti su SELECT (24/12)
 
 Piano `item-wheel-weather`, fase 1 (§7.1). `MAX_REMATCH_ENTRIES` da 100 a 90 (la
