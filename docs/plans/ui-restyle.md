@@ -1,6 +1,6 @@
 # Piano: un solo stile per tutti i menu
 
-**Stato (26/12): fasi 1-12 fatte (§7.1-§7.12); stile approvato dall'utente (25/12). Resta la PR di chiusura `plan/ui-restyle` → `master`, che si apre quando la fase 12 è unita. Decisioni complete (issue #302). Branch: `plan/ui-restyle`.**
+**Stato: chiuso il 26/12**, 12 fasi fatte (§7.1-§7.12), PR di chiusura #314 (issue #302). Branch: `plan/ui-restyle`.
 
 ## 1. Cosa si fa
 
