@@ -201,6 +201,7 @@ enum
     HELPBAR_RIBBONS_MON_LIST,
     HELPBAR_RIBBONS_LIST,
     HELPBAR_RIBBONS_CHECK,
+    HELPBAR_RADIO,
     HELPBAR_COUNT
 };
 
@@ -568,7 +569,33 @@ void CreateRibbonsSummaryLoopedTask(s32 id);
 u32 IsRibbonsSummaryLoopedTaskActive(void);
 void FreeRibbonsSummaryScreen2(void);
 
+// pokenav_ribbons_summary.c
+#define RIBBON_SUMMARY_TEXT_WIDTH 142
+const u8 *GetRibbonDescriptionLine(bool32 gift, u32 ribbon, u32 line);
+
 // pokenav_radio.c
+enum RadioStation
+{
+    RADIO_STATION_NONE,
+    RADIO_STATION_POKEMON_TALK,
+    RADIO_STATION_POKEDEX_SHOW,
+    RADIO_STATION_POKEMON_MUSIC,
+    RADIO_STATION_LUCKY_CHANNEL,
+    RADIO_STATION_BUENAS_PASSWORD,
+    RADIO_STATION_UNOWN,
+    RADIO_STATION_PLACES_AND_PEOPLE,
+    RADIO_STATION_LETS_ALL_SING,
+    RADIO_STATION_POKE_FLUTE,
+    RADIO_STATION_EVOLUTION,
+    RADIO_STATION_ROCKET,
+    RADIO_STATION_HOENN_SOUND,
+    NUM_RADIO_STATIONS,
+};
+
+// On the tab under the dial.
+#define RADIO_STATION_NAME_WIDTH 160
+const u8 *GetRadioStationName(u32 station);
+
 void CheckRadioStation(void);
 #if IS_HNS
 bool32 PokenavCallback_Init_Radio(void);

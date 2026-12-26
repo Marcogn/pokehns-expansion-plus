@@ -49,6 +49,9 @@ feature; [`README.md`](README.md) is the short tour for players.
   and Baoba have a picture drawn for this. A call you
   receive while you walk has the slanted box in the colors of COLOR and DARK UI too,
   whatever FRAME you chose. Same buttons.
+- **So do the rest of the Pokégear's pages, maps aside**: the radio with a dial and the
+  station on a tab, the Condition graph, the search and Ribbons lists with the chosen
+  Pokémon's icon, and the page of a Pokémon's ribbons. Same buttons.
 - **Legends & Mysteries keeps its secrets longer.** Every line is `??????` until
   you catch that Pokémon, and the places show by region: Johto's once you are the
   **Champion**, Kanto's with the **16 Badges**, the rest after you beat **Red**.

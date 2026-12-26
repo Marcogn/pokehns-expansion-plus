@@ -5,13 +5,16 @@
 #include "gym_leader_rematch.h"
 #include "malloc.h"
 #include "match_call.h"
+#include "pokemon.h"
 #include "match_call_page.h"
 #include "pokenav.h"
+#include "pokenav_mon_page.h"
 #include "region_map.h"
 #include "string_util.h"
 #include "text.h"
 #include "test/test.h"
 #include "constants/region_map_sections.h"
+#include "constants/species.h"
 #include "constants/trainers.h"
 
 extern struct PokenavResources *gPokenavResources;
@@ -176,4 +179,36 @@ TEST("Pokégear: a screen starts from a clean struct, whatever the heap held")
     Free(substruct);
     Free(gPokenavResources);
     gPokenavResources = NULL;
+}
+
+TEST("Pokégear: every station's name fits on the tab of the radio")
+{
+    for (u32 station = 0; station < NUM_RADIO_STATIONS; station++)
+        ExpectFits(GetRadioStationName(station), FONT_NORMAL, RADIO_STATION_NAME_WIDTH);
+}
+
+TEST("Pokégear: every species' name fits in the lists of Pokémon")
+{
+    for (u32 species = SPECIES_NONE + 1; species < NUM_SPECIES; species++)
+    {
+        if (IsSpeciesEnabled(species))
+            ExpectFits(GetSpeciesName(species), FONT_NARROW, MON_PAGE_NAME_WIDTH);
+    }
+}
+
+TEST("Pokégear: what every ribbon says fits under the ribbons")
+{
+    for (u32 gift = FALSE; gift <= TRUE; gift++)
+    {
+        for (u32 ribbon = 0; ribbon < 64; ribbon++)
+        {
+            for (u32 line = 0; line < 2; line++)
+            {
+                const u8 *text = GetRibbonDescriptionLine(gift, ribbon, line);
+
+                if (text != NULL && *text != EOS)
+                    ExpectFits(text, FONT_NORMAL, RIBBON_SUMMARY_TEXT_WIDTH);
+            }
+        }
+    }
 }

@@ -339,7 +339,7 @@ static u32 HandleMainMenuInput(struct Pokenav_Menu *menu)
             }
 #if IS_HNS
         case POKENAV_MENUITEM_RADIO:
-            menu->helpBarIndex = HELPBAR_NONE;
+            menu->helpBarIndex = HELPBAR_RADIO;
             SetMenuIdAndCB(menu, POKENAV_RADIO);
             return POKENAV_MENU_FUNC_OPEN_FEATURE;
 #endif

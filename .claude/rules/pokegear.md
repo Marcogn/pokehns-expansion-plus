@@ -4,13 +4,14 @@ paths:
   - "src/match_call.c"
   - "include/pokenav.h"
   - "include/match_call_page.h"
+  - "include/pokenav_mon_page.h"
   - "test/pokenav.c"
 ---
 
 # Pokégear: menu, rubrica, chiamate
 
-Stile del kit (`ui_kit.md`) in menu e rubrica; radio, condizione, fiocchi e
-mappe hanno ancora la loro grafica e i vecchi titoli a sprite.
+Stile del kit (`ui_kit.md`) in tutte le pagine tranne le mappe, che hanno ancora
+la loro grafica e i vecchi titoli a sprite (`LoadLeftHeaderGfxForIndex`).
 
 ## In comune a tutte le pagine (`pokenav_main_menu.c`)
 
@@ -72,3 +73,16 @@ descrizione e basta, `test/pokenav.c` ne prova lo spazio.
 - `MatchCall_EndCall` ricarica la cornice del giocatore, anche dopo uno script.
 - Da un interno si legge solo "A call can't be made from here.": per provare un
   messaggio vero `gMapHeader.mapType` = `MAP_TYPE_ROUTE`.
+
+## Radio, condizione, liste dei Pokémon, fiocchi
+
+- Radio (`pokenav_radio.c`): finestre del kit su BG1. Nome della stazione in
+  `GetRadioStationName`, spazio `RADIO_STATION_NAME_WIDTH`. La grafica vecchia
+  resta in `graphics/`, non più inclusa.
+- Condizione (`pokenav_conditions_gfx.c`): pagina disegnata su BG3; il grafico
+  è di `ConditionGraph`, qui ci sono solo colore (palette 3, entry 1) e testo
+  (palette 15). "Beauty" deve restare a sinistra delle palle della squadra.
+- Ricerca e fiocchi condividono `pokenav_mon_page.c` (intestazione e pannello
+  su BG2, lista su BG3). Il riepilogo fiocchi (`pokenav_ribbons_summary.c`)
+  ha pannello e testi su BG2; griglia (BG1) e sprite sono quelli di prima, e
+  la descrizione parte a y 112, sotto la riga dei fiocchi dono.

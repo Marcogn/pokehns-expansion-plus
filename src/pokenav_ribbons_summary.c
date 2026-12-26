@@ -5,6 +5,7 @@
 #include "international_string_util.h"
 #include "palette.h"
 #include "pokenav.h"
+#include "ui_kit.h"
 #include "sound.h"
 #include "sprite.h"
 #include "string_util.h"
@@ -31,6 +32,16 @@ enum
 #define PALTAG_RIBBON_ICONS_3 17
 #define PALTAG_RIBBON_ICONS_4 18
 #define PALTAG_RIBBON_ICONS_5 19
+
+#define PAL_KIT             0
+#define INFO_LEFT           11 // tiles of the panel, where the ribbons start
+#define PANEL_HEIGHT        128
+#define PANEL_EDGE_X        81
+#define PANEL_SLOPE         16
+#define PANEL_CENTER_X      MON_SPRITE_X_ON
+#define PANEL_BALL_RADIUS   34
+#define PANEL_TEXT_WIDTH    76
+#define RIBBON_TEXT_X       8
 
 #define RIBBONS_PER_ROW 9
 #define GIFT_RIBBON_ROW (1 + (FIRST_GIFT_RIBBON / RIBBONS_PER_ROW)) // Gift ribbons start on a new row after the normal ribbons.
@@ -81,7 +92,7 @@ static void ZoomOutSelectedRibbon(struct Pokenav_RibbonsSummaryMenu *);
 static void UpdateAndZoomInSelectedRibbon(struct Pokenav_RibbonsSummaryMenu *);
 static void PrintRibbonNameAndDescription(struct Pokenav_RibbonsSummaryMenu *);
 static void ResetSpritesAndDrawMonFrontPic(struct Pokenav_RibbonsSummaryMenu *);
-static void AddRibbonListIndexWindow(struct Pokenav_RibbonsSummaryMenu *);
+static void AddRibbonSummaryHeaderWindow(struct Pokenav_RibbonsSummaryMenu *);
 static void DestroyRibbonsMonFrontPic(struct Pokenav_RibbonsSummaryMenu *);
 static void SlideMonSpriteOff(struct Pokenav_RibbonsSummaryMenu *);
 static void SlideMonSpriteOn(struct Pokenav_RibbonsSummaryMenu *);
@@ -146,12 +157,21 @@ struct
 #include "data/text/ribbon_descriptions.h"
 #include "data/text/gift_ribbon_descriptions.h"
 
+STATIC_ASSERT(RIBBON_SUMMARY_TEXT_WIDTH == 30 * 8 - INFO_LEFT * 8 - RIBBON_TEXT_X - 2, ribbonTextWidth);
+
+// What the page says of a ribbon, or of a gift one; NULL past the last.
+const u8 *GetRibbonDescriptionLine(bool32 gift, u32 ribbon, u32 line)
+{
+    if (gift)
+        return ribbon < ARRAY_COUNT(gGiftRibbonDescriptionPointers) ? gGiftRibbonDescriptionPointers[ribbon][line] : NULL;
+    return ribbon < ARRAY_COUNT(gRibbonDescriptionPointers) ? gRibbonDescriptionPointers[ribbon][line] : NULL;
+}
+
 static const u16 sRibbonIcons1_Pal[] = INCBIN_U16("graphics/pokenav/ribbons/icons1.gbapal");
 static const u16 sRibbonIcons2_Pal[] = INCBIN_U16("graphics/pokenav/ribbons/icons2.gbapal");
 static const u16 sRibbonIcons3_Pal[] = INCBIN_U16("graphics/pokenav/ribbons/icons3.gbapal");
 static const u16 sRibbonIcons4_Pal[] = INCBIN_U16("graphics/pokenav/ribbons/icons4.gbapal");
 static const u16 sRibbonIcons5_Pal[] = INCBIN_U16("graphics/pokenav/ribbons/icons5.gbapal");
-static const u16 sMonInfo_Pal[] = INCBIN_U16("graphics/pokenav/ribbons/mon_info.gbapal"); // palette for Pokémon's name/gender/level text
 static const u32 sRibbonIconsSmall_Gfx[] = INCBIN_U32("graphics/pokenav/ribbons/icons.4bpp.smol");
 static const u32 sRibbonIconsBig_Gfx[] = INCBIN_U32("graphics/pokenav/ribbons/icons_big.4bpp.smol");
 
@@ -572,10 +592,10 @@ static u32 LoopedTask_OpenRibbonsSummaryMenu(s32 state)
     {
     case 0:
         InitBgTemplates(sBgTemplates, ARRAY_COUNT(sBgTemplates));
-        DecompressAndCopyTileDataToVram(2, gPokenavRibbonsSummaryBg_Gfx, 0, 0, 0);
+        BgDmaFill(2, 0, 0, 1);
         SetBgTilemapBuffer(2, menu->tilemapBuffers[0]);
-        CopyToBgTilemapBuffer(2, gPokenavRibbonsSummaryBg_Tilemap, 0, 0);
-        CopyPaletteIntoBufferUnfaded(gPokenavRibbonsSummaryBg_Pal, BG_PLTT_ID(1), PLTT_SIZE_4BPP);
+        FillBgTilemapBufferRect_Palette0(2, 0, 0, 0, 32, 32);
+        Pokenav_LoadKitPalette(PAL_KIT);
         CopyBgTilemapBufferToVram(2);
         return LT_INC_AND_PAUSE;
     case 1:
@@ -590,7 +610,6 @@ static u32 LoopedTask_OpenRibbonsSummaryMenu(s32 state)
             CopyPaletteIntoBufferUnfaded(sRibbonIcons3_Pal, BG_PLTT_ID(4), PLTT_SIZE_4BPP);
             CopyPaletteIntoBufferUnfaded(sRibbonIcons4_Pal, BG_PLTT_ID(5), PLTT_SIZE_4BPP);
             CopyPaletteIntoBufferUnfaded(sRibbonIcons5_Pal, BG_PLTT_ID(6), PLTT_SIZE_4BPP);
-            CopyPaletteIntoBufferUnfaded(sMonInfo_Pal, BG_PLTT_ID(10), sizeof(sMonInfo_Pal));
             CopyBgTilemapBufferToVram(1);
             return LT_INC_AND_PAUSE;
         }
@@ -612,7 +631,7 @@ static u32 LoopedTask_OpenRibbonsSummaryMenu(s32 state)
     case 4:
         if (!FreeTempTileDataBuffersIfPossible())
         {
-            AddRibbonListIndexWindow(menu);
+            AddRibbonSummaryHeaderWindow(menu);
             return LT_INC_AND_PAUSE;
         }
         return LT_PAUSE;
@@ -789,15 +808,39 @@ static u32 LoopedTask_ShrinkExpandedRibbon(s32 state)
     return LT_FINISH;
 }
 
+// The page's parts on BG 2: the header, a panel with the Pokémon and, under the
+// ribbons, what is said of them.
 static const struct WindowTemplate sRibbonCountWindowTemplate =
 {
     .bg = 2,
-    .tilemapLeft = 12,
-    .tilemapTop = 13,
-    .width = 16,
+    .tilemapLeft = INFO_LEFT,
+    .tilemapTop = 14,
+    .width = 30 - INFO_LEFT,
     .height = 4,
-    .paletteNum = 1,
-    .baseBlock = 0x14,
+    .paletteNum = PAL_KIT,
+    .baseBlock = 1,
+};
+
+static const struct WindowTemplate sRibbonSummaryPanelWindowTemplate =
+{
+    .bg = 2,
+    .tilemapLeft = 0,
+    .tilemapTop = UI_KIT_HEADER_HEIGHT / 8,
+    .width = INFO_LEFT,
+    .height = PANEL_HEIGHT / 8,
+    .paletteNum = PAL_KIT,
+    .baseBlock = 1 + (30 - INFO_LEFT) * 4,
+};
+
+static const struct WindowTemplate sRibbonSummaryHeaderWindowTemplate =
+{
+    .bg = 2,
+    .tilemapLeft = 0,
+    .tilemapTop = 0,
+    .width = 30,
+    .height = UI_KIT_HEADER_HEIGHT / 8,
+    .paletteNum = PAL_KIT,
+    .baseBlock = 1 + (30 - INFO_LEFT) * 4 + INFO_LEFT * PANEL_HEIGHT / 8,
 };
 
 static void AddRibbonCountWindow(struct Pokenav_RibbonsSummaryMenu *menu)
@@ -807,16 +850,26 @@ static void AddRibbonCountWindow(struct Pokenav_RibbonsSummaryMenu *menu)
     PrintCurrentMonRibbonCount(menu);
 }
 
+// A thin rule over the text, on the page.
+static void ClearRibbonInfo(u32 windowId)
+{
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(UI_KIT_PAGE));
+    UiKit_FillLean(windowId, 4, 0, WindowWidthPx(windowId) - 4, 1, UI_KIT_LINE, UI_KIT_LEAN_BOTH);
+}
+
+static void PrintRibbonInfoLine(u32 windowId, s32 line, const u8 *text)
+{
+    UiKit_Print(windowId, GetFontIdToFit(text, FONT_NORMAL, 0, RIBBON_SUMMARY_TEXT_WIDTH), RIBBON_TEXT_X, line * 13 + 3, UI_KIT_TEXT, UI_KIT_SHADOW, text);
+}
+
 static void PrintCurrentMonRibbonCount(struct Pokenav_RibbonsSummaryMenu *menu)
 {
-    u8 color[] = {TEXT_COLOR_RED, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_LIGHT_GRAY};
-
     ConvertIntToDecimalStringN(gStringVar1, GetCurrMonRibbonCount(), STR_CONV_MODE_LEFT_ALIGN, 2);
     DynamicPlaceholderTextUtil_Reset();
     DynamicPlaceholderTextUtil_SetPlaceholderPtr(0, gStringVar1);
     DynamicPlaceholderTextUtil_ExpandPlaceholders(gStringVar4, gText_RibbonsF700);
-    FillWindowPixelBuffer(menu->ribbonCountWindowId, PIXEL_FILL(4));
-    AddTextPrinterParameterized3(menu->ribbonCountWindowId, FONT_NORMAL, 0, 1, color, TEXT_SKIP_DRAW, gStringVar4);
+    ClearRibbonInfo(menu->ribbonCountWindowId);
+    PrintRibbonInfoLine(menu->ribbonCountWindowId, 0, gStringVar4);
     CopyWindowToVram(menu->ribbonCountWindowId, COPYWIN_GFX);
 }
 
@@ -824,14 +877,13 @@ static void PrintRibbonNameAndDescription(struct Pokenav_RibbonsSummaryMenu *men
 {
     s32 i;
     u32 ribbonId = GetRibbonId();
-    u8 color[] = {TEXT_COLOR_RED, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_LIGHT_GRAY};
 
-    FillWindowPixelBuffer(menu->ribbonCountWindowId, PIXEL_FILL(4));
+    ClearRibbonInfo(menu->ribbonCountWindowId);
     if (ribbonId < FIRST_GIFT_RIBBON)
     {
         // Print normal ribbon name/description
         for (i = 0; i < 2; i++)
-            AddTextPrinterParameterized3(menu->ribbonCountWindowId, FONT_NORMAL, 0, (i * 16) + 1, color, TEXT_SKIP_DRAW, gRibbonDescriptionPointers[ribbonId][i]);
+            PrintRibbonInfoLine(menu->ribbonCountWindowId, i, gRibbonDescriptionPointers[ribbonId][i]);
     }
     else
     {
@@ -847,100 +899,64 @@ static void PrintRibbonNameAndDescription(struct Pokenav_RibbonsSummaryMenu *men
         // Print gift ribbon name/description
         ribbonId--;
         for (i = 0; i < 2; i++)
-            AddTextPrinterParameterized3(menu->ribbonCountWindowId, FONT_NORMAL, 0, (i * 16) + 1, color, TEXT_SKIP_DRAW, gGiftRibbonDescriptionPointers[ribbonId][i]);
+            PrintRibbonInfoLine(menu->ribbonCountWindowId, i, gGiftRibbonDescriptionPointers[ribbonId][i]);
     }
 
     CopyWindowToVram(menu->ribbonCountWindowId, COPYWIN_GFX);
 }
 
-static const struct WindowTemplate sRibbonSummaryMonNameWindowTemplate =
-{
-    .bg = 2,
-    .tilemapLeft = 14,
-    .tilemapTop = 1,
-    .width = 13,
-    .height = 2,
-    .paletteNum = 10,
-    .baseBlock = 0x54,
-};
-
 static void AddRibbonSummaryMonNameWindow(struct Pokenav_RibbonsSummaryMenu *menu)
 {
-    menu->nameWindowId = AddWindow(&sRibbonSummaryMonNameWindowTemplate);
+    menu->nameWindowId = AddWindow(&sRibbonSummaryPanelWindowTemplate);
     PutWindowTilemap(menu->nameWindowId);
     PrintRibbbonsSummaryMonInfo(menu);
 }
 
-static const u8 sMaleIconString[] = _("{TEXT_COLORS LIGHT_RED GREEN WHITE}{BACKGROUND WHITE}♂{TEXT_COLORS DARK_GRAY LIGHT_GRAY WHITE}{BACKGROUND WHITE}");
-static const u8 sFemaleIconString[] = _("{TEXT_COLORS LIGHT_GREEN BLUE WHITE}{BACKGROUND WHITE}♀{TEXT_COLORS DARK_GRAY LIGHT_GRAY WHITE}{BACKGROUND WHITE}");
-static const u8 sGenderlessIconString[] = _("{UNK_SPACER}");
+static void PrintPanelLine(u32 windowId, s32 y, const u8 *text)
+{
+    u32 font = GetFontIdToFit(text, FONT_NARROW, 0, PANEL_TEXT_WIDTH);
 
+    UiKit_Print(windowId, font, PANEL_CENTER_X - GetStringWidth(font, text, 0) / 2, y, UI_KIT_WHITE, UI_KIT_GREY, text);
+}
+
+// The panel: name, gender and level over the disc the picture stands on.
 static void PrintRibbbonsSummaryMonInfo(struct Pokenav_RibbonsSummaryMenu *menu)
 {
-    const u8 *genderTxt;
     u8 *txtPtr;
     u8 level, gender;
     u16 windowId = menu->nameWindowId;
 
-    FillWindowPixelBuffer(windowId, PIXEL_FILL(1));
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(UI_KIT_PAGE));
+    UiKit_FillLeanBy(windowId, 0, 0, PANEL_EDGE_X - 1, PANEL_HEIGHT - 1, UI_KIT_BASE, UI_KIT_LEAN_RIGHT, PANEL_SLOPE);
+    for (s32 y = 0; y < PANEL_HEIGHT; y++)
+        UiKit_FillRect(windowId, PANEL_EDGE_X - y / PANEL_SLOPE, y, PANEL_EDGE_X - y / PANEL_SLOPE + 2, y, UI_KIT_BAND_LIT);
+    UiKit_DrawBall(windowId, PANEL_CENTER_X, MON_SPRITE_Y - UI_KIT_HEADER_HEIGHT, PANEL_BALL_RADIUS, TRUE, UI_KIT_TAB_LIGHT);
     GetMonNicknameLevelGender(gStringVar3, &level, &gender);
-    switch (gender)
-    {
-    case MON_MALE:
-        genderTxt = sMaleIconString;
-        break;
-    case MON_FEMALE:
-        genderTxt = sFemaleIconString;
-        break;
-    default:
-        genderTxt = sGenderlessIconString;
-        break;
-    }
-    AddTextPrinterParameterized(windowId, GetFontIdToFit(gStringVar3, FONT_NORMAL, 0, 60), gStringVar3, 0, 1, TEXT_SKIP_DRAW, NULL);
-
-    txtPtr = StringCopy(gStringVar1, genderTxt);
-    *(txtPtr++) = CHAR_SLASH;
-    *(txtPtr++) = CHAR_EXTRA_SYMBOL;
-    *(txtPtr++) = CHAR_LV_2;
+    PrintPanelLine(windowId, 4, gStringVar3);
+    txtPtr = gStringVar1;
+    if (gender == MON_MALE || gender == MON_FEMALE)
+        txtPtr = StringCopy(StringCopy(txtPtr, gender == MON_MALE ? gText_MaleSymbol : gText_FemaleSymbol), COMPOUND_STRING(" "));
+    txtPtr = StringCopy(txtPtr, COMPOUND_STRING("Lv"));
     ConvertIntToDecimalStringN(txtPtr, level, STR_CONV_MODE_LEFT_ALIGN, 3);
-    AddTextPrinterParameterized(windowId, FONT_NORMAL, gStringVar1, 60, 1, TEXT_SKIP_DRAW, NULL);
+    PrintPanelLine(windowId, 20, gStringVar1);
     CopyWindowToVram(windowId, COPYWIN_GFX);
 }
 
-static const struct WindowTemplate sRibbonMonListIndexWindowTemplate[] =
+static void AddRibbonSummaryHeaderWindow(struct Pokenav_RibbonsSummaryMenu *menu)
 {
-    {
-        .bg = 2,
-        .tilemapLeft = 1,
-        .tilemapTop = 5,
-        .width = 7,
-        .height = 2,
-        .paletteNum = 1,
-        .baseBlock = 0x6E,
-    },
-    {},
-};
-
-static void AddRibbonListIndexWindow(struct Pokenav_RibbonsSummaryMenu *menu)
-{
-    menu->listIdxWindowId = AddWindow(sRibbonMonListIndexWindowTemplate);
-    FillWindowPixelBuffer(menu->listIdxWindowId, PIXEL_FILL(1));
+    menu->listIdxWindowId = AddWindow(&sRibbonSummaryHeaderWindowTemplate);
     PutWindowTilemap(menu->listIdxWindowId);
     PrintRibbonsMonListIndex(menu);
 }
 
 static void PrintRibbonsMonListIndex(struct Pokenav_RibbonsSummaryMenu *menu)
 {
-    s32 x;
     u8 *txtPtr;
-    u32 id = GetRibbonsSummaryCurrentIndex() + 1;
-    u32 count = GetRibbonsSummaryMonListCount();
 
-    txtPtr = ConvertIntToDecimalStringN(gStringVar1, id, STR_CONV_MODE_RIGHT_ALIGN, 3);
+    txtPtr = ConvertIntToDecimalStringN(gStringVar1, GetRibbonsSummaryCurrentIndex() + 1, STR_CONV_MODE_LEFT_ALIGN, 3);
     *(txtPtr++) = CHAR_SLASH;
-    ConvertIntToDecimalStringN(txtPtr, count, STR_CONV_MODE_RIGHT_ALIGN, 3);
-    x = GetStringCenterAlignXOffset(FONT_NORMAL, gStringVar1, 56);
-    AddTextPrinterParameterized(menu->listIdxWindowId, FONT_NORMAL, gStringVar1, x, 1, TEXT_SKIP_DRAW, NULL);
+    ConvertIntToDecimalStringN(txtPtr, GetRibbonsSummaryMonListCount(), STR_CONV_MODE_LEFT_ALIGN, 3);
+    UiKit_DrawHeader(menu->listIdxWindowId, gPokenavMenuItemNames[POKENAV_MENUITEM_RIBBONS], 0, 1, gStringVar1);
     CopyWindowToVram(menu->listIdxWindowId, COPYWIN_GFX);
 }
 

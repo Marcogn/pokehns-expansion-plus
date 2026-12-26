@@ -1,6 +1,6 @@
 # Piano: lo stile nuovo in lotta, PC e Pokégear (ui-restyle-2)
 
-**Stato (26/12): fatte le fasi 1-5. Prossima: 6 (Sonnet). Branch: `plan/ui-restyle-2`.**
+**Stato (26/12): fatte le fasi 1-6. Prossima: 7 (Sonnet). Branch: `plan/ui-restyle-2`.**
 
 ## 1. Cosa si fa
 
@@ -315,6 +315,25 @@ prima del PC: eventuali ritocchi vanno su questi file.
 un `drawRowFunc` (vedi `DrawCallRow`). I titoli a sprite (`LoadLeftHeaderGfxForIndex`) servono ancora a
 radio, condizione, fiocchi e mappa: quando l'ultimo se ne va si tolgono con le loro grafiche.
 `gPokenavOptions_Tilemap` è usata da `pokenav_conditions_gfx.c`. Il menu dei segni è già obliquo.
+
+### 5.6 Fase 6, com'è stata fatta (26/12)
+
+- **Radio**: finestre del kit, ago sulla scala e nome della stazione su una linguetta; tolti
+  quadrante a sprite e cornice. Nuovo tasto in basso: `HELPBAR_RADIO`.
+- **Condizione**: disco dietro il Pokémon, pentagono e nomi disegnati dal kit; grafico e testo
+  nei colori del tema. Tolti fondo e titolo a sprite (che per Cool diceva "BEAUTY").
+- **Liste** (risultati della ricerca e fiocchi): pagina comune in `pokenav_mon_page.c`, icona del
+  Pokémon scelto nel pannello; nei fiocchi la riga porta anche quanti ne ha.
+- **Riepilogo fiocchi**: nome e livello sopra il disco del ritratto, descrizione sotto la griglia.
+- Guardato: radio con le stazioni di Johto, frequenze vuote, uscita e rientro; grafico della
+  squadra e da ricerca, segni; liste con 15 Pokémon; riepilogo con 1, 7 e 32 fiocchi, zoom,
+  cambio di Pokémon; nessun fiocco; le quattro pagine nelle otto combinazioni di tema.
+- **Non guardato**: le stazioni di Kanto, Unown alle Rovine ed Evolution.
+- Test: `test/pokenav.c` (stazioni, specie nelle liste, testi dei fiocchi), tutti e tre visti
+  cadere restringendo lo spazio. Core 403 verdi e 6 attesi; `smoke.py --maps` verde.
+
+**Handoff per la fase 7 (Sonnet)**: restano i titoli a sprite solo per la mappa
+(`pokenav_region_map.c`): tolta quella, via `LoadLeftHeaderGfxForIndex` e le sue grafiche.
 
 ## 6. Scartato, e perché
 

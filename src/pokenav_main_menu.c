@@ -139,6 +139,7 @@ static const u8 *const sHelpBarTexts[HELPBAR_COUNT] =
     [HELPBAR_RIBBONS_MON_LIST]      = COMPOUND_STRING("{A_BUTTON} Ribbons  {B_BUTTON} Back"),
     [HELPBAR_RIBBONS_LIST]          = COMPOUND_STRING("{A_BUTTON} Check  {B_BUTTON} Back"),
     [HELPBAR_RIBBONS_CHECK]         = COMPOUND_STRING("{B_BUTTON} Back"),
+    [HELPBAR_RADIO]                 = COMPOUND_STRING("{DPAD_LEFTRIGHT} Tune  {B_BUTTON} Back"),
 };
 
 static const struct CompressedSpriteSheet sSpinningPokenavSpriteSheet[] =
