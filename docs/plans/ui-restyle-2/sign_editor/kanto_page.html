@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Cartelli di Kanto</title>
+<meta name="claude:search" content="An editor for the pixel-art signs of the Kanto places of a handheld game: pick each place's picture among new stand-ins and the old ones, then place it. The whole old sign is the lower layer and the slanted mask with the place name is the upper one; you drag either, flip the picture, leave a note and mark each sign as done. Dark slanted bars with a red cut. Also: layer editor, sprite crop tool, map name popup.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Rubik:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f0f0f0,#1e1e26);--ink:light-dark(#2b2b2b,#f4f4f4);--soft:light-dark(#dcdcdc,#33333f);--dim:light-dark(#595959,#b9b9c4);--red:#d83040;--bar:#282828}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+header{background:linear-gradient(115deg,#3c3c3c 0 min(62%,560px),var(--red) 0 calc(min(62%,560px) + 14px),var(--bar) 0);color:#fff;padding:16px max(5vw,16px);display:flex;justify-content:space-between;align-items:center;gap:16px}
+h1{font:600 32px/1.05 "Pixelify Sans",Rubik,sans-serif;margin:0}
+header p{margin:0;text-align:right;font-size:14px}
+main{max-width:1240px;margin:auto;padding:20px max(5vw,16px) 40px}
+h2{font:600 26px/1.1 "Pixelify Sans",Rubik,sans-serif;margin:0}
+.top{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;margin-bottom:10px}
+.top span{color:var(--dim)}
+canvas{display:block;width:100%;image-rendering:pixelated}
+#stage{touch-action:none;cursor:grab;background:#121216}#stage:active{cursor:grabbing}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;align-items:center}
+button,.seg label{font:500 16px Rubik,sans-serif;min-height:44px;padding:8px 16px;border:0;background:var(--soft);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}
+button:disabled{opacity:.45;cursor:default}
+.seg{display:flex;flex-wrap:wrap;border:0;margin:0;padding:0;gap:2px}
+.seg input{position:absolute;opacity:0}
+.seg label:has(:checked){background:var(--bar);color:#fff;box-shadow:inset 0 -4px var(--red)}
+:focus-visible,label:has(:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+.pad button{min-width:44px;padding:0;justify-content:center;font-size:20px}.pad{display:flex;gap:2px}
+#ok{background:var(--red);color:#fff}#ok[aria-pressed=true]{background:#23703c}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin:20px 0 28px}
+.two p,.range{margin:0 0 6px;font-weight:500}
+textarea{width:100%;min-height:84px;font:16px/1.4 Rubik,sans-serif;padding:10px;border:2px solid var(--soft);background:transparent;color:inherit;resize:vertical}
+.now{margin-top:12px!important}.range{display:flex;align-items:center;gap:10px;min-height:44px;margin:0}input[type=range]{accent-color:var(--red);width:150px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px;margin-top:12px}
+#list button{display:block;text-align:left;padding:0 0 8px;font-size:15px}
+#list span{display:flex;justify-content:space-between;gap:8px;padding:8px 10px 0}
+#list button[aria-current=true]{outline:3px solid var(--red)}
+input[type=search],select{font:16px Rubik,sans-serif;min-height:44px;padding:8px 12px;border:2px solid var(--soft);background:var(--bg);color:inherit;max-width:100%}
+[hidden]{display:none!important}
+#vals{color:var(--dim);font-variant-numeric:tabular-nums}
+@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}h1{font-size:21px}}
+</style></head><body>
+<header><h1>Cartelli di Kanto</h1><p><b id="count">0 pronti</b><br><span id="save" role="status">Carico i dati salvati…</span></p></header>
+<main>
+<div class="top"><h2 id="name"></h2><span id="info"></span></div>
+<canvas id="stage" width="232" height="64" tabindex="0" aria-label="Disegno sotto, maschera sopra. Trascina o usa le frecce."></canvas>
+<div class="tools">
+<fieldset class="seg" aria-label="Livello da spostare"><label><input type="radio" name="layer" id="lArt" value="art" checked>Sposta il disegno</label><label><input type="radio" name="layer" id="lCut" value="cut">Sposta il taglio</label></fieldset>
+<div class="pad"><button id="L" aria-label="Sinistra">←</button><button id="U" aria-label="Su">↑</button><button id="D" aria-label="Giù">↓</button><button id="R" aria-label="Destra">→</button></div>
+<button id="flip" aria-pressed="false">Specchia</button><button id="undo">Annulla</button><button id="reset">Ripristina</button><button id="ok" aria-pressed="false">Segna pronto</button><button id="next">Prossimo da fare</button>
+</div>
+<div class="tools"><label class="range">Maschera <input type="range" id="alpha" min="0" max="100" value="80" aria-label="Opacità della maschera"></label><label class="range"><input type="checkbox" id="dark"> DARK UI</label><span id="vals"></span></div>
+<div class="tools"><label class="range">Disegno <select id="art" aria-label="Disegno di questo cartello"></select></label></div>
+<div class="two"><div><p>Nel gioco</p><canvas id="game" width="240" height="40"></canvas><p class="now">Oggi</p><canvas id="today" width="240" height="40"></canvas></div>
+<div><p><label for="note">Altro da cambiare in questo cartello</label></p><textarea id="note" maxlength="600"></textarea></div></div>
+<div class="top"><h2>Tutti i cartelli</h2><button id="copy">Copia i valori</button></div>
+<div class="tools"><input type="search" id="find" placeholder="Cerca un luogo" aria-label="Cerca un luogo"><select id="reg" aria-label="Regione"><option value="">Tutte le regioni</option></select><label class="range"><input type="checkbox" id="todo"> Solo da fare</label></div>
+<div id="list"></div>
+</main>
+<script>{
+const DATA=/*DATA*/;
+const $=i=>document.getElementById(i),load=s=>new Promise(r=>{const m=new Image;m.onload=()=>r(m);m.src=s});
+const X0=56,Y0=20,SW=232,SH=64,CUT=42,KEY='kanto-signs',REG={Hisui:'Sinjoh'};
+const start=(s,k)=>{const a=k===s.old.art?s.old:DATA.arts[k];return{art:k,x:a.x,y:a.y,flip:a.flip}};
+const def=s=>({...start(s,s.id),cut:CUT,ok:false,note:''});
+const st={},undo=[],touched=new Set;let cur=0,col=null,ready=false,drag=null;const timers={},busy={};
+for(const s of DATA.signs)st[s.id]=def(s);
+const clean=(s,d)=>{const n=(v,a,b,z)=>Number.isInteger(v)?Math.max(a,Math.min(b,v)):z;const k=DATA.arts[d.art]?d.art:s.id;return{art:k,x:n(d.x,-96,90,DATA.arts[k].x),y:n(d.y,-40,24,DATA.arts[k].y),cut:n(d.cut,14,maxCut(s),CUT),flip:!!d.flip,ok:!!d.ok,note:String(d.note||'').slice(0,600)}};
+const maxCut=s=>Math.min(92,CUT+174-(60+Math.max(s.w,60)));
+const imgs={};
+const lean=(g,ox,oy,x0,x1,n,c,left=true)=>{g.fillStyle=c;for(let y=0;y<=n;y++){const k=y>>1,a=x0-(left?k:0);g.fillRect(ox+a,oy+y,x1-k-a+1,1)}};
+const art=(g,s,v,ox,oy)=>{g.save();if(v.flip){g.translate(ox+v.x+96,oy+v.y);g.scale(-1,1);g.drawImage(imgs['a'+v.art],0,0)}else g.drawImage(imgs['a'+v.art],ox+v.x,oy+v.y);g.restore()};
+const mask=document.createElement('canvas');mask.width=240;mask.height=48;
+function drawMask(s,v){const g=mask.getContext('2d'),t=DATA.themes[$('dark').checked?1:0],d=v.cut-CUT,end=60+Math.max(s.w,60)+d;g.clearRect(0,0,240,48);
+ lean(g,0,0,0,end+1,25,t.base,false);lean(g,0,0,0,end-1,24,t.tab,false);
+ for(let y=0;y<24;y++)g.clearRect(0,y,v.cut-(y>>1),1);
+ lean(g,0,0,43+d,46+d,24,t.lit);if(s.region==='Kanto')lean(g,0,0,48+d,50+d,24,t.lit);
+ g.drawImage(imgs['n'+s.id],54+d,0);const w=imgs[(t.dark?'d':'l')+s.region];if(w)g.drawImage(w,48+d,11);return end}
+function final(c,s,v){const g=c.getContext('2d'),t=DATA.themes[$('dark').checked?1:0];g.drawImage(imgs.field,0,0);drawMask(s,v);
+ g.save();g.beginPath();for(let y=0;y<24;y++)g.rect(0,y,v.cut-(y>>1),1);g.clip();g.fillStyle=t.tab;g.fillRect(0,0,240,24);art(g,s,v,0,0);g.restore();g.drawImage(mask,0,0)}
+function draw(all){const s=DATA.signs[cur],v=st[s.id],g=$('stage').getContext('2d');g.fillStyle='#121216';g.fillRect(0,0,SW,SH);
+ g.fillStyle='#24242c';g.fillRect(X0,0,SW,SH);art(g,s,v,X0,Y0);g.fillStyle='#12121699';g.fillRect(0,0,X0,SH);g.fillRect(X0,0,SW,Y0);
+ drawMask(s,v);g.globalAlpha=$('alpha').value/100;g.drawImage(mask,X0,Y0);g.globalAlpha=1;
+ g.fillStyle='#ff5a68';for(let y=0;y<SH;y+=4)g.fillRect(X0-1,y,1,2);for(let x=X0;x<SW;x+=4)g.fillRect(x,Y0-1,2,1);
+ final($('game'),s,v);final($('today'),s,{...s.old,cut:CUT});$('art').value=v.art;
+ $('name').textContent=s.name;$('info').textContent=(REG[s.region]||s.region)+' · disegno «'+DATA.arts[v.art].name+'»';
+ $('vals').textContent=`Disegno x ${v.x}, y ${v.y} · taglio ${v.cut}`;
+ $('flip').setAttribute('aria-pressed',v.flip);$('ok').setAttribute('aria-pressed',v.ok);$('ok').textContent=v.ok?'Pronto':'Segna pronto';
+ $('undo').disabled=!undo.length;if(document.activeElement!==$('note')||all==='sel')$('note').value=v.note;
+ $('count').textContent=DATA.signs.filter(q=>st[q.id].ok).length+' di '+DATA.signs.length+' pronti';
+ DATA.signs.forEach((q,i)=>{if(!all&&i!==cur)return;const b=$('list').children[i];final(b.firstChild,q,st[q.id]);b.lastChild.lastChild.textContent=st[q.id].ok?'Pronto':'';b.setAttribute('aria-current',i===cur)})}
+const put=id=>{clearTimeout(timers[id]);if(!col){$('save').textContent=ready?'Non salvato online: usa «Copia i valori»':'Carico i dati salvati…';return}
+ $('save').textContent='Salvo…';timers[id]=setTimeout(async()=>{if(busy[id])return put(id);busy[id]=1;try{await col.doc(id).set({...st[id]});$('save').textContent='Salvato'}catch{$('save').textContent='Salvataggio fallito: usa «Copia i valori»'}busy[id]=0},500)};
+const changed=()=>{const id=DATA.signs[cur].id;touched.add(id);try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}put(id);draw()};
+const keep=(l=[DATA.signs[cur]])=>{undo.push([cur,l.map(s=>[s.id,{...st[s.id]}])]);if(undo.length>200)undo.shift()};
+function edit(p){if(!ready)return;keep();const s=DATA.signs[cur];st[s.id]=clean(s,{...st[s.id],...p});changed()}
+const nudge=(dx,dy)=>{const v=st[DATA.signs[cur].id];$('lCut').checked?dx&&edit({cut:v.cut+dx}):edit({x:v.x+dx,y:v.y+dy})};
+for(const[k,x,y]of[['L',-1,0],['R',1,0],['U',0,-1],['D',0,1]])$(k).onclick=()=>nudge(x,y);
+for(const r of['lArt','lCut'])$(r).onchange=()=>{$('U').disabled=$('D').disabled=$('lCut').checked};
+$('stage').onkeydown=e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m){e.preventDefault();nudge(...m)}};
+$('stage').onpointerdown=e=>{if(!ready)return;$('stage').setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,v:{...st[DATA.signs[cur].id]},k:false}};
+$('stage').onpointermove=e=>{if(!drag)return;const z=$('stage').clientWidth/SW,dx=Math.round((e.clientX-drag.x)/z),dy=Math.round((e.clientY-drag.y)/z);if(!dx&&!dy&&!drag.k)return;if(!drag.k){keep();drag.k=true}
+ const s=DATA.signs[cur];st[s.id]=clean(s,{...st[s.id],...($('lCut').checked?{cut:drag.v.cut+dx}:{x:drag.v.x+dx,y:drag.v.y+dy})});changed()};
+$('stage').onpointerup=$('stage').onpointercancel=()=>{drag=null};
+$('flip').onclick=()=>edit({flip:!st[DATA.signs[cur].id].flip});
+$('ok').onclick=()=>edit({ok:!st[DATA.signs[cur].id].ok});
+$('reset').onclick=()=>{const s=DATA.signs[cur];edit({...def(s),note:st[s.id].note})};
+$('undo').onclick=()=>{const u=undo.pop();if(!u)return;cur=u[0];for(const[i,v]of u[1]){st[i]=v;touched.add(i);put(i)}changed();draw('sel')};
+const go=i=>{cur=i;draw('sel');$('name').scrollIntoView({block:'center'})};
+$('next').onclick=()=>{const n=DATA.signs.length;for(let k=1;k<=n;k++){const i=(cur+k)%n;if(!st[DATA.signs[i].id].ok&&!$('list').children[i].hidden)return go(i)}};
+const filter=()=>{const f=$('find').value.trim().toUpperCase();DATA.signs.forEach((s,i)=>{$('list').children[i].hidden=!(s.name.includes(f)&&(!$('reg').value||s.region===$('reg').value)&&(!$('todo').checked||!st[s.id].ok))})};
+for(const i of['find','reg','todo'])$(i).oninput=filter;
+for(const v of new Set(DATA.signs.map(s=>s.region)))$('reg').add(new Option(REG[v]||v,v));
+for(const[l,t]of[['Nuovi',true],['Di oggi',false]]){const g=document.createElement('optgroup');g.label=l;for(const k in DATA.arts)if(!!DATA.arts[k].new===t)g.append(new Option(DATA.arts[k].name,k));$('art').append(g)}
+$('art').onchange=()=>edit(start(DATA.signs[cur],$('art').value));
+$('note').oninput=()=>{if(!ready)return;st[DATA.signs[cur].id].note=$('note').value;changed()};
+$('alpha').oninput=()=>draw();$('dark').onchange=()=>draw(true);
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(st));$('copy').textContent='Copiati'}catch{$('note').value=JSON.stringify(st);$('note').select()}setTimeout(()=>$('copy').textContent='Copia i valori',2000)};
+function apply(docs){for(const d of docs){const s=DATA.signs.find(q=>q.id===d.id);if(s&&!touched.has(d.id))st[d.id]=clean(s,d.data())}draw('sel')}
+(async()=>{
+ await Promise.all(Object.entries(DATA.images).map(async([k,v])=>{imgs[k]=await load(v)}));
+ $('list').append(...DATA.signs.map((s,i)=>{const b=document.createElement('button'),c=document.createElement('canvas'),t=document.createElement('span'),n=document.createElement('b'),o=document.createElement('i');c.width=160;c.height=40;n.textContent=s.name;t.append(n,o);b.append(c,t);b.onclick=()=>go(i);return b}));
+ draw('sel');
+ const local=()=>{if(ready)return;ready=true;try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const s of DATA.signs)if(o[s.id])st[s.id]=clean(s,o[s.id])}catch{}$('save').textContent='Salvataggio online non disponibile';draw('sel')};
+ const timer=setTimeout(local,10000);
+ try{const db=await self.claude?.use('db');if(!db)throw 0;const c=db.collection('places'),q=await c.get();clearTimeout(timer);if(q.metadata?.fromCache&&!q.docs.length)throw 0;apply(q.docs);col=c;ready=true;$('save').textContent='Le modifiche si salvano da sole';touched.forEach(put)}catch{clearTimeout(timer);local()}
+})();
+}</script></body></html>
