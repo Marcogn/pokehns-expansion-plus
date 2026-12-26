@@ -107,4 +107,6 @@ u32 Healthbox_GetPopUpFont(const u8 *text);
 void Healthbox_DrawPopUpOwner(u32 spriteId, bool32 ownSide, const u8 *owner);
 void Healthbox_DrawPopUpAbility(u32 spriteId, bool32 ownSide, const u8 *ability);
 
+void Healthbox_LoadBlankTiles(u16 tag, u32 tiles);
+
 #endif // GUARD_BATTLE_HEALTHBOX_H

@@ -85,6 +85,10 @@ schermata a tutto schermo. Riferimento visivo: `ui-restyle/mockup.py`.
 
 ## Trainer Card (`trainer_card.c`)
 
+- **BG1 sta sopra la scheda** e ha la mappa dove il campo tiene la sua (0xE800): si svuota
+  all'apertura, o si vedono i tetti. Una schermata nuova si guarda **da più mappe** (Ecruteak
+  ha molti tile su BG1), non solo da quella di partenza.
+
 - Una sola finestra a tutto schermo su **BG0**, che il giro della carta schiaccia;
   ritratto e medaglie sono tile di **BG3** (spenti durante il giro), le icone
   della squadra sprite. BG2 non si usa: il fondo è `UI_KIT_PAGE`.

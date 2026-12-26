@@ -310,3 +310,27 @@ TEST("Battle HP boxes: the types' tags touch the oblique edge on every row")
         EXPECT_EQ(layout->rows, 2 * TYPE_TAG_ROWS);
     }
 }
+
+TEST("Battle HP boxes: every box starts from blank tiles, not from what is left on the heap")
+{
+    u32 kind = 0, size, start, dirty = 0;
+    u8 *heap;
+
+    for (u32 i = 0; i < ARRAY_COUNT(gHealthboxLayouts); i++)
+        PARAMETRIZE { kind = i; }
+    heap = Alloc(0x4000);
+    memset(heap, 0xAA, 0x4000);
+    Free(heap);
+    ResetSpriteData();
+    FreeSpriteTileRanges();
+
+    size = gHealthboxLayouts[kind].tiles * 2;
+    CpuFill32(0x55555555, (void *)OBJ_VRAM0, size * TILE_SIZE_4BPP);
+    Healthbox_LoadBlankTiles(TAG_HEALTHBOX_PLAYER1_TILE, size);
+    start = GetSpriteTileStartByTag(TAG_HEALTHBOX_PLAYER1_TILE);
+    EXPECT_NE(start, 0xFFFF);
+    for (u32 i = 0; i < size * TILE_SIZE_4BPP / 4; i++)
+        dirty += ((u32 *)(OBJ_VRAM0 + start * TILE_SIZE_4BPP))[i] != 0;
+    EXPECT_EQ(dirty, 0);
+    FreeSpriteTilesByTag(TAG_HEALTHBOX_PLAYER1_TILE);
+}

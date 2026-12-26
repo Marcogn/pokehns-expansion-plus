@@ -1070,7 +1070,7 @@ static void LoadStarPalettes(void)
 
     // The kit's, with the tier of the card as its word that stands out.
     UiKit_GetPalette(palette);
-    palette[UI_KIT_ACCENT] = sCardTierPals[sData->trainerCard.stars][13];
+    palette[UI_KIT_ACCENT] = sCardTierPals[min(sData->trainerCard.stars, ARRAY_COUNT(sCardTierPals) - 1)][13];
     LoadPalette(palette, BG_PLTT_ID(PAL_CARD), sizeof(palette));
 }
 
@@ -1090,6 +1090,11 @@ static u8 SetCardBgsAndPals(void)
     case 2:
         DmaClear16(3, (void *)BG_CHAR_ADDR(0), TILE_SIZE_4BPP);
         FillBgTilemapBufferRect_Palette0(3, 0, 0, 0, 32, 32);
+        // BG 1 is over the card and only has the link's message: the field's
+        // map, which is at the same address, would show through.
+        DmaClear16(3, (void *)BG_CHAR_ADDR(2), TILE_SIZE_4BPP);
+        FillBgTilemapBufferRect_Palette0(1, 0, 0, 0, 32, 32);
+        CopyBgTilemapBufferToVram(1);
         break;
     default:
         return 1;

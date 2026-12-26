@@ -56,14 +56,8 @@ static void AllocHealthboxTiles(enum BattlerPosition position)
         [B_POSITION_OPPONENT_RIGHT] = TAG_HEALTHBOX_OPPONENT2_TILE,
     };
     enum HealthboxKind kind = GetHealthboxKind(GetBattlerAtPosition(position));
-    struct CompressedSpriteSheet sheet =
-    {
-        .data = gBlankGfxCompressed,
-        .size = gHealthboxLayouts[kind].tiles * 2 * TILE_SIZE_4BPP,
-        .tag = kind == HEALTHBOX_KIND_SAFARI ? TAG_HEALTHBOX_SAFARI_TILE : sTags[position],
-    };
 
-    LoadCompressedSpriteSheet(&sheet);
+    Healthbox_LoadBlankTiles(kind == HEALTHBOX_KIND_SAFARI ? TAG_HEALTHBOX_SAFARI_TILE : sTags[position], gHealthboxLayouts[kind].tiles * 2);
 }
 
 void LoadHealthboxPalette(void)

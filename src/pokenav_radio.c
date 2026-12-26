@@ -109,8 +109,11 @@ struct Pokenav_RadioGfx
     u32 loopedTaskId;
     u16 windowIds[WIN_RADIO_COUNT];
     u8 clockMinute;
-    u8 bgTilemapBuffer[BG_SCREEN_SIZE];
+    u8 ALIGNED(4) bgTilemapBuffer[BG_SCREEN_SIZE];
 };
+
+// At an odd address the first entry of the map falls on the field before it.
+STATIC_ASSERT(offsetof(struct Pokenav_RadioGfx, bgTilemapBuffer) % 4 == 0, RadioTilemapBufferIsAligned)
 
 enum
 {
