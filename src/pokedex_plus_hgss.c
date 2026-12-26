@@ -137,7 +137,7 @@ extern const u16 gPokedexOrder_Weight[];
 // static .rodata strings
 
 static const u8 sText_No0000[] = _("0000");
-static const u8 sCaughtBall_Gfx[] = INCBIN_U8("graphics/pokedex/caught_ball.4bpp");
+static const u8 sCaughtBall_Gfx[] = INCBIN_U8("graphics/pokedex/kit/caught_ball.4bpp");
 static const u8 sText_TenDashes[] = _("----------");
 ALIGNED(4) static const u8 sExpandedPlaceholder_PokedexDescription[] = _("");
 static const u16 sSizeScreenSilhouette_Pal[] = INCBIN_U16("graphics/pokedex/size_silhouette.gbapal");
@@ -1179,6 +1179,7 @@ static void GetDexKitPalette(u16 *palette)
     UiKit_GetPalette(palette);
     palette[15] = palette[UI_KIT_TEXT];
     palette[12] = palette[UI_KIT_PAGE];
+    palette[14] = RGB(24, 4, 5); // the caught ball's red in every look, entry 11 of palette_default.pal
 }
 
 // The interface sprites (the list's badge, labels and digits) by what their
@@ -1409,7 +1410,7 @@ static const struct WindowTemplate sInfoScreen_WindowTemplates[] =
         .tilemapTop = 7, //HGSSS_Ui
         .width = 2,
         .height = 2,
-        .paletteNum = 15,
+        .paletteNum = 0,
         .baseBlock = 641,
     },
     [WIN_CRY_WAVE] =
@@ -1603,7 +1604,7 @@ static const struct WindowTemplate sNewEntryInfoScreen_WindowTemplates[] =
         .tilemapTop = 7, //HGSSS_Ui
         .width = 2,
         .height = 2,
-        .paletteNum = 15,
+        .paletteNum = 0,
         .baseBlock = 641,
     },
     DUMMY_WIN_TEMPLATE
@@ -3985,6 +3986,19 @@ static u8 StartInfoScreenScroll(struct PokedexListItem *item, u8 taskId)
     return taskId;
 }
 
+// DrawFootprint paints with 2, a dark gray for a light page: here the footprint
+// is the page's text color, in every look.
+static void DrawPageFootprint(u16 species)
+{
+    u32 *tiles = (u32 *)GetWindowAttribute(WIN_FOOTPRINT, WINDOW_TILE_DATA);
+    u32 i;
+
+    FillWindowPixelBuffer(WIN_FOOTPRINT, PIXEL_FILL(0));
+    DrawFootprint(WIN_FOOTPRINT, species);
+    for (i = 0; i < 2 * 2 * TILE_SIZE_4BPP / sizeof(u32); i++)
+        tiles[i] = ((tiles[i] >> 1) & 0x11111111) * 15;
+}
+
 static void Task_LoadInfoScreen(u8 taskId)
 {
     switch (gMain.state)
@@ -4012,7 +4026,7 @@ static void Task_LoadInfoScreen(u8 taskId)
         FillWindowPixelBuffer(WIN_INFO, PIXEL_FILL(0));
         PutWindowTilemap(WIN_INFO);
         PutWindowTilemap(WIN_FOOTPRINT);
-        DrawFootprint(WIN_FOOTPRINT, NationalPokedexNumToSpeciesHGSS(sPokedexListItem->dexNum));
+        DrawPageFootprint(NationalPokedexNumToSpeciesHGSS(sPokedexListItem->dexNum));
         CopyWindowToVram(WIN_FOOTPRINT, COPYWIN_GFX);
         gMain.state++;
         break;
@@ -4437,7 +4451,7 @@ void Task_DisplayCaughtMonDexPageHGSS(u8 taskId)
         FillWindowPixelBuffer(WIN_INFO, PIXEL_FILL(0));
         PutWindowTilemap(WIN_INFO);
         PutWindowTilemap(WIN_FOOTPRINT);
-        DrawFootprint(WIN_FOOTPRINT, species);
+        DrawPageFootprint(species);
         CopyWindowToVram(WIN_FOOTPRINT, COPYWIN_GFX);
         ResetPaletteFade();
         LoadPokedexBgPalette(FALSE);

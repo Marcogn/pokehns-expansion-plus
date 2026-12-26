@@ -514,6 +514,8 @@ Con la 8, nella stessa PR (richiesta dell'utente). Fatti e trappole: `.claude/ru
   combinazioni, imparare e rinunciare; tastiera dopo cattura e schiusa, shiny, femmina, Walda,
   codice; Pokédex dopo una cattura vera, statistiche, verso, modalità Johto. Nessun lampo su
   più di 30 passaggi fra schermate.
+- **Revisione (26/12)**: la Ball dei catturati aveva perso il rosso e l'impronta era scura su
+  scuro (il Pokédex non ricolora più la pal 15): corrette, con test.
 - Restano com'erano: circa 40 fotogrammi di pagina vuota prima del menu iniziale, e le lettere
   che scorrono sopra il nome al cambio di pagina della tastiera.
 

@@ -315,8 +315,17 @@ def search():
     print('tileset_menu_search: %d tiles' % len(tiles))
 
 
+def caught_ball():
+    """The mark of a caught Pokemon: its red moves from 11, a tab here, to 14."""
+    with Image.open(os.path.join(SRC, '..', 'caught_ball.png')) as image:
+        ball = image.copy()
+    ball.putdata([14 if v == 11 else v for v in ball.tobytes()])
+    ball.save(os.path.join(OUT, 'caught_ball.png'), bits=4)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    caught_ball()
     for tileset_name, limit, maps in GROUPS:
         source = load_tiles(tileset_name)
         tileset = Tileset()

@@ -7,7 +7,9 @@
 #include "task.h"
 #include "ui_kit.h"
 #include "ui_theme.h"
+#include "window.h"
 #include "test/test.h"
+#include "constants/rgb.h"
 
 static void RunUntil(u32 key, u32 frames)
 {
@@ -61,7 +63,54 @@ TEST("Pokedex: the list and the search wear the kit's COLOR and DARK UI")
     EXPECT_EQ(list[9], kit[UI_KIT_LINE]);
     EXPECT_EQ(list[11], kit[UI_KIT_TAB]);
     EXPECT_EQ(list[12], kit[UI_KIT_PAGE]);
+    EXPECT_EQ(list[14], RGB(24, 4, 5)); // the caught ball stays red
     EXPECT_EQ(list[15], kit[UI_KIT_TEXT]);
     EXPECT_EQ(search[10], kit[UI_KIT_TAB]);
     EXPECT_EQ(search[15], kit[UI_KIT_TEXT]);
+}
+
+TEST("Pokedex: the footprint is the page's text color")
+{
+    MainCallback testCallback = gMain.callback2, testVBlank = gMain.vblankCallback;
+    u32 palette, text = 0, other = 0;
+    const u8 *tiles;
+    bool32 left;
+
+    GetSetPokedexFlag(JohtoToNationalOrder(1), FLAG_SET_SEEN);
+    GetSetPokedexFlag(JohtoToNationalOrder(1), FLAG_SET_CAUGHT);
+    gSaveBlock3Ptr->challengeSettings.darkUi = 1;
+    ResetPaletteFade();
+    ResetTasks();
+    ResetPokedexScrollPositions();
+    gMain.state = 0;
+    SetMainCallback2(CB2_OpenPokedexPlusHGSS);
+    RunUntil(0, 120);
+    RunUntil(A_BUTTON, 200);
+    palette = GetWindowAttribute(1, WINDOW_PALETTE_NUM); // WIN_FOOTPRINT
+    tiles = (const u8 *)GetWindowAttribute(1, WINDOW_TILE_DATA);
+    for (u32 i = 0; i < 4 * TILE_SIZE_4BPP; i++)
+    {
+        for (u32 shift = 0; shift < 8; shift += 4)
+        {
+            u32 pixel = (tiles[i] >> shift) & 0xF;
+
+            if (pixel == 15)
+                text++;
+            else if (pixel != 0)
+                other++;
+        }
+    }
+    RunUntil(B_BUTTON, 200); // back to the list
+    RunUntil(B_BUTTON, 240); // and out
+    left = gMain.callback2 == CB2_ReturnToFieldWithOpenMenu;
+
+    SetVBlankCallback(testVBlank);
+    gMain.callback2 = testCallback;
+    gMain.newKeys = 0;
+    ResetTasks();
+
+    EXPECT(left);
+    EXPECT_EQ(palette, 0); // where 15 is the kit's text
+    EXPECT_GT(text, 0);
+    EXPECT_EQ(other, 0);
 }

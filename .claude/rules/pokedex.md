@@ -102,7 +102,9 @@ paths:
   (di upstream, non si toccano) a `graphics/pokedex/kit`. Dopo un sync che cambia quegli
   sfondi, rilanciarlo e guardare le pagine.
 - **Pal 0** = `GetDexKitPalette()`: 1 bianco, 2 grigio, 3 ombra di 15, 12 = pagina (per i
-  disegni), 15 testo. Il generatore usa gli stessi numeri: cambiarli insieme.
+  disegni), **14 rosso fisso della Ball dei catturati** (`kit/caught_ball.png`), 15 testo. Il generatore usa gli stessi numeri: cambiarli insieme.
+- **L'impronta** sta sulla pal 0 col colore del testo (`DrawPageFootprint`): `DrawFootprint`
+  usa la entry 2, scura per una pagina chiara.
 - Testo bianco: ombra **2**, non 15 (al buio è chiaro e impasta le lettere).
 - **La ricerca scrive numeri di tile da codice** (`DrawOrEraseSearchParameterBox`): il suo
   tileset non si riordina, si ridipinge al posto. Le sue palette: 0 riga scelta, 1 le
