@@ -1,6 +1,6 @@
 # Piano: lo stile nuovo in lotta, PC e Pokégear (ui-restyle-2)
 
-**Stato (26/12): tutte le 11 fasi fatte. Manca il merge in `master`. Branch: `plan/ui-restyle-2`.**
+**Stato (26/12): chiuso, tutte le 11 fasi fatte; in `master` con la #319.**
 
 ## 1. Cosa si fa
 
