@@ -59,6 +59,9 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **Voltorb Flip and the wall clock have the same look**: a panel beside the board with
   the note marks, the level and the keys; a title and the keys around the clock. The
   board, the clock face and the keys themselves are unchanged.
+- **The sign with the name of a place has the same look**: its picture on the left, the
+  name on a slanted tab with the region under it, one cut for Johto and two for Kanto.
+  It follows COLOR and DARK UI.
 - **The maps have the same look** (Pokégear, Fly and the wall map): a header that names
   the place under the cursor and the buttons at the bottom. Same buttons.
 - **Legends & Mysteries keeps its secrets longer.** Every line is `??????` until

@@ -1,6 +1,6 @@
 # Piano: lo stile nuovo in lotta, PC e Pokégear (ui-restyle-2)
 
-**Stato (26/12): fatte le fasi 1-8 e 10. Manca la 9 (i disegni del cartello vanno approvati prima), poi la 11. Branch: `plan/ui-restyle-2`.**
+**Stato (26/12): fatte le fasi 1-10. Manca la 11 (chiusura). Branch: `plan/ui-restyle-2`.**
 
 ## 1. Cosa si fa
 
@@ -370,6 +370,28 @@ carica da sé una palette chiara (`dark_ui.md`). Il kit prende la palette con `U
 **Handoff per la fase 9 (Sonnet)**: prima di scrivere codice, un foglio con i 12
 disegni del cartello, da approvare uno per uno (D4); partire da `sign()` e `SIGNS`
 in `docs/plans/ui-restyle-2/mockup.py`.
+
+### 5.9 Fase 9, com'è stata fatta (26/12)
+
+- **D4 cambiata dall'utente**: invece di approvare 12 disegni ha sistemato lui i 109
+  cartelli, uno per luogo, in un editor (`ui-restyle-2/sign_editor/`; valori in
+  `places.json`): sotto il cartello vecchio, sopra la maschera nuova.
+- Il cartello vecchio intero è 96x40: 80x24 più la cornice, dove il disegno continua. I
+  primi fogli usavano solo l'interno e i Pokémon sembravano tagliati.
+- `map_name_popup.c`: `sMapSectionToThemeId` dà il disegno, `sThemeSignArt` la posizione,
+  `sPlaceSignArt` i 16 luoghi che ne hanno una propria. I file dei disegni sono invariati.
+- Trappole (tile, palette, nome a y -1): `ui_kit.md`.
+- **Scostamenti dall'editor**: in `historic` 11 pixel (due colori rari non entrano
+  nella palette); il nome della regione ha lo stesso grigio in tutti i temi, perché con
+  DARK UI, SILVER e CRYSTAL il colore del mockup non si leggeva.
+- Verificato: i 109 cartelli fotografati nella ROM e confrontati pixel per pixel con
+  l'editor in quattro temi; gli 8 temi guardati; entrata, uscita, cambio di luogo a
+  cartello alzato, pannello della cattura (il cartello torna), menu Start.
+- Test: `test/map_name_popup.c`, visti cadere. Core (413) e `smoke.py --maps` verdi.
+- I cartelli di Kanto sono ripetitivi (22 su 41 con lo stesso disegno): issue #318.
+
+**Handoff per la fase 11 (Opus)**: revisione unica sull'intero diff da `master`, chiesta
+dall'utente al posto di quelle per fase; poi immagini del README e PR di chiusura.
 
 ### 5.10 Fase 10, com'è stata fatta (26/12)
 

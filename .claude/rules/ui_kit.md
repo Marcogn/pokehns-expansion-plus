@@ -8,6 +8,8 @@ paths:
   - "src/option_menu.c"
   - "src/trainer_card.c"
   - "src/voltorb_flip.c"
+  - "src/map_name_popup.c"
+  - "include/map_name_popup.h"
   - "src/wallclock.c"
   - "src/main_menu.c"
   - "src/naming_screen.c"
@@ -100,3 +102,15 @@ schermata a tutto schermo. Riferimento visivo: `ui-restyle/mockup.py`.
   e rimette il bordo dell'orologio specchiando le colonne di sinistra.
 - La posta non usa il kit: è tutta disegno della lettera.
 
+## Cartello del luogo (`map_name_popup.c`)
+
+- Finestra 18x4 su BG0 da 0x21D a 0x264: la Match Call parte da 0x26C. Copre la
+  giunzione dei foglietti di cattura (0x23D), che non sono mai su insieme al cartello.
+- **Una palette sola (14)**: il cartello usa sei colori del kit, il disegno prende le altre
+  nove entry (`MapSign_BuildPalette`, i colori più usati per primi). Un disegno con più di
+  nove colori **nel pezzo che si vede** perde i più rari.
+- Il disegno è un pezzo del cartello vecchio **con la cornice** (96x40, `GetSignArtPixel`).
+  Posizioni scelte a mano dall'utente: non ritoccarle.
+- La regione viene dal **luogo** (`GetRegionForSectionId`), mai dal disegno.
+- Il nome sta a y -1, che una stampante non sa fare: si stampa a 7 e si sposta su di una
+  riga di tile.

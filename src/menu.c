@@ -510,7 +510,7 @@ u8 AddMapNamePopUpWindow(void)
         if (OW_POPUP_GENERATION == GEN_5)
             sMapNamePopupWindowId = AddWindowParameterized(0, 0, 0, 30, 3, 14, 0x107);
         else
-            sMapNamePopupWindowId = AddWindowParameterized(0, 1, 1, 10, 3, 14, 0x107);
+            sMapNamePopupWindowId = AddWindowParameterized(0, 0, 0, MAP_SIGN_TILES_WIDE, MAP_SIGN_TILES_HIGH, 14, 0x21D); // up to 0x264: the Match Call window starts at 0x26C
     }
     return sMapNamePopupWindowId;
 }

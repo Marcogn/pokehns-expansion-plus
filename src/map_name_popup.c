@@ -12,11 +12,14 @@
 #include "map_name_popup.h"
 #include "palette.h"
 #include "region_map.h"
+#include "regions.h"
 #include "rtc.h"
 #include "start_menu.h"
 #include "string_util.h"
 #include "task.h"
 #include "text.h"
+#include "ui_kit.h"
+#include "window.h"
 #include "constants/battle_frontier.h"
 #include "constants/layouts.h"
 #include "constants/region_map_sections.h"
@@ -58,7 +61,8 @@ enum MapPopUp_Themes_BW
 static void Task_MapNamePopUpWindow(u8 taskId);
 static void UpdateSecondaryPopUpWindow(u8 secondaryPopUpWindowId);
 static void ShowMapNamePopUpWindow(void);
-static void LoadMapNamePopUpWindowBg(void);
+static void DrawPopupBars(void);
+static void DrawSign(u32 windowId, const u8 *name);
 
 // EWRAM
 EWRAM_DATA u8 gPopupTaskId = 0;
@@ -506,6 +510,68 @@ static const u8 sRegionMapSectionId_To_PopUpThemeIdMapping_BW[] =
 #endif
 };
 
+// The sign: the place's picture on the left, behind the slanted cut, and its
+// name on a tab (docs/plans/ui-restyle-2.md, phase 9). The picture is a piece
+// of the old sign, 96x40 pixels with its frame; the user placed each one by
+// hand, so these are where its top left corner goes, off the screen or not.
+#define SIGN_ART_WIDTH      96
+#define SIGN_ART_HEIGHT     40
+#define SIGN_PICTURE_WIDTH  42  // of the top row; one less every two rows
+#define SIGN_HEIGHT         24
+#define SIGN_NAME_X         54
+#define SIGN_NAME_MIN_WIDTH 60
+#define SIGN_TAB_PADDING    60  // the tab is longer than its name by this much
+
+static const struct MapSignArt sThemeSignArt[] =
+{
+    [MAPPOPUP_THEME_WOOD] = {-3, -6, FALSE},
+    [MAPPOPUP_THEME_MARBLE] = {-3, -6, FALSE},
+    [MAPPOPUP_THEME_STONE] = {-3, -6, FALSE},
+    [MAPPOPUP_THEME_BRICK] = {-3, -6, FALSE},
+    [MAPPOPUP_THEME_UNDERWATER] = {-3, -6, FALSE},
+    [MAPPOPUP_THEME_STONE2] = {-3, -6, FALSE},
+#if IS_HNS
+    [MAPPOPUP_THEME_CAVE_BROWN_HNS] = {-44, -8, FALSE},
+    [MAPPOPUP_THEME_CAVE_GREY_HNS] = {-44, -5, FALSE},
+    [MAPPOPUP_THEME_FALL_HNS] = {-14, -6, FALSE},
+    [MAPPOPUP_THEME_WOODS_HNS] = {-3, -3, TRUE},
+    [MAPPOPUP_THEME_CHERRY_HNS] = {-3, -6, FALSE},
+    [MAPPOPUP_THEME_CITY_HNS] = {-3, -8, FALSE},
+    [MAPPOPUP_THEME_CLIFF_HNS] = {-3, -7, FALSE},
+    [MAPPOPUP_THEME_JOHTO_ROUTE_HNS] = {-26, -8, FALSE},
+    [MAPPOPUP_THEME_KANTO_ROUTE_HNS] = {-45, -8, FALSE},
+    [MAPPOPUP_THEME_HISTORIC_HNS] = {-3, -8, FALSE},
+    [MAPPOPUP_THEME_TOWN_HNS] = {-4, -3, FALSE},
+    [MAPPOPUP_THEME_OCEAN_HNS] = {-3, -6, TRUE},
+#endif
+};
+
+#if IS_HNS
+static const struct
+{
+    mapsec_u16_t mapSec;
+    struct MapSignArt art;
+} sPlaceSignArt[] =
+{
+    {MAPSEC_VICTORY_ROAD_HNS, {-44, -9, FALSE}},
+    {MAPSEC_NEW_BARK_TOWN, {-2, -3, FALSE}},
+    {MAPSEC_CHERRYGROVE_CITY, {-3, -9, TRUE}},
+    {MAPSEC_VIOLET_CITY, {-2, -9, FALSE}},
+    {MAPSEC_GOLDENROD_CITY, {-2, -9, FALSE}},
+    {MAPSEC_ROUTE_26, {-53, -9, FALSE}},
+    {MAPSEC_ROUTE_29, {-26, -9, FALSE}},
+    {MAPSEC_ROUTE_32, {-2, -9, FALSE}},
+    {MAPSEC_ROUTE_33, {-2, -8, FALSE}},
+    {MAPSEC_ROUTE_37, {-14, -9, FALSE}},
+    {MAPSEC_DARK_CAVE, {-11, -10, FALSE}},
+    {MAPSEC_ICE_PATH, {-12, -9, FALSE}},
+    {MAPSEC_MT_MORTAR, {-12, -9, FALSE}},
+    {MAPSEC_SLOWPOKE_WELL, {-12, -9, FALSE}},
+    {MAPSEC_UNION_CAVE, {-12, -9, FALSE}},
+    {MAPSEC_WHIRL_ISLANDS, {-12, -9, FALSE}},
+};
+#endif
+
 static const u8 sText_PyramidFloor1[] = _("PYRAMID FLOOR 1");
 static const u8 sText_PyramidFloor2[] = _("PYRAMID FLOOR 2");
 static const u8 sText_PyramidFloor3[] = _("PYRAMID FLOOR 3");
@@ -545,7 +611,7 @@ enum {
     STATE_PRINT, // For some reason the first state is numerically last.
 };
 
-#define POPUP_OFFSCREEN_Y  ((OW_POPUP_GENERATION == GEN_5) ? 24 : 40)
+#define POPUP_OFFSCREEN_Y  ((OW_POPUP_GENERATION == GEN_5) ? 24 : SIGN_HEIGHT + 2)
 #define POPUP_SLIDE_SPEED  2
 
 #define tState         data[0]
@@ -589,6 +655,21 @@ void ShowMapNamePopup(void)
             gTasks[gPopupTaskId].tIncomingPopUp = TRUE;
         }
     }
+}
+
+static void ErasePopupWindow(void)
+{
+    u32 windowId = GetMapNamePopUpWindowId();
+
+    if (OW_POPUP_GENERATION == GEN_5)
+    {
+        ClearStdWindowAndFrame(windowId, TRUE);
+        return;
+    }
+    // No frame, and at the corner of the screen there is no room to clear one.
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(0));
+    ClearWindowTilemap(windowId);
+    CopyWindowToVram(windowId, COPYWIN_FULL);
 }
 
 static void Task_MapNamePopUpWindow(u8 taskId)
@@ -651,7 +732,7 @@ static void Task_MapNamePopUpWindow(u8 taskId)
         }
         break;
     case STATE_ERASE:
-        ClearStdWindowAndFrame(GetMapNamePopUpWindowId(), TRUE);
+        ErasePopupWindow();
         if (OW_POPUP_GENERATION == GEN_5)
             ClearStdWindowAndFrame(GetSecondaryPopUpWindowId(), TRUE);
         task->tState = STATE_END;
@@ -678,7 +759,7 @@ void HideMapNamePopUpWindow(void)
         if (GetMapNamePopUpWindowId() != WINDOW_NONE)
     #endif // UBFIX
         {
-            ClearStdWindowAndFrame(GetMapNamePopUpWindowId(), TRUE);
+            ErasePopupWindow();
             RemoveMapNamePopUpWindow();
         }
 
@@ -724,7 +805,6 @@ static void ShowMapNamePopUpWindow(void)
 {
     u8 mapDisplayHeader[27];
     u8 *withoutPrefixPtr;
-    u8 x;
     const u8 *mapDisplayHeaderSource;
     u8 mapNamePopUpWindowId, secondaryPopUpWindowId;
 
@@ -761,7 +841,13 @@ static void ShowMapNamePopUpWindow(void)
         AddMapNamePopUpWindow();
     }
 
-    LoadMapNamePopUpWindowBg();
+    if (OW_POPUP_GENERATION != GEN_5)
+    {
+        DrawSign(GetMapNamePopUpWindowId(), withoutPrefixPtr);
+        return;
+    }
+
+    DrawPopupBars();
 
     mapDisplayHeader[0] = EXT_CTRL_CODE_BEGIN;
     mapDisplayHeader[1] = EXT_CTRL_CODE_BACKGROUND;
@@ -770,102 +856,263 @@ static void ShowMapNamePopUpWindow(void)
     mapDisplayHeader[4] = EXT_CTRL_CODE_ACCENT;
     mapDisplayHeader[5] = TEXT_COLOR_TRANSPARENT;
 
-    if (OW_POPUP_GENERATION == GEN_5)
-    {
-        AddTextPrinterParameterized(mapNamePopUpWindowId, FONT_SHORT, mapDisplayHeader, 8, 2, TEXT_SKIP_DRAW, NULL);
-        CopyWindowToVram(mapNamePopUpWindowId, COPYWIN_FULL);
-        UpdateSecondaryPopUpWindow(secondaryPopUpWindowId);
-    }
-    else
-    {
-        x = GetStringCenterAlignXOffset(FONT_NARROW, withoutPrefixPtr, 80);
-        AddTextPrinterParameterized(GetMapNamePopUpWindowId(), FONT_NARROW, mapDisplayHeader, x, 3, TEXT_SKIP_DRAW, NULL);
-        CopyWindowToVram(GetMapNamePopUpWindowId(), COPYWIN_FULL);
-    }
+    AddTextPrinterParameterized(mapNamePopUpWindowId, FONT_SHORT, mapDisplayHeader, 8, 2, TEXT_SKIP_DRAW, NULL);
+    CopyWindowToVram(mapNamePopUpWindowId, COPYWIN_FULL);
+    UpdateSecondaryPopUpWindow(secondaryPopUpWindowId);
 }
 
-#define TILE_TOP_EDGE_START 0x21D
-#define TILE_TOP_EDGE_END   0x228
-#define TILE_LEFT_EDGE_TOP  0x229
-#define TILE_RIGHT_EDGE_TOP 0x22A
-#define TILE_LEFT_EDGE_MID  0x22B
-#define TILE_RIGHT_EDGE_MID 0x22C
-#define TILE_LEFT_EDGE_BOT  0x22D
-#define TILE_RIGHT_EDGE_BOT 0x22E
-#define TILE_BOT_EDGE_START 0x22F
-#define TILE_BOT_EDGE_END   0x23A
-
-static void DrawMapNamePopUpFrame(u8 bg, u8 x, u8 y, u8 deltaX, u8 deltaY, u8 unused)
+static u32 GetThemeIndex(u32 mapSec)
 {
-    s32 i;
-
-    // Draw top edge
-    for (i = 0; i < 1 + TILE_TOP_EDGE_END - TILE_TOP_EDGE_START; i++)
-        FillBgTilemapBufferRect(bg, TILE_TOP_EDGE_START + i, i - 1 + x, y - 1, 1, 1, 14);
-
-    // Draw sides
-    FillBgTilemapBufferRect(bg, TILE_LEFT_EDGE_TOP,       x - 1,     y, 1, 1, 14);
-    FillBgTilemapBufferRect(bg, TILE_RIGHT_EDGE_TOP, deltaX + x,     y, 1, 1, 14);
-    FillBgTilemapBufferRect(bg, TILE_LEFT_EDGE_MID,       x - 1, y + 1, 1, 1, 14);
-    FillBgTilemapBufferRect(bg, TILE_RIGHT_EDGE_MID, deltaX + x, y + 1, 1, 1, 14);
-    FillBgTilemapBufferRect(bg, TILE_LEFT_EDGE_BOT,       x - 1, y + 2, 1, 1, 14);
-    FillBgTilemapBufferRect(bg, TILE_RIGHT_EDGE_BOT, deltaX + x, y + 2, 1, 1, 14);
-
-    // Draw bottom edge
-    for (i = 0; i < 1 + TILE_BOT_EDGE_END - TILE_BOT_EDGE_START; i++)
-        FillBgTilemapBufferRect(bg, TILE_BOT_EDGE_START + i, i - 1 + x, y + deltaY, 1, 1, 14);
-}
-
-static void LoadMapNamePopUpWindowBg(void)
-{
-    u8 popUpThemeId;
-    u8 popupWindowId = GetMapNamePopUpWindowId();
-    mapsec_u16_t regionMapSectionId = gMapHeader.regionMapSectionId;
-    u8 secondaryPopUpWindowId;
-
-    if (OW_POPUP_GENERATION == GEN_5)
-        secondaryPopUpWindowId = GetSecondaryPopUpWindowId();
-
 #if !IS_HNS
-    if (regionMapSectionId >= KANTO_MAPSEC_START)
+    if (mapSec >= KANTO_MAPSEC_START)
     {
-        if (regionMapSectionId > KANTO_MAPSEC_END)
-            regionMapSectionId -= KANTO_MAPSEC_COUNT;
+        if (mapSec > KANTO_MAPSEC_END)
+            mapSec -= KANTO_MAPSEC_COUNT;
         else
-            regionMapSectionId = 0; // Discard kanto region sections;
+            mapSec = 0; // Discard kanto region sections;
     }
 #endif
+    return mapSec;
+}
 
-    if (OW_POPUP_GENERATION == GEN_5)
+static void DrawPopupBars(void)
+{
+    u32 popupWindowId = GetMapNamePopUpWindowId();
+    u32 secondaryPopUpWindowId = GetSecondaryPopUpWindowId();
+
+    switch (sRegionMapSectionId_To_PopUpThemeIdMapping_BW[GetThemeIndex(gMapHeader.regionMapSectionId)])
     {
-        popUpThemeId = sRegionMapSectionId_To_PopUpThemeIdMapping_BW[regionMapSectionId];
-        switch (popUpThemeId)
-        {
-        // add additional gen 5-style pop-up themes as cases here
-        default: // MAPPOPUP_THEME_BW_DEFAULT
-            if (OW_POPUP_BW_COLOR == OW_POPUP_BW_COLOR_WHITE)
-                LoadPalette(sMapPopUpTilesPalette_BW_White, BG_PLTT_ID(14), sizeof(sMapPopUpTilesPalette_BW_White));
-            else
-                LoadPalette(sMapPopUpTilesPalette_BW_Black, BG_PLTT_ID(14), sizeof(sMapPopUpTilesPalette_BW_Black));
+    // add additional gen 5-style pop-up themes as cases here
+    default: // MAPPOPUP_THEME_BW_DEFAULT
+        if (OW_POPUP_BW_COLOR == OW_POPUP_BW_COLOR_WHITE)
+            LoadPalette(sMapPopUpTilesPalette_BW_White, BG_PLTT_ID(14), sizeof(sMapPopUpTilesPalette_BW_White));
+        else
+            LoadPalette(sMapPopUpTilesPalette_BW_Black, BG_PLTT_ID(14), sizeof(sMapPopUpTilesPalette_BW_Black));
 
-            CopyToWindowPixelBuffer(popupWindowId, sMapPopUpTilesPrimary_BW, sizeof(sMapPopUpTilesPrimary_BW), 0);
-            CopyToWindowPixelBuffer(secondaryPopUpWindowId, sMapPopUpTilesSecondary_BW, sizeof(sMapPopUpTilesSecondary_BW), 0);
-            break;
-        }
+        CopyToWindowPixelBuffer(popupWindowId, sMapPopUpTilesPrimary_BW, sizeof(sMapPopUpTilesPrimary_BW), 0);
+        CopyToWindowPixelBuffer(secondaryPopUpWindowId, sMapPopUpTilesSecondary_BW, sizeof(sMapPopUpTilesSecondary_BW), 0);
+        break;
+    }
 
-        PutWindowTilemap(popupWindowId);
-        PutWindowTilemap(secondaryPopUpWindowId);
+    PutWindowTilemap(popupWindowId);
+    PutWindowTilemap(secondaryPopUpWindowId);
+}
+
+static u32 GetSignTheme(u32 mapSec)
+{
+    mapSec = GetThemeIndex(mapSec);
+    return mapSec < ARRAY_COUNT(sMapSectionToThemeId) ? sMapSectionToThemeId[mapSec] : MAPPOPUP_THEME_WOOD;
+}
+
+const struct MapSignArt *MapSign_GetArt(u32 mapSec)
+{
+#if IS_HNS
+    for (u32 i = 0; i < ARRAY_COUNT(sPlaceSignArt); i++)
+    {
+        if (sPlaceSignArt[i].mapSec == mapSec)
+            return &sPlaceSignArt[i].art;
+    }
+#endif
+    return &sThemeSignArt[GetSignTheme(mapSec)];
+}
+
+#if IS_HNS
+static const u8 sText_Johto[] = _("Johto");
+static const u8 sText_Kanto[] = _("Kanto");
+#endif
+
+// The place's, never the picture's: Johto and Kanto share most of them. The
+// others have no name on the sign.
+const u8 *MapSign_GetRegionName(u32 mapSec)
+{
+#if IS_HNS
+    switch (GetRegionForSectionId(mapSec))
+    {
+    case REGION_JOHTO:
+        return sText_Johto;
+    case REGION_KANTO:
+        return sText_Kanto;
+    default:
+        break;
+    }
+#endif
+    return NULL;
+}
+
+// Where the tab ends at the top. The widest it can be is the window's width.
+u32 MapSign_GetEnd(const u8 *name)
+{
+    u32 width = GetStringWidth(FONT_NARROW, name, 0);
+
+    width = max(width, SIGN_NAME_MIN_WIDTH);
+    return min(SIGN_TAB_PADDING + width, MAP_SIGN_TILES_WIDE * 8 - 2);
+}
+
+// A narrower one for a name that would run off the longest tab.
+u32 MapSign_GetNameFont(const u8 *name)
+{
+    return GetFontIdToFit(name, FONT_SMALL, 0, MapSign_GetEnd(name) - SIGN_NAME_X - 5);
+}
+
+static const u16 *GetSignArtPalette(u32 theme)
+{
+    if (gMapHeader.weather == WEATHER_UNDERWATER_BUBBLES)
+        return sMapPopUp_Palette_Underwater;
+    return sMapPopUp_PaletteTable[theme];
+}
+
+// A pixel of the old sign: a 10x3 tile inside with a frame one tile thick
+// around it, whose 30 tiles go top row, left and right by row, bottom row.
+static u32 GetSignArtPixel(u32 theme, s32 x, s32 y)
+{
+    const u8 *tiles = sMapPopUp_OutlineTable[theme];
+    u32 column = x / 8, row = y / 8, tile, pair;
+
+    if (x < 0 || y < 0 || x >= SIGN_ART_WIDTH || y >= SIGN_ART_HEIGHT)
+        return 0;
+    if (row == 0)
+    {
+        tile = column;
+    }
+    else if (row == 4)
+    {
+        tile = 18 + column;
+    }
+    else if (column == 0 || column == 11)
+    {
+        tile = 12 + (row - 1) * 2 + (column == 11);
     }
     else
     {
-        popUpThemeId = sMapSectionToThemeId[regionMapSectionId];
-        LoadBgTiles(GetWindowAttribute(popupWindowId, WINDOW_BG), sMapPopUp_OutlineTable[popUpThemeId], 0x400, 0x21D);
-        CallWindowFunction(popupWindowId, DrawMapNamePopUpFrame);
-        PutWindowTilemap(popupWindowId);
-        if (gMapHeader.weather == WEATHER_UNDERWATER_BUBBLES)
-            LoadPalette(&sMapPopUp_Palette_Underwater, BG_PLTT_ID(14), sizeof(sMapPopUp_Palette_Underwater));
-        else
-            LoadPalette(sMapPopUp_PaletteTable[popUpThemeId], BG_PLTT_ID(14), sizeof(sMapPopUp_PaletteTable[0]));
-        BlitBitmapToWindow(popupWindowId, sMapPopUp_Table[popUpThemeId], 0, 0, 80, 24);
+        tiles = sMapPopUp_Table[theme];
+        tile = (row - 1) * 10 + column - 1;
     }
+    pair = tiles[tile * TILE_SIZE_4BPP + (y % 8) * 4 + (x % 8) / 2];
+    return x % 2 ? pair >> 4 : pair & 0xF;
+}
+
+static u32 GetPicturePixel(u32 theme, const struct MapSignArt *art, s32 x, s32 y)
+{
+    x -= art->x;
+    y -= art->y;
+    return GetSignArtPixel(theme, art->flip ? SIGN_ART_WIDTH - 1 - x : x, y);
+}
+
+static u32 GetColorDistance(u32 a, u32 b)
+{
+    s32 red = (s32)(a & 31) - (s32)(b & 31), green = (s32)(a >> 5 & 31) - (s32)(b >> 5 & 31), blue = (s32)(a >> 10 & 31) - (s32)(b >> 10 & 31);
+
+    return red * red + green * green + blue * blue;
+}
+
+// The picture and the kit's colors share one palette: the sign draws with six
+// of the kit's, so the picture takes the entries of the others. The colors it
+// uses most go first; one that is left out becomes the nearest there is.
+// Returns how many pixels changed color that way.
+u32 MapSign_BuildPalette(u32 mapSec, u16 *palette, u8 *entries)
+{
+    static const u8 sFreeEntries[] =
+    {
+        UI_KIT_SHADOW, UI_KIT_ACCENT, UI_KIT_GLOW, UI_KIT_TEXT, UI_KIT_DIM, UI_KIT_BAND_DIM, UI_KIT_LINE,
+        UI_KIT_BAND_LOW, UI_KIT_TAB_LIGHT,
+    };
+    u32 theme = GetSignTheme(mapSec);
+    const u16 *colors = GetSignArtPalette(theme);
+    const struct MapSignArt *art = MapSign_GetArt(mapSec);
+    u16 counts[16] = {0};
+    u32 used = 0, changed = 0;
+
+    for (u32 y = 0; y < SIGN_HEIGHT; y++)
+    {
+        for (u32 x = 0; x < SIGN_PICTURE_WIDTH - y / 2; x++)
+            counts[GetPicturePixel(theme, art, x, y)]++;
+    }
+    UiKit_GetPalette(palette);
+    // The region's name. The rim of a dark or colored kit is too close to its
+    // own tab to be read, so it is the grey of DEFAULT in all of them.
+    palette[UI_KIT_RIM] = UiKit_GetDefaultPalette(FALSE)[UI_KIT_RIM];
+    entries[0] = UI_KIT_TAB;
+    counts[0] = 0;
+    while (TRUE)
+    {
+        u32 most = 0, nearest = UI_KIT_WHITE;
+
+        for (u32 i = 1; i < 16; i++)
+        {
+            if (counts[i] > counts[most])
+                most = i;
+        }
+        if (counts[most] == 0)
+            return changed;
+        // White and grey are the same in every COLOR; the rest is not.
+        if (GetColorDistance(colors[most], palette[UI_KIT_GREY]) < GetColorDistance(colors[most], palette[UI_KIT_WHITE]))
+            nearest = UI_KIT_GREY;
+        for (u32 i = 0; i < used; i++)
+        {
+            if (GetColorDistance(colors[most], palette[sFreeEntries[i]]) < GetColorDistance(colors[most], palette[nearest]))
+                nearest = sFreeEntries[i];
+        }
+        if (GetColorDistance(colors[most], palette[nearest]) != 0)
+        {
+            if (used < ARRAY_COUNT(sFreeEntries))
+            {
+                nearest = sFreeEntries[used++];
+                palette[nearest] = colors[most];
+            }
+            else
+            {
+                changed += counts[most];
+            }
+        }
+        entries[most] = nearest;
+        counts[most] = 0;
+    }
+}
+
+static void DrawSign(u32 windowId, const u8 *name)
+{
+    u32 mapSec = gMapHeader.regionMapSectionId;
+    u32 theme = GetSignTheme(mapSec);
+    const struct MapSignArt *art = MapSign_GetArt(mapSec);
+    const u8 *region = MapSign_GetRegionName(mapSec);
+    u8 *tiles = gWindows[windowId].tileData;
+    u32 rowSize = MAP_SIGN_TILES_WIDE * TILE_SIZE_4BPP;
+    s32 end = MapSign_GetEnd(name);
+    u16 palette[UI_KIT_COLOR_COUNT];
+    u8 entries[16];
+
+    // The name sits one pixel above the window, where a printer can't go: it
+    // is printed 8 pixels down and moved up by a row of tiles.
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(0));
+    UiKit_FillLean(windowId, 0, 8, end + 1, 31, UI_KIT_BASE, UI_KIT_LEAN_RIGHT);
+    UiKit_FillLean(windowId, 0, 8, end - 1, 31, UI_KIT_TAB, UI_KIT_LEAN_RIGHT);
+    UiKit_Print(windowId, MapSign_GetNameFont(name), SIGN_NAME_X, 7, UI_KIT_WHITE, UI_KIT_GREY, name);
+    for (u32 row = 0; row < 2; row++)
+        CpuCopy32(tiles + (row + 1) * rowSize, tiles + row * rowSize, rowSize);
+    UiKit_FillRect(windowId, 0, 16, MAP_SIGN_TILES_WIDE * 8 - 1, 31, 0);
+    UiKit_FillLean(windowId, 0, 16, end + 1 - 8, SIGN_HEIGHT + 1, UI_KIT_BASE, UI_KIT_LEAN_RIGHT);
+    UiKit_FillLean(windowId, 0, 16, end - 1 - 8, SIGN_HEIGHT, UI_KIT_TAB, UI_KIT_LEAN_RIGHT);
+
+    MapSign_BuildPalette(mapSec, palette, entries);
+    for (u32 y = 0; y < SIGN_HEIGHT; y++)
+    {
+        for (u32 x = 0; x < SIGN_PICTURE_WIDTH - y / 2; x++)
+        {
+            u8 *pair = &tiles[(y / 8) * rowSize + (x / 8) * TILE_SIZE_4BPP + (y % 8) * 4 + (x % 8) / 2];
+            u32 color = entries[GetPicturePixel(theme, art, x, y)];
+
+            *pair = x % 2 ? (*pair & 0x0F) | (color << 4) : (*pair & 0xF0) | color;
+        }
+    }
+
+    UiKit_FillLean(windowId, 43, 0, 46, SIGN_HEIGHT, UI_KIT_BAND_LIT, UI_KIT_LEAN_BOTH);
+    if (region != NULL)
+    {
+        if (GetRegionForSectionId(mapSec) == REGION_KANTO)
+            UiKit_FillLean(windowId, 48, 0, 50, SIGN_HEIGHT, UI_KIT_BAND_LIT, UI_KIT_LEAN_BOTH);
+        UiKit_Print(windowId, FONT_SMALL_NARROWER, 48, 11, UI_KIT_RIM, UI_KIT_GREY, region);
+    }
+    LoadPalette(palette, BG_PLTT_ID(14), sizeof(palette));
+    PutWindowTilemap(windowId);
+    CopyWindowToVram(windowId, COPYWIN_FULL);
 }
