@@ -45,7 +45,8 @@ feature; [`README.md`](README.md) is the short tour for players.
   they were, and so is every button.
 - **The Pokégear's menu and calls have the same look**: the options beside a large ball,
   the time in the header, and a phone book of eight contacts at a time with the picture
-  of the chosen one, where they are and a mark on who wants a rematch. A call you
+  of the chosen one, where they are and a mark on who wants a rematch. Mom, Prof. Elm
+  and Baoba have a picture drawn for this. A call you
   receive while you walk has the slanted box in the colors of COLOR and DARK UI too,
   whatever FRAME you chose. Same buttons.
 - **Legends & Mysteries keeps its secrets longer.** Every line is `??????` until

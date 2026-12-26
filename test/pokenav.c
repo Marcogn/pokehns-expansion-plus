@@ -1,5 +1,6 @@
 #include "global.h"
 #include "battle_main.h"
+#include "data.h"
 #include "event_data.h"
 #include "gym_leader_rematch.h"
 #include "match_call.h"
@@ -10,6 +11,7 @@
 #include "text.h"
 #include "test/test.h"
 #include "constants/region_map_sections.h"
+#include "constants/trainers.h"
 
 // Of the numbers of HnS, the ones that are not a Trainer's.
 static const u8 sContacts[] = {MC_HEADER_MOM, MC_HEADER_PROF_BIRCH, MC_HEADER_BAOBA, MC_HEADER_CENSUS_AIDE, MC_HEADER_ACE_TRAINER, MC_HEADER_ACE_TRAINER_CARA};
@@ -88,14 +90,28 @@ TEST("Pokégear: only who has something to read offers CHECK")
     EXPECT(MatchCallEntryHasCheckPage(&entry));
 }
 
-TEST("Pokégear: the contacts who never battle have no picture")
+TEST("Pokégear: the contacts who never battle have a picture of their own")
 {
     for (u32 i = 0; i < ARRAY_COUNT(sContacts); i++)
     {
         struct PokenavMatchCallEntry entry = {.headerId = sContacts[i], .isSpecialTrainer = TRUE};
+        enum TrainerPicID pic = GetMatchCallEntryPic(&entry);
 
-        EXPECT_EQ(GetMatchCallEntryPic(&entry), TRAINER_PIC_COUNT);
+        EXPECT_LT(pic, TRAINER_PIC_FRONT_COUNT);
+        EXPECT(gTrainerSprites[pic].frontPic.data != NULL);
+        for (u32 j = 0; j < i; j++)
+        {
+            entry.headerId = sContacts[j];
+            EXPECT_NE(pic, GetMatchCallEntryPic(&entry));
+        }
     }
+}
+
+TEST("Pokégear: a contact with neither a battle nor a picture is not read out of the table")
+{
+    struct PokenavMatchCallEntry entry = {.headerId = MC_HEADER_SCOTT, .isSpecialTrainer = TRUE};
+
+    EXPECT_EQ(GetMatchCallEntryPic(&entry), TRAINER_PIC_COUNT);
 }
 
 // Beside the icon of the Pokégear, both on the field and in its own screen.

@@ -632,6 +632,15 @@ const u16 gTrainerPalette_YoungsterHns[] = INCBIN_U16("graphics/trainers/palette
 const u32 gTrainerFrontPic_SamsonOakHns[] = INCBIN_U32("graphics/trainers/front_pics/samson_oak_hns.4bpp.smol");
 const u16 gTrainerPalette_SamsonOakHns[] = INCBIN_U16("graphics/trainers/front_pics/samson_oak_hns.gbapal");
 
+const u32 gTrainerFrontPic_ProfElmHns[] = INCBIN_U32("graphics/trainers/front_pics/prof_elm_hns.4bpp.smol");
+const u16 gTrainerPalette_ProfElmHns[] = INCBIN_U16("graphics/trainers/front_pics/prof_elm_hns.gbapal");
+
+const u32 gTrainerFrontPic_MomHns[] = INCBIN_U32("graphics/trainers/front_pics/mom_hns.4bpp.smol");
+const u16 gTrainerPalette_MomHns[] = INCBIN_U16("graphics/trainers/front_pics/mom_hns.gbapal");
+
+const u32 gTrainerFrontPic_BaobaHns[] = INCBIN_U32("graphics/trainers/front_pics/baoba_hns.4bpp.smol");
+const u16 gTrainerPalette_BaobaHns[] = INCBIN_U16("graphics/trainers/front_pics/baoba_hns.gbapal");
+
 const u8 gTrainerBackPic_Brendan[] = INCBIN_U8("graphics/trainers/back_pics/brendan.4bpp");
 const u8 gTrainerBackPic_May[] = INCBIN_U8("graphics/trainers/back_pics/may.4bpp");
 const u8 gTrainerBackPic_Red[] = INCBIN_U8("graphics/trainers/back_pics/red.4bpp");
@@ -885,6 +894,9 @@ const struct TrainerSprite gTrainerSprites[] =
     TRAINER_SPRITE(TRAINER_PIC_FRONT_TWINS_HNS, gTrainerFrontPic_TwinsHns, gTrainerPalette_TwinsHns),
     TRAINER_SPRITE(TRAINER_PIC_FRONT_YOUNGSTER_HNS, gTrainerFrontPic_YoungsterHns, gTrainerPalette_YoungsterHns),
     TRAINER_SPRITE(TRAINER_PIC_FRONT_SAMSON_OAK_HNS, gTrainerFrontPic_SamsonOakHns, gTrainerPalette_SamsonOakHns),
+    TRAINER_SPRITE(TRAINER_PIC_FRONT_PROF_ELM_HNS, gTrainerFrontPic_ProfElmHns, gTrainerPalette_ProfElmHns),
+    TRAINER_SPRITE(TRAINER_PIC_FRONT_MOM_HNS, gTrainerFrontPic_MomHns, gTrainerPalette_MomHns),
+    TRAINER_SPRITE(TRAINER_PIC_FRONT_BAOBA_HNS, gTrainerFrontPic_BaobaHns, gTrainerPalette_BaobaHns),
 };
 
 static const union AnimCmd sAnimCmd_Hoenn[] =

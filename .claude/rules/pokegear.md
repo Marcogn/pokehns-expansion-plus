@@ -51,7 +51,13 @@ descrizione e basta, `test/pokenav.c` ne prova lo spazio.
   dimenticava. In HnS nessun contatto raggiungibile ha una pagina CHECK (i flag
   di Steven, Wally e rivali valgono 0).
 - Chi non combatte (Mom, Elm, Baoba, Al, Cody, Cara) ha classe -1: prima si
-  leggeva fuori da `gFacilityClassToPicIndex`. Ora `TRAINER_PIC_COUNT` = Pokégear.
+  leggeva fuori da `gFacilityClassToPicIndex`. Ora il ritratto viene da
+  `sContactPics`; senza riga lì, `TRAINER_PIC_COUNT` = Pokégear. **Contatto nuovo
+  = una riga**, con la classe del suo sprite sulla mappa.
+- `prof_elm_hns`, `mom_hns`, `baoba_hns` (`front_pics/`) sono di Plus: Elm disegnato
+  da zero, gli altri due da Allevatrice e Gentleman. Quelli di Pokémon Showdown
+  (kyledove) non si usano: la loro pagina vieta di modificarli senza permesso, e
+  a 64 px e 15 colori andrebbero modificati.
 - "All battles" è `GAME_STAT_TRAINER_BATTLES`, di tutta la partita, non del contatto.
 - Il riquadro del messaggio parte a y 96: il nome del luogo deve finire prima.
 

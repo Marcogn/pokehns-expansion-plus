@@ -339,7 +339,21 @@ enum TrainerPicID GetMatchCallTrainerPic(int index)
     return GetMatchCallEntryPic(&state->matchCallEntries[index]);
 }
 
-// TRAINER_PIC_COUNT for Mom, the professor and the others who never battle.
+#if IS_HNS
+// Who never battles; the others have the picture of the class they are drawn
+// as on the map.
+static const struct { u8 headerId; u16 trainerPic; } sContactPics[] =
+{
+    { MC_HEADER_PROF_BIRCH,       TRAINER_PIC_FRONT_PROF_ELM_HNS },
+    { MC_HEADER_MOM,              TRAINER_PIC_FRONT_MOM_HNS },
+    { MC_HEADER_BAOBA,            TRAINER_PIC_FRONT_BAOBA_HNS },
+    { MC_HEADER_CENSUS_AIDE,      TRAINER_PIC_FRONT_SCIENTIST_FRLG },
+    { MC_HEADER_ACE_TRAINER,      TRAINER_PIC_FRONT_COOLTRAINER_M },
+    { MC_HEADER_ACE_TRAINER_CARA, TRAINER_PIC_FRONT_COOLTRAINER_F },
+};
+#endif
+
+// TRAINER_PIC_COUNT for a contact without a picture.
 enum TrainerPicID GetMatchCallEntryPic(const struct PokenavMatchCallEntry *entry)
 {
     int rematchId = entry->isSpecialTrainer ? MatchCall_GetRematchTableIdx(entry->headerId) : entry->headerId;
@@ -348,6 +362,13 @@ enum TrainerPicID GetMatchCallEntryPic(const struct PokenavMatchCallEntry *entry
     if (rematchId != REMATCH_TABLE_ENTRIES)
         return GetTrainerPicFromId(GetTrainerIdxByRematchIdx(rematchId));
 
+#if IS_HNS
+    for (u32 i = 0; i < ARRAY_COUNT(sContactPics); i++)
+    {
+        if (sContactPics[i].headerId == entry->headerId)
+            return sContactPics[i].trainerPic;
+    }
+#endif
     facilityClass = MatchCall_GetOverrideFacilityClass(entry->headerId);
     if (facilityClass < 0)
         return TRAINER_PIC_COUNT;
