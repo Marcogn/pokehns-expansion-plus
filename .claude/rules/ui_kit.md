@@ -7,6 +7,8 @@ paths:
   - "include/settings_screen.h"
   - "src/option_menu.c"
   - "src/trainer_card.c"
+  - "src/voltorb_flip.c"
+  - "src/wallclock.c"
   - "src/main_menu.c"
   - "src/naming_screen.c"
   - "src/challenge_menu.c"
@@ -88,4 +90,13 @@ schermata a tutto schermo. Riferimento visivo: `ui-restyle/mockup.py`.
   (`BADGE_TILE`, `PIC_BASE_BLOCK`), il riquadro del link sta nel charblock 2.
 - La riga 0 dello schermo deve restare PAGE: il giro ripete quella riga sopra la carta.
 - Il grado (stelle) è la entry 13 delle vecchie palette, messa in `UI_KIT_ACCENT`.
+
+## Voltorb Flip e orologio
+
+- Voltorb Flip: il pannello a destra (`WIN_PANEL`, BG0) **copre** quello
+  disegnato nel tabellone; note, livello e tasti sono suoi. Gli sprite di monete
+  e cifre hanno priorità 0, o finiscono sotto il pannello.
+- Orologio: tasti e D-pad erano nella tilemap dell'arte; `ClearOldKeys` li toglie
+  e rimette il bordo dell'orologio specchiando le colonne di sinistra.
+- La posta non usa il kit: è tutta disegno della lettera.
 

@@ -1,6 +1,6 @@
 # Piano: lo stile nuovo in lotta, PC e Pokégear (ui-restyle-2)
 
-**Stato (26/12): fatte le fasi 1-8. Prossima: 9 (Sonnet; i disegni del cartello vanno approvati prima). Branch: `plan/ui-restyle-2`.**
+**Stato (26/12): fatte le fasi 1-8 e 10. Manca la 9 (i disegni del cartello vanno approvati prima), poi la 11. Branch: `plan/ui-restyle-2`.**
 
 ## 1. Cosa si fa
 
@@ -370,6 +370,21 @@ carica da sé una palette chiara (`dark_ui.md`). Il kit prende la palette con `U
 **Handoff per la fase 9 (Sonnet)**: prima di scrivere codice, un foglio con i 12
 disegni del cartello, da approvare uno per uno (D4); partire da `sign()` e `SIGNS`
 in `docs/plans/ui-restyle-2/mockup.py`.
+
+### 5.10 Fase 10, com'è stata fatta (26/12)
+
+- Fatta prima della 9, che aspetta l'approvazione dei cartelli.
+- Voltorb Flip: pannello del kit al posto di quello del tabellone, margine sinistro
+  dello stesso colore; tabellone, riquadro di uscita (è il FRAME TYPE) e comandi invariati.
+- Orologio: titolo e barra dei tasti del kit; il quadrante resta. In visione c'è
+  ora scritto anche R = imposta, che esisteva senza etichetta.
+- **Posta: lasciata com'è.** La schermata è solo il disegno della lettera, senza
+  menu né testi di interfaccia. **La schermata per scrivere la lettera (easy chat)
+  non è in questo piano e ha ancora lo stile di prima.**
+- Visto in mGBA: partita vinta e persa, note, uscita annullata; orologio impostato,
+  guardato, da guardato a imposta, conferma e No, in due temi; lettere con e senza testo.
+- Niente test nuovi: cambia solo il disegno, che il runner non raggiunge. Core e
+  `smoke.py --maps` verdi.
 
 ## 6. Scartato, e perché
 

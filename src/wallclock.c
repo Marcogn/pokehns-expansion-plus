@@ -16,6 +16,7 @@
 #include "text.h"
 #include "text_window.h"
 #include "trig.h"
+#include "ui_kit.h"
 #include "wallclock.h"
 #include "window.h"
 #include "constants/rgb.h"
@@ -68,11 +69,19 @@ enum {
 
 enum {
     WIN_MSG,
-    WIN_BUTTON_LABEL,
+    WIN_HEADER,
+    WIN_FOOTER,
 };
 
+// The header and the keys are of the UI kit; the clock is the art of the game.
+#define PAL_KIT             11
+
+static const u8 sText_ClockTitle[] = _("Clock");
+static const u8 sText_SetTitle[] = _("Set the clock");
+static const u8 sText_SetKeys[] = _("{DPAD_LEFTRIGHT} Turn  {A_BUTTON} Confirm");
+static const u8 sText_ViewKeys[] = _("{R_BUTTON} Set  {A_BUTTON} Close");
+
 static const u32 sHand_Gfx[] = INCBIN_U32("graphics/wallclock/hand.4bpp.smol");
-static const u16 sTextPrompt_Pal[] = INCBIN_U16("graphics/wallclock/text_prompt.gbapal"); // for "Cancel" or "Confirm"
 
 static const struct WindowTemplate sWindowTemplates[] =
 {
@@ -85,14 +94,23 @@ static const struct WindowTemplate sWindowTemplates[] =
         .paletteNum = 14,
         .baseBlock = 512
     },
-    [WIN_BUTTON_LABEL] = {
-        .bg = 2,
-        .tilemapLeft = 24,
-        .tilemapTop = 16,
-        .width = 6,
+    [WIN_HEADER] = {
+        .bg = 0,
+        .tilemapLeft = 0,
+        .tilemapTop = 0,
+        .width = 30,
         .height = 2,
-        .paletteNum = 12,
-        .baseBlock = 560
+        .paletteNum = PAL_KIT,
+        .baseBlock = 1
+    },
+    [WIN_FOOTER] = {
+        .bg = 0,
+        .tilemapLeft = 0,
+        .tilemapTop = 18,
+        .width = 30,
+        .height = 2,
+        .paletteNum = PAL_KIT,
+        .baseBlock = 61
     },
     DUMMY_WIN_TEMPLATE
 };
@@ -644,11 +662,11 @@ static void LoadWallClockGraphics(void)
         LoadPalette(gWallClockFemale_Pal, BG_PLTT_ID(0), PLTT_SIZE_4BPP);
 
     LoadPalette(GetOverworldTextboxPalettePtr(), BG_PLTT_ID(14), PLTT_SIZE_4BPP);
-    LoadPalette(sTextPrompt_Pal, BG_PLTT_ID(12), PLTT_SIZEOF(4));
     ResetBgsAndClearDma3BusyFlags(0);
     InitBgsFromTemplates(0, sBgTemplates, ARRAY_COUNT(sBgTemplates));
     InitWindows(sWindowTemplates);
     DeactivateAllTextPrinters();
+    UiKit_LoadPalette(PAL_KIT);
     LoadUserWindowBorderGfx(0, 0x250, BG_PLTT_ID(13));
     ClearScheduledBgCopiesToVram();
     ScanlineEffect_Stop();
@@ -658,6 +676,38 @@ static void LoadWallClockGraphics(void)
     FreeAllSpritePalettes();
     LoadCompressedSpriteSheet(&sSpriteSheet_ClockHand);
     LoadSpritePalettes(sSpritePalettes_Clock);
+}
+
+static void DrawClockBars(const u8 *title, const u8 *keys)
+{
+    UiKit_DrawHeader(WIN_HEADER, title, 0, 1, NULL);
+    PutWindowTilemap(WIN_HEADER);
+    CopyWindowToVram(WIN_HEADER, COPYWIN_FULL);
+    FillWindowPixelBuffer(WIN_FOOTER, PIXEL_FILL(UI_KIT_BASE));
+    UiKit_DrawHints(WIN_FOOTER, 3, keys);
+    PutWindowTilemap(WIN_FOOTER);
+    CopyWindowToVram(WIN_FOOTER, COPYWIN_FULL);
+    ScheduleBgCopyTilemapToVram(0);
+}
+
+// The D-pad, the button and its word were drawn in the art: the kit writes them.
+static void ClearOldKeys(void)
+{
+    u16 *map = (u16 *)BG_SCREEN_ADDR(7);
+    u32 x, y;
+
+    for (y = 14; y < 18; y++)
+    {
+        for (x = 0; x < 30; x++)
+        {
+            // The button sat on the edge of the clock: that edge comes back
+            // mirrored from the left side.
+            if (x == 21 || x == 22)
+                map[y * 32 + x] = map[y * 32 + 29 - x] ^ 0x400;
+            else if (x < 7 || x > 22)
+                map[y * 32 + x] = map[0];
+        }
+    }
 }
 
 static void WallClockInit(void)
@@ -682,6 +732,7 @@ void CB2_StartWallClock(void)
 
     LoadWallClockGraphics();
     DecompressDataWithHeaderVram(gWallClockStart_Tilemap, (u16 *)BG_SCREEN_ADDR(7));
+    ClearOldKeys();
 
     taskId = CreateTask(Task_SetClock_WaitFadeIn, 0);
     gTasks[taskId].tHours = gLocalTime.hours;
@@ -712,9 +763,7 @@ void CB2_StartWallClock(void)
 
     WallClockInit();
 
-    AddTextPrinterParameterized(WIN_BUTTON_LABEL, FONT_NORMAL, gText_Confirm3, 0, 1, 0, NULL);
-    PutWindowTilemap(WIN_BUTTON_LABEL);
-    ScheduleBgCopyTilemapToVram(2);
+    DrawClockBars(sText_SetTitle, sText_SetKeys);
 }
 
 void CB2_ViewWallClock(void)
@@ -726,6 +775,7 @@ void CB2_ViewWallClock(void)
 
     LoadWallClockGraphics();
     DecompressDataWithHeaderVram(gWallClockView_Tilemap, (u16 *)BG_SCREEN_ADDR(7));
+    ClearOldKeys();
 
     taskId = CreateTask(Task_ViewClock_WaitFadeIn, 0);
     InitClockWithRtc(taskId);
@@ -760,9 +810,7 @@ void CB2_ViewWallClock(void)
 
     WallClockInit();
 
-    AddTextPrinterParameterized(WIN_BUTTON_LABEL, FONT_NORMAL, gText_Cancel4, 0, 1, 0, NULL);
-    PutWindowTilemap(WIN_BUTTON_LABEL);
-    ScheduleBgCopyTilemapToVram(2);
+    DrawClockBars(sText_ClockTitle, sText_ViewKeys);
 }
 
 static void CB2_WallClock(void)
@@ -829,6 +877,9 @@ static void Task_SetClock_AskConfirm(u8 taskId)
     PutWindowTilemap(WIN_MSG);
     ScheduleBgCopyTilemapToVram(0);
     CreateYesNoMenu(&sWindowTemplate_ConfirmYesNo, 0x250, 0x0d, 1);
+    // The box takes the place of the keys
+    FillWindowPixelBuffer(WIN_FOOTER, PIXEL_FILL(UI_KIT_BASE));
+    CopyWindowToVram(WIN_FOOTER, COPYWIN_GFX);
     gTasks[taskId].func = Task_SetClock_HandleConfirmInput;
 }
 
@@ -845,6 +896,8 @@ static void Task_SetClock_HandleConfirmInput(u8 taskId)
         PlaySE(SE_SELECT);
         ClearStdWindowAndFrameToTransparent(WIN_MSG, FALSE);
         ClearWindowTilemap(WIN_MSG);
+        // The box covered the top half of the keys
+        DrawClockBars(sText_SetTitle, sText_SetKeys);
         gTasks[taskId].func = Task_SetClock_HandleInput;
         break;
     }
@@ -881,9 +934,8 @@ static void Task_ViewClock_HandleInput(u8 taskId)
     {
         PlaySE(SE_SELECT);
         DecompressDataWithHeaderVram(gWallClockStart_Tilemap, (u16 *)BG_SCREEN_ADDR(7));
-        AddTextPrinterParameterized(WIN_BUTTON_LABEL, FONT_NORMAL, gText_Confirm3, 0, 1, 0, NULL);
-        PutWindowTilemap(WIN_BUTTON_LABEL);
-        ScheduleBgCopyTilemapToVram(2);
+        ClearOldKeys();
+        DrawClockBars(sText_SetTitle, sText_SetKeys);
         gTasks[taskId].func = Task_SetClock_HandleInput;
     }
 }

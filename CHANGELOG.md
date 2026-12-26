@@ -56,6 +56,9 @@ feature; [`README.md`](README.md) is the short tour for players.
   picture beside them with the colour of the card's rank, the badges below, and the keys
   written at the bottom. It follows COLOR and DARK UI, and the flip and the keys are
   the same as before.
+- **Voltorb Flip and the wall clock have the same look**: a panel beside the board with
+  the note marks, the level and the keys; a title and the keys around the clock. The
+  board, the clock face and the keys themselves are unchanged.
 - **The maps have the same look** (Pokégear, Fly and the wall map): a header that names
   the place under the cursor and the buttons at the bottom. Same buttons.
 - **Legends & Mysteries keeps its secrets longer.** Every line is `??????` until
