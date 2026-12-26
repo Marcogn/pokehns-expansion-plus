@@ -84,6 +84,10 @@ descrizione e basta, `test/pokenav.c` ne prova lo spazio.
 - Condizione (`pokenav_conditions_gfx.c`): pagina disegnata su BG3; il grafico
   è di `ConditionGraph`, qui ci sono solo colore (palette 3, entry 1) e testo
   (palette 15). "Beauty" deve restare a sinistra delle palle della squadra.
+- Le Ball della squadra stanno sotto l'intestazione, che è opaca e davanti (`CONDITION_PARTY_ICON_Y`).
+- L'icona delle liste: palette per personalità (Frillish e Jellicent femmina ne hanno un'altra) e
+  spenta la prima volta, perché si carica a schermo nero. `bgTilemapBuffer` va tenuto allineato a
+  4: si copia a word, e a un indirizzo dispari sovrascrive il campo prima.
 - Ricerca e fiocchi condividono `pokenav_mon_page.c` (intestazione e pannello
   su BG2, lista su BG3). Il riepilogo fiocchi (`pokenav_ribbons_summary.c`)
   ha pannello e testi su BG2; griglia (BG1) e sprite sono quelli di prima, e

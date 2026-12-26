@@ -935,6 +935,15 @@ static void PrintBackStat(u32 row, const u8 *name, const u8 *value)
     PrintCardText(FONT_NARROW, 232 - GetStringWidth(FONT_NARROW, value, 0), y, UI_KIT_TEXT, UI_KIT_SHADOW, value);
 }
 
+// In a link the card doesn't turn back: both buttons close it.
+const u8 *TrainerCard_GetBackHints(bool32 linked)
+{
+    static const u8 sHints[] = _("{A_BUTTON} Close  {B_BUTTON} Front side");
+    static const u8 sHintsLinked[] = _("{B_BUTTON} Close");
+
+    return linked ? sHintsLinked : sHints;
+}
+
 static void DrawCardBack(void)
 {
     static const u8 sTitle[] = _("Back side");
@@ -984,7 +993,7 @@ static void DrawCardBack(void)
     UiKit_FillRect(WIN_CARD, 0, 92, 239, 146, UI_KIT_BASE);
     if (!sData->isLink)
         DrawBadgeSlots(EXTRA_BADGE_ROW, NUM_BADGES_FRONT, NUM_BADGES_EXTRA);
-    UiKit_DrawHints(WIN_CARD, 147, COMPOUND_STRING("{A_BUTTON} Close  {B_BUTTON} Front side"));
+    UiKit_DrawHints(WIN_CARD, 147, TrainerCard_GetBackHints(gReceivedRemoteLinkPlayers));
 }
 
 static void DrawCardFace(bool32 back)

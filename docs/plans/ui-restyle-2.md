@@ -419,8 +419,13 @@ dall'utente al posto di quelle per fase; poi immagini del README e PR di chiusur
   (`test/battle_panel.c`): teneva dei `COMPOUND_STRING` creati dentro un ciclo, che
   finiscono a ogni giro. Il pannello era giusto. Trappola: con `TESTS` diversi il
   difetto appariva e spariva; l'ha chiuso un watch sulla memoria in mGBA.
+- **Seconda revisione, sulla #317** (`/pr-review`): quattro difetti che la prima non aveva
+  visto, corretti con un test ciascuno. Pagina Condition: la Ball del primo Pokémon stava
+  dietro l'intestazione. Liste: icona di Frillish e Jellicent femmina coi colori sbagliati,
+  e icona accesa per un frame a schermo nero. Scheda in collegamento: il retro diceva
+  "Front side", ma B chiude (visto nel codice, non provato in collegamento).
 - README: rifatte le due immagini di lotta, aggiunte cartello, PC e mappa. FAQ corretta.
-- Verificato dopo le correzioni: core (413), `smoke.py --maps`, i 109 cartelli.
+- Verificato dopo le correzioni: core (416), `smoke.py --maps`, i 109 cartelli.
 - **Non provato**: hardware vero, scambio e lotta in collegamento.
 - **Resta fuori**: la schermata per scrivere le lettere (easy chat) e i cartelli di
   Kanto ripetitivi (#318).

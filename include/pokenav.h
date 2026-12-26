@@ -545,6 +545,8 @@ void FreeRibbonsSummaryScreen2(void);
 
 // pokenav_ribbons_summary.c
 #define RIBBON_SUMMARY_TEXT_WIDTH 142
+// The party's Balls and CANCEL on the Condition page, 16 pixels high, between the bars.
+#define CONDITION_PARTY_ICON_Y(i) ((i) * 18 + 26)
 const u8 *GetRibbonDescriptionLine(bool32 gift, u32 ribbon, u32 line);
 
 // pokenav_radio.c

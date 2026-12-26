@@ -14,6 +14,7 @@
 #include "text.h"
 #include "ui_kit.h"
 #include "window.h"
+#include "constants/rgb.h"
 
 // As the calls' page: BG 2 the header and the panel, BG 3 the list.
 #define PAL_KIT             2
@@ -74,6 +75,7 @@ void PokenavMonPage_InitBgs(struct PokenavMonPage *page)
     Pokenav_LoadKitPalette(PAL_KIT);
     Pokenav_LoadKitPalette(PAL_LIST);
     page->icon = NULL;
+    page->shown = FALSE;
 }
 
 void PokenavMonPage_CreateList(const struct PokenavMonList *list, u32 startIndex, void (*drawRow)(u32, s32, u32, bool32))
@@ -108,35 +110,34 @@ static void FreeIcon(struct PokenavMonPage *page)
 {
     if (page->icon == NULL)
         return;
+    FreeSpritePaletteByTag(GetSpritePaletteTagByPaletteNum(page->icon->oam.paletteNum));
     FreeAndDestroyMonIconSprite(page->icon);
-    FreeMonIconPalette(page->iconSpecies);
     page->icon = NULL;
 }
 
-static void ShowIcon(struct PokenavMonPage *page, const struct PokenavMonListItem *item)
+// The lists have no eggs in them.
+void PokenavMonPage_ShowIcon(struct PokenavMonPage *page, const struct PokenavMonListItem *item)
 {
     struct BoxPokemon *mon;
-    u32 personality;
-    bool32 isEgg;
-    u32 spriteId;
+    u32 species, personality, spriteId;
 
     FreeIcon(page);
     if (item->boxId == TOTAL_BOXES_COUNT)
         mon = &gPlayerParty[item->monId].box;
     else
         mon = GetBoxedMonPtr(item->boxId, item->monId);
-    page->iconSpecies = GetBoxMonData(mon, MON_DATA_SPECIES);
+    species = GetBoxMonData(mon, MON_DATA_SPECIES);
     personality = GetBoxMonData(mon, MON_DATA_PERSONALITY);
-    isEgg = GetBoxMonData(mon, MON_DATA_IS_EGG);
-    LoadMonIconPalette(isEgg ? SPECIES_EGG : page->iconSpecies);
-    spriteId = CreateMonIconIsEgg(page->iconSpecies, SpriteCallbackDummy, ICON_X, ICON_Y, 0, personality, isEgg);
-    if (spriteId != MAX_SPRITES)
-    {
-        page->icon = &gSprites[spriteId];
-        page->icon->oam.priority = 1;
-    }
-    if (isEgg)
-        page->iconSpecies = SPECIES_EGG;
+    LoadMonIconPalettePersonality(species, personality);
+    spriteId = CreateMonIcon(species, SpriteCallbackDummy, ICON_X, ICON_Y, 0, personality);
+    if (spriteId == MAX_SPRITES)
+        return;
+    page->icon = &gSprites[spriteId];
+    page->icon->oam.priority = 1;
+    // The first one comes while the screen is black, and the palette is loaded lit.
+    if (!page->shown)
+        PokenavFillPalette(page->icon->oam.paletteNum, RGB_BLACK);
+    page->shown = TRUE;
 }
 
 static void DrawPanelEdge(u32 windowId)
@@ -176,7 +177,7 @@ void PokenavMonPage_Update(struct PokenavMonPage *page, const u8 *title, const u
     PrintPanel(windowId, FONT_NORMAL, 86, value);
     CopyWindowToVram(windowId, COPYWIN_GFX);
     if (item != NULL)
-        ShowIcon(page, item);
+        PokenavMonPage_ShowIcon(page, item);
 }
 
 void PokenavMonPage_Close(struct PokenavMonPage *page)

@@ -43,3 +43,9 @@ TEST("Trainer Card: the widest name fits")
     name[PLAYER_NAME_LENGTH] = EOS;
     ExpectInValueColumn(name);
 }
+
+TEST("Trainer Card: in a link its back doesn't offer the front, which can't be reached")
+{
+    EXPECT_EQ(StringCompare(TrainerCard_GetBackHints(TRUE), COMPOUND_STRING("{B_BUTTON} Close")), 0);
+    EXPECT_NE(StringCompare(TrainerCard_GetBackHints(FALSE), TrainerCard_GetBackHints(TRUE)), 0);
+}
