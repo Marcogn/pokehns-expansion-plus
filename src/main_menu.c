@@ -938,11 +938,11 @@ static void Task_DisplayMainMenuInvalidActionError(u8 taskId)
 #undef tItemCount
 #undef tWirelessAdapterConnected
 
-#define STRIP_LEFT      14
-#define STRIP_RIGHT     229
+#define STRIP_LEFT      17
+#define STRIP_RIGHT     231
 #define CONTINUE_HEIGHT 52
-#define CONTINUE_LEFT   28
-#define CONTINUE_RIGHT  236
+#define CONTINUE_LEFT   29
+#define CONTINUE_RIGHT  237
 
 // A row of the menu: the chosen one is the band.
 static void DrawStrip(s32 y, s32 height, bool32 chosen)
@@ -966,26 +966,27 @@ static void DrawContinue(s32 y, bool32 chosen)
     u8 *ptr;
     u32 i, count = 0;
 
-    // Twice as tall as the others, so it starts further right: its lean would
-    // take the bottom left corner off the screen.
+    // Three times as tall as the others, so its top starts further right: the
+    // middle of its lean is then on the screen's, like theirs. Every line of
+    // text steps left with the edge, 16 pixels inside it on both sides.
     if (chosen)
         UiKit_DrawBand(WIN_MENU, CONTINUE_LEFT, y, CONTINUE_RIGHT, y + CONTINUE_HEIGHT - 1);
     else
         UiKit_FillLean(WIN_MENU, CONTINUE_LEFT, y, CONTINUE_RIGHT, y + CONTINUE_HEIGHT - 1, UI_KIT_TAB, UI_KIT_LEAN_BOTH);
-    UiKit_Print(WIN_MENU, FONT_NORMAL, 34, y + 2, UI_KIT_WHITE, UI_KIT_GREY, gText_MainMenuContinue);
+    UiKit_Print(WIN_MENU, FONT_NORMAL, 40, y + 2, UI_KIT_WHITE, UI_KIT_GREY, gText_MainMenuContinue);
 
-    PrintContinueValue(22, 104, y + 20, chosen, gText_ContinueMenuPlayer, gSaveBlock2Ptr->playerName);
+    PrintContinueValue(32, 114, y + 20, chosen, gText_ContinueMenuPlayer, gSaveBlock2Ptr->playerName);
     ptr = ConvertIntToDecimalStringN(str, gSaveBlock2Ptr->playTimeHours, STR_CONV_MODE_LEFT_ALIGN, 3);
     *ptr = CHAR_COLON;
     ConvertIntToDecimalStringN(ptr + 1, gSaveBlock2Ptr->playTimeMinutes, STR_CONV_MODE_LEADING_ZEROS, 2);
-    PrintContinueValue(120, 206, y + 20, chosen, gText_ContinueMenuTime, str);
+    PrintContinueValue(130, 208, y + 20, chosen, gText_ContinueMenuTime, str);
 
     if (FlagGet(FLAG_SYS_POKEDEX_GET))
     {
         ConvertIntToDecimalStringN(str, IsNationalPokedexEnabled() ? GetNationalPokedexCount(FLAG_GET_CAUGHT)
                                                                    : GetRegionalPokedexCount(FLAG_GET_CAUGHT),
                                    STR_CONV_MODE_LEFT_ALIGN, 4);
-        PrintContinueValue(22, 104, y + 34, chosen, gText_ContinueMenuPokedex, str);
+        PrintContinueValue(25, 107, y + 34, chosen, gText_ContinueMenuPokedex, str);
     }
     for (i = FLAG_BADGE01_GET; i < FLAG_BADGE01_GET + NUM_BADGES; i++)
     {
@@ -993,7 +994,7 @@ static void DrawContinue(s32 y, bool32 chosen)
             count++;
     }
     ConvertIntToDecimalStringN(str, count, STR_CONV_MODE_LEADING_ZEROS, 2);
-    PrintContinueValue(116, 202, y + 34, chosen, gText_ContinueMenuBadges, str);
+    PrintContinueValue(123, 201, y + 34, chosen, gText_ContinueMenuBadges, str);
 }
 
 // The rows of a menu type, in the order HandleMainMenuInput counts them;
@@ -1037,7 +1038,7 @@ static void DrawMainMenu(u8 menuType, u8 selected)
     for (i = 0; i < count; i++, y += step)
     {
         DrawStrip(y, height, selected == i + hasSave);
-        UiKit_Print(WIN_MENU, FONT_NORMAL, 24, y + (height - 14) / 2, UI_KIT_WHITE, UI_KIT_GREY, rows[i]);
+        UiKit_Print(WIN_MENU, FONT_NORMAL, 27, y + (height - 14) / 2, UI_KIT_WHITE, UI_KIT_GREY, rows[i]);
     }
     UiKit_DrawHints(WIN_MENU, 146, gText_MainMenuHints);
     PutWindowTilemap(WIN_MENU);
