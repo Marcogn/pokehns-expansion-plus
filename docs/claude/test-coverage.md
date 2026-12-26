@@ -54,6 +54,7 @@ Tre livelli:
 | Ricorda mosse: ANNULLA in fondo, SELECT mostra le gare, i messaggi tengono il soprannome, pallini delle categorie (nessuno per un NPC), memoria liberata (schermata vera) | `move_relearner.c` | aspetto, imparare una mossa passando dal summary (a mano in mGBA) |
 | Editor IV/EV: colori del kit in DEFAULT e Oro scuro, i tasti modificano ancora gli EV (schermata vera) | `ui_stat_editor.c` | aspetto, colonne bloccate (a mano in mGBA) |
 | Menu iniziale: COLOR e DARK UI del salvataggio caricato, B torna al titolo (schermata vera) | `main_menu.c` | aspetto, voci, errori di salvataggio (a mano in mGBA) |
+| Scelta delle parole: ogni parola entra, colori del kit, lettera al centro del cursore, quinta riga in vista con l'elenco aperto, frase salvata (schermata vera) | `easy_chat.c` | aspetto, scorrimento, Sì/No, giro da squadra, Torre Lotta e Pensione (a mano in mGBA) |
 | Tastiera dei nomi: colori del kit, si scrive e si conferma un nome con gli stessi tasti (schermata vera) | `naming_screen.c` | aspetto, cambio pagina, icone (a mano in mGBA) |
 | Ricorda mosse: all'apertura niente sullo schermo prima della dissolvenza (palette hardware e sfumata) | `move_relearner.c` | ritorno da "quale mossa dimenticare" (stessa funzione, a mano in mGBA) |
 | Descrizioni: una parola spezzata dal trattino a capo si ricongiunge | `summary_screen.c` | |
