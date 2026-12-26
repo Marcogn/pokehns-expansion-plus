@@ -160,6 +160,17 @@ static const struct WindowTemplate sMapSecInfoWindowTemplate_Right =
     .baseBlock = 0x4C
 };
 
+static const struct WindowTemplate sMapHeaderWindowTemplate =
+{
+    .bg = 1,
+    .tilemapLeft = 0,
+    .tilemapTop = 0,
+    .width = 30,
+    .height = 2,
+    .paletteNum = 0, // the kit's, as the header the page scrolled away
+    .baseBlock = 0x4C
+};
+
 #include "data/region_map/city_map_entries.h"
 
 static const struct OamData sCityZoomTextSprite_OamData =
@@ -325,7 +336,6 @@ static bool8 ShouldOpenRegionMapZoomed(void)
 
 static u32 LoopedTask_OpenRegionMap(s32 taskState)
 {
-    int menuGfxId;
     struct RegionMap *regionMap;
     struct Pokenav_RegionMapGfx *state = GetSubstructPtr(POKENAV_SUBSTRUCT_REGION_MAP_ZOOM);
     switch (taskState)
@@ -383,18 +393,11 @@ static u32 LoopedTask_OpenRegionMap(s32 taskState)
         SetVBlankCallback_(VBlankCB_RegionMap);
         return LT_INC_AND_PAUSE;
     case 6:
-        if (!ShouldOpenRegionMapZoomed())
-            menuGfxId = POKENAV_GFX_MAP_MENU_ZOOMED_OUT;
-        else
-            menuGfxId = POKENAV_GFX_MAP_MENU_ZOOMED_IN;
-
         UpdateRegionMapHelpBarText();
-        LoadLeftHeaderGfxForIndex(menuGfxId);
-        ShowLeftHeaderGfx(menuGfxId, TRUE, TRUE);
         PokenavFadeScreen(POKENAV_FADE_FROM_BLACK);
         return LT_INC_AND_PAUSE;
     case 7:
-        if (IsPaletteFadeActive() || AreLeftHeaderSpritesMoving())
+        if (IsPaletteFadeActive())
             return LT_PAUSE;
         return LT_INC_AND_CONTINUE;
     default:
@@ -438,8 +441,6 @@ static u32 LoopedTask_RegionMapZoomOut(s32 taskState)
     case 2:
         if (WaitForHelpBar())
             return LT_PAUSE;
-
-        UpdateRegionMapRightHeaderTiles(POKENAV_GFX_MAP_MENU_ZOOMED_OUT);
         break;
     }
 
@@ -471,8 +472,6 @@ static u32 LoopedTask_RegionMapZoomIn(s32 taskState)
     case 3:
         if (WaitForHelpBar())
             return LT_PAUSE;
-
-        UpdateRegionMapRightHeaderTiles(POKENAV_GFX_MAP_MENU_ZOOMED_IN);
         break;
     }
 
@@ -491,7 +490,6 @@ static u32 LoopedTask_ExitRegionMap(s32 taskState)
         if (IsPaletteFadeActive())
             return LT_PAUSE;
 
-        SetLeftHeaderSpritesInvisibility();
         SlideMenuHeaderDown();
         return LT_INC_AND_PAUSE;
     case 2:
@@ -550,6 +548,16 @@ static void LoadPokenavRegionMapGfx(struct Pokenav_RegionMapGfx *state)
     BgDmaFill(1, PIXEL_FILL(1), 0x41, 1);
     CpuFill16(0x1040, state->tilemapBuffer, 0x800);
     SetBgTilemapBuffer(1, state->tilemapBuffer);
+    if (IS_HNS)
+    {
+        state->infoWindowId = AddWindow(&sMapHeaderWindowTemplate);
+        DecompressAndCopyTileDataToVram(1, sRegionMapCityZoomTiles_Gfx, 0, 0, 0);
+        CopyPaletteIntoBufferUnfaded(gRegionMapCityZoomTiles_Pal, BG_PLTT_ID(3), PLTT_SIZE_4BPP);
+        CopyBgTilemapBufferToVram(1);
+        ChangeBgY(1, 0, BG_COORD_SET);
+        ChangeBgX(1, 0, BG_COORD_SET);
+        return;
+    }
     state->infoWindowId = AddWindow(FlagGet(FLAG_VISITED_KANTO)
         ? &sMapSecInfoWindowTemplate_Right
         : &sMapSecInfoWindowTemplate);
@@ -577,6 +585,13 @@ static bool32 TryFreeTempTileDataBuffers(void)
 static void UpdateMapSecInfoWindow(struct Pokenav_RegionMapGfx *state)
 {
     struct RegionMap *regionMap = GetSubstructPtr(POKENAV_SUBSTRUCT_REGION_MAP);
+
+    // HnS cannot zoom in: the window is the header that names the place.
+    if (IS_HNS)
+    {
+        DrawRegionMapHeader(state->infoWindowId, COMPOUND_STRING("Map"), regionMap);
+        return;
+    }
     switch (regionMap->mapSecType)
     {
     case MAPSECTYPE_CITY_CANFLY:

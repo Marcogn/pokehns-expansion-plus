@@ -339,7 +339,6 @@ static u32 LoopedTask_OpenMenu(s32 state)
         FillBgTilemapBufferRect_Palette0(1, 0, 0, 0, 32, 32);
         FillBgTilemapBufferRect_Palette0(2, 0, 0, 0, 32, 32);
         Pokenav_LoadKitPalette(1);
-        SetLeftHeaderSpritesInvisibility();
         ChangeBgX(1, 0, BG_COORD_SET);
         ChangeBgY(1, 0, BG_COORD_SET);
         ChangeBgX(2, 0, BG_COORD_SET);

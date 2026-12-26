@@ -10,6 +10,7 @@
 #include "pokenav.h"
 #include "pokenav_mon_page.h"
 #include "region_map.h"
+#include "sprite.h"
 #include "string_util.h"
 #include "text.h"
 #include "test/test.h"
@@ -211,4 +212,37 @@ TEST("Pokégear: what every ribbon says fits under the ribbons")
             }
         }
     }
+}
+
+TEST("Maps: every place's name fits in the header of the map")
+{
+    u8 name[32];
+
+    for (u32 mapSec = 0; mapSec < MAPSEC_COUNT; mapSec++)
+    {
+        GetMapName(name, mapSec, 0);
+        if (*name != EOS)
+            EXPECT_LE(GetStringWidth(FONT_SMALL, name, 0), REGION_MAP_PLACE_WIDTH);
+    }
+}
+
+TEST("Maps: leaving a map frees its own player icon, not the sprite of tag 0")
+{
+    static const u16 colors[16] = {0};
+    static const struct SpritePalette other = {colors, 0};
+    struct RegionMap *map = AllocZeroed(sizeof(*map));
+
+    ResetSpriteData();
+    FreeAllSpritePalettes();
+    LoadSpritePalette(&other);
+    gMapHeader.regionMapSectionId = MAPSEC_VIOLET_CITY;
+    InitRegionMapData(map, NULL, FALSE);
+    CreateRegionMapPlayerIcon(4, 9);
+    EXPECT(map->playerIconSprite != NULL);
+    EXPECT_NE(IndexOfSpritePaletteTag(9), 0xFF);
+    FreeRegionMapIconResources();
+
+    EXPECT_NE(IndexOfSpritePaletteTag(0), 0xFF);
+    EXPECT_EQ(IndexOfSpritePaletteTag(9), 0xFF);
+    Free(map);
 }

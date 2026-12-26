@@ -75,15 +75,14 @@ ricorda mosse, editor, menu iniziale e tastiera: kit (`ui_kit.md`).
   menu bianco (il suo testo usa `gStandardMenuPalette` su pal 15): i caricatori
   semplici restano neutri, lo scuro lo applica chi carica **entrambe** le metà.
 - **Una schermata che non diventa scura e usa la pal 15 senza caricarla deve
-  ricaricare quella chiara**: negozio (che poi la ricolora da sé), mappa del Volo (`region_map.c`), mappa
-  della città (`field_region_map.c`), Sì/No della schiusa (`egg_hatch.c`); la
+  ricaricare quella chiara**: negozio (che poi la ricolora da sé), Sì/No della schiusa (`egg_hatch.c`); la
   Trainer Card carica le due metà senza scurirle. Idioma già in `pokedex.c` e
   `mail.c`: `LoadPalette(GetOverworldTextboxPalettePtr(), BG_PLTT_ID(15), ...)`.
   Candidati non visti: `daycare.c`, `field_specials.c`.
   Lo stesso vale per una **finestra** su pal 15 in una schermata che non la
   carica: eredita quella del chiamante.
 - Restano chiari, coerenti come prima: PC dei box (con DARK UI e DEFAULT; col tema COLOR i suoi dialoghi lo seguono, `pc_box.md`),
-  Trainer Card, mappa del Volo, mappa della città, schiusa.
+  Trainer Card, schiusa. Le mappe (Volo, a muro, Pokégear) usano il kit.
 
 Il tema COLOR (Oro/Argento/Cristallo) ha la sua mappa in `ui_theme.md`.
 

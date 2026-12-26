@@ -1,6 +1,6 @@
 # Piano: lo stile nuovo in lotta, PC e Pokégear (ui-restyle-2)
 
-**Stato (26/12): fatte le fasi 1-6. Prossima: 7 (Sonnet). Branch: `plan/ui-restyle-2`.**
+**Stato (26/12): fatte le fasi 1-7. Prossima: 8 (Sonnet). Branch: `plan/ui-restyle-2`.**
 
 ## 1. Cosa si fa
 
@@ -334,6 +334,25 @@ radio, condizione, fiocchi e mappa: quando l'ultimo se ne va si tolgono con le l
 
 **Handoff per la fase 7 (Sonnet)**: restano i titoli a sprite solo per la mappa
 (`pokenav_region_map.c`): tolta quella, via `LoadLeftHeaderGfxForIndex` e le sue grafiche.
+
+### 5.7 Fase 7, com'è stata fatta (26/12)
+
+- **Mappe**: intestazione del kit con il luogo sotto il cursore, tasti in basso. Mappa del Volo
+  senza cornice né "FLY to where?"; a muro senza riquadro.
+- **Diverso dal mockup**: il nome sta nell'intestazione, non in una striscia in basso (coprirebbe
+  le caselle selezionabili), e non c'è "R Kanto": in HnS Johto e Kanto sono una mappa sola.
+- Tolti i titoli a sprite del Pokégear con le loro grafiche (in `graphics/` restano i file).
+- **Bug trovato guardando** (dalla fase 5, mai rilasciato): uscendo dalla mappa l'icona del menu
+  diventava bianca o a pezzi. `CreateRegionMapPlayerIcon` non salvava i tag; la struct ora
+  azzerata liberava il tag 0. Corretto, con un test visto cadere.
+- Guardato: Johto e Johto+Kanto, cursore ai bordi, volo riuscito (Violet City) e annullato,
+  mappa a muro, menu dopo mappa e condizione; mappa a muro in quattro temi.
+- AREA del Pokédex: codice non toccato, non riguardata.
+- Test: `test/pokenav.c` (nomi dei luoghi, icona), visti cadere. Core 405 verdi e 6 attesi;
+  `smoke.py --maps` verde.
+
+**Handoff per la fase 8 (Sonnet)**: la Trainer Card si apre dal menu Start e dal Frontier Pass;
+carica da sé una palette chiara (`dark_ui.md`). Il kit prende la palette con `UiKit_LoadPalette`.
 
 ## 6. Scartato, e perché
 
