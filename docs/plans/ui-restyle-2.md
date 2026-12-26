@@ -1,6 +1,6 @@
 # Piano: lo stile nuovo in lotta, PC e Pokégear (ui-restyle-2)
 
-**Stato (26/12): fatte le fasi 1-7. Prossima: 8 (Sonnet). Branch: `plan/ui-restyle-2`.**
+**Stato (26/12): fatte le fasi 1-8. Prossima: 9 (Sonnet; i disegni del cartello vanno approvati prima). Branch: `plan/ui-restyle-2`.**
 
 ## 1. Cosa si fa
 
@@ -353,6 +353,23 @@ radio, condizione, fiocchi e mappa: quando l'ultimo se ne va si tolgono con le l
 
 **Handoff per la fase 8 (Sonnet)**: la Trainer Card si apre dal menu Start e dal Frontier Pass;
 carica da sé una palette chiara (`dark_ui.md`). Il kit prende la palette con `UiKit_LoadPalette`.
+
+### 5.8 Fase 8, com'è stata fatta (26/12)
+
+- Le due facce sono disegnate con il kit in una finestra a tutto schermo su BG0 (che
+  il giro schiaccia); ritratto e medaglie restano tile di BG3 (`ui_kit.md`).
+  Tolti il codice FRLG/RS, mai raggiungibile in HnS, e lo sfondo di BG2.
+- Il grado della carta (0-4 stelle) colora il bordo del ritratto e le stelle, con il
+  colore delle vecchie palette. Il retro elenca solo le voci non nulle, in alto.
+- Visto in mGBA: 1, 8 e 16 medaglie, 0, 1 e 3 stelle, i due sessi, gli 8 temi, valori
+  massimi (¥9999999/999999, 999:59, sette W), giro della carta, tasti, ingresso e uscita
+  dal Frontier Pass. **Non visti**: 4 stelle (serve il Pokédex di Hoenn completo) e la
+  carta del link.
+- Test: `test/trainer_card.c`, visti cadere. Core verde, `smoke.py --maps` verde.
+
+**Handoff per la fase 9 (Sonnet)**: prima di scrivere codice, un foglio con i 12
+disegni del cartello, da approvare uno per uno (D4); partire da `sign()` e `SIGNS`
+in `docs/plans/ui-restyle-2/mockup.py`.
 
 ## 6. Scartato, e perché
 

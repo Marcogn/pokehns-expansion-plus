@@ -52,6 +52,10 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **So do the rest of the Pokégear's pages, maps aside**: the radio with a dial and the
   station on a tab, the Condition graph, the search and Ribbons lists with the chosen
   Pokémon's icon, and the page of a Pokémon's ribbons. Same buttons.
+- **The Trainer Card has the same look**, on both sides: your rows on the left, your
+  picture beside them with the colour of the card's rank, the badges below, and the keys
+  written at the bottom. It follows COLOR and DARK UI, and the flip and the keys are
+  the same as before.
 - **The maps have the same look** (Pokégear, Fly and the wall map): a header that names
   the place under the cursor and the buttons at the bottom. Same buttons.
 - **Legends & Mysteries keeps its secrets longer.** Every line is `??????` until

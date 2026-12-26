@@ -6,6 +6,7 @@ paths:
   - "src/settings_screen.c"
   - "include/settings_screen.h"
   - "src/option_menu.c"
+  - "src/trainer_card.c"
   - "src/main_menu.c"
   - "src/naming_screen.c"
   - "src/challenge_menu.c"
@@ -77,3 +78,14 @@ schermata a tutto schermo. Riferimento visivo: `ui-restyle/mockup.py`.
   vede, torna nera e riappare (ricorda mosse, 26/12).
 - **Tastiera**: la finestra dei tasti è un rettangolo sopra il pannello inclinato;
   `PrintKeyboardKeys` ne ritaglia l'angolo **dopo** le lettere (gli spazi ridipingono il fondo).
+
+## Trainer Card (`trainer_card.c`)
+
+- Una sola finestra a tutto schermo su **BG0**, che il giro della carta schiaccia;
+  ritratto e medaglie sono tile di **BG3** (spenti durante il giro), le icone
+  della squadra sprite. BG2 non si usa: il fondo è `UI_KIT_PAGE`.
+- La finestra usa le tile 1-600 del charblock 0; medaglie e ritratto vanno dopo
+  (`BADGE_TILE`, `PIC_BASE_BLOCK`), il riquadro del link sta nel charblock 2.
+- La riga 0 dello schermo deve restare PAGE: il giro ripete quella riga sopra la carta.
+- Il grado (stelle) è la entry 13 delle vecchie palette, messa in `UI_KIT_ACCENT`.
+
