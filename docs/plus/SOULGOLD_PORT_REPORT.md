@@ -30,7 +30,7 @@ Il branch `claude/mega-type-stones` ha 3 commit **non ancora in master**
 | Menu squadra SwSh | `PARTY MENU` | `src/swsh_party_menu.c`, `src/party_menu_shared.inc.c`, `src/party_menu_dispatch.c`, `include/party_menu_variant.h` | due varianti compilate insieme, `.claude/rules/party_menu.md`; le 301 funzioni uguali al menu classico stanno in un file condiviso (piano `party-menu-dedup`, 08/12), le 117 diverse sono quelle di SG, rilette una per una (§5.2 del piano): sette fix rimasti in una sola variante portati nell'altra. Dalla 2.0.6.PLUS.21 il disegno è di Plus (piano `ui-restyle`), non più quello di Mont |
 | Schermata borsa | — | `src/item_menu.c`, `src/item_menu_icons.c`, `graphics/bag/soulgold/` | dalla 2.0.6.PLUS.21 il disegno è di Plus (`src/bag_screen.c`, piano `ui-restyle`): di SG resta lo zaino |
 | Tema scuro | `DARK UI` | `battle_bg.c`, `battle_interface.c`, `battle_gfx_sfx_util.c`, `item_menu.c`; fuori da SG: `text_window.c`, `menu.c`, `pokemon_summary_screen.c`, `swsh_party_menu.c`, `party_menu.c` | mappa completa in `.claude/rules/battle_ui.md`; in SG l'opzione copre solo lotta e borsa (§6) |
-| Healthbox shiny | — | `src/battle_gfx_sfx_util.c` | in tema scuro diventa scura anche lei, diversamente da SG (voluto, §6) |
+| Healthbox shiny | — | `src/battle_healthbox.c` | dalla 2.0.6.PLUS.21 tutte le barre sono di Plus (piano `ui-restyle-2`); in tema scuro diventa scura anche la shiny, diversamente da SG (voluto, §6) |
 | Shiny Genome | — | `swsh_party_menu.c` (`Task_ShinGenome`), Mart di Viridian | |
 | Start menu compatto | — | `src/menu.c`, `src/start_menu.c` | da SG 1.1.4 |
 | Candy Jar | — | `src/candy_jar.c`, `src/item_use.c`, `src/save.c` (migrazione `saveVersion < 6`) | `.claude/rules/save.md` e `.claude/rules/candy_jar.md` |
@@ -227,8 +227,8 @@ Pokégear (HnS usa `pokenav_radio.c`), Voltorb Flip (`voltorb_flip.c`).
   come in HGSS. Il controllo "troppo buio" del DexNav, identico nei due repo
   (`> 0`), in SG quindi non scatta mai, qui bloccava Dark Cave anche con
   Flash: ora rifiuta solo sopra 1 (`IsTooDarkToSearch`, `.claude/rules/dexnav.md`).
-- **Icone dei tipi in singola**: a sinistra della healthbox e non specchiate;
-  in doppia come SG (§6).
+- **Icone dei tipi**: a destra e specchiate come in SG, ma la seconda segue il
+  bordo obliquo del riquadro.
 - **Evoluzioni regionali**: restano legate alla regione. Raichu/Exeggutor/Marowak
   di Alola solo alle Isole Alola, le forme di Hisui solo a Sinjoh
   (`GetRegionForSectionId` in `include/regions.h`); le forme di Galar non si

@@ -28,6 +28,12 @@ feature; [`README.md`](README.md) is the short tour for players.
   moves, Yes/No, level-up and move info are slanted strips in the colors of COLOR and
   DARK UI. The type is shown with its icon, with the effectiveness mark beside it. The
   Battle Arena's judgment can be read in DARK UI too. Same buttons.
+- **The HP bars have the same look**, in singles, doubles and the Safari Zone: slanted
+  boxes that come out of the screen's edge, in the colors of COLOR and DARK UI. Long
+  nicknames no longer run into the level, statuses are colored plates, the shiny star and
+  the caught Ball stand beside the bar, and a shiny's box is another color altogether. The
+  types of the opponent are now on the right of its box. **The BATTLE UI option (GEN 3 /
+  GEN 4) is gone**: there is only this one, also for the saves that had chosen GEN 4.
 - **Legends & Mysteries keeps its secrets longer.** Every line is `??????` until
   you catch that Pokémon, and the places show by region: Johto's once you are the
   **Champion**, Kanto's with the **16 Badges**, the rest after you beat **Red**.

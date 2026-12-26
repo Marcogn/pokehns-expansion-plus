@@ -1,6 +1,6 @@
 # Piano: lo stile nuovo in lotta, PC e Pokégear (ui-restyle-2)
 
-**Stato (26/12): fatta la fase 1. Prossima: 2 (Opus). Branch: `plan/ui-restyle-2`.**
+**Stato (26/12): fatte le fasi 1-2. Prossima: 3 (Opus). Branch: `plan/ui-restyle-2`.**
 
 ## 1. Cosa si fa
 
@@ -219,6 +219,28 @@ script `EventScript_PC`. Flag del Pokégear: `FLAG_SYS_POKENAV_GET`,
 **Handoff per la fase 2 (Opus)**: la palette OBJ delle barre può venire da
 `BattlePanel_GetPalette` (pagina sulla 9, non sulla 0). `B_WIN_LEVEL_UP_BANNER` non è più
 usata. Il salvataggio dell'utente ha `newBattleUI` = 1: è il caso di prova di GEN 4.
+
+### 5.2 Fase 2, com'è stata fatta (26/12)
+
+- Barre in `src/battle_healthbox.c` (disegno) e `battle_interface.c` (quando). Il
+  riquadro è **dipinto via software** sui suoi due sprite: via lo sprite della barra, la sua
+  palette, i fogli di GEN 3 e GEN 4 e 4 KB di heap. Trappole: `battle_ui.md`.
+- Opzione BATTLE UI tolta; il bit resta (`unusedBattleUI`). `OPTIONS.md` rigenerato.
+- Icone dei tipi a destra anche in singola: a sinistra il riquadro tocca lo schermo.
+- Il lampo del livello guadagnato colorava una entry che ora è la strisciolina sul bordo:
+  passato alla pagina, si vede su tutto il riquadro.
+- `battle_sprites.py`, `healthbox_icons.py`: ombre, barra delle Ball, segni e stati.
+- **Misurato in doppia con un indicatore Tera** (prima → dopo): comandi 570 → 536 tile e
+  6 → 5 palette; scelta della mossa 662 → 628 e 9 → 8; bersaglio 646 → 612 e 8 → 7.
+- Guardato: otto combinazioni in singola e doppia, normale e shiny; soprannome di dieci W
+  a Lv100; i sei stati; 1 PS; START in doppia (numeri/barre); Ball tenue del TcloneR;
+  indicatore a 1, 2 e 3 cifre; barra che scende e sale; livello guadagnato; Wally; Safari.
+  Il salvataggio dell'utente (GEN 4) si carica e la lotta è quella nuova.
+- **In lotta non c'è un segno per gli alfa**: non c'era nemmeno prima, il cancello lo nominava.
+- Test: `test/battle_healthbox.c` (9), visti cadere.
+
+**Handoff per la fase 3 (Opus)**: popup, tab R e MOVE INFO hanno ancora la palette GEN 4
+(`GetAbilityPopUpPal`): va sostituita con quella del kit. La barra delle Ball della squadra è già rifatta.
 
 ## 6. Scartato, e perché
 

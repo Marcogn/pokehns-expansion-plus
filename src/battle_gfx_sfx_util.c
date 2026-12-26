@@ -4,6 +4,7 @@
 #include "battle_ai_main.h"
 #include "battle_anim.h"
 #include "constants/battle_anim.h"
+#include "battle_healthbox.h"
 #include "battle_interface.h"
 #include "main.h"
 #include "menu.h"
@@ -34,11 +35,6 @@
 #include "constants/battle_move_effects.h"
 #include "constants/event_objects.h" // only for SHADOW_SIZE constants
 
-bool8 UseGen4BattleUI(void)
-{
-    return gSaveblock3.challengeSettings.newBattleUI;
-}
-
 // this file's functions
 static u8 GetBattlePalaceMoveGroup(enum BattlerId battler, enum Move move);
 static u16 GetBattlePalaceTarget(enum BattlerId battler);
@@ -48,434 +44,50 @@ static void Task_ClearBitWhenBattleTableAnimDone(u8 taskId);
 static void Task_ClearBitWhenSpecialAnimDone(u8 taskId);
 static void ClearSpritesBattlerHealthboxAnimData(void);
 
-// Getter functions for battle UI style switching
-static struct CompressedSpriteSheet GetSinglesPlayerHealthbox(void)
+// The boxes are painted once their sprites exist (battle_healthbox.c): here
+// only their tiles are taken.
+static void AllocHealthboxTiles(enum BattlerPosition position)
 {
-    if (UseGen4BattleUI())
-        return (struct CompressedSpriteSheet){ gHealthboxSinglesPlayerGfxGen4, 0x1000, TAG_HEALTHBOX_PLAYER1_TILE };
-    else
-        return (struct CompressedSpriteSheet){ gHealthboxSinglesPlayerGfxGen3, 0x1000, TAG_HEALTHBOX_PLAYER1_TILE };
-}
-
-static struct CompressedSpriteSheet GetSinglesOpponentHealthbox(void)
-{
-    if (UseGen4BattleUI())
-        return (struct CompressedSpriteSheet){ gHealthboxSinglesOpponentGfxGen4, 0x1000, TAG_HEALTHBOX_OPPONENT1_TILE };
-    else
-        return (struct CompressedSpriteSheet){ gHealthboxSinglesOpponentGfxGen3, 0x1000, TAG_HEALTHBOX_OPPONENT1_TILE };
-}
-
-static struct CompressedSpriteSheet GetSinglesPlayerHealthboxFrontier(void)
-{
-    if (UseGen4BattleUI())
-        return (struct CompressedSpriteSheet){ gHealthboxSinglesPlayerGfx_FrontierGen4, 0x1000, TAG_HEALTHBOX_PLAYER1_TILE };
-    else
-        return (struct CompressedSpriteSheet){ gHealthboxSinglesPlayerGfx_FrontierGen3, 0x1000, TAG_HEALTHBOX_PLAYER1_TILE };
-}
-
-static void GetDoublesPlayerHealthbox(struct CompressedSpriteSheet out[2])
-{
-    if (UseGen4BattleUI())
+    static const u16 sTags[] =
     {
-        out[0] = (struct CompressedSpriteSheet){ gHealthboxDoublesPlayerGfxGen4, 0x800, TAG_HEALTHBOX_PLAYER1_TILE };
-        out[1] = (struct CompressedSpriteSheet){ gHealthboxDoublesPlayerGfxGen4, 0x800, TAG_HEALTHBOX_PLAYER2_TILE };
-    }
-    else
+        [B_POSITION_PLAYER_LEFT]    = TAG_HEALTHBOX_PLAYER1_TILE,
+        [B_POSITION_OPPONENT_LEFT]  = TAG_HEALTHBOX_OPPONENT1_TILE,
+        [B_POSITION_PLAYER_RIGHT]   = TAG_HEALTHBOX_PLAYER2_TILE,
+        [B_POSITION_OPPONENT_RIGHT] = TAG_HEALTHBOX_OPPONENT2_TILE,
+    };
+    enum HealthboxKind kind = GetHealthboxKind(GetBattlerAtPosition(position));
+    struct CompressedSpriteSheet sheet =
     {
-        out[0] = (struct CompressedSpriteSheet){ gHealthboxDoublesPlayerGfxGen3, 0x800, TAG_HEALTHBOX_PLAYER1_TILE };
-        out[1] = (struct CompressedSpriteSheet){ gHealthboxDoublesPlayerGfxGen3, 0x800, TAG_HEALTHBOX_PLAYER2_TILE };
-    }
+        .data = gBlankGfxCompressed,
+        .size = gHealthboxLayouts[kind].tiles * 2 * TILE_SIZE_4BPP,
+        .tag = kind == HEALTHBOX_KIND_SAFARI ? TAG_HEALTHBOX_SAFARI_TILE : sTags[position],
+    };
+
+    LoadCompressedSpriteSheet(&sheet);
 }
 
-static void GetDoublesOpponentHealthbox(struct CompressedSpriteSheet out[2])
+void LoadHealthboxPalette(void)
 {
-    if (UseGen4BattleUI())
-    {
-        out[0] = (struct CompressedSpriteSheet){ gHealthboxDoublesOpponentGfxGen4, 0x800, TAG_HEALTHBOX_OPPONENT1_TILE };
-        out[1] = (struct CompressedSpriteSheet){ gHealthboxDoublesOpponentGfxGen4, 0x800, TAG_HEALTHBOX_OPPONENT2_TILE };
-    }
-    else
-    {
-        out[0] = (struct CompressedSpriteSheet){ gHealthboxDoublesOpponentGfxGen3, 0x800, TAG_HEALTHBOX_OPPONENT1_TILE };
-        out[1] = (struct CompressedSpriteSheet){ gHealthboxDoublesOpponentGfxGen3, 0x800, TAG_HEALTHBOX_OPPONENT2_TILE };
-    }
+    u16 palette[HEALTHBOX_COLOR_COUNT];
+    struct SpritePalette spritePal = {palette, TAG_HEALTHBOX_PAL};
+
+    Healthbox_GetPalette(palette, FALSE);
+    LoadSpritePalette(&spritePal);
 }
 
-static struct CompressedSpriteSheet GetSafariHealthbox(void)
+const struct CompressedSpriteSheet gSpriteSheet_EnemyShadow =
 {
-    if (UseGen4BattleUI())
-        return (struct CompressedSpriteSheet){ gHealthboxSafariGfxGen4, 0x1000, TAG_HEALTHBOX_SAFARI_TILE };
-    else
-        return (struct CompressedSpriteSheet){ gHealthboxSafariGfxGen3, 0x1000, TAG_HEALTHBOX_SAFARI_TILE };
-}
-
-static const struct CompressedSpriteSheet sSpriteSheets_HealthBar[MAX_BATTLERS_COUNT] =
-{
-    {gBlankGfxCompressed, 0x0100, TAG_HEALTHBAR_PLAYER1_TILE},
-    {gBlankGfxCompressed, 0x0120, TAG_HEALTHBAR_OPPONENT1_TILE},
-    {gBlankGfxCompressed, 0x0100, TAG_HEALTHBAR_PLAYER2_TILE},
-    {gBlankGfxCompressed, 0x0120, TAG_HEALTHBAR_OPPONENT2_TILE}
+    .data = gEnemyMonShadow_Gfx,
+    .size = 0x80,
+    .tag = TAG_SHADOW_TILE
 };
 
-// ---------------------------------------------------------------------------
-// Healthbox palettes
-//
-// Each battle UI skin gets four: the normal box, the gold box a shiny Pokemon
-// gets, and a dimmed version of each for the DARK UI option. The health bar is
-// a separate sprite with its own palette, so it gets a dark variant too.
-//
-// Every entry below was read out of the skin's own ball_status_bar.gbapal and
-// ball_display.gbapal; only the entries the artwork actually uses for the box
-// body, its outline and the bar track are changed, and the original value of
-// each of those is kept in a comment. The HP colours and the exp bar are left
-// alone in all four.
-//
-// Unlike Soulgold, which keeps a shiny box light even in dark mode and then has
-// to rewrite the health bar's pixels per sprite to match, every box here goes
-// dark together, so the bar palette can simply be swapped and no sprite needs
-// its VRAM patched.
-// ---------------------------------------------------------------------------
-
-// Shiny healthbox: the box body turns gold, everything else is the normal palette.
-static const u16 sShinyHealthboxPalGen3[16] =
+const struct CompressedSpriteSheet gSpriteSheet_EnemyShadowsSized =
 {
-    [ 0] = RGB( 0,  0,  0),
-    [ 1] = RGB( 8,  8,  8),
-    [ 2] = RGB(29, 25,  2),  // was RGB(31, 31, 31)
-    [ 3] = RGB(27, 22,  0),  // was RGB(27, 26, 27)
-    [ 4] = RGB(24, 19,  0),  // was RGB(23, 23, 23)
-    [ 5] = RGB(15, 18, 16),
-    [ 6] = RGB(10, 13, 12),
-    [ 7] = RGB( 4,  7,  0),
-    [ 8] = RGB( 7, 10,  8),
-    [ 9] = RGB(31, 28,  0),
-    [10] = RGB(31, 19, 18),
-    [11] = RGB( 8, 25, 31),
-    [12] = RGB( 0,  0, 31),
-    [13] = RGB( 0, 31,  0),
-    [14] = RGB(31,  0,  0),
-    [15] = RGB(13, 18, 31),
+    .data = gEnemyMonShadowsSized_Gfx,
+    .size = TILE_SIZE_4BPP * 8 * 4,
+    .tag = TAG_SHADOW_TILE
 };
-
-// Gen 3 skin. Entries 2..4 are the box body; 5..8 are its green border and stay
-// as they are. The box art never uses entry 1, only sHealthBoxTextColor does, so
-// entry 1 becomes the white text foreground and entry 3 (body + text shadow) goes
-// dark: the text colour spec needs no dark variant on this skin.
-static const u16 sDarkHealthboxPalGen3[16] =
-{
-    [ 0] = RGB( 0,  0,  0),
-    [ 1] = RGB(31, 31, 31),  // was RGB(8, 8, 8)
-    [ 2] = RGB( 5,  5,  5),  // was RGB(31, 31, 31)
-    [ 3] = RGB( 2,  2,  2),  // was RGB(27, 26, 27)
-    [ 4] = RGB( 3,  3,  3),  // was RGB(23, 23, 23)
-    [ 5] = RGB(15, 18, 16),
-    [ 6] = RGB(10, 13, 12),
-    [ 7] = RGB( 4,  7,  0),
-    [ 8] = RGB( 7, 10,  8),
-    [ 9] = RGB(31, 28,  0),
-    [10] = RGB(31, 19, 18),
-    [11] = RGB( 8, 25, 31),
-    [12] = RGB( 0,  0, 31),
-    [13] = RGB( 0, 31,  0),
-    [14] = RGB(31,  0,  0),
-    [15] = RGB(13, 18, 31),
-};
-
-// Shiny healthbox under the dark theme: a dark bronze body (a bright gold one
-// under white text read as a light box, contrast 2.2:1; a near-black one, issue
-// #146, could not be told from a normal box) with the gold on the border. White
-// text on the bronze body measures 9.1:1 (entry 2) and 11.7:1 (entry 4). Entry 7
-// is the outer ring and 5/8 its corners; 7 also draws part of the exp bar frame
-// and 8 the outline of the shiny star, which go gold with it; 6 is the diagonal
-// tail. Entry 3 stays dark: it is the text shadow as well as the inner ring.
-static const u16 sDarkShinyHealthboxPalGen3[16] =
-{
-    [ 0] = RGB( 0,  0,  0),
-    [ 1] = RGB(31, 31, 31),  // was RGB(8, 8, 8)
-    [ 2] = RGB(12,  8,  2),  // was RGB(31, 31, 31)
-    [ 3] = RGB( 2,  2,  2),  // was RGB(27, 26, 27) - stays dark, it is the text shadow
-    [ 4] = RGB(10,  6,  1),  // was RGB(23, 23, 23)
-    [ 5] = RGB(31, 27,  8),  // was RGB(15, 18, 16)
-    [ 6] = RGB(20, 15,  0),  // was RGB(10, 13, 12), the diagonal tail
-    [ 7] = RGB(27, 21,  2),  // was RGB(4, 7, 0)
-    [ 8] = RGB(20, 15,  0),  // was RGB(7, 10, 8)
-    [ 9] = RGB(31, 28,  0),
-    [10] = RGB(31, 19, 18),
-    [11] = RGB( 8, 25, 31),
-    [12] = RGB( 0,  0, 31),
-    [13] = RGB( 0, 31,  0),
-    [14] = RGB(31,  0,  0),
-    [15] = RGB(13, 18, 31),
-};
-
-// Health bar under the dark theme. Only the bar track and its frame are darkened;
-// entries 8..15 are the HP colours and the damage flash and must not move.
-static const u16 sDarkHealthbarPalGen3[16] =
-{
-    [ 0] = RGB( 0,  0,  0),
-    [ 1] = RGB(31, 31, 31),  // white for the caught-Pokemon indicator, see GetBallCaughtWhiteIndex
-    [ 2] = RGB( 5,  5,  5),  // was RGB(31, 31, 31)
-    [ 3] = RGB( 4,  4,  4),  // was RGB(26, 25, 23)
-    [ 4] = RGB( 3,  3,  3),  // was RGB(16, 16, 17)
-    [ 5] = RGB( 9,  8, 11),
-    [ 6] = RGB(10, 13, 11),
-    [ 7] = RGB(31, 22, 15),
-    [ 8] = RGB(30, 18, 14),
-    [ 9] = RGB(27, 13, 11),
-    [10] = RGB(14, 31, 21),
-    [11] = RGB(11, 26, 16),
-    [12] = RGB(31, 28,  7),
-    [13] = RGB(25, 21,  1),
-    [14] = RGB(31, 11,  7),
-    [15] = RGB(21,  8,  9),
-};
-
-// Shiny healthbox: the box body turns gold, everything else is the normal palette.
-static const u16 sShinyHealthboxPalGen4[16] =
-{
-    [ 0] = RGB( 0,  0,  0),
-    [ 1] = RGB( 8,  8,  8),
-    [ 2] = RGB(29, 25,  2),  // was RGB(28, 28, 28)
-    [ 3] = RGB(27, 22,  0),  // was RGB(23, 23, 23)
-    [ 4] = RGB(24, 19,  0),  // was RGB(19, 19, 19)
-    [ 5] = RGB(15, 18, 16),
-    [ 6] = RGB(31, 31, 31),
-    [ 7] = RGB(14, 14, 14),
-    [ 8] = RGB( 6, 12, 27),
-    [ 9] = RGB( 9, 18, 31),
-    [10] = RGB(31, 19, 18),
-    [11] = RGB( 8, 25, 31),
-    [12] = RGB( 0,  0, 31),
-    [13] = RGB( 0, 31,  0),
-    [14] = RGB(31,  0,  0),
-    [15] = RGB(13, 18, 31),
-};
-
-// Gen 4 skin. Entry 1 is the box outline and entries 2..4 its body; entry 6 is the
-// white the outline highlight and the dark text are drawn from.
-static const u16 sDarkHealthboxPalGen4[16] =
-{
-    [ 0] = RGB( 0,  0,  0),
-    [ 1] = RGB( 2,  2,  2),  // was RGB(8, 8, 8)
-    [ 2] = RGB( 5,  5,  5),  // was RGB(28, 28, 28)
-    [ 3] = RGB( 4,  4,  4),  // was RGB(23, 23, 23)
-    [ 4] = RGB( 3,  3,  3),  // was RGB(19, 19, 19)
-    [ 5] = RGB(15, 18, 16),
-    [ 6] = RGB(31, 31, 31),
-    [ 7] = RGB(14, 14, 14),
-    [ 8] = RGB( 6, 12, 27),
-    [ 9] = RGB( 9, 18, 31),
-    [10] = RGB(31, 19, 18),
-    [11] = RGB( 8, 25, 31),
-    [12] = RGB( 0,  0, 31),
-    [13] = RGB( 0, 31,  0),
-    [14] = RGB(31,  0,  0),
-    [15] = RGB(13, 18, 31),
-};
-
-// Shiny healthbox under the dark theme, Gen 4 skin: dark bronze body (issue
-// #146; white text on it measures 9.1:1 on entry 2, 11.7:1 on entry 3), gold lines.
-// Entry 1 cannot carry the gold here: it is the outline and also the shadow of
-// the dark theme's text (sDarkHealthBoxTextColorGen4). Entry 4 is the thin line
-// under the top edge and along the bottom, so that is where the gold goes;
-// 2 and 3 are the upper and lower body.
-static const u16 sDarkShinyHealthboxPalGen4[16] =
-{
-    [ 0] = RGB( 0,  0,  0),
-    [ 1] = RGB( 2,  2,  2),  // was RGB(8, 8, 8)
-    [ 2] = RGB(12,  8,  2),  // was RGB(28, 28, 28)
-    [ 3] = RGB(10,  6,  1),  // was RGB(23, 23, 23)
-    [ 4] = RGB(27, 21,  2),  // was RGB(19, 19, 19)
-    [ 5] = RGB(15, 18, 16),
-    [ 6] = RGB(31, 31, 31),
-    [ 7] = RGB(14, 14, 14),
-    [ 8] = RGB( 6, 12, 27),
-    [ 9] = RGB( 9, 18, 31),
-    [10] = RGB(31, 19, 18),
-    [11] = RGB( 8, 25, 31),
-    [12] = RGB( 0,  0, 31),
-    [13] = RGB( 0, 31,  0),
-    [14] = RGB(31,  0,  0),
-    [15] = RGB(13, 18, 31),
-};
-
-// Health bar under the dark theme. Only the bar track and its frame are darkened;
-// entries 8..15 are the HP colours and the damage flash and must not move.
-static const u16 sDarkHealthbarPalGen4[16] =
-{
-    [ 0] = RGB( 0,  0,  0),
-    [ 1] = RGB( 2,  2,  2),  // was RGB(8, 8, 8)
-    [ 2] = RGB( 6,  6,  6),  // was RGB(31, 31, 31)
-    [ 3] = RGB( 5,  5,  5),  // was RGB(19, 19, 19)
-    [ 4] = RGB( 4,  4,  4),  // was RGB(16, 16, 17)
-    [ 5] = RGB( 9,  8, 11),
-    [ 6] = RGB(10, 13, 11),
-    [ 7] = RGB( 5,  5,  5),  // was RGB(19, 19, 19)
-    [ 8] = RGB(31, 22,  0),
-    [ 9] = RGB(31, 31, 31),  // white for the caught-Pokemon indicator, see GetBallCaughtWhiteIndex
-    [10] = RGB( 0, 18,  0),
-    [11] = RGB( 3, 24,  4),
-    [12] = RGB(31, 22,  0),
-    [13] = RGB(22, 13,  1),
-    [14] = RGB(31, 11,  5),
-    [15] = RGB(21,  6,  7),
-};
-
-// ---------------------------------------------------------------------------
-// COLOR option (docs/plans/ui-theme.md, phase 4). The theme repaints the box on
-// top of the palette of the current mode (light or dark above), on the entries
-// counted on the .4bpp files of each skin (singles, doubles and safari share
-// them); the HP and exp colors, the shiny star and the bar sprite stay.
-//
-// Gen 3 (hns/): 2 body, 3 inner ring and text shadow, 4 the dotted exp track
-// and small details, 6 the thick edge and the tail, 7 the outline, 5 and 8 its
-// corners; the text is 1 (no artwork uses it). Entry 6 is also the whole of
-// enemy_mon_shadow.4bpp, the shadow under the opponent: it stays a dark shade
-// (today a dark green-gray, the box's own hue), never the bright FRAME. Gen 4: 1 outline, and the text
-// in light mode; 2 upper and 3 lower body (3 is also the light text shadow),
-// 4 the thin line under the top edge, 6 the highlight along the outline and
-// the dark text. Light bodies are a tint between BG and SELECT, as in the
-// mockup; dark ones are BG.
-// ---------------------------------------------------------------------------
-
-static const struct UiThemeEntry sThemeHealthboxEntriesGen3[2][8] =
-{
-    [FALSE] = {
-        UI_THEME_ENTRY(1, TEXT),                  // was RGB(8, 8, 8)
-        UI_THEME_MIX(  2, BG, SELECT, 4),         // was RGB(31, 31, 31)
-        UI_THEME_ENTRY(3, SHADOW),                // was RGB(27, 26, 27)
-        UI_THEME_MIX(  4, SHADOW, FRAME, 4),      // was RGB(23, 23, 23)
-        UI_THEME_MIX(  5, FRAME_DARK, FRAME, 6),  // was RGB(15, 18, 16)
-        UI_THEME_MIX(  6, FRAME_DARK, FRAME, 3),  // was RGB(10, 13, 12)
-        UI_THEME_ENTRY(7, FRAME_DARK),            // was RGB(4, 7, 0)
-        UI_THEME_MIX(  8, FRAME_DARK, FRAME, 3),  // was RGB(7, 10, 8)
-    },
-    [TRUE] = {
-        UI_THEME_ENTRY(1, TEXT),                  // was RGB(31, 31, 31)
-        UI_THEME_ENTRY(2, BG),                    // was RGB(5, 5, 5)
-        UI_THEME_ENTRY(3, FRAME_DARK),            // was RGB(2, 2, 2)
-        UI_THEME_MIX(  4, BG, FRAME_DARK, 4),     // was RGB(3, 3, 3)
-        UI_THEME_ENTRY(5, FRAME_LIGHT),           // was RGB(15, 18, 16)
-        UI_THEME_MIX(  6, FRAME_DARK, FRAME, 3),  // was RGB(10, 13, 12)
-        UI_THEME_ENTRY(7, FRAME),                 // was RGB(4, 7, 0)
-        UI_THEME_MIX(  8, FRAME, FRAME_DARK, 3),  // was RGB(7, 10, 8)
-    },
-};
-
-// Entry 7 is left as it is: three 2-pixel notches on the left diagonal, a
-// dark grey in every mode, as the default skin has them.
-static const struct UiThemeEntry sThemeHealthboxEntriesGen4[2][5] =
-{
-    [FALSE] = {
-        UI_THEME_ENTRY(1, FRAME_DARK),            // was RGB(8, 8, 8)
-        UI_THEME_MIX(  2, BG, SELECT, 4),         // was RGB(28, 28, 28)
-        UI_THEME_ENTRY(3, SELECT),                // was RGB(23, 23, 23)
-        UI_THEME_ENTRY(4, FRAME),                 // was RGB(19, 19, 19)
-        UI_THEME_ENTRY(6, FRAME_LIGHT),           // was RGB(31, 31, 31)
-    },
-    [TRUE] = {
-        UI_THEME_ENTRY(1, FRAME_DARK),            // was RGB(2, 2, 2)
-        UI_THEME_ENTRY(2, BG),                    // was RGB(5, 5, 5)
-        UI_THEME_ENTRY(3, SELECT),                // was RGB(4, 4, 4)
-        UI_THEME_ENTRY(4, FRAME),                 // was RGB(3, 3, 3)
-        UI_THEME_ENTRY(6, TEXT),                  // was RGB(31, 31, 31)
-    },
-};
-
-// With GOLD the normal boxes are gold already, so a shiny one is ruby (D5);
-// SILVER and CRYSTAL keep today's gold shiny box. Drawn for this game in the
-// plan's mockup ("Shiny" board), hex beside each value.
-static const u16 sRubyShinyColors[2][UI_COLOR_COUNT] =
-{
-    [FALSE] = {
-        [UI_COLOR_FRAME_DARK]  = RGB(18, 4, 7),   // #902038
-        [UI_COLOR_FRAME]       = RGB(28, 11, 14), // #E05870
-        [UI_COLOR_FRAME_LIGHT] = RGB(31, 25, 26), // #F8C8D0
-        [UI_COLOR_BG]          = RGB(31, 30, 30), // #F8F0F0
-        [UI_COLOR_TEXT]        = RGB(9, 2, 4),    // #481020
-        [UI_COLOR_SHADOW]      = RGB(29, 18, 20), // #E890A0
-        [UI_COLOR_ACCENT]      = RGB(28, 11, 14), // #E05870
-        [UI_COLOR_SELECT]      = RGB(29, 18, 20), // #E890A0
-    },
-    [TRUE] = {
-        // A saturated wine body, not a near-black one: issue #146 showed that
-        // a dark shiny box too close to the normal one is not noticed. The
-        // first body (#581828, lower body #782038) was still too close to
-        // Gold dark's #302818 (user, 13/12, Gen 4): same lightness, and at
-        // that lightness the hue does not show. Now about the dark bronze
-        // DEFAULT uses (#146), with the light text still near 8:1.
-        [UI_COLOR_FRAME_DARK]  = RGB(4, 1, 2),    // #200810
-        [UI_COLOR_FRAME]       = RGB(28, 11, 14), // #E05870
-        [UI_COLOR_FRAME_LIGHT] = RGB(31, 20, 22), // #F8A0B0
-        [UI_COLOR_BG]          = RGB(17, 4, 8),   // #882040, was RGB(11, 3, 5)
-        [UI_COLOR_TEXT]        = RGB(31, 29, 29), // #F8E8E8
-        [UI_COLOR_SHADOW]      = RGB(5, 1, 2),    // #280810
-        [UI_COLOR_ACCENT]      = RGB(28, 11, 14), // #E05870
-        [UI_COLOR_SELECT]      = RGB(14, 3, 6),   // #701830, was RGB(15, 4, 7)
-    },
-};
-
-static EWRAM_DATA u16 sThemeHealthboxPal[2][16] = {0};
-
-static const u16 *GetThemedHealthboxPal(u32 slot, const u16 *base, const u16 *theme)
-{
-    bool32 dark = IsDarkUiEnabled() ? TRUE : FALSE;
-
-    CpuCopy16(base, sThemeHealthboxPal[slot], sizeof(sThemeHealthboxPal[slot]));
-    if (UseGen4BattleUI())
-        ApplyUiThemeEntries(sThemeHealthboxPal[slot], theme, sThemeHealthboxEntriesGen4[dark], ARRAY_COUNT(sThemeHealthboxEntriesGen4[dark]));
-    else
-        ApplyUiThemeEntries(sThemeHealthboxPal[slot], theme, sThemeHealthboxEntriesGen3[dark], ARRAY_COUNT(sThemeHealthboxEntriesGen3[dark]));
-    return sThemeHealthboxPal[slot];
-}
-
-static void ApplyUiThemeHealthboxPalettes(struct SpritePalette out[3])
-{
-    const u16 *theme = GetUiThemeColors();
-
-    if (theme == NULL)
-        return;
-    // The ruby box is the normal box of the mode with the ruby roles: every
-    // entry the box art uses is rewritten, so the base only gives the rest.
-    if (GetUiTheme() == UI_THEME_GOLD)
-        out[2].data = GetThemedHealthboxPal(1, out[0].data, sRubyShinyColors[IsDarkUiEnabled() ? TRUE : FALSE]);
-    out[0].data = GetThemedHealthboxPal(0, out[0].data, theme);
-}
-
-void GetHealthBoxHealthBarPalettes(struct SpritePalette out[3])
-{
-    bool8 dark = IsDarkUiEnabled();
-
-    if (UseGen4BattleUI())
-    {
-        out[0] = (struct SpritePalette){ dark ? sDarkHealthboxPalGen4 : gBattleInterface_BallStatusBarPalGen4, TAG_HEALTHBOX_PAL };
-        out[1] = (struct SpritePalette){ dark ? sDarkHealthbarPalGen4 : gBattleInterface_BallDisplayPalGen4, TAG_HEALTHBAR_PAL };
-        out[2] = (struct SpritePalette){ dark ? sDarkShinyHealthboxPalGen4 : sShinyHealthboxPalGen4, TAG_HEALTHBOX_SHINY_PAL };
-    }
-    else
-    {
-        out[0] = (struct SpritePalette){ dark ? sDarkHealthboxPalGen3 : gBattleInterface_BallStatusBarPalGen3, TAG_HEALTHBOX_PAL };
-        out[1] = (struct SpritePalette){ dark ? sDarkHealthbarPalGen3 : gBattleInterface_BallDisplayPalGen3, TAG_HEALTHBAR_PAL };
-        out[2] = (struct SpritePalette){ dark ? sDarkShinyHealthboxPalGen3 : sShinyHealthboxPalGen3, TAG_HEALTHBOX_SHINY_PAL };
-    }
-    ApplyUiThemeHealthboxPalettes(out);
-}
-
-struct CompressedSpriteSheet GetEnemyShadowSheet(void)
-{
-    if (UseGen4BattleUI())
-        return (struct CompressedSpriteSheet){ .data = gEnemyMonShadow_GfxGen4, .size = 0x80, .tag = TAG_SHADOW_TILE };
-    else
-        return (struct CompressedSpriteSheet){ .data = gEnemyMonShadow_GfxGen3, .size = 0x80, .tag = TAG_SHADOW_TILE };
-}
-
-struct CompressedSpriteSheet GetEnemyShadowsSizedSheet(void)
-{
-    if (UseGen4BattleUI())
-        return (struct CompressedSpriteSheet){ .data = gEnemyMonShadowsSized_GfxGen4, .size = TILE_SIZE_4BPP * 8 * 4, .tag = TAG_SHADOW_TILE };
-    else
-        return (struct CompressedSpriteSheet){ .data = gEnemyMonShadowsSized_GfxGen3, .size = TILE_SIZE_4BPP * 8 * 4, .tag = TAG_SHADOW_TILE };
-}
 
 static const struct OamData sOamData_EnemyShadow =
 {
@@ -1093,134 +705,22 @@ void FreeTrainerFrontPicPalette(u16 frontPicId)
     FreeSpritePaletteByTag(gTrainerSprites[frontPicId].palette.tag);
 }
 
-// Unused.
-void BattleLoadAllHealthBoxesGfxAtOnce(void)
-{
-    u8 numberOfBattlers = 0;
-    u8 i;
-    struct SpritePalette palettes[3];
-    struct CompressedSpriteSheet sheet;
-
-    GetHealthBoxHealthBarPalettes(palettes);
-    LoadSpritePalette(&palettes[0]);
-    LoadSpritePalette(&palettes[1]);
-    if (!IsDoubleBattle())
-    {
-        sheet = GetSinglesPlayerHealthbox();
-        LoadCompressedSpriteSheet(&sheet);
-        sheet = GetSinglesOpponentHealthbox();
-        LoadCompressedSpriteSheet(&sheet);
-        numberOfBattlers = 2;
-    }
-    else
-    {
-        struct CompressedSpriteSheet doublesSheets[2];
-        GetDoublesPlayerHealthbox(doublesSheets);
-        LoadCompressedSpriteSheet(&doublesSheets[0]);
-        LoadCompressedSpriteSheet(&doublesSheets[1]);
-        GetDoublesOpponentHealthbox(doublesSheets);
-        LoadCompressedSpriteSheet(&doublesSheets[0]);
-        LoadCompressedSpriteSheet(&doublesSheets[1]);
-        numberOfBattlers = MAX_BATTLERS_COUNT;
-    }
-    for (i = 0; i < numberOfBattlers; i++)
-        LoadCompressedSpriteSheet(&sSpriteSheets_HealthBar[GetBattlerPosition(i)]);
-}
-
 bool8 BattleLoadAllHealthBoxesGfx(u8 state)
 {
-    bool8 retVal = FALSE;
-    struct CompressedSpriteSheet sheet;
-    struct CompressedSpriteSheet doublesSheets[2];
-    struct SpritePalette palettes[3];
+    u32 positions = IsDoubleBattle() ? MAX_BATTLERS_COUNT : 2;
 
-    if (state != 0)
+    if (state == 0)
+        return FALSE;
+    if (state == 1)
     {
-        if (state == 1)
-        {
-            GetHealthBoxHealthBarPalettes(palettes);
-            LoadSpritePalette(&palettes[0]);
-            LoadSpritePalette(&palettes[1]);
-                    CategoryIcons_LoadSpritesGfx();
-        }
-        else if (!IsDoubleBattle())
-        {
-            if (state == 2)
-            {
-                if (gBattleTypeFlags & BATTLE_TYPE_SAFARI)
-                    sheet = GetSafariHealthbox();
-                else
-                    sheet = GetSinglesPlayerHealthbox();
-                LoadCompressedSpriteSheet(&sheet);
-            }
-            else if (state == 3)
-            {
-                sheet = GetSinglesOpponentHealthbox();
-                LoadCompressedSpriteSheet(&sheet);
-            }
-            else if (state == 4)
-            {
-                LoadCompressedSpriteSheet(&sSpriteSheets_HealthBar[GetBattlerPosition(B_BATTLER_0)]);
-            }
-            else if (state == 5)
-            {
-                LoadCompressedSpriteSheet(&sSpriteSheets_HealthBar[GetBattlerPosition(B_BATTLER_1)]);
-            }
-            else
-            {
-                retVal = TRUE;
-            }
-        }
-        else
-        {
-            if (state == 2)
-            {
-                switch (GetBattlerCoordsIndex(GetBattlerAtPosition(B_POSITION_PLAYER_LEFT)))
-                {
-                default:
-                    GetDoublesPlayerHealthbox(doublesSheets);
-                    LoadCompressedSpriteSheet(&doublesSheets[0]);
-                    break;
-                case BATTLE_COORDS_SINGLES:
-                    sheet = GetSinglesPlayerHealthbox();
-                    LoadCompressedSpriteSheet(&sheet);
-                    break;
-                }
-            }
-            else if (state == 3)
-            {
-                GetDoublesPlayerHealthbox(doublesSheets);
-                LoadCompressedSpriteSheet(&doublesSheets[1]);
-            }
-            else if (state == 4)
-            {
-                GetDoublesOpponentHealthbox(doublesSheets);
-                LoadCompressedSpriteSheet(&doublesSheets[0]);
-            }
-            else if (state == 5)
-            {
-                GetDoublesOpponentHealthbox(doublesSheets);
-                LoadCompressedSpriteSheet(&doublesSheets[1]);
-            }
-            else if (state == 6)
-                LoadCompressedSpriteSheet(&sSpriteSheets_HealthBar[GetBattlerPosition(B_BATTLER_0)]);
-            else if (state == 7)
-                LoadCompressedSpriteSheet(&sSpriteSheets_HealthBar[GetBattlerPosition(B_BATTLER_1)]);
-            else if (state == 8)
-                LoadCompressedSpriteSheet(&sSpriteSheets_HealthBar[GetBattlerPosition(B_BATTLER_2)]);
-            else if (state == 9)
-                LoadCompressedSpriteSheet(&sSpriteSheets_HealthBar[GetBattlerPosition(B_BATTLER_3)]);
-            else
-                retVal = TRUE;
-        }
+        LoadHealthboxPalette();
+        CategoryIcons_LoadSpritesGfx();
+        return FALSE;
     }
-
-    return retVal;
-}
-
-void LoadBattleBarGfx(u8 unused)
-{
-    DecompressDataWithHeaderWram(gBattleInterfaceGfx_BattleBar, gMonSpritesGfxPtr->barFontGfx);
+    if (state - 2u >= positions)
+        return TRUE;
+    AllocHealthboxTiles(state - 2);
+    return FALSE;
 }
 
 bool8 BattleInitAllSprites(u8 *state1, u8 *battler)
@@ -1386,7 +886,7 @@ void HandleSpeciesGfxDataChange(enum BattlerId battlerAtk, enum BattlerId battle
     {
         SetMonData(&gEnemyParty[gBattlerPartyIndexes[battlerAtk]], MON_DATA_NICKNAME, gSpeciesInfo[targetSpecies].speciesName);
         UpdateNickInHealthbox(gHealthboxSpriteIds[battlerAtk], &gEnemyParty[gBattlerPartyIndexes[battlerAtk]]);
-        TryAddPokeballIconToHealthbox(gHealthboxSpriteIds[battlerAtk], TRUE);
+        UpdateHealthboxMarks(gHealthboxSpriteIds[battlerAtk]);
     }
     else if (changeType == SPECIES_GFX_CHANGE_TRANSFORM)
     {
@@ -1623,10 +1123,7 @@ void LoadAndCreateEnemyShadowSprites(void)
 
     if (B_ENEMY_MON_SHADOW_STYLE >= GEN_4 && P_GBA_STYLE_SPECIES_GFX == FALSE)
     {
-        {
-            struct CompressedSpriteSheet sizedSheet = GetEnemyShadowsSizedSheet();
-            LoadCompressedSpriteSheet(&sizedSheet);
-        }
+        LoadCompressedSpriteSheet(&gSpriteSheet_EnemyShadowsSized);
 
         // initialize shadow sprite ids
         for (i = 0; i < gBattlersCount; i++)
@@ -1637,10 +1134,7 @@ void LoadAndCreateEnemyShadowSprites(void)
     }
     else
     {
-        {
-            struct CompressedSpriteSheet shadowSheet = GetEnemyShadowSheet();
-            LoadCompressedSpriteSheet(&shadowSheet);
-        }
+        LoadCompressedSpriteSheet(&gSpriteSheet_EnemyShadow);
 
         // initialize shadow sprite ids
         for (i = 0; i < gBattlersCount; i++)
@@ -1839,7 +1333,6 @@ void AllocateMonSpritesGfx(void)
         gMonSpritesGfxPtr->templates[i].images = gMonSpritesGfxPtr->frameImages[i];
     }
 
-    gMonSpritesGfxPtr->barFontGfx = AllocZeroed(0x1000);
 }
 
 void FreeMonSpritesGfx(void)
@@ -1848,7 +1341,6 @@ void FreeMonSpritesGfx(void)
         return;
 
     TRY_FREE_AND_SET_NULL(gMonSpritesGfxPtr->buffer);
-    FREE_AND_SET_NULL(gMonSpritesGfxPtr->barFontGfx);
     FREE_AND_SET_NULL(gMonSpritesGfxPtr->firstDecompressed);
     gMonSpritesGfxPtr->spritesGfx[B_POSITION_PLAYER_LEFT] = NULL;
     gMonSpritesGfxPtr->spritesGfx[B_POSITION_OPPONENT_LEFT] = NULL;

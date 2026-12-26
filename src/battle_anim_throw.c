@@ -507,7 +507,7 @@ void AnimTask_UnusedLevelUpHealthBox(u8 taskId)
     struct BattleAnimBgData animBgData;
     u8 healthBoxSpriteId;
     enum BattlerId battler;
-    u8 spriteId1, spriteId2, spriteId3, spriteId4;
+    u8 spriteId1, spriteId3, spriteId4;
 
     battler = gBattleAnimAttacker;
     gBattle_WIN0H = 0;
@@ -524,12 +524,10 @@ void AnimTask_UnusedLevelUpHealthBox(u8 taskId)
 
     healthBoxSpriteId = gHealthboxSpriteIds[battler];
     spriteId1 = gSprites[healthBoxSpriteId].oam.affineParam;
-    spriteId2 = gSprites[healthBoxSpriteId].data[5];
     spriteId3 = CreateInvisibleSpriteWithCallback(SpriteCallbackDummy);
     spriteId4 = CreateInvisibleSpriteWithCallback(SpriteCallbackDummy);
     gSprites[healthBoxSpriteId].oam.priority = 1;
     gSprites[spriteId1].oam.priority = 1;
-    gSprites[spriteId2].oam.priority = 1;
     gSprites[spriteId3] = gSprites[healthBoxSpriteId];
     gSprites[spriteId4] = gSprites[spriteId1];
     gSprites[spriteId3].oam.objMode = ST_OAM_OBJ_WINDOW;
@@ -552,7 +550,7 @@ void AnimTask_UnusedLevelUpHealthBox(u8 taskId)
 
 static void AnimTask_UnusedLevelUpHealthBox_Step(u8 taskId)
 {
-    u8 spriteId1, spriteId2;
+    u8 spriteId1;
     enum BattlerId battler = gBattleAnimAttacker;
     gTasks[taskId].data[13] += gTasks[taskId].data[1];
     gBattle_BG1_Y += (u16)gTasks[taskId].data[13] >> 8;
@@ -597,10 +595,8 @@ static void AnimTask_UnusedLevelUpHealthBox_Step(u8 taskId)
                 DestroySprite(&gSprites[gTasks[taskId].data[2]]);
                 SetAnimBgAttribute(1, BG_ANIM_AREA_OVERFLOW_MODE, 0);
                 spriteId1 = gSprites[gHealthboxSpriteIds[battler]].oam.affineParam;
-                spriteId2 = gSprites[gHealthboxSpriteIds[battler]].data[5];
                 gSprites[gHealthboxSpriteIds[battler]].oam.priority = 1;
                 gSprites[spriteId1].oam.priority = 1;
-                gSprites[spriteId2].oam.priority = 1;
                 DestroyAnimVisualTask(taskId);
             }
         }
@@ -608,60 +604,33 @@ static void AnimTask_UnusedLevelUpHealthBox_Step(u8 taskId)
     }
 }
 
-void LoadHealthboxPalsForLevelUp(u8 *paletteId1, u8 *paletteId2, enum BattlerId battler)
+// The flash works on a copy of the box's palette, which the others share.
+u32 LoadHealthboxPalForLevelUp(enum BattlerId battler)
 {
-    u8 healthBoxSpriteId;
-    u8 spriteId1, spriteId2;
-    u16 offset1, offset2;
+    struct Sprite *box = &gSprites[gHealthboxSpriteIds[battler]];
+    u32 paletteNum = AllocSpritePalette(TAG_HEALTHBOX_PALS_1);
 
-    healthBoxSpriteId = gHealthboxSpriteIds[battler];
-    spriteId1 = gSprites[healthBoxSpriteId].oam.affineParam;
-    spriteId2 = gSprites[healthBoxSpriteId].data[5];
-    *paletteId1 = AllocSpritePalette(TAG_HEALTHBOX_PALS_1);
-    *paletteId2 = AllocSpritePalette(TAG_HEALTHBOX_PALS_2);
-
-    offset1 = OBJ_PLTT_ID(gSprites[healthBoxSpriteId].oam.paletteNum);
-    offset2 = OBJ_PLTT_ID(gSprites[spriteId2].oam.paletteNum);
-    LoadPalette(&gPlttBufferUnfaded[offset1], OBJ_PLTT_ID(*paletteId1), PLTT_SIZE_4BPP);
-    LoadPalette(&gPlttBufferUnfaded[offset2], OBJ_PLTT_ID(*paletteId2), PLTT_SIZE_4BPP);
-
-    gSprites[healthBoxSpriteId].oam.paletteNum = *paletteId1;
-    gSprites[spriteId1].oam.paletteNum = *paletteId1;
-    gSprites[spriteId2].oam.paletteNum = *paletteId2;
+    LoadPalette(&gPlttBufferUnfaded[OBJ_PLTT_ID(box->oam.paletteNum)], OBJ_PLTT_ID(paletteNum), PLTT_SIZE_4BPP);
+    box->oam.paletteNum = paletteNum;
+    gSprites[box->oam.affineParam].oam.paletteNum = paletteNum;
+    return paletteNum;
 }
 
 void AnimTask_LoadHealthboxPalsForLevelUp(u8 taskId)
 {
-    u8 paletteId1, paletteId2;
-    LoadHealthboxPalsForLevelUp(&paletteId1, &paletteId2, gBattleAnimAttacker);
+    LoadHealthboxPalForLevelUp(gBattleAnimAttacker);
     DestroyAnimVisualTask(taskId);
 }
 
-void FreeHealthboxPalsForLevelUp(enum BattlerId battler)
+void FreeHealthboxPalForLevelUp(enum BattlerId battler)
 {
-    u8 healthBoxSpriteId;
-    u8 spriteId1, spriteId2;
-    u8 paletteId1, paletteId2;
-
-    healthBoxSpriteId = gHealthboxSpriteIds[battler];
-    spriteId1 = gSprites[healthBoxSpriteId].oam.affineParam;
-    spriteId2 = gSprites[healthBoxSpriteId].data[5];
-
     FreeSpritePaletteByTag(TAG_HEALTHBOX_PALS_1);
-    FreeSpritePaletteByTag(TAG_HEALTHBOX_PALS_2);
-    paletteId1 = IndexOfSpritePaletteTag(TAG_HEALTHBOX_PAL);
-    paletteId2 = IndexOfSpritePaletteTag(TAG_HEALTHBAR_PAL);
-    gSprites[healthBoxSpriteId].oam.paletteNum = paletteId1;
-    gSprites[spriteId1].oam.paletteNum = paletteId1;
-    gSprites[spriteId2].oam.paletteNum = paletteId2;
-    // The box was borrowed from whichever palette it had: give back the shiny
-    // one if that is what it was, not always the normal one.
     RestoreHealthboxPalette(battler);
 }
 
 void AnimTask_FreeHealthboxPalsForLevelUp(u8 taskId)
 {
-    FreeHealthboxPalsForLevelUp(gBattleAnimAttacker);
+    FreeHealthboxPalForLevelUp(gBattleAnimAttacker);
     DestroyAnimVisualTask(taskId);
 }
 
@@ -682,7 +651,7 @@ static void AnimTask_FlashHealthboxOnLevelUp_Step(u8 taskId)
     {
         gTasks[taskId].data[0] = 0;
         paletteNum = IndexOfSpritePaletteTag(TAG_HEALTHBOX_PALS_1);
-        colorOffset = gTasks[taskId].data[10] == 0 ? 6 : 2;
+        colorOffset = gTasks[taskId].data[10] == 0 ? HEALTHBOX_LIT : HEALTHBOX_PAGE;
         switch (gTasks[taskId].data[1])
         {
         case 0:

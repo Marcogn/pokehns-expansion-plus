@@ -258,7 +258,7 @@ static void SpriteCb_GimmickTrigger(struct Sprite *sprite)
 // for sprite data fields
 #define tBattler        data[0]
 #define tPosX           data[2]
-#define tLevelXDelta    data[3] // X position depends whether level has 3, 2 or 1 digit
+#define INDICATOR_WIDTH 16
 
 // data fields for healthboxMain
 // oam.affineParam holds healthboxRight spriteId
@@ -275,7 +275,7 @@ static void SpriteCb_GimmickIndicator(struct Sprite *sprite)
 {
     enum BattlerId battler = sprite->tBattler;
 
-    sprite->x = gSprites[gHealthboxSpriteIds[battler]].x + sprite->tPosX + sprite->tLevelXDelta;
+    sprite->x = gSprites[gHealthboxSpriteIds[battler]].x + sprite->tPosX;
     sprite->x2 = gSprites[gHealthboxSpriteIds[battler]].x2;
     sprite->y2 = gSprites[gHealthboxSpriteIds[battler]].y2;
 }
@@ -357,48 +357,28 @@ void UpdateIndicatorOamPriority(u32 healthboxId, u32 oamPriority)
     gSprites[GetIndicatorSpriteId(healthboxId)].oam.priority = oamPriority;
 }
 
-void UpdateIndicatorLevelData(u32 healthboxId, u32 level)
+// The indicator stands in the place of "Lv", before the digits, that begin at
+// this x of the box.
+void UpdateIndicatorLevelData(u32 healthboxId, u32 digitsLeft)
 {
-    s32 xDelta = 0;
-
-    if (level >= 100)
-        xDelta -= 4;
-    else if (level < 10)
-        xDelta += 5;
-
-    gSprites[GetIndicatorSpriteId(healthboxId)].tLevelXDelta = xDelta;
+    gSprites[GetIndicatorSpriteId(healthboxId)].tPosX = (s32)digitsLeft - INDICATOR_WIDTH / 2 - HEALTHBOX_SPRITE_WIDTH / 2;
 }
-
-static const s8 sIndicatorPositions[][2] =
-{
-    [B_POSITION_PLAYER_LEFT] = {49, -9},
-    [B_POSITION_OPPONENT_LEFT] = {40, -9},
-    [B_POSITION_PLAYER_RIGHT] = {48, -9},
-    [B_POSITION_OPPONENT_RIGHT] = {40, -9},
-};
 
 void CreateIndicatorSprite(enum BattlerId battler)
 {
-    enum BattlerPosition position;
+    const struct HealthboxLayout *layout = &gHealthboxLayouts[GetHealthboxKind(battler)];
+    // From the center of the box to the middle of its first row.
+    s32 y = layout->y - layout->tiles / 2 + HEALTHBOX_PAGE_TOP + 3;
     u32 spriteId;
-    s16 xHealthbox = 0, x = 0, y = 0;
-
-    position = GetBattlerPosition(battler);
-    GetBattlerHealthboxCoords(battler, &xHealthbox, &y);
-
-    x = sIndicatorPositions[position][0];
-    y += sIndicatorPositions[position][1];
 
     LoadSpriteSheet(&sBattler_GimmickSpritesheets[battler]);
     spriteId = CreateSprite(&(sSpriteTemplate_BattlerIndicators[battler]), 0, y, 0);
     gBattleStruct->gimmick.indicatorSpriteId[battler] = spriteId;
     gSprites[spriteId].tBattler = battler;
-    gSprites[spriteId].tPosX = x;
     gSprites[spriteId].invisible = FALSE;
 }
 
 #undef tBattler
 #undef tPosX
-#undef tLevelXDelta
 
 #undef hMain_Battler

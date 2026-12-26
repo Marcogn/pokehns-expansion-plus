@@ -40,7 +40,7 @@ nella regola dell'area** (colonna "Dove").
 | --- | --- | --- |
 | Dialoghi, targhetta, cartello, cornice TYPE 1, 21 e 22, Sì/No, menu | `ApplyUiTheme{Text,MessageBox,Signpost,WindowFrame}Palette` (`text_window.c:210,220,240,260`) | `dark_ui.md` §COLOR |
 | Box GBC (FRAME TYPE 21) e obliqua (TYPE 22) | `LoadMessageBoxGfx` (`text_window.c`), `WINDOW_FRAME_GBC`, `WINDOW_FRAME_SLANT` | `dark_ui.md` |
-| Barre della lotta, shiny rubino | `ApplyUiThemeHealthboxPalettes` (`battle_gfx_sfx_util.c:428`) | `battle_ui.md` |
+| Barre della lotta, shiny rubino | `Healthbox_GetPalette` (`battle_healthbox.c`) | `battle_ui.md` |
 | Menu a striscia | `sStripThemeEntries` (`strip_start_menu.c`) | `strip_menu.md` |
 | Palla della scelta in campo, ruota di SELECT | `sPanelThemeEntries` (`catch_panel.c`) | `catch_panel.md`, `item_wheel.md` |
 | Squadra classica | `ApplyPartyMenuBgColors` (`party_menu.c`) | `dark_ui.md`, `party_menu.md` |

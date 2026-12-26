@@ -1,6 +1,8 @@
 #ifndef GUARD_BATTLE_INTERFACE_H
 #define GUARD_BATTLE_INTERFACE_H
 
+#include "battle_healthbox.h"
+
 #include "battle_controllers.h"
 
 // used for sBattlerCoords and sBattlerHealthboxCoords
@@ -38,13 +40,8 @@ enum
 #define TAG_HEALTHBOX_OPPONENT1_TILE    0xD701
 #define TAG_HEALTHBOX_OPPONENT2_TILE    0xD702
 
-#define TAG_HEALTHBAR_PLAYER1_TILE      0xD704
-#define TAG_HEALTHBAR_OPPONENT1_TILE    0xD705
-#define TAG_HEALTHBAR_PLAYER2_TILE      0xD706
-#define TAG_HEALTHBAR_OPPONENT2_TILE    0xD707
 
 #define TAG_HEALTHBOX_PALS_1            0xD709
-#define TAG_HEALTHBOX_PALS_2            0xD70A
 #define TAG_HEALTHBOX_SAFARI_TILE       0xD70B
 #define TAG_STATUS_SUMMARY_BAR_TILE     0xD70C
 
@@ -54,7 +51,6 @@ enum
 #define TAG_STATUS_SUMMARY_BALLS_TILE   0xD714
 #define TAG_HEALTHBOX_SHINY_PAL         0xD715
 
-#define TAG_HEALTHBAR_PAL               TAG_HEALTHBAR_PLAYER1_TILE
 #define TAG_HEALTHBOX_PAL               TAG_HEALTHBOX_PLAYER1_TILE
 #define TAG_SHADOW_PAL                  TAG_HEALTHBOX_PLAYER1_TILE
 #define TAG_SHADOW_TILE                 0xD759
@@ -139,7 +135,9 @@ void UpdateAbilityPopup(enum BattlerId battlerId);
 void CategoryIcons_LoadSpritesGfx(void);
 void TryToAddMoveInfoWindow(void);
 void TryToHideMoveInfoWindow(void);
-void TryAddPokeballIconToHealthbox(u8 healthboxSpriteId, bool8 noStatus);
+enum HealthboxKind GetHealthboxKind(enum BattlerId battler);
+u32 GetHealthboxMarks(enum BattlerId battler);
+void UpdateHealthboxMarks(u32 healthboxSpriteId);
 void UpdateNickInHealthbox(u8 healthboxSpriteId, struct Pokemon *mon);
 
 #endif // GUARD_BATTLE_INTERFACE_H

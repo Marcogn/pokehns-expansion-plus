@@ -4,10 +4,13 @@ paths:
   - "src/battle_bg.c"
   - "src/battle_panel.c"
   - "include/battle_panel.h"
+  - "src/battle_healthbox.c"
+  - "include/battle_healthbox.h"
   - "src/battle_gfx_sfx_util.c"
   - "src/battle_controller_player.c"
   - "src/battle_message.c"
   - "include/battle_interface.h"
+  - "src/battle_gimmick.c"
   - "src/type_icons.c"
   - "include/type_icons.h"
   - "graphics/battle_interface/**"
@@ -41,100 +44,45 @@ Messaggi, comandi, mosse, PP e tipo, Sì/No, livello, MOVE INFO: colori di
   bersaglio si ridisegna **solo** il segno.
 - `DUMMY_WIN_TEMPLATE` non ha indice: va dopo l'indice più alto della tabella.
 
-## Una entry, due significati (esempi della regola del §2 di CLAUDE.md)
+## Barre della vita (`battle_healthbox.c`, sola grafica: D1 di `ui-restyle-2`)
 
-Succede di continuo. Esempi reali trovati in questo repo:
+Due sprite per riquadro e **una palette** (`enum HealthboxColor`). Pagina, testi,
+barra, esperienza, segni e stato sono dipinti sulle tile dei due sprite; **quando**
+ridisegnare lo decide `battle_interface.c`. Geometria: `gHealthboxLayouts`.
 
-- palette del popup abilità: entry 7 è **sia** il pannello del popup **sia** la R
-  del tab della ball → risolto spostando i pixel del tab su una entry libera (9);
-- entry 5: sul tab MOVE INFO è la didascalia (va chiara), sul tab della ball è la
-  lettera R (va scura) → il remap va fatto **per foglio**, non globale;
-- barra HP entry 2: binario della barra (scuro) **e** metà bianca della ball di
-  cattura (chiara) → remap solo su quell'elemento, con entry di destinazione
-  **diversa per skin** (9 su gen4, 1 su gen3).
+- La seconda riga si divide: Ball, stella, stato, poi la barra in ciò che resta
+  (`hMain_BarLeft`). Chi cambia segni o stato chiama `UpdateHealthboxMarks`, che
+  ridisegna anche la barra da `hOther_ShownHp`, non dal Pokémon: può essere a metà discesa.
+- OBJ VRAM non accetta scritture di un byte: `FillRow` lavora a u32.
+- Il printer degli sprite **perde la prima lettera** di un testo che comincia oltre
+  il primo sprite: `PrintText` lo fa partire dal secondo.
+- Cambi forma a uno sprite già creato? Richiama `CalcCenterToCornerVec`, o sta 16 px più giù.
+- "Lv" è `CHAR_LV`: `CHAR_LV_2` in FONT_SMALL di HnS è vuoto.
+- Entry 5 (`HEALTHBOX_BASE`) è anche l'ombra sotto l'avversario e la barra delle Ball della
+  squadra (`battle_sprites.py`); 10 e 11 sono i DYNAMIC_COLOR dei segni ♂♀ (`strings.c`);
+  12-15 il fondo dello stato, una per lottatore.
+- **Shiny**: pagina di un altro colore pieno (oro; bronzo in scuro; rubino con COLOR
+  Oro). Una sfumatura vicina a quella normale non si nota (#146).
+- Al level-up il box prende una copia della palette; `RestoreHealthboxPalette` ridà quella
+  giusta (#80). Il lampo è sulla pagina (argomento 1 in `battle_anim_scripts.s`).
+- **Palla tenue col TcloneR** (#221): un pixel sì e uno no; con gli allenatori la
+  stella non c'è (`GetHealthboxMarks`, `trainer_catch.md`).
+- `unusedBattleUI` (`global.h`): il bit della vecchia opzione, può essere 1. I `.png` di
+  GEN 3 e GEN 4 restano per il sync, fuori dalla ROM.
 
-Prima di scurire/schiarire una entry, controlla **tutti** i disegni che la usano.
+## Popup abilità, tab R e MOVE INFO
 
-**Palla tenue col TcloneR** (#221, `TryAddTClonerCaughtIndicator`): retino sui
-pixel (`FadeBallCaughtRow`), nessuna entry nuova; in lotta con allenatori la
-stella shiny non c'è mai stata. Dettagli: `trainer_catch.md`.
+Una palette per tre disegni (`GetAbilityPopUpPal`, `battle_interface.c`): prima di
+cambiare una entry controllali tutti (la 7 era sia il pannello sia la R del tab).
 
-## Mappa del tema scuro
+## Icone dei tipi in lotta (`src/type_icons.c`)
 
-Per non ri-scoprirla. Accessore unico: `IsDarkUiEnabled()` (`include/option_menu.h`).
-
-| Cosa | Dove | Note |
-| --- | --- | --- |
-| Healthbox / barra HP / shiny | palette sprite in `battle_gfx_sfx_util.c` | 4 palette per skin: normale, shiny, scura, shiny scura |
-| Popup abilità + tab R e MOVE INFO | `sDarkAbilityPopUpPalette*` in `battle_interface.c` | palette condivisa fra tre disegni: attenzione |
-
-**Differenza voluta rispetto a Soulgold:** SG tiene chiara la healthbox shiny anche
-in tema scuro e per farlo riscrive i pixel di ogni sprite della barra HP. Qui vanno
-scuri tutti i box insieme, così la palette della barra è uno scambio secco e nessuno
-sprite ha stato per-sprite che possa restare sbagliato dopo un cambio.
-
-**Shiny scura (#78, #146)**: corpo **bronzo scuro** `RGB(12,8,2)` / `(10,6,1)`
-(entry 2 e 4 in Gen 3, 2 e 3 in Gen 4) e l'oro sul bordo. Un oro pieno sotto
-testo bianco dava 2,2:1; il corpo quasi nero di #78 (`RGB(6,5,3)`) non si
-distingueva da un box normale (#146: "due righe d'oro"). Ora testo bianco 9,1:1
-sul corpo, misurato sui pixel dello schermo; scelta dell'utente fra tre render
-(`docs/plans/open-issues-1-146/`). Gen 3:
-anello esterno 7, angoli 5 e 8 (7 è anche un pezzo della cornice dell'esperienza,
-8 il contorno della stellina), coda diagonale 6 d'oro scuro; 3 resta scura, è
-l'ombra del testo. Gen 4: oro
-sulla 4 (riga sotto il bordo alto e in fondo), **non sulla 1**: è il contorno ma
-anche l'ombra del testo scuro (`sDarkHealthBoxTextColorGen4`). Indici contati sui
-`.4bpp` di `hns/` e `gen4/` (singola e doppia usano gli stessi): i `.png` hanno
-indici diversi. Render fedele: dump di VRAM/OAM/palette in lotta ridisegnato con
-la palette da provare (coincide pixel per pixel con lo screenshot).
-
-## COLOR in lotta (piano `ui-theme`, fase 4)
-
-Sopra la palette del modo (chiaro o scuro), liste `UiThemeEntry` (entry → ruolo,
-`ApplyUiThemeEntries`, `ui_theme.c`): healthbox in
-`battle_gfx_sfx_util.c` (buffer EWRAM ricostruiti a ogni
-`GetHealthBoxHealthBarPalettes`, quindi anche al level-up), popup e tab in
-`GetAbilityPopUpPal` (`battle_interface.c`). Barra HP: non toccata (D10).
-
-- **Gen 3 entry 6** è anche tutta l'ombra sotto l'avversario
-  (`enemy_mon_shadow.4bpp`): resta scura (`FRAME_DARK`→`FRAME` 3/8), mai
-  `FRAME` pieno (ombra chiara). Gen 4: l'ombra è la entry 1 (contorno).
-- Shiny: con Oro **rubino** (`sRubyShinyColors`, stesse liste della box
-  normale sulla base normale del modo); Argento e Cristallo = shiny di oggi.
-  In scuro il corpo è `RGB(17,4,8)`/`(14,3,6)`, luminanza ~3 volte il
-  `#302818` del box Oro scuro (13/12: con `#581828` l'utente non li
-  distingueva; stessa lezione di #146), testo 7,6:1.
-
-**Level-up (issue #80)**: l'animazione presta al box una copia della palette e
-`FreeHealthboxPalsForLevelUp` (`battle_anim_throw.c`) rimetteva sempre
-`TAG_HEALTHBOX_PAL`; ora `RestoreHealthboxPalette(battler)` ridà quella giusta.
-Misurato: 8 campioni col box normale fra Lv 9 e Lv 10 prima, 0 dopo.
-
-**FRB (issue #75)**: la sesta riga di `gen4/status*.png` era una seconda BRN;
-ridisegnata a indici (F, R dalla riga FRZ, B dalla BRN). Gen 3 e i menu
-(squadra, summary) avevano già FRB.
-
-## Icone dei tipi in lotta
-
-`src/type_icons.c` c'era, con `B_SHOW_TYPES` su `SHOW_TYPES_NEVER`. Una feature
-sempre spenta ha dati posizionali di default di expansion (`sTypeIconPositions`
-era così). La healthbox ha subpriority **1**, le icone **255**: ciò che si
-sovrappone alla box finisce *dietro* e non si vede.
-
-- Misura: `import` + `convert -sample 240x160!` dà il framebuffer 1:1, `txt:-`
-  stampa i pixel. In singola il bordo sinistro della box è a **x 12**, il destro
-  a **x 101**; lo sprite è largo 8 e la x è il **centro** (riposo 7).
-- **Disposizione**: singola a **sinistra** (`{17, 26}`, la slide toglie 10),
-  doppia a **destra** come SG (+66 dall'origine della box). La scaletta di 4 px
-  della seconda icona vale solo in doppia (in singola i 12 px non bastano).
-- L'arte (`graphics/types/battle_icons*.png`) è identica a SG ed è
-  **asimmetrica**. `ShouldFlipTypeIcon` specchia solo in doppia
-  (`UseDoubleBattleCoords`): la regola vera è "da che parte della healthbox sta
-  l'icona". In singola le direzioni di `GetTypeIconSlideMovement` /
-  `GetTypeIconHideMovement` sono speculari a SG, ed è corretto.
-- `tHorizontalPosition` (`data[4]`, `type_icons.h`): la slide si aggancia alla x
-  di riposo del **singolo sprite**, o l'indent di 4 px viene riassorbito.
-  `type_icons.c` differisce da SG solo per la tabella e `tHideIconTimer = 0`.
+- Solo gli avversari, a **destra** del riquadro in singola e in doppia, specchiate
+  (l'arte è asimmetrica). La seconda sta 5 px più a sinistra: segue il bordo obliquo.
+- Il riquadro ha subpriority **1**, le icone **255**: ciò che si sovrappone finisce
+  *dietro*. La x della tabella è 10 px prima del riposo (escono da sotto il riquadro).
+- `tHorizontalPosition`: la slide si aggancia alla x del **singolo sprite**.
+- `B_SHOW_TYPES` in expansion è spento: le posizioni di default non valgono.
 
 Icone 32×16 di tipi e gare (`graphics/types/*.png`, di missiri): una palette
 per tutte, i tre `move_types_N.pal` identici (`paletteNum` 13-15 resta valido);

@@ -415,7 +415,7 @@ static void PrintOakText_ForPetesSake(enum BattlerId battler)
     case 0:
         if (!gPaletteFade.active)
         {
-            LoadHealthboxPalsForLevelUp(&gBattleStruct->simulatedInputState1, &gBattleStruct->simulatedInputState3, GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT));
+            gBattleStruct->simulatedInputState1 = LoadHealthboxPalForLevelUp(GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT));
             BeginNormalPaletteFade(0xFFFFFF7E,
                                    4,
                                    0,
@@ -439,7 +439,7 @@ static void PrintOakText_ForPetesSake(enum BattlerId battler)
     case 3:
         if (!IsTextPrinterActiveOnWindow(B_WIN_OAK_OLD_MAN))
         {
-            mask = ((1 << gBattleStruct->simulatedInputState1) | (1 << gBattleStruct->simulatedInputState3)) << 16;
+            mask = 1 << (gBattleStruct->simulatedInputState1 + 16);
             BeginNormalPaletteFade(mask,
                                    4,
                                    8,
@@ -459,7 +459,7 @@ static void PrintOakText_ForPetesSake(enum BattlerId battler)
     case 5:
         if (!IsTextPrinterActiveOnWindow(B_WIN_OAK_OLD_MAN))
         {
-            mask = ((1 << gBattleStruct->simulatedInputState1) | (1 << gBattleStruct->simulatedInputState3)) << 16;
+            mask = 1 << (gBattleStruct->simulatedInputState1 + 16);
             BeginNormalPaletteFade(mask,
                                    4,
                                    0,
@@ -490,7 +490,7 @@ static void PrintOakText_ForPetesSake(enum BattlerId battler)
     case 8:
         if (!gPaletteFade.active)
         {
-            FreeHealthboxPalsForLevelUp(GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT));
+            FreeHealthboxPalForLevelUp(GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT));
             BtlCtrl_RemoveVoiceoverMessageFrame();
             gBattleStruct->simulatedInputState0 = 0;
             OakOldManBufferExecCompleted(battler);
@@ -594,7 +594,7 @@ static void PrintOakText_KeepAnEyeOnHP(enum BattlerId battler)
     case 0:
         if (!gPaletteFade.active)
         {
-            LoadHealthboxPalsForLevelUp(&gBattleStruct->simulatedInputState1, &gBattleStruct->simulatedInputState3, battler);
+            gBattleStruct->simulatedInputState1 = LoadHealthboxPalForLevelUp(battler);
             BeginNormalPaletteFade(0xFFFFFF7E,
                                    4,
                                    0,
@@ -606,7 +606,7 @@ static void PrintOakText_KeepAnEyeOnHP(enum BattlerId battler)
     case 1:
         if (!gPaletteFade.active)
         {
-            mask = ((1 << gBattleStruct->simulatedInputState1) | (1 << gBattleStruct->simulatedInputState3)) << 16;
+            mask = 1 << (gBattleStruct->simulatedInputState1 + 16);
             BeginNormalPaletteFade(mask,
                                    4,
                                    8,
@@ -630,7 +630,7 @@ static void PrintOakText_KeepAnEyeOnHP(enum BattlerId battler)
     case 4:
         if (!IsTextPrinterActiveOnWindow(B_WIN_OAK_OLD_MAN))
         {
-            mask = ((1 << gBattleStruct->simulatedInputState1) | (1 << gBattleStruct->simulatedInputState3)) << 16;
+            mask = 1 << (gBattleStruct->simulatedInputState1 + 16);
             BeginNormalPaletteFade(mask,
                                    4,
                                    0,

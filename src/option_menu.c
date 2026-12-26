@@ -79,7 +79,6 @@ enum {
     ITEM_BATTLE_FAST_BATTLES,
     ITEM_BATTLE_SPEED,
     ITEM_BATTLE_NEW_BACKGROUNDS,
-    ITEM_BATTLE_NEW_BATTLEUI,
     ITEM_BATTLE_BALL_PROMPT,
     ITEM_BATTLE_RUN_TYPE,
     ITEM_BATTLE_LR_RUN,
@@ -159,11 +158,6 @@ static const u8 *const sChoices_MetricImperial[] = {
 static const u8 *const sChoices_OldModern[] = {
     COMPOUND_STRING("OLD"),
     COMPOUND_STRING("MODERN"),
-};
-
-static const u8 *const sChoices_Gen3Gen4[] = {
-    COMPOUND_STRING("GEN 3"),
-    COMPOUND_STRING("GEN 4"),
 };
 
 // Deliberately OFF first, so that a save created before this option existed -
@@ -348,10 +342,6 @@ static const u8 *const sDesc_BattleSpeed[] = {
 static const u8 *const sDesc_NewBackgrounds[] = {
     COMPOUND_STRING("Original battle terrain backgrounds."),
     COMPOUND_STRING("Modern backgrounds: CDRX73 scenes,\nCFRU gyms, the rest from HnS."),
-};
-static const u8 *const sDesc_NewBattleUI[] = {
-    COMPOUND_STRING("Original GEN III Battle UI."),
-    COMPOUND_STRING("Modernized GEN IV Battle UI."),
 };
 static const u8 *const sDesc_DarkUi[] = {
     COMPOUND_STRING("Use the normal light interface."),
@@ -654,12 +644,6 @@ static const struct SettingsItem sTabItems_Battle[] = {
         .descriptions = sDesc_NewBackgrounds,
         .numChoices   = 2,
         .choiceNames  = sChoices_OldModern,
-    },
-    [ITEM_BATTLE_NEW_BATTLEUI] = {
-        .name         = COMPOUND_STRING("Battle UI"),
-        .descriptions = sDesc_NewBattleUI,
-        .numChoices   = 2,
-        .choiceNames  = sChoices_Gen3Gen4,
     },
     [ITEM_BATTLE_BALL_PROMPT] = {
         .name         = COMPOUND_STRING("Ball prompt"),
@@ -1104,7 +1088,6 @@ static void Task_Save(u8 taskId)
     cs->fastBattle         = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_FAST_BATTLES);
     cs->battleSpeed        = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_SPEED);
     cs->newBackgrounds     = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_NEW_BACKGROUNDS);
-    cs->newBattleUI        = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_NEW_BATTLEUI);
     cs->ballPrompt         = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_BALL_PROMPT);
     cs->lrToRun            = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_LR_RUN);
     cs->runType            = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_RUN_TYPE);
@@ -1215,7 +1198,6 @@ void CB2_InitOptionMenu(void)
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_FAST_BATTLES)    = cs->fastBattle;
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_SPEED)           = cs->battleSpeed;
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_NEW_BACKGROUNDS) = cs->newBackgrounds;
-        *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_NEW_BATTLEUI)    = cs->newBattleUI;
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_BALL_PROMPT)     = cs->ballPrompt;
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_LR_RUN)          = cs->lrToRun;
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_RUN_TYPE)        = cs->runType;
