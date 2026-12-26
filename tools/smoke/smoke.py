@@ -160,6 +160,15 @@ def menus(rom):
     rom.picture("quests")
     rom.wait_for("CB2_Overworld", 1200, "B")
     rom.wait_field()
+    rom.write(0x0600E800, b"\x01\x02" * 0x400)  # any map with roofs, on BG 1
+    rom.call("ShowPlayerTrainerCard", rom.symbols["CB2_ReturnToField"] | 1)
+    rom.wait_for("CB2_TrainerCard", 600)
+    rom.run(120)
+    rom.picture("trainer_card")
+    if any(rom.read(0x0600E800, 0x800)):
+        raise Failure("the Trainer Card shows the field's BG 1 over itself")
+    rom.wait_for("CB2_Overworld", 1200, "B")
+    rom.wait_field()
 
 
 def battle(rom, start, outcome, name, key="A"):

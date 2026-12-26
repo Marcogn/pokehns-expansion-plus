@@ -1,4 +1,5 @@
 #include "global.h"
+#include "malloc.h"
 #include "battle.h"
 #include "battle_healthbox.h"
 #include "option_menu.h"
@@ -417,4 +418,13 @@ void Healthbox_DrawPopUpAbility(u32 spriteId, bool32 ownSide, const u8 *ability)
 {
     FillPopUpRows(spriteId, ownSide, POP_UP_ABILITY_Y, POP_UP_ROWS - POP_UP_OWNER_ROWS, HEALTHBOX_PAGE);
     PrintText(spriteId, Healthbox_GetPopUpFont(ability), ownSide ? 9 : POP_UP_FOE_EDGE - 2, POP_UP_ABILITY_Y - 2, ability);
+}
+
+// gBlankGfxCompressed is 64 tiles: a singles box of the player's has 128.
+void Healthbox_LoadBlankTiles(u16 tag, u32 tiles)
+{
+    struct SpriteSheet sheet = {AllocZeroed(tiles * TILE_SIZE_4BPP), tiles * TILE_SIZE_4BPP, tag};
+
+    LoadSpriteSheet(&sheet);
+    Free((void *)sheet.data);
 }

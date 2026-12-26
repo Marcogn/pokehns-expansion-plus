@@ -424,6 +424,15 @@ dall'utente al posto di quelle per fase; poi immagini del README e PR di chiusur
   dietro l'intestazione. Liste: icona di Frillish e Jellicent femmina coi colori sbagliati,
   e icona accesa per un frame a schermo nero. Scheda in collegamento: il retro diceva
   "Front side", ma B chiude (visto nel codice, non provato in collegamento).
+- **Terza revisione, sulla #319** (intero piano, Opus, due revisori): tre difetti nuovi, corretti.
+  Scheda allenatore: BG1, che sta sopra, teneva la mappa del campo, e a Ecruteak si vedevano
+  pezzi di tetto sul testo. Radio: la mappa dei tile a un indirizzo dispari, e il minuto
+  finiva nella prima tessera dell'intestazione. Barre della vita: 2 KB letti oltre un buffer,
+  senza effetto a schermo. In più, una scheda in collegamento con 5 stelle leggeva oltre la
+  tabella dei colori (difetto di prima).
+- Erano sfuggiti perché le foto venivano sempre dalla stessa mappa e alle 12:01. Controprova:
+  VRAM riempita di spazzatura prima di aprire 17 schermate e pixel confrontati (resta solo la
+  tile 0 di Volo e mappa a muro, vuota in tutte le 187 mappe provate, come in `master`).
 - README: rifatte le due immagini di lotta, aggiunte cartello, PC e mappa. FAQ corretta.
 - Verificato dopo le correzioni: core (416), `smoke.py --maps`, i 109 cartelli.
 - **Non provato**: hardware vero, scambio e lotta in collegamento.
