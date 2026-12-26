@@ -5,6 +5,7 @@
 #include "battle_ai_util.h"
 #include "battle_controllers.h"
 #include "battle_message.h"
+#include "battle_panel.h"
 #include "option_menu.h"
 #include "battle_bg.h"
 #include "battle_setup.h"
@@ -1449,25 +1450,6 @@ const u8 gText_WhatWillPkmnDo[] = _("What will\n{B_BUFF1} do?");
 const u8 gText_WhatWillPkmnDo2[] = _("What will\n{B_PLAYER_NAME} do?");
 const u8 gText_WhatWillWallyDo[] = _("What will\nWALLY do?");
 const u8 gText_LinkStandby[] = _("{PAUSE 16}Link standby…");
-const u8 gText_BattleMenu[] = _("BATTLE{CLEAR_TO 56}BAG\nPOKéMON{CLEAR_TO 56}RUN");
-const u8 gText_SafariZoneMenu[] = _("BALL{CLEAR_TO 56}{POKEBLOCK}\nGO NEAR{CLEAR_TO 56}RUN");
-const u8 gText_SafariZoneMenuFrlg[] = _("{PALETTE 5}{COLOR_HIGHLIGHT_SHADOW 13 14 15}BALL{CLEAR_TO 56}BAIT\nROCK{CLEAR_TO 56}RUN");
-const u8 gText_MoveInterfacePP[] = _("PP ");
-const u8 gText_MoveInterfaceType[] = _("TYPE/");
-const u8 gText_MoveInterfacePpType[] = _("{PALETTE 5}{BACKGROUND DYNAMIC_COLOR5}{TEXT_COLORS DYNAMIC_COLOR4 DYNAMIC_COLOR6 DYNAMIC_COLOR5}PP\nTYPE/");
-const u8 gText_MoveInterfaceDynamicColors[] = _("{PALETTE 5}{BACKGROUND DYNAMIC_COLOR5}{TEXT_COLORS DYNAMIC_COLOR4 DYNAMIC_COLOR6 DYNAMIC_COLOR5}");
-const u8 gText_WhichMoveToForget4[] = _("{PALETTE 5}{BACKGROUND DYNAMIC_COLOR5}{TEXT_COLORS DYNAMIC_COLOR4 DYNAMIC_COLOR6 DYNAMIC_COLOR5}Which move should\nbe forgotten?");
-// These two carried their colours inline, which overrode whatever colour
-// BattlePutTextOnWindow had chosen and left them white-on-black under the dark
-// theme. The codes only restated the window's own light-theme colours anyway,
-// so they are gone and both themes now come from the window spec, as in
-// Soulgold where these strings are plain text.
-const u8 gText_BattleYesNoChoice[] = _("{PALETTE 5}Yes\nNo");
-const u8 gText_BattleSwitchWhich[] = _("{PALETTE 5}Switch\nwhich?");
-const u8 gText_BattleSwitchWhich2[] = _("{PALETTE 5}{BACKGROUND DYNAMIC_COLOR5}{TEXT_COLORS DYNAMIC_COLOR4 DYNAMIC_COLOR6 DYNAMIC_COLOR5}");
-const u8 gText_BattleSwitchWhich3[] = _("{UP_ARROW}");
-const u8 gText_BattleSwitchWhich4[] = _("{ESCAPE 4}");
-const u8 gText_BattleSwitchWhich5[] = _("-");
 const u8 gText_SafariBalls[] = _("SAFARI BALLS");
 const u8 gText_SafariBallLeft[] = _("Left: $");
 const u8 gText_Sleep[] = _("sleep");
@@ -1560,233 +1542,81 @@ static const u8 sText_EmptyStatus[] = _("$$$$$$$");
 static const struct BattleWindowText sTextOnWindowsInfo_Normal[] =
 {
     [B_WIN_MSG] = {
-        .fillValue = PIXEL_FILL(0xF),
+        .fillValue = PIXEL_FILL(BATTLE_PANEL_PAGE),
         .fontId = FONT_NORMAL,
         .x = 0,
         .y = 1,
         .speed = 1,
-        .color.foreground = 1,
-        .color.background = 15,
-        .color.accent = 15,
-        .color.shadow = 6,
-    },
-    [B_WIN_ACTION_PROMPT] = {
-        .fillValue = PIXEL_FILL(0xF),
-        .fontId = FONT_NORMAL,
-        .x = 1,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 1,
-        .color.background = 15,
-        .color.accent = 15,
-        .color.shadow = 6,
-    },
-    [B_WIN_ACTION_MENU] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NORMAL,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_MOVE_NAME_1] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NARROW,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_MOVE_NAME_2] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NARROW,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_MOVE_NAME_3] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NARROW,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_MOVE_NAME_4] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NARROW,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_PP] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NARROW,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = B_SHOW_EFFECTIVENESS != SHOW_EFFECTIVENESS_NEVER ? 13 : 12,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = B_SHOW_EFFECTIVENESS != SHOW_EFFECTIVENESS_NEVER ? 15 : 11,
-    },
-    [B_WIN_DUMMY] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NORMAL,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_PP_REMAINING] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NORMAL,
-        .x = 2,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 12,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 11,
-    },
-    [B_WIN_MOVE_TYPE] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NARROW,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_SWITCH_PROMPT] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NARROW,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_YESNO] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NORMAL,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_LEVEL_UP_BOX] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NORMAL,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_LEVEL_UP_BANNER] = {
-        .fillValue = PIXEL_FILL(0),
-        .fontId = FONT_NORMAL,
-        .x = 32,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 1,
-        .color.shadow = 2,
+        .color.foreground = UI_KIT_TEXT,
+        .color.background = BATTLE_PANEL_PAGE,
+        .color.accent = BATTLE_PANEL_PAGE,
+        .color.shadow = UI_KIT_SHADOW,
     },
     [B_WIN_VS_PLAYER] = {
-        .fillValue = PIXEL_FILL(0xE),
+        .fillValue = PIXEL_FILL(BATTLE_PANEL_PAGE),
         .fontId = FONT_NORMAL,
         .x = -1,
         .y = 1,
         .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
+        .color.foreground = UI_KIT_TEXT,
+        .color.background = BATTLE_PANEL_PAGE,
+        .color.accent = BATTLE_PANEL_PAGE,
+        .color.shadow = UI_KIT_SHADOW,
     },
     [B_WIN_VS_OPPONENT] = {
-        .fillValue = PIXEL_FILL(0xE),
+        .fillValue = PIXEL_FILL(BATTLE_PANEL_PAGE),
         .fontId = FONT_NORMAL,
         .x = -1,
         .y = 1,
         .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
+        .color.foreground = UI_KIT_TEXT,
+        .color.background = BATTLE_PANEL_PAGE,
+        .color.accent = BATTLE_PANEL_PAGE,
+        .color.shadow = UI_KIT_SHADOW,
     },
     [B_WIN_VS_MULTI_PLAYER_1] = {
-        .fillValue = PIXEL_FILL(0xE),
+        .fillValue = PIXEL_FILL(BATTLE_PANEL_PAGE),
         .fontId = FONT_NORMAL,
         .x = -1,
         .y = 1,
         .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
+        .color.foreground = UI_KIT_TEXT,
+        .color.background = BATTLE_PANEL_PAGE,
+        .color.accent = BATTLE_PANEL_PAGE,
+        .color.shadow = UI_KIT_SHADOW,
     },
     [B_WIN_VS_MULTI_PLAYER_2] = {
-        .fillValue = PIXEL_FILL(0xE),
+        .fillValue = PIXEL_FILL(BATTLE_PANEL_PAGE),
         .fontId = FONT_NORMAL,
         .x = -1,
         .y = 1,
         .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
+        .color.foreground = UI_KIT_TEXT,
+        .color.background = BATTLE_PANEL_PAGE,
+        .color.accent = BATTLE_PANEL_PAGE,
+        .color.shadow = UI_KIT_SHADOW,
     },
     [B_WIN_VS_MULTI_PLAYER_3] = {
-        .fillValue = PIXEL_FILL(0xE),
+        .fillValue = PIXEL_FILL(BATTLE_PANEL_PAGE),
         .fontId = FONT_NORMAL,
         .x = -1,
         .y = 1,
         .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
+        .color.foreground = UI_KIT_TEXT,
+        .color.background = BATTLE_PANEL_PAGE,
+        .color.accent = BATTLE_PANEL_PAGE,
+        .color.shadow = UI_KIT_SHADOW,
     },
     [B_WIN_VS_MULTI_PLAYER_4] = {
-        .fillValue = PIXEL_FILL(0xE),
+        .fillValue = PIXEL_FILL(BATTLE_PANEL_PAGE),
         .fontId = FONT_NORMAL,
         .x = -1,
         .y = 1,
         .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
+        .color.foreground = UI_KIT_TEXT,
+        .color.background = BATTLE_PANEL_PAGE,
+        .color.accent = BATTLE_PANEL_PAGE,
+        .color.shadow = UI_KIT_SHADOW,
     },
     [B_WIN_VS_OUTCOME_DRAW] = {
         .fillValue = PIXEL_FILL(0),
@@ -1794,8 +1624,8 @@ static const struct BattleWindowText sTextOnWindowsInfo_Normal[] =
         .x = -1,
         .y = 1,
         .speed = 0,
-        .color.foreground = 1,
-        .color.shadow = 6,
+        .color.foreground = UI_KIT_WHITE,
+        .color.shadow = UI_KIT_GREY,
     },
     [B_WIN_VS_OUTCOME_LEFT] = {
         .fillValue = PIXEL_FILL(0),
@@ -1803,8 +1633,8 @@ static const struct BattleWindowText sTextOnWindowsInfo_Normal[] =
         .x = -1,
         .y = 1,
         .speed = 0,
-        .color.foreground = 1,
-        .color.shadow = 6,
+        .color.foreground = UI_KIT_WHITE,
+        .color.shadow = UI_KIT_GREY,
     },
     [B_WIN_VS_OUTCOME_RIGHT] = {
         .fillValue = PIXEL_FILL(0x0),
@@ -1812,254 +1642,89 @@ static const struct BattleWindowText sTextOnWindowsInfo_Normal[] =
         .x = -1,
         .y = 1,
         .speed = 0,
-        .color.foreground = 1,
-        .color.shadow = 6,
-    },
-    [B_WIN_MOVE_DESCRIPTION] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NARROW,
-        .x = 0,
-        .y = 1,
-        .letterSpacing = 0,
-        .lineSpacing = 0,
-        .speed = 0,
-        .color.foreground = TEXT_DYNAMIC_COLOR_4,
-        .color.background = TEXT_DYNAMIC_COLOR_5,
-        .color.accent = TEXT_DYNAMIC_COLOR_5,
-        .color.shadow = TEXT_DYNAMIC_COLOR_6,
+        .color.foreground = UI_KIT_WHITE,
+        .color.shadow = UI_KIT_GREY,
     },
 };
 
 static const struct BattleWindowText sTextOnWindowsInfo_KantoTutorial[] =
 {
     [B_WIN_MSG] = {
-        .fillValue = PIXEL_FILL(0xF),
+        .fillValue = PIXEL_FILL(BATTLE_PANEL_PAGE),
         .fontId = FONT_NORMAL,
         .x = 0,
         .y = 1,
         .speed = 1,
-        .color.foreground = 1,
-        .color.background = 15,
-        .color.accent = 15,
-        .color.shadow = 6,
-    },
-    [B_WIN_ACTION_PROMPT] = {
-        .fillValue = PIXEL_FILL(0xF),
-        .fontId = FONT_NORMAL,
-        .x = 1,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 1,
-        .color.background = 15,
-        .color.accent = 15,
-        .color.shadow = 6,
-    },
-    [B_WIN_ACTION_MENU] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NORMAL,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_MOVE_NAME_1] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NARROW,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_MOVE_NAME_2] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NARROW,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_MOVE_NAME_3] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NARROW,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_MOVE_NAME_4] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NARROW,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_PP] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NARROW,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = B_SHOW_EFFECTIVENESS != SHOW_EFFECTIVENESS_NEVER ? 13 : 12,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = B_SHOW_EFFECTIVENESS != SHOW_EFFECTIVENESS_NEVER ? 15 : 11,
-    },
-    [B_WIN_DUMMY] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NORMAL,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_PP_REMAINING] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NORMAL,
-        .x = 2,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 12,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 11,
-    },
-    [B_WIN_MOVE_TYPE] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NARROW,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_SWITCH_PROMPT] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NARROW,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_YESNO] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NORMAL,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_LEVEL_UP_BOX] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NORMAL,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_LEVEL_UP_BANNER] = {
-        .fillValue = PIXEL_FILL(0),
-        .fontId = FONT_NORMAL,
-        .x = 32,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 1,
-        .color.shadow = 2,
+        .color.foreground = UI_KIT_TEXT,
+        .color.background = BATTLE_PANEL_PAGE,
+        .color.accent = BATTLE_PANEL_PAGE,
+        .color.shadow = UI_KIT_SHADOW,
     },
     [B_WIN_VS_PLAYER] = {
-        .fillValue = PIXEL_FILL(0xE),
+        .fillValue = PIXEL_FILL(BATTLE_PANEL_PAGE),
         .fontId = FONT_NORMAL,
         .x = -1,
         .y = 1,
         .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
+        .color.foreground = UI_KIT_TEXT,
+        .color.background = BATTLE_PANEL_PAGE,
+        .color.accent = BATTLE_PANEL_PAGE,
+        .color.shadow = UI_KIT_SHADOW,
     },
     [B_WIN_VS_OPPONENT] = {
-        .fillValue = PIXEL_FILL(0xE),
+        .fillValue = PIXEL_FILL(BATTLE_PANEL_PAGE),
         .fontId = FONT_NORMAL,
         .x = -1,
         .y = 1,
         .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
+        .color.foreground = UI_KIT_TEXT,
+        .color.background = BATTLE_PANEL_PAGE,
+        .color.accent = BATTLE_PANEL_PAGE,
+        .color.shadow = UI_KIT_SHADOW,
     },
     [B_WIN_VS_MULTI_PLAYER_1] = {
-        .fillValue = PIXEL_FILL(0xE),
+        .fillValue = PIXEL_FILL(BATTLE_PANEL_PAGE),
         .fontId = FONT_NORMAL,
         .x = -1,
         .y = 1,
         .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
+        .color.foreground = UI_KIT_TEXT,
+        .color.background = BATTLE_PANEL_PAGE,
+        .color.accent = BATTLE_PANEL_PAGE,
+        .color.shadow = UI_KIT_SHADOW,
     },
     [B_WIN_VS_MULTI_PLAYER_2] = {
-        .fillValue = PIXEL_FILL(0xE),
+        .fillValue = PIXEL_FILL(BATTLE_PANEL_PAGE),
         .fontId = FONT_NORMAL,
         .x = -1,
         .y = 1,
         .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
+        .color.foreground = UI_KIT_TEXT,
+        .color.background = BATTLE_PANEL_PAGE,
+        .color.accent = BATTLE_PANEL_PAGE,
+        .color.shadow = UI_KIT_SHADOW,
     },
     [B_WIN_VS_MULTI_PLAYER_3] = {
-        .fillValue = PIXEL_FILL(0xE),
+        .fillValue = PIXEL_FILL(BATTLE_PANEL_PAGE),
         .fontId = FONT_NORMAL,
         .x = -1,
         .y = 1,
         .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
+        .color.foreground = UI_KIT_TEXT,
+        .color.background = BATTLE_PANEL_PAGE,
+        .color.accent = BATTLE_PANEL_PAGE,
+        .color.shadow = UI_KIT_SHADOW,
     },
     [B_WIN_VS_MULTI_PLAYER_4] = {
-        .fillValue = PIXEL_FILL(0xE),
+        .fillValue = PIXEL_FILL(BATTLE_PANEL_PAGE),
         .fontId = FONT_NORMAL,
         .x = -1,
         .y = 1,
         .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
+        .color.foreground = UI_KIT_TEXT,
+        .color.background = BATTLE_PANEL_PAGE,
+        .color.accent = BATTLE_PANEL_PAGE,
+        .color.shadow = UI_KIT_SHADOW,
     },
     [B_WIN_VS_OUTCOME_DRAW] = {
         .fillValue = PIXEL_FILL(0),
@@ -2067,8 +1732,8 @@ static const struct BattleWindowText sTextOnWindowsInfo_KantoTutorial[] =
         .x = -1,
         .y = 1,
         .speed = 0,
-        .color.foreground = 1,
-        .color.shadow = 6,
+        .color.foreground = UI_KIT_WHITE,
+        .color.shadow = UI_KIT_GREY,
     },
     [B_WIN_VS_OUTCOME_LEFT] = {
         .fillValue = PIXEL_FILL(0),
@@ -2076,8 +1741,8 @@ static const struct BattleWindowText sTextOnWindowsInfo_KantoTutorial[] =
         .x = -1,
         .y = 1,
         .speed = 0,
-        .color.foreground = 1,
-        .color.shadow = 6,
+        .color.foreground = UI_KIT_WHITE,
+        .color.shadow = UI_KIT_GREY,
     },
     [B_WIN_VS_OUTCOME_RIGHT] = {
         .fillValue = PIXEL_FILL(0x0),
@@ -2085,21 +1750,8 @@ static const struct BattleWindowText sTextOnWindowsInfo_KantoTutorial[] =
         .x = -1,
         .y = 1,
         .speed = 0,
-        .color.foreground = 1,
-        .color.shadow = 6,
-    },
-    [B_WIN_MOVE_DESCRIPTION] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NARROW,
-        .x = 0,
-        .y = 1,
-        .letterSpacing = 0,
-        .lineSpacing = 0,
-        .speed = 0,
-        .color.foreground = TEXT_DYNAMIC_COLOR_4,
-        .color.background = TEXT_DYNAMIC_COLOR_5,
-        .color.accent = TEXT_DYNAMIC_COLOR_5,
-        .color.shadow = TEXT_DYNAMIC_COLOR_6,
+        .color.foreground = UI_KIT_WHITE,
+        .color.shadow = UI_KIT_GREY,
     },
     [B_WIN_OAK_OLD_MAN] = {
         .fillValue = PIXEL_FILL(0x1),
@@ -2118,319 +1770,105 @@ static const struct BattleWindowText sTextOnWindowsInfo_KantoTutorial[] =
 static const struct BattleWindowText sTextOnWindowsInfo_Arena[] =
 {
     [B_WIN_MSG] = {
-        .fillValue = PIXEL_FILL(0xF),
+        .fillValue = PIXEL_FILL(BATTLE_PANEL_PAGE),
         .fontId = FONT_NORMAL,
         .x = 0,
         .y = 1,
         .speed = 1,
-        .color.foreground = 1,
-        .color.background = 15,
-        .color.accent = 15,
-        .color.shadow = 6,
-    },
-    [B_WIN_ACTION_PROMPT] = {
-        .fillValue = PIXEL_FILL(0xF),
-        .fontId = FONT_NORMAL,
-        .x = 1,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 1,
-        .color.background = 15,
-        .color.accent = 15,
-        .color.shadow = 6,
-    },
-    [B_WIN_ACTION_MENU] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NORMAL,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_MOVE_NAME_1] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NARROW,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_MOVE_NAME_2] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NARROW,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_MOVE_NAME_3] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NARROW,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_MOVE_NAME_4] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NARROW,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_PP] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NARROW,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = B_SHOW_EFFECTIVENESS != SHOW_EFFECTIVENESS_NEVER ? 13 : 12,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = B_SHOW_EFFECTIVENESS != SHOW_EFFECTIVENESS_NEVER ? 15 : 11,
-    },
-    [B_WIN_DUMMY] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NORMAL,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_PP_REMAINING] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NORMAL,
-        .x = 2,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 12,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 11,
-    },
-    [B_WIN_MOVE_TYPE] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NARROW,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_SWITCH_PROMPT] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NARROW,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_YESNO] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NORMAL,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_LEVEL_UP_BOX] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NORMAL,
-        .x = 0,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
-    },
-    [B_WIN_LEVEL_UP_BANNER] = {
-        .fillValue = PIXEL_FILL(0),
-        .fontId = FONT_NORMAL,
-        .x = 32,
-        .y = 1,
-        .speed = 0,
-        .color.foreground = 1,
-        .color.shadow = 2,
+        .color.foreground = UI_KIT_TEXT,
+        .color.background = BATTLE_PANEL_PAGE,
+        .color.accent = BATTLE_PANEL_PAGE,
+        .color.shadow = UI_KIT_SHADOW,
     },
     [ARENA_WIN_PLAYER_NAME] = {
-        .fillValue = PIXEL_FILL(0xE),
+        .fillValue = PIXEL_FILL(BATTLE_PANEL_PAGE),
         .fontId = FONT_NORMAL,
         .x = -1,
         .y = 1,
         .speed = 0,
-        .color.foreground = 1,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
+        .color.foreground = UI_KIT_TEXT,
+        .color.background = BATTLE_PANEL_PAGE,
+        .color.accent = BATTLE_PANEL_PAGE,
+        .color.shadow = UI_KIT_SHADOW,
     },
     [ARENA_WIN_VS] = {
-        .fillValue = PIXEL_FILL(0xE),
+        .fillValue = PIXEL_FILL(BATTLE_PANEL_PAGE),
         .fontId = FONT_NORMAL,
         .x = -1,
         .y = 1,
         .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
+        .color.foreground = UI_KIT_TEXT,
+        .color.background = BATTLE_PANEL_PAGE,
+        .color.accent = BATTLE_PANEL_PAGE,
+        .color.shadow = UI_KIT_SHADOW,
     },
     [ARENA_WIN_OPPONENT_NAME] = {
-        .fillValue = PIXEL_FILL(0xE),
+        .fillValue = PIXEL_FILL(BATTLE_PANEL_PAGE),
         .fontId = FONT_NORMAL,
         .x = -1,
         .y = 1,
         .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
+        .color.foreground = UI_KIT_TEXT,
+        .color.background = BATTLE_PANEL_PAGE,
+        .color.accent = BATTLE_PANEL_PAGE,
+        .color.shadow = UI_KIT_SHADOW,
     },
     [ARENA_WIN_MIND] = {
-        .fillValue = PIXEL_FILL(0xE),
+        .fillValue = PIXEL_FILL(BATTLE_PANEL_PAGE),
         .fontId = FONT_NORMAL,
         .x = -1,
         .y = 1,
         .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
+        .color.foreground = UI_KIT_TEXT,
+        .color.background = BATTLE_PANEL_PAGE,
+        .color.accent = BATTLE_PANEL_PAGE,
+        .color.shadow = UI_KIT_SHADOW,
     },
     [ARENA_WIN_SKILL] = {
-        .fillValue = PIXEL_FILL(0xE),
+        .fillValue = PIXEL_FILL(BATTLE_PANEL_PAGE),
         .fontId = FONT_NORMAL,
         .x = -1,
         .y = 1,
         .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
+        .color.foreground = UI_KIT_TEXT,
+        .color.background = BATTLE_PANEL_PAGE,
+        .color.accent = BATTLE_PANEL_PAGE,
+        .color.shadow = UI_KIT_SHADOW,
     },
     [ARENA_WIN_BODY] = {
-        .fillValue = PIXEL_FILL(0xE),
+        .fillValue = PIXEL_FILL(BATTLE_PANEL_PAGE),
         .fontId = FONT_NORMAL,
         .x = -1,
         .y = 1,
         .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
+        .color.foreground = UI_KIT_TEXT,
+        .color.background = BATTLE_PANEL_PAGE,
+        .color.accent = BATTLE_PANEL_PAGE,
+        .color.shadow = UI_KIT_SHADOW,
     },
     [ARENA_WIN_JUDGMENT_TITLE] = {
-        .fillValue = PIXEL_FILL(0xE),
+        .fillValue = PIXEL_FILL(BATTLE_PANEL_PAGE),
         .fontId = FONT_NORMAL,
         .x = -1,
         .y = 1,
         .speed = 0,
-        .color.foreground = 13,
-        .color.background = 14,
-        .color.accent = 14,
-        .color.shadow = 15,
+        .color.foreground = UI_KIT_TEXT,
+        .color.background = BATTLE_PANEL_PAGE,
+        .color.accent = BATTLE_PANEL_PAGE,
+        .color.shadow = UI_KIT_SHADOW,
     },
     [ARENA_WIN_JUDGMENT_TEXT] = {
-        .fillValue = PIXEL_FILL(0x1),
+        .fillValue = PIXEL_FILL(BATTLE_PANEL_PAGE),
         .fontId = FONT_NORMAL,
         .x = 0,
         .y = 1,
         .speed = 1,
-        .color.foreground = 2,
-        .color.background = 1,
-        .color.accent = 1,
-        .color.shadow = 3,
-    },
-    [B_WIN_MOVE_DESCRIPTION] = {
-        .fillValue = PIXEL_FILL(0xE),
-        .fontId = FONT_NARROW,
-        .x = 0,
-        .y = 1,
-        .letterSpacing = 0,
-        .lineSpacing = 0,
-        .speed = 0,
-        .color.foreground = TEXT_DYNAMIC_COLOR_4,
-        .color.background = TEXT_DYNAMIC_COLOR_5,
-        .color.accent = TEXT_DYNAMIC_COLOR_5,
-        .color.shadow = TEXT_DYNAMIC_COLOR_6,
+        .color.foreground = UI_KIT_TEXT,
+        .color.background = BATTLE_PANEL_PAGE,
+        .color.accent = BATTLE_PANEL_PAGE,
+        .color.shadow = UI_KIT_SHADOW,
     },
 };
-
-// The command boxes (FIGHT/BAG/POKeMON/RUN, the move list, yes/no, the move
-// description) are drawn on BG palette 5, where the light theme puts the box
-// fill on entry 14 and the text on entry 13. In dark mode the two swap roles
-// and the fill moves to entry 8, which gBattleWindowTextPalette leaves black
-// and which no window colour spec references.
-static const union TextColor sDarkBattleCommandTextColor =
-{
-    .background = BATTLE_WINDOW_DARK_BG_PAL_INDEX,
-    .foreground = BATTLE_WINDOW_DARK_FG_PAL_INDEX,
-    .shadow = BATTLE_WINDOW_DARK_SHADOW_PAL_INDEX,
-    .accent = BATTLE_WINDOW_DARK_BG_PAL_INDEX,
-};
-
-// B_WIN_PP_REMAINING keeps its own foreground and shadow, because
-// SetPpNumbersPaletteInMoveSelection writes the low-PP warning colour into
-// entries 12 and 11 and flattening the window would throw that away.
-static const union TextColor sDarkBattlePpTextColor =
-{
-    .background = BATTLE_WINDOW_DARK_BG_PAL_INDEX,
-    .foreground = 12,
-    .shadow = 11,
-    .accent = BATTLE_WINDOW_DARK_BG_PAL_INDEX,
-};
-
-static bool32 IsDarkBattleCommandWindow(u8 windowId)
-{
-    if (!IsDarkUiEnabled())
-        return FALSE;
-
-    switch (windowId)
-    {
-    case B_WIN_ACTION_MENU:
-    case B_WIN_MOVE_NAME_1:
-    case B_WIN_MOVE_NAME_2:
-    case B_WIN_MOVE_NAME_3:
-    case B_WIN_MOVE_NAME_4:
-    case B_WIN_PP:
-    case B_WIN_DUMMY:
-    case B_WIN_PP_REMAINING:
-    case B_WIN_MOVE_TYPE:
-    case B_WIN_SWITCH_PROMPT:
-    case B_WIN_YESNO:
-    case B_WIN_MOVE_DESCRIPTION:
-        return TRUE;
-    default:
-        return FALSE;
-    }
-}
 
 static const struct BattleWindowText *const sBattleTextOnWindowsInfo[] =
 {
@@ -4074,8 +3512,6 @@ void BattlePutTextOnWindow(const u8 *text, u8 windowId)
     struct TextPrinterTemplate printerTemplate;
     u8 speed;
 
-    bool32 darkCommandWindow;
-
     if (windowId & B_WIN_COPYTOVRAM)
     {
         windowId &= ~B_WIN_COPYTOVRAM;
@@ -4086,9 +3522,8 @@ void BattlePutTextOnWindow(const u8 *text, u8 windowId)
         copyToVram = TRUE;
     }
 
-    darkCommandWindow = IsDarkBattleCommandWindow(windowId);
     if (copyToVram)
-        FillWindowPixelBuffer(windowId, darkCommandWindow ? PIXEL_FILL(BATTLE_WINDOW_DARK_BG_PAL_INDEX) : textInfo[windowId].fillValue);
+        FillWindowPixelBuffer(windowId, textInfo[windowId].fillValue);
 
     printerTemplate.currentChar = text;
     printerTemplate.type = WINDOW_TEXT_PRINTER;
@@ -4100,23 +3535,7 @@ void BattlePutTextOnWindow(const u8 *text, u8 windowId)
     printerTemplate.currentY = printerTemplate.y;
     printerTemplate.letterSpacing = textInfo[windowId].letterSpacing;
     printerTemplate.lineSpacing = textInfo[windowId].lineSpacing;
-    if (!darkCommandWindow)
-        printerTemplate.color = textInfo[windowId].color;
-    else if (windowId == B_WIN_PP_REMAINING)
-        printerTemplate.color = sDarkBattlePpTextColor;
-    else
-        printerTemplate.color = sDarkBattleCommandTextColor;
-
-    if (B_WIN_MOVE_NAME_1 <= windowId && windowId <= B_WIN_MOVE_NAME_4)
-    {
-        // We cannot check the actual width of the window because
-        // B_WIN_MOVE_NAME_1 and B_WIN_MOVE_NAME_3 are 16 wide for
-        // Z-move details.
-        if (gBattleStruct->zmove.viewing && windowId == B_WIN_MOVE_NAME_1)
-            printerTemplate.fontId = GetFontIdToFit(text, printerTemplate.fontId, printerTemplate.letterSpacing, 16 * TILE_WIDTH);
-        else
-            printerTemplate.fontId = GetFontIdToFit(text, printerTemplate.fontId, printerTemplate.letterSpacing, 8 * TILE_WIDTH);
-    }
+    printerTemplate.color = textInfo[windowId].color;
 
     if (printerTemplate.x == 0xFF)
     {
@@ -4125,10 +3544,8 @@ void BattlePutTextOnWindow(const u8 *text, u8 windowId)
         printerTemplate.x = printerTemplate.currentX = alignX;
     }
 
-    if (windowId == ARENA_WIN_JUDGMENT_TEXT || windowId == B_WIN_OAK_OLD_MAN)
-        gTextFlags.useAlternateDownArrow = FALSE;
-    else
-        gTextFlags.useAlternateDownArrow = TRUE;
+    // The other one is drawn with entries 1 and 2, white on the page.
+    gTextFlags.useAlternateDownArrow = FALSE;
 
     if ((gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED)) || gTestRunnerEnabled || ((gBattleTypeFlags & BATTLE_TYPE_POKEDUDE) && windowId != B_WIN_OAK_OLD_MAN))
         gTextFlags.autoScroll = TRUE;
@@ -4176,20 +3593,14 @@ const u16 gDarkPPTextPalette[8] =
 void SetPpNumbersPaletteInMoveSelection(enum BattlerId battler)
 {
     struct ChooseMoveStruct *chooseMoveStruct = (struct ChooseMoveStruct *)(&gBattleResources->bufferA[battler][4]);
-    const u16 *palPtr = IsDarkUiEnabled() ? gDarkPPTextPalette : gPPTextPalette;
-    u8 var;
+    u32 state = 3;
 
     if (!gBattleStruct->zmove.viewing)
-        var = GetCurrentPpToMaxPpState(chooseMoveStruct->currentPp[gMoveSelectionCursor[battler]],
-                         chooseMoveStruct->maxPp[gMoveSelectionCursor[battler]]);
-    else
-        var = 3;
+        state = GetCurrentPpToMaxPpState(chooseMoveStruct->currentPp[gMoveSelectionCursor[battler]],
+                                         chooseMoveStruct->maxPp[gMoveSelectionCursor[battler]]);
 
-    gPlttBufferUnfaded[BG_PLTT_ID(5) + 12] = palPtr[(var * 2) + 0];
-    gPlttBufferUnfaded[BG_PLTT_ID(5) + 11] = palPtr[(var * 2) + 1];
-
-    CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(5) + 12], &gPlttBufferFaded[BG_PLTT_ID(5) + 12], PLTT_SIZEOF(1));
-    CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(5) + 11], &gPlttBufferFaded[BG_PLTT_ID(5) + 11], PLTT_SIZEOF(1));
+    u16 color = BattlePanel_GetPpColor(state);
+    LoadPalette(&color, BG_PLTT_ID(BATTLE_INFO_PAL_NUM) + BATTLE_INFO_PP, PLTT_SIZEOF(1));
 }
 
 u8 GetCurrentPpToMaxPpState(u8 currentPp, u8 maxPp)

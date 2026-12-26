@@ -127,17 +127,22 @@ static void FillSpan(u32 windowId, s32 x0, s32 x1, s32 y, u32 color)
     }
 }
 
-void UiKit_FillLean(u32 windowId, s32 x0, s32 y0, s32 x1, s32 y1, u32 color, u32 lean)
+void UiKit_FillLeanBy(u32 windowId, s32 x0, s32 y0, s32 x1, s32 y1, u32 color, u32 lean, u32 rowsPerPixel)
 {
     s32 y;
 
     for (y = y0; y <= y1; y++)
     {
-        s32 shift = (y - y0) / 2;
+        s32 shift = (y - y0) / (s32)rowsPerPixel;
 
         FillSpan(windowId, (lean & UI_KIT_LEAN_LEFT) ? x0 - shift : x0,
                  (lean & UI_KIT_LEAN_RIGHT) ? x1 - shift : x1, y, color);
     }
+}
+
+void UiKit_FillLean(u32 windowId, s32 x0, s32 y0, s32 x1, s32 y1, u32 color, u32 lean)
+{
+    UiKit_FillLeanBy(windowId, x0, y0, x1, y1, color, lean, 2);
 }
 
 void UiKit_FillRect(u32 windowId, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)

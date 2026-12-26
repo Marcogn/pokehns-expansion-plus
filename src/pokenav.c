@@ -568,7 +568,8 @@ void SetPokenavVBlankCallback(void)
 
 void *AllocSubstruct(u32 index, u32 size)
 {
-    gPokenavResources->substructPtrs[index] = Alloc(size);
+    // Zeroed: a sprite or a task can run before its screen fills the struct.
+    gPokenavResources->substructPtrs[index] = AllocZeroed(size);
     return gPokenavResources->substructPtrs[index];
 }
 

@@ -40,13 +40,13 @@ nella regola dell'area** (colonna "Dove").
 | --- | --- | --- |
 | Dialoghi, targhetta, cartello, cornice TYPE 1, 21 e 22, Sì/No, menu | `ApplyUiTheme{Text,MessageBox,Signpost,WindowFrame}Palette` (`text_window.c:210,220,240,260`) | `dark_ui.md` §COLOR |
 | Box GBC (FRAME TYPE 21) e obliqua (TYPE 22) | `LoadMessageBoxGfx` (`text_window.c`), `WINDOW_FRAME_GBC`, `WINDOW_FRAME_SLANT` | `dark_ui.md` |
-| Lotta, healthbox, shiny rubino | `ApplyUiThemeBattlePalettes` (`battle_bg.c:171`), `ApplyUiThemeHealthboxPalettes` (`battle_gfx_sfx_util.c:428`) | `battle_ui.md` |
+| Barre della lotta, shiny rubino | `Healthbox_GetPalette` (`battle_healthbox.c`) | `battle_ui.md` |
 | Menu a striscia | `sStripThemeEntries` (`strip_start_menu.c`) | `strip_menu.md` |
 | Palla della scelta in campo, ruota di SELECT | `sPanelThemeEntries` (`catch_panel.c`) | `catch_panel.md`, `item_wheel.md` |
 | Squadra classica | `ApplyPartyMenuBgColors` (`party_menu.c`) | `dark_ui.md`, `party_menu.md` |
 | Opzioni, sfide, squadra SwSh, borsa, negozio, libro missioni, DexNav, summary, ricorda mosse, editor IV/EV, menu iniziale, tastiera dei nomi | `UiKit_GetPalette` (`ui_kit.c`); in più: `SummaryScreen_GetPalettes`, `GetSlotPalette`, `BagScreen_GetRowPalette`, `QuestBook_GetRowPalette` | `ui_kit.md`, `party_menu.md`, `bag.md`, `quest_book.md`, `dexnav.md`, `summary.md` |
 | Pokédex | `GetDexKitPalette` (`pokedex_plus_hgss.c`): kit per ogni COLOR | `pokedex.md` |
-| PC (solo dialoghi) | `ApplyStorageUiTheme{Text,Frame}` (`pokemon_storage_system.c:988,994`) | `pc_box.md` |
+| PC (tutta la schermata) | palette del kit: `LoadPokeStorageMenuGfx`, `GetStorageInfoPalette` (`pokemon_storage_system.c`) | `pc_box.md` |
 
 Fuori per scelta (D8/D10): Pokégear, mappa del Volo, Trainer Card, sfondi dei
 box, barre HP/EXP, tipi, genere, icone, sprite.

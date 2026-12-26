@@ -597,6 +597,16 @@ int GetPokenavCursorPos(void)
 }
 
 // ID of menu item the cursor is currently on
+u32 GetPokenavMenuItemCount(void)
+{
+    return sLastCursorPositions[GetPokenavMenuType()] + 1;
+}
+
+u32 GetPokenavMenuItemId(u32 position)
+{
+    return sMenuItems[GetPokenavMenuType()][position];
+}
+
 int GetCurrentMenuItemId(void)
 {
     struct Pokenav_Menu *menu = GetSubstructPtr(POKENAV_SUBSTRUCT_MAIN_MENU_HANDLER);

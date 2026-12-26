@@ -678,7 +678,7 @@ static void DrawListIndexNumber(s32 windowId, s32 index, s32 max)
 
 static void CreateRibbonMonsList(void)
 {
-    struct PokenavListTemplate template;
+    struct PokenavListTemplate template = {0};
     template.list = (struct PokenavListItem *)GetMonRibbonMonListData();
     template.count = GetRibbonsMonListCount();
     template.itemSize = sizeof(struct PokenavListItem);

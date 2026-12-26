@@ -37,6 +37,7 @@
 #include "trade.h"
 #include "data.h"
 #include "battle.h" // to get rid of later
+#include "battle_panel.h"
 #include "constants/rgb.h"
 #include "party_menu.h"
 #include "randomizer.h"
@@ -542,7 +543,7 @@ static void CB2_LoadEggHatch(void)
     case 2:
         DecompressAndLoadBgGfxUsingHeap(0, gBattleTextboxTiles, 0, 0, 0);
         CopyToBgTilemapBuffer(0, gBattleTextboxTilemap, 0, 0);
-        LoadPalette(gBattleTextboxPalette, BG_PLTT_ID(0), PLTT_SIZE_4BPP);
+        LoadBattlePanelPalette();
         gMain.state++;
         break;
     case 3:
@@ -987,10 +988,10 @@ static void CreateEggShardSprite(u8 x, u8 y, s16 velocityX, s16 velocityY, s16 a
 
 static void EggHatchPrintMessage(u8 windowId, u8 *string, u8 x, u8 y, u8 speed)
 {
-    FillWindowPixelBuffer(windowId, PIXEL_FILL(15));
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(BATTLE_PANEL_PAGE));
     sEggHatchData->textColor[0] = 0;
-    sEggHatchData->textColor[1] = 5;
-    sEggHatchData->textColor[2] = 6;
+    sEggHatchData->textColor[1] = UI_KIT_TEXT;
+    sEggHatchData->textColor[2] = UI_KIT_SHADOW;
     AddTextPrinterParameterized4(windowId, FONT_NORMAL, x, y, 0, 0, sEggHatchData->textColor, speed, string);
 }
 

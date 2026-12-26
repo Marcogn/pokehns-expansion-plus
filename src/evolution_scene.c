@@ -4,6 +4,7 @@
 #include "battle.h"
 #include "challenge_menu.h"
 #include "battle_message.h"
+#include "battle_panel.h"
 #include "bg.h"
 #include "data.h"
 #include "decompress.h"
@@ -956,8 +957,7 @@ static void Task_EvolutionScene(u8 taskId)
         case MVSTATE_PRINT_YES_NO:
             if (!IsTextPrinterActiveOnWindow(0) && !IsSEPlaying())
             {
-                HandleBattleWindow(YESNOBOX_X_Y, 0);
-                BattlePutTextOnWindow(gText_BattleYesNoChoice, B_WIN_YESNO);
+                BattlePanel_DrawYesNo();
                 gTasks[taskId].tLearnMoveState++;
                 sEvoCursorPos = 0;
                 BattleCreateYesNoCursorAt(0);
@@ -985,7 +985,7 @@ static void Task_EvolutionScene(u8 taskId)
             }
             if (JOY_NEW(A_BUTTON))
             {
-                HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+                BattlePanel_ClearYesNo();
                 PlaySE(SE_SELECT);
 
                 if (sEvoCursorPos != 0)
@@ -1004,7 +1004,7 @@ static void Task_EvolutionScene(u8 taskId)
             if (JOY_NEW(B_BUTTON))
             {
                 // Equivalent to selecting NO
-                HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+                BattlePanel_ClearYesNo();
                 PlaySE(SE_SELECT);
                 gTasks[taskId].tLearnMoveState = gTasks[taskId].tLearnMoveNoState;
             }

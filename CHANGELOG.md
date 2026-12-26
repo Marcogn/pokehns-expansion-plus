@@ -24,6 +24,31 @@ feature; [`README.md`](README.md) is the short tour for players.
   (Yes/No, shop, PC, lists) are strips without a box; long lists that scroll keep their
   window. New games start with it. **Your save keeps the frame it has**: TYPE 22 is in
   OPTIONS, under FRAME, and the other 21 have not changed.
+- **The battle panel has the same look**, whatever FRAME you chose: messages, commands,
+  moves, Yes/No, level-up and move info are slanted strips in the colors of COLOR and
+  DARK UI. The type is shown with its icon, with the effectiveness mark beside it. The
+  Battle Arena's judgment can be read in DARK UI too. Same buttons.
+- **The HP bars have the same look**, in singles, doubles and the Safari Zone: slanted
+  boxes that come out of the screen's edge, in the colors of COLOR and DARK UI. Long
+  nicknames no longer run into the level, statuses are colored plates, the shiny star and
+  the caught Ball stand beside the bar, and a shiny's box is another color altogether. The
+  types of the opponent are tags attached to the slanted edge of its box, with the same
+  symbols and colors as the move's type. **The BATTLE UI option (GEN 3 /
+  GEN 4) is gone**: there is only this one, also for the saves that had chosen GEN 4.
+- **The rest of the battle follows**: the ability pop-up, the Ball you throw with R, MOVE
+  INFO, the row of Balls of the two parties and the VS screen are in the same colors, and
+  the Mega Evolution button sits against the slanted edge of your box.
+- **The PC boxes have the same look**: the panel on the left shows what you are doing, how
+  many Pokémon the box has and the selected one in a large ball; menus, questions, marks
+  and the search are slanted, in the colors of COLOR and DARK UI (now also with COLOR on
+  DEFAULT). The names of the longest items are no longer cut. Your wallpapers are as
+  they were, and so is every button.
+- **The Pokégear's menu and calls have the same look**: the options beside a large ball,
+  the time in the header, and a phone book of eight contacts at a time with the picture
+  of the chosen one, where they are and a mark on who wants a rematch. Mom, Prof. Elm
+  and Baoba have a picture drawn for this. A call you
+  receive while you walk has the slanted box in the colors of COLOR and DARK UI too,
+  whatever FRAME you chose. Same buttons.
 - **Legends & Mysteries keeps its secrets longer.** Every line is `??????` until
   you catch that Pokémon, and the places show by region: Johto's once you are the
   **Champion**, Kanto's with the **16 Badges**, the rest after you beat **Red**.

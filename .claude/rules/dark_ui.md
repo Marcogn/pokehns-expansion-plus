@@ -47,8 +47,8 @@ scuro. **FRAME TYPE 21** (`WINDOW_FRAME_GBC`): cornice `21.png` (entry 1 filo, 3
 interno) e box `hns/message_box_gbc` (13/14/12, stesse entry della box
 normale); con un tema `FRAME_DARK` e `FRAME`, con DEFAULT grigi neutri scritti
 da `LoadMessageBoxGfx` (che carica la box GBC per **ogni** chiamante). Chi non chiama queste funzioni (mappe, schiusa) resta
-DEFAULT, come restava chiaro; il menu acquisti è scuro o chiaro e basta. Le chiamate del Pokégear usano la loro finestra
-(pal 14, `match_call.c`): fase 8.
+DEFAULT, come restava chiaro; il menu acquisti è scuro o chiaro e basta. Le chiamate del Pokégear hanno il riquadro
+obliquo del tema con ogni FRAME TYPE: `pokegear.md`.
 
 **Squadra classica** (fase 6): il tema va **sopra** la palette del modo e
 non tocca le entry del testo, quindi una superficie con testo resta chiara in
@@ -65,8 +65,8 @@ ricorda mosse, editor, menu iniziale e tastiera: kit (`ui_kit.md`).
 
 ## Trappole
 
-- **La telefonata del Pokégear mette la sua icona sulla pal 15** (testo):
-  `MatchCall_EndCall` la ripristina, anche per `pokenavcall`. Chi stampa nel
+- **La telefonata del Pokégear mette la sua icona sulla pal 14 e la cornice sulla 15**:
+  `MatchCall_EndCall` le ripristina, anche per `pokenavcall`. Chi stampa nel
   campo senza aprire una box (i foglietti) se la carica da sé.
 
 - **Una box è la cornice di una palette attorno a una finestra stampata con

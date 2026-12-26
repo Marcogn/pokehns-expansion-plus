@@ -10,6 +10,9 @@ extern u32 gWindowTileAutoAllocEnabled;
 
 EWRAM_DATA struct Window gWindows[WINDOWS_MAX] = {0};
 
+// Bit per window whose pixels are in another one's buffer (BorrowWindowBuffer).
+static EWRAM_DATA u32 sBorrowedBuffers = 0;
+
 static u32 GetNumActiveWindowsOnBg(u32 bgId);
 static u32 GetNumActiveWindowsOnBg8Bit(u32 bgId);
 
@@ -44,6 +47,7 @@ bool32 InitWindows(const struct WindowTemplate *templates)
         gWindows[i].window = sDummyWindowTemplate;
         gWindows[i].tileData = NULL;
     }
+    sBorrowedBuffers = 0;
 
     for (i = 0, allocatedBaseBlock = 0, bgLayer = templates[i].bg; bgLayer != 0xFF && i < WINDOWS_MAX; ++i, bgLayer = templates[i].bg)
     {
@@ -211,6 +215,28 @@ int AddWindowWithoutTileMap(const struct WindowTemplate *template)
     return win;
 }
 
+static void FreeWindowTileData(u32 windowId)
+{
+    if (gWindows[windowId].tileData != NULL && !(sBorrowedBuffers & (1u << windowId)))
+        Free(gWindows[windowId].tileData);
+    gWindows[windowId].tileData = NULL;
+    sBorrowedBuffers &= ~(1u << windowId);
+}
+
+// Makes windowId a window that draws in the buffer of ownerId, from its tile
+// firstTile on, instead of having one: for windows that are never on screen,
+// nor drawn on, at the same time. Whoever shows one draws all of it again.
+void BorrowWindowBuffer(u32 windowId, const struct WindowTemplate *template, u32 ownerId, u32 firstTile)
+{
+    const struct WindowTemplate *owner = &gWindows[ownerId].window;
+
+    assertf(firstTile + template->width * template->height <= owner->width * owner->height, "window %d: buffer too small", windowId);
+    FreeWindowTileData(windowId);
+    gWindows[windowId].window = *template;
+    gWindows[windowId].tileData = gWindows[ownerId].tileData + firstTile * TILE_SIZE_4BPP;
+    sBorrowedBuffers |= 1u << windowId;
+}
+
 void RemoveWindow(u32 windowId)
 {
     u32 bgLayer = gWindows[windowId].window.bg;
@@ -229,11 +255,7 @@ void RemoveWindow(u32 windowId)
         }
     }
 
-    if (gWindows[windowId].tileData != NULL)
-    {
-        Free(gWindows[windowId].tileData);
-        gWindows[windowId].tileData = NULL;
-    }
+    FreeWindowTileData(windowId);
 }
 
 void RemoveAllWindowsOnBg(u32 bgId)
@@ -264,13 +286,7 @@ void FreeAllWindowBuffers(void)
     }
 
     for (i = 0; i < WINDOWS_MAX; ++i)
-    {
-        if (gWindows[i].tileData != NULL)
-        {
-            Free(gWindows[i].tileData);
-            gWindows[i].tileData = NULL;
-        }
-    }
+        FreeWindowTileData(i);
 }
 
 void CopyWindowToVram(u32 windowId, u32 mode)

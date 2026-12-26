@@ -19,6 +19,7 @@
 #include "menu_helpers.h"
 #include "overworld.h"
 #include "palette.h"
+#include "pokemon_storage_system.h"
 #include "pokedex.h"
 #include "pokemon_icon.h"
 #include "region_map.h"
@@ -296,9 +297,7 @@ static void WindowFunc_RedrawDialogueFrame(u8 bg, u8 left, u8 top, u8 width, u8 
 
 void RedrawDialogueFrame(void)
 {
-    if (IsMatchCallTaskActive())
-        RedrawMatchCallTextBoxBorder();
-    else if (!IsSlantFrame()) // there the name plate stands above the box, not on its edge
+    if (!IsSlantFrame() && !IsMatchCallTaskActive()) // there the name plate stands above the box, not on its edge
         CallWindowFunction(0, WindowFunc_RedrawDialogueFrame);
 }
 
@@ -444,13 +443,13 @@ void DisplayItemMessageOnField(u8 taskId, const u8 *string, TaskFunc callback)
 // The strips stand on the map, and take their colors from the palette of the
 // frame the box would have: only the field is sure to have both. The menus of
 // the PC open again while the field is still coming back.
-// The Bag, the buy menu and the move relearner have the new look with any
+// The Bag, the buy menu, the move relearner and the PC's boxes have the new look with any
 // FRAME TYPE: they load the slanted frame (tile 1, palette 14) and message box
 // themselves.
 bool32 Menu_HasSlantLook(void)
 {
     return gMain.callback2 == CB2_BagMenuRun || gMain.callback2 == CB2_BuyMenu
-        || gMain.callback2 == CB2_MoveRelearnerMain;
+        || gMain.callback2 == CB2_MoveRelearnerMain || gMain.callback2 == CB2_PokeStorage;
 }
 
 bool32 Menu_CanUseStrips(void)
@@ -956,7 +955,7 @@ static bool32 TryStartStrips(void)
     const u16 *tilemap = GetBgTilemapBuffer(template.bg);
     s32 rows = DIV_ROUND_UP(sMenu.maxCursorPos + 1, sMenu.columns);
     s32 height = template.height * 8, y;
-    u32 frameTile = Menu_HasSlantLook() ? 1 : STD_WINDOW_BASE_TILE_NUM;
+    u32 frameTile = gMain.callback2 == CB2_PokeStorage ? STORAGE_FRAME_TILE : Menu_HasSlantLook() ? 1 : STD_WINDOW_BASE_TILE_NUM;
     u32 pos;
 
     if (!Menu_CanUseStrips() || tilemap == NULL || template.tilemapLeft == 0 || template.tilemapTop == 0)

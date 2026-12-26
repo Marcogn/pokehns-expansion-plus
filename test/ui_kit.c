@@ -49,6 +49,7 @@ TEST("UI kit: in every color and mode the text can be read on what is behind it"
         { UI_KIT_DIM,      UI_KIT_PAGE,      30 }, // the values that are not chosen
         { UI_KIT_DIM,      UI_KIT_LINE,      25 },
         { UI_KIT_BAND_DIM, UI_KIT_BAND_LIT,  25 },
+        { UI_KIT_BAND_DIM, UI_KIT_BASE,      45 }, // the labels of the panel of the calls
     };
     u32 theme = 0, dark = 0;
     u16 palette[UI_KIT_COLOR_COUNT];

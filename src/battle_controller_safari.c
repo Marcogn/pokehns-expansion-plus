@@ -4,6 +4,7 @@
 #include "battle_controllers.h"
 #include "battle_interface.h"
 #include "battle_message.h"
+#include "battle_panel.h"
 #include "bg.h"
 #include "data.h"
 #include "item_menu.h"
@@ -339,17 +340,10 @@ static void HandleChooseActionAfterDma3(enum BattlerId battler)
 
 static void SafariHandleChooseAction(enum BattlerId battler)
 {
-    s32 i;
-
     gBattlerControllerFuncs[battler] = HandleChooseActionAfterDma3;
-    BattlePutTextOnWindow(IS_FRLG ? gText_SafariZoneMenuFrlg : gText_SafariZoneMenu, B_WIN_ACTION_MENU);
-
-    for (i = 0; i < 4; i++)
-        ActionSelectionDestroyCursorAt(i);
-
-    ActionSelectionCreateCursorAt(gActionSelectionCursor[battler], 0);
     BattleStringExpandPlaceholdersToDisplayedString(gText_WhatWillPkmnDo2);
-    BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_ACTION_PROMPT);
+    BattlePanel_DrawActions(gDisplayedStringBattle, gBattlePanelSafariActions);
+    ActionSelectionCreateCursorAt(gActionSelectionCursor[battler], 0);
 }
 
 static void SafariHandleChooseItem(enum BattlerId battler)

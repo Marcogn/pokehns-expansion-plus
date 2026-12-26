@@ -28,7 +28,7 @@ COMMON_DATA void (*gItemUseCB)(u8, TaskFunc) = NULL;
 static u8 GetPartyMenuOption(void)
 {
     // gSaveblock3 is a plain global, not a pointer, so this is safe to read at
-    // any point, the same way UseGen4BattleUI() reads its own setting.
+    // any point.
     u8 option = gSaveblock3.challengeSettings.partyMenuStyle;
 
     if (option < PARTY_MENU_OPTION_COUNT)

@@ -1,6 +1,6 @@
 # Piano: lo stile nuovo in lotta, PC e Pokégear (ui-restyle-2)
 
-**Stato (26/12): scritto, decisioni prese, nessuna fase fatta. Prima fase: 1 (Opus). Si parte solo dopo la chiusura di [`ui-restyle.md`](ui-restyle.md) (fase 12) e il suo merge in `master`: il kit sta lì. Branch: `plan/ui-restyle-2`, da creare da `master` dopo quel merge.**
+**Stato (26/12): fatte le fasi 1-5. Prossima: 6 (Sonnet). Branch: `plan/ui-restyle-2`.**
 
 ## 1. Cosa si fa
 
@@ -192,6 +192,129 @@ la partita di prova.
 script `EventScript_PC`. Flag del Pokégear: `FLAG_SYS_POKENAV_GET`,
 `FLAG_ADDED_MATCH_CALL_TO_POKENAV`, `FLAG_ENABLE_RADIO`, `FLAG_ENABLE_CONDITION`,
 `FLAG_SYS_RIBBON_GET`.
+
+### 5.1 Fase 1, com'è stata fatta (26/12)
+
+- Pannello nuovo in `src/battle_panel.c`; box rigenerata da
+  [`battle_textbox.py`](ui-restyle-2/battle_textbox.py). Trappole: `battle_ui.md`.
+- Cambi di aspetto oltre al mockup: icona del tipo al posto di "TYPE/…", segno
+  dell'efficacia accanto all'icona; il livello guadagnato è una scheda sola, senza la
+  fascetta con l'icona; l'arbitro dell'Arena parla nella box dei messaggi (prima aveva
+  un riquadro bianco, e in scuro il cartellone del giudizio era illeggibile).
+- **Tolte le tre serie di colori** della box (chiaro, scuro, temi): ne resta una, dal kit.
+- Trovato: 8 KB di icone decompresse bastavano a far ripartire il gioco (heap finito).
+  Le icone ora sono non compresse in ROM (+8 KB) e le finestre dividono un buffer.
+- Guardato in emulatore: messaggio, comandi, mosse, MOVE INFO, scambio di mosse,
+  livello e Sì/No nelle otto combinazioni; col tema dell'utente lezione di cattura, Safari,
+  Arena con giudizio, doppia con scelta del bersaglio, vista delle mosse Z, evoluzione,
+  scambio, schiusa, cattura, ritorno da borsa e squadra.
+- Test: `test/battle_panel.c` (8), ognuno visto cadere.
+- **La suite intera ha trovato un blocco** che le schermate non avevano mostrato: il livello
+  guadagnato dal Pokémon **in campo** fermava la lotta (`Cmd_drawlvlupbox` partiva da uno stato
+  tolto con la fascetta); guardato solo con uno in panchina. Corretto, ora l'inizio è uno solo.
+- **Fatto trovato, non di questa fase**: START apre MOVE INFO e viene prima del ramo che
+  attiva il gimmick (`battle_controller_player.c`): **il giocatore non può accendere mega o
+  mosse Z**. Era così anche prima; le mega in Plus sono spente (`megas.md`).
+
+**Handoff per la fase 2 (Opus)**: la palette OBJ delle barre può venire da
+`BattlePanel_GetPalette` (pagina sulla 9, non sulla 0). `B_WIN_LEVEL_UP_BANNER` non è più
+usata. Il salvataggio dell'utente ha `newBattleUI` = 1: è il caso di prova di GEN 4.
+
+### 5.2 Fase 2, com'è stata fatta (26/12)
+
+- Barre in `src/battle_healthbox.c` (disegno) e `battle_interface.c` (quando). Il
+  riquadro è **dipinto via software** sui suoi due sprite: via lo sprite della barra, la sua
+  palette, i fogli di GEN 3 e GEN 4 e 4 KB di heap. Trappole: `battle_ui.md`.
+- Opzione BATTLE UI tolta; il bit resta (`unusedBattleUI`). `OPTIONS.md` rigenerato.
+- Icone dei tipi a destra anche in singola: a sinistra il riquadro tocca lo schermo.
+- Il lampo del livello guadagnato colorava una entry che ora è la strisciolina sul bordo:
+  passato alla pagina, si vede su tutto il riquadro.
+- `battle_sprites.py`, `healthbox_icons.py`: ombre, barra delle Ball, segni e stati.
+- **Misurato in doppia con un indicatore Tera** (prima → dopo): comandi 570 → 536 tile e
+  6 → 5 palette; scelta della mossa 662 → 628 e 9 → 8; bersaglio 646 → 612 e 8 → 7.
+- Guardato: otto combinazioni in singola e doppia, normale e shiny; soprannome di dieci W
+  a Lv100; i sei stati; 1 PS; START in doppia (numeri/barre); Ball tenue del TcloneR;
+  indicatore a 1, 2 e 3 cifre; barra che scende e sale; livello guadagnato; Wally; Safari.
+  Il salvataggio dell'utente (GEN 4) si carica e la lotta è quella nuova.
+- **In lotta non c'è un segno per gli alfa**: non c'era nemmeno prima, il cancello lo nominava.
+- Test: `test/battle_healthbox.c` (9), visti cadere.
+
+**Handoff per la fase 3 (Opus)**: popup, tab R e MOVE INFO hanno ancora la palette GEN 4
+(`GetAbilityPopUpPal`): va sostituita con quella del kit. La barra delle Ball della squadra è già rifatta.
+
+### 5.3 Fase 3, com'è stata fatta (26/12)
+
+- **Popup, tab R, MOVE INFO, barra e Ball della squadra usano la palette dei riquadri**
+  (`TAG_HEALTHBOX_PAL`): via la palette GEN 4 e le ricolorazioni dei tab. Il popup è dipinto
+  via software come i riquadri. In doppia stanno due per lato senza coprirsi.
+- **Tipi**: targhette attaccate al bordo obliquo, con la sua pendenza (richiesta dell'utente
+  durante la fase), coi simboli e i colori delle icone del pannello. Una palette invece di
+  due; ognuna carica solo le sue 8 tile. Disegno: `type_tags.py`.
+- **Pulsante delle gimmick** contro il bordo obliquo del riquadro, posizione calcolata da
+  `gHealthboxLayouts`; la targhetta dietro prende il colore del riquadro.
+- **VS** (solo lotte col cavo): cartoncini con la pagina del pannello.
+- Guardato: otto combinazioni in singola e doppia con due e quattro popup, R tenuto, mega;
+  i 18 tipi; Red con sei Pokémon contro una squadra con posto vuoto, esausto e stato. Il VS
+  è stato **forzato** in una lotta normale: una lotta col cavo vera non è stata provata.
+- Test: 4 in `battle_healthbox.c`, 1 in `battle_panel.c`, 1 in `test/battle/healthbox_palette.c`,
+  visti cadere. Il runner senza schermo non crea i popup.
+- **Trovato, già così prima**: START apre MOVE INFO prima di arrivare al ramo delle gimmick,
+  quindi il giocatore non può accendere mega e mosse Z dal pulsante.
+
+**Handoff per la fase 4 (Opus)**: la lotta è chiusa. L'utente voleva provare qualche lotta
+prima del PC: eventuali ritocchi vanno su questi file.
+
+### 5.4 Fase 4, com'è stata fatta (26/12)
+
+- **Tessere e mappe generate** da `pc_tiles.py` (tasti, squadra, scomparti, "Which box?",
+  cornice della descrizione): ogni cosa sta dov'era, quindi `GetCursorCoordsByPos` non è
+  cambiata. 116 tessere su 166 (il resto del blocco è delle due finestre di BG1).
+- **Pannello** in palette del kit: intestazione con modo e `n/30`, disco dietro il Pokémon,
+  prima riga sulla banda (il soprannome; in MOVE ITEMS lo strumento). Largo 78 px invece di 72:
+  i nomi più lunghi (`FIGHTING TERA SHARD`, 74 px) prima erano tagliati.
+- **Finestre**: cornice obliqua e scelte a strisce con ogni FRAME TYPE, come nella Borsa
+  (`Menu_HasSlantLook`). Il menu dei segni, che è anche del Pokégear, uguale.
+- Il PC **segue DARK UI anche con DEFAULT**; prima no. Sfondi e titolo dei box intatti (D2).
+- Guardato, col salvataggio dell'utente: otto combinazioni di pannello, menu, segni, squadra
+  e salto; cinque modi; 16 sfondi e box vuoto; ricerca, ordinamento, spostamento, scambio,
+  selezione multipla, deposito, presa e consegna di uno strumento, descrizione, riassunto e
+  ritorno, uscita da B e da CLOSE BOX.
+- Trovati guardando: cornice alla tile 1 = righe su tutto lo schermo in selezione multipla;
+  sfondo nero dopo l'effetto di apertura. Tutti e due in `pc_box.md`.
+- Test: `test/pokemon_storage.c` (3) e un caso in `text_window.c`, visti cadere.
+
+**Handoff per la fase 5 (Sonnet)**: il Pokégear ha un `InitMonMarkingsMenu` suo
+(`pokenav_conditions_gfx.c`): il menu dei segni lì è già obliquo, va guardato in fase 6.
+
+### 5.5 Fase 5, com'è stata fatta (26/12)
+
+- **Barre comuni** (`pokenav_main_menu.c`): intestazione del kit con l'ora e tasti in basso, su BG0
+  come prima. Le pagine delle fasi 6-7 hanno già i tasti e la dissolvenza nuovi.
+- **Menu**: Pokégear nel disco (ingrandito due volte), pannello obliquo, descrizione in basso. Tolti
+  puntini, contorno del dispositivo, luce blu e bagliore; restano entrata, uscita e zoom delle voci.
+- **Rubrica**: otto contatti per volta, ritratto subito (prima solo in CHECK), luogo, rivincita, barra
+  di scorrimento nel bordo. La striscia della descrizione del mockup non c'è: in HnS i testi di
+  quella pagina sono vuoti, lo spazio è andato alle righe.
+- **Chiamata** dal menu e sul campo: riquadro obliquo con ogni FRAME TYPE, targhetta compresa.
+- Guardato, col salvataggio dell'utente (33 contatti): le otto combinazioni di voci dai flag, Condition
+  e Search; rubrica scorsa riga per riga avanti e indietro, a pagine, ai due estremi, e con tutti i
+  numeri di Johto e Kanto; chiamata da un interno, da una strada, ricevuta da un allenatore e da
+  uno script; un messaggio prima e dopo la chiamata con FRAME 1, 6 e 21 (identico); otto temi.
+- Trovati guardando: le caselle vuote di BG2 mostravano la riga 13 della lista (un contatto su
+  sedici); il testo della chiamata coperto dal riquadro. Trovati leggendo, vecchi: CHECK offerto a
+  certi allenatori senza niente dentro; il ritratto di chi non ne ha letto fuori tabella. In `pokegear.md`.
+- **Ritratti** di Elm, mamma e Baoba, chiesti dall'utente dopo aver visto la rubrica (Elm rifatto
+  su sua indicazione); Al, Cody e Cara hanno quello della loro classe. Fonti in `pokegear.md`.
+- **Review della PR**: il conteggio dei box restava quello di prima dopo Jump, scorrimento con
+  un Pokémon in mano, presa e posa (rifatto in mGBA prima e dopo); l'orologio del Pokégear
+  leggeva la sua struttura non azzerata nei primi frame (`AllocSubstruct` ora azzera).
+- Test: `test/pokenav.c` (9) e una coppia di colori in `ui_kit.c`; i nove visti
+  cadere. I nomi degli allenatori sono guardati nella ROM: il runner ha un'altra tabella.
+
+**Handoff per la fase 6 (Sonnet)**: leggere `pokegear.md`. Fiocchi e ricerca usano `pokenav_list.c`: basta
+un `drawRowFunc` (vedi `DrawCallRow`). I titoli a sprite (`LoadLeftHeaderGfxForIndex`) servono ancora a
+radio, condizione, fiocchi e mappa: quando l'ultimo se ne va si tolgono con le loro grafiche.
+`gPokenavOptions_Tilemap` è usata da `pokenav_conditions_gfx.c`. Il menu dei segni è già obliquo.
 
 ## 6. Scartato, e perché
 

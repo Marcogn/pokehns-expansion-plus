@@ -31,6 +31,7 @@
 #include "constants/battle_anim.h"
 #include "constants/rgb.h"
 #include "battle_debug.h"
+#include "battle_panel.h"
 #include "data.h"
 #include "pokemon_summary_screen.h"
 #include "constants/songs.h"
@@ -45,7 +46,7 @@
 
 // Function Declarations
 static void ZMoveSelectionDisplayPpNumber(enum BattlerId battler);
-static void ZMoveSelectionDisplayPower(enum Move move, enum Move zMove);
+static void WriteZMovePower(u8 *dest, enum Move move, enum Move zMove);
 static void ZMoveSelectionDisplayMoveType(enum Move zMove, enum BattlerId battler);
 
 // Const Data
@@ -261,22 +262,14 @@ enum Move GetTypeBasedZMove(enum Move move)
 
 bool32 MoveSelectionDisplayZMove(enum Move zmove, enum BattlerId battler)
 {
-    u32 i;
     struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct *)(&gBattleResources->bufferA[battler][4]);
     enum Move move = moveInfo->moves[gMoveSelectionCursor[battler]];
+    u8 effect[32] = {EOS};
 
     PlaySE(SE_SELECT);
     gBattleStruct->zmove.viewing = TRUE;
     if (zmove != MOVE_NONE)
     {
-        // Clear move slots
-        for (i = 0; i < MAX_MON_MOVES; ++i)
-        {
-            MoveSelectionDestroyCursorAt(i);
-            StringCopy(gDisplayedStringBattle, gText_EmptyString2);
-            BattlePutTextOnWindow(gDisplayedStringBattle, i + 3);
-        }
-
         if (IsBattleMoveStatus(move))
         {
             enum ZEffect zEffect = GetMoveZEffect(move);
@@ -359,7 +352,7 @@ bool32 MoveSelectionDisplayZMove(enum Move zmove, enum BattlerId battler)
                 break;
             }
 
-            BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MOVE_NAME_3);
+            StringCopy(effect, gDisplayedStringBattle);
             gDisplayedStringBattle[0] = CHAR_Z;
             gDisplayedStringBattle[1] = CHAR_HYPHEN;
             StringCopy(gDisplayedStringBattle + 2, GetMoveName(move));
@@ -367,40 +360,34 @@ bool32 MoveSelectionDisplayZMove(enum Move zmove, enum BattlerId battler)
         else if (GetMoveEffect(zmove) == EFFECT_EXTREME_EVOBOOST)
         {
             // Damaging move -> status z move
-            StringCopy(gDisplayedStringBattle, sText_StatsPlus2);
-            BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MOVE_NAME_3);
+            StringCopy(effect, sText_StatsPlus2);
             StringCopy(gDisplayedStringBattle, GetMoveName(zmove));
         }
         else
         {
-            ZMoveSelectionDisplayPower(move, zmove);
+            WriteZMovePower(effect, move, zmove);
             StringCopy(gDisplayedStringBattle, GetMoveName(zmove));
         }
-        BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MOVE_NAME_1);
+        BattlePanel_DrawZMove(gDisplayedStringBattle, effect);
 
+        BattlePanel_DrawMark(BATTLE_MARK_NONE);
         ZMoveSelectionDisplayPpNumber(battler);
         ZMoveSelectionDisplayMoveType(zmove, battler);
-        MoveSelectionCreateCursorAt(0, 0);
         return TRUE;
     }
 
     return FALSE;
 }
 
-static void ZMoveSelectionDisplayPower(enum Move move, enum Move zMove)
+static void WriteZMovePower(u8 *dest, enum Move move, enum Move zMove)
 {
-    u8 *txtPtr;
     u16 power = GetZMovePower(move);
 
     if (zMove >= MOVE_CATASTROPIKA)
         power = GetMovePower(zMove);
 
     if (GetMoveCategory(move) != DAMAGE_CATEGORY_STATUS)
-    {
-        txtPtr = StringCopy(gDisplayedStringBattle, sText_PowerColon);
-        ConvertIntToDecimalStringN(txtPtr, power, STR_CONV_MODE_LEFT_ALIGN, 3);
-        BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MOVE_NAME_3);
-    }
+        ConvertIntToDecimalStringN(StringCopy(dest, sText_PowerColon), power, STR_CONV_MODE_LEFT_ALIGN, 3);
 }
 
 static void ZMoveSelectionDisplayPpNumber(enum BattlerId battler)
@@ -414,22 +401,12 @@ static void ZMoveSelectionDisplayPpNumber(enum BattlerId battler)
     txtPtr = ConvertIntToDecimalStringN(gDisplayedStringBattle, 1, STR_CONV_MODE_RIGHT_ALIGN, 2);
     *(txtPtr)++ = CHAR_SLASH;
     ConvertIntToDecimalStringN(txtPtr, 1, STR_CONV_MODE_RIGHT_ALIGN, 2);
-    BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_PP_REMAINING);
+    BattlePanel_DrawPp(gDisplayedStringBattle);
 }
 
 static void ZMoveSelectionDisplayMoveType(enum Move zMove, enum BattlerId battler)
 {
-    u8 *txtPtr, *end;
-    enum Type zMoveType = GetBattleMoveType(zMove);
-
-    txtPtr = StringCopy(gDisplayedStringBattle, gText_MoveInterfaceType);
-    *(txtPtr)++ = EXT_CTRL_CODE_BEGIN;
-    *(txtPtr)++ = EXT_CTRL_CODE_FONT;
-    *(txtPtr)++ = FONT_NORMAL;
-
-    end = StringCopy(txtPtr, gTypesInfo[zMoveType].name);
-    PrependFontIdToFit(txtPtr, end, FONT_NORMAL, WindowWidthPx(B_WIN_MOVE_TYPE) - 25);
-    BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MOVE_TYPE);
+    BattlePanel_DrawType(GetBattleMoveType(zMove));
 }
 
 #define Z_EFFECT_BS_LENGTH  5
