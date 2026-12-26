@@ -18,6 +18,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | --- | --- | --- |
 | [`ui-restyle.md`](ui-restyle.md) | bozza: un solo stile per tutti i menu e summary Bianco/Nero (#302), 12 fasi; decisioni complete | 25/12 |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
+| [`ui-restyle-2.md`](ui-restyle-2.md) | lo stile nuovo in lotta, PC, Pokégear, mappe, scheda allenatore e cartello della zona: 11 fasi, decisioni prese; parte **dopo** la chiusura di `ui-restyle` | 26/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
 gioco: `/next-phase` non la propone da sola.

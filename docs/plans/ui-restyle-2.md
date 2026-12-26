@@ -1,0 +1,204 @@
+# Piano: lo stile nuovo in lotta, PC e Pokégear (ui-restyle-2)
+
+**Stato (26/12): scritto, decisioni prese, nessuna fase fatta. Prima fase: 1 (Opus). Si parte solo dopo la chiusura di [`ui-restyle.md`](ui-restyle.md) (fase 12) e il suo merge in `master`: il kit sta lì. Branch: `plan/ui-restyle-2`, da creare da `master` dopo quel merge.**
+
+## 1. Cosa si fa
+
+Le schermate che `ui-restyle` ha lasciato fuori (sue D8 e D11) prendono lo
+stesso linguaggio: **lotta**, PC dei box, Pokégear con le sue pagine, mappe,
+scheda allenatore, cartello della zona e le schermate piccole. In chiaro e
+scuro, con DEFAULT e i tre COLOR. Cambia l'aspetto, non i comandi.
+
+Mockup accanto alle schermate di oggi, otto combinazioni:
+<https://claude.ai/artifact/DbDjhLnRPsRzG6xCNwUXK8>. Fogli del DEFAULT chiaro:
+[schermate](ui-restyle-2/mockup-default-light.png),
+[cartelli](ui-restyle-2/signs-default-light.png). Si rifanno con
+[`ui-restyle-2/mockup.py`](ui-restyle-2/mockup.py). `battle_menu` e
+`battle_moves` sono quelli del primo piano, invariati.
+
+## 2. Decisioni
+
+Dell'utente (26/12), definitive:
+
+| # | Decisione |
+| --- | --- |
+| D1 | Barre della vita: **solo lo stile nuovo**. L'opzione BATTLE UI sparisce, con GEN 3 e GEN 4. |
+| D2 | Gli **sfondi dei box restano**; cambia ciò che sta intorno. |
+| D3 | Entrano anche cartello della zona, Voltorb Flip e slot, orologio e posta (per slot e diploma: §3.6). |
+| D4 | Cartello della zona **personalizzato un po' per regione e per luogo**; l'utente li vuole **vedere uno per uno**. |
+| D5 | Mockup buoni come direzione, **da ritoccare in fase**: ogni fase mostra all'utente le schermate vere prima di chiudersi. |
+
+L'elenco del Pokédex con la disposizione del mockup (rimasto aperto in
+`ui-restyle` §7.10) è stato proposto e **non scelto**: resta com'è.
+
+Scelte tecniche proposte qui (l'utente può cambiarle):
+
+| # | Proposta |
+| --- | --- |
+| T1 | Il pannello di lotta usa lo stile nuovo **con ogni FRAME TYPE**, come borsa e negozio: con D1 non esiste più una lotta "vecchia" a cui la cornice possa intonarsi. |
+| T2 | Il cartello: disegno del luogo a sinistra, **un taglio per Johto e due per Kanto**, nome della regione sotto. |
+
+## 3. Fatti verificati (26/12, `plan/ui-restyle` a fd542127)
+
+Schermate aperte in emulatore con una partita di prova, salvo dove è scritto "dal codice".
+
+### 3.1 Lotta: pannello in basso
+
+- BG0, char block 0, 1024 tile in due; `textbox.4bpp` ne occupa 256. Tre serie
+  di finestre: normale, Arena, lezione di Kanto (`battle_bg.c:310,540,779`,
+  scelte a `:1000`), con i colori del testo in `battle_message.c:2437`.
+- La box è disegnata nella tilemap, e le finestre stanno sopra: il messaggio è
+  26x4 tile, le mosse 8x2 l'una (la 1 e la 3 sono 16x2 per i nomi delle mosse Z).
+- Con la cornice 22 oggi cambia solo il riquadro dei comandi; la box dei
+  messaggi resta quella grigia, e il risultato è a metà fra due stili.
+- **`gBattleTextboxTiles` lo usano anche evoluzione, scambio e schiusa**
+  (`evolution_scene.c:249,357`, `trade.c:2951`, `egg_hatch.c:543`); si ricarica
+  da `reshow_battle_screen.c` e `battle_script_commands.c:11838`.
+- Nomi delle mosse in `FONT_SMALL`: 40 su 935 superano i 74 px di una striscia,
+  quasi tutte mosse Z; in `FONT_SMALL_NARROW` ne restano 12.
+
+### 3.2 Lotta: barre della vita
+
+- Sono sprite: 128x64 il giocatore in singola, 128x32 le altre
+  (`CreateBattlerHealthboxSprites`, `battle_interface.c:670`), con posizioni in
+  `sBattlerHealthboxCoords` (`:893`). Testi e barre si scrivono **dentro
+  le tile**, con offset fissi per ogni forma: il taglio obliquo va nel disegno
+  e non deve toccare le celle dove si scrive.
+- `UseGen4BattleUI()` è chiamata in 30 punti: 11 righe in
+  `battle_gfx_sfx_util.c`, 19 in `battle_interface.c` (più un commento in
+  `party_menu_dispatch.c`). La grafica GEN 4 è in `graphics/battle_interface/gen4/`.
+- **Togliere l'opzione** tocca `option_menu.c:82,658,1107,1218`,
+  `oak_speech_hns.c:634`, `new_game.c:159`, `docs/plus/OPTIONS.md` (generato).
+  Il bit `newBattleUI` (`global.h:272`) **non è zero nei salvataggi di chi
+  usava GEN 4**: va tenuto come bit morto, con un commento; per riusarlo serve
+  un passo di migrazione che lo azzeri.
+- Nome di specie più largo: 59 px (`FONT_SMALL`, 1080 nomi). Con livello 100 e
+  sesso entra nella barra avversaria del mockup. I soprannomi scritti dal
+  giocatore **non sono misurati**.
+- Attaccate alla barra: stato, Ball dei catturati e retino del TcloneR, alfa,
+  shiny (rubino con Oro), indicatori mega e Tera, icone dei tipi (posizioni
+  legate ai bordi di oggi, `battle_ui.md`), Safari e gara di cattura.
+
+### 3.3 Il resto della lotta
+
+Popup dell'abilità, Ball con R, linguetta MOVE INFO e il suo riquadro
+(finestra 18x6), pulsanti di mega/Tera/Dynamax, fila delle Ball della squadra,
+aumento di livello, Sì/No, "VS". **Popup, linguetta R e MOVE INFO dividono una
+palette** (`battle_ui.md`): si cambiano insieme.
+
+### 3.4 PC dei box
+
+- `pokemon_storage_system.c`, 11.159 righe. BG0 finestre, BG1 pannello del
+  Pokémon e menu, BG2 box con sfondo, BG3 fondo che scorre.
+- I tasti PARTY POKéMON e CLOSE BOX sono caselle raggiunte dal cursore: il
+  mockup li mette nella barra dei tasti, quindi **il percorso del cursore va
+  tenuto** o cambiato solo d'accordo con l'utente.
+- Ricerca, ordinamento, segno alfa e misure degli spazi: `pc_box.md`. Il PC
+  ignora DARK UI: col kit lo segue, anche con DEFAULT.
+- Dal codice: si apre in cinque modi (sposta, deposita, ritira, strumenti,
+  scegli un Pokémon).
+
+### 3.5 Pokégear, mappe, scheda
+
+- Pokégear (`pokenav*.c`, 15 file): menu, mappa, condizione (squadra, ricerca,
+  grafico), chiamate, radio, fiocchi. Voci secondo i flag
+  (`GetPokenavMainMenuType`): mappa sola, poi chiamate, radio, condizione,
+  fiocchi. La testata in basso "POKéMON GEAR" e il dispositivo sullo sfondo sono condivisi.
+- La **telefonata sul campo** (`match_call.c`) ha finestra e icona sue
+  (pal 14 e 15, trappola in `dark_ui.md`).
+- `region_map.c` è uno solo per Pokégear, Volo, mappa a muro
+  (`field_region_map.c`) e AREA del Pokédex. **La mappa è a 8 bit**: usa
+  la palette BG quasi intera, quindi i colori del kit vanno contati prima.
+- Scheda (`trainer_card.c`): fronte e retro, cinque colori secondo le stelle
+  (verde, bronzo, rame, argento, oro), medaglie di due regioni. Si apre
+  anche dal Frontier Pass e in collegamento.
+
+### 3.6 Cartello della zona e schermate piccole
+
+- `map_name_popup.c`: 12 disegni di HnS da 80x24 px (`graphics/map_popup/*_hns.png`)
+  e una tabella zona → disegno. Finestra 10x3 più 32 tile di cornice
+  (0x107 e 0x21D), **una palette sola (14)**. I disegni usano da 6 a 13 colori:
+  con quelli del kit due (`historic`, `johto`, 13) non entrano e vanno ridotti.
+- Lo stesso disegno serve tutte e due le regioni (`city`, `town`, `ocean`,
+  `woods`, `historic`, `cave_brown`): la regione va presa dalla **zona**, non dal disegno.
+  Hanno un disegno HnS anche zone che non sono né Johto né Kanto (Alola,
+  Sinjoh, Parco Lotta): lì niente tagli in più e niente nome sbagliato.
+- Il cartello scorre con tutto il BG0 e si chiude col pannello della cattura (`overworld_catch.md`).
+- **Slot e diploma non sono raggiungibili in HnS**: gli script che li aprono
+  stanno solo in mappe di Hoenn e di Rosso Fuoco (`MauvilleCity_GameCorner`,
+  `CeladonCity_GameCorner_Frlg`, `LilycoveCity_CoveLilyMotel_2F`,
+  `CeladonCity_Condominiums_3F_Frlg`). **Fuori dal piano**, finché una mappa non li usa.
+- Voltorb Flip c'è (Casinò di Fiordoropoli), l'orologio anche (casa del
+  giocatore), la posta dalla borsa, dalla squadra e dal PC del giocatore.
+
+## 4. Spazio misurato (26/12)
+
+- ROM: 32.315.588 byte su 33.554.432 (**96,31%**); fino all'avviso (98%) 567 KB.
+  La fase 2 ne libera (grafica GEN 3 e GEN 4).
+- Salvataggio: niente di nuovo.
+- Lotta, in emulatore:
+
+| Momento | Tile OBJ libere (blocco più lungo) | Palette OBJ libere, su 12 non riservate |
+| --- | --- | --- |
+| Singola, comandi | 555 (539) | 4 |
+| Singola, mosse | 511 (463) | 3 |
+| Doppia, comandi | 454 (390) | 6 |
+| Doppia, mosse | 362 (354) | 3 |
+
+  Mancano mega/Tera, meteo e animazioni: **la doppia con un gimmick è il caso
+  peggiore**, da misurare nella fase 2.
+- BG0 in lotta, tile vuote a comandi aperti: 152 da 0xF8 e 520 da 0x1F8; a mosse
+  aperte 152 da 0x1F8, 80 da 0x2B0, 176 da 0x350. Sono blocchi vuoti **in quel
+  momento**: Sì/No e aumento di livello usano 0x100-0x192, la descrizione della
+  mossa 0x350-0x3BB. Palette BG vuote in doppia: 6, 7, 12-15 (la 6 serve all'aumento
+  di livello, la 13 al cursore coi temi, 14 e 15 a MOVE INFO).
+- PC con un box pieno: 853 tile OBJ libere, 5 palette OBJ libere (una sola con MOVE ITEMS e il menu dei segni, `pc_box.md`);
+  in BG0/BG1 solo **47 tile vuote di fila** (0x391) e nessuna palette BG vuota.
+
+## 5. Fasi
+
+Modelli: famiglia; per la versione vale il limite scritto in `/new-plan`.
+Cancello comune: build verde, `make check BUILD=hns TEST_SCOPE=core` e smoke
+`--maps` verdi, otto combinazioni guardate una a una, ogni tasto di prima
+provato, **schermate vere mostrate all'utente (D5)**, test nuovi visti cadere,
+`CHANGELOG.md` e regola dell'area aggiornati. Fasi 1-3: anche
+`make check BUILD=hns` intero.
+
+| # | Fase | Modello | Cancello per passare oltre |
+| --- | --- | --- | --- |
+| 1 | **Lotta, pannello in basso**: messaggi, comandi, mosse con PP e tipo, Sì/No, aumento di livello, riquadro MOVE INFO | Opus | test: ogni nome di mossa sta nella sua striscia, contrasto di ogni coppia testo/fondo; normale, lezione e Arena; evoluzione, scambio e schiusa guardate; ritorno da borsa e squadra |
+| 2 | **Lotta, barre della vita**: singola, doppia, Safari; via BATTLE UI e le due grafiche vecchie | Opus | test: nome e livello non si toccano, nemmeno col soprannome più largo; un salvataggio con GEN 4 si carica e la lotta è nuova; stati, shiny, alfa, catturato, TcloneR; tile e palette misurate in doppia con un gimmick; barre che scendono e salgono, livello guadagnato |
+| 3 | **Lotta, il resto**: popup dell'abilità, Ball con R, linguetta MOVE INFO, icone dei tipi, pulsanti dei gimmick, fila delle Ball, VS | Opus | doppia con due abilità insieme; R tenuto per cambiare Ball; icone dei tipi in singola e doppia; mega dal debug; allenatore con sei Pokémon |
+| 4 | **PC dei box**: pannello, testata, menu, strumenti, ricerca | Opus | tile e palette contate prima; tutti e cinque i modi; ogni sfondo; sposta, scambia, selezione multipla, ricerca, ordina, segni; box pieno e vuoto; test sui testi del pannello |
+| 5 | **Pokégear**: menu, chiamate e telefonata sul campo | Sonnet | ogni combinazione di voci dai flag; rubrica lunga; chiamata dal menu e ricevuta sul campo; test: nomi e testi della rubrica nel loro spazio |
+| 6 | **Pokégear**: radio, condizione, fiocchi | Sonnet | ogni stazione; grafico di un Pokémon e ricerca con risultati; elenco dei fiocchi pieno e vuoto; test sui nomi delle stazioni |
+| 7 | **Mappe**: Pokégear, Volo, a muro | Sonnet | palette della mappa contate prima; Johto e Kanto, cambio di regione; volo riuscito e annullato; AREA del Pokédex non cambiata; test sui nomi dei luoghi |
+| 8 | **Scheda allenatore**, fronte e retro | Sonnet | da zero a sedici medaglie, ogni numero di stelle, i due sessi; dal menu Start e dal Frontier Pass; test sui valori massimi (soldi, tempo) |
+| 9 | **Cartello della zona**, per luogo e regione | Sonnet | **i 12 disegni approvati dall'utente uno per uno**, nel foglio, prima del codice; test: ogni zona di Johto e Kanto dà la sua regione e le altre nessuna, ogni nome entra; cartello col pannello della cattura |
+| 10 | **Schermate piccole**: Voltorb Flip (cornice, testi, tasti: non il tabellone), orologio, posta | Sonnet | una partita vinta e una persa; orologio da impostare e da guardare; una lettera con e senza testo; nessuna schermata raggiungibile col look vecchio, o elencata qui col motivo |
+| 11 | **Chiusura**: documenti, immagini del README, `/code-review`, PR in `master` | Opus | revisione sull'intero diff, ROM provata e consegnata |
+
+**Punto di giudizio dopo la fase 3**: l'utente gioca qualche lotta con le barre
+nuove prima di passare al PC. Le fasi 4-10 non dipendono l'una dall'altra, tranne
+la 6 dalla 5: l'ordine si può cambiare.
+
+Il `.srm` dell'utente serve nelle fasi 2 (se ha GEN 4; se no il bit si scrive a
+mano), 4 (box veri), 5, 6 e 8 (rubrica, fiocchi, medaglie). Per le altre basta
+la partita di prova.
+
+**Fotografie**: le schermate senza menu si aprono con `tools/smoke/rom.py`,
+`SetMainCallback2` su `CB2_InitPokeNav`, `CB2_OpenFlyMap`, `CB2_ViewWallClock`,
+`CB2_ShowVoltorbFlip`, `ShowPlayerTrainerCard(CB2_ReturnToField)`, e il PC con lo
+script `EventScript_PC`. Flag del Pokégear: `FLAG_SYS_POKENAV_GET`,
+`FLAG_ADDED_MATCH_CALL_TO_POKENAV`, `FLAG_ENABLE_RADIO`, `FLAG_ENABLE_CONDITION`,
+`FLAG_SYS_RIBBON_GET`.
+
+## 6. Scartato, e perché
+
+- **GEN 4 accanto allo stile nuovo**, o tutti e tre: scartato dall'utente (D1).
+  Ogni correzione alle barre andrebbe provata su più grafiche.
+- **Box a tinta unita** nel PC: si perderebbe la personalizzazione (D2).
+- **Slot e diploma**: irraggiungibili (§3.6).
+- **Evoluzione, Sala d'Onore, schiusa**: resta la scena, il testo segue la
+  fase 1 o la cornice 22 (`ui-restyle` §3.4).
+- **Parco Lotta, Union Room, Dono Segreto, gare**: grafica propria, come nel primo piano.
