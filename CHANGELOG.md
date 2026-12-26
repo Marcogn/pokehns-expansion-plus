@@ -97,11 +97,20 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **The main menu and the name keyboard have the same look**, in the COLOR and DARK UI of
   your save. CONTINUE shows name, time, Pokédex and badges in one block; the question and
   the keys are on the keyboard screen. Same buttons.
+- **The screen where you pick words has the same look** (letters, the phrases of the
+  Battle Tower, the interview at the Day Care): slanted slots for the phrase, groups,
+  letters and words on a list under it, in every COLOR and DARK UI. The list opens at
+  once, and the fifth row of a letter is no longer hidden under it while you fill it.
+  Same buttons.
 - **The Pokédex has the same look**: flat pages without the grid, slanted titles, the
   page tabs in the same header as the other menus, in every COLOR and DARK UI. The
   list, the search and the entry pages keep their layout and buttons.
 
 ### Fixed
+- **NICKNAMES off: no question at all after a catch.** It was written on screen for a
+  moment before going away by itself. Compulsory nicknames of the Nuzlocke still ask.
+- **After a catch with a full party, the Yes/No box goes away with each answer**: it
+  stayed over the battle while you read where the Pokémon had gone.
 - **Long contest descriptions in the summary** ran out of their box and were cut.
 - **Sacred Ash in the SWSH party menu:** the large picture, the name and the item
   stayed on the first Pokémon healed. They now follow the one that is recovering.

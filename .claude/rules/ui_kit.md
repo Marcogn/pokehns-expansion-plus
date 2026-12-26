@@ -13,6 +13,8 @@ paths:
   - "src/wallclock.c"
   - "src/main_menu.c"
   - "src/naming_screen.c"
+  - "src/easy_chat.c"
+  - "include/easy_chat.h"
   - "src/challenge_menu.c"
   - "graphics/ui_kit/**"
 ---
@@ -104,7 +106,20 @@ schermata a tutto schermo. Riferimento visivo: `ui-restyle/mockup.py`.
   e cifre hanno priorità 0, o finiscono sotto il pannello.
 - Orologio: tasti e D-pad erano nella tilemap dell'arte; `ClearOldKeys` li toglie
   e rimette il bordo dell'orologio specchiando le colonne di sinistra.
-- La posta non usa il kit: è tutta disegno della lettera.
+- La lettera che si legge (`mail.c`) non usa il kit: è tutta disegno.
+
+## Scelta delle parole (`easy_chat.c`)
+
+- Una finestra a tutto schermo su BG0, pal 0. Input e parole sono di expansion; il disegno
+  è sostituito: ogni `ECFUNC_*` ridisegna la sua parte (`StartEasyChatFunction`).
+- **In HnS si arriva solo a** lettera, tre frasi della Torre Lotta e intervista della
+  Pensione (Percorso 34). Gli altri tipi (profilo, quiz, intervista con le persone)
+  hanno lo stesso disegno, ma non li apre nessuna mappa.
+- **Testo centrato in una striscia obliqua**: a metà altezza i bordi sono già più a sinistra
+  di un quarto dell'altezza (`PrintCentered`), se no sembra spostato a destra (utente, 26/12).
+- Con l'elenco aperto la quinta riga della lettera è sotto: la frase sale di una riga se
+  il cursore è lì (`GetFirstPhraseRow`).
+- Un `COMPOUND_STRING` dentro un blocco `{}` muore col blocco: titolo di spazzatura.
 
 ## Cartello del luogo (`map_name_popup.c`)
 
