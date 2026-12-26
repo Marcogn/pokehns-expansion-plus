@@ -109,7 +109,9 @@ schermata a tutto schermo. Riferimento visivo: `ui-restyle/mockup.py`.
 - **Una palette sola (14)**: il cartello usa sei colori del kit, il disegno prende le altre
   nove entry (`MapSign_BuildPalette`, i colori più usati per primi). Un disegno con più di
   nove colori **nel pezzo che si vede** perde i più rari.
-- Il disegno è un pezzo del cartello vecchio **con la cornice** (96x40, `GetSignArtPixel`).
+- Il disegno è un pezzo del cartello vecchio **con la cornice** (96x40, `ReadPictureRow`).
+- **Si disegna a pezzi**, uno per frame alla fine dell'attesa (`DrawSignPart`): in una volta
+  sola il giocatore, che cammina, restava fermo per tre frame.
   Posizioni scelte a mano dall'utente: non ritoccarle.
 - La regione viene dal **luogo** (`GetRegionForSectionId`), mai dal disegno.
 - Il nome sta a y -1, che una stampante non sa fare: si stampa a 7 e si sposta su di una

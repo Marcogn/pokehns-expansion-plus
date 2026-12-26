@@ -1,6 +1,6 @@
 # Piano: lo stile nuovo in lotta, PC e Pokégear (ui-restyle-2)
 
-**Stato (26/12): fatte le fasi 1-10. Manca la 11 (chiusura). Branch: `plan/ui-restyle-2`.**
+**Stato (26/12): tutte le 11 fasi fatte. Manca il merge in `master`. Branch: `plan/ui-restyle-2`.**
 
 ## 1. Cosa si fa
 
@@ -407,6 +407,23 @@ dall'utente al posto di quelle per fase; poi immagini del README e PR di chiusur
   guardato, da guardato a imposta, conferma e No, in due temi; lettere con e senza testo.
 - Niente test nuovi: cambia solo il disegno, che il runner non raggiunge. Core e
   `smoke.py --maps` verdi.
+
+### 5.11 Fase 11, com'è stata fatta (26/12)
+
+- **Revisione unica** delle fasi 6-10 (le 1-5 erano già riviste nella #316):
+  `/code-review` sull'intero diff da `master`, senza rilievi, poi rilettura a mano.
+- **Trovato e corretto: il cartello fermava la camminata.** Disegnarlo costava quattro
+  frame (quello vecchio due). Ora si disegna a pezzi: nessun frame perso, uno in
+  qualche grotta. Misurato contando i frame fra due passi del task.
+- **Trovato e corretto: un test della lotta passava per caso**
+  (`test/battle_panel.c`): teneva dei `COMPOUND_STRING` creati dentro un ciclo, che
+  finiscono a ogni giro. Il pannello era giusto. Trappola: con `TESTS` diversi il
+  difetto appariva e spariva; l'ha chiuso un watch sulla memoria in mGBA.
+- README: rifatte le due immagini di lotta, aggiunte cartello, PC e mappa. FAQ corretta.
+- Verificato dopo le correzioni: core (413), `smoke.py --maps`, i 109 cartelli.
+- **Non provato**: hardware vero, scambio e lotta in collegamento.
+- **Resta fuori**: la schermata per scrivere le lettere (easy chat) e i cartelli di
+  Kanto ripetitivi (#318).
 
 ## 6. Scartato, e perché
 
