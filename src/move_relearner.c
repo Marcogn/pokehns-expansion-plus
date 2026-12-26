@@ -276,15 +276,25 @@ static void Task_WaitForFadeOut(u8 taskId)
     }
 }
 
+// Drawing takes several frames and LoadPalette writes the faded buffer too: without
+// this the screen was on for a moment, went black and then faded in.
+static void StartScreen(void)
+{
+    DrawScreen();
+    BlendPalettes(PALETTES_ALL, 16, RGB_BLACK);
+    SetVBlankCallback(VBlankCB_MoveRelearner);
+    SetMainCallback2(CB2_MoveRelearnerMain);
+}
+
 void CB2_InitLearnMove(void)
 {
+    SetVBlankCallback(NULL); // until StartScreen
     ResetSpriteData();
     FreeAllSpritePalettes();
     ResetTasks();
     ClearScheduledBgCopiesToVram();
     sMoveRelearnerStruct = AllocZeroed(sizeof(*sMoveRelearnerStruct));
     sMoveRelearnerStruct->partyMon = gSpecialVar_0x8004;
-    SetVBlankCallback(VBlankCB_MoveRelearner);
 
     // Opens on battle data: left/right change category, as in Soulgold, and SELECT
     // swaps to contest data (ToggleRelearnerContestView).
@@ -297,12 +307,12 @@ void CB2_InitLearnMove(void)
     BufferCurrentRelearnerMoveType();
 
     CreateLearnableMovesList();
-    DrawScreen();
-    SetMainCallback2(CB2_MoveRelearnerMain);
+    StartScreen();
 }
 
 static void CB2_InitLearnMoveReturnFromSelectMove(void)
 {
+    SetVBlankCallback(NULL); // until StartScreen
     ResetSpriteData();
     FreeAllSpritePalettes();
     ResetTasks();
@@ -311,12 +321,10 @@ static void CB2_InitLearnMoveReturnFromSelectMove(void)
     sMoveRelearnerStruct->state = MENU_STATE_FADE_FROM_SUMMARY_SCREEN;
     sMoveRelearnerStruct->partyMon = gSpecialVar_0x8004;
     sMoveRelearnerStruct->moveSlot = gSpecialVar_0x8005;
-    SetVBlankCallback(VBlankCB_MoveRelearner);
 
     RelearnerScreen_Init(GetSelectedBoxMonFromPcOrParty());
     CreateLearnableMovesList();
-    DrawScreen();
-    SetMainCallback2(CB2_MoveRelearnerMain);
+    StartScreen();
 }
 
 void CB2_MoveRelearnerMain(void)
@@ -358,8 +366,8 @@ static void DoMoveRelearnerMain(void)
     switch (sMoveRelearnerStruct->state)
     {
     case MENU_STATE_FADE_TO_BLACK:
+        // Already drawn: again would load the arrows' palette over the black.
         sMoveRelearnerStruct->state++;
-        ShowList();
         BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);
         break;
     case MENU_STATE_WAIT_FOR_FADE:

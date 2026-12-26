@@ -68,7 +68,12 @@ schermata a tutto schermo. Riferimento visivo: `ui-restyle/mockup.py`.
 - `main_menu.c`: un BG, pal 15; le finestre vecchie del menu non ci sono più, ma quelle
   del discorso del Professore restano (`LoadMainMenuWindowFrameTiles`).
 - Il blocco CONTINUE è alto 52: con la pendenza "/" perde 26 px a sinistra in basso,
-  quindi parte da x 28 e non da dove partono le altre strisce.
+  quindi parte da x 29 e non da dove partono le altre strisce.
 - `naming_screen.c`: BG3 (char block 0) è la scena, BG1/BG2 le due pagine di tasti che
   scorrono. La finestra del nome copre parte della Ball: `DrawTextEntry` la ridisegna.
   Pal 10 = kit, pal 11 = kit con i colori del sesso alle entry 8 e 9.
+- **Una schermata si accende solo a disegno finito**: `SetVBlankCallback(NULL)`, disegno,
+  `BlendPalettes(PALETTES_ALL, 16, RGB_BLACK)`, poi il suo VBlank e la dissolvenza. Senza, si
+  vede, torna nera e riappare (ricorda mosse, 26/12).
+- **Tastiera**: la finestra dei tasti è un rettangolo sopra il pannello inclinato;
+  `PrintKeyboardKeys` ne ritaglia l'angolo **dopo** le lettere (gli spazi ridipingono il fondo).

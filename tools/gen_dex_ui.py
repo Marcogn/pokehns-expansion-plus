@@ -146,6 +146,10 @@ def page(source, kind):
         list_page(source, image)
     elif kind == 'cry':
         remap(image, source, *CRY_BUTTON)
+        remap(image, source, *CRY_ARROW)
+        x0, y0, x1, y1 = CRY_BUTTON[0]
+        for x, y in [(x, y) for x in (x0, x1) for y in (y0, y1)]:
+            image[y][x] = PAGE  # the box is rounded: its corners are not part of it
     return image
 
 
@@ -159,6 +163,9 @@ LIST_ROW = (11, 72, 103, 87)
 # The CRY page's play button: the disc and the arrow's box light up (13).
 CRY_BUTTON = ((88, 72, 135, 87), {**BODY, 1: WHITE, 2: WHITE, 3: WHITE, 4: BASE, 5: BASE, 6: LIT,
                                   7: LIT, 8: LIT, 9: LIT, 14: WHITE, 15: BASE})
+
+# The arrow in it: outline, face and shadow, all one white.
+CRY_ARROW = ((117, 75, 126, 84), {**CRY_BUTTON[1], 4: WHITE, 5: WHITE})
 
 
 def remap(image, source, rect, mapping):

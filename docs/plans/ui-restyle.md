@@ -473,8 +473,7 @@ Con la 8, nella stessa PR (richiesta dell'utente). Fatti e trappole: `.claude/ru
   (segnalato dall'utente).
 - **Verificato**: scorrimento, giro fino ad ANNULLA, rinuncia, imparare passando dal summary,
   NPC senza pallini, otto combinazioni; test `move_relearner.c` e `ui_stat_editor.c` visti
-  cadere. **Non provati**: apertura dal PC e da un NPC vero, liste MT e uovo a occhio, vista
-  gare in tutte le combinazioni, confronto tasto per tasto con la ROM di prima.
+  cadere. **Provati dopo** (26/12, sotto).
 
 ### 7.10 Fase 10, com'è stata fatta (26/12)
 
@@ -489,7 +488,7 @@ Con la 8, nella stessa PR (richiesta dell'utente). Fatti e trappole: `.claude/ru
   Pokédex non HGSS (spento).
 - **Verificato** in mGBA: elenco, menu START, ricerca, scheda, statistiche, evoluzioni e
   verso nelle otto combinazioni; area, forme, misure, risultati di ricerca e pagina di
-  cattura (aperta con una chiamata diretta, non dopo una cattura vera) in alcune.
+  cattura (anche dopo una cattura vera) in alcune.
   Test `pokedex.c` visto cadere.
 
 ### 7.11 Fase 11, com'è stata fatta (26/12)
@@ -500,12 +499,26 @@ Con la 8, nella stessa PR (richiesta dell'utente). Fatti e trappole: `.claude/ru
 - Il blocco CONTINUE segue la pendenza anche nel testo (segnalato dall'utente).
 - **Verificato**: senza salvataggio, valido, uno slot rotto, file cancellato; OPTION e
   ritorno, titolo e ritorno; soprannome, box, rivale, giocatore; otto combinazioni.
-  Test `main_menu.c` e `naming_screen.c` visti cadere. **Non provati**: codice (Walda),
-  soprannome subito dopo una cattura o una schiusa.
+  Test `main_menu.c` e `naming_screen.c` visti cadere.
+
+**Secondo giro sulle fasi 9-11 (26/12, coi tasti veri, ROM nuova e di prima a confronto)**
+
+- **Il ricorda mosse sembrava aprirsi due volte** (segnalato dall'utente): fotogrammi 27-38 a
+  piena luce, nero al 39, poi la dissolvenza. Ora resta nero dal 17 al 34 e si apre una
+  volta; vale anche tornando da "quale mossa dimenticare". Test visto cadere.
+- Trovati e corretti: freccina della tastiera sul cerchio (soprannomi e Walda), bordo destro
+  del pannello dei tasti spezzato, angoli bianchi e freccia a metà sul tasto del verso,
+  "full- body" nelle descrizioni.
+- **Provati**: ricorda mosse da squadra, PC e NPC (script di Fallarbor e quello generico, lanciati
+  dal campo: nessuna mappa di HnS li usa), liste livello/tutor/uovo/MT, gare nelle otto
+  combinazioni, imparare e rinunciare; tastiera dopo cattura e schiusa, shiny, femmina, Walda,
+  codice; Pokédex dopo una cattura vera, statistiche, verso, modalità Johto. Nessun lampo su
+  più di 30 passaggi fra schermate.
+- Restano com'erano: circa 40 fotogrammi di pagina vuota prima del menu iniziale, e le lettere
+  che scorrono sopra il nome al cambio di pagina della tastiera.
 
 **Handoff per la fase 12 (Opus, chiusura)**
 
 - Le immagini del README e l'artifact dei mockup mostrano ancora le schermate vecchie di
   menu iniziale, tastiera, Pokédex, ricorda mosse ed editor.
 - Da decidere con l'utente: la disposizione dell'elenco del Pokédex (§7.10).
-- Da rivedere i percorsi "non provati" delle tre fasi.

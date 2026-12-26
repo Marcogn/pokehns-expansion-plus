@@ -4,11 +4,13 @@
 #include "main.h"
 #include "move_relearner.h"
 #include "move_relearner_screen.h"
+#include "palette.h"
 #include "pokemon.h"
 #include "pokemon_summary_screen.h"
 #include "string_util.h"
 #include "test/test.h"
 #include "constants/moves.h"
+#include "constants/rgb.h"
 
 static void CB2_AfterRelearner(void)
 {
@@ -116,4 +118,42 @@ TEST("Relearner: the dots count the categories with moves, and an NPC's has one 
     EXPECT_EQ(tutor.page, 1);
     EXPECT_EQ(tutor.pageCount, level.pageCount);
     EXPECT_EQ(script.pageCount, 0);
+}
+
+// Opening takes several frames: shown before the fade in, the screen flashed and
+// then came back from black, as if it had opened twice.
+TEST("Relearner: nothing is shown until the fade in")
+{
+    MainCallback testCallback = gMain.callback2, testVBlank = gMain.vblankCallback;
+    u32 shown = 0, faded = 0, loaded = 0;
+
+    StringCopy(gSaveBlock2Ptr->playerName, COMPOUND_STRING("TEST"));
+    ZeroPlayerPartyMons();
+    CreateMonWithIVs(&gPlayerParty[0], SPECIES_TYPHLOSION, 60, 0, OTID_STRUCT_PLAYER_ID, 7);
+    CalculatePlayerPartyCount();
+    gSpecialVar_0x8004 = 0;
+    gRelearnMode = RELEARN_MODE_PSS_PAGE_BATTLE_MOVES;
+    gMoveRelearnerState = MOVE_RELEARNER_LEVEL_UP_MOVES;
+    gInitialSummaryScreenCallback = CB2_AfterRelearner;
+    // The caller has faded to black.
+    CpuFill16(RGB_BLACK, gPlttBufferFaded, PLTT_SIZE);
+    CpuFill16(RGB_BLACK, (void *)PLTT, PLTT_SIZE);
+    CB2_InitLearnMove();
+    for (u32 i = 0; i < PLTT_BUFFER_SIZE; i++)
+    {
+        shown += ((vu16 *)PLTT)[i] != RGB_BLACK;
+        faded += gPlttBufferFaded[i] != RGB_BLACK;
+        loaded += gPlttBufferUnfaded[i] != RGB_BLACK;
+    }
+    gMain.callback2 = CB2_MoveRelearnerMain;
+    PressOn(0, 40);
+    CloseRelearner();
+
+    SetVBlankCallback(testVBlank);
+    gMain.callback2 = testCallback;
+    gMain.newKeys = 0;
+
+    EXPECT_GT(loaded, 0);
+    EXPECT_EQ(shown, 0);
+    EXPECT_EQ(faded, 0);
 }

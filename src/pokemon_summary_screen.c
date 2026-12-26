@@ -2928,6 +2928,15 @@ static void PrintTextOnWindowRightAligned(u8 windowId, const u8 *string, u8 righ
 // has to be in RAM.
 void SummaryScreen_BreakText(u8 *text, u32 width)
 {
+    u32 from, to = 0;
+
+    // "full-\nbody" is one word: no space where the line was broken.
+    for (from = 0; text[from] != EOS; from++)
+    {
+        if (text[from] != CHAR_NEWLINE || from == 0 || text[from - 1] != CHAR_HYPHEN)
+            text[to++] = text[from];
+    }
+    text[to] = EOS;
     StripLineBreaks(text);
     // From the second line on the function forgets a space, and a line could
     // go over by as much. The lines are never enough for a scroll prompt.

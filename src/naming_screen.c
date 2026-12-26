@@ -54,9 +54,19 @@ enum {
 #define COLOR_MALE          UI_KIT_LINE
 
 // The ball behind who is being named, on screen.
-#define BALL_X              56
+#define BALL_X              46
 #define BALL_Y              44
 #define BALL_RADIUS         19
+
+// The panel behind the keys: its top, and its right edge there.
+#define PANEL_TOP           76
+#define PANEL_RIGHT         186
+
+// Where the name starts: centered, but Walda's phrase is too long to be.
+#define NAME_X(length)      ((DISPLAY_WIDTH - (length) * 8) / 2 + 6 + ((length) == WALDA_PHRASE_LENGTH ? 11 : 0))
+// The arrow before it (8 px, centered 5 px to its left) has to clear the ball.
+STATIC_ASSERT(NAME_X(POKEMON_NAME_LENGTH) - 5 - 4 > BALL_X + BALL_RADIUS, NamingArrowOverBall_Nickname);
+STATIC_ASSERT(NAME_X(WALDA_PHRASE_LENGTH) - 5 - 4 > BALL_X + BALL_RADIUS, NamingArrowOverBall_Walda);
 
 #define KBROW_COUNT 4
 #define KBCOL_COUNT 8
@@ -464,9 +474,7 @@ static void NamingScreen_Init(void)
     sNamingScreen->bgToHide = 1;
     sNamingScreen->template = sNamingScreenTemplates[sNamingScreen->templateNum];
     sNamingScreen->currentPage = sNamingScreen->template->initialPage;
-    sNamingScreen->inputCharBaseXPos = (DISPLAY_WIDTH - sNamingScreen->template->maxChars * 8) / 2 + 6;
-    if (sNamingScreen->templateNum == NAMING_SCREEN_WALDA)
-        sNamingScreen->inputCharBaseXPos += 11;
+    sNamingScreen->inputCharBaseXPos = NAME_X(sNamingScreen->template->maxChars);
     sNamingScreen->drawnRole = 0xFF;
     sNamingScreen->keyRepeatStartDelayCopy = gKeyRepeatStartDelay;
     memset(sNamingScreen->textBuffer, EOS, sizeof(sNamingScreen->textBuffer));
@@ -1101,7 +1109,7 @@ static void NamingScreen_CreatePlayerIcon(void)
     u8 spriteId;
 
     rivalGfxId = GetRivalAvatarGraphicsIdByStateIdAndGender(PLAYER_AVATAR_STATE_NORMAL, sNamingScreen->monSpecies);
-    spriteId = CreateObjectGraphicsSprite(rivalGfxId, SpriteCallbackDummy, 56, 37, 0);
+    spriteId = CreateObjectGraphicsSprite(rivalGfxId, SpriteCallbackDummy, BALL_X, 37, 0);
     gSprites[spriteId].oam.priority = 3;
     StartSpriteAnim(&gSprites[spriteId], ANIM_STD_GO_SOUTH);
 }
@@ -1110,7 +1118,7 @@ static void NamingScreen_CreatePCIcon(void)
 {
     u8 spriteId;
 
-    spriteId = CreateSprite(&sSpriteTemplate_PCIcon, 56, 41, 0);
+    spriteId = CreateSprite(&sSpriteTemplate_PCIcon, BALL_X, 41, 0);
     SetSubspriteTables(&gSprites[spriteId], sSubspriteTable_PCIcon);
     gSprites[spriteId].oam.priority = 3;
 }
@@ -1120,7 +1128,7 @@ static void NamingScreen_CreateMonIcon(void)
     u8 spriteId;
 
     LoadMonIconPalettes();
-    spriteId = CreateMonIcon(sNamingScreen->monSpecies, SpriteCallbackDummy, 56, 40, 0, sNamingScreen->monPersonality);
+    spriteId = CreateMonIcon(sNamingScreen->monSpecies, SpriteCallbackDummy, BALL_X, 40, 0, sNamingScreen->monPersonality);
     gSprites[spriteId].oam.priority = 3;
 }
 
@@ -1128,7 +1136,7 @@ static void NamingScreen_CreateWaldaDadIcon(void)
 {
     u8 spriteId;
 
-    spriteId = CreateObjectGraphicsSprite(OBJ_EVENT_GFX_MAN_1, SpriteCallbackDummy, 56, 37, 0);
+    spriteId = CreateObjectGraphicsSprite(OBJ_EVENT_GFX_MAN_1, SpriteCallbackDummy, BALL_X, 37, 0);
     gSprites[spriteId].oam.priority = 3;
     StartSpriteAnim(&gSprites[spriteId], ANIM_STD_GO_SOUTH);
 }
@@ -1136,7 +1144,7 @@ static void NamingScreen_CreateWaldaDadIcon(void)
 static void NamingScreen_CreateCodeIcon(void)
 {
     u8 spriteId;
-    spriteId = CreateObjectGraphicsSprite(OBJ_EVENT_GFX_MYSTERY_GIFT_MAN, SpriteCallbackDummy, 56, 37, 0);
+    spriteId = CreateObjectGraphicsSprite(OBJ_EVENT_GFX_MYSTERY_GIFT_MAN, SpriteCallbackDummy, BALL_X, 37, 0);
     gSprites[spriteId].oam.priority = 3;
 }
 
@@ -1177,7 +1185,7 @@ static void NamingScreen_CreateRivalIcon(void)
     template.anims = sAnims_Rival;
     LoadSpriteSheet(&sheet);
     LoadSpritePalette(&palette);
-    spriteId = CreateSprite(&template, 56, 37, 0);
+    spriteId = CreateSprite(&template, BALL_X, 37, 0);
     gSprites[spriteId].oam.priority = 3;
 }
 
@@ -1593,7 +1601,7 @@ static void DrawScreen(void)
     // Who is being named stands in a ball.
     UiKit_DrawBall(window, BALL_X, BALL_Y, BALL_RADIUS, TRUE, UI_KIT_PAGE);
     // The panel the letters slide on.
-    UiKit_FillLean(window, 20, 76, 186, 144, UI_KIT_BASE, UI_KIT_LEAN_BOTH);
+    UiKit_FillLean(window, 20, PANEL_TOP, PANEL_RIGHT, 144, UI_KIT_BASE, UI_KIT_LEAN_BOTH);
     sNamingScreen->drawnRole = GetKeyRoleAtCursorPos();
     sNamingScreen->drawnPage = sNamingScreen->currentPage;
     DrawButtons();
@@ -1829,6 +1837,11 @@ static void PrintKeyboardKeys(u8 window, u8 page)
 
     for (i = 0; i < KBROW_COUNT; i++)
         AddTextPrinterParameterized3(window, FONT_NORMAL, 0, i * 16 + 1, sKeyboardTextColors, 0, sNamingScreenKeyboardText[page][i]);
+
+    // The window (from 24, 80) is a rectangle over the panel: its corner past the
+    // panel's slanted edge is page again. After the letters, because a space
+    // paints its background too.
+    UiKit_FillLean(window, PANEL_RIGHT + 1 - (80 - PANEL_TOP) / 2 - 24, 0, 19 * 8 - 1, 8 * 8 - 1, UI_KIT_PAGE, UI_KIT_LEAN_LEFT);
 
     PutWindowTilemap(window);
     CopyWindowToVram(window, COPYWIN_GFX);

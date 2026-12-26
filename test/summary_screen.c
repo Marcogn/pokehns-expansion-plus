@@ -283,3 +283,11 @@ TEST("Summary: at the Move Deleter CANCEL has no move details, on the other page
     EXPECT(closed);
     EXPECT(freed);
 }
+
+TEST("Summary: a word broken by a hyphen at the end of a line is one word again")
+{
+    StringCopy(gStringVar4, COMPOUND_STRING("Charges with a full-\nbody tackle.\nIt hurts."));
+    SummaryScreen_BreakText(gStringVar4, 200);
+    StripLineBreaks(gStringVar4);
+    EXPECT_EQ(StringCompare(gStringVar4, COMPOUND_STRING("Charges with a full-body tackle. It hurts.")), 0);
+}
