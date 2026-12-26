@@ -48,6 +48,13 @@ struct TrainerCard
 
 extern struct TrainerCard gTrainerCards[4];
 
+// The column of the card's values, and what goes in it.
+#define TRAINER_CARD_VALUE_RIGHT    148
+#define TRAINER_CARD_VALUE_WIDTH    84
+void TrainerCard_BufferMoney(u8 *dest, u32 money, u32 savings);
+void TrainerCard_BufferTime(u8 *dest, u32 hours, u32 minutes, bool32 colon);
+const u8 *TrainerCard_GetBackHints(bool32 linked);
+
 u32 CountPlayerTrainerStars(void);
 u8 GetTrainerCardStars(u8 cardId);
 void CopyTrainerCardData(struct TrainerCard *dst, struct TrainerCard *src, u8 gameVersion);

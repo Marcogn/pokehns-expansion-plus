@@ -2,15 +2,18 @@
 paths:
   - "src/pokenav*.c"
   - "src/match_call.c"
+  - "src/region_map.c"
+  - "src/field_region_map.c"
   - "include/pokenav.h"
   - "include/match_call_page.h"
+  - "include/pokenav_mon_page.h"
   - "test/pokenav.c"
 ---
 
 # Pokégear: menu, rubrica, chiamate
 
-Stile del kit (`ui_kit.md`) in menu e rubrica; radio, condizione, fiocchi e
-mappe hanno ancora la loro grafica e i vecchi titoli a sprite.
+Stile del kit (`ui_kit.md`) in tutte le pagine, mappe comprese. I titoli a sprite
+di HnS non ci sono più.
 
 ## In comune a tutte le pagine (`pokenav_main_menu.c`)
 
@@ -72,3 +75,32 @@ descrizione e basta, `test/pokenav.c` ne prova lo spazio.
 - `MatchCall_EndCall` ricarica la cornice del giocatore, anche dopo uno script.
 - Da un interno si legge solo "A call can't be made from here.": per provare un
   messaggio vero `gMapHeader.mapType` = `MAP_TYPE_ROUTE`.
+
+## Radio, condizione, liste dei Pokémon, fiocchi
+
+- Radio (`pokenav_radio.c`): finestre del kit su BG1. Nome della stazione in
+  `GetRadioStationName`, spazio `RADIO_STATION_NAME_WIDTH`. La grafica vecchia
+  resta in `graphics/`, non più inclusa.
+- Condizione (`pokenav_conditions_gfx.c`): pagina disegnata su BG3; il grafico
+  è di `ConditionGraph`, qui ci sono solo colore (palette 3, entry 1) e testo
+  (palette 15). "Beauty" deve restare a sinistra delle palle della squadra.
+- Le Ball della squadra stanno sotto l'intestazione, che è opaca e davanti (`CONDITION_PARTY_ICON_Y`).
+- L'icona delle liste: palette per personalità (Frillish e Jellicent femmina ne hanno un'altra) e
+  spenta la prima volta, perché si carica a schermo nero. `bgTilemapBuffer` va tenuto allineato a
+  4: si copia a word, e a un indirizzo dispari sovrascrive il campo prima.
+- Ricerca e fiocchi condividono `pokenav_mon_page.c` (intestazione e pannello
+  su BG2, lista su BG3). Il riepilogo fiocchi (`pokenav_ribbons_summary.c`)
+  ha pannello e testi su BG2; griglia (BG1) e sprite sono quelli di prima, e
+  la descrizione parte a y 112, sotto la riga dei fiocchi dono.
+
+## Mappe (Pokégear, Volo, a muro)
+
+- Intestazione comune `DrawRegionMapHeader` (`region_map.c`): il nome del luogo
+  sta in alto, perché una striscia in basso copre le caselle selezionabili
+  (il cursore va da y 16 a 135). Spazio `REGION_MAP_PLACE_WIDTH`.
+- La mappa è a 8 bit e occupa le palette BG 7-9: il kit sta in 0 o 15.
+- Lo zoom in HnS è irraggiungibile: `UpdateMapSecInfoWindow` esce prima, il
+  codice dei riquadri di città resta per non divergere da upstream.
+- **Uno sprite si libera per tag: chi lo crea deve salvare i tag.**
+  `CreateRegionMapPlayerIcon` non li salvava, e con la struct azzerata uscendo
+  dalla mappa si liberavano tile e palette del tag 0, l'icona del Pokégear.

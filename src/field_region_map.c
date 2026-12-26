@@ -11,9 +11,7 @@
 #include "palette.h"
 #include "region_map.h"
 #include "sound.h"
-#include "strings.h"
-#include "text.h"
-#include "text_window.h"
+#include "ui_kit.h"
 #include "window.h"
 #include "constants/rgb.h"
 #include "constants/songs.h"
@@ -29,8 +27,8 @@
  */
 
 enum {
-    WIN_MAPSEC_NAME,
-    WIN_TITLE,
+    WIN_HEADER,
+    WIN_HINTS,
 };
 
 enum {
@@ -49,8 +47,7 @@ static void MCB2_InitRegionMapRegisters(void);
 static void VBCB_FieldUpdateRegionMap(void);
 static void MCB2_FieldUpdateRegionMap(void);
 static void FieldUpdateRegionMap(void);
-static void PrintRegionMapSecName();
-static void PrintTitleWindowText();
+static void DrawRegionMapTexts(void);
 
 static const struct BgTemplate sFieldRegionMapBgTemplates[] = {
     {
@@ -74,23 +71,23 @@ static const struct BgTemplate sFieldRegionMapBgTemplates[] = {
 
 static const struct WindowTemplate sFieldRegionMapWindowTemplates[] =
 {
-    [WIN_MAPSEC_NAME] = {
+    [WIN_HEADER] = {
         .bg = 0,
-        .tilemapLeft = 17,
-        .tilemapTop = 17,
-        .width = 12,
+        .tilemapLeft = 0,
+        .tilemapTop = 0,
+        .width = 30,
         .height = 2,
         .paletteNum = 15,
         .baseBlock = 1
     },
-    [WIN_TITLE] = {
+    [WIN_HINTS] = {
         .bg = 0,
-        .tilemapLeft = 22,
-        .tilemapTop = 1,
-        .width = 7,
+        .tilemapLeft = 0,
+        .tilemapTop = 18,
+        .width = 30,
         .height = 2,
         .paletteNum = 15,
-        .baseBlock = 25
+        .baseBlock = 61
     },
     DUMMY_WIN_TEMPLATE
 };
@@ -121,10 +118,7 @@ static void MCB2_InitRegionMapRegisters(void)
     InitBgsFromTemplates(1, sFieldRegionMapBgTemplates, ARRAY_COUNT(sFieldRegionMapBgTemplates));
     InitWindows(sFieldRegionMapWindowTemplates);
     DeactivateAllTextPrinters();
-    LoadUserWindowBorderGfx(0, 0x27, BG_PLTT_ID(13));
-    // Palette 15 is otherwise whatever the previous screen (field, Bag) left,
-    // dark with the dark UI; this screen stays light.
-    LoadPalette(GetOverworldTextboxPalettePtr(), BG_PLTT_ID(15), PLTT_SIZE_4BPP);
+    UiKit_LoadPalette(15);
     ClearScheduledBgCopiesToVram();
     SetMainCallback2(MCB2_FieldUpdateRegionMap);
     SetVBlankCallback(VBCB_FieldUpdateRegionMap);
@@ -157,14 +151,7 @@ static void FieldUpdateRegionMap(void)
         sFieldRegionMapHandler->state++;
         break;
     case 1:
-#if !IS_HNS
-        DrawStdFrameWithCustomTileAndPalette(WIN_TITLE, FALSE, 0x27, 0xd);
-        FillWindowPixelBuffer(WIN_TITLE, PIXEL_FILL(1));
-        PrintTitleWindowText();
-        ScheduleBgCopyTilemapToVram(0);
-#endif
-        DrawStdFrameWithCustomTileAndPalette(WIN_MAPSEC_NAME, FALSE, 0x27, 0xd);
-        PrintRegionMapSecName();
+        DrawRegionMapTexts();
         BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);
         sFieldRegionMapHandler->state++;
         break;
@@ -184,10 +171,7 @@ static void FieldUpdateRegionMap(void)
         switch (DoRegionMapInputCallback())
         {
         case MAP_INPUT_MOVE_END:
-                PrintRegionMapSecName();
-#if !IS_HNS
-                PrintTitleWindowText();
-#endif
+                DrawRegionMapTexts();
                 break;
         case MAP_INPUT_A_BUTTON:
         case MAP_INPUT_B_BUTTON:
@@ -220,45 +204,16 @@ static void FieldUpdateRegionMap(void)
     }
 }
 
-static void PrintRegionMapSecName(void)
+// The place under the cursor, and what the buttons do there.
+static void DrawRegionMapTexts(void)
 {
-    if (sFieldRegionMapHandler->regionMap.mapSecType != MAPSECTYPE_NONE)
-    {
-        FillWindowPixelBuffer(WIN_MAPSEC_NAME, PIXEL_FILL(1));
-        AddTextPrinterParameterized(WIN_MAPSEC_NAME, FONT_NORMAL, sFieldRegionMapHandler->regionMap.mapSecName, 0, 1, 0, NULL);
-        ScheduleBgCopyTilemapToVram(WIN_MAPSEC_NAME);
-    }
-    else
-    {
-        FillWindowPixelBuffer(WIN_MAPSEC_NAME, PIXEL_FILL(1));
-        CopyWindowToVram(WIN_MAPSEC_NAME, COPYWIN_FULL);
-    }
-}
+    bool32 canFly = sFieldRegionMapHandler->regionMap.mapSecType == MAPSECTYPE_CITY_CANFLY
+        && FlagGet(OW_FLAG_POKE_RIDER) && Overworld_MapTypeAllowsTeleportAndFly(gMapHeader.mapType) == TRUE;
 
-static void PrintTitleWindowText(void)
-{
-    static const u8 FlyPromptText[] = _("{R_BUTTON} FLY");
-    const u8 *region;
-    if (IS_HNS)
-        region = gText_Johto;
-    else if (IS_FRLG)
-        region = gText_Kanto;
-    else
-        region = gText_Hoenn;
-    u32 hoennOffset = GetStringCenterAlignXOffset(FONT_NORMAL, region, 0x38);
-    u32 flyOffset = GetStringCenterAlignXOffset(FONT_NORMAL, FlyPromptText, 0x38);
-
-    FillWindowPixelBuffer(WIN_TITLE, PIXEL_FILL(1));
-
-    if (sFieldRegionMapHandler->regionMap.mapSecType == MAPSECTYPE_CITY_CANFLY
-        && FlagGet(OW_FLAG_POKE_RIDER) && Overworld_MapTypeAllowsTeleportAndFly(gMapHeader.mapType) == TRUE)
-    {
-        AddTextPrinterParameterized(WIN_TITLE, FONT_NORMAL, FlyPromptText, flyOffset, 1, 0, NULL);
-        ScheduleBgCopyTilemapToVram(WIN_TITLE);
-    }
-    else
-    {
-        AddTextPrinterParameterized(WIN_TITLE, FONT_NORMAL, region, hoennOffset, 1, 0, NULL);
-        CopyWindowToVram(WIN_TITLE, COPYWIN_FULL);
-    }
+    DrawRegionMapHeader(WIN_HEADER, COMPOUND_STRING("Map"), &sFieldRegionMapHandler->regionMap);
+    FillWindowPixelBuffer(WIN_HINTS, PIXEL_FILL(UI_KIT_BASE));
+    UiKit_DrawHints(WIN_HINTS, 3, canFly ? COMPOUND_STRING("{R_BUTTON} Fly  {B_BUTTON} Back")
+                                         : COMPOUND_STRING("{B_BUTTON} Back"));
+    PutWindowTilemap(WIN_HINTS);
+    CopyWindowToVram(WIN_HINTS, COPYWIN_FULL);
 }

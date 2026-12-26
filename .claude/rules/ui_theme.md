@@ -48,7 +48,7 @@ nella regola dell'area** (colonna "Dove").
 | Pokédex | `GetDexKitPalette` (`pokedex_plus_hgss.c`): kit per ogni COLOR | `pokedex.md` |
 | PC (tutta la schermata) | palette del kit: `LoadPokeStorageMenuGfx`, `GetStorageInfoPalette` (`pokemon_storage_system.c`) | `pc_box.md` |
 
-Fuori per scelta (D8/D10): Pokégear, mappa del Volo, Trainer Card, sfondi dei
+Pokégear e mappe (Pokégear, Volo, a muro) sono nel kit (`pokegear.md`), la Trainer Card pure (`ui_kit.md`). Fuori per scelta: sfondi dei
 box, barre HP/EXP, tipi, genere, icone, sprite.
 
 ## Trappole

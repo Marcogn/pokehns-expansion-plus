@@ -20,6 +20,7 @@
 #include "strings.h"
 #include "string_util.h"
 #include "trainer_card.h"
+#include "ui_kit.h"
 #include "gpu_regs.h"
 #include "international_string_util.h"
 #include "pokedex.h"
@@ -36,65 +37,59 @@
 #include "constants/trainers.h"
 #include "constants/union_room.h"
 
-#if IS_HNS
-#define NUM_BADGES_FRONT 8
-#define NUM_BADGES_EXTRA 8
-#endif
+#define NUM_BADGES_FRONT    8
+#define NUM_BADGES_EXTRA    8
+
+// The card is one window of the UI kit on BG 0, which the flip squashes; the
+// picture of the Trainer and the badges are tiles of BG 3 over it.
+#define PAL_CARD            0
+#define PAL_BADGES_FRONT    3
+#define PAL_BADGES_EXTRA    6
+#define PAL_PIC             8
+#define CARD_WINDOW_TILES   (30 * 20)
+#define BADGE_TILE          (1 + CARD_WINDOW_TILES + 9)
+#define BADGE_TILES_SIZE    (0x80 * NUM_BADGES)
+#define PIC_BASE_BLOCK      (BADGE_TILE + BADGE_TILES_SIZE / TILE_SIZE_4BPP + 6)
+
+#define ROW_X               4
+#define ROW_LABEL_WIDTH     54
+#define ROW_Y               20
+#define ROW_HEIGHT          17
+#define PANEL_X             164
+#define PANEL_BOTTOM        109
+#define BALL_X              201
+#define BALL_Y              64
+#define BALL_RADIUS         38
+#define BACK_ROW_Y          20
+#define BACK_ROW_HEIGHT     14
+#define FRONT_BADGE_ROW     15
+#define EXTRA_BADGE_ROW     12
 
 enum {
     WIN_MSG,
-    WIN_CARD_TEXT,
     WIN_TRAINER_PIC,
+    WIN_CARD,
 };
 
 struct TrainerCardData
 {
     u8 mainState;
-    u8 printState;
-    u8 gfxLoadState;
-    u8 bgPalLoadState;
     u8 flipDrawState;
+    u8 bgPalLoadState;
     bool8 isLink;
     u8 timeColonBlinkTimer;
     bool8 timeColonInvisible;
     bool8 onBack;
     bool8 allowDMACopy;
-    bool8 hasPokedex;
-    bool8 hasHofResult;
-    bool8 hasLinkResults;
-    bool8 hasBattleTowerWins;
-    bool8 unused_E;
-    bool8 unused_F;
-    bool8 hasTrades;
+    bool8 timeColonNeedDraw;
     u8 badgeCount[NUM_BADGES];
     u8 easyChatProfile[TRAINER_CARD_PROFILE_LENGTH][13];
-    u8 textPlayersCard[70];
-    u8 textHofTime[70];
-    u8 textLinkBattleType[140];
-    u8 textLinkBattleWins[70];
-    u8 textLinkBattleLosses[140];
-    u8 textNumTrades[140];
-    u8 textBerryCrushPts[140];
-    u8 textUnionRoomStats[70];
-    u8 textNumLinkPokeblocks[70];
-    u8 textNumLinkContests[70];
-    u8 textBattleFacilityStat[70];
-    u16 monIconPal[16 * PARTY_SIZE];
     s8 flipBlendY;
-    bool8 timeColonNeedDraw;
     u8 cardType;
-    bool8 isHoenn;
     u16 blendColor;
     MainCallback callback2;
     struct TrainerCard trainerCard;
-    u16 frontTilemap[600];
-    u16 backTilemap[600];
-    u16 bgTilemap[600];
-    u8 badgeTiles[0x80 * NUM_BADGES];
-    u8 stickerTiles[0x200];
-    u8 cardTiles[0x2300];
-    u16 cardTilemapBuffer[0x1000];
-    u16 bgTilemapBuffer[0x1000];
+    u8 badgeTiles[BADGE_TILES_SIZE];
     u16 cardTop;
     u8 language;
 };
@@ -110,16 +105,12 @@ static void HblankCb_TrainerCard(void);
 static void BlinkTimeColon(void);
 static void CB2_TrainerCard(void);
 static void CloseTrainerCard(u8 task);
-static bool8 PrintAllOnCardFront(void);
-static void DrawTrainerCardWindow(u8);
+static void DrawCardFace(bool32 back);
 static void CreateTrainerCardTrainerPic(void);
-static void DrawCardScreenBackground(u16 *);
-static void DrawCardFrontOrBack(u16 *);
-static void DrawStarsAndBadgesOnCard(void);
-static void PrintTimeOnCard(void);
+static void DrawBadges(bool32 back);
+static void DrawTimeRow(void);
 static void FlipTrainerCard(void);
 static bool8 IsCardFlipTaskActive(void);
-static bool8 LoadCardGfx(void);
 static void CB2_InitTrainerCard(void);
 static u32 GetCappedGameStat(u8 statId, u32 maxValue);
 static bool8 HasAllFrontierSymbols(void);
@@ -138,40 +129,7 @@ static void SetTrainerCardCb2(void);
 static void SetUpTrainerCardTask(void);
 static void InitTrainerCardData(void);
 static u8 GetSetCardType(void);
-static void PrintNameOnCardFront(void);
-static void PrintIdOnCard(void);
-static void PrintMoneyOnCard(void);
-static void PrintPokedexOnCard(void);
-static void PrintProfilePhraseOnCard(void);
-static bool8 PrintAllOnCardBack(void);
-static void PrintNameOnCardBack(void);
-static void PrintHofDebutTimeOnCard(void);
-static void PrintLinkBattleResultsOnCard(void);
-static void PrintTradesStringOnCard(void);
-static void PrintBerryCrushStringOnCard(void);
-static void PrintPokeblockStringOnCard(void);
-static void PrintUnionStringOnCard(void);
-static void PrintContestStringOnCard(void);
-static void PrintPokemonIconsOnCard(void);
-static void PrintBattleFacilityStringOnCard(void);
-static void PrintStickersOnCard(void);
-static void BufferTextsVarsForCardPage2(void);
-static void BufferNameForCardBack(void);
-static void BufferHofDebutTime(void);
-static void BufferLinkBattleResults(void);
-static void BufferNumTrades(void);
-static void BufferBerryCrushPoints(void);
-static void BufferUnionRoomStats(void);
-static void BufferLinkPokeblocksNum(void);
-static void BufferLinkContestNum(void);
-static void BufferBattleFacilityStats(void);
-static void PrintStatOnBackOfCard(u8 top, const u8 *str1, u8 *str2, const u8 *color);
-static void LoadStickerGfx(void);
 static u8 SetCardBgsAndPals(void);
-static void DrawCardBackStats(void);
-#if IS_HNS
-static void DrawExtraBadgesOnBack(void);
-#endif
 static void Task_DoCardFlipTask(u8);
 static bool8 Task_BeginCardFlip(struct Task *task);
 static bool8 Task_AnimateCardFlipDown(struct Task *task);
@@ -180,44 +138,28 @@ static bool8 Task_SetCardFlipped(struct Task *task);
 static bool8 Task_AnimateCardFlipUp(struct Task *task);
 static bool8 Task_EndCardFlip(struct Task *task);
 static void UpdateCardFlipRegs(u16);
-static void LoadMonIconGfx(void);
 static void UpdateTrainerCardMonIcons(void);
 static void DestroyTrainerCardMonIcons(void);
 
-static const u32 sTrainerCardStickers_Gfx[]      = INCBIN_U32("graphics/trainer_card/frlg/stickers.4bpp.smol");
-static const u16 sUnused_Pal[]                   = INCBIN_U16("graphics/trainer_card/unused.gbapal");
-#if IS_HNS
-static const u16 sHnsTrainerCardBronze_Pal[]   = INCBIN_U16("graphics/trainer_card/hns/bronze.gbapal");
-static const u16 sHnsTrainerCardCopper_Pal[]   = INCBIN_U16("graphics/trainer_card/hns/copper.gbapal");
-static const u16 sHnsTrainerCardSilver_Pal[]   = INCBIN_U16("graphics/trainer_card/hns/silver.gbapal");
-static const u16 sHnsTrainerCardGold_Pal[]     = INCBIN_U16("graphics/trainer_card/hns/gold.gbapal");
-static const u16 sHnsTrainerCardFemaleBg_Pal[] = INCBIN_U16("graphics/trainer_card/hns/female_bg.gbapal");
+static const u16 sHnsTrainerCardBronze_Pal[] = INCBIN_U16("graphics/trainer_card/hns/bronze.gbapal");
+static const u16 sHnsTrainerCardCopper_Pal[] = INCBIN_U16("graphics/trainer_card/hns/copper.gbapal");
+static const u16 sHnsTrainerCardSilver_Pal[] = INCBIN_U16("graphics/trainer_card/hns/silver.gbapal");
+static const u16 sHnsTrainerCardGold_Pal[]   = INCBIN_U16("graphics/trainer_card/hns/gold.gbapal");
 static const u32 sHnsTrainerCardBadgesCombined_Gfx[] = INCBIN_U32("graphics/trainer_card/hns/combined_badges.4bpp.smol");
-#endif
-static const u16 sHoennTrainerCardBronze_Pal[]   = INCBIN_U16("graphics/trainer_card/bronze.gbapal");
-static const u16 sHoennTrainerCardCopper_Pal[]   = INCBIN_U16("graphics/trainer_card/copper.gbapal");
-static const u16 sHoennTrainerCardSilver_Pal[]   = INCBIN_U16("graphics/trainer_card/silver.gbapal");
-static const u16 sHoennTrainerCardGold_Pal[]     = INCBIN_U16("graphics/trainer_card/gold.gbapal");
-static const u16 sHoennTrainerCardFemaleBg_Pal[] = INCBIN_U16("graphics/trainer_card/female_bg.gbapal");
-static const u32 sHoennTrainerCardBadges_Gfx[]   = INCBIN_U32("graphics/trainer_card/badges.4bpp.smol");
-static const u16 sKantoTrainerCardGreen_Pal[]    = INCBIN_U16("graphics/trainer_card/frlg/green.gbapal");
-static const u16 sKantoTrainerCardBronze_Pal[]   = INCBIN_U16("graphics/trainer_card/frlg/bronze.gbapal");
-static const u16 sKantoTrainerCardSilver_Pal[]   = INCBIN_U16("graphics/trainer_card/frlg/silver.gbapal");
-static const u16 sKantoTrainerCardGold_Pal[]     = INCBIN_U16("graphics/trainer_card/frlg/gold.gbapal");
-static const u16 sKantoTrainerCardFemaleBg_Pal[] = INCBIN_U16("graphics/trainer_card/frlg/female_bg.gbapal");
-#if IS_HNS
-static const u16 sHnsTrainerCardBadges_Pal[]     = INCBIN_U16("graphics/trainer_card/badges.gbapal");
-#endif
-static const u16 sHoennTrainerCardBadges_Pal[]   = INCBIN_U16("graphics/trainer_card/badges.gbapal");
-static const u16 sKantoTrainerCardBadges_Pal[]   = INCBIN_U16("graphics/trainer_card/frlg/badges.gbapal");
-static const u16 sTrainerCardStar_Pal[]          = INCBIN_U16("graphics/trainer_card/star.gbapal");
-static const u16 sTrainerCardSticker1_Pal[]      = INCBIN_U16("graphics/trainer_card/frlg/stickers1.gbapal");
-static const u16 sTrainerCardSticker2_Pal[]      = INCBIN_U16("graphics/trainer_card/frlg/stickers2.gbapal");
-static const u16 sTrainerCardSticker3_Pal[]      = INCBIN_U16("graphics/trainer_card/frlg/stickers3.gbapal");
-static const u16 sTrainerCardSticker4_Pal[]      = INCBIN_U16("graphics/trainer_card/frlg/stickers4.gbapal");
-static const u32 sKantoTrainerCardBadges_Gfx[]   = INCBIN_U32("graphics/trainer_card/frlg/badges.4bpp.smol");
+static const u16 sHnsTrainerCardBadges_Pal[] = INCBIN_U16("graphics/trainer_card/badges.gbapal");
+static const u16 sKantoTrainerCardBadges_Pal[] = INCBIN_U16("graphics/trainer_card/frlg/badges.gbapal");
 
-static const struct BgTemplate sTrainerCardBgTemplates[4] =
+// The tier of the card, by the stars: entry 13 of the palette of the art it had.
+static const u16 *const sCardTierPals[] =
+{
+    gHnsTrainerCardGreen_Pal,  // Default (0 stars)
+    sHnsTrainerCardBronze_Pal, // 1 star
+    sHnsTrainerCardCopper_Pal, // 2 stars
+    sHnsTrainerCardSilver_Pal, // 3 stars
+    sHnsTrainerCardGold_Pal,   // 4 stars
+};
+
+static const struct BgTemplate sTrainerCardBgTemplates[3] =
 {
     {
         .bg = 0,
@@ -238,22 +180,13 @@ static const struct BgTemplate sTrainerCardBgTemplates[4] =
         .baseTile = 0
     },
     {
-        .bg = 2,
-        .charBaseIndex = 0,
-        .mapBaseIndex = 30,
-        .screenSize = 0,
-        .paletteMode = 0,
-        .priority = 3,
-        .baseTile = 0
-    },
-    {
         .bg = 3,
         .charBaseIndex = 0,
         .mapBaseIndex = 31,
         .screenSize = 0,
         .paletteMode = 0,
         .priority = 1,
-        .baseTile = 192
+        .baseTile = 0
     },
 };
 
@@ -268,71 +201,31 @@ static const struct WindowTemplate sTrainerCardWindowTemplates[] =
         .paletteNum = 15,
         .baseBlock = 0x253,
     },
-    [WIN_CARD_TEXT] = {
-        .bg = 1,
-        .tilemapLeft = 1,
-        .tilemapTop = 1,
-        .width = 28,
-        .height = 18,
-        .paletteNum = 15,
-        .baseBlock = 0x1,
-    },
     [WIN_TRAINER_PIC] = {
         .bg = 3,
-        .tilemapLeft = 19,
-        .tilemapTop = 5,
+        .tilemapLeft = 21,
+        .tilemapTop = 4,
         .width = 9,
         .height = 10,
-        .paletteNum = 8,
-        .baseBlock = 0x150,
+        .paletteNum = PAL_PIC,
+        .baseBlock = PIC_BASE_BLOCK,
+    },
+    [WIN_CARD] = {
+        .bg = 0,
+        .tilemapLeft = 0,
+        .tilemapTop = 0,
+        .width = 30,
+        .height = 20,
+        .paletteNum = PAL_CARD,
+        .baseBlock = 1,
     },
     DUMMY_WIN_TEMPLATE
 };
 
-#if IS_HNS
-static const u16 *const sHnsTrainerCardPals[] =
+static const u8 sTrainerPicOffset[GENDER_COUNT][2] =
 {
-    gHnsTrainerCardGreen_Pal,  // Default (0 stars)
-    sHnsTrainerCardBronze_Pal, // 1 star
-    sHnsTrainerCardCopper_Pal, // 2 stars
-    sHnsTrainerCardSilver_Pal, // 3 stars
-    sHnsTrainerCardGold_Pal,   // 4 stars
-};
-#endif
-static const u16 *const sHoennTrainerCardPals[] =
-{
-    gHoennTrainerCardGreen_Pal,  // Default (0 stars)
-    sHoennTrainerCardBronze_Pal, // 1 star
-    sHoennTrainerCardCopper_Pal, // 2 stars
-    sHoennTrainerCardSilver_Pal, // 3 stars
-    sHoennTrainerCardGold_Pal,   // 4 stars
-};
-
-static const u16 *const sKantoTrainerCardPals[] =
-{
-    gKantoTrainerCardBlue_Pal,   // Default (0 stars)
-    sKantoTrainerCardGreen_Pal,  // 1 star
-    sKantoTrainerCardBronze_Pal, // 2 stars
-    sKantoTrainerCardSilver_Pal, // 3 stars
-    sKantoTrainerCardGold_Pal,   // 4 stars
-};
-
-static const u8 sTrainerCardTextColors[] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_LIGHT_GRAY};
-static const u8 sTrainerCardStatColors[] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_RED, TEXT_COLOR_LIGHT_RED};
-static const u8 sTimeColonInvisibleTextColors[6] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_TRANSPARENT, TEXT_COLOR_TRANSPARENT};
-
-static const u8 sTrainerPicOffset[2][GENDER_COUNT][2] =
-{
-    // Kanto
-    {
-        [MALE]   = {13, 4},
-        [FEMALE] = {13, 4}
-    },
-    // Hoenn
-    {
-        [MALE]   = {1, 0},
-        [FEMALE] = {1, 0}
-    },
+    [MALE]   = {1, 0},
+    [FEMALE] = {1, 0},
 };
 
 static const u8 sTrainerPicFacilityClass[][GENDER_COUNT] =
@@ -423,35 +316,28 @@ static void Task_TrainerCard(u8 taskId)
     // Draw card initially
     case 0:
         if (!IsDma3ManagerBusyWithBgCopy())
-        {
-            FillWindowPixelBuffer(WIN_CARD_TEXT, PIXEL_FILL(0));
             sData->mainState++;
-        }
         break;
     case 1:
-        if (PrintAllOnCardFront())
-            sData->mainState++;
+        DrawCardFace(FALSE);
+        sData->mainState++;
         break;
     case 2:
-        DrawTrainerCardWindow(WIN_CARD_TEXT);
         sData->mainState++;
         break;
     case 3:
         FillWindowPixelBuffer(WIN_TRAINER_PIC, PIXEL_FILL(0));
         CreateTrainerCardTrainerPic();
-        DrawTrainerCardWindow(WIN_TRAINER_PIC);
+        PutWindowTilemap(WIN_TRAINER_PIC);
+        CopyWindowToVram(WIN_TRAINER_PIC, COPYWIN_FULL);
         sData->mainState++;
         break;
     case 4:
-        DrawCardScreenBackground(sData->bgTilemap);
-        sData->mainState++;
-        break;
     case 5:
-        DrawCardFrontOrBack(sData->frontTilemap);
         sData->mainState++;
         break;
     case 6:
-        DrawStarsAndBadgesOnCard();
+        DrawBadges(FALSE);
         sData->mainState++;
         break;
     // Fade in
@@ -481,8 +367,8 @@ static void Task_TrainerCard(u8 taskId)
         // Blink the : in play time
         if (!gReceivedRemoteLinkPlayers && sData->timeColonNeedDraw)
         {
-            PrintTimeOnCard();
-            DrawTrainerCardWindow(WIN_CARD_TEXT);
+            DrawTimeRow();
+            CopyWindowToVram(WIN_CARD, COPYWIN_GFX);
             sData->timeColonNeedDraw = FALSE;
         }
         if (JOY_NEW(A_BUTTON))
@@ -573,66 +459,6 @@ static void Task_TrainerCard(u8 taskId)
    }
 }
 
-static bool8 LoadCardGfx(void)
-{
-    switch (sData->gfxLoadState)
-    {
-    case 0:
-        if (sData->cardType != CARD_TYPE_FRLG)
-            DecompressDataWithHeaderWram(gHoennTrainerCardBg_Tilemap, sData->bgTilemap);
-        else
-            DecompressDataWithHeaderWram(gKantoTrainerCardBg_Tilemap, sData->bgTilemap);
-        break;
-    case 1:
-        if (sData->cardType != CARD_TYPE_FRLG)
-            DecompressDataWithHeaderWram(gHoennTrainerCardBack_Tilemap, sData->backTilemap);
-        else
-            DecompressDataWithHeaderWram(gKantoTrainerCardBack_Tilemap, sData->backTilemap);
-        break;
-    case 2:
-        if (!sData->isLink)
-        {
-            if (sData->cardType != CARD_TYPE_FRLG)
-                DecompressDataWithHeaderWram(gHoennTrainerCardFront_Tilemap, sData->frontTilemap);
-            else
-                DecompressDataWithHeaderWram(gKantoTrainerCardFront_Tilemap, sData->frontTilemap);
-        }
-        else
-        {
-            if (sData->cardType != CARD_TYPE_FRLG)
-                DecompressDataWithHeaderWram(gHoennTrainerCardFrontLink_Tilemap, sData->frontTilemap);
-            else
-                DecompressDataWithHeaderWram(gKantoTrainerCardFrontLink_Tilemap, sData->frontTilemap);
-        }
-        break;
-    case 3:
-#if IS_HNS
-        DecompressDataWithHeaderWram(sHnsTrainerCardBadgesCombined_Gfx, sData->badgeTiles);
-#else
-        if (sData->cardType != CARD_TYPE_FRLG)
-            DecompressDataWithHeaderWram(sHoennTrainerCardBadges_Gfx, sData->badgeTiles);
-        else
-            DecompressDataWithHeaderWram(sKantoTrainerCardBadges_Gfx, sData->badgeTiles);
-#endif
-        break;
-    case 4:
-        if (sData->cardType != CARD_TYPE_FRLG)
-            DecompressDataWithHeaderWram(gHoennTrainerCard_Gfx, sData->cardTiles);
-        else
-            DecompressDataWithHeaderWram(gKantoTrainerCard_Gfx, sData->cardTiles);
-        break;
-    case 5:
-        if (sData->cardType == CARD_TYPE_FRLG)
-            DecompressDataWithHeaderWram(sTrainerCardStickers_Gfx, sData->stickerTiles);
-        break;
-    default:
-        sData->gfxLoadState = 0;
-        return TRUE;
-    }
-    sData->gfxLoadState++;
-    return FALSE;
-}
-
 static void CB2_InitTrainerCard(void)
 {
     switch (gMain.state)
@@ -661,26 +487,10 @@ static void CB2_InitTrainerCard(void)
         gMain.state++;
         break;
     case 5:
-        LoadMonIconGfx();
-        gMain.state++;
-        break;
-    case 6:
-        if (LoadCardGfx() == TRUE)
-            gMain.state++;
-        break;
-    case 7:
-        LoadStickerGfx();
-        gMain.state++;
-        break;
-    case 8:
         InitGpuRegs();
         gMain.state++;
         break;
-    case 9:
-        BufferTextsVarsForCardPage2();
-        gMain.state++;
-        break;
-    case 10:
+    case 6:
         if (SetCardBgsAndPals() == TRUE)
             gMain.state++;
         break;
@@ -892,29 +702,7 @@ static void SetDataFromTrainerCard(void)
     u8 i;
     u32 badgeFlag;
 
-    sData->hasPokedex = FALSE;
-    sData->hasHofResult = FALSE;
-    sData->hasLinkResults = FALSE;
-    sData->hasBattleTowerWins = FALSE;
-    sData->unused_E = FALSE;
-    sData->unused_F = FALSE;
-    sData->hasTrades = FALSE;
     memset(sData->badgeCount, 0, sizeof(sData->badgeCount));
-    if (sData->trainerCard.hasPokedex)
-        sData->hasPokedex++;
-
-    if (sData->trainerCard.hofDebutHours
-     || sData->trainerCard.hofDebutMinutes
-     || sData->trainerCard.hofDebutSeconds)
-        sData->hasHofResult++;
-
-    if (sData->trainerCard.linkBattleWins || sData->trainerCard.linkBattleLosses)
-        sData->hasLinkResults++;
-    if (sData->trainerCard.pokemonTrades)
-        sData->hasTrades++;
-    if (sData->trainerCard.battleTowerWins || sData->trainerCard.battleTowerStraightWins)
-        sData->hasBattleTowerWins++;
-
     for (i = 0, badgeFlag = FLAG_BADGE01_GET; badgeFlag < FLAG_BADGE01_GET + NUM_BADGES; badgeFlag++, i++)
     {
         if (FlagGet(badgeFlag))
@@ -927,7 +715,6 @@ static void InitGpuRegs(void)
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_WIN0_ON | DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);
     ShowBg(0);
     ShowBg(1);
-    ShowBg(2);
     ShowBg(3);
     SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_DARKEN);
     SetGpuReg(REG_OFFSET_BLDY, 0);
@@ -971,15 +758,11 @@ static void InitBgsAndWindows(void)
     ChangeBgY(0, 0, BG_COORD_SET);
     ChangeBgX(1, 0, BG_COORD_SET);
     ChangeBgY(1, 0, BG_COORD_SET);
-    ChangeBgX(2, 0, BG_COORD_SET);
-    ChangeBgY(2, 0, BG_COORD_SET);
     ChangeBgX(3, 0, BG_COORD_SET);
     ChangeBgY(3, 0, BG_COORD_SET);
     InitWindows(sTrainerCardWindowTemplates);
     DeactivateAllTextPrinters();
-    // Not LoadMessageBoxAndBorderGfx: the card prints its text with palette 15
-    // straight onto the light card art, so it keeps the light palette even
-    // with the dark UI on.
+    // Not LoadMessageBoxAndBorderGfx: the link's "waiting" box stays as it was.
     LoadMessageBoxGfx(0, DLG_WINDOW_BASE_TILE_NUM, BG_PLTT_ID(DLG_WINDOW_PALETTE_NUM));
     LoadUserWindowBorderGfx(0, STD_WINDOW_BASE_TILE_NUM, BG_PLTT_ID(STD_WINDOW_PALETTE_NUM));
 }
@@ -998,158 +781,6 @@ static void SetUpTrainerCardTask(void)
     SetDataFromTrainerCard();
 }
 
-static bool8 PrintAllOnCardFront(void)
-{
-    switch (sData->printState)
-    {
-    case 0:
-        PrintNameOnCardFront();
-        break;
-    case 1:
-        PrintIdOnCard();
-        break;
-    case 2:
-        PrintMoneyOnCard();
-        break;
-    case 3:
-        PrintPokedexOnCard();
-        break;
-    case 4:
-        PrintTimeOnCard();
-        break;
-    case 5:
-        PrintProfilePhraseOnCard();
-        break;
-    default:
-        sData->printState = 0;
-        return TRUE;
-    }
-    sData->printState++;
-    return FALSE;
-}
-
-static bool8 PrintAllOnCardBack(void)
-{
-    switch (sData->printState)
-    {
-    case 0:
-        PrintNameOnCardBack();
-        break;
-    case 1:
-        PrintHofDebutTimeOnCard();
-        break;
-    case 2:
-        PrintLinkBattleResultsOnCard();
-        break;
-    case 3:
-        PrintTradesStringOnCard();
-        break;
-    case 4:
-        PrintBerryCrushStringOnCard();
-        PrintPokeblockStringOnCard();
-        break;
-    case 5:
-        PrintUnionStringOnCard();
-        PrintContestStringOnCard();
-        break;
-    case 6:
-        PrintPokemonIconsOnCard();
-        PrintBattleFacilityStringOnCard();
-        break;
-    case 7:
-        PrintStickersOnCard();
-        break;
-    default:
-        sData->printState = 0;
-        return TRUE;
-    }
-    sData->printState++;
-    return FALSE;
-}
-
-static void BufferTextsVarsForCardPage2(void)
-{
-    BufferNameForCardBack();
-    BufferHofDebutTime();
-    BufferLinkBattleResults();
-    BufferNumTrades();
-    BufferBerryCrushPoints();
-    BufferUnionRoomStats();
-    BufferLinkPokeblocksNum();
-    BufferLinkContestNum();
-    BufferBattleFacilityStats();
-}
-
-static void PrintNameOnCardFront(void)
-{
-    u8 buffer[32];
-    u8 *txtPtr;
-    txtPtr = StringCopy(buffer, gText_TrainerCardName);
-    StringCopy(txtPtr, sData->trainerCard.playerName);
-    ConvertInternationalString(txtPtr, sData->language);
-    if (sData->cardType == CARD_TYPE_FRLG)
-        AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, 20, 28, sTrainerCardTextColors, TEXT_SKIP_DRAW, buffer);
-    else
-        AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, 16, 33, sTrainerCardTextColors, TEXT_SKIP_DRAW, buffer);
-}
-
-static void PrintIdOnCard(void)
-{
-    u8 buffer[32];
-    u8 *txtPtr;
-    s32 xPos;
-    u32 top;
-    txtPtr = StringCopy(buffer, gText_TrainerCardIDNo);
-    ConvertIntToDecimalStringN(txtPtr, sData->trainerCard.trainerId, STR_CONV_MODE_LEADING_ZEROS, 5);
-    if (sData->cardType == CARD_TYPE_FRLG)
-    {
-        xPos = GetStringCenterAlignXOffset(FONT_NORMAL, buffer, 80) + 132;
-        top = 9;
-    }
-    else
-    {
-        xPos = GetStringCenterAlignXOffset(FONT_NORMAL, buffer, 96) + 120;
-        top = 9;
-    }
-
-    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, xPos, top, sTrainerCardTextColors, TEXT_SKIP_DRAW, buffer);
-}
-
-static void PrintMoneyOnCard(void)
-{
-    s32 xOffset;
-    u8 top;
-
-    if (!sData->isHoenn)
-        AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, 20, 56, sTrainerCardTextColors, TEXT_SKIP_DRAW, gText_TrainerCardMoney);
-    else
-        AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, 16, 57, sTrainerCardTextColors, TEXT_SKIP_DRAW, gText_TrainerCardMoney);
-
-    ConvertIntToDecimalStringN(gStringVar1, sData->trainerCard.money, STR_CONV_MODE_LEFT_ALIGN, MAX_MONEY_DIGITS);
-#if IS_HNS
-    {
-        u8 *ptr = gStringVar4;
-        ptr = StringExpandPlaceholders(ptr, gText_PokedollarVar1);
-        *ptr++ = CHAR_SLASH;
-        ConvertIntToDecimalStringN(gStringVar2, Mom_GetBalance(), STR_CONV_MODE_LEFT_ALIGN, 6);
-        StringCopy(ptr, gStringVar2);
-    }
-#else
-    StringExpandPlaceholders(gStringVar4, gText_PokedollarVar1);
-#endif
-    if (!sData->isHoenn)
-    {
-        xOffset = GetStringRightAlignXOffset(FONT_NORMAL, gStringVar4, 144);
-        top = 56;
-    }
-    else
-    {
-        xOffset = GetStringRightAlignXOffset(FONT_NORMAL, gStringVar4, 128);
-        top = 57;
-    }
-    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, xOffset, top, sTrainerCardTextColors, TEXT_SKIP_DRAW, gStringVar4);
-}
-
 static u16 GetCaughtMonsCount(void)
 {
     if (IsNationalPokedexEnabled())
@@ -1158,328 +789,250 @@ static u16 GetCaughtMonsCount(void)
         return GetRegionalPokedexCount(FLAG_GET_CAUGHT);
 }
 
-static void PrintPokedexOnCard(void)
+// "¥money/savings", as the card of HnS has always shown it.
+void TrainerCard_BufferMoney(u8 *dest, u32 money, u32 savings)
 {
-    s32 xOffset;
-    u8 top;
-    if (FlagGet(FLAG_SYS_POKEDEX_GET))
-    {
-        if (!sData->isHoenn)
-            AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, 20, 72, sTrainerCardTextColors, TEXT_SKIP_DRAW, gText_TrainerCardPokedex);
-        else
-            AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, 16, 73, sTrainerCardTextColors, TEXT_SKIP_DRAW, gText_TrainerCardPokedex);
-        StringCopy(ConvertIntToDecimalStringN(gStringVar4, sData->trainerCard.caughtMonsCount, STR_CONV_MODE_LEFT_ALIGN, 4), gText_EmptyString6);
-        if (!sData->isHoenn)
-        {
-            xOffset = GetStringRightAlignXOffset(FONT_NORMAL, gStringVar4, 144);
-            top = 72;
-        }
-        else
-        {
-            xOffset = GetStringRightAlignXOffset(FONT_NORMAL, gStringVar4, 128);
-            top = 73;
-        }
-        AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, xOffset, top, sTrainerCardTextColors, TEXT_SKIP_DRAW, gStringVar4);
-    }
+    u8 *end;
+
+    ConvertIntToDecimalStringN(gStringVar1, money, STR_CONV_MODE_LEFT_ALIGN, MAX_MONEY_DIGITS);
+    end = StringExpandPlaceholders(dest, gText_PokedollarVar1);
+    *end++ = CHAR_SLASH;
+    ConvertIntToDecimalStringN(end, savings, STR_CONV_MODE_LEFT_ALIGN, 6);
 }
 
-static const u8 *const sTimeColonTextColors[] = {sTrainerCardTextColors, sTimeColonInvisibleTextColors};
-
-static void PrintTimeOnCard(void)
+void TrainerCard_BufferTime(u8 *dest, u32 hours, u32 minutes, bool32 colon)
 {
-    u16 hours;
-    u16 minutes;
-    s32 width;
-    u32 x, y, totalWidth;
+    dest = ConvertIntToDecimalStringN(dest, min(hours, 999), STR_CONV_MODE_LEFT_ALIGN, 3);
+    *dest++ = colon ? CHAR_COLON : CHAR_SPACE;
+    ConvertIntToDecimalStringN(dest, min(minutes, 59), STR_CONV_MODE_LEADING_ZEROS, 2);
+}
 
-    if (!sData->isHoenn)
-        AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, 20, 88, sTrainerCardTextColors, TEXT_SKIP_DRAW, gText_TrainerCardTime);
-    else
-        AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, 16, 89, sTrainerCardTextColors, TEXT_SKIP_DRAW, gText_TrainerCardTime);
+static void PrintCardText(u32 fontId, s32 x, s32 y, u32 color, u32 shadow, const u8 *text)
+{
+    UiKit_Print(WIN_CARD, fontId, x, y, color, shadow, text);
+}
 
-    if (sData->isLink)
-    {
-        hours = sData->trainerCard.playTimeHours;
-        minutes = sData->trainerCard.playTimeMinutes;
-    }
-    else
+static void PrintCardValue(s32 y, const u8 *value)
+{
+    u32 font = GetFontIdToFit(value, FONT_NORMAL, 0, TRAINER_CARD_VALUE_WIDTH);
+
+    PrintCardText(font, TRAINER_CARD_VALUE_RIGHT - GetStringWidth(font, value, 0), y, UI_KIT_TEXT, UI_KIT_SHADOW, value);
+}
+
+static void DrawCardRow(u32 row, const u8 *label)
+{
+    s32 y = ROW_Y + row * ROW_HEIGHT;
+
+    UiKit_FillLean(WIN_CARD, ROW_X, y, ROW_X + ROW_LABEL_WIDTH, y + 13, UI_KIT_BASE, UI_KIT_LEAN_RIGHT);
+    PrintCardText(FONT_SMALL, ROW_X + 3, y, UI_KIT_WHITE, UI_KIT_GREY, label);
+}
+
+// A five-pointed star of 9x9 pixels.
+static void DrawStar(s32 x, s32 y)
+{
+    static const u8 sRows[9][2] = {{4, 4}, {4, 4}, {3, 5}, {0, 8}, {1, 7}, {2, 6}, {2, 6}, {1, 7}, {1, 7}};
+    u32 i;
+
+    for (i = 0; i < 9; i++)
+        UiKit_FillRect(WIN_CARD, x + sRows[i][0], y + i, x + sRows[i][1], y + i, UI_KIT_ACCENT);
+    // the notch between the feet
+    UiKit_FillRect(WIN_CARD, x + 3, y + 7, x + 5, y + 8, UI_KIT_PAGE);
+}
+
+static void DrawTimeRow(void)
+{
+    u32 hours = sData->trainerCard.playTimeHours;
+    u32 minutes = sData->trainerCard.playTimeMinutes;
+    s32 y = ROW_Y + 3 * ROW_HEIGHT;
+
+    if (!sData->isLink)
     {
         hours = gSaveBlock2Ptr->playTimeHours;
         minutes = gSaveBlock2Ptr->playTimeMinutes;
     }
+    UiKit_FillRect(WIN_CARD, TRAINER_CARD_VALUE_RIGHT - TRAINER_CARD_VALUE_WIDTH, y, TRAINER_CARD_VALUE_RIGHT, y + 13, UI_KIT_PAGE);
+    TrainerCard_BufferTime(gStringVar4, hours, minutes, !sData->timeColonInvisible);
+    // A space is narrower than a colon: place it by the width with one.
+    TrainerCard_BufferTime(gStringVar3, hours, minutes, TRUE);
+    PrintCardText(FONT_NORMAL, TRAINER_CARD_VALUE_RIGHT - GetStringWidth(FONT_NORMAL, gStringVar3, 0), y, UI_KIT_TEXT, UI_KIT_SHADOW, gStringVar4);
+}
 
-    if (hours > 999)
-        hours = 999;
-    if (minutes > 59)
-        minutes = 59;
-    width = GetStringWidth(FONT_NORMAL, gText_Colon2, 0);
+// The empty places of the badges; the badges are tiles of BG 3 over them.
+static void DrawBadgeSlots(u32 row, u32 first, u32 count)
+{
+    u32 i;
 
-    if (!sData->isHoenn)
+    for (i = 0; i < count; i++)
     {
-        x = 144;
-        y = 88;
+        s32 x = 30 + i * 24;
+        bool32 owned = sData->badgeCount[first + i] != 0;
+
+        UiKit_FillLean(WIN_CARD, x + 2, row * 8 - 2, x + 21, row * 8 + 17, owned ? UI_KIT_TAB_LIGHT : UI_KIT_TAB, UI_KIT_LEAN_BOTH);
+    }
+}
+
+static void DrawCardFront(void)
+{
+    static const u8 sTitle[] = _("Trainer Card");
+    u8 id[16];
+    u8 *end;
+    u32 i;
+
+    end = StringCopy(id, gText_TrainerCardIDNo);
+    ConvertIntToDecimalStringN(end, sData->trainerCard.trainerId, STR_CONV_MODE_LEADING_ZEROS, 5);
+    UiKit_DrawHeader(WIN_CARD, sTitle, 0, 1, id);
+
+    // The panel of the picture, with the tier of the card on its edge
+    UiKit_FillLeanBy(WIN_CARD, PANEL_X, UI_KIT_HEADER_HEIGHT, 239, PANEL_BOTTOM - 1, UI_KIT_BASE, UI_KIT_LEAN_LEFT, 12);
+    UiKit_FillLeanBy(WIN_CARD, PANEL_X - 4, UI_KIT_HEADER_HEIGHT, PANEL_X - 1, PANEL_BOTTOM - 1, UI_KIT_ACCENT, UI_KIT_LEAN_BOTH, 12);
+    UiKit_DrawBall(WIN_CARD, BALL_X, BALL_Y, BALL_RADIUS, TRUE, UI_KIT_TAB_LIGHT);
+
+    DrawCardRow(0, COMPOUND_STRING("Name"));
+    StringCopy(gStringVar4, sData->trainerCard.playerName);
+    ConvertInternationalString(gStringVar4, sData->language);
+    PrintCardValue(ROW_Y, gStringVar4);
+
+    DrawCardRow(1, COMPOUND_STRING("Money"));
+    TrainerCard_BufferMoney(gStringVar4, sData->trainerCard.money, Mom_GetBalance());
+    PrintCardValue(ROW_Y + ROW_HEIGHT, gStringVar4);
+
+    if (sData->trainerCard.hasPokedex)
+    {
+        DrawCardRow(2, COMPOUND_STRING("Pokédex"));
+        ConvertIntToDecimalStringN(gStringVar4, sData->trainerCard.caughtMonsCount, STR_CONV_MODE_LEFT_ALIGN, 4);
+        PrintCardValue(ROW_Y + 2 * ROW_HEIGHT, gStringVar4);
+    }
+
+    DrawCardRow(3, COMPOUND_STRING("Time"));
+    DrawTimeRow();
+
+    DrawCardRow(4, COMPOUND_STRING("Stars"));
+    for (i = 0; i < sData->trainerCard.stars; i++)
+        DrawStar(TRAINER_CARD_VALUE_RIGHT - 9 - i * 11, ROW_Y + 4 * ROW_HEIGHT + 2);
+
+    UiKit_FillRect(WIN_CARD, 0, PANEL_BOTTOM, 239, 146, UI_KIT_BASE);
+    if (!sData->isLink)
+    {
+        DrawBadgeSlots(FRONT_BADGE_ROW, 0, NUM_BADGES_FRONT);
     }
     else
     {
-        x = 128;
-        y = 89;
-    }
-    totalWidth = width + 30;
-    x -= totalWidth;
+        for (i = 0; i < TRAINER_CARD_PROFILE_LENGTH; i++)
+        {
+            s32 x = 8 + (i % 2 ? GetStringWidth(FONT_NORMAL, sData->easyChatProfile[i - 1], 0) + 6 : 0);
 
-    FillWindowPixelRect(WIN_CARD_TEXT, PIXEL_FILL(0), x, y, totalWidth, 15);
-    ConvertIntToDecimalStringN(gStringVar4, hours, STR_CONV_MODE_RIGHT_ALIGN, 3);
-    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, x, y, sTrainerCardTextColors, TEXT_SKIP_DRAW, gStringVar4);
-    x += 18;
-    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, x, y, sTimeColonTextColors[sData->timeColonInvisible], TEXT_SKIP_DRAW, gText_Colon2);
-    x += width;
-    ConvertIntToDecimalStringN(gStringVar4, minutes, STR_CONV_MODE_LEADING_ZEROS, 2);
-    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, x, y, sTrainerCardTextColors, TEXT_SKIP_DRAW, gStringVar4);
+            PrintCardText(FONT_NORMAL, x, PANEL_BOTTOM + 3 + (i / 2) * 15, UI_KIT_WHITE, UI_KIT_GREY, sData->easyChatProfile[i]);
+        }
+    }
+    UiKit_DrawHints(WIN_CARD, 147, COMPOUND_STRING("{A_BUTTON} Back side  {B_BUTTON} Close"));
 }
 
-static void PrintProfilePhraseOnCard(void)
+static void PrintBackStat(u32 row, const u8 *name, const u8 *value)
 {
-    static const u8 yOffsetsLine1[] = {113, 104};
-    static const u8 yOffsetsLine2[] = {129, 120};
+    s32 y = BACK_ROW_Y + row * BACK_ROW_HEIGHT;
 
-    if (sData->isLink)
+    PrintCardText(FONT_NARROW, 8, y, UI_KIT_TEXT, UI_KIT_SHADOW, name);
+    PrintCardText(FONT_NARROW, 232 - GetStringWidth(FONT_NARROW, value, 0), y, UI_KIT_TEXT, UI_KIT_SHADOW, value);
+}
+
+// In a link the card doesn't turn back: both buttons close it.
+const u8 *TrainerCard_GetBackHints(bool32 linked)
+{
+    static const u8 sHints[] = _("{A_BUTTON} Close  {B_BUTTON} Front side");
+    static const u8 sHintsLinked[] = _("{B_BUTTON} Close");
+
+    return linked ? sHintsLinked : sHints;
+}
+
+static void DrawCardBack(void)
+{
+    static const u8 sTitle[] = _("Back side");
+    u32 row = 0;
+    u8 name[32];
+
+    StringCopy(name, sData->trainerCard.playerName);
+    ConvertInternationalString(name, sData->language);
+    UiKit_DrawHeader(WIN_CARD, sTitle, 0, 1, name);
+
+    if (sData->trainerCard.hofDebutHours || sData->trainerCard.hofDebutMinutes || sData->trainerCard.hofDebutSeconds)
     {
-        AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, 8, yOffsetsLine1[sData->isHoenn], sTrainerCardTextColors, TEXT_SKIP_DRAW, sData->easyChatProfile[0]);
-        AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, GetStringWidth(FONT_NORMAL, sData->easyChatProfile[0], 0) + 14, yOffsetsLine1[sData->isHoenn], sTrainerCardTextColors, TEXT_SKIP_DRAW, sData->easyChatProfile[1]);
-        AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, 8, yOffsetsLine2[sData->isHoenn], sTrainerCardTextColors, TEXT_SKIP_DRAW, sData->easyChatProfile[2]);
-        AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, GetStringWidth(FONT_NORMAL, sData->easyChatProfile[2], 0) + 14, yOffsetsLine2[sData->isHoenn], sTrainerCardTextColors, TEXT_SKIP_DRAW, sData->easyChatProfile[3]);
-    }
-}
+        u8 *end = ConvertIntToDecimalStringN(gStringVar4, sData->trainerCard.hofDebutHours, STR_CONV_MODE_LEFT_ALIGN, 3);
 
-static void BufferNameForCardBack(void)
-{
-    StringCopy(sData->textPlayersCard, sData->trainerCard.playerName);
-    ConvertInternationalString(sData->textPlayersCard, sData->language);
-    if (sData->cardType != CARD_TYPE_FRLG)
+        *end++ = CHAR_COLON;
+        end = ConvertIntToDecimalStringN(end, sData->trainerCard.hofDebutMinutes, STR_CONV_MODE_LEADING_ZEROS, 2);
+        *end++ = CHAR_COLON;
+        ConvertIntToDecimalStringN(end, sData->trainerCard.hofDebutSeconds, STR_CONV_MODE_LEADING_ZEROS, 2);
+        PrintBackStat(row++, gText_HallOfFameDebut, gStringVar4);
+    }
+    if (sData->trainerCard.linkBattleWins || sData->trainerCard.linkBattleLosses)
     {
-        StringCopy(gStringVar1, sData->textPlayersCard);
-        StringExpandPlaceholders(sData->textPlayersCard, gText_Var1sTrainerCard);
+        u8 *end = StringCopy(gStringVar4, COMPOUND_STRING("W:"));
+
+        end = ConvertIntToDecimalStringN(end, sData->trainerCard.linkBattleWins, STR_CONV_MODE_LEFT_ALIGN, 4);
+        end = StringCopy(end, COMPOUND_STRING("  L:"));
+        ConvertIntToDecimalStringN(end, sData->trainerCard.linkBattleLosses, STR_CONV_MODE_LEFT_ALIGN, 4);
+        PrintBackStat(row++, gText_LinkBattles, gStringVar4);
     }
+    if (sData->trainerCard.pokemonTrades)
+    {
+        ConvertIntToDecimalStringN(gStringVar4, sData->trainerCard.pokemonTrades, STR_CONV_MODE_LEFT_ALIGN, 5);
+        PrintBackStat(row++, gText_PokemonTrades, gStringVar4);
+    }
+    if (sData->trainerCard.pokeblocksWithFriends)
+    {
+        ConvertIntToDecimalStringN(gStringVar4, sData->trainerCard.pokeblocksWithFriends, STR_CONV_MODE_LEFT_ALIGN, 5);
+        PrintBackStat(row++, gText_PokeblocksWithFriends, gStringVar4);
+    }
+    if (sData->trainerCard.contestsWithFriends)
+    {
+        ConvertIntToDecimalStringN(gStringVar4, sData->trainerCard.contestsWithFriends, STR_CONV_MODE_LEFT_ALIGN, 5);
+        PrintBackStat(row++, gText_WonContestsWFriends, gStringVar4);
+    }
+
+    // The badges of the second region, over the icons of the party
+    UiKit_FillRect(WIN_CARD, 0, 92, 239, 146, UI_KIT_BASE);
+    if (!sData->isLink)
+        DrawBadgeSlots(EXTRA_BADGE_ROW, NUM_BADGES_FRONT, NUM_BADGES_EXTRA);
+    UiKit_DrawHints(WIN_CARD, 147, TrainerCard_GetBackHints(gReceivedRemoteLinkPlayers));
 }
 
-static void PrintNameOnCardBack(void)
+static void DrawCardFace(bool32 back)
 {
-    if (!sData->isHoenn)
-        AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, 136, 9, sTrainerCardTextColors, TEXT_SKIP_DRAW, sData->textPlayersCard);
+    FillWindowPixelBuffer(WIN_CARD, PIXEL_FILL(UI_KIT_PAGE));
+    if (back)
+        DrawCardBack();
     else
-        AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, GetStringRightAlignXOffset(FONT_NORMAL, sData->textPlayersCard, 216), 9, sTrainerCardTextColors, TEXT_SKIP_DRAW, sData->textPlayersCard);
+        DrawCardFront();
+    // The flip fills the lines above the card with its first one.
+    UiKit_FillRect(WIN_CARD, 0, 0, 239, 0, UI_KIT_PAGE);
+    PutWindowTilemap(WIN_CARD);
+    CopyWindowToVram(WIN_CARD, COPYWIN_FULL);
 }
 
-static const u8 sText_HofTime[] = _("{STR_VAR_1}:{STR_VAR_2}:{STR_VAR_3}");
-
-static void BufferHofDebutTime(void)
+static void DrawBadges(bool32 back)
 {
-    if (sData->hasHofResult)
+    u32 first = back ? NUM_BADGES_FRONT : 0;
+    u32 count = back ? NUM_BADGES_EXTRA : NUM_BADGES_FRONT;
+    u32 row = back ? EXTRA_BADGE_ROW : FRONT_BADGE_ROW;
+    u32 palNum = back ? PAL_BADGES_EXTRA : PAL_BADGES_FRONT;
+    u32 i, x = 4;
+    u32 tile = BADGE_TILE + (back ? 32 : 0);
+
+    FillBgTilemapBufferRect_Palette0(3, 0, 0, row, 32, 2);
+    if (!sData->isLink)
     {
-        ConvertIntToDecimalStringN(gStringVar1, sData->trainerCard.hofDebutHours, STR_CONV_MODE_RIGHT_ALIGN, 3);
-        ConvertIntToDecimalStringN(gStringVar2, sData->trainerCard.hofDebutMinutes, STR_CONV_MODE_LEADING_ZEROS, 2);
-        ConvertIntToDecimalStringN(gStringVar3, sData->trainerCard.hofDebutSeconds, STR_CONV_MODE_LEADING_ZEROS, 2);
-        StringExpandPlaceholders(sData->textHofTime, sText_HofTime);
-    }
-}
-
-static void PrintStatOnBackOfCard(u8 top, const u8 *statName, u8 *stat, const u8 *color)
-{
-    static const u8 xOffsets[] = {8, 16};
-    static const u8 widths[] = {216, 216};
-
-    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, xOffsets[sData->isHoenn], top * 16 + 33, sTrainerCardTextColors, TEXT_SKIP_DRAW, statName);
-    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, GetStringRightAlignXOffset(FONT_NORMAL, stat, widths[sData->isHoenn]), top * 16 + 33, color, TEXT_SKIP_DRAW, stat);
-}
-
-static void PrintHofDebutTimeOnCard(void)
-{
-    if (sData->hasHofResult)
-        PrintStatOnBackOfCard(0, gText_HallOfFameDebut, sData->textHofTime, sTrainerCardStatColors);
-}
-
-static const u8 *const sLinkBattleTexts[] =
-{
-    [CARD_TYPE_FRLG]    = gText_LinkBattles,
-    [CARD_TYPE_RS]      = gText_LinkCableBattles,
-    [CARD_TYPE_EMERALD] = gText_LinkBattles,
-    [CARD_TYPE_HNS] = gText_LinkBattles
-};
-
-static void BufferLinkBattleResults(void)
-{
-    if (sData->hasLinkResults)
-    {
-        StringCopy(sData->textLinkBattleType, sLinkBattleTexts[sData->cardType]);
-        ConvertIntToDecimalStringN(sData->textLinkBattleWins, sData->trainerCard.linkBattleWins, STR_CONV_MODE_LEFT_ALIGN, 4);
-        ConvertIntToDecimalStringN(sData->textLinkBattleLosses, sData->trainerCard.linkBattleLosses, STR_CONV_MODE_LEFT_ALIGN, 4);
-    }
-}
-
-static void PrintLinkBattleResultsOnCard(void)
-{
-    if (sData->hasLinkResults)
-    {
-        StringCopy(gStringVar1, sData->textLinkBattleWins);
-        StringCopy(gStringVar2, sData->textLinkBattleLosses);
-        StringExpandPlaceholders(gStringVar4, gText_WinsLosses);
-        PrintStatOnBackOfCard(1, sData->textLinkBattleType, gStringVar4, sTrainerCardTextColors);
-    }
-}
-
-static void BufferNumTrades(void)
-{
-    if (sData->hasTrades)
-        ConvertIntToDecimalStringN(sData->textNumTrades, sData->trainerCard.pokemonTrades, STR_CONV_MODE_RIGHT_ALIGN, 5);
-}
-
-static void PrintTradesStringOnCard(void)
-{
-    if (sData->hasTrades)
-        PrintStatOnBackOfCard(2, gText_PokemonTrades, sData->textNumTrades, sTrainerCardStatColors);
-}
-
-static void BufferBerryCrushPoints(void)
-{
-    if (sData->cardType == CARD_TYPE_FRLG && sData->trainerCard.linkPoints.berryCrush)
-        ConvertIntToDecimalStringN(sData->textBerryCrushPts, sData->trainerCard.linkPoints.berryCrush, STR_CONV_MODE_RIGHT_ALIGN, 5);
-}
-
-static void PrintBerryCrushStringOnCard(void)
-{
-    if (sData->cardType == CARD_TYPE_FRLG && sData->trainerCard.linkPoints.berryCrush)
-        PrintStatOnBackOfCard(4, gText_BerryCrush, sData->textBerryCrushPts, sTrainerCardStatColors);
-}
-
-static void BufferUnionRoomStats(void)
-{
-    if (sData->cardType == CARD_TYPE_FRLG && sData->trainerCard.unionRoomNum)
-        ConvertIntToDecimalStringN(sData->textUnionRoomStats, sData->trainerCard.unionRoomNum, STR_CONV_MODE_RIGHT_ALIGN, 5);
-}
-
-static void PrintUnionStringOnCard(void)
-{
-    if (sData->cardType == CARD_TYPE_FRLG && sData->trainerCard.unionRoomNum)
-        PrintStatOnBackOfCard(3, gText_UnionTradesAndBattles, sData->textUnionRoomStats, sTrainerCardStatColors);
-}
-
-static void BufferLinkPokeblocksNum(void)
-{
-    if (sData->cardType != CARD_TYPE_FRLG && sData->trainerCard.pokeblocksWithFriends)
-    {
-        ConvertIntToDecimalStringN(gStringVar1, sData->trainerCard.pokeblocksWithFriends, STR_CONV_MODE_RIGHT_ALIGN, 5);
-        StringExpandPlaceholders(sData->textNumLinkPokeblocks, gText_NumPokeblocks);
-    }
-}
-
-static void PrintPokeblockStringOnCard(void)
-{
-    if (sData->cardType != CARD_TYPE_FRLG && sData->trainerCard.pokeblocksWithFriends)
-        PrintStatOnBackOfCard(3, gText_PokeblocksWithFriends, sData->textNumLinkPokeblocks, sTrainerCardStatColors);
-}
-
-static void BufferLinkContestNum(void)
-{
-    if (sData->cardType != CARD_TYPE_FRLG && sData->trainerCard.contestsWithFriends)
-        ConvertIntToDecimalStringN(sData->textNumLinkContests, sData->trainerCard.contestsWithFriends, STR_CONV_MODE_RIGHT_ALIGN, 5);
-}
-
-static void PrintContestStringOnCard(void)
-{
-    if (sData->cardType != CARD_TYPE_FRLG && sData->trainerCard.contestsWithFriends)
-        PrintStatOnBackOfCard(4, gText_WonContestsWFriends, sData->textNumLinkContests, sTrainerCardStatColors);
-}
-
-static void BufferBattleFacilityStats(void)
-{
-    switch (sData->cardType)
-    {
-    case CARD_TYPE_RS:
-        if (sData->hasBattleTowerWins)
+        for (i = 0; i < count; i++, tile += 2, x += 3)
         {
-            ConvertIntToDecimalStringN(gStringVar1, sData->trainerCard.battleTowerWins, STR_CONV_MODE_RIGHT_ALIGN, 4);
-            ConvertIntToDecimalStringN(gStringVar2, sData->trainerCard.battleTowerStraightWins, STR_CONV_MODE_RIGHT_ALIGN, 4);
-            StringExpandPlaceholders(sData->textBattleFacilityStat, gText_WinsStraight);
-        }
-        break;
-    case CARD_TYPE_EMERALD:
-    // case CARD_TYPE_HNS: // Enabling this currently conflicts with the mon display
-        if (sData->trainerCard.frontierBP)
-        {
-            ConvertIntToDecimalStringN(gStringVar1, sData->trainerCard.frontierBP, STR_CONV_MODE_RIGHT_ALIGN, 5);
-            StringExpandPlaceholders(sData->textBattleFacilityStat, gText_NumBP);
-        }
-        break;
-    case CARD_TYPE_FRLG:
-    case CARD_TYPE_HNS:
-        break;
-    }
-}
-
-static void PrintBattleFacilityStringOnCard(void)
-{
-    switch (sData->cardType)
-    {
-    case CARD_TYPE_RS:
-        if (sData->hasBattleTowerWins)
-            PrintStatOnBackOfCard(5, gText_BattleTower, sData->textBattleFacilityStat, sTrainerCardTextColors);
-        break;
-    case CARD_TYPE_EMERALD:
-    // case CARD_TYPE_HNS: // Enabling this currently conflicts with the mon display
-        if (sData->trainerCard.frontierBP)
-            PrintStatOnBackOfCard(5, gText_BattlePtsWon, sData->textBattleFacilityStat, sTrainerCardStatColors);
-        break;
-    case CARD_TYPE_FRLG:
-    case CARD_TYPE_HNS:
-        break;
-    }
-}
-
-static void PrintPokemonIconsOnCard(void)
-{
-    u8 i;
-    u8 paletteSlots[PARTY_SIZE] = {5, 6, 7, 8, 9, 10};
-    u8 xOffsets[PARTY_SIZE] = {0, 4, 8, 12, 16, 20};
-
-    if (sData->cardType == CARD_TYPE_FRLG)
-    {
-        for (i = 0; i < PARTY_SIZE; i++)
-        {
-            if (sData->trainerCard.monSpecies[i])
+            if (sData->badgeCount[first + i])
             {
-                u8 monSpecies = GetMonIconPaletteIndexFromSpecies(sData->trainerCard.monSpecies[i]);
-                WriteSequenceToBgTilemapBuffer(3, 16 * i + 224, xOffsets[i] + 3, 15, 4, 4, paletteSlots[monSpecies], 1);
+                FillBgTilemapBufferRect(3, tile, x, row, 1, 1, palNum);
+                FillBgTilemapBufferRect(3, tile + 1, x + 1, row, 1, 1, palNum);
+                FillBgTilemapBufferRect(3, tile + 16, x, row + 1, 1, 1, palNum);
+                FillBgTilemapBufferRect(3, tile + 17, x + 1, row + 1, 1, 1, palNum);
             }
         }
     }
-}
-
-static void LoadMonIconGfx(void)
-{
-    u8 i;
-
-    CpuSet(gMonIconPalettes, sData->monIconPal, 0x60);
-    switch (sData->trainerCard.monIconTint)
-    {
-    case MON_ICON_TINT_NORMAL:
-        break;
-    case MON_ICON_TINT_BLACK:
-        TintPalette_CustomTone(sData->monIconPal, 96, 0, 0, 0);
-        break;
-    case MON_ICON_TINT_PINK:
-        TintPalette_CustomTone(sData->monIconPal, 96, 500, 330, 310);
-        break;
-    case MON_ICON_TINT_SEPIA:
-        TintPalette_SepiaTone(sData->monIconPal, 96);
-        break;
-    }
-    LoadPalette(sData->monIconPal, BG_PLTT_ID(5), 6 * PLTT_SIZE_4BPP);
-
-    for (i = 0; i < PARTY_SIZE; i++)
-    {
-        if (sData->trainerCard.monSpecies[i])
-            LoadBgTiles(3, GetMonIconTiles(sData->trainerCard.monSpecies[i], 0), 512, 16 * i + 32);
-    }
+    CopyBgTilemapBufferToVram(3);
 }
 
 static void UpdateTrainerCardMonIcons(void)
@@ -1511,35 +1064,14 @@ static void DestroyTrainerCardMonIcons(void)
     FreeMonIconPalettes();
 }
 
-static void PrintStickersOnCard(void)
+static void LoadStarPalettes(void)
 {
-    u8 i;
-    u8 paletteSlots[4] = {11, 12, 13, 14};
+    u16 palette[16];
 
-    if (sData->cardType == CARD_TYPE_FRLG && sData->trainerCard.shouldDrawStickers == TRUE)
-    {
-        for (i = 0; i < TRAINER_CARD_STICKER_TYPES; i++)
-        {
-            u8 sticker = sData->trainerCard.stickers[i];
-            if (sData->trainerCard.stickers[i])
-                WriteSequenceToBgTilemapBuffer(3, i * 4 + 320, i * 3 + 2, 2, 2, 2, paletteSlots[sticker - 1], 1);
-        }
-    }
-}
-
-static void LoadStickerGfx(void)
-{
-    LoadPalette(sTrainerCardSticker1_Pal, BG_PLTT_ID(11), PLTT_SIZE_4BPP);
-    LoadPalette(sTrainerCardSticker2_Pal, BG_PLTT_ID(12), PLTT_SIZE_4BPP);
-    LoadPalette(sTrainerCardSticker3_Pal, BG_PLTT_ID(13), PLTT_SIZE_4BPP);
-    LoadPalette(sTrainerCardSticker4_Pal, BG_PLTT_ID(14), PLTT_SIZE_4BPP);
-    LoadBgTiles(3, sData->stickerTiles, 1024, 128);
-}
-
-static void DrawTrainerCardWindow(u8 windowId)
-{
-    PutWindowTilemap(windowId);
-    CopyWindowToVram(windowId, COPYWIN_FULL);
+    // The kit's, with the tier of the card as its word that stands out.
+    UiKit_GetPalette(palette);
+    palette[UI_KIT_ACCENT] = sCardTierPals[sData->trainerCard.stars][13];
+    LoadPalette(palette, BG_PLTT_ID(PAL_CARD), sizeof(palette));
 }
 
 static u8 SetCardBgsAndPals(void)
@@ -1547,183 +1079,23 @@ static u8 SetCardBgsAndPals(void)
     switch (sData->bgPalLoadState)
     {
     case 0:
-        LoadBgTiles(3, sData->badgeTiles, ARRAY_COUNT(sData->badgeTiles), 0);
+        DecompressDataWithHeaderWram(sHnsTrainerCardBadgesCombined_Gfx, sData->badgeTiles);
+        LoadBgTiles(3, sData->badgeTiles, sizeof(sData->badgeTiles), BADGE_TILE);
         break;
     case 1:
-        LoadBgTiles(0, sData->cardTiles, 0x1800, 0);
+        LoadStarPalettes();
+        LoadPalette(sHnsTrainerCardBadges_Pal, BG_PLTT_ID(PAL_BADGES_FRONT), PLTT_SIZE_4BPP);
+        LoadPalette(sKantoTrainerCardBadges_Pal, BG_PLTT_ID(PAL_BADGES_EXTRA), PLTT_SIZE_4BPP);
         break;
     case 2:
-#if IS_HNS
-        if (sData->cardType == CARD_TYPE_HNS)
-        {
-            LoadPalette(sHnsTrainerCardPals[sData->trainerCard.stars], BG_PLTT_ID(0), 3 * PLTT_SIZE_4BPP);
-            LoadPalette(sHnsTrainerCardBadges_Pal, BG_PLTT_ID(3), PLTT_SIZE_4BPP);
-            LoadPalette(sKantoTrainerCardBadges_Pal, BG_PLTT_ID(6), PLTT_SIZE_4BPP);
-            if (sData->trainerCard.gender != MALE)
-                LoadPalette(sHnsTrainerCardFemaleBg_Pal, BG_PLTT_ID(1), PLTT_SIZE_4BPP);
-        }
-        else
-#endif
-        if (sData->cardType != CARD_TYPE_FRLG)
-        {
-            LoadPalette(sHoennTrainerCardPals[sData->trainerCard.stars], BG_PLTT_ID(0), 3 * PLTT_SIZE_4BPP);
-            LoadPalette(sHoennTrainerCardBadges_Pal, BG_PLTT_ID(3), PLTT_SIZE_4BPP);
-            if (sData->trainerCard.gender != MALE)
-                LoadPalette(sHoennTrainerCardFemaleBg_Pal, BG_PLTT_ID(1), PLTT_SIZE_4BPP);
-        }
-        else
-        {
-            LoadPalette(sKantoTrainerCardPals[sData->trainerCard.stars], BG_PLTT_ID(0), 3 * PLTT_SIZE_4BPP);
-            LoadPalette(sKantoTrainerCardBadges_Pal, BG_PLTT_ID(3), PLTT_SIZE_4BPP);
-            if (sData->trainerCard.gender != MALE)
-                LoadPalette(sKantoTrainerCardFemaleBg_Pal, BG_PLTT_ID(1), PLTT_SIZE_4BPP);
-        }
-        LoadPalette(sTrainerCardStar_Pal, BG_PLTT_ID(4), PLTT_SIZE_4BPP);
-        break;
-    case 3:
-        SetBgTilemapBuffer(0, sData->cardTilemapBuffer);
-        SetBgTilemapBuffer(2, sData->bgTilemapBuffer);
-        break;
-    case 4:
-        FillBgTilemapBufferRect_Palette0(0, 0, 0, 0, 32, 32);
-        FillBgTilemapBufferRect_Palette0(2, 0, 0, 0, 32, 32);
+        DmaClear16(3, (void *)BG_CHAR_ADDR(0), TILE_SIZE_4BPP);
         FillBgTilemapBufferRect_Palette0(3, 0, 0, 0, 32, 32);
+        break;
     default:
         return 1;
     }
     sData->bgPalLoadState++;
     return 0;
-}
-
-static void DrawCardScreenBackground(u16 *ptr)
-{
-    s16 i, j;
-    u16 *dst = sData->bgTilemapBuffer;
-
-    for (i = 0; i < 20; i++)
-    {
-        for (j = 0; j < 32; j++)
-        {
-            if (j < 30)
-                dst[32 * i + j] = ptr[30 * i + j];
-            else
-                dst[32 * i + j] = ptr[0];
-        }
-    }
-    CopyBgTilemapBufferToVram(2);
-}
-
-static void DrawCardFrontOrBack(u16 *ptr)
-{
-    s16 i, j;
-    u16 *dst = sData->cardTilemapBuffer;
-
-    for (i = 0; i < 20; i++)
-    {
-        for (j = 0; j < 32; j++)
-        {
-            if (j < 30)
-                dst[32 * i + j] = ptr[30 * i + j];
-            else
-                dst[32 * i + j] = ptr[0];
-        }
-    }
-    CopyBgTilemapBufferToVram(0);
-}
-
-static void DrawStarsAndBadgesOnCard(void)
-{
-    static const u8 yOffsets[] = {7, 7};
-
-    s16 i, x, y;
-    u16 tileNum = 192;
-    u8 palNum = 3;
-
-    FillBgTilemapBufferRect(3, 143, 15, yOffsets[sData->isHoenn], sData->trainerCard.stars, 1, 4);
-    if (!sData->isLink)
-    {
-        x = 4;
-        y = IS_FRLG ? 16 : 15;
-#if IS_HNS
-        for (i = 0; i < NUM_BADGES_FRONT; i++, tileNum += 2, x += 3)
-#else
-        for (i = 0; i < NUM_BADGES; i++, tileNum += 2, x += 3)
-#endif
-        {
-            if (sData->badgeCount[i])
-            {
-                FillBgTilemapBufferRect(3, tileNum, x, y, 1, 1, palNum);
-                FillBgTilemapBufferRect(3, tileNum + 1, x + 1, y, 1, 1, palNum);
-                FillBgTilemapBufferRect(3, tileNum + 16, x, y + 1, 1, 1, palNum);
-                FillBgTilemapBufferRect(3, tileNum + 17, x + 1, y + 1, 1, 1, palNum);
-            }
-        }
-    }
-    CopyBgTilemapBufferToVram(3);
-}
-
-#if IS_HNS
-static void DrawExtraBadgesOnBack(void)
-{
-    u8 i, x = 4;
-    u8 palNum = 6;
-    u16 tileNum = 192 + 32;
-
-    for (i = 0; i < NUM_BADGES_EXTRA; i++, tileNum += 2, x += 3)
-    {
-        if (sData->badgeCount[NUM_BADGES_FRONT + i])
-        {
-            FillBgTilemapBufferRect(3, tileNum,      x,     11, 1, 1, palNum);
-            FillBgTilemapBufferRect(3, tileNum + 1,  x + 1, 11, 1, 1, palNum);
-            FillBgTilemapBufferRect(3, tileNum + 16, x,     12, 1, 1, palNum);
-            FillBgTilemapBufferRect(3, tileNum + 17, x + 1, 12, 1, 1, palNum);
-        }
-    }
-    CopyBgTilemapBufferToVram(3);
-}
-#endif
-
-static void DrawCardBackStats(void)
-{
-    if (sData->cardType == CARD_TYPE_FRLG)
-    {
-        if (sData->hasTrades)
-        {
-            FillBgTilemapBufferRect(3, 141, 27, 9, 1, 1, 1);
-            FillBgTilemapBufferRect(3, 157, 27, 10, 1, 1, 1);
-        }
-        if (sData->trainerCard.linkPoints.berryCrush)
-        {
-            FillBgTilemapBufferRect(3, 141, 21, 13, 1, 1, 1);
-            FillBgTilemapBufferRect(3, 157, 21, 14, 1, 1, 1);
-        }
-        if (sData->trainerCard.unionRoomNum)
-        {
-            FillBgTilemapBufferRect(3, 141, 27, 11, 1, 1, 1);
-            FillBgTilemapBufferRect(3, 157, 27, 12, 1, 1, 1);
-        }
-    }
-    else
-    {
-        if (sData->hasTrades)
-        {
-            FillBgTilemapBufferRect(3, 141, 27, 9, 1, 1, 0);
-            FillBgTilemapBufferRect(3, 157, 27, 10, 1, 1, 0);
-        }
-        if (sData->trainerCard.contestsWithFriends)
-        {
-            FillBgTilemapBufferRect(3, 141, 27, 13, 1, 1, 0);
-            FillBgTilemapBufferRect(3, 157, 27, 14, 1, 1, 0);
-        }
-        if (sData->hasBattleTowerWins)
-        {
-            FillBgTilemapBufferRect(3, 141, 17, 15, 1, 1, 0);
-            FillBgTilemapBufferRect(3, 157, 17, 16, 1, 1, 0);
-            FillBgTilemapBufferRect(3, 140, 27, 15, 1, 1, 0);
-            FillBgTilemapBufferRect(3, 156, 27, 16, 1, 1, 0);
-        }
-    }
-    CopyBgTilemapBufferToVram(3);
 }
 
 static void BlinkTimeColon(void)
@@ -1839,35 +1211,17 @@ static bool8 Task_DrawFlippedCardSide(struct Task *task)
         switch (sData->flipDrawState)
         {
         case 0:
-            FillWindowPixelBuffer(WIN_CARD_TEXT, PIXEL_FILL(0));
             FillBgTilemapBufferRect_Palette0(3, 0, 0, 0, 0x20, 0x20);
+            CopyBgTilemapBufferToVram(3);
             break;
         case 1:
-            if (!sData->onBack)
-            {
-                if (!PrintAllOnCardBack())
-                    return FALSE;
-            }
-            else
-            {
-                if (!PrintAllOnCardFront())
-                    return FALSE;
-            }
+            DrawCardFace(!sData->onBack);
             break;
         case 2:
-            if (!sData->onBack)
-                DrawCardFrontOrBack(sData->backTilemap);
-            else
-                DrawTrainerCardWindow(WIN_CARD_TEXT);
             break;
         case 3:
             if (!sData->onBack)
-            {
-                DrawCardBackStats();
-#if IS_HNS
-                DrawExtraBadgesOnBack();
-#endif
-            }
+                DrawBadges(TRUE);
             else
                 FillWindowPixelBuffer(WIN_TRAINER_PIC, PIXEL_FILL(0));
             break;
@@ -1894,12 +1248,10 @@ static bool8 Task_SetCardFlipped(struct Task *task)
     // If on back of card, draw front of card because its being flipped
     if (sData->onBack)
     {
-        DrawTrainerCardWindow(WIN_TRAINER_PIC);
-        DrawCardScreenBackground(sData->bgTilemap);
-        DrawCardFrontOrBack(sData->frontTilemap);
-        DrawStarsAndBadgesOnCard();
+        PutWindowTilemap(WIN_TRAINER_PIC);
+        CopyWindowToVram(WIN_TRAINER_PIC, COPYWIN_FULL);
+        DrawBadges(FALSE);
     }
-    DrawTrainerCardWindow(WIN_CARD_TEXT);
     sData->onBack ^= 1;
     task->tFlipState++;
     sData->allowDMACopy = TRUE;
@@ -2006,42 +1358,7 @@ static void InitTrainerCardData(void)
 
 static u8 GetSetCardType(void)
 {
-    if (sData == NULL)
-    {
-#if IS_HNS
-        return CARD_TYPE_HNS;
-#else
-        if (gGameVersion == VERSION_FIRE_RED || gGameVersion == VERSION_LEAF_GREEN)
-            return CARD_TYPE_FRLG;
-        else if (gGameVersion == VERSION_EMERALD)
-            return CARD_TYPE_EMERALD;
-        else
-            return CARD_TYPE_RS;
-#endif
-    }
-    else
-    {
-#if IS_HNS
-        sData->isHoenn = TRUE;
-        return CARD_TYPE_HNS;
-#else
-        if (sData->trainerCard.version == VERSION_FIRE_RED || sData->trainerCard.version == VERSION_LEAF_GREEN)
-        {
-            sData->isHoenn = FALSE;
-            return CARD_TYPE_FRLG;
-        }
-        else if (sData->trainerCard.version == VERSION_EMERALD)
-        {
-            sData->isHoenn = TRUE;
-            return CARD_TYPE_EMERALD;
-        }
-        else
-        {
-            sData->isHoenn = TRUE;
-            return CARD_TYPE_RS;
-        }
-#endif
-    }
+    return CARD_TYPE_HNS;
 }
 
 static u8 VersionToCardType(enum GameVersion version)
@@ -2066,8 +1383,8 @@ static void CreateTrainerCardTrainerPic(void)
     {
         CreateTrainerCardTrainerPicSprite(FacilityClassToPicIndex(sData->trainerCard.unionRoomClass),
                     TRUE,
-                    sTrainerPicOffset[sData->isHoenn][sData->trainerCard.gender][0],
-                    sTrainerPicOffset[sData->isHoenn][sData->trainerCard.gender][1],
+                    sTrainerPicOffset[sData->trainerCard.gender][0],
+                    sTrainerPicOffset[sData->trainerCard.gender][1],
                     8,
                     WIN_TRAINER_PIC);
     }
@@ -2075,8 +1392,8 @@ static void CreateTrainerCardTrainerPic(void)
     {
         CreateTrainerCardTrainerPicSprite(FacilityClassToPicIndex(sTrainerPicFacilityClass[sData->cardType][sData->trainerCard.gender]),
                     TRUE,
-                    sTrainerPicOffset[sData->isHoenn][sData->trainerCard.gender][0],
-                    sTrainerPicOffset[sData->isHoenn][sData->trainerCard.gender][1],
+                    sTrainerPicOffset[sData->trainerCard.gender][0],
+                    sTrainerPicOffset[sData->trainerCard.gender][1],
                     8,
                     WIN_TRAINER_PIC);
     }

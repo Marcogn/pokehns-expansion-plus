@@ -1,6 +1,6 @@
 # Piano: lo stile nuovo in lotta, PC e Pokégear (ui-restyle-2)
 
-**Stato (26/12): fatte le fasi 1-5. Prossima: 6 (Sonnet). Branch: `plan/ui-restyle-2`.**
+**Stato (26/12): tutte le 11 fasi fatte. Manca il merge in `master`. Branch: `plan/ui-restyle-2`.**
 
 ## 1. Cosa si fa
 
@@ -315,6 +315,120 @@ prima del PC: eventuali ritocchi vanno su questi file.
 un `drawRowFunc` (vedi `DrawCallRow`). I titoli a sprite (`LoadLeftHeaderGfxForIndex`) servono ancora a
 radio, condizione, fiocchi e mappa: quando l'ultimo se ne va si tolgono con le loro grafiche.
 `gPokenavOptions_Tilemap` è usata da `pokenav_conditions_gfx.c`. Il menu dei segni è già obliquo.
+
+### 5.6 Fase 6, com'è stata fatta (26/12)
+
+- **Radio**: finestre del kit, ago sulla scala e nome della stazione su una linguetta; tolti
+  quadrante a sprite e cornice. Nuovo tasto in basso: `HELPBAR_RADIO`.
+- **Condizione**: disco dietro il Pokémon, pentagono e nomi disegnati dal kit; grafico e testo
+  nei colori del tema. Tolti fondo e titolo a sprite (che per Cool diceva "BEAUTY").
+- **Liste** (risultati della ricerca e fiocchi): pagina comune in `pokenav_mon_page.c`, icona del
+  Pokémon scelto nel pannello; nei fiocchi la riga porta anche quanti ne ha.
+- **Riepilogo fiocchi**: nome e livello sopra il disco del ritratto, descrizione sotto la griglia.
+- Guardato: radio con le stazioni di Johto, frequenze vuote, uscita e rientro; grafico della
+  squadra e da ricerca, segni; liste con 15 Pokémon; riepilogo con 1, 7 e 32 fiocchi, zoom,
+  cambio di Pokémon; nessun fiocco; le quattro pagine nelle otto combinazioni di tema.
+- **Non guardato**: le stazioni di Kanto, Unown alle Rovine ed Evolution.
+- Test: `test/pokenav.c` (stazioni, specie nelle liste, testi dei fiocchi), tutti e tre visti
+  cadere restringendo lo spazio. Core 403 verdi e 6 attesi; `smoke.py --maps` verde.
+
+**Handoff per la fase 7 (Sonnet)**: restano i titoli a sprite solo per la mappa
+(`pokenav_region_map.c`): tolta quella, via `LoadLeftHeaderGfxForIndex` e le sue grafiche.
+
+### 5.7 Fase 7, com'è stata fatta (26/12)
+
+- **Mappe**: intestazione del kit con il luogo sotto il cursore, tasti in basso. Mappa del Volo
+  senza cornice né "FLY to where?"; a muro senza riquadro.
+- **Diverso dal mockup**: il nome sta nell'intestazione, non in una striscia in basso (coprirebbe
+  le caselle selezionabili), e non c'è "R Kanto": in HnS Johto e Kanto sono una mappa sola.
+- Tolti i titoli a sprite del Pokégear con le loro grafiche (in `graphics/` restano i file).
+- **Bug trovato guardando** (dalla fase 5, mai rilasciato): uscendo dalla mappa l'icona del menu
+  diventava bianca o a pezzi. `CreateRegionMapPlayerIcon` non salvava i tag; la struct ora
+  azzerata liberava il tag 0. Corretto, con un test visto cadere.
+- Guardato: Johto e Johto+Kanto, cursore ai bordi, volo riuscito (Violet City) e annullato,
+  mappa a muro, menu dopo mappa e condizione; mappa a muro in quattro temi.
+- AREA del Pokédex: codice non toccato, non riguardata.
+- Test: `test/pokenav.c` (nomi dei luoghi, icona), visti cadere. Core 405 verdi e 6 attesi;
+  `smoke.py --maps` verde.
+
+**Handoff per la fase 8 (Sonnet)**: la Trainer Card si apre dal menu Start e dal Frontier Pass;
+carica da sé una palette chiara (`dark_ui.md`). Il kit prende la palette con `UiKit_LoadPalette`.
+
+### 5.8 Fase 8, com'è stata fatta (26/12)
+
+- Le due facce sono disegnate con il kit in una finestra a tutto schermo su BG0 (che
+  il giro schiaccia); ritratto e medaglie restano tile di BG3 (`ui_kit.md`).
+  Tolti il codice FRLG/RS, mai raggiungibile in HnS, e lo sfondo di BG2.
+- Il grado della carta (0-4 stelle) colora il bordo del ritratto e le stelle, con il
+  colore delle vecchie palette. Il retro elenca solo le voci non nulle, in alto.
+- Visto in mGBA: 1, 8 e 16 medaglie, 0, 1 e 3 stelle, i due sessi, gli 8 temi, valori
+  massimi (¥9999999/999999, 999:59, sette W), giro della carta, tasti, ingresso e uscita
+  dal Frontier Pass. **Non visti**: 4 stelle (serve il Pokédex di Hoenn completo) e la
+  carta del link.
+- Test: `test/trainer_card.c`, visti cadere. Core verde, `smoke.py --maps` verde.
+
+**Handoff per la fase 9 (Sonnet)**: prima di scrivere codice, un foglio con i 12
+disegni del cartello, da approvare uno per uno (D4); partire da `sign()` e `SIGNS`
+in `docs/plans/ui-restyle-2/mockup.py`.
+
+### 5.9 Fase 9, com'è stata fatta (26/12)
+
+- **D4 cambiata dall'utente**: invece di approvare 12 disegni ha sistemato lui i 109
+  cartelli, uno per luogo, in un editor (`ui-restyle-2/sign_editor/`; valori in
+  `places.json`): sotto il cartello vecchio, sopra la maschera nuova.
+- Il cartello vecchio intero è 96x40: 80x24 più la cornice, dove il disegno continua. I
+  primi fogli usavano solo l'interno e i Pokémon sembravano tagliati.
+- `map_name_popup.c`: `sMapSectionToThemeId` dà il disegno, `sThemeSignArt` la posizione,
+  `sPlaceSignArt` i 16 luoghi che ne hanno una propria. I file dei disegni sono invariati.
+- Trappole (tile, palette, nome a y -1): `ui_kit.md`.
+- **Scostamenti dall'editor**: in `historic` 11 pixel (due colori rari non entrano
+  nella palette); il nome della regione ha lo stesso grigio in tutti i temi, perché con
+  DARK UI, SILVER e CRYSTAL il colore del mockup non si leggeva.
+- Verificato: i 109 cartelli fotografati nella ROM e confrontati pixel per pixel con
+  l'editor in quattro temi; gli 8 temi guardati; entrata, uscita, cambio di luogo a
+  cartello alzato, pannello della cattura (il cartello torna), menu Start.
+- Test: `test/map_name_popup.c`, visti cadere. Core (413) e `smoke.py --maps` verdi.
+- I cartelli di Kanto sono ripetitivi (22 su 41 con lo stesso disegno): issue #318.
+
+**Handoff per la fase 11 (Opus)**: revisione unica sull'intero diff da `master`, chiesta
+dall'utente al posto di quelle per fase; poi immagini del README e PR di chiusura.
+
+### 5.10 Fase 10, com'è stata fatta (26/12)
+
+- Fatta prima della 9, che aspetta l'approvazione dei cartelli.
+- Voltorb Flip: pannello del kit al posto di quello del tabellone, margine sinistro
+  dello stesso colore; tabellone, riquadro di uscita (è il FRAME TYPE) e comandi invariati.
+- Orologio: titolo e barra dei tasti del kit; il quadrante resta. In visione c'è
+  ora scritto anche R = imposta, che esisteva senza etichetta.
+- **Posta: lasciata com'è.** La schermata è solo il disegno della lettera, senza
+  menu né testi di interfaccia. **La schermata per scrivere la lettera (easy chat)
+  non è in questo piano e ha ancora lo stile di prima.**
+- Visto in mGBA: partita vinta e persa, note, uscita annullata; orologio impostato,
+  guardato, da guardato a imposta, conferma e No, in due temi; lettere con e senza testo.
+- Niente test nuovi: cambia solo il disegno, che il runner non raggiunge. Core e
+  `smoke.py --maps` verdi.
+
+### 5.11 Fase 11, com'è stata fatta (26/12)
+
+- **Revisione unica** delle fasi 6-10 (le 1-5 erano già riviste nella #316):
+  `/code-review` sull'intero diff da `master`, senza rilievi, poi rilettura a mano.
+- **Trovato e corretto: il cartello fermava la camminata.** Disegnarlo costava quattro
+  frame (quello vecchio due). Ora si disegna a pezzi: nessun frame perso, uno in
+  qualche grotta. Misurato contando i frame fra due passi del task.
+- **Trovato e corretto: un test della lotta passava per caso**
+  (`test/battle_panel.c`): teneva dei `COMPOUND_STRING` creati dentro un ciclo, che
+  finiscono a ogni giro. Il pannello era giusto. Trappola: con `TESTS` diversi il
+  difetto appariva e spariva; l'ha chiuso un watch sulla memoria in mGBA.
+- **Seconda revisione, sulla #317** (`/pr-review`): quattro difetti che la prima non aveva
+  visto, corretti con un test ciascuno. Pagina Condition: la Ball del primo Pokémon stava
+  dietro l'intestazione. Liste: icona di Frillish e Jellicent femmina coi colori sbagliati,
+  e icona accesa per un frame a schermo nero. Scheda in collegamento: il retro diceva
+  "Front side", ma B chiude (visto nel codice, non provato in collegamento).
+- README: rifatte le due immagini di lotta, aggiunte cartello, PC e mappa. FAQ corretta.
+- Verificato dopo le correzioni: core (416), `smoke.py --maps`, i 109 cartelli.
+- **Non provato**: hardware vero, scambio e lotta in collegamento.
+- **Resta fuori**: la schermata per scrivere le lettere (easy chat) e i cartelli di
+  Kanto ripetitivi (#318).
 
 ## 6. Scartato, e perché
 

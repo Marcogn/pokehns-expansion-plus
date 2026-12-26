@@ -2,16 +2,26 @@
 #include "battle_main.h"
 #include "data.h"
 #include "event_data.h"
+#include "graphics.h"
 #include "gym_leader_rematch.h"
 #include "malloc.h"
+#include "palette.h"
 #include "match_call.h"
+#include "pokemon.h"
+#include "pokemon_icon.h"
+#include "pokemon_storage_system.h"
 #include "match_call_page.h"
 #include "pokenav.h"
+#include "pokenav_mon_page.h"
 #include "region_map.h"
+#include "sprite.h"
 #include "string_util.h"
 #include "text.h"
+#include "ui_kit.h"
 #include "test/test.h"
 #include "constants/region_map_sections.h"
+#include "constants/rgb.h"
+#include "constants/species.h"
 #include "constants/trainers.h"
 
 extern struct PokenavResources *gPokenavResources;
@@ -176,4 +186,111 @@ TEST("Pokégear: a screen starts from a clean struct, whatever the heap held")
     Free(substruct);
     Free(gPokenavResources);
     gPokenavResources = NULL;
+}
+
+TEST("Pokégear: every station's name fits on the tab of the radio")
+{
+    for (u32 station = 0; station < NUM_RADIO_STATIONS; station++)
+        ExpectFits(GetRadioStationName(station), FONT_NORMAL, RADIO_STATION_NAME_WIDTH);
+}
+
+TEST("Pokégear: every species' name fits in the lists of Pokémon")
+{
+    for (u32 species = SPECIES_NONE + 1; species < NUM_SPECIES; species++)
+    {
+        if (IsSpeciesEnabled(species))
+            ExpectFits(GetSpeciesName(species), FONT_NARROW, MON_PAGE_NAME_WIDTH);
+    }
+}
+
+TEST("Pokégear: what every ribbon says fits under the ribbons")
+{
+    for (u32 gift = FALSE; gift <= TRUE; gift++)
+    {
+        for (u32 ribbon = 0; ribbon < 64; ribbon++)
+        {
+            for (u32 line = 0; line < 2; line++)
+            {
+                const u8 *text = GetRibbonDescriptionLine(gift, ribbon, line);
+
+                if (text != NULL && *text != EOS)
+                    ExpectFits(text, FONT_NORMAL, RIBBON_SUMMARY_TEXT_WIDTH);
+            }
+        }
+    }
+}
+
+TEST("Maps: every place's name fits in the header of the map")
+{
+    u8 name[32];
+
+    for (u32 mapSec = 0; mapSec < MAPSEC_COUNT; mapSec++)
+    {
+        GetMapName(name, mapSec, 0);
+        if (*name != EOS)
+            EXPECT_LE(GetStringWidth(FONT_SMALL, name, 0), REGION_MAP_PLACE_WIDTH);
+    }
+}
+
+TEST("Maps: leaving a map frees its own player icon, not the sprite of tag 0")
+{
+    static const u16 colors[16] = {0};
+    static const struct SpritePalette other = {colors, 0};
+    struct RegionMap *map = AllocZeroed(sizeof(*map));
+
+    ResetSpriteData();
+    FreeAllSpritePalettes();
+    LoadSpritePalette(&other);
+    gMapHeader.regionMapSectionId = MAPSEC_VIOLET_CITY;
+    InitRegionMapData(map, NULL, FALSE);
+    CreateRegionMapPlayerIcon(4, 9);
+    EXPECT(map->playerIconSprite != NULL);
+    EXPECT_NE(IndexOfSpritePaletteTag(9), 0xFF);
+    FreeRegionMapIconResources();
+
+    EXPECT_NE(IndexOfSpritePaletteTag(0), 0xFF);
+    EXPECT_EQ(IndexOfSpritePaletteTag(9), 0xFF);
+    Free(map);
+}
+
+TEST("Pokégear: the party's Balls on the Condition page are between the two bars")
+{
+    EXPECT_GE(CONDITION_PARTY_ICON_Y(0) - 8, UI_KIT_HEADER_HEIGHT);
+    EXPECT_LE(CONDITION_PARTY_ICON_Y(PARTY_SIZE) + 8, 144); // the key bar
+    EXPECT_GE(CONDITION_PARTY_ICON_Y(1) - CONDITION_PARTY_ICON_Y(0), 16);
+}
+
+TEST("Pokégear: the lists' icon has its own palette, black until the page is shown")
+{
+    struct PokenavMonListItem item = {.boxId = TOTAL_BOXES_COUNT, .monId = 0};
+    struct PokenavMonPage *page = AllocZeroed(sizeof(*page));
+    u32 gender = 0, palette;
+    u32 personality = 0;
+
+    PARAMETRIZE { gender = MON_MALE; }
+    PARAMETRIZE { gender = MON_FEMALE; }
+    while (GetGenderFromSpeciesAndPersonality(SPECIES_FRILLISH, personality) != gender)
+        personality += 0x10;
+    ZeroPlayerPartyMons();
+    CreateMon(&gPlayerParty[0], SPECIES_FRILLISH, 20, personality, OTID_STRUCT_PLAYER_ID);
+    ResetSpriteData();
+    FreeAllSpritePalettes();
+
+    for (u32 shown = FALSE; shown <= TRUE; shown++)
+    {
+        PokenavMonPage_ShowIcon(page, &item);
+        EXPECT(page->icon != NULL);
+        palette = OBJ_PLTT_ID(page->icon->oam.paletteNum);
+        EXPECT_NE((u32)page->icon->oam.paletteNum, 0xF);
+        EXPECT_EQ(memcmp(&gPlttBufferUnfaded[palette], gMonIconPalettes[gender == MON_FEMALE ? 1 : 0], PLTT_SIZE_4BPP), 0);
+        for (u32 i = 0; i < 16; i++)
+            EXPECT_EQ(gPlttBufferFaded[palette + i], shown ? gPlttBufferUnfaded[palette + i] : RGB_BLACK);
+    }
+    // One palette at a time: the one before was freed.
+    EXPECT_EQ((u32)page->icon->oam.paletteNum, 0);
+
+    FreeAndDestroyMonIconSprite(page->icon);
+    FreeAllSpritePalettes();
+    ZeroPlayerPartyMons();
+    Free(page);
 }

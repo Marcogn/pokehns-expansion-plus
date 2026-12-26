@@ -27,6 +27,7 @@
 #include "random.h"
 
 #include "voltorb_flip.h"
+#include "ui_kit.h"
 
 #define FLIP_VERTICAL (0x08 << 8)
 #define FLIP_HORIZONTAL (0x04 << 8)
@@ -106,7 +107,8 @@ enum
     WIN_INFO_BLUE_Y,
     WIN_INFO_PURPLE_Y,
 
-    WIN_LEVEL_DISPLAY,
+    WIN_PANEL,
+    WIN_MARGIN,
     WIN_QUIT_MESSAGE,
 
     WIN_COUNT,
@@ -147,7 +149,16 @@ struct VoltorbFlipState
 
 EWRAM_DATA static struct Vflip *sVflip = NULL;
 
-static const u8 sText_Level[] = _("Lv.");
+static const u8 sText_Level[] = _("Lv. ");
+static const u8 sText_Notes[] = _("Notes");
+static const u8 sText_NoteKeys[] = _("{L_BUTTON}{R_BUTTON} Note");
+static const u8 sText_FlipKey[] = _("{A_BUTTON} Flip");
+static const u8 sText_QuitKey[] = _("{B_BUTTON} Quit");
+
+// The panel of the notes, the level and the keys, over the right side of the
+// board art. The palettes of the board use the first slot only.
+#define PAL_PANEL       12
+#define NOTE_CELL       12
 static const u8 sText_QuitTheGame[] = _("Quit the game?");
 
 static void MainCB2(void);
@@ -174,7 +185,7 @@ static bool8 VoltorbFlipRetryBoardGen(const struct VoltorbBoardConfig *config);
 static u8 CalcNextVoltorbFlipLevel(u8 gameState);
 
 static void DrawCardTiles(u8 x, u8 y);
-static void DrawNoteTiles(void);
+static void DrawPanel(void);
 
 EWRAM_DATA static u8 *sVoltorbFlipTilemapPtr = NULL;
 EWRAM_DATA static struct VoltorbFlipState *sVoltorbFlipState = NULL;
@@ -472,15 +483,25 @@ static const struct WindowTemplate sVoltorbFlipWinTemplates[WIN_COUNT + 1] =
         .paletteNum = 15,
         .baseBlock = 82,
     },
-    [WIN_LEVEL_DISPLAY] =
+    [WIN_PANEL] =
     {
         .bg = 0,
-        .tilemapLeft = 23,
-        .tilemapTop = 7,
-        .width = 7,
-        .height = 2,
-        .paletteNum = 15,
+        .tilemapLeft = 22,
+        .tilemapTop = 0,
+        .width = 8,
+        .height = 20,
+        .paletteNum = PAL_PANEL,
         .baseBlock = 91,
+    },
+    [WIN_MARGIN] =
+    {
+        .bg = 0,
+        .tilemapLeft = 0,
+        .tilemapTop = 0,
+        .width = 2,
+        .height = 20,
+        .paletteNum = PAL_PANEL,
+        .baseBlock = 251,
     },
     [WIN_QUIT_MESSAGE] =
     {
@@ -535,7 +556,7 @@ static const struct OamData sOamData_Coins =
     .shape = SPRITE_SHAPE(32x16),
     .size = SPRITE_SIZE(32x16),
 	.tileNum = 0,
-    .priority = 1,
+    .priority = 0, // over the panel
 };
 
 static const struct SpriteTemplate sSpriteTemplate_Coins =
@@ -572,7 +593,7 @@ static const struct OamData sOam_CreditDigit =
     .shape = SPRITE_SHAPE(8x16),
     .size = SPRITE_SIZE(8x16),
 	.tileNum = 0,
-    .priority = 1,
+    .priority = 0, // over the panel
 };
 
 static const struct SpriteTemplate sSpriteTemplate_CreditDigit =
@@ -669,25 +690,25 @@ static void SetCreditDigits(u16 num)
         {
             gSprites[sVflip->CreditSpriteId1].invisible = FALSE;
             gSprites[sVflip->CreditSpriteId1].oam.tileNum = digit * 2;
-            gSprites[sVflip->CreditSpriteId1].oam.priority = 1;
+            gSprites[sVflip->CreditSpriteId1].oam.priority = 0;
         }
         else if (i == 1)
         {
             gSprites[sVflip->CreditSpriteId2].invisible = FALSE;
             gSprites[sVflip->CreditSpriteId2].oam.tileNum = digit * 2;
-            gSprites[sVflip->CreditSpriteId2].oam.priority = 1;
+            gSprites[sVflip->CreditSpriteId2].oam.priority = 0;
         }
         else if (i == 2)
         {
             gSprites[sVflip->CreditSpriteId3].invisible = FALSE;
             gSprites[sVflip->CreditSpriteId3].oam.tileNum = digit * 2;
-            gSprites[sVflip->CreditSpriteId3].oam.priority = 1;
+            gSprites[sVflip->CreditSpriteId3].oam.priority = 0;
         }
         else if (i == 3)
         {
             gSprites[sVflip->CreditSpriteId4].invisible = FALSE;
             gSprites[sVflip->CreditSpriteId4].oam.tileNum = digit * 2;
-            gSprites[sVflip->CreditSpriteId4].oam.priority = 1;
+            gSprites[sVflip->CreditSpriteId4].oam.priority = 0;
         }
 
         num = num % d;
@@ -709,25 +730,25 @@ static void CreateCreditSprites(void)
 		if (i == 0)
 		{
 			sVflip->CreditSpriteId1 = CreateSprite(&sSpriteTemplate_CreditDigit, 185, 146, 0);
-			gSprites[sVflip->CreditSpriteId1].oam.priority = 1;
+			gSprites[sVflip->CreditSpriteId1].oam.priority = 0;
 			gSprites[sVflip->CreditSpriteId1].invisible = FALSE;
 		}
 		else if (i == 1)
 		{
 			sVflip->CreditSpriteId2 = CreateSprite(&sSpriteTemplate_CreditDigit, (8 + 185), 146, 0);
-			gSprites[sVflip->CreditSpriteId2].oam.priority = 1;
+			gSprites[sVflip->CreditSpriteId2].oam.priority = 0;
 			gSprites[sVflip->CreditSpriteId2].invisible = FALSE;
 		}
 		else if (i == 2)
 		{
 			sVflip->CreditSpriteId3 = CreateSprite(&sSpriteTemplate_CreditDigit, (16 + 185), 146, 0);
-			gSprites[sVflip->CreditSpriteId3].oam.priority = 1;
+			gSprites[sVflip->CreditSpriteId3].oam.priority = 0;
 			gSprites[sVflip->CreditSpriteId3].invisible = FALSE;
 		}
 		else if (i == 3)
 		{
 			sVflip->CreditSpriteId4 = CreateSprite(&sSpriteTemplate_CreditDigit, (24 + 185), 146, 0);
-			gSprites[sVflip->CreditSpriteId4].oam.priority = 1;
+			gSprites[sVflip->CreditSpriteId4].oam.priority = 0;
 			gSprites[sVflip->CreditSpriteId4].invisible = FALSE;
 		}
     }
@@ -994,7 +1015,7 @@ static void Task_VoltorbFlipWaitForKeyPress(u8 taskId)
             --sVoltorbFlipState->cursorWriteValue;
         else
             sVoltorbFlipState->cursorWriteValue = CARD_VALUE_COUNT;
-        DrawNoteTiles();
+        DrawPanel();
     }
     if (JOY_NEW(R_BUTTON))
     {
@@ -1003,7 +1024,7 @@ static void Task_VoltorbFlipWaitForKeyPress(u8 taskId)
             ++sVoltorbFlipState->cursorWriteValue;
         else
             sVoltorbFlipState->cursorWriteValue = 0;
-        DrawNoteTiles();
+        DrawPanel();
     }
 
     if (JOY_NEW(A_BUTTON))
@@ -1219,7 +1240,7 @@ static void ResetVoltorbFlipCards(u8 level)
 
     DisplayVoltorbFlipText();
     DrawBoardCardTiles();
-    DrawNoteTiles();
+    DrawPanel();
 }
 
 static u8 CalculateBoardState(void)
@@ -1274,19 +1295,50 @@ static void PrintRowInfo(u8 window, u8 totalValue, u8 totalVoltorbs)
     CopyWindowToVram(window, COPYWIN_FULL);
 }
 
-static void PrintLevelInfo(u8 window, u8 level)
+static void PrintPanelText(u32 x, u32 y, const u8 *text)
 {
-    u8 text[16];
-    FillWindowPixelBuffer(window, PIXEL_FILL(0));
+    UiKit_Print(WIN_PANEL, FONT_SMALL, x, y, UI_KIT_WHITE, UI_KIT_GREY, text);
+}
 
-    StringCopy(text, sTextWhite);
-    StringAppend(text, sText_Level);
-    ConvertUIntToDecimalStringN(gStringVar4, level + 1, STR_CONV_MODE_RIGHT_ALIGN, 1);
-    StringAppend(text, gStringVar4);
-    PrintVoltorbFlipText(window, FONT_SMALL, text, 2, 1);
+static void DrawPanelTab(u32 y, const u8 *text)
+{
+    UiKit_FillLean(WIN_PANEL, 0, y, 57, y + 13, UI_KIT_TAB, UI_KIT_LEAN_RIGHT);
+    UiKit_FillLean(WIN_PANEL, 56, y, 59, y + 13, UI_KIT_BAND_LIT, UI_KIT_LEAN_BOTH);
+    PrintPanelText(6, y, text);
+}
 
-    PutWindowTilemap(window);
-    CopyWindowToVram(window, COPYWIN_FULL);
+static void DrawPanel(void)
+{
+    static const u8 sNumbers[][2] = {_("1"), _("2"), _("3")};
+    u8 text[12];
+    u32 i;
+
+    FillWindowPixelBuffer(WIN_PANEL, PIXEL_FILL(UI_KIT_BASE));
+    DrawPanelTab(4, sText_Notes);
+    // None (flip), 1, 2, 3, Voltorb: the one A would write is lit
+    for (i = 0; i <= CARD_VALUE_COUNT; i++)
+    {
+        u32 x = 2 + i * NOTE_CELL;
+
+        if (i == sVoltorbFlipState->cursorWriteValue)
+            UiKit_FillLean(WIN_PANEL, x, 22, x + NOTE_CELL - 1, 36, UI_KIT_ACCENT, UI_KIT_LEAN_BOTH);
+        if (i == 0)
+            UiKit_FillRect(WIN_PANEL, x + 4, 28, x + 6, 30, UI_KIT_WHITE);
+        else if (i == 1 + CARD_VALUE_VOLTORB)
+            UiKit_DrawBall(WIN_PANEL, x + 5, 29, 5, TRUE, UI_KIT_WHITE);
+        else
+            PrintPanelText(x + 3, 22, sNumbers[i - 1]);
+    }
+    PrintPanelText(4, 38, sText_NoteKeys);
+
+    DrawPanelTab(58, sText_Level);
+    ConvertUIntToDecimalStringN(text, VarGet(VAR_FLIP_LEVEL) + 1, STR_CONV_MODE_LEFT_ALIGN, 2);
+    PrintPanelText(6 + GetStringWidth(FONT_SMALL, sText_Level, 0), 58, text);
+    PrintPanelText(4, 84, sText_FlipKey);
+    PrintPanelText(4, 98, sText_QuitKey);
+
+    PutWindowTilemap(WIN_PANEL);
+    CopyWindowToVram(WIN_PANEL, COPYWIN_FULL);
 }
 
 static u8 CountRow(u8 y, bool8 countValue)
@@ -1361,7 +1413,6 @@ static void DisplayVoltorbFlipText(void)
         );
     }
 
-    PrintLevelInfo(WIN_LEVEL_DISPLAY, VarGet(VAR_FLIP_LEVEL));
 }
 
 static void DrawBoardCardTiles(void)
@@ -1430,12 +1481,20 @@ static void InitVoltorbFlipWindow(void)
     InitWindows(sVoltorbFlipWinTemplates);
     DeactivateAllTextPrinters();
     LoadPalette(gStandardMenuPalette, 0xF0, 0x20);
+    {
+        u16 palette[16];
+
+        UiKit_GetPalette(palette);
+        LoadPalette(palette, BG_PLTT_ID(PAL_PANEL), sizeof(palette));
+    }
+    // The black margin on the left takes the colour of the panel on the right
+    FillWindowPixelBuffer(WIN_MARGIN, PIXEL_FILL(UI_KIT_BASE));
+    PutWindowTilemap(WIN_MARGIN);
+    CopyWindowToVram(WIN_MARGIN, COPYWIN_FULL);
 
     FillWindowPixelBuffer(WIN_INFO_RED_X, PIXEL_FILL(0));
     PutWindowTilemap(WIN_INFO_RED_X);
 
-    FillWindowPixelBuffer(WIN_LEVEL_DISPLAY, PIXEL_FILL(0));
-    PutWindowTilemap(WIN_LEVEL_DISPLAY);
 }
 
 static void PrintVoltorbFlipText(u8 win, u8 font, u8 const* text, u8 x, u8 y)
@@ -1479,37 +1538,3 @@ static void DrawCardTiles(u8 x, u8 y)
 }
 
 
-static void DrawNoteTiles(void)
-{
-    FillBgTilemapBufferRect_Palette0(1,
-            (sVoltorbFlipState->cursorWriteValue == 0) ? 0x38 : 0x39,
-            22 + 0, 5,
-            1, 1
-    );
-
-    FillBgTilemapBufferRect_Palette0(1,
-            (sVoltorbFlipState->cursorWriteValue == 1 + CARD_VALUE_1) ? 0x37 : 0x39,
-            22 + 1, 5,
-            1, 1
-    );
-
-    FillBgTilemapBufferRect_Palette0(1,
-            (sVoltorbFlipState->cursorWriteValue == 1 + CARD_VALUE_2) ? 0x37 : 0x39,
-            22 + 2, 5,
-            1, 1
-    );
-
-    FillBgTilemapBufferRect_Palette0(1,
-            (sVoltorbFlipState->cursorWriteValue == 1 + CARD_VALUE_3) ? 0x37 : 0x39,
-            22 + 3, 5,
-            1, 1
-    );
-
-    FillBgTilemapBufferRect_Palette0(1,
-            (sVoltorbFlipState->cursorWriteValue == 1 + CARD_VALUE_VOLTORB) ? 0x37 : 0x39,
-            22 + 4, 5,
-            1, 1
-    );
-
-    ScheduleBgCopyTilemapToVram(1);
-}

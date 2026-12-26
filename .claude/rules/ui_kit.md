@@ -6,6 +6,11 @@ paths:
   - "src/settings_screen.c"
   - "include/settings_screen.h"
   - "src/option_menu.c"
+  - "src/trainer_card.c"
+  - "src/voltorb_flip.c"
+  - "src/map_name_popup.c"
+  - "include/map_name_popup.h"
+  - "src/wallclock.c"
   - "src/main_menu.c"
   - "src/naming_screen.c"
   - "src/challenge_menu.c"
@@ -77,3 +82,37 @@ schermata a tutto schermo. Riferimento visivo: `ui-restyle/mockup.py`.
   vede, torna nera e riappare (ricorda mosse, 26/12).
 - **Tastiera**: la finestra dei tasti è un rettangolo sopra il pannello inclinato;
   `PrintKeyboardKeys` ne ritaglia l'angolo **dopo** le lettere (gli spazi ridipingono il fondo).
+
+## Trainer Card (`trainer_card.c`)
+
+- Una sola finestra a tutto schermo su **BG0**, che il giro della carta schiaccia;
+  ritratto e medaglie sono tile di **BG3** (spenti durante il giro), le icone
+  della squadra sprite. BG2 non si usa: il fondo è `UI_KIT_PAGE`.
+- La finestra usa le tile 1-600 del charblock 0; medaglie e ritratto vanno dopo
+  (`BADGE_TILE`, `PIC_BASE_BLOCK`), il riquadro del link sta nel charblock 2.
+- La riga 0 dello schermo deve restare PAGE: il giro ripete quella riga sopra la carta.
+- Il grado (stelle) è la entry 13 delle vecchie palette, messa in `UI_KIT_ACCENT`.
+
+## Voltorb Flip e orologio
+
+- Voltorb Flip: il pannello a destra (`WIN_PANEL`, BG0) **copre** quello
+  disegnato nel tabellone; note, livello e tasti sono suoi. Gli sprite di monete
+  e cifre hanno priorità 0, o finiscono sotto il pannello.
+- Orologio: tasti e D-pad erano nella tilemap dell'arte; `ClearOldKeys` li toglie
+  e rimette il bordo dell'orologio specchiando le colonne di sinistra.
+- La posta non usa il kit: è tutta disegno della lettera.
+
+## Cartello del luogo (`map_name_popup.c`)
+
+- Finestra 18x4 su BG0 da 0x21D a 0x264: la Match Call parte da 0x26C. Copre la
+  giunzione dei foglietti di cattura (0x23D), che non sono mai su insieme al cartello.
+- **Una palette sola (14)**: il cartello usa sei colori del kit, il disegno prende le altre
+  nove entry (`MapSign_BuildPalette`, i colori più usati per primi). Un disegno con più di
+  nove colori **nel pezzo che si vede** perde i più rari.
+- Il disegno è un pezzo del cartello vecchio **con la cornice** (96x40, `ReadPictureRow`).
+- **Si disegna a pezzi**, uno per frame alla fine dell'attesa (`DrawSignPart`): in una volta
+  sola il giocatore, che cammina, restava fermo per tre frame.
+  Posizioni scelte a mano dall'utente: non ritoccarle.
+- La regione viene dal **luogo** (`GetRegionForSectionId`), mai dal disegno.
+- Il nome sta a y -1, che una stampante non sa fare: si stampa a 7 e si sposta su di una
+  riga di tile.

@@ -49,6 +49,21 @@ feature; [`README.md`](README.md) is the short tour for players.
   and Baoba have a picture drawn for this. A call you
   receive while you walk has the slanted box in the colors of COLOR and DARK UI too,
   whatever FRAME you chose. Same buttons.
+- **So do the rest of the Pokégear's pages, maps aside**: the radio with a dial and the
+  station on a tab, the Condition graph, the search and Ribbons lists with the chosen
+  Pokémon's icon, and the page of a Pokémon's ribbons. Same buttons.
+- **The Trainer Card has the same look**, on both sides: your rows on the left, your
+  picture beside them with the colour of the card's rank, the badges below, and the keys
+  written at the bottom. It follows COLOR and DARK UI, and the flip and the keys are
+  the same as before.
+- **Voltorb Flip and the wall clock have the same look**: a panel beside the board with
+  the note marks, the level and the keys; a title and the keys around the clock. The
+  board, the clock face and the keys themselves are unchanged.
+- **The sign with the name of a place has the same look**: its picture on the left, the
+  name on a slanted tab with the region under it, one cut for Johto and two for Kanto.
+  It follows COLOR and DARK UI.
+- **The maps have the same look** (Pokégear, Fly and the wall map): a header that names
+  the place under the cursor and the buttons at the bottom. Same buttons.
 - **Legends & Mysteries keeps its secrets longer.** Every line is `??????` until
   you catch that Pokémon, and the places show by region: Johto's once you are the
   **Champion**, Kanto's with the **16 Badges**, the rest after you beat **Red**.

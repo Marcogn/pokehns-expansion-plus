@@ -1520,15 +1520,16 @@ In the options, general tab, **COLOR** (right after DARK UI): DEFAULT, GOLD,
 SILVER or CRYSTAL. DARK UI picks the light or the dark version of each,
 DEFAULT included. It colors the dialogs, menus, battle boxes, bag, shop, party,
 summary, move relearner, IV/EV editor, Pokédex, DexNav, quest book, options,
-main menu, name keyboard and the dialogs of the PC.
+main menu, name keyboard, PC boxes, Pokégear, maps, Trainer Card, Voltorb Flip, wall
+clock and the sign with the name of a place.
 </details>
 
 <details><summary><b>Why do some colors never change?</b></summary>
 
 The ones that carry information stay: HP and EXP bars, types, gender, icons,
-sprites and the box wallpapers. The Trainer Card (its color is your stars), the
-Pokégear and the Fly map keep their own look. The bag and the shop's buy
-screen follow COLOR and DARK UI, and have the slanted look with any FRAME.
+sprites, the box wallpapers, the maps themselves, and the ring around your picture
+on the Trainer Card, which is the card's rank. The bag, the shop and the battle
+have the slanted look with any FRAME.
 </details>
 
 <details><summary><b>Why does my FRAME look the same with a theme?</b></summary>

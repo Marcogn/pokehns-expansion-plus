@@ -13,7 +13,8 @@
 #include "sprite.h"
 #include "text.h"
 #include "string_util.h"
-#include "text_window.h"
+#include "strip_start_menu.h"
+#include "ui_kit.h"
 #include "random.h"
 #include "rtc.h"
 #include "pokemon.h"
@@ -35,43 +36,27 @@
 #include "constants/vars_hns.h"
 #include "constants/trainers.h"
 
-#define RADIO_FRAME_BASE_TILE 150
-#define RADIO_FRAME_PALETTE 4
-#define RADIO_TEXT_PALETTE 5
 #include "data/text/radio_strings.h"
-
-#define GFXTAG_RADIO_DIAL 11
-#define PALTAG_RADIO_DIAL 21
 
 #define RADIO_TUNING_MIN 0
 #define RADIO_TUNING_MAX 63
 #define RADIO_TUNING_STEP 1
-#define RADIO_DIAL_BASE_X 144
-#define RADIO_DIAL_Y 28
+
+// The page: the header, the dial on a dark panel, the station's name on a tab
+// and what is on air in a box like the calls'. Every part is a window of BG 1.
+#define PAL_KIT             0
+#define DIAL_PANEL_LEFT     16  // one pixel less every DIAL_PANEL_SLOPE rows
+#define DIAL_PANEL_SLOPE    4
+#define DIAL_X              22  // of tuning position 0, in the dial's window
+#define DIAL_WIDTH          180
+#define DIAL_MARKS          20  // frequencies, one every DIAL_WIDTH / 20 pixels
+#define BOX_SLOPE           7
 #define RADIO_LINE_HEIGHT 16
 #define RADIO_SCROLL_DELAY 90
 
 #define MAX_RADIO_LINES 15
 #define RADIO_LINE_BUF_SIZE 40
 #define NUM_RADIO_LINE_BUFS 8
-
-enum RadioStation
-{
-    RADIO_STATION_NONE,
-    RADIO_STATION_POKEMON_TALK,
-    RADIO_STATION_POKEDEX_SHOW,
-    RADIO_STATION_POKEMON_MUSIC,
-    RADIO_STATION_LUCKY_CHANNEL,
-    RADIO_STATION_BUENAS_PASSWORD,
-    RADIO_STATION_UNOWN,
-    RADIO_STATION_PLACES_AND_PEOPLE,
-    RADIO_STATION_LETS_ALL_SING,
-    RADIO_STATION_POKE_FLUTE,
-    RADIO_STATION_EVOLUTION,
-    RADIO_STATION_ROCKET,
-    RADIO_STATION_HOENN_SOUND,
-    NUM_RADIO_STATIONS,
-};
 
 struct RadioChannelEntry
 {
@@ -108,15 +93,23 @@ struct Pokenav_Radio
     u8 lineBuffers[NUM_RADIO_LINE_BUFS][RADIO_LINE_BUF_SIZE];
 };
 
+enum
+{
+    WIN_RADIO_HEADER,
+    WIN_RADIO_DIAL,
+    WIN_RADIO_STATION,
+    WIN_RADIO_BOX,
+    WIN_RADIO_TEXT, // over the box
+    WIN_RADIO_COUNT,
+};
+
 struct Pokenav_RadioGfx
 {
     bool32 (*isTaskActiveCB)(void);
     u32 loopedTaskId;
-    struct Sprite *dialSprite;
-    u16 stationNameWindowId;
-    u16 radioTextWindowId;
-    u16 bgTilemapBuffer1[BG_SCREEN_SIZE / 2];
-    u16 bgTilemapBuffer2[BG_SCREEN_SIZE / 2];
+    u16 windowIds[WIN_RADIO_COUNT];
+    u8 clockMinute;
+    u8 bgTilemapBuffer[BG_SCREEN_SIZE];
 };
 
 enum
@@ -135,6 +128,9 @@ static u32 LoopedTask_ExitRadio(s32 state);
 static u32 LoopedTask_ScrollRadio(s32 state);
 static bool32 GetCurrentRadioLoopedTaskActive(void);
 static u8 FindStation(s32 tuningPos);
+static void DrawRadioHeader(struct Pokenav_RadioGfx *gfx);
+static void DrawRadioDial(struct Pokenav_RadioGfx *gfx, s32 tuningPos);
+static void DrawRadioBox(struct Pokenav_RadioGfx *gfx);
 static void PrintStationName(struct Pokenav_RadioGfx *gfx, u8 station);
 static void PrintRadioText(struct Pokenav_RadioGfx *gfx, const u8 *text);
 static void ClearRadioText(struct Pokenav_RadioGfx *gfx);
@@ -142,10 +138,6 @@ static void GenerateStationContent(struct Pokenav_Radio *radio, u8 station);
 static void GenerateOPTSegment(struct Pokenav_Radio *radio);
 static void GeneratePokemonMusicContent(struct Pokenav_Radio *radio, u32 *n, u32 *buf, bool32 isBen);
 
-static const u16 sRadioUI_Pal[] = INCBIN_U16("graphics/pokenav/hns/radio/ui.gbapal");
-static const u32 sRadioUI_Gfx[] = INCBIN_U32("graphics/pokenav/hns/radio/ui_tiles.4bpp.smol");
-static const u32 sRadioUI_Tilemap[] = INCBIN_U32("graphics/pokenav/hns/radio/ui_map.bin.smolTM");
-static const u32 sRadioDial_Gfx[] = INCBIN_U32("graphics/pokenav/hns/radio/dial.4bpp.smol");
 
 // Crystal frequencies (0-80) scaled to our range (0-63):
 //   new = old * 63 / 80
@@ -298,90 +290,27 @@ static const u8 *const sBuenaStringPasswords[] =
     sRadioBuenaPassword_LuckyChannel,
 };
 
-static const struct CompressedSpriteSheet sRadioDialSpriteSheet =
+static const struct WindowTemplate sRadioWindowTemplates[WIN_RADIO_COUNT] =
 {
-    .data = sRadioDial_Gfx,
-    .size = 16 * 16 / 2,
-    .tag = GFXTAG_RADIO_DIAL,
+    [WIN_RADIO_HEADER]  = {.bg = 1, .tilemapLeft = 0, .tilemapTop = 0,  .width = 30, .height = UI_KIT_HEADER_HEIGHT / 8, .paletteNum = PAL_KIT, .baseBlock = 1},
+    [WIN_RADIO_DIAL]    = {.bg = 1, .tilemapLeft = 1, .tilemapTop = 3,  .width = 28, .height = 6, .paletteNum = PAL_KIT, .baseBlock = 61},
+    [WIN_RADIO_STATION] = {.bg = 1, .tilemapLeft = 4, .tilemapTop = 9,  .width = 22, .height = 3, .paletteNum = PAL_KIT, .baseBlock = 229},
+    [WIN_RADIO_BOX]     = {.bg = 1, .tilemapLeft = 0, .tilemapTop = 12, .width = 30, .height = 6, .paletteNum = PAL_KIT, .baseBlock = 295},
+    [WIN_RADIO_TEXT]    = {.bg = 1, .tilemapLeft = 1, .tilemapTop = 13, .width = 28, .height = 4, .paletteNum = PAL_KIT, .baseBlock = 475},
 };
 
-static const struct SpritePalette sRadioDialSpritePalette =
-{
-    .data = sRadioUI_Pal,
-    .tag = PALTAG_RADIO_DIAL,
-};
-
-static const struct OamData sRadioDialOamData =
-{
-    .y = 0,
-    .affineMode = ST_OAM_AFFINE_OFF,
-    .objMode = ST_OAM_OBJ_NORMAL,
-    .bpp = ST_OAM_4BPP,
-    .shape = SPRITE_SHAPE(16x16),
-    .x = 0,
-    .size = SPRITE_SIZE(16x16),
-    .tileNum = 0,
-    .priority = 1,
-    .paletteNum = 0,
-};
-
-static const struct SpriteTemplate sRadioDialSpriteTemplate =
-{
-    .tileTag = GFXTAG_RADIO_DIAL,
-    .paletteTag = PALTAG_RADIO_DIAL,
-    .oam = &sRadioDialOamData,
-    .anims = gDummySpriteAnimTable,
-    .images = NULL,
-    .affineAnims = gDummySpriteAffineAnimTable,
-    .callback = SpriteCallbackDummy,
-};
-
-// Station name window: inside the text box area
-static const struct WindowTemplate sStationNameWindowTemplate =
-{
-    .bg = 1,
-    .tilemapLeft = 6,
-    .tilemapTop = 8,
-    .width = 19,
-    .height = 4,
-    .paletteNum = 2,
-    .baseBlock = 200,
-};
-
-static const u8 sStationNameTextColors[] = {TEXT_COLOR_TRANSPARENT, 7, 5};
-
-// Radio text window: bottom of screen for scrolling dialogue
-static const struct WindowTemplate sRadioTextWindowTemplate =
-{
-    .bg = 1,
-    .tilemapLeft = 1,
-    .tilemapTop = 13,
-    .width = 28,
-    .height = 4,
-    .paletteNum = RADIO_TEXT_PALETTE,
-    .baseBlock = 1,
-};
-
-static const u8 sRadioTextColors[] = {TEXT_COLOR_WHITE, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_LIGHT_GRAY};
+static const u8 sText_Radio[] = _("Radio");
+static const u8 sRadioTextColors[] = {TEXT_COLOR_TRANSPARENT, UI_KIT_TEXT, UI_KIT_SHADOW};
 
 static const struct BgTemplate sRadioBgTemplates[] =
 {
     {
         .bg = 1,
-        .charBaseIndex = 3,
+        .charBaseIndex = 2,
         .mapBaseIndex = 0x1F,
         .screenSize = 0,
         .paletteMode = 0,
         .priority = 1,
-        .baseTile = 0
-    },
-    {
-        .bg = 2,
-        .charBaseIndex = 2,
-        .mapBaseIndex = 0x06,
-        .screenSize = 0,
-        .paletteMode = 0,
-        .priority = 2,
         .baseTile = 0
     },
 };
@@ -1054,7 +983,7 @@ static u8 FindStation(s32 tuningPos)
     return RADIO_STATION_NONE;
 }
 
-static const u8 *GetStationName(u8 station)
+const u8 *GetRadioStationName(u32 station)
 {
     u32 i;
     if (station == RADIO_STATION_NONE)
@@ -1071,30 +1000,86 @@ static const u8 *GetStationName(u8 station)
     return sRadioText_NoStation;
 }
 
+static void DrawRadioHeader(struct Pokenav_RadioGfx *gfx)
+{
+    u8 clock[24];
+
+    StripMenu_BufferClock(clock);
+    gfx->clockMinute = gLocalTime.minutes;
+    UiKit_DrawHeader(gfx->windowIds[WIN_RADIO_HEADER], sText_Radio, 0, 1, clock);
+    CopyWindowToVram(gfx->windowIds[WIN_RADIO_HEADER], COPYWIN_GFX);
+}
+
+static void UpdateRadioClock(struct Pokenav_RadioGfx *gfx)
+{
+    RtcCalcLocalTime();
+    if (gLocalTime.minutes != gfx->clockMinute)
+        DrawRadioHeader(gfx);
+}
+
+// The needle over the marks, one frequency in five with its number.
+static void DrawRadioDial(struct Pokenav_RadioGfx *gfx, s32 tuningPos)
+{
+    u32 windowId = gfx->windowIds[WIN_RADIO_DIAL];
+    s32 needle = DIAL_X + tuningPos * DIAL_WIDTH / RADIO_TUNING_MAX;
+    u8 number[4];
+
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(UI_KIT_PAGE));
+    UiKit_FillLeanBy(windowId, DIAL_PANEL_LEFT, 0, WindowWidthPx(windowId) - 1, 47, UI_KIT_BASE, UI_KIT_LEAN_LEFT, DIAL_PANEL_SLOPE);
+    for (s32 i = 0; i <= DIAL_MARKS; i++)
+    {
+        s32 x = DIAL_X + i * DIAL_WIDTH / DIAL_MARKS;
+
+        UiKit_FillRect(windowId, x, 10, x, (i % 5) == 0 ? 24 : 18, UI_KIT_RIM);
+        if ((i % 5) == 0)
+        {
+            ConvertIntToDecimalStringN(number, i, STR_CONV_MODE_LEFT_ALIGN, 2);
+            UiKit_Print(windowId, FONT_SMALL, x - GetStringWidth(FONT_SMALL, number, 0) / 2, 28, UI_KIT_WHITE, UI_KIT_GREY, number);
+        }
+    }
+    UiKit_DrawBand(windowId, needle - 2, 5, needle + 3, 26); // short of the numbers
+    CopyWindowToVram(windowId, COPYWIN_GFX);
+}
+
 static void PrintStationName(struct Pokenav_RadioGfx *gfx, u8 station)
 {
-    const u8 *name = GetStationName(station);
-    u32 width = GetStringWidth(FONT_NORMAL, name, -1);
-    u32 windowWidth = 19 * 8;
+    u32 windowId = gfx->windowIds[WIN_RADIO_STATION];
+    const u8 *name = GetRadioStationName(station);
+    u32 font = GetFontIdToFit(name, FONT_NORMAL, 0, RADIO_STATION_NAME_WIDTH);
+    u32 width = GetStringWidth(font, name, 0);
 
-    FillWindowPixelBuffer(gfx->stationNameWindowId, PIXEL_FILL(0));
-    AddTextPrinterParameterized3(gfx->stationNameWindowId, FONT_NORMAL,
-        (windowWidth - width) / 2, 1, sStationNameTextColors, TEXT_SKIP_DRAW, name);
-    CopyWindowToVram(gfx->stationNameWindowId, COPYWIN_FULL);
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(UI_KIT_PAGE));
+    UiKit_FillLean(windowId, 4, 4, WindowWidthPx(windowId) - 5, 19, UI_KIT_TAB, UI_KIT_LEAN_BOTH);
+    UiKit_Print(windowId, font, (WindowWidthPx(windowId) - width) / 2, 4, UI_KIT_WHITE, UI_KIT_GREY, name);
+    CopyWindowToVram(windowId, COPYWIN_GFX);
+}
+
+// A dark ground, the box itself the color of the page, a bright edge on its left.
+static void DrawRadioBox(struct Pokenav_RadioGfx *gfx)
+{
+    u32 windowId = gfx->windowIds[WIN_RADIO_BOX];
+    s32 end = WindowWidthPx(windowId) - 1;
+
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(UI_KIT_BASE));
+    UiKit_FillLeanBy(windowId, 9, 2, end - 1, 45, UI_KIT_PAGE, UI_KIT_LEAN_BOTH, BOX_SLOPE);
+    UiKit_FillLeanBy(windowId, 0, 0, 6, 47, UI_KIT_BAND_LIT, UI_KIT_LEAN_RIGHT, BOX_SLOPE);
+    CopyWindowToVram(windowId, COPYWIN_GFX);
 }
 
 static void PrintRadioText(struct Pokenav_RadioGfx *gfx, const u8 *text)
 {
-    FillWindowPixelBuffer(gfx->radioTextWindowId, PIXEL_FILL(1));
-    AddTextPrinterParameterized3(gfx->radioTextWindowId, FONT_NORMAL,
+    u32 windowId = gfx->windowIds[WIN_RADIO_TEXT];
+
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(UI_KIT_PAGE));
+    AddTextPrinterParameterized3(windowId, FONT_NORMAL,
         2, RADIO_LINE_HEIGHT + 1, sRadioTextColors, TEXT_SKIP_DRAW, text);
-    CopyWindowToVram(gfx->radioTextWindowId, COPYWIN_GFX);
+    CopyWindowToVram(windowId, COPYWIN_GFX);
 }
 
 static void ClearRadioText(struct Pokenav_RadioGfx *gfx)
 {
-    FillWindowPixelBuffer(gfx->radioTextWindowId, PIXEL_FILL(1));
-    CopyWindowToVram(gfx->radioTextWindowId, COPYWIN_GFX);
+    FillWindowPixelBuffer(gfx->windowIds[WIN_RADIO_TEXT], PIXEL_FILL(UI_KIT_PAGE));
+    CopyWindowToVram(gfx->windowIds[WIN_RADIO_TEXT], COPYWIN_GFX);
 }
 
 static u32 HandleRadioInput(void)
@@ -1188,12 +1173,8 @@ bool32 IsRadioLoopedTaskActive(void)
 void FreeRadioSubstruct2(void)
 {
     struct Pokenav_RadioGfx *gfx = GetSubstructPtr(POKENAV_SUBSTRUCT_RADIO_GFX);
-    if (gfx->dialSprite)
-        DestroySprite(gfx->dialSprite);
-    FreeSpriteTilesByTag(GFXTAG_RADIO_DIAL);
-    FreeSpritePaletteByTag(PALTAG_RADIO_DIAL);
-    RemoveWindow(gfx->stationNameWindowId);
-    RemoveWindow(gfx->radioTextWindowId);
+    for (u32 i = 0; i < WIN_RADIO_COUNT; i++)
+        RemoveWindow(gfx->windowIds[i]);
     FreePokenavSubstruct(POKENAV_SUBSTRUCT_RADIO_GFX);
 }
 
@@ -1209,46 +1190,34 @@ static u32 LoopedTask_OpenRadio(s32 state)
     switch (state)
     {
     case 0:
+        HideBg(2);
+        HideBg(3);
         InitBgTemplates(sRadioBgTemplates, ARRAY_COUNT(sRadioBgTemplates));
-        ChangeBgX(2, 0x800, BG_COORD_SET);
-        ChangeBgY(2, 0, BG_COORD_SET);
-        DecompressAndCopyTileDataToVram(2, sRadioUI_Gfx, 0, 0, 0);
-        SetBgTilemapBuffer(2, gfx->bgTilemapBuffer2);
-        CopyToBgTilemapBuffer(2, sRadioUI_Tilemap, 0, 0);
-        CopyBgTilemapBufferToVram(2);
-        CopyPaletteIntoBufferUnfaded(sRadioUI_Pal, BG_PLTT_ID(2), sizeof(sRadioUI_Pal));
+        ChangeBgX(1, 0, BG_COORD_SET);
+        ChangeBgY(1, 0, BG_COORD_SET);
+        BgDmaFill(1, 0, 0, 1);
+        SetBgTilemapBuffer(1, gfx->bgTilemapBuffer);
+        FillBgTilemapBufferRect_Palette0(1, 0, 0, 0, 32, 32);
+        Pokenav_LoadKitPalette(PAL_KIT);
         return LT_INC_AND_PAUSE;
     case 1:
-        if (FreeTempTileDataBuffersIfPossible())
-            return LT_PAUSE;
-        BgDmaFill(1, 0, 0, 1);
-        SetBgTilemapBuffer(1, gfx->bgTilemapBuffer1);
-        FillBgTilemapBufferRect_Palette0(1, 0x1000, 0, 0, 32, 20);
+        for (u32 i = 0; i < WIN_RADIO_COUNT; i++)
+        {
+            gfx->windowIds[i] = AddWindow(&sRadioWindowTemplates[i]);
+            PutWindowTilemap(gfx->windowIds[i]);
+        }
+        DrawRadioHeader(gfx);
+        DrawRadioDial(gfx, GetRadioTuningPos());
+        PrintStationName(gfx, RADIO_STATION_NONE);
+        DrawRadioBox(gfx);
+        ClearRadioText(gfx);
         CopyBgTilemapBufferToVram(1);
         return LT_INC_AND_PAUSE;
     case 2:
-        if (FreeTempTileDataBuffersIfPossible())
+        if (IsDma3ManagerBusyWithBgCopy())
             return LT_PAUSE;
-        LoadCompressedSpriteSheet(&sRadioDialSpriteSheet);
-        LoadSpritePalette(&sRadioDialSpritePalette);
-        {
-            u8 spriteId = CreateSprite(&sRadioDialSpriteTemplate, RADIO_DIAL_BASE_X + GetRadioTuningPos(), RADIO_DIAL_Y, 1);
-            gfx->dialSprite = &gSprites[spriteId];
-        }
-        gfx->stationNameWindowId = AddWindow(&sStationNameWindowTemplate);
-        PutWindowTilemap(gfx->stationNameWindowId);
-        PrintStationName(gfx, RADIO_STATION_NONE);
-        gfx->radioTextWindowId = AddWindow(&sRadioTextWindowTemplate);
-        LoadPalette(gStandardMenuPalette, BG_PLTT_ID(RADIO_TEXT_PALETTE), PLTT_SIZE_4BPP);
-        LoadUserWindowBorderGfx(gfx->radioTextWindowId, RADIO_FRAME_BASE_TILE, BG_PLTT_ID(RADIO_FRAME_PALETTE));
-        DrawStdFrameWithCustomTileAndPalette(gfx->radioTextWindowId, FALSE, RADIO_FRAME_BASE_TILE, RADIO_FRAME_PALETTE);
-        FillWindowPixelBuffer(gfx->radioTextWindowId, PIXEL_FILL(1));
-        PutWindowTilemap(gfx->radioTextWindowId);
-        CopyWindowToVram(gfx->radioTextWindowId, COPYWIN_FULL);
-        CopyBgTilemapBufferToVram(1);
         ShowBg(0);
         ShowBg(1);
-        ShowBg(2);
         PokenavFadeScreen(POKENAV_FADE_FROM_BLACK);
         return LT_INC_AND_PAUSE;
     case 3:
@@ -1264,7 +1233,8 @@ static u32 LoopedTask_TuneRadio(s32 state)
     struct Pokenav_RadioGfx *gfx = GetSubstructPtr(POKENAV_SUBSTRUCT_RADIO_GFX);
     struct Pokenav_Radio *radio = GetSubstructPtr(POKENAV_SUBSTRUCT_RADIO);
 
-    gfx->dialSprite->x = RADIO_DIAL_BASE_X + radio->tuningPos;
+    UpdateRadioClock(gfx);
+    DrawRadioDial(gfx, radio->tuningPos);
     PrintStationName(gfx, radio->currentStation);
     GenerateStationContent(radio, radio->currentStation);
 
@@ -1314,20 +1284,22 @@ static u32 LoopedTask_ScrollRadio(s32 state)
 {
     struct Pokenav_RadioGfx *gfx = GetSubstructPtr(POKENAV_SUBSTRUCT_RADIO_GFX);
     struct Pokenav_Radio *radio = GetSubstructPtr(POKENAV_SUBSTRUCT_RADIO);
+    u32 windowId = gfx->windowIds[WIN_RADIO_TEXT];
 
+    UpdateRadioClock(gfx);
     if (!radio->needsScroll)
     {
-        FillWindowPixelBuffer(gfx->radioTextWindowId, PIXEL_FILL(1));
+        FillWindowPixelBuffer(windowId, PIXEL_FILL(UI_KIT_PAGE));
         radio->needsScroll = TRUE;
     }
     else
     {
-        ScrollWindow(gfx->radioTextWindowId, 0, RADIO_LINE_HEIGHT, PIXEL_FILL(1));
+        ScrollWindow(windowId, 0, RADIO_LINE_HEIGHT, PIXEL_FILL(UI_KIT_PAGE));
     }
-    AddTextPrinterParameterized3(gfx->radioTextWindowId, FONT_NORMAL,
+    AddTextPrinterParameterized3(windowId, FONT_NORMAL,
         2, RADIO_LINE_HEIGHT + 1, sRadioTextColors, TEXT_SKIP_DRAW,
         radio->lines[radio->currentLine]);
-    CopyWindowToVram(gfx->radioTextWindowId, COPYWIN_GFX);
+    CopyWindowToVram(windowId, COPYWIN_GFX);
     return LT_FINISH;
 }
 
@@ -1342,7 +1314,6 @@ static u32 LoopedTask_ExitRadio(s32 state)
         if (IsPaletteFadeActive())
             return LT_PAUSE;
         ShowBg(0);
-        SetLeftHeaderSpritesInvisibility();
         SlideMenuHeaderDown();
         return LT_INC_AND_PAUSE;
     case 2:
