@@ -15,6 +15,7 @@
 #include "map_name_popup.h"
 #include "match_call.h"
 #include "menu.h"
+#include "move_relearner.h"
 #include "menu_helpers.h"
 #include "overworld.h"
 #include "palette.h"
@@ -443,11 +444,13 @@ void DisplayItemMessageOnField(u8 taskId, const u8 *string, TaskFunc callback)
 // The strips stand on the map, and take their colors from the palette of the
 // frame the box would have: only the field is sure to have both. The menus of
 // the PC open again while the field is still coming back.
-// The Bag and the buy menu have the new look with any FRAME TYPE: they load
-// the slanted frame (tile 1, palette 14) and message box themselves.
+// The Bag, the buy menu and the move relearner have the new look with any
+// FRAME TYPE: they load the slanted frame (tile 1, palette 14) and message box
+// themselves.
 bool32 Menu_HasSlantLook(void)
 {
-    return gMain.callback2 == CB2_BagMenuRun || gMain.callback2 == CB2_BuyMenu;
+    return gMain.callback2 == CB2_BagMenuRun || gMain.callback2 == CB2_BuyMenu
+        || gMain.callback2 == CB2_MoveRelearnerMain;
 }
 
 bool32 Menu_CanUseStrips(void)

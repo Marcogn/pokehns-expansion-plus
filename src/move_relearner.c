@@ -17,7 +17,7 @@
 #include "malloc.h"
 #include "menu.h"
 #include "menu_helpers.h"
-#include "menu_specialized.h"
+#include "move_relearner_screen.h"
 #include "overworld.h"
 #include "palette.h"
 #include "party_menu.h"
@@ -184,19 +184,11 @@ struct RelearnType
 static EWRAM_DATA struct
 {
     u8 state;
-    u8 heartSpriteIds[16];                                   /*0x001*/
-    u16 movesToLearn[MAX_RELEARNER_MOVES];                   /*0x01A*/
-    u8 partyMon;                                             /*0x044*/
-    u8 moveSlot;                                             /*0x045*/
-    struct ListMenuItem menuItems[MAX_RELEARNER_MOVES + 1];  /*0x0E8*/
-    u8 numMenuChoices;                                       /*0x110*/
-    u8 numToShowAtOnce;                                      /*0x111*/
-    u8 moveListMenuTask;                                     /*0x112*/
-    u8 moveListScrollArrowTask;                              /*0x113*/
-    u8 moveDisplayArrowTask;                                 /*0x114*/
-    u16 scrollOffset;                                        /*0x116*/
-    u8 categoryIconSpriteId;                                 /*0x117*/
-    u8 typeIconSpriteId;
+    u8 partyMon;
+    u8 moveSlot;
+    u8 numMenuChoices;                          // moves and CANCEL
+    u16 movesToLearn[MAX_RELEARNER_MOVES + 1];  // LIST_CANCEL last
+    struct UiKitList list;
 } *sMoveRelearnerStruct = {0};
 
 static EWRAM_DATA struct {
@@ -210,190 +202,25 @@ static EWRAM_DATA struct {
 EWRAM_DATA enum MoveRelearnerStates gMoveRelearnerState = MOVE_RELEARNER_LEVEL_UP_MOVES;
 EWRAM_DATA enum RelearnMode gRelearnMode = RELEARN_MODE_NONE;
 
-static const u16 sUI_Pal[] = INCBIN_U16("graphics/interface/ui_learn_move.gbapal");
-
-// The arrow sprites in this spritesheet aren't used. The scroll-arrow system provides its own
-// arrow sprites.
-static const u8 sUI_Tiles[] = INCBIN_U8("graphics/interface/ui_learn_move.4bpp");
-
-static const struct OamData sHeartSpriteOamData =
-{
-    .y = 0,
-    .affineMode = ST_OAM_AFFINE_OFF,
-    .objMode = ST_OAM_OBJ_NORMAL,
-    .mosaic = FALSE,
-    .bpp = ST_OAM_4BPP,
-    .shape = SPRITE_SHAPE(8x8),
-    .x = 0,
-    .matrixNum = 0,
-    .size = SPRITE_SIZE(8x8),
-    .tileNum = 0,
-    .priority = 0,
-    .paletteNum = 0,
-    .affineParam = 0,
-};
-
-static const struct OamData sUnusedOam1 =
-{
-    .y = 0,
-    .affineMode = ST_OAM_AFFINE_OFF,
-    .objMode = ST_OAM_OBJ_NORMAL,
-    .mosaic = FALSE,
-    .bpp = ST_OAM_4BPP,
-    .shape = SPRITE_SHAPE(8x16),
-    .x = 0,
-    .matrixNum = 0,
-    .size = SPRITE_SIZE(8x16),
-    .tileNum = 0,
-    .priority = 0,
-    .paletteNum = 0,
-    .affineParam = 0,
-};
-
-static const struct OamData sUnusedOam2 =
-{
-    .y = 0,
-    .affineMode = ST_OAM_AFFINE_OFF,
-    .objMode = ST_OAM_OBJ_NORMAL,
-    .mosaic = FALSE,
-    .bpp = ST_OAM_4BPP,
-    .shape = SPRITE_SHAPE(16x8),
-    .x = 0,
-    .matrixNum = 0,
-    .size = SPRITE_SIZE(16x8),
-    .tileNum = 0,
-    .priority = 0,
-    .paletteNum = 0,
-    .affineParam = 0,
-};
-
-static const struct SpriteSheet sMoveRelearnerSpriteSheet =
-{
-    .data = sUI_Tiles,
-    .size = sizeof(sUI_Tiles),
-    .tag = GFXTAG_UI
-};
-
-static const struct SpritePalette sMoveRelearnerPalette =
-{
-    .data = sUI_Pal,
-    .tag = PALTAG_UI
-};
-
-static const struct ScrollArrowsTemplate sDisplayModeArrowsTemplate =
-{
-    .firstArrowType = SCROLL_ARROW_LEFT,
-    .firstX = 27,
-    .firstY = 16,
-    .secondArrowType = SCROLL_ARROW_RIGHT,
-    .secondX = 117,
-    .secondY = 16,
-    .fullyUpThreshold = -1,
-    .fullyDownThreshold = -1,
-    .tileTag = TAG_MODE_ARROWS,
-    .palTag = TAG_MODE_ARROWS,
-    .palNum = 0,
-};
-
-static const struct ScrollArrowsTemplate sMoveListScrollArrowsTemplate =
-{
-    .firstArrowType = SCROLL_ARROW_UP,
-    .firstX = 192,
-    .firstY = 8,
-    .secondArrowType = SCROLL_ARROW_DOWN,
-    .secondX = 192,
-    .secondY = 104,
-    .fullyUpThreshold = 0,
-    .fullyDownThreshold = 0,
-    .tileTag = TAG_LIST_ARROWS,
-    .palTag = TAG_LIST_ARROWS,
-    .palNum = 0,
-};
-
-static const union AnimCmd sHeartSprite_AppealEmptyFrame[] =
-{
-    ANIMCMD_FRAME(8, 5, FALSE, FALSE),
-    ANIMCMD_END
-};
-
-static const union AnimCmd sHeartSprite_AppealFullFrame[] =
-{
-    ANIMCMD_FRAME(9, 5, FALSE, FALSE),
-    ANIMCMD_END
-};
-
-static const union AnimCmd sHeartSprite_JamEmptyFrame[] =
-{
-    ANIMCMD_FRAME(10, 5, FALSE, FALSE),
-    ANIMCMD_END
-};
-
-static const union AnimCmd sHeartSprite_JamFullFrame[] =
-{
-    ANIMCMD_FRAME(11, 5, FALSE, FALSE),
-    ANIMCMD_END
-};
-
-static const union AnimCmd *const sHeartSpriteAnimationCommands[] =
-{
-    [APPEAL_HEART_EMPTY] = sHeartSprite_AppealEmptyFrame,
-    [APPEAL_HEART_FULL] = sHeartSprite_AppealFullFrame,
-    [JAM_HEART_EMPTY] = sHeartSprite_JamEmptyFrame,
-    [JAM_HEART_FULL] = sHeartSprite_JamFullFrame,
-};
-
-static const struct SpriteTemplate sConstestMoveHeartSprite =
-{
-    .tileTag = GFXTAG_UI,
-    .paletteTag = PALTAG_UI,
-    .oam = &sHeartSpriteOamData,
-    .anims = sHeartSpriteAnimationCommands,
-};
-
-static const struct BgTemplate sMoveRelearnerMenuBackgroundTemplates[] =
-{
-    {
-        .bg = 0,
-        .charBaseIndex = 0,
-        .mapBaseIndex = 31,
-        .screenSize = 0,
-        .paletteMode = 0,
-        .priority = 0,
-        .baseTile = 0,
-    },
-    {
-        .bg = 1,
-        .charBaseIndex = 0,
-        .mapBaseIndex = 30,
-        .screenSize = 0,
-        .paletteMode = 0,
-        .priority = 1,
-        .baseTile = 0,
-    },
-};
-
 static void DoMoveRelearnerMain(void);
 static void CreateLearnableMovesList(void);
-static void CreateUISprites(void);
-static void CB2_MoveRelearnerMain(void);
 static void Task_WaitForFadeOut(u8 taskId);
 static void CB2_InitLearnMoveReturnFromSelectMove(void);
-static void InitMoveRelearnerBackgroundLayers(void);
-static void AddScrollArrows(void);
 static void HandleInput(void);
 static void BufferCurrentRelearnerMoveType(void);
 static s8 GetRelearnerPageCycleDirection(void);
 static bool32 TryCycleRelearnerPage(s8 direction);
-static bool32 CanCycleRelearnerPage(s8 direction);
 static bool32 TryGetNextRelearnerPage(s8 direction, enum MoveRelearnerStates *nextState);
+static bool32 CanCycleRelearnerPages(void);
+static u32 GetRelearnerCycle(enum MoveRelearnerStates *pages);
 static void RebuildMoveRelearnerMoveList(void);
 static void ToggleRelearnerContestView(void);
 static void RestorePrimaryRelearnerPage(void);
-static void ShowTeachMoveText(u8);
-static s32 GetCurrentSelectedMove(void);
+static void DrawScreen(void);
+static void ShowList(void);
+static void CountRelearnerPages(u32 *page, u32 *count);
+static u16 GetCurrentSelectedMove(void);
 static void FreeMoveRelearnerResources(void);
-static void RemoveScrollArrows(void);
-static void HideHeartSpritesAndShowTeachMoveText(bool8);
 static bool32 HasRelearnerLevelUpMoves(struct BoxPokemon *boxMon);
 static bool32 HasRelearnerEggMoves(struct BoxPokemon *boxMon);
 static bool32 HasRelearnerTMMoves(struct BoxPokemon *boxMon);
@@ -459,10 +286,9 @@ void CB2_InitLearnMove(void)
     sMoveRelearnerStruct->partyMon = gSpecialVar_0x8004;
     SetVBlankCallback(VBlankCB_MoveRelearner);
 
-    InitMoveRelearnerBackgroundLayers();
     // Opens on battle data: left/right change category, as in Soulgold, and SELECT
     // swaps to contest data (ToggleRelearnerContestView).
-    InitMoveRelearnerWindows(FALSE);
+    RelearnerScreen_Init(GetSelectedBoxMonFromPcOrParty());
 
     sMoveRelearnerMenuState.listOffset = 0;
     sMoveRelearnerMenuState.listRow = 0;
@@ -471,13 +297,7 @@ void CB2_InitLearnMove(void)
     BufferCurrentRelearnerMoveType();
 
     CreateLearnableMovesList();
-
-    LoadSpriteSheet(&sMoveRelearnerSpriteSheet);
-    LoadSpritePalette(&sMoveRelearnerPalette);
-    CreateUISprites();
-
-    sMoveRelearnerStruct->moveListMenuTask = ListMenuInit(&gMultiuseListMenuTemplate, sMoveRelearnerMenuState.listOffset, sMoveRelearnerMenuState.listRow);
-    SetBackdropFromColor(RGB_BLACK);
+    DrawScreen();
     SetMainCallback2(CB2_MoveRelearnerMain);
 }
 
@@ -493,34 +313,13 @@ static void CB2_InitLearnMoveReturnFromSelectMove(void)
     sMoveRelearnerStruct->moveSlot = gSpecialVar_0x8005;
     SetVBlankCallback(VBlankCB_MoveRelearner);
 
-    InitMoveRelearnerBackgroundLayers();
-    InitMoveRelearnerWindows(sMoveRelearnerMenuState.showContestInfo);
+    RelearnerScreen_Init(GetSelectedBoxMonFromPcOrParty());
     CreateLearnableMovesList();
-
-    LoadSpriteSheet(&sMoveRelearnerSpriteSheet);
-    LoadSpritePalette(&sMoveRelearnerPalette);
-    CreateUISprites();
-
-    sMoveRelearnerStruct->moveListMenuTask = ListMenuInit(&gMultiuseListMenuTemplate, sMoveRelearnerMenuState.listOffset, sMoveRelearnerMenuState.listRow);
-    SetBackdropFromColor(RGB_BLACK);
+    DrawScreen();
     SetMainCallback2(CB2_MoveRelearnerMain);
 }
 
-static void InitMoveRelearnerBackgroundLayers(void)
-{
-    ResetVramOamAndBgCntRegs();
-    ResetBgsAndClearDma3BusyFlags(0);
-    InitBgsFromTemplates(0, sMoveRelearnerMenuBackgroundTemplates, ARRAY_COUNT(sMoveRelearnerMenuBackgroundTemplates));
-    ResetAllBgsCoordinates();
-    SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_MODE_0 |
-                                  DISPCNT_OBJ_1D_MAP |
-                                  DISPCNT_OBJ_ON);
-    ShowBg(0);
-    ShowBg(1);
-    SetGpuReg(REG_OFFSET_BLDCNT, 0);
-}
-
-static void CB2_MoveRelearnerMain(void)
+void CB2_MoveRelearnerMain(void)
 {
     DoMoveRelearnerMain();
     RunTasks();
@@ -533,7 +332,7 @@ static void CB2_MoveRelearnerMain(void)
 static void PrintMessageWithPlaceholders(const u8 *src)
 {
     StringExpandPlaceholders(gStringVar4, src);
-    MoveRelearnerPrintMessage(gStringVar4);
+    RelearnerScreen_PrintMessage(gStringVar4);
 }
 
 // If reusable TMs is off, remove the TM from the bag
@@ -560,7 +359,7 @@ static void DoMoveRelearnerMain(void)
     {
     case MENU_STATE_FADE_TO_BLACK:
         sMoveRelearnerStruct->state++;
-        HideHeartSpritesAndShowTeachMoveText(FALSE);
+        ShowList();
         BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);
         break;
     case MENU_STATE_WAIT_FOR_FADE:
@@ -573,25 +372,23 @@ static void DoMoveRelearnerMain(void)
         sMoveRelearnerStruct->state++;
         break;
     case MENU_STATE_SETUP_BATTLE_MODE:
-        HideHeartSpritesAndShowTeachMoveText(FALSE);
+        ShowList();
         sMoveRelearnerStruct->state++;
-        AddScrollArrows();
         break;
     case MENU_STATE_IDLE_BATTLE_MODE:
         HandleInput();
         break;
     case MENU_STATE_SETUP_CONTEST_MODE:
-        ShowTeachMoveText(FALSE);
+        ShowList();
         sMoveRelearnerStruct->state++;
-        AddScrollArrows();
         break;
     case MENU_STATE_IDLE_CONTEST_MODE:
         HandleInput();
         break;
     case MENU_STATE_PRINT_TEACH_MOVE_PROMPT:
-        if (!MoveRelearnerRunTextPrinters())
+        if (!RelearnerScreen_RunTextPrinters())
         {
-            MoveRelearnerCreateYesNoMenu();
+            RelearnerScreen_CreateYesNoMenu();
             sMoveRelearnerStruct->state++;
         }
         break;
@@ -631,9 +428,9 @@ static void DoMoveRelearnerMain(void)
         }
         break;
     case MENU_STATE_PRINT_GIVE_UP_PROMPT:
-        if (!MoveRelearnerRunTextPrinters())
+        if (!RelearnerScreen_RunTextPrinters())
         {
-            MoveRelearnerCreateYesNoMenu();
+            RelearnerScreen_CreateYesNoMenu();
             sMoveRelearnerStruct->state++;
         }
         break;
@@ -664,9 +461,9 @@ static void DoMoveRelearnerMain(void)
         sMoveRelearnerStruct->state++;
         break;
     case MENU_STATE_WAIT_FOR_TRYING_TO_LEARN:
-        if (!MoveRelearnerRunTextPrinters())
+        if (!RelearnerScreen_RunTextPrinters())
         {
-            MoveRelearnerCreateYesNoMenu();
+            RelearnerScreen_CreateYesNoMenu();
             sMoveRelearnerStruct->state = MENU_STATE_CONFIRM_DELETE_OLD_MOVE;
         }
         break;
@@ -705,9 +502,9 @@ static void DoMoveRelearnerMain(void)
         sMoveRelearnerStruct->state++;
         break;
     case MENU_STATE_WAIT_FOR_STOP_TEACHING:
-        if (!MoveRelearnerRunTextPrinters())
+        if (!RelearnerScreen_RunTextPrinters())
         {
-            MoveRelearnerCreateYesNoMenu();
+            RelearnerScreen_CreateYesNoMenu();
             sMoveRelearnerStruct->state++;
         }
         break;
@@ -735,9 +532,8 @@ static void DoMoveRelearnerMain(void)
         }
         break;
     case MENU_STATE_CHOOSE_SETUP_STATE:
-        if (!MoveRelearnerRunTextPrinters())
+        if (!RelearnerScreen_RunTextPrinters())
         {
-            FillWindowPixelBuffer(RELEARNERWIN_MSG, 0x11);
             if (sMoveRelearnerMenuState.showContestInfo == FALSE)
             {
                 sMoveRelearnerStruct->state = MENU_STATE_SETUP_BATTLE_MODE;
@@ -749,7 +545,7 @@ static void DoMoveRelearnerMain(void)
         }
         break;
     case MENU_STATE_PRINT_WHICH_MOVE_PROMPT:
-        if (!MoveRelearnerRunTextPrinters())
+        if (!RelearnerScreen_RunTextPrinters())
         {
             sMoveRelearnerStruct->state = MENU_STATE_SHOW_MOVE_SUMMARY_SCREEN;
             BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
@@ -830,16 +626,6 @@ static void DoMoveRelearnerMain(void)
     case MENU_STATE_FADE_FROM_SUMMARY_SCREEN:
         BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);
         sMoveRelearnerStruct->state++;
-        if (sMoveRelearnerMenuState.showContestInfo == FALSE)
-        {
-            HideHeartSpritesAndShowTeachMoveText(TRUE);
-        }
-        else if (sMoveRelearnerMenuState.showContestInfo == TRUE)
-        {
-            ShowTeachMoveText(TRUE);
-        }
-        RemoveScrollArrows();
-        CopyWindowToVram(RELEARNERWIN_MSG, COPYWIN_GFX);
         break;
     case MENU_STATE_TRY_OVERWRITE_MOVE:
         if (!gPaletteFade.active)
@@ -875,7 +661,7 @@ static void DoMoveRelearnerMain(void)
         }
         break;
     case MENU_STATE_DOUBLE_FANFARE_FORGOT_MOVE:
-        if (!MoveRelearnerRunTextPrinters())
+        if (!RelearnerScreen_RunTextPrinters())
         {
             PrintMessageWithPlaceholders(gText_MoveRelearnerPkmnForgotMoveAndLearnedNew);
             sMoveRelearnerStruct->state = MENU_STATE_PRINT_TEXT_THEN_FANFARE;
@@ -883,7 +669,7 @@ static void DoMoveRelearnerMain(void)
         }
         break;
     case MENU_STATE_PRINT_TEXT_THEN_FANFARE:
-        if (!MoveRelearnerRunTextPrinters())
+        if (!RelearnerScreen_RunTextPrinters())
         {
             PlayFanfare(MUS_LEVEL_UP);
             RemoveRelearnerTMFromBag(GetCurrentSelectedMove());
@@ -908,94 +694,98 @@ static void DoMoveRelearnerMain(void)
 
 static void FreeMoveRelearnerResources(void)
 {
-    RemoveScrollArrows();
-    DestroyListMenuTask(sMoveRelearnerStruct->moveListMenuTask, &sMoveRelearnerMenuState.listOffset, &sMoveRelearnerMenuState.listRow);
-    FreeAllWindowBuffers();
+    sMoveRelearnerMenuState.listOffset = sMoveRelearnerStruct->list.scroll;
+    sMoveRelearnerMenuState.listRow = sMoveRelearnerStruct->list.row;
+    RelearnerScreen_Free();
     FREE_AND_SET_NULL(sMoveRelearnerStruct);
     ResetSpriteData();
     FreeAllSpritePalettes();
 }
 
-// Note: The hearts are already made invisible by MoveRelearnerShowHideHearts,
-// which is called whenever the cursor in either list changes.
-static void HideHeartSpritesAndShowTeachMoveText(bool8 onlyHideSprites)
+static const u8 sText_TitleLevelUp[] = _("LEVEL-UP MOVES");
+static const u8 sText_TitleEgg[] = _("EGG MOVES");
+static const u8 sText_TitleTM[] = _("TM MOVES");
+static const u8 sText_TitleTutor[] = _("TUTOR MOVES");
+
+// The title names the category, which left/right change.
+static const u8 *const sCategoryTitles[MOVE_RELEARNER_COUNT] =
 {
-    s32 i;
+    [MOVE_RELEARNER_LEVEL_UP_MOVES] = sText_TitleLevelUp,
+    [MOVE_RELEARNER_EGG_MOVES]      = sText_TitleEgg,
+    [MOVE_RELEARNER_TM_MOVES]       = sText_TitleTM,
+    [MOVE_RELEARNER_TUTOR_MOVES]    = sText_TitleTutor,
+};
 
-    for (i = 0; i < 16; i++)
-        gSprites[sMoveRelearnerStruct->heartSpriteIds[i]].invisible = TRUE;
-
-    if (!onlyHideSprites)
+static void DrawScreen(void)
+{
+    struct RelearnerScreenView view =
     {
-        StringExpandPlaceholders(gStringVar4, gText_TeachWhichMoveToPkmn);
-        FillWindowPixelBuffer(RELEARNERWIN_MSG, 0x11);
-        AddTextPrinterParameterized(RELEARNERWIN_MSG, FONT_NORMAL, gStringVar4, 0, 1, 0, NULL);
-    }
+        .moves = sMoveRelearnerStruct->movesToLearn,
+        .list = sMoveRelearnerStruct->list,
+        .title = sCategoryTitles[gMoveRelearnerState],
+        .contest = sMoveRelearnerMenuState.showContestInfo,
+    };
+
+    CountRelearnerPages(&view.page, &view.pageCount);
+    RelearnerScreen_Draw(&view);
+}
+
+static void ShowList(void)
+{
+    RelearnerScreen_HideMessage();
+    DrawScreen();
 }
 
 static void HandleInput(void)
 {
-    s32 itemId = ListMenu_ProcessInput(sMoveRelearnerStruct->moveListMenuTask);
-    ListMenuGetScrollAndRow(sMoveRelearnerStruct->moveListMenuTask, &sMoveRelearnerMenuState.listOffset, &sMoveRelearnerMenuState.listRow);
+    struct UiKitList *list = &sMoveRelearnerStruct->list;
 
-    switch (itemId)
+    if (JOY_REPEAT(DPAD_UP))
     {
-    case LIST_NOTHING_CHOSEN:
-        if (JOY_NEW(SELECT_BUTTON))
+        if (UiKitList_Move(list, FALSE, JOY_NEW(DPAD_UP) != 0))
         {
             PlaySE(SE_SELECT);
-            ToggleRelearnerContestView();
-            break;
+            DrawScreen();
         }
+    }
+    else if (JOY_REPEAT(DPAD_DOWN))
+    {
+        if (UiKitList_Move(list, TRUE, JOY_NEW(DPAD_DOWN) != 0))
         {
-            s8 direction = GetRelearnerPageCycleDirection();
-
-            if (direction == 0)
-                break;
-
-            if (!TryCycleRelearnerPage(direction))
-                break;
-
             PlaySE(SE_SELECT);
+            DrawScreen();
         }
-        break;
-    case LIST_CANCEL:
+    }
+    else if (JOY_NEW(A_BUTTON) && GetCurrentSelectedMove() != (u16)LIST_CANCEL)
+    {
         PlaySE(SE_SELECT);
-        RemoveScrollArrows();
-        sMoveRelearnerStruct->state = MENU_STATE_PRINT_GIVE_UP_PROMPT;
-        StringExpandPlaceholders(gStringVar4, gText_MoveRelearnerGiveUp);
-        MoveRelearnerPrintMessage(gStringVar4);
-        break;
-    default:
-        PlaySE(SE_SELECT);
-        RemoveScrollArrows();
         sMoveRelearnerStruct->state = MENU_STATE_PRINT_TEACH_MOVE_PROMPT;
-        StringCopy(gStringVar2, GetMoveName(itemId));
-        StringExpandPlaceholders(gStringVar4, gText_MoveRelearnerTeachMoveConfirm);
-        MoveRelearnerPrintMessage(gStringVar4);
-        break;
+        StringCopy(gStringVar2, GetMoveName(GetCurrentSelectedMove()));
+        PrintMessageWithPlaceholders(gText_MoveRelearnerTeachMoveConfirm);
     }
-}
-
-static s32 GetCurrentSelectedMove(void)
-{
-    return sMoveRelearnerStruct->menuItems[sMoveRelearnerMenuState.listRow + sMoveRelearnerMenuState.listOffset].id;
-}
-
-// Theory: This used to make the heart sprites visible again (i.e.
-// this was the inverse of HideHeartsAndShowTeachMoveText), but the
-// code was commented out. The bool argument would have been named
-// "justShowHearts." The code for showing/hiding the heards was moved
-// to MoveRelearnerShowHideHearts, which is called whenever a new move is
-// selected and whenever the display mode changes.
-static void ShowTeachMoveText(bool8 shouldDoNothingInstead)
-{
-    if (shouldDoNothingInstead == FALSE)
+    else if (JOY_NEW(A_BUTTON | B_BUTTON))
     {
-        StringExpandPlaceholders(gStringVar4, gText_TeachWhichMoveToPkmn);
-        FillWindowPixelBuffer(RELEARNERWIN_MSG, 0x11);
-        AddTextPrinterParameterized(RELEARNERWIN_MSG, FONT_NORMAL, gStringVar4, 0, 1, 0, NULL);
+        PlaySE(SE_SELECT);
+        sMoveRelearnerStruct->state = MENU_STATE_PRINT_GIVE_UP_PROMPT;
+        PrintMessageWithPlaceholders(gText_MoveRelearnerGiveUp);
     }
+    else if (JOY_NEW(SELECT_BUTTON))
+    {
+        PlaySE(SE_SELECT);
+        ToggleRelearnerContestView();
+    }
+    else
+    {
+        s8 direction = GetRelearnerPageCycleDirection();
+
+        if (direction != 0 && TryCycleRelearnerPage(direction))
+            PlaySE(SE_SELECT);
+    }
+}
+
+static u16 GetCurrentSelectedMove(void)
+{
+    return sMoveRelearnerStruct->movesToLearn[UiKitList_GetSelected(&sMoveRelearnerStruct->list)];
 }
 
 static void BufferCurrentRelearnerMoveType(void)
@@ -1053,42 +843,67 @@ static bool32 TryCycleRelearnerPage(s8 direction)
     return TRUE;
 }
 
-static bool32 CanCycleRelearnerPage(s8 direction)
+// The categories of the cycle: the one the screen was opened on, then
+// sExtraRelearnerPages. A script keeps its own category.
+static u32 GetRelearnerCycle(enum MoveRelearnerStates *pages)
 {
-    enum MoveRelearnerStates newState;
-
-    return TryGetNextRelearnerPage(direction, &newState);
-}
-
-// Next category in the cycle (primary first, then sExtraRelearnerPages) that has moves;
-// closed or empty ones are skipped. CanBoxMonRelearnMoves decides (paid flags included),
-// except that a script (NPC) keeps its own category.
-static bool32 TryGetNextRelearnerPage(s8 direction, enum MoveRelearnerStates *nextState)
-{
-    enum MoveRelearnerStates pages[ARRAY_COUNT(sExtraRelearnerPages) + 1];
-    struct BoxPokemon *boxMon;
-    u32 count = 0;
-    u32 currentIndex = 0;
-    u32 i;
-
-    // An NPC teaches only the category its script chose: the Heart Scale relearners
-    // (Blackthorn, Fallarbor) set LEVEL and take the scale for whatever move is taught,
-    // so cycling there would sell TM or paid egg/tutor moves for a Heart Scale.
-    // A script leaves RELEARN_MODE_SCRIPT when the mon comes from the party
-    // (ChooseMonForMoveRelearner) and RELEARN_MODE_NONE when it comes from the PC.
-    if (gRelearnMode == RELEARN_MODE_SCRIPT || gRelearnMode == RELEARN_MODE_NONE)
-        return FALSE;
-
-    boxMon = GetSelectedBoxMonFromPcOrParty();
+    u32 count = 0, i;
 
     pages[count++] = sMoveRelearnerMenuState.primaryState;
-
     for (i = 0; i < ARRAY_COUNT(sExtraRelearnerPages); i++)
     {
         if (sExtraRelearnerPages[i] != sMoveRelearnerMenuState.primaryState)
             pages[count++] = sExtraRelearnerPages[i];
     }
+    return count;
+}
 
+static bool32 CanCycleRelearnerPages(void)
+{
+    // An NPC teaches only the category its script chose: the Heart Scale relearners
+    // (Blackthorn, Fallarbor) set LEVEL and take the scale for whatever move is taught,
+    // so cycling there would sell TM or paid egg/tutor moves for a Heart Scale.
+    // A script leaves RELEARN_MODE_SCRIPT when the mon comes from the party
+    // (ChooseMonForMoveRelearner) and RELEARN_MODE_NONE when it comes from the PC.
+    return gRelearnMode != RELEARN_MODE_SCRIPT && gRelearnMode != RELEARN_MODE_NONE;
+}
+
+// The dots of the header: the categories with moves, and the one shown.
+static void CountRelearnerPages(u32 *page, u32 *count)
+{
+    enum MoveRelearnerStates pages[ARRAY_COUNT(sExtraRelearnerPages) + 1];
+    u32 total = GetRelearnerCycle(pages), i;
+    struct BoxPokemon *boxMon = GetSelectedBoxMonFromPcOrParty();
+
+    *page = 0;
+    *count = 0;
+    if (!CanCycleRelearnerPages())
+        return;
+    for (i = 0; i < total; i++)
+    {
+        if (pages[i] != gMoveRelearnerState && !CanBoxMonRelearnMoves(boxMon, pages[i]))
+            continue;
+        if (pages[i] == gMoveRelearnerState)
+            *page = *count;
+        (*count)++;
+    }
+}
+
+// Next category in the cycle that has moves; closed or empty ones are skipped.
+// CanBoxMonRelearnMoves decides (paid flags included).
+static bool32 TryGetNextRelearnerPage(s8 direction, enum MoveRelearnerStates *nextState)
+{
+    enum MoveRelearnerStates pages[ARRAY_COUNT(sExtraRelearnerPages) + 1];
+    struct BoxPokemon *boxMon;
+    u32 count;
+    u32 currentIndex = 0;
+    u32 i;
+
+    if (!CanCycleRelearnerPages())
+        return FALSE;
+
+    boxMon = GetSelectedBoxMonFromPcOrParty();
+    count = GetRelearnerCycle(pages);
     for (i = 0; i < count; i++)
     {
         if (pages[i] == gMoveRelearnerState)
@@ -1118,50 +933,21 @@ static bool32 TryGetNextRelearnerPage(s8 direction, enum MoveRelearnerStates *ne
     return FALSE;
 }
 
-// SELECT swaps the description box between battle data and contest data (the old
-// left/right page, now that left/right change category). The view survives a category
-// change and a trip to the summary; the screen always opens on battle data.
+// SELECT swaps the plates and the box between battle data and contest data (the
+// old left/right page, now that left/right change category). The view survives a
+// category change and a trip to the summary; the screen always opens on battle data.
 static void ToggleRelearnerContestView(void)
 {
-    s32 move = GetCurrentSelectedMove();
-
     sMoveRelearnerMenuState.showContestInfo = !sMoveRelearnerMenuState.showContestInfo;
-    if (sMoveRelearnerMenuState.showContestInfo)
-    {
-        PutWindowTilemap(RELEARNERWIN_DESC_CONTEST);
-        sMoveRelearnerStruct->state = MENU_STATE_SETUP_CONTEST_MODE;
-    }
-    else
-    {
-        PutWindowTilemap(RELEARNERWIN_DESC_BATTLE);
-        sMoveRelearnerStruct->state = MENU_STATE_SETUP_BATTLE_MODE;
-    }
-    ScheduleBgCopyTilemapToVram(1);
-    MoveRelearnerPrintLegend(sMoveRelearnerMenuState.showContestInfo);
-    MoveRelearnerShowHideHearts(move);
-    MoveRelearnerShowHideTypeIcon(move);
-    if (B_SHOW_CATEGORY_ICON == TRUE)
-        MoveRelearnerShowHideCategoryIcon(move);
+    sMoveRelearnerStruct->state = sMoveRelearnerMenuState.showContestInfo ? MENU_STATE_SETUP_CONTEST_MODE : MENU_STATE_SETUP_BATTLE_MODE;
 }
 
 static void RebuildMoveRelearnerMoveList(void)
 {
-    RemoveScrollArrows();
-    DestroyListMenuTask(sMoveRelearnerStruct->moveListMenuTask, NULL, NULL);
-    FillWindowPixelBuffer(RELEARNERWIN_MOVE_LIST, PIXEL_FILL(1));
     sMoveRelearnerMenuState.listOffset = 0;
     sMoveRelearnerMenuState.listRow = 0;
-
     CreateLearnableMovesList();
-    // Runs the cursor callback, which redraws both description boxes and the hearts.
-    sMoveRelearnerStruct->moveListMenuTask = ListMenuInit(&gMultiuseListMenuTemplate, 0, 0);
-
-    PutWindowTilemap(sMoveRelearnerMenuState.showContestInfo ? RELEARNERWIN_DESC_CONTEST : RELEARNERWIN_DESC_BATTLE);
-    ShowTeachMoveText(FALSE);
-    AddScrollArrows();
-    ScheduleBgCopyTilemapToVram(1);
-    CopyWindowToVram(RELEARNERWIN_MOVE_LIST, COPYWIN_FULL);
-    CopyWindowToVram(RELEARNERWIN_MSG, COPYWIN_GFX);
+    DrawScreen();
 }
 
 static void RestorePrimaryRelearnerPage(void)
@@ -1170,79 +956,8 @@ static void RestorePrimaryRelearnerPage(void)
     BufferCurrentRelearnerMoveType();
 }
 
-static void CreateUISprites(void)
-{
-    int i;
-
-    sMoveRelearnerStruct->moveDisplayArrowTask = TASK_NONE;
-    sMoveRelearnerStruct->moveListScrollArrowTask = TASK_NONE;
-    AddScrollArrows();
-
-    sMoveRelearnerStruct->categoryIconSpriteId = 0xFF;
-    LoadCompressedSpriteSheet(&gSpriteSheet_CategoryIcons);
-    LoadSpritePalette(&gSpritePal_CategoryIcons);
-
-    // The summary's type and contest-category icons, in place of the type and
-    // category names. Their palettes are fixed slots (gTypesInfo[].palette and
-    // gContestCategoryInfo[].palette are 13-15), loaded the way the summary
-    // does; the tagged palettes of this screen take the lowest free slots.
-    LoadCompressedSpriteSheet(&gSpriteSheet_MoveTypes);
-    LoadPalette(gMoveTypes_Pal, OBJ_PLTT_ID(13), 3 * PLTT_SIZE_4BPP);
-    sMoveRelearnerStruct->typeIconSpriteId = CreateSprite(&gSpriteTemplate_MoveTypes, 0, 0, 0);
-    gSprites[sMoveRelearnerStruct->typeIconSpriteId].invisible = TRUE;
-
-    // These are the appeal hearts.
-    for (i = 0; i < 8; i++)
-        sMoveRelearnerStruct->heartSpriteIds[i] = CreateSprite(&sConstestMoveHeartSprite, (i - (i / 4) * 4) * 8 + 104, (i / 4) * 8 + 36, 0);
-
-    // These are the jam harts.
-    // The animation is used to toggle between full/empty heart sprites.
-    for (i = 0; i < 8; i++)
-    {
-        sMoveRelearnerStruct->heartSpriteIds[i + 8] = CreateSprite(&sConstestMoveHeartSprite, (i - (i / 4) * 4) * 8 + 104, (i / 4) * 8 + 52, 0);
-        StartSpriteAnim(&gSprites[sMoveRelearnerStruct->heartSpriteIds[i + 8]], 2);
-    }
-
-    for (i = 0; i < 16; i++)
-        gSprites[sMoveRelearnerStruct->heartSpriteIds[i]].invisible = TRUE;
-}
-
-static void AddScrollArrows(void)
-{
-    // Side arrows only when there is another category to go to.
-    if (sMoveRelearnerStruct->moveDisplayArrowTask == TASK_NONE
-     && CanCycleRelearnerPage(1)) // the cycle wraps: if one way works, both do
-    {
-        sMoveRelearnerStruct->moveDisplayArrowTask = AddScrollIndicatorArrowPair(&sDisplayModeArrowsTemplate, &sMoveRelearnerStruct->scrollOffset);
-    }
-
-    if (sMoveRelearnerStruct->moveListScrollArrowTask == TASK_NONE)
-    {
-        gTempScrollArrowTemplate = sMoveListScrollArrowsTemplate;
-        gTempScrollArrowTemplate.fullyDownThreshold = sMoveRelearnerStruct->numMenuChoices - sMoveRelearnerStruct->numToShowAtOnce;
-        sMoveRelearnerStruct->moveListScrollArrowTask = AddScrollIndicatorArrowPair(&gTempScrollArrowTemplate, &sMoveRelearnerMenuState.listOffset);
-    }
-}
-
-static void RemoveScrollArrows(void)
-{
-    if (sMoveRelearnerStruct->moveDisplayArrowTask != TASK_NONE)
-    {
-        RemoveScrollIndicatorArrowPair(sMoveRelearnerStruct->moveDisplayArrowTask);
-        sMoveRelearnerStruct->moveDisplayArrowTask = TASK_NONE;
-    }
-
-    if (sMoveRelearnerStruct->moveListScrollArrowTask != TASK_NONE)
-    {
-        RemoveScrollIndicatorArrowPair(sMoveRelearnerStruct->moveListScrollArrowTask);
-        sMoveRelearnerStruct->moveListScrollArrowTask = TASK_NONE;
-    }
-}
-
 static void CreateLearnableMovesList(void)
 {
-    s32 i;
-
     struct BoxPokemon *boxmon = GetSelectedBoxMonFromPcOrParty();
     switch (gMoveRelearnerState)
     {
@@ -1261,116 +976,20 @@ static void CreateLearnableMovesList(void)
         break;
     }
 
-    for (i = 0; i < sMoveRelearnerStruct->numMenuChoices; i++)
-    {
-        sMoveRelearnerStruct->menuItems[i].name = GetMoveName(sMoveRelearnerStruct->movesToLearn[i]);
-        sMoveRelearnerStruct->menuItems[i].id = sMoveRelearnerStruct->movesToLearn[i];
-    }
-
     GetBoxMonData(boxmon, MON_DATA_NICKNAME, gStringVar1);
 
-    sMoveRelearnerStruct->menuItems[sMoveRelearnerStruct->numMenuChoices].name = gText_Cancel;
-    sMoveRelearnerStruct->menuItems[sMoveRelearnerStruct->numMenuChoices].id = LIST_CANCEL;
+    sMoveRelearnerStruct->movesToLearn[sMoveRelearnerStruct->numMenuChoices] = (u16)LIST_CANCEL;
     sMoveRelearnerStruct->numMenuChoices++;
-    sMoveRelearnerStruct->numToShowAtOnce = LoadMoveRelearnerMovesList(sMoveRelearnerStruct->menuItems, sMoveRelearnerStruct->numMenuChoices);
-}
-
-void MoveRelearnerShowHideHearts(s32 move)
-{
-    u16 numHearts;
-    u16 i;
-
-    if (!sMoveRelearnerMenuState.showContestInfo || move == LIST_CANCEL)
+    sMoveRelearnerStruct->list.count = sMoveRelearnerStruct->numMenuChoices;
+    sMoveRelearnerStruct->list.shown = min(sMoveRelearnerStruct->numMenuChoices, RELEARNER_ROWS);
+    sMoveRelearnerStruct->list.scroll = sMoveRelearnerMenuState.listOffset;
+    sMoveRelearnerStruct->list.row = sMoveRelearnerMenuState.listRow;
+    // A move taught from the list leaves it shorter.
+    if (UiKitList_GetSelected(&sMoveRelearnerStruct->list) >= sMoveRelearnerStruct->list.count)
     {
-        for (i = 0; i < 16; i++)
-            gSprites[sMoveRelearnerStruct->heartSpriteIds[i]].invisible = TRUE;
+        sMoveRelearnerStruct->list.scroll = 0;
+        sMoveRelearnerStruct->list.row = 0;
     }
-    else
-    {
-        numHearts = (u8)(gContestEffects[GetMoveContestEffect(move)].appeal / 10);
-
-        if (numHearts == 0xFF)
-            numHearts = 0;
-
-        for (i = 0; i < 8; i++)
-        {
-            if (i < numHearts)
-                StartSpriteAnim(&gSprites[sMoveRelearnerStruct->heartSpriteIds[i]], 1);
-            else
-                StartSpriteAnim(&gSprites[sMoveRelearnerStruct->heartSpriteIds[i]], 0);
-            gSprites[sMoveRelearnerStruct->heartSpriteIds[i]].invisible = FALSE;
-        }
-
-        numHearts = (u8)(gContestEffects[GetMoveContestEffect(move)].jam / 10);
-
-        if (numHearts == 0xFF)
-            numHearts = 0;
-
-        for (i = 0; i < 8; i++)
-        {
-            if (i < numHearts)
-                StartSpriteAnim(&gSprites[sMoveRelearnerStruct->heartSpriteIds[i + 8]], 3);
-            else
-                StartSpriteAnim(&gSprites[sMoveRelearnerStruct->heartSpriteIds[i + 8]], 2);
-            gSprites[sMoveRelearnerStruct->heartSpriteIds[i + 8]].invisible = FALSE;
-        }
-    }
-}
-
-void MoveRelearnerShowHideCategoryIcon(s32 moveId)
-{
-    if (sMoveRelearnerMenuState.showContestInfo || moveId == LIST_CANCEL)
-    {
-        if (sMoveRelearnerStruct->categoryIconSpriteId != 0xFF)
-            DestroySprite(&gSprites[sMoveRelearnerStruct->categoryIconSpriteId]);
-
-        sMoveRelearnerStruct->categoryIconSpriteId = 0xFF;
-    }
-    else
-    {
-        if (sMoveRelearnerStruct->categoryIconSpriteId == 0xFF)
-            sMoveRelearnerStruct->categoryIconSpriteId = CreateSprite(&gSpriteTemplate_CategoryIcons, 66, 40, 0);
-
-        gSprites[sMoveRelearnerStruct->categoryIconSpriteId].invisible = FALSE;
-        StartSpriteAnim(&gSprites[sMoveRelearnerStruct->categoryIconSpriteId], GetBattleMoveCategory(moveId));
-    }
-}
-
-// Where the type (battle view) or the contest category (contest view) name
-// used to be printed: (4,25) in a description window that starts at tile (1,1).
-#define RELEARNER_TYPE_ICON_X (8 + 4)
-#define RELEARNER_TYPE_ICON_Y (8 + 25)
-
-void MoveRelearnerShowHideTypeIcon(s32 moveId)
-{
-    struct Sprite *sprite;
-    u32 anim;
-
-    if (sMoveRelearnerStruct->typeIconSpriteId == MAX_SPRITES)
-        return;
-
-    sprite = &gSprites[sMoveRelearnerStruct->typeIconSpriteId];
-    if (moveId == LIST_CANCEL)
-    {
-        sprite->invisible = TRUE;
-        return;
-    }
-
-    if (sMoveRelearnerMenuState.showContestInfo)
-    {
-        anim = NUMBER_OF_MON_TYPES + GetMoveContestCategory(moveId);
-        sprite->oam.paletteNum = gContestCategoryInfo[GetMoveContestCategory(moveId)].palette;
-    }
-    else
-    {
-        anim = GetMoveType(moveId);
-        sprite->oam.paletteNum = gTypesInfo[anim].palette;
-    }
-    StartSpriteAnim(sprite, anim);
-    // 32x16, centred: same offsets as SetTypeSpritePosAndPal.
-    sprite->x = RELEARNER_TYPE_ICON_X + 16;
-    sprite->y = RELEARNER_TYPE_ICON_Y + 8;
-    sprite->invisible = FALSE;
 }
 
 static void QuickSortMoves(u16 *moves, s32 left, s32 right)

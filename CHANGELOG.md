@@ -50,6 +50,11 @@ feature; [`README.md`](README.md) is the short tour for players.
   a bar for the HP. **A** on a moves page opens power, accuracy and description beside
   the list. IVs, EVs, the Pokédex, the relearner, contest moves and the alpha mark work
   as before, with the same buttons.
+- **The move relearner looks like the summary's moves page**, with the category in the
+  header, one dot for each category that has moves and SELECT for contest data. Same
+  buttons.
+- **The IV/EV editor has the same look**: the Pokémon in a ball, the six stats in a
+  table with the chosen row on a band, and dots for the party. Same buttons.
 
 ### Fixed
 - **Long contest descriptions in the summary** ran out of their box and were cut.

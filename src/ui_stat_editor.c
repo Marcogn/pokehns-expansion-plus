@@ -20,10 +20,9 @@
 #include "strings.h"
 #include "task.h"
 #include "text.h"
-#include "text_window.h"
 #include "trainer_pokemon_sprites.h"
 #include "ui_stat_editor.h"
-#include "ui_theme.h"
+#include "ui_kit.h"
 #include "window.h"
 #include "constants/rgb.h"
 #include "constants/songs.h"
@@ -35,9 +34,9 @@
 // Pokemon Emerald Legacy Enhanced (Exclsior/Pokemon_Emerald_Legacy_Enhanced,
 // commit e967f8b) rewritten on the game's caps. What differs from the source:
 //
-//  - No graphics of theirs: the panels are the player's window frame and the
-//    cursor is a highlighted cell, so the light, dark and COLOR themes come
-//    from the same text_window.c loaders every other screen uses.
+//  - No graphics of theirs: drawn with the UI kit (ui_kit.c) like the other
+//    menus, so DEFAULT, COLOR and DARK UI come from its palette. The row
+//    under the cursor is a band and the cell a light tab on it.
 //  - IVs are edited and shown as the game uses them: a Hyper Trained stat
 //    shows 31, and editing its IV turns the flag off (plan D7).
 //  - Either column can be locked (VAR_0x8005 = STAT_EDITOR_LOCK_* bits): the
@@ -57,22 +56,12 @@ enum
     WIN_COUNT,
 };
 
-// BG pal 15: std_menu.pal and the text entries of the theme (1-9), plus the
-// entries this screen adds (10-15, unused by std_menu.pal). BG pal 14: the
-// player's window frame.
-#define PAL_TEXT            15
-#define PAL_FRAME           14
-#define COLOR_FILL          1   // TEXT_COLOR_WHITE: window fill
-#define COLOR_TEXT          2   // TEXT_COLOR_DARK_GRAY
-#define COLOR_SHADOW        3   // TEXT_COLOR_LIGHT_GRAY
-#define COLOR_SELECT        10  // fill of the cell under the cursor
-#define COLOR_ACCENT        11  // the value being edited
-#define COLOR_DIM           12  // locked IVs in the EV-only mode
-#define COLOR_BAR           13  // fill of the top and bottom bars
-#define COLOR_BAR_TEXT      14
-#define COLOR_BAR_SHADOW    15
-
-#define FRAME_TILE          485 // after the four windows (1 + 60 + 126 + 238 + 60)
+// BG pal 15: the kit's palette. BG pal 14: the same with the two gender
+// colors in entries the portrait draws nothing else with.
+#define PAL_KIT             15
+#define PAL_PORTRAIT        14
+#define COLOR_FEMALE        UI_KIT_BAND_DIM
+#define COLOR_MALE          UI_KIT_LINE
 
 static const struct BgTemplate sStatEditorBgTemplates[] =
 {
@@ -86,25 +75,26 @@ static const struct BgTemplate sStatEditorBgTemplates[] =
 
 static const struct WindowTemplate sStatEditorWindowTemplates[] =
 {
-    [WIN_HEADER] = { .bg = 0, .tilemapLeft = 0,  .tilemapTop = 0,  .width = 30, .height = 2,  .paletteNum = PAL_TEXT, .baseBlock = 1 },
-    [WIN_INFO]   = { .bg = 0, .tilemapLeft = 1,  .tilemapTop = 3,  .width = 9,  .height = 14, .paletteNum = PAL_TEXT, .baseBlock = 61 },
-    [WIN_STATS]  = { .bg = 0, .tilemapLeft = 12, .tilemapTop = 3,  .width = 17, .height = 14, .paletteNum = PAL_TEXT, .baseBlock = 187 },
-    [WIN_HINTS]  = { .bg = 0, .tilemapLeft = 0,  .tilemapTop = 18, .width = 30, .height = 2,  .paletteNum = PAL_TEXT, .baseBlock = 425 },
+    [WIN_HEADER] = { .bg = 0, .tilemapLeft = 0,  .tilemapTop = 0,  .width = 30, .height = 2,  .paletteNum = PAL_KIT,      .baseBlock = 1 },
+    [WIN_INFO]   = { .bg = 0, .tilemapLeft = 0,  .tilemapTop = 2,  .width = 10, .height = 16, .paletteNum = PAL_PORTRAIT, .baseBlock = 61 },
+    [WIN_STATS]  = { .bg = 0, .tilemapLeft = 10, .tilemapTop = 2,  .width = 20, .height = 16, .paletteNum = PAL_KIT,      .baseBlock = 221 },
+    [WIN_HINTS]  = { .bg = 0, .tilemapLeft = 0,  .tilemapTop = 18, .width = 30, .height = 2,  .paletteNum = PAL_KIT,      .baseBlock = 541 },
     DUMMY_WIN_TEMPLATE,
 };
 
-// The Pokemon's picture sits in the top 64x64 pixels of WIN_INFO (window
-// origin 8,24 on screen); the sprite is placed by its center.
-#define PIC_X   (8 + 36)
-#define PIC_Y   (24 + 32)
+// The ball behind the picture, in WIN_INFO (window origin 0,16 on screen).
+#define BALL_X      40
+#define BALL_Y      50
+#define BALL_RADIUS 32
+#define PIC_X       BALL_X
+#define PIC_Y       (16 + BALL_Y)
 
-// WIN_STATS columns and rows, in pixels inside the window (136x112).
-#define ROW_H       14
-#define LABEL_X     2
-#define VALUE_X     40
-#define VALUE_W     30
-#define EV_X        76
-#define IV_X        106
+// WIN_STATS columns and rows, in pixels inside the window (160x128).
+#define ROW_H       16
+#define LABEL_X     8
+#define VALUE_RIGHT 86
+#define EV_X        94
+#define IV_X        126
 #define CELL_W      28
 #define TOTAL_ROW   (NUM_STATS + 1)
 
@@ -118,23 +108,13 @@ static const u8 sRowToStat[NUM_STATS] =
     STAT_HP, STAT_ATK, STAT_DEF, STAT_SPATK, STAT_SPDEF, STAT_SPEED,
 };
 
-// Text colors: background, glyph, shadow. Background 0 prints over whatever
-// the window already holds (the plain fill or the cursor's cell).
-static const u8 sColorNormal[]   = { TEXT_COLOR_TRANSPARENT, COLOR_TEXT,         COLOR_SHADOW };
-static const u8 sColorEditing[]  = { TEXT_COLOR_TRANSPARENT, COLOR_ACCENT,       COLOR_SHADOW };
-static const u8 sColorDim[]      = { TEXT_COLOR_TRANSPARENT, COLOR_DIM,          COLOR_FILL };
-static const u8 sColorTrained[]  = { TEXT_COLOR_TRANSPARENT, TEXT_COLOR_BLUE,    TEXT_COLOR_LIGHT_BLUE };
-static const u8 sColorBar[]      = { TEXT_COLOR_TRANSPARENT, COLOR_BAR_TEXT,     COLOR_BAR_SHADOW };
-static const u8 sColorMale[]     = { TEXT_COLOR_TRANSPARENT, TEXT_COLOR_BLUE,    TEXT_COLOR_LIGHT_BLUE };
-static const u8 sColorFemale[]   = { TEXT_COLOR_TRANSPARENT, TEXT_COLOR_RED,     TEXT_COLOR_LIGHT_RED };
-
 static const u8 sText_TitleFull[]   = _("STAT EDITOR");
 static const u8 sText_TitleEvOnly[] = _("EV EDITOR");
 static const u8 sText_TitleIvOnly[] = _("IV EDITOR");
 static const u8 sText_HintsSelect[] = _("{A_BUTTON}Edit  {L_BUTTON}{R_BUTTON}Party  {B_BUTTON}Exit");
 static const u8 sText_HintsEdit[]   = _("{DPAD_LEFTRIGHT}1  {L_BUTTON}{R_BUTTON}10  {DPAD_UPDOWN}Max/0  {B_BUTTON}Done");
-static const u8 sText_IvsLocked[]   = _("IVs: PLAYER IVs");
-static const u8 sText_EvsLocked[]   = _("EVs: PLAYER EVs");
+static const u8 sText_IvsLocked[]   = _("PLAYER IVs");
+static const u8 sText_EvsLocked[]   = _("PLAYER EVs");
 static const u8 sText_Stat[]        = _("Stat");
 static const u8 sText_Value[]       = _("Value");
 static const u8 sText_EV[]          = _("EV");
@@ -150,55 +130,6 @@ static const u8 *const sStatNames[NUM_STATS] =
     [STAT_SPATK] = COMPOUND_STRING("Sp. Atk"),
     [STAT_SPDEF] = COMPOUND_STRING("Sp. Def"),
     [STAT_SPEED] = COMPOUND_STRING("Speed"),
-};
-
-// The eight roles of ui_theme.h for DEFAULT, which has no row in
-// sUiThemeColors: values taken from the files this screen already loads, so
-// the screen matches the menus around it.
-static const u16 sDefaultRoles[2][UI_COLOR_COUNT] =
-{
-    [FALSE] = {
-        [UI_COLOR_FRAME_DARK]  = RGB(5, 6, 6),    // FRAME TYPE 1 outline (text_window.c)
-        [UI_COLOR_FRAME]       = RGB(14, 13, 16), // FRAME TYPE 1 body
-        [UI_COLOR_FRAME_LIGHT] = RGB(27, 26, 27), // FRAME TYPE 1 highlight
-        [UI_COLOR_BG]          = RGB(31, 31, 31), // std_menu.pal 1
-        [UI_COLOR_TEXT]        = RGB(12, 12, 12), // std_menu.pal 2
-        [UI_COLOR_SHADOW]      = RGB(26, 26, 25), // std_menu.pal 3
-        [UI_COLOR_ACCENT]      = RGB(28, 1, 1),   // std_menu.pal 4, TEXT_COLOR_RED
-        [UI_COLOR_SELECT]      = RGB(20, 24, 30), // std_menu.pal 9, TEXT_COLOR_LIGHT_BLUE
-    },
-    [TRUE] = {
-        [UI_COLOR_FRAME_DARK]  = RGB(5, 6, 6),    // the frame keeps its colors in the dark UI
-        [UI_COLOR_FRAME]       = RGB(14, 13, 16),
-        [UI_COLOR_FRAME_LIGHT] = RGB(27, 26, 27),
-        [UI_COLOR_BG]          = DARK_UI_BG_COLOR, // sDarkTextColors (text_window.c)
-        [UI_COLOR_TEXT]        = RGB(28, 28, 28),
-        [UI_COLOR_SHADOW]      = RGB(1, 1, 1),
-        [UI_COLOR_ACCENT]      = RGB(31, 12, 12), // dark TEXT_COLOR_RED
-        [UI_COLOR_SELECT]      = RGB(3, 5, 14),   // dark TEXT_COLOR_LIGHT_BLUE
-    },
-};
-
-// Entries 10-15 of BG pal 15. The bars are the options menu's top bar
-// (ui_theme.c, sOptionMenuTheme*: entry 15 and its text 9/10).
-static const struct UiThemeEntry sExtraEntriesLight[] =
-{
-    UI_THEME_ENTRY(COLOR_SELECT, SELECT),
-    UI_THEME_ENTRY(COLOR_ACCENT, ACCENT),
-    UI_THEME_MIX(COLOR_DIM, TEXT, BG, 5),
-    UI_THEME_MIX(COLOR_BAR, FRAME, FRAME_DARK, 5),
-    UI_THEME_ENTRY(COLOR_BAR_TEXT, BG),
-    UI_THEME_ENTRY(COLOR_BAR_SHADOW, FRAME_DARK),
-};
-
-static const struct UiThemeEntry sExtraEntriesDark[] =
-{
-    UI_THEME_ENTRY(COLOR_SELECT, SELECT),
-    UI_THEME_ENTRY(COLOR_ACCENT, ACCENT),
-    UI_THEME_MIX(COLOR_DIM, TEXT, BG, 5),
-    UI_THEME_MIX(COLOR_BAR, FRAME, FRAME_DARK, 3),
-    UI_THEME_ENTRY(COLOR_BAR_TEXT, TEXT),
-    UI_THEME_ENTRY(COLOR_BAR_SHADOW, FRAME_DARK),
 };
 
 struct StatEditor
@@ -229,6 +160,7 @@ static void DrawStaticWindows(void);
 static void PrintHints(void);
 static void PrintMonInfo(void);
 static void PrintStats(void);
+static void DrawHeader(void);
 static void CreateMonPic(void);
 
 static struct Pokemon *GetEditedMon(void)
@@ -334,6 +266,7 @@ static void CB2_StatEditorSetup(void)
         break;
     case 4:
         DrawStaticWindows();
+        DrawHeader();
         PrintHints();
         PrintMonInfo();
         PrintStats();
@@ -374,37 +307,33 @@ static void VBlankCB_StatEditor(void)
 
 static void LoadStatEditorPalettes(void)
 {
-    const u16 *roles = GetUiThemeColors();
-    bool32 dark = IsDarkUiEnabled() ? TRUE : FALSE;
-    u16 backdrop;
+    u16 palette[UI_KIT_COLOR_COUNT];
+    bool32 dark = IsDarkUiEnabled();
 
-    if (roles == NULL)
-        roles = sDefaultRoles[dark];
-
-    // Text entries 1-9 exactly as the other menus get them: std_menu.pal,
-    // then the dark UI or the COLOR theme on top (nothing with light DEFAULT).
-    LoadPalette(gStandardMenuPalette, BG_PLTT_ID(PAL_TEXT), PLTT_SIZE_4BPP);
-    ApplyUiThemeTextPalette(BG_PLTT_ID(PAL_TEXT));
-    if (dark)
-        ApplyUiThemeToLoadedBgPalette(PAL_TEXT, roles, sExtraEntriesDark, ARRAY_COUNT(sExtraEntriesDark));
-    else
-        ApplyUiThemeToLoadedBgPalette(PAL_TEXT, roles, sExtraEntriesLight, ARRAY_COUNT(sExtraEntriesLight));
-
-    LoadUserWindowBorderGfx(WIN_INFO, FRAME_TILE, BG_PLTT_ID(PAL_FRAME));
-    ApplyUiThemeWindowFramePalette(BG_PLTT_ID(PAL_FRAME));
-
-    // The backdrop the options menu had before the UI kit.
-    if (dark)
-        backdrop = MixUiThemeColor(roles[UI_COLOR_FRAME_DARK], roles[UI_COLOR_FRAME], 2);
-    else
-        backdrop = roles[UI_COLOR_FRAME];
-    LoadPalette(&backdrop, BG_PLTT_ID(0), PLTT_SIZEOF(1));
+    UiKit_GetPalette(palette);
+    LoadPalette(palette, BG_PLTT_ID(PAL_KIT), sizeof(palette));
+    // The page is the backdrop.
+    LoadPalette(&palette[UI_KIT_PAGE], BG_PLTT_ID(0), PLTT_SIZEOF(1));
+    palette[COLOR_FEMALE] = dark ? RGB(31, 15, 17) : RGB(27, 7, 10);
+    palette[COLOR_MALE] = dark ? RGB(15, 20, 31) : RGB(6, 11, 27);
+    LoadPalette(palette, BG_PLTT_ID(PAL_PORTRAIT), sizeof(palette));
 }
 
 static void DrawStaticWindows(void)
 {
+    u32 i;
+
+    for (i = 0; i < WIN_COUNT; i++)
+        PutWindowTilemap(i);
+    ScheduleBgCopyTilemapToVram(0);
+}
+
+// The pips are the Pokemon L and R go through.
+static void DrawHeader(void)
+{
     const u8 *title = sText_TitleFull;
     const u8 *locked = NULL;
+    u32 i, page = 0, count = 0;
 
     if (sStatEditor->ivLocked && !sStatEditor->evLocked)
         title = sText_TitleEvOnly;
@@ -415,22 +344,18 @@ static void DrawStaticWindows(void)
     else if (sStatEditor->evLocked)
         locked = sText_EvsLocked;
 
-    FillWindowPixelBuffer(WIN_HEADER, PIXEL_FILL(COLOR_BAR));
-    AddTextPrinterParameterized4(WIN_HEADER, FONT_NORMAL, 4, 1, 0, 0, sColorBar, TEXT_SKIP_DRAW, title);
-    if (locked != NULL)
+    for (i = 0; i < PARTY_SIZE; i++)
     {
-        u32 x = GetStringRightAlignXOffset(FONT_SMALL, locked, 30 * 8 - 4);
-        AddTextPrinterParameterized4(WIN_HEADER, FONT_SMALL, x, 2, 0, 0, sColorBar, TEXT_SKIP_DRAW, locked);
+        if (!IsEditableSlot(i))
+            continue;
+        if (i == sStatEditor->partyId)
+            page = count;
+        count++;
     }
-    PutWindowTilemap(WIN_HEADER);
-    CopyWindowToVram(WIN_HEADER, COPYWIN_FULL);
 
-    DrawStdFrameWithCustomTileAndPalette(WIN_INFO, FALSE, FRAME_TILE, PAL_FRAME);
-    DrawStdFrameWithCustomTileAndPalette(WIN_STATS, FALSE, FRAME_TILE, PAL_FRAME);
-    PutWindowTilemap(WIN_INFO);
-    PutWindowTilemap(WIN_STATS);
-    PutWindowTilemap(WIN_HINTS);
-    ScheduleBgCopyTilemapToVram(0);
+    FillWindowPixelBuffer(WIN_HEADER, PIXEL_FILL(UI_KIT_PAGE));
+    UiKit_DrawHeader(WIN_HEADER, title, page, count, locked);
+    CopyWindowToVram(WIN_HEADER, COPYWIN_GFX);
 }
 
 static void Task_StatEditorWaitFadeIn(u8 taskId)
@@ -459,8 +384,8 @@ static void PrintHints(void)
 {
     const u8 *hints = sStatEditor->editing ? sText_HintsEdit : sText_HintsSelect;
 
-    FillWindowPixelBuffer(WIN_HINTS, PIXEL_FILL(COLOR_BAR));
-    AddTextPrinterParameterized4(WIN_HINTS, FONT_SMALL, 4, 2, 0, 0, sColorBar, TEXT_SKIP_DRAW, hints);
+    FillWindowPixelBuffer(WIN_HINTS, PIXEL_FILL(UI_KIT_BASE));
+    UiKit_DrawHints(WIN_HINTS, 2, hints);
     CopyWindowToVram(WIN_HINTS, COPYWIN_GFX);
 }
 
@@ -481,25 +406,28 @@ static void PrintMonInfo(void)
     struct Pokemon *mon = GetEditedMon();
     u8 gender = GetMonGender(mon);
 
-    FillWindowPixelBuffer(WIN_INFO, PIXEL_FILL(COLOR_FILL));
+    FillWindowPixelBuffer(WIN_INFO, PIXEL_FILL(UI_KIT_PAGE));
 
+    UiKit_FillLean(WIN_INFO, 0, 0, 77, 15, UI_KIT_BASE, UI_KIT_LEAN_RIGHT);
     GetMonData(mon, MON_DATA_NICKNAME, gStringVar3);
-    AddTextPrinterParameterized4(WIN_INFO, FONT_NARROW, 2, 64, 0, 0, sColorNormal, TEXT_SKIP_DRAW, gStringVar3);
+    UiKit_Print(WIN_INFO, FONT_NARROW, 4, 0, UI_KIT_WHITE, UI_KIT_GREY, gStringVar3);
+
+    UiKit_DrawBall(WIN_INFO, BALL_X, BALL_Y, BALL_RADIUS, TRUE, UI_KIT_PAGE);
 
     ConvertIntToDecimalStringN(gStringVar1, GetMonData(mon, MON_DATA_LEVEL), STR_CONV_MODE_LEFT_ALIGN, 3);
     StringExpandPlaceholders(gStringVar3, sText_Level);
-    AddTextPrinterParameterized4(WIN_INFO, FONT_SMALL_NARROW, 2, 76, 0, 0, sColorNormal, TEXT_SKIP_DRAW, gStringVar3);
+    UiKit_Print(WIN_INFO, FONT_SMALL, 6, 84, UI_KIT_TEXT, UI_KIT_SHADOW, gStringVar3);
     if (gender == MON_MALE)
-        AddTextPrinterParameterized4(WIN_INFO, FONT_SMALL, 62, 76, 0, 0, sColorMale, TEXT_SKIP_DRAW, gText_MaleSymbol);
+        UiKit_Print(WIN_INFO, FONT_SMALL, 62, 84, COLOR_MALE, UI_KIT_SHADOW, gText_MaleSymbol);
     else if (gender == MON_FEMALE)
-        AddTextPrinterParameterized4(WIN_INFO, FONT_SMALL, 62, 76, 0, 0, sColorFemale, TEXT_SKIP_DRAW, gText_FemaleSymbol);
+        UiKit_Print(WIN_INFO, FONT_SMALL, 62, 84, COLOR_FEMALE, UI_KIT_SHADOW, gText_FemaleSymbol);
 
     // The nature the stats use: a mint changes the hidden nature (summary
     // screen, mintNature).
-    AddTextPrinterParameterized4(WIN_INFO, FONT_SMALL_NARROW, 2, 88, 0, 0, sColorNormal, TEXT_SKIP_DRAW,
-                                 gNaturesInfo[GetMonData(mon, MON_DATA_HIDDEN_NATURE)].name);
-    AddTextPrinterParameterized4(WIN_INFO, FONT_SMALL_NARROW, 2, 100, 0, 0, sColorNormal, TEXT_SKIP_DRAW,
-                                 gAbilitiesInfo[GetMonAbility(mon)].name);
+    UiKit_Print(WIN_INFO, FONT_SMALL_NARROW, 6, 99, UI_KIT_TEXT, UI_KIT_SHADOW,
+                gNaturesInfo[GetMonData(mon, MON_DATA_HIDDEN_NATURE)].name);
+    UiKit_Print(WIN_INFO, FONT_SMALL_NARROW, 6, 112, UI_KIT_TEXT, UI_KIT_SHADOW,
+                gAbilitiesInfo[GetMonAbility(mon)].name);
 
     CopyWindowToVram(WIN_INFO, COPYWIN_GFX);
 }
@@ -512,11 +440,15 @@ static u32 GetEffectiveIV(struct Pokemon *mon, u32 stat)
     return GetMonData(mon, MON_DATA_HP_IV + stat);
 }
 
-static void PrintNumber(u32 windowId, u32 value, u32 x, u32 width, u32 y, const u8 *colors)
+static void PrintNumber(u32 value, u32 right, u32 y, u32 color, u32 shadow)
 {
     ConvertIntToDecimalStringN(gStringVar1, value, STR_CONV_MODE_LEFT_ALIGN, 4);
-    x += GetStringRightAlignXOffset(FONT_NORMAL, gStringVar1, width);
-    AddTextPrinterParameterized4(windowId, FONT_NORMAL, x, y, 0, 0, colors, TEXT_SKIP_DRAW, gStringVar1);
+    UiKit_Print(WIN_STATS, FONT_NARROW, right - GetStringWidth(FONT_NARROW, gStringVar1, 0), y, color, shadow, gStringVar1);
+}
+
+static void PrintRight(const u8 *text, u32 right, u32 y, u32 color, u32 shadow)
+{
+    UiKit_Print(WIN_STATS, FONT_NARROW, right - GetStringWidth(FONT_NARROW, text, 0), y, color, shadow, text);
 }
 
 static void PrintStats(void)
@@ -524,14 +456,12 @@ static void PrintStats(void)
     struct Pokemon *mon = GetEditedMon();
     u32 i, statTotal = 0, evTotal = 0, ivTotal = 0;
 
-    FillWindowPixelBuffer(WIN_STATS, PIXEL_FILL(COLOR_FILL));
+    FillWindowPixelBuffer(WIN_STATS, PIXEL_FILL(UI_KIT_PAGE));
 
-    AddTextPrinterParameterized4(WIN_STATS, FONT_NARROW, LABEL_X, 0, 0, 0, sColorNormal, TEXT_SKIP_DRAW, sText_Stat);
-    AddTextPrinterParameterized4(WIN_STATS, FONT_NARROW, VALUE_X + VALUE_W - GetStringWidth(FONT_NARROW, sText_Value, 0), 0, 0, 0, sColorNormal, TEXT_SKIP_DRAW, sText_Value);
-    AddTextPrinterParameterized4(WIN_STATS, FONT_NARROW, EV_X + CELL_W - 2 - GetStringWidth(FONT_NARROW, sText_EV, 0), 0, 0, 0,
-                                 sStatEditor->evLocked ? sColorDim : sColorNormal, TEXT_SKIP_DRAW, sText_EV);
-    AddTextPrinterParameterized4(WIN_STATS, FONT_NARROW, IV_X + CELL_W - 2 - GetStringWidth(FONT_NARROW, sText_IV, 0), 0, 0, 0,
-                                 sStatEditor->ivLocked ? sColorDim : sColorNormal, TEXT_SKIP_DRAW, sText_IV);
+    UiKit_Print(WIN_STATS, FONT_NARROW, LABEL_X, 0, UI_KIT_ACCENT, UI_KIT_SHADOW, sText_Stat);
+    PrintRight(sText_Value, VALUE_RIGHT, 0, UI_KIT_ACCENT, UI_KIT_SHADOW);
+    PrintRight(sText_EV, EV_X + CELL_W - 4, 0, sStatEditor->evLocked ? UI_KIT_DIM : UI_KIT_ACCENT, UI_KIT_SHADOW);
+    PrintRight(sText_IV, IV_X + CELL_W - 4, 0, sStatEditor->ivLocked ? UI_KIT_DIM : UI_KIT_ACCENT, UI_KIT_SHADOW);
 
     for (i = 0; i < NUM_STATS; i++)
     {
@@ -540,44 +470,44 @@ static void PrintStats(void)
         u32 value = GetMonData(mon, MON_DATA_MAX_HP + stat);
         u32 ev = GetMonData(mon, MON_DATA_HP_EV + stat);
         u32 iv = GetEffectiveIV(mon, stat);
-        const u8 *evColors = sColorNormal;
-        const u8 *ivColors = sColorNormal;
+        bool32 selected = sStatEditor->row == i;
+        u32 text = selected ? UI_KIT_WHITE : UI_KIT_TEXT;
+        u32 shadow = selected ? UI_KIT_GREY : UI_KIT_SHADOW;
+        u32 dim = selected ? UI_KIT_BAND_DIM : UI_KIT_DIM;
+        u32 colors[2], shadows[2] = {shadow, shadow};
 
-        if (GetMonData(mon, MON_DATA_HYPER_TRAINED_HP + stat))
-            ivColors = sColorTrained;
-        if (sStatEditor->ivLocked)
-            ivColors = sColorDim;
-        if (sStatEditor->evLocked)
-            evColors = sColorDim;
+        colors[COLUMN_EV] = sStatEditor->evLocked ? dim : text;
+        colors[COLUMN_IV] = sStatEditor->ivLocked ? dim
+                          : GetMonData(mon, MON_DATA_HYPER_TRAINED_HP + stat) ? (selected ? UI_KIT_GLOW : UI_KIT_ACCENT)
+                          : text;
 
-        if (sStatEditor->row == i)
+        if (selected)
         {
             u32 x = (sStatEditor->column == COLUMN_EV) ? EV_X : IV_X;
 
-            FillWindowPixelRect(WIN_STATS, PIXEL_FILL(COLOR_SELECT), x, y, CELL_W, ROW_H);
-            if (sStatEditor->editing)
-            {
-                if (sStatEditor->column == COLUMN_EV)
-                    evColors = sColorEditing;
-                else
-                    ivColors = sColorEditing;
-            }
+            UiKit_DrawBand(WIN_STATS, 4, y, 158, y + ROW_H - 2);
+            // The cell under the cursor: light to move it, dark to change it.
+            UiKit_FillLean(WIN_STATS, x, y, x + CELL_W - 1, y + ROW_H - 2,
+                           sStatEditor->editing ? UI_KIT_BASE : UI_KIT_TAB_LIGHT, UI_KIT_LEAN_BOTH);
+            colors[sStatEditor->column] = sStatEditor->editing ? UI_KIT_GLOW : UI_KIT_TEXT;
+            shadows[sStatEditor->column] = sStatEditor->editing ? UI_KIT_GREY : UI_KIT_SHADOW;
         }
 
         statTotal += value;
         evTotal += ev;
         ivTotal += iv;
 
-        AddTextPrinterParameterized4(WIN_STATS, FONT_NARROW, LABEL_X, y, 0, 0, sColorNormal, TEXT_SKIP_DRAW, sStatNames[stat]);
-        PrintNumber(WIN_STATS, value, VALUE_X, VALUE_W, y, sColorNormal);
-        PrintNumber(WIN_STATS, ev, EV_X, CELL_W - 2, y, evColors);
-        PrintNumber(WIN_STATS, iv, IV_X, CELL_W - 2, y, ivColors);
+        UiKit_Print(WIN_STATS, FONT_NARROW, LABEL_X, y, text, shadow, sStatNames[stat]);
+        PrintNumber(value, VALUE_RIGHT, y, text, shadow);
+        PrintNumber(ev, EV_X + CELL_W - 4, y, colors[COLUMN_EV], shadows[COLUMN_EV]);
+        PrintNumber(iv, IV_X + CELL_W - 4, y, colors[COLUMN_IV], shadows[COLUMN_IV]);
     }
 
-    AddTextPrinterParameterized4(WIN_STATS, FONT_NARROW, LABEL_X, ROW_H * TOTAL_ROW, 0, 0, sColorNormal, TEXT_SKIP_DRAW, sText_Total);
-    PrintNumber(WIN_STATS, statTotal, VALUE_X, VALUE_W, ROW_H * TOTAL_ROW, sColorNormal);
-    PrintNumber(WIN_STATS, evTotal, EV_X, CELL_W - 2, ROW_H * TOTAL_ROW, sStatEditor->evLocked ? sColorDim : sColorNormal);
-    PrintNumber(WIN_STATS, ivTotal, IV_X, CELL_W - 2, ROW_H * TOTAL_ROW, sStatEditor->ivLocked ? sColorDim : sColorNormal);
+    UiKit_FillRect(WIN_STATS, 4, ROW_H * TOTAL_ROW, 156, ROW_H * TOTAL_ROW, UI_KIT_BAND_LIT);
+    UiKit_Print(WIN_STATS, FONT_NARROW, LABEL_X, ROW_H * TOTAL_ROW + 1, UI_KIT_TEXT, UI_KIT_SHADOW, sText_Total);
+    PrintNumber(statTotal, VALUE_RIGHT, ROW_H * TOTAL_ROW + 1, UI_KIT_TEXT, UI_KIT_SHADOW);
+    PrintNumber(evTotal, EV_X + CELL_W - 4, ROW_H * TOTAL_ROW + 1, sStatEditor->evLocked ? UI_KIT_DIM : UI_KIT_TEXT, UI_KIT_SHADOW);
+    PrintNumber(ivTotal, IV_X + CELL_W - 4, ROW_H * TOTAL_ROW + 1, sStatEditor->ivLocked ? UI_KIT_DIM : UI_KIT_TEXT, UI_KIT_SHADOW);
 
     CopyWindowToVram(WIN_STATS, COPYWIN_GFX);
 }
@@ -706,6 +636,7 @@ static void ChangeMon(s32 delta)
     if (sStatEditor->picSpriteId != SPRITE_NONE)
         FreeAndDestroyMonPicSprite(sStatEditor->picSpriteId);
     CreateMonPic();
+    DrawHeader();
     PrintMonInfo();
     PrintStats();
 }

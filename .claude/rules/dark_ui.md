@@ -63,8 +63,8 @@ in `pokedex_plus_hgss.c` (DEFAULT scuro = palette di upstream: testata e tasti
 grigi, corpo **chiaro**). Col tema, pal 0 (BG e sprite dell'interfaccia): 1
 fondo, 3 riga **e ombra del testo**, 15 **testo** (`TEXT_DYNAMIC_COLOR_6` =
 0xF), 7/8/9 badge; barre statistiche: solo traccia/etichetta; ricerca: pal
-proprie, 1 = testo **e** contorni. Opzioni/sfide: `ui_kit.md`. Ricorda mosse: cornice
-pal 14, testo pal 15. DexNav, libro, borsa: kit (`ui_kit.md`).
+proprie, 1 = testo **e** contorni. Opzioni/sfide, DexNav, libro, borsa,
+ricorda mosse ed editor: kit (`ui_kit.md`).
 
 ## Trappole
 
@@ -86,8 +86,7 @@ pal 14, testo pal 15. DexNav, libro, borsa: kit (`ui_kit.md`).
   Lo stesso vale per una **finestra** su pal 15 in una schermata che non la
   carica: eredita quella del chiamante.
 - Restano chiari, coerenti come prima: PC dei box (con DARK UI e DEFAULT; col tema COLOR i suoi dialoghi lo seguono, `pc_box.md`),
-  Trainer Card, mappa del Volo, mappa della città, schiusa. Ricorda
-  mosse segue solo il tema COLOR (DEFAULT: com'era).
+  Trainer Card, mappa del Volo, mappa della città, schiusa.
 
 Il tema COLOR (Oro/Argento/Cristallo) ha la sua mappa in `ui_theme.md`.
 

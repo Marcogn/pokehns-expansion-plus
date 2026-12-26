@@ -93,6 +93,34 @@ enum
 };
 
 void SummaryScreen_GetPalettes(u16 *page, u16 *text);
+// Sprite palette of the shadow of the picture, loaded by SummaryScreen_LoadPalettes.
+#define SUMMARY_TAG_MON_SHADOW  30010
+// The same palettes in VRAM, with the ones of the cursor and of the shadow.
+void SummaryScreen_LoadPalettes(void);
+void SummaryScreen_DrawContestHearts(u16 *tilemap, enum Move move);
+
+// The pictures of the moves pages, for the move relearner that looks like them.
+struct SummaryScreenMovesGfx
+{
+    const u32 *tiles;
+    const u32 *background;
+    const u32 *page[2];     // battle, contest
+    const u32 *popup[2];    // battle, contest
+    const u16 *fifthMove;   // the plate under the four of the page
+    const struct CompressedSpriteSheet *selectorSheet;
+    const struct SpriteTemplate *selector;
+};
+void SummaryScreen_GetMovesGfx(struct SummaryScreenMovesGfx *gfx);
+
+// Tiles of the header: the dots of the pages are two, one above the other.
+#define SUMMARY_TILE_HEADER     1
+#define SUMMARY_TILE_DOT_ON     2
+#define SUMMARY_TILE_DOT_OFF    3
+#define SUMMARY_TILE_VFLIP      0x800
+
+#define SUMMARY_FIFTH_MOVE_TILE_WIDTH   16
+#define SUMMARY_FIFTH_MOVE_TILE_TOP     16
+#define SUMMARY_FIFTH_MOVE_ENTRIES      (16 * 4)
 void SummaryScreen_BreakText(u8 *text, u32 width);
 u32 SummaryScreen_GetBarPixels(u32 value, u32 total);
 
