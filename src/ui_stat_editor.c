@@ -96,6 +96,7 @@ static const struct WindowTemplate sStatEditorWindowTemplates[] =
 #define EV_X        94
 #define IV_X        126
 #define CELL_W      28
+#define CELL_LEAN   4
 #define TOTAL_ROW   (NUM_STATS + 1)
 
 #define COLUMN_EV   0
@@ -487,7 +488,9 @@ static void PrintStats(void)
 
             UiKit_DrawBand(WIN_STATS, 4, y, 158, y + ROW_H - 2);
             // The cell under the cursor: light to move it, dark to change it.
-            UiKit_FillLean(WIN_STATS, x, y, x + CELL_W - 1, y + ROW_H - 2,
+            // Shifted right: the cell leans 7 px by its bottom row, and the
+            // number stays where it was.
+            UiKit_FillLean(WIN_STATS, x + CELL_LEAN, y, x + CELL_LEAN + CELL_W - 1, y + ROW_H - 2,
                            sStatEditor->editing ? UI_KIT_BASE : UI_KIT_TAB_LIGHT, UI_KIT_LEAN_BOTH);
             colors[sStatEditor->column] = sStatEditor->editing ? UI_KIT_GLOW : UI_KIT_TEXT;
             shadows[sStatEditor->column] = sStatEditor->editing ? UI_KIT_GREY : UI_KIT_SHADOW;
