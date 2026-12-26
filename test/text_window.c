@@ -1,8 +1,6 @@
 #include "global.h"
 #include "item_menu.h"
 #include "shop.h"
-#include "battle.h"
-#include "battle_arena.h"
 #include "bg.h"
 #include "main.h"
 #include "malloc.h"
@@ -179,28 +177,6 @@ TEST("FRAME TYPE: with the other frames, or outside the field, a choice stays in
     EXPECT_EQ((u32)gWindows[windowId].window.paletteNum, DLG_WINDOW_PALETTE_NUM);
 
     FreeAllWindowBuffers();
-    Free(tilemap);
-}
-
-TEST("FRAME TYPE 22: the referee of the Battle Arena has the box in the order of its tiles")
-{
-    static const struct BgTemplate sBg = { .bg = 0, .charBaseIndex = 2, .mapBaseIndex = 31 };
-    u16 *tilemap = AllocZeroed(BG_SCREEN_SIZE);
-    u32 frameType = 0, left = 0, edge = 0, inside = 0, bottomRight = 0;
-
-    // First tile of the box, of the top edge, behind the text, last corner.
-    PARAMETRIZE { frameType = TYPE_1;  left = 1; edge = 4; inside = 9; bottomRight = BG_TILE_V_FLIP(6); }
-    PARAMETRIZE { frameType = TYPE_22; left = 0; edge = 6; inside = 9; bottomRight = 13; }
-
-    gSaveBlock2Ptr->optionsWindowFrameType = frameType;
-    ResetBgsAndClearDma3BusyFlags(0);
-    InitBgsFromTemplates(0, &sBg, 1);
-    SetBgTilemapBuffer(0, tilemap);
-    DrawArenaRefereeTextBox();
-    EXPECT_EQ(tilemap[14 * 32], (0x30 + left) | (7 << 12));
-    EXPECT_EQ(tilemap[14 * 32 + 10], (0x30 + edge) | (7 << 12));
-    EXPECT_EQ(tilemap[16 * 32 + 10], (0x30 + inside) | (7 << 12));
-    EXPECT_EQ(tilemap[19 * 32 + 29], (0x30 + bottomRight) | (7 << 12));
     Free(tilemap);
 }
 

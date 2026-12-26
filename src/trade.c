@@ -3,6 +3,7 @@
 #include "battle_anim.h"
 #include "challenge_menu.h"
 #include "battle_interface.h"
+#include "battle_panel.h"
 #include "bg.h"
 #include "cable_club.h"
 #include "data.h"
@@ -2931,7 +2932,7 @@ void InitTradeSequenceBgGpuRegs(void)
 
 void LinkTradeDrawWindow(void)
 {
-    FillWindowPixelBuffer(0, PIXEL_FILL(15));
+    FillWindowPixelBuffer(0, PIXEL_FILL(BATTLE_PANEL_PAGE));
     PutWindowTilemap(0);
     CopyWindowToVram(0, COPYWIN_FULL);
 }
@@ -2950,7 +2951,7 @@ static void TradeAnimInit_LoadGfx(void)
     // Doing the graphics load.
     DecompressAndLoadBgGfxUsingHeap(0, gBattleTextboxTiles, 0, 0, 0);
     DecompressAndCopyToBgTilemapBuffer(0, gBattleTextboxTilemap, BG_SCREEN_SIZE, 0);
-    LoadPalette(gBattleTextboxPalette, BG_PLTT_ID(0), PLTT_SIZE_4BPP);
+    LoadBattlePanelPalette();
     InitWindows(sTradeSequenceWindowTemplates);
 }
 
@@ -3019,7 +3020,7 @@ static void CB2_InitInGameTrade(void)
         break;
     case 8:
         LoadTradeMonPic(&gEnemyParty[0], 3);
-        FillWindowPixelBuffer(0, PIXEL_FILL(15));
+        FillWindowPixelBuffer(0, PIXEL_FILL(BATTLE_PANEL_PAGE));
         PutWindowTilemap(0);
         CopyWindowToVram(0, COPYWIN_FULL);
         gMain.state++;
@@ -3510,7 +3511,7 @@ static bool8 DoTradeAnim_Cable(void)
         if (!gPaletteFade.active)
         {
             SetTradeSequenceBgGpuRegs(4);
-            FillWindowPixelBuffer(0, PIXEL_FILL(15));
+            FillWindowPixelBuffer(0, PIXEL_FILL(BATTLE_PANEL_PAGE));
             CopyWindowToVram(0, COPYWIN_FULL);
             sTradeAnim->state++;
         }
@@ -3984,7 +3985,7 @@ static bool8 DoTradeAnim_Wireless(void)
         if (!gPaletteFade.active)
         {
             SetTradeSequenceBgGpuRegs(4);
-            FillWindowPixelBuffer(0, PIXEL_FILL(15));
+            FillWindowPixelBuffer(0, PIXEL_FILL(BATTLE_PANEL_PAGE));
             CopyWindowToVram(0, COPYWIN_FULL);
             sTradeAnim->state++;
         }
@@ -4909,10 +4910,10 @@ void LoadTradeAnimGfx(void)
 
 void DrawTextOnTradeWindow(u8 windowId, const u8 *str, u8 speed)
 {
-    FillWindowPixelBuffer(windowId, PIXEL_FILL(15));
-    sTradeAnim->textColors[0] = TEXT_DYNAMIC_COLOR_6;
-    sTradeAnim->textColors[1] = TEXT_COLOR_WHITE;
-    sTradeAnim->textColors[2] = TEXT_COLOR_GREEN;
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(BATTLE_PANEL_PAGE));
+    sTradeAnim->textColors[0] = TEXT_COLOR_TRANSPARENT;
+    sTradeAnim->textColors[1] = UI_KIT_TEXT;
+    sTradeAnim->textColors[2] = UI_KIT_SHADOW;
     AddTextPrinterParameterized4(windowId, FONT_NORMAL, 0, 2, 0, 0, sTradeAnim->textColors, speed, str);
     CopyWindowToVram(windowId, COPYWIN_FULL);
 }

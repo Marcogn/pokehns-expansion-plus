@@ -9,7 +9,6 @@ void BattleArena_InitPoints(void);
 void BattleArena_AddMindPoints(enum BattlerId battler);
 void BattleArena_AddSkillPoints(enum BattlerId battler);
 void BattleArena_DeductSkillPoints(enum BattlerId battler, enum StringID stringId);
-void DrawArenaRefereeTextBox(void);
-void EraseArenaRefereeTextBox(void);
+void EraseArenaRefereeText(void);
 
 #endif //GUARD_BATTLE_ARENA_H

@@ -2,6 +2,8 @@
 paths:
   - "src/battle_interface.c"
   - "src/battle_bg.c"
+  - "src/battle_panel.c"
+  - "include/battle_panel.h"
   - "src/battle_gfx_sfx_util.c"
   - "src/battle_controller_player.c"
   - "src/battle_message.c"
@@ -16,6 +18,28 @@ paths:
 # UI di lotta: palette, tema scuro in lotta, icone dei tipi
 
 Tema scuro fuori dalla lotta: `dark_ui.md`. Racconto delle misure: `docs/claude/battle-ui-history.md`.
+
+## Pannello in basso (`battle_panel.c`, stile nuovo con ogni FRAME TYPE)
+
+Messaggi, comandi, mosse, PP e tipo, Sì/No, livello, MOVE INFO: colori di
+`UiKit_GetPalette` (otto combinazioni), nessuna palette scura a parte.
+
+- **La pagina è `UI_KIT_LINE`, non la 0**: qui la 0 è trasparente e lascia
+  vedere la lotta. Vale anche per `BattlePutTextOnWindow` e per chi carica la box
+  fuori dalla lotta (evoluzione, scambio, schiusa: `LoadBattlePanelPalette`).
+- Palette BG: 0 pannello, 1 cornice dell'utente (solo il giudizio dell'Arena), 5
+  PP/tipo/Arena/VS, 13 icona del tipo; 2-4 sfondo, 6 VS, 8-11 effetti. Libere: 12, 14, 15.
+- **Le finestre del pannello dividono un solo buffer** (`B_WIN_PANEL_BUFFER`,
+  `BorrowWindowBuffer`): lo heap in lotta è agli sgoccioli e un `Alloc` che fallisce
+  è un `assertf`. Il pannello che si apre riscrive quello di prima: chi ne chiude uno
+  ridisegna l'altro. Liberi 20,3 KB (erano 13,8), misurati in singola e doppia.
+- La box (`kit/textbox.png`, `textbox_map.bin`) la genera
+  `docs/plans/ui-restyle-2/battle_textbox.py`: i numeri di tile cambiano, non
+  scriverne a mano nel codice (l'Arena lo faceva).
+- Le animazioni scrivono sulle tile di BG0 da 0x200 in su.
+- Segno dell'efficacia, PP e icona si disegnano da soli: durante la scelta del
+  bersaglio si ridisegna **solo** il segno.
+- `DUMMY_WIN_TEMPLATE` non ha indice: va dopo l'indice più alto della tabella.
 
 ## Una entry, due significati (esempi della regola del §2 di CLAUDE.md)
 
@@ -41,16 +65,8 @@ Per non ri-scoprirla. Accessore unico: `IsDarkUiEnabled()` (`include/option_menu
 
 | Cosa | Dove | Note |
 | --- | --- | --- |
-| Box messaggio, prompt azione | BG pal 0, entry 15 (fondo), 6 (ombra), 7/9–14 (bordo) | `ApplyDarkBattleUiPalettes()` in `battle_bg.c` |
-| Box comandi, mosse, sì/no | BG pal 1 entry 14 (interno cornice) + BG pal 5 entry 8 | tutte e 20 le cornici in `graphics/text_window/` hanno l'interno sulla entry 14, bianca |
-| Testo dei box comandi | BG pal 5: fg 14, ombra 13, fondo 8 | entry 8/9/10 di `text.gbapal` sono nere e inutilizzate |
-| Cursore ▶ | BG pal 13 (`BATTLE_COMMAND_PAL_NUM`) | i tile 1 e 2 del textbox hanno lo sfondo sulla entry 1, che deve restare bianca per il testo |
 | Healthbox / barra HP / shiny | palette sprite in `battle_gfx_sfx_util.c` | 4 palette per skin: normale, shiny, scura, shiny scura |
 | Popup abilità + tab R e MOVE INFO | `sDarkAbilityPopUpPalette*` in `battle_interface.c` | palette condivisa fra tre disegni: attenzione |
-| Simboli di efficacia accanto ai PP | stringhe in `MoveSelectionDisplayMoveEffectiveness` (`battle_controller_player.c`) | hanno il colore incorporato: solo l'highlight va da 14 a 8 |
-
-Tutti i punti che ricaricano `gBattleTextboxPalette` su BG pal 0 chiamano subito dopo
-`LoadBattleMenuWindowGfx()`, quindi gli override vivono solo lì dentro.
 
 **Differenza voluta rispetto a Soulgold:** SG tiene chiara la healthbox shiny anche
 in tema scuro e per farlo riscrive i pixel di ogni sprite della barra HP. Qui vanno
@@ -75,16 +91,11 @@ la palette da provare (coincide pixel per pixel con lo screenshot).
 ## COLOR in lotta (piano `ui-theme`, fase 4)
 
 Sopra la palette del modo (chiaro o scuro), liste `UiThemeEntry` (entry → ruolo,
-`ApplyUiThemeEntries`, `ui_theme.c`): `battle_bg.c` (pal 0 box: 1 testo, 6 ombra,
-9/10/13/15 + angoli 11/12/14; pal 1 = `ApplyUiThemeWindowFramePalette`; pal 5
-solo le tre entry del modo, 14/13/15 o 8/14/13), healthbox in
+`ApplyUiThemeEntries`, `ui_theme.c`): healthbox in
 `battle_gfx_sfx_util.c` (buffer EWRAM ricostruiti a ogni
 `GetHealthBoxHealthBarPalettes`, quindi anche al level-up), popup e tab in
 `GetAbilityPopUpPal` (`battle_interface.c`). Barra HP: non toccata (D10).
 
-- **Cursore**: con un tema anche il chiaro lo disegna dalla pal 13
-  (`UseBattleCommandCursorPal`), perché la entry 1 della pal 0 diventa il
-  testo del tema. Una chiamata nuova che disegna il cursore usa quella.
 - **Gen 3 entry 6** è anche tutta l'ombra sotto l'avversario
   (`enemy_mon_shadow.4bpp`): resta scura (`FRAME_DARK`→`FRAME` 3/8), mai
   `FRAME` pieno (ombra chiara). Gen 4: l'ombra è la entry 1 (contorno).
@@ -93,8 +104,6 @@ solo le tre entry del modo, 14/13/15 o 8/14/13), healthbox in
   In scuro il corpo è `RGB(17,4,8)`/`(14,3,6)`, luminanza ~3 volte il
   `#302818` del box Oro scuro (13/12: con `#581828` l'utente non li
   distingueva; stessa lezione di #146), testo 7,6:1.
-- Descrizione della mossa: niente più eccezione, la cornice (tema) e la pal 5
-  (tema) hanno lo stesso fondo.
 
 **Level-up (issue #80)**: l'animazione presta al box una copia della palette e
 `FreeHealthboxPalsForLevelUp` (`battle_anim_throw.c`) rimetteva sempre
@@ -104,13 +113,6 @@ Misurato: 8 campioni col box normale fra Lv 9 e Lv 10 prima, 0 dopo.
 **FRB (issue #75)**: la sesta riga di `gen4/status*.png` era una seconda BRN;
 ridisegnata a indici (F, R dalla riga FRZ, B dalla BRN). Gen 3 e i menu
 (squadra, summary) avevano già FRB.
-
-**Attenzione alle stringhe con i colori incorporati.** `gText_BattleYesNoChoice` e
-`gText_BattleSwitchWhich` avevano `{BACKGROUND}`/`{TEXT_COLORS}` dentro il testo, che
-scavalcano il colore scelto da `BattlePutTextOnWindow`. In Soulgold quelle stringhe
-sono testo puro. Se una finestra resta chiara pur essendo nella lista di
-`IsDarkBattleCommandWindow`, guarda prima la stringa.
-
 
 ## Icone dei tipi in lotta
 

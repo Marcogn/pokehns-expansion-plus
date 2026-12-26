@@ -4,6 +4,7 @@
 #include "battle_bg.h"
 #include "battle_main.h"
 #include "battle_message.h"
+#include "battle_panel.h"
 #include "battle_setup.h"
 #include "battle_environment.h"
 #include "bg.h"
@@ -37,156 +38,6 @@
 #include "data/battle_environment_plus.h"
 
 // .rodata
-
-// ---------------------------------------------------------------------------
-// Dark battle UI
-//
-// These values are derived from HnS's own battle graphics, not copied over from
-// Soulgold: the two ROMs happen to share the palette *layout* here, but not the
-// artwork, so every entry below was read back out of the files it recolours.
-//
-//  - BG palette 1 is the user-selected window frame, and it paints the
-//    FIGHT/BAG/POKeMON/RUN box, the four move boxes and the yes/no box. All 20
-//    frames in graphics/text_window/ fill their interior from entry 14 and in
-//    all 20 that entry is pure white, so recolouring that one entry darkens
-//    every command box whatever frame the player chose.
-//  - BG palette 5 is gBattleWindowTextPalette, the text inside those boxes.
-//  - BG palette 0 is graphics/battle_interface/hns/textbox.gbapal. In
-//    textbox_map.bin its entries only ever paint the message box (rows 14..19)
-//    and the action prompt (rows 34..39, left half): entry 15 is their
-//    interior, entry 6 their text shadow, entries 7 and 9..14 their border.
-//  - The selection cursor is textbox tiles 1 and 2, whose own background pixels
-//    use entry 1 and whose arrow uses entries 9 and 7. Those tiles are drawn
-//    with palette 0, which has to keep entry 1 white for the message text, so
-//    in dark mode the cursor is drawn from BATTLE_COMMAND_PAL_NUM instead.
-//    The cursor *eraser* needs no such treatment here: it is tile 0x16 under
-//    palette 1, i.e. the frame's own interior tile, which is already dark.
-// ---------------------------------------------------------------------------
-
-#define DARK_BATTLE_UI_BG_COLOR DARK_UI_BG_COLOR
-
-struct DarkPaletteEntry
-{
-    u8 index;
-    u16 color;
-};
-
-// BG palette 0, the battle textbox.
-static const struct DarkPaletteEntry sDarkBattleTextboxColors[] =
-{
-    {  6, RGB(1, 1, 1)             },  // message text shadow
-    {  7, RGB(11, 11, 11)          },  // border, lightest
-    {  9, RGB(2, 2, 2)             },  // border, darkest
-    { 10, RGB(7, 7, 7)             },
-    { 11, RGB(6, 6, 6)             },
-    { 12, RGB(8, 8, 8)             },
-    { 13, RGB(9, 9, 9)             },
-    { 14, RGB(8, 8, 8)             },
-    { 15, DARK_BATTLE_UI_BG_COLOR  },  // message box and action prompt interior
-};
-
-// BATTLE_COMMAND_PAL_NUM, used only to redraw the selection cursor.
-static const u16 sDarkBattleCursorPalette[16] =
-{
-    [1] = DARK_BATTLE_UI_BG_COLOR,  // the cursor tiles' own background
-    [7] = RGB(20, 20, 20),          // arrow edge
-    [9] = RGB_WHITE,                // arrow body
-};
-
-static const u16 sDarkBattleUiBgColor = DARK_BATTLE_UI_BG_COLOR;
-
-static void ApplyDarkBattleUiPalettes(void)
-{
-    u32 i;
-
-    for (i = 0; i < ARRAY_COUNT(sDarkBattleTextboxColors); i++)
-        LoadPalette(&sDarkBattleTextboxColors[i].color, BG_PLTT_ID(0) + sDarkBattleTextboxColors[i].index, PLTT_SIZEOF(1));
-
-    LoadPalette(&sDarkBattleUiBgColor, BG_PLTT_ID(1) + USER_WINDOW_FRAME_FILL_PAL_INDEX, PLTT_SIZEOF(1));
-    LoadPalette(&sDarkBattleUiBgColor, BG_PLTT_ID(5) + BATTLE_WINDOW_DARK_BG_PAL_INDEX, PLTT_SIZEOF(1));
-    LoadPalette(sDarkBattleCursorPalette, BG_PLTT_ID(BATTLE_COMMAND_PAL_NUM), PLTT_SIZE_4BPP);
-}
-
-// ---------------------------------------------------------------------------
-// COLOR option (docs/plans/ui-theme.md, phase 4): the same four palettes take
-// the theme's roles, on the entries listed above.
-//
-//  - BG palette 0, the message box and action prompt: 15 interior, 13 border,
-//    9 outline, 10 inner ring, 11/12/14 the corner pixels between them; the
-//    message text is printed with 1 on 15, shadow 6. Entry 1 is also the
-//    background of the cursor tiles, so with a theme the cursor is drawn from
-//    BATTLE_COMMAND_PAL_NUM in light mode too (UseBattleCommandCursorPal).
-//  - BG palette 1: ApplyUiThemeWindowFramePalette, as for every other frame
-//    (TYPE 1 and 21 take the theme, the others only their interior).
-//  - BG palette 5: the light windows print 13 on 14 with shadow 15, the dark
-//    ones 14 on 8 with shadow 13 (sDarkBattleCommandTextColor); the move
-//    description and the level-up box use the same entries. Only the three of
-//    the current mode are written, so no window changes which entries it uses.
-// ---------------------------------------------------------------------------
-
-static const struct UiThemeEntry sThemeBattleTextboxEntries[] =
-{
-    UI_THEME_ENTRY( 1, TEXT),                         // message text, was RGB(31, 31, 31)
-    UI_THEME_ENTRY( 6, SHADOW),                       // its shadow, was RGB(12, 10, 13)
-    UI_THEME_ENTRY( 9, FRAME_DARK),                   // outline, was RGB(4, 5, 5)
-    UI_THEME_ENTRY(10, FRAME_LIGHT),                  // inner ring, was RGB(15, 15, 16)
-    UI_THEME_MIX(  11, FRAME_DARK, FRAME, 4),         // outer corners, was RGB(13, 13, 13)
-    UI_THEME_MIX(  12, FRAME_LIGHT, BG, 4),           // inner corners, was RGB(17, 18, 18)
-    UI_THEME_ENTRY(13, FRAME),                        // border, was RGB(20, 20, 20)
-    UI_THEME_MIX(  14, FRAME_DARK, FRAME, 4),         // top corners, was RGB(17, 17, 17)
-    UI_THEME_ENTRY(15, BG),                           // interior, was RGB(11, 11, 13)
-};
-
-static const struct UiThemeEntry sThemeBattleWindowTextEntries[2][3] =
-{
-    [FALSE] = {
-        UI_THEME_ENTRY(14, BG),      // was RGB(31, 31, 31)
-        UI_THEME_ENTRY(13, TEXT),    // was RGB(8, 8, 8)
-        UI_THEME_ENTRY(15, SHADOW),  // was RGB(25, 25, 24)
-    },
-    [TRUE] = {
-        UI_THEME_ENTRY(BATTLE_WINDOW_DARK_BG_PAL_INDEX, BG),
-        UI_THEME_ENTRY(BATTLE_WINDOW_DARK_FG_PAL_INDEX, TEXT),
-        UI_THEME_ENTRY(BATTLE_WINDOW_DARK_SHADOW_PAL_INDEX, SHADOW),
-    },
-};
-
-// The cursor tiles: 1 their background (the command box interior), 9 the
-// arrow, 7 its edge. The arrow is the theme's ACCENT, as in the menus.
-static const struct UiThemeEntry sThemeBattleCursorEntries[] =
-{
-    UI_THEME_ENTRY(1, BG),
-    UI_THEME_ENTRY(7, SHADOW),
-    UI_THEME_ENTRY(9, ACCENT),
-};
-
-static void LoadThemeEntries(const u16 *theme, const struct UiThemeEntry *entries, u32 count, u32 palNum)
-{
-    u16 palette[16];
-
-    CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(palNum)], palette, sizeof(palette));
-    ApplyUiThemeEntries(palette, theme, entries, count);
-    LoadPalette(palette, BG_PLTT_ID(palNum), PLTT_SIZE_4BPP);
-}
-
-static void ApplyUiThemeBattlePalettes(const u16 *theme)
-{
-    u16 cursor[16] = {0};
-
-    LoadThemeEntries(theme, sThemeBattleTextboxEntries, ARRAY_COUNT(sThemeBattleTextboxEntries), 0);
-    ApplyUiThemeWindowFramePalette(BG_PLTT_ID(1));
-    LoadThemeEntries(theme, sThemeBattleWindowTextEntries[IsDarkUiEnabled() ? TRUE : FALSE], 3, 5);
-    ApplyUiThemeEntries(cursor, theme, sThemeBattleCursorEntries, ARRAY_COUNT(sThemeBattleCursorEntries));
-    LoadPalette(cursor, BG_PLTT_ID(BATTLE_COMMAND_PAL_NUM), PLTT_SIZE_4BPP);
-}
-
-// The cursor tiles' background is BG palette 0 entry 1, white for the message
-// text in the light default; the dark UI and every theme repaint it, so they
-// draw the cursor from its own palette.
-bool32 UseBattleCommandCursorPal(void)
-{
-    return IsDarkUiEnabled() || GetUiThemeColors() != NULL;
-}
 
 static const struct OamData sVsLetter_V_OamData =
 {
@@ -307,143 +158,32 @@ const struct BgTemplate gBattleBgTemplates[] =
     },
 };
 
+// Windows of the bottom panel, the same for every kind of battle. In a table
+// they go right before what follows B_WIN_MOVE_DESCRIPTION: DUMMY_WIN_TEMPLATE
+// has no index of its own. The empty ones are BattlePanel_InitWindows' or not
+// used any more: a view is one window, the prompt is in the commands' and the
+// four names are in the first one's.
+#define NO_WINDOW {.bg = 0, .tilemapLeft = 0, .tilemapTop = 0, .width = 0, .height = 0, .paletteNum = 0, .baseBlock = 0}
+#define BATTLE_PANEL_WINDOW_TEMPLATES \
+    [B_WIN_MSG] = {.bg = 0, .tilemapLeft = 2, .tilemapTop = 15, .width = 26, .height = 4, .paletteNum = 0, .baseBlock = 0x0090}, \
+    [B_WIN_ACTION_PROMPT]    = NO_WINDOW, \
+    [B_WIN_ACTION_MENU]      = NO_WINDOW, \
+    [B_WIN_MOVE_NAME_1]      = NO_WINDOW, \
+    [B_WIN_MOVE_NAME_2]      = NO_WINDOW, \
+    [B_WIN_MOVE_NAME_3]      = NO_WINDOW, \
+    [B_WIN_MOVE_NAME_4]      = NO_WINDOW, \
+    [B_WIN_PP]               = NO_WINDOW, \
+    [B_WIN_PANEL_BUFFER]     = BATTLE_PANEL_BUFFER_TEMPLATE, \
+    [B_WIN_PP_REMAINING]     = NO_WINDOW, \
+    [B_WIN_MOVE_TYPE]        = NO_WINDOW, \
+    [B_WIN_SWITCH_PROMPT]    = NO_WINDOW, \
+    [B_WIN_YESNO]            = NO_WINDOW, \
+    [B_WIN_LEVEL_UP_BOX]     = NO_WINDOW, \
+    [B_WIN_LEVEL_UP_BANNER]  = NO_WINDOW, \
+    [B_WIN_MOVE_DESCRIPTION] = NO_WINDOW
+
 static const struct WindowTemplate sStandardBattleWindowTemplates[] =
 {
-    [B_WIN_MSG] = {
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 15,
-        .width = 26,
-        .height = 4,
-        .paletteNum = 0,
-        .baseBlock = 0x0090,
-    },
-    [B_WIN_ACTION_PROMPT] = {
-        .bg = 0,
-        .tilemapLeft = 1,
-        .tilemapTop = 35,
-        .width = 14,
-        .height = 4,
-        .paletteNum = 0,
-        .baseBlock = 0x01c0,
-    },
-    [B_WIN_ACTION_MENU] = {
-        .bg = 0,
-        .tilemapLeft = 17,
-        .tilemapTop = 35,
-        .width = 12,
-        .height = 4,
-        .paletteNum = 5,
-        .baseBlock = 0x0190,
-    },
-    [B_WIN_MOVE_NAME_1] = {
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 55,
-        .width = 16,    //for z move names
-        .height = 2,
-        .paletteNum = 5,
-        .baseBlock = 0x0300,
-    },
-    [B_WIN_MOVE_NAME_2] = {
-        .bg = 0,
-        .tilemapLeft = 11,
-        .tilemapTop = 55,
-        .width = 8,
-        .height = 2,
-        .paletteNum = 5,
-        .baseBlock = 0x0318,
-    },
-    [B_WIN_MOVE_NAME_3] = {
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 57,
-        .width = 16,    //for z effect descriptions
-        .height = 2,
-        .paletteNum = 5,
-        .baseBlock = 0x0328,
-    },
-    [B_WIN_MOVE_NAME_4] = {
-        .bg = 0,
-        .tilemapLeft = 11,
-        .tilemapTop = 57,
-        .width = 8,
-        .height = 2,
-        .paletteNum = 5,
-        .baseBlock = 0x0340,
-    },
-    [B_WIN_PP] = {
-        .bg = 0,
-        .tilemapLeft = 21,
-        .tilemapTop = 55,
-        .width = 4,
-        .height = 2,
-        .paletteNum = 5,
-        .baseBlock = 0x0290,
-    },
-    [B_WIN_DUMMY] = {
-        .bg = 0,
-        .tilemapLeft = 21,
-        .tilemapTop = 57,
-        .width = 0,
-        .height = 0,
-        .paletteNum = 5,
-        .baseBlock = 0x0298,
-    },
-    [B_WIN_PP_REMAINING] = {
-        .bg = 0,
-        .tilemapLeft = 25,
-        .tilemapTop = 55,
-        .width = 4,
-        .height = 2,
-        .paletteNum = 5,
-        .baseBlock = 0x0298,
-    },
-    [B_WIN_MOVE_TYPE] = {
-        .bg = 0,
-        .tilemapLeft = 21,
-        .tilemapTop = 57,
-        .width = 8,
-        .height = 2,
-        .paletteNum = 5,
-        .baseBlock = 0x02a0,
-    },
-    [B_WIN_SWITCH_PROMPT] = {
-        .bg = 0,
-        .tilemapLeft = 21,
-        .tilemapTop = 55,
-        .width = 8,
-        .height = 4,
-        .paletteNum = 5,
-        .baseBlock = 0x02b0,
-    },
-    [B_WIN_YESNO] = {
-        .bg = 0,
-        .tilemapLeft = 26,
-        .tilemapTop = 9,
-        .width = 3,
-        .height = 4,
-        .paletteNum = 5,
-        .baseBlock = 0x0100,
-    },
-    [B_WIN_LEVEL_UP_BOX] = {
-        .bg = 1,
-        .tilemapLeft = 19,
-        .tilemapTop = 8,
-        .width = 10,
-        .height = 11,
-        .paletteNum = 5,
-        .baseBlock = 0x0100,
-    },
-    [B_WIN_LEVEL_UP_BANNER] = {
-        .bg = 2,
-        .tilemapLeft = 18,
-        .tilemapTop = 0,
-        .width = 12,
-        .height = 3,
-        .paletteNum = 6,
-        .baseBlock = 0x016e,
-    },
     [B_WIN_VS_PLAYER] = {
         .bg = 1,
         .tilemapLeft = 2,
@@ -525,155 +265,12 @@ static const struct WindowTemplate sStandardBattleWindowTemplates[] =
         .paletteNum = 0,
         .baseBlock = 0x00b0,
     },
-    [B_WIN_MOVE_DESCRIPTION] = {
-        .bg = 0,
-        .tilemapLeft = 1,
-        .tilemapTop = 47,
-        .width = 18,
-        .height = 6,
-        .paletteNum = 5,
-        .baseBlock = 0x0350,
-    },
+    BATTLE_PANEL_WINDOW_TEMPLATES,
     DUMMY_WIN_TEMPLATE
 };
 
 static const struct WindowTemplate sKantoTutorialBattleWindowTemplates[] =
 {
-    [B_WIN_MSG] = {
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 15,
-        .width = 26,
-        .height = 4,
-        .paletteNum = 0,
-        .baseBlock = 0x0090,
-    },
-    [B_WIN_ACTION_PROMPT] = {
-        .bg = 0,
-        .tilemapLeft = 1,
-        .tilemapTop = 35,
-        .width = 14,
-        .height = 4,
-        .paletteNum = 0,
-        .baseBlock = 0x01c0,
-    },
-    [B_WIN_ACTION_MENU] = {
-        .bg = 0,
-        .tilemapLeft = 17,
-        .tilemapTop = 35,
-        .width = 12,
-        .height = 4,
-        .paletteNum = 5,
-        .baseBlock = 0x0190,
-    },
-    [B_WIN_MOVE_NAME_1] = {
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 55,
-        .width = 16,    //for z move names
-        .height = 2,
-        .paletteNum = 5,
-        .baseBlock = 0x0300,
-    },
-    [B_WIN_MOVE_NAME_2] = {
-        .bg = 0,
-        .tilemapLeft = 11,
-        .tilemapTop = 55,
-        .width = 8,
-        .height = 2,
-        .paletteNum = 5,
-        .baseBlock = 0x0318,
-    },
-    [B_WIN_MOVE_NAME_3] = {
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 57,
-        .width = 16,    //for z effect descriptions
-        .height = 2,
-        .paletteNum = 5,
-        .baseBlock = 0x0328,
-    },
-    [B_WIN_MOVE_NAME_4] = {
-        .bg = 0,
-        .tilemapLeft = 11,
-        .tilemapTop = 57,
-        .width = 8,
-        .height = 2,
-        .paletteNum = 5,
-        .baseBlock = 0x0340,
-    },
-    [B_WIN_PP] = {
-        .bg = 0,
-        .tilemapLeft = 21,
-        .tilemapTop = 55,
-        .width = 4,
-        .height = 2,
-        .paletteNum = 5,
-        .baseBlock = 0x0290,
-    },
-    [B_WIN_DUMMY] = {
-        .bg = 0,
-        .tilemapLeft = 21,
-        .tilemapTop = 57,
-        .width = 0,
-        .height = 0,
-        .paletteNum = 5,
-        .baseBlock = 0x0298,
-    },
-    [B_WIN_PP_REMAINING] = {
-        .bg = 0,
-        .tilemapLeft = 25,
-        .tilemapTop = 55,
-        .width = 4,
-        .height = 2,
-        .paletteNum = 5,
-        .baseBlock = 0x0298,
-    },
-    [B_WIN_MOVE_TYPE] = {
-        .bg = 0,
-        .tilemapLeft = 21,
-        .tilemapTop = 57,
-        .width = 8,
-        .height = 2,
-        .paletteNum = 5,
-        .baseBlock = 0x02a0,
-    },
-    [B_WIN_SWITCH_PROMPT] = {
-        .bg = 0,
-        .tilemapLeft = 21,
-        .tilemapTop = 55,
-        .width = 8,
-        .height = 4,
-        .paletteNum = 5,
-        .baseBlock = 0x02b0,
-    },
-    [B_WIN_YESNO] = {
-        .bg = 0,
-        .tilemapLeft = 26,
-        .tilemapTop = 9,
-        .width = 3,
-        .height = 4,
-        .paletteNum = 5,
-        .baseBlock = 0x0100,
-    },
-    [B_WIN_LEVEL_UP_BOX] = {
-        .bg = 1,
-        .tilemapLeft = 19,
-        .tilemapTop = 8,
-        .width = 10,
-        .height = 11,
-        .paletteNum = 5,
-        .baseBlock = 0x0100,
-    },
-    [B_WIN_LEVEL_UP_BANNER] = {
-        .bg = 2,
-        .tilemapLeft = 18,
-        .tilemapTop = 0,
-        .width = 12,
-        .height = 3,
-        .paletteNum = 6,
-        .baseBlock = 0x016e,
-    },
     [B_WIN_VS_PLAYER] = {
         .bg = 1,
         .tilemapLeft = 2,
@@ -755,15 +352,7 @@ static const struct WindowTemplate sKantoTutorialBattleWindowTemplates[] =
         .paletteNum = 0,
         .baseBlock = 0x00b0,
     },
-    [B_WIN_MOVE_DESCRIPTION] = {
-        .bg = 0,
-        .tilemapLeft = 1,
-        .tilemapTop = 47,
-        .width = 18,
-        .height = 6,
-        .paletteNum = 5,
-        .baseBlock = 0x0350,
-    },
+    BATTLE_PANEL_WINDOW_TEMPLATES,
     [B_WIN_OAK_OLD_MAN] = {
         .bg = 0,
         .tilemapLeft = 2,
@@ -778,141 +367,6 @@ static const struct WindowTemplate sKantoTutorialBattleWindowTemplates[] =
 
 static const struct WindowTemplate sBattleArenaWindowTemplates[] =
 {
-    [B_WIN_MSG] = {
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 15,
-        .width = 26,
-        .height = 4,
-        .paletteNum = 0,
-        .baseBlock = 0x0090,
-    },
-    [B_WIN_ACTION_PROMPT] = {
-        .bg = 0,
-        .tilemapLeft = 1,
-        .tilemapTop = 35,
-        .width = 14,
-        .height = 4,
-        .paletteNum = 0,
-        .baseBlock = 0x01c0,
-    },
-    [B_WIN_ACTION_MENU] = {
-        .bg = 0,
-        .tilemapLeft = 17,
-        .tilemapTop = 35,
-        .width = 12,
-        .height = 4,
-        .paletteNum = 5,
-        .baseBlock = 0x0190,
-    },
-    [B_WIN_MOVE_NAME_1] = {
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 55,
-        .width = 8,
-        .height = 2,
-        .paletteNum = 5,
-        .baseBlock = 0x0300,
-    },
-    [B_WIN_MOVE_NAME_2] = {
-        .bg = 0,
-        .tilemapLeft = 11,
-        .tilemapTop = 55,
-        .width = 8,
-        .height = 2,
-        .paletteNum = 5,
-        .baseBlock = 0x0310,
-    },
-    [B_WIN_MOVE_NAME_3] = {
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 57,
-        .width = 8,
-        .height = 2,
-        .paletteNum = 5,
-        .baseBlock = 0x0320,
-    },
-    [B_WIN_MOVE_NAME_4] = {
-        .bg = 0,
-        .tilemapLeft = 11,
-        .tilemapTop = 57,
-        .width = 8,
-        .height = 2,
-        .paletteNum = 5,
-        .baseBlock = 0x0330,
-    },
-    [B_WIN_PP] = {
-        .bg = 0,
-        .tilemapLeft = 21,
-        .tilemapTop = 55,
-        .width = 4,
-        .height = 2,
-        .paletteNum = 5,
-        .baseBlock = 0x0290,
-    },
-    [B_WIN_DUMMY] = {
-        .bg = 0,
-        .tilemapLeft = 21,
-        .tilemapTop = 57,
-        .width = 0,
-        .height = 0,
-        .paletteNum = 5,
-        .baseBlock = 0x0298,
-    },
-    [B_WIN_PP_REMAINING] = {
-        .bg = 0,
-        .tilemapLeft = 25,
-        .tilemapTop = 55,
-        .width = 4,
-        .height = 2,
-        .paletteNum = 5,
-        .baseBlock = 0x0298,
-    },
-    [B_WIN_MOVE_TYPE] = {
-        .bg = 0,
-        .tilemapLeft = 21,
-        .tilemapTop = 57,
-        .width = 8,
-        .height = 2,
-        .paletteNum = 5,
-        .baseBlock = 0x02a0,
-    },
-    [B_WIN_SWITCH_PROMPT] = {
-        .bg = 0,
-        .tilemapLeft = 21,
-        .tilemapTop = 55,
-        .width = 8,
-        .height = 4,
-        .paletteNum = 5,
-        .baseBlock = 0x02b0,
-    },
-    [B_WIN_YESNO] = {
-        .bg = 0,
-        .tilemapLeft = 26,
-        .tilemapTop = 9,
-        .width = 3,
-        .height = 4,
-        .paletteNum = 5,
-        .baseBlock = 0x0100,
-    },
-    [B_WIN_LEVEL_UP_BOX] = {
-        .bg = 1,
-        .tilemapLeft = 19,
-        .tilemapTop = 8,
-        .width = 10,
-        .height = 11,
-        .paletteNum = 5,
-        .baseBlock = 0x0100,
-    },
-    [B_WIN_LEVEL_UP_BANNER] = {
-        .bg = 2,
-        .tilemapLeft = 18,
-        .tilemapTop = 0,
-        .width = 12,
-        .height = 3,
-        .paletteNum = 6,
-        .baseBlock = 0x016e,
-    },
     [ARENA_WIN_PLAYER_NAME] = {
         .bg = 0,
         .tilemapLeft = 6,
@@ -982,18 +436,10 @@ static const struct WindowTemplate sBattleArenaWindowTemplates[] =
         .tilemapTop = 15,
         .width = 26,
         .height = 4,
-        .paletteNum = 7,
+        .paletteNum = 0,
         .baseBlock = 0x0090,
     },
-    [B_WIN_MOVE_DESCRIPTION] = {
-        .bg = 0,
-        .tilemapLeft = 1,
-        .tilemapTop = 47,
-        .width = 18,
-        .height = 6,
-        .paletteNum = 5,
-        .baseBlock = 0x0350,
-    },
+    BATTLE_PANEL_WINDOW_TEMPLATES,
     DUMMY_WIN_TEMPLATE
 };
 
@@ -1232,6 +678,7 @@ void BattleInitBgsAndWindows(void)
     }
 
     InitWindows(gBattleWindowTemplates[gBattleScripting.windowsType]);
+    BattlePanel_InitWindows();
     DeactivateAllTextPrinters();
 }
 
@@ -1250,19 +697,20 @@ void LoadBattleMenuWindowGfx(void)
 {
     LoadUserWindowBorderGfx(2, 0x12, BG_PLTT_ID(1));
     LoadUserWindowBorderGfx(2, 0x22, BG_PLTT_ID(1));
-    LoadPalette(gBattleWindowTextPalette, BG_PLTT_ID(5), PLTT_SIZE_4BPP);
+    LoadBattlePanelWindowPalettes();
 
-    // Every site that reloads gBattleTextboxPalette into BG palette 0 calls
-    // this function straight afterwards, so the overrides only need to live here.
+    // The player's frame is only around the Arena's judgment by now. All the
+    // frames fill their inside with this entry; the texts on it have the page
+    // of palette 5 behind them.
     if (GetUiThemeColors() != NULL)
-        ApplyUiThemeBattlePalettes(GetUiThemeColors());
-    else if (IsDarkUiEnabled())
-        ApplyDarkBattleUiPalettes();
+        ApplyUiThemeWindowFramePalette(BG_PLTT_ID(1));
+    LoadPalette(&gPlttBufferUnfaded[BG_PLTT_ID(BATTLE_INFO_PAL_NUM) + BATTLE_PANEL_PAGE],
+                BG_PLTT_ID(1) + USER_WINDOW_FRAME_FILL_PAL_INDEX, PLTT_SIZEOF(1));
 
-    if ((gBattleTypeFlags & (BATTLE_TYPE_ARENA | BATTLE_TYPE_POKEDUDE))
+    if ((gBattleTypeFlags & BATTLE_TYPE_POKEDUDE)
     || (IS_FRLG && (gBattleTypeFlags & BATTLE_TYPE_FIRST_BATTLE)))
     {
-        // Load graphics for the Battle Arena referee's mid-battle messages.
+        // Load graphics for Oak's and the Poké Dude's mid-battle messages.
         Menu_LoadStdPalAt(BG_PLTT_ID(7));
         LoadMessageBoxGfx(0, 0x30, BG_PLTT_ID(7));
         gPlttBufferUnfaded[BG_PLTT_ID(7) + 6] = 0;
@@ -1289,7 +737,7 @@ void LoadBattleTextboxAndBackground(void)
     DecompressDataWithHeaderVram(gBattleTextboxTiles, (void *)(BG_CHAR_ADDR(0)));
     CopyToBgTilemapBuffer(0, gBattleTextboxTilemap, 0, 0);
     CopyBgTilemapBufferToVram(0);
-    LoadPalette(gBattleTextboxPalette, BG_PLTT_ID(0), 2 * PLTT_SIZE_4BPP);
+    LoadBattlePanelPalette();
     LoadBattleMenuWindowGfx();
     if (B_TERRAIN_BG_CHANGE == TRUE)
         DrawTerrainTypeBattleBackground();
@@ -1629,7 +1077,7 @@ bool8 LoadChosenBattleElement(u8 caseId)
         CopyBgTilemapBufferToVram(0);
         break;
     case 2:
-        LoadPalette(gBattleTextboxPalette, BG_PLTT_ID(0), 2 * PLTT_SIZE_4BPP);
+        LoadBattlePanelPalette();
         break;
     case 3:
         DecompressDataWithHeaderVram(gBattleEnvironmentInfo[GetBattleEnvironmentOverride()].background.tileset, (void *)(BG_CHAR_ADDR(2)));

@@ -1,6 +1,6 @@
 # Piano: lo stile nuovo in lotta, PC e Pokégear (ui-restyle-2)
 
-**Stato (26/12): scritto, decisioni prese, nessuna fase fatta. Prima fase: 1 (Opus). Si parte solo dopo la chiusura di [`ui-restyle.md`](ui-restyle.md) (fase 12) e il suo merge in `master`: il kit sta lì. Branch: `plan/ui-restyle-2`, da creare da `master` dopo quel merge.**
+**Stato (26/12): fatta la fase 1. Prossima: 2 (Opus). Branch: `plan/ui-restyle-2`.**
 
 ## 1. Cosa si fa
 
@@ -192,6 +192,33 @@ la partita di prova.
 script `EventScript_PC`. Flag del Pokégear: `FLAG_SYS_POKENAV_GET`,
 `FLAG_ADDED_MATCH_CALL_TO_POKENAV`, `FLAG_ENABLE_RADIO`, `FLAG_ENABLE_CONDITION`,
 `FLAG_SYS_RIBBON_GET`.
+
+### 5.1 Fase 1, com'è stata fatta (26/12)
+
+- Pannello nuovo in `src/battle_panel.c`; box rigenerata da
+  [`battle_textbox.py`](ui-restyle-2/battle_textbox.py). Trappole: `battle_ui.md`.
+- Cambi di aspetto oltre al mockup: icona del tipo al posto di "TYPE/…", segno
+  dell'efficacia accanto all'icona; il livello guadagnato è una scheda sola, senza la
+  fascetta con l'icona; l'arbitro dell'Arena parla nella box dei messaggi (prima aveva
+  un riquadro bianco, e in scuro il cartellone del giudizio era illeggibile).
+- **Tolte le tre serie di colori** della box (chiaro, scuro, temi): ne resta una, dal kit.
+- Trovato: 8 KB di icone decompresse bastavano a far ripartire il gioco (heap finito).
+  Le icone ora sono non compresse in ROM (+8 KB) e le finestre dividono un buffer.
+- Guardato in emulatore: messaggio, comandi, mosse, MOVE INFO, scambio di mosse,
+  livello e Sì/No nelle otto combinazioni; col tema dell'utente lezione di cattura, Safari,
+  Arena con giudizio, doppia con scelta del bersaglio, vista delle mosse Z, evoluzione,
+  scambio, schiusa, cattura, ritorno da borsa e squadra.
+- Test: `test/battle_panel.c` (8), ognuno visto cadere.
+- **La suite intera ha trovato un blocco** che le schermate non avevano mostrato: il livello
+  guadagnato dal Pokémon **in campo** fermava la lotta (`Cmd_drawlvlupbox` partiva da uno stato
+  tolto con la fascetta); guardato solo con uno in panchina. Corretto, ora l'inizio è uno solo.
+- **Fatto trovato, non di questa fase**: START apre MOVE INFO e viene prima del ramo che
+  attiva il gimmick (`battle_controller_player.c`): **il giocatore non può accendere mega o
+  mosse Z**. Era così anche prima; le mega in Plus sono spente (`megas.md`).
+
+**Handoff per la fase 2 (Opus)**: la palette OBJ delle barre può venire da
+`BattlePanel_GetPalette` (pagina sulla 9, non sulla 0). `B_WIN_LEVEL_UP_BANNER` non è più
+usata. Il salvataggio dell'utente ha `newBattleUI` = 1: è il caso di prova di GEN 4.
 
 ## 6. Scartato, e perché
 

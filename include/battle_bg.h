@@ -1,18 +1,10 @@
 #ifndef GUARD_BATTLE_BG_H
 #define GUARD_BATTLE_BG_H
 
-// BG palettes 12..15 are unused during a battle (0/1 textbox, 2..4 environment,
-// 5 window text, 6 VS frame and level-up banner, 7 arena referee, 8..11 the
-// battlers' BG effect palettes), so the dark UI takes 13 for the redrawn
-// selection cursor; the COLOR themes use it too (UseBattleCommandCursorPal).
-#define BATTLE_COMMAND_PAL_NUM 13
-
-// Colour slots the dark UI uses inside gBattleWindowTextPalette (BG palette 5).
-// 8 is one of the three black, unreferenced entries of that palette; 14 is
-// already the white text foreground and 13 the dark text shadow.
-#define BATTLE_WINDOW_DARK_BG_PAL_INDEX 8
-#define BATTLE_WINDOW_DARK_FG_PAL_INDEX 14
-#define BATTLE_WINDOW_DARK_SHADOW_PAL_INDEX 13
+// BG palettes in a battle: 0 the bottom panel, 1 the player's window frame,
+// 2..4 the environment, 5 and 13 the PP and type box (battle_panel.h), 6 the
+// VS frame, 7 Oak's messages (FRLG), 8..11 the battlers' BG effects. 12, 14 and
+// 15 are free.
 
 struct BattleBackground
 {
@@ -29,7 +21,6 @@ struct BattleBackgroundEntry
 void BattleInitBgsAndWindows(void);
 void InitBattleBgsVideo(void);
 void LoadBattleMenuWindowGfx(void);
-bool32 UseBattleCommandCursorPal(void);
 void DrawMainBattleBackground(void);
 bool32 IsPlusBattleSceneDrawn(void);
 void LoadBattleTextboxAndBackground(void);

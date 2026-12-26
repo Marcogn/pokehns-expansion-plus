@@ -6,6 +6,7 @@
 #include "battle_controllers.h"
 #include "battle_interface.h"
 #include "battle_message.h"
+#include "battle_panel.h"
 #include "bg.h"
 #include "item.h"
 #include "item_menu.h"
@@ -757,14 +758,8 @@ static void HandleChooseActionAfterDma3(enum BattlerId battler)
 
 static void OakOldManHandleChooseAction(enum BattlerId battler)
 {
-    s32 i;
-
     gBattlerControllerFuncs[battler] = HandleChooseActionAfterDma3;
     BattlePutTextOnWindow(gText_EmptyString3, B_WIN_MSG);
-    BattlePutTextOnWindow(gText_BattleMenu, B_WIN_ACTION_MENU);
-    for (i = 0; i < MAX_MON_MOVES; ++i)
-        ActionSelectionDestroyCursorAt((u8)i);
-    ActionSelectionCreateCursorAt(gActionSelectionCursor[battler], 0);
     if (gBattleTypeFlags & BATTLE_TYPE_FIRST_BATTLE)
     {
         PREPARE_MON_NICK_BUFFER(gBattleTextBuff1, battler, gBattlerPartyIndexes[battler]);
@@ -772,7 +767,8 @@ static void OakOldManHandleChooseAction(enum BattlerId battler)
     }
     else
         BattleStringExpandPlaceholdersToDisplayedString(gText_WhatWillOldManDo);
-    BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_ACTION_PROMPT);
+    BattlePanel_DrawActions(gDisplayedStringBattle, gBattlePanelActions);
+    ActionSelectionCreateCursorAt(gActionSelectionCursor[battler], 0);
 }
 
 static void OakHandleChooseMove_WaitDma3(enum BattlerId battler)

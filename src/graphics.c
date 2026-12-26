@@ -1,15 +1,10 @@
 #include "global.h"
 #include "graphics.h"
 
-#if IS_HNS
-const u32 gBattleTextboxTiles[] = INCBIN_U32("graphics/battle_interface/hns/textbox.4bpp.smol");
-const u16 gBattleTextboxPalette[] = INCBIN_U16("graphics/battle_interface/hns/textbox.gbapal");
-const u32 gBattleTextboxTilemap[] = INCBIN_U32("graphics/battle_interface/hns/textbox_map.bin.smolTM");
-#else
-const u32 gBattleTextboxTiles[] = INCBIN_U32("graphics/battle_interface/textbox.4bpp.smol");
-const u16 gBattleTextboxPalette[] = INCBIN_U16("graphics/battle_interface/textbox.gbapal");
-const u32 gBattleTextboxTilemap[] = INCBIN_U32("graphics/battle_interface/textbox_map.bin.smolTM");
-#endif
+// The ground of the bottom panel, drawn by docs/plans/ui-restyle-2/battle_textbox.py.
+// Its colors come from LoadBattlePanelPalette (src/battle_panel.c).
+const u32 gBattleTextboxTiles[] = INCBIN_U32("graphics/battle_interface/kit/textbox.4bpp.smol");
+const u32 gBattleTextboxTilemap[] = INCBIN_U32("graphics/battle_interface/kit/textbox_map.bin.smolTM");
 
 const u32 gUnusedGfx_OldCharmap[] = INCBIN_U32("graphics/unused/old_charmap.4bpp.smol"); // japanese table and bunch of stuff
 const u32 gUnusedTimemap_OldCharmap[] = INCBIN_U32("graphics/unused/old_charmap.bin.smolTM");
