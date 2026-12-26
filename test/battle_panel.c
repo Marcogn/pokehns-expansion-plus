@@ -108,13 +108,14 @@ static u32 CountPixels(u32 windowId, u32 color)
 
 TEST("Battle panel: the cursor changes a strip's colors and leaves its text and the others")
 {
+    static const u8 sName[] = _("MMMM"); // a COMPOUND_STRING in the loop would end with each turn of it
     const u8 *names[MAX_MON_MOVES];
     u8 *drawn;
     u32 size;
 
     BattleInitBgsAndWindows();
     for (u32 i = 0; i < MAX_MON_MOVES; i++)
-        names[i] = COMPOUND_STRING("MMMM");
+        names[i] = sName;
     BattlePanel_DrawMoves(names);
     size = 22 * 6 * TILE_SIZE_4BPP;
     drawn = Alloc(size);

@@ -62,7 +62,8 @@ static void Task_MapNamePopUpWindow(u8 taskId);
 static void UpdateSecondaryPopUpWindow(u8 secondaryPopUpWindowId);
 static void ShowMapNamePopUpWindow(void);
 static void DrawPopupBars(void);
-static void DrawSign(u32 windowId, const u8 *name);
+static void DrawSignTab(u32 windowId, const u8 *name);
+static void DrawSignPart(u32 frame);
 
 // EWRAM
 EWRAM_DATA u8 gPopupTaskId = 0;
@@ -522,6 +523,20 @@ static const u8 sRegionMapSectionId_To_PopUpThemeIdMapping_BW[] =
 #define SIGN_NAME_MIN_WIDTH 60
 #define SIGN_TAB_PADDING    60  // the tab is longer than its name by this much
 
+// The sign takes more than a frame to draw, and the player is walking: it is
+// drawn a part at a time in the last frames of the wait before it slides in.
+#define SIGN_SHOW_FRAME     30
+#define SIGN_PICTURE_FRAMES 4
+#define SIGN_PICTURE_FRAME  (SIGN_SHOW_FRAME - SIGN_PICTURE_FRAMES)
+#define SIGN_PALETTE_FRAME  (SIGN_PICTURE_FRAME - 1)
+#define SIGN_BOTTOM_FRAME   (SIGN_PALETTE_FRAME - 1)
+#define SIGN_TAB_FRAME      (SIGN_BOTTOM_FRAME - 1)
+#define SIGN_CLEAR_FRAME    (SIGN_TAB_FRAME - 1)
+
+static EWRAM_DATA u16 sSignPalette[UI_KIT_COLOR_COUNT] = {0};
+static EWRAM_DATA u8 sSignEntries[16] = {0};
+static EWRAM_DATA u8 sSignEnd = 0;
+
 static const struct MapSignArt sThemeSignArt[] =
 {
     [MAPPOPUP_THEME_WOOD] = {-3, -6, FALSE},
@@ -680,16 +695,23 @@ static void Task_MapNamePopUpWindow(u8 taskId)
     {
     case STATE_PRINT:
         // Wait, then create and print the pop up window
-        if (++task->tPrintTimer > 30)
+        if (OW_POPUP_GENERATION != GEN_5)
         {
-            task->tState = STATE_SLIDE_IN;
-            task->tPrintTimer = 0;
+            DrawSignPart(++task->tPrintTimer);
+            if (task->tPrintTimer <= SIGN_SHOW_FRAME)
+                break;
+        }
+        else if (++task->tPrintTimer <= 30)
+        {
+            break;
+        }
+        task->tState = STATE_SLIDE_IN;
+        task->tPrintTimer = 0;
+        if (OW_POPUP_GENERATION == GEN_5)
+        {
             ShowMapNamePopUpWindow();
-            if (OW_POPUP_GENERATION == GEN_5)
-            {
-                EnableInterrupts(INTR_FLAG_HBLANK);
-                SetHBlankCallback(HBlankCB_DoublePopupWindow);
-            }
+            EnableInterrupts(INTR_FLAG_HBLANK);
+            SetHBlankCallback(HBlankCB_DoublePopupWindow);
         }
         break;
     case STATE_SLIDE_IN:
@@ -843,7 +865,7 @@ static void ShowMapNamePopUpWindow(void)
 
     if (OW_POPUP_GENERATION != GEN_5)
     {
-        DrawSign(GetMapNamePopUpWindowId(), withoutPrefixPtr);
+        DrawSignTab(GetMapNamePopUpWindowId(), withoutPrefixPtr);
         return;
     }
 
@@ -961,15 +983,13 @@ static const u16 *GetSignArtPalette(u32 theme)
     return sMapPopUp_PaletteTable[theme];
 }
 
-// A pixel of the old sign: a 10x3 tile inside with a frame one tile thick
-// around it, whose 30 tiles go top row, left and right by row, bottom row.
-static u32 GetSignArtPixel(u32 theme, s32 x, s32 y)
+// The row of a tile of the old sign: 10x3 tiles inside with a frame one tile
+// thick around them, whose 30 tiles go top row, left and right by row, bottom.
+static u32 GetSignArtTileRow(u32 theme, u32 column, u32 y)
 {
     const u8 *tiles = sMapPopUp_OutlineTable[theme];
-    u32 column = x / 8, row = y / 8, tile, pair;
+    u32 row = y / 8, tile;
 
-    if (x < 0 || y < 0 || x >= SIGN_ART_WIDTH || y >= SIGN_ART_HEIGHT)
-        return 0;
     if (row == 0)
     {
         tile = column;
@@ -987,15 +1007,34 @@ static u32 GetSignArtPixel(u32 theme, s32 x, s32 y)
         tiles = sMapPopUp_Table[theme];
         tile = (row - 1) * 10 + column - 1;
     }
-    pair = tiles[tile * TILE_SIZE_4BPP + (y % 8) * 4 + (x % 8) / 2];
-    return x % 2 ? pair >> 4 : pair & 0xF;
+    tiles += tile * TILE_SIZE_4BPP + (y % 8) * 4;
+    return tiles[0] | tiles[1] << 8 | tiles[2] << 16 | tiles[3] << 24;
 }
 
-static u32 GetPicturePixel(u32 theme, const struct MapSignArt *art, s32 x, s32 y)
+// A whole row at a time, a tile's eight pixels from one read: the sign is
+// drawn in one go while the player walks, and pixel by pixel it took 4 frames.
+static void ReadPictureRow(u32 theme, const struct MapSignArt *art, s32 y, u32 width, u8 *pixels)
 {
-    x -= art->x;
+    s32 column = -1;
+    u32 tileRow = 0;
+
     y -= art->y;
-    return GetSignArtPixel(theme, art->flip ? SIGN_ART_WIDTH - 1 - x : x, y);
+    for (s32 x = 0; x < (s32)width; x++)
+    {
+        s32 artX = art->flip ? SIGN_ART_WIDTH - 1 - (x - art->x) : x - art->x;
+
+        if ((u32)artX >= SIGN_ART_WIDTH || (u32)y >= SIGN_ART_HEIGHT)
+        {
+            pixels[x] = 0;
+            continue;
+        }
+        if (artX / 8 != column)
+        {
+            column = artX / 8;
+            tileRow = GetSignArtTileRow(theme, column, y);
+        }
+        pixels[x] = (tileRow >> (artX % 8 * 4)) & 0xF;
+    }
 }
 
 static u32 GetColorDistance(u32 a, u32 b)
@@ -1021,11 +1060,13 @@ u32 MapSign_BuildPalette(u32 mapSec, u16 *palette, u8 *entries)
     const struct MapSignArt *art = MapSign_GetArt(mapSec);
     u16 counts[16] = {0};
     u32 used = 0, changed = 0;
+    u8 row[SIGN_PICTURE_WIDTH];
 
     for (u32 y = 0; y < SIGN_HEIGHT; y++)
     {
+        ReadPictureRow(theme, art, y, SIGN_PICTURE_WIDTH - y / 2, row);
         for (u32 x = 0; x < SIGN_PICTURE_WIDTH - y / 2; x++)
-            counts[GetPicturePixel(theme, art, x, y)]++;
+            counts[row[x]]++;
     }
     UiKit_GetPalette(palette);
     // The region's name. The rim of a dark or colored kit is too close to its
@@ -1069,41 +1110,56 @@ u32 MapSign_BuildPalette(u32 mapSec, u16 *palette, u8 *entries)
     }
 }
 
-static void DrawSign(u32 windowId, const u8 *name)
+static void DrawSignTab(u32 windowId, const u8 *name)
+{
+    s32 end = MapSign_GetEnd(name);
+
+    // The name sits one pixel above the window, where a printer can't go: it
+    // is printed 8 pixels down and moved up by a row of tiles.
+    UiKit_FillLean(windowId, 0, 8, end + 1, 23, UI_KIT_BASE, UI_KIT_LEAN_RIGHT);
+    UiKit_FillLean(windowId, 0, 8, end - 1, 23, UI_KIT_TAB, UI_KIT_LEAN_RIGHT);
+    UiKit_Print(windowId, MapSign_GetNameFont(name), SIGN_NAME_X, 7, UI_KIT_WHITE, UI_KIT_GREY, name);
+    sSignEnd = end;
+}
+
+static void DrawSignTabBottom(u32 windowId)
+{
+    u8 *tiles = gWindows[windowId].tileData;
+    u32 rowSize = MAP_SIGN_TILES_WIDE * TILE_SIZE_4BPP;
+
+    for (u32 i = 0; i < 2; i++)
+        CpuCopy32(tiles + (i + 1) * rowSize, tiles + i * rowSize, rowSize);
+    UiKit_FillRect(windowId, 0, 16, MAP_SIGN_TILES_WIDE * 8 - 1, 31, 0);
+    UiKit_FillLean(windowId, 0, 16, sSignEnd + 1 - 8, SIGN_HEIGHT + 1, UI_KIT_BASE, UI_KIT_LEAN_RIGHT);
+    UiKit_FillLean(windowId, 0, 16, sSignEnd - 1 - 8, SIGN_HEIGHT, UI_KIT_TAB, UI_KIT_LEAN_RIGHT);
+}
+
+static void DrawSignPicture(u32 windowId, u32 firstRow)
 {
     u32 mapSec = gMapHeader.regionMapSectionId;
     u32 theme = GetSignTheme(mapSec);
     const struct MapSignArt *art = MapSign_GetArt(mapSec);
-    const u8 *region = MapSign_GetRegionName(mapSec);
     u8 *tiles = gWindows[windowId].tileData;
     u32 rowSize = MAP_SIGN_TILES_WIDE * TILE_SIZE_4BPP;
-    s32 end = MapSign_GetEnd(name);
-    u16 palette[UI_KIT_COLOR_COUNT];
-    u8 entries[16];
+    u8 row[SIGN_PICTURE_WIDTH];
 
-    // The name sits one pixel above the window, where a printer can't go: it
-    // is printed 8 pixels down and moved up by a row of tiles.
-    FillWindowPixelBuffer(windowId, PIXEL_FILL(0));
-    UiKit_FillLean(windowId, 0, 8, end + 1, 31, UI_KIT_BASE, UI_KIT_LEAN_RIGHT);
-    UiKit_FillLean(windowId, 0, 8, end - 1, 31, UI_KIT_TAB, UI_KIT_LEAN_RIGHT);
-    UiKit_Print(windowId, MapSign_GetNameFont(name), SIGN_NAME_X, 7, UI_KIT_WHITE, UI_KIT_GREY, name);
-    for (u32 row = 0; row < 2; row++)
-        CpuCopy32(tiles + (row + 1) * rowSize, tiles + row * rowSize, rowSize);
-    UiKit_FillRect(windowId, 0, 16, MAP_SIGN_TILES_WIDE * 8 - 1, 31, 0);
-    UiKit_FillLean(windowId, 0, 16, end + 1 - 8, SIGN_HEIGHT + 1, UI_KIT_BASE, UI_KIT_LEAN_RIGHT);
-    UiKit_FillLean(windowId, 0, 16, end - 1 - 8, SIGN_HEIGHT, UI_KIT_TAB, UI_KIT_LEAN_RIGHT);
-
-    MapSign_BuildPalette(mapSec, palette, entries);
-    for (u32 y = 0; y < SIGN_HEIGHT; y++)
+    for (u32 y = firstRow; y < firstRow + SIGN_HEIGHT / SIGN_PICTURE_FRAMES; y++)
     {
+        ReadPictureRow(theme, art, y, SIGN_PICTURE_WIDTH - y / 2, row);
         for (u32 x = 0; x < SIGN_PICTURE_WIDTH - y / 2; x++)
         {
             u8 *pair = &tiles[(y / 8) * rowSize + (x / 8) * TILE_SIZE_4BPP + (y % 8) * 4 + (x % 8) / 2];
-            u32 color = entries[GetPicturePixel(theme, art, x, y)];
+            u32 color = sSignEntries[row[x]];
 
             *pair = x % 2 ? (*pair & 0x0F) | (color << 4) : (*pair & 0xF0) | color;
         }
     }
+}
+
+static void ShowSign(u32 windowId)
+{
+    u32 mapSec = gMapHeader.regionMapSectionId;
+    const u8 *region = MapSign_GetRegionName(mapSec);
 
     UiKit_FillLean(windowId, 43, 0, 46, SIGN_HEIGHT, UI_KIT_BAND_LIT, UI_KIT_LEAN_BOTH);
     if (region != NULL)
@@ -1112,7 +1168,25 @@ static void DrawSign(u32 windowId, const u8 *name)
             UiKit_FillLean(windowId, 48, 0, 50, SIGN_HEIGHT, UI_KIT_BAND_LIT, UI_KIT_LEAN_BOTH);
         UiKit_Print(windowId, FONT_SMALL_NARROWER, 48, 11, UI_KIT_RIM, UI_KIT_GREY, region);
     }
-    LoadPalette(palette, BG_PLTT_ID(14), sizeof(palette));
+    LoadPalette(sSignPalette, BG_PLTT_ID(14), sizeof(sSignPalette));
     PutWindowTilemap(windowId);
     CopyWindowToVram(windowId, COPYWIN_FULL);
+}
+
+static void DrawSignPart(u32 frame)
+{
+    u32 windowId = GetMapNamePopUpWindowId();
+
+    if (frame == SIGN_CLEAR_FRAME)
+        FillWindowPixelBuffer(AddMapNamePopUpWindow(), PIXEL_FILL(0));
+    else if (frame == SIGN_TAB_FRAME)
+        ShowMapNamePopUpWindow();
+    else if (frame == SIGN_BOTTOM_FRAME)
+        DrawSignTabBottom(windowId);
+    else if (frame == SIGN_PALETTE_FRAME)
+        MapSign_BuildPalette(gMapHeader.regionMapSectionId, sSignPalette, sSignEntries);
+    else if (frame >= SIGN_PICTURE_FRAME && frame < SIGN_SHOW_FRAME)
+        DrawSignPicture(windowId, (frame - SIGN_PICTURE_FRAME) * (SIGN_HEIGHT / SIGN_PICTURE_FRAMES));
+    else if (frame == SIGN_SHOW_FRAME)
+        ShowSign(windowId);
 }
