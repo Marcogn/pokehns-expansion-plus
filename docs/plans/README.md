@@ -17,7 +17,6 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | Piano | Cosa resta | Fermo dal |
 | --- | --- | --- |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
-| [`ui-restyle-2.md`](ui-restyle-2.md) | lo stile nuovo in lotta, PC, Pokégear, mappe, scheda allenatore e cartello della zona: 11 fasi, **tutte fatte**; manca il merge in `master` (branch `plan/ui-restyle-2`) | 26/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
 gioco: `/next-phase` non la propone da sola.
@@ -32,6 +31,7 @@ gioco: `/next-phase` non la propone da sola.
 
 | Piano | Chiuso | Regola dell'area |
 | --- | --- | --- |
+| [`ui-restyle-2.md`](ui-restyle-2.md) | 26/12, 11 fasi: lotta, PC dei box, Pokégear e mappe, scheda allenatore, cartello della zona, Voltorb Flip e orologio nello stile nuovo; GEN 4 tolto; #316, #317, chiusura #319. Restano la schermata per scrivere le lettere e i cartelli di Kanto (#318). Non provato: hardware vero, collegamento | `ui_kit.md`, `battle_ui.md`, `pc_box.md`, `pokegear.md` |
 | [`ui-restyle.md`](ui-restyle.md) | 26/12, 12 fasi: un solo stile per tutti i menu (kit, opzioni, squadra, dialoghi con FRAME TYPE 22, libro, DexNav, borsa, negozio, ricorda mosse, editor, Pokédex, menu iniziale, tastiera) e summary Bianco/Nero (#302); #305-#310, #312, chiusura #314. Lotta, PC e Pokégear sono un secondo piano. Non provato: hardware vero, scambio in collegamento | `ui_kit.md`, `summary.md`, `bag.md`, `dark_ui.md` |
 | [`item-wheel-weather.md`](item-wheel-weather.md) | 24/12, 5 fasi: quattro strumenti su SELECT e la ruota, DYNAMIC WEATHER con 11 climi in 73 zone di Johto e Kanto; fase 5 #294, test e unione di `master` #296, chiusura #295; uscito in 2.0.6.PLUS.20. Non provato: hardware vero | `item_wheel.md`, `dynamic_weather.md` |
 | [`test-suite.md`](test-suite.md) | 24/12, 3 fasi: suite intera verde, test per le funzioni di Plus (ora obbligatori), test di lotta in CI; #284, #287, #290, chiusura #292 (#7) | `tests.md` |
