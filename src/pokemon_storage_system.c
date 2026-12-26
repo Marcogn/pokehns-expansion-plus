@@ -34,6 +34,7 @@
 #include "strings.h"
 #include "text.h"
 #include "text_window.h"
+#include "ui_kit.h"
 #include "ui_theme.h"
 #include "trig.h"
 #include "walda_phrase.h"
@@ -266,6 +267,8 @@ enum {
     PALTAG_ITEM_ICON_1, // Used implicitly in CreateItemIconSprites
     PALTAG_ITEM_ICON_2, // Used implicitly in CreateItemIconSprites
     PALTAG_MARKING_MENU,
+    PALTAG_MARKING_MENU_SPRITES, // Used implicitly in CreateMonMarkingsMenuSprites
+    PALTAG_CHOOSE_BOX_MENU,
 };
 
 enum {
@@ -274,7 +277,6 @@ enum {
     GFXTAG_DISPLAY_MON,
     GFXTAG_BOX_TITLE,
     GFXTAG_BOX_TITLE_ALT,
-    GFXTAG_WAVEFORM,
     GFXTAG_ARROW,
     GFXTAG_ITEM_ICON_0,
     GFXTAG_ITEM_ICON_1, // Used implicitly in CreateItemIconSprites
@@ -361,7 +363,6 @@ enum {
 
 // IDs for TilemapUtil
 enum {
-    TILEMAPID_PKMN_DATA, // The "Pkmn Data" text at the top of the display
     TILEMAPID_PARTY_MENU,
     TILEMAPID_CLOSE_BUTTON,
     TILEMAPID_COUNT
@@ -370,6 +371,7 @@ enum {
 // Window IDs for sWindowTemplates
 enum {
     WIN_DISPLAY_INFO,
+    WIN_HEADER,
     WIN_MESSAGE,
     WIN_ITEM_DESC,
 };
@@ -514,7 +516,6 @@ struct PokemonStorageSystemData
     u8 monPlaceChangeState;
     u8 shiftBoxId;
     struct Sprite *markingComboSprite;
-    struct Sprite *waveformSprites[2];
     u16 *markingComboTilesPtr;
     struct MonMarkingsMenu markMenu;
     struct ChooseBoxMenu chooseBoxMenu;
@@ -829,25 +830,23 @@ static struct BoxPokemon *GetCursorBoxMon(void);
 static void CreateMainMenu(u8, s16 *);
 static void EnterPokeStorage(u8 boxOption);
 static u8 GetCurrentBoxOption(void);
-static void ScrollBackground(void);
 static void UpdateCloseBoxButtonFlash(void);
 static void GiveChosenBagItem(void);
 static void SetUpHidePartyMenu(void);
 static void LoadPokeStorageMenuGfx(void);
-static void LoadWaveformSpritePalette(void);
+static void LoadArrowAndHandPalette(void);
 static void InitPokeStorageBg0(void);
-static void SetScrollingBackground(void);
+static void DrawPageBackground(void);
 static void UpdateBoxToSendMons(void);
 static void InitCursorItemIcon(void);
 static void InitPalettesAndSprites(void);
 static void RefreshDisplayMonData(void);
 static void CreateDisplayMonSprite(void);
 static void CreateMarkingComboSprite(void);
-static void CreateWaveformSprites(void);
 static void ClearBottomWindow(void);
 static void InitSupplementalTilemaps(void);
+static void DrawStorageHeader(void);
 static void PrintDisplayMonInfo(void);
-static void UpdateWaveformAnimation(void);
 static void SetPartySlotTilemaps(void);
 static void StopFlashingCloseBoxButton(void);
 static void FreePokeStorageData(void);
@@ -954,60 +953,72 @@ static const union AffineAnimCmd *const sAffineAnims_ChooseBoxMenu[] =
     sAffineAnim_ChooseBoxMenu
 };
 
-static const u8 sChooseBoxMenu_TextColors[] = {TEXT_COLOR_RED, TEXT_DYNAMIC_COLOR_6, TEXT_DYNAMIC_COLOR_5};
+// The page is LINE where 0 is transparent, as in the battle's panel.
+#define STORAGE_OPAQUE_PAGE UI_KIT_LINE
+
+static const u8 sChooseBoxMenu_NameColors[] = {UI_KIT_TAB, UI_KIT_WHITE, UI_KIT_BASE};
+static const u8 sChooseBoxMenu_TextColors[] = {STORAGE_OPAQUE_PAGE, UI_KIT_TEXT, UI_KIT_SHADOW};
 static const u8 sText_OutOf30[] = _("/30");
 
-static const u16 sChooseBoxMenu_Pal[]        = INCBIN_U16("graphics/pokemon_storage/box_selection_popup.gbapal");
-static const u8 sChooseBoxMenuCenter_Gfx[]   = INCBIN_U8("graphics/pokemon_storage/box_selection_popup_center.4bpp");
-static const u8 sChooseBoxMenuSides_Gfx[]    = INCBIN_U8("graphics/pokemon_storage/box_selection_popup_sides.4bpp");
-static const u32 sScrollingBg_Gfx[]          = INCBIN_U32("graphics/pokemon_storage/scrolling_bg.4bpp.smol");
-static const u32 sScrollingBg_Tilemap[]      = INCBIN_U32("graphics/pokemon_storage/scrolling_bg.bin.smolTM");
-static const u16 sDisplayMenu_Pal[]          = INCBIN_U16("graphics/pokemon_storage/display_menu.gbapal"); // Unused
-static const u32 sDisplayMenu_Tilemap[]      = INCBIN_U32("graphics/pokemon_storage/display_menu.bin.smolTM");
-static const u16 sPkmnData_Tilemap[]         = INCBIN_U16("graphics/pokemon_storage/pkmn_data.bin");
-// sInterface_Pal - parts of the display frame, "PkmnData"'s normal color, Close Box
-static const u16 sInterface_Pal[]            = INCBIN_U16("graphics/pokemon_storage/interface.gbapal");
-static const u16 sPkmnDataGray_Pal[]         = INCBIN_U16("graphics/pokemon_storage/pkmn_data_gray.gbapal");
-static const u16 sScrollingBg_Pal[]          = INCBIN_U16("graphics/pokemon_storage/scrolling_bg.gbapal");
-static const u16 sScrollingBgMoveItems_Pal[] = INCBIN_U16("graphics/pokemon_storage/scrolling_bg_move_items.gbapal");
-static const u16 sCloseBoxButton_Tilemap[]   = INCBIN_U16("graphics/pokemon_storage/close_box_button.bin");
-static const u16 sPartySlotFilled_Tilemap[]  = INCBIN_U16("graphics/pokemon_storage/party_slot_filled.bin");
-static const u16 sPartySlotEmpty_Tilemap[]   = INCBIN_U16("graphics/pokemon_storage/party_slot_empty.bin");
+// All of these are drawn by docs/plans/ui-restyle-2/pc_tiles.py with the UI
+// kit's palette.
+static const u32 sMenuTiles_Gfx[]            = INCBIN_U32("graphics/pokemon_storage/kit/menu.4bpp.smol");
+static const u8 sChooseBoxMenuCenter_Gfx[]   = INCBIN_U8("graphics/pokemon_storage/kit/box_selection_center.4bpp");
+static const u8 sChooseBoxMenuSides_Gfx[]    = INCBIN_U8("graphics/pokemon_storage/kit/box_selection_sides.4bpp");
+static const u32 sDisplayMenu_Tilemap[]      = INCBIN_U32("graphics/pokemon_storage/kit/display_menu.bin.smolTM");
+static const u32 sPartyMenu_Tilemap[]        = INCBIN_U32("graphics/pokemon_storage/kit/party_menu.bin.smolTM");
+static const u16 sCloseBoxButton_Tilemap[]   = INCBIN_U16("graphics/pokemon_storage/kit/close_box_button.bin");
+static const u16 sPartySlotFilled_Tilemap[]  = INCBIN_U16("graphics/pokemon_storage/kit/party_slot_filled.bin");
+static const u16 sPartySlotEmpty_Tilemap[]   = INCBIN_U16("graphics/pokemon_storage/kit/party_slot_empty.bin");
+// Of the scroll arrows and the white hand.
 static const u16 sWaveform_Pal[]             = INCBIN_U16("graphics/pokemon_storage/waveform.gbapal");
-static const u32 sWaveform_Gfx[]             = INCBIN_U32("graphics/pokemon_storage/waveform.4bpp");
-static const u16 sUnused_Pal[]               = INCBIN_U16("graphics/pokemon_storage/unused.gbapal");
 static const u16 sTextWindows_Pal[]          = INCBIN_U16("graphics/pokemon_storage/text_windows.gbapal");
 
-// COLOR option (docs/plans/ui-theme.md, phase 8): only the dialogs of this
-// screen, not its backgrounds or panels. Pal 15 is the text of every window
-// (message, search result, context menu, yes/no, and the mon's name panel, which
-// prints on the same entries 1-3); pal 13/14 hold the user frame around them.
-// Entries 4-5 of pal 15 are the search sparkle, reloaded when it is shown.
-// With DEFAULT nothing is touched, not even with DARK UI: the PC has never
-// had a dark look and DEFAULT is the look of before the option.
-static void ApplyStorageUiThemeText(void)
-{
-    if (GetUiTheme() != UI_THEME_DEFAULT)
-        ApplyUiThemeTextPalette(BG_PLTT_ID(15));
-}
+// BG palettes. The kit's twice: as it is for what is drawn on BG1, and with
+// the entries the words of the Pokemon's panel are printed with (their colors
+// are in the text, SetDisplayMonData).
+enum {
+    STORAGE_PAL_KIT = 0,
+    STORAGE_PAL_PAGE = 1,   // one entry, what is behind everything
+    STORAGE_PAL_INFO = 3,
+    STORAGE_PAL_FRAME = 14, // of every window over the box
+    STORAGE_PAL_TEXT = 15,  // in it; 4-5 are the search's sparkle
+};
+#define STORAGE_PAGE_COLOR 1
 
-static void ApplyStorageUiThemeFrame(u16 palOffset)
+void GetStorageInfoPalette(u16 *palette)
 {
-    if (GetUiTheme() != UI_THEME_DEFAULT)
-        ApplyUiThemeWindowFramePalette(palOffset);
+    UiKit_GetPalette(palette);
+    palette[TEXT_COLOR_DARK_GRAY] = palette[UI_KIT_WHITE];
+    palette[TEXT_COLOR_WHITE] = palette[UI_KIT_BASE];
+    palette[TEXT_COLOR_LIGHT_GRAY] = palette[UI_KIT_TAB];
+    palette[TEXT_COLOR_RED] = RGB(15, 23, 31);  // male, on the dark panel
+    palette[TEXT_COLOR_LIGHT_RED] = palette[UI_KIT_TAB];
+    palette[TEXT_COLOR_GREEN] = RGB(31, 19, 21); // female
+    palette[TEXT_COLOR_LIGHT_GREEN] = palette[UI_KIT_TAB];
 }
 
 static const struct WindowTemplate sWindowTemplates[] =
 {
+    // Mode and how many are in the box
+    [WIN_HEADER] = {
+        .bg = 1,
+        .tilemapLeft = 0,
+        .tilemapTop = 0,
+        .width = 10,
+        .height = 2,
+        .paletteNum = STORAGE_PAL_KIT,
+        .baseBlock = 0xA6,
+    },
     // The panel below the currently displayed Pokémon
     [WIN_DISPLAY_INFO] = {
         .bg = 1,
         .tilemapLeft = 0,
         .tilemapTop = 11,
-        .width = 9,
+        .width = 10,
         .height = 7,
-        .paletteNum = 3,
-        .baseBlock = 0xC0,
+        .paletteNum = STORAGE_PAL_INFO,
+        .baseBlock = 0xBA,
     },
     [WIN_MESSAGE] = {
         .bg = 0,
@@ -1070,14 +1081,9 @@ static const struct BgTemplate sBgTemplates[] =
     },
 };
 
-static const struct SpritePalette sWaveformSpritePalette =
+static const struct SpritePalette sArrowAndHandPalette =
 {
     sWaveform_Pal, PALTAG_MISC_2
-};
-
-static const struct SpriteSheet sSpriteSheet_Waveform =
-{
-    sWaveform_Gfx, sizeof(sWaveform_Gfx), GFXTAG_WAVEFORM
 };
 
 static const struct OamData sOamData_DisplayMon;
@@ -1181,7 +1187,7 @@ static const struct WindowTemplate sYesNoWindowTemplate =
     .bg = 0,
     .tilemapLeft = 24,
     .tilemapTop = 11,
-    .width = 5,
+    .width = 6, // strips reach the edge of the screen
     .height = 4,
     .paletteNum = 15,
     .baseBlock = 0x5C,
@@ -1202,67 +1208,6 @@ static const struct OamData sOamData_DisplayMon =
     .priority = 0,
     .paletteNum = 0,
     .affineParam = 0
-};
-
-static const struct OamData sOamData_Waveform =
-{
-    .y = 0,
-    .affineMode = ST_OAM_AFFINE_OFF,
-    .objMode = ST_OAM_OBJ_NORMAL,
-    .mosaic = FALSE,
-    .bpp = ST_OAM_4BPP,
-    .shape = SPRITE_SHAPE(16x8),
-    .x = 0,
-    .matrixNum = 0,
-    .size = SPRITE_SIZE(16x8),
-    .tileNum = 0,
-    .priority = 0,
-    .paletteNum = 0,
-    .affineParam = 0
-};
-
-static const union AnimCmd sAnim_Waveform_LeftOff[] =
-{
-    ANIMCMD_FRAME(0, 5),
-    ANIMCMD_END
-};
-
-static const union AnimCmd sAnim_Waveform_LeftOn[] =
-{
-    ANIMCMD_FRAME(2, 8),
-    ANIMCMD_FRAME(4, 8),
-    ANIMCMD_FRAME(6, 8),
-    ANIMCMD_JUMP(0)
-};
-
-static const union AnimCmd sAnim_Waveform_RightOff[] =
-{
-    ANIMCMD_FRAME(8, 5),
-    ANIMCMD_END
-};
-
-static const union AnimCmd sAnim_Waveform_RightOn[] =
-{
-    ANIMCMD_FRAME(10, 8),
-    ANIMCMD_FRAME(4, 8),
-    ANIMCMD_FRAME(12, 8),
-    ANIMCMD_JUMP(0)
-};
-
-static const union AnimCmd *const sAnims_Waveform[] =
-{
-    sAnim_Waveform_LeftOff,
-    sAnim_Waveform_LeftOn,
-    sAnim_Waveform_RightOff,
-    sAnim_Waveform_RightOn
-};
-
-static const struct SpriteTemplate sSpriteTemplate_Waveform =
-{
-    .tileTag = GFXTAG_WAVEFORM,
-    .paletteTag = PALTAG_MISC_2,
-    .oam = &sOamData_Waveform,
-    .anims = sAnims_Waveform,
 };
 
 static const struct OamData sOamData_MonIcon;
@@ -1827,12 +1772,8 @@ void ResetPokemonStorageSystem(void)
 
 static void LoadChooseBoxMenuGfx(struct ChooseBoxMenu *menu, u16 tileTag, u16 palTag, u8 subpriority, bool32 loadPal)
 {
-    // Because loadPal is always false, the below palette is never used.
-    // The Choose Box menu instead uses the palette indicated by palTag, which is always PALTAG_MISC_1 (sHandCursor_Pal)
-    struct SpritePalette palette =
-    {
-        sChooseBoxMenu_Pal, palTag
-    };
+    u16 colors[UI_KIT_COLOR_COUNT];
+    struct SpritePalette palette = {colors, palTag};
     struct SpriteSheet sheets[] =
     {
         {sChooseBoxMenuCenter_Gfx, 0x800, tileTag},
@@ -1840,8 +1781,12 @@ static void LoadChooseBoxMenuGfx(struct ChooseBoxMenu *menu, u16 tileTag, u16 pa
         {}
     };
 
-    if (loadPal) // Always false
+    if (loadPal)
+    {
+        UiKit_GetPalette(colors);
+        colors[STORAGE_OPAQUE_PAGE] = colors[UI_KIT_PAGE];
         LoadSpritePalette(&palette);
+    }
 
     LoadSpriteSheets(sheets);
     sChooseBoxMenu = menu;
@@ -2000,11 +1945,12 @@ static void ChooseBoxMenu_PrintInfo(void)
     template.height = 4;
 
     windowId = AddWindow(&template);
-    FillWindowPixelBuffer(windowId, PIXEL_FILL(4));
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(STORAGE_OPAQUE_PAGE));
+    FillWindowPixelRect(windowId, PIXEL_FILL(UI_KIT_TAB), 0, 0, 64, 16);
 
     // Print box name
     center = GetStringCenterAlignXOffset(FONT_NORMAL, boxName, 64);
-    AddTextPrinterParameterized3(windowId, FONT_NORMAL, center, 1, sChooseBoxMenu_TextColors, TEXT_SKIP_DRAW, boxName);
+    AddTextPrinterParameterized3(windowId, FONT_NORMAL, center, 1, sChooseBoxMenu_NameColors, TEXT_SKIP_DRAW, boxName);
 
     // Print #/30 for number of Pokémon in the box
     ConvertIntToDecimalStringN(numBoxMonsText, numInBox, STR_CONV_MODE_RIGHT_ALIGN, 2);
@@ -2054,11 +2000,10 @@ static void VBlankCB_PokeStorage(void)
     }
 }
 
-static void CB2_PokeStorage(void)
+void CB2_PokeStorage(void)
 {
     RunTasks();
     DoScheduledBgTilemapCopiesToVram();
-    ScrollBackground();
     UpdateCloseBoxButtonFlash();
     AnimateSprites();
     BuildOamBuffer();
@@ -2132,8 +2077,6 @@ static void ResetForPokeStorage(void)
     gKeyRepeatStartDelay = 20;
     ClearScheduledBgCopiesToVram();
     TilemapUtil_Init(TILEMAPID_COUNT);
-    TilemapUtil_SetMap(TILEMAPID_PKMN_DATA, 1, sPkmnData_Tilemap, 8, 4);
-    TilemapUtil_SetPos(TILEMAPID_PKMN_DATA, 1, 0);
     sStorage->closeBoxFlashing = FALSE;
 }
 
@@ -2187,7 +2130,7 @@ static void Task_InitPokeStorage(u8 taskId)
             }
         }
         LoadPokeStorageMenuGfx();
-        LoadWaveformSpritePalette();
+        LoadArrowAndHandPalette();
         break;
     case 1:
         if (!InitPokeStorageWindows())
@@ -2200,8 +2143,10 @@ static void Task_InitPokeStorage(u8 taskId)
         PutWindowTilemap(WIN_DISPLAY_INFO);
         ClearWindowTilemap(WIN_MESSAGE);
         CpuFill32(0, (void *)VRAM, 0x200);
-        LoadUserWindowBorderGfx(WIN_MESSAGE, 0xB, BG_PLTT_ID(14));
-        ApplyStorageUiThemeFrame(BG_PLTT_ID(14));
+        PutWindowTilemap(WIN_HEADER);
+        // Every window over the box has the slanted frame and its choices are
+        // strips, whatever FRAME TYPE is saved (Menu_HasSlantLook).
+        LoadSlantWindowBorderGfx(WIN_MESSAGE, STORAGE_FRAME_TILE, BG_PLTT_ID(STORAGE_PAL_FRAME));
         break;
     case 3:
         ResetAllBgCoords();
@@ -2223,7 +2168,7 @@ static void Task_InitPokeStorage(u8 taskId)
         }
         else
         {
-            SetScrollingBackground();
+            DrawPageBackground();
             InitPokeStorageBg0();
         }
         break;
@@ -2987,7 +2932,7 @@ static void Task_DepositMenu(u8 taskId)
     {
     case 0:
         PrintMessage(MSG_DEPOSIT_IN_WHICH_BOX);
-        LoadChooseBoxMenuGfx(&sStorage->chooseBoxMenu, GFXTAG_CHOOSE_BOX_MENU, PALTAG_MISC_1, 3, FALSE);
+        LoadChooseBoxMenuGfx(&sStorage->chooseBoxMenu, GFXTAG_CHOOSE_BOX_MENU, PALTAG_CHOOSE_BOX_MENU, 3, TRUE);
         CreateChooseBoxMenuSprites(sDepositBoxId);
         sStorage->state++;
         break;
@@ -3651,7 +3596,7 @@ static void Task_JumpBox(u8 taskId)
     {
     case 0:
         PrintMessage(MSG_JUMP_TO_WHICH_BOX);
-        LoadChooseBoxMenuGfx(&sStorage->chooseBoxMenu, GFXTAG_CHOOSE_BOX_MENU, PALTAG_MISC_1, 3, FALSE);
+        LoadChooseBoxMenuGfx(&sStorage->chooseBoxMenu, GFXTAG_CHOOSE_BOX_MENU, PALTAG_CHOOSE_BOX_MENU, 3, TRUE);
         CreateChooseBoxMenuSprites(StorageGetCurrentBox());
         sStorage->state++;
         break;
@@ -4087,7 +4032,7 @@ static void PrintBoxSearchText(const u8 *text)
 
     FillWindowPixelBuffer(WIN_MESSAGE, PIXEL_FILL(1));
     AddTextPrinterParameterized(WIN_MESSAGE, fontId, text, 0, 1, TEXT_SKIP_DRAW, NULL);
-    DrawTextBorderOuter(WIN_MESSAGE, 2, 14);
+    DrawTextBorderOuter(WIN_MESSAGE, STORAGE_FRAME_TILE, STORAGE_PAL_FRAME);
     PutWindowTilemap(WIN_MESSAGE);
     CopyWindowToVram(WIN_MESSAGE, COPYWIN_GFX);
     ScheduleBgCopyTilemapToVram(0);
@@ -4186,7 +4131,7 @@ static void PrintBoxSearchResult(void)
     {
         ClearBottomWindow();
         sBoxSearch->resultWindowId = AddWindow(&sWindowTemplate_SearchResult);
-        DrawTextBorderOuter(sBoxSearch->resultWindowId, 2, 14); // as PrintMessage
+        DrawTextBorderOuter(sBoxSearch->resultWindowId, STORAGE_FRAME_TILE, STORAGE_PAL_FRAME); // as PrintMessage
         LoadPalette(&sSearchShinySparkle_Pal[SPARKLE_PAL_FIRST], BG_PLTT_ID(15) + SPARKLE_PAL_FIRST, 2 * sizeof(u16));
     }
 
@@ -4651,23 +4596,19 @@ static void FreePokeStorageData(void)
 //------------------------------------------------------------------------------
 
 
-static void SetScrollingBackground(void)
+// One tile for the whole page. It cannot be the backdrop, which
+// ComputerScreenOpenEffect leaves black.
+static void DrawPageBackground(void)
 {
     SetGpuReg(REG_OFFSET_BG3CNT, BGCNT_PRIORITY(3) | BGCNT_CHARBASE(3) | BGCNT_16COLOR | BGCNT_SCREENBASE(31));
-    DecompressAndLoadBgGfxUsingHeap(3, sScrollingBg_Gfx, 0, 0, 0);
-    DecompressDataWithHeaderVram(sScrollingBg_Tilemap, (void *)BG_SCREEN_ADDR(31));
-}
-
-static void ScrollBackground(void)
-{
-    ChangeBgX(3, 128, BG_COORD_ADD);
-    ChangeBgY(3, 128, BG_COORD_SUB);
+    CpuFill32(0x11111111 * STORAGE_PAGE_COLOR, (void *)BG_CHAR_ADDR(3), TILE_SIZE_4BPP);
+    CpuFill16(STORAGE_PAL_PAGE << 12, (void *)BG_SCREEN_ADDR(31), BG_SCREEN_SIZE);
 }
 
 static void LoadPokeStorageMenuGfx(void)
 {
     InitBgsFromTemplates(0, sBgTemplates, ARRAY_COUNT(sBgTemplates));
-    DecompressAndLoadBgGfxUsingHeap(1, gStorageSystemMenu_Gfx, 0, 0, 0);
+    DecompressAndLoadBgGfxUsingHeap(1, sMenuTiles_Gfx, 0, 0, 0);
     DecompressDataWithHeaderWram(sDisplayMenu_Tilemap, sStorage->displayMenuTilemapBuffer);
     SetBgTilemapBuffer(1, sStorage->displayMenuTilemapBuffer);
     ShowBg(1);
@@ -4687,33 +4628,40 @@ static bool8 InitPokeStorageWindows(void)
     }
 }
 
-static void LoadWaveformSpritePalette(void)
+static void LoadArrowAndHandPalette(void)
 {
-    LoadSpritePalette(&sWaveformSpritePalette);
+    LoadSpritePalette(&sArrowAndHandPalette);
 }
 
 static void InitPalettesAndSprites(void)
 {
-    LoadPalette(sInterface_Pal, BG_PLTT_ID(0), sizeof(sInterface_Pal));
-    LoadPalette(sPkmnDataGray_Pal, BG_PLTT_ID(2), sizeof(sPkmnDataGray_Pal));
-    LoadPalette(sTextWindows_Pal, BG_PLTT_ID(15), sizeof(sTextWindows_Pal));
-    ApplyStorageUiThemeText();
-    if (sStorage->boxOption != OPTION_MOVE_ITEMS)
-        LoadPalette(sScrollingBg_Pal, BG_PLTT_ID(3), sizeof(sScrollingBg_Pal));
-    else
-        LoadPalette(sScrollingBgMoveItems_Pal, BG_PLTT_ID(3), sizeof(sScrollingBgMoveItems_Pal));
+    u16 info[UI_KIT_COLOR_COUNT];
+
+    UiKit_LoadPalette(STORAGE_PAL_KIT);
+    GetStorageInfoPalette(info);
+    LoadPalette(&info[UI_KIT_PAGE], BG_PLTT_ID(STORAGE_PAL_PAGE) + STORAGE_PAGE_COLOR, sizeof(info[0]));
+    LoadPalette(info, BG_PLTT_ID(STORAGE_PAL_INFO), sizeof(info));
+    LoadPalette(sTextWindows_Pal, BG_PLTT_ID(STORAGE_PAL_TEXT), sizeof(sTextWindows_Pal));
+    ApplyUiThemeTextPalette(BG_PLTT_ID(STORAGE_PAL_TEXT));
 
     SetGpuReg(REG_OFFSET_BG1CNT, BGCNT_PRIORITY(1) | BGCNT_CHARBASE(1) | BGCNT_16COLOR | BGCNT_SCREENBASE(30));
     CreateDisplayMonSprite();
     CreateAlphaMarkSprite();
     CreateMarkingComboSprite();
-    CreateWaveformSprites();
     RefreshDisplayMonData();
 }
 
 static void CreateMarkingComboSprite(void)
 {
-    sStorage->markingComboSprite = CreateMonMarkingComboSprite(GFXTAG_MARKING_COMBO, PALTAG_MARKING_COMBO, NULL);
+    u16 kit[UI_KIT_COLOR_COUNT];
+    u16 palette[PLTT_SIZE_4BPP / sizeof(u16)] = {0};
+
+    UiKit_GetPalette(kit);
+    palette[1] = MixUiThemeColor(kit[UI_KIT_BASE], kit[UI_KIT_WHITE], 2); // off
+    palette[2] = MixUiThemeColor(kit[UI_KIT_BASE], kit[UI_KIT_WHITE], 1); // its corners
+    palette[3] = kit[UI_KIT_WHITE]; // on
+    palette[4] = kit[UI_KIT_GREY];
+    sStorage->markingComboSprite = CreateMonMarkingComboSprite(GFXTAG_MARKING_COMBO, PALTAG_MARKING_COMBO, palette);
     sStorage->markingComboSprite->oam.priority = 1;
     sStorage->markingComboSprite->subpriority = 1;
     sStorage->markingComboSprite->x = 40;
@@ -4721,24 +4669,11 @@ static void CreateMarkingComboSprite(void)
     sStorage->markingComboTilesPtr = (void *) OBJ_VRAM0 + 32 * GetSpriteTileStartByTag(GFXTAG_MARKING_COMBO);
 }
 
-static void CreateWaveformSprites(void)
-{
-    u16 i;
-    struct SpriteSheet sheet = sSpriteSheet_Waveform;
-
-    LoadSpriteSheet(&sheet);
-    for (i = 0; i < ARRAY_COUNT(sStorage->waveformSprites); i++)
-    {
-        u8 spriteId = CreateSprite(&sSpriteTemplate_Waveform, i * 63 + 8, 9, 2);
-        sStorage->waveformSprites[i] = &gSprites[spriteId];
-    }
-}
-
 static void RefreshDisplayMonData(void)
 {
     LoadDisplayMonGfx(sStorage->displayMonSpecies, sStorage->displayMonPersonality, sStorage->displayMonIsEgg);
+    DrawStorageHeader();
     PrintDisplayMonInfo();
-    UpdateWaveformAnimation();
     ScheduleBgCopyTilemapToVram(0);
 }
 
@@ -4909,22 +4844,66 @@ static void LoadDisplayMonGfx(u16 species, u32 pid, bool32 isEgg)
     }
 }
 
+const u8 *const gStorageModeNames[STORAGE_MODES_COUNT] =
+{
+    [OPTION_WITHDRAW]   = COMPOUND_STRING("Withdraw"),
+    [OPTION_DEPOSIT]    = COMPOUND_STRING("Deposit"),
+    [OPTION_MOVE_MONS]  = COMPOUND_STRING("Move"),
+    [OPTION_MOVE_ITEMS] = COMPOUND_STRING("Items"),
+    [OPTION_SELECT_MON] = COMPOUND_STRING("Choose"),
+};
+
+// What is being done, and how many Pokemon the box on screen has.
+static void DrawStorageHeader(void)
+{
+    u8 count[8];
+    u32 right = STORAGE_PANEL_WIDTH - 1;
+
+    ConvertIntToDecimalStringN(count, CountMonsInBox(StorageGetCurrentBox()), STR_CONV_MODE_LEFT_ALIGN, 2);
+    StringAppend(count, sText_OutOf30);
+    UiKit_FillRect(WIN_HEADER, 0, 0, right, UI_KIT_HEADER_HEIGHT - 1, UI_KIT_TAB);
+    UiKit_FillLean(WIN_HEADER, STORAGE_HEADER_NAME_WIDTH + 8, 0, right, UI_KIT_HEADER_HEIGHT - 1, UI_KIT_BASE, UI_KIT_LEAN_LEFT);
+    UiKit_FillRect(WIN_HEADER, right + 1, 0, right + 2, UI_KIT_HEADER_HEIGHT - 1, UI_KIT_BAND_LIT);
+    UiKit_Print(WIN_HEADER, FONT_SMALL, 4, 1, UI_KIT_WHITE, UI_KIT_BASE, gStorageModeNames[sStorage->boxOption]);
+    UiKit_Print(WIN_HEADER, FONT_SMALL, right - GetStringWidth(FONT_SMALL, count, 0), 1, UI_KIT_WHITE, UI_KIT_TAB, count);
+    CopyWindowToVram(WIN_HEADER, COPYWIN_GFX);
+}
+
+static void PrintDisplayMonLine(const u8 *text, u32 fontId, u32 y)
+{
+    fontId = GetFontIdToFit(text, fontId, 0, STORAGE_TEXT_WIDTH);
+    AddTextPrinterParameterized(WIN_DISPLAY_INFO, fontId, text, min(4, STORAGE_PANEL_WIDTH - GetStringWidth(fontId, text, 0)), y, TEXT_SKIP_DRAW, NULL);
+}
+
 static void PrintDisplayMonInfo(void)
 {
-    FillWindowPixelBuffer(WIN_DISPLAY_INFO, PIXEL_FILL(1));
-    if (sStorage->boxOption != OPTION_MOVE_ITEMS)
+    // What the mode is about is on the band.
+    bool32 items = sStorage->boxOption == OPTION_MOVE_ITEMS;
+    const u8 *first = items ? sStorage->displayMonItemName : sStorage->displayMonNameText;
+    u32 width = STORAGE_PANEL_WIDTH;
+    u32 fontId = GetFontIdToFit(first, FONT_NORMAL, 0, STORAGE_BAND_TEXT_WIDTH);
+    bool32 tooLong = GetStringWidth(fontId, first, 0) > STORAGE_BAND_TEXT_WIDTH;
+
+    FillWindowPixelBuffer(WIN_DISPLAY_INFO, PIXEL_FILL(TEXT_COLOR_WHITE));
+    UiKit_FillRect(WIN_DISPLAY_INFO, width, 0, width + 1, 7 * 8 - 1, UI_KIT_BAND_LIT); // the panel's edge
+    if (sStorage->displayMonSpecies != SPECIES_NONE && (!items || sStorage->displayMonItemId != ITEM_NONE))
     {
-        AddTextPrinterParameterized(WIN_DISPLAY_INFO, GetFontIdToFit(sStorage->displayMonNameText, FONT_NORMAL, 0, WindowWidthPx(WIN_DISPLAY_INFO) - 6), sStorage->displayMonNameText, 6, 0, TEXT_SKIP_DRAW, NULL);
-        AddTextPrinterParameterized(WIN_DISPLAY_INFO, GetFontIdToFit(sStorage->displayMonNameText, FONT_SHORT, 0, WindowWidthPx(WIN_DISPLAY_INFO) - 12), sStorage->displayMonSpeciesName, 6, 15, TEXT_SKIP_DRAW, NULL);
-        AddTextPrinterParameterized(WIN_DISPLAY_INFO, FONT_SHORT, sStorage->displayMonGenderLvlText, 10, 29, TEXT_SKIP_DRAW, NULL);
-        AddTextPrinterParameterized(WIN_DISPLAY_INFO, GetFontIdToFit(sStorage->displayMonItemName, FONT_SMALL, 0, WindowWidthPx(WIN_DISPLAY_INFO) - 6), sStorage->displayMonItemName, 6, 43, TEXT_SKIP_DRAW, NULL);
+        UiKit_FillLeanBy(WIN_DISPLAY_INFO, 0, 0, width * 5 / 8, 14, UI_KIT_BAND_LIT, UI_KIT_LEAN_NONE, 2);
+        // The longest items leave no room for the slanted end.
+        UiKit_FillLean(WIN_DISPLAY_INFO, width * 5 / 8, 0, width - 1, 14, UI_KIT_BAND_LOW, tooLong ? UI_KIT_LEAN_LEFT : UI_KIT_LEAN_BOTH);
+        UiKit_Print(WIN_DISPLAY_INFO, fontId, tooLong ? width - STORAGE_TEXT_WIDTH : 3, 0, TEXT_COLOR_DARK_GRAY, UI_KIT_BAND_LOW, first);
+    }
+    if (items)
+    {
+        PrintDisplayMonLine(sStorage->displayMonNameText, FONT_NORMAL, 15);
+        PrintDisplayMonLine(sStorage->displayMonSpeciesName, FONT_SHORT, 29);
+        PrintDisplayMonLine(sStorage->displayMonGenderLvlText, FONT_SHORT, 42);
     }
     else
     {
-        AddTextPrinterParameterized(WIN_DISPLAY_INFO, GetFontIdToFit(sStorage->displayMonItemName, FONT_SMALL, 0, WindowWidthPx(WIN_DISPLAY_INFO) - 6), sStorage->displayMonItemName, 6, 0, TEXT_SKIP_DRAW, NULL);
-        AddTextPrinterParameterized(WIN_DISPLAY_INFO, GetFontIdToFit(sStorage->displayMonNameText, FONT_NORMAL, 0, WindowWidthPx(WIN_DISPLAY_INFO) - 6), sStorage->displayMonNameText, 6, 13, TEXT_SKIP_DRAW, NULL);
-        AddTextPrinterParameterized(WIN_DISPLAY_INFO, GetFontIdToFit(sStorage->displayMonSpeciesName, FONT_SHORT, 0, WindowWidthPx(WIN_DISPLAY_INFO) - 12), sStorage->displayMonSpeciesName, 6, 28, TEXT_SKIP_DRAW, NULL);
-        AddTextPrinterParameterized(WIN_DISPLAY_INFO, FONT_SHORT, sStorage->displayMonGenderLvlText, 10, 42, TEXT_SKIP_DRAW, NULL);
+        PrintDisplayMonLine(sStorage->displayMonSpeciesName, FONT_SHORT, 15);
+        PrintDisplayMonLine(sStorage->displayMonGenderLvlText, FONT_SHORT, 29);
+        PrintDisplayMonLine(sStorage->displayMonItemName, FONT_SMALL, 42);
     }
 
     CopyWindowToVram(WIN_DISPLAY_INFO, COPYWIN_GFX);
@@ -4939,34 +4918,9 @@ static void PrintDisplayMonInfo(void)
     }
 }
 
-// Turn the wave animation on the sides of "Pkmn Data" on/off
-static void UpdateWaveformAnimation(void)
-{
-    u16 i;
-
-    if (sStorage->displayMonSpecies != SPECIES_NONE)
-    {
-        // Start waveform animation and color "Pkmn Data"
-        TilemapUtil_SetRect(TILEMAPID_PKMN_DATA, 0, 0, 8, 2);
-        for (i = 0; i < ARRAY_COUNT(sStorage->waveformSprites); i++)
-            StartSpriteAnimIfDifferent(sStorage->waveformSprites[i], i * 2 + 1);
-    }
-    else
-    {
-        // Stop waveform animation and gray out "Pkmn Data"
-        TilemapUtil_SetRect(TILEMAPID_PKMN_DATA, 0, 2, 8, 2);
-        for (i = 0; i < ARRAY_COUNT(sStorage->waveformSprites); i++)
-            StartSpriteAnim(sStorage->waveformSprites[i], i * 2);
-    }
-
-    TilemapUtil_Update(TILEMAPID_PKMN_DATA);
-    ScheduleBgCopyTilemapToVram(1);
-}
-
 static void InitSupplementalTilemaps(void)
 {
-    DecompressDataWithHeaderWram(gStorageSystemPartyMenu_Tilemap, sStorage->partyMenuTilemapBuffer);
-    LoadPalette(gStorageSystemPartyMenu_Pal, BG_PLTT_ID(1), PLTT_SIZE_4BPP);
+    DecompressDataWithHeaderWram(sPartyMenu_Tilemap, sStorage->partyMenuTilemapBuffer);
     TilemapUtil_SetMap(TILEMAPID_PARTY_MENU, 1, sStorage->partyMenuTilemapBuffer, 12, 22);
     TilemapUtil_SetMap(TILEMAPID_CLOSE_BUTTON, 1, sCloseBoxButton_Tilemap, 9, 4);
     TilemapUtil_SetPos(TILEMAPID_PARTY_MENU, 10, 0);
@@ -5186,9 +5140,8 @@ static void UpdateBoxToSendMons(void)
 
 static void InitPokeStorageBg0(void)
 {
+    STATIC_ASSERT(STORAGE_FRAME_TILE + 9 <= 0x14, storageFrameBeforeTheMessage);
     SetGpuReg(REG_OFFSET_BG0CNT, BGCNT_PRIORITY(0) | BGCNT_CHARBASE(0) | BGCNT_SCREENBASE(29));
-    LoadUserWindowBorderGfx(WIN_MESSAGE, 2, BG_PLTT_ID(13));
-    ApplyStorageUiThemeFrame(BG_PLTT_ID(13));
     FillBgTilemapBufferRect(0, 0, 0, 0, 32, 20, 17);
     CopyBgTilemapBufferToVram(0);
 }
@@ -5229,7 +5182,7 @@ static void PrintMessage(u8 id)
     DynamicPlaceholderTextUtil_ExpandPlaceholders(sStorage->messageText, sMessages[id].text);
     FillWindowPixelBuffer(WIN_MESSAGE, PIXEL_FILL(1));
     AddTextPrinterParameterized(WIN_MESSAGE, FONT_NORMAL, sStorage->messageText, 0, 1, TEXT_SKIP_DRAW, NULL);
-    DrawTextBorderOuter(WIN_MESSAGE, 2, 14);
+    DrawTextBorderOuter(WIN_MESSAGE, STORAGE_FRAME_TILE, STORAGE_PAL_FRAME);
     PutWindowTilemap(WIN_MESSAGE);
     CopyWindowToVram(WIN_MESSAGE, COPYWIN_GFX);
     ScheduleBgCopyTilemapToVram(0);
@@ -5237,7 +5190,7 @@ static void PrintMessage(u8 id)
 
 static void ShowYesNoWindow(s8 cursorPos)
 {
-    CreateYesNoMenu(&sYesNoWindowTemplate, 11, 14, 0);
+    CreateYesNoMenu(&sYesNoWindowTemplate, STORAGE_FRAME_TILE, STORAGE_PAL_FRAME, 0);
     Menu_MoveCursorNoWrapAround(cursorPos);
 }
 
@@ -9115,7 +9068,7 @@ static void AddMenu(void)
     sStorage->menuWindow.tilemapTop = 15 - sStorage->menuWindow.height;
     sStorage->menuWindowId = AddWindow(&sStorage->menuWindow);
     ClearWindowTilemap(sStorage->menuWindowId);
-    DrawStdFrameWithCustomTileAndPalette(sStorage->menuWindowId, FALSE, 11, 14);
+    DrawStdFrameWithCustomTileAndPalette(sStorage->menuWindowId, FALSE, STORAGE_FRAME_TILE, STORAGE_PAL_FRAME);
     PrintMenuTable(sStorage->menuWindowId, sStorage->menuItemsCount, (void *)sStorage->menuItems);
     InitMenuInUpperLeftCornerNormal(sStorage->menuWindowId, sStorage->menuItemsCount, 0);
     ScheduleBgCopyTilemapToVram(0);
@@ -9744,7 +9697,7 @@ static bool8 MultiMove_CanPlaceSelection(void)
 //------------------------------------------------------------------------------
 
 
-static const u32 sItemInfoFrame_Gfx[] = INCBIN_U32("graphics/pokemon_storage/item_info_frame.4bpp");
+static const u32 sItemInfoFrame_Gfx[] = INCBIN_U32("graphics/pokemon_storage/kit/item_info_frame.4bpp");
 
 static const struct OamData sOamData_ItemIcon =
 {
@@ -10350,12 +10303,12 @@ static void DrawItemInfoWindow(u32 x)
 {
     if (x != 0)
     {
-        FillBgTilemapBufferRect(0, 0x13A, 0, 0xC, x, 1, 15);
-        FillBgTilemapBufferRect(0, 0x93A, 0, 0x14, x, 1, 15);
+        FillBgTilemapBufferRect(0, 0x13A, 0, 0xC, x, 1, STORAGE_PAL_FRAME);
+        FillBgTilemapBufferRect(0, 0x93A, 0, 0x14, x, 1, STORAGE_PAL_FRAME);
     }
-    FillBgTilemapBufferRect(0, 0x13B, x, 0xD, 1, 7, 15);
-    FillBgTilemapBufferRect(0, 0x13C, x, 0xC, 1, 1, 15);
-    FillBgTilemapBufferRect(0, 0x13D, x, 0x14, 1, 1, 15);
+    FillBgTilemapBufferRect(0, 0x13B, x, 0xD, 1, 7, STORAGE_PAL_FRAME);
+    FillBgTilemapBufferRect(0, 0x13C, x, 0xC, 1, 1, STORAGE_PAL_FRAME);
+    FillBgTilemapBufferRect(0, 0x13D, x, 0x14, 1, 1, STORAGE_PAL_FRAME);
     ScheduleBgCopyTilemapToVram(0);
 }
 

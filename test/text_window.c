@@ -8,6 +8,7 @@
 #include "new_game.h"
 #include "overworld.h"
 #include "palette.h"
+#include "pokemon_storage_system.h"
 #include "text.h"
 #include "text_window.h"
 #include "ui_kit.h"
@@ -180,19 +181,20 @@ TEST("FRAME TYPE: with the other frames, or outside the field, a choice stays in
     Free(tilemap);
 }
 
-TEST("The Bag's and the buy menu's choices are strips with any FRAME TYPE")
+TEST("The Bag's, the buy menu's and the PC boxes' choices are strips with any FRAME TYPE")
 {
     MainCallback callback = gMain.callback2;
     u16 *tilemap = AllocZeroed(BG_SCREEN_SIZE);
-    u32 windowId, corner, chosen, frameType = 0, shop = 0;
+    u32 windowId, corner, chosen, frameType = 0, shop = 0, boxes = 0;
 
     PARAMETRIZE { frameType = TYPE_1;  shop = FALSE; }
     PARAMETRIZE { frameType = TYPE_22; shop = FALSE; }
     PARAMETRIZE { frameType = TYPE_1;  shop = TRUE; }
+    PARAMETRIZE { frameType = TYPE_1;  boxes = TRUE; }
 
     gSaveBlock2Ptr->optionsWindowFrameType = frameType;
-    gMain.callback2 = shop ? CB2_BuyMenu : CB2_BagMenuRun;
-    windowId = OpenTwoAnswersFramedAt(tilemap, 1); // the Bag's frame tiles
+    gMain.callback2 = boxes ? CB2_PokeStorage : shop ? CB2_BuyMenu : CB2_BagMenuRun;
+    windowId = OpenTwoAnswersFramedAt(tilemap, boxes ? STORAGE_FRAME_TILE : 1); // where each screen has the frame
     corner = PIXEL(0, 1);
     chosen = PIXEL(11, 5);
     gMain.callback2 = callback;

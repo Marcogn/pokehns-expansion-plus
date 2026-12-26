@@ -38,6 +38,11 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **The rest of the battle follows**: the ability pop-up, the Ball you throw with R, MOVE
   INFO, the row of Balls of the two parties and the VS screen are in the same colors, and
   the Mega Evolution button sits against the slanted edge of your box.
+- **The PC boxes have the same look**: the panel on the left shows what you are doing, how
+  many Pokémon the box has and the selected one in a large ball; menus, questions, marks
+  and the search are slanted, in the colors of COLOR and DARK UI (now also with COLOR on
+  DEFAULT). The names of the longest items are no longer cut. Your wallpapers are as
+  they were, and so is every button.
 - **Legends & Mysteries keeps its secrets longer.** Every line is `??????` until
   you catch that Pokémon, and the places show by region: Johto's once you are the
   **Champion**, Kanto's with the **16 Badges**, the rest after you beat **Red**.

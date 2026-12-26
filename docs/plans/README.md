@@ -17,7 +17,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 | Piano | Cosa resta | Fermo dal |
 | --- | --- | --- |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
-| [`ui-restyle-2.md`](ui-restyle-2.md) | lo stile nuovo in lotta, PC, Pokégear, mappe, scheda allenatore e cartello della zona: 11 fasi, **fatte 1-3**; prossima la 4 (branch `plan/ui-restyle-2`) | 26/12 |
+| [`ui-restyle-2.md`](ui-restyle-2.md) | lo stile nuovo in lotta, PC, Pokégear, mappe, scheda allenatore e cartello della zona: 11 fasi, **fatte 1-4**; prossima la 5 (branch `plan/ui-restyle-2`) | 26/12 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
 gioco: `/next-phase` non la propone da sola.

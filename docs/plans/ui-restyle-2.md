@@ -1,6 +1,6 @@
 # Piano: lo stile nuovo in lotta, PC e Pokégear (ui-restyle-2)
 
-**Stato (26/12): fatte le fasi 1-3. Prossima: 4 (Opus). Branch: `plan/ui-restyle-2`.**
+**Stato (26/12): fatte le fasi 1-4. Prossima: 5 (Sonnet). Branch: `plan/ui-restyle-2`.**
 
 ## 1. Cosa si fa
 
@@ -263,6 +263,28 @@ usata. Il salvataggio dell'utente ha `newBattleUI` = 1: è il caso di prova di G
 
 **Handoff per la fase 4 (Opus)**: la lotta è chiusa. L'utente voleva provare qualche lotta
 prima del PC: eventuali ritocchi vanno su questi file.
+
+### 5.4 Fase 4, com'è stata fatta (26/12)
+
+- **Tessere e mappe generate** da `pc_tiles.py` (tasti, squadra, scomparti, "Which box?",
+  cornice della descrizione): ogni cosa sta dov'era, quindi `GetCursorCoordsByPos` non è
+  cambiata. 116 tessere su 166 (il resto del blocco è delle due finestre di BG1).
+- **Pannello** in palette del kit: intestazione con modo e `n/30`, disco dietro il Pokémon,
+  prima riga sulla banda (il soprannome; in MOVE ITEMS lo strumento). Largo 78 px invece di 72:
+  i nomi più lunghi (`FIGHTING TERA SHARD`, 74 px) prima erano tagliati.
+- **Finestre**: cornice obliqua e scelte a strisce con ogni FRAME TYPE, come nella Borsa
+  (`Menu_HasSlantLook`). Il menu dei segni, che è anche del Pokégear, uguale.
+- Il PC **segue DARK UI anche con DEFAULT**; prima no. Sfondi e titolo dei box intatti (D2).
+- Guardato, col salvataggio dell'utente: otto combinazioni di pannello, menu, segni, squadra
+  e salto; cinque modi; 16 sfondi e box vuoto; ricerca, ordinamento, spostamento, scambio,
+  selezione multipla, deposito, presa e consegna di uno strumento, descrizione, riassunto e
+  ritorno, uscita da B e da CLOSE BOX.
+- Trovati guardando: cornice alla tile 1 = righe su tutto lo schermo in selezione multipla;
+  sfondo nero dopo l'effetto di apertura. Tutti e due in `pc_box.md`.
+- Test: `test/pokemon_storage.c` (3) e un caso in `text_window.c`, visti cadere.
+
+**Handoff per la fase 5 (Sonnet)**: il Pokégear ha un `InitMonMarkingsMenu` suo
+(`pokenav_conditions_gfx.c`): il menu dei segni lì è già obliquo, va guardato in fase 6.
 
 ## 6. Scartato, e perché
 

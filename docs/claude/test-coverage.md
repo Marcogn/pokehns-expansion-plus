@@ -33,6 +33,7 @@ Tre livelli:
 | Ruota di SELECT: quattro posti, ultimo usato, tocco o tenuto, bici | `item_wheel.c`, `save.c` (dai salvataggi vecchi) | disegno della ruota, icone fuse, uso dello strumento, REGISTER dalla borsa |
 | DYNAMIC WEATHER: climi, fasce, quando entra, spegnerla, sprite che non ci stanno | `dynamic_weather.c` | aspetto dei meteo, script delle mappe, lotta sotto il meteo (provata a mano, piano §7.5) |
 | Ordinamento delle scatole del PC | `box_sort.c` | menu, SEARCH |
+| Box del PC: modi nell'intestazione, nomi di ogni strumento e specie e soprannome più largo nel pannello, contrasto nelle otto combinazioni, scelte a strisce | `pokemon_storage.c`, `text_window.c` | disegno di pannello, squadra, segni (a mano in mGBA) |
 | Ricorda mosse, Barattolo di caramelle | `plus_features.c` | schermate |
 | Pokémon da cavalcare: chi porta, nuota, vola | `plus_features.c` | movimento, collisioni, medaglie per nuotare e volare |
 | Opzioni di Plus: lo zero è il comportamento di prima | `plus_features.c` | |

@@ -54,17 +54,23 @@ Pokémon in mano, in multi-move e in MOVE ITEMS (`CanSortOrSearchBoxes`).
 `CreateAlphaMarkSprite`: dettagli in `alpha.md` (Visibile). Tag
 `GFXTAG_ALPHA_MARK` (era `GFXTAG_17`, inutilizzato); niente palette propria,
 perché il box carica 11 palette OBJ a riposo (misurate in
-`sSpritePaletteTags`) e 3 + 1 con MOVE ITEMS e il menu dei segni: 15 su 16. Il PC non ha tema scuro: un solo caso.
+`sSpritePaletteTags`) e 3 + 1 con MOVE ITEMS e il menu dei segni: 15 su 16 (il menu "Which box?" ne prende una, ma mai insieme a quelli).
 
-## Tema COLOR (ui-theme, fase 8)
+## Aspetto (ui-restyle-2, fase 4)
 
-Solo i **dialoghi** della schermata dei box, non sfondi né pannelli:
-`ApplyStorageUiThemeText` (pal 15: testo di messaggio, menu contestuale,
-Sì/No, risultati di ricerca **e pannello del nome**, che stampa sulle stesse
-entry 1-3) e `ApplyStorageUiThemeFrame` (cornice utente in pal 13 e 14, dopo
-ogni `LoadUserWindowBorderGfx`). **Con DEFAULT non toccano nulla, nemmeno con
-DARK UI** (provato: 0 pixel diversi): il PC non ha mai avuto un look scuro. Le
-entry 4-5 di pal 15 (scintilla della ricerca) si ricaricano a ogni risultato,
-quindi il tema scuro che scrive 4-9 non le lascia sbagliate. Il PC da campo
-(`player_pc.c`) passa da `LoadMessageBoxAndBorderGfx` ed è già del tema.
-Pokégear e mappa del Volo: esclusi per scelta dell'utente.
+- Tessere e tilemap in `graphics/pokemon_storage/kit/`, **generate** da
+  `docs/plans/ui-restyle-2/pc_tiles.py` nei ruoli di `ui_kit.h`: non si ritoccano
+  a mano. Le vecchie in `graphics/pokemon_storage/` restano per la sync, fuori dalla ROM.
+- **BG1 è pieno**: 256 tile, 166 al foglio, poi `WIN_HEADER` (0xA6) e
+  `WIN_DISPLAY_INFO` (0xBA, finisce a 0x100 esatti). Il generatore si ferma oltre 166.
+- Palette BG: 0 kit, 1 la sola pagina, 3 il pannello (`GetStorageInfoPalette`: i
+  colori del sesso sono **codici nel testo**, quindi le entry 1-7 sono quelle di
+  `TEXT_COLOR_*`), 4-7 sfondi, 14 cornice, 15 testo (4-5 scintilla della ricerca).
+- **La cornice sta alla tile 2, mai alla 1** (`STORAGE_FRAME_TILE`): in selezione
+  multipla BG0 è a 8bpp e la sua tile 0 è fatta delle tile 0 e 1; con qualcosa
+  nella 1 tutto lo schermo si riempie di righe. `menu.c` lo sa.
+- **La pagina è BG3, non il colore di sfondo**: `ComputerScreenOpenEffect` lascia
+  nera la entry 0 del buffer sfumato.
+- Scelte a strisce e cornice obliqua con ogni FRAME TYPE: `Menu_HasSlantLook`.
+- Il menu dei segni (`mon_markings.c`) è lo stesso del Pokégear.
+- Il PC da campo (`player_pc.c`, `Task_PCMainMenu`) è un dialogo: segue FRAME.
