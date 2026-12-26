@@ -5,6 +5,7 @@ paths:
   - "graphics/summary_screen/bw/**"
   - "docs/plans/ui-restyle/summary.py"
   - "test/summary_screen.c"
+  - "src/move_relearner_screen.c"
 ---
 
 # Summary Bianco/Nero (piano `ui-restyle` fasi 7-8)
@@ -30,6 +31,8 @@ Nessuna opzione: il vecchio non c'è più (i suoi file grafici restano, senza `I
   Il ritratto è a destra, quindi **non** specchiato (`data[1] = TRUE`).
 - **`HidePageSpecificSprites` non nasconde il cursore**: fra le due pagine mosse resta.
   Prima lo riaccendeva il lampeggio, che non c'è più.
+- **Il ricorda mosse usa questa grafica** (`SummaryScreen_GetMovesGfx`,
+  `_LoadPalettes`, `_DrawContestHearts`): chi la cambia guarda anche lui.
 - **Testata**: `GetHeaderHint` dice solo un tasto che lì funziona adesso; con lo
   stesso controllo di `Task_HandleInput`. Chi cambia un tasto cambia entrambi.
 - **Descrizioni**: `SummaryScreen_BreakText` le rispezza in `FONT_SMALL`.

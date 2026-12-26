@@ -499,6 +499,8 @@ static const u8 sTextColors[][3] =
     [TEXT_PP + 3]   = {0, UI_KIT_WHITE, UI_KIT_GREY},
 };
 
+static const struct CompressedSpriteSheet sMoveSelectorSpriteSheet;
+static const struct SpriteTemplate sMoveSelectorSpriteTemplate;
 static const u32 sTiles_Gfx[] = INCBIN_U32("graphics/summary_screen/bw/tiles.4bpp.smol");
 static const u32 sBackground_Tilemap[] = INCBIN_U32("graphics/summary_screen/bw/background.bin.smolTM");
 static const u32 *const sPageTilemaps[PSS_PAGE_COUNT] =
@@ -519,6 +521,19 @@ static const u32 *const sPopupTilemaps[PSS_POPUP_COUNT] =
 #define FIFTH_MOVE_TILE_WIDTH   16
 #define FIFTH_MOVE_TILE_TOP     16
 static const u16 sFifthMove_Tilemap[] = INCBIN_U16("graphics/summary_screen/bw/fifth_move.bin");
+
+void SummaryScreen_GetMovesGfx(struct SummaryScreenMovesGfx *gfx)
+{
+    gfx->tiles = sTiles_Gfx;
+    gfx->background = sBackground_Tilemap;
+    gfx->page[0] = sPageTilemaps[PSS_PAGE_BATTLE_MOVES];
+    gfx->page[1] = sPageTilemaps[PSS_PAGE_CONTEST_MOVES];
+    gfx->popup[0] = sPopupTilemaps[PSS_POPUP_BATTLE];
+    gfx->popup[1] = sPopupTilemaps[PSS_POPUP_CONTEST];
+    gfx->fifthMove = sFifthMove_Tilemap;
+    gfx->selectorSheet = &sMoveSelectorSpriteSheet;
+    gfx->selector = &sMoveSelectorSpriteTemplate;
+}
 
 static void (*const sTextPrinterFunctions[])(void) =
 {
@@ -557,7 +572,7 @@ STATIC_ASSERT(UI_KIT_ACCENT == 4 && SUMMARY_TEXT_BLUE == 9 && UI_KIT_TEXT == 6, 
 #define TAG_ALPHA_MARK_TILE 30008
 #define TAG_FRIENDSHIP_ICON 30007
 #define TAG_POKERUS_CURED 30009
-#define TAG_MON_SHADOW 30010
+#define TAG_MON_SHADOW SUMMARY_TAG_MON_SHADOW
 
 enum
 {
@@ -1324,7 +1339,7 @@ void SummaryScreen_GetPalettes(u16 *page, u16 *text)
     text[SUMMARY_TEXT_PP_NONE] = RGB(31, 18, 18);
 }
 
-static void LoadSummaryPalettes(void)
+void SummaryScreen_LoadPalettes(void)
 {
     u16 page[16], text[UI_KIT_COLOR_COUNT];
 
@@ -1381,7 +1396,7 @@ static bool8 DecompressGraphics(void)
         sMonSummaryScreen->switchCounter++;
         break;
     case 4:
-        LoadSummaryPalettes();
+        SummaryScreen_LoadPalettes();
         sMonSummaryScreen->switchCounter++;
         break;
     case 5:
@@ -2852,9 +2867,8 @@ static void DrawExperienceProgressBar(void)
 #define APPEAL_TILEMAP_START    0x176   // column 22, row 11
 #define JAM_TILEMAP_START       0x196   // two rows below it
 
-static void DrawContestMoveHearts(enum Move move)
+void SummaryScreen_DrawContestHearts(u16 *tilemap, enum Move move)
 {
-    u16 *tilemap = sMonSummaryScreen->popupTilemaps[PSS_POPUP_CONTEST];
     u32 appeal = 0, jam = 0, i;
 
     if (move != MOVE_NONE)
@@ -2870,6 +2884,11 @@ static void DrawContestMoveHearts(enum Move move)
         tilemap[JAM_TILEMAP_START + i] = ((i < jam) ? TILE_HEARTS_FULL : TILE_HEARTS_EMPTY) + 1;
         tilemap[JAM_TILEMAP_START + 32 + i] = ((i < jam) ? TILE_HEARTS_FULL : TILE_HEARTS_EMPTY) + 2;
     }
+}
+
+static void DrawContestMoveHearts(enum Move move)
+{
+    SummaryScreen_DrawContestHearts(sMonSummaryScreen->popupTilemaps[PSS_POPUP_CONTEST], move);
     ScheduleBgCopyTilemapToVram(1);
 }
 
@@ -2909,6 +2928,15 @@ static void PrintTextOnWindowRightAligned(u8 windowId, const u8 *string, u8 righ
 // has to be in RAM.
 void SummaryScreen_BreakText(u8 *text, u32 width)
 {
+    u32 from, to = 0;
+
+    // "full-\nbody" is one word: no space where the line was broken.
+    for (from = 0; text[from] != EOS; from++)
+    {
+        if (text[from] != CHAR_NEWLINE || from == 0 || text[from - 1] != CHAR_HYPHEN)
+            text[to++] = text[from];
+    }
+    text[to] = EOS;
     StripLineBreaks(text);
     // From the second line on the function forgets a space, and a line could
     // go over by as much. The lines are never enough for a scroll prompt.

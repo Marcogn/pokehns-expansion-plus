@@ -31,9 +31,8 @@ nella regola dell'area** (colonna "Dove").
   deve far niente (o ciò che faceva lo scuro) con `NULL`. Una schermata che non
   ha mai avuto un look scuro (PC) non deve scurirsi con DARK UI+DEFAULT.
   **Le schermate del kit fanno eccezione** (`ui_kit.md`): DEFAULT ha lì colori suoi, chiari e scuri.
-  **Eccezioni volute**, non da "riparare": Pokédex HGSS (D7, `HGSS_DARK_MODE`
-  è `IsDarkUiEnabled()`, `pokedex_plus_hgss.c:62`) e fondo della squadra
-  CLASSIC (`ApplyPartyMenuBgColors`, fase 6) si scuriscono anche con DEFAULT.
+  **Eccezione voluta**, non da "riparare": fondo della squadra
+  CLASSIC (`ApplyPartyMenuBgColors`, fase 6) si scurisce anche con DEFAULT.
 
 ## Dove
 
@@ -45,8 +44,8 @@ nella regola dell'area** (colonna "Dove").
 | Menu a striscia | `sStripThemeEntries` (`strip_start_menu.c`) | `strip_menu.md` |
 | Palla della scelta in campo, ruota di SELECT | `sPanelThemeEntries` (`catch_panel.c`) | `catch_panel.md`, `item_wheel.md` |
 | Squadra classica | `ApplyPartyMenuBgColors` (`party_menu.c`) | `dark_ui.md`, `party_menu.md` |
-| Opzioni, sfide, squadra SwSh, borsa, negozio, libro missioni, DexNav, summary | `UiKit_GetPalette` (`ui_kit.c`); in più: `SummaryScreen_GetPalettes`, `GetSlotPalette`, `BagScreen_GetRowPalette`, `QuestBook_GetRowPalette` | `ui_kit.md`, `party_menu.md`, `bag.md`, `quest_book.md`, `dexnav.md`, `summary.md` |
-| Pokédex, ricorda mosse | `ApplyDexThemeToBgPalettes` (`pokedex_plus_hgss.c`) | `pokedex.md`, `dark_ui.md` |
+| Opzioni, sfide, squadra SwSh, borsa, negozio, libro missioni, DexNav, summary, ricorda mosse, editor IV/EV, menu iniziale, tastiera dei nomi | `UiKit_GetPalette` (`ui_kit.c`); in più: `SummaryScreen_GetPalettes`, `GetSlotPalette`, `BagScreen_GetRowPalette`, `QuestBook_GetRowPalette` | `ui_kit.md`, `party_menu.md`, `bag.md`, `quest_book.md`, `dexnav.md`, `summary.md` |
+| Pokédex | `GetDexKitPalette` (`pokedex_plus_hgss.c`): kit per ogni COLOR | `pokedex.md` |
 | PC (solo dialoghi) | `ApplyStorageUiTheme{Text,Frame}` (`pokemon_storage_system.c:988,994`) | `pc_box.md` |
 
 Fuori per scelta (D8/D10): Pokégear, mappa del Volo, Trainer Card, sfondi dei
@@ -60,13 +59,6 @@ box, barre HP/EXP, tipi, genere, icone, sprite.
   1-15. In pal 0 la 0 è lo sfondo, e il Pokédex HGSS carica da 1: riscriverla
   dal buffer rimetteva il magenta del file nelle lettere "VU" della pagina
   CRY (trovato alla chiusura).
-- **Pokédex CRY e AREA** (13/12, utente): il tasto A e il riquadro play della
-  CRY usano entry 7/9/11 della pal 0, che servono anche alle fasce della
-  testata: col tema le celle del tasto (BG3, x 11-16, y 9-10) passano alla
-  **pal 6**, copia della 0 (`ApplyCryButtonTheme`). Le etichette DAY/NIGHT
-  dell'AREA stampano su pal 0 con la croce del D-pad (indici 1/2/4 di
-  `keypad_icons.png`): col tema finestra su **pal 11**
-  (`LoadAreaLabelThemePalette`). Con DEFAULT nessuna delle due carica niente.
 - **Una box è la cornice di una palette attorno a una finestra di un'altra**:
   il tema lo applica chi carica *entrambe* le metà.
 - **La borsa non ha più palette per genere**: il pannello è del kit; resta di genere solo lo zaino.

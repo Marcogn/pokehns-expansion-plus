@@ -15,16 +15,6 @@ enum {
     MAILBOXWIN_COUNT
 };
 
-// Window IDs for the move relearner
-enum {
-    RELEARNERWIN_DESC_BATTLE,
-    RELEARNERWIN_DESC_CONTEST,
-    RELEARNERWIN_MOVE_LIST,
-    RELEARNERWIN_MSG,
-    RELEARNERWIN_YESNO,
-    RELEARNERWIN_LEGEND, // Hasep: "SELECT / Contest" hint for the battle/contest toggle
-};
-
 enum {
     TAG_CONDITION_MON = 100,
     TAG_CONDITION_BALL,
@@ -125,14 +115,6 @@ void ResetConditionSparkleSprites(struct Sprite **sprites);
 void CreateConditionSparkleSprites(struct Sprite **sprites, u8 monSpriteId, u8 _count);
 void DestroyConditionSparkleSprites(struct Sprite **sprites);
 void FreeConditionSparkles(struct Sprite **sprites);
-
-// Move relearner
-void MoveRelearnerPrintMessage(u8 *str);
-bool16 MoveRelearnerRunTextPrinters(void);
-void MoveRelearnerCreateYesNoMenu(void);
-u8 LoadMoveRelearnerMovesList(const struct ListMenuItem *items, u16 numChoices);
-void InitMoveRelearnerWindows(bool8 useContestWindow);
-void MoveRelearnerPrintLegend(bool8 contestShown);
 
 // Level up window
 void DrawLevelUpWindowPg1(u16 windowId, u16 *statsBefore, u16 *statsAfter, u8 bgClr, u8 fgClr, u8 shadowClr);
