@@ -1517,9 +1517,10 @@ HP** every turn.
 <details><summary><b>How do I get the Gold, Silver or Crystal look?</b></summary>
 
 In the options, general tab, **COLOR** (right after DARK UI): DEFAULT, GOLD,
-SILVER or CRYSTAL. DARK UI picks the light or the dark version of each. It
-colors the dialogs, menus, battle boxes, bag, party, summary, Pokédex, quest
-book, options and the dialogs of the PC.
+SILVER or CRYSTAL. DARK UI picks the light or the dark version of each,
+DEFAULT included. It colors the dialogs, menus, battle boxes, bag, shop, party,
+summary, move relearner, IV/EV editor, Pokédex, DexNav, quest book, options,
+main menu, name keyboard and the dialogs of the PC.
 </details>
 
 <details><summary><b>Why do some colors never change?</b></summary>

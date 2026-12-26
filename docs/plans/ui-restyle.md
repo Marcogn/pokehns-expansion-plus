@@ -1,6 +1,6 @@
 # Piano: un solo stile per tutti i menu
 
-**Stato (26/12): fasi 1-11 fatte (§7.1-§7.11; la 7 e la 8 in una sola PR, la 9, 10 e 11 in un'altra); stile approvato dall'utente (25/12), prossima la 12 (chiusura, Opus). Decisioni complete (issue #302). Branch: `plan/ui-restyle`.**
+**Stato (26/12): fasi 1-12 fatte (§7.1-§7.12); stile approvato dall'utente (25/12). Resta la PR di chiusura `plan/ui-restyle` → `master`, che si apre quando la fase 12 è unita. Decisioni complete (issue #302). Branch: `plan/ui-restyle`.**
 
 ## 1. Cosa si fa
 
@@ -17,7 +17,7 @@ Mockup, con confronto oggi/proposta nelle otto combinazioni:
 [`scuro`](ui-restyle/mockup-default-dark.png). Si rifanno con
 [`ui-restyle/mockup.py`](ui-restyle/mockup.py), che disegna con font, icone,
 sprite e palette del gioco: una variante si prova lì, prima del codice.
-L'artifact mostra le schermate fatte prese dalla ROM (aggiornato alla fase 8) e i mockup delle altre.
+L'artifact mostra le 18 schermate fatte prese dalla ROM (aggiornato alla fase 12) e i mockup della lotta.
 
 ## 2. Decisioni
 
@@ -524,3 +524,29 @@ Con la 8, nella stessa PR (richiesta dell'utente). Fatti e trappole: `.claude/ru
 - Le immagini del README e l'artifact dei mockup mostrano ancora le schermate vecchie di
   menu iniziale, tastiera, Pokédex, ricorda mosse ed editor.
 - Da decidere con l'utente: la disposizione dell'elenco del Pokédex (§7.10).
+
+### 7.12 Fase 12, com'è stata fatta (26/12)
+
+- **Revisione sull'intero diff** (`/code-review` medium su `master...plan/ui-restyle`, più i
+  controlli di `/pr-review`): un difetto. Spostando uno **Strumento Base**, il segno sull'oggetto
+  spariva quando la sua riga usciva dallo schermo e rientrava, perché la riscrive `list_menu`
+  (`bag.md`). Corretto; test in `test/bag.c`, visto cadere (0 pixel segnati).
+- **Controlli del repo**: `#if`/`#endif` pari nei file toccati, nessun `assertf` aggiunto,
+  nessun campo nuovo nei salvataggi, nessun test tolto o allentato, `master` fermo alla base.
+- **Immagini del README rifatte dalla ROM**: squadra, borsa, opzioni, libro, summary, negozio,
+  editor IV/EV; nuove DexNav, Pokédex e finestra di salvataggio con TYPE 22. Riscritte le righe
+  di README, FAQ, `AT_A_GLANCE` e port report che descrivevano le schermate sostituite.
+- **ROM provata**: undici schermate in DEFAULT chiaro e scuro, Oro scuro, Argento chiaro,
+  Cristallo scuro; BUY/SELL/QUIT e salvataggio in sei combinazioni; summary da squadra e
+  dal cancellamosse; scheda del Pokédex, ricorda mosse, menu iniziale, tastiera ed editor nelle
+  otto (anche nell'artifact). Partita nuova, nessun `.srm` dell'utente in questa fase.
+- **Trappola di chi prova**: una schermata aperta con `rom.call` appena arrivati su una mappa
+  ha ancora `Task_MapNamePopUpWindow` vivo, che le chiude la finestra 1 (nel summary: nome
+  tagliato e niente suggerimento). In gioco non succede. Aspettare 400 fotogrammi; e dopo
+  aver scritto COLOR o DARK UI in RAM, ricaricare il campo passando dalle opzioni.
+- **Suite intera**: 4713 passati, 6 falliti attesi, 11 falliti noti, nessun altro; smoke `--maps` 484 mappe.
+  La correzione della borsa provata anche coi tasti sulla ROM.
+- **Non provato**: hardware vero; scambio in collegamento.
+
+**Aperto, lo decide l'utente**: la disposizione dell'elenco del Pokédex (§7.10), rimasta quella
+di prima. Lotta, Pokégear, scheda, PC e Volo sono il secondo piano (D8, D11).

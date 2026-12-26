@@ -55,8 +55,6 @@
 #define TAG_QUANTITY_BERRY 9151
 
 #define MAX_ITEMS_SHOWN BAG_ROWS_SHOWN
-// Mudskip's menu.bin and scroll.bin already carry palette 12 in every entry.
-// With no map view behind the menu any slot below the windows' 13-15 is free.
 
 enum {
     WIN_BUY_SELL_QUIT,

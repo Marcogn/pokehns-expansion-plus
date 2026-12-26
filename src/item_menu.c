@@ -1008,7 +1008,11 @@ static void BagMenu_MoveCursorCallback(s32 itemIndex, bool8 onInit, struct ListM
         sChosenIndex = -1;
     }
     if (sChosenIndex != position && sChosenIndex >= 0)
-        RepaintRow(list, sChosenIndex, gBagMenu->toSwapPos == sChosenIndex ? COLORID_MOVING : COLORID_NORMAL);
+        RepaintRow(list, sChosenIndex, COLORID_NORMAL);
+    // Every time, not only when the cursor leaves it: a row that scrolls back
+    // in is printed by list_menu, with its name in the normal colors.
+    if (gBagMenu->toSwapPos != NOT_SWAPPING && gBagMenu->toSwapPos != position)
+        RepaintRow(list, gBagMenu->toSwapPos, COLORID_MOVING);
     sChosenIndex = position;
     RepaintRow(list, position, COLORID_CHOSEN);
     BagScreen_DrawRowBand(WIN_PANEL, list->selectedRow);
