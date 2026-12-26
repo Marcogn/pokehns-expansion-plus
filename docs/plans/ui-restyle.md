@@ -36,6 +36,7 @@ L'artifact mostra le 18 schermate fatte prese dalla ROM (aggiornato alla fase 12
 | D9 | **Sì/No senza riquadro**, in ogni modo e colore (25/12): solo le strisce sulla mappa, del colore del tema quella scelta, chiara o scura secondo il modo l'altra. |
 | D10 | **FRAME TYPE 22** (25/12), come il 21 di `ui-theme`: cornice, box, targhetta e cartello nello stile nuovo. **Predefinita nelle partite nuove**; i salvataggi esistenti tengono la loro cornice, le altre 21 restano. |
 | D11 | **Entrano** anche menu iniziale, tastiera dei nomi e riquadro di ricerca del DexNav; **la lotta va nel secondo piano** di D8 (25/12). I mockup della lotta sono la base di quel piano, non lavoro di questo. |
+| D12 | **Elenco del Pokédex**: colori nuovi, disposizione di prima, non quella del mockup (26/12). |
 
 ## 3. Fatti verificati (25/12, `master` acb7f4e4)
 
@@ -523,7 +524,7 @@ Con la 8, nella stessa PR (richiesta dell'utente). Fatti e trappole: `.claude/ru
 
 - Le immagini del README e l'artifact dei mockup mostrano ancora le schermate vecchie di
   menu iniziale, tastiera, Pokédex, ricorda mosse ed editor.
-- Da decidere con l'utente: la disposizione dell'elenco del Pokédex (§7.10).
+- Da decidere con l'utente: la disposizione dell'elenco del Pokédex (§7.10). Decisa: D12.
 
 ### 7.12 Fase 12, com'è stata fatta (26/12)
 
@@ -548,5 +549,5 @@ Con la 8, nella stessa PR (richiesta dell'utente). Fatti e trappole: `.claude/ru
   La correzione della borsa provata anche coi tasti sulla ROM.
 - **Non provato**: hardware vero; scambio in collegamento.
 
-**Aperto, lo decide l'utente**: la disposizione dell'elenco del Pokédex (§7.10), rimasta quella
-di prima. Lotta, Pokégear, scheda, PC e Volo sono il secondo piano (D8, D11).
+**Deciso dall'utente (26/12)**: l'elenco del Pokédex resta con la disposizione di prima (§7.10).
+Lotta, Pokégear, scheda, PC e Volo sono il secondo piano (D8, D11).
