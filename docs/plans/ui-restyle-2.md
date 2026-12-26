@@ -1,6 +1,6 @@
 # Piano: lo stile nuovo in lotta, PC e Pokégear (ui-restyle-2)
 
-**Stato (26/12): fatte le fasi 1-2. Prossima: 3 (Opus). Branch: `plan/ui-restyle-2`.**
+**Stato (26/12): fatte le fasi 1-3. Prossima: 4 (Opus). Branch: `plan/ui-restyle-2`.**
 
 ## 1. Cosa si fa
 
@@ -241,6 +241,28 @@ usata. Il salvataggio dell'utente ha `newBattleUI` = 1: è il caso di prova di G
 
 **Handoff per la fase 3 (Opus)**: popup, tab R e MOVE INFO hanno ancora la palette GEN 4
 (`GetAbilityPopUpPal`): va sostituita con quella del kit. La barra delle Ball della squadra è già rifatta.
+
+### 5.3 Fase 3, com'è stata fatta (26/12)
+
+- **Popup, tab R, MOVE INFO, barra e Ball della squadra usano la palette dei riquadri**
+  (`TAG_HEALTHBOX_PAL`): via la palette GEN 4 e le ricolorazioni dei tab. Il popup è dipinto
+  via software come i riquadri. In doppia stanno due per lato senza coprirsi.
+- **Tipi**: targhette attaccate al bordo obliquo, con la sua pendenza (richiesta dell'utente
+  durante la fase), coi simboli e i colori delle icone del pannello. Una palette invece di
+  due; ognuna carica solo le sue 8 tile. Disegno: `type_tags.py`.
+- **Pulsante delle gimmick** contro il bordo obliquo del riquadro, posizione calcolata da
+  `gHealthboxLayouts`; la targhetta dietro prende il colore del riquadro.
+- **VS** (solo lotte col cavo): cartoncini con la pagina del pannello.
+- Guardato: otto combinazioni in singola e doppia con due e quattro popup, R tenuto, mega;
+  i 18 tipi; Red con sei Pokémon contro una squadra con posto vuoto, esausto e stato. Il VS
+  è stato **forzato** in una lotta normale: una lotta col cavo vera non è stata provata.
+- Test: 4 in `battle_healthbox.c`, 1 in `battle_panel.c`, 1 in `test/battle/healthbox_palette.c`,
+  visti cadere. Il runner senza schermo non crea i popup.
+- **Trovato, già così prima**: START apre MOVE INFO prima di arrivare al ramo delle gimmick,
+  quindi il giocatore non può accendere mega e mosse Z dal pulsante.
+
+**Handoff per la fase 4 (Opus)**: la lotta è chiusa. L'utente voleva provare qualche lotta
+prima del PC: eventuali ritocchi vanno su questi file.
 
 ## 6. Scartato, e perché
 

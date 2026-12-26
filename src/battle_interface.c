@@ -63,7 +63,6 @@ static void SpriteCB_LastUsedBall(struct Sprite *);
 static void SpriteCB_LastUsedBallWin(struct Sprite *);
 static void SpriteCB_MoveInfoWin(struct Sprite *sprite);
 
-static void FreeAbilityPopUpPal();
 
 static const struct OamData sOamData_64x32 =
 {
@@ -229,28 +228,12 @@ static const struct CompressedSpriteSheet sStatusSummaryBarSpriteSheet =
     .tag = TAG_STATUS_SUMMARY_BAR_TILE
 };
 
-static const struct SpritePalette sStatusSummaryBallsSpritePal =
-{
-    .data = gBattleInterface_BallDisplayPal,
-    .tag = TAG_STATUS_SUMMARY_BALLS_PAL
-};
-
 static const struct SpriteSheet sStatusSummaryBallsSpriteSheet =
 {
     .data = gBattleInterface_BallDisplayGfx,
     .size = 0x80,
     .tag = TAG_STATUS_SUMMARY_BALLS_TILE
 };
-
-// The bar the party balls slide in on is part of the HP boxes' look.
-static void LoadStatusSummaryBarSpritePal(void)
-{
-    u16 palette[HEALTHBOX_COLOR_COUNT];
-    struct SpritePalette spritePal = {palette, TAG_STATUS_SUMMARY_BAR_PAL};
-
-    Healthbox_GetPalette(palette, FALSE);
-    LoadSpritePalette(&spritePal);
-}
 
 static const struct OamData sOamData_StatusSummaryBalls =
 {
@@ -273,13 +256,13 @@ static const struct SpriteTemplate sStatusSummaryBarSpriteTemplates[2] =
 {
     { // Player
         .tileTag = TAG_STATUS_SUMMARY_BAR_TILE,
-        .paletteTag = TAG_STATUS_SUMMARY_BAR_PAL,
+        .paletteTag = TAG_HEALTHBOX_PAL,
         .oam = &sOamData_64x32,
         .callback = SpriteCB_StatusSummaryBar_Enter
     },
     { // Opponent
         .tileTag = TAG_STATUS_SUMMARY_BAR_TILE,
-        .paletteTag = TAG_STATUS_SUMMARY_BAR_PAL,
+        .paletteTag = TAG_HEALTHBOX_PAL,
         .oam = &sOamData_64x32,
         .callback = SpriteCB_StatusSummaryBar_Enter
     }
@@ -289,13 +272,13 @@ static const struct SpriteTemplate sStatusSummaryBallsSpriteTemplates[2] =
 {
     {
         .tileTag = TAG_STATUS_SUMMARY_BALLS_TILE,
-        .paletteTag = TAG_STATUS_SUMMARY_BALLS_PAL,
+        .paletteTag = TAG_HEALTHBOX_PAL,
         .oam = &sOamData_StatusSummaryBalls,
         .callback = SpriteCB_StatusSummaryBalls_Enter
     },
     {
         .tileTag = TAG_STATUS_SUMMARY_BALLS_TILE,
-        .paletteTag = TAG_STATUS_SUMMARY_BALLS_PAL,
+        .paletteTag = TAG_HEALTHBOX_PAL,
         .oam = &sOamData_StatusSummaryBalls,
         .callback = SpriteCB_StatusSummaryBalls_Enter
     }
@@ -624,8 +607,6 @@ u8 CreatePartyStatusSummarySprites(enum BattlerId battler, struct HpAndStatus *p
     {
         LoadCompressedSpriteSheetUsingHeap(&sStatusSummaryBarSpriteSheet);
         LoadSpriteSheet(&sStatusSummaryBallsSpriteSheet);
-        LoadStatusSummaryBarSpritePal();
-        LoadSpritePalette(&sStatusSummaryBallsSpritePal);
     }
 
     summaryBarSpriteId = CreateSprite(&sStatusSummaryBarSpriteTemplates[isOpponent], bar_X, bar_Y, 10);
@@ -890,16 +871,12 @@ static void Task_HidePartyStatusSummary_BattleStart_2(u8 taskId)
         gBattleSpritesDataPtr->animationData->field_9_x1C--;
         if (gBattleSpritesDataPtr->animationData->field_9_x1C == 0)
         {
-            DestroySpriteAndFreeResources(&gSprites[summaryBarSpriteId]);
-            DestroySpriteAndFreeResources(&gSprites[ballIconSpriteIds[0]]);
+            FreeSpriteTilesByTag(TAG_STATUS_SUMMARY_BAR_TILE);
+            FreeSpriteTilesByTag(TAG_STATUS_SUMMARY_BALLS_TILE);
         }
-        else
-        {
-            FreeSpriteOamMatrix(&gSprites[summaryBarSpriteId]);
-            DestroySprite(&gSprites[summaryBarSpriteId]);
-            FreeSpriteOamMatrix(&gSprites[ballIconSpriteIds[0]]);
-            DestroySprite(&gSprites[ballIconSpriteIds[0]]);
-        }
+        // The palette is the HP boxes': it stays.
+        DestroySprite(&gSprites[summaryBarSpriteId]);
+        DestroySprite(&gSprites[ballIconSpriteIds[0]]);
 
         for (i = 1; i < PARTY_SIZE; i++)
             DestroySprite(&gSprites[ballIconSpriteIds[i]]);
@@ -930,8 +907,11 @@ static void Task_HidePartyStatusSummary_DuringBattle(u8 taskId)
         for (i = 0; i < PARTY_SIZE; i++)
             ballIconSpriteIds[i] = gTasks[taskId].tBallIconSpriteId(i);
 
-        DestroySpriteAndFreeResources(&gSprites[summaryBarSpriteId]);
-        DestroySpriteAndFreeResources(&gSprites[ballIconSpriteIds[0]]);
+        // The palette is the HP boxes': it stays.
+        FreeSpriteTilesByTag(TAG_STATUS_SUMMARY_BAR_TILE);
+        FreeSpriteTilesByTag(TAG_STATUS_SUMMARY_BALLS_TILE);
+        DestroySprite(&gSprites[summaryBarSpriteId]);
+        DestroySprite(&gSprites[ballIconSpriteIds[0]]);
 
         for (i = 1; i < PARTY_SIZE; i++)
             DestroySprite(&gSprites[ballIconSpriteIds[i]]);
@@ -1083,58 +1063,6 @@ void UpdateNickInHealthbox(u8 healthboxSpriteId, struct Pokemon *mon)
     }
 
     Healthbox_DrawName(healthboxSpriteId, GetHealthboxKind(gSprites[healthboxSpriteId].hMain_Battler), gDisplayedStringBattle);
-}
-
-static u32 RemapPixelIndex(u32 pixels, u32 from, u32 to)
-{
-    u32 remapped = 0;
-
-    for (u32 shift = 0; shift < 32; shift += 4)
-    {
-        u32 index = (pixels >> shift) & 0xF;
-
-        if (index == from)
-            index = to;
-        remapped |= index << shift;
-    }
-
-    return remapped;
-}
-
-// The last-used-ball tab and the move-info tab share the ability pop-up's
-// palette, and the entries they draw with have to stay dark there because the
-// pop-up needs them: entry 7 is its ability panel, entry 5 its name strip. Both
-// tabs therefore lose their contrast, and they move onto entry 9, which is
-// already white on that palette and which none of the three sheets uses.
-//
-// Which entries to move differs per sheet, because entry 5 does not mean the
-// same thing in both: on the ball tab it is the R itself, which has to stay
-// dark against the badge that entry 7 draws, while on the move-info tab it is
-// the MOVE INFO caption sitting on the tab body and so has to go white.
-#define TAB_WHITE_DST_PAL_INDEX 9
-
-static const u8 sTabWhites_LastUsedBall[] = { 7 };
-static const u8 sTabWhites_MoveInfo[] = { 5, 7 };
-
-static void RecolorTabWhitesForDarkUi(u16 tileTag, u32 size, const u8 *srcIndexes, u32 srcCount)
-{
-    u16 tileStart = GetSpriteTileStartByTag(tileTag);
-    u32 *vram;
-    u32 i;
-
-    if (!IsDarkUiEnabled() || tileStart == 0xFFFF)
-        return;
-
-    vram = (u32 *)(OBJ_VRAM0 + tileStart * TILE_SIZE_4BPP);
-    for (i = 0; i < size / sizeof(u32); i++)
-    {
-        u32 pixels = vram[i];
-        u32 j;
-
-        for (j = 0; j < srcCount; j++)
-            pixels = RemapPixelIndex(pixels, srcIndexes[j], TAB_WHITE_DST_PAL_INDEX);
-        vram[i] = pixels;
-    }
 }
 
 u32 GetHealthboxMarks(enum BattlerId battler)
@@ -1495,43 +1423,7 @@ u8 GetHPBarLevel(s16 hp, s16 maxhp)
 #define ABILITY_POP_UP_POS_X_DIFF  64
 #define ABILITY_POP_UP_POS_X_SLIDE 128
 #define ABILITY_POP_UP_POS_X_SPEED 4
-
-#define ABILITY_POP_UP_WIN_WIDTH   10
-#define ABILITY_POP_UP_STR_WIDTH   (ABILITY_POP_UP_WIN_WIDTH * 8)
-
-#define ABILITY_POP_UP_PLAYER_LEFT_WIN_W    6
-#define ABILITY_POP_UP_PLAYER_RIGHT_WIN_W   4
-#define ABILITY_POP_UP_OPPONENT_LEFT_WIN_W  7
-#define ABILITY_POP_UP_OPPONENT_RIGHT_WIN_W 3
-
 #define ABILITY_POP_UP_WAIT_FRAMES 48
-
-/*
- * BG = BackGround
- * FG = ForeGround
- * SH = SHadow
- */
-#define ABILITY_POP_UP_BATTLER_BG_TXTCLR 5
-#define ABILITY_POP_UP_BATTLER_FG_TXTCLR 7
-#define ABILITY_POP_UP_BATTLER_SH_TXTCLR 1
-
-// TAG_ABILITY_POP_UP is shared by the ability pop-up, the last-used-ball tab and
-// the move-info tab, and entry 7 does double duty across them: it is the white
-// panel the ability name sits on, and it is also the R glyph on the ball tab. It
-// cannot go black without erasing that glyph, so in dark mode it becomes a mid
-// grey that works as both, with entry 4 (the inset behind the glyph) pushed
-// darker to keep the contrast. The pop-up's own name text moves off entry 7 onto
-// entry 9, which no artwork on this palette uses.
-#define ABILITY_POP_UP_BATTLER_FG_TXTCLR_DARK 9
-
-static u32 GetAbilityPopUpBattlerFgColor(void)
-{
-    return IsDarkUiEnabled() ? ABILITY_POP_UP_BATTLER_FG_TXTCLR_DARK : ABILITY_POP_UP_BATTLER_FG_TXTCLR;
-}
-
-#define ABILITY_POP_UP_ABILITY_BG_TXTCLR 7
-#define ABILITY_POP_UP_ABILITY_FG_TXTCLR 9
-#define ABILITY_POP_UP_ABILITY_SH_TXTCLR 1
 
 #define sState          data[0]
 #define sAutoDestroy    data[1]
@@ -1550,116 +1442,12 @@ enum
 
 enum
 {
-    TAG_ABILITY_POP_UP = 0xD720, // Only used for the SpritePalette, the rest below is for the SpriteSheets.
-    TAG_ABILITY_POP_UP_PLAYER1 = TAG_ABILITY_POP_UP,
+    TAG_ABILITY_POP_UP_PLAYER1 = 0xD720,
     TAG_ABILITY_POP_UP_OPPONENT1,
     TAG_ABILITY_POP_UP_PLAYER2,
     TAG_ABILITY_POP_UP_OPPONENT2,
     TAG_LAST_BALL_WINDOW,
 };
-
-static const u32 sAbilityPopUpGfx[] = INCBIN_U32("graphics/battle_interface/ability_pop_up.4bpp");
-static const u16 sAbilityPopUpPaletteGen4[] = INCBIN_U16("graphics/battle_interface/gen4/ability_pop_up.gbapal");
-static const struct SpriteSheet sSpriteSheet_AbilityPopUp =
-{
-    sAbilityPopUpGfx, sizeof(sAbilityPopUpGfx), TAG_ABILITY_POP_UP
-};
-
-static const u16 sDarkAbilityPopUpPaletteGen4[16] =
-{
-    [ 0] = RGB( 0, 22, 11),
-    [ 1] = RGB( 2,  2,  2),  // was RGB(23, 23, 23) - text shadow, outer border
-    [ 2] = RGB( 3,  3,  3),  // was RGB(18, 18, 18) - inner border
-    [ 3] = RGB( 7,  6,  8),
-    [ 4] = RGB( 2,  2,  2),  // was RGB(8, 8, 8) - inset behind the R glyph, pop-up border
-    [ 5] = RGB( 4,  4,  4),  // was RGB(14, 14, 14) - name strip background
-    [ 6] = RGB( 3,  3,  3),  // was RGB(19, 19, 19) - divider
-    [ 7] = RGB( 9,  9,  9),  // was RGB(31, 31, 31) - ability strip background and the R glyph
-    [ 8] = RGB( 8,  8,  8),  // was RGB(26, 26, 25) - tab body
-    [ 9] = RGB(31, 31, 31),  // was RGB(8, 8, 8) - text foreground (no artwork uses this entry)
-    [10] = RGB( 4,  4,  4),  // was RGB(14, 14, 14) - tab shading
-    [11] = RGB( 8,  8,  8),
-    [12] = RGB( 2,  2,  2),  // was RGB(6, 6, 6) - tab shading
-    [13] = RGB( 7,  7,  7),  // was RGB(23, 23, 23) - tab body
-    [14] = RGB( 6,  6,  6),  // was RGB(19, 19, 19) - tab shading
-    [15] = RGB( 8,  8,  8),
-};
-
-// COLOR option (docs/plans/ui-theme.md, phase 4), over the palette of the
-// current mode. Pop-up, counted on ability_pop_up.4bpp: 4 outline (and the inset
-// behind the R of the ball tab), 2 inner border, 5 the name strip, 6 the
-// divider, 7 the ability strip; text 7 or 9 on them, shadow 1. Tabs, counted on
-// move_info_window_*.4bpp and last_used_ball_*.4bpp. Gen 3: both tabs body 13,
-// shading 12/14, outline 15. Gen 4: the ball tab has body 8, the lower band 13
-// (under the arrows: ArrowsChangeColorLastBallCycle hides them with 13), corners
-// 14 and the outline 4/7 of the pop-up list; MOVE INFO is the same art on both
-// skins (body 13, shading 12/14, outline 15), so 15 follows the ball tab's
-// outline. In dark mode the tabs' whites are already moved to 9
-// (RecolorTabWhitesForDarkUi), the text. The base value of each entry is
-// noted as light Gen 3 / light Gen 4 (dark: Gen 3 / Gen 4).
-static const struct UiThemeEntry sThemeAbilityPopUpEntries[2][7] =
-{
-    [FALSE] = {
-        UI_THEME_MIX(  1, SHADOW, FRAME, 4),      // text shadow, outer border, was RGB(17, 16, 18) / RGB(23, 23, 23)
-        UI_THEME_ENTRY(2, FRAME),                 // inner border, was RGB(12, 11, 13) / RGB(18, 18, 18)
-        UI_THEME_ENTRY(4, FRAME_DARK),            // outline, inset behind R, was RGB(7, 3, 10) / RGB(8, 8, 8)
-        UI_THEME_MIX(  5, FRAME_DARK, FRAME, 3),  // name strip, was RGB(12, 11, 13) / RGB(14, 14, 14)
-        UI_THEME_ENTRY(6, FRAME_LIGHT),           // divider, was RGB(28, 29, 30) / RGB(19, 19, 19)
-        UI_THEME_ENTRY(7, BG),                    // ability strip, R glyph, was RGB(31, 31, 31)
-        UI_THEME_ENTRY(9, TEXT),                  // text, was RGB(9, 8, 10) / RGB(8, 8, 8)
-    },
-    [TRUE] = {
-        UI_THEME_ENTRY(1, FRAME_DARK),            // was RGB(2, 2, 2)
-        UI_THEME_ENTRY(2, FRAME),                 // was RGB(3, 3, 3)
-        UI_THEME_ENTRY(4, FRAME_DARK),            // stays dark: the R glyph (9) sits on it, was RGB(2, 1, 2) / RGB(2, 2, 2)
-        UI_THEME_ENTRY(5, BG),                    // was RGB(4, 4, 4)
-        UI_THEME_ENTRY(6, FRAME_DARK),            // was RGB(3, 3, 3)
-        UI_THEME_ENTRY(7, SELECT),                // was RGB(9, 9, 9)
-        UI_THEME_ENTRY(9, TEXT),                  // was RGB(31, 31, 31)
-    },
-};
-
-static const struct UiThemeEntry sThemeTabEntriesGen4[2][5] =
-{
-    [FALSE] = {
-        UI_THEME_ENTRY( 8, SELECT),               // ball tab body, was RGB(26, 26, 25)
-        UI_THEME_ENTRY(12, FRAME_DARK),           // MOVE INFO corners, was RGB(6, 6, 6)
-        UI_THEME_MIX(  13, SELECT, FRAME, 4),     // ball tab band, MOVE INFO body, was RGB(23, 23, 23)
-        UI_THEME_ENTRY(14, FRAME),                // shading, was RGB(19, 19, 19)
-        UI_THEME_ENTRY(15, FRAME_DARK),           // MOVE INFO outline, as the ball tab's 4, was RGB(8, 8, 8)
-    },
-    [TRUE] = {
-        UI_THEME_ENTRY( 8, SELECT),               // was RGB(8, 8, 8)
-        UI_THEME_ENTRY(12, FRAME),                // was RGB(2, 2, 2)
-        UI_THEME_MIX(  13, SELECT, FRAME_DARK, 4), // was RGB(7, 7, 7)
-        UI_THEME_MIX(  14, SELECT, FRAME_DARK, 6), // was RGB(6, 6, 6)
-        UI_THEME_ENTRY(15, FRAME_DARK),           // as the ball tab's 4, was RGB(8, 8, 8)
-    },
-};
-
-static EWRAM_DATA u16 sThemeAbilityPopUpPal[16] = {0};
-
-static const u16 *GetAbilityPopUpPal(void)
-{
-    const u16 *theme = GetUiThemeColors();
-    bool32 dark = IsDarkUiEnabled() ? TRUE : FALSE;
-    const u16 *base;
-
-    base = dark ? sDarkAbilityPopUpPaletteGen4 : sAbilityPopUpPaletteGen4;
-
-    if (theme == NULL)
-        return base;
-
-    CpuCopy16(base, sThemeAbilityPopUpPal, sizeof(sThemeAbilityPopUpPal));
-    ApplyUiThemeEntries(sThemeAbilityPopUpPal, theme, sThemeAbilityPopUpEntries[dark], ARRAY_COUNT(sThemeAbilityPopUpEntries[dark]));
-    ApplyUiThemeEntries(sThemeAbilityPopUpPal, theme, sThemeTabEntriesGen4[dark], ARRAY_COUNT(sThemeTabEntriesGen4[dark]));
-    return sThemeAbilityPopUpPal;
-}
-
-static struct SpritePalette GetAbilityPopUpSpritePal(void)
-{
-    return (struct SpritePalette){ GetAbilityPopUpPal(), TAG_ABILITY_POP_UP };
-}
 
 static const struct OamData sOamData_AbilityPopUp =
 {
@@ -1673,96 +1461,29 @@ static const struct OamData sOamData_AbilityPopUp =
 static const struct SpriteTemplate sSpriteTemplate_AbilityPopUp =
 {
     .tileTag = TAG_NONE, // Changed on the fly.
-    .paletteTag = TAG_ABILITY_POP_UP,
+    .paletteTag = TAG_HEALTHBOX_PAL,
     .oam = &sOamData_AbilityPopUp,
     .callback = SpriteCb_AbilityPopUp
 };
 
+// Centers of the first sprite. The two of a side stand one over the other.
 static const s16 sAbilityPopUpCoordsDoubles[MAX_BATTLERS_COUNT][2] =
 {
-    { 24, 80}, // Player left
-    {178, 19}, // Opponent left
-    { 24, 97}, // Player right
-    {178, 36}, // Opponent right
+    { 32,  75}, // Player left
+    {144,  18}, // Opponent left
+    { 32, 100}, // Player right
+    {144,  43}, // Opponent right
 };
 
 static const s16 sAbilityPopUpCoordsSingles[MAX_BATTLERS_COUNT][2] =
 {
-    { 24, 97}, // Player
-    {178, 57}, // Opponent
+    { 32, 100}, // Player
+    {144,  58}, // Opponent, between its box and the player's
 };
 
-static u8 *AddTextPrinterAndCreateWindowOnAbilityPopUp(const u8 *str, u32 x, u32 y, u32 bgColor, u32 fgColor, u32 shadowColor, u32 *windowId)
+static void PrintBattlerOnAbilityPopUp(enum BattlerId battler, u32 spriteId)
 {
-    u32 fontId;
-    u8 color[3] = {bgColor, fgColor, shadowColor};
-    struct WindowTemplate winTemplate = {0};
-    winTemplate.width = ABILITY_POP_UP_WIN_WIDTH;
-    winTemplate.height = 2;
-
-    *windowId = AddWindow(&winTemplate);
-    FillWindowPixelBuffer(*windowId, PIXEL_FILL(bgColor));
-
-    fontId = GetFontIdToFit(str, FONT_SMALL, 0, ABILITY_POP_UP_STR_WIDTH);
-    AddTextPrinterParameterized4(*windowId, fontId, x, y, 0, 0, color, TEXT_SKIP_DRAW, str);
-
-    return (u8 *)(GetWindowAttribute(*windowId, WINDOW_TILE_DATA));
-}
-
-static void TextIntoAbilityPopUp(void *dest, u8 *windowTileData, s32 windowWidth, bool32 printNickname)
-{
-    #define PIXELS(n) (n * 4)
-    if (windowWidth > 0)
-    {
-        do
-        {
-            if (printNickname)
-            {
-                CpuCopy32(windowTileData + PIXELS(3), dest + PIXELS(3), PIXELS(5));
-                CpuCopy32(windowTileData + TILE_OFFSET_4BPP(ABILITY_POP_UP_WIN_WIDTH), dest + TILE_OFFSET_4BPP(8), PIXELS(5));
-            }
-            else
-            {
-                CpuCopy32(windowTileData + PIXELS(7), dest + PIXELS(7), PIXELS(1));
-                CpuCopy32(windowTileData + TILE_OFFSET_4BPP(ABILITY_POP_UP_WIN_WIDTH), dest + TILE_OFFSET_4BPP(8), TILE_SIZE_4BPP);
-            }
-
-            dest += TILE_SIZE_4BPP, windowTileData += TILE_SIZE_4BPP;
-            windowWidth--;
-        } while (windowWidth != 0);
-    }
-    #undef PIXELS
-}
-
-static void PrintOnAbilityPopUp(const u8 *str, u8 *spriteTileData1, u8 *spriteTileData2, u32 x, u32 y, u32 bgColor, u32 fgColor, u32 shadowColor, u32 printNickname, enum BattlerId battler)
-{
-    u32 windowId, fontId;
-    u8 *windowTileData = AddTextPrinterAndCreateWindowOnAbilityPopUp(str, x, y, bgColor, fgColor, shadowColor, &windowId);
-    u32 size1 = ABILITY_POP_UP_OPPONENT_LEFT_WIN_W, size2 = ABILITY_POP_UP_OPPONENT_RIGHT_WIN_W;
-
-    spriteTileData1 += TILE_OFFSET_4BPP(1);
-    if (IsOnPlayerSide(battler))
-    {
-        size1 = ABILITY_POP_UP_PLAYER_LEFT_WIN_W, size2 = ABILITY_POP_UP_PLAYER_RIGHT_WIN_W;
-        // Increment again as the *first* column of the sprite
-        // is not shown for player's pop up when sliding in.
-        spriteTileData1 += TILE_OFFSET_4BPP(1);
-    }
-
-    TextIntoAbilityPopUp(spriteTileData1, windowTileData, size1, printNickname);
-    fontId = GetFontIdToFit(str, FONT_SMALL, 0, ABILITY_POP_UP_STR_WIDTH);
-    if (GetStringWidth(fontId, str, 0) > (size1 * 8))
-    {
-        windowTileData += TILE_OFFSET_4BPP(size1);
-        TextIntoAbilityPopUp(spriteTileData2, windowTileData, size2, printNickname);
-    }
-
-    RemoveWindow(windowId);
-}
-
-static void PrintBattlerOnAbilityPopUp(enum BattlerId battler, u8 spriteId1, u8 spriteId2)
-{
-    u32 totalChar = 0, lastChar;
+    u32 length;
     struct Pokemon *illusionMon = GetIllusionMonPtr(battler);
 
     if (illusionMon != NULL)
@@ -1770,36 +1491,17 @@ static void PrintBattlerOnAbilityPopUp(enum BattlerId battler, u8 spriteId1, u8 
     else
         GetMonData(GetBattlerMon(battler), MON_DATA_NICKNAME, gStringVar1);
 
-    while (gStringVar1[totalChar] != EOS)
-        totalChar++;
-
-    lastChar = gStringVar1[totalChar - 1];
-    StringAppend(gStringVar1, COMPOUND_STRING("'"));
-    if (lastChar != CHAR_S && lastChar != CHAR_s)
-        StringAppend(gStringVar1, COMPOUND_STRING("s"));
-
-    PrintOnAbilityPopUp(gStringVar1,
-                        (void *)(OBJ_VRAM0) + TILE_OFFSET_4BPP(gSprites[spriteId1].oam.tileNum),
-                        (void *)(OBJ_VRAM0) + TILE_OFFSET_4BPP(gSprites[spriteId2].oam.tileNum),
-                        0, 0,
-                        ABILITY_POP_UP_BATTLER_BG_TXTCLR, GetAbilityPopUpBattlerFgColor(), ABILITY_POP_UP_BATTLER_SH_TXTCLR,
-                        TRUE, gSprites[spriteId1].sBattlerId);
+    length = StringLength(gStringVar1);
+    if (length != 0 && (gStringVar1[length - 1] == CHAR_S || gStringVar1[length - 1] == CHAR_s))
+        StringAppend(gStringVar1, COMPOUND_STRING("'"));
+    else
+        StringAppend(gStringVar1, COMPOUND_STRING("'s"));
+    Healthbox_DrawPopUpOwner(spriteId, IsOnPlayerSide(battler), gStringVar1);
 }
 
-static void PrintAbilityOnAbilityPopUp(enum Ability ability, u8 spriteId1, u8 spriteId2)
+static void PrintAbilityOnAbilityPopUp(enum BattlerId battler, enum Ability ability, u32 spriteId)
 {
-    PrintOnAbilityPopUp(COMPOUND_STRING("                    "),
-                        (void *)(OBJ_VRAM0) + TILE_OFFSET_4BPP(gSprites[spriteId1].oam.tileNum) + TILE_OFFSET_4BPP(8),
-                        (void *)(OBJ_VRAM0) + TILE_OFFSET_4BPP(gSprites[spriteId2].oam.tileNum) + TILE_OFFSET_4BPP(8),
-                        0, 4,
-                        ABILITY_POP_UP_ABILITY_BG_TXTCLR, ABILITY_POP_UP_ABILITY_FG_TXTCLR, ABILITY_POP_UP_ABILITY_SH_TXTCLR,
-                        FALSE, gSprites[spriteId1].sBattlerId);
-    PrintOnAbilityPopUp(gAbilitiesInfo[ability].name,
-                        (void *)(OBJ_VRAM0) + TILE_OFFSET_4BPP(gSprites[spriteId1].oam.tileNum) + TILE_OFFSET_4BPP(8),
-                        (void *)(OBJ_VRAM0) + TILE_OFFSET_4BPP(gSprites[spriteId2].oam.tileNum) + TILE_OFFSET_4BPP(8),
-                        0, 4,
-                        ABILITY_POP_UP_ABILITY_BG_TXTCLR, ABILITY_POP_UP_ABILITY_FG_TXTCLR, ABILITY_POP_UP_ABILITY_SH_TXTCLR,
-                        FALSE, gSprites[spriteId1].sBattlerId);
+    Healthbox_DrawPopUpAbility(spriteId, IsOnPlayerSide(battler), gAbilitiesInfo[ability].name);
 }
 
 static inline bool32 IsAnyAbilityPopUpActive(void)
@@ -1832,15 +1534,12 @@ void CreateAbilityPopUp(enum BattlerId battler, enum Ability ability, bool32 isD
             return;
     }
 
-    if (!IsAnyAbilityPopUpActive())
-        { struct SpritePalette pal = GetAbilityPopUpSpritePal(); LoadSpritePalette(&pal); }
-
     tileTag = (TAG_ABILITY_POP_UP_PLAYER1 + battler);
     if (IndexOfSpriteTileTag(tileTag) == 0xFF)
     {
-        struct SpriteSheet sheet = sSpriteSheet_AbilityPopUp;
-        sheet.tag = tileTag;
-        LoadSpriteSheet(&sheet);
+        struct CompressedSpriteSheet sheet = {gBlankGfxCompressed, 2 * 32 * TILE_SIZE_4BPP, tileTag};
+
+        LoadCompressedSpriteSheet(&sheet);
     }
 
     coords = isDoubleBattle ? sAbilityPopUpCoordsDoubles : sAbilityPopUpCoordsSingles;
@@ -1861,9 +1560,11 @@ void CreateAbilityPopUp(enum BattlerId battler, enum Ability ability, bool32 isD
     }
 
     gSprites[spriteIds[1]].oam.tileNum += 32; // Second half of the pop up tiles.
+    // As in the HP boxes: who paints on the first finds the second here.
+    gSprites[spriteIds[0]].oam.affineParam = spriteIds[1];
 
     // Create only one instance, as it's only used for
-    // tracking the SpriteSheet(s) and SpritePalette.
+    // tracking the SpriteSheet(s).
     if (!IsAnyAbilityPopUpActive())
         CreateTask(Task_FreeAbilityPopUpGfx, 5);
 
@@ -1873,8 +1574,9 @@ void CreateAbilityPopUp(enum BattlerId battler, enum Ability ability, bool32 isD
     gSprites[spriteIds[0]].sBattlerId = battler;
     gSprites[spriteIds[1]].sBattlerId = battler;
 
-    PrintBattlerOnAbilityPopUp(battler, spriteIds[0], spriteIds[1]);
-    PrintAbilityOnAbilityPopUp(ability, spriteIds[0], spriteIds[1]);
+    Healthbox_DrawPopUp(spriteIds[0], IsOnPlayerSide(battler));
+    PrintBattlerOnAbilityPopUp(battler, spriteIds[0]);
+    PrintAbilityOnAbilityPopUp(battler, ability, spriteIds[0]);
 }
 
 void UpdateAbilityPopup(enum BattlerId battler)
@@ -1882,7 +1584,7 @@ void UpdateAbilityPopup(enum BattlerId battler)
     u8 *spriteIds = gBattleStruct->abilityPopUpSpriteIds[battler];
     enum Ability ability = (gBattleScripting.abilityPopupOverwrite) ? gBattleScripting.abilityPopupOverwrite
                                                            : gBattleMons[battler].ability;
-    PrintAbilityOnAbilityPopUp(ability, spriteIds[0], spriteIds[1]);
+    PrintAbilityOnAbilityPopUp(battler, ability, spriteIds[0]);
 }
 
 static void SpriteCb_AbilityPopUp(struct Sprite *sprite)
@@ -1970,7 +1672,6 @@ static void Task_FreeAbilityPopUpGfx(u8 taskId)
             if (IndexOfSpriteTileTag(TAG_ABILITY_POP_UP_PLAYER1 + battler) != 0xFF)
                 FreeSpriteTilesByTag(TAG_ABILITY_POP_UP_PLAYER1 + battler);
         }
-        FreeAbilityPopUpPal();
         DestroyTask(taskId);
     }
 }
@@ -2004,7 +1705,7 @@ static const struct OamData sOamData_LastUsedBall =
 static const struct SpriteTemplate sSpriteTemplate_LastUsedBallWindow =
 {
     .tileTag = TAG_LAST_BALL_WINDOW,
-    .paletteTag = TAG_ABILITY_POP_UP,
+    .paletteTag = TAG_HEALTHBOX_PAL,
     .oam = &sOamData_LastUsedBall,
     .callback = SpriteCB_LastUsedBallWin
 };
@@ -2031,36 +1732,36 @@ static const struct OamData sOamData_MoveInfoWindow =
 static const struct SpriteTemplate sSpriteTemplate_MoveInfoWindow =
 {
     .tileTag = MOVE_INFO_WINDOW_TAG,
-    .paletteTag = TAG_ABILITY_POP_UP,
+    .paletteTag = TAG_HEALTHBOX_PAL,
     .oam = &sOamData_MoveInfoWindow,
     .callback = SpriteCB_MoveInfoWin
 };
 
-static const u8 ALIGNED(4) sLastUsedBallWindowGfx[] = INCBIN_U8("graphics/battle_interface/gen4/last_used_ball_r_cycle.4bpp");
-static struct SpriteSheet GetLastUsedBallWindowSpriteSheet(void)
+// Two pictures: without and with the arrows.
+#define LAST_BALL_TAB_TILES 32
+
+static const u32 sLastUsedBallWindowGfx[] = INCBIN_U32("graphics/battle_interface/kit/last_ball_tab.4bpp");
+static const struct SpriteSheet sSpriteSheet_LastUsedBallWindow =
 {
-    return (struct SpriteSheet){ sLastUsedBallWindowGfx, sizeof(sLastUsedBallWindowGfx), TAG_LAST_BALL_WINDOW };
-}
+    sLastUsedBallWindowGfx, sizeof(sLastUsedBallWindowGfx), TAG_LAST_BALL_WINDOW
+};
 
-#if B_MOVE_DESCRIPTION_BUTTON == R_BUTTON
-static const u8 sMoveInfoWindowGfx[] = INCBIN_U8("graphics/battle_interface/move_info_window_r.4bpp");
-#elif B_MOVE_DESCRIPTION_BUTTON == L_BUTTON
-static const u8 sMoveInfoWindowGfx[] = INCBIN_U8("graphics/battle_interface/move_info_window_l.4bpp");
-#else
-static const u8 sMoveInfoWindowGfx[] = INCBIN_U8("graphics/battle_interface/move_info_window_start.4bpp");
-#endif
-
+static const u32 sMoveInfoWindowGfx[] = INCBIN_U32("graphics/battle_interface/kit/move_info_tab.4bpp");
 static const struct SpriteSheet sSpriteSheet_MoveInfoWindow =
 {
     sMoveInfoWindowGfx, sizeof(sMoveInfoWindowGfx), MOVE_INFO_WINDOW_TAG
 };
+
+// The pictures show these buttons.
+STATIC_ASSERT(B_LAST_USED_BALL_BUTTON == R_BUTTON && B_LAST_USED_BALL_CYCLE == TRUE, LastBallTabShowsR);
+STATIC_ASSERT(B_MOVE_DESCRIPTION_BUTTON == START_BUTTON, MoveInfoTabShowsStart);
 
 #define LAST_USED_BALL_X_F    14
 #define LAST_USED_BALL_X_0    -14
 #define LAST_USED_BALL_Y      ((IsDoubleBattle()) ? 78 : 68)
 #define LAST_USED_BALL_Y_BNC  ((IsDoubleBattle()) ? 76 : 66)
 
-#define LAST_BALL_WIN_X_F       (LAST_USED_BALL_X_F - 0)
+#define LAST_BALL_WIN_X_F       (LAST_USED_BALL_X_F + 1)
 #define LAST_BALL_WIN_X_0       (LAST_USED_BALL_X_0 - 0)
 #define LAST_USED_WIN_Y         (LAST_USED_BALL_Y - 8)
 
@@ -2123,12 +1824,9 @@ void TryAddLastUsedBallItemSprites(void)
     }
 
     // window
-    { struct SpritePalette pal = GetAbilityPopUpSpritePal(); LoadSpritePalette(&pal); }
     if (GetSpriteTileStartByTag(TAG_LAST_BALL_WINDOW) == 0xFFFF)
     {
-        struct SpriteSheet ballSheet = GetLastUsedBallWindowSpriteSheet();
-        LoadSpriteSheet(&ballSheet);
-        RecolorTabWhitesForDarkUi(TAG_LAST_BALL_WINDOW, ballSheet.size, sTabWhites_LastUsedBall, ARRAY_COUNT(sTabWhites_LastUsedBall));
+        LoadSpriteSheet(&sSpriteSheet_LastUsedBallWindow);
     }
 
     if (gBattleStruct->ballSpriteIds[1] == MAX_SPRITES)
@@ -2141,13 +1839,12 @@ void TryAddLastUsedBallItemSprites(void)
         gLastUsedBallMenuPresent = TRUE;
     }
     if (B_LAST_USED_BALL_CYCLE == TRUE)
-        ArrowsChangeColorLastBallCycle(0); //Default the arrows to be invisible
+        ShowLastBallArrows(FALSE);
 }
 
 static void DestroyLastUsedBallWinGfx(struct Sprite *sprite)
 {
     FreeSpriteTilesByTag(TAG_LAST_BALL_WINDOW);
-    FreeAbilityPopUpPal();
     DestroySprite(sprite);
     gBattleStruct->ballSpriteIds[1] = MAX_SPRITES;
 }
@@ -2168,11 +1865,9 @@ void TryToAddMoveInfoWindow(void)
     if (B_MOVE_DESCRIPTION_BUTTON == L_BUTTON && gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_L_EQUALS_A)
         return;
 
-    { struct SpritePalette pal = GetAbilityPopUpSpritePal(); LoadSpritePalette(&pal); }
     if (GetSpriteTileStartByTag(MOVE_INFO_WINDOW_TAG) == 0xFFFF)
     {
         LoadSpriteSheet(&sSpriteSheet_MoveInfoWindow);
-        RecolorTabWhitesForDarkUi(MOVE_INFO_WINDOW_TAG, sSpriteSheet_MoveInfoWindow.size, sTabWhites_MoveInfo, ARRAY_COUNT(sTabWhites_MoveInfo));
     }
 
     if (gBattleStruct->moveInfoSpriteId == MAX_SPRITES)
@@ -2190,7 +1885,6 @@ void TryToHideMoveInfoWindow(void)
 static void DestroyMoveInfoWinGfx(struct Sprite *sprite)
 {
     FreeSpriteTilesByTag(MOVE_INFO_WINDOW_TAG);
-    FreeAbilityPopUpPal();
     DestroySprite(sprite);
     gBattleStruct->moveInfoSpriteId = MAX_SPRITES;
 }
@@ -2276,7 +1970,7 @@ static void TryHideOrRestoreLastUsedBall(u8 caseId)
         break;
     }
     if (B_LAST_USED_BALL_CYCLE == TRUE)
-        ArrowsChangeColorLastBallCycle(0); //Default the arrows to be invisible
+        ShowLastBallArrows(FALSE);
 }
 
 void TryHideLastUsedBall(void)
@@ -2383,51 +2077,17 @@ void SwapBallToDisplay(bool32 sameBall)
     gTasks[taskId].sSameBall = sameBall;
 }
 
-void ArrowsChangeColorLastBallCycle(bool32 showArrows)
+void ShowLastBallArrows(bool32 showArrows)
 {
-#if B_LAST_USED_BALL == TRUE && B_LAST_USED_BALL_CYCLE == TRUE
-    u16 paletteNum = 16 + gSprites[gBattleStruct->ballSpriteIds[1]].oam.paletteNum;
-    struct PlttData *defaultPlttArrow;
-    struct PlttData *defaultPlttOutline;
-    struct PlttData *pltArrow;
-    struct PlttData *pltOutline;
-    if (gBattleStruct->ballSpriteIds[1] == MAX_SPRITES)
+    u32 spriteId = gBattleStruct->ballSpriteIds[1];
+
+    if (spriteId == MAX_SPRITES)
         return;
-    paletteNum *= 16;
-    pltArrow = (struct PlttData *)&gPlttBufferFaded[paletteNum + 11];  // Arrow color is in idx 11
-    pltOutline = (struct PlttData *)&gPlttBufferFaded[paletteNum + 10];  // Arrow outline is in idx 10
-    if (!showArrows) //Make invisible
-    {
-        defaultPlttArrow = (struct PlttData *)&GetAbilityPopUpPal()[13];  // Background color is idx 13
-        pltArrow->r = defaultPlttArrow->r;
-        pltArrow->g = defaultPlttArrow->g;
-        pltArrow->b = defaultPlttArrow->b;
-        pltOutline->r = defaultPlttArrow->r;
-        pltOutline->g = defaultPlttArrow->g;
-        pltOutline->b = defaultPlttArrow->b;
-    }
-    else // Make gray
-    {
-        defaultPlttArrow = (struct PlttData *)&GetAbilityPopUpPal()[11];  // Grey color is idx 11
-        defaultPlttOutline = (struct PlttData *)&GetAbilityPopUpPal()[10];  //Light grey color for outline is idx 10
-        pltArrow->r = defaultPlttArrow->r;
-        pltArrow->g = defaultPlttArrow->g;
-        pltArrow->b = defaultPlttArrow->b;
-        pltOutline->r = defaultPlttOutline->r;
-        pltOutline->g = defaultPlttOutline->g;
-        pltOutline->b = defaultPlttOutline->b;
-    }
-#endif
+    gSprites[spriteId].oam.tileNum = GetSpriteTileStartByTag(TAG_LAST_BALL_WINDOW) + (showArrows ? LAST_BALL_TAB_TILES : 0);
 }
 
 void CategoryIcons_LoadSpritesGfx(void)
 {
     LoadCompressedSpriteSheet(&gSpriteSheet_CategoryIcons);
     LoadSpritePalette(&gSpritePal_CategoryIcons);
-}
-
-static void FreeAbilityPopUpPal()
-{
-    if (GetSpriteTileStartByTag(TAG_LAST_BALL_WINDOW) == 0xFFFF && GetSpriteTileStartByTag(MOVE_INFO_WINDOW_TAG) == 0xFFFF && !IsAnyAbilityPopUpActive())
-        FreeSpritePaletteByTag(TAG_ABILITY_POP_UP);
 }

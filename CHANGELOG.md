@@ -32,8 +32,12 @@ feature; [`README.md`](README.md) is the short tour for players.
   boxes that come out of the screen's edge, in the colors of COLOR and DARK UI. Long
   nicknames no longer run into the level, statuses are colored plates, the shiny star and
   the caught Ball stand beside the bar, and a shiny's box is another color altogether. The
-  types of the opponent are now on the right of its box. **The BATTLE UI option (GEN 3 /
+  types of the opponent are tags attached to the slanted edge of its box, with the same
+  symbols and colors as the move's type. **The BATTLE UI option (GEN 3 /
   GEN 4) is gone**: there is only this one, also for the saves that had chosen GEN 4.
+- **The rest of the battle follows**: the ability pop-up, the Ball you throw with R, MOVE
+  INFO, the row of Balls of the two parties and the VS screen are in the same colors, and
+  the Mega Evolution button sits against the slanted edge of your box.
 - **Legends & Mysteries keeps its secrets longer.** Every line is `??????` until
   you catch that Pokémon, and the places show by region: Johto's once you are the
   **Champion**, Kanto's with the **16 Badges**, the rest after you beat **Red**.

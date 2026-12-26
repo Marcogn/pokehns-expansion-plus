@@ -156,6 +156,21 @@ void BattlePanel_GetInfoPalette(u16 *palette)
     palette[BATTLE_INFO_IMMUNE] = marks[2];
 }
 
+void BattlePanel_GetVsPalette(u16 *palette)
+{
+    // The entries the frame of the cards draws with; 6 is a fainted Ball too.
+    static const u8 sFrame[] = {5, 6, 7, 8};
+    u16 panel[16];
+
+    BattlePanel_GetPalette(panel);
+    CpuCopy16(gBattleVSFrame_Pal, palette, PLTT_SIZE_4BPP);
+    palette[2] = panel[BATTLE_PANEL_PAGE];  // was RGB(31, 31, 31)
+    palette[3] = palette[4] = panel[UI_KIT_ACCENT]; // were RGB(29, 28, 24) and RGB(26, 25, 16)
+    palette[15] = panel[UI_KIT_TEXT];       // outline of the Balls, was RGB(9, 8, 11)
+    for (u32 i = 0; i < ARRAY_COUNT(sFrame); i++)
+        palette[sFrame[i]] = panel[UI_KIT_BASE];
+}
+
 void LoadBattlePanelPalette(void)
 {
     u16 palette[UI_KIT_COLOR_COUNT];

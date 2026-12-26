@@ -260,7 +260,7 @@ static void HandleInputChooseAction(enum BattlerId battler)
         {
             gBattleStruct->ackBallUseBtn = TRUE;
             gBattleStruct->ballSwapped = FALSE;
-            ArrowsChangeColorLastBallCycle(TRUE);
+            ShowLastBallArrows(TRUE);
         }
 
         if (gBattleStruct->ackBallUseBtn)
@@ -293,13 +293,13 @@ static void HandleInputChooseAction(enum BattlerId battler)
             {
                 gBattleStruct->ackBallUseBtn = FALSE;
                 gBattleStruct->ballSwapped = FALSE;
-                ArrowsChangeColorLastBallCycle(FALSE);
+                ShowLastBallArrows(FALSE);
             }
             else if (!JOY_HELD(B_LAST_USED_BALL_BUTTON) && CanThrowLastUsedBall())
             {
                 gBattleStruct->ackBallUseBtn = FALSE;
                 PlaySE(SE_SELECT);
-                ArrowsChangeColorLastBallCycle(FALSE);
+                ShowLastBallArrows(FALSE);
                 TryHideLastUsedBall();
                 BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, B_ACTION_THROW_BALL, 0);
                 BtlController_Complete(battler);

@@ -70,19 +70,27 @@ ridisegnare lo decide `battle_interface.c`. Geometria: `gHealthboxLayouts`.
 - `unusedBattleUI` (`global.h`): il bit della vecchia opzione, può essere 1. I `.png` di
   GEN 3 e GEN 4 restano per il sync, fuori dalla ROM.
 
-## Popup abilità, tab R e MOVE INFO
+## Popup abilità, tab R, MOVE INFO, Ball della squadra
 
-Una palette per tre disegni (`GetAbilityPopUpPal`, `battle_interface.c`): prima di
-cambiare una entry controllali tutti (la 7 era sia il pannello sia la R del tab).
+Tutti con la palette dei riquadri (`TAG_HEALTHBOX_PAL`): **chi se ne va libera le sue tile,
+mai la palette** (`DestroySpriteAndFreeResources` la toglierebbe ai riquadri).
 
-## Icone dei tipi in lotta (`src/type_icons.c`)
+- Popup: due sprite dipinti come i riquadri (`Healthbox_DrawPopUp*`), il secondo in
+  `oam.affineParam`.
+- Tab R: due disegni nello stesso foglio, senza e con le frecce (`ShowLastBallArrows`). R e
+  START sono disegnati: cambiando i tasti in `config/battle.h` si ferma la build.
+- I `.png` di `kit/` li genera `docs/plans/ui-restyle-2/battle_sprites.py`.
+- Pulsante delle gimmick: `GetGimmickTriggerRest`, dalla geometria del riquadro. La entry 1
+  della sua palette (la targhetta) è `HEALTHBOX_BASE`.
 
-- Solo gli avversari, a **destra** del riquadro in singola e in doppia, specchiate
-  (l'arte è asimmetrica). La seconda sta 5 px più a sinistra: segue il bordo obliquo.
-- Il riquadro ha subpriority **1**, le icone **255**: ciò che si sovrappone finisce
-  *dietro*. La x della tabella è 10 px prima del riposo (escono da sotto il riquadro).
-- `tHorizontalPosition`: la slide si aggancia alla x del **singolo sprite**.
-- `B_SHOW_TYPES` in expansion è spento: le posizioni di default non valgono.
+## Tipi degli avversari (`src/type_icons.c`)
+
+- Targhette 32×16 che proseguono il bordo obliquo; posizione da `GetTypeTagRest`. Per ogni
+  tipo due disegni (sopra e sotto): undici righe più in giù il gradino cade diversamente.
+  Li genera `type_tags.py` da `graphics/types/*.png`; la entry 15 è il bordo del riquadro.
+- Riquadro subpriority **1**, targhette 255 e 254: escono da sotto il riquadro.
+- Lo sprite copia solo il suo disegno e resta con `animPaused`: con la sola `animEnded`
+  legge oltre l'animazione vuota e sporca la VRAM.
 
 Icone 32×16 di tipi e gare (`graphics/types/*.png`, di missiri): una palette
 per tutte, i tre `move_types_N.pal` identici (`paletteNum` 13-15 resta valido);

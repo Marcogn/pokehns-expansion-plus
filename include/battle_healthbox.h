@@ -43,8 +43,10 @@ enum HealthboxKind
 #define HEALTHBOX_SPRITE_WIDTH  64
 #define HEALTHBOX_WIDTH         (2 * HEALTHBOX_SPRITE_WIDTH)
 #define HEALTHBOX_PAGE_TOP      3
+#define HEALTHBOX_OUTLINE       2   // columns of BASE past the oblique edge
 // "Lv100", or the indicator of a gimmick and three digits, and a gap.
 #define HEALTHBOX_LEVEL_WIDTH   28
+#define HEALTHBOX_POP_UP_TEXT_WIDTH 84
 
 struct HealthboxLayout
 {
@@ -97,5 +99,12 @@ void Healthbox_DrawHpNumbers(u32 spriteId, enum HealthboxKind kind, u32 left, s3
 void Healthbox_DrawExpBar(u32 spriteId, enum HealthboxKind kind, u32 pixels);
 u32 Healthbox_GetExpBarWidth(enum HealthboxKind kind);
 void Healthbox_DrawSafari(u32 spriteId, const u8 *title, const u8 *left);
+
+// The ability pop-up: whose it is over the ability, on two 64x32 sprites
+// joined like those of a box, in the same palette.
+void Healthbox_DrawPopUp(u32 spriteId, bool32 ownSide);
+u32 Healthbox_GetPopUpFont(const u8 *text);
+void Healthbox_DrawPopUpOwner(u32 spriteId, bool32 ownSide, const u8 *owner);
+void Healthbox_DrawPopUpAbility(u32 spriteId, bool32 ownSide, const u8 *ability);
 
 #endif // GUARD_BATTLE_HEALTHBOX_H

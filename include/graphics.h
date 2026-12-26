@@ -2378,7 +2378,6 @@ extern const u32 gBattleAnimSpriteGfx_PurpleGreenUnk[];
 extern const u32 gBattleAnimSpriteGfx_WaterColumn[];
 extern const u32 gBattleAnimSpriteGfx_MudUnk[];
 extern const u32 gBattleAnimSpriteGfx_RainDrops[];
-extern const u16 gBattleInterface_BallDisplayPal[];
 extern const u8 gBattleInterface_BallDisplayGfx[];
 extern const u32 gBattleInterface_BallStatusBarGfx[];
 extern const u32 gEnemyMonShadow_Gfx[];
@@ -3579,10 +3578,6 @@ extern const u32 gMailTilemap_Retro[];
 extern const u8 gMonMarkingsMenu_Gfx[];
 extern const u16 gMonMarkingsMenu_Pal[];
 
-extern const u32 gBattleIcons_Gfx1[];
-extern const u32 gBattleIcons_Gfx2[];
-extern const u16 gBattleIcons_Pal1[];
-extern const u16 gBattleIcons_Pal2[];
 
 extern const u32 gGhostFrontPic[];
 extern const u16 gGhostPalette[];

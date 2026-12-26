@@ -60,6 +60,8 @@ extern const u8 *const gBattlePanelSafariActions[4];
 void BattlePanel_InitWindows(void);
 void BattlePanel_GetPalette(u16 *palette);
 void BattlePanel_GetInfoPalette(u16 *palette);
+// The cards of a link battle's VS screen (graphics/battle_transitions/vs_frame.png).
+void BattlePanel_GetVsPalette(u16 *palette);
 u16 BattlePanel_GetPpColor(u32 ppState);
 void LoadBattlePanelPalette(void);
 void LoadBattlePanelWindowPalettes(void);

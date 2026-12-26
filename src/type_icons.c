@@ -3,16 +3,15 @@
 #include "battle_anim.h"
 #include "battle_controllers.h"
 #include "battle_gimmick.h"
-#include "decompress.h"
-#include "graphics.h"
+#include "battle_healthbox.h"
+#include "battle_interface.h"
 #include "pokedex.h"
+#include "palette.h"
 #include "sprite.h"
 #include "type_icons.h"
 
-static void LoadTypeSpritesAndPalettes(void);
+static void LoadTypeTagPalette(void);
 static void LoadTypeIconsPerBattler(enum BattlerId, u32);
-
-static bool32 UseDoubleBattleCoords(u32);
 
 static enum Type GetMonPublicType(enum BattlerId, u32);
 static bool32 ShouldHideUncaughtType(u32 species);
@@ -20,222 +19,42 @@ static bool32 ShouldHideUnseenType(u32 species);
 static enum Type GetMonDefensiveTeraType(struct Pokemon *, struct Pokemon *, enum BattlerId, u32, u32, u32);
 static bool32 IsIllusionActiveAndTypeUnchanged(struct Pokemon *, u32, enum BattlerId);
 
-static void CreateSpriteFromType(u32, bool32, enum Type[], u32, enum BattlerId);
+static void CreateSpriteFromType(u32, enum Type[], u32, enum BattlerId);
 static bool32 ShouldSkipSecondType(enum Type[], u32);
-static void SetTypeIconXY(s32*, s32*, u32, bool32, u32);
 
-static void CreateSpriteAndSetTypeSpriteAttributes(enum Type, u32 x, u32 y, u32, enum BattlerId);
-static bool32 ShouldFlipTypeIcon(u32, enum Type);
 
 static void SpriteCB_TypeIcon(struct Sprite*);
 static void DestroyTypeIcon(struct Sprite*);
-static void FreeAllTypeIconResources(void);
 static bool32 ShouldHideTypeIcon(enum BattlerId);
-static s32 GetTypeIconHideMovement(u32);
-static s32 GetTypeIconSlideMovement(u32, s32, s32);
 static s32 GetTypeIconBounceMovement(s32, u32);
 
-const struct Coords16 sTypeIconPositions[][2] =
-{
-    [B_POSITION_PLAYER_LEFT] =
-    {
-        [FALSE] = {221, 86},
-        [TRUE] = {144, 71},
-    },
-    // To the right of the box, whose oblique edge ends at gHealthboxLayouts'
-    // edge + 2 on its first row. The sprites are 8 wide, x is their center and
-    // they rest 10 px right of this: they slide out from under the box, which
-    // is drawn over them (subpriority 1 against 255).
-    [B_POSITION_OPPONENT_LEFT] =
-    {
-        [FALSE] = {116, 23},
-        [TRUE] = {112, 12},
-    },
-    // Dead entries: LoadTypeIconsPerBattler() returns before it reaches the
-    // player's side, exactly as Soulgold's does. Left at the upstream values
-    // rather than guessed at, so nothing untested can reach the screen.
-    [B_POSITION_PLAYER_RIGHT] =
-    {
-        [TRUE] = {156, 96},
-    },
-    [B_POSITION_OPPONENT_RIGHT] =
-    {
-        [TRUE] = {106, 37},
-    },
-};
+// Two tags for each type, the upper and the lower one, drawn by
+// docs/plans/ui-restyle-2/type_tags.py from the icons of the panel.
+#define TYPE_TAG_FRAME_SIZE (32 * 16 / 2)
 
-const union AnimCmd sSpriteAnim_TypeIcon_Normal[] =
-{
-    ANIMCMD_FRAME(TYPE_ICON_1_FRAME(TYPE_NORMAL), 0),
-    ANIMCMD_END
-};
-const union AnimCmd sSpriteAnim_TypeIcon_Fighting[] =
-{
-    ANIMCMD_FRAME(TYPE_ICON_1_FRAME(TYPE_FIGHTING), 0),
-    ANIMCMD_END
-};
-const union AnimCmd sSpriteAnim_TypeIcon_Flying[] =
-{
-    ANIMCMD_FRAME(TYPE_ICON_1_FRAME(TYPE_FLYING), 0),
-    ANIMCMD_END
-};
-const union AnimCmd sSpriteAnim_TypeIcon_Poison[] =
-{
-    ANIMCMD_FRAME(TYPE_ICON_1_FRAME(TYPE_POISON), 0),
-    ANIMCMD_END
-};
-const union AnimCmd sSpriteAnim_TypeIcon_Ground[] =
-{
-    ANIMCMD_FRAME(TYPE_ICON_1_FRAME(TYPE_GROUND), 0),
-    ANIMCMD_END
-};
-const union AnimCmd sSpriteAnim_TypeIcon_Rock[] =
-{
-    ANIMCMD_FRAME(TYPE_ICON_1_FRAME(TYPE_ROCK), 0),
-    ANIMCMD_END
-};
-const union AnimCmd sSpriteAnim_TypeIcon_Bug[] =
-{
-    ANIMCMD_FRAME(TYPE_ICON_1_FRAME(TYPE_BUG), 0),
-    ANIMCMD_END
-};
-const union AnimCmd sSpriteAnim_TypeIcon_Ghost[] =
-{
-    ANIMCMD_FRAME(TYPE_ICON_1_FRAME(TYPE_GHOST), 0),
-    ANIMCMD_END
-};
-const union AnimCmd sSpriteAnim_TypeIcon_Steel[] =
-{
-    ANIMCMD_FRAME(TYPE_ICON_1_FRAME(TYPE_STEEL), 0),
-    ANIMCMD_END
-};
-const union AnimCmd sSpriteAnim_TypeIcon_Mystery[] =
-{
-    ANIMCMD_FRAME(TYPE_ICON_1_FRAME(TYPE_MYSTERY), 0),
-    ANIMCMD_END
-};
+static const u8 ALIGNED(4) sTypeTags_Gfx[] = INCBIN_U8("graphics/battle_interface/kit/type_tags.4bpp");
+static const u16 sTypeTags_Pal[] = INCBIN_U16("graphics/battle_interface/kit/type_tags.gbapal");
 
-const union AnimCmd sSpriteAnim_TypeIcon_Fire[] =
-{
-    ANIMCMD_FRAME(TYPE_ICON_2_FRAME(TYPE_FIRE), 0),
-    ANIMCMD_END
-};
-const union AnimCmd sSpriteAnim_TypeIcon_Water[] =
-{
-    ANIMCMD_FRAME(TYPE_ICON_2_FRAME(TYPE_WATER), 0),
-    ANIMCMD_END
-};
-const union AnimCmd sSpriteAnim_TypeIcon_Grass[] =
-{
-    ANIMCMD_FRAME(TYPE_ICON_2_FRAME(TYPE_GRASS), 0),
-    ANIMCMD_END
-};
-const union AnimCmd sSpriteAnim_TypeIcon_Electric[] =
-{
-    ANIMCMD_FRAME(TYPE_ICON_2_FRAME(TYPE_ELECTRIC), 0),
-    ANIMCMD_END
-};
-const union AnimCmd sSpriteAnim_TypeIcon_Psychic[] =
-{
-    ANIMCMD_FRAME(TYPE_ICON_2_FRAME(TYPE_PSYCHIC), 0),
-    ANIMCMD_END
-};
-const union AnimCmd sSpriteAnim_TypeIcon_Ice[] =
-{
-    ANIMCMD_FRAME(TYPE_ICON_2_FRAME(TYPE_ICE), 0),
-    ANIMCMD_END
-};
-const union AnimCmd sSpriteAnim_TypeIcon_Dragon[] =
-{
-    ANIMCMD_FRAME(TYPE_ICON_2_FRAME(TYPE_DRAGON), 0),
-    ANIMCMD_END
-};
-const union AnimCmd sSpriteAnim_TypeIcon_Dark[] =
-{
-    ANIMCMD_FRAME(TYPE_ICON_2_FRAME(TYPE_DARK), 0),
-    ANIMCMD_END
-};
-const union AnimCmd sSpriteAnim_TypeIcon_Fairy[] =
-{
-    ANIMCMD_FRAME(TYPE_ICON_2_FRAME(TYPE_FAIRY), 0),
-    ANIMCMD_END
-};
+STATIC_ASSERT(sizeof(sTypeTags_Gfx) == NUMBER_OF_MON_TYPES * 2 * TYPE_TAG_FRAME_SIZE, OneTagForEveryType);
 
-const union AnimCmd *const sSpriteAnimTable_TypeIcons[] =
-{
-    [TYPE_NONE] =       sSpriteAnim_TypeIcon_Mystery,
-    [TYPE_NORMAL] =     sSpriteAnim_TypeIcon_Normal,
-    [TYPE_FIGHTING] =   sSpriteAnim_TypeIcon_Fighting,
-    [TYPE_FLYING] =     sSpriteAnim_TypeIcon_Flying,
-    [TYPE_POISON] =     sSpriteAnim_TypeIcon_Poison,
-    [TYPE_GROUND] =     sSpriteAnim_TypeIcon_Ground,
-    [TYPE_ROCK] =       sSpriteAnim_TypeIcon_Rock,
-    [TYPE_BUG] =        sSpriteAnim_TypeIcon_Bug,
-    [TYPE_GHOST] =      sSpriteAnim_TypeIcon_Ghost,
-    [TYPE_STEEL] =      sSpriteAnim_TypeIcon_Steel,
-    [TYPE_MYSTERY] =    sSpriteAnim_TypeIcon_Mystery,
-    [TYPE_FIRE] =       sSpriteAnim_TypeIcon_Fire,
-    [TYPE_WATER] =      sSpriteAnim_TypeIcon_Water,
-    [TYPE_GRASS] =      sSpriteAnim_TypeIcon_Grass,
-    [TYPE_ELECTRIC] =   sSpriteAnim_TypeIcon_Electric,
-    [TYPE_PSYCHIC] =    sSpriteAnim_TypeIcon_Psychic,
-    [TYPE_ICE] =        sSpriteAnim_TypeIcon_Ice,
-    [TYPE_DRAGON] =     sSpriteAnim_TypeIcon_Dragon,
-    [TYPE_DARK] =       sSpriteAnim_TypeIcon_Dark,
-    [TYPE_FAIRY] =      sSpriteAnim_TypeIcon_Fairy,
-    [TYPE_STELLAR] =    sSpriteAnim_TypeIcon_Mystery,
-};
-
-const struct SpritePalette sTypeIconPal1 =
-{
-    .data = gBattleIcons_Pal1,
-    .tag = TYPE_ICON_TAG
-};
-
-const struct SpritePalette sTypeIconPal2 =
-{
-    .data = gBattleIcons_Pal2,
-    .tag = TYPE_ICON_TAG_2
-};
-
-const struct OamData sOamData_TypeIcons =
+static const struct OamData sOamData_TypeTag =
 {
     .affineMode = ST_OAM_AFFINE_OFF,
     .objMode = ST_OAM_OBJ_NORMAL,
-    .shape = SPRITE_SHAPE(8x16),
-    .size = SPRITE_SIZE(8x16),
+    .shape = SPRITE_SHAPE(32x16),
+    .size = SPRITE_SIZE(32x16),
     .priority = 1,
 };
 
-const struct CompressedSpriteSheet sSpriteSheet_TypeIcons2 =
-{
-    .data = gBattleIcons_Gfx2,
-    .size = (8*16) * 9,
-    .tag = TYPE_ICON_TAG_2,
-};
+// Every tag is as big: the picture is copied when the sprite is created.
+static const struct SpriteFrameImage sTypeTagImage = {sTypeTags_Gfx, TYPE_TAG_FRAME_SIZE};
 
-const struct CompressedSpriteSheet sSpriteSheet_TypeIcons1 =
+static const struct SpriteTemplate sSpriteTemplate_TypeTag =
 {
-    .data = gBattleIcons_Gfx1,
-    .size = (8*16) * 10,
-    .tag = TYPE_ICON_TAG,
-};
-
-const struct SpriteTemplate sSpriteTemplate_TypeIcons1 =
-{
-    .tileTag = TYPE_ICON_TAG,
+    .tileTag = TAG_NONE,
     .paletteTag = TYPE_ICON_TAG,
-    .oam = &sOamData_TypeIcons,
-    .anims = sSpriteAnimTable_TypeIcons,
-    .callback = SpriteCB_TypeIcon
-};
-
-const struct SpriteTemplate sSpriteTemplate_TypeIcons2 =
-{
-    .tileTag = TYPE_ICON_TAG_2,
-    .paletteTag = TYPE_ICON_TAG_2,
-    .oam = &sOamData_TypeIcons,
-    .anims = sSpriteAnimTable_TypeIcons,
+    .oam = &sOamData_TypeTag,
+    .images = &sTypeTagImage,
     .callback = SpriteCB_TypeIcon
 };
 
@@ -250,21 +69,31 @@ void LoadTypeIcons(enum BattlerId battler)
         || (B_SHOW_TYPES == SHOW_TYPES_SEEN && !GetSetPokedexFlag(SpeciesToNationalPokedexNum(species), FLAG_GET_SEEN)))
         return;
 
-    LoadTypeSpritesAndPalettes();
+    LoadTypeTagPalette();
 
     for (position = 0; position < gBattlersCount; ++position)
         LoadTypeIconsPerBattler(battler, position);
 }
 
-static void LoadTypeSpritesAndPalettes(void)
+void GetTypeTagPalette(u16 *palette)
 {
+    u16 box[HEALTHBOX_COLOR_COUNT];
+
+    Healthbox_GetPalette(box, FALSE);
+    CpuCopy16(sTypeTags_Pal, palette, PLTT_SIZE_4BPP);
+    palette[TYPE_TAG_BASE] = box[HEALTHBOX_BASE];
+}
+
+static void LoadTypeTagPalette(void)
+{
+    u16 colors[16];
+    struct SpritePalette palette = {colors, TYPE_ICON_TAG};
+
     if (IndexOfSpritePaletteTag(TYPE_ICON_TAG) != UCHAR_MAX)
         return;
 
-    LoadCompressedSpriteSheet(&sSpriteSheet_TypeIcons1);
-    LoadCompressedSpriteSheet(&sSpriteSheet_TypeIcons2);
-    LoadSpritePalette(&sTypeIconPal1);
-    LoadSpritePalette(&sTypeIconPal2);
+    GetTypeTagPalette(colors);
+    LoadSpritePalette(&palette);
 }
 
 static void LoadTypeIconsPerBattler(enum BattlerId battler, u32 position)
@@ -272,11 +101,9 @@ static void LoadTypeIconsPerBattler(enum BattlerId battler, u32 position)
     u32 typeNum;
     enum Type types[2];
     enum BattlerId battlerId = GetBattlerAtPosition(position);
-    bool32 useDoubleBattleCoords = UseDoubleBattleCoords(battlerId);
 
-    // Only the opposing side gets icons, as in Soulgold. Your own Pokemon's
-    // types are never a question, and the player-side coordinates below are
-    // the untested upstream defaults.
+    // Only the opposing side gets icons, as in Soulgold: your own Pokemon's
+    // types are never a question.
     if (IsOnPlayerSide(battlerId) || !IsBattlerAlive(battlerId))
         return;
 
@@ -284,21 +111,7 @@ static void LoadTypeIconsPerBattler(enum BattlerId battler, u32 position)
         types[typeNum] = GetMonPublicType(battlerId, typeNum);
 
     for (typeNum = 0; typeNum < 2; ++typeNum)
-        CreateSpriteFromType(position, useDoubleBattleCoords, types, typeNum, battler);
-}
-
-static bool32 UseDoubleBattleCoords(u32 position)
-{
-    if (!IsDoubleBattle())
-        return FALSE;
-
-    if ((position == B_POSITION_PLAYER_LEFT) && (gBattleMons[B_POSITION_PLAYER_RIGHT].species == SPECIES_NONE))
-        return FALSE;
-
-    if ((position == B_POSITION_OPPONENT_LEFT) && (gBattleMons[B_POSITION_OPPONENT_RIGHT].species == SPECIES_NONE))
-        return FALSE;
-
-    return TRUE;
+        CreateSpriteFromType(position, types, typeNum, battler);
 }
 
 static enum Type GetMonPublicType(enum BattlerId battlerId, u32 typeNum)
@@ -375,16 +188,31 @@ static bool32 IsIllusionActiveAndTypeUnchanged(struct Pokemon *monIllusion, u32 
     return TRUE;
 }
 
-static void CreateSpriteFromType(u32 position, bool32 useDoubleBattleCoords, enum Type types[], u32 typeNum, enum BattlerId battler)
+static void CreateSpriteFromType(u32 position, enum Type types[], u32 typeNum, enum BattlerId battler)
 {
-    s32 x = 0, y = 0;
+    struct Sprite *sprite;
+    s32 x, y;
+    u32 spriteId;
 
     if (ShouldSkipSecondType(types, typeNum))
         return;
 
-    SetTypeIconXY(&x, &y, position, useDoubleBattleCoords, typeNum);
+    GetTypeTagRest(GetHealthboxKind(GetBattlerAtPosition(position)), typeNum, &x, &y);
+    // Under the box; the lower tag over the last row of the upper one, which
+    // is the line between the two.
+    spriteId = CreateSpriteAtEnd(&sSpriteTemplate_TypeTag, x - TYPE_TAG_SLIDE, y, UCHAR_MAX - typeNum);
+    if (spriteId == MAX_SPRITES)
+        return;
 
-    CreateSpriteAndSetTypeSpriteAttributes(types[typeNum], x, y, position, battler);
+    sprite = &gSprites[spriteId];
+    sprite->animBeginning = FALSE;
+    sprite->animPaused = TRUE;  // or it reads past the end of the dummy animation
+    CpuCopy32(&sTypeTags_Gfx[(types[typeNum] * 2 + typeNum) * TYPE_TAG_FRAME_SIZE],
+              (void *)(OBJ_VRAM0 + sprite->oam.tileNum * TILE_SIZE_4BPP), TYPE_TAG_FRAME_SIZE);
+    sprite->tMonPosition = position;
+    sprite->tBattlerId = battler;
+    sprite->tVerticalPosition = y;
+    sprite->tHorizontalPosition = x;
 }
 
 static bool32 ShouldSkipSecondType(enum Type types[], u32 typeNum)
@@ -398,49 +226,17 @@ static bool32 ShouldSkipSecondType(enum Type types[], u32 typeNum)
     return TRUE;
 }
 
-static void SetTypeIconXY(s32* x, s32* y, u32 position, bool32 useDoubleBattleCoords, u32 typeNum)
+// The center of a tag that goes on where the oblique edge of the box ends. The
+// upper one begins on the outline over the page, the lower one eleven rows
+// down, five pixels to the left: a pixel every two rows, as the box.
+void GetTypeTagRest(enum HealthboxKind kind, u32 typeNum, s32 *x, s32 *y)
 {
-    *x = sTypeIconPositions[position][useDoubleBattleCoords].x;
-    *y = sTypeIconPositions[position][useDoubleBattleCoords].y + (11 * typeNum);
+    const struct HealthboxLayout *layout = &gHealthboxLayouts[kind];
+    s32 boxLeft = layout->x - HEALTHBOX_SPRITE_WIDTH / 2;
+    s32 boxTop = layout->y - layout->tiles / 2;
 
-    // The two icons of a dual type are 11 px apart: the lower one follows the
-    // oblique edge of the box, a pixel every two rows.
-    if (typeNum != 0 && !IsOnPlayerSide(GetBattlerAtPosition(position)))
-        *x -= 5;
-}
-
-static void CreateSpriteAndSetTypeSpriteAttributes(enum Type type, u32 x, u32 y, u32 position, enum BattlerId battler)
-{
-    struct Sprite* sprite;
-    const struct SpriteTemplate* spriteTemplate = gTypesInfo[type].useSecondTypeIconPalette ? &sSpriteTemplate_TypeIcons2 : &sSpriteTemplate_TypeIcons1;
-    u32 spriteId = CreateSpriteAtEnd(spriteTemplate, x, y, UCHAR_MAX);
-
-    if (spriteId == MAX_SPRITES)
-        return;
-
-    sprite = &gSprites[spriteId];
-    sprite->tMonPosition = position;
-    sprite->tBattlerId = battler;
-    sprite->tVerticalPosition = y;
-    // Each icon remembers its own resting x. The slide animation used to clamp
-    // against the shared table entry, which is only correct while both icons of
-    // a dual type sit at the same x - it stops being true with the indent in
-    // SetTypeIconXY below. Ported from Soulgold.
-    sprite->tHorizontalPosition = x;
-
-    sprite->hFlip = ShouldFlipTypeIcon(position, type);
-
-    StartSpriteAnim(sprite, type);
-}
-
-// The glyphs in graphics/types/battle_icons*.png are asymmetric and drawn for
-// the left of a box: the opponents' are on its right, so they are flipped.
-static bool32 ShouldFlipTypeIcon(u32 position, enum Type typeId)
-{
-    if (IsOnPlayerSide(GetBattlerAtPosition(position)))
-        return FALSE;
-
-    return !gTypesInfo[typeId].isSpecialCaseType;
+    *x = boxLeft + layout->edge + HEALTHBOX_OUTLINE + 1 - TYPE_TAG_FIRST + 32 / 2 - typeNum * (TYPE_TAG_ROWS / 2);
+    *y = boxTop + HEALTHBOX_PAGE_TOP - 1 + 16 / 2 + typeNum * TYPE_TAG_ROWS;
 }
 
 static void SpriteCB_TypeIcon(struct Sprite *sprite)
@@ -456,7 +252,7 @@ static void SpriteCB_TypeIcon(struct Sprite *sprite)
 
     if (ShouldHideTypeIcon(battlerId))
     {
-        sprite->x += GetTypeIconHideMovement(position);
+        sprite->x -= TYPE_TAG_SLIDE / NUM_FRAMES_HIDE_TYPE_ICON;
         ++sprite->tHideIconTimer;
         return;
     }
@@ -472,49 +268,17 @@ static void SpriteCB_TypeIcon(struct Sprite *sprite)
     // its resting x on its own.
     sprite->tHideIconTimer = 0;
 
-    sprite->x += GetTypeIconSlideMovement(position, sprite->x, sprite->tHorizontalPosition);
+    sprite->x = min(sprite->x + TYPE_TAG_SLIDE / NUM_FRAMES_HIDE_TYPE_ICON, sprite->tHorizontalPosition);
     sprite->y = GetTypeIconBounceMovement(sprite->tVerticalPosition,position);
 }
 
-static const u32 typeIconTags[] =
-{
-    TYPE_ICON_TAG,
-    TYPE_ICON_TAG_2
-};
-
 static void DestroyTypeIcon(struct Sprite* sprite)
 {
-    u32 spriteId, tag;
-
-    DestroySpriteAndFreeResources(sprite);
-
-    for (spriteId = 0; spriteId < MAX_SPRITES; ++spriteId)
-    {
-        if (!gSprites[spriteId].inUse)
-            continue;
-
-        for (tag = 0; tag < 2; tag++)
-        {
-            if (gSprites[spriteId].template->paletteTag == typeIconTags[tag])
-                return;
-
-            if (gSprites[spriteId].template->tileTag == typeIconTags[tag])
-                return;
-        }
-    }
-
-    FreeAllTypeIconResources();
-}
-
-static void FreeAllTypeIconResources(void)
-{
-    u32 tag;
-
-    for (tag = 0; tag < 2; tag++)
-    {
-        FreeSpriteTilesByTag(typeIconTags[tag]);
-        FreeSpritePaletteByTag(typeIconTags[tag]);
-    }
+    DestroySprite(sprite);
+    for (u32 i = 0; i < MAX_SPRITES; i++)
+        if (gSprites[i].inUse && gSprites[i].template == &sSpriteTemplate_TypeTag)
+            return;
+    FreeSpritePaletteByTag(TYPE_ICON_TAG);
 }
 
 static void (*const sShowTypesControllerFuncs[])(enum BattlerId battler) =
@@ -538,18 +302,6 @@ static bool32 ShouldHideTypeIcon(enum BattlerId battlerId)
             return FALSE;
 
     return TRUE;
-}
-
-static s32 GetTypeIconHideMovement(u32 position)
-{
-    return IsOnPlayerSide(GetBattlerAtPosition(position)) ? 1 : -1;
-}
-
-static s32 GetTypeIconSlideMovement(u32 position, s32 xPos, s32 originalX)
-{
-    if (IsOnPlayerSide(GetBattlerAtPosition(position)))
-        return xPos > originalX - 10 ? -1 : 0;
-    return xPos < originalX + 10 ? 1 : 0;
 }
 
 static s32 GetTypeIconBounceMovement(s32 originalY, u32 position)

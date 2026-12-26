@@ -207,3 +207,21 @@ TEST("Battle panel: the effectiveness mark follows the target without taking PP 
     EXPECT_EQ(gWindows[B_WIN_MOVE_TYPE].tileData[20], type);
     FreeAllWindowBuffers();
 }
+
+TEST("Battle panel: the VS cards are the panel's page, their Balls readable on it")
+{
+    u32 theme = 0, dark = 0;
+    u16 panel[UI_KIT_COLOR_COUNT], cards[UI_KIT_COLOR_COUNT];
+
+    for (u32 i = 0; i < UI_THEME_COUNT * 2; i++)
+        PARAMETRIZE { theme = i / 2; dark = i % 2; }
+    SetTheme(theme, dark);
+
+    BattlePanel_GetPalette(panel);
+    BattlePanel_GetVsPalette(cards);
+    // The names are written in a window of the panel's page, over the card.
+    EXPECT_EQ(cards[2], panel[BATTLE_PANEL_PAGE]);
+    EXPECT_GE(Contrast(cards[15], cards[2]), 45);
+    // The edge between the frame and the page.
+    EXPECT_GE(Contrast(cards[3], cards[2]), 30);
+}

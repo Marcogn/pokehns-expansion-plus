@@ -206,13 +206,9 @@ static void DrawIcon(u32 spriteId, u32 left, u32 top, u32 icon, u32 tiles, u32 s
     }
 }
 
-static void PrintText(u32 spriteId, u32 fontId, u32 x, u32 y, const u8 *text)
+static void PrintTextInColor(u32 spriteId, u32 fontId, u32 x, u32 y, const u8 *text, u32 foreground, u32 shadow)
 {
-    static const union TextColor sColor =
-    {
-        .foreground = HEALTHBOX_TEXT,
-        .shadow = HEALTHBOX_SHADOW,
-    };
+    union TextColor color = {.foreground = foreground, .shadow = shadow};
     struct Sprite *left = &gSprites[spriteId];
     struct Sprite *right = &gSprites[left->oam.affineParam];
     // The text printer follows data[1] to the next sprite of the row.
@@ -222,11 +218,16 @@ static void PrintText(u32 spriteId, u32 fontId, u32 x, u32 y, const u8 *text)
     right->data[1] = SPRITE_NONE;
     // A text that begins past the first sprite would lose its first letter.
     if (x < HEALTHBOX_SPRITE_WIDTH)
-        AddSpriteTextPrinterParameterized6(spriteId, fontId, x, y, 0, 0, sColor, 0, text);
+        AddSpriteTextPrinterParameterized6(spriteId, fontId, x, y, 0, 0, color, 0, text);
     else
-        AddSpriteTextPrinterParameterized6(left->oam.affineParam, fontId, x - HEALTHBOX_SPRITE_WIDTH, y, 0, 0, sColor, 0, text);
+        AddSpriteTextPrinterParameterized6(left->oam.affineParam, fontId, x - HEALTHBOX_SPRITE_WIDTH, y, 0, 0, color, 0, text);
     left->data[1] = savedLeft;
     right->data[1] = savedRight;
+}
+
+static void PrintText(u32 spriteId, u32 fontId, u32 x, u32 y, const u8 *text)
+{
+    PrintTextInColor(spriteId, fontId, x, y, text, HEALTHBOX_TEXT, HEALTHBOX_SHADOW);
 }
 
 // The page, a dark edge along it and a lit strip on the screen's side.
@@ -362,4 +363,58 @@ void Healthbox_DrawSafari(u32 spriteId, const u8 *title, const u8 *left)
     FillRect(spriteId, layout->nameX, HEALTHBOX_PAGE_TOP, layout->levelRight - layout->nameX, layout->rows, HEALTHBOX_PAGE);
     PrintText(spriteId, FONT_SMALL, layout->nameX, NAME_TEXT_Y, title);
     PrintText(spriteId, FONT_SMALL, layout->levelRight - GetStringWidth(FONT_SMALL, left, 0), NAME_TEXT_Y + 12, left);
+}
+
+// The pop-up comes from the edge its Pokemon stands at: the player's is on the
+// left of the screen, the opponent's on the right.
+#define POP_UP_OWNER_ROWS   12
+#define POP_UP_ROWS         24
+#define POP_UP_OWN_EDGE     107
+#define POP_UP_FOE_EDGE     21
+#define POP_UP_ABILITY_Y    (HEALTHBOX_PAGE_TOP + POP_UP_OWNER_ROWS)
+
+static void FillPopUpRows(u32 spriteId, bool32 ownSide, u32 top, u32 rows, u32 color)
+{
+    for (u32 y = top; y < top + rows; y++)
+    {
+        s32 slope = (y - HEALTHBOX_PAGE_TOP) / 2;
+
+        if (ownSide)
+            FillRow(spriteId, 3, POP_UP_OWN_EDGE - slope, y, color);
+        else
+            FillRow(spriteId, POP_UP_FOE_EDGE - slope, HEALTHBOX_WIDTH - 4, y, color);
+    }
+}
+
+void Healthbox_DrawPopUp(u32 spriteId, bool32 ownSide)
+{
+    for (u32 y = 0; y < 32; y++)
+        FillRow(spriteId, 0, HEALTHBOX_WIDTH - 1, y, 0);
+    for (u32 y = HEALTHBOX_PAGE_TOP - 1; y <= HEALTHBOX_PAGE_TOP + POP_UP_ROWS; y++)
+    {
+        s32 slope = ((s32)y - HEALTHBOX_PAGE_TOP) / 2;
+
+        if (ownSide)
+            FillRow(spriteId, 0, POP_UP_OWN_EDGE + 2 - slope, y, HEALTHBOX_BASE);
+        else
+            FillRow(spriteId, POP_UP_FOE_EDGE - 2 - slope, HEALTHBOX_WIDTH - 1, y, HEALTHBOX_BASE);
+    }
+    FillRect(spriteId, ownSide ? 0 : HEALTHBOX_WIDTH - 3, HEALTHBOX_PAGE_TOP, 3, POP_UP_ROWS, HEALTHBOX_LIT);
+    FillPopUpRows(spriteId, ownSide, POP_UP_ABILITY_Y, POP_UP_ROWS - POP_UP_OWNER_ROWS, HEALTHBOX_PAGE);
+}
+
+u32 Healthbox_GetPopUpFont(const u8 *text)
+{
+    return GetFontIdToFit(text, FONT_SMALL, 0, HEALTHBOX_POP_UP_TEXT_WIDTH);
+}
+
+void Healthbox_DrawPopUpOwner(u32 spriteId, bool32 ownSide, const u8 *owner)
+{
+    PrintTextInColor(spriteId, Healthbox_GetPopUpFont(owner), ownSide ? 9 : POP_UP_FOE_EDGE + 4, HEALTHBOX_PAGE_TOP - 2, owner, HEALTHBOX_WHITE, HEALTHBOX_BASE);
+}
+
+void Healthbox_DrawPopUpAbility(u32 spriteId, bool32 ownSide, const u8 *ability)
+{
+    FillPopUpRows(spriteId, ownSide, POP_UP_ABILITY_Y, POP_UP_ROWS - POP_UP_OWNER_ROWS, HEALTHBOX_PAGE);
+    PrintText(spriteId, Healthbox_GetPopUpFont(ability), ownSide ? 9 : POP_UP_FOE_EDGE - 2, POP_UP_ABILITY_Y - 2, ability);
 }

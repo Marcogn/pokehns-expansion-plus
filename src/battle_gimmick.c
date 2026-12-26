@@ -109,15 +109,20 @@ void SetGimmickAsActivated(enum BattlerId battler, enum Gimmick gimmick)
         gBattleStruct->gimmick.activated[BATTLE_PARTNER(battler)][gimmick] = TRUE;
 }
 
-#define SINGLES_GIMMICK_TRIGGER_POS_X_OPTIMAL (30)
-#define SINGLES_GIMMICK_TRIGGER_POS_X_PRIORITY (31)
-#define SINGLES_GIMMICK_TRIGGER_POS_X_SLIDE (15)
-#define SINGLES_GIMMICK_TRIGGER_POS_Y_DIFF (-11)
+// The trigger rests against the oblique edge of the player's HP box, half way
+// down its page, and slides out from under it.
+#define TRIGGER_SLIDE       16
+#define TRIGGER_ART_WIDTH   20  // from the middle of the sprite to the edge
+#define TRIGGER_ART_Y       7   // the picture is in the upper half of the sprite
 
-#define DOUBLES_GIMMICK_TRIGGER_POS_X_OPTIMAL (30)
-#define DOUBLES_GIMMICK_TRIGGER_POS_X_PRIORITY (31)
-#define DOUBLES_GIMMICK_TRIGGER_POS_X_SLIDE (15)
-#define DOUBLES_GIMMICK_TRIGGER_POS_Y_DIFF (-4)
+static void GetGimmickTriggerRest(enum BattlerId battler, s32 *x, s32 *y)
+{
+    const struct HealthboxLayout *layout = &gHealthboxLayouts[GetHealthboxKind(battler)];
+    const struct Sprite *box = &gSprites[gHealthboxSpriteIds[battler]];
+
+    *x = box->x - HEALTHBOX_SPRITE_WIDTH / 2 + layout->edge - layout->rows / 4 - TRIGGER_ART_WIDTH / 2;
+    *y = box->y - layout->tiles / 2 + HEALTHBOX_PAGE_TOP + layout->rows / 2 + TRIGGER_ART_Y;
+}
 
 #define tBattler    data[0]
 #define tHide       data[1]
@@ -130,6 +135,9 @@ void ChangeGimmickTriggerSprite(u32 spriteId, u32 animId)
 void CreateGimmickTriggerSprite(enum BattlerId battler)
 {
     const struct GimmickInfo * gimmick = &gGimmicksInfo[gBattleStruct->gimmick.usableGimmick[battler]];
+    u16 boxPalette[HEALTHBOX_COLOR_COUNT];
+    u32 paletteNum;
+    s32 x, y;
 
     // Exit if there shouldn't be a sprite produced.
     if (!IsOnPlayerSide(battler)
@@ -140,20 +148,20 @@ void CreateGimmickTriggerSprite(enum BattlerId battler)
         return;
     }
 
-    LoadSpritePalette(gimmick->triggerPal);
+    paletteNum = LoadSpritePalette(gimmick->triggerPal);
+    if (paletteNum != 0xFF)
+    {
+        // Entry 1 is the plate that comes out from behind the HP box.
+        Healthbox_GetPalette(boxPalette, FALSE);
+        LoadPalette(&boxPalette[HEALTHBOX_BASE], OBJ_PLTT_ID(paletteNum) + 1, PLTT_SIZEOF(1));
+    }
     if (GetSpriteTileStartByTag(TAG_GIMMICK_TRIGGER_TILE) == 0xFFFF)
         LoadSpriteSheet(gimmick->triggerSheet);
 
     if (gBattleStruct->gimmick.triggerSpriteId == 0xFF)
     {
-        if (GetBattlerCoordsIndex(battler) == BATTLE_COORDS_DOUBLES)
-            gBattleStruct->gimmick.triggerSpriteId = CreateSprite(gimmick->triggerTemplate,
-                                                                  gSprites[gHealthboxSpriteIds[battler]].x - DOUBLES_GIMMICK_TRIGGER_POS_X_SLIDE,
-                                                                  gSprites[gHealthboxSpriteIds[battler]].y - DOUBLES_GIMMICK_TRIGGER_POS_Y_DIFF, 0);
-        else
-            gBattleStruct->gimmick.triggerSpriteId = CreateSprite(gimmick->triggerTemplate,
-                                                                  gSprites[gHealthboxSpriteIds[battler]].x - SINGLES_GIMMICK_TRIGGER_POS_X_SLIDE,
-                                                                  gSprites[gHealthboxSpriteIds[battler]].y - SINGLES_GIMMICK_TRIGGER_POS_Y_DIFF, 0);
+        GetGimmickTriggerRest(battler, &x, &y);
+        gBattleStruct->gimmick.triggerSpriteId = CreateSprite(gimmick->triggerTemplate, x + TRIGGER_SLIDE, y, 0);
     }
 
     gSprites[gBattleStruct->gimmick.triggerSpriteId].tBattler = battler;
@@ -199,56 +207,28 @@ void DestroyGimmickTriggerSprite(void)
 
 static void SpriteCb_GimmickTrigger(struct Sprite *sprite)
 {
-    s32 xSlide, xPriority, xOptimal;
-    s32 yDiff;
-    s32 xHealthbox = gSprites[gHealthboxSpriteIds[sprite->tBattler]].x;
+    s32 restX, y;
 
-    if (GetBattlerCoordsIndex(sprite->tBattler) == BATTLE_COORDS_DOUBLES)
+    GetGimmickTriggerRest(sprite->tBattler, &restX, &y);
+    // Edge case: in doubles, if selecting move and next mon's action too fast, the second battler's gimmick icon uses the x from the first battler's gimmick icon
+    if (!sprite->tHide && sprite->y != y)
+        sprite->x = restX + TRIGGER_SLIDE;
+    sprite->oam.priority = 2; // under the box
+    sprite->y = y;
+    sprite->y2 = gSprites[gHealthboxSpriteIds[sprite->tBattler]].y2;
+
+    if (!sprite->tHide)
     {
-        xSlide = DOUBLES_GIMMICK_TRIGGER_POS_X_SLIDE;
-        xPriority = DOUBLES_GIMMICK_TRIGGER_POS_X_PRIORITY;
-        xOptimal = DOUBLES_GIMMICK_TRIGGER_POS_X_OPTIMAL;
-        yDiff = DOUBLES_GIMMICK_TRIGGER_POS_Y_DIFF;
-    }
-    else
-    {
-        xSlide = SINGLES_GIMMICK_TRIGGER_POS_X_SLIDE;
-        xPriority = SINGLES_GIMMICK_TRIGGER_POS_X_PRIORITY;
-        xOptimal = SINGLES_GIMMICK_TRIGGER_POS_X_OPTIMAL;
-        yDiff = SINGLES_GIMMICK_TRIGGER_POS_Y_DIFF;
-    }
-
-    if (sprite->tHide)
-    {
-        if (sprite->x < xHealthbox - xSlide)
-            sprite->x++;
-
-        if (sprite->x >= xHealthbox - xPriority)
-            sprite->oam.priority = 2;
-        else
-            sprite->oam.priority = 1;
-
-        sprite->y = gSprites[gHealthboxSpriteIds[sprite->tBattler]].y - yDiff;
-        sprite->y2 = gSprites[gHealthboxSpriteIds[sprite->tBattler]].y2 - yDiff;
-        if (sprite->x == xHealthbox - xSlide)
-            DestroyGimmickTriggerSprite();
-    }
-    else
-    {
-        // Edge case: in doubles, if selecting move and next mon's action too fast, the second battler's gimmick icon uses the x from the first battler's gimmick icon
-        if (sprite->y != gSprites[gHealthboxSpriteIds[sprite->tBattler]].y - yDiff)
-            sprite->x = xHealthbox - xSlide;
-
-        if (sprite->x > xHealthbox - xOptimal)
+        if (sprite->x > restX)
             sprite->x--;
-
-        if (sprite->x >= xHealthbox - xPriority)
-            sprite->oam.priority = 2;
-        else
-            sprite->oam.priority = 1;
-
-        sprite->y = gSprites[gHealthboxSpriteIds[sprite->tBattler]].y - yDiff;
-        sprite->y2 = gSprites[gHealthboxSpriteIds[sprite->tBattler]].y2 - yDiff;
+    }
+    else if (sprite->x < restX + TRIGGER_SLIDE)
+    {
+        sprite->x++;
+    }
+    else
+    {
+        DestroyGimmickTriggerSprite();
     }
 }
 
