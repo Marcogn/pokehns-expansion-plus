@@ -55,6 +55,9 @@ feature; [`README.md`](README.md) is the short tour for players.
   buttons.
 - **The IV/EV editor has the same look**: the Pokémon in a ball, the six stats in a
   table with the chosen row on a band, and dots for the party. Same buttons.
+- **The main menu and the name keyboard have the same look**, in the COLOR and DARK UI of
+  your save. CONTINUE shows name, time, Pokédex and badges in one block; the question and
+  the keys are on the keyboard screen. Same buttons.
 
 ### Fixed
 - **Long contest descriptions in the summary** ran out of their box and were cut.

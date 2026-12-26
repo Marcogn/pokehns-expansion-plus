@@ -6,6 +6,8 @@ paths:
   - "src/settings_screen.c"
   - "include/settings_screen.h"
   - "src/option_menu.c"
+  - "src/main_menu.c"
+  - "src/naming_screen.c"
   - "src/challenge_menu.c"
   - "graphics/ui_kit/**"
 ---
@@ -60,3 +62,13 @@ schermata a tutto schermo. Riferimento visivo: `ui-restyle/mockup.py`.
   senza guardare le maiuscole. Documenti e note continuano a dire FAST HMS.
 - Tile (char block 1): pagina 1-12, cornice 16-24, testata 32, righe 92, fondo 452-631.
 - Lo smoke test riconosce la schermata da `CB2_SettingsScreen`.
+
+## Menu iniziale e tastiera dei nomi
+
+- `main_menu.c`: un BG, pal 15; le finestre vecchie del menu non ci sono più, ma quelle
+  del discorso del Professore restano (`LoadMainMenuWindowFrameTiles`).
+- Il blocco CONTINUE è alto 52: con la pendenza "/" perde 26 px a sinistra in basso,
+  quindi parte da x 28 e non da dove partono le altre strisce.
+- `naming_screen.c`: BG3 (char block 0) è la scena, BG1/BG2 le due pagine di tasti che
+  scorrono. La finestra del nome copre parte della Ball: `DrawTextEntry` la ridisegna.
+  Pal 10 = kit, pal 11 = kit con i colori del sesso alle entry 8 e 9.

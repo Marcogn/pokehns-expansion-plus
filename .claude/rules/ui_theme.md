@@ -45,7 +45,7 @@ nella regola dell'area** (colonna "Dove").
 | Menu a striscia | `sStripThemeEntries` (`strip_start_menu.c`) | `strip_menu.md` |
 | Palla della scelta in campo, ruota di SELECT | `sPanelThemeEntries` (`catch_panel.c`) | `catch_panel.md`, `item_wheel.md` |
 | Squadra classica | `ApplyPartyMenuBgColors` (`party_menu.c`) | `dark_ui.md`, `party_menu.md` |
-| Opzioni, sfide, squadra SwSh, borsa, negozio, libro missioni, DexNav, summary, ricorda mosse, editor IV/EV | `UiKit_GetPalette` (`ui_kit.c`); in più: `SummaryScreen_GetPalettes`, `GetSlotPalette`, `BagScreen_GetRowPalette`, `QuestBook_GetRowPalette` | `ui_kit.md`, `party_menu.md`, `bag.md`, `quest_book.md`, `dexnav.md`, `summary.md` |
+| Opzioni, sfide, squadra SwSh, borsa, negozio, libro missioni, DexNav, summary, ricorda mosse, editor IV/EV, menu iniziale, tastiera dei nomi | `UiKit_GetPalette` (`ui_kit.c`); in più: `SummaryScreen_GetPalettes`, `GetSlotPalette`, `BagScreen_GetRowPalette`, `QuestBook_GetRowPalette` | `ui_kit.md`, `party_menu.md`, `bag.md`, `quest_book.md`, `dexnav.md`, `summary.md` |
 | Pokédex | `ApplyDexThemeToBgPalettes` (`pokedex_plus_hgss.c`) | `pokedex.md`, `dark_ui.md` |
 | PC (solo dialoghi) | `ApplyStorageUiTheme{Text,Frame}` (`pokemon_storage_system.c:988,994`) | `pc_box.md` |
 
