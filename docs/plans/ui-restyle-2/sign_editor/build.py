@@ -1,5 +1,8 @@
 """The editor the zone signs were arranged with (ui-restyle-2, phase 9): one
-self-contained page. usage: build.py OUT.html
+self-contained page. usage: build.py OUT.html [--kanto]
+
+--kanto is the page of issue #318: only the places of Kanto, each with a
+stand-in of its own (kanto_art.py) and the old pictures to choose from.
 
 It was opened as a claude.ai artifact, with its database holding a document
 per place in "places": they are places.json, what map_name_popup.c has.
@@ -76,4 +79,14 @@ for k,t in zip("ld",themes):
     for r in("Johto","Kanto"):imgs[k+r]=uri(text(r,t["rim"],"snarrow",0))
 imgs["field"]=uri(Image.open(R+"docs/screenshots/overworld.png").convert("RGB").resize((240,160),0).crop((0,0,240,40)))
 data=dict(signs=rows,arts=arts,images=imgs,themes=[dict(base=hx(t["base"]),tab=hx(t["tab"]),lit=hx(t["lit"]),dark=t["dark"]) for t in themes])
-open(sys.argv[1],"w").write(open(os.path.join(HERE,"page.html")).read().replace("/*DATA*/",json.dumps(data)))
+if "--kanto" in sys.argv:
+    import kanto_art
+    done=json.load(open(os.path.join(HERE,"places.json")))
+    rows=[r for r in rows if r["id"] in kanto_art.P];assert len(rows)==len(kanto_art.P)
+    for r in rows:
+        r["old"]=dict(art=r.pop("art"),**{k:done[r["id"]][k] for k in("x","y","flip")})
+        imgs["a"+r["id"]]=uri(kanto_art.make(r["id"])[0])
+    data["signs"]=rows
+    data["arts"]={**{r["id"]:dict(name=r["name"].title().replace("'S","'s")+", "+kanto_art.P[r["id"]][3].title(),x=-4,y=max(-8,kanto_art.make(r["id"])[1][1]-30),flip=False,new=True) for r in rows},**arts}
+page="kanto_page.html" if "--kanto" in sys.argv else "page.html"
+open(sys.argv[1],"w").write(open(os.path.join(HERE,page)).read().replace("/*DATA*/",json.dumps(data)))
