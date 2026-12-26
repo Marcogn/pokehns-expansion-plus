@@ -1,6 +1,6 @@
 # Piano: un solo stile per tutti i menu
 
-**Stato (25/12): fasi 1-8 fatte (§7.1-§7.8; la 7 e la 8 in una sola PR); stile approvato dall'utente (25/12), prossima la 9 (ricorda mosse ed editor IV/EV, Sonnet). Decisioni complete (issue #302). Branch: `plan/ui-restyle`.**
+**Stato (26/12): fasi 1-11 fatte (§7.1-§7.11; la 7 e la 8 in una sola PR, la 9, 10 e 11 in un'altra); stile approvato dall'utente (25/12), prossima la 12 (chiusura, Opus). Decisioni complete (issue #302). Branch: `plan/ui-restyle`.**
 
 ## 1. Cosa si fa
 
@@ -462,3 +462,50 @@ Con la 8, nella stessa PR (richiesta dell'utente). Fatti e trappole: `.claude/ru
 - Un test può aprire la schermata vera: come in `test/summary_screen.c` (`VBlankIntrWait` a
   ogni fotogramma, e **un nome al giocatore**, o `DoesMonOTMatchOwner` scrive a caso in EWRAM).
 - Confronto con la ROM di prima: `tools/smoke/rom.py`, stesse sequenze di tasti.
+
+### 7.9 Fase 9, com'è stata fatta (26/12)
+
+- **Ricorda mosse** in `src/move_relearner_screen.c`: la grafica della pagina mosse del summary
+  della fase 8, non il mockup del kit (lo chiedeva l'handoff). Categoria in testata, pallini
+  per le categorie con mosse, SELECT per le gare. Il vecchio disegno è tolto da
+  `menu_specialized.c`. **Editor IV/EV** ridisegnato col kit (`ui_stat_editor.c`).
+- La cella scelta dell'editor è spostata di 4 px: con la pendenza le ultime cifre uscivano
+  (segnalato dall'utente).
+- **Verificato**: scorrimento, giro fino ad ANNULLA, rinuncia, imparare passando dal summary,
+  NPC senza pallini, otto combinazioni; test `move_relearner.c` e `ui_stat_editor.c` visti
+  cadere. **Non provati**: apertura dal PC e da un NPC vero, liste MT e uovo a occhio, vista
+  gare in tutte le combinazioni, confronto tasto per tasto con la ROM di prima.
+
+### 7.10 Fase 10, com'è stata fatta (26/12)
+
+- **Sfondi generati**: `tools/gen_dex_ui.py` legge quelli HGSS (intatti) e scrive
+  `graphics/pokedex/kit/`. Via griglia e ombre, barre dei titoli inclinate, testata del kit
+  con la pagina scelta su un blocco obliquo, ricerca ridisegnata al suo posto.
+- **Pal 0 = kit** per ogni COLOR e DARK UI (`GetDexKitPalette`); la entry 0 non si scrive.
+- **Scelta da giudicare**: finestre, testi e tasti sono dove stavano. L'elenco **non** ha la
+  disposizione del mockup (testata "Visti/Presi", tipo e altezza a destra, fascia dei tasti):
+  sarebbe stato riscrivere lo scorrimento della lista.
+- Invariati: misuratore VU e onda del verso, mappa dell'AREA, variante DECA (spenta),
+  Pokédex non HGSS (spento).
+- **Verificato** in mGBA: elenco, menu START, ricerca, scheda, statistiche, evoluzioni e
+  verso nelle otto combinazioni; area, forme, misure, risultati di ricerca e pagina di
+  cattura (aperta con una chiamata diretta, non dopo una cattura vera) in alcune.
+  Test `pokedex.c` visto cadere.
+
+### 7.11 Fase 11, com'è stata fatta (26/12)
+
+- **Menu iniziale** (`main_menu.c`) e **tastiera dei nomi** (`naming_screen.c`) col kit;
+  stati e tasti invariati. Tolti gli asset non più usati e il messaggio "mandato al PC",
+  che nessun percorso raggiungeva.
+- Il blocco CONTINUE segue la pendenza anche nel testo (segnalato dall'utente).
+- **Verificato**: senza salvataggio, valido, uno slot rotto, file cancellato; OPTION e
+  ritorno, titolo e ritorno; soprannome, box, rivale, giocatore; otto combinazioni.
+  Test `main_menu.c` e `naming_screen.c` visti cadere. **Non provati**: codice (Walda),
+  soprannome subito dopo una cattura o una schiusa.
+
+**Handoff per la fase 12 (Opus, chiusura)**
+
+- Le immagini del README e l'artifact dei mockup mostrano ancora le schermate vecchie di
+  menu iniziale, tastiera, Pokédex, ricorda mosse ed editor.
+- Da decidere con l'utente: la disposizione dell'elenco del Pokédex (§7.10).
+- Da rivedere i percorsi "non provati" delle tre fasi.

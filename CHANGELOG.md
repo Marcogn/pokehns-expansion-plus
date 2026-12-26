@@ -58,6 +58,9 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **The main menu and the name keyboard have the same look**, in the COLOR and DARK UI of
   your save. CONTINUE shows name, time, Pokédex and badges in one block; the question and
   the keys are on the keyboard screen. Same buttons.
+- **The Pokédex has the same look**: flat pages without the grid, slanted titles, the
+  page tabs in the same header as the other menus, in every COLOR and DARK UI. The
+  list, the search and the entry pages keep their layout and buttons.
 
 ### Fixed
 - **Long contest descriptions in the summary** ran out of their box and were cut.

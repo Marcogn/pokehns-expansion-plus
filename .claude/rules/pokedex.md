@@ -95,3 +95,18 @@ paths:
   in SaveBlock1 (bit = numero nazionale - 1), poi nel Pokédex SELECT → OK
   lista solo le specie viste. Il puntatore a SaveBlock1 **cambia** a ogni
   caricamento di mappa: rileggilo prima di ogni scrittura.
+
+## Stile del kit (piano `ui-restyle`, fase 10)
+
+- **Gli sfondi in gioco sono generati**: `tools/gen_dex_ui.py` da `graphics/pokedex/hgss`
+  (di upstream, non si toccano) a `graphics/pokedex/kit`. Dopo un sync che cambia quegli
+  sfondi, rilanciarlo e guardare le pagine.
+- **Pal 0** = `GetDexKitPalette()`: 1 bianco, 2 grigio, 3 ombra di 15, 12 = pagina (per i
+  disegni), 15 testo. Il generatore usa gli stessi numeri: cambiarli insieme.
+- Testo bianco: ombra **2**, non 15 (al buio è chiaro e impasta le lettere).
+- **La ricerca scrive numeri di tile da codice** (`DrawOrEraseSearchParameterBox`): il suo
+  tileset non si riordina, si ridipinge al posto. Le sue palette: 0 riga scelta, 1 le
+  altre, 2-3 spente.
+- La testata di **AREA** (`SelectBar`) usa i tile di `menu1`: va generata nello stesso gruppo.
+- **CRY**: le celle del tasto passano alla pal 6; il verso cambia la sua entry 13.
+

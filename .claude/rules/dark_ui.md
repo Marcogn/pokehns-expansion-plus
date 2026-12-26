@@ -59,12 +59,9 @@ glifo bianco 3 fisso). Fissi: esausto (rosso), compagno (giallo), scelto per
 Switch nella classica (verde).
 
 **Pokédex e schermate piccole** (fase 7): `HGSS_DARK_MODE` = `IsDarkUiEnabled()`
-in `pokedex_plus_hgss.c` (DEFAULT scuro = palette di upstream: testata e tasti
-grigi, corpo **chiaro**). Col tema, pal 0 (BG e sprite dell'interfaccia): 1
-fondo, 3 riga **e ombra del testo**, 15 **testo** (`TEXT_DYNAMIC_COLOR_6` =
-0xF), 7/8/9 badge; barre statistiche: solo traccia/etichetta; ricerca: pal
-proprie, 1 = testo **e** contorni. Opzioni/sfide, DexNav, libro, borsa,
-ricorda mosse ed editor: kit (`ui_kit.md`).
+in `pokedex_plus_hgss.c`. Dalla fase 10 di `ui-restyle` il Pokédex usa i colori
+del kit per ogni COLOR (`pokedex.md`). Opzioni/sfide, DexNav, libro, borsa,
+ricorda mosse, editor, menu iniziale e tastiera: kit (`ui_kit.md`).
 
 ## Trappole
 

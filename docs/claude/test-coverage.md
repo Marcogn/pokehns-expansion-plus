@@ -48,6 +48,7 @@ Tre livelli:
 | Editor IV/EV: colori del kit in DEFAULT e Oro scuro, i tasti modificano ancora gli EV (schermata vera) | `ui_stat_editor.c` | aspetto, colonne bloccate (a mano in mGBA) |
 | Menu iniziale: COLOR e DARK UI del salvataggio caricato, B torna al titolo (schermata vera) | `main_menu.c` | aspetto, voci, errori di salvataggio (a mano in mGBA) |
 | Tastiera dei nomi: colori del kit, si scrive e si conferma un nome con gli stessi tasti (schermata vera) | `naming_screen.c` | aspetto, cambio pagina, icone (a mano in mGBA) |
+| Pokédex: pal 0 e palette della ricerca sono quelle del kit, la entry 0 non si tocca (schermata vera) | `pokedex.c` | disegni, etichette, verso, area, pagina di cattura (a mano in mGBA) |
 | Libro missioni: testi nel loro spazio, contrasto di preferite e completate | `quest_book.c` | schermata |
 | DexNav: nomi stretti, riga dei tasti | `dexnav.c` | schermata, riquadro di ricerca |
 | Salvataggi e migrazioni, velocità nel campo | `save.c`, `overworld_speedup.c` | |
