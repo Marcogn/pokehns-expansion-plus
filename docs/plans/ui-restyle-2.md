@@ -305,7 +305,10 @@ prima del PC: eventuali ritocchi vanno su questi file.
   certi allenatori senza niente dentro; il ritratto di chi non ne ha letto fuori tabella. In `pokegear.md`.
 - **Ritratti** di Elm, mamma e Baoba, chiesti dall'utente dopo aver visto la rubrica (Elm rifatto
   su sua indicazione); Al, Cody e Cara hanno quello della loro classe. Fonti in `pokegear.md`.
-- Test: `test/pokenav.c` (8) e una coppia di colori in `ui_kit.c`; gli otto visti
+- **Review della PR**: il conteggio dei box restava quello di prima dopo Jump, scorrimento con
+  un Pokémon in mano, presa e posa (rifatto in mGBA prima e dopo); l'orologio del Pokégear
+  leggeva la sua struttura non azzerata nei primi frame (`AllocSubstruct` ora azzera).
+- Test: `test/pokenav.c` (9) e una coppia di colori in `ui_kit.c`; i nove visti
   cadere. I nomi degli allenatori sono guardati nella ROM: il runner ha un'altra tabella.
 
 **Handoff per la fase 6 (Sonnet)**: leggere `pokegear.md`. Fiocchi e ricerca usano `pokenav_list.c`: basta

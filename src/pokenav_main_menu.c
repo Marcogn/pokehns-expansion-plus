@@ -639,8 +639,9 @@ static void SpriteCB_SpinningPokenav(struct Sprite *sprite)
 {
     struct Pokenav_MainMenu *menu = GetSubstructPtr(POKENAV_SUBSTRUCT_MAIN_MENU);
 
-    // The menu's: a feature has the header scrolled away.
-    if (GetBgY(0) != 0)
+    // The menu's: a feature has the header scrolled away. It turns before the
+    // first header is drawn, too.
+    if (GetBgY(0) != 0 || menu->title == NULL)
         return;
     if (++menu->clockTimer >= CLOCK_CHECK_FRAMES)
     {

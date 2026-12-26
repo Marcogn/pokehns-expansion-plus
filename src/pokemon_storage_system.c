@@ -2101,6 +2101,10 @@ static void SetPokeStorageTask(TaskFunc newFunc)
 {
     gTasks[sStorage->taskId].func = newFunc;
     sStorage->state = 0;
+    // Back to the boxes: another one may be open, or this one has gained or
+    // lost a Pokémon, with nothing new to show in the panel.
+    if (newFunc == Task_PokeStorageMain || newFunc == Task_HandleMovingMonFromParty)
+        DrawStorageHeader();
 }
 
 static void Task_InitPokeStorage(u8 taskId)
@@ -2480,6 +2484,7 @@ static void Task_PokeStorageMain(u8 taskId)
         if (!ScrollToBox())
         {
             SetCurrentBox(sStorage->newCurrBoxId);
+            DrawStorageHeader();
             if (!sInPartyMenu && !IsMonBeingMoved())
             {
                 RefreshDisplayMon();
@@ -2523,7 +2528,10 @@ static void Task_PokeStorageMain(u8 taskId)
         break;
     case MSTATE_MULTIMOVE_RUN:
         if (!MultiMove_RunFunction())
+        {
+            DrawStorageHeader();
             sStorage->state = MSTATE_HANDLE_INPUT;
+        }
         break;
     case MSTATE_MULTIMOVE_RUN_CANCEL:
         // Began a multiple Pokémon selection but

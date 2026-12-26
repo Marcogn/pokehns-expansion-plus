@@ -3,6 +3,7 @@
 #include "data.h"
 #include "event_data.h"
 #include "gym_leader_rematch.h"
+#include "malloc.h"
 #include "match_call.h"
 #include "match_call_page.h"
 #include "pokenav.h"
@@ -12,6 +13,8 @@
 #include "test/test.h"
 #include "constants/region_map_sections.h"
 #include "constants/trainers.h"
+
+extern struct PokenavResources *gPokenavResources;
 
 // Of the numbers of HnS, the ones that are not a Trainer's.
 static const u8 sContacts[] = {MC_HEADER_MOM, MC_HEADER_PROF_BIRCH, MC_HEADER_BAOBA, MC_HEADER_CENSUS_AIDE, MC_HEADER_ACE_TRAINER, MC_HEADER_ACE_TRAINER_CARA};
@@ -154,4 +157,23 @@ TEST("Pokégear: what a Trainer says in a call fits beside the icon")
         }
     }
     EXPECT_GT(count, 100);
+}
+
+// The Pokégear turns, with the clock of the header, before the menu is ready.
+TEST("Pokégear: a screen starts from a clean struct, whatever the heap held")
+{
+    const u32 size = 64;
+    u8 *used, *substruct;
+
+    gPokenavResources = AllocZeroed(256); // the struct is private to pokenav.c
+    used = Alloc(size);
+    memset(used, 0xC8, size);
+    Free(used);
+    substruct = AllocSubstruct(POKENAV_SUBSTRUCT_MAIN_MENU, size);
+    EXPECT_EQ(substruct, used);
+    for (u32 i = 0; i < size; i++)
+        EXPECT_EQ(substruct[i], 0);
+    Free(substruct);
+    Free(gPokenavResources);
+    gPokenavResources = NULL;
 }

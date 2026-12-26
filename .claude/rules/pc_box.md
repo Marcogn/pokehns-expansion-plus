@@ -74,3 +74,7 @@ perché il box carica 11 palette OBJ a riposo (misurate in
 - Scelte a strisce e cornice obliqua con ogni FRAME TYPE: `Menu_HasSlantLook`.
 - Il menu dei segni (`mon_markings.c`) è lo stesso del Pokégear.
 - Il PC da campo (`player_pc.c`, `Task_PCMainMenu`) è un dialogo: segue FRAME.
+- **Il conteggio `n/30`** (`DrawStorageHeader`) non segue il pannello del Pokémon:
+  si ridisegna quando si torna a `Task_PokeStorageMain`/party, a fine
+  `MSTATE_SCROLL_BOX` e a fine multi-move. Uno stato nuovo che cambia box o
+  Pokémon senza passare di lì deve chiamarla.
