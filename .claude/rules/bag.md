@@ -40,6 +40,9 @@ e negozio (`shop.c`). Storia: piano `ui-restyle` §7.6.
   (`FindBlankStrips`), e quella accanto si chiude da sé.
 - **Chi ridipinge una riga usa `BagScreen_GetRowFont`**: `list_menu` stringe i nomi a
   `textNarrowWidth`, e nel negozio la riga toccata restava in `FONT_NORMAL`.
+- **Una riga che rientra scorrendo la scrive `list_menu` coi colori normali**: chi ne ha di
+  suoi (l'oggetto che si sposta) va ridipinto a ogni passo del cursore
+  (`BagMenu_MoveCursorCallback`), non solo quando il cursore la lascia.
 - Numeri della MT: `gBagMoveDataColors` (pal 12, `menu_info2`): la entry 14 come
   testo è scura quanto la barra.
 - Testata **senza contatore**: la capienza è il numero di posti, non quante MT

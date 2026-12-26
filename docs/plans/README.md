@@ -16,7 +16,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 
 | Piano | Cosa resta | Fermo dal |
 | --- | --- | --- |
-| [`ui-restyle.md`](ui-restyle.md) | un solo stile per tutti i menu e summary Bianco/Nero (#302), 12 fasi: fatte 1-11 (kit, opzioni, sfide, squadra SwSh, dialoghi, libro missioni, DexNav, borsa e negozio, summary BW, ricorda mosse ed editor, Pokédex, menu iniziale e tastiera), prossima la 12 (chiusura, Opus) | 26/12 |
+| [`ui-restyle.md`](ui-restyle.md) | un solo stile per tutti i menu e summary Bianco/Nero (#302), 12 fasi, **tutte fatte**: resta la PR di chiusura verso `master` | 26/12 |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
@@ -27,6 +27,7 @@ gioco: `/next-phase` non la propone da sola.
 | File | Cosa |
 | --- | --- |
 | [`new_quests.md`](new_quests.md) | §1 **Il giardino segreto di Bill** (mappa nuova); §2 e §3 sono diventate D e C di `side-quests.md`; §4 **Snowveil** (al posto della 23 di `side-quests-2`); §5 **Lettere sul mare** (la 24, in standby) |
+| [`ui-restyle.md`](ui-restyle.md) §3.5, D8, D11 | **Secondo piano dello stile**: lotta (mockup pronti), Pokégear con le schermate collegate, scheda allenatore, PC, mappa del Volo. Da valutare dopo aver provato lo stile in gioco |
 
 ## Chiusi (archivio)
 

@@ -13,8 +13,7 @@ feature; [`README.md`](README.md) is the short tour for players.
   band on the selected row, six rows at a time with every choice in sight, a bar that
   shows how far down you are and the buttons written at the bottom. They now follow
   **DARK UI** also with COLOR on DEFAULT. FRAME shows a sample of the frame beside its
-  description. Same options, same buttons. It is the first step of a new look for all
-  the menus.
+  description. Same options, same buttons.
 - **The SWSH party menu has the same look**: slanted slots, the selected Pokémon in a
   large ball on the right with its level and item, and the buttons written at the
   bottom. A fainted Pokémon is dark red, the one you are moving is white. The follower

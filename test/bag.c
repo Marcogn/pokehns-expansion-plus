@@ -4,9 +4,12 @@
 #include "decoration.h"
 #include "line_break.h"
 #include "list_menu.h"
+#include "main.h"
 #include "menu.h"
+#include "overworld.h"
 #include "palette.h"
 #include "string_util.h"
+#include "window.h"
 #include "ui_theme.h"
 #include "text.h"
 #include "constants/decorations.h"
@@ -307,4 +310,71 @@ TEST("Bag screen: a TM's numbers can be read on the bar in every color and mode"
     UiKit_GetPalette(kit);
     ListMenuLoadStdPalAt(BG_PLTT_ID(12), 1);
     EXPECT_GE(Luminance(gPlttBufferUnfaded[BG_PLTT_ID(12) + gBagMoveDataColors[1]]), Luminance(kit[UI_KIT_BASE]) + 45);
+}
+
+static void CB2_BagClosed(void)
+{
+}
+
+// Runs the real screen with a key pressed on the first frame.
+static void PressInBag(u32 key, u32 frames)
+{
+    gMain.newKeys = gMain.newAndRepeatedKeys = key;
+    for (u32 i = 0; i < frames && gMain.callback2 != CB2_BagClosed; i++)
+    {
+        gMain.callback2();
+        gMain.newKeys = gMain.newAndRepeatedKeys = 0;
+        VBlankIntrWait(); // a fade waits for the palettes to be copied
+    }
+}
+
+static u32 CountListPixels(u32 color)
+{
+    const struct Window *window = &gWindows[0]; // WIN_ITEM_LIST
+    u32 count = 0;
+
+    for (u32 i = 0; i < window->window.width * window->window.height * TILE_SIZE_4BPP; i++)
+        count += ((window->tileData[i] & 0xF) == color) + ((window->tileData[i] >> 4) == color);
+    return count;
+}
+
+TEST("Bag screen: the Key Item being moved is still marked after its row scrolls away and back")
+{
+    MainCallback testCallback = gMain.callback2, testVBlank = gMain.vblankCallback;
+    u32 testState = gMain.state, added = 0, away, back, cancelled;
+    bool32 closed;
+
+    ClearBag();
+    for (u32 item = ITEM_NONE + 1; item < ITEMS_COUNT && added < 9; item++)
+    {
+        if (GetItemPocket(item) == POCKET_KEY_ITEMS && AddBagItem(item, 1))
+            added++;
+    }
+    gBagPosition.cursorPosition[POCKET_KEY_ITEMS] = gBagPosition.scrollPosition[POCKET_KEY_ITEMS] = 0;
+    gMain.state = 0;
+    ResetPaletteFade();
+    GoToBagMenu(ITEMMENULOCATION_FIELD, POCKET_KEY_ITEMS, CB2_BagClosed);
+    PressInBag(0, 90);
+    PressInBag(SELECT_BUTTON, 5);
+    for (u32 i = 0; i < 8; i++)
+        PressInBag(DPAD_DOWN, 5);
+    away = CountListPixels(UI_KIT_ACCENT);
+    for (u32 i = 0; i < 7; i++) // to the row under it
+        PressInBag(DPAD_UP, 5);
+    back = CountListPixels(UI_KIT_ACCENT);
+    PressInBag(B_BUTTON, 10);
+    cancelled = CountListPixels(UI_KIT_ACCENT);
+    PressInBag(B_BUTTON, 90);
+    closed = gMain.callback2 == CB2_BagClosed;
+
+    SetVBlankCallback(testVBlank);
+    gMain.callback2 = testCallback;
+    gMain.state = testState;
+    gMain.newKeys = gMain.newAndRepeatedKeys = 0;
+
+    EXPECT(closed);
+    EXPECT_EQ(added, 9);
+    EXPECT_EQ(away, 0); // the row did leave the screen
+    EXPECT_GT(back, 40);
+    EXPECT_EQ(cancelled, 0);
 }
