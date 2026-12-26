@@ -51,6 +51,7 @@ struct Window
 bool32 InitWindows(const struct WindowTemplate *templates);
 u32 AddWindow(const struct WindowTemplate *template);
 int AddWindowWithoutTileMap(const struct WindowTemplate *template);
+void BorrowWindowBuffer(u32 windowId, const struct WindowTemplate *template, u32 ownerId, u32 firstTile);
 void RemoveWindow(u32 windowId);
 void RemoveAllWindowsOnBg(u32 bgId);
 void FreeAllWindowBuffers(void);

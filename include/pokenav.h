@@ -45,6 +45,11 @@ struct PokenavListTemplate
     u8 fontId;
     PokenavListBufferItemFunc bufferItemFunc;
     void (*iconDrawFunc)(u16 windowId, u32 listItemId, u32 baseTile);
+    // A list in the look of the UI kit: draws the whole row, 16 pixels from y
+    // on. The selected one is drawn as such, there are no arrows, and
+    // bufferItemFunc, iconDrawFunc and fontId are not used; fillValue is only
+    // the palette.
+    void (*drawRowFunc)(u32 windowId, s32 y, u32 listItemId, bool32 selected);
 };
 
 struct PokenavMonList
@@ -93,26 +98,6 @@ enum
     POKENAV_SUBSTRUCT_MON_LIST,
     POKENAV_SUBSTRUCT_COUNT,
 };
-
-enum
-{
-    POKENAV_GFX_MAIN_MENU,
-    POKENAV_GFX_CONDITION_MENU,
-    POKENAV_GFX_RIBBONS_MENU,
-    POKENAV_GFX_MATCH_CALL_MENU,
-    POKENAV_GFX_MAP_MENU_ZOOMED_OUT,
-    POKENAV_GFX_MAP_MENU_ZOOMED_IN,
-    POKENAV_GFX_PARTY_MENU,
-    POKENAV_GFX_SEARCH_MENU,
-    POKENAV_GFX_COOL_MENU,
-    POKENAV_GFX_BEAUTY_MENU,
-    POKENAV_GFX_CUTE_MENU,
-    POKENAV_GFX_SMART_MENU,
-    POKENAV_GFX_TOUGH_MENU,
-    POKENAV_GFX_MENUS_END,
-};
-
-#define POKENAV_GFX_SUBMENUS_START POKENAV_GFX_PARTY_MENU
 
 #define POKENAV_MENU_IDS_START 100000
 enum
@@ -196,6 +181,7 @@ enum
     HELPBAR_RIBBONS_MON_LIST,
     HELPBAR_RIBBONS_LIST,
     HELPBAR_RIBBONS_CHECK,
+    HELPBAR_RADIO,
     HELPBAR_COUNT
 };
 
@@ -388,6 +374,7 @@ void PokenavList_EraseListForCheckPage(void);
 bool32 PokenavList_IsTaskActive(void);
 void PrintCheckPageInfo(s16 delta);
 u32 PokenavList_GetTopIndex(void);
+u32 PokenavList_GetCount(void);
 void PokenavList_ReshowListFromCheckPage(void);
 
 // pokenav_match_call_data.c
@@ -407,23 +394,19 @@ bool32 InitPokenavMainMenu(void);
 void CopyPaletteIntoBufferUnfaded(const u16 *palette, u32 bufferOffset, u32 size);
 void RunMainMenuLoopedTask(u32 state);
 u32 IsActiveMenuLoopTaskActive(void);
-void LoadLeftHeaderGfxForIndex(u32 menuGfxId);
-void ShowLeftHeaderGfx(u32 menuGfxId, bool32 isMain, bool32 isOnRightSide);
 void PokenavFadeScreen(s32 fadeType);
-bool32 AreLeftHeaderSpritesMoving(void);
 void InitBgTemplates(const struct BgTemplate *templates, int count);
 bool32 IsPaletteFadeActive(void);
 void PrintHelpBarText(u32 textId);
 bool32 WaitForHelpBar(void);
 void SlideMenuHeaderDown(void);
 bool32 MainMenuLoopedTaskIsBusy(void);
-void SetLeftHeaderSpritesInvisibility(void);
 void PokenavCopyPalette(const u16 *src, const u16 *dest, int size, int a3, int a4, u16 *palette);
-void FadeToBlackExceptPrimary(void);
-struct Sprite *GetSpinningPokenavSprite(void);
-void HideSpinningPokenavSprite(void);
-void UpdateRegionMapRightHeaderTiles(u32 menuGfxId);
-void HideMainOrSubMenuLeftHeader(u32 id, bool32 onRightSide);
+void Pokenav_BlendToBlack(void);
+void Pokenav_LoadKitPalette(u32 palNum);
+void Pokenav_DrawMenuHeader(const u8 *title);
+void PlaceSpinningPokenavSprite(s32 x, s32 y, bool32 onBall);
+void ShowSpinningPokenavSprite(bool32 show);
 void SlideMenuHeaderUp(void);
 void PokenavFillPalette(u32 palIndex, u16 fillValue);
 u32 PokenavMainMenuLoopedTaskIsActive(void);
@@ -445,6 +428,8 @@ void FreeMenuHandlerSubstruct1(void);
 int GetPokenavMenuType(void);
 int GetPokenavCursorPos(void);
 int GetCurrentMenuItemId(void);
+u32 GetPokenavMenuItemCount(void);
+u32 GetPokenavMenuItemId(u32 position);
 u16 GetHelpBarTextId(void);
 
 // pokenav_menu_handler_gfx.c
@@ -454,6 +439,13 @@ void CreateMenuHandlerLoopedTask(s32 ltIdx);
 bool32 IsMenuHandlerLoopedTaskActive(void);
 void FreeMenuHandlerSubstruct2(void);
 void ResetBldCnt_(void);
+extern const u8 *const gPokenavMenuItemNames[];
+const u8 *GetPokenavMenuItemDescription(u32 menuItem);
+
+// Room for the name of an option, beside the edge of the panel, and for its
+// description, both in FONT_NORMAL.
+#define POKENAV_MENU_ITEM_WIDTH        82
+#define POKENAV_MENU_DESCRIPTION_WIDTH (DISPLAY_WIDTH - 2 * 8)
 
 // pokenav_match_call_list.c
 bool32 PokenavCallback_Init_MatchCall(void);
@@ -464,13 +456,15 @@ int GetNumberRegistered(void);
 struct PokenavMatchCallEntry *GetMatchCallList(void);
 mapsec_u16_t GetMatchCallMapSec(int index);
 bool32 ShouldDrawRematchPokeballIcon(int index);
-void ClearRematchPokeballIcon(u16 windowId, u32 tileOffset);
 enum TrainerPicID GetMatchCallTrainerPic(int index);
 const u8 *GetMatchCallFlavorText(int index, int checkPageEntry);
 const u8 *GetMatchCallMessageText(int index, bool8 *newRematchRequest);
 u16 GetMatchCallOptionCursorPos(void);
 u16 GetMatchCallOptionId(int optionId);
-void BufferMatchCallNameAndDesc(struct PokenavMatchCallEntry *matchCallEntry, u8 *str);
+void GetMatchCallNameAndDesc(int index, const u8 **className, const u8 **trainerName);
+void GetMatchCallEntryNames(const struct PokenavMatchCallEntry *entry, const u8 **className, const u8 **trainerName);
+bool32 MatchCallEntryHasCheckPage(const struct PokenavMatchCallEntry *entry);
+enum TrainerPicID GetMatchCallEntryPic(const struct PokenavMatchCallEntry *entry);
 mapsec_u8_t GetMatchTableMapSectionId(int rematchIndex);
 int GetIndexDeltaOfNextCheckPageDown(int index);
 int GetIndexDeltaOfNextCheckPageUp(int index);
@@ -549,7 +543,35 @@ void CreateRibbonsSummaryLoopedTask(s32 id);
 u32 IsRibbonsSummaryLoopedTaskActive(void);
 void FreeRibbonsSummaryScreen2(void);
 
+// pokenav_ribbons_summary.c
+#define RIBBON_SUMMARY_TEXT_WIDTH 142
+// The party's Balls and CANCEL on the Condition page, 16 pixels high, between the bars.
+#define CONDITION_PARTY_ICON_Y(i) ((i) * 18 + 26)
+const u8 *GetRibbonDescriptionLine(bool32 gift, u32 ribbon, u32 line);
+
 // pokenav_radio.c
+enum RadioStation
+{
+    RADIO_STATION_NONE,
+    RADIO_STATION_POKEMON_TALK,
+    RADIO_STATION_POKEDEX_SHOW,
+    RADIO_STATION_POKEMON_MUSIC,
+    RADIO_STATION_LUCKY_CHANNEL,
+    RADIO_STATION_BUENAS_PASSWORD,
+    RADIO_STATION_UNOWN,
+    RADIO_STATION_PLACES_AND_PEOPLE,
+    RADIO_STATION_LETS_ALL_SING,
+    RADIO_STATION_POKE_FLUTE,
+    RADIO_STATION_EVOLUTION,
+    RADIO_STATION_ROCKET,
+    RADIO_STATION_HOENN_SOUND,
+    NUM_RADIO_STATIONS,
+};
+
+// On the tab under the dial.
+#define RADIO_STATION_NAME_WIDTH 160
+const u8 *GetRadioStationName(u32 station);
+
 void CheckRadioStation(void);
 #if IS_HNS
 bool32 PokenavCallback_Init_Radio(void);

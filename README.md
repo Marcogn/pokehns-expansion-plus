@@ -38,6 +38,10 @@
   <img src="docs/screenshots/dexnav.png" width="260" alt="The DexNav on Route 32 with COLOR on GOLD, light">
   <img src="docs/screenshots/pokedex.png" width="260" alt="Typhlosion's Pokédex entry, dark">
   <img src="docs/screenshots/dialogue.png" width="260" alt="The save window with FRAME TYPE 22 and the choices as strips">
+  <br>
+  <img src="docs/screenshots/place_sign.png" width="260" alt="The sign with the name of a place, on Violet City">
+  <img src="docs/screenshots/pc_box.png" width="260" alt="A PC box with Dragonite chosen, dark">
+  <img src="docs/screenshots/map_crystal.png" width="260" alt="The Pokégear map with COLOR on CRYSTAL and the dark UI">
 </p>
 
 **Heart and Soul Plus** is an unofficial fan game built on
@@ -135,8 +139,8 @@ shows it too: quote it when you report a bug.
 - **Fast transition** (optional): a short fade instead of the wipes from the map
   to the battle.
 - **Types shown in battle**, with Soulgold's icons.
-- **Shiny healthbox**: a shiny Pokémon's box is gold, or dark with a gold
-  border under the dark theme.
+- **Shiny healthbox**: a shiny Pokémon's box is gold, bronze under the dark
+  theme, and ruby with COLOR on Gold.
 - **Frostbite replaces freezing**, as in Legends: Arceus: no more turns lost
   to a freeze, but half damage on special moves and 1/8 HP lost every turn.
 - **Legends: Arceus formulas** (optional): stats, damage and the odds of a

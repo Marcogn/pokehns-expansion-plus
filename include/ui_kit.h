@@ -49,6 +49,8 @@ const u16 *UiKit_GetDefaultPalette(bool32 dark);
 // Rows y0 to y1 included, columns x0 to x1 included at the top row, one pixel
 // further left every two rows. Clipped to the window.
 void UiKit_FillLean(u32 windowId, s32 x0, s32 y0, s32 x1, s32 y1, u32 color, u32 lean);
+// One pixel every rowsPerPixel rows: for a tall ground.
+void UiKit_FillLeanBy(u32 windowId, s32 x0, s32 y0, s32 x1, s32 y1, u32 color, u32 lean, u32 rowsPerPixel);
 void UiKit_FillRect(u32 windowId, s32 x0, s32 y0, s32 x1, s32 y1, u32 color);
 void UiKit_DrawBand(u32 windowId, s32 x0, s32 y0, s32 x1, s32 y1);
 // Ring in the band's colors, or grey when off, around a disc of insideColor.

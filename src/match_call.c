@@ -12,6 +12,8 @@
 #include "field_player_avatar.h"
 #include "main.h"
 #include "match_call.h"
+#include "match_call_page.h"
+#include "text_window.h"
 #include "menu.h"
 #include "new_game.h"
 #include "overworld.h"
@@ -244,7 +246,6 @@ static mapsec_u16_t GetRematchTrainerLocation(int);
 static bool32 TrainerIsEligibleForRematch(int);
 static void StartMatchCall(void);
 static void ExecuteMatchCall(u8);
-static void DrawMatchCallTextBoxBorder_Internal(u32, u32, u32);
 static void Task_SpinPokenavIcon(u8);
 static void InitMatchCallTextPrinter(int, const u8 *);
 static bool32 RunMatchCallTextPrinter(int);
@@ -1436,13 +1437,6 @@ static void StartMatchCall(void)
 }
 
 #if IS_HNS
-static const u16 sMatchCallWindow_Pal[] = INCBIN_U16("graphics/pokenav/hns/match_call/window.gbapal");
-static const u8 sMatchCallWindow_Gfx[] = INCBIN_U8("graphics/pokenav/hns/match_call/window.4bpp");
-#else
-static const u16 sMatchCallWindow_Pal[] = INCBIN_U16("graphics/pokenav/match_call/window.gbapal");
-static const u8 sMatchCallWindow_Gfx[] = INCBIN_U8("graphics/pokenav/match_call/window.4bpp");
-#endif
-#if IS_HNS
 static const u16 sPokenavIcon_Pal[] = INCBIN_U16("graphics/pokenav/hns/match_call/nav_icon.gbapal");
 static const u32 sPokenavIcon_Gfx[] = INCBIN_U32("graphics/pokenav/hns/match_call/nav_icon.4bpp.smol");
 #else
@@ -1483,16 +1477,20 @@ static void ExecuteMatchCall(u8 taskId)
 static const struct WindowTemplate sMatchCallTextWindow =
 {
     .bg = 0,
-    .tilemapLeft = 1,
+    .tilemapLeft = 2,
     .tilemapTop = 15,
-    .width = 28,
+    .width = 27,
     .height = 4,
-    .paletteNum = 15,
+    .paletteNum = DLG_WINDOW_PALETTE_NUM,
     .baseBlock = 0x200
 };
 
-#define TILE_MC_WINDOW    0x270
-#define TILE_POKENAV_ICON 0x279
+// The slanted message box, whatever FRAME TYPE is saved, as the Pokégear's own
+// screens; its text and frame have the colors of any other message box.
+#define TILE_MC_WINDOW    0x26C
+#define TILE_POKENAV_ICON 0x27A
+#define PAL_POKENAV_ICON  14
+#define POKENAV_ICON_BACKGROUND 8 // of nav_icon.png
 
 static bool32 MatchCall_LoadGfx(u8 taskId)
 {
@@ -1504,13 +1502,6 @@ static bool32 MatchCall_LoadGfx(u8 taskId)
         return FALSE;
     }
 
-    if (LoadBgTiles(0, sMatchCallWindow_Gfx, sizeof(sMatchCallWindow_Gfx), TILE_MC_WINDOW) == 0xFFFF)
-    {
-        RemoveWindow(tWindowId);
-        DestroyTask(taskId);
-        return FALSE;
-    }
-
     if (!DecompressAndCopyTileDataToVram(0, sPokenavIcon_Gfx, 0, TILE_POKENAV_ICON, 0))
     {
         RemoveWindow(tWindowId);
@@ -1518,9 +1509,10 @@ static bool32 MatchCall_LoadGfx(u8 taskId)
         return FALSE;
     }
 
-    FillWindowPixelBuffer(tWindowId, PIXEL_FILL(8));
-    LoadPalette(sMatchCallWindow_Pal, BG_PLTT_ID(14), sizeof(sMatchCallWindow_Pal));
-    LoadPalette(sPokenavIcon_Pal, BG_PLTT_ID(15), sizeof(sPokenavIcon_Pal));
+    FillWindowPixelBuffer(tWindowId, PIXEL_FILL(1));
+    LoadMatchCallWindowGfx(tWindowId, TILE_MC_WINDOW, DLG_WINDOW_PALETTE_NUM);
+    LoadPalette(sPokenavIcon_Pal, BG_PLTT_ID(PAL_POKENAV_ICON), sizeof(sPokenavIcon_Pal));
+    LoadPalette(&gPlttBufferUnfaded[BG_PLTT_ID(DLG_WINDOW_PALETTE_NUM) + 1], BG_PLTT_ID(PAL_POKENAV_ICON) + POKENAV_ICON_BACKGROUND, PLTT_SIZEOF(1));
     ChangeBgY(0, -0x2000, BG_COORD_SET);
     return TRUE;
 }
@@ -1531,9 +1523,10 @@ static bool32 MatchCall_DrawWindow(u8 taskId)
     if (FreeTempTileDataBuffersIfPossible())
         return FALSE;
 
+    // The box fills its inside too: the window goes over it.
+    DrawMatchCallTextBoxBorder(tWindowId, TILE_MC_WINDOW, DLG_WINDOW_PALETTE_NUM);
     PutWindowTilemap(tWindowId);
-    DrawMatchCallTextBoxBorder_Internal(tWindowId, TILE_MC_WINDOW, 14);
-    WriteSequenceToBgTilemapBuffer(0, (0xF << 12) | TILE_POKENAV_ICON, 1, 15, 4, 4, 17, 1);
+    WriteSequenceToBgTilemapBuffer(0, TILE_POKENAV_ICON, 1, 15, 4, 4, PAL_POKENAV_ICON, 1);
     tIconTaskId = CreateTask(Task_SpinPokenavIcon, 10);
     CopyWindowToVram(tWindowId, COPYWIN_GFX);
     CopyBgTilemapBufferToVram(0);
@@ -1569,7 +1562,7 @@ static bool32 MatchCall_PrintIntro(u8 taskId)
     s16 *data = gTasks[taskId].data;
     if (!RunMatchCallTextPrinter(tWindowId))
     {
-        FillWindowPixelBuffer(tWindowId, PIXEL_FILL(8));
+        FillWindowPixelBuffer(tWindowId, PIXEL_FILL(1));
 
         // Ready the message (and the speaker's name if possible)
         if (!sMatchCallState.triggeredFromScript)
@@ -1593,7 +1586,7 @@ static bool32 MatchCall_PrintMessage(u8 taskId)
     s16 *data = gTasks[taskId].data;
     if (!RunMatchCallTextPrinter(tWindowId) && !IsSEPlaying() && JOY_NEW(A_BUTTON | B_BUTTON))
     {
-        FillWindowPixelBuffer(tWindowId, PIXEL_FILL(8));
+        FillWindowPixelBuffer(tWindowId, PIXEL_FILL(1));
         CopyWindowToVram(tWindowId, COPYWIN_GFX);
         PlaySE(SE_POKENAV_HANG_UP);
         return TRUE;
@@ -1643,53 +1636,6 @@ static bool32 MatchCall_EndCall(u8 taskId)
     return FALSE;
 }
 
-static void DrawMatchCallTextBoxBorder_Internal(u32 windowId, u32 tileOffset, u32 paletteId)
-{
-    int bg, x, y, width, height;
-    int tileNum;
-
-    bg = GetWindowAttribute(windowId, WINDOW_BG);
-    x = GetWindowAttribute(windowId, WINDOW_TILEMAP_LEFT);
-    y = GetWindowAttribute(windowId, WINDOW_TILEMAP_TOP);
-    width = GetWindowAttribute(windowId, WINDOW_WIDTH);
-    height = GetWindowAttribute(windowId, WINDOW_HEIGHT);
-    tileNum = tileOffset + GetBgAttribute(bg, BG_ATTR_BASETILE);
-
-    FillBgTilemapBufferRect_Palette0(bg, ((paletteId << 12) & 0xF000) | (tileNum + 0), x - 1, y - 1, 1, 1);
-    FillBgTilemapBufferRect_Palette0(bg, ((paletteId << 12) & 0xF000) | (tileNum + 1), x, y - 1, width, 1);
-    FillBgTilemapBufferRect_Palette0(bg, ((paletteId << 12) & 0xF000) | (tileNum + 2), x + width, y - 1, 1, 1);
-    FillBgTilemapBufferRect_Palette0(bg, ((paletteId << 12) & 0xF000) | (tileNum + 3), x - 1, y, 1, height);
-    FillBgTilemapBufferRect_Palette0(bg, ((paletteId << 12) & 0xF000) | (tileNum + 4), x + width, y, 1, height);
-    FillBgTilemapBufferRect_Palette0(bg, ((paletteId << 12) & 0xF000) | (tileNum + 5), x - 1, y + height, 1, 1);
-    FillBgTilemapBufferRect_Palette0(bg, ((paletteId << 12) & 0xF000) | (tileNum + 6), x, y + height, width, 1);
-    FillBgTilemapBufferRect_Palette0(bg, ((paletteId << 12) & 0xF000) | (tileNum + 7), x + width, y + height, 1, 1);
-}
-
-static u8 GetMatchCallWindowId(void)
-{
-    if (!IsMatchCallTaskActive())
-        return WINDOW_NONE;
-
-    u32 taskId = FindTaskIdByFunc(ExecuteMatchCall);
-    return gTasks[taskId].tWindowId;
-}
-
-// redraw only the top-half
-void RedrawMatchCallTextBoxBorder(void)
-{
-    u32 windowId = GetMatchCallWindowId();
-    u32 bg = GetWindowAttribute(windowId, WINDOW_BG);
-    u32 x = GetWindowAttribute(windowId, WINDOW_TILEMAP_LEFT);
-    u32 y = GetWindowAttribute(windowId, WINDOW_TILEMAP_TOP);
-    u32 width = GetWindowAttribute(windowId, WINDOW_WIDTH);
-    u32 tileNum = TILE_MC_WINDOW + GetBgAttribute(bg, BG_ATTR_BASETILE);
-    u32 paletteId = 14;
-
-    FillBgTilemapBufferRect_Palette0(bg, ((paletteId << 12) & 0xF000) | (tileNum + 0), x - 1,     y - 1, 1,     1);
-    FillBgTilemapBufferRect_Palette0(bg, ((paletteId << 12) & 0xF000) | (tileNum + 1), x,         y - 1, width, 1);
-    FillBgTilemapBufferRect_Palette0(bg, ((paletteId << 12) & 0xF000) | (tileNum + 2), x + width, y - 1, 1,     1);
-}
-
 static void InitMatchCallTextPrinter(int windowId, const u8 *str)
 {
     struct TextPrinterTemplate printerTemplate;
@@ -1697,16 +1643,16 @@ static void InitMatchCallTextPrinter(int windowId, const u8 *str)
     printerTemplate.type = WINDOW_TEXT_PRINTER;
     printerTemplate.windowId = windowId;
     printerTemplate.fontId = FONT_NORMAL;
-    printerTemplate.x = 32;
+    printerTemplate.x = MATCH_CALL_TEXT_X;
     printerTemplate.y = 1;
-    printerTemplate.currentX = 32;
+    printerTemplate.currentX = MATCH_CALL_TEXT_X;
     printerTemplate.currentY = 1;
     printerTemplate.letterSpacing = 0;
     printerTemplate.lineSpacing = 0;
-    printerTemplate.color.accent = TEXT_COLOR_BLUE;
-    printerTemplate.color.foreground = TEXT_DYNAMIC_COLOR_1;
-    printerTemplate.color.background = TEXT_COLOR_BLUE;
-    printerTemplate.color.shadow = TEXT_DYNAMIC_COLOR_5;
+    printerTemplate.color.accent = TEXT_COLOR_WHITE;
+    printerTemplate.color.foreground = TEXT_COLOR_DARK_GRAY;
+    printerTemplate.color.background = TEXT_COLOR_WHITE;
+    printerTemplate.color.shadow = TEXT_COLOR_LIGHT_GRAY;
     gTextFlags.useAlternateDownArrow = FALSE;
 
     AddTextPrinter(&printerTemplate, GetPlayerTextSpeedDelay(), NULL);
@@ -1737,7 +1683,7 @@ static void Task_SpinPokenavIcon(u8 taskId)
             tSpinStage = 0;
 
         tTileNum = (tSpinStage * 16) + TILE_POKENAV_ICON;
-        WriteSequenceToBgTilemapBuffer(0, tTileNum | ~0xFFF, 1, 15, 4, 4, 17, 1);
+        WriteSequenceToBgTilemapBuffer(0, tTileNum, 1, 15, 4, 4, PAL_POKENAV_ICON, 1);
         CopyBgTilemapBufferToVram(0);
     }
 }
@@ -1793,6 +1739,24 @@ static u32 GetNthRematchTrainerFought(int n)
 
     return REMATCH_TABLE_ENTRIES;
 }
+
+#if TESTING && IS_HNS
+// Every text of a Trainer, one after the other; NULL after the last one.
+const u8 *GetMatchCallTrainerText(u32 trainer, u32 textId)
+{
+    const struct HnsMatchCallTrainerInfo *info = &sHnsMatchCallTrainers[trainer];
+
+    if (trainer >= ARRAY_COUNT(sHnsMatchCallTrainers))
+        return NULL;
+    if (textId < info->numGeneralTexts)
+        return info->generalTexts[textId];
+    if (textId == info->numGeneralTexts)
+        return info->battleRequestText;
+    if (textId == info->numGeneralTexts + 1)
+        return info->foundItemText;
+    return NULL;
+}
+#endif
 
 bool32 SelectMatchCallMessage(int trainerId, u8 *str)
 {
@@ -2386,14 +2350,14 @@ void BufferPokedexRatingForMatchCall(u8 *destStr)
 
 void LoadMatchCallWindowGfx(u32 windowId, u32 destOffset, u32 paletteId)
 {
-    u8 bg = GetWindowAttribute(windowId, WINDOW_BG);
-    LoadBgTiles(bg, sMatchCallWindow_Gfx, 0x100, destOffset);
-    LoadPalette(sMatchCallWindow_Pal, BG_PLTT_ID(paletteId), sizeof(sMatchCallWindow_Pal));
+    LoadSlantMessageBoxGfx(windowId, destOffset, BG_PLTT_ID(paletteId));
 }
 
 void DrawMatchCallTextBoxBorder(u32 windowId, u32 tileOffset, u32 paletteId)
 {
-    DrawMatchCallTextBoxBorder_Internal(windowId, tileOffset, paletteId);
+    const struct WindowTemplate *window = &gWindows[windowId].window;
+
+    DrawSlantMessageBox(window->bg, window->tilemapLeft, window->tilemapTop, window->width, window->height, tileOffset, paletteId);
 }
 
 u32 GetTrainerRematchStepCounter(void)

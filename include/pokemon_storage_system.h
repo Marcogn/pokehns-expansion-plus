@@ -73,6 +73,21 @@ u8 *GetWaldaPhrasePtr(void);
 void SetWaldaPhrase(const u8 *src);
 bool32 IsWaldaPhraseEmpty(void);
 
+// First tile of the frame of every window over the boxes. Not 1: the bg is in
+// 8bpp while several Pokemon move, and there tile 0 is 0 and 1.
+#define STORAGE_FRAME_TILE 2
+
+void CB2_PokeStorage(void); // the boxes on screen, see Menu_HasSlantLook
+// Room for the mode in the header, for the first line of the Pokemon's panel
+// before the slanted end of its band, and for a line of the panel.
+#define STORAGE_HEADER_NAME_WIDTH   44
+#define STORAGE_BAND_TEXT_WIDTH     69
+#define STORAGE_TEXT_WIDTH          76
+#define STORAGE_PANEL_WIDTH         78 // then its edge
+#define STORAGE_MODES_COUNT         7
+
+extern const u8 *const gStorageModeNames[STORAGE_MODES_COUNT];
+void GetStorageInfoPalette(u16 *palette);
 void ChooseMonFromStorage();
 u32 CountPartyNonEggMons(void);
 void RemoveSelectedPcMon(struct Pokemon *mon);

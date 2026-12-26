@@ -1,0 +1,874 @@
+{
+"abandoned_ship": {
+"cut": 42,
+"flip": true,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -3
+},
+"akala_island": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -7
+},
+"azalea_town": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -4,
+"y": -3
+},
+"battle_frontier": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -8
+},
+"birth_island": {
+"cut": 42,
+"flip": true,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -6
+},
+"blackthorn_city": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -8
+},
+"burned_tower": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -8
+},
+"celadon_city": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -8
+},
+"cerulean_cave": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -44,
+"y": -8
+},
+"cerulean_city": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -8
+},
+"cherrygrove_city": {
+"cut": 42,
+"flip": true,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -9
+},
+"cianwood_city": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -4,
+"y": -3
+},
+"cinnabar_island": {
+"cut": 42,
+"flip": true,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -6
+},
+"dark_cave": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -11,
+"y": -10
+},
+"digletts_cave": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -44,
+"y": -8
+},
+"dragons_den": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -8
+},
+"ecruteak_city": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -8
+},
+"embedded_tower": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -8
+},
+"faraway_island": {
+"cut": 42,
+"flip": true,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -6
+},
+"fuchsia_city": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -8
+},
+"goldenrod_city": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -2,
+"y": -9
+},
+"ice_path": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -12,
+"y": -9
+},
+"ilex_forest": {
+"cut": 42,
+"flip": true,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -3
+},
+"indigo_plateau": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -45,
+"y": -8
+},
+"lake_of_rage": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -7
+},
+"lavender_town": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -8
+},
+"mahogany_town": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -4,
+"y": -3
+},
+"melemele_island": {
+"cut": 42,
+"flip": true,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -6
+},
+"mt_moon": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -44,
+"y": -8
+},
+"mt_mortar": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -12,
+"y": -9
+},
+"mt_silver": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -44,
+"y": -8
+},
+"national_park": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -26,
+"y": -8
+},
+"new_bark_town": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -2,
+"y": -3
+},
+"new_sinjoh": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -8
+},
+"olivine_city": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -8
+},
+"pallet_town": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -4,
+"y": -3
+},
+"pewter_city": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -8
+},
+"poni_island": {
+"cut": 42,
+"flip": true,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -6
+},
+"rock_tunnel": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -44,
+"y": -8
+},
+"route_1": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -45,
+"y": -8
+},
+"route_10": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -45,
+"y": -8
+},
+"route_11": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -45,
+"y": -8
+},
+"route_12": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -45,
+"y": -8
+},
+"route_13": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -45,
+"y": -8
+},
+"route_14": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -45,
+"y": -8
+},
+"route_15": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -45,
+"y": -8
+},
+"route_16": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -45,
+"y": -8
+},
+"route_17": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -45,
+"y": -8
+},
+"route_18": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -45,
+"y": -8
+},
+"route_19": {
+"cut": 42,
+"flip": true,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -6
+},
+"route_2": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -45,
+"y": -8
+},
+"route_20": {
+"cut": 42,
+"flip": true,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -6
+},
+"route_21": {
+"cut": 42,
+"flip": true,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -6
+},
+"route_22": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -45,
+"y": -8
+},
+"route_24": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -45,
+"y": -8
+},
+"route_25": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -45,
+"y": -8
+},
+"route_26": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -53,
+"y": -9
+},
+"route_27": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -45,
+"y": -8
+},
+"route_28": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -45,
+"y": -8
+},
+"route_29": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -26,
+"y": -9
+},
+"route_3": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -45,
+"y": -8
+},
+"route_30": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -6
+},
+"route_31": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -6
+},
+"route_32": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -2,
+"y": -9
+},
+"route_33": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -2,
+"y": -8
+},
+"route_34": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -26,
+"y": -8
+},
+"route_35": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -26,
+"y": -8
+},
+"route_36": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -26,
+"y": -8
+},
+"route_37": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -14,
+"y": -9
+},
+"route_38": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -14,
+"y": -6
+},
+"route_39": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -14,
+"y": -6
+},
+"route_4": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -45,
+"y": -8
+},
+"route_40": {
+"cut": 42,
+"flip": true,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -6
+},
+"route_41": {
+"cut": 42,
+"flip": true,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -6
+},
+"route_42": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -26,
+"y": -8
+},
+"route_43": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -7
+},
+"route_44": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -26,
+"y": -8
+},
+"route_45": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -7
+},
+"route_46": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -26,
+"y": -8
+},
+"route_47": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -7
+},
+"route_48": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -7
+},
+"route_49": {
+"cut": 42,
+"flip": true,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -3
+},
+"route_5": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -45,
+"y": -8
+},
+"route_50": {
+"cut": 42,
+"flip": true,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -3
+},
+"route_6": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -45,
+"y": -8
+},
+"route_7": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -45,
+"y": -8
+},
+"route_8": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -45,
+"y": -8
+},
+"route_9": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -45,
+"y": -8
+},
+"ruins_of_alph": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -7
+},
+"safari_zone_gate": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -7
+},
+"saffron_city": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -8
+},
+"seafoam_islands": {
+"cut": 42,
+"flip": true,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -6
+},
+"sinjoh_ruins": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -8
+},
+"slowpoke_well": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -12,
+"y": -9
+},
+"snowswept_cavern": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -44,
+"y": -5
+},
+"southern_island": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -6
+},
+"sprout_tower": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -8
+},
+"tin_tower": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -8
+},
+"tohjo_falls": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -44,
+"y": -8
+},
+"trainer_hill": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -6
+},
+"ulaula_cave": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -44,
+"y": -5
+},
+"ulaula_island": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -7
+},
+"union_cave": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -12,
+"y": -9
+},
+"vermilion_city": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -8
+},
+"victory_road_hns": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -44,
+"y": -9
+},
+"violet_city": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -2,
+"y": -9
+},
+"viridian_city": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -8
+},
+"viridian_forest": {
+"cut": 42,
+"flip": true,
+"note": "",
+"ok": true,
+"x": -3,
+"y": -3
+},
+"whirl_islands": {
+"cut": 42,
+"flip": false,
+"note": "",
+"ok": true,
+"x": -12,
+"y": -9
+}
+}

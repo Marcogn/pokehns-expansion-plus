@@ -17,7 +17,8 @@ struct MonMarkingsMenu
     struct Sprite *cursorSprite;
     struct Sprite *textSprite;
     const u8 *frameTiles;
-    const u16 *framePalette;
+    u16 framePalette[16];
+    u16 spritePalette[16];
     u8 ALIGNED(2) windowSpriteTiles[0x1000];
     u8 unused[0x80];
     u8 tileLoadState;

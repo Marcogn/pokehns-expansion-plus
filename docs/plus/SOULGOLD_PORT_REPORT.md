@@ -30,12 +30,12 @@ Il branch `claude/mega-type-stones` ha 3 commit **non ancora in master**
 | Menu squadra SwSh | `PARTY MENU` | `src/swsh_party_menu.c`, `src/party_menu_shared.inc.c`, `src/party_menu_dispatch.c`, `include/party_menu_variant.h` | due varianti compilate insieme, `.claude/rules/party_menu.md`; le 301 funzioni uguali al menu classico stanno in un file condiviso (piano `party-menu-dedup`, 08/12), le 117 diverse sono quelle di SG, rilette una per una (§5.2 del piano): sette fix rimasti in una sola variante portati nell'altra. Dalla 2.0.6.PLUS.21 il disegno è di Plus (piano `ui-restyle`), non più quello di Mont |
 | Schermata borsa | — | `src/item_menu.c`, `src/item_menu_icons.c`, `graphics/bag/soulgold/` | dalla 2.0.6.PLUS.21 il disegno è di Plus (`src/bag_screen.c`, piano `ui-restyle`): di SG resta lo zaino |
 | Tema scuro | `DARK UI` | `battle_bg.c`, `battle_interface.c`, `battle_gfx_sfx_util.c`, `item_menu.c`; fuori da SG: `text_window.c`, `menu.c`, `pokemon_summary_screen.c`, `swsh_party_menu.c`, `party_menu.c` | mappa completa in `.claude/rules/battle_ui.md`; in SG l'opzione copre solo lotta e borsa (§6) |
-| Healthbox shiny | — | `src/battle_gfx_sfx_util.c` | in tema scuro diventa scura anche lei, diversamente da SG (voluto, §6) |
+| Healthbox shiny | — | `src/battle_healthbox.c` | dalla 2.0.6.PLUS.21 tutte le barre sono di Plus (piano `ui-restyle-2`); in tema scuro diventa scura anche la shiny, diversamente da SG (voluto, §6) |
 | Shiny Genome | — | `swsh_party_menu.c` (`Task_ShinGenome`), Mart di Viridian | |
 | Start menu compatto | — | `src/menu.c`, `src/start_menu.c` | da SG 1.1.4 |
 | Candy Jar | — | `src/candy_jar.c`, `src/item_use.c`, `src/save.c` (migrazione `saveVersion < 6`) | `.claude/rules/save.md` e `.claude/rules/candy_jar.md` |
 | DexNav, metà "ricerca" | `ENHANCED DEXNAV` | `src/dexnav.c` | la metà "mostra tutti" **non** è di SG, §6 |
-| Icone dei tipi, comportamento | — | `src/type_icons.c`, `include/type_icons.h` | l'arte è di SG; layout in singola diverso, §6 |
+| Icone dei tipi, comportamento | — | `src/type_icons.c`, `include/type_icons.h` | il comportamento è di SG; arte e posizione sono di Plus (targhette sul bordo della barra, §6) |
 | Schermata del ricorda mosse (SG `310bf6a9`, piano `move-relearner-sg`) | — | `src/move_relearner.c`, `src/move_relearner_screen.c` | categorie con ←/→ e L/R dentro la schermata, liste limitate, uova su tutta la linea. Diverso da SG: limite 100 (non 160), LEVEL nel ciclo, L/R in ogni modalità tasti, niente ciclo se apre uno script (Scaglia Cuore), scheda gare su SELECT con legenda invece che tolta, titolo con la categoria e icone di tipo/gara del riassunto al posto delle scritte. Il riassunto di SG non è portato: qui START apre e basta (L/R non scelgono la categoria). `.claude/rules/relearner.md` |
 | Fast HMs (SG 1.2, `a9d41a7b9`) | `FAST HMS`, default OFF | `src/field_effect.c`, `src/fldeff_flash.c`, `src/fldeff_rocksmash.c`, `data/scripts/field_move_scripts_hns.inc`, `data/scripts/surf.inc` | salta domanda, messaggio "usato" e posa/banner. **Gli script sono quelli `_hns`**, non `field_move_scripts.inc` (quello è il ramo non-HnS): Taglio, Spaccaroccia, Forza, Cascata e Testata qui non avevano già né domanda né animazione, quindi per loro l'opzione toglie solo il messaggio. Surf, Sub, Scalaroccia e Defog hanno anche domanda e/o posa. Flag specchio `FLAG_FAST_HMS`, campo `soundAndFieldOptions.fastHms`, `.claude/rules/save.md` |
 | Tema musica di lotta (SG 1.2, `f81a55ff3`) | `BATTLE MUSIC`: DEFAULT, HG JOHTO, HG KANTO, FRLG, RSE, DPPT, RANDOM | `src/pokemon.c` (`GetBattleBGM`), `include/pokemon.h`, `src/option_menu.c` | diverso da SG: DEFAULT è il tema **regionale** di Hasep, c'è HG JOHTO, e il tema vale anche per la **Superquattro**. Restano fissi boss, rivali, Rocket, campioni, leggendari, link, strutture e il Professor Oak (`PROFESSOR_HNS`, che prima condivideva il `case` con i capipalestra FRLG). 4 brani DP nuovi (`mus_dp_vs_wild/trainer/gym_leader`, `mus_dp_poke_center_night`) da SG, id derivati da Hasep |
@@ -227,8 +227,8 @@ Pokégear (HnS usa `pokenav_radio.c`), Voltorb Flip (`voltorb_flip.c`).
   come in HGSS. Il controllo "troppo buio" del DexNav, identico nei due repo
   (`> 0`), in SG quindi non scatta mai, qui bloccava Dark Cave anche con
   Flash: ora rifiuta solo sopra 1 (`IsTooDarkToSearch`, `.claude/rules/dexnav.md`).
-- **Icone dei tipi in singola**: a sinistra della healthbox e non specchiate;
-  in doppia come SG (§6).
+- **Icone dei tipi**: a destra e specchiate come in SG, ma la seconda segue il
+  bordo obliquo del riquadro.
 - **Evoluzioni regionali**: restano legate alla regione. Raichu/Exeggutor/Marowak
   di Alola solo alle Isole Alola, le forme di Hisui solo a Sinjoh
   (`GetRegionForSectionId` in `include/regions.h`); le forme di Galar non si

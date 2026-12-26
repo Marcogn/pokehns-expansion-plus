@@ -51,6 +51,7 @@
 #include "rtc.h"
 #include "party_menu.h"
 #include "battle_arena.h"
+#include "battle_panel.h"
 #include "battle_pike.h"
 #include "battle_pyramid.h"
 #include "field_specials.h"
@@ -337,21 +338,8 @@ enum GiveCaughtMonStates
 #define STAT_CHANGE_WORKED      0
 #define STAT_CHANGE_DIDNT_WORK  1
 
-#define LEVEL_UP_BANNER_START 416
-#define LEVEL_UP_BANNER_END   512
-
-#define TAG_LVLUP_BANNER_MON_ICON 55130
-
+static void DrawLevelUpBox(bool32 showChange);
 static u32 ChangeStatBuffs(enum BattlerId battler, s8 statValue, enum Stat statId, union StatChangeFlags flags, u32 stats, const u8 *BS_ptr);
-static bool32 IsMonGettingExpSentOut(void);
-static void InitLevelUpBanner(void);
-static bool8 SlideInLevelUpBanner(void);
-static bool8 SlideOutLevelUpBanner(void);
-static void DrawLevelUpWindow1(void);
-static void DrawLevelUpWindow2(void);
-static void PutMonIconOnLvlUpBanner(void);
-static void DrawLevelUpBannerText(void);
-static void SpriteCB_MonIconOnLvlUpBanner(struct Sprite *sprite);
 static bool32 IsFinalStrikeEffect(enum MoveEffect moveEffect);
 static void TryUpdateRoundTurnOrder(void);
 static void RemoveAllWeather(void);
@@ -877,34 +865,6 @@ static const struct WindowTemplate sUnusedWinTemplate =
     .height = 15,
     .paletteNum = 31,
     .baseBlock = 0x3F
-};
-
-static const u16 sLevelUpBanner_Pal[] = INCBIN_U16("graphics/battle_interface/level_up_banner.gbapal");
-static const u32 sLevelUpBanner_Gfx[] = INCBIN_U32("graphics/battle_interface/level_up_banner.4bpp.smol");
-
-static const struct OamData sOamData_MonIconOnLvlUpBanner =
-{
-    .y = 0,
-    .affineMode = ST_OAM_AFFINE_OFF,
-    .objMode = ST_OAM_OBJ_NORMAL,
-    .mosaic = FALSE,
-    .bpp = ST_OAM_4BPP,
-    .shape = SPRITE_SHAPE(32x32),
-    .x = 0,
-    .matrixNum = 0,
-    .size = SPRITE_SIZE(32x32),
-    .tileNum = 0,
-    .priority = 0,
-    .paletteNum = 0,
-    .affineParam = 0,
-};
-
-static const struct SpriteTemplate sSpriteTemplate_MonIconOnLvlUpBanner =
-{
-    .tileTag = TAG_LVLUP_BANNER_MON_ICON,
-    .paletteTag = TAG_LVLUP_BANNER_MON_ICON,
-    .oam = &sOamData_MonIconOnLvlUpBanner,
-    .callback = SpriteCB_MonIconOnLvlUpBanner
 };
 
 #define _ 0
@@ -6273,8 +6233,7 @@ static void Cmd_yesnoboxlearnmove(void)
     switch (gBattleScripting.learnMoveState)
     {
     case 0:
-        HandleBattleWindow(YESNOBOX_X_Y, 0);
-        BattlePutTextOnWindow(gText_BattleYesNoChoice, B_WIN_YESNO);
+        BattlePanel_DrawYesNo();
         gBattleScripting.learnMoveState++;
         gBattleCommunication[CURSOR_POSITION] = 0;
         BattleCreateYesNoCursorAt(0);
@@ -6299,7 +6258,7 @@ static void Cmd_yesnoboxlearnmove(void)
             PlaySE(SE_SELECT);
             if (gBattleCommunication[1] == 0)
             {
-                HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+                BattlePanel_ClearYesNo();
                 BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
                 gBattleScripting.learnMoveState++;
             }
@@ -6370,7 +6329,7 @@ static void Cmd_yesnoboxlearnmove(void)
         }
         break;
     case 5:
-        HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+        BattlePanel_ClearYesNo();
         gBattlescriptCurrInstr = cmd->nextInstr;
         break;
     case 6:
@@ -6389,8 +6348,7 @@ static void Cmd_yesnoboxstoplearningmove(void)
     switch (gBattleScripting.learnMoveState)
     {
     case 0:
-        HandleBattleWindow(YESNOBOX_X_Y, 0);
-        BattlePutTextOnWindow(gText_BattleYesNoChoice, B_WIN_YESNO);
+        BattlePanel_DrawYesNo();
         gBattleScripting.learnMoveState++;
         gBattleCommunication[CURSOR_POSITION] = 0;
         BattleCreateYesNoCursorAt(0);
@@ -6419,13 +6377,13 @@ static void Cmd_yesnoboxstoplearningmove(void)
             else
                 gBattlescriptCurrInstr = cmd->nextInstr;
 
-            HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+            BattlePanel_ClearYesNo();
         }
         else if (JOY_NEW(B_BUTTON))
         {
             PlaySE(SE_SELECT);
             gBattlescriptCurrInstr = cmd->noInstr;
-            HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+            BattlePanel_ClearYesNo();
         }
         break;
     }
@@ -6784,8 +6742,7 @@ static void Cmd_yesnobox(void)
     switch (gBattleCommunication[0])
     {
     case 0:
-        HandleBattleWindow(YESNOBOX_X_Y, 0);
-        BattlePutTextOnWindow(gText_BattleYesNoChoice, B_WIN_YESNO);
+        BattlePanel_DrawYesNo();
         gBattleCommunication[0]++;
         gBattleCommunication[CURSOR_POSITION] = 0;
         BattleCreateYesNoCursorAt(0);
@@ -6809,13 +6766,13 @@ static void Cmd_yesnobox(void)
         {
             gBattleCommunication[CURSOR_POSITION] = 1;
             PlaySE(SE_SELECT);
-            HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+            BattlePanel_ClearYesNo();
             gBattlescriptCurrInstr = cmd->nextInstr;
         }
         else if (JOY_NEW(A_BUTTON))
         {
             PlaySE(SE_SELECT);
-            HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+            BattlePanel_ClearYesNo();
             gBattlescriptCurrInstr = cmd->nextInstr;
         }
         break;
@@ -6912,45 +6869,20 @@ static void Cmd_drawlvlupbox(void)
 {
     CMD_ARGS();
 
-    if (gBattleScripting.drawlvlupboxState == 0)
-    {
-        // If the Pokémon getting exp is not in-battle then
-        // slide out a banner with their name and icon on it.
-        // Otherwise skip ahead.
-        if (IsMonGettingExpSentOut())
-            gBattleScripting.drawlvlupboxState = 3;
-        else
-            gBattleScripting.drawlvlupboxState = 1;
-    }
-
     switch (gBattleScripting.drawlvlupboxState)
     {
-    case 1:
-        // Start level up banner
-        gBattle_BG2_Y = 96;
-        SetBgAttribute(2, BG_ATTR_PRIORITY, 0);
-        ShowBg(2);
-        InitLevelUpBanner();
-        gBattleScripting.drawlvlupboxState = 2;
-        break;
-    case 2:
-        if (!SlideInLevelUpBanner())
-            gBattleScripting.drawlvlupboxState = 3;
-        break;
-    case 3:
-        // Init level up box
+    case 0:
         gBattle_BG1_X = 0;
         gBattle_BG1_Y = 256;
         SetBgAttribute(0, BG_ATTR_PRIORITY, 1);
         SetBgAttribute(1, BG_ATTR_PRIORITY, 0);
         ShowBg(0);
         ShowBg(1);
-        HandleBattleWindow(18, 7, 29, 19, WINDOW_BG1);
         gBattleScripting.drawlvlupboxState = 4;
         break;
     case 4:
         // Draw page 1 of level up box
-        DrawLevelUpWindow1();
+        DrawLevelUpBox(TRUE);
         PutWindowTilemap(B_WIN_LEVEL_UP_BOX);
         CopyWindowToVram(B_WIN_LEVEL_UP_BOX, COPYWIN_FULL);
         gBattleScripting.drawlvlupboxState++;
@@ -6969,7 +6901,7 @@ static void Cmd_drawlvlupbox(void)
         {
             // Draw page 2 of level up box
             PlaySE(SE_SELECT);
-            DrawLevelUpWindow2();
+            DrawLevelUpBox(FALSE);
             CopyWindowToVram(B_WIN_LEVEL_UP_BOX, COPYWIN_GFX);
             gBattleScripting.drawlvlupboxState++;
         }
@@ -6979,22 +6911,8 @@ static void Cmd_drawlvlupbox(void)
         {
             // Close level up box
             PlaySE(SE_SELECT);
-            HandleBattleWindow(18, 7, 29, 19, WINDOW_BG1 | WINDOW_CLEAR);
-            gBattleScripting.drawlvlupboxState++;
-        }
-        break;
-    case 9:
-        if (!SlideOutLevelUpBanner())
-        {
-            ClearWindowTilemap(B_WIN_LEVEL_UP_BANNER);
-            CopyWindowToVram(B_WIN_LEVEL_UP_BANNER, COPYWIN_MAP);
-
             ClearWindowTilemap(B_WIN_LEVEL_UP_BOX);
             CopyWindowToVram(B_WIN_LEVEL_UP_BOX, COPYWIN_MAP);
-
-            SetBgAttribute(2, BG_ATTR_PRIORITY, 2);
-            ShowBg(2);
-
             gBattleScripting.drawlvlupboxState = 10;
         }
         break;
@@ -7011,196 +6929,15 @@ static void Cmd_drawlvlupbox(void)
     }
 }
 
-// Light mode's TEXT_DYNAMIC_COLOR_5/4/6 are entries 14/13/15 of BG palette 5:
-// a white fill with dark text. Dark mode uses the same three slots the command
-// windows do, so the level-up box follows them.
-static const u8 sLevelUpWindowTextColors[][3] =
+static void DrawLevelUpBox(bool32 showChange)
 {
-    [FALSE] = {TEXT_DYNAMIC_COLOR_5, TEXT_DYNAMIC_COLOR_4, TEXT_DYNAMIC_COLOR_6},
-    [TRUE]  = {BATTLE_WINDOW_DARK_BG_PAL_INDEX, BATTLE_WINDOW_DARK_FG_PAL_INDEX, BATTLE_WINDOW_DARK_SHADOW_PAL_INDEX},
-};
-
-static void DrawLevelUpWindow1(void)
-{
-    u16 currStats[NUM_STATS];
-
-    GetMonLevelUpWindowStats(&gPlayerParty[gBattleStruct->expGetterMonId], currStats);
-    const u8 *colors = sLevelUpWindowTextColors[IsDarkUiEnabled()];
-
-    DrawLevelUpWindowPg1(B_WIN_LEVEL_UP_BOX, gBattleResources->beforeLvlUp->stats, currStats, colors[0], colors[1], colors[2]);
-}
-
-static void DrawLevelUpWindow2(void)
-{
-    u16 currStats[NUM_STATS];
-
-    GetMonLevelUpWindowStats(&gPlayerParty[gBattleStruct->expGetterMonId], currStats);
-    const u8 *colors = sLevelUpWindowTextColors[IsDarkUiEnabled()];
-
-    DrawLevelUpWindowPg2(B_WIN_LEVEL_UP_BOX, currStats, colors[0], colors[1], colors[2]);
-}
-
-static void InitLevelUpBanner(void)
-{
-    gBattle_BG2_Y = 0;
-    gBattle_BG2_X = LEVEL_UP_BANNER_START;
-
-    LoadPalette(sLevelUpBanner_Pal, BG_PLTT_ID(6), sizeof(sLevelUpBanner_Pal));
-    CopyToWindowPixelBuffer(B_WIN_LEVEL_UP_BANNER, sLevelUpBanner_Gfx, 0, 0);
-    PutWindowTilemap(B_WIN_LEVEL_UP_BANNER);
-    CopyWindowToVram(B_WIN_LEVEL_UP_BANNER, COPYWIN_FULL);
-
-    PutMonIconOnLvlUpBanner();
-}
-
-static bool8 SlideInLevelUpBanner(void)
-{
-    if (IsDma3ManagerBusyWithBgCopy())
-        return TRUE;
-
-    if (gBattle_BG2_X == LEVEL_UP_BANNER_END)
-        return FALSE;
-
-    if (gBattle_BG2_X == LEVEL_UP_BANNER_START)
-        DrawLevelUpBannerText();
-
-    gBattle_BG2_X += 8;
-    if (gBattle_BG2_X >= LEVEL_UP_BANNER_END)
-        gBattle_BG2_X = LEVEL_UP_BANNER_END;
-
-    return (gBattle_BG2_X != LEVEL_UP_BANNER_END);
-}
-
-static void DrawLevelUpBannerText(void)
-{
-    struct TextPrinterTemplate printerTemplate;
-    u8 *txtPtr;
-    u32 var;
-
     struct Pokemon *mon = &gPlayerParty[gBattleStruct->expGetterMonId];
-    u32 monLevel = GetMonData(mon, MON_DATA_LEVEL);
-    u8 monGender = GetMonGender(mon);
-    GetMonNickname(mon, gStringVar4);
+    u16 stats[NUM_STATS];
 
-    printerTemplate.currentChar = gStringVar4;
-    printerTemplate.type = WINDOW_TEXT_PRINTER;
-    printerTemplate.windowId = B_WIN_LEVEL_UP_BANNER;
-    printerTemplate.fontId = FONT_SMALL;
-    printerTemplate.x = 32;
-    printerTemplate.y = 0;
-    printerTemplate.currentX = 32;
-    printerTemplate.currentY = 0;
-    printerTemplate.letterSpacing = 0;
-    printerTemplate.lineSpacing = 0;
-    printerTemplate.color.background = TEXT_COLOR_TRANSPARENT;
-    printerTemplate.color.foreground = TEXT_COLOR_WHITE;
-    printerTemplate.color.shadow = TEXT_COLOR_DARK_GRAY;
-    printerTemplate.color.accent = TEXT_COLOR_TRANSPARENT;
-
-    AddTextPrinter(&printerTemplate, TEXT_SKIP_DRAW, NULL);
-
-    txtPtr = gStringVar4;
-    *(txtPtr)++ = CHAR_EXTRA_SYMBOL;
-    *(txtPtr)++ = CHAR_LV_2;
-
-    var = (u32)(txtPtr);
-    txtPtr = ConvertIntToDecimalStringN(txtPtr, monLevel, STR_CONV_MODE_LEFT_ALIGN, 3);
-    var = (u32)(txtPtr) - var;
-    txtPtr = StringFill(txtPtr, CHAR_SPACER, 4 - var);
-
-    if (monGender != MON_GENDERLESS)
-    {
-        if (monGender == MON_MALE)
-        {
-            txtPtr = WriteColorChangeControlCode(txtPtr, 0, TEXT_DYNAMIC_COLOR_3);
-            txtPtr = WriteColorChangeControlCode(txtPtr, 1, TEXT_DYNAMIC_COLOR_4);
-            *(txtPtr++) = CHAR_MALE;
-        }
-        else
-        {
-            txtPtr = WriteColorChangeControlCode(txtPtr, 0, TEXT_DYNAMIC_COLOR_5);
-            txtPtr = WriteColorChangeControlCode(txtPtr, 1, TEXT_DYNAMIC_COLOR_6);
-            *(txtPtr++) = CHAR_FEMALE;
-        }
-        *(txtPtr++) = EOS;
-    }
-
-    printerTemplate.y = 10;
-    printerTemplate.currentY = 10;
-    AddTextPrinter(&printerTemplate, TEXT_SKIP_DRAW, NULL);
-
-    CopyWindowToVram(B_WIN_LEVEL_UP_BANNER, COPYWIN_GFX);
+    GetMonLevelUpWindowStats(mon, stats);
+    BattlePanel_DrawLevelUp(GetMonData(mon, MON_DATA_LEVEL), showChange ? gBattleResources->beforeLvlUp->stats : NULL, stats);
 }
-
-static bool8 SlideOutLevelUpBanner(void)
-{
-    if (gBattle_BG2_X == LEVEL_UP_BANNER_START)
-        return FALSE;
-
-    if (gBattle_BG2_X - 16 < LEVEL_UP_BANNER_START)
-        gBattle_BG2_X = LEVEL_UP_BANNER_START;
-    else
-        gBattle_BG2_X -= 16;
-
-    return (gBattle_BG2_X != LEVEL_UP_BANNER_START);
-}
-
-#define sDestroy data[0]
-#define sXOffset data[1]
-
-static void PutMonIconOnLvlUpBanner(void)
-{
-    u8 spriteId;
-    struct SpriteSheet iconSheet;
-    struct SpritePalette iconPalSheet;
-
-    struct Pokemon *mon = &gPlayerParty[gBattleStruct->expGetterMonId];
-    u32 species = GetMonData(mon, MON_DATA_SPECIES);
-    u32 personality = GetMonData(mon, MON_DATA_PERSONALITY);
-
-    iconSheet.data = GetMonIconPtr(species, personality);
-    iconSheet.size = 0x200;
-    iconSheet.tag = TAG_LVLUP_BANNER_MON_ICON;
-
-    iconPalSheet.data = GetValidMonIconPalettePtr(species);
-    iconPalSheet.tag = TAG_LVLUP_BANNER_MON_ICON;
-
-    LoadSpriteSheet(&iconSheet);
-    LoadSpritePalette(&iconPalSheet);
-
-    spriteId = CreateSprite(&sSpriteTemplate_MonIconOnLvlUpBanner, 256, 10, 0);
-    gSprites[spriteId].sDestroy = FALSE;
-    gSprites[spriteId].sXOffset = gBattle_BG2_X;
-}
-
-static void SpriteCB_MonIconOnLvlUpBanner(struct Sprite *sprite)
-{
-    sprite->x2 = sprite->sXOffset - gBattle_BG2_X;
-
-    if (sprite->x2 != 0)
-    {
-        sprite->sDestroy = TRUE;
-    }
-    else if (sprite->sDestroy)
-    {
-        DestroySprite(sprite);
-        FreeSpriteTilesByTag(TAG_LVLUP_BANNER_MON_ICON);
-        FreeSpritePaletteByTag(TAG_LVLUP_BANNER_MON_ICON);
-    }
-}
-
-#undef sDestroy
 #undef sXOffset
-
-static bool32 IsMonGettingExpSentOut(void)
-{
-    if (gBattlerPartyIndexes[0] == gBattleStruct->expGetterMonId)
-        return TRUE;
-    if (IsDoubleBattle() && gBattlerPartyIndexes[2] == gBattleStruct->expGetterMonId)
-        return TRUE;
-
-    return FALSE;
-}
 
 static void Cmd_resetsentmonsvalue(void)
 {
@@ -11628,8 +11365,7 @@ static void Cmd_givecaughtmon(void)
         }
         break;
     case GIVECAUGHTMON_ASK_ADD_TO_PARTY:
-        HandleBattleWindow(YESNOBOX_X_Y, 0);
-        BattlePutTextOnWindow(gText_BattleYesNoChoice, B_WIN_YESNO);
+        BattlePanel_DrawYesNo();
         gBattleCommunication[MULTIUSE_STATE] = GIVECAUGHTMON_HANDLE_INPUT;
         gBattleCommunication[CURSOR_POSITION] = 0;
         BattleCreateYesNoCursorAt(0);
@@ -11908,28 +11644,12 @@ void HandleBattleWindow(u8 xStart, u8 yStart, u8 xEnd, u8 yEnd, u8 flags)
 
 void BattleCreateYesNoCursorAt(u8 cursorPosition)
 {
-    u16 src[2];
-    src[0] = 1;
-    src[1] = 2;
-
-    if (UseBattleCommandCursorPal())
-    {
-        src[0] |= BATTLE_COMMAND_PAL_NUM << 12;
-        src[1] |= BATTLE_COMMAND_PAL_NUM << 12;
-    }
-
-    CopyToBgTilemapBufferRect_ChangePalette(0, src, 0x19, 9 + (2 * cursorPosition), 1, 2, 0x11);
-    CopyBgTilemapBufferToVram(0);
+    BattlePanel_SetYesNo(cursorPosition, BATTLE_STRIP_CHOSEN);
 }
 
 void BattleDestroyYesNoCursorAt(u8 cursorPosition)
 {
-    u16 src[2];
-    src[0] = 0x1016;
-    src[1] = 0x1016;
-
-    CopyToBgTilemapBufferRect_ChangePalette(0, src, 0x19, 9 + (2 * cursorPosition), 1, 2, 0x11);
-    CopyBgTilemapBufferToVram(0);
+    BattlePanel_SetYesNo(cursorPosition, BATTLE_STRIP_OFF);
 }
 
 static void Cmd_trygivecaughtmonnick(void)
@@ -11946,7 +11666,6 @@ static void Cmd_trygivecaughtmonnick(void)
             gBattleCommunication[MULTIUSE_STATE] = 4;
             break;
         }
-        HandleBattleWindow(YESNOBOX_X_Y, 0);
         if (IsNuzlockeNicknamingActive())
         {
             gBattleCommunication[MULTIUSE_STATE]++;
@@ -11954,7 +11673,7 @@ static void Cmd_trygivecaughtmonnick(void)
         }
         else
         {
-            BattlePutTextOnWindow(gText_BattleYesNoChoice, B_WIN_YESNO);
+            BattlePanel_DrawYesNo();
             gBattleCommunication[MULTIUSE_STATE]++;
             gBattleCommunication[CURSOR_POSITION] = 0;
             BattleCreateYesNoCursorAt(0);
@@ -14708,14 +14427,14 @@ void BS_ForfeitYesNoBox(void)
 void BS_DrawArenaRefTextBox(void)
 {
     NATIVE_ARGS();
-    DrawArenaRefereeTextBox();
+    // Nothing to draw: see EraseArenaRefereeText.
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
 
 void BS_EraseArenaRefTextBox(void)
 {
     NATIVE_ARGS();
-    EraseArenaRefereeTextBox();
+    EraseArenaRefereeText();
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
 

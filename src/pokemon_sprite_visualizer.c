@@ -44,7 +44,8 @@
 #include "constants/songs.h"
 
 extern const struct BattleEnvironment gBattleEnvironmentInfo[BATTLE_ENVIRONMENT_COUNT];
-extern struct CompressedSpriteSheet GetEnemyShadowsSizedSheet(void);
+extern const struct CompressedSpriteSheet gSpriteSheet_EnemyShadow;
+extern const struct CompressedSpriteSheet gSpriteSheet_EnemyShadowsSized;
 extern const struct SpriteTemplate gSpriteTemplate_EnemyShadow;
 extern const struct UCoords8 sBattlerCoords[][MAX_BATTLERS_COUNT] ;
 static const u16 sBgColor[] = {RGB_WHITE};
@@ -915,15 +916,8 @@ static void LoadAndCreateEnemyShadowSpriteCustom(struct PokemonSpriteVisualizer 
     {
         invisible = gSpeciesInfo[species].suppressEnemyShadow;
 
-        {
-            struct CompressedSpriteSheet sizedSheet = GetEnemyShadowsSizedSheet();
-            LoadCompressedSpriteSheet(&sizedSheet);
-        }
-        {
-            struct SpritePalette palettes[3];
-            GetHealthBoxHealthBarPalettes(palettes);
-            LoadSpritePalette(&palettes[0]);
-        }
+        LoadCompressedSpriteSheet(&gSpriteSheet_EnemyShadowsSized);
+        LoadHealthboxPalette();
         u8 x = sBattlerCoords[0][1].x;
         u8 y = sBattlerCoords[0][1].y;
         s8 xOffset = data->shadowSettings.overrideX;
@@ -955,15 +949,8 @@ static void LoadAndCreateEnemyShadowSpriteCustom(struct PokemonSpriteVisualizer 
         if (gSpeciesInfo[species].enemyMonElevation == 0)
             invisible = TRUE;
 
-        {
-            struct CompressedSpriteSheet shadowSheet = GetEnemyShadowSheet();
-            LoadCompressedSpriteSheet(&shadowSheet);
-        }
-        {
-            struct SpritePalette palettes[3];
-            GetHealthBoxHealthBarPalettes(palettes);
-            LoadSpritePalette(&palettes[0]);
-        }
+        LoadCompressedSpriteSheet(&gSpriteSheet_EnemyShadow);
+        LoadHealthboxPalette();
         u8 x = sBattlerCoords[0][1].x;
         u8 y = sBattlerCoords[0][1].y;
 

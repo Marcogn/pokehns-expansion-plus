@@ -147,4 +147,9 @@ extern const struct RegionMapLocation gRegionMapEntries[];
 extern const struct RegionMapInfo gRegionMapInfos[];
 const struct RegionMapLocation *GetActiveRegionMapEntries(void);
 
+// The pages of the maps (Pokégear, Fly, wall): a header of the UI kit that
+// names the place under the cursor, and a bar with the buttons.
+#define REGION_MAP_PLACE_WIDTH      150 // what the header leaves to the name
+void DrawRegionMapHeader(u32 windowId, const u8 *title, const struct RegionMap *regionMap);
+
 #endif //GUARD_REGION_MAP_H

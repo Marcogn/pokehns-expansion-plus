@@ -546,29 +546,34 @@ static const u8 *const sWeekdayNames[WEEKDAY_COUNT] =
 };
 
 // Same 12-hour clock as the classic list's time window, with the weekday the
-// Pokégear radio uses.
-static void StripMenu_PrintClock(void)
+// Pokégear radio uses. The minute it shows is gLocalTime's.
+void StripMenu_BufferClock(u8 *dest)
 {
-    u8 windowId = sStrip->windowIds[STRIP_WIN_CLOCK];
     u32 hours, weekday;
     u8 *end;
-    s32 x;
 
     RtcCalcLocalTime();
-    sStrip->clockMinute = gLocalTime.minutes;
     hours = gLocalTime.hours % 12;
     if (hours == 0)
         hours = 12;
     weekday = GetDayOfWeek();
 
-    end = StringCopy(gStringVar4, sWeekdayNames[weekday % WEEKDAY_COUNT]);
+    end = StringCopy(dest, sWeekdayNames[weekday % WEEKDAY_COUNT]);
     *end++ = CHAR_SPACE;
     end = ConvertIntToDecimalStringN(end, hours, STR_CONV_MODE_LEFT_ALIGN, 2);
     *end++ = CHAR_COLON;
     end = ConvertIntToDecimalStringN(end, gLocalTime.minutes, STR_CONV_MODE_LEADING_ZEROS, 2);
     *end++ = CHAR_SPACE;
     StringCopy(end, gLocalTime.hours < 12 ? COMPOUND_STRING("AM") : COMPOUND_STRING("PM"));
+}
 
+static void StripMenu_PrintClock(void)
+{
+    u8 windowId = sStrip->windowIds[STRIP_WIN_CLOCK];
+    s32 x;
+
+    StripMenu_BufferClock(gStringVar4);
+    sStrip->clockMinute = gLocalTime.minutes;
     x = GetStringCenterAlignXOffset(FONT_SMALL, gStringVar4, sStripWindowTemplates[STRIP_WIN_CLOCK].width * 8);
     FillWindowPixelBuffer(windowId, PIXEL_FILL(sStripWindowFill[STRIP_WIN_CLOCK]));
     AddTextPrinterParameterized4(windowId, FONT_SMALL, x, 1, 0, 0, IsDarkUiEnabled() ? sTextColorLight : sTextColorDark, TEXT_SKIP_DRAW, gStringVar4);

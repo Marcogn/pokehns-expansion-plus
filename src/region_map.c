@@ -15,6 +15,7 @@
 #include "international_string_util.h"
 #include "strings.h"
 #include "text_window.h"
+#include "ui_kit.h"
 #include "constants/songs.h"
 #include "m4a.h"
 #include "field_effect.h"
@@ -59,9 +60,8 @@ enum {
 
 // Window IDs for the fly map
 enum {
-    WIN_MAPSEC_NAME,
-    WIN_MAPSEC_NAME_TALL, // For fly destinations with subtitles (just Ever Grande)
-    WIN_FLY_TO_WHERE,
+    WIN_FLY_HEADER,
+    WIN_FLY_HINTS,
 };
 
 struct MultiNameFlyDest
@@ -872,32 +872,23 @@ static const struct BgTemplate sFlyMapBgTemplates[] =
 
 static const struct WindowTemplate sFlyMapWindowTemplates[] =
 {
-    [WIN_MAPSEC_NAME] = {
+    [WIN_FLY_HEADER] = {
         .bg = 0,
-        .tilemapLeft = 17,
-        .tilemapTop = 17,
-        .width = 12,
+        .tilemapLeft = 0,
+        .tilemapTop = 0,
+        .width = 30,
         .height = 2,
         .paletteNum = 15,
-        .baseBlock = 0x01
+        .baseBlock = 1
     },
-    [WIN_MAPSEC_NAME_TALL] = {
+    [WIN_FLY_HINTS] = {
         .bg = 0,
-        .tilemapLeft = 17,
-        .tilemapTop = 15,
-        .width = 12,
-        .height = 4,
-        .paletteNum = 15,
-        .baseBlock = 0x19
-    },
-    [WIN_FLY_TO_WHERE] = {
-        .bg = 0,
-        .tilemapLeft = 1,
+        .tilemapLeft = 0,
         .tilemapTop = 18,
-        .width = 14,
+        .width = 30,
         .height = 2,
         .paletteNum = 15,
-        .baseBlock = 0x49
+        .baseBlock = 61
     },
     DUMMY_WIN_TEMPLATE
 };
@@ -2201,6 +2192,10 @@ void CreateRegionMapPlayerIcon(u16 tileTag, u16 paletteTag)
     LoadSpritePalette(&palette);
     spriteId = CreateSprite(&template, 0, 0, 1);
     sRegionMap->playerIconSprite = &gSprites[spriteId];
+    // FreeRegionMapIconResources() frees by these: left at zero they took the
+    // tiles and palette of tag 0, the Pokégear's own sprite.
+    sRegionMap->playerIconTileTag = tileTag;
+    sRegionMap->playerIconPaletteTag = paletteTag;
     if (!sRegionMap->zoomed)
     {
         sRegionMap->playerIconSprite->x = sRegionMap->playerIconSpritePosX * 8 + 4;
@@ -2300,6 +2295,21 @@ void TrySetPlayerIconBlink(void)
 #undef sX
 #undef sVisible
 #undef sTimer
+
+void DrawRegionMapHeader(u32 windowId, const u8 *title, const struct RegionMap *regionMap)
+{
+    u8 name[32];
+    const u8 *place = NULL;
+
+    if (regionMap->mapSecType != MAPSECTYPE_NONE)
+    {
+        GetMapName(name, regionMap->mapSecId, 0);
+        place = name;
+    }
+    UiKit_DrawHeader(windowId, title, 0, 1, place);
+    PutWindowTilemap(windowId);
+    CopyWindowToVram(windowId, COPYWIN_FULL);
+}
 
 u8 *GetMapName(u8 *dest, mapsec_u16_t regionMapId, u16 padLength)
 {
@@ -2422,10 +2432,7 @@ void CB2_OpenFlyMap(void)
         gMain.state++;
         break;
     case 3:
-        LoadUserWindowBorderGfx(0, 0x65, BG_PLTT_ID(13));
-        // Palette 15 is otherwise whatever the previous screen (field, party
-        // menu, debug menu) left, dark with the dark UI; this screen stays light.
-        LoadPalette(GetOverworldTextboxPalettePtr(), BG_PLTT_ID(15), PLTT_SIZE_4BPP);
+        UiKit_LoadPalette(15);
         ClearScheduledBgCopiesToVram();
         gMain.state++;
         break;
@@ -2440,19 +2447,8 @@ void CB2_OpenFlyMap(void)
         gMain.state++;
         break;
     case 5:
-        DecompressDataWithHeaderVram(sRegionMapFrameGfxLZ, (u16 *)BG_CHAR_ADDR(3));
-        gMain.state++;
-        break;
     case 6:
-        DecompressDataWithHeaderVram(sRegionMapFrameTilemapLZ, (u16 *)BG_SCREEN_ADDR(30));
-        gMain.state++;
-        break;
     case 7:
-        LoadPalette(sRegionMapFramePal, BG_PLTT_ID(1), sizeof(sRegionMapFramePal));
-        PutWindowTilemap(WIN_FLY_TO_WHERE);
-        FillWindowPixelBuffer(WIN_FLY_TO_WHERE, PIXEL_FILL(0));
-        AddTextPrinterParameterized(WIN_FLY_TO_WHERE, FONT_NORMAL, gText_FlyToWhere, 0, 1, 0, NULL);
-        ScheduleBgCopyTilemapToVram(0);
         gMain.state++;
         break;
     case 8:
@@ -2468,7 +2464,6 @@ void CB2_OpenFlyMap(void)
         SetGpuReg(REG_OFFSET_BLDCNT, 0);
         SetGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_OBJ_1D_MAP | DISPCNT_OBJ_ON);
         ShowBg(0);
-        ShowBg(1);
         ShowBg(2);
         SetFlyMapCallback(CB_FadeInFlyMap);
         SetMainCallback2(CB2_FlyMap);
@@ -2498,64 +2493,18 @@ static void SetFlyMapCallback(void callback(void))
     sFlyMap->state = 0;
 }
 
+// The place under the cursor, and what the buttons do there.
 static void DrawFlyDestTextWindow(void)
 {
-    u16 i;
-    bool32 namePrinted;
-    const u8 *name;
+    u32 type = sFlyMap->regionMap.mapSecType;
 
-    if (sFlyMap->regionMap.mapSecType > MAPSECTYPE_NONE && sFlyMap->regionMap.mapSecType < NUM_MAPSEC_TYPES)
-    {
-        namePrinted = FALSE;
-        for (i = 0; i < ARRAY_COUNT(sMultiNameFlyDestinations); i++)
-        {
-            if (sFlyMap->regionMap.mapSecId == sMultiNameFlyDestinations[i].mapSecId)
-            {
-                if (FlagGet(sMultiNameFlyDestinations[i].flag))
-                {
-                    StringLength(sMultiNameFlyDestinations[i].name[sFlyMap->regionMap.posWithinMapSec]);
-                    namePrinted = TRUE;
-                    ClearStdWindowAndFrameToTransparent(WIN_MAPSEC_NAME, FALSE);
-                    DrawStdFrameWithCustomTileAndPalette(WIN_MAPSEC_NAME_TALL, FALSE, 101, 13);
-                    AddTextPrinterParameterized(WIN_MAPSEC_NAME_TALL, FONT_NORMAL, sFlyMap->regionMap.mapSecName, 0, 1, 0, NULL);
-                    name = sMultiNameFlyDestinations[i].name[sFlyMap->regionMap.posWithinMapSec];
-                    AddTextPrinterParameterized(WIN_MAPSEC_NAME_TALL, FONT_NORMAL, name, GetStringRightAlignXOffset(FONT_NORMAL, name, 96), 17, 0, NULL);
-                    ScheduleBgCopyTilemapToVram(0);
-                    sDrawFlyDestTextWindow = TRUE;
-                }
-                break;
-            }
-        }
-        if (!namePrinted)
-        {
-            if (sDrawFlyDestTextWindow == TRUE)
-            {
-                ClearStdWindowAndFrameToTransparent(WIN_MAPSEC_NAME_TALL, FALSE);
-                DrawStdFrameWithCustomTileAndPalette(WIN_MAPSEC_NAME, FALSE, 101, 13);
-            }
-            else
-            {
-                // Window is already drawn, just empty it
-                FillWindowPixelBuffer(WIN_MAPSEC_NAME, PIXEL_FILL(1));
-            }
-            AddTextPrinterParameterized(WIN_MAPSEC_NAME, FONT_NORMAL, sFlyMap->regionMap.mapSecName, 0, 1, 0, NULL);
-            ScheduleBgCopyTilemapToVram(0);
-            sDrawFlyDestTextWindow = FALSE;
-        }
-    }
-    else
-    {
-        // Selection is on MAPSECTYPE_NONE, draw empty fly destination text window
-        if (sDrawFlyDestTextWindow == TRUE)
-        {
-            ClearStdWindowAndFrameToTransparent(WIN_MAPSEC_NAME_TALL, FALSE);
-            DrawStdFrameWithCustomTileAndPalette(WIN_MAPSEC_NAME, FALSE, 101, 13);
-        }
-        FillWindowPixelBuffer(WIN_MAPSEC_NAME, PIXEL_FILL(1));
-        CopyWindowToVram(WIN_MAPSEC_NAME, COPYWIN_GFX);
-        ScheduleBgCopyTilemapToVram(0);
-        sDrawFlyDestTextWindow = FALSE;
-    }
+    DrawRegionMapHeader(WIN_FLY_HEADER, COMPOUND_STRING("Fly to?"), &sFlyMap->regionMap);
+    FillWindowPixelBuffer(WIN_FLY_HINTS, PIXEL_FILL(UI_KIT_BASE));
+    UiKit_DrawHints(WIN_FLY_HINTS, 3, (type == MAPSECTYPE_CITY_CANFLY || type == MAPSECTYPE_BATTLE_FRONTIER)
+        ? COMPOUND_STRING("{A_BUTTON} Fly  {B_BUTTON} Back")
+        : COMPOUND_STRING("{B_BUTTON} Back"));
+    PutWindowTilemap(WIN_FLY_HINTS);
+    CopyWindowToVram(WIN_FLY_HINTS, COPYWIN_FULL);
 }
 
 

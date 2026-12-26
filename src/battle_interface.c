@@ -3,6 +3,7 @@
 #include "battle.h"
 #include "pokemon.h"
 #include "battle_controllers.h"
+#include "battle_healthbox.h"
 #include "battle_interface.h"
 #include "battle_z_move.h"
 #include "graphics.h"
@@ -40,174 +41,20 @@
 #include "caps.h"
 #include "battle_gfx_sfx_util.h"
 
-#define HEALTHBOX_BG_INDEX 2
-
-enum
-{   // Corresponds to gHealthboxElementsGfxTable (and the tables after it) in graphics.c
-    // These are indexes into the tables, which are filled with 8x8 square pixel data.
-    HEALTHBOX_GFX_0, //hp bar [black section]
-    HEALTHBOX_GFX_1, //hp bar "H"
-    HEALTHBOX_GFX_2, //hp bar "P"
-    HEALTHBOX_GFX_HP_BAR_GREEN, //hp bar [0 pixels]
-    HEALTHBOX_GFX_4,  //hp bar [1 pixels]
-    HEALTHBOX_GFX_5,  //hp bar [2 pixels]
-    HEALTHBOX_GFX_6,  //hp bar [3 pixels]
-    HEALTHBOX_GFX_7,  //hp bar [4 pixels]
-    HEALTHBOX_GFX_8,  //hp bar [5 pixels]
-    HEALTHBOX_GFX_9,  //hp bar [6 pixels]
-    HEALTHBOX_GFX_10, //hp bar [7 pixels]
-    HEALTHBOX_GFX_11, //hp bar [8 pixels]
-    HEALTHBOX_GFX_12, //exp bar [0 pixels]
-    HEALTHBOX_GFX_13, //exp bar [1 pixels]
-    HEALTHBOX_GFX_14, //exp bar [2 pixels]
-    HEALTHBOX_GFX_15, //exp bar [3 pixels]
-    HEALTHBOX_GFX_16, //exp bar [4 pixels]
-    HEALTHBOX_GFX_17, //exp bar [5 pixels]
-    HEALTHBOX_GFX_18, //exp bar [6 pixels]
-    HEALTHBOX_GFX_19, //exp bar [7 pixels]
-    HEALTHBOX_GFX_20, //exp bar [8 pixels]
-    HEALTHBOX_GFX_STATUS_PSN_BATTLER0,  //status psn "(P"
-    HEALTHBOX_GFX_22,                   //status psn "SN"
-    HEALTHBOX_GFX_23,                   //status psn "|)""
-    HEALTHBOX_GFX_STATUS_PRZ_BATTLER0,  //status prz
-    HEALTHBOX_GFX_25,
-    HEALTHBOX_GFX_26,
-    HEALTHBOX_GFX_STATUS_SLP_BATTLER0,  //status slp
-    HEALTHBOX_GFX_28,
-    HEALTHBOX_GFX_29,
-    HEALTHBOX_GFX_STATUS_FRZ_BATTLER0,  //status frz
-    HEALTHBOX_GFX_31,
-    HEALTHBOX_GFX_32,
-    HEALTHBOX_GFX_STATUS_BRN_BATTLER0,  //status brn
-    HEALTHBOX_GFX_34,
-    HEALTHBOX_GFX_35,
-    HEALTHBOX_GFX_STATUS_FRB_BATTLER0,  //status frb
-    HEALTHBOX_GFX_116,
-    HEALTHBOX_GFX_117,
-    HEALTHBOX_GFX_36, //misc [Black section]
-    HEALTHBOX_GFX_37, //misc [Black section]
-    HEALTHBOX_GFX_38, //misc [Black section]
-    HEALTHBOX_GFX_39, //misc [Blank Health Window?]
-    HEALTHBOX_GFX_40, //misc [Blank Health Window?]
-    HEALTHBOX_GFX_41, //misc [Blank Health Window?]
-    HEALTHBOX_GFX_42, //misc [Blank Health Window?]
-    HEALTHBOX_GFX_43, //misc [Top of Health Window?]
-    HEALTHBOX_GFX_44, //misc [Top of Health Window?]
-    HEALTHBOX_GFX_45, //misc [Top of Health Window?]
-    HEALTHBOX_GFX_46, //misc [Blank Health Window?]
-    HEALTHBOX_GFX_HP_BAR_YELLOW, //hp bar yellow [0 pixels]
-    HEALTHBOX_GFX_48, //hp bar yellow [1 pixels]
-    HEALTHBOX_GFX_49, //hp bar yellow [2 pixels]
-    HEALTHBOX_GFX_50, //hp bar yellow [3 pixels]
-    HEALTHBOX_GFX_51, //hp bar yellow [4 pixels]
-    HEALTHBOX_GFX_52, //hp bar yellow [5 pixels]
-    HEALTHBOX_GFX_53, //hp bar yellow [6 pixels]
-    HEALTHBOX_GFX_54, //hp bar yellow [7 pixels]
-    HEALTHBOX_GFX_55, //hp bar yellow [8 pixels]
-    HEALTHBOX_GFX_HP_BAR_RED,  //hp bar red [0 pixels]
-    HEALTHBOX_GFX_57, //hp bar red [1 pixels]
-    HEALTHBOX_GFX_58, //hp bar red [2 pixels]
-    HEALTHBOX_GFX_59, //hp bar red [3 pixels]
-    HEALTHBOX_GFX_60, //hp bar red [4 pixels]
-    HEALTHBOX_GFX_61, //hp bar red [5 pixels]
-    HEALTHBOX_GFX_62, //hp bar red [6 pixels]
-    HEALTHBOX_GFX_63, //hp bar red [7 pixels]
-    HEALTHBOX_GFX_64, //hp bar red [8 pixels]
-    HEALTHBOX_GFX_65, //hp bar frame end
-    HEALTHBOX_GFX_STATUS_BALL, // Full
-    HEALTHBOX_GFX_STATUS_BALL_EMPTY,
-    HEALTHBOX_GFX_STATUS_BALL_FAINTED,
-    HEALTHBOX_GFX_STATUS_BALL_STATUSED,
-    HEALTHBOX_GFX_STATUS_BALL_CAUGHT,
-    HEALTHBOX_GFX_STATUS_PSN_BATTLER1, //status2 "PSN"
-    HEALTHBOX_GFX_72,
-    HEALTHBOX_GFX_73,
-    HEALTHBOX_GFX_STATUS_PRZ_BATTLER1, //status2 "PRZ"
-    HEALTHBOX_GFX_75,
-    HEALTHBOX_GFX_76,
-    HEALTHBOX_GFX_STATUS_SLP_BATTLER1, //status2 "SLP"
-    HEALTHBOX_GFX_78,
-    HEALTHBOX_GFX_79,
-    HEALTHBOX_GFX_STATUS_FRZ_BATTLER1, //status2 "FRZ"
-    HEALTHBOX_GFX_81,
-    HEALTHBOX_GFX_82,
-    HEALTHBOX_GFX_STATUS_BRN_BATTLER1, //status2 "BRN"
-    HEALTHBOX_GFX_84,
-    HEALTHBOX_GFX_85,
-    HEALTHBOX_GFX_STATUS_FRB_BATTLER1, //status2 "FRB"
-    HEALTHBOX_GFX_118,
-    HEALTHBOX_GFX_119,
-    HEALTHBOX_GFX_STATUS_PSN_BATTLER2, //status3 "PSN"
-    HEALTHBOX_GFX_87,
-    HEALTHBOX_GFX_88,
-    HEALTHBOX_GFX_STATUS_PRZ_BATTLER2, //status3 "PRZ"
-    HEALTHBOX_GFX_90,
-    HEALTHBOX_GFX_91,
-    HEALTHBOX_GFX_STATUS_SLP_BATTLER2, //status3 "SLP"
-    HEALTHBOX_GFX_93,
-    HEALTHBOX_GFX_94,
-    HEALTHBOX_GFX_STATUS_FRZ_BATTLER2, //status3 "FRZ"
-    HEALTHBOX_GFX_96,
-    HEALTHBOX_GFX_97,
-    HEALTHBOX_GFX_STATUS_BRN_BATTLER2, //status3 "BRN"
-    HEALTHBOX_GFX_99,
-    HEALTHBOX_GFX_100,
-    HEALTHBOX_GFX_STATUS_FRB_BATTLER2, //status3 "FRB"
-    HEALTHBOX_GFX_120,
-    HEALTHBOX_GFX_121,
-    HEALTHBOX_GFX_STATUS_PSN_BATTLER3, //status4 "PSN"
-    HEALTHBOX_GFX_102,
-    HEALTHBOX_GFX_103,
-    HEALTHBOX_GFX_STATUS_PRZ_BATTLER3, //status4 "PRZ"
-    HEALTHBOX_GFX_105,
-    HEALTHBOX_GFX_106,
-    HEALTHBOX_GFX_STATUS_SLP_BATTLER3, //status4 "SLP"
-    HEALTHBOX_GFX_108,
-    HEALTHBOX_GFX_109,
-    HEALTHBOX_GFX_STATUS_FRZ_BATTLER3, //status4 "FRZ"
-    HEALTHBOX_GFX_111,
-    HEALTHBOX_GFX_112,
-    HEALTHBOX_GFX_STATUS_BRN_BATTLER3, //status4 "BRN"
-    HEALTHBOX_GFX_114,
-    HEALTHBOX_GFX_115,
-    HEALTHBOX_GFX_STATUS_FRB_BATTLER3, //status4 "FRB"
-    HEALTHBOX_GFX_122,
-    HEALTHBOX_GFX_123,
-    HEALTHBOX_GFX_FRAME_END,
-    HEALTHBOX_GFX_FRAME_END_BAR,
-    HEALTHBOX_GFX_SHINY_ICON,
-};
-
-static const u8 *GetHealthboxElementGfxPtr(u8);
-static u8 *AddTextPrinterAndCreateWindowOnHealthbox(const u8 *, u32, u32, u32, u32 *, bool32);
-static u8 *AddTextPrinterAndCreateWindowOnHealthboxToFit(const u8 *, u32, u32, u32, u32 *, u32, bool32);
-
-static void RemoveWindowOnHealthbox(u32 windowId);
-static void UpdateHpTextInHealthboxInDoubles(u32 healthboxSpriteId, u32 maxOrCurrent, s16 currHp, s16 maxHp);
-static void UpdateStatusIconInHealthbox(u8);
-
-static void TextIntoHealthboxObject(void *, u8 *, s32);
-static void SafariTextIntoHealthboxObject(void *, u8 *, u32);
-static void HpTextIntoHealthboxObject(void *, u8 *, u32);
-static void FillHealthboxObject(void *, u32, u32);
-
 static void Task_HidePartyStatusSummary_BattleStart_1(u8);
 static void Task_HidePartyStatusSummary_BattleStart_2(u8);
 static void Task_HidePartyStatusSummary_DuringBattle(u8);
 
 static void SpriteCB_HealthBoxOther(struct Sprite *);
-static void SpriteCB_HealthBar(struct Sprite *);
 static void SpriteCB_StatusSummaryBar_Enter(struct Sprite *);
 static void SpriteCB_StatusSummaryBar_Exit(struct Sprite *);
 static void SpriteCB_StatusSummaryBalls_Enter(struct Sprite *);
 static void SpriteCB_StatusSummaryBalls_Exit(struct Sprite *);
 static void SpriteCB_StatusSummaryBalls_OnSwitchout(struct Sprite *);
 
-static u8 GetStatusIconForBattlerId(u8, enum BattlerId);
 static s32 CalcNewBarValue(s32, s32, s32, s32 *, u8, u16);
 static u8 GetScaledExpFraction(s32, s32, s32, u8);
 static void MoveBattleBarGraphically(enum BattlerId, u8);
-static u8 CalcBarFilledPixels(s32, s32, s32, s32 *, u8 *, u8);
 
 static void SpriteCb_AbilityPopUp(struct Sprite *);
 static void Task_FreeAbilityPopUpGfx(u8);
@@ -216,7 +63,6 @@ static void SpriteCB_LastUsedBall(struct Sprite *);
 static void SpriteCB_LastUsedBallWin(struct Sprite *);
 static void SpriteCB_MoveInfoWin(struct Sprite *sprite);
 
-static void FreeAbilityPopUpPal();
 
 static const struct OamData sOamData_64x32 =
 {
@@ -270,111 +116,6 @@ static const struct SpriteTemplate sHealthboxSafariSpriteTemplate =
     .oam = &sOamData_64x32,
 };
 
-static const struct OamData sOamData_Healthbar =
-{
-    .y = 0,
-    .affineMode = ST_OAM_AFFINE_OFF,
-    .objMode = ST_OAM_OBJ_NORMAL,
-    .mosaic = FALSE,
-    .bpp = ST_OAM_4BPP,
-    .shape = SPRITE_SHAPE(32x8),
-    .x = 0,
-    .matrixNum = 0,
-    .size = SPRITE_SIZE(32x8),
-    .tileNum = 0,
-    .priority = 1,
-    .paletteNum = 0,
-    .affineParam = 0,
-};
-
-static const struct SpriteTemplate sHealthbarSpriteTemplates[MAX_BATTLERS_COUNT] =
-{
-    {
-        .tileTag = TAG_HEALTHBAR_PLAYER1_TILE,
-        .paletteTag = TAG_HEALTHBAR_PAL,
-        .oam = &sOamData_Healthbar,
-        .callback = SpriteCB_HealthBar
-    },
-    {
-        .tileTag = TAG_HEALTHBAR_OPPONENT1_TILE,
-        .paletteTag = TAG_HEALTHBAR_PAL,
-        .oam = &sOamData_Healthbar,
-        .callback = SpriteCB_HealthBar
-    },
-    {
-        .tileTag = TAG_HEALTHBAR_PLAYER2_TILE,
-        .paletteTag = TAG_HEALTHBAR_PAL,
-        .oam = &sOamData_Healthbar,
-        .callback = SpriteCB_HealthBar
-    },
-    {
-        .tileTag = TAG_HEALTHBAR_OPPONENT2_TILE,
-        .paletteTag = TAG_HEALTHBAR_PAL,
-        .oam = &sOamData_Healthbar,
-        .callback = SpriteCB_HealthBar
-    }
-};
-
-/*  v-- Origin
-[0  +  ][1     ]   64x8
-*/
-static const struct Subsprite sHealthBar_Subsprites_Player[] =
-{
-    {
-        .x = -16,
-        .y = 0,
-        .shape = SPRITE_SHAPE(32x8),
-        .size = SPRITE_SIZE(32x8),
-        .tileOffset = 0,
-        .priority = 1
-    },
-    {
-        .x = 16,
-        .y = 0,
-        .shape = SPRITE_SHAPE(32x8),
-        .size = SPRITE_SIZE(32x8),
-        .tileOffset = 4,
-        .priority = 1
-    }
-};
-
-/*       v-- Origin
-[]  [0  +  ][1     ]   8x8 + 64x8
-2^ ^--- Note 8px space
-*/
-static const struct Subsprite sHealthBar_Subsprites_Opponent[] =
-{
-    {
-        .x = -16,
-        .y = 0,
-        .shape = SPRITE_SHAPE(32x8),
-        .size = SPRITE_SIZE(32x8),
-        .tileOffset = 0,
-        .priority = 1
-    },
-    {
-        .x = 16,
-        .y = 0,
-        .shape = SPRITE_SHAPE(32x8),
-        .size = SPRITE_SIZE(32x8),
-        .tileOffset = 4,
-        .priority = 1
-    },
-    {
-        .x = -32,
-        .y = 0,
-        .shape = SPRITE_SHAPE(8x8),
-        .size = SPRITE_SIZE(8x8),
-        .tileOffset = 8,
-        .priority = 1
-    }
-};
-
-static const struct SubspriteTable sHealthBar_SubspriteTables[] =
-{
-    [B_SIDE_PLAYER]   = {ARRAY_COUNT(sHealthBar_Subsprites_Player), sHealthBar_Subsprites_Player},
-    [B_SIDE_OPPONENT] = {ARRAY_COUNT(sHealthBar_Subsprites_Opponent), sHealthBar_Subsprites_Opponent}
-};
 /*                      v-- Origin
 [0     ][1     ][2     ][3     ]   128x8
 */
@@ -480,39 +221,19 @@ static const struct SubspriteTable sStatusSummaryBar_SubspriteTable_Exit[] =
     {ARRAY_COUNT(sStatusSummaryBar_Subsprites_Exit), sStatusSummaryBar_Subsprites_Exit}
 };
 
-static struct CompressedSpriteSheet GetStatusSummaryBarSpriteSheet(void)
+static const struct CompressedSpriteSheet sStatusSummaryBarSpriteSheet =
 {
-    if (UseGen4BattleUI())
-        return (struct CompressedSpriteSheet){ gBattleInterface_BallStatusBarGfxGen4, 0x200, TAG_STATUS_SUMMARY_BAR_TILE };
-    else
-        return (struct CompressedSpriteSheet){ gBattleInterface_BallStatusBarGfxGen3, 0x200, TAG_STATUS_SUMMARY_BAR_TILE };
-}
+    .data = gBattleInterface_BallStatusBarGfx,
+    .size = 0x200,
+    .tag = TAG_STATUS_SUMMARY_BAR_TILE
+};
 
-// The bar the party balls slide in on is drawn from the healthbox palette, so it
-// follows the healthbox into the dark theme instead of staying light beside it.
-static struct SpritePalette GetStatusSummaryBarSpritePal(void)
+static const struct SpriteSheet sStatusSummaryBallsSpriteSheet =
 {
-    struct SpritePalette palettes[3];
-
-    GetHealthBoxHealthBarPalettes(palettes);
-    return (struct SpritePalette){ palettes[0].data, TAG_STATUS_SUMMARY_BAR_PAL };
-}
-
-static struct SpritePalette GetStatusSummaryBallsSpritePal(void)
-{
-    if (UseGen4BattleUI())
-        return (struct SpritePalette){ gBattleInterface_BallDisplayPalGen4, TAG_STATUS_SUMMARY_BALLS_PAL };
-    else
-        return (struct SpritePalette){ gBattleInterface_BallDisplayPalGen3, TAG_STATUS_SUMMARY_BALLS_PAL };
-}
-
-static struct SpriteSheet GetStatusSummaryBallsSpriteSheet(void)
-{
-    if (UseGen4BattleUI())
-        return (struct SpriteSheet){ &gHealthboxElementsGfxTableGen4[HEALTHBOX_GFX_STATUS_BALL], 0x80, TAG_STATUS_SUMMARY_BALLS_TILE };
-    else
-        return (struct SpriteSheet){ &gHealthboxElementsGfxTableGen3[HEALTHBOX_GFX_STATUS_BALL], 0x80, TAG_STATUS_SUMMARY_BALLS_TILE };
-}
+    .data = gBattleInterface_BallDisplayGfx,
+    .size = 0x80,
+    .tag = TAG_STATUS_SUMMARY_BALLS_TILE
+};
 
 static const struct OamData sOamData_StatusSummaryBalls =
 {
@@ -535,13 +256,13 @@ static const struct SpriteTemplate sStatusSummaryBarSpriteTemplates[2] =
 {
     { // Player
         .tileTag = TAG_STATUS_SUMMARY_BAR_TILE,
-        .paletteTag = TAG_STATUS_SUMMARY_BAR_PAL,
+        .paletteTag = TAG_HEALTHBOX_PAL,
         .oam = &sOamData_64x32,
         .callback = SpriteCB_StatusSummaryBar_Enter
     },
     { // Opponent
         .tileTag = TAG_STATUS_SUMMARY_BAR_TILE,
-        .paletteTag = TAG_STATUS_SUMMARY_BAR_PAL,
+        .paletteTag = TAG_HEALTHBOX_PAL,
         .oam = &sOamData_64x32,
         .callback = SpriteCB_StatusSummaryBar_Enter
     }
@@ -551,107 +272,32 @@ static const struct SpriteTemplate sStatusSummaryBallsSpriteTemplates[2] =
 {
     {
         .tileTag = TAG_STATUS_SUMMARY_BALLS_TILE,
-        .paletteTag = TAG_STATUS_SUMMARY_BALLS_PAL,
+        .paletteTag = TAG_HEALTHBOX_PAL,
         .oam = &sOamData_StatusSummaryBalls,
         .callback = SpriteCB_StatusSummaryBalls_Enter
     },
     {
         .tileTag = TAG_STATUS_SUMMARY_BALLS_TILE,
-        .paletteTag = TAG_STATUS_SUMMARY_BALLS_PAL,
+        .paletteTag = TAG_HEALTHBOX_PAL,
         .oam = &sOamData_StatusSummaryBalls,
         .callback = SpriteCB_StatusSummaryBalls_Enter
     }
 };
 
-static const u8 sEmptyWhiteText_GrayHighlight[] = __("{COLOR WHITE}{BACKGROUND DARK_GRAY}{ACCENT DARK_GRAY}              ");
-static const u8 sEmptyWhiteText_TransparentHighlight[] = __("{COLOR WHITE}{BACKGROUND TRANSPARENT}{ACCENT TRANSPARENT}              ");
-
-enum
-{
-    PAL_STATUS_PSN,
-    PAL_STATUS_PAR,
-    PAL_STATUS_SLP,
-    PAL_STATUS_FRZ,
-    PAL_STATUS_BRN
-};
-
-static const u16 sStatusIconColors[] =
-{
-    [PAL_STATUS_PSN] = RGB(24, 12, 24),
-    [PAL_STATUS_PAR] = RGB(23, 23, 3),
-    [PAL_STATUS_SLP] = RGB(20, 20, 17),
-    [PAL_STATUS_FRZ] = RGB(17, 22, 28),
-    [PAL_STATUS_BRN] = RGB(28, 14, 10),
-};
-
-static const struct WindowTemplate sHealthboxWindowTemplate = {
-    .bg = 0,
-    .tilemapLeft = 0,
-    .tilemapTop = 0,
-    .width = 8,
-    .height = 2,
-    .paletteNum = 0,
-    .baseBlock = 0
-};
-
-static const union TextColor sHealthBoxTextColor =
-{
-    .background = 0,
-    .foreground = 1,
-    .shadow = 3,
-    .accent = 0
-};
-
-// On the Gen 4 skin entry 1 is the box outline, so the dark palette has to keep
-// it dark and the text moves to entry 6, the white the outline highlight uses.
-// The Gen 3 skin needs no variant: its box art never touches entry 1, so its
-// dark palette turns that entry white and sHealthBoxTextColor still works.
-static const union TextColor sDarkHealthBoxTextColorGen4 =
-{
-    .background = 0,
-    .foreground = 6,
-    .shadow = 1,
-    .accent = 0
-};
-
-// The opponent's HP numbers are rendered from sEmptyWhiteText_*, which carries
-// its own {COLOR WHITE} control code: palette entry 1. That is white on the
-// Gen 3 skin's dark palette, but the box outline on the Gen 4 one, so there the
-// foreground has to be moved to entry 6 by hand.
-#define HEALTHBOX_TEXT_COLOR_OFFSET 2
-#define DARK_HEALTHBOX_TEXT_COLOR_GEN4 TEXT_COLOR_GREEN // palette entry 6
-
-static void ApplyHealthboxTextStyle(u8 *text)
-{
-    if (IsDarkUiEnabled() && UseGen4BattleUI())
-        text[HEALTHBOX_TEXT_COLOR_OFFSET] = DARK_HEALTHBOX_TEXT_COLOR_GEN4;
-}
-
-static union TextColor GetHealthBoxTextColor(void)
-{
-    if (IsDarkUiEnabled() && UseGen4BattleUI())
-        return sDarkHealthBoxTextColorGen4;
-
-    return sHealthBoxTextColor;
-}
-
 // Because the healthbox is too large to fit into one sprite, it is divided into two sprites.
 // healthboxLeft  or healthboxMain  is the left part that is used as the 'main' sprite.
 // healthboxRight or healthboxOther is the right part of the healthbox.
-// There's also the third sprite under name of healthbarSprite that refers to the healthbar visible on the healtbox.
+// Name, bars and all the rest are painted on their tiles (battle_healthbox.c).
 
 // data fields for healthboxMain
 // oam.affineParam holds healthboxRight spriteId
-#define hMain_HealthBarSpriteId     data[5]
+#define hMain_BarLeft               data[5] // where the HP bar begins
 #define hMain_Battler               data[6]
-#define hMain_Data7                 data[7]
 
 // data fields for healthboxRight
+#define hOther_ShownHp              data[2] // what the HP bar is showing, for when
+#define hOther_ShownMaxHp           data[3] // the space it has changes
 #define hOther_HealthBoxSpriteId    data[5]
-
-// data fields for healthbar
-#define hBar_HealthBoxSpriteId      data[5]
-#define hBar_Data6                  data[6]
 
 // This function is here to cover a specific case - one player's mon in a 2 vs 1 double battle. In this scenario - display singles layout.
 // The same goes for a 2 vs 1 where opponent has only one pokemon.
@@ -667,83 +313,59 @@ enum BattleCoordTypes GetBattlerCoordsIndex(enum BattlerId battler)
         return BATTLE_COORDS_SINGLES;
 }
 
+enum HealthboxKind GetHealthboxKind(enum BattlerId battler)
+{
+    enum BattlerPosition position = GetBattlerPosition(battler);
+
+    if ((gBattleTypeFlags & BATTLE_TYPE_SAFARI) && IsOnPlayerSide(battler))
+        return HEALTHBOX_KIND_SAFARI;
+    if (GetBattlerCoordsIndex(battler) == BATTLE_COORDS_SINGLES)
+        return IsOnPlayerSide(battler) ? HEALTHBOX_KIND_PLAYER : HEALTHBOX_KIND_OPPONENT;
+
+    switch (position)
+    {
+    case B_POSITION_PLAYER_LEFT:
+        return HEALTHBOX_KIND_PLAYER_LEFT;
+    case B_POSITION_PLAYER_RIGHT:
+        return HEALTHBOX_KIND_PLAYER_RIGHT;
+    case B_POSITION_OPPONENT_LEFT:
+        return HEALTHBOX_KIND_OPPONENT_LEFT;
+    default:
+        return HEALTHBOX_KIND_OPPONENT_RIGHT;
+    }
+}
+
+static u32 CreateHealthboxSprites(const struct SpriteTemplate *template, enum HealthboxKind kind)
+{
+    u32 tiles = gHealthboxLayouts[kind].tiles;
+    u32 leftSpriteId = CreateSprite(template, DISPLAY_WIDTH, DISPLAY_HEIGHT, 1);
+    u32 rightSpriteId = CreateSpriteAtEnd(template, DISPLAY_WIDTH, DISPLAY_HEIGHT, 1);
+    struct Sprite *left = &gSprites[leftSpriteId];
+    struct Sprite *right = &gSprites[rightSpriteId];
+
+    if (tiles == 64)
+    {
+        left->oam.shape = ST_OAM_SQUARE;
+        right->oam.shape = ST_OAM_SQUARE;
+        CalcCenterToCornerVec(left, left->oam.shape, left->oam.size, left->oam.affineMode);
+        CalcCenterToCornerVec(right, right->oam.shape, right->oam.size, right->oam.affineMode);
+    }
+    right->oam.tileNum += tiles;
+    left->oam.affineParam = rightSpriteId;
+    left->invisible = TRUE;
+    right->invisible = TRUE;
+    right->hOther_HealthBoxSpriteId = leftSpriteId;
+    right->callback = SpriteCB_HealthBoxOther;
+    Healthbox_DrawPage(leftSpriteId, kind);
+    return leftSpriteId;
+}
+
 u8 CreateBattlerHealthboxSprites(enum BattlerId battler)
 {
-    s16 data6 = 0;
-    u8 healthboxLeftSpriteId, healthboxRightSpriteId;
-    u8 healthbarSpriteId;
-    struct Sprite *healthBarSpritePtr;
+    const struct SpriteTemplate *templates = IsOnPlayerSide(battler) ? sHealthboxPlayerSpriteTemplates : sHealthboxOpponentSpriteTemplates;
+    u32 spriteId = CreateHealthboxSprites(&templates[GetBattlerPosition(battler) / 2], GetHealthboxKind(battler));
 
-    switch (GetBattlerCoordsIndex(battler))
-    {
-    default:
-    case BATTLE_COORDS_SINGLES:
-    {
-        if (IsOnPlayerSide(battler))
-        {
-            healthboxLeftSpriteId = CreateSprite(&sHealthboxPlayerSpriteTemplates[0], DISPLAY_WIDTH, DISPLAY_HEIGHT, 1);
-            healthboxRightSpriteId = CreateSpriteAtEnd(&sHealthboxPlayerSpriteTemplates[0], DISPLAY_WIDTH, DISPLAY_HEIGHT, 1);
-
-            gSprites[healthboxLeftSpriteId].oam.shape = ST_OAM_SQUARE;
-
-            gSprites[healthboxRightSpriteId].oam.shape = ST_OAM_SQUARE;
-            gSprites[healthboxRightSpriteId].oam.tileNum += 64;
-        }
-        else
-        {
-            healthboxLeftSpriteId = CreateSprite(&sHealthboxOpponentSpriteTemplates[0], DISPLAY_WIDTH, DISPLAY_HEIGHT, 1);
-            healthboxRightSpriteId = CreateSpriteAtEnd(&sHealthboxOpponentSpriteTemplates[0], DISPLAY_WIDTH, DISPLAY_HEIGHT, 1);
-
-            gSprites[healthboxRightSpriteId].oam.tileNum += 32;
-
-            data6 = 2;
-        }
-        gSprites[healthboxLeftSpriteId].oam.affineParam = healthboxRightSpriteId;
-
-        gSprites[healthboxRightSpriteId].hOther_HealthBoxSpriteId = healthboxLeftSpriteId;
-        gSprites[healthboxRightSpriteId].callback = SpriteCB_HealthBoxOther;
-        break;
-    }
-    case BATTLE_COORDS_DOUBLES:
-    {
-        if (IsOnPlayerSide(battler))
-        {
-            healthboxLeftSpriteId = CreateSprite(&sHealthboxPlayerSpriteTemplates[GetBattlerPosition(battler) / 2], DISPLAY_WIDTH, DISPLAY_HEIGHT, 1);
-            healthboxRightSpriteId = CreateSpriteAtEnd(&sHealthboxPlayerSpriteTemplates[GetBattlerPosition(battler) / 2], DISPLAY_WIDTH, DISPLAY_HEIGHT, 1);
-            data6 = 1;
-        }
-        else
-        {
-            healthboxLeftSpriteId = CreateSprite(&sHealthboxOpponentSpriteTemplates[GetBattlerPosition(battler) / 2], DISPLAY_WIDTH, DISPLAY_HEIGHT, 1);
-            healthboxRightSpriteId = CreateSpriteAtEnd(&sHealthboxOpponentSpriteTemplates[GetBattlerPosition(battler) / 2], DISPLAY_WIDTH, DISPLAY_HEIGHT, 1);
-            data6 = 2;
-        }
-        gSprites[healthboxLeftSpriteId].oam.affineParam = healthboxRightSpriteId;
-
-        gSprites[healthboxRightSpriteId].hOther_HealthBoxSpriteId = healthboxLeftSpriteId;
-        gSprites[healthboxRightSpriteId].oam.tileNum += 32;
-        gSprites[healthboxRightSpriteId].callback = SpriteCB_HealthBoxOther;
-        break;
-    }
-    }
-
-    healthbarSpriteId = CreateSpriteAtEnd(&sHealthbarSpriteTemplates[gBattlerPositions[battler]], 140, 60, 0);
-    healthBarSpritePtr = &gSprites[healthbarSpriteId];
-    SetSubspriteTables(healthBarSpritePtr, &sHealthBar_SubspriteTables[GetBattlerSide(battler)]);
-    healthBarSpritePtr->subspriteMode = SUBSPRITES_IGNORE_PRIORITY;
-    healthBarSpritePtr->oam.priority = 1;
-
-    CpuCopy32(GetHealthboxElementGfxPtr(HEALTHBOX_GFX_1), (void *)(OBJ_VRAM0 + healthBarSpritePtr->oam.tileNum * TILE_SIZE_4BPP), 64);
-
-    gSprites[healthboxLeftSpriteId].hMain_HealthBarSpriteId = healthbarSpriteId;
-    gSprites[healthboxLeftSpriteId].hMain_Battler = battler;
-    gSprites[healthboxLeftSpriteId].invisible = TRUE;
-
-    gSprites[healthboxRightSpriteId].invisible = TRUE;
-
-    healthBarSpritePtr->hBar_HealthBoxSpriteId = healthboxLeftSpriteId;
-    healthBarSpritePtr->hBar_Data6 = data6;
-    healthBarSpritePtr->invisible = TRUE;
+    gSprites[spriteId].hMain_Battler = battler;
 
     CreateIndicatorSprite(battler);
 
@@ -751,61 +373,12 @@ u8 CreateBattlerHealthboxSprites(enum BattlerId battler)
     gBattleStruct->ballSpriteIds[1] = MAX_SPRITES;
     gBattleStruct->moveInfoSpriteId = MAX_SPRITES;
 
-    return healthboxLeftSpriteId;
+    return spriteId;
 }
 
 u8 CreateSafariPlayerHealthboxSprites(void)
 {
-    u8 healthboxLeftSpriteId, healthboxRightSpriteId;
-
-    healthboxLeftSpriteId = CreateSprite(&sHealthboxSafariSpriteTemplate, DISPLAY_WIDTH, DISPLAY_HEIGHT, 1);
-    healthboxRightSpriteId = CreateSpriteAtEnd(&sHealthboxSafariSpriteTemplate, DISPLAY_WIDTH, DISPLAY_HEIGHT, 1);
-
-    gSprites[healthboxLeftSpriteId].oam.shape = ST_OAM_SQUARE;
-    gSprites[healthboxRightSpriteId].oam.shape = ST_OAM_SQUARE;
-
-    gSprites[healthboxRightSpriteId].oam.tileNum += 64;
-
-    gSprites[healthboxLeftSpriteId].oam.affineParam = healthboxRightSpriteId;
-    gSprites[healthboxRightSpriteId].hOther_HealthBoxSpriteId = healthboxLeftSpriteId;
-
-    gSprites[healthboxRightSpriteId].callback = SpriteCB_HealthBoxOther;
-
-    return healthboxLeftSpriteId;
-}
-
-static const u8 *GetHealthboxElementGfxPtr(u8 elementId)
-{
-    if (UseGen4BattleUI())
-        return gHealthboxElementsGfxTableGen4[elementId];
-    else
-        return gHealthboxElementsGfxTableGen3[elementId];
-}
-
-// Syncs the position of healthbar accordingly with the healthbox.
-static void SpriteCB_HealthBar(struct Sprite *sprite)
-{
-    u8 healthboxSpriteId = sprite->hBar_HealthBoxSpriteId;
-
-    switch (sprite->hBar_Data6)
-    {
-    case 0:
-        sprite->x = gSprites[healthboxSpriteId].x + 16;
-        sprite->y = gSprites[healthboxSpriteId].y;
-        break;
-    case 1:
-        sprite->x = gSprites[healthboxSpriteId].x + 16;
-        sprite->y = gSprites[healthboxSpriteId].y;
-        break;
-    case 2:
-    default:
-        sprite->x = gSprites[healthboxSpriteId].x + 8;
-        sprite->y = gSprites[healthboxSpriteId].y;
-        break;
-    }
-
-    sprite->x2 = gSprites[healthboxSpriteId].x2;
-    sprite->y2 = gSprites[healthboxSpriteId].y2;
+    return CreateHealthboxSprites(&sHealthboxSafariSpriteTemplate, HEALTHBOX_KIND_SAFARI);
 }
 
 static void SpriteCB_HealthBoxOther(struct Sprite *sprite)
@@ -831,7 +404,6 @@ void SetBattleBarStruct(enum BattlerId battler, u8 healthboxSpriteId, s32 maxVal
 void SetHealthboxSpriteInvisible(u8 healthboxSpriteId)
 {
     gSprites[healthboxSpriteId].invisible = TRUE;
-    gSprites[gSprites[healthboxSpriteId].hMain_HealthBarSpriteId].invisible = TRUE;
     gSprites[gSprites[healthboxSpriteId].oam.affineParam].invisible = TRUE;
     UpdateIndicatorVisibilityAndType(healthboxSpriteId, TRUE);
 }
@@ -839,7 +411,6 @@ void SetHealthboxSpriteInvisible(u8 healthboxSpriteId)
 void SetHealthboxSpriteVisible(u8 healthboxSpriteId)
 {
     gSprites[healthboxSpriteId].invisible = FALSE;
-    gSprites[gSprites[healthboxSpriteId].hMain_HealthBarSpriteId].invisible = FALSE;
     gSprites[gSprites[healthboxSpriteId].oam.affineParam].invisible = FALSE;
     UpdateIndicatorVisibilityAndType(healthboxSpriteId, FALSE);
 }
@@ -855,7 +426,7 @@ void DummyBattleInterfaceFunc(u8 healthboxSpriteId, bool8 isDoubleBattleBattlerO
 
 }
 
-static void TryToggleHealboxVisibility(u32 priority, u32 healthboxLeftSpriteId, u32 healthboxRightSpriteId, u32 healthbarSpriteId)
+static void TryToggleHealboxVisibility(u32 priority, u32 healthboxLeftSpriteId, u32 healthboxRightSpriteId)
 {
     bool32 invisible = FALSE;
 
@@ -866,7 +437,6 @@ static void TryToggleHealboxVisibility(u32 priority, u32 healthboxLeftSpriteId, 
 
     gSprites[healthboxLeftSpriteId].invisible = invisible;
     gSprites[healthboxRightSpriteId].invisible = invisible;
-    gSprites[healthbarSpriteId].invisible = invisible;
 
     UpdateIndicatorVisibilityAndType(healthboxLeftSpriteId, invisible);
 }
@@ -877,42 +447,23 @@ void UpdateOamPriorityInAllHealthboxes(u8 priority, bool32 hideHPBoxes)
     {
         u8 healthboxLeftSpriteId = gHealthboxSpriteIds[i];
         u8 healthboxRightSpriteId = gSprites[gHealthboxSpriteIds[i]].oam.affineParam;
-        u8 healthbarSpriteId = gSprites[gHealthboxSpriteIds[i]].hMain_HealthBarSpriteId;
 
         gSprites[healthboxLeftSpriteId].oam.priority = priority;
         gSprites[healthboxRightSpriteId].oam.priority = priority;
-        gSprites[healthbarSpriteId].oam.priority = priority;
 
         UpdateIndicatorOamPriority(healthboxLeftSpriteId, priority);
 
         if (B_HIDE_HEALTHBOX_IN_ANIMS == TRUE && hideHPBoxes && IsBattlerAlive(i))
-            TryToggleHealboxVisibility(priority, healthboxLeftSpriteId, healthboxRightSpriteId, healthbarSpriteId);
+            TryToggleHealboxVisibility(priority, healthboxLeftSpriteId, healthboxRightSpriteId);
     }
 }
 
-static const s16 sBattlerHealthboxCoords[BATTLE_COORDS_COUNT][MAX_BATTLERS_COUNT][2] =
-{
-    [BATTLE_COORDS_SINGLES] =
-    {
-        [B_POSITION_PLAYER_LEFT]   = { 158, 88 },
-        [B_POSITION_OPPONENT_LEFT] = { 44,  30 },
-    },
-    [BATTLE_COORDS_DOUBLES] =
-    {
-        [B_POSITION_PLAYER_LEFT]    = { 159, 76 },
-        [B_POSITION_PLAYER_RIGHT]   = { 171, 101 },
-        [B_POSITION_OPPONENT_LEFT]  = { 44,  19 },
-        [B_POSITION_OPPONENT_RIGHT] = { 32,  44 },
-    },
-};
-
 void GetBattlerHealthboxCoords(enum BattlerId battler, s16 *x, s16 *y)
 {
-    enum BattlerPosition position = GetBattlerPosition(battler);
-    enum BattleCoordTypes index = GetBattlerCoordsIndex(battler);
+    enum HealthboxKind kind = GetHealthboxKind(battler);
 
-    *x = sBattlerHealthboxCoords[index][position][0];
-    *y = sBattlerHealthboxCoords[index][position][1];
+    *x = gHealthboxLayouts[kind].x;
+    *y = gHealthboxLayouts[kind].y;
 }
 
 void InitBattlerHealthboxCoords(enum BattlerId battler)
@@ -925,395 +476,80 @@ void InitBattlerHealthboxCoords(enum BattlerId battler)
 
 static void UpdateLvlInHealthbox(u8 healthboxSpriteId, u8 lvl)
 {
-    u8 text[16];
     enum BattlerId battler = gSprites[healthboxSpriteId].hMain_Battler;
-    u32 spriteId = gSprites[healthboxSpriteId].oam.affineParam;
+    // The indicator of an active gimmick takes the place of "Lv".
+    bool32 hasIndicator = GetIndicatorPalTag(battler) != TAG_NONE;
+    u32 left = Healthbox_DrawLevel(healthboxSpriteId, GetHealthboxKind(battler), lvl, hasIndicator);
 
-    // Don't print Lv char if mon has a gimmick with an indicator active.
-    if (GetIndicatorPalTag(battler) != TAG_NONE)
-    {
-        ConvertIntToDecimalStringN(text, lvl, STR_CONV_MODE_LEFT_ALIGN, 3);
-        UpdateIndicatorLevelData(healthboxSpriteId, lvl);
-        UpdateIndicatorVisibilityAndType(healthboxSpriteId, FALSE);
-    }
-    else
-    {
-        text[0] = CHAR_EXTRA_SYMBOL;
-        text[1] = CHAR_LV_2;
-
-        ConvertIntToDecimalStringN(text + 2, lvl, STR_CONV_MODE_LEFT_ALIGN, 3);
-        UpdateIndicatorVisibilityAndType(healthboxSpriteId, TRUE);
-    }
-
-    if (UseGen4BattleUI())
-    {
-        u32 windowId, spriteTileNum;
-        u8 *windowTileData;
-        u8 *objVram;
-        u8 *endPtr = ConvertIntToDecimalStringN(text + 2, lvl, STR_CONV_MODE_LEFT_ALIGN, 3);
-        u32 xPos = 5 * (3 - (endPtr - (text + 2)));
-        if (GetIndicatorPalTag(battler) != TAG_NONE)
-            xPos -= 5;
-
-        windowTileData = AddTextPrinterAndCreateWindowOnHealthbox(text, xPos, 3, 2, &windowId, FALSE);
-        spriteTileNum = gSprites[healthboxSpriteId].oam.tileNum * TILE_SIZE_4BPP;
-
-        if (IsOnPlayerSide(battler))
-        {
-            objVram = (void *)(OBJ_VRAM0);
-            switch (GetBattlerCoordsIndex(battler))
-            {
-            case BATTLE_COORDS_SINGLES:
-                objVram += spriteTileNum + 0x820;
-                break;
-            default:
-                objVram += spriteTileNum + 0x420;
-                break;
-            }
-        }
-        else
-        {
-            objVram = (void *)(OBJ_VRAM0);
-            objVram += spriteTileNum + 0x400;
-        }
-        TextIntoHealthboxObject(objVram, windowTileData, 3);
-        RemoveWindowOnHealthbox(windowId);
-    }
-    else
-    {
-        u32 width = GetStringWidth(FONT_SMALL, text, 0);
-
-        if (IsOnPlayerSide(battler))
-        {
-            FillSpriteRectColor(spriteId, 8, 5, 24, 11, HEALTHBOX_BG_INDEX);
-            AddSpriteTextPrinterParameterized6(spriteId, FONT_SMALL, 32 - width, 3, 0, 0, GetHealthBoxTextColor(), 0, text);
-        }
-        else
-        {
-            FillSpriteRectColor(spriteId, 0, 5, 24, 11, HEALTHBOX_BG_INDEX);
-            AddSpriteTextPrinterParameterized6(spriteId, FONT_SMALL, 24 - width, 3, 0, 0, GetHealthBoxTextColor(), 0, text);
-        }
-    }
+    if (hasIndicator)
+        UpdateIndicatorLevelData(healthboxSpriteId, left);
+    UpdateIndicatorVisibilityAndType(healthboxSpriteId, !hasIndicator);
 }
 
-#define HP_FONT FONT_SMALL
-#define HP_MAX_DIGITS 4
-#define HP_RIGHT_SPRITE_CHARS 6
-
-static void PrintHpOnHealthbox(u32 spriteId, s16 currHp, s16 maxHp, u32 bgColor, u8 yOffset)
+// The player's numbers: under the bar in singles, in its place in doubles once
+// START has swapped them.
+static bool32 ShowsHpNumbers(enum BattlerId battler)
 {
-    u8 text[2 * HP_MAX_DIGITS + 2], *txtPtr;
-
-    txtPtr = ConvertIntToDecimalStringN(text, currHp, STR_CONV_MODE_RIGHT_ALIGN, HP_MAX_DIGITS);
-    *txtPtr++ = CHAR_SLASH;
-    txtPtr = ConvertIntToDecimalStringN(txtPtr, maxHp, STR_CONV_MODE_LEFT_ALIGN, HP_MAX_DIGITS);
-
-    if (UseGen4BattleUI())
-    {
-        u8 *windowTileData;
-        u32 windowId, tilesCount, x;
-        void *objVram = (void *)(OBJ_VRAM0) + gSprites[spriteId].oam.tileNum * TILE_SIZE_4BPP;
-        u32 rightTile = 0xB00;
-        u32 leftTile = 0x3A0;
-
-        windowTileData = AddTextPrinterAndCreateWindowOnHealthbox(txtPtr - 6, 0, 5, bgColor, &windowId, TRUE);
-        HpTextIntoHealthboxObject(objVram + rightTile, windowTileData, 4);
-        RemoveWindowOnHealthbox(windowId);
-
-        txtPtr[-6] = EOS;
-        if (maxHp >= 1000)
-            x = 9, tilesCount = 3;
-        else
-            x = 6, tilesCount = 2, leftTile += 0x20;
-        windowTileData = AddTextPrinterAndCreateWindowOnHealthbox(text, x, 5, bgColor, &windowId, TRUE);
-        HpTextIntoHealthboxObject(objVram + leftTile, windowTileData, tilesCount);
-        RemoveWindowOnHealthbox(windowId);
-    }
-    else
-    {
-        u32 width;
-        u32 spriteId2 = gSprites[spriteId].oam.affineParam;
-
-        s16 savedValue1 = gSprites[spriteId].data[1];
-        s16 savedValue2 = gSprites[spriteId2].data[1];
-        gSprites[spriteId].data[1] = spriteId2;
-        gSprites[spriteId2].data[1] = SPRITE_NONE;
-
-        FillSpriteRectColor(spriteId, 40, yOffset + 8, 56, 8, bgColor);
-
-        width = GetStringWidth(HP_FONT, text, -1) + GetFontAttribute(HP_FONT, FONTATTR_LETTER_SPACING);
-        if (width < 32)
-            AddSpriteTextPrinterParameterized6(spriteId2, HP_FONT, 32 - width, yOffset + 5, 0, 0, GetHealthBoxTextColor(), 0, text);
-        else
-            AddSpriteTextPrinterParameterized6(spriteId, HP_FONT, 64 - (width - 32), yOffset + 5, 0, 0, GetHealthBoxTextColor(), 0, text);
-
-        gSprites[spriteId].data[1] = savedValue1;
-        gSprites[spriteId2].data[1] = savedValue2;
-    }
+    if (!IsOnPlayerSide(battler) || (gBattleTypeFlags & BATTLE_TYPE_SAFARI))
+        return FALSE;
+    return GetBattlerCoordsIndex(battler) == BATTLE_COORDS_SINGLES || gBattleSpritesDataPtr->battlerData[battler].hpNumbersNoBars;
 }
 
-// Note: this is only possible to trigger via debug, it was an unused GF function.
-static void UpdateOpponentHpTextDoubles(u32 healthboxSpriteId, u32 barSpriteId, s16 value, u8 maxOrCurrent)
+static void DrawHealthboxHpBar(u32 healthboxSpriteId, s32 value, s32 maxValue, s32 hp, s32 maxHp)
 {
-    u8 text[32], *txtPtr;
-    u32 i, var;
     enum BattlerId battler = gSprites[healthboxSpriteId].hMain_Battler;
+    enum HealthboxKind kind = GetHealthboxKind(battler);
+    u32 left = gSprites[healthboxSpriteId].hMain_BarLeft;
+    u32 width = gHealthboxLayouts[kind].levelRight - left - 2;
+    u32 color;
 
-    if (gBattleSpritesDataPtr->battlerData[battler].hpNumbersNoBars) // don't print text if only bars are visible
+    switch (GetHPBarLevel(hp, maxHp))
     {
-        memcpy(text, sEmptyWhiteText_TransparentHighlight, sizeof(sEmptyWhiteText_TransparentHighlight));
-        ApplyHealthboxTextStyle(text);
-        if (maxOrCurrent == HP_CURRENT)
-            var = 0;
-        else
-            var = 4;
-
-        txtPtr = ConvertIntToDecimalStringN(text + 9, value, STR_CONV_MODE_RIGHT_ALIGN, 3);
-        if (!maxOrCurrent)
-            StringCopy(txtPtr, gText_Slash);
-        RenderTextHandleBold(gMonSpritesGfxPtr->barFontGfx, FONT_BOLD, text);
-
-        for (i = var; i < var + 3; i++)
-        {
-            if (i < 3)
-            {
-                CpuCopy32(&gMonSpritesGfxPtr->barFontGfx[((i - var) * 64) + 32],
-                      (void *)((OBJ_VRAM0) + 32 * (1 + gSprites[barSpriteId].oam.tileNum + i)),
-                      0x20);
-            }
-            else
-            {
-                CpuCopy32(&gMonSpritesGfxPtr->barFontGfx[((i - var) * 64) + 32],
-                      (void *)((OBJ_VRAM0 + 0x20) + 32 * (i + gSprites[barSpriteId].oam.tileNum)),
-                      0x20);
-            }
-        }
-
-        if (maxOrCurrent == HP_CURRENT)
-        {
-            CpuCopy32(&gMonSpritesGfxPtr->barFontGfx[224],
-                      (void *)((OBJ_VRAM0) + ((gSprites[barSpriteId].oam.tileNum + 4) * TILE_SIZE_4BPP)),
-                      0x20);
-            CpuFill32(0, (void *)((OBJ_VRAM0) + (gSprites[barSpriteId].oam.tileNum * TILE_SIZE_4BPP)), 0x20);
-        }
+    case HP_BAR_FULL:
+    case HP_BAR_GREEN:
+        color = HEALTHBOX_GREEN;
+        break;
+    case HP_BAR_YELLOW:
+        color = HEALTHBOX_YELLOW;
+        break;
+    default:
+        color = HEALTHBOX_RED;
+        break;
     }
+    Healthbox_DrawHpBar(healthboxSpriteId, kind, left, Healthbox_GetBarPixels(value, maxValue, width), color);
 }
 
-// Same with this one.
-static void UpdateOpponentHpTextSingles(u32 healthboxSpriteId, s16 value, u32 maxOrCurrent)
+static void SetShownHp(u32 healthboxSpriteId, s32 hp, s32 maxHp)
 {
-    u8 text[32];
-    u32 var, i;
-    enum BattlerId battler = gSprites[healthboxSpriteId].hMain_Battler;
+    struct Sprite *right = &gSprites[gSprites[healthboxSpriteId].oam.affineParam];
 
-    memcpy(text, sEmptyWhiteText_GrayHighlight, sizeof(sEmptyWhiteText_GrayHighlight));
-    ApplyHealthboxTextStyle(text);
-    if (gBattleSpritesDataPtr->battlerData[battler].hpNumbersNoBars) // don't print text if only bars are visible
-    {
-        if (maxOrCurrent == HP_CURRENT)
-            var = 21;
-        else
-            var = 49;
-
-        ConvertIntToDecimalStringN(text + 6, value, STR_CONV_MODE_LEADING_ZEROS, 3);
-        RenderTextHandleBold(gMonSpritesGfxPtr->barFontGfx, FONT_BOLD, text);
-
-        for (i = 0; i < 3; i++)
-        {
-            CpuCopy32(&gMonSpritesGfxPtr->barFontGfx[i * 64 + 32],
-                      (void *)((OBJ_VRAM0) + TILE_SIZE_4BPP * (gSprites[healthboxSpriteId].oam.tileNum + var + i)),
-                      0x20);
-        }
-    }
+    right->hOther_ShownHp = hp;
+    right->hOther_ShownMaxHp = maxHp;
 }
 
 void UpdateHpTextInHealthbox(u32 healthboxSpriteId, u32 maxOrCurrent, s16 currHp, s16 maxHp)
 {
     enum BattlerId battler = gSprites[healthboxSpriteId].hMain_Battler;
-    switch (GetBattlerCoordsIndex(battler))
-    {
-    default:
-    {
-        UpdateHpTextInHealthboxInDoubles(healthboxSpriteId, maxOrCurrent, currHp, maxHp);
-        break;
-    }
-    case BATTLE_COORDS_SINGLES:
-    {
-        if (IsOnPlayerSide(battler)) // Player
-        {
-            PrintHpOnHealthbox(healthboxSpriteId, currHp, maxHp, UseGen4BattleUI() ? 3 : HEALTHBOX_BG_INDEX, 16);
-        }
-        else // Opponent
-        {
-            UpdateOpponentHpTextSingles(healthboxSpriteId, currHp, HP_CURRENT);
-            UpdateOpponentHpTextSingles(healthboxSpriteId, maxHp, HP_MAX);
-        }
-        break;
-    }
-    }
+    enum HealthboxKind kind = GetHealthboxKind(battler);
+
+    if (!ShowsHpNumbers(battler))
+        return;
+    SetShownHp(healthboxSpriteId, currHp, maxHp);
+    Healthbox_DrawHpNumbers(healthboxSpriteId, kind, kind == HEALTHBOX_KIND_PLAYER ? gHealthboxLayouts[kind].nameX : gSprites[healthboxSpriteId].hMain_BarLeft, currHp, maxHp);
 }
 
-static void UpdateHpTextInHealthboxInDoubles(u32 healthboxSpriteId, u32 maxOrCurrent, s16 currHp, s16 maxHp)
-{
-    u32 barSpriteId = gSprites[healthboxSpriteId].data[5];
-    enum BattlerId battler = gSprites[healthboxSpriteId].hMain_Battler;
-
-    if (IsOnPlayerSide(battler))
-    {
-        if (gBattleSpritesDataPtr->battlerData[gSprites[healthboxSpriteId].data[6]].hpNumbersNoBars) // don't print text if only bars are visible
-        {
-            PrintHpOnHealthbox(healthboxSpriteId, currHp, maxHp, UseGen4BattleUI() ? 3 : HEALTHBOX_BG_INDEX, 8);
-            // Clears the end of the healthbar gfx.
-            CpuCopy32(GetHealthboxElementGfxPtr(HEALTHBOX_GFX_FRAME_END),
-                          (void *)(OBJ_VRAM0 + 0x680) + (gSprites[healthboxSpriteId].oam.tileNum * TILE_SIZE_4BPP),
-                           0x20);
-            // Erases HP bar leftover.
-            FillHealthboxObject((void *)(OBJ_VRAM0) + (gSprites[barSpriteId].oam.tileNum * TILE_SIZE_4BPP), 0, 2);
-        }
-    }
-    else // Opponent
-    {
-        UpdateOpponentHpTextDoubles(healthboxSpriteId, barSpriteId, maxHp, HP_MAX);
-        UpdateOpponentHpTextDoubles(healthboxSpriteId, barSpriteId, currHp, HP_CURRENT);
-    }
-}
-
-// Prints mon's nature, catch and flee rate. Probably used to test pokeblock-related features.
-static void PrintSafariMonInfo(u8 healthboxSpriteId, struct Pokemon *mon)
-{
-    u8 text[23];
-    s32 j, spriteTileNum;
-    u8 *barFontGfx;
-    u8 i, var, nature, healthBarSpriteId;
-
-    memcpy(text, sEmptyWhiteText_GrayHighlight, sizeof(sEmptyWhiteText_GrayHighlight));
-    ApplyHealthboxTextStyle(text);
-    barFontGfx = &gMonSpritesGfxPtr->barFontGfx[0x520 + (GetBattlerPosition(gSprites[healthboxSpriteId].hMain_Battler) * 384)];
-    var = 5;
-    nature = GetNature(mon);
-    StringCopy(&text[9], gNaturesInfo[nature].name);
-    RenderTextHandleBold(barFontGfx, FONT_BOLD, text);
-
-    for (j = 9, i = 0; i < var; i++, j++)
-    {
-        u8 elementId;
-
-        if ((text[j] >= 55 && text[j] <= 74) || (text[j] >= 135 && text[j] <= 154))
-            elementId = 44;
-        else if ((text[j] >= 75 && text[j] <= 79) || (text[j] >= 155 && text[j] <= 159))
-            elementId = 45;
-        else
-            elementId = 43;
-
-        CpuCopy32(GetHealthboxElementGfxPtr(elementId), barFontGfx + (i * 64), 0x20);
-    }
-
-    for (j = 1; j < var + 1; j++)
-    {
-        spriteTileNum = (gSprites[healthboxSpriteId].oam.tileNum + (j - (j / 8 * 8)) + (j / 8 * 64)) * TILE_SIZE_4BPP;
-        CpuCopy32(barFontGfx, (void *)(OBJ_VRAM0) + (spriteTileNum), 0x20);
-        barFontGfx += 0x20;
-
-        spriteTileNum = (8 + gSprites[healthboxSpriteId].oam.tileNum + (j - (j / 8 * 8)) + (j / 8 * 64)) * TILE_SIZE_4BPP;
-        CpuCopy32(barFontGfx, (void *)(OBJ_VRAM0) + (spriteTileNum), 0x20);
-        barFontGfx += 0x20;
-    }
-
-    healthBarSpriteId = gSprites[healthboxSpriteId].hMain_HealthBarSpriteId;
-    ConvertIntToDecimalStringN(&text[9], gBattleStruct->safariCatchFactor, STR_CONV_MODE_RIGHT_ALIGN, 2);
-    ConvertIntToDecimalStringN(&text[12], gBattleStruct->safariEscapeFactor, STR_CONV_MODE_RIGHT_ALIGN, 2);
-    text[5] = TEXT_COLOR_TRANSPARENT;
-    text[8] = TEXT_COLOR_TRANSPARENT;
-    text[11] = CHAR_SLASH;
-    RenderTextHandleBold(gMonSpritesGfxPtr->barFontGfx, FONT_BOLD, text);
-
-    j = healthBarSpriteId; // Needed to match for some reason.
-    for (j = 0; j < 5; j++)
-    {
-        if (j <= 1)
-        {
-            CpuCopy32(&gMonSpritesGfxPtr->barFontGfx[0x40 * j + 0x20],
-                      (void *)(OBJ_VRAM0) + (gSprites[healthBarSpriteId].oam.tileNum + 2 + j) * TILE_SIZE_4BPP,
-                      32);
-        }
-        else
-        {
-            CpuCopy32(&gMonSpritesGfxPtr->barFontGfx[0x40 * j + 0x20],
-                      (void *)(OBJ_VRAM0 + 0xC0) + (j + gSprites[healthBarSpriteId].oam.tileNum) * TILE_SIZE_4BPP,
-                      32);
-        }
-    }
-}
-
+// START in doubles.
 void SwapHpBarsWithHpText(void)
 {
-    u32 healthBarSpriteId;
-
     for (enum BattlerId i = 0; i < gBattlersCount; i++)
     {
-        struct Pokemon *mon = GetBattlerMon(i);
         if (gSprites[gHealthboxSpriteIds[i]].callback == SpriteCallbackDummy
          && IsOnPlayerSide(i)
-         && (GetBattlerCoordsIndex(i) != BATTLE_COORDS_SINGLES || !IsOnPlayerSide(i)))
+         && GetBattlerCoordsIndex(i) != BATTLE_COORDS_SINGLES
+         && !(gBattleTypeFlags & BATTLE_TYPE_SAFARI))
         {
-            s32 currHp = GetMonData(mon, MON_DATA_HP);
-            s32 maxHp = GetMonData(mon, MON_DATA_MAX_HP);
-            bool8 noBars;
-
             gBattleSpritesDataPtr->battlerData[i].hpNumbersNoBars ^= 1;
-            noBars = gBattleSpritesDataPtr->battlerData[i].hpNumbersNoBars;
-            if (IsOnPlayerSide(i))
-            {
-                if (GetBattlerCoordsIndex(i) == BATTLE_COORDS_SINGLES)
-                    continue;
-                if (gBattleTypeFlags & BATTLE_TYPE_SAFARI)
-                    continue;
-
-                if (noBars == TRUE) // bars to text
-                {
-                    healthBarSpriteId = gSprites[gHealthboxSpriteIds[i]].hMain_HealthBarSpriteId;
-
-                    CpuFill32(0, (void *)(OBJ_VRAM0 + gSprites[healthBarSpriteId].oam.tileNum * TILE_SIZE_4BPP), 0x100);
-                    UpdateHpTextInHealthboxInDoubles(gHealthboxSpriteIds[i], HP_BOTH, currHp, maxHp);
-                }
-                else // text to bars
-                {
-                    if (!UseGen4BattleUI())
-                    {
-                        FillSpriteRectColor(gHealthboxSpriteIds[i], 32, 16, 32, 8, HEALTHBOX_BG_INDEX);
-                        FillSpriteRectColor(gSprites[gHealthboxSpriteIds[i]].oam.affineParam, 0, 16, 32, 8, HEALTHBOX_BG_INDEX);
-                    }
-                    UpdateStatusIconInHealthbox(gHealthboxSpriteIds[i]);
-                    UpdateHealthboxAttribute(gHealthboxSpriteIds[i], mon, HEALTHBOX_HEALTH_BAR);
-                    CpuCopy32(GetHealthboxElementGfxPtr(HEALTHBOX_GFX_FRAME_END_BAR), (void *)(OBJ_VRAM0 + 0x680 + gSprites[gHealthboxSpriteIds[i]].oam.tileNum * TILE_SIZE_4BPP), 32);
-                }
-            }
-            else
-            {
-                if (noBars == TRUE) // bars to text
-                {
-                    if (gBattleTypeFlags & BATTLE_TYPE_SAFARI)
-                    {
-                        // Most likely a debug function.
-                        PrintSafariMonInfo(gHealthboxSpriteIds[i], mon);
-                    }
-                    else
-                    {
-                        healthBarSpriteId = gSprites[gHealthboxSpriteIds[i]].hMain_HealthBarSpriteId;
-
-                        CpuFill32(0, (void *)(OBJ_VRAM0 + gSprites[healthBarSpriteId].oam.tileNum * 32), 0x100);
-                        UpdateHpTextInHealthboxInDoubles(gHealthboxSpriteIds[i], HP_BOTH, currHp, maxHp);
-                    }
-                }
-                else // text to bars
-                {
-                    UpdateStatusIconInHealthbox(gHealthboxSpriteIds[i]);
-                    UpdateHealthboxAttribute(gHealthboxSpriteIds[i], mon, HEALTHBOX_HEALTH_BAR);
-                    if (gBattleTypeFlags & BATTLE_TYPE_SAFARI)
-                        UpdateHealthboxAttribute(gHealthboxSpriteIds[i], mon, HEALTHBOX_NICK);
-                }
-            }
-            gSprites[gHealthboxSpriteIds[i]].hMain_Data7 ^= 1;
+            UpdateHealthboxMarks(gHealthboxSpriteIds[i]);
         }
     }
 }
@@ -1369,14 +605,8 @@ u8 CreatePartyStatusSummarySprites(enum BattlerId battler, struct HpAndStatus *p
     }
 
     {
-        struct CompressedSpriteSheet barSheet = GetStatusSummaryBarSpriteSheet();
-        struct SpriteSheet ballsSheet = GetStatusSummaryBallsSpriteSheet();
-        struct SpritePalette barPal = GetStatusSummaryBarSpritePal();
-        struct SpritePalette ballsPal = GetStatusSummaryBallsSpritePal();
-        LoadCompressedSpriteSheetUsingHeap(&barSheet);
-        LoadSpriteSheet(&ballsSheet);
-        LoadSpritePalette(&barPal);
-        LoadSpritePalette(&ballsPal);
+        LoadCompressedSpriteSheetUsingHeap(&sStatusSummaryBarSpriteSheet);
+        LoadSpriteSheet(&sStatusSummaryBallsSpriteSheet);
     }
 
     summaryBarSpriteId = CreateSprite(&sStatusSummaryBarSpriteTemplates[isOpponent], bar_X, bar_Y, 10);
@@ -1641,16 +871,12 @@ static void Task_HidePartyStatusSummary_BattleStart_2(u8 taskId)
         gBattleSpritesDataPtr->animationData->field_9_x1C--;
         if (gBattleSpritesDataPtr->animationData->field_9_x1C == 0)
         {
-            DestroySpriteAndFreeResources(&gSprites[summaryBarSpriteId]);
-            DestroySpriteAndFreeResources(&gSprites[ballIconSpriteIds[0]]);
+            FreeSpriteTilesByTag(TAG_STATUS_SUMMARY_BAR_TILE);
+            FreeSpriteTilesByTag(TAG_STATUS_SUMMARY_BALLS_TILE);
         }
-        else
-        {
-            FreeSpriteOamMatrix(&gSprites[summaryBarSpriteId]);
-            DestroySprite(&gSprites[summaryBarSpriteId]);
-            FreeSpriteOamMatrix(&gSprites[ballIconSpriteIds[0]]);
-            DestroySprite(&gSprites[ballIconSpriteIds[0]]);
-        }
+        // The palette is the HP boxes': it stays.
+        DestroySprite(&gSprites[summaryBarSpriteId]);
+        DestroySprite(&gSprites[ballIconSpriteIds[0]]);
 
         for (i = 1; i < PARTY_SIZE; i++)
             DestroySprite(&gSprites[ballIconSpriteIds[i]]);
@@ -1681,8 +907,11 @@ static void Task_HidePartyStatusSummary_DuringBattle(u8 taskId)
         for (i = 0; i < PARTY_SIZE; i++)
             ballIconSpriteIds[i] = gTasks[taskId].tBallIconSpriteId(i);
 
-        DestroySpriteAndFreeResources(&gSprites[summaryBarSpriteId]);
-        DestroySpriteAndFreeResources(&gSprites[ballIconSpriteIds[0]]);
+        // The palette is the HP boxes': it stays.
+        FreeSpriteTilesByTag(TAG_STATUS_SUMMARY_BAR_TILE);
+        FreeSpriteTilesByTag(TAG_STATUS_SUMMARY_BALLS_TILE);
+        DestroySprite(&gSprites[summaryBarSpriteId]);
+        DestroySprite(&gSprites[ballIconSpriteIds[0]]);
 
         for (i = 1; i < PARTY_SIZE; i++)
             DestroySprite(&gSprites[ballIconSpriteIds[i]]);
@@ -1799,7 +1028,6 @@ static void SpriteCB_StatusSummaryBalls_OnSwitchout(struct Sprite *sprite)
 
 void UpdateNickInHealthbox(u8 healthboxSpriteId, struct Pokemon *mon)
 {
-    u32 healthboxSpriteId2 = gSprites[healthboxSpriteId].oam.affineParam;
     u8 nickname[POKEMON_NAME_LENGTH + 1];
     void *ptr;
     u32 species;
@@ -1834,487 +1062,75 @@ void UpdateNickInHealthbox(u8 healthboxSpriteId, struct Pokemon *mon)
         break;
     }
 
-    if (UseGen4BattleUI())
-    {
-        u32 windowId, spriteTileNum;
-        u8 *windowTileData;
-
-        windowTileData = AddTextPrinterAndCreateWindowOnHealthboxToFit(gDisplayedStringBattle, 0, 3, 2, &windowId, 55, FALSE);
-        spriteTileNum = gSprites[healthboxSpriteId].oam.tileNum * TILE_SIZE_4BPP;
-
-        if (IsOnPlayerSide(gSprites[healthboxSpriteId].data[6]))
-        {
-            TextIntoHealthboxObject((void *)(OBJ_VRAM0 + 0x40 + spriteTileNum), windowTileData, 6);
-            ptr = (void *)(OBJ_VRAM0);
-            switch (GetBattlerCoordsIndex(gSprites[healthboxSpriteId].data[6]))
-            {
-            case BATTLE_COORDS_SINGLES:
-                ptr += spriteTileNum + 0x800;
-                break;
-            default:
-                ptr += spriteTileNum + 0x400;
-                break;
-            }
-            TextIntoHealthboxObject(ptr, windowTileData + 0xC0, 1);
-        }
-        else
-        {
-            TextIntoHealthboxObject((void *)(OBJ_VRAM0 + 0x20 + spriteTileNum), windowTileData, 7);
-        }
-        RemoveWindowOnHealthbox(windowId);
-    }
-    else
-    {
-        s16 savedValue1 = gSprites[healthboxSpriteId].data[1];
-        s16 savedValue2 = gSprites[healthboxSpriteId2].data[1];
-        gSprites[healthboxSpriteId].data[1] = healthboxSpriteId2;
-        gSprites[healthboxSpriteId2].data[1] = SPRITE_NONE;
-
-        u32 fontId = GetFontIdToFit(gDisplayedStringBattle, FONT_SMALL, 0, 55);
-
-        if (IsOnPlayerSide(gSprites[healthboxSpriteId].data[6]))
-        {
-            FillSpriteRectColor(healthboxSpriteId, 16, 5, 55, 11, HEALTHBOX_BG_INDEX);
-            AddSpriteTextPrinterParameterized6(healthboxSpriteId, fontId, 16, 3, 0, 0, GetHealthBoxTextColor(), 0, gDisplayedStringBattle);
-        }
-        else
-        {
-            FillSpriteRectColor(healthboxSpriteId, 8, 5, 55, 11, HEALTHBOX_BG_INDEX);
-            AddSpriteTextPrinterParameterized6(healthboxSpriteId, fontId, 8, 3, 0, 0, GetHealthBoxTextColor(), 0, gDisplayedStringBattle);
-        }
-
-        gSprites[healthboxSpriteId].data[1] = savedValue1;
-        gSprites[healthboxSpriteId2].data[1] = savedValue2;
-    }
+    Healthbox_DrawName(healthboxSpriteId, GetHealthboxKind(gSprites[healthboxSpriteId].hMain_Battler), gDisplayedStringBattle);
 }
 
-
-// ---------------------------------------------------------------------------
-// Dark theme contrast fixes
-//
-// Two small pieces of artwork are drawn from a palette entry the dark theme has
-// to darken for something else, so they lose their white. Rather than give them
-// palettes of their own, their pixels are moved onto a spare entry the dark
-// palettes keep white - the same trick Soulgold uses for its health bar, just
-// applied to the two places that actually need it here.
-// ---------------------------------------------------------------------------
-
-static u32 RemapPixelIndex(u32 pixels, u32 from, u32 to)
+u32 GetHealthboxMarks(enum BattlerId battler)
 {
-    u32 remapped = 0;
+    struct Pokemon *mon;
+    bool32 isCaught;
+    u32 marks = 0;
 
-    for (u32 shift = 0; shift < 32; shift += 4)
-    {
-        u32 index = (pixels >> shift) & 0xF;
+    if (IsOnPlayerSide(battler) || (gBattleTypeFlags & BATTLE_TYPE_CATCH_TUTORIAL))
+        return 0;
 
-        if (index == from)
-            index = to;
-        remapped |= index << shift;
-    }
+    mon = GetBattlerMon(battler);
+    isCaught = GetSetPokedexFlag(SpeciesToNationalPokedexNum(GetMonData(mon, MON_DATA_SPECIES)), FLAG_GET_CAUGHT);
+    // Trainer battles (#221, plan open-issues-2 D7): a species already caught
+    // gets a dim ball, if the TcloneR can take this Trainer's Pokemon. Nothing
+    // else is shown there, not even the shiny star.
+    if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+        return isCaught && CanCatchTrainerMon() ? HEALTHBOX_MARK_CAUGHT_DIM : 0;
+    if (IsGhostBattleWithoutScope())
+        return 0;
 
-    return remapped;
+    NuzlockeSelectDoubleOpponent(gBattlerPartyIndexes[battler]);
+    if (IsMonShiny(mon))
+        marks |= HEALTHBOX_MARK_SHINY;
+    if (isCaught)
+        marks |= HEALTHBOX_MARK_CAUGHT;
+    // The Safari Zone and Bug Contest suspend the one-encounter-per-zone rule, so
+    // the "first encounter" indicator would be misleading there.
+    else if ((IsNuzlockeActive() || OneTypeChallengeCaptureBlocked)
+          && !(NuzlockeIsSpeciesClauseActive || NuzlockeIsCaptureBlocked || OneTypeChallengeCaptureBlocked)
+          && !IsNuzlockeCaptureSuspended())
+        marks |= HEALTHBOX_MARK_FIRST;
+    return marks;
 }
 
-// The last-used-ball tab and the move-info tab share the ability pop-up's
-// palette, and the entries they draw with have to stay dark there because the
-// pop-up needs them: entry 7 is its ability panel, entry 5 its name strip. Both
-// tabs therefore lose their contrast, and they move onto entry 9, which is
-// already white on that palette and which none of the three sheets uses.
-//
-// Which entries to move differs per sheet, because entry 5 does not mean the
-// same thing in both: on the ball tab it is the R itself, which has to stay
-// dark against the badge that entry 7 draws, while on the move-info tab it is
-// the MOVE INFO caption sitting on the tab body and so has to go white.
-#define TAB_WHITE_DST_PAL_INDEX 9
-
-static const u8 sTabWhites_LastUsedBall[] = { 7 };
-static const u8 sTabWhites_MoveInfo[] = { 5, 7 };
-
-static void RecolorTabWhitesForDarkUi(u16 tileTag, u32 size, const u8 *srcIndexes, u32 srcCount)
-{
-    u16 tileStart = GetSpriteTileStartByTag(tileTag);
-    u32 *vram;
-    u32 i;
-
-    if (!IsDarkUiEnabled() || tileStart == 0xFFFF)
-        return;
-
-    vram = (u32 *)(OBJ_VRAM0 + tileStart * TILE_SIZE_4BPP);
-    for (i = 0; i < size / sizeof(u32); i++)
-    {
-        u32 pixels = vram[i];
-        u32 j;
-
-        for (j = 0; j < srcCount; j++)
-            pixels = RemapPixelIndex(pixels, srcIndexes[j], TAB_WHITE_DST_PAL_INDEX);
-        vram[i] = pixels;
-    }
-}
-
-// The caught-Pokemon indicator's white half is drawn from health bar palette
-// entry 2, which the dark palettes darken because the HP bar track uses it too.
-// Each skin has a different spare entry, and the dark health bar palettes keep
-// that one white.
-#define BALL_CAUGHT_WHITE_SRC_PAL_INDEX 2
-
-static u32 GetBallCaughtWhiteIndex(void)
-{
-    // Gen 4's artwork never touches entry 9; Gen 3's never touches entry 1.
-    return UseGen4BattleUI() ? 9 : 1;
-}
-
-// Faint version for trainer battles with the TcloneR (#221): a checkerboard
-// of the ball's pixels, the others transparent, so the health box shows
-// through and the ball reads at about half its contrast on every skin, theme
-// and COLOR without a palette entry of its own. One u32 is one row of eight
-// 4bpp pixels, the leftmost in the low nibble: even rows keep the even
-// pixels, odd rows the odd ones. (Tried and set aside: the outline alone,
-// which on Gen 3 becomes a "G" because the band across the ball uses the
-// outline's entry; the outline whole and a checkerboard inside, close to
-// the full ball.)
-static u32 FadeBallCaughtRow(u32 pixels, u32 row)
-{
-    return pixels & ((row & 1) ? 0xF0F0F0F0 : 0x0F0F0F0F);
-}
-
-static void CopyBallCaughtIndicatorGfx(const void *src, void *dest, bool32 faint)
-{
-    const u32 *src32 = src;
-    u32 buffer[TILE_SIZE_4BPP / sizeof(u32)];
-    u32 i;
-
-    if (!IsDarkUiEnabled() && !faint)
-    {
-        CpuCopy32(src, dest, TILE_SIZE_4BPP);
-        return;
-    }
-
-    for (i = 0; i < ARRAY_COUNT(buffer); i++)
-    {
-        buffer[i] = src32[i];
-        if (faint)
-            buffer[i] = FadeBallCaughtRow(buffer[i], i);
-        if (IsDarkUiEnabled())
-            buffer[i] = RemapPixelIndex(buffer[i], BALL_CAUGHT_WHITE_SRC_PAL_INDEX, GetBallCaughtWhiteIndex());
-    }
-
-    CpuCopy32(buffer, dest, TILE_SIZE_4BPP);
-}
-
-// Trainer battles (#221, plan open-issues-2 D7): with the TcloneR able to take
-// this trainer's Pokemon, a species already caught gets the faint ball. Nothing
-// else changes there: no Nuzlocke indicator, no shiny star (trainer battles
-// never drew one), and without the TcloneR the tile is not touched at all.
-static void TryAddTClonerCaughtIndicator(u8 healthboxSpriteId, bool8 noStatus)
+// The second row: marks and status, then the bar (or the numbers) in the space
+// they leave, still showing what it was showing.
+void UpdateHealthboxMarks(u32 healthboxSpriteId)
 {
     enum BattlerId battler = gSprites[healthboxSpriteId].hMain_Battler;
-    u8 healthBarSpriteId = gSprites[healthboxSpriteId].hMain_HealthBarSpriteId;
-    void *dest;
+    struct Sprite *right = &gSprites[gSprites[healthboxSpriteId].oam.affineParam];
+    enum HealthboxStatus status = Healthbox_GetStatus(GetMonData(GetBattlerMon(battler), MON_DATA_STATUS));
+    u32 statusColor = HEALTHBOX_STATUS + battler;
 
-    if (IsOnPlayerSide(battler) || !CanCatchTrainerMon())
-        return;
-
-    dest = (void *)(OBJ_VRAM0 + (gSprites[healthBarSpriteId].oam.tileNum + 8) * TILE_SIZE_4BPP);
-    if (noStatus && GetSetPokedexFlag(SpeciesToNationalPokedexNum(GetMonData(GetBattlerMon(battler), MON_DATA_SPECIES)), FLAG_GET_CAUGHT))
-        CopyBallCaughtIndicatorGfx(GetHealthboxElementGfxPtr(HEALTHBOX_GFX_STATUS_BALL_CAUGHT), dest, TRUE);
-    else // a status icon, or the next Pokemon sent out is not caught: the tile is blank again
-        CpuFill32(0, dest, TILE_SIZE_4BPP);
-}
-
-void TryAddPokeballIconToHealthbox(u8 healthboxSpriteId, bool8 noStatus)
-{
-    enum BattlerId battler;
-    u8 healthBarSpriteId, shinyIconOffset;
-
-    if (gBattleTypeFlags & BATTLE_TYPE_CATCH_TUTORIAL)
-        return;
-    if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+    if (status != HEALTHBOX_STATUS_NONE)
     {
-        TryAddTClonerCaughtIndicator(healthboxSpriteId, noStatus);
-        return;
+        u32 offset = OBJ_PLTT_ID(gSprites[healthboxSpriteId].oam.paletteNum) + statusColor;
+
+        FillPalette(Healthbox_GetStatusColor(status), offset, PLTT_SIZEOF(1));
+        CpuCopy16(&gPlttBufferUnfaded[offset], (u16 *)PLTT + offset, PLTT_SIZEOF(1));
     }
 
-    battler = gSprites[healthboxSpriteId].hMain_Battler;
-    if (IsOnPlayerSide(battler))
-        return;
-    if (GetBattlerSide(battler) == B_SIDE_OPPONENT && IsGhostBattleWithoutScope())
-        return;
-    healthBarSpriteId = gSprites[healthboxSpriteId].hMain_HealthBarSpriteId;
-    NuzlockeSelectDoubleOpponent(gBattlerPartyIndexes[battler]);
-
-    if (IsMonShiny(GetBattlerMon(battler)) && noStatus)
-    {
-        // Offset 18 shifts the shiny icon aside to make room for an indicator tile.
-        // No indicator is drawn while the Nuzlocke's capture rule is suspended, so the
-        // star stays in its unshifted position.
-        if (GetSetPokedexFlag(SpeciesToNationalPokedexNum(GetMonData(GetBattlerMon(battler), MON_DATA_SPECIES)), FLAG_GET_CAUGHT) || (IsNuzlockeActive() && !IsNuzlockeCaptureSuspended() && !(NuzlockeIsSpeciesClauseActive || OneTypeChallengeCaptureBlocked || NuzlockeIsCaptureBlocked)))
-            shinyIconOffset = 18;
-        else
-            shinyIconOffset = 17;
-        CpuCopy32(GetHealthboxElementGfxPtr(HEALTHBOX_GFX_SHINY_ICON), (void *)(OBJ_VRAM0 + (gSprites[healthboxSpriteId].oam.tileNum + shinyIconOffset) * TILE_SIZE_4BPP), 32);
-    }
-
-    if (!GetSetPokedexFlag(SpeciesToNationalPokedexNum(GetMonData(GetBattlerMon(battler), MON_DATA_SPECIES)), FLAG_GET_CAUGHT))
-    {
-        if (!IsNuzlockeActive() && !OneTypeChallengeCaptureBlocked)
-            return;
-        if (NuzlockeIsSpeciesClauseActive || NuzlockeIsCaptureBlocked || OneTypeChallengeCaptureBlocked)
-            return;
-        // The Safari Zone and Bug Contest suspend the one-encounter-per-zone rule, so
-        // the "first encounter" indicator would be misleading there.
-        if (IsNuzlockeCaptureSuspended())
-            return;
-
-        if (noStatus)
-            CpuCopy32(gNuzlockeFirstEncounterIndicatorGfx, (void *)(OBJ_VRAM0 + (gSprites[healthBarSpriteId].oam.tileNum + 8) * TILE_SIZE_4BPP), 32);
-        else
-            CpuFill32(0, (void *)(OBJ_VRAM0 + (gSprites[healthBarSpriteId].oam.tileNum + 8) * TILE_SIZE_4BPP), 32);
-        return;
-    }
-
-    if (noStatus)
-        CopyBallCaughtIndicatorGfx(GetHealthboxElementGfxPtr(HEALTHBOX_GFX_STATUS_BALL_CAUGHT), (void *)(OBJ_VRAM0 + (gSprites[healthBarSpriteId].oam.tileNum + 8) * TILE_SIZE_4BPP), FALSE);
+    gSprites[healthboxSpriteId].hMain_BarLeft = Healthbox_DrawMarks(healthboxSpriteId, GetHealthboxKind(battler), GetHealthboxMarks(battler), status, statusColor);
+    if (!gBattleSpritesDataPtr->battlerData[battler].hpNumbersNoBars)
+        DrawHealthboxHpBar(healthboxSpriteId, right->hOther_ShownHp, right->hOther_ShownMaxHp, right->hOther_ShownHp, right->hOther_ShownMaxHp);
     else
-        CpuFill32(0, (void *)(OBJ_VRAM0 + (gSprites[healthBarSpriteId].oam.tileNum + 8) * TILE_SIZE_4BPP), 32);
+        UpdateHpTextInHealthbox(healthboxSpriteId, HP_BOTH, right->hOther_ShownHp, right->hOther_ShownMaxHp);
 }
 
-static void UpdateStatusIconInHealthbox(u8 healthboxSpriteId)
-{
-    s32 i;
-    enum BattlerId battler;
-    u8 healthBarSpriteId;
-    u32 status, pltAdder;
-    const u8 *statusGfxPtr;
-    s16 tileNumAdder;
-    u8 statusPalId;
-
-    battler = gSprites[healthboxSpriteId].hMain_Battler;
-    healthBarSpriteId = gSprites[healthboxSpriteId].hMain_HealthBarSpriteId;
-    status = GetMonData(GetBattlerMon(battler), MON_DATA_STATUS);
-    if (IsOnPlayerSide(battler))
-    {
-        switch (GetBattlerCoordsIndex(battler))
-        {
-        case BATTLE_COORDS_SINGLES:
-            tileNumAdder = 0x1A;
-            break;
-        default:
-            tileNumAdder = 0x12;
-            break;
-        }
-    }
-    else
-    {
-        tileNumAdder = 0x11;
-    }
-
-    if (status & STATUS1_SLEEP)
-    {
-        statusGfxPtr = GetHealthboxElementGfxPtr(GetStatusIconForBattlerId(HEALTHBOX_GFX_STATUS_SLP_BATTLER0, battler));
-        statusPalId = PAL_STATUS_SLP;
-    }
-    else if (status & STATUS1_PSN_ANY)
-    {
-        statusGfxPtr = GetHealthboxElementGfxPtr(GetStatusIconForBattlerId(HEALTHBOX_GFX_STATUS_PSN_BATTLER0, battler));
-        statusPalId = PAL_STATUS_PSN;
-    }
-    else if (status & STATUS1_BURN)
-    {
-        statusGfxPtr = GetHealthboxElementGfxPtr(GetStatusIconForBattlerId(HEALTHBOX_GFX_STATUS_BRN_BATTLER0, battler));
-        statusPalId = PAL_STATUS_BRN;
-    }
-    else if (status & STATUS1_FREEZE)
-    {
-        statusGfxPtr = GetHealthboxElementGfxPtr(GetStatusIconForBattlerId(HEALTHBOX_GFX_STATUS_FRZ_BATTLER0, battler));
-        statusPalId = PAL_STATUS_FRZ;
-    }
-    else if (status & STATUS1_FROSTBITE)
-    {
-        statusGfxPtr = GetHealthboxElementGfxPtr(GetStatusIconForBattlerId(HEALTHBOX_GFX_STATUS_FRB_BATTLER0, battler));
-        statusPalId = PAL_STATUS_FRZ;
-    }
-    else if (status & STATUS1_PARALYSIS)
-    {
-        statusGfxPtr = GetHealthboxElementGfxPtr(GetStatusIconForBattlerId(HEALTHBOX_GFX_STATUS_PRZ_BATTLER0, battler));
-        statusPalId = PAL_STATUS_PAR;
-    }
-    else
-    {
-        if (UseGen4BattleUI())
-        {
-            if (IsOnPlayerSide(battler))
-                statusGfxPtr = GetHealthboxElementGfxPtr(HEALTHBOX_GFX_39);
-            else
-                statusGfxPtr = GetHealthboxElementGfxPtr(HEALTHBOX_GFX_40);
-        }
-        else
-        {
-            statusGfxPtr = GetHealthboxElementGfxPtr(HEALTHBOX_GFX_39);
-        }
-
-        for (i = 0; i < 3; i++)
-            CpuCopy32(statusGfxPtr, (void *)(OBJ_VRAM0 + (gSprites[healthboxSpriteId].oam.tileNum + tileNumAdder + i) * TILE_SIZE_4BPP), 32);
-
-        if (!gBattleSpritesDataPtr->battlerData[battler].hpNumbersNoBars)
-            CpuCopy32(GetHealthboxElementGfxPtr(HEALTHBOX_GFX_1), (void *)(OBJ_VRAM0 + gSprites[healthBarSpriteId].oam.tileNum * TILE_SIZE_4BPP), 64);
-
-        TryAddPokeballIconToHealthbox(healthboxSpriteId, TRUE);
-        return;
-    }
-
-    pltAdder = PLTT_ID(gSprites[healthboxSpriteId].oam.paletteNum);
-    pltAdder += battler + 12;
-
-    FillPalette(sStatusIconColors[statusPalId], OBJ_PLTT_OFFSET + pltAdder, PLTT_SIZEOF(1));
-    CpuCopy16(&gPlttBufferUnfaded[OBJ_PLTT_OFFSET + pltAdder], (u16 *)OBJ_PLTT + pltAdder, PLTT_SIZEOF(1));
-    CpuCopy32(statusGfxPtr, (void *)(OBJ_VRAM0 + (gSprites[healthboxSpriteId].oam.tileNum + tileNumAdder) * TILE_SIZE_4BPP), 96);
-    if (GetBattlerCoordsIndex(battler) == BATTLE_COORDS_DOUBLES || !IsOnPlayerSide(battler))
-    {
-        if (!gBattleSpritesDataPtr->battlerData[battler].hpNumbersNoBars)
-        {
-            CpuCopy32(GetHealthboxElementGfxPtr(HEALTHBOX_GFX_0), (void *)(OBJ_VRAM0 + gSprites[healthBarSpriteId].oam.tileNum * TILE_SIZE_4BPP), 32);
-            CpuCopy32(GetHealthboxElementGfxPtr(HEALTHBOX_GFX_65), (void *)(OBJ_VRAM0 + (gSprites[healthBarSpriteId].oam.tileNum + 1) * TILE_SIZE_4BPP), 32);
-        }
-    }
-    TryAddPokeballIconToHealthbox(healthboxSpriteId, FALSE);
-}
-
-static u8 GetStatusIconForBattlerId(u8 statusElementId, enum BattlerId battler)
-{
-    u8 ret = statusElementId;
-
-    switch (statusElementId)
-    {
-    case HEALTHBOX_GFX_STATUS_PSN_BATTLER0:
-        if (battler == 0)
-            ret = HEALTHBOX_GFX_STATUS_PSN_BATTLER0;
-        else if (battler == 1)
-            ret = HEALTHBOX_GFX_STATUS_PSN_BATTLER1;
-        else if (battler == 2)
-            ret = HEALTHBOX_GFX_STATUS_PSN_BATTLER2;
-        else
-            ret = HEALTHBOX_GFX_STATUS_PSN_BATTLER3;
-        break;
-    case HEALTHBOX_GFX_STATUS_PRZ_BATTLER0:
-        if (battler == 0)
-            ret = HEALTHBOX_GFX_STATUS_PRZ_BATTLER0;
-        else if (battler == 1)
-            ret = HEALTHBOX_GFX_STATUS_PRZ_BATTLER1;
-        else if (battler == 2)
-            ret = HEALTHBOX_GFX_STATUS_PRZ_BATTLER2;
-        else
-            ret = HEALTHBOX_GFX_STATUS_PRZ_BATTLER3;
-        break;
-    case HEALTHBOX_GFX_STATUS_SLP_BATTLER0:
-        if (battler == 0)
-            ret = HEALTHBOX_GFX_STATUS_SLP_BATTLER0;
-        else if (battler == 1)
-            ret = HEALTHBOX_GFX_STATUS_SLP_BATTLER1;
-        else if (battler == 2)
-            ret = HEALTHBOX_GFX_STATUS_SLP_BATTLER2;
-        else
-            ret = HEALTHBOX_GFX_STATUS_SLP_BATTLER3;
-        break;
-    case HEALTHBOX_GFX_STATUS_FRZ_BATTLER0:
-        if (battler == 0)
-            ret = HEALTHBOX_GFX_STATUS_FRZ_BATTLER0;
-        else if (battler == 1)
-            ret = HEALTHBOX_GFX_STATUS_FRZ_BATTLER1;
-        else if (battler == 2)
-            ret = HEALTHBOX_GFX_STATUS_FRZ_BATTLER2;
-        else
-            ret = HEALTHBOX_GFX_STATUS_FRZ_BATTLER3;
-        break;
-    case HEALTHBOX_GFX_STATUS_FRB_BATTLER0:
-        if (battler == 0)
-            ret = HEALTHBOX_GFX_STATUS_FRB_BATTLER0;
-        else if (battler == 1)
-            ret = HEALTHBOX_GFX_STATUS_FRB_BATTLER1;
-        else if (battler == 2)
-            ret = HEALTHBOX_GFX_STATUS_FRB_BATTLER2;
-        else
-            ret = HEALTHBOX_GFX_STATUS_FRB_BATTLER3;
-        break;
-    case HEALTHBOX_GFX_STATUS_BRN_BATTLER0:
-        if (battler == 0)
-            ret = HEALTHBOX_GFX_STATUS_BRN_BATTLER0;
-        else if (battler == 1)
-            ret = HEALTHBOX_GFX_STATUS_BRN_BATTLER1;
-        else if (battler == 2)
-            ret = HEALTHBOX_GFX_STATUS_BRN_BATTLER2;
-        else
-            ret = HEALTHBOX_GFX_STATUS_BRN_BATTLER3;
-        break;
-    }
-    return ret;
-}
-
-static void UpdateSafariBallsTextOnHealthbox(u8 healthboxSpriteId)
-{
-    if (UseGen4BattleUI())
-    {
-        u32 windowId, spriteTileNum;
-        u8 *windowTileData;
-
-        windowTileData = AddTextPrinterAndCreateWindowOnHealthbox(gText_SafariBalls, 2, 3, 2, &windowId, FALSE);
-        spriteTileNum = gSprites[healthboxSpriteId].oam.tileNum * TILE_SIZE_4BPP;
-        TextIntoHealthboxObject((void *)(OBJ_VRAM0 + 0x40) + spriteTileNum, windowTileData, 6);
-        TextIntoHealthboxObject((void *)(OBJ_VRAM0 + 0x800) + spriteTileNum, windowTileData + 0xC0, 2);
-        RemoveWindowOnHealthbox(windowId);
-    }
-    else
-    {
-        u32 healthboxSpriteId2 = gSprites[healthboxSpriteId].oam.affineParam;
-
-        s16 savedValue1 = gSprites[healthboxSpriteId].data[1];
-        s16 savedValue2 = gSprites[healthboxSpriteId2].data[1];
-        gSprites[healthboxSpriteId].data[1] = healthboxSpriteId2;
-        gSprites[healthboxSpriteId2].data[1] = SPRITE_NONE;
-
-        AddSpriteTextPrinterParameterized6(healthboxSpriteId, FONT_SMALL, 16, 3, 0, 0, GetHealthBoxTextColor(), 0, gText_SafariBalls);
-
-        gSprites[healthboxSpriteId].data[1] = savedValue1;
-        gSprites[healthboxSpriteId2].data[1] = savedValue2;
-    }
-}
-
-static void UpdateLeftNoOfBallsTextOnHealthbox(u8 healthboxSpriteId)
+static void UpdateSafariTextOnHealthbox(u8 healthboxSpriteId)
 {
     u8 text[16];
-    u8 *txtPtr;
 
-    txtPtr = StringCopy(text, gText_SafariBallLeft);
-    ConvertIntToDecimalStringN(txtPtr, gNumSafariBalls, STR_CONV_MODE_LEFT_ALIGN, 2);
-
-    if (UseGen4BattleUI())
-    {
-        u32 windowId, spriteTileNum;
-        u8 *windowTileData;
-
-        windowTileData = AddTextPrinterAndCreateWindowOnHealthbox(text, GetStringRightAlignXOffset(FONT_SMALL, text, 0x2F), 3, 2, &windowId, FALSE);
-        spriteTileNum = gSprites[healthboxSpriteId].oam.tileNum * TILE_SIZE_4BPP;
-        SafariTextIntoHealthboxObject((void *)(OBJ_VRAM0 + 0x2C0) + spriteTileNum, windowTileData, 2);
-        SafariTextIntoHealthboxObject((void *)(OBJ_VRAM0 + 0xA00) + spriteTileNum, windowTileData + 0x40, 4);
-        RemoveWindowOnHealthbox(windowId);
-    }
-    else
-    {
-        u32 healthboxSpriteId2 = gSprites[healthboxSpriteId].oam.affineParam;
-
-        s16 savedValue1 = gSprites[healthboxSpriteId].data[1];
-        s16 savedValue2 = gSprites[healthboxSpriteId2].data[1];
-        gSprites[healthboxSpriteId].data[1] = healthboxSpriteId2;
-        gSprites[healthboxSpriteId2].data[1] = SPRITE_NONE;
-
-        FillSpriteRectColor(healthboxSpriteId, 55, 19, 31, 12, HEALTHBOX_BG_INDEX);
-        AddSpriteTextPrinterParameterized6(healthboxSpriteId, FONT_SMALL, 55, 19, 0, 0, GetHealthBoxTextColor(), 0, text);
-
-        gSprites[healthboxSpriteId].data[1] = savedValue1;
-        gSprites[healthboxSpriteId2].data[1] = savedValue2;
-    }
+    ConvertIntToDecimalStringN(StringCopy(text, gText_SafariBallLeft), gNumSafariBalls, STR_CONV_MODE_LEFT_ALIGN, 2);
+    Healthbox_DrawSafari(healthboxSpriteId, gText_SafariBalls, text);
 }
 
-// A shiny Pokemon gets the gold healthbox, as in Soulgold. The safari box has
+// A shiny Pokemon gets a gold (or ruby) healthbox. The safari box has
 // no Pokemon behind it, so it always keeps the normal palette.
 static void UpdateHealthboxPalette(u8 healthboxSpriteId, struct Pokemon *mon, u8 elementId)
 {
@@ -2330,10 +1146,11 @@ static void UpdateHealthboxPalette(u8 healthboxSpriteId, struct Pokemon *mon, u8
         // shiny Pokemon does not spend an OBJ palette slot on it. LoadSpritePalette
         // is idempotent and returns 0xFF when the table is full, in which case the
         // box falls back to the normal palette instead of drawing with a stale one.
-        struct SpritePalette palettes[3];
+        u16 palette[HEALTHBOX_COLOR_COUNT];
+        struct SpritePalette spritePal = {palette, TAG_HEALTHBOX_SHINY_PAL};
 
-        GetHealthBoxHealthBarPalettes(palettes);
-        paletteNum = LoadSpritePalette(&palettes[2]);
+        Healthbox_GetPalette(palette, TRUE);
+        paletteNum = LoadSpritePalette(&spritePal);
     }
     else
     {
@@ -2358,85 +1175,52 @@ void RestoreHealthboxPalette(enum BattlerId battler)
     UpdateHealthboxPalette(gHealthboxSpriteIds[battler], GetBattlerMon(battler), HEALTHBOX_ALL);
 }
 
+static void UpdateExpBarInHealthbox(u32 healthboxSpriteId, struct Pokemon *mon)
+{
+    enum BattlerId battler = gSprites[healthboxSpriteId].hMain_Battler;
+    const u32 *expTable = gExperienceTables[gSpeciesInfo[GetMonData(mon, MON_DATA_SPECIES)].growthRate];
+    u32 level = GetMonData(mon, MON_DATA_LEVEL);
+    s32 currExpBarValue = GetMonData(mon, MON_DATA_EXP) - expTable[level];
+    s32 maxExpBarValue = expTable[level + 1] - expTable[level];
+
+    SetBattleBarStruct(battler, healthboxSpriteId, maxExpBarValue, currExpBarValue, 0);
+    MoveBattleBar(battler, healthboxSpriteId, EXP_BAR, 0);
+}
+
 void UpdateHealthboxAttribute(u8 healthboxSpriteId, struct Pokemon *mon, u8 elementId)
 {
     enum BattlerId battler = gSprites[healthboxSpriteId].hMain_Battler;
     s32 maxHp = GetMonData(mon, MON_DATA_MAX_HP);
     s32 currHp = GetMonData(mon, MON_DATA_HP);
+    bool32 all = elementId == HEALTHBOX_ALL;
 
     UpdateHealthboxPalette(healthboxSpriteId, mon, elementId);
 
-    if (IsOnPlayerSide(battler))
+    if (elementId == HEALTHBOX_SAFARI_ALL_TEXT || elementId == HEALTHBOX_SAFARI_BALLS_TEXT)
     {
-        u8 isDoubles = GetBattlerCoordsIndex(battler) == BATTLE_COORDS_DOUBLES;
-
-        if (elementId == HEALTHBOX_LEVEL || elementId == HEALTHBOX_ALL)
-            UpdateLvlInHealthbox(healthboxSpriteId, GetMonData(mon, MON_DATA_LEVEL));
-
-        if (elementId == HEALTHBOX_ALL)
-            UpdateHpTextInHealthbox(healthboxSpriteId, HP_BOTH, currHp, maxHp);
-        else if (elementId == HEALTHBOX_MAX_HP)
-            UpdateHpTextInHealthbox(healthboxSpriteId, HP_MAX, currHp, maxHp);
-        else if (elementId == HEALTHBOX_CURRENT_HP)
-            UpdateHpTextInHealthbox(healthboxSpriteId, HP_CURRENT, currHp, maxHp);
-
-        if (elementId == HEALTHBOX_HEALTH_BAR || elementId == HEALTHBOX_ALL)
-        {
-            LoadBattleBarGfx(0);
-            SetBattleBarStruct(battler, healthboxSpriteId, maxHp, currHp, 0);
-            MoveBattleBar(battler, healthboxSpriteId, HEALTH_BAR, 0);
-        }
-
-        if (!isDoubles && (elementId == HEALTHBOX_EXP_BAR || elementId == HEALTHBOX_ALL))
-        {
-            u16 species;
-            u32 exp, currLevelExp;
-            s32 currExpBarValue, maxExpBarValue;
-            u8 level;
-
-            LoadBattleBarGfx(3);
-            species = GetMonData(mon, MON_DATA_SPECIES);
-            level = GetMonData(mon, MON_DATA_LEVEL);
-            exp = GetMonData(mon, MON_DATA_EXP);
-            currLevelExp = gExperienceTables[gSpeciesInfo[species].growthRate][level];
-            currExpBarValue = exp - currLevelExp;
-            maxExpBarValue = gExperienceTables[gSpeciesInfo[species].growthRate][level + 1] - currLevelExp;
-            SetBattleBarStruct(battler, healthboxSpriteId, maxExpBarValue, currExpBarValue, isDoubles);
-            MoveBattleBar(battler, healthboxSpriteId, EXP_BAR, 0);
-        }
-        if (elementId == HEALTHBOX_NICK || elementId == HEALTHBOX_ALL)
-            UpdateNickInHealthbox(healthboxSpriteId, mon);
-        if (elementId == HEALTHBOX_STATUS_ICON || elementId == HEALTHBOX_ALL)
-            UpdateStatusIconInHealthbox(healthboxSpriteId);
-        if (elementId == HEALTHBOX_SAFARI_ALL_TEXT)
-            UpdateSafariBallsTextOnHealthbox(healthboxSpriteId);
-        if (elementId == HEALTHBOX_SAFARI_ALL_TEXT || elementId == HEALTHBOX_SAFARI_BALLS_TEXT)
-            UpdateLeftNoOfBallsTextOnHealthbox(healthboxSpriteId);
+        if (IsOnPlayerSide(battler))
+            UpdateSafariTextOnHealthbox(healthboxSpriteId);
+        return;
     }
-    else
+
+    if (all || elementId == HEALTHBOX_LEVEL)
+        UpdateLvlInHealthbox(healthboxSpriteId, GetMonData(mon, MON_DATA_LEVEL));
+    if (all)
+        SetShownHp(healthboxSpriteId, currHp, maxHp);
+    // Before the bar and the numbers: it says where they begin.
+    if (all || elementId == HEALTHBOX_STATUS_ICON)
+        UpdateHealthboxMarks(healthboxSpriteId);
+    if (all || elementId == HEALTHBOX_MAX_HP || elementId == HEALTHBOX_CURRENT_HP)
+        UpdateHpTextInHealthbox(healthboxSpriteId, HP_BOTH, currHp, maxHp);
+    if (all || elementId == HEALTHBOX_HEALTH_BAR)
     {
-        if (elementId == HEALTHBOX_LEVEL || elementId == HEALTHBOX_ALL)
-            UpdateLvlInHealthbox(healthboxSpriteId, GetMonData(mon, MON_DATA_LEVEL));
-        if (gBattleSpritesDataPtr->battlerData[battler].hpNumbersNoBars)
-        {
-            if (elementId == HEALTHBOX_ALL)
-                UpdateHpTextInHealthbox(healthboxSpriteId, HP_BOTH, currHp, maxHp);
-            else if (elementId == HEALTHBOX_MAX_HP)
-                UpdateHpTextInHealthbox(healthboxSpriteId, HP_MAX, currHp, maxHp);
-            else if (elementId == HEALTHBOX_CURRENT_HP)
-                UpdateHpTextInHealthbox(healthboxSpriteId, HP_CURRENT, currHp, maxHp);
-        }
-        if (elementId == HEALTHBOX_HEALTH_BAR || elementId == HEALTHBOX_ALL)
-        {
-            LoadBattleBarGfx(0);
-            SetBattleBarStruct(battler, healthboxSpriteId, maxHp, currHp, 0);
-            MoveBattleBar(battler, healthboxSpriteId, HEALTH_BAR, 0);
-        }
-        if (elementId == HEALTHBOX_NICK || elementId == HEALTHBOX_ALL)
-            UpdateNickInHealthbox(healthboxSpriteId, mon);
-        if (elementId == HEALTHBOX_STATUS_ICON || elementId == HEALTHBOX_ALL)
-            UpdateStatusIconInHealthbox(healthboxSpriteId);
+        SetBattleBarStruct(battler, healthboxSpriteId, maxHp, currHp, 0);
+        MoveBattleBar(battler, healthboxSpriteId, HEALTH_BAR, 0);
     }
+    if ((all || elementId == HEALTHBOX_EXP_BAR) && GetHealthboxKind(battler) == HEALTHBOX_KIND_PLAYER)
+        UpdateExpBarInHealthbox(healthboxSpriteId, mon);
+    if (all || elementId == HEALTHBOX_NICK)
+        UpdateNickInHealthbox(healthboxSpriteId, mon);
 }
 
 #define B_EXPBAR_PIXELS 64
@@ -2482,90 +1266,30 @@ s32 MoveBattleBar(enum BattlerId battler, u8 healthboxSpriteId, u8 whichBar, u8 
 
 static void MoveBattleBarGraphically(enum BattlerId battler, u8 whichBar)
 {
-    u8 array[8];
-    u8 level;
-    u8 barElementId;
-    u8 i;
-    s32 currValue, maxValue;
+    const struct BattleBarInfo *bar = &gBattleSpritesDataPtr->battleBars[battler];
+    u32 scale = whichBar == HEALTH_BAR ? B_HEALTHBAR_PIXELS : B_EXPBAR_PIXELS;
+    s32 value = bar->currValue;
+    s32 maxValue = bar->maxValue;
+    s32 shown = value;
 
-    switch (whichBar)
+    // CalcNewBarValue counts the small ones in fractions of a point.
+    if (maxValue < (s32)scale)
     {
-    case HEALTH_BAR:
-        if (B_HPBAR_COLOR_THRESHOLD < GEN_5)
-        {
-            maxValue = B_HEALTHBAR_PIXELS;
-            currValue = CalcBarFilledPixels(gBattleSpritesDataPtr->battleBars[battler].maxValue,
-                                gBattleSpritesDataPtr->battleBars[battler].oldValue,
-                                gBattleSpritesDataPtr->battleBars[battler].receivedValue,
-                                &gBattleSpritesDataPtr->battleBars[battler].currValue,
-                                array, B_HEALTHBAR_PIXELS / 8);
-        }
-        else
-        {
-            CalcBarFilledPixels(gBattleSpritesDataPtr->battleBars[battler].maxValue,
-                                gBattleSpritesDataPtr->battleBars[battler].oldValue,
-                                gBattleSpritesDataPtr->battleBars[battler].receivedValue,
-                                &gBattleSpritesDataPtr->battleBars[battler].currValue,
-                                array, B_HEALTHBAR_PIXELS / 8);
+        shown = Q_24_8_TO_INT(value);
+        maxValue = Q_24_8(maxValue);
+    }
 
-            maxValue = gBattleSpritesDataPtr->battleBars[battler].maxValue;
-            currValue = gBattleSpritesDataPtr->battleBars[battler].currValue;
+    if (whichBar == HEALTH_BAR)
+    {
+        SetShownHp(bar->healthboxSpriteId, shown, bar->maxValue);
+        DrawHealthboxHpBar(bar->healthboxSpriteId, value, maxValue, shown, bar->maxValue);
+    }
+    else
+    {
+        enum HealthboxKind kind = GetHealthboxKind(battler);
+        bool32 atMax = GetMonData(GetBattlerMon(battler), MON_DATA_LEVEL) >= MAX_LEVEL;
 
-            if (maxValue < B_HEALTHBAR_PIXELS)
-                currValue = Q_24_8_TO_INT(currValue);
-        }
-
-        switch (GetHPBarLevel(currValue, maxValue))
-        {
-        case HP_BAR_FULL:
-        case HP_BAR_GREEN:
-            barElementId = HEALTHBOX_GFX_HP_BAR_GREEN;
-            break;
-        case HP_BAR_YELLOW:
-            barElementId = HEALTHBOX_GFX_HP_BAR_YELLOW;
-            break;
-        default:
-        case HP_BAR_RED:
-            if (maxValue > 1) // handling for wonder guard
-                barElementId = HEALTHBOX_GFX_HP_BAR_RED;
-            else
-                barElementId = HEALTHBOX_GFX_HP_BAR_GREEN;
-            break;
-        }
-
-        for (i = 0; i < 6; i++)
-        {
-            u8 healthbarSpriteId = gSprites[gBattleSpritesDataPtr->battleBars[battler].healthboxSpriteId].hMain_HealthBarSpriteId;
-            if (i < 2)
-                CpuCopy32(GetHealthboxElementGfxPtr(barElementId) + array[i] * 32,
-                          (void *)(OBJ_VRAM0 + (gSprites[healthbarSpriteId].oam.tileNum + 2 + i) * TILE_SIZE_4BPP), 32);
-            else
-                CpuCopy32(GetHealthboxElementGfxPtr(barElementId) + array[i] * 32,
-                          (void *)(OBJ_VRAM0 + 64 + (i + gSprites[healthbarSpriteId].oam.tileNum) * TILE_SIZE_4BPP), 32);
-        }
-        break;
-    case EXP_BAR:
-        CalcBarFilledPixels(gBattleSpritesDataPtr->battleBars[battler].maxValue,
-                    gBattleSpritesDataPtr->battleBars[battler].oldValue,
-                    gBattleSpritesDataPtr->battleBars[battler].receivedValue,
-                    &gBattleSpritesDataPtr->battleBars[battler].currValue,
-                    array, B_EXPBAR_PIXELS / 8);
-        level = GetMonData(GetBattlerMon(battler), MON_DATA_LEVEL);
-        if (level >= MAX_LEVEL)
-        {
-            for (i = 0; i < 8; i++)
-                array[i] = 0;
-        }
-        for (i = 0; i < 8; i++)
-        {
-            if (i < 4)
-                CpuCopy32(GetHealthboxElementGfxPtr(HEALTHBOX_GFX_12) + array[i] * 32,
-                          (void *)(OBJ_VRAM0 + (gSprites[gBattleSpritesDataPtr->battleBars[battler].healthboxSpriteId].oam.tileNum + 0x24 + i) * TILE_SIZE_4BPP), 32);
-            else
-                CpuCopy32(GetHealthboxElementGfxPtr(HEALTHBOX_GFX_12) + array[i] * 32,
-                          (void *)(OBJ_VRAM0 + 0xB80 + (i + gSprites[gBattleSpritesDataPtr->battleBars[battler].healthboxSpriteId].oam.tileNum) * TILE_SIZE_4BPP), 32);
-        }
-        break;
+        Healthbox_DrawExpBar(bar->healthboxSpriteId, kind, atMax ? 0 : Healthbox_GetBarPixels(value, maxValue, Healthbox_GetExpBarWidth(kind)));
     }
 }
 
@@ -2643,50 +1367,6 @@ static s32 CalcNewBarValue(s32 maxValue, s32 oldValue, s32 receivedValue, s32 *c
     return ret;
 }
 
-static u8 CalcBarFilledPixels(s32 maxValue, s32 oldValue, s32 receivedValue, s32 *currValue, u8 *pixelsArray, u8 scale)
-{
-    u8 pixels, filledPixels, totalPixels;
-    u8 i;
-
-    s32 newValue = SubtractClamped(HP_EMPTY, maxValue, oldValue, receivedValue);
-    totalPixels = scale * 8;
-
-    for (i = 0; i < scale; i++)
-        pixelsArray[i] = 0;
-
-    // Safe Div, because 2vs1 battles can have maxValue 0.
-    if (maxValue < totalPixels)
-        pixels = SAFE_DIV(*currValue * totalPixels, maxValue) >> 8;
-    else
-        pixels = SAFE_DIV(*currValue * totalPixels, maxValue);
-
-    filledPixels = pixels;
-
-    if (filledPixels == 0 && newValue > 0)
-    {
-        pixelsArray[0] = 1;
-        filledPixels = 1;
-    }
-    else
-    {
-        for (i = 0; i < scale; i++)
-        {
-            if (pixels >= 8)
-            {
-                pixelsArray[i] = 8;
-            }
-            else
-            {
-                pixelsArray[i] = pixels;
-                break;
-            }
-            pixels -= 8;
-        }
-    }
-
-    return filledPixels;
-}
-
 static u8 GetScaledExpFraction(s32 oldValue, s32 receivedValue, s32 maxValue, u8 scale)
 {
     s32 newVal, result;
@@ -2740,122 +1420,10 @@ u8 GetHPBarLevel(s16 hp, s16 maxhp)
     return HP_BAR_EMPTY;
 }
 
-static void FillHealthboxObject(void *dest, u32 valMult, u32 numTiles)
-{
-    CpuFill32(0x11111111 * valMult, dest, numTiles * TILE_SIZE_4BPP);
-}
-
-static u8 *AddTextPrinterAndCreateWindowOnHealthboxWithFont(const u8 *str, u32 x, u32 y, u32 bgColor, u32 *windowId, u32 fontId, bool32 isHP)
-{
-    u16 winId;
-    u8 color[3];
-    struct WindowTemplate winTemplate = sHealthboxWindowTemplate;
-
-    union TextColor textColor = GetHealthBoxTextColor();
-
-    winId = AddWindow(&winTemplate);
-    FillWindowPixelBuffer(winId, PIXEL_FILL(bgColor));
-
-    // The nickname, the level and the HP numbers are drawn through this window
-    // rather than straight onto the sprite, so they need the same colours as the
-    // rest of the healthbox text instead of the hardcoded light-theme pair.
-    color[0] = bgColor;
-    color[1] = textColor.foreground;
-    color[2] = textColor.shadow;
-
-    // The light theme shades the HP numbers one step darker than the rest of the
-    // text. Only it has the room for that: on a dark palette entries 3 and 4 are
-    // both nearly black, so the distinction would be invisible anyway.
-    if (isHP && textColor.foreground == sHealthBoxTextColor.foreground)
-        color[2] = 4;
-
-    AddTextPrinterParameterized4(winId, fontId, x, y, 0, 0, color, TEXT_SKIP_DRAW, str);
-
-    *windowId = winId;
-    return (u8 *)(GetWindowAttribute(winId, WINDOW_TILE_DATA));
-}
-
-static u8 *AddTextPrinterAndCreateWindowOnHealthbox(const u8 *str, u32 x, u32 y, u32 bgColor, u32 *windowId, bool32 isHP)
-{
-    return AddTextPrinterAndCreateWindowOnHealthboxWithFont(str, x, y, bgColor, windowId, FONT_SMALL, isHP);
-}
-
-static u8 *AddTextPrinterAndCreateWindowOnHealthboxToFit(const u8 *str, u32 x, u32 y, u32 bgColor, u32 *windowId, u32 width, bool32 isHP)
-{
-    u32 fontId = GetFontIdToFit(str, FONT_SMALL, 0, width);
-    return AddTextPrinterAndCreateWindowOnHealthboxWithFont(str, x, y, bgColor, windowId, fontId, isHP);
-}
-
-static void RemoveWindowOnHealthbox(u32 windowId)
-{
-    RemoveWindow(windowId);
-}
-
-static void HpTextIntoHealthboxObject(void *dest, u8 *windowTileData, u32 windowWidth)
-{
-    CpuCopy32(windowTileData + 256, dest, windowWidth * TILE_SIZE_4BPP);
-}
-
-static void TextIntoHealthboxObject(void *dest, u8 *windowTileData, s32 windowWidth)
-{
-    CpuCopy32(windowTileData + 256, dest + 256, windowWidth * TILE_SIZE_4BPP);
-    if (windowWidth > 0)
-    {
-        do
-        {
-            CpuCopy32(windowTileData + 20, dest + 20, 12);
-            dest += 32, windowTileData += 32;
-            windowWidth--;
-        } while (windowWidth != 0);
-    }
-}
-
-static void SafariTextIntoHealthboxObject(void *dest, u8 *windowTileData, u32 windowWidth)
-{
-    CpuCopy32(windowTileData, dest, windowWidth * TILE_SIZE_4BPP);
-    CpuCopy32(windowTileData + 256, dest + 256, windowWidth * TILE_SIZE_4BPP);
-}
-
 #define ABILITY_POP_UP_POS_X_DIFF  64
 #define ABILITY_POP_UP_POS_X_SLIDE 128
 #define ABILITY_POP_UP_POS_X_SPEED 4
-
-#define ABILITY_POP_UP_WIN_WIDTH   10
-#define ABILITY_POP_UP_STR_WIDTH   (ABILITY_POP_UP_WIN_WIDTH * 8)
-
-#define ABILITY_POP_UP_PLAYER_LEFT_WIN_W    6
-#define ABILITY_POP_UP_PLAYER_RIGHT_WIN_W   4
-#define ABILITY_POP_UP_OPPONENT_LEFT_WIN_W  7
-#define ABILITY_POP_UP_OPPONENT_RIGHT_WIN_W 3
-
 #define ABILITY_POP_UP_WAIT_FRAMES 48
-
-/*
- * BG = BackGround
- * FG = ForeGround
- * SH = SHadow
- */
-#define ABILITY_POP_UP_BATTLER_BG_TXTCLR 5
-#define ABILITY_POP_UP_BATTLER_FG_TXTCLR 7
-#define ABILITY_POP_UP_BATTLER_SH_TXTCLR 1
-
-// TAG_ABILITY_POP_UP is shared by the ability pop-up, the last-used-ball tab and
-// the move-info tab, and entry 7 does double duty across them: it is the white
-// panel the ability name sits on, and it is also the R glyph on the ball tab. It
-// cannot go black without erasing that glyph, so in dark mode it becomes a mid
-// grey that works as both, with entry 4 (the inset behind the glyph) pushed
-// darker to keep the contrast. The pop-up's own name text moves off entry 7 onto
-// entry 9, which no artwork on this palette uses.
-#define ABILITY_POP_UP_BATTLER_FG_TXTCLR_DARK 9
-
-static u32 GetAbilityPopUpBattlerFgColor(void)
-{
-    return IsDarkUiEnabled() ? ABILITY_POP_UP_BATTLER_FG_TXTCLR_DARK : ABILITY_POP_UP_BATTLER_FG_TXTCLR;
-}
-
-#define ABILITY_POP_UP_ABILITY_BG_TXTCLR 7
-#define ABILITY_POP_UP_ABILITY_FG_TXTCLR 9
-#define ABILITY_POP_UP_ABILITY_SH_TXTCLR 1
 
 #define sState          data[0]
 #define sAutoDestroy    data[1]
@@ -2874,164 +1442,12 @@ enum
 
 enum
 {
-    TAG_ABILITY_POP_UP = 0xD720, // Only used for the SpritePalette, the rest below is for the SpriteSheets.
-    TAG_ABILITY_POP_UP_PLAYER1 = TAG_ABILITY_POP_UP,
+    TAG_ABILITY_POP_UP_PLAYER1 = 0xD720,
     TAG_ABILITY_POP_UP_OPPONENT1,
     TAG_ABILITY_POP_UP_PLAYER2,
     TAG_ABILITY_POP_UP_OPPONENT2,
     TAG_LAST_BALL_WINDOW,
 };
-
-static const u32 sAbilityPopUpGfx[] = INCBIN_U32("graphics/battle_interface/ability_pop_up.4bpp");
-static const u16 sAbilityPopUpPaletteGen4[] = INCBIN_U16("graphics/battle_interface/gen4/ability_pop_up.gbapal");
-#if IS_HNS
-static const u16 sAbilityPopUpPaletteGen3[] = INCBIN_U16("graphics/battle_interface/hns/ability_pop_up.gbapal");
-#else
-static const u16 sAbilityPopUpPaletteGen3[] = INCBIN_U16("graphics/battle_interface/ability_pop_up.gbapal");
-#endif
-
-static const struct SpriteSheet sSpriteSheet_AbilityPopUp =
-{
-    sAbilityPopUpGfx, sizeof(sAbilityPopUpGfx), TAG_ABILITY_POP_UP
-};
-
-static const u16 sDarkAbilityPopUpPaletteGen3[16] =
-{
-    [ 0] = RGB( 0, 22, 11),
-    [ 1] = RGB( 2,  2,  2),  // was RGB(17, 16, 18) - text shadow, outer border
-    [ 2] = RGB( 3,  3,  3),  // was RGB(12, 11, 13) - inner border
-    [ 3] = RGB( 9,  8, 10),
-    [ 4] = RGB( 2,  1,  2),  // was RGB(7, 3, 10) - inset behind the R glyph, pop-up border
-    [ 5] = RGB( 4,  4,  4),  // was RGB(12, 11, 13) - name strip background
-    [ 6] = RGB( 3,  3,  3),  // was RGB(28, 29, 30) - divider
-    [ 7] = RGB( 9,  9,  9),  // was RGB(31, 31, 31) - ability strip background and the R glyph
-    [ 8] = RGB( 4,  4,  4),  // was RGB(13, 14, 14) - tab body
-    [ 9] = RGB(31, 31, 31),  // was RGB(9, 8, 10) - text foreground (no artwork uses this entry)
-    [10] = RGB( 4,  4,  4),  // was RGB(13, 14, 14) - tab shading
-    [11] = RGB( 9,  8, 10),
-    [12] = RGB( 4,  4,  4),  // was RGB(13, 14, 14) - tab shading
-    [13] = RGB( 8,  8,  8),  // was RGB(26, 26, 25) - tab body
-    [14] = RGB( 5,  5,  5),  // was RGB(16, 17, 17) - tab shading
-    [15] = RGB( 9,  8, 10),
-};
-
-static const u16 sDarkAbilityPopUpPaletteGen4[16] =
-{
-    [ 0] = RGB( 0, 22, 11),
-    [ 1] = RGB( 2,  2,  2),  // was RGB(23, 23, 23) - text shadow, outer border
-    [ 2] = RGB( 3,  3,  3),  // was RGB(18, 18, 18) - inner border
-    [ 3] = RGB( 7,  6,  8),
-    [ 4] = RGB( 2,  2,  2),  // was RGB(8, 8, 8) - inset behind the R glyph, pop-up border
-    [ 5] = RGB( 4,  4,  4),  // was RGB(14, 14, 14) - name strip background
-    [ 6] = RGB( 3,  3,  3),  // was RGB(19, 19, 19) - divider
-    [ 7] = RGB( 9,  9,  9),  // was RGB(31, 31, 31) - ability strip background and the R glyph
-    [ 8] = RGB( 8,  8,  8),  // was RGB(26, 26, 25) - tab body
-    [ 9] = RGB(31, 31, 31),  // was RGB(8, 8, 8) - text foreground (no artwork uses this entry)
-    [10] = RGB( 4,  4,  4),  // was RGB(14, 14, 14) - tab shading
-    [11] = RGB( 8,  8,  8),
-    [12] = RGB( 2,  2,  2),  // was RGB(6, 6, 6) - tab shading
-    [13] = RGB( 7,  7,  7),  // was RGB(23, 23, 23) - tab body
-    [14] = RGB( 6,  6,  6),  // was RGB(19, 19, 19) - tab shading
-    [15] = RGB( 8,  8,  8),
-};
-
-// COLOR option (docs/plans/ui-theme.md, phase 4), over the palette of the
-// current mode. Pop-up, counted on ability_pop_up.4bpp: 4 outline (and the inset
-// behind the R of the ball tab), 2 inner border, 5 the name strip, 6 the
-// divider, 7 the ability strip; text 7 or 9 on them, shadow 1. Tabs, counted on
-// move_info_window_*.4bpp and last_used_ball_*.4bpp. Gen 3: both tabs body 13,
-// shading 12/14, outline 15. Gen 4: the ball tab has body 8, the lower band 13
-// (under the arrows: ArrowsChangeColorLastBallCycle hides them with 13), corners
-// 14 and the outline 4/7 of the pop-up list; MOVE INFO is the same art on both
-// skins (body 13, shading 12/14, outline 15), so 15 follows the ball tab's
-// outline. In dark mode the tabs' whites are already moved to 9
-// (RecolorTabWhitesForDarkUi), the text. The base value of each entry is
-// noted as light Gen 3 / light Gen 4 (dark: Gen 3 / Gen 4).
-static const struct UiThemeEntry sThemeAbilityPopUpEntries[2][7] =
-{
-    [FALSE] = {
-        UI_THEME_MIX(  1, SHADOW, FRAME, 4),      // text shadow, outer border, was RGB(17, 16, 18) / RGB(23, 23, 23)
-        UI_THEME_ENTRY(2, FRAME),                 // inner border, was RGB(12, 11, 13) / RGB(18, 18, 18)
-        UI_THEME_ENTRY(4, FRAME_DARK),            // outline, inset behind R, was RGB(7, 3, 10) / RGB(8, 8, 8)
-        UI_THEME_MIX(  5, FRAME_DARK, FRAME, 3),  // name strip, was RGB(12, 11, 13) / RGB(14, 14, 14)
-        UI_THEME_ENTRY(6, FRAME_LIGHT),           // divider, was RGB(28, 29, 30) / RGB(19, 19, 19)
-        UI_THEME_ENTRY(7, BG),                    // ability strip, R glyph, was RGB(31, 31, 31)
-        UI_THEME_ENTRY(9, TEXT),                  // text, was RGB(9, 8, 10) / RGB(8, 8, 8)
-    },
-    [TRUE] = {
-        UI_THEME_ENTRY(1, FRAME_DARK),            // was RGB(2, 2, 2)
-        UI_THEME_ENTRY(2, FRAME),                 // was RGB(3, 3, 3)
-        UI_THEME_ENTRY(4, FRAME_DARK),            // stays dark: the R glyph (9) sits on it, was RGB(2, 1, 2) / RGB(2, 2, 2)
-        UI_THEME_ENTRY(5, BG),                    // was RGB(4, 4, 4)
-        UI_THEME_ENTRY(6, FRAME_DARK),            // was RGB(3, 3, 3)
-        UI_THEME_ENTRY(7, SELECT),                // was RGB(9, 9, 9)
-        UI_THEME_ENTRY(9, TEXT),                  // was RGB(31, 31, 31)
-    },
-};
-
-static const struct UiThemeEntry sThemeTabEntriesGen3[2][4] =
-{
-    [FALSE] = {
-        UI_THEME_ENTRY(12, FRAME),                // shading, was RGB(13, 14, 14)
-        UI_THEME_ENTRY(13, SELECT),               // body, was RGB(26, 26, 25)
-        UI_THEME_MIX(  14, SELECT, FRAME, 4),     // shading, was RGB(16, 17, 17)
-        UI_THEME_ENTRY(15, FRAME_DARK),           // outline, was RGB(9, 8, 10)
-    },
-    [TRUE] = {
-        UI_THEME_ENTRY(12, FRAME_DARK),           // was RGB(4, 4, 4)
-        UI_THEME_ENTRY(13, SELECT),               // was RGB(8, 8, 8)
-        UI_THEME_MIX(  14, SELECT, FRAME_DARK, 4), // was RGB(5, 5, 5)
-        UI_THEME_ENTRY(15, FRAME),                // was RGB(9, 8, 10)
-    },
-};
-
-static const struct UiThemeEntry sThemeTabEntriesGen4[2][5] =
-{
-    [FALSE] = {
-        UI_THEME_ENTRY( 8, SELECT),               // ball tab body, was RGB(26, 26, 25)
-        UI_THEME_ENTRY(12, FRAME_DARK),           // MOVE INFO corners, was RGB(6, 6, 6)
-        UI_THEME_MIX(  13, SELECT, FRAME, 4),     // ball tab band, MOVE INFO body, was RGB(23, 23, 23)
-        UI_THEME_ENTRY(14, FRAME),                // shading, was RGB(19, 19, 19)
-        UI_THEME_ENTRY(15, FRAME_DARK),           // MOVE INFO outline, as the ball tab's 4, was RGB(8, 8, 8)
-    },
-    [TRUE] = {
-        UI_THEME_ENTRY( 8, SELECT),               // was RGB(8, 8, 8)
-        UI_THEME_ENTRY(12, FRAME),                // was RGB(2, 2, 2)
-        UI_THEME_MIX(  13, SELECT, FRAME_DARK, 4), // was RGB(7, 7, 7)
-        UI_THEME_MIX(  14, SELECT, FRAME_DARK, 6), // was RGB(6, 6, 6)
-        UI_THEME_ENTRY(15, FRAME_DARK),           // as the ball tab's 4, was RGB(8, 8, 8)
-    },
-};
-
-static EWRAM_DATA u16 sThemeAbilityPopUpPal[16] = {0};
-
-static const u16 *GetAbilityPopUpPal(void)
-{
-    const u16 *theme = GetUiThemeColors();
-    bool32 dark = IsDarkUiEnabled() ? TRUE : FALSE;
-    const u16 *base;
-
-    if (UseGen4BattleUI())
-        base = dark ? sDarkAbilityPopUpPaletteGen4 : sAbilityPopUpPaletteGen4;
-    else
-        base = dark ? sDarkAbilityPopUpPaletteGen3 : sAbilityPopUpPaletteGen3;
-
-    if (theme == NULL)
-        return base;
-
-    CpuCopy16(base, sThemeAbilityPopUpPal, sizeof(sThemeAbilityPopUpPal));
-    ApplyUiThemeEntries(sThemeAbilityPopUpPal, theme, sThemeAbilityPopUpEntries[dark], ARRAY_COUNT(sThemeAbilityPopUpEntries[dark]));
-    if (UseGen4BattleUI())
-        ApplyUiThemeEntries(sThemeAbilityPopUpPal, theme, sThemeTabEntriesGen4[dark], ARRAY_COUNT(sThemeTabEntriesGen4[dark]));
-    else
-        ApplyUiThemeEntries(sThemeAbilityPopUpPal, theme, sThemeTabEntriesGen3[dark], ARRAY_COUNT(sThemeTabEntriesGen3[dark]));
-    return sThemeAbilityPopUpPal;
-}
-
-static struct SpritePalette GetAbilityPopUpSpritePal(void)
-{
-    return (struct SpritePalette){ GetAbilityPopUpPal(), TAG_ABILITY_POP_UP };
-}
 
 static const struct OamData sOamData_AbilityPopUp =
 {
@@ -3045,96 +1461,29 @@ static const struct OamData sOamData_AbilityPopUp =
 static const struct SpriteTemplate sSpriteTemplate_AbilityPopUp =
 {
     .tileTag = TAG_NONE, // Changed on the fly.
-    .paletteTag = TAG_ABILITY_POP_UP,
+    .paletteTag = TAG_HEALTHBOX_PAL,
     .oam = &sOamData_AbilityPopUp,
     .callback = SpriteCb_AbilityPopUp
 };
 
+// Centers of the first sprite. The two of a side stand one over the other.
 static const s16 sAbilityPopUpCoordsDoubles[MAX_BATTLERS_COUNT][2] =
 {
-    { 24, 80}, // Player left
-    {178, 19}, // Opponent left
-    { 24, 97}, // Player right
-    {178, 36}, // Opponent right
+    { 32,  75}, // Player left
+    {144,  18}, // Opponent left
+    { 32, 100}, // Player right
+    {144,  43}, // Opponent right
 };
 
 static const s16 sAbilityPopUpCoordsSingles[MAX_BATTLERS_COUNT][2] =
 {
-    { 24, 97}, // Player
-    {178, 57}, // Opponent
+    { 32, 100}, // Player
+    {144,  58}, // Opponent, between its box and the player's
 };
 
-static u8 *AddTextPrinterAndCreateWindowOnAbilityPopUp(const u8 *str, u32 x, u32 y, u32 bgColor, u32 fgColor, u32 shadowColor, u32 *windowId)
+static void PrintBattlerOnAbilityPopUp(enum BattlerId battler, u32 spriteId)
 {
-    u32 fontId;
-    u8 color[3] = {bgColor, fgColor, shadowColor};
-    struct WindowTemplate winTemplate = {0};
-    winTemplate.width = ABILITY_POP_UP_WIN_WIDTH;
-    winTemplate.height = 2;
-
-    *windowId = AddWindow(&winTemplate);
-    FillWindowPixelBuffer(*windowId, PIXEL_FILL(bgColor));
-
-    fontId = GetFontIdToFit(str, FONT_SMALL, 0, ABILITY_POP_UP_STR_WIDTH);
-    AddTextPrinterParameterized4(*windowId, fontId, x, y, 0, 0, color, TEXT_SKIP_DRAW, str);
-
-    return (u8 *)(GetWindowAttribute(*windowId, WINDOW_TILE_DATA));
-}
-
-static void TextIntoAbilityPopUp(void *dest, u8 *windowTileData, s32 windowWidth, bool32 printNickname)
-{
-    #define PIXELS(n) (n * 4)
-    if (windowWidth > 0)
-    {
-        do
-        {
-            if (printNickname)
-            {
-                CpuCopy32(windowTileData + PIXELS(3), dest + PIXELS(3), PIXELS(5));
-                CpuCopy32(windowTileData + TILE_OFFSET_4BPP(ABILITY_POP_UP_WIN_WIDTH), dest + TILE_OFFSET_4BPP(8), PIXELS(5));
-            }
-            else
-            {
-                CpuCopy32(windowTileData + PIXELS(7), dest + PIXELS(7), PIXELS(1));
-                CpuCopy32(windowTileData + TILE_OFFSET_4BPP(ABILITY_POP_UP_WIN_WIDTH), dest + TILE_OFFSET_4BPP(8), TILE_SIZE_4BPP);
-            }
-
-            dest += TILE_SIZE_4BPP, windowTileData += TILE_SIZE_4BPP;
-            windowWidth--;
-        } while (windowWidth != 0);
-    }
-    #undef PIXELS
-}
-
-static void PrintOnAbilityPopUp(const u8 *str, u8 *spriteTileData1, u8 *spriteTileData2, u32 x, u32 y, u32 bgColor, u32 fgColor, u32 shadowColor, u32 printNickname, enum BattlerId battler)
-{
-    u32 windowId, fontId;
-    u8 *windowTileData = AddTextPrinterAndCreateWindowOnAbilityPopUp(str, x, y, bgColor, fgColor, shadowColor, &windowId);
-    u32 size1 = ABILITY_POP_UP_OPPONENT_LEFT_WIN_W, size2 = ABILITY_POP_UP_OPPONENT_RIGHT_WIN_W;
-
-    spriteTileData1 += TILE_OFFSET_4BPP(1);
-    if (IsOnPlayerSide(battler))
-    {
-        size1 = ABILITY_POP_UP_PLAYER_LEFT_WIN_W, size2 = ABILITY_POP_UP_PLAYER_RIGHT_WIN_W;
-        // Increment again as the *first* column of the sprite
-        // is not shown for player's pop up when sliding in.
-        spriteTileData1 += TILE_OFFSET_4BPP(1);
-    }
-
-    TextIntoAbilityPopUp(spriteTileData1, windowTileData, size1, printNickname);
-    fontId = GetFontIdToFit(str, FONT_SMALL, 0, ABILITY_POP_UP_STR_WIDTH);
-    if (GetStringWidth(fontId, str, 0) > (size1 * 8))
-    {
-        windowTileData += TILE_OFFSET_4BPP(size1);
-        TextIntoAbilityPopUp(spriteTileData2, windowTileData, size2, printNickname);
-    }
-
-    RemoveWindow(windowId);
-}
-
-static void PrintBattlerOnAbilityPopUp(enum BattlerId battler, u8 spriteId1, u8 spriteId2)
-{
-    u32 totalChar = 0, lastChar;
+    u32 length;
     struct Pokemon *illusionMon = GetIllusionMonPtr(battler);
 
     if (illusionMon != NULL)
@@ -3142,36 +1491,17 @@ static void PrintBattlerOnAbilityPopUp(enum BattlerId battler, u8 spriteId1, u8 
     else
         GetMonData(GetBattlerMon(battler), MON_DATA_NICKNAME, gStringVar1);
 
-    while (gStringVar1[totalChar] != EOS)
-        totalChar++;
-
-    lastChar = gStringVar1[totalChar - 1];
-    StringAppend(gStringVar1, COMPOUND_STRING("'"));
-    if (lastChar != CHAR_S && lastChar != CHAR_s)
-        StringAppend(gStringVar1, COMPOUND_STRING("s"));
-
-    PrintOnAbilityPopUp(gStringVar1,
-                        (void *)(OBJ_VRAM0) + TILE_OFFSET_4BPP(gSprites[spriteId1].oam.tileNum),
-                        (void *)(OBJ_VRAM0) + TILE_OFFSET_4BPP(gSprites[spriteId2].oam.tileNum),
-                        0, 0,
-                        ABILITY_POP_UP_BATTLER_BG_TXTCLR, GetAbilityPopUpBattlerFgColor(), ABILITY_POP_UP_BATTLER_SH_TXTCLR,
-                        TRUE, gSprites[spriteId1].sBattlerId);
+    length = StringLength(gStringVar1);
+    if (length != 0 && (gStringVar1[length - 1] == CHAR_S || gStringVar1[length - 1] == CHAR_s))
+        StringAppend(gStringVar1, COMPOUND_STRING("'"));
+    else
+        StringAppend(gStringVar1, COMPOUND_STRING("'s"));
+    Healthbox_DrawPopUpOwner(spriteId, IsOnPlayerSide(battler), gStringVar1);
 }
 
-static void PrintAbilityOnAbilityPopUp(enum Ability ability, u8 spriteId1, u8 spriteId2)
+static void PrintAbilityOnAbilityPopUp(enum BattlerId battler, enum Ability ability, u32 spriteId)
 {
-    PrintOnAbilityPopUp(COMPOUND_STRING("                    "),
-                        (void *)(OBJ_VRAM0) + TILE_OFFSET_4BPP(gSprites[spriteId1].oam.tileNum) + TILE_OFFSET_4BPP(8),
-                        (void *)(OBJ_VRAM0) + TILE_OFFSET_4BPP(gSprites[spriteId2].oam.tileNum) + TILE_OFFSET_4BPP(8),
-                        0, 4,
-                        ABILITY_POP_UP_ABILITY_BG_TXTCLR, ABILITY_POP_UP_ABILITY_FG_TXTCLR, ABILITY_POP_UP_ABILITY_SH_TXTCLR,
-                        FALSE, gSprites[spriteId1].sBattlerId);
-    PrintOnAbilityPopUp(gAbilitiesInfo[ability].name,
-                        (void *)(OBJ_VRAM0) + TILE_OFFSET_4BPP(gSprites[spriteId1].oam.tileNum) + TILE_OFFSET_4BPP(8),
-                        (void *)(OBJ_VRAM0) + TILE_OFFSET_4BPP(gSprites[spriteId2].oam.tileNum) + TILE_OFFSET_4BPP(8),
-                        0, 4,
-                        ABILITY_POP_UP_ABILITY_BG_TXTCLR, ABILITY_POP_UP_ABILITY_FG_TXTCLR, ABILITY_POP_UP_ABILITY_SH_TXTCLR,
-                        FALSE, gSprites[spriteId1].sBattlerId);
+    Healthbox_DrawPopUpAbility(spriteId, IsOnPlayerSide(battler), gAbilitiesInfo[ability].name);
 }
 
 static inline bool32 IsAnyAbilityPopUpActive(void)
@@ -3204,15 +1534,12 @@ void CreateAbilityPopUp(enum BattlerId battler, enum Ability ability, bool32 isD
             return;
     }
 
-    if (!IsAnyAbilityPopUpActive())
-        { struct SpritePalette pal = GetAbilityPopUpSpritePal(); LoadSpritePalette(&pal); }
-
     tileTag = (TAG_ABILITY_POP_UP_PLAYER1 + battler);
     if (IndexOfSpriteTileTag(tileTag) == 0xFF)
     {
-        struct SpriteSheet sheet = sSpriteSheet_AbilityPopUp;
-        sheet.tag = tileTag;
-        LoadSpriteSheet(&sheet);
+        struct CompressedSpriteSheet sheet = {gBlankGfxCompressed, 2 * 32 * TILE_SIZE_4BPP, tileTag};
+
+        LoadCompressedSpriteSheet(&sheet);
     }
 
     coords = isDoubleBattle ? sAbilityPopUpCoordsDoubles : sAbilityPopUpCoordsSingles;
@@ -3233,9 +1560,11 @@ void CreateAbilityPopUp(enum BattlerId battler, enum Ability ability, bool32 isD
     }
 
     gSprites[spriteIds[1]].oam.tileNum += 32; // Second half of the pop up tiles.
+    // As in the HP boxes: who paints on the first finds the second here.
+    gSprites[spriteIds[0]].oam.affineParam = spriteIds[1];
 
     // Create only one instance, as it's only used for
-    // tracking the SpriteSheet(s) and SpritePalette.
+    // tracking the SpriteSheet(s).
     if (!IsAnyAbilityPopUpActive())
         CreateTask(Task_FreeAbilityPopUpGfx, 5);
 
@@ -3245,8 +1574,9 @@ void CreateAbilityPopUp(enum BattlerId battler, enum Ability ability, bool32 isD
     gSprites[spriteIds[0]].sBattlerId = battler;
     gSprites[spriteIds[1]].sBattlerId = battler;
 
-    PrintBattlerOnAbilityPopUp(battler, spriteIds[0], spriteIds[1]);
-    PrintAbilityOnAbilityPopUp(ability, spriteIds[0], spriteIds[1]);
+    Healthbox_DrawPopUp(spriteIds[0], IsOnPlayerSide(battler));
+    PrintBattlerOnAbilityPopUp(battler, spriteIds[0]);
+    PrintAbilityOnAbilityPopUp(battler, ability, spriteIds[0]);
 }
 
 void UpdateAbilityPopup(enum BattlerId battler)
@@ -3254,7 +1584,7 @@ void UpdateAbilityPopup(enum BattlerId battler)
     u8 *spriteIds = gBattleStruct->abilityPopUpSpriteIds[battler];
     enum Ability ability = (gBattleScripting.abilityPopupOverwrite) ? gBattleScripting.abilityPopupOverwrite
                                                            : gBattleMons[battler].ability;
-    PrintAbilityOnAbilityPopUp(ability, spriteIds[0], spriteIds[1]);
+    PrintAbilityOnAbilityPopUp(battler, ability, spriteIds[0]);
 }
 
 static void SpriteCb_AbilityPopUp(struct Sprite *sprite)
@@ -3342,7 +1672,6 @@ static void Task_FreeAbilityPopUpGfx(u8 taskId)
             if (IndexOfSpriteTileTag(TAG_ABILITY_POP_UP_PLAYER1 + battler) != 0xFF)
                 FreeSpriteTilesByTag(TAG_ABILITY_POP_UP_PLAYER1 + battler);
         }
-        FreeAbilityPopUpPal();
         DestroyTask(taskId);
     }
 }
@@ -3376,7 +1705,7 @@ static const struct OamData sOamData_LastUsedBall =
 static const struct SpriteTemplate sSpriteTemplate_LastUsedBallWindow =
 {
     .tileTag = TAG_LAST_BALL_WINDOW,
-    .paletteTag = TAG_ABILITY_POP_UP,
+    .paletteTag = TAG_HEALTHBOX_PAL,
     .oam = &sOamData_LastUsedBall,
     .callback = SpriteCB_LastUsedBallWin
 };
@@ -3403,55 +1732,36 @@ static const struct OamData sOamData_MoveInfoWindow =
 static const struct SpriteTemplate sSpriteTemplate_MoveInfoWindow =
 {
     .tileTag = MOVE_INFO_WINDOW_TAG,
-    .paletteTag = TAG_ABILITY_POP_UP,
+    .paletteTag = TAG_HEALTHBOX_PAL,
     .oam = &sOamData_MoveInfoWindow,
     .callback = SpriteCB_MoveInfoWin
 };
 
-#if B_LAST_USED_BALL_BUTTON == R_BUTTON && B_LAST_USED_BALL_CYCLE == TRUE
-    #if IS_HNS
-    static const u8 ALIGNED(4) sLastUsedBallWindowGfxGen3[] = INCBIN_U8("graphics/battle_interface/hns/last_used_ball_r_cycle.4bpp");
-    #else
-    static const u8 ALIGNED(4) sLastUsedBallWindowGfxGen3[] = INCBIN_U8("graphics/battle_interface/last_used_ball_r_cycle.4bpp");
-    #endif
-    static const u8 ALIGNED(4) sLastUsedBallWindowGfxGen4[] = INCBIN_U8("graphics/battle_interface/gen4/last_used_ball_r_cycle.4bpp");
-#elif B_LAST_USED_BALL_CYCLE == TRUE
-    static const u8 ALIGNED(4) sLastUsedBallWindowGfxGen3[] = INCBIN_U8("graphics/battle_interface/last_used_ball_l_cycle.4bpp");
-    static const u8 ALIGNED(4) sLastUsedBallWindowGfxGen4[] = INCBIN_U8("graphics/battle_interface/last_used_ball_l_cycle.4bpp");
-#elif B_LAST_USED_BALL_BUTTON == R_BUTTON
-    static const u8 ALIGNED(4) sLastUsedBallWindowGfxGen3[] = INCBIN_U8("graphics/battle_interface/last_used_ball_r.4bpp");
-    static const u8 ALIGNED(4) sLastUsedBallWindowGfxGen4[] = INCBIN_U8("graphics/battle_interface/last_used_ball_r.4bpp");
-#else
-    static const u8 ALIGNED(4) sLastUsedBallWindowGfxGen3[] = INCBIN_U8("graphics/battle_interface/last_used_ball_l.4bpp");
-    static const u8 ALIGNED(4) sLastUsedBallWindowGfxGen4[] = INCBIN_U8("graphics/battle_interface/last_used_ball_l.4bpp");
-#endif
-static struct SpriteSheet GetLastUsedBallWindowSpriteSheet(void)
+// Two pictures: without and with the arrows.
+#define LAST_BALL_TAB_TILES 32
+
+static const u32 sLastUsedBallWindowGfx[] = INCBIN_U32("graphics/battle_interface/kit/last_ball_tab.4bpp");
+static const struct SpriteSheet sSpriteSheet_LastUsedBallWindow =
 {
-    if (UseGen4BattleUI())
-        return (struct SpriteSheet){ sLastUsedBallWindowGfxGen4, sizeof(sLastUsedBallWindowGfxGen4), TAG_LAST_BALL_WINDOW };
-    else
-        return (struct SpriteSheet){ sLastUsedBallWindowGfxGen3, sizeof(sLastUsedBallWindowGfxGen3), TAG_LAST_BALL_WINDOW };
-}
+    sLastUsedBallWindowGfx, sizeof(sLastUsedBallWindowGfx), TAG_LAST_BALL_WINDOW
+};
 
-#if B_MOVE_DESCRIPTION_BUTTON == R_BUTTON
-static const u8 sMoveInfoWindowGfx[] = INCBIN_U8("graphics/battle_interface/move_info_window_r.4bpp");
-#elif B_MOVE_DESCRIPTION_BUTTON == L_BUTTON
-static const u8 sMoveInfoWindowGfx[] = INCBIN_U8("graphics/battle_interface/move_info_window_l.4bpp");
-#else
-static const u8 sMoveInfoWindowGfx[] = INCBIN_U8("graphics/battle_interface/move_info_window_start.4bpp");
-#endif
-
+static const u32 sMoveInfoWindowGfx[] = INCBIN_U32("graphics/battle_interface/kit/move_info_tab.4bpp");
 static const struct SpriteSheet sSpriteSheet_MoveInfoWindow =
 {
     sMoveInfoWindowGfx, sizeof(sMoveInfoWindowGfx), MOVE_INFO_WINDOW_TAG
 };
+
+// The pictures show these buttons.
+STATIC_ASSERT(B_LAST_USED_BALL_BUTTON == R_BUTTON && B_LAST_USED_BALL_CYCLE == TRUE, LastBallTabShowsR);
+STATIC_ASSERT(B_MOVE_DESCRIPTION_BUTTON == START_BUTTON, MoveInfoTabShowsStart);
 
 #define LAST_USED_BALL_X_F    14
 #define LAST_USED_BALL_X_0    -14
 #define LAST_USED_BALL_Y      ((IsDoubleBattle()) ? 78 : 68)
 #define LAST_USED_BALL_Y_BNC  ((IsDoubleBattle()) ? 76 : 66)
 
-#define LAST_BALL_WIN_X_F       (LAST_USED_BALL_X_F - 0)
+#define LAST_BALL_WIN_X_F       (LAST_USED_BALL_X_F + 1)
 #define LAST_BALL_WIN_X_0       (LAST_USED_BALL_X_0 - 0)
 #define LAST_USED_WIN_Y         (LAST_USED_BALL_Y - 8)
 
@@ -3514,12 +1824,9 @@ void TryAddLastUsedBallItemSprites(void)
     }
 
     // window
-    { struct SpritePalette pal = GetAbilityPopUpSpritePal(); LoadSpritePalette(&pal); }
     if (GetSpriteTileStartByTag(TAG_LAST_BALL_WINDOW) == 0xFFFF)
     {
-        struct SpriteSheet ballSheet = GetLastUsedBallWindowSpriteSheet();
-        LoadSpriteSheet(&ballSheet);
-        RecolorTabWhitesForDarkUi(TAG_LAST_BALL_WINDOW, ballSheet.size, sTabWhites_LastUsedBall, ARRAY_COUNT(sTabWhites_LastUsedBall));
+        LoadSpriteSheet(&sSpriteSheet_LastUsedBallWindow);
     }
 
     if (gBattleStruct->ballSpriteIds[1] == MAX_SPRITES)
@@ -3532,13 +1839,12 @@ void TryAddLastUsedBallItemSprites(void)
         gLastUsedBallMenuPresent = TRUE;
     }
     if (B_LAST_USED_BALL_CYCLE == TRUE)
-        ArrowsChangeColorLastBallCycle(0); //Default the arrows to be invisible
+        ShowLastBallArrows(FALSE);
 }
 
 static void DestroyLastUsedBallWinGfx(struct Sprite *sprite)
 {
     FreeSpriteTilesByTag(TAG_LAST_BALL_WINDOW);
-    FreeAbilityPopUpPal();
     DestroySprite(sprite);
     gBattleStruct->ballSpriteIds[1] = MAX_SPRITES;
 }
@@ -3559,11 +1865,9 @@ void TryToAddMoveInfoWindow(void)
     if (B_MOVE_DESCRIPTION_BUTTON == L_BUTTON && gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_L_EQUALS_A)
         return;
 
-    { struct SpritePalette pal = GetAbilityPopUpSpritePal(); LoadSpritePalette(&pal); }
     if (GetSpriteTileStartByTag(MOVE_INFO_WINDOW_TAG) == 0xFFFF)
     {
         LoadSpriteSheet(&sSpriteSheet_MoveInfoWindow);
-        RecolorTabWhitesForDarkUi(MOVE_INFO_WINDOW_TAG, sSpriteSheet_MoveInfoWindow.size, sTabWhites_MoveInfo, ARRAY_COUNT(sTabWhites_MoveInfo));
     }
 
     if (gBattleStruct->moveInfoSpriteId == MAX_SPRITES)
@@ -3581,7 +1885,6 @@ void TryToHideMoveInfoWindow(void)
 static void DestroyMoveInfoWinGfx(struct Sprite *sprite)
 {
     FreeSpriteTilesByTag(MOVE_INFO_WINDOW_TAG);
-    FreeAbilityPopUpPal();
     DestroySprite(sprite);
     gBattleStruct->moveInfoSpriteId = MAX_SPRITES;
 }
@@ -3667,7 +1970,7 @@ static void TryHideOrRestoreLastUsedBall(u8 caseId)
         break;
     }
     if (B_LAST_USED_BALL_CYCLE == TRUE)
-        ArrowsChangeColorLastBallCycle(0); //Default the arrows to be invisible
+        ShowLastBallArrows(FALSE);
 }
 
 void TryHideLastUsedBall(void)
@@ -3774,51 +2077,17 @@ void SwapBallToDisplay(bool32 sameBall)
     gTasks[taskId].sSameBall = sameBall;
 }
 
-void ArrowsChangeColorLastBallCycle(bool32 showArrows)
+void ShowLastBallArrows(bool32 showArrows)
 {
-#if B_LAST_USED_BALL == TRUE && B_LAST_USED_BALL_CYCLE == TRUE
-    u16 paletteNum = 16 + gSprites[gBattleStruct->ballSpriteIds[1]].oam.paletteNum;
-    struct PlttData *defaultPlttArrow;
-    struct PlttData *defaultPlttOutline;
-    struct PlttData *pltArrow;
-    struct PlttData *pltOutline;
-    if (gBattleStruct->ballSpriteIds[1] == MAX_SPRITES)
+    u32 spriteId = gBattleStruct->ballSpriteIds[1];
+
+    if (spriteId == MAX_SPRITES)
         return;
-    paletteNum *= 16;
-    pltArrow = (struct PlttData *)&gPlttBufferFaded[paletteNum + 11];  // Arrow color is in idx 11
-    pltOutline = (struct PlttData *)&gPlttBufferFaded[paletteNum + 10];  // Arrow outline is in idx 10
-    if (!showArrows) //Make invisible
-    {
-        defaultPlttArrow = (struct PlttData *)&GetAbilityPopUpPal()[13];  // Background color is idx 13
-        pltArrow->r = defaultPlttArrow->r;
-        pltArrow->g = defaultPlttArrow->g;
-        pltArrow->b = defaultPlttArrow->b;
-        pltOutline->r = defaultPlttArrow->r;
-        pltOutline->g = defaultPlttArrow->g;
-        pltOutline->b = defaultPlttArrow->b;
-    }
-    else // Make gray
-    {
-        defaultPlttArrow = (struct PlttData *)&GetAbilityPopUpPal()[11];  // Grey color is idx 11
-        defaultPlttOutline = (struct PlttData *)&GetAbilityPopUpPal()[10];  //Light grey color for outline is idx 10
-        pltArrow->r = defaultPlttArrow->r;
-        pltArrow->g = defaultPlttArrow->g;
-        pltArrow->b = defaultPlttArrow->b;
-        pltOutline->r = defaultPlttOutline->r;
-        pltOutline->g = defaultPlttOutline->g;
-        pltOutline->b = defaultPlttOutline->b;
-    }
-#endif
+    gSprites[spriteId].oam.tileNum = GetSpriteTileStartByTag(TAG_LAST_BALL_WINDOW) + (showArrows ? LAST_BALL_TAB_TILES : 0);
 }
 
 void CategoryIcons_LoadSpritesGfx(void)
 {
     LoadCompressedSpriteSheet(&gSpriteSheet_CategoryIcons);
     LoadSpritePalette(&gSpritePal_CategoryIcons);
-}
-
-static void FreeAbilityPopUpPal()
-{
-    if (GetSpriteTileStartByTag(TAG_LAST_BALL_WINDOW) == 0xFFFF && GetSpriteTileStartByTag(MOVE_INFO_WINDOW_TAG) == 0xFFFF && !IsAnyAbilityPopUpActive())
-        FreeSpritePaletteByTag(TAG_ABILITY_POP_UP);
 }

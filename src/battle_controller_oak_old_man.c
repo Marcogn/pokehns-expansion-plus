@@ -6,6 +6,7 @@
 #include "battle_controllers.h"
 #include "battle_interface.h"
 #include "battle_message.h"
+#include "battle_panel.h"
 #include "bg.h"
 #include "item.h"
 #include "item_menu.h"
@@ -414,7 +415,7 @@ static void PrintOakText_ForPetesSake(enum BattlerId battler)
     case 0:
         if (!gPaletteFade.active)
         {
-            LoadHealthboxPalsForLevelUp(&gBattleStruct->simulatedInputState1, &gBattleStruct->simulatedInputState3, GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT));
+            gBattleStruct->simulatedInputState1 = LoadHealthboxPalForLevelUp(GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT));
             BeginNormalPaletteFade(0xFFFFFF7E,
                                    4,
                                    0,
@@ -438,7 +439,7 @@ static void PrintOakText_ForPetesSake(enum BattlerId battler)
     case 3:
         if (!IsTextPrinterActiveOnWindow(B_WIN_OAK_OLD_MAN))
         {
-            mask = ((1 << gBattleStruct->simulatedInputState1) | (1 << gBattleStruct->simulatedInputState3)) << 16;
+            mask = 1 << (gBattleStruct->simulatedInputState1 + 16);
             BeginNormalPaletteFade(mask,
                                    4,
                                    8,
@@ -458,7 +459,7 @@ static void PrintOakText_ForPetesSake(enum BattlerId battler)
     case 5:
         if (!IsTextPrinterActiveOnWindow(B_WIN_OAK_OLD_MAN))
         {
-            mask = ((1 << gBattleStruct->simulatedInputState1) | (1 << gBattleStruct->simulatedInputState3)) << 16;
+            mask = 1 << (gBattleStruct->simulatedInputState1 + 16);
             BeginNormalPaletteFade(mask,
                                    4,
                                    0,
@@ -489,7 +490,7 @@ static void PrintOakText_ForPetesSake(enum BattlerId battler)
     case 8:
         if (!gPaletteFade.active)
         {
-            FreeHealthboxPalsForLevelUp(GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT));
+            FreeHealthboxPalForLevelUp(GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT));
             BtlCtrl_RemoveVoiceoverMessageFrame();
             gBattleStruct->simulatedInputState0 = 0;
             OakOldManBufferExecCompleted(battler);
@@ -593,7 +594,7 @@ static void PrintOakText_KeepAnEyeOnHP(enum BattlerId battler)
     case 0:
         if (!gPaletteFade.active)
         {
-            LoadHealthboxPalsForLevelUp(&gBattleStruct->simulatedInputState1, &gBattleStruct->simulatedInputState3, battler);
+            gBattleStruct->simulatedInputState1 = LoadHealthboxPalForLevelUp(battler);
             BeginNormalPaletteFade(0xFFFFFF7E,
                                    4,
                                    0,
@@ -605,7 +606,7 @@ static void PrintOakText_KeepAnEyeOnHP(enum BattlerId battler)
     case 1:
         if (!gPaletteFade.active)
         {
-            mask = ((1 << gBattleStruct->simulatedInputState1) | (1 << gBattleStruct->simulatedInputState3)) << 16;
+            mask = 1 << (gBattleStruct->simulatedInputState1 + 16);
             BeginNormalPaletteFade(mask,
                                    4,
                                    8,
@@ -629,7 +630,7 @@ static void PrintOakText_KeepAnEyeOnHP(enum BattlerId battler)
     case 4:
         if (!IsTextPrinterActiveOnWindow(B_WIN_OAK_OLD_MAN))
         {
-            mask = ((1 << gBattleStruct->simulatedInputState1) | (1 << gBattleStruct->simulatedInputState3)) << 16;
+            mask = 1 << (gBattleStruct->simulatedInputState1 + 16);
             BeginNormalPaletteFade(mask,
                                    4,
                                    0,
@@ -757,14 +758,8 @@ static void HandleChooseActionAfterDma3(enum BattlerId battler)
 
 static void OakOldManHandleChooseAction(enum BattlerId battler)
 {
-    s32 i;
-
     gBattlerControllerFuncs[battler] = HandleChooseActionAfterDma3;
     BattlePutTextOnWindow(gText_EmptyString3, B_WIN_MSG);
-    BattlePutTextOnWindow(gText_BattleMenu, B_WIN_ACTION_MENU);
-    for (i = 0; i < MAX_MON_MOVES; ++i)
-        ActionSelectionDestroyCursorAt((u8)i);
-    ActionSelectionCreateCursorAt(gActionSelectionCursor[battler], 0);
     if (gBattleTypeFlags & BATTLE_TYPE_FIRST_BATTLE)
     {
         PREPARE_MON_NICK_BUFFER(gBattleTextBuff1, battler, gBattlerPartyIndexes[battler]);
@@ -772,7 +767,8 @@ static void OakOldManHandleChooseAction(enum BattlerId battler)
     }
     else
         BattleStringExpandPlaceholdersToDisplayedString(gText_WhatWillOldManDo);
-    BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_ACTION_PROMPT);
+    BattlePanel_DrawActions(gDisplayedStringBattle, gBattlePanelActions);
+    ActionSelectionCreateCursorAt(gActionSelectionCursor[battler], 0);
 }
 
 static void OakHandleChooseMove_WaitDma3(enum BattlerId battler)

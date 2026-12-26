@@ -8,6 +8,7 @@
 #include "battle_dome.h"
 #include "battle_interface.h"
 #include "battle_message.h"
+#include "battle_panel.h"
 #include "option_menu.h"
 #include "battle_bg.h"
 #include "battle_setup.h"
@@ -84,6 +85,7 @@ static void PlayerHandleBattleDebug(enum BattlerId battler);
 static void PlayerBufferRunCommand(enum BattlerId battler);
 static void MoveSelectionDisplayPpNumber(enum BattlerId battler);
 static void MoveSelectionDisplayPpString(enum BattlerId battler);
+static void MoveSelectionHoldCursorAt(u32 cursorPosition);
 static void MoveSelectionDisplayMoveType(enum BattlerId battler);
 static void MoveSelectionDisplayMoveNames(enum BattlerId battler);
 static void TryMoveSelectionDisplayMoveDescription(enum BattlerId battler);
@@ -258,7 +260,7 @@ static void HandleInputChooseAction(enum BattlerId battler)
         {
             gBattleStruct->ackBallUseBtn = TRUE;
             gBattleStruct->ballSwapped = FALSE;
-            ArrowsChangeColorLastBallCycle(TRUE);
+            ShowLastBallArrows(TRUE);
         }
 
         if (gBattleStruct->ackBallUseBtn)
@@ -291,13 +293,13 @@ static void HandleInputChooseAction(enum BattlerId battler)
             {
                 gBattleStruct->ackBallUseBtn = FALSE;
                 gBattleStruct->ballSwapped = FALSE;
-                ArrowsChangeColorLastBallCycle(FALSE);
+                ShowLastBallArrows(FALSE);
             }
             else if (!JOY_HELD(B_LAST_USED_BALL_BUTTON) && CanThrowLastUsedBall())
             {
                 gBattleStruct->ackBallUseBtn = FALSE;
                 PlaySE(SE_SELECT);
-                ArrowsChangeColorLastBallCycle(FALSE);
+                ShowLastBallArrows(FALSE);
                 TryHideLastUsedBall();
                 BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, B_ACTION_THROW_BALL, 0);
                 BtlController_Complete(battler);
@@ -875,15 +877,15 @@ void HandleInputChooseMove(enum BattlerId battler)
     {
         if (gNumberOfMovesToChoose > 1 && !(gBattleTypeFlags & BATTLE_TYPE_LINK))
         {
-            MoveSelectionCreateCursorAt(gMoveSelectionCursor[battler], 29);
+            MoveSelectionHoldCursorAt(gMoveSelectionCursor[battler]);
 
             if (gMoveSelectionCursor[battler] != 0)
                 gMultiUsePlayerCursor = 0;
             else
                 gMultiUsePlayerCursor = gMoveSelectionCursor[battler] + 1;
 
-            MoveSelectionCreateCursorAt(gMultiUsePlayerCursor, 27);
-            BattlePutTextOnWindow(gText_BattleSwitchWhich, B_WIN_SWITCH_PROMPT);
+            MoveSelectionCreateCursorAt(gMultiUsePlayerCursor, 0);
+            BattlePanel_DrawSwitchPrompt();
             gBattlerControllerFuncs[battler] = HandleMoveSwitching;
         }
     }
@@ -898,9 +900,7 @@ void HandleInputChooseMove(enum BattlerId battler)
                 gCategoryIconSpriteId = 0xFF;
             }
 
-            FillWindowPixelBuffer(B_WIN_MOVE_DESCRIPTION, PIXEL_FILL(0));
-            ClearStdWindowAndFrame(B_WIN_MOVE_DESCRIPTION, FALSE);
-            CopyWindowToVram(B_WIN_MOVE_DESCRIPTION, COPYWIN_GFX);
+            BattlePanel_ClearMoveInfo();
             PlaySE(SE_SELECT);
             if (B_SHOW_EFFECTIVENESS)
                 MoveSelectionDisplayMoveEffectiveness(CheckTargetTypeEffectiveness(battler), battler);
@@ -1099,6 +1099,7 @@ void HandleMoveSwitching(enum BattlerId battler)
             gBattlerControllerFuncs[battler] = HandleInputChooseMove;
         gMoveSelectionCursor[battler] = gMultiUsePlayerCursor;
         MoveSelectionCreateCursorAt(gMoveSelectionCursor[battler], 0);
+        BattlePanel_DrawInfoBox();
         if (B_SHOW_EFFECTIVENESS)
             MoveSelectionDisplayMoveEffectiveness(CheckTargetTypeEffectiveness(battler), battler);
         else
@@ -1112,6 +1113,7 @@ void HandleMoveSwitching(enum BattlerId battler)
         PlaySE(SE_SELECT);
         MoveSelectionDestroyCursorAt(gMultiUsePlayerCursor);
         MoveSelectionCreateCursorAt(gMoveSelectionCursor[battler], 0);
+        BattlePanel_DrawInfoBox();
 
         if (gBattleTypeFlags & BATTLE_TYPE_FIRST_BATTLE)
             gBattlerControllerFuncs[battler] = OakOldManHandleInputChooseMove;
@@ -1130,7 +1132,7 @@ void HandleMoveSwitching(enum BattlerId battler)
         if (gMultiUsePlayerCursor & 1)
         {
             if (gMultiUsePlayerCursor == gMoveSelectionCursor[battler])
-                MoveSelectionCreateCursorAt(gMoveSelectionCursor[battler], 29);
+                MoveSelectionHoldCursorAt(gMoveSelectionCursor[battler]);
             else
                 MoveSelectionDestroyCursorAt(gMultiUsePlayerCursor);
 
@@ -1140,7 +1142,7 @@ void HandleMoveSwitching(enum BattlerId battler)
             if (gMultiUsePlayerCursor == gMoveSelectionCursor[battler])
                 MoveSelectionCreateCursorAt(gMultiUsePlayerCursor, 0);
             else
-                MoveSelectionCreateCursorAt(gMultiUsePlayerCursor, 27);
+                MoveSelectionCreateCursorAt(gMultiUsePlayerCursor, 0);
         }
     }
     else if (JOY_NEW(DPAD_RIGHT))
@@ -1148,7 +1150,7 @@ void HandleMoveSwitching(enum BattlerId battler)
         if (!(gMultiUsePlayerCursor & 1) && (gMultiUsePlayerCursor ^ 1) < gNumberOfMovesToChoose)
         {
             if (gMultiUsePlayerCursor == gMoveSelectionCursor[battler])
-                MoveSelectionCreateCursorAt(gMoveSelectionCursor[battler], 29);
+                MoveSelectionHoldCursorAt(gMoveSelectionCursor[battler]);
             else
                 MoveSelectionDestroyCursorAt(gMultiUsePlayerCursor);
 
@@ -1158,7 +1160,7 @@ void HandleMoveSwitching(enum BattlerId battler)
             if (gMultiUsePlayerCursor == gMoveSelectionCursor[battler])
                 MoveSelectionCreateCursorAt(gMultiUsePlayerCursor, 0);
             else
-                MoveSelectionCreateCursorAt(gMultiUsePlayerCursor, 27);
+                MoveSelectionCreateCursorAt(gMultiUsePlayerCursor, 0);
         }
     }
     else if (JOY_NEW(DPAD_UP))
@@ -1166,7 +1168,7 @@ void HandleMoveSwitching(enum BattlerId battler)
         if (gMultiUsePlayerCursor & 2)
         {
             if (gMultiUsePlayerCursor == gMoveSelectionCursor[battler])
-                MoveSelectionCreateCursorAt(gMoveSelectionCursor[battler], 29);
+                MoveSelectionHoldCursorAt(gMoveSelectionCursor[battler]);
             else
                 MoveSelectionDestroyCursorAt(gMultiUsePlayerCursor);
 
@@ -1176,7 +1178,7 @@ void HandleMoveSwitching(enum BattlerId battler)
             if (gMultiUsePlayerCursor == gMoveSelectionCursor[battler])
                 MoveSelectionCreateCursorAt(gMultiUsePlayerCursor, 0);
             else
-                MoveSelectionCreateCursorAt(gMultiUsePlayerCursor, 27);
+                MoveSelectionCreateCursorAt(gMultiUsePlayerCursor, 0);
         }
     }
     else if (JOY_NEW(DPAD_DOWN))
@@ -1184,7 +1186,7 @@ void HandleMoveSwitching(enum BattlerId battler)
         if (!(gMultiUsePlayerCursor & 2) && (gMultiUsePlayerCursor ^ 2) < gNumberOfMovesToChoose)
         {
             if (gMultiUsePlayerCursor == gMoveSelectionCursor[battler])
-                MoveSelectionCreateCursorAt(gMoveSelectionCursor[battler], 29);
+                MoveSelectionHoldCursorAt(gMoveSelectionCursor[battler]);
             else
                 MoveSelectionDestroyCursorAt(gMultiUsePlayerCursor);
 
@@ -1194,7 +1196,7 @@ void HandleMoveSwitching(enum BattlerId battler)
             if (gMultiUsePlayerCursor == gMoveSelectionCursor[battler])
                 MoveSelectionCreateCursorAt(gMultiUsePlayerCursor, 0);
             else
-                MoveSelectionCreateCursorAt(gMultiUsePlayerCursor, 27);
+                MoveSelectionCreateCursorAt(gMultiUsePlayerCursor, 0);
         }
     }
 }
@@ -1639,7 +1641,7 @@ static void PlayerHandleYesNoInput(enum BattlerId battler)
     }
     if (JOY_NEW(A_BUTTON))
     {
-        HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+        BattlePanel_ClearYesNo();
         PlaySE(SE_SELECT);
 
         if (gMultiUsePlayerCursor != 0)
@@ -1651,7 +1653,7 @@ static void PlayerHandleYesNoInput(enum BattlerId battler)
     }
     if (JOY_NEW(B_BUTTON))
     {
-        HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+        BattlePanel_ClearYesNo();
         PlaySE(SE_SELECT);
         BtlController_Complete(battler);
     }
@@ -1659,28 +1661,25 @@ static void PlayerHandleYesNoInput(enum BattlerId battler)
 
 static void MoveSelectionDisplayMoveNames(enum BattlerId battler)
 {
-    s32 i;
     struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct *)(&gBattleResources->bufferA[battler][4]);
-    gNumberOfMovesToChoose = 0;
+    const u8 *names[MAX_MON_MOVES];
 
-    for (i = 0; i < MAX_MON_MOVES; i++)
+    gNumberOfMovesToChoose = 0;
+    for (u32 i = 0; i < MAX_MON_MOVES; i++)
     {
-        MoveSelectionDestroyCursorAt(i);
         if (IsGimmickSelected(battler, GIMMICK_DYNAMAX) || GetActiveGimmick(battler) == GIMMICK_DYNAMAX)
-            StringCopy(gDisplayedStringBattle, GetMoveName(GetMaxMove(battler, moveInfo->moves[i])));
+            names[i] = GetMoveName(GetMaxMove(battler, moveInfo->moves[i]));
         else
-            StringCopy(gDisplayedStringBattle, GetMoveName(moveInfo->moves[i]));
-        // Prints on windows B_WIN_MOVE_NAME_1, B_WIN_MOVE_NAME_2, B_WIN_MOVE_NAME_3, B_WIN_MOVE_NAME_4
-        BattlePutTextOnWindow(gDisplayedStringBattle, i + B_WIN_MOVE_NAME_1);
+            names[i] = GetMoveName(moveInfo->moves[i]);
         if (moveInfo->moves[i] != MOVE_NONE)
             gNumberOfMovesToChoose++;
     }
+    BattlePanel_DrawMoves(names);
 }
 
 static void MoveSelectionDisplayPpString(enum BattlerId battler)
 {
-    StringCopy(gDisplayedStringBattle, gText_MoveInterfacePP);
-    BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_PP);
+    BattlePanel_DrawMark(BATTLE_MARK_NONE);
 }
 
 static void MoveSelectionDisplayPpNumber(enum BattlerId battler)
@@ -1697,15 +1696,13 @@ static void MoveSelectionDisplayPpNumber(enum BattlerId battler)
     *(txtPtr)++ = CHAR_SLASH;
     ConvertIntToDecimalStringN(txtPtr, moveInfo->maxPp[gMoveSelectionCursor[battler]], STR_CONV_MODE_RIGHT_ALIGN, 2);
 
-    BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_PP_REMAINING);
+    BattlePanel_DrawPp(gDisplayedStringBattle);
 }
 
 static void MoveSelectionDisplayMoveType(enum BattlerId battler)
 {
-    u8 *txtPtr, *end;
     u32 speciesId = gBattleMons[battler].species;
     struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct *)(&gBattleResources->bufferA[battler][4]);
-    txtPtr = StringCopy(gDisplayedStringBattle, gText_MoveInterfaceType);
     enum Move move = moveInfo->moves[gMoveSelectionCursor[battler]];
     enum Type type = GetMoveType(move);
     enum BattleMoveEffects effect = GetMoveEffect(move);
@@ -1738,10 +1735,7 @@ static void MoveSelectionDisplayMoveType(enum BattlerId battler)
         struct Pokemon *mon = GetBattlerMon(battler);
         type = CheckDynamicMoveType(mon, move, battler, MON_IN_BATTLE);
     }
-    end = StringCopy(txtPtr, gTypesInfo[type].name);
-
-    PrependFontIdToFit(txtPtr, end, FONT_NORMAL, WindowWidthPx(B_WIN_MOVE_TYPE) - 25);
-    BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MOVE_TYPE);
+    BattlePanel_DrawType(type);
 }
 
 static void TryMoveSelectionDisplayMoveDescription(enum BattlerId battler)
@@ -1768,95 +1762,37 @@ static void MoveSelectionDisplayMoveDescription(enum BattlerId battler)
         acc = 0;
     }
 
-    u8 pwr_num[3], acc_num[3];
-    u8 cat_desc[7] = _("CAT: ");
-    u8 pwr_desc[7] = _("PWR: ");
-    u8 acc_desc[7] = _("ACC: ");
-    u8 cat_start[] = _("{CLEAR_TO 0x03}");
-    u8 pwr_start[] = _("{CLEAR_TO 0x38}");
-    u8 acc_start[] = _("{CLEAR_TO 0x6C}");
-    // The window prints with battle palette 5, whose fill the dark UI and the
-    // COLOR theme set to the same background as this frame's interior.
-    LoadMessageBoxAndBorderGfx();
-    DrawStdWindowFrame(B_WIN_MOVE_DESCRIPTION, FALSE);
-    if (pwr < 2)
-        StringCopy(pwr_num, gText_BattleSwitchWhich5);
-    else
-        ConvertIntToDecimalStringN(pwr_num, pwr, STR_CONV_MODE_LEFT_ALIGN, 3);
-    if (acc < 2)
-        StringCopy(acc_num, gText_BattleSwitchWhich5);
-    else
-        ConvertIntToDecimalStringN(acc_num, acc, STR_CONV_MODE_LEFT_ALIGN, 3);
-    StringCopy(gDisplayedStringBattle, cat_start);
-    StringAppend(gDisplayedStringBattle, cat_desc);
-    StringAppend(gDisplayedStringBattle, pwr_start);
-    StringAppend(gDisplayedStringBattle, pwr_desc);
-    StringAppend(gDisplayedStringBattle, pwr_num);
-    StringAppend(gDisplayedStringBattle, acc_start);
-    StringAppend(gDisplayedStringBattle, acc_desc);
-    StringAppend(gDisplayedStringBattle, acc_num);
-    StringAppend(gDisplayedStringBattle, gText_NewLine);
-    StringAppend(gDisplayedStringBattle, GetMoveDescription(move));
-    BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MOVE_DESCRIPTION);
+    BattlePanel_DrawMoveInfo(pwr, acc, GetMoveDescription(move));
 
     if (gCategoryIconSpriteId == 0xFF)
         gCategoryIconSpriteId = CreateSprite(&gSpriteTemplate_CategoryIcons, 38, 64, 1);
 
     StartSpriteAnim(&gSprites[gCategoryIconSpriteId], cat);
-
-    CopyWindowToVram(B_WIN_MOVE_DESCRIPTION, COPYWIN_FULL);
 }
 
 void MoveSelectionCreateCursorAt(u8 cursorPosition, u8 baseTileNum)
 {
-    u16 src[2];
-    src[0] = baseTileNum + 1;
-    src[1] = baseTileNum + 2;
+    BattlePanel_SetMove(cursorPosition, BATTLE_STRIP_CHOSEN);
+}
 
-    if (UseBattleCommandCursorPal())
-    {
-        src[0] |= BATTLE_COMMAND_PAL_NUM << 12;
-        src[1] |= BATTLE_COMMAND_PAL_NUM << 12;
-    }
-
-    CopyToBgTilemapBufferRect_ChangePalette(0, src, 9 * (cursorPosition & 1) + 1, 55 + (cursorPosition & 2), 1, 2, 0x11);
-    CopyBgTilemapBufferToVram(0);
+static void MoveSelectionHoldCursorAt(u32 cursorPosition)
+{
+    BattlePanel_SetMove(cursorPosition, BATTLE_STRIP_HELD);
 }
 
 void MoveSelectionDestroyCursorAt(u8 cursorPosition)
 {
-    u16 src[2];
-    src[0] = 0x1016;
-    src[1] = 0x1016;
-
-    CopyToBgTilemapBufferRect_ChangePalette(0, src, 9 * (cursorPosition & 1) + 1, 55 + (cursorPosition & 2), 1, 2, 0x11);
-    CopyBgTilemapBufferToVram(0);
+    BattlePanel_SetMove(cursorPosition, BATTLE_STRIP_OFF);
 }
 
 void ActionSelectionCreateCursorAt(u8 cursorPosition, u8 baseTileNum)
 {
-    u16 src[2];
-    src[0] = 1;
-    src[1] = 2;
-
-    if (UseBattleCommandCursorPal())
-    {
-        src[0] |= BATTLE_COMMAND_PAL_NUM << 12;
-        src[1] |= BATTLE_COMMAND_PAL_NUM << 12;
-    }
-
-    CopyToBgTilemapBufferRect_ChangePalette(0, src, 7 * (cursorPosition & 1) + 16, 35 + (cursorPosition & 2), 1, 2, 0x11);
-    CopyBgTilemapBufferToVram(0);
+    BattlePanel_SetAction(cursorPosition, BATTLE_STRIP_CHOSEN);
 }
 
 void ActionSelectionDestroyCursorAt(u8 cursorPosition)
 {
-    u16 src[2];
-    src[0] = 0x1016;
-    src[1] = 0x1016;
-
-    CopyToBgTilemapBufferRect_ChangePalette(0, src, 7 * (cursorPosition & 1) + 16, 35 + (cursorPosition & 2), 1, 2, 0x11);
-    CopyBgTilemapBufferToVram(0);
+    BattlePanel_SetAction(cursorPosition, BATTLE_STRIP_OFF);
 }
 
 void CB2_SetUpReshowBattleScreenAfterMenu(void)
@@ -2027,7 +1963,7 @@ static void HandleChooseActionAfterDma3(enum BattlerId battler)
                 // Clear old result once read out
                 gBattleStruct->aiDelayCycles = 0;
                 StringAppend(gDisplayedStringBattle, sCyclesText);
-                BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_ACTION_PROMPT);
+                BattlePanel_DrawActionPrompt(gDisplayedStringBattle);
             }
             gBattleStruct->aiDelayTimer = 0;
             gBattleStruct->aiDelayFrames = 0;
@@ -2038,17 +1974,11 @@ static void HandleChooseActionAfterDma3(enum BattlerId battler)
 
 static void PlayerHandleChooseAction(enum BattlerId battler)
 {
-    s32 i;
+    const u8 *prompt = gDisplayedStringBattle;
 
     gBattlerControllerFuncs[battler] = HandleChooseActionAfterDma3;
     BattleTv_ClearExplosionFaintCause();
-    BattlePutTextOnWindow(gText_BattleMenu, B_WIN_ACTION_MENU);
-
-    for (i = 0; i < 4; i++)
-        ActionSelectionDestroyCursorAt(i);
-
     TryRestoreLastUsedBall();
-    ActionSelectionCreateCursorAt(gActionSelectionCursor[battler], 0);
     PREPARE_MON_NICK_BUFFER(gBattleTextBuff1, battler, gBattlerPartyIndexes[battler]);
     BattleStringExpandPlaceholdersToDisplayedString(gText_WhatWillPkmnDo);
 
@@ -2086,20 +2016,17 @@ static void PlayerHandleChooseAction(enum BattlerId battler)
         {
             StringAppend(gStringVar1, COMPOUND_STRING(" {V_D_ARROW}{V_D_ARROW}"));
         }
-        BattlePutTextOnWindow(gStringVar1, B_WIN_ACTION_PROMPT);
+        prompt = gStringVar1;
     }
-    else
-    {
-        BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_ACTION_PROMPT);
-    }
+    BattlePanel_DrawActions(prompt, gBattlePanelActions);
+    ActionSelectionCreateCursorAt(gActionSelectionCursor[battler], 0);
 }
 
 static void PlayerHandleYesNoBox(enum BattlerId battler)
 {
     if (IsOnPlayerSide(battler))
     {
-        HandleBattleWindow(YESNOBOX_X_Y, 0);
-        BattlePutTextOnWindow(gText_BattleYesNoChoice, B_WIN_YESNO);
+        BattlePanel_DrawYesNo();
         gMultiUsePlayerCursor = 1;
         BattleCreateYesNoCursorAt(1);
         gBattlerControllerFuncs[battler] = PlayerHandleYesNoInput;
@@ -2165,6 +2092,7 @@ void InitMoveSelectionsVarsAndStrings(enum BattlerId battler)
 {
     LoadTypeIcons(battler);
     MoveSelectionDisplayMoveNames(battler);
+    BattlePanel_DrawInfoBox();
     gMultiUsePlayerCursor = 0xFF;
     MoveSelectionCreateCursorAt(gMoveSelectionCursor[battler], 0);
     if (B_SHOW_EFFECTIVENESS)
@@ -2232,7 +2160,6 @@ void PlayerHandleExpUpdate(enum BattlerId battler)
     }
     else
     {
-        LoadBattleBarGfx(1);
         expPointsToGive = T1_READ_32(&gBattleResources->bufferA[battler][2]);
         taskId = CreateTask(Task_GiveExpToMon, 10);
         gTasks[taskId].tExpTask_monId = monId;
@@ -2468,51 +2395,20 @@ static u32 CheckTargetTypeEffectiveness(enum BattlerId battler)
 
 static void MoveSelectionDisplayMoveEffectiveness(u32 foeEffectiveness, enum BattlerId battler)
 {
-    static const u8 noIcon[] =  _("");
-    static const u8 effectiveIcon[] =  _("{CIRCLE_HOLLOW}");
-    // The highlight index in these three is the window's background, and 14 is
-    // the white of gBattleWindowTextPalette: under the dark theme that paints a
-    // white block behind the icon, because an embedded colour code overrides
-    // the colours BattlePutTextOnWindow picked. The dark variants only move the
-    // highlight to BATTLE_WINDOW_DARK_BG_PAL_INDEX, which is the one entry of
-    // BG palette 5 that ApplyDarkBattleUiPalettes rewrites; the foreground and
-    // shadow entries are untouched by the dark theme and stay readable.
-    static const u8 superEffectiveIcon[] =  _("{COLOR_HIGHLIGHT_SHADOW 6 14 0}{CIRCLE_DOT}");
-    static const u8 notVeryEffectiveIcon[] =  _("{COLOR_HIGHLIGHT_SHADOW 3 14 4}{TRIANGLE}");
-    static const u8 immuneIcon[] =  _("{COLOR_HIGHLIGHT_SHADOW 1 14 2}{BIG_MULT_X}");
-    static const u8 superEffectiveIconDark[] =  _("{COLOR_HIGHLIGHT_SHADOW 6 8 0}{CIRCLE_DOT}");
-    static const u8 notVeryEffectiveIconDark[] =  _("{COLOR_HIGHLIGHT_SHADOW 3 8 4}{TRIANGLE}");
-    static const u8 immuneIconDark[] =  _("{COLOR_HIGHLIGHT_SHADOW 1 8 2}{BIG_MULT_X}");
-    bool32 dark = IsDarkUiEnabled();
-    struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct *)(&gBattleResources->bufferA[battler][4]);
-    u8 *txtPtr;
-
-    txtPtr = StringCopy(gDisplayedStringBattle, gText_MoveInterfacePP);
-
-    if (!IsBattleMoveStatus(moveInfo->moves[gMoveSelectionCursor[battler]]))
+    static const u8 sMarks[] =
     {
-        switch (foeEffectiveness)
-        {
-        case EFFECTIVENESS_SUPER_EFFECTIVE:
-            StringCopy(txtPtr, dark ? superEffectiveIconDark : superEffectiveIcon);
-            break;
-        case EFFECTIVENESS_NOT_VERY_EFFECTIVE:
-            StringCopy(txtPtr, dark ? notVeryEffectiveIconDark : notVeryEffectiveIcon);
-            break;
-        case EFFECTIVENESS_NO_EFFECT:
-            StringCopy(txtPtr, dark ? immuneIconDark : immuneIcon);
-            break;
-        case EFFECTIVENESS_NORMAL:
-            StringCopy(txtPtr, effectiveIcon);
-            break;
-        default:
-        case EFFECTIVENESS_CANNOT_VIEW:
-            StringCopy(txtPtr, noIcon);
-            break;
-        }
-    }
+        [EFFECTIVENESS_CANNOT_VIEW]        = BATTLE_MARK_NONE,
+        [EFFECTIVENESS_NO_EFFECT]          = BATTLE_MARK_IMMUNE,
+        [EFFECTIVENESS_NOT_VERY_EFFECTIVE] = BATTLE_MARK_NOT_VERY,
+        [EFFECTIVENESS_NORMAL]             = BATTLE_MARK_NORMAL,
+        [EFFECTIVENESS_SUPER_EFFECTIVE]    = BATTLE_MARK_SUPER,
+    };
+    struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct *)(&gBattleResources->bufferA[battler][4]);
 
-    BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_PP);
+    if (IsBattleMoveStatus(moveInfo->moves[gMoveSelectionCursor[battler]]))
+        BattlePanel_DrawMark(BATTLE_MARK_NONE);
+    else
+        BattlePanel_DrawMark(sMarks[foeEffectiveness]);
 }
 
 // Read by companion apps through the ROM's symbol table (include/hasep_symbols.h).

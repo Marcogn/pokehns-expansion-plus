@@ -269,7 +269,7 @@ struct ChallengeSettings
     u8 lrToRun:1;
     u8 ballPrompt:1;
     u8 newBackgrounds:1;
-    u8 newBattleUI:1;
+    u8 unusedBattleUI:1; // was BATTLE UI (GEN 3 / GEN 4): old saves can have it set
     u8 genOneRecharge:1;
     u8 musicOnOff:1;
     u8 runType:3;

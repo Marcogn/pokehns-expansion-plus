@@ -9,6 +9,7 @@
 #include "sound.h"
 #include "sprite.h"
 #include "text_window.h"
+#include "ui_kit.h"
 
 #define ANIM_CURSOR (NUM_MON_MARKINGS * 2)
 #define ANIM_TEXT   (ANIM_CURSOR + 1)
@@ -294,9 +295,21 @@ void InitMonMarkingsMenu(struct MonMarkingsMenu *ptr)
 
 static void BufferMenuWindowTiles(void)
 {
-    const struct TilesPal *frame = GetWindowFrameTilesPal(gSaveBlock2Ptr->optionsWindowFrameType);
+    // The slanted frame, whatever FRAME TYPE is saved, in the kit's colors.
+    const struct TilesPal *frame = GetWindowFrameTilesPal(WINDOW_FRAME_SLANT);
+    u16 kit[UI_KIT_COLOR_COUNT];
+
+    UiKit_GetPalette(kit);
     sMenu->frameTiles = frame->tiles;
-    sMenu->framePalette = frame->pal;
+    memcpy(sMenu->framePalette, kit, sizeof(kit));
+    sMenu->framePalette[USER_WINDOW_FRAME_FILL_PAL_INDEX] = kit[UI_KIT_PAGE];
+    memcpy(sMenu->spritePalette, gMonMarkingsMenu_Pal, sizeof(sMenu->spritePalette));
+    sMenu->spritePalette[1] = kit[UI_KIT_PAGE];   // was white, the inside of the frame
+    sMenu->spritePalette[2] = kit[UI_KIT_TEXT];   // was RGB(0, 0, 0): letters, cursor, marks that are on
+    sMenu->spritePalette[3] = kit[UI_KIT_SHADOW]; // was RGB(27, 26, 27): marks that are off
+    sMenu->spritePalette[5] = kit[UI_KIT_SHADOW]; // was RGB(22, 23, 22): shadow of the letters
+    sMenu->spritePalette[6] = kit[UI_KIT_SHADOW]; // was RGB(29, 28, 29)
+    sMenu->spritePalette[7] = kit[UI_KIT_DIM];    // was RGB(15, 15, 15)
     sMenu->tileLoadState = 0;
     CpuFill16(0, sMenu->windowSpriteTiles, sizeof(sMenu->windowSpriteTiles));
 }
@@ -456,7 +469,7 @@ static void CreateMonMarkingsMenuSprites(s16 x, s16 y, u16 baseTileTag, u16 base
     struct SpritePalette palettes[] =
     {
         { sMenu->framePalette, basePaletteTag },
-        { gMonMarkingsMenu_Pal, basePaletteTag + 1},
+        { sMenu->spritePalette, basePaletteTag + 1},
         {}
     };
 
