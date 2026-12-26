@@ -46,7 +46,7 @@ nella regola dell'area** (colonna "Dove").
 | Squadra classica | `ApplyPartyMenuBgColors` (`party_menu.c`) | `dark_ui.md`, `party_menu.md` |
 | Opzioni, sfide, squadra SwSh, borsa, negozio, libro missioni, DexNav, summary, ricorda mosse, editor IV/EV, menu iniziale, tastiera dei nomi | `UiKit_GetPalette` (`ui_kit.c`); in più: `SummaryScreen_GetPalettes`, `GetSlotPalette`, `BagScreen_GetRowPalette`, `QuestBook_GetRowPalette` | `ui_kit.md`, `party_menu.md`, `bag.md`, `quest_book.md`, `dexnav.md`, `summary.md` |
 | Pokédex | `GetDexKitPalette` (`pokedex_plus_hgss.c`): kit per ogni COLOR | `pokedex.md` |
-| PC (solo dialoghi) | `ApplyStorageUiTheme{Text,Frame}` (`pokemon_storage_system.c:988,994`) | `pc_box.md` |
+| PC (tutta la schermata) | palette del kit: `LoadPokeStorageMenuGfx`, `GetStorageInfoPalette` (`pokemon_storage_system.c`) | `pc_box.md` |
 
 Fuori per scelta (D8/D10): Pokégear, mappa del Volo, Trainer Card, sfondi dei
 box, barre HP/EXP, tipi, genere, icone, sprite.

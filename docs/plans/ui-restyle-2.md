@@ -1,6 +1,6 @@
 # Piano: lo stile nuovo in lotta, PC e Pokégear (ui-restyle-2)
 
-**Stato (26/12): fatte le fasi 1-4. Prossima: 5 (Sonnet). Branch: `plan/ui-restyle-2`.**
+**Stato (26/12): fatte le fasi 1-5. Prossima: 6 (Sonnet). Branch: `plan/ui-restyle-2`.**
 
 ## 1. Cosa si fa
 
@@ -285,6 +285,31 @@ prima del PC: eventuali ritocchi vanno su questi file.
 
 **Handoff per la fase 5 (Sonnet)**: il Pokégear ha un `InitMonMarkingsMenu` suo
 (`pokenav_conditions_gfx.c`): il menu dei segni lì è già obliquo, va guardato in fase 6.
+
+### 5.5 Fase 5, com'è stata fatta (26/12)
+
+- **Barre comuni** (`pokenav_main_menu.c`): intestazione del kit con l'ora e tasti in basso, su BG0
+  come prima. Le pagine delle fasi 6-7 hanno già i tasti e la dissolvenza nuovi.
+- **Menu**: Pokégear nel disco (ingrandito due volte), pannello obliquo, descrizione in basso. Tolti
+  puntini, contorno del dispositivo, luce blu e bagliore; restano entrata, uscita e zoom delle voci.
+- **Rubrica**: otto contatti per volta, ritratto subito (prima solo in CHECK), luogo, rivincita, barra
+  di scorrimento nel bordo. La striscia della descrizione del mockup non c'è: in HnS i testi di
+  quella pagina sono vuoti, lo spazio è andato alle righe.
+- **Chiamata** dal menu e sul campo: riquadro obliquo con ogni FRAME TYPE, targhetta compresa.
+- Guardato, col salvataggio dell'utente (33 contatti): le otto combinazioni di voci dai flag, Condition
+  e Search; rubrica scorsa riga per riga avanti e indietro, a pagine, ai due estremi, e con tutti i
+  numeri di Johto e Kanto; chiamata da un interno, da una strada, ricevuta da un allenatore e da
+  uno script; un messaggio prima e dopo la chiamata con FRAME 1, 6 e 21 (identico); otto temi.
+- Trovati guardando: le caselle vuote di BG2 mostravano la riga 13 della lista (un contatto su
+  sedici); il testo della chiamata coperto dal riquadro. Trovati leggendo, vecchi: CHECK offerto a
+  certi allenatori senza niente dentro; il ritratto di chi non ne ha letto fuori tabella. In `pokegear.md`.
+- Test: `test/pokenav.c` (7) e una coppia di colori in `ui_kit.c`; i sette visti
+  cadere. I nomi degli allenatori sono guardati nella ROM: il runner ha un'altra tabella.
+
+**Handoff per la fase 6 (Sonnet)**: leggere `pokegear.md`. Fiocchi e ricerca usano `pokenav_list.c`: basta
+un `drawRowFunc` (vedi `DrawCallRow`). I titoli a sprite (`LoadLeftHeaderGfxForIndex`) servono ancora a
+radio, condizione, fiocchi e mappa: quando l'ultimo se ne va si tolgono con le loro grafiche.
+`gPokenavOptions_Tilemap` è usata da `pokenav_conditions_gfx.c`. Il menu dei segni è già obliquo.
 
 ## 6. Scartato, e perché
 

@@ -43,6 +43,11 @@ feature; [`README.md`](README.md) is the short tour for players.
   and the search are slanted, in the colors of COLOR and DARK UI (now also with COLOR on
   DEFAULT). The names of the longest items are no longer cut. Your wallpapers are as
   they were, and so is every button.
+- **The Pokégear's menu and calls have the same look**: the options beside a large ball,
+  the time in the header, and a phone book of eight contacts at a time with the picture
+  of the chosen one, where they are and a mark on who wants a rematch. A call you
+  receive while you walk has the slanted box in the colors of COLOR and DARK UI too,
+  whatever FRAME you chose. Same buttons.
 - **Legends & Mysteries keeps its secrets longer.** Every line is `??????` until
   you catch that Pokémon, and the places show by region: Johto's once you are the
   **Champion**, Kanto's with the **16 Badges**, the rest after you beat **Red**.

@@ -297,9 +297,7 @@ static void WindowFunc_RedrawDialogueFrame(u8 bg, u8 left, u8 top, u8 width, u8 
 
 void RedrawDialogueFrame(void)
 {
-    if (IsMatchCallTaskActive())
-        RedrawMatchCallTextBoxBorder();
-    else if (!IsSlantFrame()) // there the name plate stands above the box, not on its edge
+    if (!IsSlantFrame() && !IsMatchCallTaskActive()) // there the name plate stands above the box, not on its edge
         CallWindowFunction(0, WindowFunc_RedrawDialogueFrame);
 }
 

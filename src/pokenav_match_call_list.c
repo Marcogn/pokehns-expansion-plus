@@ -96,7 +96,7 @@ static u32 CB2_HandleMatchCallInput(struct Pokenav_MatchCallMenu *state)
         state->optionCursorPos = 0;
         selection = PokenavList_GetSelectedIndex();
 
-        if (MatchCall_HasCheckPage(state->matchCallEntries[selection].headerId))
+        if (MatchCallEntryHasCheckPage(&state->matchCallEntries[selection]))
         {
             state->matchCallOptions = sMatchCallOptionsHasCheckPage;
             state->maxOptionId = ARRAY_COUNT(sMatchCallOptionsHasCheckPage) - 1;
@@ -334,24 +334,24 @@ bool32 ShouldDrawRematchPokeballIcon(int index)
 
 enum TrainerPicID GetMatchCallTrainerPic(int index)
 {
-    int headerId;
     struct Pokenav_MatchCallMenu *state = GetSubstructPtr(POKENAV_SUBSTRUCT_MATCH_CALL_MAIN);
-    if (!state->matchCallEntries[index].isSpecialTrainer)
-    {
-        index = GetTrainerIdxByRematchIdx(state->matchCallEntries[index].headerId);
-        return GetTrainerPicFromId(index);
-    }
 
-    headerId = state->matchCallEntries[index].headerId;
-    index = MatchCall_GetRematchTableIdx(headerId);
-    if (index != REMATCH_TABLE_ENTRIES)
-    {
-        index = GetTrainerIdxByRematchIdx(index);
-        return GetTrainerPicFromId(index);
-    }
+    return GetMatchCallEntryPic(&state->matchCallEntries[index]);
+}
 
-    index = MatchCall_GetOverrideFacilityClass(headerId);
-    return gFacilityClassToPicIndex[index];
+// TRAINER_PIC_COUNT for Mom, the professor and the others who never battle.
+enum TrainerPicID GetMatchCallEntryPic(const struct PokenavMatchCallEntry *entry)
+{
+    int rematchId = entry->isSpecialTrainer ? MatchCall_GetRematchTableIdx(entry->headerId) : entry->headerId;
+    int facilityClass;
+
+    if (rematchId != REMATCH_TABLE_ENTRIES)
+        return GetTrainerPicFromId(GetTrainerIdxByRematchIdx(rematchId));
+
+    facilityClass = MatchCall_GetOverrideFacilityClass(entry->headerId);
+    if (facilityClass < 0)
+        return TRAINER_PIC_COUNT;
+    return gFacilityClassToPicIndex[facilityClass];
 }
 
 const u8 *GetMatchCallMessageText(int index, bool8 *newRematchRequest)
@@ -402,32 +402,35 @@ u16 GetMatchCallOptionId(int optionId)
     return state->matchCallOptions[optionId];
 }
 
-void BufferMatchCallNameAndDesc(struct PokenavMatchCallEntry *matchCallEntry, u8 *str)
+void GetMatchCallNameAndDesc(int index, const u8 **className, const u8 **trainerName)
 {
-    const u8 *trainerName;
-    const u8 *className;
-    if (!matchCallEntry->isSpecialTrainer)
-    {
-        int index = GetTrainerIdxByRematchIdx(matchCallEntry->headerId);
-        const struct Trainer *trainer = GetTrainerStructFromId(index);
-        enum TrainerClassID class = trainer->trainerClass;
-        className = gTrainerClasses[class].name;
-        trainerName = trainer->trainerName;
-    }
-    else
-    {
-        MatchCall_GetNameAndDesc(matchCallEntry->headerId, &className, &trainerName);
-    }
+    struct Pokenav_MatchCallMenu *state = GetSubstructPtr(POKENAV_SUBSTRUCT_MATCH_CALL_MAIN);
 
-    if (className && trainerName)
+    GetMatchCallEntryNames(&state->matchCallEntries[index], className, trainerName);
+}
+
+void GetMatchCallEntryNames(const struct PokenavMatchCallEntry *entry, const u8 **className, const u8 **trainerName)
+{
+    if (!entry->isSpecialTrainer)
     {
-        u8 *str2 = GetStringClearToWidth(str, FONT_NARROW, className, 69);
-        GetStringClearToWidth(str2, FONT_NARROW, trainerName, 51);
+        const struct Trainer *trainer = GetTrainerStructFromId(GetTrainerIdxByRematchIdx(entry->headerId));
+
+        *className = gTrainerClasses[trainer->trainerClass].name;
+        *trainerName = trainer->trainerName;
     }
     else
     {
-        GetStringClearToWidth(str, FONT_NARROW, NULL, 120);
+        MatchCall_GetNameAndDesc(entry->headerId, className, trainerName);
     }
+}
+
+// A Trainer's headerId is a row of the rematch table, not of the special
+// contacts: read as one of those, some had a CHECK with nothing in it.
+bool32 MatchCallEntryHasCheckPage(const struct PokenavMatchCallEntry *entry)
+{
+    if (!entry->isSpecialTrainer)
+        return !IS_HNS;
+    return MatchCall_HasCheckPage(entry->headerId);
 }
 
 mapsec_u8_t GetMatchTableMapSectionId(int rematchIndex)
@@ -443,7 +446,7 @@ int GetIndexDeltaOfNextCheckPageDown(int index)
     int count = 1;
     while (++index < state->numRegistered)
     {
-        if (MatchCall_HasCheckPage(state->matchCallEntries[index].headerId))
+        if (MatchCallEntryHasCheckPage(&state->matchCallEntries[index]))
             return count;
 
         count++;
@@ -458,7 +461,7 @@ int GetIndexDeltaOfNextCheckPageUp(int index)
     int count = -1;
     while (--index >= 0)
     {
-        if (MatchCall_HasCheckPage(state->matchCallEntries[index].headerId))
+        if (MatchCallEntryHasCheckPage(&state->matchCallEntries[index]))
             return count;
 
         count--;

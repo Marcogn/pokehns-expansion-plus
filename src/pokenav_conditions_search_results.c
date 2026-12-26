@@ -683,7 +683,7 @@ static void PrintSearchResultListMenuItems(struct Pokenav_SearchResultsGfx *gfx)
 
 static void CreateSearchResultsList(void)
 {
-    struct PokenavListTemplate template;
+    struct PokenavListTemplate template = {0};
 
     template.list = (struct PokenavListItem *)GetSearchResultsMonDataList();
     template.count = GetSearchResultsMonListCount();

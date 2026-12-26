@@ -7,6 +7,7 @@
 #include "menu.h"
 #include "decompress.h"
 #include "international_string_util.h"
+#include "ui_kit.h"
 
 #define GFXTAG_ARROW 10
 #define PALTAG_ARROW 20
@@ -51,6 +52,7 @@ struct PokenavListSub
     u32 bgMoveType;
     PokenavListBufferItemFunc bufferItemFunc;
     void (*iconDrawFunc)(u16, u32, u32);
+    void (*drawRowFunc)(u32 windowId, s32 y, u32 listItemId, bool32 selected);
     struct Sprite *rightArrow;
     struct Sprite *upArrow;
     struct Sprite *downArrow;
@@ -80,11 +82,11 @@ static void PrintMatchCallFlavorText(struct PokenavListWindowState *, struct Pok
 static void PrintMatchCallFieldNames(struct PokenavListSub *, u32);
 static void PrintMatchCallListTrainerName(struct PokenavListWindowState *, struct PokenavListSub *);
 static void PrintCheckPageTrainerName(struct PokenavListWindowState *, struct PokenavListSub *);
-static void EraseListEntry(struct PokenavListMenuWindow *, s32, s32);
+static void EraseListEntry(struct PokenavListSub *, s32, s32);
 static void CreateMoveListWindowTask(s32, struct PokenavListSub *);
 static void PrintListItems(void *, u32, u32, u32, u32, struct PokenavListSub *);
 static void InitListItems(struct PokenavListWindowState *, struct PokenavListSub *);
-static void InitPokenavListWindow(struct PokenavListMenuWindow *);
+static void InitPokenavListWindow(struct PokenavListSub *);
 static u32 LoopedTask_CreatePokenavList(s32);
 static bool32 IsPrintListItemsTaskActive(void);
 static u32 LoopedTask_PrintListItems(s32);
@@ -147,7 +149,7 @@ static u32 LoopedTask_CreatePokenavList(s32 state)
         InitPokenavListBg(list);
         return LT_INC_AND_PAUSE;
     case 1:
-        InitPokenavListWindow(&list->sub.listWindow);
+        InitPokenavListWindow(&list->sub);
         return LT_INC_AND_PAUSE;
     case 2:
         InitListItems(&list->windowState, &list->sub);
@@ -159,21 +161,40 @@ static u32 LoopedTask_CreatePokenavList(s32 state)
         }
         else
         {
-            LoadListArrowGfx();
+            if (list->sub.drawRowFunc == NULL)
+                LoadListArrowGfx();
             return LT_INC_AND_CONTINUE;
         }
     case 4:
-        CreateListArrowSprites(&list->windowState, &list->sub);
+        if (list->sub.drawRowFunc == NULL)
+            CreateListArrowSprites(&list->windowState, &list->sub);
         return LT_FINISH;
     default:
         return LT_FINISH;
     }
 }
 
+static u32 GetListFill(const struct PokenavListSub *list)
+{
+    return list->drawRowFunc != NULL ? PIXEL_FILL(UI_KIT_PAGE) : PIXEL_FILL(1);
+}
+
+// Row of the window, which is a ring of sixteen, of a row of the screen.
+static u32 GetWindowRow(const struct PokenavListSub *list, s32 screenRow)
+{
+    return (list->listWindow.unkA + screenRow) & 0xF;
+}
+
+static void DrawKitRow(struct PokenavListSub *list, u32 windowRow, u32 listItemId, bool32 selected)
+{
+    UiKit_FillRect(list->listWindow.windowId, 0, windowRow * 16, list->listWindow.width * 8 - 1, windowRow * 16 + 15, UI_KIT_PAGE);
+    list->drawRowFunc(list->listWindow.windowId, windowRow * 16, listItemId, selected);
+}
+
 static void InitPokenavListBg(struct PokenavList *list)
 {
     u16 tileNum = (list->sub.listWindow.fillValue << 12) | list->sub.listWindow.tileOffset;
-    BgDmaFill(list->sub.listWindow.bg, PIXEL_FILL(1), list->sub.listWindow.tileOffset, 1);
+    BgDmaFill(list->sub.listWindow.bg, GetListFill(&list->sub), list->sub.listWindow.tileOffset, 1);
     BgDmaFill(list->sub.listWindow.bg, PIXEL_FILL(4), list->sub.listWindow.tileOffset + 1, 1);
     SetBgTilemapBuffer(list->sub.listWindow.bg, list->tilemapBuffer);
     FillBgTilemapBufferRect_Palette0(list->sub.listWindow.bg, tileNum, 0, 0, 32, 32);
@@ -183,9 +204,11 @@ static void InitPokenavListBg(struct PokenavList *list)
     CopyBgTilemapBufferToVram(list->sub.listWindow.bg);
 }
 
-static void InitPokenavListWindow(struct PokenavListMenuWindow *listWindow)
+static void InitPokenavListWindow(struct PokenavListSub *list)
 {
-    FillWindowPixelBuffer(listWindow->windowId, PIXEL_FILL(1));
+    struct PokenavListMenuWindow *listWindow = &list->listWindow;
+
+    FillWindowPixelBuffer(listWindow->windowId, GetListFill(list));
     PutWindowTilemap(listWindow->windowId);
     CopyWindowToVram(listWindow->windowId, COPYWIN_MAP);
 }
@@ -227,11 +250,17 @@ static u32 LoopedTask_PrintListItems(s32 state)
     {
     case 0:
         row = (listSub->listWindow.unkA + listSub->listWindow.numPrinted + listSub->printStart) & 0xF;
-        listSub->bufferItemFunc(listSub->listPtr, listSub->itemTextBuffer);
-        if (listSub->iconDrawFunc != NULL)
-            listSub->iconDrawFunc(listSub->listWindow.windowId, listSub->printIndex, row);
-
-        AddTextPrinterParameterized(listSub->listWindow.windowId, listSub->listWindow.fontId, listSub->itemTextBuffer, 8, (row << 4) + 1, TEXT_SKIP_DRAW, NULL);
+        if (listSub->drawRowFunc != NULL)
+        {
+            DrawKitRow(listSub, row, listSub->printIndex, listSub->printIndex == PokenavList_GetSelectedIndex());
+        }
+        else
+        {
+            listSub->bufferItemFunc(listSub->listPtr, listSub->itemTextBuffer);
+            if (listSub->iconDrawFunc != NULL)
+                listSub->iconDrawFunc(listSub->listWindow.windowId, listSub->printIndex, row);
+            AddTextPrinterParameterized(listSub->listWindow.windowId, listSub->listWindow.fontId, listSub->itemTextBuffer, 8, (row << 4) + 1, TEXT_SKIP_DRAW, NULL);
+        }
         if (++listSub->listWindow.numPrinted >= listSub->listWindow.numToPrint)
         {
             // Finished printing items. If icons were being drawn, draw the
@@ -359,7 +388,7 @@ static struct PokenavListWindowState *GetPokenavListWindowState(void)
     return &list->windowState;
 }
 
-int PokenavList_MoveCursorUp(void)
+static int MoveCursorUp(void)
 {
     struct PokenavListWindowState *windowState = GetPokenavListWindowState();
 
@@ -376,7 +405,7 @@ int PokenavList_MoveCursorUp(void)
     return 0;
 }
 
-int PokenavList_MoveCursorDown(void)
+static int MoveCursorDown(void)
 {
     struct PokenavListWindowState *windowState = GetPokenavListWindowState();
 
@@ -395,7 +424,7 @@ int PokenavList_MoveCursorDown(void)
     return 0;
 }
 
-int PokenavList_PageUp(void)
+static int PageUp(void)
 {
     s32 scroll;
     struct PokenavListWindowState *windowState = GetPokenavListWindowState();
@@ -417,7 +446,7 @@ int PokenavList_PageUp(void)
     return 0;
 }
 
-int PokenavList_PageDown(void)
+static int PageDown(void)
 {
     struct PokenavListWindowState *windowState = GetPokenavListWindowState();
 
@@ -451,6 +480,52 @@ int PokenavList_PageDown(void)
         windowState->selectedIndexOffset = lastVisibleIndex;
         return 1;
     }
+}
+
+// The band goes with the cursor. The rows a scroll brings in are drawn by
+// LoopedTask_PrintListItems, which looks at the selection by itself.
+static int MoveSelection(int (*move)(void))
+{
+    struct PokenavList *list = GetSubstructPtr(POKENAV_SUBSTRUCT_LIST);
+    struct PokenavListWindowState *state = &list->windowState;
+    u32 oldTop = state->windowTopIndex;
+    u32 oldSelected = PokenavList_GetSelectedIndex();
+    int result = move();
+    u32 selected = PokenavList_GetSelectedIndex();
+
+    if (list->sub.drawRowFunc == NULL || selected == oldSelected)
+        return result;
+    // The window has not scrolled yet: rows are still counted from oldTop.
+    DrawKitRow(&list->sub, GetWindowRow(&list->sub, oldSelected - oldTop), oldSelected, FALSE);
+    if (selected >= oldTop && selected < oldTop + state->entriesOnscreen)
+        DrawKitRow(&list->sub, GetWindowRow(&list->sub, selected - oldTop), selected, TRUE);
+    CopyWindowToVram(list->sub.listWindow.windowId, COPYWIN_GFX);
+    return result;
+}
+
+int PokenavList_MoveCursorUp(void)
+{
+    return MoveSelection(MoveCursorUp);
+}
+
+int PokenavList_MoveCursorDown(void)
+{
+    return MoveSelection(MoveCursorDown);
+}
+
+int PokenavList_PageUp(void)
+{
+    return MoveSelection(PageUp);
+}
+
+int PokenavList_PageDown(void)
+{
+    return MoveSelection(PageDown);
+}
+
+u32 PokenavList_GetCount(void)
+{
+    return GetPokenavListWindowState()->listLength;
 }
 
 u32 PokenavList_GetSelectedIndex(void)
@@ -499,6 +574,13 @@ void PokenavList_DrawCurrentItemIcon(void)
 {
     struct PokenavList *list = GetSubstructPtr(POKENAV_SUBSTRUCT_LIST);
     struct PokenavListWindowState *windowState = &list->windowState;
+
+    if (list->sub.drawRowFunc != NULL)
+    {
+        DrawKitRow(&list->sub, GetWindowRow(&list->sub, windowState->selectedIndexOffset), PokenavList_GetSelectedIndex(), TRUE);
+        CopyWindowToVram(list->sub.listWindow.windowId, COPYWIN_GFX);
+        return;
+    }
     list->sub.iconDrawFunc(list->sub.listWindow.windowId, windowState->windowTopIndex + windowState->selectedIndexOffset, (list->sub.listWindow.unkA + windowState->selectedIndexOffset) & 0xF);
     CopyWindowToVram(list->sub.listWindow.windowId, COPYWIN_MAP);
 }
@@ -514,7 +596,7 @@ static u32 LoopedTask_EraseListForCheckPage(s32 state)
         // fall-through
     case 1:
         if (list->eraseIndex != list->windowState.selectedIndexOffset)
-            EraseListEntry(&list->sub.listWindow, list->eraseIndex, 1);
+            EraseListEntry(&list->sub, list->eraseIndex, 1);
 
         list->eraseIndex++;
         return LT_INC_AND_PAUSE;
@@ -524,7 +606,7 @@ static u32 LoopedTask_EraseListForCheckPage(s32 state)
             if (list->eraseIndex != list->windowState.entriesOnscreen)
                 return LT_SET_STATE(1);
             if (list->windowState.selectedIndexOffset != 0)
-                EraseListEntry(&list->sub.listWindow, list->eraseIndex, list->windowState.selectedIndexOffset);
+                EraseListEntry(&list->sub, list->eraseIndex, list->windowState.selectedIndexOffset);
 
             return LT_INC_AND_PAUSE;
         }
@@ -613,7 +695,7 @@ static u32 LoopedTask_ReshowListFromCheckPage(s32 state)
         ptr = &list->eraseIndex;
         if (++(*ptr) < list->windowState.entriesOnscreen)
         {
-            EraseListEntry(&subPtr->listWindow, *ptr, 1);
+            EraseListEntry(subPtr, *ptr, 1);
             return LT_PAUSE;
         }
 
@@ -624,7 +706,7 @@ static u32 LoopedTask_ReshowListFromCheckPage(s32 state)
             {
                 s32 r4 = windowState->windowTopIndex;
                 r5 = -r4;
-                EraseListEntry(&subPtr->listWindow, r5, r4);
+                EraseListEntry(subPtr, r5, r4);
                 windowState->selectedIndexOffset = r4;
                 *ptr = r5;
                 return LT_INC_AND_PAUSE;
@@ -636,7 +718,7 @@ static u32 LoopedTask_ReshowListFromCheckPage(s32 state)
             {
                 s32 r4 = windowState->windowTopIndex + windowState->entriesOnscreen - windowState->listLength;
                 r5 = -r4;
-                EraseListEntry(&subPtr->listWindow, r5, r4);
+                EraseListEntry(subPtr, r5, r4);
                 windowState->selectedIndexOffset = r4;
                 *ptr = r5;
                 return LT_INC_AND_PAUSE;
@@ -670,15 +752,17 @@ static u32 LoopedTask_ReshowListFromCheckPage(s32 state)
     return LT_FINISH;
 }
 
-static void EraseListEntry(struct PokenavListMenuWindow *listWindow, s32 offset, s32 entries)
+static void EraseListEntry(struct PokenavListSub *list, s32 offset, s32 entries)
 {
+    struct PokenavListMenuWindow *listWindow = &list->listWindow;
+    u32 fill = GetListFill(list);
     u8 *tileData = (u8 *)GetWindowAttribute(listWindow->windowId, WINDOW_TILE_DATA);
     u32 width = listWindow->width * 64;
 
     offset = (listWindow->unkA + offset) & 0xF;
     if (offset + entries <= 16)
     {
-        CpuFastFill8(PIXEL_FILL(1), tileData + offset * width, entries * width);
+        CpuFastFill8(fill, tileData + offset * width, entries * width);
         CopyWindowToVram(listWindow->windowId, COPYWIN_GFX);
     }
     else
@@ -686,15 +770,10 @@ static void EraseListEntry(struct PokenavListMenuWindow *listWindow, s32 offset,
         u32 v3 = 16 - offset;
         u32 v4 = entries - v3;
 
-        CpuFastFill8(PIXEL_FILL(1), tileData + offset * width, v3 * width);
-        CpuFastFill8(PIXEL_FILL(1), tileData, v4 * width);
+        CpuFastFill8(fill, tileData + offset * width, v3 * width);
+        CpuFastFill8(fill, tileData, v4 * width);
         CopyWindowToVram(listWindow->windowId, COPYWIN_GFX);
     }
-
-    for (entries--; entries != -1; offset = (offset + 1) & 0xF, entries--)
-        ClearRematchPokeballIcon(listWindow->windowId, offset);
-
-    CopyWindowToVram(listWindow->windowId, COPYWIN_MAP);
 }
 
 // Pointless
@@ -718,6 +797,12 @@ static void PrintCheckPageTrainerName(struct PokenavListWindowState *state, stru
 {
     u8 colors[3] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_LIGHT_RED};
 
+    if (list->drawRowFunc != NULL)
+    {
+        DrawKitRow(list, list->listWindow.unkA, state->windowTopIndex, TRUE);
+        CopyWindowRectToVram(list->listWindow.windowId, COPYWIN_GFX, 0, list->listWindow.unkA * 2, list->listWindow.width, 2);
+        return;
+    }
     list->bufferItemFunc(state->listPtr + state->listItemSize * state->windowTopIndex, list->itemTextBuffer);
     list->iconDrawFunc(list->listWindow.windowId, state->windowTopIndex, list->listWindow.unkA);
     FillWindowPixelRect(list->listWindow.windowId, PIXEL_FILL(4), 0, list->listWindow.unkA * 16, list->listWindow.width * 8, 16);
@@ -729,6 +814,8 @@ static void PrintCheckPageTrainerName(struct PokenavListWindowState *state, stru
 // Print the trainer's name and title for the list (to replace the check page name and title, which has a red background)
 static void PrintMatchCallListTrainerName(struct PokenavListWindowState *state, struct PokenavListSub *list)
 {
+    if (list->drawRowFunc != NULL) // it keeps its band: it is the one selected
+        return;
     list->bufferItemFunc(state->listPtr + state->listItemSize * state->windowTopIndex, list->itemTextBuffer);
     FillWindowPixelRect(list->listWindow.windowId, PIXEL_FILL(1), 0, list->listWindow.unkA * 16, list->listWindow.width * 8, 16);
     AddTextPrinterParameterized(list->listWindow.windowId, list->listWindow.fontId, list->itemTextBuffer, 8, list->listWindow.unkA * 16 + 1, TEXT_SKIP_DRAW, NULL);
@@ -746,6 +833,13 @@ static void PrintMatchCallFieldNames(struct PokenavListSub *list, u32 fieldId)
     u8 colors[3] = {TEXT_COLOR_WHITE, TEXT_COLOR_RED, TEXT_COLOR_LIGHT_RED};
     u32 top = (list->listWindow.unkA + 1 + (fieldId * 2)) & 0xF;
 
+    if (list->drawRowFunc != NULL)
+    {
+        UiKit_FillRect(list->listWindow.windowId, 0, top * 16, list->listWindow.width * 8 - 1, top * 16 + 15, UI_KIT_PAGE);
+        UiKit_Print(list->listWindow.windowId, FONT_NARROW, 8, top * 16 + 1, UI_KIT_ACCENT, UI_KIT_SHADOW, fieldNames[fieldId]);
+        CopyWindowRectToVram(list->listWindow.windowId, COPYWIN_GFX, 0, top * 2, list->listWindow.width, 2);
+        return;
+    }
     FillWindowPixelRect(list->listWindow.windowId, PIXEL_FILL(1), 0, top << 4, list->listWindow.width, 16);
     AddTextPrinterParameterized3(list->listWindow.windowId, FONT_NARROW, 2, (top << 4) + 1, colors, TEXT_SKIP_DRAW, fieldNames[fieldId]);
     CopyWindowRectToVram(list->listWindow.windowId, COPYWIN_GFX, 0, top << 1, list->listWindow.width, 2);
@@ -764,7 +858,14 @@ static void PrintMatchCallFlavorText(struct PokenavListWindowState *windowState,
     u32 r6 = (list->listWindow.unkA + lineOffsets[checkPageEntry]) & 0xF;
     const u8 *str = GetMatchCallFlavorText(windowState->windowTopIndex, checkPageEntry);
 
-    if (str != NULL)
+    if (list->drawRowFunc != NULL)
+    {
+        UiKit_FillRect(list->listWindow.windowId, 0, r6 * 16, list->listWindow.width * 8 - 1, r6 * 16 + 15, UI_KIT_PAGE);
+        if (str != NULL)
+            UiKit_Print(list->listWindow.windowId, FONT_NARROW, 8, r6 * 16 + 1, UI_KIT_TEXT, UI_KIT_SHADOW, str);
+        CopyWindowRectToVram(list->listWindow.windowId, COPYWIN_GFX, 0, r6 * 2, list->listWindow.width, 2);
+    }
+    else if (str != NULL)
     {
         FillWindowTilesByRow(list->listWindow.windowId, 1, r6 * 2, list->listWindow.width - 1, 2);
         AddTextPrinterParameterized(list->listWindow.windowId, FONT_NARROW, str, 2, (r6 << 4) + 1, TEXT_SKIP_DRAW, NULL);
@@ -866,6 +967,8 @@ static void CreateListArrowSprites(struct PokenavListWindowState *windowState, s
 
 static void DestroyListArrows(struct PokenavListSub *list)
 {
+    if (list->drawRowFunc != NULL)
+        return;
     DestroySprite(list->rightArrow);
     DestroySprite(list->upArrow);
     DestroySprite(list->downArrow);
@@ -875,6 +978,8 @@ static void DestroyListArrows(struct PokenavListSub *list)
 
 static void ToggleListArrows(struct PokenavListSub *list, bool32 invisible)
 {
+    if (list->drawRowFunc != NULL)
+        return;
     if (invisible)
     {
         list->rightArrow->callback = SpriteCallbackDummy;
@@ -941,6 +1046,9 @@ static void SpriteCB_UpArrow(struct Sprite *sprite)
 void PokenavList_ToggleVerticalArrows(bool32 invisible)
 {
     struct PokenavList *list = GetSubstructPtr(POKENAV_SUBSTRUCT_LIST);
+
+    if (list->sub.drawRowFunc != NULL)
+        return;
     list->sub.upArrow->sInvisible = invisible;
     list->sub.downArrow->sInvisible = invisible;
 }
@@ -985,6 +1093,7 @@ static bool32 CopyPokenavListMenuTemplate(struct PokenavListSub *dest, const str
     dest->listWindow.tileOffset = tileOffset;
     dest->bufferItemFunc = template->bufferItemFunc;
     dest->iconDrawFunc = template->iconDrawFunc;
+    dest->drawRowFunc = template->drawRowFunc;
     dest->listWindow.fillValue = template->fillValue;
     dest->listWindow.x = template->item_X;
     dest->listWindow.y = template->listTop;

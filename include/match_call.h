@@ -17,9 +17,11 @@ bool32 IsMatchCallTaskActive(void);
 void StartMatchCallFromScript(const u8 *message);
 void BufferPokedexRatingForMatchCall(u8 *destStr);
 bool32 SelectMatchCallMessage(int trainerId, u8 *str);
+#if TESTING && IS_HNS
+const u8 *GetMatchCallTrainerText(u32 trainer, u32 textId);
+#endif
 void LoadMatchCallWindowGfx(u32 windowId, u32 destOffset, u32 paletteId);
 void DrawMatchCallTextBoxBorder(u32 windowId, u32 tileOffset, u32 paletteId);
-void RedrawMatchCallTextBoxBorder(void);
 
 bool32 GetActiveTrainerRematches(u32 matchCallId);
 void SetActiveTrainerRematches(u32 matchCallId, u32 value);

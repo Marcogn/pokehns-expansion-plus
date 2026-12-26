@@ -47,7 +47,6 @@ static EWRAM_DATA bool8 sScriptTalksToObject = FALSE;
 
 static const u32 sNameBoxDefaultGfx[] = INCBIN_U32("graphics/text_window/name_box.4bpp");
 static const u32 sNameBoxSlantGfx[] = INCBIN_U32("graphics/text_window/hns/name_box_22.4bpp");
-static const u32 sNameBoxPokenavGfx[] = INCBIN_U32("graphics/pokenav/name_box.4bpp");
 
 // Hasep (#213): the plate's own colors on the message box palette. The name
 // used to be printed with entries 1 and 2, the dialogue's text background and
@@ -68,7 +67,7 @@ static EWRAM_DATA u16 sPlateGlyphColor = 0;
 // a row higher than the others, and its oblique end takes two columns.
 static bool32 IsPlateSlanted(void)
 {
-    return IsSlantFrame() && !IsMatchCallTaskActive();
+    return IsSlantFrame() || IsMatchCallTaskActive(); // a call always has the slanted box
 }
 
 static void WindowFunc_DrawNamebox(u32, u32, u32, u32, u32, u32, u32);
@@ -135,7 +134,7 @@ static bool32 SetPlateColors(const u8 *speaker)
     const struct Trainer *trainer = GetSpeakerTrainer(speaker);
     u16 body, light, dark;
 
-    if (IsSlantFrame())
+    if (IsPlateSlanted())
     {
         u16 kit[UI_KIT_COLOR_COUNT];
 
@@ -196,8 +195,6 @@ void TrySpawnNamebox(u32 tileNum)
         RedrawDialogueFrame();
     }
 
-    bool32 matchCall = IsMatchCallTaskActive();
-
     struct WindowTemplate template =
     {
         .bg = 0,
@@ -205,7 +202,7 @@ void TrySpawnNamebox(u32 tileNum)
         .tilemapTop = IsPlateSlanted() ? 12 : 13,
         .width = winWidth,
         .height = OW_NAME_BOX_DEFAULT_HEIGHT,
-        .paletteNum = matchCall ? 14 : DLG_WINDOW_PALETTE_NUM,
+        .paletteNum = DLG_WINDOW_PALETTE_NUM,
         .baseBlock = tileNum,
     };
 
@@ -217,7 +214,7 @@ void TrySpawnNamebox(u32 tileNum)
     // A signpost loads its own palette on pal 15 (entry 15 is its outline):
     // there the plate keeps its old colors and writes no entry (review of #233).
     // TYPE 22 has the same entries on its signs.
-    if (!matchCall && (!gMsgIsSignPost || IsSlantFrame()))
+    if (!gMsgIsSignPost || IsPlateSlanted())
     {
         if (SetPlateColors(gSpeakerName))
         {
@@ -229,11 +226,6 @@ void TrySpawnNamebox(u32 tileNum)
             colors[1] = PLATE_BORDER_INDEX;
             colors[2] = PLATE_BODY_INDEX;
         }
-    }
-    else if (matchCall)
-    {
-        colors[1] = 1;
-        colors[2] = 0;
     }
 
     union TextColor savedTextColors = SaveTextColors();
@@ -273,9 +265,7 @@ u32 GetNameboxWidth(void)
 
 static const u32 *GetNameboxGraphics(void)
 {
-    if (IsMatchCallTaskActive())
-        return sNameBoxPokenavGfx;
-    else if (IsSlantFrame())
+    if (IsPlateSlanted())
         return sNameBoxSlantGfx;
     else
         return sNameBoxDefaultGfx;
@@ -304,7 +294,7 @@ void DrawNamebox(u32 windowId, u32 tileNum, bool32 copyToVram)
     LoadBgTiles(GetWindowAttribute(sNameboxWindowId, WINDOW_BG), GetNameboxGraphics(), size, tileNum);
     // After the message box palette, which Task_DrawFieldMessage loads once
     // the plate has been printed (TrySpawnNamebox picked these two colors).
-    if (w->paletteNum == DLG_WINDOW_PALETTE_NUM && (!gMsgIsSignPost || IsSlantFrame()))
+    if (w->paletteNum == DLG_WINDOW_PALETTE_NUM && (!gMsgIsSignPost || IsPlateSlanted()))
     {
         LoadPalette(&sPlateGlyphColor, BG_PLTT_ID(DLG_WINDOW_PALETTE_NUM) + PLATE_GLYPH_INDEX, PLTT_SIZEOF(1));
         LoadPalette(&sPlateBodyColor, BG_PLTT_ID(DLG_WINDOW_PALETTE_NUM) + PLATE_BODY_INDEX, PLTT_SIZEOF(1));
