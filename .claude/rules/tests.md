@@ -74,3 +74,8 @@ legge `GetConfig(B_X)`: dove c'è `B_X` nudo l'override è ignorato in silenzio.
 **IA in doppio**: HnS vuole più di 100 punti per colpire l'alleato
 (`ChooseMoveOrAction_Doubles`). Senza `AI_FLAGS` ogni bersaglio vale 100,
 l'utilizzatore compreso: non fissare il bersaglio in un pareggio.
+
+**Un test che apre una schermata vera** (`ui_kit.c`, `summary_screen.c`) eredita lo stato
+lasciato dagli altri, e l'ordine in CI è diverso: `ResetPaletteFade()` prima di un task che
+aspetta la dissolvenza (se no "task not freed"), un nome al giocatore, `VBlankIntrWait()` a
+ogni fotogramma.

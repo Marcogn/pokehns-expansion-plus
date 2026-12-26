@@ -54,6 +54,7 @@
 #include "config/pokedex_plus_hgss.h"
 #include "randomizer.h"
 #include "option_menu.h"
+#include "ui_kit.h"
 #include "ui_theme.h"
 
 // Dark mode follows DARK UI at runtime (plan ui-theme, D7) instead of a
@@ -136,7 +137,7 @@ extern const u16 gPokedexOrder_Weight[];
 // static .rodata strings
 
 static const u8 sText_No0000[] = _("0000");
-static const u8 sCaughtBall_Gfx[] = INCBIN_U8("graphics/pokedex/caught_ball.4bpp");
+static const u8 sCaughtBall_Gfx[] = INCBIN_U8("graphics/pokedex/kit/caught_ball.4bpp");
 static const u8 sText_TenDashes[] = _("----------");
 ALIGNED(4) static const u8 sExpandedPlaceholder_PokedexDescription[] = _("");
 static const u16 sSizeScreenSilhouette_Pal[] = INCBIN_U16("graphics/pokedex/size_silhouette.gbapal");
@@ -249,7 +250,7 @@ static const u16 sPokedexPlusHGSS_Default_dark_Pal[] = INCBIN_U16("graphics/poke
 static const u16 sPokedexPlusHGSS_National_dark_Pal[] = INCBIN_U16("graphics/pokedex/hgss/palette_national_dark.gbapal");
 static const u16 sPokedexPlusHGSS_MenuSearch_dark_Pal[] = INCBIN_U16("graphics/pokedex/hgss/palette_search_menu_dark.gbapal");
 static const u16 sPokedexPlusHGSS_SearchResults_dark_Pal[] = INCBIN_U16("graphics/pokedex/hgss/palette_search_results_dark.gbapal");
-static const u32 sPokedexPlusHGSS_MenuList_Gfx[] = INCBIN_U32("graphics/pokedex/hgss/tileset_menu_list.4bpp.smol");
+static const u32 sPokedexPlusHGSS_MenuList_Gfx[] = INCBIN_U32("graphics/pokedex/kit/tileset_menu_list.4bpp.smol");
 static const u32 sPokedexPlusHGSS_MenuList_DECA_Gfx[] = INCBIN_U32("graphics/pokedex/hgss/tileset_menu_list_DECA.4bpp.smol");
 #if IS_HNS
 static const u32 sPokedexPlusHGSS_Interface_Gfx[] = INCBIN_U32("graphics/pokedex/hgss/tileset_interface_hns.4bpp.smol");
@@ -258,24 +259,24 @@ static const u32 sPokedexPlusHGSS_Interface_DECA_Gfx[] = INCBIN_U32("graphics/po
 static const u32 sPokedexPlusHGSS_Interface_Gfx[] = INCBIN_U32("graphics/pokedex/hgss/tileset_interface.4bpp.smol");
 static const u32 sPokedexPlusHGSS_Interface_DECA_Gfx[] = INCBIN_U32("graphics/pokedex/hgss/tileset_interface_DECA.4bpp.smol");
 #endif
-static const u32 sPokedexPlusHGSS_Menu_1_Gfx[] = INCBIN_U32("graphics/pokedex/hgss/tileset_menu1.4bpp.smol");
-static const u32 sPokedexPlusHGSS_Menu_2_Gfx[] = INCBIN_U32("graphics/pokedex/hgss/tileset_menu2.4bpp.smol");
-static const u32 sPokedexPlusHGSS_Menu_3_Gfx[] = INCBIN_U32("graphics/pokedex/hgss/tileset_menu3.4bpp.smol");
-static const u32 sPokedexPlusHGSS_MenuSearch_Gfx[] = INCBIN_U32("graphics/pokedex/hgss/tileset_menu_search.4bpp.smol");
+static const u32 sPokedexPlusHGSS_Menu_1_Gfx[] = INCBIN_U32("graphics/pokedex/kit/tileset_menu1.4bpp.smol");
+static const u32 sPokedexPlusHGSS_Menu_2_Gfx[] = INCBIN_U32("graphics/pokedex/kit/tileset_menu2.4bpp.smol");
+static const u32 sPokedexPlusHGSS_Menu_3_Gfx[] = INCBIN_U32("graphics/pokedex/kit/tileset_menu3.4bpp.smol");
+static const u32 sPokedexPlusHGSS_MenuSearch_Gfx[] = INCBIN_U32("graphics/pokedex/kit/tileset_menu_search.4bpp.smol");
 static const u32 sPokedexPlusHGSS_MenuSearch_DECA_Gfx[] = INCBIN_U32("graphics/pokedex/hgss/tileset_menu_search_DECA.4bpp.smol");
-static const u32 sPokedexPlusHGSS_StartMenuMain_Tilemap[] = INCBIN_U32("graphics/pokedex/hgss/tilemap_start_menu.bin.smolTM");
-static const u32 sPokedexPlusHGSS_StartMenuSearchResults_Tilemap[] = INCBIN_U32("graphics/pokedex/hgss/tilemap_start_menu_search_results.bin.smolTM");
+static const u32 sPokedexPlusHGSS_StartMenuMain_Tilemap[] = INCBIN_U32("graphics/pokedex/kit/tilemap_start_menu.bin.smolTM");
+static const u32 sPokedexPlusHGSS_StartMenuSearchResults_Tilemap[] = INCBIN_U32("graphics/pokedex/kit/tilemap_start_menu_search_results.bin.smolTM");
 static const u32 sPokedexPlusHGSS_ScreenSelectBarSubmenu_Tilemap[] = INCBIN_U32("graphics/pokedex/hgss/SelectBar.bin.smolTM");
 static const u32 sPokedexPlusHGSS_ScreenSelectBarSubmenu_Tilemap_Clear[] = INCBIN_U32("graphics/pokedex/hgss/SelectBar_clear.bin.smolTM");
-static const u32 sPokedexPlusHGSS_ScreenList_Tilemap[] = INCBIN_U32("graphics/pokedex/hgss/tilemap_list_screen.bin.smolTM");
-static const u32 sPokedexPlusHGSS_ScreenListUnderlay_Tilemap[] = INCBIN_U32("graphics/pokedex/hgss/tilemap_list_screen_underlay.bin.smolTM");
-static const u32 sPokedexPlusHGSS_ScreenInfo_Tilemap[] = INCBIN_U32("graphics/pokedex/hgss/tilemap_info_screen.bin.smolTM");
-static const u32 sPokedexPlusHGSS_ScreenStats_Tilemap[] = INCBIN_U32("graphics/pokedex/hgss/tilemap_stats_screen.bin.smolTM");
+static const u32 sPokedexPlusHGSS_ScreenList_Tilemap[] = INCBIN_U32("graphics/pokedex/kit/tilemap_list_screen.bin.smolTM");
+static const u32 sPokedexPlusHGSS_ScreenListUnderlay_Tilemap[] = INCBIN_U32("graphics/pokedex/kit/tilemap_list_screen_underlay.bin.smolTM");
+static const u32 sPokedexPlusHGSS_ScreenInfo_Tilemap[] = INCBIN_U32("graphics/pokedex/kit/tilemap_info_screen.bin.smolTM");
+static const u32 sPokedexPlusHGSS_ScreenStats_Tilemap[] = INCBIN_U32("graphics/pokedex/kit/tilemap_stats_screen.bin.smolTM");
 static const u32 sPokedexPlusHGSS_ScreenEvolution_Tilemap[] = INCBIN_U32("graphics/pokedex/hgss/tilemap_evo_screen.bin.smolTM");
-static const u32 sPokedexPlusHGSS_ScreenEvolution_Tilemap_PE[] = INCBIN_U32("graphics/pokedex/hgss/tilemap_evo_screen_PE.bin.smolTM");
-static const u32 sPokedexPlusHGSS_ScreenForms_Tilemap[] = INCBIN_U32("graphics/pokedex/hgss/tilemap_forms_screen.bin.smolTM");
-static const u32 sPokedexPlusHGSS_ScreenCry_Tilemap[] = INCBIN_U32("graphics/pokedex/hgss/tilemap_cry_screen.bin.smolTM");
-static const u32 sPokedexPlusHGSS_ScreenSize_Tilemap[] = INCBIN_U32("graphics/pokedex/hgss/tilemap_size_screen.bin.smolTM");
+static const u32 sPokedexPlusHGSS_ScreenEvolution_Tilemap_PE[] = INCBIN_U32("graphics/pokedex/kit/tilemap_evo_screen_PE.bin.smolTM");
+static const u32 sPokedexPlusHGSS_ScreenForms_Tilemap[] = INCBIN_U32("graphics/pokedex/kit/tilemap_forms_screen.bin.smolTM");
+static const u32 sPokedexPlusHGSS_ScreenCry_Tilemap[] = INCBIN_U32("graphics/pokedex/kit/tilemap_cry_screen.bin.smolTM");
+static const u32 sPokedexPlusHGSS_ScreenSize_Tilemap[] = INCBIN_U32("graphics/pokedex/kit/tilemap_size_screen.bin.smolTM");
 static const u32 sPokedexPlusHGSS_ScreenSearchHoenn_Tilemap[] = INCBIN_U32("graphics/pokedex/hgss/tilemap_search_screen_hoenn.bin.smolTM");
 static const u32 sPokedexPlusHGSS_ScreenSearchNational_Tilemap[] = INCBIN_U32("graphics/pokedex/hgss/tilemap_search_screen_national.bin.smolTM");
 
@@ -1169,151 +1170,120 @@ static const struct SpritePalette sInterfaceSpritePalette[] =
     {0}
 };
 
-// COLOR option (docs/plans/ui-theme.md, phase 7). Entries counted on the
-// list screen by painting each one magenta (pal 0, the interface sprites use
-// the same layout): 1 window fill, page background and the white letters of
-// the badges; 2 unseen here; 3 selected row; 4 grid lines; 5 darkest stripe of
-// the portrait panel (2-5 are its ramp); 7/8/9 badge fill, button fill and
-// outline; 6/10 their highlight; 15 the text (TEXT_DYNAMIC_COLOR_6, shadow is
-// entry 3). 11 (Poke Ball icons), 12/13 stay: icons carry
-// information (D10). With DEFAULT the palettes above are loaded untouched.
-static const struct UiThemeEntry sDexThemeLight[] =
+// The kit's colors for the Pokedex's pages, whose text windows keep their own
+// indices: 1 white, 2 gray, 3 the shadow of 15, which is the text. 12 is the
+// page again, for the art to paint with (entry 0 is transparent in a tile).
+// tools/gen_dex_ui.py draws the backgrounds with these indices.
+static void GetDexKitPalette(u16 *palette)
 {
-    UI_THEME_ENTRY(1, BG),
-    UI_THEME_MIX(2, BG, SELECT, 4),
-    UI_THEME_ENTRY(3, SELECT),
-    UI_THEME_MIX(4, SELECT, FRAME, 3),
-    UI_THEME_ENTRY(5, FRAME),
-    UI_THEME_ENTRY(6, FRAME_LIGHT),
-    UI_THEME_MIX(7, FRAME, FRAME_DARK, 3),
-    UI_THEME_MIX(8, FRAME, FRAME_DARK, 4),
-    UI_THEME_ENTRY(9, FRAME_DARK),
-    UI_THEME_ENTRY(10, FRAME_LIGHT),
-    UI_THEME_ENTRY(15, TEXT),
-};
+    UiKit_GetPalette(palette);
+    palette[15] = palette[UI_KIT_TEXT];
+    palette[12] = palette[UI_KIT_PAGE];
+    palette[14] = RGB(24, 4, 5); // the caught ball's red in every look, entry 11 of palette_default.pal
+}
 
-// Dark: the badge letters are entry 1, the dark window fill, so the badge has
-// to be the bright end of the frame colors.
-static const struct UiThemeEntry sDexThemeDark[] =
+// The interface sprites (the list's badge, labels and digits) by what their
+// entries draw; 11-13, the Poke Ball icons, stay.
+static void ApplyDexKitToSpritePalette(u16 *palette)
 {
-    UI_THEME_ENTRY(1, BG),
-    UI_THEME_MIX(2, BG, SELECT, 4),
-    UI_THEME_ENTRY(3, SELECT),
-    UI_THEME_MIX(4, SELECT, FRAME, 3),
-    UI_THEME_ENTRY(5, FRAME),
-    UI_THEME_ENTRY(6, FRAME_LIGHT),
-    UI_THEME_ENTRY(7, FRAME),
-    UI_THEME_MIX(8, FRAME, FRAME_DARK, 2),
-    UI_THEME_ENTRY(9, FRAME_DARK),
-    UI_THEME_ENTRY(10, FRAME_LIGHT),
-    UI_THEME_ENTRY(15, TEXT),
-};
+    static const u8 sRoles[][2] =
+    {
+        {1, UI_KIT_WHITE}, {2, UI_KIT_PAGE}, {3, UI_KIT_SHADOW}, {4, UI_KIT_LINE},
+        {5, UI_KIT_LINE}, {6, UI_KIT_BAND_LIT}, {7, UI_KIT_TAB}, {8, UI_KIT_TAB},
+        {9, UI_KIT_BASE}, {10, UI_KIT_BAND_LIT}, {14, UI_KIT_BASE}, {15, UI_KIT_TEXT},
+    };
+    u16 kit[UI_KIT_COLOR_COUNT];
+    u32 i;
 
+    UiKit_GetPalette(kit);
+    for (i = 0; i < ARRAY_COUNT(sRoles); i++)
+        palette[sRoles[i][0]] = kit[sRoles[i][1]];
+}
+
+// Entry 0 is not the theme's to write (ui_theme.md).
 static void ApplyDexThemeToBgPalettes(void)
 {
-    const u16 *theme = GetUiThemeColors();
+    u16 palette[UI_KIT_COLOR_COUNT];
 
-    if (theme == NULL)
-        return;
-    if (IsDarkUiEnabled())
-        ApplyUiThemeToLoadedBgPalette(0, theme, sDexThemeDark, ARRAY_COUNT(sDexThemeDark));
-    else
-        ApplyUiThemeToLoadedBgPalette(0, theme, sDexThemeLight, ARRAY_COUNT(sDexThemeLight));
-    ApplyUiThemeTextPalette(BG_PLTT_ID(15));
+    GetDexKitPalette(palette);
+    LoadPalette(palette + 1, BG_PLTT_ID(0) + 1, sizeof(palette) - PLTT_SIZEOF(1));
 }
 
 // The stat bars keep their fill colors (they rate the stat, D10); the bar
 // track (COLOR_ID_BAR_WHITE) and the HP/AT/... label follow the theme.
-static const struct UiThemeEntry sDexThemeStatBar[] =
+static const u8 sDexStatBarRoles[][2] =
 {
-    UI_THEME_ENTRY(COLOR_ID_BAR_WHITE, BG),
-    UI_THEME_ENTRY(COLOR_ID_FONT, TEXT),
-    UI_THEME_ENTRY(COLOR_ID_FONT_SHADOW, SHADOW),
+    {COLOR_ID_BAR_WHITE, UI_KIT_PAGE},
+    {COLOR_ID_FONT, UI_KIT_TEXT},
+    {COLOR_ID_FONT_SHADOW, UI_KIT_SHADOW},
 };
 
 static void LoadDexStatBarSpritePalettes(void)
 {
-    const u16 *theme = GetUiThemeColors();
+    u16 kit[UI_KIT_COLOR_COUNT];
     u16 pal[16];
     struct SpritePalette spritePals[] = {
         {pal, TAG_STAT_BAR},
         {pal, TAG_STAT_BAR_BG},
         {0}
     };
+    u32 i;
 
-    if (theme == NULL)
-    {
-        LoadSpritePalettes(sStatBarSpritePal);
-        return;
-    }
+    UiKit_GetPalette(kit);
     CpuCopy16(sStatBarPalette, pal, sizeof(pal));
-    ApplyUiThemeEntries(pal, theme, sDexThemeStatBar, ARRAY_COUNT(sDexThemeStatBar));
+    for (i = 0; i < ARRAY_COUNT(sDexStatBarRoles); i++)
+        pal[sDexStatBarRoles[i][0]] = kit[sDexStatBarRoles[i][1]];
     LoadSpritePalettes(spritePals);
 }
 
-// Search menu (palette_search_menu.pal, its own 4 palettes): 1 is both the
-// text and the outline of the boxes, 2 the grid, 3/4 box fill and page; the
-// orange label tabs are 10 (fill) and 11 (edge); 8/9 the top buttons, 12/13
-// the OK button. Pals 0-1 are the live rows, 2-3 the grayed ones.
-static const struct UiThemeEntry sDexThemeSearchLive[] =
-{
-    UI_THEME_ENTRY(1, TEXT),
-    UI_THEME_ENTRY(2, SELECT),
-    UI_THEME_ENTRY(3, BG),
-    UI_THEME_ENTRY(4, BG),
-    UI_THEME_ENTRY(10, FRAME),
-    UI_THEME_ENTRY(11, FRAME_DARK),
-    UI_THEME_ENTRY(15, TEXT),
-};
-
-static const struct UiThemeEntry sDexThemeSearchGrayed[] =
-{
-    UI_THEME_ENTRY(15, TEXT),
-    UI_THEME_ENTRY(1, TEXT),
-    UI_THEME_ENTRY(2, SELECT),
-    UI_THEME_MIX(3, BG, SELECT, 4),
-    UI_THEME_MIX(4, BG, SELECT, 4),
-};
-
+// The search menu's four palettes: 0 the chosen row, 1 the others, 2 and 3 the
+// ones SHIFT and CANCEL gray out. 8 are the top and OK buttons, 10 the labels,
+// 14 the boxes' edge; 1 and 2 are their words (tools/gen_dex_ui.py).
 static void ApplyDexThemeToSearchMenuPalettes(void)
 {
-    const u16 *theme = GetUiThemeColors();
+    u16 kit[UI_KIT_COLOR_COUNT];
+    u16 palette[16];
+    u32 i;
 
-    if (theme == NULL)
-        return;
-    ApplyUiThemeToLoadedBgPalette(0, theme, sDexThemeSearchLive, ARRAY_COUNT(sDexThemeSearchLive));
-    ApplyUiThemeToLoadedBgPalette(1, theme, sDexThemeSearchLive, ARRAY_COUNT(sDexThemeSearchLive));
-    ApplyUiThemeToLoadedBgPalette(2, theme, sDexThemeSearchGrayed, ARRAY_COUNT(sDexThemeSearchGrayed));
-    ApplyUiThemeToLoadedBgPalette(3, theme, sDexThemeSearchGrayed, ARRAY_COUNT(sDexThemeSearchGrayed));
+    UiKit_GetPalette(kit);
+    for (i = 0; i < 4; i++)
+    {
+        bool32 chosen = i == 0, grayed = i >= 2;
+        u32 button = chosen ? UI_KIT_BAND_LIT : grayed ? UI_KIT_LINE : UI_KIT_TAB;
+        u32 j;
+
+        for (j = 0; j < 16; j++)
+            palette[j] = kit[UI_KIT_PAGE];
+        palette[1] = kit[grayed ? UI_KIT_DIM : UI_KIT_WHITE];
+        palette[2] = kit[UI_KIT_GREY];
+        palette[5] = kit[UI_KIT_LINE];
+        palette[6] = kit[UI_KIT_LINE];
+        palette[8] = kit[button];
+        palette[9] = kit[UI_KIT_BASE];
+        palette[10] = kit[button];
+        palette[14] = kit[chosen ? UI_KIT_ACCENT : UI_KIT_LINE];
+        palette[15] = kit[UI_KIT_TEXT];
+        LoadPalette(palette + 1, BG_PLTT_ID(i) + 1, sizeof(palette) - PLTT_SIZEOF(1));
+    }
 }
 
-// Pal 3 of the caught page is entries 1-7 of the interface palette; with a
-// theme those are the ones ApplyDexThemeToBgPalettes already put in pal 0.
+// Pal 3 of the caught page is entries 1-7 of the pages' palette.
 static void LoadDexCaughtPagePalette(void)
 {
-    if (GetUiThemeColors() != NULL)
-        LoadPalette(&gPlttBufferUnfaded[BG_PLTT_ID(0) + 1], BG_PLTT_ID(3) + 1, PLTT_SIZEOF(7));
-    else if (!HGSS_DARK_MODE)
-        LoadPalette(sPokedexPlusHGSS_Default_Pal + 1, BG_PLTT_ID(3) + 1, PLTT_SIZEOF(7));
-    else
-        LoadPalette(sPokedexPlusHGSS_Default_dark_Pal + 1, BG_PLTT_ID(3) + 1, PLTT_SIZEOF(7));
+    u16 palette[UI_KIT_COLOR_COUNT];
+
+    GetDexKitPalette(palette);
+    LoadPalette(palette + 1, BG_PLTT_ID(3) + 1, PLTT_SIZEOF(7));
 }
 
 static void LoadDexInterfaceSpritePalette(void)
 {
-    const u16 *theme = GetUiThemeColors();
     u16 pal[16];
     struct SpritePalette spritePal = sInterfaceSpritePalette[HGSS_DARK_MODE];
 
-    if (theme != NULL)
-    {
-        CpuCopy16(spritePal.data, pal, sizeof(pal));
-        if (IsDarkUiEnabled())
-            ApplyUiThemeEntries(pal, theme, sDexThemeDark, ARRAY_COUNT(sDexThemeDark));
-        else
-            ApplyUiThemeEntries(pal, theme, sDexThemeLight, ARRAY_COUNT(sDexThemeLight));
-        spritePal.data = pal;
-    }
+    CpuCopy16(spritePal.data, pal, sizeof(pal));
+    ApplyDexKitToSpritePalette(pal);
+    spritePal.data = pal;
     LoadSpritePalette(&spritePal);
 }
 
@@ -1440,7 +1410,7 @@ static const struct WindowTemplate sInfoScreen_WindowTemplates[] =
         .tilemapTop = 7, //HGSSS_Ui
         .width = 2,
         .height = 2,
-        .paletteNum = 15,
+        .paletteNum = 0,
         .baseBlock = 641,
     },
     [WIN_CRY_WAVE] =
@@ -1634,7 +1604,7 @@ static const struct WindowTemplate sNewEntryInfoScreen_WindowTemplates[] =
         .tilemapTop = 7, //HGSSS_Ui
         .width = 2,
         .height = 2,
-        .paletteNum = 15,
+        .paletteNum = 0,
         .baseBlock = 641,
     },
     DUMMY_WIN_TEMPLATE
@@ -4016,6 +3986,19 @@ static u8 StartInfoScreenScroll(struct PokedexListItem *item, u8 taskId)
     return taskId;
 }
 
+// DrawFootprint paints with 2, a dark gray for a light page: here the footprint
+// is the page's text color, in every look.
+static void DrawPageFootprint(u16 species)
+{
+    u32 *tiles = (u32 *)GetWindowAttribute(WIN_FOOTPRINT, WINDOW_TILE_DATA);
+    u32 i;
+
+    FillWindowPixelBuffer(WIN_FOOTPRINT, PIXEL_FILL(0));
+    DrawFootprint(WIN_FOOTPRINT, species);
+    for (i = 0; i < 2 * 2 * TILE_SIZE_4BPP / sizeof(u32); i++)
+        tiles[i] = ((tiles[i] >> 1) & 0x11111111) * 15;
+}
+
 static void Task_LoadInfoScreen(u8 taskId)
 {
     switch (gMain.state)
@@ -4043,7 +4026,7 @@ static void Task_LoadInfoScreen(u8 taskId)
         FillWindowPixelBuffer(WIN_INFO, PIXEL_FILL(0));
         PutWindowTilemap(WIN_INFO);
         PutWindowTilemap(WIN_FOOTPRINT);
-        DrawFootprint(WIN_FOOTPRINT, NationalPokedexNumToSpeciesHGSS(sPokedexListItem->dexNum));
+        DrawPageFootprint(NationalPokedexNumToSpeciesHGSS(sPokedexListItem->dexNum));
         CopyWindowToVram(WIN_FOOTPRINT, COPYWIN_GFX);
         gMain.state++;
         break;
@@ -4468,7 +4451,7 @@ void Task_DisplayCaughtMonDexPageHGSS(u8 taskId)
         FillWindowPixelBuffer(WIN_INFO, PIXEL_FILL(0));
         PutWindowTilemap(WIN_INFO);
         PutWindowTilemap(WIN_FOOTPRINT);
-        DrawFootprint(WIN_FOOTPRINT, species);
+        DrawPageFootprint(species);
         CopyWindowToVram(WIN_FOOTPRINT, COPYWIN_GFX);
         ResetPaletteFade();
         LoadPokedexBgPalette(FALSE);
@@ -4625,7 +4608,7 @@ static void PrintInfoScreenTextWhite(const u8* str, u8 left, u8 top)
     u8 color[3];
     color[0] = TEXT_COLOR_TRANSPARENT;
     color[1] = TEXT_COLOR_WHITE;
-    color[2] = TEXT_DYNAMIC_COLOR_6;
+    color[2] = TEXT_COLOR_DARK_GRAY; // not 15, which is light in a dark look
 
     AddTextPrinterParameterized4(0, FONT_NORMAL, left, top, 0, 0, color, TEXT_SKIP_DRAW, str);
 }
@@ -4652,7 +4635,7 @@ static void UNUSED PrintInfoScreenTextSmallWhite(const u8* str, u8 left, u8 top)
     u8 color[3];
     color[0] = TEXT_COLOR_TRANSPARENT;
     color[1] = TEXT_COLOR_WHITE;
-    color[2] = TEXT_DYNAMIC_COLOR_6;
+    color[2] = TEXT_COLOR_DARK_GRAY; // not 15, which is light in a dark look
 
     AddTextPrinterParameterized4(0, 0, left, top, 0, 0, color, 0, str);
 }
@@ -4671,7 +4654,7 @@ static void PrintStatsScreenTextSmallWhite(u8 windowId, const u8* str, u8 left, 
     u8 color[3];
     color[0] = TEXT_COLOR_TRANSPARENT;
     color[1] = TEXT_COLOR_WHITE;
-    color[2] = TEXT_DYNAMIC_COLOR_6;
+    color[2] = TEXT_COLOR_DARK_GRAY; // not 15, which is light in a dark look
 
     AddTextPrinterParameterized4(windowId, 0, left, top, 0, 0, color, 0, str);
 }
@@ -7890,75 +7873,33 @@ static void Task_LoadSizeScreen(u8 taskId)
     }
 }
 
-// With a theme the CRY page's A button and play box (cells 11-16 x 9-10 of
-// tilemap_cry_screen.bin) get a palette of their own. In pal 0 the disc is
-// entry 9 and the "A" entry 7, the colors of the page's header bands, which
-// the theme turns into two close shades of the frame: the "A" vanished.
-// Pal 6 is free on the CRY page (0-5 Pokedex, 8/9 cry windows, 13 tab bar,
-// 15 text). The disc and the box take ACCENT, the role that stands for
-// DEFAULT's red; the "A" (black outline, entry 14) takes BG.
-#define CRY_BUTTON_THEME_PAL 6
+// The CRY button lights up while the cry plays. It is drawn with the header's
+// colors, so its cells (BG 3, x 11-16, y 9-10) take a copy of pal 0 in pal 6,
+// free on this page, where only the disc's and the arrow box's entry changes.
+#define CRY_BUTTON_PAL 6
 
-static u16 GetCryButtonThemeColor(const u16 *theme, bool8 cryPlaying)
-{
-    if (IsDarkUiEnabled())
-        return cryPlaying ? theme[UI_COLOR_FRAME_LIGHT] : theme[UI_COLOR_ACCENT];
-    return cryPlaying ? theme[UI_COLOR_ACCENT] : MixUiThemeColor(theme[UI_COLOR_ACCENT], theme[UI_COLOR_FRAME_DARK], 3);
-}
-
-// After LoadPokedexBgPalette (pal 0 already themed) and before the BG 3
-// tilemap goes to VRAM.
+// After LoadPokedexBgPalette and before the BG 3 tilemap goes to VRAM.
 static void ApplyCryButtonTheme(void)
 {
-    const u16 *theme = GetUiThemeColors();
     u16 *tilemap = GetBgTilemapBuffer(3);
-    u16 pal[16];
+    u16 palette[UI_KIT_COLOR_COUNT];
     u32 x, y;
 
-    if (theme == NULL)
-        return;
-    CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(0)], pal, sizeof(pal));
-    pal[7] = theme[UI_COLOR_BG];
-    pal[9] = GetCryButtonThemeColor(theme, FALSE);
-    pal[11] = pal[9]; // LoadPlayArrowPalette keeps it in step
-    // 4 is the box's edge and the play arrow's fill; in a dark theme it was
-    // a mid gold on the bright box.
-    if (IsDarkUiEnabled())
-        pal[4] = theme[UI_COLOR_FRAME_DARK];
-    LoadPalette(pal + 1, BG_PLTT_ID(CRY_BUTTON_THEME_PAL) + 1, sizeof(pal) - PLTT_SIZEOF(1));
+    GetDexKitPalette(palette);
+    LoadPalette(palette + 1, BG_PLTT_ID(CRY_BUTTON_PAL) + 1, sizeof(palette) - PLTT_SIZEOF(1));
     for (y = 9; y <= 10; y++)
     {
         for (x = 11; x <= 16; x++)
-            tilemap[y * 32 + x] = (tilemap[y * 32 + x] & 0x0FFF) | (CRY_BUTTON_THEME_PAL << 12);
+            tilemap[y * 32 + x] = (tilemap[y * 32 + x] & 0x0FFF) | (CRY_BUTTON_PAL << 12);
     }
 }
 
 static void LoadPlayArrowPalette(bool8 cryPlaying)
 {
-    u16 color;
-    const u16 *theme = GetUiThemeColors();
+    u16 palette[UI_KIT_COLOR_COUNT];
 
-    if (theme != NULL)
-    {
-        color = GetCryButtonThemeColor(theme, cryPlaying);
-        LoadPalette(&color, BG_PLTT_ID(CRY_BUTTON_THEME_PAL) + 11, PLTT_SIZEOF(1));
-        return;
-    }
-    else if (!HGSS_DARK_MODE)
-    {
-        if (cryPlaying)
-            color = RGB(29, 9, 4);
-        else
-            color = RGB(18, 2, 4);
-    }
-    else
-    {
-        if (cryPlaying)
-            color = RGB(9, 9, 9);
-        else
-            color = RGB(3, 3, 3);
-    }
-    LoadPalette(&color, BG_PLTT_ID(0) + 11, PLTT_SIZEOF(1));
+    GetDexKitPalette(palette);
+    LoadPalette(&palette[cryPlaying ? UI_KIT_ACCENT : UI_KIT_BAND_LIT], BG_PLTT_ID(CRY_BUTTON_PAL) + UI_KIT_BAND_LIT, PLTT_SIZEOF(1));
 }
 
 static void Task_HandleSizeScreenInput(u8 taskId)
@@ -9261,15 +9202,12 @@ static void TryLoadDarkModeArrowPalette(void)
     u32 index = IndexOfSpritePaletteTag(gSpritePalette_Arrow.tag);
     // u16, not u32: LoadPalette copies sizeof() bytes, and a u32 also wrote
     // zero into the next entry (dead code while HGSS_DARK_MODE was FALSE).
-    u16 colorArrow = RGB2GBA(72, 72, 72);
-    u16 colorOutline = RGB2GBA(24, 24, 24);
-    const u16 *theme = GetUiThemeColors();
+    u16 kit[UI_KIT_COLOR_COUNT];
+    u16 colorArrow, colorOutline;
 
-    if (theme != NULL)
-    {
-        colorArrow = theme[UI_COLOR_FRAME_LIGHT];
-        colorOutline = theme[UI_COLOR_FRAME_DARK];
-    }
+    UiKit_GetPalette(kit);
+    colorArrow = kit[UI_KIT_GLOW];
+    colorOutline = kit[UI_KIT_BASE];
 
     LoadPalette(&colorArrow, OBJ_PLTT_ID(index) + 1, sizeof(colorArrow));
     LoadPalette(&colorOutline, OBJ_PLTT_ID(index) + 2, sizeof(colorOutline));

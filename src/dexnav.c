@@ -54,7 +54,7 @@
 #include "text.h"
 #include "text_window.h"
 #include "option_menu.h"
-#include "ui_theme.h"
+#include "ui_kit.h"
 #include "wild_encounter.h"
 #include "window.h"
 #include "constants/species.h"
@@ -84,15 +84,10 @@ STATIC_ASSERT(DN_VAR_SEARCH_LEVEL != 0, DNVarSearchLevel_Must_Not_Be_Zero);
 // Defines
 enum WindowIds
 {
-    WINDOW_INFO,
-    WINDOW_REGISTERED,
-    // Soulgold's area progress is one panel across the bottom of the screen.
-    // That space is the hidden-encounter row here, which Soulgold does not
-    // have, so the same counts go in the free half of each row's header bar
-    // instead - right where the row they describe is, and just left of the
-    // "caught them all" symbol this repo already draws there.
-    WINDOW_LAND_COUNT,
-    WINDOW_HIDDEN_COUNT,
+    WINDOW_HEADER,
+    WINDOW_GRID,
+    WINDOW_PANEL,
+    WINDOW_HINTS,
     WINDOW_COUNT,
 };
 
@@ -139,7 +134,8 @@ struct DexNavGUI
 {
     MainCallback savedCallback;
     u8 state;
-    u8 cursorSpriteId;
+    u8 drawnRow; // the cell the band is on
+    u8 drawnCol;
     u16 landSpecies[LAND_WILD_COUNT];
     u16 waterSpecies[WATER_WILD_COUNT];
     u16 hiddenSpecies[HIDDEN_WILD_COUNT];
@@ -155,7 +151,6 @@ struct DexNavGUI
 
 EWRAM_DATA static struct DexNavSearch *sDexNavSearchDataPtr = NULL;
 EWRAM_DATA static struct DexNavGUI *sDexNavUiDataPtr = NULL;
-EWRAM_DATA static u8 *sBg1TilemapBuffer = NULL;
 EWRAM_DATA u16 gDexNavSpecies = SPECIES_NONE;
 
 //// Function Declarations
@@ -163,8 +158,7 @@ EWRAM_DATA u16 gDexNavSpecies = SPECIES_NONE;
 static void Task_DexNavWaitFadeIn(u8 taskId);
 static void Task_DexNavMain(u8 taskId);
 static void PrintCurrentSpeciesInfo(void);
-static void PrintAreaProgress(void);
-static void PrintWaterProgress(void);
+static void DrawCell(u32 row, u32 col);
 // SEARCH
 static bool8 TryStartHiddenMonFieldEffect(enum EncounterType environment, u8 xSize, u8 ySize, bool8 smallScan);
 static void DexNavGenerateMoveset(u16 species, u8 searchLevel, u8 encounterLevel, u16 *moveDst);
@@ -186,52 +180,6 @@ static void RevealHiddenMon(void);
 
 //// Const Data
 // gui image data
-static const u32 sDexNavGuiTiles[] = INCBIN_U32("graphics/dexnav/gui_tiles.4bpp.smol");
-static const u32 sDexNavGuiTilemap[] = INCBIN_U32("graphics/dexnav/gui_tilemap.bin.smolTM");
-static const u32 sDexNavGuiPal[] = INCBIN_U32("graphics/dexnav/gui.gbapal");
-
-// COLOR option (docs/plans/ui-theme.md). Counted on gui_tiles.4bpp through
-// gui_tilemap.bin: 4/5 the striped backdrop, 2 the red label bars, 9/15 the
-// HIDDEN box frame and its shadow. The rest carries information and stays
-// (D10): water 8/13/14, land 6/10/12, the SEARCH button, the white panels
-// whose text is printed in black. Dark only darkens the backdrop.
-static const struct UiThemeEntry sDexNavThemeLight[] =
-{
-    UI_THEME_MIX(2, FRAME, FRAME_DARK, 4),
-    UI_THEME_MIX(4, FRAME, FRAME_DARK, 4),
-    UI_THEME_ENTRY(5, FRAME),
-    UI_THEME_MIX(9, FRAME, FRAME_DARK, 6),
-    UI_THEME_ENTRY(15, FRAME_DARK),
-};
-
-static const struct UiThemeEntry sDexNavThemeDark[] =
-{
-    UI_THEME_MIX(2, FRAME, FRAME_DARK, 4),
-    UI_THEME_ENTRY(4, FRAME_DARK),
-    UI_THEME_MIX(5, FRAME_DARK, FRAME, 3),
-    UI_THEME_MIX(9, FRAME, FRAME_DARK, 6),
-    UI_THEME_ENTRY(15, FRAME_DARK),
-};
-
-static void ApplyDexNavGuiTheme(void)
-{
-    const u16 *theme = GetUiThemeColors();
-
-    if (theme == NULL)
-        return;
-    if (IsDarkUiEnabled())
-        ApplyUiThemeToLoadedBgPalette(0, theme, sDexNavThemeDark, ARRAY_COUNT(sDexNavThemeDark));
-    else
-        ApplyUiThemeToLoadedBgPalette(0, theme, sDexNavThemeLight, ARRAY_COUNT(sDexNavThemeLight));
-}
-
-static const u32 sSelectionCursorGfx[] = INCBIN_U32("graphics/dexnav/cursor.4bpp.smol");
-static const u16 sSelectionCursorPal[] = INCBIN_U16("graphics/dexnav/cursor.gbapal");
-static const u32 sCapturedAllMonsTiles[] = INCBIN_U32("graphics/dexnav/captured_all.4bpp.smol");  //uses selection cursor pal
-
-static const u32 sNoDataGfx[] = INCBIN_U32("graphics/dexnav/no_data.4bpp.smol");
-
-// searching image data
 static const u32 sPotentialStarGfx[] = INCBIN_U32("graphics/dexnav/star.4bpp.smol");
 static const u32 sHiddenSearchIconGfx[] = INCBIN_U32("graphics/dexnav/hidden_search.4bpp.smol");
 static const u32 sOwnedIconGfx[] = INCBIN_U32("graphics/dexnav/owned_icon.4bpp.smol");
@@ -240,8 +188,19 @@ static const u32 sHiddenMonIconGfx[] = INCBIN_U32("graphics/dexnav/hidden.4bpp.s
 // strings
 static const u8 sText_DexNav_NoInfo[] = _("--------");
 static const u8 sText_DexNav_CaptureToSee[] = _("Capture first!");
-static const u8 sText_DexNav_PressRToRegister[] = _("R TO REGISTER!");
-static const u8 sText_DexNav_UnbindRegisteredSpecies[] = _("{SELECT_BUTTON} Unbind {STR_VAR_1}");
+static const u8 sText_DexNav_Title[] = _("DexNav");
+static const u8 sText_DexNav_Water[] = _("Water");
+static const u8 sText_DexNav_Grass[] = _("Grass");
+static const u8 sText_DexNav_Hidden[] = _("Hidden");
+static const u8 sText_DexNav_Species[] = _("Species");
+static const u8 sText_DexNav_Type[] = _("Type");
+static const u8 sText_DexNav_Search[] = _("Search");
+static const u8 sText_DexNav_Chain[] = _("Chain");
+static const u8 sText_DexNav_HiddenAbility[] = _("Hidden Ability");
+static const u8 sText_DexNav_Unseen[] = _("?");
+static const u8 sText_DexNav_Empty[] = _("-");
+static const u8 sText_DexNav_Hints[] = _("{A_BUTTON}Search {R_BUTTON}Register {B_BUTTON}Back");
+static const u8 sText_DexNav_HintsUnbind[] = _("{A_BUTTON}Search {R_BUTTON}Register {SELECT_BUTTON}Unbind {STR_VAR_1} {B_BUTTON}Back");
 static const u8 sText_DexNav_NotFoundHere[] = _("This Pokémon cannot be found here!");
 static const u8 sText_ThreeQmarks[] = _("???");
 static const u8 sText_SearchLevel[] = _("SEARCH {LV}. {STR_VAR_1}");
@@ -257,81 +216,26 @@ static const u8 sText_ArrowRight[] = _("{RIGHT_ARROW}");
 static const u8 sText_ArrowUp[] = _("{UP_ARROW}");
 static const u8 sText_ArrowDown[] = _("{DOWN_ARROW}");
 
+#define TILE_HEADER     1   // to 60
+#define TILE_GRID       61  // to 380
+#define TILE_PANEL      381 // to 540
+#define TILE_HINTS      541 // to 600
+
+#define GRID_TOP        16  // screen y of the grid and the panel
+
 static const struct WindowTemplate sDexNavGuiWindowTemplates[] =
 {
-    [WINDOW_INFO] =
-    {
-        .bg = 0,
-        .tilemapLeft = 21,
-        .tilemapTop = 5,
-        .width = 9,
-        .height = 15,
-        .paletteNum = 15,
-        .baseBlock = 1,
-    },
-    [WINDOW_REGISTERED] =
-    {
-        .bg = 0,
-        .tilemapLeft = 4,
-        .tilemapTop = 0,
-        // Three rows, not two: the water row's caught count has to be drawn at
-        // y14 to sit inside a bar that runs y13-22, and FONT_SMALL puts its ink
-        // three rows below the requested y. That needs tile row 1, which this
-        // window already owns - a second window sharing the row corrupts both -
-        // so the count is printed in here instead, at the bottom of row 2.
-        .width = 26,
-        .height = 3,
-        .paletteNum = 15,
-        .baseBlock = 200,
-    },
-    // Positions measured off a real frame: the header art leaves x40-135,
-    // x28-150 and x70-105 free before the captured-all symbols at x139, x152
-    // and x114. Two tiles tall so the small font's shadow is not clipped; the
-    // buffer is filled transparent, so only the glyphs cover the bar.
-    // Right edges chosen against the captured-all symbols, which are 8px wide
-    // and centred on x139 (water), x152 (land) and x114 (hidden): they appear
-    // only once a row is complete, which is exactly when the count reads its
-    // widest, so the two would have collided the first time it mattered.
-    [WINDOW_LAND_COUNT] =
-    {
-        .bg = 0,
-        .tilemapLeft = 14,
-        .tilemapTop = 6,
-        .width = 4,
-        .height = 2,
-        .paletteNum = 15,
-        .baseBlock = 280,
-    },
-    [WINDOW_HIDDEN_COUNT] =
-    {
-        .bg = 0,
-        .tilemapLeft = 9,
-        .tilemapTop = 14,
-        .width = 4,
-        .height = 3,
-        .paletteNum = 15,
-        .baseBlock = 288,
-    },
+    [WINDOW_HEADER] = { .bg = 0, .tilemapLeft = 0,  .tilemapTop = 0,  .width = 30, .height = 2,  .paletteNum = 0, .baseBlock = TILE_HEADER },
+    [WINDOW_GRID]   = { .bg = 0, .tilemapLeft = 0,  .tilemapTop = 2,  .width = 20, .height = 16, .paletteNum = 0, .baseBlock = TILE_GRID },
+    [WINDOW_PANEL]  = { .bg = 0, .tilemapLeft = 20, .tilemapTop = 2,  .width = 10, .height = 16, .paletteNum = 0, .baseBlock = TILE_PANEL },
+    [WINDOW_HINTS]  = { .bg = 0, .tilemapLeft = 0,  .tilemapTop = 18, .width = 30, .height = 2,  .paletteNum = 0, .baseBlock = TILE_HINTS },
     DUMMY_WIN_TEMPLATE
 };
 
-//gui font
-static const u8 sFontColor_Black[3] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_LIGHT_GRAY};
-static const u8 sFontColor_White[3] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, TEXT_COLOR_DARK_GRAY};
-// No shadow: these sit on a flat 10px bar with no room for the extra row, and
-// the bar is dark enough that white needs no outline.
-static const u8 sFontColor_WhiteNoShadow[3] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, TEXT_COLOR_TRANSPARENT};
 //search window font
-static const u8 sSearchFontColor[3] = {0, 15, 13};
-
-static const struct OamData sNoDataIconOam =
-{
-    .affineMode = ST_OAM_AFFINE_OFF,
-    .objMode = ST_OAM_OBJ_NORMAL,
-    .shape = SPRITE_SHAPE(32x32),
-    .size = SPRITE_SIZE(32x32),
-    .priority = 1,
-};
+static const u8 sSearchFontColor[3] = {TEXT_COLOR_TRANSPARENT, UI_KIT_TEXT, UI_KIT_SHADOW};
+static const u8 sSearchArrowColor[3] = {TEXT_COLOR_TRANSPARENT, UI_KIT_ACCENT, UI_KIT_SHADOW};
+static const u8 sSearchChainColor[3] = {TEXT_COLOR_TRANSPARENT, UI_KIT_WHITE, UI_KIT_GREY};
 
 static const struct OamData sHeldItemOam =
 {
@@ -341,23 +245,6 @@ static const struct OamData sHeldItemOam =
     .size = SPRITE_SIZE(8x8),
     .priority = 0,
     .paletteNum = 13,
-};
-
-static const struct OamData sCapturedAllOam =
-{
-    .y = 0,
-    .affineMode = 1,
-    .objMode = 0,
-    .mosaic = 0,
-    .bpp = 0,
-    .shape = SPRITE_SHAPE(8x8),
-    .x = 0,
-    .matrixNum = 0,
-    .size = SPRITE_SIZE(8x8),
-    .tileNum = 0,
-    .priority = 0, //Highest
-    .paletteNum = 12,
-    .affineParam = 0,
 };
 
 static const struct OamData sSearchIconOam =
@@ -374,23 +261,6 @@ static const struct OamData sSearchIconOam =
     .tileNum = 0,
     .priority = 0, // above BG layers
     .paletteNum = 13,
-    .affineParam = 0
-};
-
-static const struct OamData sSelectionCursorOam =
-{
-    .y = 0,
-    .affineMode = 0,
-    .objMode = 0,
-    .mosaic = 0,
-    .bpp = 0,
-    .shape = 0,
-    .x = 0,
-    .matrixNum = 0,
-    .size = SPRITE_SIZE(32x32),
-    .tileNum = 0,
-    .priority = 0, // above BG layers
-    .paletteNum = 12,
     .affineParam = 0
 };
 
@@ -425,28 +295,6 @@ static const union AnimCmd *const sAnimCmdTable_Sight[] =
 };
 
 // gui sprite templates
-static const struct SpriteTemplate sNoDataIconTemplate =
-{
-    .tileTag = ICON_GFX_TAG,
-    .paletteTag = ICON_PAL_TAG,
-    .oam = &sNoDataIconOam,
-};
-
-static const struct SpriteTemplate sCaptureAllMonsSpriteTemplate =
-{
-    .tileTag = CAPTURED_ALL_TAG,
-    .paletteTag = 0xFFFF,
-    .oam = &sCapturedAllOam,
-};
-
-static const struct SpriteTemplate sSelectionCursorSpriteTemplate =
-{
-    .tileTag = SELECTION_CURSOR_TAG,
-    .paletteTag = 0xFFFF,
-    .oam = &sSelectionCursorOam,
-    .anims =  gDummySpriteAnimTable,
-};
-
 // search window sprite templates
 static const struct SpriteTemplate sHeldItemTemplate =
 {
@@ -487,8 +335,6 @@ static const struct SpriteTemplate sHiddenMonIconTemplate =
 };
 
 // gui sprite sheets
-static const struct CompressedSpriteSheet sNoDataIconSpriteSheet = {sNoDataGfx, (32 * 32) / 2, ICON_GFX_TAG};
-static const struct CompressedSpriteSheet sCapturedAllPokemonSpriteSheet = {sCapturedAllMonsTiles, (8 * 8) / 2, CAPTURED_ALL_TAG};
 // search sprite sheets
 static const struct CompressedSpriteSheet sPotentialStarSpriteSheet = {sPotentialStarGfx, (8 * 8) / 2, LIT_STAR_TILE_TAG};
 static const struct CompressedSpriteSheet sOwnedIconSpriteSheet = {sOwnedIconGfx, (8 * 8) / 2, OWNED_ICON_TAG};
@@ -616,6 +462,18 @@ static void DrawDexNavSearchMonIcon(u16 species, u8 *dst, bool8 owned)
         sDexNavSearchDataPtr->ownedIconSpriteId = CreateSpriteUnchecked(&sOwnedIconTemplate, SPECIES_ICON_X + 6, GetSearchWindowY() + 4, 0);
 }
 
+// The box on the field: the strip's look on three rows of tiles. A lit band
+// holds the icon, the rest is the light tab with dark lines above and below.
+static void DrawSearchPanel(u32 windowId)
+{
+    s32 end = WindowWidthPx(windowId) - 1;
+
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(UI_KIT_TAB_LIGHT));
+    UiKit_FillLean(windowId, 0, 0, 30, 23, UI_KIT_BAND_LIT, UI_KIT_LEAN_RIGHT);
+    UiKit_FillRect(windowId, 0, 0, end, 0, UI_KIT_BASE);
+    UiKit_FillRect(windowId, 0, 23, end, 23, UI_KIT_BASE);
+}
+
 static void AddSearchWindow(u8 width)
 {
     struct WindowTemplate template;
@@ -624,16 +482,15 @@ static void AddSearchWindow(u8 width)
     if (sDexNavSearchDataPtr->tileY > (gSaveBlock1Ptr->pos.y + 7))
         y = 1;  //draw at top if chosen tile is below
 
-    LoadDexNavWindowGfx(sDexNavSearchDataPtr->windowId, 0x1d5, 14 * 16);
+    // Palette 14, as before: the catch notes leave it alone during a search.
+    UiKit_LoadPalette(14);
 
     SetWindowTemplateFields(&template, 0, 1, y, width, 3, 14, 8);
 
     sDexNavSearchDataPtr->windowId = AddWindow(&template);
-    FillWindowPixelBuffer(sDexNavSearchDataPtr->windowId, PIXEL_FILL(1));
+    DrawSearchPanel(sDexNavSearchDataPtr->windowId);
     PutWindowTilemap(sDexNavSearchDataPtr->windowId);
     CopyWindowToVram(sDexNavSearchDataPtr->windowId, 3);
-
-    DrawStdFrameWithCustomTileAndPalette(sDexNavSearchDataPtr->windowId, TRUE, 0x214, 14);
 }
 
 #define WINDOW_COL_0        (SPECIES_ICON_X + 4)
@@ -697,7 +554,8 @@ static void AddSearchWindowText(u16 species, u8 proximity, u8 searchLevel, bool8
         StringExpandPlaceholders(gStringVar4, sText_DexNavChainLong);
     else
         StringExpandPlaceholders(gStringVar4, sText_DexNavChain);
-    AddTextPrinterParameterized3(windowId, FONT_SMALL, SEARCH_ARROW_X - 16, 12, sSearchFontColor, TEXT_SKIP_DRAW, gStringVar4);
+    UiKit_FillLean(windowId, SEARCH_ARROW_X - 18, 13, WindowWidthPx(windowId) - 1, 22, UI_KIT_BASE, UI_KIT_LEAN_LEFT);
+    AddTextPrinterParameterized3(windowId, FONT_SMALL, SEARCH_ARROW_X - 16, 12, sSearchChainColor, TEXT_SKIP_DRAW, gStringVar4);
 
     CopyWindowToVram(sDexNavSearchDataPtr->windowId, 2);
 }
@@ -741,7 +599,8 @@ static void RemoveDexNavWindowAndGfx(void)
     SafeFreeMonIconPalette(sDexNavSearchDataPtr->species);
 
     // remove window
-    ClearStdWindowAndFrameToTransparent(sDexNavSearchDataPtr->windowId, FALSE);
+    FillWindowPixelBuffer(sDexNavSearchDataPtr->windowId, PIXEL_FILL(0));
+    ClearWindowTilemap(sDexNavSearchDataPtr->windowId);
     CopyWindowToVram(sDexNavSearchDataPtr->windowId, 3);
     RemoveWindow(sDexNavSearchDataPtr->windowId);
 }
@@ -1141,7 +1000,7 @@ static void DexNavUpdateDirectionArrow(void)
     const u8 *str;
     u8 windowId = sDexNavSearchDataPtr->windowId;
 
-    FillWindowPixelRect(windowId, PIXEL_FILL(1), SEARCH_ARROW_X, SEARCH_ARROW_Y, 12, 12);
+    FillWindowPixelRect(windowId, PIXEL_FILL(UI_KIT_TAB_LIGHT), SEARCH_ARROW_X, SEARCH_ARROW_Y + 1, 12, 11);
     if (deltaX <= 1 && deltaY <= 1)
     {
         str = gText_EmptyString2;
@@ -1161,7 +1020,7 @@ static void DexNavUpdateDirectionArrow(void)
             str = sText_ArrowDown;  //player above
     }
 
-    AddTextPrinterParameterized3(windowId, FONT_NORMAL, SEARCH_ARROW_X, SEARCH_ARROW_Y, sSearchFontColor, TEXT_SKIP_DRAW, str);
+    AddTextPrinterParameterized3(windowId, FONT_NORMAL, SEARCH_ARROW_X, SEARCH_ARROW_Y, sSearchArrowColor, TEXT_SKIP_DRAW, str);
     CopyWindowToVram(windowId, 2);
 }
 
@@ -1418,7 +1277,7 @@ static void DexNavUpdateSearchWindow(u8 proximity, u8 searchLevel)
     if (sDexNavSearchDataPtr->hiddenSearch && !GetSetPokedexFlag(SpeciesToNationalPokedexNum(sDexNavSearchDataPtr->species), FLAG_GET_SEEN))
         hideName = TRUE;    //if a detector mode hidden search and player hasn't seen the mon, hide info
 
-    FillWindowPixelBuffer(sDexNavSearchDataPtr->windowId, PIXEL_FILL(1));   //clear window
+    DrawSearchPanel(sDexNavSearchDataPtr->windowId);   //clear window
     AddSearchWindowText(sDexNavSearchDataPtr->species, proximity, searchLevel, hideName);
 
     DexNavUpdateDirectionArrow();
@@ -1884,20 +1743,9 @@ static u8 GetEncounterLevelFromMapData(u16 species, enum EncounterType environme
 ///////////
 /// GUI ///
 ///////////
-static const struct BgTemplate sDexNavMenuBgTemplates[2] =
+static const struct BgTemplate sDexNavMenuBgTemplates[] =
 {
-    {
-        .bg = 0,
-        .charBaseIndex = 0,
-        .mapBaseIndex = 31,
-        .priority = 0
-    },
-    {
-        .bg = 1,
-        .charBaseIndex = 3,
-        .mapBaseIndex = 30,
-        .priority = 1
-    }
+    { .bg = 0, .charBaseIndex = 0, .mapBaseIndex = 31, .priority = 1 }, // the windows
 };
 
 static void DexNav_VBlankCB(void)
@@ -1916,113 +1764,129 @@ static void DexNav_MainCB(void)
     UpdatePaletteFade();
 }
 
-static bool8 DexNav_InitBgs(void)
+static void DexNav_InitBgs(void)
 {
     ResetVramOamAndBgCntRegs();
     ResetAllBgsCoordinates();
-    sBg1TilemapBuffer = Alloc(0x800);
-    if (sBg1TilemapBuffer == NULL)
-        return FALSE;
-
-    memset(sBg1TilemapBuffer, 0, 0x800);
     ResetBgsAndClearDma3BusyFlags(0);
     InitBgsFromTemplates(0, sDexNavMenuBgTemplates, NELEMS(sDexNavMenuBgTemplates));
-    SetBgTilemapBuffer(1, sBg1TilemapBuffer);
-    ScheduleBgCopyTilemapToVram(1);
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_1D_MAP | DISPCNT_OBJ_ON);
     SetGpuReg(REG_OFFSET_BLDCNT , 0);
     ShowBg(0);
-    ShowBg(1);
-    return TRUE;
 }
 
-static bool8 DexNav_LoadGraphics(void)
+static void DexNav_LoadGraphics(void)
 {
-    switch (sDexNavUiDataPtr->state)
-    {
-    case 0:
-        ResetTempTileDataBuffers();
-        DecompressAndCopyTileDataToVram(1, sDexNavGuiTiles, 0, 0, 0);
-        sDexNavUiDataPtr->state++;
-        break;
-    case 1:
-        if (FreeTempTileDataBuffersIfPossible() != TRUE)
-        {
-            DecompressDataWithHeaderWram(sDexNavGuiTilemap, sBg1TilemapBuffer);
-            sDexNavUiDataPtr->state++;
-        }
-        break;
-    case 2:
-        LoadPalette(sDexNavGuiPal, BG_PLTT_ID(0), PLTT_SIZE_4BPP);
-        ApplyDexNavGuiTheme();
-        sDexNavUiDataPtr->state++;
-        break;
-    default:
-        sDexNavUiDataPtr->state = 0;
-        return TRUE;
-    }
+    UiKit_LoadPalette(0);
+}
 
-    return FALSE;
+u32 DexNav_FitFont(const u8 *text, u32 width)
+{
+    static const u8 sFonts[] = { FONT_SMALL, FONT_SMALL_NARROW, FONT_SMALL_NARROWER };
+    u32 i;
+
+    for (i = 0; i < ARRAY_COUNT(sFonts) - 1; i++)
+    {
+        if (GetStringWidth(sFonts[i], text, 0) <= width)
+            break;
+    }
+    return sFonts[i];
+}
+
+void DexNav_BuildHints(u8 *dst, u32 species)
+{
+    if (species == SPECIES_NONE)
+    {
+        StringCopy(dst, sText_DexNav_Hints);
+    }
+    else
+    {
+        StringCopy(gStringVar1, GetSpeciesName(species));
+        StringExpandPlaceholders(dst, sText_DexNav_HintsUnbind);
+    }
+}
+
+static u32 GetRowCells(u32 row)
+{
+    switch (row)
+    {
+    case ROW_WATER:
+        return COL_WATER_COUNT;
+    case ROW_HIDDEN:
+        return COL_HIDDEN_COUNT;
+    default:
+        return COL_LAND_COUNT;
+    }
+}
+
+static u32 GetCellSpecies(u32 row, u32 col)
+{
+    switch (row)
+    {
+    case ROW_WATER:
+        return sDexNavUiDataPtr->waterSpecies[col];
+    case ROW_LAND_TOP:
+        return sDexNavUiDataPtr->landSpecies[col];
+    case ROW_LAND_BOT:
+        return sDexNavUiDataPtr->landSpecies[col + COL_LAND_COUNT];
+    default:
+        return sDexNavUiDataPtr->hiddenSpecies[col];
+    }
+}
+
+static const u8 sCellRowY[ROWS_COUNT] = { ROW_WATER_Y, ROW_LAND_TOP_Y, ROW_LAND_BOT_Y, ROW_HIDDEN_Y };
+
+static u32 GetCellX(u32 col)
+{
+    return DEXNAV_CELL_X + DEXNAV_CELL_STEP * col;
+}
+
+// Whether a slot's icon is drawn: a species the list may show. A hidden row
+// without the detector, and an unseen species, are a "?".
+static bool32 CellShowsIcon(u32 row, u32 species)
+{
+    if (species == SPECIES_NONE || species > NUM_SPECIES)
+        return FALSE;
+    if (row == ROW_HIDDEN && !FlagGet(DN_FLAG_DETECTOR_MODE))
+        return FALSE;
+    return EnhancedDexNav() || GetSetPokedexFlag(SpeciesToNationalPokedexNum(species), FLAG_GET_SEEN);
+}
+
+// The band under the chosen slot and what stands in an empty one. The icons are
+// sprites over it.
+static void DrawCell(u32 row, u32 col)
+{
+    u32 species = GetCellSpecies(row, col);
+    s32 x = GetCellX(col), y = sCellRowY[row] - GRID_TOP;
+    bool32 selected = row == sDexNavUiDataPtr->cursorRow && col == sDexNavUiDataPtr->cursorCol;
+
+    UiKit_FillLean(WINDOW_GRID, x - 7, y - 10, x + 17, y + 11, selected ? UI_KIT_BAND_LIT : 0, UI_KIT_LEAN_BOTH);
+    if (!CellShowsIcon(row, species))
+    {
+        const u8 *text = (species == SPECIES_NONE || species > NUM_SPECIES) ? sText_DexNav_Empty : sText_DexNav_Unseen;
+
+        UiKit_Print(WINDOW_GRID, FONT_SMALL, x - GetStringWidth(FONT_SMALL, text, 0) / 2, y - 8,
+                    selected ? UI_KIT_WHITE : UI_KIT_DIM, selected ? UI_KIT_BAND_LOW : UI_KIT_SHADOW, text);
+    }
 }
 
 static void UpdateCursorPosition(void)
 {
-    u16 x, y;
+    u32 row = sDexNavUiDataPtr->cursorRow;
 
-    switch (sDexNavUiDataPtr->cursorRow)
-    {
-    case ROW_WATER:
-        x = ROW_WATER_ICON_X + (24 * sDexNavUiDataPtr->cursorCol);
-        y = ROW_WATER_ICON_Y;
-        sDexNavUiDataPtr->environment = ENCOUNTER_TYPE_WATER;
-        break;
-    case ROW_LAND_TOP: //land 1
-        x = ROW_LAND_ICON_X + (24 * sDexNavUiDataPtr->cursorCol);
-        y = ROW_LAND_TOP_ICON_Y;
-        sDexNavUiDataPtr->environment = ENCOUNTER_TYPE_LAND;
-        break;
-    case ROW_LAND_BOT: //land 2
-        x = ROW_LAND_ICON_X + (24 * sDexNavUiDataPtr->cursorCol);
-        y = ROW_LAND_BOT_ICON_Y;
-        sDexNavUiDataPtr->environment = ENCOUNTER_TYPE_LAND;
-        break;
-    case ROW_HIDDEN:
-        x = ROW_HIDDEN_ICON_X + (24 * sDexNavUiDataPtr->cursorCol);
-        y = ROW_HIDDEN_ICON_Y;
-        sDexNavUiDataPtr->environment = ENCOUNTER_TYPE_HIDDEN;
-        break;
-    default:
+    if (row >= ROWS_COUNT)
         return;
-    }
-
-    gSprites[sDexNavUiDataPtr->cursorSpriteId].x = x;
-    gSprites[sDexNavUiDataPtr->cursorSpriteId].y = y;
+    sDexNavUiDataPtr->environment = row == ROW_WATER ? ENCOUNTER_TYPE_WATER
+                                  : row == ROW_HIDDEN ? ENCOUNTER_TYPE_HIDDEN
+                                  : ENCOUNTER_TYPE_LAND;
+    if (sDexNavUiDataPtr->drawnRow < ROWS_COUNT)
+        DrawCell(sDexNavUiDataPtr->drawnRow, sDexNavUiDataPtr->drawnCol);
+    DrawCell(row, sDexNavUiDataPtr->cursorCol);
+    sDexNavUiDataPtr->drawnRow = row;
+    sDexNavUiDataPtr->drawnCol = sDexNavUiDataPtr->cursorCol;
+    CopyWindowToVram(WINDOW_GRID, COPYWIN_GFX);
 
     PrintCurrentSpeciesInfo();
-}
-
-static void CreateSelectionCursor(void)
-{
-    u8 spriteId;
-    struct CompressedSpriteSheet spriteSheet;
-
-    spriteSheet.data = sSelectionCursorGfx;
-    spriteSheet.size = 0x200;
-    spriteSheet.tag = SELECTION_CURSOR_TAG;
-    LoadCompressedSpriteSheet(&spriteSheet);
-
-    LoadPalette(sSelectionCursorPal, OBJ_PLTT_ID(sSelectionCursorOam.paletteNum), PLTT_SIZE_4BPP);
-
-    spriteId = CreateSprite(&sSelectionCursorSpriteTemplate, 12, 32, 0);
-    //gSprites[spriteId].data[1] = -1;
-
-    sDexNavUiDataPtr->cursorSpriteId = spriteId;
-    UpdateCursorPosition();
-}
-
-static void CreateNoDataIcon(s16 x, s16 y)
-{
-    CreateSprite(&sNoDataIconTemplate, x, y, 0);
 }
 
 static bool8 CapturedAllLandMons(u32 headerId)
@@ -2125,36 +1989,23 @@ static bool8 CapturedAllHiddenMons(u32 headerId)
     return FALSE;
 }
 
-static void DexNavLoadCapturedAllSymbols(void)
-{
-    u32 headerId = GetCurrentMapWildMonHeaderId();
-    if (headerId == HEADER_NONE)
-        return;
-
-    LoadCompressedSpriteSheetUsingHeap(&sCapturedAllPokemonSpriteSheet);
-
-    if (CapturedAllLandMons(headerId))
-        CreateSprite(&sCaptureAllMonsSpriteTemplate, 152, 58, 0);
-
-    if (CapturedAllWaterMons(headerId))
-        CreateSprite(&sCaptureAllMonsSpriteTemplate, 139, 17, 0);
-
-    if (CapturedAllHiddenMons(headerId))
-        CreateSprite(&sCaptureAllMonsSpriteTemplate, 114, 123, 0);
-}
-
-//#define WIN_DETAILS_TILE        0x3a3
 static void DexNav_InitWindows(void)
 {
+    u32 i;
+
     InitWindows(sDexNavGuiWindowTemplates);
     DeactivateAllTextPrinters();
+    for (i = 0; i < WINDOW_COUNT; i++)
+    {
+        FillWindowPixelBuffer(i, PIXEL_FILL(0));
+        PutWindowTilemap(i);
+    }
     ScheduleBgCopyTilemapToVram(0);
 }
 
 static void DexNavGuiFreeResources(void)
 {
     Free(sDexNavUiDataPtr);
-    Free(sBg1TilemapBuffer);
     FreeAllWindowBuffers();
 }
 
@@ -2189,14 +2040,6 @@ static void Task_DexNavFadeAndExit(u8 taskId)
         DexNavGuiFreeResources();
         DestroyTask(taskId);
     }
-}
-
-static void DexNavFadeAndExit(void)
-{
-    BeginNormalPaletteFade(0xFFFFFFFF, 0, 0, 16, RGB_BLACK);
-    CreateTask(Task_DexNavFadeAndExit, 0);
-    SetVBlankCallback(DexNav_VBlankCB);
-    SetMainCallback2(DexNav_MainCB);
 }
 
 static bool8 SpeciesInArray(u16 species, u8 section)
@@ -2311,127 +2154,65 @@ static void CountCaughtSpecies(const u16 *species, u32 count, u8 *caught, u8 *to
     }
 }
 
-static void PrintRowProgress(u8 windowId, const u16 *species, u32 count, u8 width, u8 y)
+// A row's name on a tab, how much of it is caught and, when all of it is (or it
+// has no one), a ball.
+static void DrawRowTitle(u32 y, const u8 *name, const u16 *species, u32 count, bool32 showCount, bool32 all)
 {
-    u8 caught, total;
     u8 text[8];
-    u8 x;
+    u8 caught, total;
+    u8 *end;
 
-    FillWindowPixelBuffer(windowId, PIXEL_FILL(TEXT_COLOR_TRANSPARENT));
-    PutWindowTilemap(windowId);
+    UiKit_FillRect(WINDOW_GRID, 8, y, 156, y + 1, UI_KIT_BASE);
+    UiKit_FillLean(WINDOW_GRID, 0, y, GetStringWidth(FONT_SMALL, name, 0) + 14, y + 11, UI_KIT_BASE, UI_KIT_LEAN_RIGHT);
+    UiKit_Print(WINDOW_GRID, FONT_SMALL, 7, (s32)y - 2, UI_KIT_WHITE, UI_KIT_GREY, name);
+    if (all)
+        UiKit_DrawBall(WINDOW_GRID, 152, y + 7, 4, TRUE, UI_KIT_WHITE);
 
     CountCaughtSpecies(species, count, &caught, &total);
-    if (total == 0)
-    {
-        CopyWindowToVram(windowId, COPYWIN_FULL);
+    if (!showCount || total == 0)
         return;
-    }
-
-    ConvertIntToDecimalStringN(gStringVar1, caught, STR_CONV_MODE_LEFT_ALIGN, 2);
-    ConvertIntToDecimalStringN(gStringVar2, total, STR_CONV_MODE_LEFT_ALIGN, 2);
-    StringCopy(text, gStringVar1);
-    StringAppend(text, COMPOUND_STRING("/"));
-    StringAppend(text, gStringVar2);
-
-    x = GetStringRightAlignXOffset(FONT_SMALL, text, width * 8);
-    AddTextPrinterParameterized3(windowId, FONT_SMALL, x, y, sFontColor_WhiteNoShadow, 0, text);
-    CopyWindowToVram(windowId, COPYWIN_FULL);
+    end = ConvertIntToDecimalStringN(text, caught, STR_CONV_MODE_LEFT_ALIGN, 2);
+    *end++ = CHAR_SLASH;
+    ConvertIntToDecimalStringN(end, total, STR_CONV_MODE_LEFT_ALIGN, 2);
+    UiKit_Print(WINDOW_GRID, FONT_SMALL, 145 - GetStringWidth(FONT_SMALL, text, 0), y,
+                UI_KIT_TEXT, UI_KIT_SHADOW, text);
 }
 
-// The water row shares WINDOW_REGISTERED, so it is redrawn from
-// PrintSearchableSpecies too - that clears the whole buffer.
-static void PrintWaterProgress(void)
+// The grid: the three rows of the area. The hidden row only says how much is
+// caught once the detector is on, since without it the row is question marks.
+static void DrawGrid(void)
 {
-    u8 caught, total;
-    u8 text[8];
+    u32 headerId = GetCurrentMapWildMonHeaderId();
+    bool32 header = headerId != HEADER_NONE;
+    u32 row, col;
 
-    if (sDexNavUiDataPtr == NULL)
-        return;
-
-    CountCaughtSpecies(sDexNavUiDataPtr->waterSpecies, WATER_WILD_COUNT, &caught, &total);
-    if (total == 0)
-        return;
-
-    ConvertIntToDecimalStringN(gStringVar1, caught, STR_CONV_MODE_LEFT_ALIGN, 2);
-    ConvertIntToDecimalStringN(gStringVar2, total, STR_CONV_MODE_LEFT_ALIGN, 2);
-    StringCopy(text, gStringVar1);
-    StringAppend(text, COMPOUND_STRING("/"));
-    StringAppend(text, gStringVar2);
-
-    // x is relative to the window, which starts at tile 4 (x32). Right-aligned
-    // to end at x130, leaving the captured-all symbol at x135-142 clear.
-    AddTextPrinterParameterized3(WINDOW_REGISTERED, FONT_SMALL,
-                                 GetStringRightAlignXOffset(FONT_SMALL, text, 130 - 32),
-                                 11, sFontColor_WhiteNoShadow, 0, text);
-    CopyWindowToVram(WINDOW_REGISTERED, COPYWIN_FULL);
-}
-
-// How much of each row's encounter table has been caught. The hidden row only
-// says so once the detector is on, since without it the row is question marks.
-static void PrintAreaProgress(void)
-{
-    // Each bar is 10px tall - water y13-22, land y54-63, hidden y120-129,
-    // sampled from a real frame - and FONT_SMALL lands its ink three rows below
-    // the y it is given, so each line is placed to sit inside its own bar.
-    PrintWaterProgress();
-    PrintRowProgress(WINDOW_LAND_COUNT, sDexNavUiDataPtr->landSpecies, LAND_WILD_COUNT, 4, 4);
-
-    if (FlagGet(DN_FLAG_DETECTOR_MODE))
+    DrawRowTitle(ROW_WATER_Y - GRID_TOP - 21, sText_DexNav_Water, sDexNavUiDataPtr->waterSpecies, WATER_WILD_COUNT,
+                 TRUE, header && CapturedAllWaterMons(headerId));
+    DrawRowTitle(ROW_LAND_TOP_Y - GRID_TOP - 21, sText_DexNav_Grass, sDexNavUiDataPtr->landSpecies, LAND_WILD_COUNT,
+                 TRUE, header && CapturedAllLandMons(headerId));
+    DrawRowTitle(ROW_HIDDEN_Y - GRID_TOP - 21, sText_DexNav_Hidden, sDexNavUiDataPtr->hiddenSpecies, HIDDEN_WILD_COUNT,
+                 FlagGet(DN_FLAG_DETECTOR_MODE), header && CapturedAllHiddenMons(headerId));
+    for (row = 0; row < ROWS_COUNT; row++)
     {
-        PrintRowProgress(WINDOW_HIDDEN_COUNT, sDexNavUiDataPtr->hiddenSpecies, HIDDEN_WILD_COUNT, 4, 6);
+        for (col = 0; col < GetRowCells(row); col++)
+            DrawCell(row, col);
     }
-    else
-    {
-        FillWindowPixelBuffer(WINDOW_HIDDEN_COUNT, PIXEL_FILL(TEXT_COLOR_TRANSPARENT));
-        PutWindowTilemap(WINDOW_HIDDEN_COUNT);
-        CopyWindowToVram(WINDOW_HIDDEN_COUNT, COPYWIN_FULL);
-    }
-}
-
-static void TryDrawIconInSlot(u16 species, s16 x, s16 y)
-{
-    if (species == SPECIES_NONE || species > NUM_SPECIES)
-        CreateNoDataIcon(x, y);   //'X' in slot
-    else if (!EnhancedDexNav() && !GetSetPokedexFlag(SpeciesToNationalPokedexNum(species), FLAG_GET_SEEN))
-        CreateMonIcon(SPECIES_NONE, SpriteCB_MonIcon, x, y, 0, 0xFFFFFFFF); //question mark
-    else
-        CreateMonIcon(species, SpriteCB_MonIcon, x, y, 0, 0xFFFFFFFF);
+    CopyWindowToVram(WINDOW_GRID, COPYWIN_GFX);
 }
 
 static void DrawSpeciesIcons(void)
 {
-    s16 x, y;
-    u32 i;
-    u16 species;
+    u32 row, col;
 
-    LoadCompressedSpriteSheetUsingHeap(&sNoDataIconSpriteSheet);
-    for (i = 0; i < LAND_WILD_COUNT; i++)
+    for (row = 0; row < ROWS_COUNT; row++)
     {
-        species = sDexNavUiDataPtr->landSpecies[i];
-        x = ROW_LAND_ICON_X + (24 * (i % COL_LAND_COUNT));
-        y = ROW_LAND_TOP_ICON_Y + (i > COL_LAND_MAX ? 28 : 0);
-        TryDrawIconInSlot(species, x, y);
-    }
+        for (col = 0; col < GetRowCells(row); col++)
+        {
+            u32 species = GetCellSpecies(row, col);
 
-    for (i = 0; i < WATER_WILD_COUNT; i++)
-    {
-        species = sDexNavUiDataPtr->waterSpecies[i];
-        x = ROW_WATER_ICON_X + 24 * i;
-        y = ROW_WATER_ICON_Y;
-        TryDrawIconInSlot(species, x, y);
-    }
-
-    for (i = 0; i < HIDDEN_WILD_COUNT; i++)
-    {
-        species = sDexNavUiDataPtr->hiddenSpecies[i];
-        x = ROW_HIDDEN_ICON_X + 24 * i;
-        y = ROW_HIDDEN_ICON_Y;
-        if (FlagGet(DN_FLAG_DETECTOR_MODE))
-            TryDrawIconInSlot(species, x, y);
-       else if (species == SPECIES_NONE || species > NUM_SPECIES)
-            CreateNoDataIcon(x, y);
-        else
-            CreateMonIcon(SPECIES_NONE, SpriteCB_MonIcon, x, y, 0, 0xFFFFFFFF); //question mark if detector mode inactive
+            if (CellShowsIcon(row, species))
+                CreateMonIcon(species, SpriteCB_MonIcon, GetCellX(col), sCellRowY[row] - 4, 0, 0xFFFFFFFF);
+        }
     }
 }
 
@@ -2512,6 +2293,30 @@ static void SetTypeIconPosAndPal(u8 typeId, u8 x, u8 y, u8 spriteArrayId)
     SetSpriteInvisibility(spriteArrayId, FALSE);
 }
 
+// The panel's labels, at the y each block starts (window pixels).
+#define PANEL_SPECIES_Y     2
+#define PANEL_TYPE_Y        26
+#define PANEL_SEARCH_Y      54
+#define PANEL_CHAIN_Y       78
+#define PANEL_ABILITY_Y     102
+#define PANEL_VALUE_DY      11
+
+static void DrawPanelLabel(s32 y, const u8 *label, bool32 lit)
+{
+    s32 width = GetStringWidth(FONT_SMALL, label, 0);
+
+    UiKit_FillLean(WINDOW_PANEL, 7, y, 13 + width, y + 11, lit ? UI_KIT_BAND_LIT : UI_KIT_BASE, UI_KIT_LEAN_BOTH);
+    UiKit_Print(WINDOW_PANEL, FONT_SMALL, 8, y - 2, UI_KIT_WHITE, lit ? UI_KIT_BAND_LOW : UI_KIT_GREY, label);
+}
+
+static void DrawPanelValue(s32 y, const u8 *value)
+{
+    u32 font = DexNav_FitFont(value, DEXNAV_VALUE_RIGHT - DEXNAV_VALUE_LEFT);
+    s32 x = DEXNAV_VALUE_RIGHT - DEXNAV_PANEL_X - GetStringWidth(font, value, 0);
+
+    UiKit_Print(WINDOW_PANEL, font, x, y + PANEL_VALUE_DY, UI_KIT_WHITE, UI_KIT_GREY, value);
+}
+
 static void PrintCurrentSpeciesInfo(void)
 {
     u16 species = DexNavGetSpecies();
@@ -2524,16 +2329,15 @@ static void PrintCurrentSpeciesInfo(void)
     bool32 caught = (species != SPECIES_NONE)
                  && GetSetPokedexFlag(dexNum, FLAG_GET_CAUGHT);
 
-    // clear windows
-    FillWindowPixelBuffer(WINDOW_INFO, PIXEL_FILL(TEXT_COLOR_TRANSPARENT));
+    // The whole window, with a straight edge: the oblique ends of the labels
+    // stay inside it.
+    FillWindowPixelBuffer(WINDOW_PANEL, PIXEL_FILL(UI_KIT_TAB));
 
-    //species name
-    if (species == SPECIES_NONE)
-        AddTextPrinterParameterized3(WINDOW_INFO, FONT_SMALL, 0, SPECIES_INFO_Y, sFontColor_Black, 0, sText_DexNav_NoInfo);
-    else
-        AddTextPrinterParameterized3(WINDOW_INFO, FONT_SMALL, 0, SPECIES_INFO_Y, sFontColor_Black, 0, GetSpeciesName(species));
+    DrawPanelLabel(PANEL_SPECIES_Y, sText_DexNav_Species, TRUE);
+    DrawPanelValue(PANEL_SPECIES_Y, species == SPECIES_NONE ? sText_DexNav_NoInfo : GetSpeciesName(species));
 
-    //type icon(s)
+    //type icon(s), sprites under their label
+    DrawPanelLabel(PANEL_TYPE_Y, sText_DexNav_Type, FALSE);
     type1 = GetSpeciesType(species, 0);
     type2 = GetSpeciesType(species, 1);
     if (!caught)
@@ -2541,79 +2345,62 @@ static void PrintCurrentSpeciesInfo(void)
 
     if (type1 == type2)
     {
-        SetTypeIconPosAndPal(type1, 186, 69, 0);
+        SetTypeIconPosAndPal(type1, 188, GRID_TOP + PANEL_TYPE_Y + 12, 0);
         SetSpriteInvisibility(1, TRUE);
     }
     else
     {
-        SetTypeIconPosAndPal(type1, 168, 69, 0);
-        SetTypeIconPosAndPal(type2, 168 + 33, 69, 1);
+        SetTypeIconPosAndPal(type1, 172, GRID_TOP + PANEL_TYPE_Y + 12, 0);
+        SetTypeIconPosAndPal(type2, 172 + 33, GRID_TOP + PANEL_TYPE_Y + 12, 1);
     }
 
-    //search level
+    DrawPanelLabel(PANEL_SEARCH_Y, sText_DexNav_Search, FALSE);
     if (species == SPECIES_NONE)
     {
-        AddTextPrinterParameterized3(WINDOW_INFO, FONT_SMALL, 0, SEARCH_LEVEL_Y, sFontColor_Black, 0, sText_DexNav_NoInfo);
+        DrawPanelValue(PANEL_SEARCH_Y, sText_DexNav_NoInfo);
     }
     else
     {
         ConvertIntToDecimalStringN(gStringVar4, GetSearchLevel(species), 0, 4);
-        AddTextPrinterParameterized3(WINDOW_INFO, FONT_SMALL, 0, SEARCH_LEVEL_Y, sFontColor_Black, 0, gStringVar4);
+        DrawPanelValue(PANEL_SEARCH_Y, gStringVar4);
     }
 
-    //hidden ability
-    if (species == SPECIES_NONE)
-    {
-        AddTextPrinterParameterized3(WINDOW_INFO, FONT_SMALL, 0, HA_INFO_Y, sFontColor_Black, 0, sText_DexNav_NoInfo);
-    }
-    else if (caught)
-    {
-        if (GetSpeciesAbility(species, 2) != ABILITY_NONE)
-            AddTextPrinterParameterized3(WINDOW_INFO, FONT_SMALL, 0, HA_INFO_Y, sFontColor_Black, 0, gAbilitiesInfo[GetAbilityBySpecies(species, 2)].name);
-        else
-            AddTextPrinterParameterized3(WINDOW_INFO, FONT_SMALL, 0, HA_INFO_Y, sFontColor_Black, 0, gText_None);
-    }
-    else
-    {
-        AddTextPrinterParameterized3(WINDOW_INFO, FONT_SMALL, 0, HA_INFO_Y, sFontColor_Black, 0, sText_DexNav_CaptureToSee);
-    }
-
-    //current chain
+    DrawPanelLabel(PANEL_CHAIN_Y, sText_DexNav_Chain, FALSE);
     ConvertIntToDecimalStringN(gStringVar1, gSaveBlock3Ptr->dexNavChain, STR_CONV_MODE_LEFT_ALIGN, 3);
-    AddTextPrinterParameterized3(WINDOW_INFO, FONT_SMALL, 0, CHAIN_BONUS_Y, sFontColor_Black, 0, gStringVar1);
+    DrawPanelValue(PANEL_CHAIN_Y, gStringVar1);
 
-    CopyWindowToVram(WINDOW_INFO, 3);
-    PutWindowTilemap(WINDOW_INFO);
+    DrawPanelLabel(PANEL_ABILITY_Y, sText_DexNav_HiddenAbility, FALSE);
+    if (species == SPECIES_NONE)
+        DrawPanelValue(PANEL_ABILITY_Y, sText_DexNav_NoInfo);
+    else if (!caught)
+        DrawPanelValue(PANEL_ABILITY_Y, sText_DexNav_CaptureToSee);
+    else if (GetSpeciesAbility(species, 2) != ABILITY_NONE)
+        DrawPanelValue(PANEL_ABILITY_Y, gAbilitiesInfo[GetAbilityBySpecies(species, 2)].name);
+    else
+        DrawPanelValue(PANEL_ABILITY_Y, gText_None);
+
+    CopyWindowToVram(WINDOW_PANEL, COPYWIN_GFX);
 }
 
-static void PrintMapName(void)
+// The header names the area, the bar at the bottom the buttons, with the
+// registered species when there is one.
+static void DrawScreenHeader(void)
 {
     GetMapName(gStringVar3, GetCurrentRegionMapSectionId(), 0);
-    AddTextPrinterParameterized3(WINDOW_REGISTERED, FONT_NORMAL, 108 +
-                                 GetStringRightAlignXOffset(1, gStringVar3, MAP_NAME_LENGTH * GetFontAttribute(1, FONTATTR_MAX_LETTER_WIDTH)),
-                                 0, sFontColor_White, 0, gStringVar3);
-    CopyWindowToVram(WINDOW_REGISTERED, 3);
+    UiKit_DrawHeader(WINDOW_HEADER, sText_DexNav_Title, 0, 1, gStringVar3);
+    CopyWindowToVram(WINDOW_HEADER, COPYWIN_GFX);
 }
 
 static void PrintSearchableSpecies(u16 species)
 {
-    FillWindowPixelBuffer(WINDOW_REGISTERED, PIXEL_FILL(TEXT_COLOR_TRANSPARENT));
-    PutWindowTilemap(WINDOW_REGISTERED);
-    if (species == SPECIES_NONE)
-    {
-        AddTextPrinterParameterized3(WINDOW_REGISTERED, FONT_NORMAL, 0, 0, sFontColor_White, TEXT_SKIP_DRAW, sText_DexNav_PressRToRegister);
-    }
-    else
-    {
-        StringCopy(gStringVar1, GetSpeciesName(species));
-        StringExpandPlaceholders(gStringVar4, sText_DexNav_UnbindRegisteredSpecies);
-        // Small font: the button glyph plus a species name does not fit beside
-        // the map name at the normal size.
-        AddTextPrinterParameterized3(WINDOW_REGISTERED, FONT_SMALL, 0, 0, sFontColor_White, TEXT_SKIP_DRAW, gStringVar4);
-    }
+    u8 hints[DEXNAV_HINTS_LENGTH];
 
-    PrintMapName();
-    PrintWaterProgress();
+    DexNav_BuildHints(hints, species);
+    FillWindowPixelBuffer(WINDOW_HINTS, PIXEL_FILL(0));
+    // The panel goes on down to the bar.
+    UiKit_FillRect(WINDOW_HINTS, DEXNAV_PANEL_X, 0, DISPLAY_WIDTH - 1, 3, UI_KIT_TAB);
+    UiKit_DrawHints(WINDOW_HINTS, 4, hints);
+    CopyWindowToVram(WINDOW_HINTS, COPYWIN_GFX);
 }
 
 static void CreateTypeIconSprites(void)
@@ -2660,32 +2447,27 @@ static bool8 DexNav_DoGfxSetup(void)
         gMain.state++;
         break;
     case 4:
-        if (DexNav_InitBgs())
-        {
-            sDexNavUiDataPtr->state = 0;
-            gMain.state++;
-        }
-        else
-        {
-            DexNavFadeAndExit();
-            return TRUE;
-        }
+        DexNav_InitBgs();
+        sDexNavUiDataPtr->state = 0;
+        gMain.state++;
         break;
     case 5:
-        if (DexNav_LoadGraphics() == TRUE)
-            gMain.state++;
+        DexNav_LoadGraphics();
+        gMain.state++;
         break;
     case 6:
         DexNav_InitWindows();
         sDexNavUiDataPtr->cursorRow = ROW_LAND_TOP;
         sDexNavUiDataPtr->cursorCol = 0;
+        sDexNavUiDataPtr->drawnRow = ROWS_COUNT;
         sDexNavUiDataPtr->environment = ENCOUNTER_TYPE_LAND;
         gMain.state++;
         break;
     case 7:
+        DrawScreenHeader();
         PrintSearchableSpecies(VarGet(DN_VAR_SPECIES) & DEXNAV_MASK_SPECIES);
         DexNavLoadEncounterData();
-        PrintAreaProgress();
+        DrawGrid();
         gMain.state++;
         break;
     case 8:
@@ -2703,8 +2485,7 @@ static bool8 DexNav_DoGfxSetup(void)
     case 10:
         LoadMonIconPalettes();
         DrawSpeciesIcons();
-        CreateSelectionCursor();
-        DexNavLoadCapturedAllSymbols();
+        UpdateCursorPosition();
         gMain.state++;
         break;
     case 11:

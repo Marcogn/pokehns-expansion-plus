@@ -101,7 +101,7 @@ class Smoke(Rom):
 def new_game(rom):
     rom.run(300)
     for _ in range(300):
-        if rom.callback() == "CB2_InitChallengeMenu":
+        if rom.callback() == "CB2_SettingsScreen":  # the challenges
             break
         rom.press("A", 4, 26)
     else:

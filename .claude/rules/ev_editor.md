@@ -2,6 +2,7 @@
 paths:
   - "src/ui_stat_editor.c"
   - "include/ui_stat_editor.h"
+  - "test/ui_stat_editor.c"
   - "data/maps/SaffronCity_hns/scripts.inc"
 ---
 
@@ -31,12 +32,11 @@ Team Aqua's Hideout (`sandbox`, `969279d`) + salto di 10 di Legacy Enhanced
 
 ## Fatti
 
-- **Nessuna grafica**: solo BG0, colore di fondo (pal 0 entry 0), finestre
-  con la cornice del giocatore (pal 14, tile 485), testo pal 15 =
-  `std_menu.pal` + `ApplyUiThemeTextPalette`; entry 10-15 della pal 15 sono
-  dello schermo (10 cella, 11 valore in modifica, 12 IV bloccati, 13-15
-  barre). Con DEFAULT i ruoli vengono da `sDefaultRoles`, ricavati da
-  `std_menu.pal`, cornice TYPE 1 e `sDarkTextColors`.
+- **Nessuna grafica**: BG0 e finestre del kit (`ui_kit.md`, piano
+  `ui-restyle` fase 9). Pal 15 = `UiKit_GetPalette`; pal 14 = la stessa per il
+  ritratto, con rosso/blu del genere nelle entry 8 e 9. Riga scelta = fascia,
+  cella = linguetta chiara (scura mentre si modifica). I pallini della testata
+  sono i Pokémon che L/R percorrono.
 - Righe nell'ordine della summary, valori indicizzati per `STAT_*`
   (`sRowToStat`): `MON_DATA_HP_EV + stat` segue l'ordine HP, ATK, DEF,
   **SPEED**, SPATK, SPDEF, non quello mostrato.
@@ -52,13 +52,13 @@ Team Aqua's Hideout (`sandbox`, `969279d`) + salto di 10 di Legacy Enhanced
   dopo); con l'opzione IV attiva non vende nemmeno lo sblocco (stato PAY, niente
   "!"). Nel ramo tardivo il rifiuto è "non è Lv 100" (testo `WhoLateNoEvs`).
   Una nuova sfida che tocca IV o EV va controllata anche qui.
-- Il modo solo EV scrive "IVs: PLAYER IVs" anche nel ramo tardivo (opzione
+- Il modo solo EV scrive "PLAYER IVs" in testata anche nel ramo tardivo (opzione
   Normale, IV ancora chiusi finché non si mostra un Lv 100): etichetta
   imprecisa, non corretta.
 - Il punto esclamativo sul Tizio si aggiorna solo al cambio mappa
   (`side_quest_marks.c`): dopo aver accettato o pagato resta fino all'uscita.
 - **Hyper Training = flag, non IV**: `CalculateMonStats` usa 31 se il flag è
-  acceso. L'editor mostra l'IV effettivo (31, in blu) e, quando lo cambia,
+  acceso. L'editor mostra l'IV effettivo (31, in colore d'accento) e, quando lo cambia,
   spegne il flag di quella statistica (D7).
 - **PS**: `CalculateMonStats` conserva i PS persi solo se il massimo sale.
   `SetCellValue` li conserva sempre, ma **con minimo 1**: il sorgente

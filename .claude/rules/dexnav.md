@@ -14,7 +14,7 @@ Racconto delle misure e delle verifiche: `docs/claude/dexnav-history.md`.
 Lì stanno anche i dettagli di "da dove arriva nella storia" e della prova di
 Burned Tower. Il DexNav di questo repo era già nel codice, **spento**
 (`DEXNAV_ENABLED FALSE`); `src/dexnav.c`, `include/config/dexnav.h`, le 12
-grafiche, `data/scripts/dexnav.inc` e `MENU_ACTION_DEXNAV` c'erano.
+grafiche di allora, `data/scripts/dexnav.inc` e `MENU_ACTION_DEXNAV` c'erano.
 
 ## Divergenza con Soulgold: va nei DUE sensi
 
@@ -78,13 +78,9 @@ e non era vero (`movementCount` non esiste in SG).
 - **Verifica con un caso che fallisce senza la modifica**: Caterpie era già
   visto e "confermava" un gate che non c'era; serve una specie col `?` con
   l'opzione OFF (Ledyba).
-- **Finestre**: `FONT_SMALL` mette l'inchiostro **3 righe sotto** la y data
-  (barra di 10 px → `y_barra - 3`). Due finestre che **condividono anche una
-  sola riga di tile** si corrompono: allarga quella esistente
-  (`WINDOW_REGISTERED`, 3 righe, ospita il contatore dell'acqua). Le barre sono
-  **arte del BG** (`gui_tilemap.bin`): una finestra con `PIXEL_FILL
-  (TEXT_COLOR_TRANSPARENT)` ci scrive sopra. Barre: acqua y13-22, terra y54-63,
-  nascosti y120-129; simboli "catturati tutti" centrati su x139, x152, x114,
-  quindi i contatori finiscono a x130, x143, x103.
+- **Schermata col kit** (piano `ui-restyle` fase 5): quattro finestre (testata,
+  griglia, pannello, tasti), palette del kit; la grafica `graphics/dexnav/gui*`
+  non c'è più. Le x dei titoli di riga sono relative a `GRID_TOP`: un numero
+  negativo non stampa niente (era "Water"). Nomi lunghi: `DexNav_FitFont`.
 - **Mai leggere una specie dalle tabelle senza `GetDexNavSlotSpecies`**: col
   randomizer è un'altra, e senza MAP SEEDED non c'è elenco (`game_modes.md`).

@@ -63,8 +63,4 @@ void ApplyUiThemeEntries(u16 *palette, const u16 *theme, const struct UiThemeEnt
 // they loaded instead of loading a whole new one.
 void ApplyUiThemeToLoadedBgPalette(u32 palNum, const u16 *theme, const struct UiThemeEntry *entries, u32 count);
 
-// Recolors the palettes the options and challenge menus just loaded (backdrop,
-// text at pal 1, user frame at pal 7); a no-op with DEFAULT.
-void ApplyUiThemeOptionMenuPalettes(void);
-
 #endif // GUARD_UI_THEME_H

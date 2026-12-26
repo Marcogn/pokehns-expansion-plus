@@ -246,7 +246,7 @@ for you as soon as it notices you. In battle it starts like a totem, with
 
 Caught, it **stays an alpha**:
 
-- a red **α** next to its name in the summary, and in the corner of its
+- a red **α** by its picture in the summary, and in the corner of its
   picture in the PC;
 - its **Hidden Ability**, if its species has one;
 - **one extra move its species does not learn by level** (an Egg move, or a
@@ -1517,24 +1517,27 @@ HP** every turn.
 <details><summary><b>How do I get the Gold, Silver or Crystal look?</b></summary>
 
 In the options, general tab, **COLOR** (right after DARK UI): DEFAULT, GOLD,
-SILVER or CRYSTAL. DARK UI picks the light or the dark version of each. It
-colors the dialogs, menus, battle boxes, bag, party, summary, Pokédex, quest
-book, options and the dialogs of the PC.
+SILVER or CRYSTAL. DARK UI picks the light or the dark version of each,
+DEFAULT included. It colors the dialogs, menus, battle boxes, bag, shop, party,
+summary, move relearner, IV/EV editor, Pokédex, DexNav, quest book, options,
+main menu, name keyboard and the dialogs of the PC.
 </details>
 
 <details><summary><b>Why do some colors never change?</b></summary>
 
 The ones that carry information stay: HP and EXP bars, types, gender, icons,
 sprites and the box wallpapers. The Trainer Card (its color is your stars), the
-Pokégear and the Fly map keep their own look. The shop's buy screen follows
-DARK UI only (dark or warm light), not the COLOR theme.
+Pokégear and the Fly map keep their own look. The bag and the shop's buy
+screen follow COLOR and DARK UI, and have the slanted look with any FRAME.
 </details>
 
 <details><summary><b>Why does my FRAME look the same with a theme?</b></summary>
 
-Only FRAME TYPE 1 takes the theme (and TYPE 21, a double-line nod to Game Boy
-Color Gold and Silver, which also changes the dialog box). TYPE 2-20 keep
-their colors; only their inside follows the theme.
+Only FRAME TYPE 1, TYPE 21 (a double-line nod to Game Boy Color Gold and
+Silver) and TYPE 22 (the slanted look of the START menu) take the theme; the
+last two also change the dialog box. TYPE 2-20 keep their colors; only their
+inside follows the theme. New games start with TYPE 22; an older save keeps the
+frame it had.
 </details>
 
 ---

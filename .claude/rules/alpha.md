@@ -109,7 +109,7 @@ OWE in generale: `overworld_encounters.md`; lancio: `overworld_catch.md`.
 
 - **Riassunto**: `alpha_icon.png` 8x8 nella struct della stella shiny
   (`ShinyStarObjData.alphaSprite`), stessa palette `heart.gbapal` (rosso 4,
-  ombra 5: indici contati sul `.4bpp`), in (12,37). Tag tile 30008: **30007 è
+  ombra 5: indici contati sul `.4bpp`), in (172,49), lungo la diagonale; la stella è in (158,38). Tag tile 30008: **30007 è
   già `TAG_FRIENDSHIP_ICON`** (col 30007 compariva il cuore). Distrutto prima
   della stella: `DestroySpriteAndFreeResources` libera la palette comune.
 - **Follower** (`UpdateAlphaFollowerSprite`): grande se il primo vivo è alfa

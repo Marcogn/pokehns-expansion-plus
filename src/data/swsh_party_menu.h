@@ -1,59 +1,87 @@
-static const u32 sPartyMenuBg_Gfx_SwSh[]            = INCBIN_U32("graphics/party_menu/swsh/tiles.4bpp.smol");
-static const u16 sPartyMenuBg_Pal_SwSh[]            = INCBIN_U16("graphics/party_menu/swsh/tiles.gbapal");
-static const u32 sPartyMenuBg_Main_Tilemap_SwSh[]   = INCBIN_U32("graphics/party_menu/swsh/tiles.bin.smolTM");
-static const u32 sPartyMenuBg_Scroll_Tilemap_SwSh[] = INCBIN_U32("graphics/party_menu/swsh/bg_scroll.bin.smolTM");
+// Pixels of a slot's window. The slot is a band like the kit's, its right
+// part ending where BAND_LOW does in UiKit_DrawBand.
+#define SLOT_LEFT                              12
+#define SLOT_RIGHT                             140
+#define SLOT_TOP                               1
+#define SLOT_BOTTOM                            21
+#define SLOT_NAME_X                            36
+#define SLOT_NAME_WIDTH                        62
+#define SLOT_GENDER_X                          99
+#define SLOT_TEXT_RIGHT                        133  // level
+#define SLOT_NUMBERS_RIGHT                     129  // HP: lower, so more to the left
+#define SLOT_NUMBERS_LEFT                      90   // after the HP bar, all on the right color
+#define SLOT_NUMBERS_TOP                       12   // under the shadow of the level
+#define SLOT_WINDOW_TOP_TILES                  2    // below the header
+#define SLOT_FAINTED_RED                       RGB(27, 5, 5)
 
-#define SWSH_PARTY_MENU_BLANK_TILE             0x00
-#define SWSH_PARTY_MENU_LEGACY_FRAME_TILE      0x0A
-#define SWSH_PARTY_MENU_FRAME_TILE             0x40
-#define SWSH_PARTY_MENU_FRAME_TILE_COUNT       13
-#define SWSH_PARTY_SLOT_WINDOW_Y_OFFSET_TILES  1
-#define SWSH_PARTY_SLOT_SPRITE_Y_OFFSET        8
-#define SWSH_PARTY_SELECTED_SLOT_X_OFFSET       8
+#define SWSH_PARTY_SELECTED_SLOT_X_OFFSET      6
 #define SWSH_PARTY_SLOT_ANIM_DURATION_FRAMES   12
-#define SWSH_PARTY_FRONT_SPRITE_X              192
-#define SWSH_PARTY_FRONT_SPRITE_Y              82
+#define SWSH_PARTY_CURSOR_ITEM_X_OFFSET        134
 #define SWSH_PARTY_HELD_ITEM_X_OFFSET          0
 #define SWSH_PARTY_HELD_ITEM_Y_OFFSET          0
-#define SWSH_PARTY_SELECTED_ITEM_X_OFFSET      40
-#define SWSH_PARTY_SELECTED_ITEM_Y_OFFSET      58
-#define SWSH_PARTY_FONT_COLOR_BLACK            12
-#define SWSH_PARTY_FONT_COLOR_LIGHT            13
-#define SWSH_PARTY_TEXT_PALETTE_LIGHT          4
-#define SWSH_PARTY_TEXT_PALETTE_DARK           1
-#define SWSH_PARTY_TEXT_PALETTE_MEDIUM         7
-#define SWSH_PARTY_HELD_ITEM_INFO_WIDTH        (9 * 8)
-#define SWSH_PARTY_SPECIES_TEXT_X              8
-#define SWSH_PARTY_SPECIES_TEXT_Y              6
-#define SWSH_PARTY_LEVEL_TEXT_X                8
-#define SWSH_PARTY_LEVEL_TEXT_Y                18
-#define SWSH_PARTY_HELD_ITEM_LABEL_TEXT_X      24
-#define SWSH_PARTY_HELD_ITEM_LABEL_TEXT_Y      10
-#define SWSH_PARTY_HELD_ITEM_NAME_TEXT_X       24
-#define SWSH_PARTY_HELD_ITEM_NAME_TEXT_Y       24
 
-static const u8 sText_HeldItem[] = _("Held Item");
+// Right part of the screen
+#define PORTRAIT_WINDOW_LEFT                   19
+#define PORTRAIT_WINDOW_TOP                    3
+#define PORTRAIT_WINDOW_SIZE                   11
+#define PORTRAIT_CENTER                        44   // in its window
+#define PORTRAIT_RADIUS                        42
+#define SWSH_PARTY_FRONT_SPRITE_X              (PORTRAIT_WINDOW_LEFT * TILE_WIDTH + PORTRAIT_CENTER)
+#define SWSH_PARTY_FRONT_SPRITE_Y              (PORTRAIT_WINDOW_TOP * TILE_HEIGHT + PORTRAIT_CENTER)
+#define INFO_WINDOW_LEFT                       17
+#define INFO_WINDOW_TOP                        14
+#define INFO_WINDOW_WIDTH                      13
+#define INFO_WINDOW_HEIGHT                     6
+#define INFO_RIGHT                             (INFO_WINDOW_WIDTH * TILE_WIDTH - 1)
+#define INFO_NAME_X                            24
+#define INFO_ITEM_X                            30
+// From the middle of the portrait to the icon beside the item's name
+#define SWSH_PARTY_SELECTED_ITEM_X_OFFSET      (INFO_WINDOW_LEFT * TILE_WIDTH + 21 - SWSH_PARTY_FRONT_SPRITE_X)
+#define SWSH_PARTY_SELECTED_ITEM_Y_OFFSET      (INFO_WINDOW_TOP * TILE_HEIGHT + 24 - SWSH_PARTY_FRONT_SPRITE_Y)
 
-enum {
-    BUTTON_START,
-    BUTTON_SELECT,
-    BUTTON_L,
-    BUTTON_R,
-    BUTTON_NONE = 0xFF,
+#define MESSAGE_WINDOW_TOP                     16
+#define MESSAGE_HEIGHT                         (4 * TILE_HEIGHT)
+#define MESSAGE_STRIP_WIDTH                    14
+#define MESSAGE_TEXT_X                         16
+
+#define POPUP_WINDOW_LEFT                      18
+#define YES_NO_WINDOW_LEFT                     22
+#define POPUP_ROW_HEIGHT                       16   // 15 and a dark line
+#define POPUP_LEFT                             14
+#define POPUP_SELECTED_LEFT                    8
+#define POPUP_TEXT_X                           17
+
+// Tiles. BG0 and BG2 share the character blocks 0 and 1; tile 0 stays blank.
+#define SLOT_BASE_BLOCK(slot)                  (1 + (slot) * 18 * 3)
+#define MESSAGE_BASE_BLOCK                     SLOT_BASE_BLOCK(PARTY_SIZE)
+#define POPUP_BASE_BLOCK                       (MESSAGE_BASE_BLOCK + 30 * 4)
+#define SECOND_POPUP_BASE_BLOCK                (POPUP_BASE_BLOCK + 12 * DISPLAY_TILE_HEIGHT)
+#define LEVEL_UP_EDGE_TILE                     (SECOND_POPUP_BASE_BLOCK + 8 * 4)
+// BG1 has the blocks 2 and 3, up to the tilemaps (from block 28).
+#define HEADER_BASE_BLOCK                      1
+#define PORTRAIT_BASE_BLOCK                    (HEADER_BASE_BLOCK + 30 * 2)
+#define INFO_BASE_BLOCK                        (PORTRAIT_BASE_BLOCK + PORTRAIT_WINDOW_SIZE * PORTRAIT_WINDOW_SIZE)
+STATIC_ASSERT(LEVEL_UP_EDGE_TILE < 0x8000 / TILE_SIZE_4BPP, partyPopupsFitBeforeTheChrome);
+STATIC_ASSERT(INFO_BASE_BLOCK + INFO_WINDOW_WIDTH * INFO_WINDOW_HEIGHT <= (28 * 0x800 - 0x8000) / TILE_SIZE_4BPP, partyChromeFitsBeforeTheTilemaps);
+
+// UI_KIT_BASE with the band's color on its first pixels
+static const u32 sLevelUpEdgeTile[] =
+{
+    0xAAAAADDD, 0xAAAAADDD, 0xAAAAADDD, 0xAAAAADDD, 0xAAAAADDD, 0xAAAAADDD, 0xAAAAADDD, 0xAAAAADDD,
 };
+STATIC_ASSERT(UI_KIT_BASE == 0xA && UI_KIT_BAND_LIT == 0xD, levelUpEdgeTileColors);
 
-static const u8 sButtons_Gfx[][4 * TILE_SIZE_4BPP] = {
-    [BUTTON_START]  = INCBIN_U8("graphics/party_menu/swsh/start_button.4bpp"),
-    [BUTTON_SELECT] = INCBIN_U8("graphics/party_menu/swsh/select_button.4bpp"),
-    [BUTTON_L]      = INCBIN_U8("graphics/party_menu/swsh/l_button.4bpp"),
-    [BUTTON_R]      = INCBIN_U8("graphics/party_menu/swsh/r_button.4bpp"),
-};
-
-static const struct OamData sOamData_Button = {
-    .size = SPRITE_SIZE(32x8),
-    .shape = SPRITE_SHAPE(32x8),
-    .priority = 0,
-};
+static const u8 sText_Party[]       = _("Party");
+static const u8 sText_Yes[]         = _("Yes");
+static const u8 sText_No[]          = _("No");
+static const u8 sText_HintMenu[]    = _("{A_BUTTON}Menu");
+static const u8 sText_HintChoose[]  = _("{A_BUTTON}Choose");
+static const u8 sText_HintMove[]    = _("{A_BUTTON}Move");
+static const u8 sText_HintUse[]     = _("{A_BUTTON}Use");
+static const u8 sText_HintGive[]    = _("{A_BUTTON}Give");
+static const u8 sText_HintSwitch[]  = _(" {L_BUTTON}Switch");
+static const u8 sText_HintConfirm[] = _(" {START_BUTTON}OK");
+static const u8 sText_HintBack[]    = _(" {B_BUTTON}Back");
 
 #if SWSH_PARTY_MENU == TRUE
 static const u32 sStatusGfx_Icons_SwSh[] = INCBIN_U32("graphics/party_menu/swsh/status_icons.4bpp.smol");
@@ -67,17 +95,8 @@ static const u32 sHeldItemGfx[]          = INCBIN_U32("graphics/party_menu/hold_
 const u16 gHeldItemPalette[]             = INCBIN_U16("graphics/party_menu/hold_icons.gbapal");
 #endif
 
-static const u32 sHoverCursorGfx[]        = INCBIN_U32("graphics/party_menu/swsh/hover_cursor.4bpp.smol");
-static const u32 sSelectFrameGfx[]        = INCBIN_U32("graphics/party_menu/swsh/select_frame.4bpp.smol");
-static const u32 sMessageWindowGfx[]      = INCBIN_U32("graphics/party_menu/swsh/message_window.4bpp.smol");
-static const u32 sMultiuseWindowGfx[]     = INCBIN_U32("graphics/party_menu/swsh/multiuse_window.4bpp.smol");
 static const u16 sMonShadowPalette[]      = INCBIN_U16("graphics/party_menu/swsh/shadow.gbapal");
-static const u32 sMoveTypes_Gfx[]         = INCBIN_U32("graphics/party_menu/swsh/move_types.4bpp.smol");
-
 static const u8 sText_EggNickname[POKEMON_NAME_LENGTH + 1]  = _("Egg");
-static const u8 sMenuText_Confirm[]                         = _("Confirm");
-static const u8 sMenuText_Switch[]                          = _("Switch");
-static const u8 sMenuText_Boxes[]                           = _("Boxes");
 static const u8 sText_SendThisMonToPC[]                     = _("Send {STR_VAR_1} to the PC?");
 
 static const struct BgTemplate sPartyMenuBgTemplates[] =
@@ -93,7 +112,7 @@ static const struct BgTemplate sPartyMenuBgTemplates[] =
     },
     {
         .bg = 1,
-        .charBaseIndex = 0,
+        .charBaseIndex = 2, // 0 and 1 are full of the slots and what opens over them
         .mapBaseIndex = 30,
         .screenSize = 0,
         .paletteMode = 0,
@@ -109,87 +128,43 @@ static const struct BgTemplate sPartyMenuBgTemplates[] =
         .priority = 0,
         .baseTile = 0
     },
-    {
-        .bg = 3,
-        .charBaseIndex = 0,
-        .mapBaseIndex = 27,
-        .screenSize = 0,
-        .paletteMode = 0,
-        .priority = 3,
-        .baseTile = 0
-    },
 };
 
 static const struct PartyMenuBoxInfoRects sPartyBoxInfoRects[] =
 {
     [PARTY_BOX_SWSH_COLUMN] =
     {
-        BlitBitmapToPartyWindow_SwSh,
+        DrawSlotBody,
         {
-            //The below are the x, y, width, and height for each of the following info
-            32,  0, 48, 13, // Nickname
-            80, 11, 32,  8, // Level
-            91,  0,  8,  8, // Gender
-            32, 11, 24,  8, // HP
-            47, 11, 24,  8, // Max HP
-            32, 12, 64,  2  // HP bar
+            // x, y, width, height
+            SLOT_NAME_X, 0, SLOT_NAME_WIDTH, 13,                         // Nickname
+            SLOT_TEXT_RIGHT - 32, 0, 32, 13,                             // Level, right-aligned
+            SLOT_GENDER_X, 0, 6, 13,                                     // Gender
+            SLOT_NUMBERS_RIGHT - 40, 9, 40, 13,                          // HP
+            SLOT_NUMBERS_RIGHT - 40, 9, 40, 13,                          // Max HP, right-aligned with its slash
+            SLOT_NAME_X + 1, 15, 48, 3                                   // HP bar
         },
-        32, 11, 64, 12        // Description text
+        SLOT_NAME_X, 9, 64, 13 // Description text
     }
 };
 
+// By layout and slot: Pokémon icon, held item, status condition, menu Poké
+// Ball (never created here), x and y of each. The slots after the first of
+// each side are a tile to the right where there are two sides.
+#define SLOT_SPRITES(left, row) \
+    { \
+         16 + (left) * TILE_WIDTH, SLOT_WINDOW_TOP_TILES * TILE_HEIGHT + 10 + (row) * 24, \
+         27 + (left) * TILE_WIDTH, SLOT_WINDOW_TOP_TILES * TILE_HEIGHT + 19 + (row) * 24, \
+        121 + (left) * TILE_WIDTH, SLOT_WINDOW_TOP_TILES * TILE_HEIGHT + 7 + (row) * 24, \
+        0, 0 \
+    }
 
-// Each layout array has an array for each of the 6 party slots
-// The array for each slot has the sprite coords of its various sprites in the following order
-// Pokémon icon (x, y), held item (x, y), status condition (x, y), menu Poké Ball (x, y)
 static const u8 sPartyMenuSpriteCoords[PARTY_LAYOUT_COUNT][PARTY_SIZE][4 * 2] =
 {
-    [PARTY_LAYOUT_SINGLE] =
-    {
-        { 34,  18 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  40,  28 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 108,  27 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  16,  34 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET},
-        { 34,  42 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  40,  52 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 108,  51 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 102,  25 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET},
-        { 34,  66 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  40,  76 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 108,  75 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 102,  49 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET},
-        { 34,  90 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  40, 100 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 108,  99 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 102,  73 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET},
-        { 34, 114 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  40, 124 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 108, 123 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 102,  97 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET},
-        { 34, 138 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  40, 148 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 108, 147 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 102, 121 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET},
-    },
-    [PARTY_LAYOUT_DOUBLE] =
-    {
-        { 26,  18 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  32,  28 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 100,  27 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  16,  18 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET},
-        { 26,  42 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  32,  52 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 100,  51 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  16,  74 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET},
-        { 34,  66 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  40,  76 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 108,  75 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 102,  25 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET},
-        { 34,  90 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  40, 100 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 108,  99 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 102,  57 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET},
-        { 34, 114 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  40, 124 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 108, 123 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 102,  89 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET},
-        { 34, 138 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  40, 148 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 108, 147 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 102, 121 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET},
-    },
-    [PARTY_LAYOUT_MULTI] =
-    {
-        { 26,  18 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  32,  28 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 100,  27 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  16,  18 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET},
-        { 26,  42 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  32,  52 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 100,  51 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  16,  74 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET},
-        { 34,  66 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  40,  76 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 108,  75 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 102,  33 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET},
-        { 34,  90 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  40, 100 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 108,  99 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 102,  57 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET},
-        { 34, 114 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  40, 124 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 108, 123 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 102,  89 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET},
-        { 34, 138 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  40, 148 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 108, 147 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 102, 113 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET},
-    },
-    [PARTY_LAYOUT_MULTI_SHOWCASE] =
-    {
-        { 26,  18 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  32,  28 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 100,  27 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  16,  26 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET},
-        { 34,  66 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  40,  76 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 108,  75 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 102,  65 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET},
-        { 34,  90 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  40, 100 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 108,  99 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 102,  98 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET},
-        { 26,  42 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  32,  52 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 100,  51 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  16,  41 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET},
-        { 34, 114 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  40, 124 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 108, 123 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 102, 113 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET},
-        { 34, 138 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET,  40, 148 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 108, 147 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET, 102, 137 + SWSH_PARTY_SLOT_SPRITE_Y_OFFSET},
-    },
-};
-
-static const struct PartyMenuMoveBoxInfoRects sPartyMoveBoxInfoRects[] =
-{
-    { BlitBitmapToPartyMoveWindow_SwSh,
-        {
-            10,  1, 62, 12, // Move name
-            86,  1, 10, 12, // PP
-        }
-    },
+    [PARTY_LAYOUT_SINGLE]         = {SLOT_SPRITES(0, 0), SLOT_SPRITES(0, 1), SLOT_SPRITES(0, 2), SLOT_SPRITES(0, 3), SLOT_SPRITES(0, 4), SLOT_SPRITES(0, 5)},
+    [PARTY_LAYOUT_DOUBLE]         = {SLOT_SPRITES(0, 0), SLOT_SPRITES(0, 1), SLOT_SPRITES(1, 2), SLOT_SPRITES(1, 3), SLOT_SPRITES(1, 4), SLOT_SPRITES(1, 5)},
+    [PARTY_LAYOUT_MULTI]          = {SLOT_SPRITES(0, 0), SLOT_SPRITES(0, 1), SLOT_SPRITES(1, 2), SLOT_SPRITES(1, 3), SLOT_SPRITES(1, 4), SLOT_SPRITES(1, 5)},
+    [PARTY_LAYOUT_MULTI_SHOWCASE] = {SLOT_SPRITES(0, 0), SLOT_SPRITES(1, 2), SLOT_SPRITES(1, 3), SLOT_SPRITES(0, 1), SLOT_SPRITES(1, 4), SLOT_SPRITES(1, 5)},
 };
 
 // Used only when both Cancel and Confirm are present
@@ -199,590 +174,116 @@ static const u32 sCancelButton_Tilemap[] = INCBIN_U32("graphics/party_menu/cance
 // Text colors for BG, FG, and Shadow in that order
 static const u8 sFontColorTable[][3] =
 {
-    {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_DARK_GRAY,  TEXT_COLOR_LIGHT_GRAY}, // Default
-    {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,      TEXT_COLOR_GREEN},      // Unused
-    {TEXT_COLOR_TRANSPARENT, TEXT_DYNAMIC_COLOR_5,  TEXT_DYNAMIC_COLOR_6},  // Gender symbol
-    {TEXT_COLOR_WHITE,       TEXT_COLOR_DARK_GRAY,  TEXT_COLOR_LIGHT_GRAY}, // Selection actions
-    {TEXT_COLOR_WHITE,       TEXT_COLOR_BLUE,       TEXT_COLOR_LIGHT_BLUE}, // Field moves
-    {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,      TEXT_COLOR_DARK_GRAY},  // Unused
-    {TEXT_COLOR_WHITE,       TEXT_COLOR_RED,        TEXT_COLOR_LIGHT_RED},  // Move relearner
-    {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_GREEN,      TEXT_COLOR_LIGHT_GREEN},// PP state 0 (FG 6  / SH  7)
-    {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_BLUE,       TEXT_COLOR_LIGHT_BLUE}, // PP state 1 (FG 8  / SH  9)
-    {TEXT_COLOR_TRANSPARENT, TEXT_DYNAMIC_COLOR_1,  TEXT_DYNAMIC_COLOR_2},  // PP state 2 (FG 10 / SH 11)
-    {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_RED,        TEXT_COLOR_LIGHT_RED},  // PP state 3 (FG 4  / SH  5)
-    {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_RED,        TEXT_COLOR_LIGHT_GREEN},  // Item multiuse (FG 4 / SH 7)
-    {TEXT_COLOR_TRANSPARENT, TEXT_DYNAMIC_COLOR_3,  SWSH_PARTY_TEXT_PALETTE_MEDIUM}, // Dark text on light panels
-    {TEXT_COLOR_TRANSPARENT, SWSH_PARTY_TEXT_PALETTE_LIGHT, SWSH_PARTY_TEXT_PALETTE_DARK}, // Light text on gray panels
+    {TEXT_COLOR_TRANSPARENT, SLOT_COLOR_TEXT,   SLOT_COLOR_SHADOW}, // On a slot
+    {TEXT_COLOR_TRANSPARENT, SLOT_COLOR_MALE,   SLOT_COLOR_SHADOW},
+    {TEXT_COLOR_TRANSPARENT, SLOT_COLOR_FEMALE, SLOT_COLOR_SHADOW},
 };
 
-static const struct WindowTemplate sSinglePartyMenuWindowTemplate[] =
-{
-    { // Party mon 1
-        .bg = 0,
-        .tilemapLeft = 1,
-        .tilemapTop = 3,
-        .width = 10,
-        .height = 7,
-        .paletteNum = 3,
-        .baseBlock = 0x6F,
-    },
-    { // Party mon 2
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 1,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 4,
-        .baseBlock = 0xB5,
-    },
-    { // Party mon 3
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 4,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 5,
-        .baseBlock = 0xEB,
-    },
-    { // Party mon 4
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 7,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 6,
-        .baseBlock = 0x121,
-    },
-    { // Party mon 5
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 10,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 7,
-        .baseBlock = 0x157,
-    },
-    { // Party mon 6
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 13,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 8,
-        .baseBlock = 0x18D,
-    },
-    [WIN_MSG] = {
-        .bg = 2,
-        .tilemapLeft = 1,
-        .tilemapTop = 15,
-        .width = 28,
-        .height = 4,
-        .paletteNum = 14,
-        .baseBlock = 0x1EB,
-    },
+#define SLOT_WINDOW(slot, bgNum, left, row, palNum) \
+    [slot] = { \
+        .bg = bgNum, \
+        .tilemapLeft = left, \
+        .tilemapTop = SLOT_WINDOW_TOP_TILES + (row) * 3, \
+        .width = 18, \
+        .height = 3, \
+        .paletteNum = palNum, \
+        .baseBlock = SLOT_BASE_BLOCK(slot), \
+    }
+
+#define SHARED_WINDOWS \
+    [WIN_MSG] = { \
+        .bg = 2, \
+        .tilemapLeft = 0, \
+        .tilemapTop = MESSAGE_WINDOW_TOP, \
+        .width = 30, \
+        .height = 4, \
+        .paletteNum = 0, \
+        .baseBlock = MESSAGE_BASE_BLOCK, \
+    }, \
+    [WIN_HEADER] = { \
+        .bg = 1, \
+        .tilemapLeft = 0, \
+        .tilemapTop = 0, \
+        .width = 30, \
+        .height = 2, \
+        .paletteNum = 0, \
+        .baseBlock = HEADER_BASE_BLOCK, \
+    }, \
+    [WIN_PORTRAIT] = { \
+        .bg = 1, \
+        .tilemapLeft = PORTRAIT_WINDOW_LEFT, \
+        .tilemapTop = PORTRAIT_WINDOW_TOP, \
+        .width = PORTRAIT_WINDOW_SIZE, \
+        .height = PORTRAIT_WINDOW_SIZE, \
+        .paletteNum = 0, \
+        .baseBlock = PORTRAIT_BASE_BLOCK, \
+    }, \
+    [WIN_INFO] = { \
+        .bg = 1, \
+        .tilemapLeft = INFO_WINDOW_LEFT, \
+        .tilemapTop = INFO_WINDOW_TOP, \
+        .width = INFO_WINDOW_WIDTH, \
+        .height = INFO_WINDOW_HEIGHT, \
+        .paletteNum = 0, \
+        .baseBlock = INFO_BASE_BLOCK, \
+    }, \
     DUMMY_WIN_TEMPLATE
-};
-
-static const struct WindowTemplate sDoublePartyMenuWindowTemplate[] =
-{
-    { // Party mon 1
-        .bg = 0,
-        .tilemapLeft = 1,
-        .tilemapTop = 1,
-        .width = 10,
-        .height = 7,
-        .paletteNum = 3,
-        .baseBlock = 0x6F,
-    },
-    { // Party mon 2
-        .bg = 0,
-        .tilemapLeft = 1,
-        .tilemapTop = 8,
-        .width = 10,
-        .height = 7,
-        .paletteNum = 4,
-        .baseBlock = 0xB5,
-    },
-    { // Party mon 3
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 1,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 5,
-        .baseBlock = 0xFB,
-    },
-    { // Party mon 4
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 5,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 6,
-        .baseBlock = 0x125,
-    },
-    { // Party mon 5
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 9,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 7,
-        .baseBlock = 0x167,
-    },
-    { // Party mon 6
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 13,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 8,
-        .baseBlock = 0x19D,
-    },
-    [WIN_MSG] = {
-        .bg = 2,
-        .tilemapLeft = 1,
-        .tilemapTop = 15,
-        .width = 28,
-        .height = 4,
-        .paletteNum = 14,
-        .baseBlock = 0x1EB,
-    },
-    DUMMY_WIN_TEMPLATE
-};
-
-static const struct WindowTemplate sMultiPartyMenuWindowTemplate[] =
-{
-    { // Party mon 1
-        .bg = 0,
-        .tilemapLeft = 1,
-        .tilemapTop = 1,
-        .width = 10,
-        .height = 7,
-        .paletteNum = 3,
-        .baseBlock = 0x6F,
-    },
-    { // Party mon 2
-        .bg = 0,
-        .tilemapLeft = 1,
-        .tilemapTop = 8,
-        .width = 10,
-        .height = 7,
-        .paletteNum = 4,
-        .baseBlock = 0xB5,
-    },
-    { // Party mon 3
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 2,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 5,
-        .baseBlock = 0xFB,
-    },
-    { // Party mon 4
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 5,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 6,
-        .baseBlock = 0x131,
-    },
-    { // Party mon 5
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 9,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 7,
-        .baseBlock = 0x167,
-    },
-    { // Party mon 6
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 12,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 8,
-        .baseBlock = 0x19D,
-    },
-    [WIN_MSG] = {
-        .bg = 2,
-        .tilemapLeft = 1,
-        .tilemapTop = 15,
-        .width = 28,
-        .height = 4,
-        .paletteNum = 14,
-        .baseBlock = 0x1EB,
-    },
-    DUMMY_WIN_TEMPLATE
-};
-
-static const struct WindowTemplate sShowcaseMultiPartyMenuWindowTemplate[] =
-{
-    { // Party mon 1
-        .bg = 0,
-        .tilemapLeft = 1,
-        .tilemapTop = 2,
-        .width = 10,
-        .height = 7,
-        .paletteNum = 3,
-        .baseBlock = 0x6F,
-    },
-    { // Party mon 2
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 3,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 5,
-        .baseBlock = 0xB5,
-    },
-    { // Party mon 3
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 6,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 6,
-        .baseBlock = 0xEB,
-    },
-    { // Party mon 4
-        .bg = 2,
-        .tilemapLeft = 1,
-        .tilemapTop = 11,
-        .width = 10,
-        .height = 7,
-        .paletteNum = 4,
-        .baseBlock = 0x121,
-    },
-    { // Party mon 5
-        .bg = 2,
-        .tilemapLeft = 12,
-        .tilemapTop = 12,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 7,
-        .baseBlock = 0x177,
-    },
-    { // Party mon 6
-        .bg = 2,
-        .tilemapLeft = 12,
-        .tilemapTop = 15,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 8,
-        .baseBlock = 0x1AD,
-    },
-    DUMMY_WIN_TEMPLATE
-};
-
-#define PARTY_LABEL_WINDOW_PROMPT 7
 
 static const struct WindowTemplate sSinglePartyMenuWindowTemplate_SwSh[] =
 {
-    { // Party mon 1
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 1 + SWSH_PARTY_SLOT_WINDOW_Y_OFFSET_TILES,
-        .width = 14,
-        .height = 3,
-        .paletteNum = 3,
-        .baseBlock = 0x6F,
-    },
-    { // Party mon 2
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 4 + SWSH_PARTY_SLOT_WINDOW_Y_OFFSET_TILES,
-        .width = 14,
-        .height = 3,
-        .paletteNum = 4,
-        .baseBlock = 0x99,
-    },
-    { // Party mon 3
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 7 + SWSH_PARTY_SLOT_WINDOW_Y_OFFSET_TILES,
-        .width = 14,
-        .height = 3,
-        .paletteNum = 5,
-        .baseBlock = 0xC3,
-    },
-    { // Party mon 4
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 10 + SWSH_PARTY_SLOT_WINDOW_Y_OFFSET_TILES,
-        .width = 14,
-        .height = 3,
-        .paletteNum = 6,
-        .baseBlock = 0xED,
-    },
-    { // Party mon 5
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 13 + SWSH_PARTY_SLOT_WINDOW_Y_OFFSET_TILES,
-        .width = 14,
-        .height = 3,
-        .paletteNum = 7,
-        .baseBlock = 0x117,
-    },
-    { // Party mon 6
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 16 + SWSH_PARTY_SLOT_WINDOW_Y_OFFSET_TILES,
-        .width = 14,
-        .height = 3,
-        .paletteNum = 8,
-        .baseBlock = 0x141,
-    },
-    [WIN_MSG] = {
-        .bg = 2,
-        .tilemapLeft = 1,
-        .tilemapTop = 15,
-        .width = 28,
-        .height = 4,
-        .paletteNum = 14,
-        .baseBlock = 0x16B,
-    },
-    [PARTY_LABEL_WINDOW_PROMPT] = {
-        .bg = 2,
-        .tilemapLeft = 16,
-        .tilemapTop = 18,
-        .width = 14,
-        .height = 2,
-        .paletteNum = 0,
-        .baseBlock = 0x1F0,
-    },
-    DUMMY_WIN_TEMPLATE
+    SLOT_WINDOW(0, 0, 0, 0, 3),
+    SLOT_WINDOW(1, 0, 0, 1, 4),
+    SLOT_WINDOW(2, 0, 0, 2, 5),
+    SLOT_WINDOW(3, 0, 0, 3, 6),
+    SLOT_WINDOW(4, 0, 0, 4, 7),
+    SLOT_WINDOW(5, 0, 0, 5, 8),
+    SHARED_WINDOWS
 };
 
+// Double and multi battles: the two Pokémon on the field, then the others
 static const struct WindowTemplate sDoublePartyMenuWindowTemplate_SwSh[] =
 {
-    { // Party mon 1
-        .bg = 0,
-        .tilemapLeft = 1,
-        .tilemapTop = 1 + SWSH_PARTY_SLOT_WINDOW_Y_OFFSET_TILES,
-        .width = 14,
-        .height = 3,
-        .paletteNum = 3,
-        .baseBlock = 0x6F,
-    },
-    { // Party mon 2
-        .bg = 0,
-        .tilemapLeft = 1,
-        .tilemapTop = 4 + SWSH_PARTY_SLOT_WINDOW_Y_OFFSET_TILES,
-        .width = 14,
-        .height = 3,
-        .paletteNum = 4,
-        .baseBlock = 0x99,
-    },
-    { // Party mon 3
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 7 + SWSH_PARTY_SLOT_WINDOW_Y_OFFSET_TILES,
-        .width = 14,
-        .height = 3,
-        .paletteNum = 5,
-        .baseBlock = 0xC3,
-    },
-    { // Party mon 4
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 10 + SWSH_PARTY_SLOT_WINDOW_Y_OFFSET_TILES,
-        .width = 14,
-        .height = 3,
-        .paletteNum = 6,
-        .baseBlock = 0xED,
-    },
-    { // Party mon 5
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 13 + SWSH_PARTY_SLOT_WINDOW_Y_OFFSET_TILES,
-        .width = 14,
-        .height = 3,
-        .paletteNum = 7,
-        .baseBlock = 0x117,
-    },
-    { // Party mon 6
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 16 + SWSH_PARTY_SLOT_WINDOW_Y_OFFSET_TILES,
-        .width = 14,
-        .height = 3,
-        .paletteNum = 8,
-        .baseBlock = 0x141,
-    },
-    [WIN_MSG] = {
-        .bg = 2,
-        .tilemapLeft = 1,
-        .tilemapTop = 15,
-        .width = 28,
-        .height = 4,
-        .paletteNum = 14,
-        .baseBlock = 0x16B,
-    },
-    DUMMY_WIN_TEMPLATE
+    SLOT_WINDOW(0, 0, 0, 0, 3),
+    SLOT_WINDOW(1, 0, 0, 1, 4),
+    SLOT_WINDOW(2, 0, 1, 2, 5),
+    SLOT_WINDOW(3, 0, 1, 3, 6),
+    SLOT_WINDOW(4, 0, 1, 4, 7),
+    SLOT_WINDOW(5, 0, 1, 5, 8),
+    SHARED_WINDOWS
 };
 
-static const struct WindowTemplate sMultiPartyMenuWindowTemplate_SwSh[] =
-{
-    { // Party mon 1
-        .bg = 0,
-        .tilemapLeft = 1,
-        .tilemapTop = 1 + SWSH_PARTY_SLOT_WINDOW_Y_OFFSET_TILES,
-        .width = 14,
-        .height = 3,
-        .paletteNum = 3,
-        .baseBlock = 0x6F,
-    },
-    { // Party mon 2
-        .bg = 0,
-        .tilemapLeft = 1,
-        .tilemapTop = 4 + SWSH_PARTY_SLOT_WINDOW_Y_OFFSET_TILES,
-        .width = 14,
-        .height = 3,
-        .paletteNum = 4,
-        .baseBlock = 0x99,
-    },
-    { // Party mon 3
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 7 + SWSH_PARTY_SLOT_WINDOW_Y_OFFSET_TILES,
-        .width = 14,
-        .height = 3,
-        .paletteNum = 5,
-        .baseBlock = 0xC3,
-    },
-    { // Party mon 4
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 10 + SWSH_PARTY_SLOT_WINDOW_Y_OFFSET_TILES,
-        .width = 14,
-        .height = 3,
-        .paletteNum = 6,
-        .baseBlock = 0xED,
-    },
-    { // Party mon 5
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 13 + SWSH_PARTY_SLOT_WINDOW_Y_OFFSET_TILES,
-        .width = 14,
-        .height = 3,
-        .paletteNum = 7,
-        .baseBlock = 0x117,
-    },
-    { // Party mon 6
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 16 + SWSH_PARTY_SLOT_WINDOW_Y_OFFSET_TILES,
-        .width = 14,
-        .height = 3,
-        .paletteNum = 8,
-        .baseBlock = 0x141,
-    },
-    [WIN_MSG] = {
-        .bg = 2,
-        .tilemapLeft = 1,
-        .tilemapTop = 15,
-        .width = 28,
-        .height = 4,
-        .paletteNum = 14,
-        .baseBlock = 0x16B,
-    },
-    DUMMY_WIN_TEMPLATE
-};
-
+// The partner's slots are on BG2, which slides in (Task_MultiPartnerPartySlideIn)
 static const struct WindowTemplate sShowcaseMultiPartyMenuWindowTemplate_SwSh[] =
 {
-    { // Party mon 1
-        .bg = 0,
-        .tilemapLeft = 1,
-        .tilemapTop = 1 + SWSH_PARTY_SLOT_WINDOW_Y_OFFSET_TILES,
-        .width = 14,
-        .height = 3,
-        .paletteNum = 3,
-        .baseBlock = 0x6F,
-    },
-    { // Party mon 2
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 7 + SWSH_PARTY_SLOT_WINDOW_Y_OFFSET_TILES,
-        .width = 14,
-        .height = 3,
-        .paletteNum = 5,
-        .baseBlock = 0x99,
-    },
-    { // Party mon 3
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 10 + SWSH_PARTY_SLOT_WINDOW_Y_OFFSET_TILES,
-        .width = 14,
-        .height = 3,
-        .paletteNum = 6,
-        .baseBlock = 0xC3,
-    },
-    { // Party mon 4
-        .bg = 2,
-        .tilemapLeft = 1,
-        .tilemapTop = 4 + SWSH_PARTY_SLOT_WINDOW_Y_OFFSET_TILES,
-        .width = 14,
-        .height = 3,
-        .paletteNum = 4,
-        .baseBlock = 0xED,
-    },
-    { // Party mon 5
-        .bg = 2,
-        .tilemapLeft = 2,
-        .tilemapTop = 13 + SWSH_PARTY_SLOT_WINDOW_Y_OFFSET_TILES,
-        .width = 14,
-        .height = 3,
-        .paletteNum = 7,
-        .baseBlock = 0x117,
-    },
-    { // Party mon 6
-        .bg = 2,
-        .tilemapLeft = 2,
-        .tilemapTop = 16 + SWSH_PARTY_SLOT_WINDOW_Y_OFFSET_TILES,
-        .width = 14,
-        .height = 3,
-        .paletteNum = 8,
-        .baseBlock = 0x141,
-    },
-    DUMMY_WIN_TEMPLATE
+    SLOT_WINDOW(0, 0, 0, 0, 3),
+    SLOT_WINDOW(1, 0, 1, 2, 5),
+    SLOT_WINDOW(2, 0, 1, 3, 6),
+    SLOT_WINDOW(3, 2, 0, 1, 4),
+    SLOT_WINDOW(4, 2, 1, 4, 7),
+    SLOT_WINDOW(5, 2, 1, 5, 8),
+    SHARED_WINDOWS
 };
 
-static const struct WindowTemplate sPartyTitleWindowTemplate_SwSh =
+static const struct WindowTemplate sLevelUpStatsWindowTemplate =
 {
     .bg = 2,
     .tilemapLeft = 19,
-    .tilemapTop = 0,
+    .tilemapTop = 3,
     .width = 11,
-    .height = 4,
-    .paletteNum = 1,
-    .baseBlock = 0x20C,
+    .height = 12,
+    .paletteNum = 0,
+    .baseBlock = POPUP_BASE_BLOCK,
 };
 
-static const struct WindowTemplate sSelectedHeldItemInfoWindowTemplate_SwSh =
+static const struct WindowTemplate sGiveHowManyItemsWindowTemplate =
 {
     .bg = 2,
-    .tilemapLeft = 17,
-    .tilemapTop = 15,
-    .width = 12,
-    .height = 5,
-    .paletteNum = 1,
-    .baseBlock = 0x243,
-};
-
-static const struct WindowTemplate sDefaultPartyMsgWindowTemplate =
-{
-    .bg = 2,
-    .tilemapLeft = 1,
-    .tilemapTop = 17,
-    .width = 21,
+    .tilemapLeft = YES_NO_WINDOW_LEFT,
+    .tilemapTop = MESSAGE_WINDOW_TOP - 2,
+    .width = DISPLAY_TILE_WIDTH - YES_NO_WINDOW_LEFT,
     .height = 2,
-    .paletteNum = 15,
-    .baseBlock = 0x1FD,
+    .paletteNum = 0,
+    .baseBlock = SECOND_POPUP_BASE_BLOCK,
 };
 
 static const struct WindowTemplate sWindowTemplate_FirstBattleOakVoiceover =
@@ -795,286 +296,6 @@ static const struct WindowTemplate sWindowTemplate_FirstBattleOakVoiceover =
     .paletteNum = 14,
     .baseBlock = 0x1DF,
 };
-
-// static const struct WindowTemplate sDoWhatWithMonMsgWindowTemplate =
-// {
-//     .bg = 2,
-//     .tilemapLeft = 1,
-//     .tilemapTop = 17,
-//     .width = 16,
-//     .height = 2,
-//     .paletteNum = 15,
-//     .baseBlock = 0x285,
-// };
-
-// static const struct WindowTemplate sDoWhatWithItemMsgWindowTemplate =
-// {
-//     .bg = 2,
-//     .tilemapLeft = 1,
-//     .tilemapTop = 17,
-//     .width = 20,
-//     .height = 2,
-//     .paletteNum = 15,
-//     .baseBlock = 0x299,
-// };
-
-// static const struct WindowTemplate sDoWhatWithMailMsgWindowTemplate =
-// {
-//     .bg = 2,
-//     .tilemapLeft = 1,
-//     .tilemapTop = 17,
-//     .width = 18,
-//     .height = 2,
-//     .paletteNum = 15,
-//     .baseBlock = 0x299,
-// };
-
-// static const struct WindowTemplate sWhichMoveMsgWindowTemplate =
-// {
-//     .bg = 2,
-//     .tilemapLeft = 1,
-//     .tilemapTop = 17,
-//     .width = 16,
-//     .height = 2,
-//     .paletteNum = 15,
-//     .baseBlock = 0x299,
-// };
-
-static const struct WindowTemplate sAlreadyHoldingOneMsgWindowTemplate =
-{
-    .bg = 2,
-    .tilemapLeft = 1,
-    .tilemapTop = 15,
-    .width = 20,
-    .height = 4,
-    .paletteNum = 15,
-    .baseBlock = 0x22D,
-};
-
-static const struct WindowTemplate sOrderWhichApplianceMsgWindowTemplate =
-{
-    .bg = 2,
-    .tilemapLeft = 1,
-    .tilemapTop = 15,
-    .width = 14,
-    .height = 4,
-    .paletteNum = 15,
-    .baseBlock = 0x22D,
-};
-
-static const struct WindowTemplate sItemGiveTakeWindowTemplate =
-{
-    .bg = 2,
-    .tilemapLeft = 23,
-    .tilemapTop = 11,
-    .width = 6,
-    .height = 8,
-    .paletteNum = 14,
-    .baseBlock = 0x39D,
-};
-
-static const struct WindowTemplate sMailReadTakeWindowTemplate =
-{
-    .bg = 2,
-    .tilemapLeft = 21,
-    .tilemapTop = 13,
-    .width = 8,
-    .height = 6,
-    .paletteNum = 14,
-    .baseBlock = 0x39D,
-};
-
-static const struct WindowTemplate sMoveSelectWindowTemplate =
-{
-    .bg = 2,
-    .tilemapLeft = 19,
-    .tilemapTop = 11,
-    .width = 10,
-    .height = 8,
-    .paletteNum = 14,
-    .baseBlock = 0x283,
-};
-
-static const struct WindowTemplate sCatalogSelectWindowTemplate =
-{
-    .bg = 2,
-    .tilemapLeft = 17,
-    .tilemapTop = 5,
-    .width = 12,
-    .height = 14,
-    .paletteNum = 14,
-    .baseBlock = 0x283,
-};
-
-static const struct WindowTemplate sZygardeCubeSelectWindowTemplate =
-{
-    .bg = 2,
-    .tilemapLeft = 18,
-    .tilemapTop = 13,
-    .width = 11,
-    .height = 6,
-    .paletteNum = 14,
-    .baseBlock = 0x283,
-};
-
-static const struct WindowTemplate sPartyMenuYesNoWindowTemplate =
-{
-    .bg = 2,
-    .tilemapLeft = 21,
-    .tilemapTop = 9,
-    .width = 5,
-    .height = 4,
-    .paletteNum = 14,
-    .baseBlock = 0x283,
-};
-
-static const struct WindowTemplate sLevelUpStatsWindowTemplate =
-{
-    .bg = 2,
-    .tilemapLeft = 19,
-    .tilemapTop = 1,
-    .width = 10,
-    .height = 11,
-    .paletteNum = 14,
-    .baseBlock = 0x283,
-};
-
-static const struct WindowTemplate sGiveHowManyItemsWindowTemplate =
-{
-    .bg = 2,
-    .tilemapLeft = 20,
-    .tilemapTop = 11,
-    .width = 4,
-    .height = 2,
-    .paletteNum = 1,
-    .baseBlock = 0x283,
-};
-
-static const struct WindowTemplate sMoveInfoWindowTemplate_SwSh[] =
-{
-    { // Move slot 1
-        .bg = 0,
-        .tilemapLeft = 16,
-        .tilemapTop = 2,
-        .width = 14,
-        .height = 2,
-        .paletteNum = 1,
-        .baseBlock = 0x331,
-    },
-    { // Move slot 2
-        .bg = 0,
-        .tilemapLeft = 16,
-        .tilemapTop = 4,
-        .width = 14,
-        .height = 2,
-        .paletteNum = 1,
-        .baseBlock = 0x34D,
-    },
-    { // Move slot 3
-        .bg = 0,
-        .tilemapLeft = 16,
-        .tilemapTop = 6,
-        .width = 14,
-        .height = 2,
-        .paletteNum = 1,
-        .baseBlock = 0x369,
-    },
-    { // Move slot 4
-        .bg = 0,
-        .tilemapLeft = 16,
-        .tilemapTop = 8,
-        .width = 14,
-        .height = 2,
-        .paletteNum = 1,
-        .baseBlock = 0x385,
-    },
-};
-
-static const struct WindowTemplate sAbilityInfoWindowTemplate =
-{
-    .bg = 0,
-    .tilemapLeft = 17,
-    .tilemapTop = 11,
-    .width = 13,
-    .height = 4,
-    .paletteNum = 0,
-    .baseBlock = 0x3A7,
-};
-
-static const struct WindowTemplate sUnusedWindowTemplate1 =
-{
-    .bg = 2,
-    .tilemapLeft = 2,
-    .tilemapTop = 15,
-    .width = 27,
-    .height = 4,
-    .paletteNum = 14,
-    .baseBlock = 0x1DF,
-};
-
-static const struct WindowTemplate sUnusedWindowTemplate2 =
-{
-    .bg = 2,
-    .tilemapLeft = 0,
-    .tilemapTop = 13,
-    .width = 18,
-    .height = 3,
-    .paletteNum = 12,
-    .baseBlock = 0x39D,
-};
-
-// Plain tilemaps for party menu slots.
-// The versions with no HP bar are used by eggs, and in certain displays like registering at a battle facility.
-// There is no empty version of the main slot because it shouldn't ever be empty.
-static const u8 sSlotTilemap_Main[]      = INCBIN_U8("graphics/party_menu/slot_main.bin");
-static const u8 sSlotTilemap_MainNoHP[]  = INCBIN_U8("graphics/party_menu/slot_main_no_hp.bin");
-static const u8 sSlotTilemap_Wide[]      = INCBIN_U8("graphics/party_menu/slot_wide.bin");
-static const u8 sSlotTilemap_WideNoHP[]  = INCBIN_U8("graphics/party_menu/slot_wide_no_hp.bin");
-static const u8 sSlotTilemap_WideEmpty[] = INCBIN_U8("graphics/party_menu/slot_wide_empty.bin");
-static const u8 sSlotTilemap_Main_SwSh[]  = INCBIN_U8("graphics/party_menu/swsh/slot.bin");
-static const u8 sSlotTilemap_Empty_SwSh[] = INCBIN_U8("graphics/party_menu/swsh/slot_empty.bin");
-
-// Plain tilemaps for move slots
-static const u8 sMoveTilemap_Main_SwSh[]  = INCBIN_U8("graphics/party_menu/swsh/move.bin");
-static const u8 sMoveTilemap_Empty_SwSh[] = INCBIN_U8("graphics/party_menu/swsh/move_empty.bin");
-static const u8 sAbilityTilemap_SwSh[]    = INCBIN_U8("graphics/party_menu/swsh/ability_box.bin");
-
-// Palette offsets
-static const u8 sGenderPalOffsets[] = {14, 15};
-static const u8 sHPBarPalOffsets[] = {9, 10};
-static const u8 sPartyBoxPalOffsets1[] = {4, 5, 6};
-static const u8 sPartyBoxPalOffsets2[] = {1, 7, 8};
-static const u8 sPartyBoxPalOffsets3[] = {2, 3};
-static const u8 sPartyBoxNoMonPalOffsets[] = {1, 11, 12};
-
-// Palette ids
-static const u8 sGenderMalePalIds[] = {59, 60};
-static const u8 sGenderFemalePalIds[] = {75, 76};
-static const u8 sHPBarGreenPalIds[] = {57, 58};
-static const u8 sHPBarYellowPalIds[] = {73, 74};
-static const u8 sHPBarRedPalIds[] = {89, 90};
-static const u8 sPartyBoxEmptySlotPalIds1[] = {52, 53, 54};
-static const u8 sPartyBoxMultiPalIds1[] = {68, 69, 70};
-static const u8 sPartyBoxFaintedPalIds1[] = {84, 85, 86};
-static const u8 sPartyBoxCurrSelectionPalIds1[] = {116, 117, 118};
-static const u8 sPartyBoxCurrSelectionMultiPalIds[] = {132, 133, 134};
-static const u8 sPartyBoxCurrSelectionFaintedPalIds[] = {148, 149, 150};
-static const u8 sPartyBoxCurrSelectionFaintedPalIds2[] = {145, 151, 152};
-static const u8 sPartyBoxSelectedForActionPalIds1[] = {100, 101, 102};
-static const u8 sPartyBoxEmptySlotPalIds2[] = {49, 55, 56};
-static const u8 sPartyBoxMultiPalIds2[] = {65, 71, 72};
-static const u8 sPartyBoxFaintedPalIds2[] = {81, 87, 88};
-static const u8 sPartyBoxCurrSelectionPalIds2[] = {97, 103, 104};
-static const u8 sPartyBoxSelectedForActionPalIds2[] = {161, 167, 168};
-static const u8 sPartyBoxNoMonPalIds[] = {17, 27, 28};
-// Text palettes
-static const u8 sPartyBoxEmptySlotPalIds3[] = {50, 51};
-static const u8 sPartyBoxMultiPalIds3[] = {66, 67};
-static const u8 sPartyBoxFaintedPalIds3[] = {82, 83};
-static const u8 sPartyBoxCurrSelectionPalIds3[] = {51, 115};
-static const u8 sPartyBoxCurrSelectionMultiPalIds3[] = {51, 115};
-static const u8 sPartyBoxCurrSelectionFaintedPalIds3[] = {51, 115};
-static const u8 sPartyBoxSelectedForActionPalIds3[] = {98, 99};
 
 static const u8 *const sActionStringTable[] =
 {
@@ -1309,228 +530,6 @@ static const struct SpriteTemplate sSpriteTemplate_HeldItem =
     .anims = sSpriteAnimTable_HeldItem,
 };
 
-static const struct OamData sOamData_HoverCursor =
-{
-    .y = 0,
-    .affineMode = ST_OAM_AFFINE_OFF,
-    .objMode = ST_OAM_OBJ_NORMAL,
-    .mosaic = FALSE,
-    .bpp = ST_OAM_4BPP,
-    .shape = SPRITE_SHAPE(16x16),
-    .x = 0,
-    .matrixNum = 0,
-    .size = SPRITE_SIZE(16x16),
-    .tileNum = 0,
-    .priority = 1,
-    .paletteNum = 0,
-    .affineParam = 0,
-};
-
-static const struct CompressedSpriteSheet sSpriteSheet_HoverCursor =
-{
-    .data = sHoverCursorGfx,
-    .size = (16 * 16) / 2,
-    .tag = TAG_HOVER_CURSOR
-};
-
-static const struct SpriteTemplate sSpriteTemplate_HoverCursor =
-{
-    .tileTag = TAG_HOVER_CURSOR,
-    .paletteTag = TAG_HELD_ITEM,
-    .oam = &sOamData_HoverCursor,
-};
-
-static const struct OamData sOamData_SelectFrame =
-{
-    .y = 0,
-    .affineMode = ST_OAM_AFFINE_OFF,
-    .objMode = ST_OAM_OBJ_NORMAL,
-    .mosaic = FALSE,
-    .bpp = ST_OAM_4BPP,
-    .size = SPRITE_SIZE(16x32),
-    .x = 0,
-    .matrixNum = 0,
-    .shape = SPRITE_SHAPE(16x32),
-    .tileNum = 0,
-    .priority = 0,
-    .paletteNum = 0,
-    .affineParam = 0,
-};
-
-static const union AnimCmd sSpriteAnim_SelectFrameLeft[] = {
-    ANIMCMD_FRAME(0, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_SelectFrameRight[] = {
-    ANIMCMD_FRAME(0, 0, TRUE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_SelectFrameMiddle[] = {
-    ANIMCMD_FRAME(8, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-
-static const union AnimCmd *const sSpriteAnimTable_SelectFrame[] = {
-    sSpriteAnim_SelectFrameLeft,
-    sSpriteAnim_SelectFrameRight,
-    sSpriteAnim_SelectFrameMiddle,
-};
-
-static const struct CompressedSpriteSheet sSpriteSheet_SelectFrame =
-{
-    .data = sSelectFrameGfx,
-    .size = (16 * 32 * 2) / 2,
-    .tag = TAG_SELECT_FRAME,
-};
-
-static const struct SpritePalette sSpritePal_SelectFrame =
-{
-    .data = gHeldItemPalette,
-    .tag = TAG_HELD_ITEM,
-};
-
-static const struct SpriteTemplate sSpriteTemplate_SelectFrame =
-{
-    .tileTag = TAG_SELECT_FRAME ,
-    .paletteTag = TAG_HELD_ITEM,
-    .oam = &sOamData_SelectFrame,
-    .anims = sSpriteAnimTable_SelectFrame,
-};
-
-static const struct OamData sOamData_MessageWindow =
-{
-    .y = 0,
-    .affineMode = ST_OAM_AFFINE_OFF,
-    .objMode = ST_OAM_OBJ_NORMAL,
-    .mosaic = FALSE,
-    .bpp = ST_OAM_4BPP,
-    .size = SPRITE_SIZE(32x32),
-    .x = 0,
-    .matrixNum = 0,
-    .shape = SPRITE_SHAPE(32x32),
-    .tileNum = 0,
-    .priority = 0,
-    .paletteNum = 0,
-    .affineParam = 0,
-};
-
-static const union AnimCmd sSpriteAnim_MessageWindow_TopLeft[] = {
-    ANIMCMD_FRAME(0, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_MessageWindow_TopMiddle[] = {
-    ANIMCMD_FRAME(24, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_MessageWindow_TopRight[] = {
-    ANIMCMD_FRAME(8, 0, TRUE, TRUE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_MessageWindow_BottomLeft[] = {
-    ANIMCMD_FRAME(8, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_MessageWindow_BottomMiddle[] = {
-    ANIMCMD_FRAME(24, 0, FALSE, TRUE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_MessageWindow_BottomRight[] = {
-    ANIMCMD_FRAME(0, 0, TRUE, TRUE),
-    ANIMCMD_END
-};
-
-static const union AnimCmd *const sSpriteAnimTable_MessageWindow[] = {
-    sSpriteAnim_MessageWindow_TopLeft,
-    sSpriteAnim_MessageWindow_TopMiddle,
-    sSpriteAnim_MessageWindow_TopRight,
-    sSpriteAnim_MessageWindow_BottomLeft,
-    sSpriteAnim_MessageWindow_BottomMiddle,
-    sSpriteAnim_MessageWindow_BottomRight,
-};
-
-static const struct CompressedSpriteSheet sSpriteSheet_MessageWindow =
-{
-    .data = sMessageWindowGfx,
-    .size = (32 * 16 * 5) / 2,
-    .tag = TAG_MESSAGE_WINDOW,
-};
-
-static const struct SpritePalette sSpritePal_MessageWindow =
-{
-    .data = gHeldItemPalette,
-    .tag = TAG_HELD_ITEM,
-};
-
-static const struct SpriteTemplate sSpriteTemplate_MessageWindow =
-{
-    .tileTag = TAG_MESSAGE_WINDOW,
-    .paletteTag = TAG_HELD_ITEM,
-    .oam = &sOamData_MessageWindow,
-    .anims = sSpriteAnimTable_MessageWindow,
-};
-
-static const struct OamData sOamData_MultiuseWindow =
-{
-    .y = 0,
-    .affineMode = ST_OAM_AFFINE_OFF,
-    .objMode = ST_OAM_OBJ_NORMAL,
-    .mosaic = FALSE,
-    .bpp = ST_OAM_4BPP,
-    .size = SPRITE_SIZE(32x16),
-    .x = 0,
-    .matrixNum = 0,
-    .shape = SPRITE_SHAPE(32x16),
-    .tileNum = 0,
-    .priority = 0,
-    .paletteNum = 0,
-    .affineParam = 0,
-};
-
-static const union AnimCmd sSpriteAnim_MultiuseWindow_TopLeft[] = {
-    ANIMCMD_FRAME(0, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_MultiuseWindow_TopRight[] = {
-    ANIMCMD_FRAME(8, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_MultiuseWindow_BottomLeft[] = {
-    ANIMCMD_FRAME(16, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_MultiuseWindow_BottomRight[] = {
-    ANIMCMD_FRAME(8, 0, TRUE, TRUE),
-    ANIMCMD_END
-};
-
-static const union AnimCmd *const sSpriteAnimTable_MultiuseWindow[] = {
-    sSpriteAnim_MultiuseWindow_TopLeft,
-    sSpriteAnim_MultiuseWindow_TopRight,
-    sSpriteAnim_MultiuseWindow_BottomLeft,
-    sSpriteAnim_MultiuseWindow_BottomRight,
-};
-
-static const struct CompressedSpriteSheet sSpriteSheet_MultiuseWindow =
-{
-    .data = sMultiuseWindowGfx,
-    .size = (32 * 16 * 3) / 2,
-    .tag = TAG_MULTIUSE_WINDOW,
-};
-
-static const struct SpritePalette sSpritePal_MultiuseWindow =
-{
-    .data = gHeldItemPalette,
-    .tag = TAG_HELD_ITEM,
-};
-
-static const struct SpriteTemplate sSpriteTemplate_MultiuseWindow =
-{
-    .tileTag = TAG_MULTIUSE_WINDOW,
-    .paletteTag = TAG_HELD_ITEM,
-    .oam = &sOamData_MultiuseWindow,
-    .anims = sSpriteAnimTable_MultiuseWindow,
-};
-
 static const struct SpritePalette sSpritePal_PartyMonShadow =
 {
     .data = sMonShadowPalette,
@@ -1637,162 +636,6 @@ const struct SpriteTemplate gSpriteTemplate_StatusIcons =
     .paletteTag = TAG_HELD_ITEM,
     .oam = &sOamData_StatusCondition,
     .anims = sSpriteTemplate_StatusCondition,
-};
-
-static const struct OamData sOamData_MoveTypes =
-{
-    .y = 0,
-    .affineMode = ST_OAM_AFFINE_OFF,
-    .objMode = ST_OAM_OBJ_NORMAL,
-    .mosaic = FALSE,
-    .bpp = ST_OAM_4BPP,
-    .shape = SPRITE_SHAPE(16x16),
-    .x = 0,
-    .matrixNum = 0,
-    .size = SPRITE_SIZE(16x16),
-    .tileNum = 0,
-    .priority = 1,
-    .paletteNum = 0,
-    .affineParam = 0,
-};
-
-static const union AnimCmd sSpriteAnim_TypeNone[] = {
-    ANIMCMD_FRAME(TYPE_NONE * 4, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_TypeNormal[] = {
-    ANIMCMD_FRAME(TYPE_NORMAL * 4, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_TypeFighting[] = {
-    ANIMCMD_FRAME(TYPE_FIGHTING * 4, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_TypeFlying[] = {
-    ANIMCMD_FRAME(TYPE_FLYING * 4, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_TypePoison[] = {
-    ANIMCMD_FRAME(TYPE_POISON * 4, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_TypeGround[] = {
-    ANIMCMD_FRAME(TYPE_GROUND * 4, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_TypeRock[] = {
-    ANIMCMD_FRAME(TYPE_ROCK * 4, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_TypeBug[] = {
-    ANIMCMD_FRAME(TYPE_BUG * 4, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_TypeGhost[] = {
-    ANIMCMD_FRAME(TYPE_GHOST * 4, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_TypeSteel[] = {
-    ANIMCMD_FRAME(TYPE_STEEL * 4, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_TypeMystery[] = {
-    ANIMCMD_FRAME(TYPE_MYSTERY * 4, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_TypeFire[] = {
-    ANIMCMD_FRAME(TYPE_FIRE * 4, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_TypeWater[] = {
-    ANIMCMD_FRAME(TYPE_WATER * 4, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_TypeGrass[] = {
-    ANIMCMD_FRAME(TYPE_GRASS * 4, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_TypeElectric[] = {
-    ANIMCMD_FRAME(TYPE_ELECTRIC * 4, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_TypePsychic[] = {
-    ANIMCMD_FRAME(TYPE_PSYCHIC * 4, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_TypeIce[] = {
-    ANIMCMD_FRAME(TYPE_ICE * 4, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_TypeDragon[] = {
-    ANIMCMD_FRAME(TYPE_DRAGON * 4, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_TypeDark[] = {
-    ANIMCMD_FRAME(TYPE_DARK * 4, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_TypeFairy[] = {
-    ANIMCMD_FRAME(TYPE_FAIRY * 4, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-static const union AnimCmd sSpriteAnim_TypeStellar[] = {
-    ANIMCMD_FRAME(TYPE_STELLAR * 4, 0, FALSE, FALSE),
-    ANIMCMD_END
-};
-
-static const union AnimCmd *const sSpriteAnimTable_MoveTypes[NUMBER_OF_MON_TYPES] = {
-    [TYPE_NONE]     = sSpriteAnim_TypeNone,
-    [TYPE_NORMAL]   = sSpriteAnim_TypeNormal,
-    [TYPE_FIGHTING] = sSpriteAnim_TypeFighting,
-    [TYPE_FLYING]   = sSpriteAnim_TypeFlying,
-    [TYPE_POISON]   = sSpriteAnim_TypePoison,
-    [TYPE_GROUND]   = sSpriteAnim_TypeGround,
-    [TYPE_ROCK]     = sSpriteAnim_TypeRock,
-    [TYPE_BUG]      = sSpriteAnim_TypeBug,
-    [TYPE_GHOST]    = sSpriteAnim_TypeGhost,
-    [TYPE_STEEL]    = sSpriteAnim_TypeSteel,
-    [TYPE_MYSTERY]  = sSpriteAnim_TypeMystery,
-    [TYPE_FIRE]     = sSpriteAnim_TypeFire,
-    [TYPE_WATER]    = sSpriteAnim_TypeWater,
-    [TYPE_GRASS]    = sSpriteAnim_TypeGrass,
-    [TYPE_ELECTRIC] = sSpriteAnim_TypeElectric,
-    [TYPE_PSYCHIC]  = sSpriteAnim_TypePsychic,
-    [TYPE_ICE]      = sSpriteAnim_TypeIce,
-    [TYPE_DRAGON]   = sSpriteAnim_TypeDragon,
-    [TYPE_DARK]     = sSpriteAnim_TypeDark,
-    [TYPE_FAIRY]    = sSpriteAnim_TypeFairy,
-    [TYPE_STELLAR]  = sSpriteAnim_TypeStellar,
-};
-
-static const u8 sMoveTypeToPalOffset[NUMBER_OF_MON_TYPES] =
-{
-    [TYPE_ELECTRIC] = 1,
-    [TYPE_FAIRY]    = 1,
-    [TYPE_BUG]      = 1,
-    [TYPE_GRASS]    = 1,
-    [TYPE_GROUND]   = 2,
-    [TYPE_DARK]     = 2,
-    [TYPE_FLYING]   = 2,
-    [TYPE_GHOST]    = 2,
-    [TYPE_WATER]    = 3,
-    [TYPE_DRAGON]   = 3,
-    [TYPE_STEEL]    = 4,
-};
-
-static const struct CompressedSpriteSheet sSpriteSheet_MoveTypes =
-{
-    .data = sMoveTypes_Gfx,
-    .size = (NUMBER_OF_MON_TYPES) * 0x80,
-    .tag = TAG_MOVE_TYPES
-};
-
-static const struct SpriteTemplate sSpriteTemplate_MoveTypes =
-{
-    .tileTag = TAG_MOVE_TYPES,
-    .paletteTag = POKE_ICON_BASE_PAL_TAG,
-    .oam = &sOamData_MoveTypes,
-    .anims = sSpriteAnimTable_MoveTypes,
 };
 
 static const u8 *const sUnused_StatStrings[] =

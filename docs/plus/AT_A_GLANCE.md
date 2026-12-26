@@ -78,11 +78,13 @@ behavior that is different now).
 | What | Option | |
 | --- | --- | --- |
 | **New battle backgrounds**: painted scenes for grass, beach, sea, lake, mountain, path, snow, underwater and every cave type, with night and sunset versions, platforms that match the ground, a real gym for Gym Leaders, Elite Four, Champion and Battle Tower | `BATTLE TERRAIN` | PORT + NEW |
+| **One look for the menus**, slanted like the START menu: options, challenges, quest book, DexNav, bag, shop, SWSH party, IV/EV editor, Pokédex, main menu and name keyboard, light or dark and in every color | | NEW |
+| **Black and White style summary**, with IVs, EVs, the relearner and the alpha mark; the move relearner matches it | | PORT + NEW |
 | **Dark UI** for battle, bag, summary, party screen, and every message and menu outside battle | `DARK UI` | PORT + NEW |
-| **Interface colors**: Gold, Silver or Crystal, light or dark, on the whole interface; **FRAME TYPE 21**, a Game Boy Color double line | `COLOR` | NEW |
+| **Interface colors**: Gold, Silver or Crystal, light or dark, on the whole interface; **FRAME TYPE 21**, a Game Boy Color double line, and **TYPE 22**, slanted like the START menu | `COLOR` | NEW |
 | **Sword/Shield party menu** (or the classic one) and a redesigned **bag screen** | `PARTY MENU` | PORT |
 | **Gen 8 type icons** in the summary, Pokédex, DexNav and relearner; type labels in battle | | PORT |
-| **New shop screen**: a panel over a scrolling Poké Ball background | | PORT |
+| **New shop screen**, in the look of the bag | | PORT + NEW |
 | **Shiny health box**: gold, or dark with a gold border in the dark theme | | PORT + NEW |
 | Pokémon Centers play the **Diamond/Pearl night theme** at night | `NIGHT CENTER` | PORT |
 | **Battle music theme**: Johto, Kanto, FRLG, RSE, DPPt or random | `BATTLE MUSIC` | PORT |

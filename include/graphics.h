@@ -1966,13 +1966,7 @@ extern const u8 gMenuInfoElements_Gfx[];
 
 // item menu graphics
 extern const u32 gBagScreen_Gfx[];
-extern const u32 gBagScreen_GfxTileMap[];
-extern const u16 gBagScreenFemale_Pal[];
 extern const u16 gBagFemalePalette[];
-extern const u32 gBagScreenScrollingBgTilemap[];
-extern const u16 gBagScreenDarkMale_Pal[];
-extern const u16 gBagScreenDarkFemale_Pal[];
-extern const u16 gBagScreenMale_Pal[];
 extern const u8 gBagMenuHMIcon_Gfx[];
 
 // item menu icons graphics
@@ -2188,34 +2182,16 @@ extern const u16 gPokenavRibbonsSummaryBg_Pal[];
 extern const u32 gPokenavRibbonsSummaryBg_Gfx[];
 extern const u32 gPokenavRibbonsSummaryBg_Tilemap[];
 
-extern const u32 gSummaryScreen_Gfx[];
-extern const u16 gSummaryScreen_Pal[];
-extern const u32 gSummaryPage_Info_Tilemap[];
-extern const u32 gSummaryPage_InfoEgg_Tilemap[];
-extern const u32 gSummaryPage_Skills_Tilemap[];
-extern const u32 gSummaryPage_BattleMoves_Tilemap[];
-extern const u32 gSummaryPage_ContestMoves_Tilemap[];
 extern const u16 gPPTextPalette[];
 extern const u16 gMoveTypes_Pal[];
 
-extern const u16 gSummaryScreen_MoveEffect_Battle_Tilemap[];
-extern const u16 gSummaryScreen_MoveEffect_Contest_Tilemap[];
-extern const u16 gSummaryScreen_MoveEffect_Cancel_Tilemap[];
-
 extern const u32 gMoveTypes_Gfx[];
-extern const u32 gSummaryMoveSelect_Gfx[];
-extern const u16 gSummaryMoveSelect_Pal[];
 extern const u32 gStatusGfx_Icons[];
 extern const u16 gStatusPal_Icons[];
 extern const u16 gCategoryIcons_Pal[];
 extern const u32 gCategoryIcons_Gfx[];
 
-extern const u32 gShopMenu_Gfx[];
-extern const u32 gShopMenu_Tilemap[];
 extern const u16 gShopMenu_Pal[];
-extern const u16 gShopMenuLight_Pal[];
-extern const u32 gShopMenu_ScrollGfx[];
-extern const u32 gShopMenu_ScrollTilemap[];
 extern const u32 gShopMenuMoney_Gfx[];
 extern const u32 gShopMenuBP_Gfx[];
 
@@ -2231,18 +2207,6 @@ extern const u8 gHealthboxElementsGfxTableGen3[][32];
 extern const u32 gNuzlockeFirstEncounterIndicatorGfx[];
 
 extern const u16 gNamingScreenMenu_Pal[6][16];
-extern const u32 gNamingScreenMenu_Gfx[];
-extern const u32 gNamingScreenBackground_Tilemap[];
-extern const u32 gNamingScreenKeyboardUpper_Tilemap[];
-extern const u32 gNamingScreenKeyboardLower_Tilemap[];
-extern const u32 gNamingScreenKeyboardSymbols_Tilemap[];
-extern const u32 gNamingScreenPageSwapFrame_Gfx[];
-extern const u32 gNamingScreenBackButton_Gfx[];
-extern const u32 gNamingScreenOKButton_Gfx[];
-extern const u32 gNamingScreenPageSwapButton_Gfx[];
-extern const u32 gNamingScreenPageSwapUpper_Gfx[];
-extern const u32 gNamingScreenPageSwapLower_Gfx[];
-extern const u32 gNamingScreenPageSwapOthers_Gfx[];
 extern const u32 gNamingScreenCursor_Gfx[];
 extern const u32 gNamingScreenCursorSquished_Gfx[];
 extern const u32 gNamingScreenCursorFilled_Gfx[];

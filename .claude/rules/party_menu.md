@@ -6,6 +6,9 @@ paths:
   - "src/party_menu_shared.inc.c"
   - "tools/party_menu_dup.py"
   - "include/party_menu*.h"
+  - "include/swsh_party_menu.h"
+  - "src/data/swsh_party_menu.h"
+  - "test/swsh_party_menu.c"
   - "tools/gen_party_menu_variant.py"
 ---
 
@@ -60,39 +63,12 @@ paths:
   (`Task_ShinGenome` era già lì). Controlla con
   `nm --defined-only build/hns/src/swsh_party_menu.o` prima di scrivere un doppione:
   un simbolo senza prefisso di variante è una collisione di link che aspetta.
-- **Caramelle e vitamine applicate DUE volte dal menu SwSh.** Il bug più
-  istruttivo trovato finora, perché **compilava**.
-  `ExecuteTableBasedItemEffect` in Soulgold ha **sei** parametri, qui ne aveva
-  **quattro**: mancavano `modifyStats` e `itemCount`. Chi ha portato
-  `swsh_party_menu.c` ha adattato le chiamate **cancellando i due argomenti in
-  più**. Il compilatore è contento e il comportamento cambia in silenzio:
-  - `ItemUseCB_Medicine` e `ItemUseCB_RareCandy` chiamano la funzione una prima
-    volta per decidere «si può usare?». In SG quella è una prova a vuoto
-    (`modifyStats = 0`); qui **applicava l'oggetto davvero**. Poi
-    `ItemUse_Apply*` lo applicava una seconda volta, e ne veniva tolto **uno
-    solo** dalla borsa;
-  - il prompt «quanti?» passa `tItemCount` all'applicazione. Senza quel
-    parametro ne applicava 1 e ne toglieva N.
-  **Il sintomo segnalato era però un altro**: la finestra dei passaggi di
-  livello mostrava **+0 su tutte e sei le statistiche**. Motivo: la prima
-  applicazione (la "prova") faceva salire di livello, e le due istantanee
-  before/after dentro `ItemUse_ApplyExpCandy` venivano prese **entrambe dopo**.
-  Con una Caramella Rara lo stesso bug si vedeva invece come **+2 livelli**.
-  **Il menu classico non è mai stato toccato**: `party_menu.c` non ha né la
-  prova né il flusso multi-oggetto, chiama una volta sola con le istantanee
-  attorno. Solo `swsh_party_menu.c` era rotto.
-  Attenzione a cosa `modifyStats` sospende davvero: **non** è un dry run
-  generale. HP, PP e status vengono applicati dalla prova e non sono mai
-  riapplicati — è per questo che la seconda chiamata nel menu esiste solo per
-  EV e caramelle. Rimandati sono solo EXP/livello, EV e affetto.
-  Verificato in emulatore sul salvataggio dell'utente: Caramella Rara su
-  Larvitar Lv20 → **Lv21** (non 22), differenze reali (+2 HP, +2 ATT, +1 DIF,
-  +0 ATT.SP, +1 DIF.SP, +2 VEL); 3 Caramelle Esp. XS → esp. da 11 576 a
-  **11 876**, e una quarta singola → **11 976**. Prima ne sarebbero arrivati
-  100 in tutti e tre i casi.
-  **La regola generale, che vale per ogni prossimo port:** quando porti un file
-  da Soulgold, **confronta le firme delle funzioni che chiama**, non solo il
-  file. Un argomento in meno compila; una feature in meno no.
+- **`ExecuteTableBasedItemEffect` ha sei parametri** (`modifyStats`, `itemCount`):
+  il port della SwSh ne passava quattro, compilava, e applicava caramelle e
+  vitamine **due volte** (+2 livelli, statistiche +0). La prima chiamata di
+  `ItemUseCB_Medicine`/`RareCandy` è una prova con `modifyStats = 0`, che però
+  sospende solo EXP/livello, EV e affetto: HP, PP e stato li applica lei.
+  Portando un file, confronta le firme delle funzioni che chiama.
 - **Livello riscritto dopo il summary** (F1, 08/12): `sFinalLevel` da solo
   non dice se un passaggio di livello sta insegnando mosse; una Caramella
   senza salita lo lasciava pieno e il ritorno dal summary di «dimentica una
@@ -102,11 +78,27 @@ paths:
   (`P_PARTY_MOVE_RELEARNER` FALSE): `SetPartyMonLearnMoveSelectionActions`
   non si vede in gioco.
 
-- **Striscia grigia in alto a destra della SwSh** (#226): le tile `0x09-0x0B` di
-  `graphics/party_menu/swsh/tiles.png` (solo riga 0 della mappa, colonne 19-31)
-  avevano due righe di pixel sull'indice 3 (grigio 149) sopra il riquadro; ora
-  sono sull'indice 1 (sfondo). Il `.png` e il `.4bpp` hanno gli stessi indici
-  (verificato). Misurato in emulatore: differenza di 172 px (2 righe × 86),
-  resto uguale, in chiaro, scuro e COLOR. La tile `0x0A` è anche quella che
-  `RemapPartyMenuTile_SwSh` redirige a `0x40` per le finestre di testo: è la
-  mappa di BG1 che si è toccata, non quella delle finestre.
+## Aspetto della SwSh (kit, piano `ui-restyle` fase 2)
+
+- **BG**: 0 righe, 2 messaggi e liste (char block 0-1); 1 testata, palla e pannello
+  a destra, 3 pagina (char block 2-3). Kit in pal 0. Le tile sono contate in testa a
+  `src/data/swsh_party_menu.h`, con `STATIC_ASSERT`: una finestra nuova va aggiunta lì.
+- **Lo stato di una riga è solo la sua palette** (pal 3-8, `GetSlotPalette`): i pixel
+  usano sempre gli stessi indici (`SLOT_COLOR_*`, `include/swsh_party_menu.h`). Un
+  colore nuovo passa da `test/swsh_party_menu.c` (contrasto, otto combinazioni).
+- Nome, livello e numeri si toccano: **si ridisegna tutta la riga**
+  (`DisplayPartyPokemonData`), mai un pezzo. Unica eccezione i PS che scorrono
+  (`RedrawPartyPokemonHP`, solo i numeri): tutta la riga a ogni punto costa più di un
+  fotogramma e la barra rallentava (86 contro 56 per una Pozione). `DrawSlotBody` ignora i rettangoli parziali.
+- **Pokémon sotto il cursore = `*GetCurrentPartySlotPtr()`**, non `gPartyMenu.slotId`:
+  in Scambia, Sposta, Fusione e Ricarica il cursore è `slotId2`.
+- **Nome, strumento e tasti si nascondono** con una lista o un messaggio aperti
+  (`UpdateSelectedMonInfoVisibility`): chi apre o chiude una finestra a mano deve chiamarla.
+- **Le liste non sono del modulo Menu**: in fondo al file `Menu_ProcessInput` e simili
+  sono macro verso `Popup_ProcessInput`, per il codice condiviso. Chi copia
+  codice con `Menu_*` sopra quel punto parla col modulo vero, che qui non ha cursore.
+- Le righe di una lista sono alte 16 px, meno se non entrano (undici azioni: 14).
+- `PartyMenuInternal` viene da `Alloc`, **non azzerato**: un campo nuovo va
+  inizializzato in `InitPartyMenu`.
+- `SWSH_PARTY_BATTLE_DETAILS` e `SWSH_PARTY_MENU_PC_ACCESS` sono FALSE: il disegno del
+  primo non c'è più, del secondo restano i blocchi `#if`.

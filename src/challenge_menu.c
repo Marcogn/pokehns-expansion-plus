@@ -1,25 +1,14 @@
 #include "global.h"
 #include "battle_partner.h"
-#include "bg.h"
 #include "event_data.h"
-#include "gpu_regs.h"
-#include "international_string_util.h"
-#include "list_menu.h"
 #include "main.h"
 #include "malloc.h"
 #include "menu.h"
-#include "menu_helpers.h"
 #include "palette.h"
-#include "scanline_effect.h"
+#include "settings_screen.h"
 #include "sound.h"
-#include "sprite.h"
 #include "string_util.h"
-#include "strings.h"
 #include "task.h"
-#include "text.h"
-#include "text_window.h"
-#include "ui_theme.h"
-#include "window.h"
 #include "constants/rgb.h"
 #include "constants/songs.h"
 #include "battle_main.h"
@@ -141,20 +130,6 @@ STATIC_ASSERT(ITEM_RANDOM_COUNT <= MAX_ITEMS_PER_TAB, ChallengeMenuRandomizerTab
 STATIC_ASSERT(ITEM_NUZLOCKE_COUNT <= MAX_ITEMS_PER_TAB, ChallengeMenuNuzlockeTabTooLong);
 STATIC_ASSERT(ITEM_DIFFICULTY_COUNT <= MAX_ITEMS_PER_TAB, ChallengeMenuDifficultyTabTooLong);
 STATIC_ASSERT(ITEM_CHALLENGES_COUNT <= MAX_ITEMS_PER_TAB, ChallengeMenuChallengesTabTooLong);
-#define ITEMS_VISIBLE 5
-#define Y_DIFF 16
-
-// =============================================================================
-// Menu item descriptor — one per option row
-// =============================================================================
-
-struct ChallengeMenuItem
-{
-    const u8 *name;
-    const u8 *const *descriptions;
-    u8 numChoices;
-    const u8 *const *choiceNames;
-};
 
 // =============================================================================
 // EWRAM state
@@ -163,10 +138,7 @@ struct ChallengeMenuItem
 struct ChallengeMenuState
 {
     u8 currentTab;
-    u8 listTaskId;
-    u8 arrowTaskId;
-    u16 scrollOffset[TAB_COUNT];
-    u16 selectedRow[TAB_COUNT];
+    struct UiKitList cursors[TAB_COUNT];
     u8 selections[TAB_COUNT * MAX_ITEMS_PER_TAB];
 };
 
@@ -236,107 +208,6 @@ static const u8 sMidGameLockPolicy[TAB_COUNT * MAX_ITEMS_PER_TAB] = {
 };
 
 // =============================================================================
-// Window / BG templates
-// =============================================================================
-
-enum {
-    WIN_TOPBAR,
-    WIN_OPTIONS,
-    WIN_DESCRIPTION,
-    WIN_CONFIRM_MSG,
-};
-
-static const struct WindowTemplate sWinTemplates[] = {
-    [WIN_TOPBAR] = {
-        .bg = 1,
-        .tilemapLeft = 0,
-        .tilemapTop = 0,
-        .width = 30,
-        .height = 2,
-        .paletteNum = 1,
-        .baseBlock = 2,
-    },
-    [WIN_OPTIONS] = {
-        .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 3,
-        .width = 26,
-        .height = 10,
-        .paletteNum = 1,
-        .baseBlock = 62,
-    },
-    [WIN_DESCRIPTION] = {
-        .bg = 1,
-        .tilemapLeft = 2,
-        .tilemapTop = 15,
-        .width = 26,
-        .height = 4,
-        .paletteNum = 1,
-        .baseBlock = 500,
-    },
-    [WIN_CONFIRM_MSG] = {
-        .bg = 1,
-        .tilemapLeft = 2,
-        .tilemapTop = 15,
-        .width = 20,
-        .height = 4,
-        .paletteNum = 1,
-        .baseBlock = 604,
-    },
-    DUMMY_WIN_TEMPLATE,
-};
-
-static const struct BgTemplate sBgTemplates[] = {
-    {
-        .bg = 0,
-        .charBaseIndex = 1,
-        .mapBaseIndex = 30,
-        .screenSize = 0,
-        .paletteMode = 0,
-        .priority = 1,
-        .baseTile = 0,
-    },
-    {
-        .bg = 1,
-        .charBaseIndex = 1,
-        .mapBaseIndex = 31,
-        .screenSize = 0,
-        .paletteMode = 0,
-        .priority = 0,
-        .baseTile = 0,
-    },
-};
-
-static const u16 sBgPal[] = {RGB(14, 20, 24)};
-static const u16 sTextPal[] = INCBIN_U16("graphics/interface/option_menu_text_custom.gbapal");
-
-// Frame tile IDs — loaded from window frame tileset at base 0x1A2
-#define TILE_TOP_CORNER_L 0x1A2
-#define TILE_TOP_EDGE     0x1A3
-#define TILE_TOP_CORNER_R 0x1A4
-#define TILE_LEFT_EDGE    0x1A5
-#define TILE_RIGHT_EDGE   0x1A7
-#define TILE_BOT_CORNER_L 0x1A8
-#define TILE_BOT_EDGE     0x1A9
-#define TILE_BOT_CORNER_R 0x1AA
-
-// Text color arrays for AddTextPrinterParameterized3/4
-#define TEXT_COLOR_OPTIONS_WHITE              1
-#define TEXT_COLOR_OPTIONS_GRAY_FG            2
-#define TEXT_COLOR_OPTIONS_GRAY_SHADOW        3
-#define TEXT_COLOR_OPTIONS_GRAY_LIGHT_FG      4
-#define TEXT_COLOR_OPTIONS_ORANGE_FG          5
-#define TEXT_COLOR_OPTIONS_ORANGE_SHADOW      6
-#define TEXT_COLOR_OPTIONS_RED_FG             7
-#define TEXT_COLOR_OPTIONS_RED_SHADOW         8
-#define TEXT_COLOR_OPTIONS_GREEN_FG           9
-#define TEXT_COLOR_OPTIONS_GREEN_SHADOW      10
-#define TEXT_COLOR_OPTIONS_GREEN_DARK_FG     11
-#define TEXT_COLOR_OPTIONS_GREEN_DARK_SHADOW 12
-#define TEXT_COLOR_OPTIONS_RED_DARK_FG       13
-#define TEXT_COLOR_OPTIONS_RED_DARK_SHADOW   14
-
-// =============================================================================
 // Placeholder choice strings
 // =============================================================================
 
@@ -362,10 +233,6 @@ static const u8 *const sChoices_OriginalModern[] = {
     COMPOUND_STRING("MODERN"),
 };
 
-static const u8 sText_TopBar_Left[]   = _("{L_BUTTON}PREVIOUS");
-static const u8 sText_TopBar_Right[]  = _("{R_BUTTON}NEXT");
-static const u8 sText_TopBar_Save[]   = _("{R_BUTTON}SAVE");
-static const u8 sText_TopBar_Cancel[] = _("{B_BUTTON}CANCEL");
 
 // =============================================================================
 // Tab item tables — skeleton placeholders
@@ -461,99 +328,99 @@ static const u8 *const sDesc_FrontierBans[] = {
     COMPOUND_STRING("All legendaries are allowed to\nparticipate in the BATTLE FRONTIER."),
 };
 
-static const struct ChallengeMenuItem sTabItems_Mode[] = {
+static const struct SettingsItem sTabItems_Mode[] = {
     [ITEM_MODE_GAMEMODE] = {
-        .name         = COMPOUND_STRING("GAMEMODE"),
+        .name         = COMPOUND_STRING("Gamemode"),
         .descriptions = sDesc_Gamemode,
         .numChoices   = 2,
         .choiceNames  = sChoices_Gamemode,
     },
     [ITEM_MODE_MODERN_MOVES] = {
-        .name         = COMPOUND_STRING("{PKMN} MOVEPOOL"),
+        .name         = COMPOUND_STRING("{PKMN} movepool"),
         .descriptions = sDesc_ModernMoves,
         .numChoices   = 2,
         .choiceNames  = sChoices_Gen3Gen7,
     },
     [ITEM_MODE_SYNCHRONIZE] = {
-        .name         = COMPOUND_STRING("SYNCHRONIZE"),
+        .name         = COMPOUND_STRING("Synchronize"),
         .descriptions = sDesc_Synchronize,
         .numChoices   = 2,
         .choiceNames  = sChoices_OriginalModern,
     },
     [ITEM_MODE_STURDY] = {
-        .name         = COMPOUND_STRING("STURDY"),
+        .name         = COMPOUND_STRING("Sturdy"),
         .descriptions = sDesc_Sturdy,
         .numChoices   = 2,
         .choiceNames  = sChoices_OriginalModern,
     },
     [ITEM_MODE_NEW_CITRUS] = {
-        .name         = COMPOUND_STRING("SITRUS BERRY"),
+        .name         = COMPOUND_STRING("Sitrus Berry"),
         .descriptions = sDesc_NewCitrus,
         .numChoices   = 2,
         .choiceNames  = sChoices_OriginalModern,
     },
     [ITEM_MODE_FAIRY_TYPES] = {
-        .name         = COMPOUND_STRING("ADD FAIRY TYPE"),
+        .name         = COMPOUND_STRING("Add Fairy type"),
         .descriptions = sDesc_FairyTypes,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffOn,
     },
     [ITEM_MODE_LEGENDARY_ABILITIES] = {
-        .name         = COMPOUND_STRING("LEGEN. ABILITIES"),
+        .name         = COMPOUND_STRING("Legen. abilities"),
         .descriptions = sDesc_LegAbilities,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffOn,
     },
     [ITEM_MODE_INFINITE_TMS] = {
-        .name         = COMPOUND_STRING("REUSABLE TMS"),
+        .name         = COMPOUND_STRING("Reusable TMs"),
         .descriptions = sDesc_InfiniteTMs,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffOn,
     },
     [ITEM_MODE_MINTS] = {
-        .name         = COMPOUND_STRING("NATURE MINTS"),
+        .name         = COMPOUND_STRING("Nature Mints"),
         .descriptions = sDesc_Mints,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffOn,
     },
     [ITEM_MODE_SURVIVE_POISON] = {
-        .name         = COMPOUND_STRING("SURVIVE POISON"),
+        .name         = COMPOUND_STRING("Survive poison"),
         .descriptions = sDesc_SurvivePoison,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffOn,
     },
     [ITEM_MODE_SPLIT] = {
-        .name         = COMPOUND_STRING("PHYS/SP SPLIT"),
+        .name         = COMPOUND_STRING("Phys/Sp split"),
         .descriptions = sDesc_Split,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffOn,
     },
     [ITEM_MODE_GEN_ONE_RECHARGE] = {
-        .name         = COMPOUND_STRING("RECHARGE MOVES"),
+        .name         = COMPOUND_STRING("Recharge moves"),
         .descriptions = sDesc_GenOneRecharge,
         .numChoices   = 2,
         .choiceNames  = sChoices_Gen3Gen1,
     },
     [ITEM_MODE_SHINY_CHANCE] = {
-        .name         = COMPOUND_STRING("SHINY CHANCE"),
+        .name         = COMPOUND_STRING("Shiny chance"),
         .descriptions = sDesc_ShinyChance,
         .numChoices   = 5,
         .choiceNames  = sChoices_ShinyChance,
     },
     [ITEM_MODE_ITEM_DROP] = {
-        .name         = COMPOUND_STRING("ITEM DROP"),
+        .name         = COMPOUND_STRING("Item drop"),
         .descriptions = sDesc_ItemDrop,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffOn,
     },
     [ITEM_MODE_FRONTIER_BANS] = {
-        .name         = COMPOUND_STRING("FRONTIER BANS"),
+        .name         = COMPOUND_STRING("Frontier bans"),
         .descriptions = sDesc_FrontierBans,
         .numChoices   = 2,
         .choiceNames  = sChoices_BanUnban,
     },
     [ITEM_MODE_NEXT] = {
-        .name         = COMPOUND_STRING("NEXT"),
+        .name         = COMPOUND_STRING("Next"),
         .descriptions = sDesc_Next,
         .numChoices   = 0,
         .choiceNames  = NULL,
@@ -561,7 +428,7 @@ static const struct ChallengeMenuItem sTabItems_Mode[] = {
 };
 
 static const u8 *const sDesc_SaveExit[] = { COMPOUND_STRING("Save choices and continue...") };
-static const u8 sText_ConfirmSave[] = COMPOUND_STRING("Confirm your choices?");
+const u8 gText_ConfirmChallenges[] = COMPOUND_STRING("Confirm your choices?");
 
 // =============================================================================
 // Choice strings — shared across tabs
@@ -742,111 +609,111 @@ static const u8 *const sDesc_RandomNext[] = {
     COMPOUND_STRING("Continue to Nuzlocke options."),
 };
 
-static const struct ChallengeMenuItem sTabItems_Randomizer[] = {
+static const struct SettingsItem sTabItems_Randomizer[] = {
     [ITEM_RANDOM_OFF_ON] = {
-        .name         = COMPOUND_STRING("RANDOMIZER"),
+        .name         = COMPOUND_STRING("Randomizer"),
         .descriptions = sDesc_RandomOffOn,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffRandom,
     },
     [ITEM_RANDOM_STARTER] = {
-        .name         = COMPOUND_STRING("STARTER {PKMN}"),
+        .name         = COMPOUND_STRING("Starter {PKMN}"),
         .descriptions = sDesc_RandomStarter,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffRandom,
     },
     [ITEM_RANDOM_WILD_PKMN] = {
-        .name         = COMPOUND_STRING("WILD {PKMN}"),
+        .name         = COMPOUND_STRING("Wild {PKMN}"),
         .descriptions = sDesc_RandomWild,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffRandom,
     },
     [ITEM_RANDOM_MAP_BASED] = {
-        .name         = COMPOUND_STRING("MAP SEEDED"),
+        .name         = COMPOUND_STRING("Map seeded"),
         .descriptions = sDesc_RandomMapBased,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffOn,
     },
     [ITEM_RANDOM_TRAINER] = {
-        .name         = COMPOUND_STRING("TRAINER"),
+        .name         = COMPOUND_STRING("Trainer"),
         .descriptions = sDesc_RandomTrainer,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffRandom,
     },
     [ITEM_RANDOM_STATIC] = {
-        .name         = COMPOUND_STRING("STATIC {PKMN}"),
+        .name         = COMPOUND_STRING("Static {PKMN}"),
         .descriptions = sDesc_RandomStatic,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffRandom,
     },
     [ITEM_RANDOM_SIMILAR] = {
-        .name         = COMPOUND_STRING("BALANCING"),
+        .name         = COMPOUND_STRING("Balancing"),
         .descriptions = sDesc_RandomSimilar,
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
     },
     [ITEM_RANDOM_LEGENDARIES] = {
-        .name         = COMPOUND_STRING("LEGENDARIES"),
+        .name         = COMPOUND_STRING("Legendaries"),
         .descriptions = sDesc_RandomLegendaries,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffOn,
     },
     [ITEM_RANDOM_GEN_SCOPE] = {
-        .name         = COMPOUND_STRING("GEN SCOPE"),
+        .name         = COMPOUND_STRING("Gen scope"),
         .descriptions = sDesc_RandomGenScope,
         .numChoices   = 2,
         .choiceNames  = sChoices_GenScope,
     },
     [ITEM_RANDOM_TYPE] = {
-        .name         = COMPOUND_STRING("TYPE"),
+        .name         = COMPOUND_STRING("Type"),
         .descriptions = sDesc_RandomType,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffRandom,
     },
     [ITEM_RANDOM_MOVES] = {
-        .name         = COMPOUND_STRING("MOVES"),
+        .name         = COMPOUND_STRING("Moves"),
         .descriptions = sDesc_RandomMoves,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffRandom,
     },
     [ITEM_RANDOM_ABILITIES] = {
-        .name         = COMPOUND_STRING("ABILITIES"),
+        .name         = COMPOUND_STRING("Abilities"),
         .descriptions = sDesc_RandomAbilities,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffRandom,
     },
     [ITEM_RANDOM_EVOLUTIONS] = {
-        .name         = COMPOUND_STRING("EVOLUTIONS"),
+        .name         = COMPOUND_STRING("Evolutions"),
         .descriptions = sDesc_RandomEvolutions,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffRandom,
     },
     [ITEM_RANDOM_EVO_METHODS] = {
-        .name         = COMPOUND_STRING("EVO LINES"),
+        .name         = COMPOUND_STRING("Evo lines"),
         .descriptions = sDesc_RandomEvoMethods,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffRandom,
     },
     [ITEM_RANDOM_TYPE_EFFEC] = {
-        .name         = COMPOUND_STRING("EFFECTIVENESS"),
+        .name         = COMPOUND_STRING("Effectiveness"),
         .descriptions = sDesc_RandomTypeEffec,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffRandom,
     },
     [ITEM_RANDOM_ITEMS] = {
-        .name         = COMPOUND_STRING("ITEMS"),
+        .name         = COMPOUND_STRING("Items"),
         .descriptions = sDesc_RandomItems,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffRandom,
     },
     [ITEM_RANDOM_CHAOS] = {
-        .name         = COMPOUND_STRING("CHAOS MODE"),
+        .name         = COMPOUND_STRING("Chaos mode"),
         .descriptions = sDesc_RandomChaos,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffChaos,
     },
     [ITEM_RANDOM_NEXT] = {
-        .name         = COMPOUND_STRING("NEXT"),
+        .name         = COMPOUND_STRING("Next"),
         .descriptions = sDesc_RandomNext,
         .numChoices   = 0,
         .choiceNames  = NULL,
@@ -887,45 +754,45 @@ static const u8 *const sDesc_NuzlockeNext[] = {
     COMPOUND_STRING("Continue to difficulty options."),
 };
 
-static const struct ChallengeMenuItem sTabItems_Nuzlocke[] = {
+static const struct SettingsItem sTabItems_Nuzlocke[] = {
     [ITEM_NUZLOCKE_NUZLOCKE] = {
-        .name         = COMPOUND_STRING("NUZLOCKE"),
+        .name         = COMPOUND_STRING("Nuzlocke"),
         .descriptions = sDesc_Nuzlocke,
         .numChoices   = 4,
         .choiceNames  = sChoices_Nuzlocke,
     },
     [ITEM_NUZLOCKE_SPECIES_CLAUSE] = {
-        .name         = COMPOUND_STRING("DUPES CLAUSE"),
+        .name         = COMPOUND_STRING("Dupes clause"),
         .descriptions = sDesc_SpeciesClause,
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
     },
     [ITEM_NUZLOCKE_SHINY_CLAUSE] = {
-        .name         = COMPOUND_STRING("SHINY CLAUSE"),
+        .name         = COMPOUND_STRING("Shiny clause"),
         .descriptions = sDesc_ShinyClause,
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
     },
     [ITEM_NUZLOCKE_NICKNAMING] = {
-        .name         = COMPOUND_STRING("NICKNAMES"),
+        .name         = COMPOUND_STRING("Nicknames"),
         .descriptions = sDesc_Nicknaming,
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
     },
     [ITEM_NUZLOCKE_DELETION] = {
-        .name         = COMPOUND_STRING("FAINTING"),
+        .name         = COMPOUND_STRING("Fainting"),
         .descriptions = sDesc_Deletion,
         .numChoices   = 2,
         .choiceNames  = sChoices_CemeteryRelease,
     },
     [ITEM_NUZLOCKE_RARE_CANDY] = {
-        .name         = COMPOUND_STRING("INF. RARE CANDY"),
+        .name         = COMPOUND_STRING("Inf. Rare Candy"),
         .descriptions = sDesc_RareCandy,
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
     },
     [ITEM_NUZLOCKE_NEXT] = {
-        .name         = COMPOUND_STRING("NEXT"),
+        .name         = COMPOUND_STRING("Next"),
         .descriptions = sDesc_NuzlockeNext,
         .numChoices   = 0,
         .choiceNames  = NULL,
@@ -1001,87 +868,87 @@ static const u8 *const sDesc_DifficultyNext[] = {
     COMPOUND_STRING("Continue to challenge options."),
 };
 
-static const struct ChallengeMenuItem sTabItems_Difficulty[] = {
+static const struct SettingsItem sTabItems_Difficulty[] = {
     [ITEM_DIFFICULTY_PARTY_LIMIT] = {
-        .name         = COMPOUND_STRING("PARTY LIMIT"),
+        .name         = COMPOUND_STRING("Party limit"),
         .descriptions = sDesc_PartyLimit,
         .numChoices   = 6,
         .choiceNames  = sChoices_PartyLimit,
     },
     [ITEM_DIFFICULTY_LEVEL_CAP] = {
-        .name         = COMPOUND_STRING("LEVEL CAP"),
+        .name         = COMPOUND_STRING("Level cap"),
         .descriptions = sDesc_LevelCap,
         .numChoices   = 3,
         .choiceNames  = sChoices_LevelCap,
     },
     [ITEM_DIFFICULTY_EXP_MULTIPLIER] = {
-        .name         = COMPOUND_STRING("EXP. MULTIPLIER"),
+        .name         = COMPOUND_STRING("Exp. multiplier"),
         .descriptions = sDesc_ExpMult,
         .numChoices   = 4,
         .choiceNames  = sChoices_ExpMult,
     },
     [ITEM_DIFFICULTY_ITEM_PLAYER] = {
-        .name         = COMPOUND_STRING("PLAYER ITEMS"),
+        .name         = COMPOUND_STRING("Player items"),
         .descriptions = sDesc_ItemPlayer,
         .numChoices   = 2,
         .choiceNames  = sChoices_YesNo,
     },
     [ITEM_DIFFICULTY_ITEM_TRAINER] = {
-        .name         = COMPOUND_STRING("TRAINER ITEMS"),
+        .name         = COMPOUND_STRING("Trainer items"),
         .descriptions = sDesc_ItemTrainer,
         .numChoices   = 2,
         .choiceNames  = sChoices_YesNo,
     },
     [ITEM_DIFFICULTY_MAX_PARTY_IVS] = {
-        .name         = COMPOUND_STRING("PLAYER IVs"),
+        .name         = COMPOUND_STRING("Player IVs"),
         .descriptions = sDesc_MaxPartyIVs,
         .numChoices   = 3,
         .choiceNames  = sChoices_PlayerIVs,
     },
     [ITEM_DIFFICULTY_SCALING_IVS] = {
-        .name         = COMPOUND_STRING("TRAINER IVs"),
+        .name         = COMPOUND_STRING("Trainer IVs"),
         .descriptions = sDesc_ScalingIVs,
         .numChoices   = 3,
         .choiceNames  = sChoices_TrainerIVs,
     },
     [ITEM_DIFFICULTY_NO_EVS] = {
-        .name         = COMPOUND_STRING("PLAYER EVs"),
+        .name         = COMPOUND_STRING("Player EVs"),
         .descriptions = sDesc_NoEVs,
         .numChoices   = 2,
         .choiceNames  = sChoices_YesNo,
     },
     [ITEM_DIFFICULTY_SCALING_EVS] = {
-        .name         = COMPOUND_STRING("TRAINER EVs"),
+        .name         = COMPOUND_STRING("Trainer EVs"),
         .descriptions = sDesc_ScalingEVs,
         .numChoices   = 4,
         .choiceNames  = sChoices_TrainerEVs,
     },
     [ITEM_DIFFICULTY_LESS_ESCAPES] = {
-        .name         = COMPOUND_STRING("LESS ESCAPES"),
+        .name         = COMPOUND_STRING("Less escapes"),
         .descriptions = sDesc_LessEscapes,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffOn,
     },
     [ITEM_DIFFICULTY_ESCAPE_ROPE_DIG] = {
-        .name         = COMPOUND_STRING("ESC. ROPE / DIG"),
+        .name         = COMPOUND_STRING("Esc. Rope / Dig"),
         .descriptions = sDesc_EscapeRopeDig,
         .numChoices   = 2,
         .choiceNames  = sChoices_YesNo,
     },
     [ITEM_DIFFICULTY_EASY_CATCH] = {
-        .name         = COMPOUND_STRING("EASY CATCH"),
+        .name         = COMPOUND_STRING("Easy catch"),
         .descriptions = sDesc_GuaranteedCatch,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffOn,
     },
     [ITEM_DIFFICULTY_LEVEL_SCALING] = {
-        .name         = COMPOUND_STRING("LEVEL SCALING"),
+        .name         = COMPOUND_STRING("Level scaling"),
         .descriptions = sDesc_LevelScaling,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffOn,
     },
     [ITEM_DIFFICULTY_NEXT] = {
-        .name         = COMPOUND_STRING("NEXT"),
+        .name         = COMPOUND_STRING("Next"),
         .descriptions = sDesc_DifficultyNext,
         .numChoices   = 0,
         .choiceNames  = NULL,
@@ -1133,51 +1000,51 @@ static const u8 *const sDesc_MirrorThief[] = {
     COMPOUND_STRING("The player keeps the enemies party\nafter battle!"),
 };
 
-static const struct ChallengeMenuItem sTabItems_Challenges[] = {
+static const struct SettingsItem sTabItems_Challenges[] = {
     [ITEM_CHALLENGES_POKECENTER] = {
-        .name         = COMPOUND_STRING("{PKMN}CENTER"),
+        .name         = COMPOUND_STRING("{PKMN}Center"),
         .descriptions = sDesc_Pokecenter,
         .numChoices   = 2,
         .choiceNames  = sChoices_PkmnCenter,
     },
     [ITEM_CHALLENGES_EXPENSIVE] = {
-        .name         = COMPOUND_STRING("ULTRA EXPENSIVE!"),
+        .name         = COMPOUND_STRING("Ultra expensive!"),
         .descriptions = sDesc_Expensive,
         .numChoices   = 4,
         .choiceNames  = sChoices_Expensive,
     },
     [ITEM_CHALLENGES_EVO_LIMIT] = {
-        .name         = COMPOUND_STRING("EVO LIMIT"),
+        .name         = COMPOUND_STRING("Evo limit"),
         .descriptions = sDesc_EvoLimit,
         .numChoices   = 3,
         .choiceNames  = sChoices_EvoLimit,
     },
     [ITEM_CHALLENGES_ONE_TYPE] = {
-        .name         = COMPOUND_STRING("ONE TYPE ONLY"),
+        .name         = COMPOUND_STRING("One type only"),
         .descriptions = sDesc_OneType,
         .numChoices   = NUM_ONE_TYPE_CHOICES,
         .choiceNames  = NULL,
     },
     [ITEM_CHALLENGES_BST_EQUALIZER] = {
-        .name         = COMPOUND_STRING("BST EQUALIZER"),
+        .name         = COMPOUND_STRING("BST equalizer"),
         .descriptions = sDesc_BstEqualizer,
         .numChoices   = 4,
         .choiceNames  = sChoices_BstEqual,
     },
     [ITEM_CHALLENGES_MIRROR] = {
-        .name         = COMPOUND_STRING("MIRROR MODE"),
+        .name         = COMPOUND_STRING("Mirror mode"),
         .descriptions = sDesc_Mirror,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffOn,
     },
     [ITEM_CHALLENGES_MIRROR_THIEF] = {
-        .name         = COMPOUND_STRING("MIRROR THIEF"),
+        .name         = COMPOUND_STRING("Mirror thief"),
         .descriptions = sDesc_MirrorThief,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffOn,
     },
     [ITEM_CHALLENGES_SAVE] = {
-        .name         = COMPOUND_STRING("SAVE"),
+        .name         = COMPOUND_STRING("Save"),
         .descriptions = sDesc_SaveExit,
         .numChoices   = 0,
         .choiceNames  = NULL,
@@ -1188,46 +1055,21 @@ static const struct ChallengeMenuItem sTabItems_Challenges[] = {
 // Per-tab metadata
 // =============================================================================
 
-struct TabDef
-{
-    const u8 *tabName;
-    const struct ChallengeMenuItem *items;
-    u8 count;
+const struct SettingsTab gChallengeMenuTabs[TAB_COUNT] = {
+    [TAB_MODE]       = { COMPOUND_STRING("Mode"),       sTabItems_Mode,       ITEM_MODE_COUNT },
+    [TAB_RANDOMIZER] = { COMPOUND_STRING("Randomizer"), sTabItems_Randomizer, ITEM_RANDOM_COUNT },
+    [TAB_NUZLOCKE]   = { COMPOUND_STRING("Nuzlocke"),   sTabItems_Nuzlocke,   ITEM_NUZLOCKE_COUNT },
+    [TAB_DIFFICULTY] = { COMPOUND_STRING("Difficulty"),  sTabItems_Difficulty, ITEM_DIFFICULTY_COUNT },
+    [TAB_CHALLENGES] = { COMPOUND_STRING("Challenges"), sTabItems_Challenges, ITEM_CHALLENGES_COUNT },
 };
 
-static const struct TabDef sTabs[TAB_COUNT] = {
-    [TAB_MODE]       = { COMPOUND_STRING("MODE"),       sTabItems_Mode,       ITEM_MODE_COUNT },
-    [TAB_RANDOMIZER] = { COMPOUND_STRING("RANDOMIZER"), sTabItems_Randomizer, ITEM_RANDOM_COUNT },
-    [TAB_NUZLOCKE]   = { COMPOUND_STRING("NUZLOCKE"),   sTabItems_Nuzlocke,   ITEM_NUZLOCKE_COUNT },
-    [TAB_DIFFICULTY] = { COMPOUND_STRING("DIFFICULTY"),  sTabItems_Difficulty, ITEM_DIFFICULTY_COUNT },
-    [TAB_CHALLENGES] = { COMPOUND_STRING("CHALLENGES"), sTabItems_Challenges, ITEM_CHALLENGES_COUNT },
-};
-
-// =============================================================================
-// Forward declarations
-// =============================================================================
-
-static void MainCB2(void);
-static void VBlankCB(void);
 static void Task_FadeIn(u8 taskId);
 static void Task_ProcessInput(u8 taskId);
 static void Task_Save(u8 taskId);
+static void Task_ConfirmSave(u8 taskId);
 static void Task_ConfirmSaveYes(u8 taskId);
 static void Task_ConfirmSaveNo(u8 taskId);
 static void Task_FadeOut(u8 taskId);
-static void InitListMenu(void);
-static void DestroyCurrentListMenu(void);
-static void DrawTopBar(void);
-static void DrawDescription(void);
-static void DrawBgFrames(void);
-static void DrawConfirmWindowFrame(void);
-static void ChallengeMenu_MoveCursorFunc(s32 itemIndex, bool8 onInit, struct ListMenu *list);
-static void ChallengeMenu_ItemPrintFunc(u8 windowId, u32 itemId, u8 y);
-
-static u8 *GetSelectionPtr(u8 tab, u8 itemIndex);
-
-// Temporary ListMenuItem storage for building the list each tab switch
-static EWRAM_DATA struct ListMenuItem sListItems[MAX_ITEMS_PER_TAB] = {0};
 
 // =============================================================================
 // Helpers
@@ -1238,14 +1080,14 @@ static u8 *GetSelectionPtr(u8 tab, u8 itemIndex)
     return &sMenu->selections[tab * MAX_ITEMS_PER_TAB + itemIndex];
 }
 
-static u8 GetCurrentTabItemCount(void)
+static const struct SettingsItem *GetCurrentTabItems(void)
 {
-    return sTabs[sMenu->currentTab].count;
+    return gChallengeMenuTabs[sMenu->currentTab].items;
 }
 
-static const struct ChallengeMenuItem *GetCurrentTabItems(void)
+static u32 GetSelectedItem(void)
 {
-    return sTabs[sMenu->currentTab].items;
+    return UiKitList_GetSelected(&sMenu->cursors[sMenu->currentTab]);
 }
 
 // =============================================================================
@@ -1360,123 +1202,8 @@ static void ApplyRecommendedPresets(void)
 }
 
 // =============================================================================
-// Callbacks
+// Drawing
 // =============================================================================
-
-static void MainCB2(void)
-{
-    RunTasks();
-    AnimateSprites();
-    BuildOamBuffer();
-    UpdatePaletteFade();
-}
-
-static void VBlankCB(void)
-{
-    LoadOam();
-    ProcessSpriteCopyRequests();
-    TransferPlttBuffer();
-}
-
-// =============================================================================
-// Row highlight (hardware window darkening band)
-// =============================================================================
-
-static void HighlightRow(void)
-{
-    u16 scrollOffset, selectedRow;
-    ListMenuGetScrollAndRow(sMenu->listTaskId, &scrollOffset, &selectedRow);
-    SetGpuReg(REG_OFFSET_WIN0H, WIN_RANGE(Y_DIFF, 224));
-    SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(selectedRow * Y_DIFF + 24, selectedRow * Y_DIFF + 40));
-}
-
-// =============================================================================
-// Right-side choice drawing
-// =============================================================================
-
-static void DrawRightSideChoiceText(const u8 *text, int x, int y, bool8 chosen, bool8 active)
-{
-    u8 color[3];
-    color[0] = TEXT_COLOR_TRANSPARENT;
-    if (active)
-    {
-        color[1] = chosen ? TEXT_COLOR_OPTIONS_RED_FG : TEXT_COLOR_OPTIONS_GRAY_FG;
-        color[2] = chosen ? TEXT_COLOR_OPTIONS_RED_SHADOW : TEXT_COLOR_OPTIONS_GRAY_SHADOW;
-    }
-    else
-    {
-        color[1] = chosen ? TEXT_COLOR_OPTIONS_RED_DARK_FG : TEXT_COLOR_OPTIONS_GRAY_LIGHT_FG;
-        color[2] = chosen ? TEXT_COLOR_OPTIONS_RED_DARK_SHADOW : TEXT_COLOR_OPTIONS_GRAY_SHADOW;
-    }
-    AddTextPrinterParameterized4(WIN_OPTIONS, FONT_NORMAL, x, y, 0, 0, color, TEXT_SKIP_DRAW, text);
-}
-
-static int GetMiddleX(const u8 *txt1, const u8 *txt2, const u8 *txt3)
-{
-    int widthLeft = GetStringWidth(FONT_NORMAL, txt1, 0);
-    int widthMid = GetStringWidth(FONT_NORMAL, txt2, 0);
-    int widthRight = GetStringWidth(FONT_NORMAL, txt3, 0);
-    widthMid -= (198 - 104);
-    return (widthLeft - widthMid - widthRight) / 2 + 104;
-}
-
-static void DrawChoices_Two(const u8 *const *strings, int selection, int y, bool8 active, int leftX)
-{
-    DrawRightSideChoiceText(strings[0], leftX, y + 1, selection == 0, active);
-    DrawRightSideChoiceText(strings[1], GetStringRightAlignXOffset(FONT_NORMAL, strings[1], 198), y + 1, selection == 1, active);
-}
-
-static void DrawChoices_Three(const u8 *const *strings, int selection, int y, bool8 active)
-{
-    static const u8 orders[][2] = { {0, 1}, {1, 2}, {1, 2} };
-    const u8 *order = orders[selection];
-    DrawRightSideChoiceText(strings[order[0]], 104, y + 1, selection == order[0], active);
-    DrawRightSideChoiceText(strings[order[1]], GetStringRightAlignXOffset(FONT_NORMAL, strings[order[1]], 198), y + 1, selection == order[1], active);
-}
-
-static void DrawChoices_Four(const u8 *const *strings, int selection, int y, bool8 active)
-{
-    static const u8 orders[][3] = { {0, 1, 2}, {0, 1, 2}, {1, 2, 3}, {1, 2, 3} };
-    const u8 *order = orders[selection];
-    int xMid = GetMiddleX(strings[order[0]], strings[order[1]], strings[order[2]]);
-    DrawRightSideChoiceText(strings[order[0]], 104, y + 1, selection == order[0], active);
-    DrawRightSideChoiceText(strings[order[1]], xMid, y + 1, selection == order[1], active);
-    DrawRightSideChoiceText(strings[order[2]], GetStringRightAlignXOffset(FONT_NORMAL, strings[order[2]], 198), y + 1, selection == order[2], active);
-}
-
-static void DrawChoices_Five(const u8 *const *strings, int selection, int y, bool8 active)
-{
-    static const u8 orders[][3] = { {0, 1, 2}, {0, 1, 2}, {1, 2, 3}, {2, 3, 4}, {2, 3, 4} };
-    const u8 *order = orders[selection];
-    int xMid = GetMiddleX(strings[order[0]], strings[order[1]], strings[order[2]]);
-    DrawRightSideChoiceText(strings[order[0]], 104, y + 1, selection == order[0], active);
-    DrawRightSideChoiceText(strings[order[1]], xMid, y + 1, selection == order[1], active);
-    DrawRightSideChoiceText(strings[order[2]], GetStringRightAlignXOffset(FONT_NORMAL, strings[order[2]], 198), y + 1, selection == order[2], active);
-}
-
-static void DrawChoices_Six(const u8 *const *strings, int selection, int y, bool8 active)
-{
-    static const u8 orders[][3] = { {0, 1, 2}, {0, 1, 2}, {1, 2, 3}, {2, 3, 4}, {3, 4, 5}, {3, 4, 5} };
-    const u8 *order = orders[selection];
-    int xMid = GetMiddleX(strings[order[0]], strings[order[1]], strings[order[2]]);
-    DrawRightSideChoiceText(strings[order[0]], 104, y + 1, selection == order[0], active);
-    DrawRightSideChoiceText(strings[order[1]], xMid, y + 1, selection == order[1], active);
-    DrawRightSideChoiceText(strings[order[2]], GetStringRightAlignXOffset(FONT_NORMAL, strings[order[2]], 198), y + 1, selection == order[2], active);
-}
-
-// =============================================================================
-// ListMenu callbacks
-// =============================================================================
-
-static void ChallengeMenu_MoveCursorFunc(s32 itemIndex, bool8 onInit, struct ListMenu *list)
-{
-    if (!onInit)
-        PlaySE(SE_SELECT);
-
-    ListMenuGetScrollAndRow(sMenu->listTaskId, &sMenu->scrollOffset[sMenu->currentTab], &sMenu->selectedRow[sMenu->currentTab]);
-    HighlightRow();
-    DrawDescription();
-}
 
 // Every ON / OFF row shows ON on the left, as in the options menu (issue
 // #159). sChoices_OffOn rows are drawn swapped: the stored index, the
@@ -1491,259 +1218,79 @@ static const u8 *const *GetDisplayedChoices(const u8 *const *choices, u8 *sel)
     return sChoices_OnOff;
 }
 
-static void ChallengeMenu_ItemPrintFunc(u8 windowId, u32 itemId, u8 y)
+// The rows of ONE TYPE ONLY: the types without Mystery, then RANDOM and OFF.
+const u8 *ChallengeMenu_GetOneTypeName(u32 sel)
 {
-    const struct ChallengeMenuItem *items = GetCurrentTabItems();
+    static const u8 sText_Random[] = _("RANDOM");
+    static const u8 sText_Off[] = _("OFF");
 
-    if (itemId >= GetCurrentTabItemCount())
-        return;
+    if (sel > 18)
+        return sText_Off;
+    if (sel == 18)
+        return sText_Random;
+    if (sel >= 9)
+        return gTypesInfo[sel + 2].name;
+    return gTypesInfo[sel + 1].name;
+}
 
-    bool8 active = CheckConditions(sMenu->currentTab, itemId);
-
-    // Gray out locked item names by overriding the ListMenu text colors
-    if (!active)
-    {
-        u8 color[3] = { TEXT_COLOR_TRANSPARENT, TEXT_COLOR_OPTIONS_GRAY_LIGHT_FG, TEXT_COLOR_OPTIONS_GRAY_SHADOW };
-        AddTextPrinterParameterized4(windowId, FONT_NORMAL, 8, y + 1, 0, 0, color, TEXT_SKIP_DRAW, items[itemId].name);
-    }
-
+static void GetRow(u32 itemId, struct SettingsRow *row, u8 *buffer)
+{
+    const struct SettingsItem *item = &GetCurrentTabItems()[itemId];
     u8 sel = *GetSelectionPtr(sMenu->currentTab, itemId);
+
+    row->name = item->name;
+    row->locked = !CheckConditions(sMenu->currentTab, itemId);
 
     // ONE_TYPE draws type names dynamically instead of using choiceNames
     if (sMenu->currentTab == TAB_CHALLENGES && itemId == ITEM_CHALLENGES_ONE_TYPE)
     {
-        u8 n = sel;
-        const u8 *text;
-        static const u8 sText_Random[] = _("RANDOM");
-        static const u8 sText_Off[] = _("OFF");
-        if (n > 18)
-            text = sText_Off;
-        else if (n == 18)
-            text = sText_Random;
-        else if (n >= 9)
-            text = gTypesInfo[n + 2].name;
-        else
-            text = gTypesInfo[n + 1].name;
-        DrawRightSideChoiceText(text, GetStringRightAlignXOffset(FONT_NORMAL, text, 198), y + 1, TRUE, active);
+        row->single = ChallengeMenu_GetOneTypeName(sel);
+        row->choices = &row->single;
+        row->choiceCount = 1;
         return;
     }
 
-    if (items[itemId].numChoices == 0 || items[itemId].choiceNames == NULL)
-        return;
-
-    if (sel >= items[itemId].numChoices)
+    if (sel >= item->numChoices)
         sel = 0;
-
-    switch (items[itemId].numChoices)
-    {
-    case 2:
-    {
-        int leftX = (sMenu->currentTab == TAB_MODE && itemId == ITEM_MODE_GAMEMODE) ? 74 : 104;
-        const u8 *const *choices = GetDisplayedChoices(items[itemId].choiceNames, &sel);
-        DrawChoices_Two(choices, sel, y, active, leftX);
-        break;
-    }
-    case 3:
-        DrawChoices_Three(items[itemId].choiceNames, sel, y, active);
-        break;
-    case 4:
-        DrawChoices_Four(items[itemId].choiceNames, sel, y, active);
-        break;
-    case 5:
-        DrawChoices_Five(items[itemId].choiceNames, sel, y, active);
-        break;
-    case 6:
-        DrawChoices_Six(items[itemId].choiceNames, sel, y, active);
-        break;
-    default:
-    {
-        const u8 *choiceStr = items[itemId].choiceNames[sel];
-        u8 x = GetStringRightAlignXOffset(FONT_NORMAL, choiceStr, 198);
-        DrawRightSideChoiceText(choiceStr, x, y + 1, TRUE, active);
-        break;
-    }
-    }
-}
-
-// =============================================================================
-// List menu init / teardown
-// =============================================================================
-
-static void InitListMenu(void)
-{
-    struct ListMenuTemplate template;
-    const struct ChallengeMenuItem *items = GetCurrentTabItems();
-    u8 count = GetCurrentTabItemCount();
-
-    for (u8 i = 0; i < count; i++)
-    {
-        sListItems[i].name = items[i].name;
-        sListItems[i].id = i;
-    }
-
-    memset(&template, 0, sizeof(template));
-    template.items = sListItems;
-    template.moveCursorFunc = ChallengeMenu_MoveCursorFunc;
-    template.itemPrintFunc = ChallengeMenu_ItemPrintFunc;
-    template.totalItems = count;
-    template.maxShowed = (count < ITEMS_VISIBLE) ? count : ITEMS_VISIBLE;
-    template.windowId = WIN_OPTIONS;
-    template.header_X = 0;
-    template.item_X = 8;
-    template.cursor_X = 0;
-    template.upText_Y = 1;
-    template.cursorPal = TEXT_COLOR_OPTIONS_ORANGE_FG;
-    template.fillValue = 1;
-    template.cursorShadowPal = TEXT_COLOR_OPTIONS_ORANGE_SHADOW;
-    template.lettersSpacing = 0;
-    template.itemVerticalPadding = 0;
-    template.scrollMultiple = LIST_NO_MULTIPLE_SCROLL;
-    template.fontId = FONT_NORMAL;
-    template.cursorKind = CURSOR_INVISIBLE;
-
-    sMenu->listTaskId = ListMenuInit(&template,
-        sMenu->scrollOffset[sMenu->currentTab],
-        sMenu->selectedRow[sMenu->currentTab]);
-
-    HighlightRow();
-
-    if (count > ITEMS_VISIBLE)
-    {
-        sMenu->arrowTaskId = AddScrollIndicatorArrowPairParameterized(
-            SCROLL_ARROW_UP, 240 / 2, 20, 110,
-            count - ITEMS_VISIBLE,
-            110, 110,
-            &sMenu->scrollOffset[sMenu->currentTab]);
-    }
-    else
-    {
-        sMenu->arrowTaskId = TASK_NONE;
-    }
-}
-
-static void DestroyCurrentListMenu(void)
-{
-    DestroyListMenuTask(sMenu->listTaskId,
-        &sMenu->scrollOffset[sMenu->currentTab],
-        &sMenu->selectedRow[sMenu->currentTab]);
-
-    if (sMenu->arrowTaskId != TASK_NONE)
-    {
-        RemoveScrollIndicatorArrowPair(sMenu->arrowTaskId);
-        sMenu->arrowTaskId = TASK_NONE;
-    }
-}
-
-// =============================================================================
-// Drawing
-// =============================================================================
-
-static void DrawTopBar(void)
-{
-    // With a theme the bar text has its own entries (ApplyUiThemeOptionMenuPalettes).
-    bool8 themed = GetUiTheme() != UI_THEME_DEFAULT;
-    const u8 color[3] = { TEXT_DYNAMIC_COLOR_6,
-                          themed ? TEXT_COLOR_OPTIONS_GREEN_FG : TEXT_COLOR_OPTIONS_WHITE,
-                          themed ? TEXT_COLOR_OPTIONS_GREEN_SHADOW : TEXT_COLOR_OPTIONS_GRAY_FG };
-    const u8 *tabName = sTabs[sMenu->currentTab].tabName;
-    int width = GetStringWidth(FONT_SMALL, tabName, 0) / 2;
-    int right = 240 - GetStringWidth(FONT_SMALL, sText_TopBar_Right, 0) - 5;
-
-    FillWindowPixelBuffer(WIN_TOPBAR, PIXEL_FILL(15));
-
-    AddTextPrinterParameterized3(WIN_TOPBAR, FONT_SMALL, 120 - width, 1, color, 0, tabName);
-
-    if (sMenu->currentTab > 0)
-        AddTextPrinterParameterized3(WIN_TOPBAR, FONT_SMALL, 5, 1, color, 0, sText_TopBar_Left);
-    if (sMenu->currentTab < TAB_COUNT - 1)
-        AddTextPrinterParameterized3(WIN_TOPBAR, FONT_SMALL, right, 1, color, 0, sText_TopBar_Right);
-    else if (sMenu->currentTab == TAB_COUNT - 1)
-        AddTextPrinterParameterized3(WIN_TOPBAR, FONT_SMALL, right, 1, color, 0, sText_TopBar_Save);
-    if (!sIsInitialSetup)
-    {
-        int cancelX = (120 + width + right) / 2 - GetStringWidth(FONT_SMALL, sText_TopBar_Cancel, 0) / 2;
-        AddTextPrinterParameterized3(WIN_TOPBAR, FONT_SMALL, cancelX, 1, color, 0, sText_TopBar_Cancel);
-    }
-
-    PutWindowTilemap(WIN_TOPBAR);
-    CopyWindowToVram(WIN_TOPBAR, COPYWIN_FULL);
+    row->choices = GetDisplayedChoices(item->choiceNames, &sel);
+    row->choiceCount = item->numChoices;
+    row->chosen = sel;
 }
 
 static void DrawDescription(void)
 {
-    const u8 color[3] = { TEXT_COLOR_TRANSPARENT, TEXT_COLOR_OPTIONS_GRAY_FG, TEXT_COLOR_OPTIONS_GRAY_SHADOW };
-    u16 scrollOffset, selectedRow;
-    ListMenuGetScrollAndRow(sMenu->listTaskId, &scrollOffset, &selectedRow);
-    u8 itemIndex = scrollOffset + selectedRow;
+    u32 itemIndex = GetSelectedItem();
+    const struct SettingsItem *item = &GetCurrentTabItems()[itemIndex];
+    u8 sel = *GetSelectionPtr(sMenu->currentTab, itemIndex);
 
-    FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(1));
-
-    const struct ChallengeMenuItem *items = GetCurrentTabItems();
-    if (itemIndex < GetCurrentTabItemCount() && items[itemIndex].descriptions != NULL)
-    {
-        u8 sel = *GetSelectionPtr(sMenu->currentTab, itemIndex);
-        if (sel >= items[itemIndex].numChoices)
-            sel = 0;
-        const u8 *desc = items[itemIndex].descriptions[sel];
-        if (desc != NULL)
-        {
-            AddTextPrinterParameterized4(WIN_DESCRIPTION, FONT_NORMAL,
-                8, 1, 0, 0, color, TEXT_SKIP_DRAW, desc);
-        }
-    }
-
-    CopyWindowToVram(WIN_DESCRIPTION, COPYWIN_FULL);
+    if (sel >= item->numChoices)
+        sel = 0;
+    SettingsScreen_DrawDescription(item->descriptions[sel]);
 }
 
-static void DrawBgFrames(void)
+static const u8 *GetHints(void)
 {
-    // Outer frame — top edge at row 2, shared side edges rows 3-18
-    FillBgTilemapBufferRect(1, TILE_TOP_CORNER_L,  1,  2,  1,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_TOP_EDGE,      2,  2, 26,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_TOP_CORNER_R, 28,  2,  1,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_LEFT_EDGE,     1,  3,  1, 16,  7);
-    FillBgTilemapBufferRect(1, TILE_RIGHT_EDGE,   28,  3,  1, 16,  7);
+    static const u8 sFirst[] = _("{R_BUTTON} Page");
+    static const u8 sFirstCancel[] = _("{R_BUTTON} Page   {B_BUTTON} Cancel");
+    static const u8 sMiddle[] = _("{L_BUTTON}{R_BUTTON} Page");
+    static const u8 sMiddleCancel[] = _("{L_BUTTON}{R_BUTTON} Page   {B_BUTTON} Cancel");
+    static const u8 sLast[] = _("{L_BUTTON} Page   {R_BUTTON} Save");
+    static const u8 sLastCancel[] = _("{L_BUTTON} Page   {R_BUTTON} Save   {B_BUTTON} Cancel");
 
-    // Horizontal divider between options and description (row 13 bottom / row 14 top)
-    FillBgTilemapBufferRect(1, TILE_BOT_CORNER_L,  1, 13,  1,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_BOT_EDGE,      2, 13, 26,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_BOT_CORNER_R, 28, 13,  1,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_TOP_CORNER_L,  1, 14,  1,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_TOP_EDGE,      2, 14, 26,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_TOP_CORNER_R, 28, 14,  1,  1,  7);
-
-    // Bottom edge at row 19
-    FillBgTilemapBufferRect(1, TILE_BOT_CORNER_L,  1, 19,  1,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_BOT_EDGE,      2, 19, 26,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_BOT_CORNER_R, 28, 19,  1,  1,  7);
-
-    CopyBgTilemapBufferToVram(1);
+    // A new game has no way out but the last page.
+    if (sMenu->currentTab == 0)
+        return sIsInitialSetup ? sFirst : sFirstCancel;
+    if (sMenu->currentTab == TAB_COUNT - 1)
+        return sIsInitialSetup ? sLast : sLastCancel;
+    return sIsInitialSetup ? sMiddle : sMiddleCancel;
 }
 
-static void DrawConfirmWindowFrame(void)
+static void OpenTab(void)
 {
-    //                     bg, tile,              x, y, width, height, palNum
-    // Options box (same as DrawBgWindowFrames)
-    FillBgTilemapBufferRect(1, TILE_TOP_CORNER_L,  1,  2,  1,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_TOP_EDGE,      2,  2, 26,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_TOP_CORNER_R, 28,  2,  1,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_LEFT_EDGE,     1,  3,  1, 10,  7);
-    FillBgTilemapBufferRect(1, TILE_RIGHT_EDGE,   28,  3,  1, 10,  7);
-    FillBgTilemapBufferRect(1, TILE_BOT_CORNER_L,  1, 13,  1,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_BOT_EDGE,      2, 13, 26,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_BOT_CORNER_R, 28, 13,  1,  1,  7);
+    u32 tab = sMenu->currentTab;
 
-    // Confirm message box border (cols 1-22, leaves cols 23-28 for yes/no border)
-    FillBgTilemapBufferRect(1, TILE_TOP_CORNER_L,  1, 14,  1,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_TOP_EDGE,      2, 14, 21,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_TOP_CORNER_R, 22, 14,  1,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_LEFT_EDGE,     1, 15,  1,  4,  7);
-    FillBgTilemapBufferRect(1, TILE_RIGHT_EDGE,   22, 15,  1,  4,  7);
-    FillBgTilemapBufferRect(1, TILE_BOT_CORNER_L,  1, 19,  1,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_BOT_EDGE,      2, 19, 21,  1,  7);
-    FillBgTilemapBufferRect(1, TILE_BOT_CORNER_R, 22, 19,  1,  1,  7);
-
-    CopyBgTilemapBufferToVram(1);
+    SettingsScreen_OpenPage(&sMenu->cursors[tab], gChallengeMenuTabs[tab].tabName, tab, TAB_COUNT, GetHints());
+    DrawDescription();
 }
 
 // =============================================================================
@@ -1758,21 +1305,17 @@ static void SwitchTab(u8 taskId, s8 direction)
         return;
     else if (newTab == TAB_COUNT)
     {
-        JumpListMenuToBottom(sMenu->listTaskId);
+        // R on the last page: as if SAVE, its last row, had been chosen.
+        struct UiKitList *cursor = &sMenu->cursors[sMenu->currentTab];
+        while (UiKitList_Move(cursor, TRUE, FALSE))
+            ;
+        SettingsScreen_DrawRows();
         gTasks[taskId].func = Task_Save;
         return;
     }
 
-    DestroyCurrentListMenu();
-    FillWindowPixelBuffer(WIN_OPTIONS, PIXEL_FILL(1));
-
     sMenu->currentTab = newTab;
-
-    InitListMenu();
-    DrawTopBar();
-    DrawDescription();
-    CopyWindowToVram(WIN_OPTIONS, COPYWIN_GFX);
-
+    OpenTab();
     PlaySE(SE_SELECT);
 }
 
@@ -1782,13 +1325,9 @@ static void SwitchTab(u8 taskId, s8 direction)
 
 static void ProcessLeftRight(void)
 {
-    u16 scrollOffset, selectedRow;
-    ListMenuGetScrollAndRow(sMenu->listTaskId, &scrollOffset, &selectedRow);
-    u8 itemIndex = scrollOffset + selectedRow;
+    u32 itemIndex = GetSelectedItem();
+    const struct SettingsItem *items = GetCurrentTabItems();
 
-    const struct ChallengeMenuItem *items = GetCurrentTabItems();
-    if (itemIndex >= GetCurrentTabItemCount())
-        return;
     if (items[itemIndex].numChoices == 0)
         return;
     if (!CheckConditions(sMenu->currentTab, itemIndex))
@@ -1851,9 +1390,7 @@ static void ProcessLeftRight(void)
         }
 
         PlaySE(SE_SELECT);
-        RedrawListMenu(sMenu->listTaskId);
-        HighlightRow();
-        CopyWindowToVram(WIN_OPTIONS, COPYWIN_GFX);
+        SettingsScreen_DrawRows();
         DrawDescription();
     }
 }
@@ -1888,12 +1425,19 @@ static void Task_ProcessInput(u8 taskId)
         return;
     }
 
-    s32 input = ListMenu_ProcessInput(sMenu->listTaskId);
-
-    if (input == LIST_NOTHING_CHOSEN)
+    if (JOY_NEW(A_BUTTON))
+    {
+        // Only the rows without a value (NEXT, SAVE) are buttons.
+        if (GetCurrentTabItems()[GetSelectedItem()].numChoices != 0)
+            return;
+        if (sMenu->currentTab == TAB_COUNT - 1)
+            gTasks[taskId].func = Task_Save;
+        else
+            SwitchTab(taskId, +1);
         return;
+    }
 
-    if (input == LIST_CANCEL)
+    if (JOY_NEW(B_BUTTON))
     {
         if (!sIsInitialSetup)
         {
@@ -1903,60 +1447,31 @@ static void Task_ProcessInput(u8 taskId)
         return;
     }
 
-    if (sMenu->currentTab == TAB_CHALLENGES && (u32)input == ITEM_CHALLENGES_SAVE)
-    {
-        gTasks[taskId].func = Task_Save;
-        return;
-    }
-
-    const struct ChallengeMenuItem *items = GetCurrentTabItems();
-    if ((u32)input < GetCurrentTabItemCount()
-        && items[input].numChoices == 0
-        && sMenu->currentTab < TAB_COUNT - 1)
-    {
-        SwitchTab(taskId, +1);
-    }
+    if (SettingsScreen_MoveCursor())
+        DrawDescription();
 }
-
-static const struct WindowTemplate sConfirmSaveYesNoTemplate =
-{
-    .bg          = 1,
-    .tilemapLeft = 24,
-    .tilemapTop  = 15,
-    .width       = 4,
-    .height      = 4,
-    .paletteNum  = 1,
-    .baseBlock   = 688,
-};
-
-static const struct YesNoFuncTable sConfirmSaveYesNoFuncs =
-{
-    Task_ConfirmSaveYes,
-    Task_ConfirmSaveNo,
-};
 
 static void Task_Save(u8 taskId)
 {
-    u8 color_gray[3];
-    color_gray[0] = TEXT_COLOR_TRANSPARENT;
-    color_gray[1] = TEXT_COLOR_OPTIONS_GRAY_FG;
-    color_gray[2] = TEXT_COLOR_OPTIONS_GRAY_SHADOW;
+    static const u8 sHints[] = _("{A_BUTTON} Choose   {B_BUTTON} Back");
 
-    // Blank description tile data so its tiles appear empty before confirm renders
-    FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(1));
-    CopyWindowToVram(WIN_DESCRIPTION, COPYWIN_GFX);
+    SettingsScreen_AskYesNo(gText_ConfirmChallenges);
+    SettingsScreen_SetHints(sHints);
+    gTasks[taskId].func = Task_ConfirmSave;
+}
 
-    // Write confirm text char data
-    FillWindowPixelBuffer(WIN_CONFIRM_MSG, PIXEL_FILL(1));
-    AddTextPrinterParameterized4(WIN_CONFIRM_MSG, FONT_NORMAL, 8, 1, 0, 0, color_gray, TEXT_SKIP_DRAW, sText_ConfirmSave);
-    PutWindowTilemap(WIN_CONFIRM_MSG);
-    CopyWindowToVram(WIN_CONFIRM_MSG, COPYWIN_GFX);
-
-    // Yes/no draws its own border at cols 23-28 and flushes tilemap
-    CreateYesNoMenuWithCallbacks(taskId, &sConfirmSaveYesNoTemplate, 1, 0, 0, 0x1A2, 7, &sConfirmSaveYesNoFuncs);
-
-    // Draw confirm box border AFTER yes/no so its tiles aren't overwritten, flush tilemap
-    DrawConfirmWindowFrame();
+static void Task_ConfirmSave(u8 taskId)
+{
+    switch (SettingsScreen_ProcessYesNo())
+    {
+    case 0:
+        Task_ConfirmSaveYes(taskId);
+        break;
+    case 1:
+    case MENU_B_PRESSED:
+        Task_ConfirmSaveNo(taskId);
+        break;
+    }
 }
 
 static void Task_ConfirmSaveYes(u8 taskId)
@@ -2115,9 +1630,8 @@ static void Task_ConfirmSaveYes(u8 taskId)
 
 static void Task_ConfirmSaveNo(u8 taskId)
 {
-    PutWindowTilemap(WIN_DESCRIPTION);
     DrawDescription();
-    DrawBgFrames();
+    SettingsScreen_SetHints(GetHints());
     gTasks[taskId].func = Task_ProcessInput;
 }
 
@@ -2125,9 +1639,8 @@ static void Task_FadeOut(u8 taskId)
 {
     if (!gPaletteFade.active)
     {
-        DestroyCurrentListMenu();
         DestroyTask(taskId);
-        FreeAllWindowBuffers();
+        SettingsScreen_Free();
         FREE_AND_SET_NULL(sMenu);
         SetMainCallback2(gMain.savedCallback);
     }
@@ -2143,56 +1656,18 @@ void CB2_InitChallengeMenu(void)
     {
     default:
     case 0:
-        SetVBlankCallback(NULL);
+        SettingsScreen_Init(GetRow);
         gMain.state++;
         break;
     case 1:
-        DmaClearLarge16(3, (void *)VRAM, VRAM_SIZE, 0x1000);
-        DmaClear32(3, OAM, OAM_SIZE);
-        DmaClear16(3, PLTT, PLTT_SIZE);
-        SetGpuReg(REG_OFFSET_DISPCNT, 0);
-        ResetBgsAndClearDma3BusyFlags(0);
-        InitBgsFromTemplates(0, sBgTemplates, ARRAY_COUNT(sBgTemplates));
-        ResetBgPositions();
-        InitWindows(sWinTemplates);
-        DeactivateAllTextPrinters();
-        SetGpuReg(REG_OFFSET_WIN0H, WIN_RANGE(16, 224));
-        SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(24, 104));
-        SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_BG0 | WININ_WIN1_BG0 | WININ_WIN0_OBJ);
-        SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR);
-        SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_EFFECT_DARKEN | BLDCNT_TGT1_BG0);
-        SetGpuReg(REG_OFFSET_BLDALPHA, 0);
-        SetGpuReg(REG_OFFSET_BLDY, 4);
-        SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_WIN0_ON | DISPCNT_WIN1_ON | DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);
-        ShowBg(0);
-        ShowBg(1);
+        SettingsScreen_LoadGraphics();
         gMain.state++;
         break;
     case 2:
-        ResetPaletteFade();
-        ScanlineEffect_Stop();
-        ResetTasks();
-        ResetSpriteData();
-        gMain.state++;
-        break;
-    case 3:
-        LoadBgTiles(1, GetWindowFrameTilesPal(gSaveBlock2Ptr->optionsWindowFrameType)->tiles, 0x120, 0x1A2);
-        gMain.state++;
-        break;
-    case 4:
-        LoadPalette(sBgPal, 0, sizeof(sBgPal));
-        LoadPalette(GetWindowFrameTilesPal(gSaveBlock2Ptr->optionsWindowFrameType)->pal, 0x70, 0x20);
-        gMain.state++;
-        break;
-    case 5:
-        LoadPalette(sTextPal, 16, sizeof(sTextPal));
-        ApplyUiThemeOptionMenuPalettes();
-        gMain.state++;
-        break;
-    case 6:
         sMenu = AllocZeroed(sizeof(struct ChallengeMenuState));
         sMenu->currentTab = TAB_MODE;
-        sMenu->arrowTaskId = TASK_NONE;
+        for (u32 i = 0; i < TAB_COUNT; i++)
+            sMenu->cursors[i] = (struct UiKitList){ .count = gChallengeMenuTabs[i].count, .shown = SETTINGS_ROWS_SHOWN };
 
         {
             struct ChallengeSettings *cs = &gSaveBlock3Ptr->challengeSettings;
@@ -2309,24 +1784,13 @@ void CB2_InitChallengeMenu(void)
 
         gMain.state++;
         break;
-    case 7:
-        PutWindowTilemap(WIN_TOPBAR);
-        PutWindowTilemap(WIN_OPTIONS);
-        PutWindowTilemap(WIN_DESCRIPTION);
-        DrawTopBar();
-        DrawBgFrames();
-        InitListMenu();
-        DrawDescription();
-        CopyWindowToVram(WIN_TOPBAR, COPYWIN_FULL);
-        CopyWindowToVram(WIN_OPTIONS, COPYWIN_FULL);
-        CopyWindowToVram(WIN_DESCRIPTION, COPYWIN_FULL);
+    case 3:
+        OpenTab();
         gMain.state++;
         break;
-    case 8:
+    case 4:
         CreateTask(Task_FadeIn, 0);
-        BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);
-        SetVBlankCallback(VBlankCB);
-        SetMainCallback2(MainCB2);
+        SettingsScreen_FadeIn();
         break;
     }
 }

@@ -16,7 +16,6 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 
 | Piano | Cosa resta | Fermo dal |
 | --- | --- | --- |
-| [`ui-restyle.md`](ui-restyle.md) | bozza: un solo stile per tutti i menu e summary Bianco/Nero (#302), 12 fasi; decisioni complete | 25/12 |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
@@ -32,6 +31,7 @@ gioco: `/next-phase` non la propone da sola.
 
 | Piano | Chiuso | Regola dell'area |
 | --- | --- | --- |
+| [`ui-restyle.md`](ui-restyle.md) | 26/12, 12 fasi: un solo stile per tutti i menu (kit, opzioni, squadra, dialoghi con FRAME TYPE 22, libro, DexNav, borsa, negozio, ricorda mosse, editor, Pokédex, menu iniziale, tastiera) e summary Bianco/Nero (#302); #305-#310, #312, chiusura #314. Lotta, PC e Pokégear sono un secondo piano. Non provato: hardware vero, scambio in collegamento | `ui_kit.md`, `summary.md`, `bag.md`, `dark_ui.md` |
 | [`item-wheel-weather.md`](item-wheel-weather.md) | 24/12, 5 fasi: quattro strumenti su SELECT e la ruota, DYNAMIC WEATHER con 11 climi in 73 zone di Johto e Kanto; fase 5 #294, test e unione di `master` #296, chiusura #295; uscito in 2.0.6.PLUS.20. Non provato: hardware vero | `item_wheel.md`, `dynamic_weather.md` |
 | [`test-suite.md`](test-suite.md) | 24/12, 3 fasi: suite intera verde, test per le funzioni di Plus (ora obbligatori), test di lotta in CI; #284, #287, #290, chiusura #292 (#7) | `tests.md` |
 | [`side-quests-2.md`](side-quests-2.md) | 24/12: 21 missioni nuove (consegne, "mostra un Pokémon", lotte, scene, Dragonite nella nebbia), 72 id nel libro, ordine di storia rifatto; #258, #271, #276, #280, #281, chiusura #282. 23 eliminata, 24 in standby (`new_quests.md`) | `side_deliveries.md`, `quest_book.md`, `quest_stories.md` |

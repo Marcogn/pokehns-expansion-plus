@@ -1,7 +1,9 @@
 ---
 paths:
   - "src/move_relearner.c"
-  - "src/menu_specialized.c"
+  - "src/move_relearner_screen.c"
+  - "include/move_relearner_screen.h"
+  - "test/move_relearner.c"
   - "src/pokemon_summary_screen*.c"
   - "include/config/pokemon.h"
   - "src/data/pokemon/level_up_learnsets/**"
@@ -29,23 +31,17 @@ bug delle liste oltre 60 MT): `docs/plans/move-relearner-sg.md`.
   restava `PARTY_MENU` e il NPC successivo lo ereditava. Frecce laterali solo
   se c'è un'altra categoria (il ciclo gira in tondo: basta una direzione).
   **Differenza voluta da SG**: `sExtraRelearnerPages` ha anche LEVEL.
-- **Scheda gare su SELECT (fase 3, 04/12)**: `ToggleRelearnerContestView`
-  rianima gli stati `CONTEST_MODE` di expansion; la vista resta cambiando
-  categoria e tornando dal riassunto, si apre sempre in lotta.
-  `RELEARNERWIN_LEGEND` (`menu_specialized.c`, colonne 0-5, tile 0x26E dopo il
-  sì/no) dice dove porta SELECT; per farle posto `RELEARNERWIN_MSG` è a
-  `tilemapLeft` 7 (era 4), **stessa larghezza**: i messaggi lunghi
-  ("X is trying to learn") stavano già al limite dei 176 px. In alto non c'è
-  spazio: le due finestre partono dalla riga 0.
-- **Titolo = categoria, icone del riassunto** (04/12): il titolo fra le frecce
-  è `GetRelearnerCategoryTitle` (`menu_specialized.c`); tipo e categoria gare
-  sono uno sprite `gSpriteTemplate_MoveTypes` (`MoveRelearnerShowHideTypeIcon`,
-  dalla callback del cursore **e** da `ToggleRelearnerContestView`, che non la
-  richiama). Le palette sono slot **fissi** 13-15 (`gTypesInfo[].palette`,
-  `gContestCategoryInfo[].palette`), caricate con `LoadPalette` come nel
-  riassunto: le palette a tag di questa schermata (cuori, frecce, icona
-  fisico/speciale) prendono gli slot bassi, quindi non si toccano finché
-  restano meno di 13.
+- **Scheda gare su SELECT**: `ToggleRelearnerContestView`; la vista resta
+  cambiando categoria e tornando dal riassunto, si apre sempre in lotta. La
+  testata dice dove porta SELECT.
+- **Disegno (`ui-restyle` fase 9)**: `move_relearner.c` ha stati e liste,
+  `move_relearner_screen.c` disegna con la grafica del summary BW (stesse
+  targhe, riquadro, cursore, icone) e riceve tutto in `RelearnerScreenView`.
+  Il disegno usa buffer **propri**: `gStringVar1-3` tengono soprannome, mossa e
+  categoria dei messaggi. Il Sì/No cancella le celle sotto: `PrintMessage`
+  rimette le tilemap di lista e dettagli. Il ritratto va liberato con
+  `FreeAndDestroyMonPicSprite` (`ResetSpriteData` non libera il suo buffer).
+  La categoria di un NPC non mostra pallini (`pageCount` 0).
 - **Ritorno al riassunto di un Pokémon del PC** (#197): `MENU_STATE_RETURN_TO_FIELD`
   lo riapre con `PC_MON_CHOSEN` (`ShowPokemonSummaryScreen` legge box e posizione da
   `gSpecialVar_MonBoxId/MonBoxPos`). Con l'indice nudo e un modo RELEARNER
@@ -70,13 +66,11 @@ bug delle liste oltre 60 MT): `docs/plans/move-relearner-sg.md`.
 
 - **Ricorda mosse dal riassunto**: è una feature di expansion 1.15.2
   (`P_ENABLE_MOVE_RELEARNERS`), non di Soulgold. Hasep ne aveva però solo metà:
-  `ShowRelearnPrompt()` disegnava il prompt e **nessuno gestiva START**.
+  il prompt era disegnato e **nessuno gestiva START** (oggi il tasto è in testata, `summary.md`).
   **Egg e tutor a pagamento (fase 7 di `overworld-catch`, 20/11)**:
   `P_ENABLE_MOVE_RELEARNERS` **TRUE** come in SG (verificato su `310bf6a9`: SG la
   tiene TRUE e chiude egg/tutor con i suoi `AreEggMovesUnlocked/AreTutorMovesUnlocked`;
-  le MT restano libere, l'ho letto sul suo `CheckRelearnerStateFlag`). Con FALSE la
-  finestra del tag (`tilemapLeft` 22 invece di 18) esce dallo schermo: "TM START"
-  tagliato in "STAR", visto in emulatore, non da codice. Qui egg/tutor sono
+  le MT restano libere, l'ho letto sul suo `CheckRelearnerStateFlag`). Qui egg/tutor sono
   `P_FLAG_EGG_MOVES` = `FLAG_EGG_MOVES_UNLOCKED` (0x304, ex `FLAG_UNUSED_36`,
   `flags_hns.h`) e `P_FLAG_TUTOR_MOVES` = `FLAG_TUTOR_MOVES_UNLOCKED` (0x305),
   controllati **da soli** (senza `|| P_ENABLE`) in `move_relearner.c`, in

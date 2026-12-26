@@ -16,15 +16,15 @@
   <img src="docs/screenshots/catch.png" width="260" alt="A Weedle caught with a Ball thrown on the map">
   <br>
   <img src="docs/screenshots/strip_menu.png" width="260" alt="The pause menu strip">
-  <img src="docs/screenshots/quest_book.png" width="260" alt="The quest book">
+  <img src="docs/screenshots/quest_book.png" width="260" alt="The quest book, on the Gyms of The Journey">
   <img src="docs/screenshots/battle_dark.png" width="260" alt="A wild battle with the dark UI">
   <br>
   <img src="docs/screenshots/party_swsh.png" width="260" alt="The Sword/Shield-style party menu, dark">
-  <img src="docs/screenshots/bag.png" width="260" alt="Soulgold's bag screen, dark">
+  <img src="docs/screenshots/bag.png" width="260" alt="The bag, dark">
   <img src="docs/screenshots/options.png" width="260" alt="The OVERWORLD tab of the options, on DYNAMIC WEATHER">
   <br>
   <img src="docs/screenshots/color_gold_dark.png" width="260" alt="A battle with COLOR on GOLD and the dark UI">
-  <img src="docs/screenshots/color_silver_light.png" width="260" alt="The summary with COLOR on SILVER, light">
+  <img src="docs/screenshots/color_silver_light.png" width="260" alt="The Black and White style summary with COLOR on SILVER, light">
   <img src="docs/screenshots/color_crystal_dark.png" width="260" alt="The party menu with COLOR on CRYSTAL and the dark UI">
   <br>
   <img src="docs/screenshots/item_wheel.png" width="260" alt="The item wheel, open around the player">
@@ -32,8 +32,12 @@
   <img src="docs/screenshots/weather_snow.png" width="260" alt="Snow in Blackthorn City with DYNAMIC WEATHER">
   <br>
   <img src="docs/screenshots/map_battle.png" width="260" alt="Typhlosion fighting a wild Caterpie on the map of Route 30">
-  <img src="docs/screenshots/shop.png" width="260" alt="The new shop screen with the special Balls, dark">
+  <img src="docs/screenshots/shop.png" width="260" alt="The shop with the special Balls, dark">
   <img src="docs/screenshots/stat_editor.png" width="260" alt="The IV and EV editor in four color themes">
+  <br>
+  <img src="docs/screenshots/dexnav.png" width="260" alt="The DexNav on Route 32 with COLOR on GOLD, light">
+  <img src="docs/screenshots/pokedex.png" width="260" alt="Typhlosion's Pokédex entry, dark">
+  <img src="docs/screenshots/dialogue.png" width="260" alt="The save window with FRAME TYPE 22 and the choices as strips">
 </p>
 
 **Heart and Soul Plus** is an unofficial fan game built on
@@ -153,17 +157,21 @@ shows it too: quote it when you report a bug.
 - **Quest book**: what to do next and where, for the main story (*The
   Journey*, with the sixteen Gyms) and the side quests below, with a picture
   for each; START sorts it A-Z or in story order. A banner tells you when a quest is added to it.
+- **One look for the menus**: options, quest book, DexNav, bag, shop, party,
+  Pokédex, main menu and name keyboard share the slanted bands of the pause menu,
+  light or dark. The summary and the move relearner are in the style of **Black
+  and White**.
 - **Dark UI**: a dark theme for battle, the bag, the summary, the party
   screen, and every message and menu outside battle.
 - **Interface colors**: COLOR gives the whole interface the colors of Gold,
-  Silver or Crystal, light or dark as DARK UI says (DEFAULT keeps Heart &
-  Soul's); with Gold a shiny's health box is ruby. **FRAME TYPE 21** is a
-  double line in the style of the Game Boy Color games.
+  Silver or Crystal, light or dark as DARK UI says (DEFAULT is grey and red
+  in the menus and keeps Heart & Soul's colors elsewhere); with Gold a shiny's health box is ruby. **FRAME TYPE 21** is a
+  double line in the style of the Game Boy Color games; **TYPE 22**, the default of
+  a new game, has the slanted look of the START menu, with choices as strips on the map.
 - **Name plates**: the name of whoever speaks above the message box, for
   passers-by (by role), named characters and Trainers, with a color per
   Trainer class.
-- **Sword/Shield-style party menu**, or the classic one, and **Soulgold's bag
-  screen**.
+- **Sword/Shield-style party menu**, or the classic one.
 - **PC boxes**: sort a box or all of them by Pokédex number or name, and
   search for a species across every box.
 - **Move relearner from the summary** (Start on the moves page), with every
@@ -235,8 +243,7 @@ spoiled). The Candy Jar, the Shiny Genome and the Bottle Caps are there too.
   parent, 8x with two.
 - **Cheaper Balls and special Balls in every Mart**: prices in the
   [FAQ](docs/plus/FAQ.md#catching-on-the-map).
-- **New shop screen** by Mudskip: a panel over a scrolling background, dark
-  with DARK UI and warm light without it.
+- **New shop screen**, in the look of the bag, with COLOR and DARK UI.
 
 ---
 
@@ -360,7 +367,7 @@ reading on their own: see the
 - **missiri** - the Gen 8 type icons, from
   [Team Aqua's Asset Repo](https://github.com/Pawkkie/Team-Aquas-Asset-Repo)
   (free to use and modify with credit).
-- **Mudskip** - the shop menu panel and its scrolling background, from
+- **Mudskip** - the shop menu screen, whose MONEY and BP labels are still here, from
   [Team Aqua's Asset Repo](https://github.com/Pawkkie/Team-Aquas-Asset-Repo)
   (free to use with credit).
 
@@ -378,6 +385,13 @@ reading on their own: see the
   and the [CFRU-expansion](https://github.com/Shiny-Miner/CFRU-expansion/tree/Experiments)
   contributors) - the gym battle background, also retinted for the Elite Four,
   the Champion and the Battle Tower (CFRU folder of Team Aqua's Asset Repo).
+
+- **RavePossum** - the Black/White style summary screen, whose layout and tiles
+  come from the `bw_summary_screen_expansion` branch of
+  [`ravepossum/pokeemerald-expansion`](https://github.com/ravepossum/pokeemerald-expansion).
+  RavePossum credits **Againsts** (tiles), **Sphericalice**, **Vexx**,
+  **Buffelsaft**, **DizzyEgg**, **Zeturic**, **Greenphx9**, **Skeli**, **Zatsu**
+  and **Lhea**.
 
 **Heart & Soul and pokeemerald-expansion.** The DexNav, the HGSS Pokédex, the
 in-battle type icon code, the move relearner and the wild Pokémon on the map

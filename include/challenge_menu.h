@@ -7,6 +7,7 @@ struct ScriptContext;
 #define ONE_TYPE_OFF 31
 
 void CB2_InitChallengeMenu(void);
+const u8 *ChallengeMenu_GetOneTypeName(u32 sel);
 void ChallengeMenu_SetInitialSetup(bool8 isInitial);
 void Script_OpenChallengeMenu(struct ScriptContext *ctx);
 bool32 HMsOverwriteOptionActive(void);

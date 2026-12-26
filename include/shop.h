@@ -16,5 +16,6 @@ void CreateBPPokeBallShop(void);
 void CreateBPHoldItemShop2(void);
 void CreateBPPowerShop(void);
 void CreateKurtBallShop(void);
+void CB2_BuyMenu(void); // the buy menu on screen, see Menu_HasSlantLook
 
 #endif // GUARD_SHOP_H

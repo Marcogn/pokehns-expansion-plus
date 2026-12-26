@@ -28,6 +28,7 @@ NEW_GAME = os.path.join(ROOT, 'src', 'new_game.c')
 
 # Option names in Heart & Soul's own menus (PokemonHnS-Development/pokehns-expansion,
 # master, src/option_menu.c and src/challenge_menu.c, read on 2026-12-08).
+# Plus writes them in sentence case, so they are compared in upper case.
 # Anything not listed here is marked as new in Plus. Refresh with:
 #   git show upstream/master:src/option_menu.c | grep -o '\.name *= *COMPOUND_STRING("[^"]*")'
 HNS_OPTIONS = {
@@ -105,6 +106,7 @@ TOKEN_TEXT = [
     ('{PKMN}BALLS', 'Poké Balls'),
     ('{PKMN}BALL', 'Poké Ball'),
     ('{PKMN}CENTER', 'Pokémon Center'),
+    ('{PKMN}Center', 'Pokémon Center'),
     ('{PKMN}centers', 'Pokémon Centers'),
     ('{PKMN} ', 'Pokémon '),
     ('{PKMN}', 'Pokémon'),
@@ -186,7 +188,7 @@ def find_block(src, start):
 
 
 class Menu:
-    def __init__(self, path, struct):
+    def __init__(self, path, tabs):
         raw = open(path, encoding='utf-8').read()
         self.src = strip_comments(raw)
         self.defines = dict(re.findall(r'#define\s+(\w+)\s+(\d+)\b', self.src))
@@ -198,10 +200,10 @@ class Menu:
         for m in re.finditer(r'static const u8 \*const (\w+)\[\]\s*=', self.src):
             self.arrays[m.group(1)] = [self.entry(e) for e in split_top(find_block(self.src, m.end()))]
         self.tabs = []
-        tabs_m = re.search(r'static const struct TabDef sTabs\[TAB_COUNT\]\s*=', self.src)
+        tabs_m = re.search(r'const struct SettingsTab %s\[TAB_COUNT\]\s*=' % tabs, self.src)
         for e in split_top(find_block(self.src, tabs_m.end())):
             m = re.match(r'\[(\w+)\]\s*=\s*\{\s*COMPOUND_STRING\("([^"]*)"\),\s*(\w+),', e)
-            self.tabs.append((m.group(1), m.group(2), self.items(struct, m.group(3))))
+            self.tabs.append((m.group(1), m.group(2), self.items(m.group(3))))
 
     def entry(self, e):
         m = re.match(r'(\w+)\((.*)\)$', e, re.S)
@@ -217,8 +219,8 @@ class Menu:
             return self.texts[e]
         die(f'cannot read array entry {e!r}')
 
-    def items(self, struct, table):
-        m = re.search(r'static const struct %s %s\[\]\s*=' % (struct, table), self.src)
+    def items(self, table):
+        m = re.search(r'static const struct SettingsItem %s\[\]\s*=' % table, self.src)
         out = []
         for e in split_top(find_block(self.src, m.end())):
             em = re.match(r'\[(\w+)\]\s*=\s*\{(.*)\}$', e, re.S)
@@ -317,7 +319,7 @@ def md(s):
 
 
 def render_tab(kind, tab_name, items, loads, defaults, hns, locks=None):
-    lines = [f'### {tab_name}', '', TAB_INTROS[(kind, tab_name)], '']
+    lines = [f'### {tab_name}', '', TAB_INTROS[(kind, tab_name.upper())], '']
     head = '| Option | Choices | What it does |'
     sep = '| --- | --- | --- |'
     if locks is not None:
@@ -328,7 +330,7 @@ def render_tab(kind, tab_name, items, loads, defaults, hns, locks=None):
         if it['choices'] is None and it['id'] != 'ITEM_GENERAL_FRAMETYPE':
             continue  # NEXT / SAVE rows
         name = game_text(it['name'])
-        if it['name'] not in hns | MOVED_FROM_HNS:
+        if it['name'].upper() not in {n.upper() for n in hns | MOVED_FROM_HNS}:
             name += ' **(Plus)**'
         if it['choices'] is None:  # FRAME: a number cycled through
             frames = int(re.search(r'#define WINDOW_FRAMES_COUNT (\d+)', open(os.path.join(ROOT, 'include', 'text_window.h')).read()).group(1))
@@ -362,8 +364,8 @@ def render_tab(kind, tab_name, items, loads, defaults, hns, locks=None):
 
 def build():
     defaults = parse_defaults()
-    opt = Menu(OPTION_MENU, 'OptionMenuItem')
-    cha = Menu(CHALLENGE_MENU, 'ChallengeMenuItem')
+    opt = Menu(OPTION_MENU, 'gOptionMenuTabs')
+    cha = Menu(CHALLENGE_MENU, 'gChallengeMenuTabs')
     for key in list(NOTES) + list(SPECIAL_DEFAULTS):
         if not any(it['id'] == key for m in (opt, cha) for _, _, its in m.tabs for it in its):
             die(f'{key} is in NOTES or SPECIAL_DEFAULTS but no menu has it')

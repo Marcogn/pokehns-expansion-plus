@@ -476,6 +476,7 @@ static const u8 sCreditsText_MenusTitle[] = _("Menus");
 static const u8 sCreditsText_Mont[] = _("Mont (party menu)");
 static const u8 sCreditsText_Pollythadon[] = _("pollythadon (start menu)");
 static const u8 sCreditsText_PokemonSanFran[] = _("PokemonSanFran (quest menu)");
+static const u8 sCreditsText_Summary[] = _("RavePossum, Againsts (summary)");
 static const u8 sCreditsText_RideTitle[] = _("Ride System");
 static const u8 sCreditsText_Pokabbie[] = _("Pokabbie");
 static const u8 sCreditsText_AioSilver[] = _("Aio Silver");
@@ -517,6 +518,7 @@ static const struct CreditsEntry sCreditsEntry_MenusTitle = {11, TRUE, sCreditsT
 static const struct CreditsEntry sCreditsEntry_Mont = {11, FALSE, sCreditsText_Mont};
 static const struct CreditsEntry sCreditsEntry_Pollythadon = {11, FALSE, sCreditsText_Pollythadon};
 static const struct CreditsEntry sCreditsEntry_PokemonSanFran = {11, FALSE, sCreditsText_PokemonSanFran};
+static const struct CreditsEntry sCreditsEntry_Summary = {11, FALSE, sCreditsText_Summary};
 static const struct CreditsEntry sCreditsEntry_RideTitle = {11, TRUE, sCreditsText_RideTitle};
 static const struct CreditsEntry sCreditsEntry_Pokabbie = {11, FALSE, sCreditsText_Pokabbie};
 static const struct CreditsEntry sCreditsEntry_AioSilver = {11, FALSE, sCreditsText_AioSilver};
@@ -840,7 +842,7 @@ static const struct CreditsEntry *const sCreditsEntryPointerTable[PAGE_COUNT][EN
         &sCreditsEntry_Mont,
         &sCreditsEntry_Pollythadon,
         &sCreditsEntry_PokemonSanFran,
-        _,
+        &sCreditsEntry_Summary,
     },
     [PAGE_PLUS_RIDE] = {
         &sCreditsEntry_RideTitle,

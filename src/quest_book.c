@@ -1,7 +1,5 @@
 #include "global.h"
 #include "bg.h"
-#include "data.h"
-#include "decompress.h"
 #include "event_data.h"
 #include "event_object_movement.h"
 #include "field_screen_effect.h"
@@ -14,7 +12,6 @@
 #include "menu.h"
 #include "menu_helpers.h"
 #include "option_menu.h"
-#include "ui_theme.h"
 #include "overworld.h"
 #include "palette.h"
 #include "pokemon_icon.h"
@@ -28,7 +25,8 @@
 #include "strings.h"
 #include "task.h"
 #include "text.h"
-#include "text_window.h"
+#include "ui_kit.h"
+#include "window.h"
 #include "constants/rgb.h"
 #include "constants/songs.h"
 
@@ -41,16 +39,48 @@
 //  - one allocation for the rows, made once: PSF reallocated the list items
 //    on every filter change and never freed the old ones;
 //  - the list is rebuilt in place, with no blend fade between lists;
-//  - no change to ListMenu_ProcessInput: PSF made every list in the game wrap
-//    around, here the book's list simply stops at its ends.
+//  - the list stops at its ends, as PSF's did not (it made every list in the
+//    game wrap around);
+//  - drawn with the kit (ui_kit.h, plan docs/plans/ui-restyle.md, phase 4),
+//    with its own cursor instead of list_menu.c.
 
 #define ROW_NAME_LEN        48
-#define ROWS_SHOWN          4
-#define SPRITE_X            20
-#define SPRITE_Y            132
+#define SPRITE_X            26
+#define SPRITE_Y            123
 #define ITEM_ICON_TAG       102
-#define SCROLL_ARROW_TAG    110
-#define FOOTER_WIN_HEIGHT   8
+
+#define PAL_KIT             0   // its entry 0 is the page, so it has to be the backdrop
+#define PAL_ROWS            1
+
+// Tiles, from the character block the three BGs share. 0 stays empty.
+#define TILE_HEADER         32  // to 91
+#define TILE_ROWS           92  // to 391
+#define TILE_BOTTOM         392 // to 631
+
+// In the rows' window (it starts at y 16 of the screen).
+#define ROW_Y               2
+#define ROW_STEP            16
+#define ROW_HEIGHT          14
+#define ROW_LEFT            6
+#define ROW_RIGHT           234
+#define SCROLLBAR_X         236
+
+// In the bottom window (it starts at y 96).
+#define BAR_Y               3
+#define BAR_BOTTOM          51
+#define TAB_RIGHT           52
+#define BALL_Y              27
+#define BALL_RADIUS         21
+#define PLACE_Y             3
+#define DESC_Y              17
+#define DESC_LINE_STEP      14
+#define HINTS_Y             52
+
+enum
+{
+    BG_ROWS,
+    BG_BARS,  // header, footer, hints
+};
 
 enum
 {
@@ -64,44 +94,29 @@ enum
 
 enum
 {
-    WIN_LIST,
-    WIN_FOOTER,
     WIN_HEADER,
-};
-
-enum
-{
-    COLOR_HEADER,
-    COLOR_HEADER_DARK,
-    COLOR_REWARD,
-    COLOR_DONE,
-    COLOR_ACTIVE,
-    COLOR_FOOTER,
+    WIN_ROWS,
+    WIN_BOTTOM,
 };
 
 struct QuestBook
 {
     MainCallback savedCallback;
-    u8 *tilemap;
-    struct ListMenuItem *items;
     u8 *rowNames;
+    u8 *rowNew;             // whether each row still shows "New"
     u8 *order;              // the quests the list shows, in order
-    u8 maxRows;             // capacity of items, rowNames and order
+    u8 maxRows;             // capacity of rowNames, rowNew and order
     u8 numRows;             // rows in the list, "Close" included
     u8 filter;              // FILTER_*
     bool8 alpha;
     bool8 inSubquests;
     u8 parentQuest;
-    u8 listTaskId;
-    u8 arrowTaskId;
     u8 spriteSlot;
     u8 spriteId[2];
     u8 spriteType[2];
     u16 spriteGfx[2];
-    u16 scroll;
-    u16 row;
-    u16 parentScroll;       // where the main list was left on entering a quest
-    u16 parentRow;
+    struct UiKitList list;
+    struct UiKitList parentList; // where the main list was left on entering a quest
     u8 states[QUEST_COUNT]; // QUEST_STATE_*, see ReadQuestStates
 };
 
@@ -114,73 +129,9 @@ static void Task_QuestBookWaitFadeIn(u8 taskId);
 static void Task_QuestBookMain(u8 taskId);
 static void Task_QuestBookClose(u8 taskId);
 static void Task_OpenQuestBookFromScript(u8 taskId);
-static void MoveCursorFunc(s32 id, bool8 onInit, struct ListMenu *list);
-static void PrintStateTag(u8 windowId, u32 id, u8 y);
 static void RebuildList(bool32 restoreCursor);
 static void RebuildListOn(bool32 restoreCursor, s32 focusId);
 static void ShowDetails(s32 id);
-static void SetPictureBoxVisible(bool32 visible);
-static const u8 *GetHeaderColors(void);
-
-static const u32 sQuestBookTiles[] = INCBIN_U32("graphics/quest_book/menu.4bpp.smol");
-static const u32 sQuestBookTilemap[] = INCBIN_U32("graphics/quest_book/menu.bin.smolTM");
-static const u16 sQuestBookPalette[] = INCBIN_U16("graphics/quest_book/menu.gbapal");
-static const u16 sQuestBookPaletteDark[] = INCBIN_U16("graphics/quest_book/menu_dark.gbapal");
-
-// Entries of the book palette that only the picture box uses (fill and border,
-// counted on menu.4bpp): with no picture they take the footer's colour, which
-// makes the box disappear without touching the tilemap.
-#define PICTURE_BOX_FILL    1
-#define PICTURE_BOX_BORDER  6
-#define FOOTER_FILL         10
-
-// COLOR theme, on top of the light/dark palette. Entries counted on menu.png +
-// menu.bin (the visible 30x20 cells): 2 paper (13753 px), 3 ruled lines, 4 the
-// band around the paper (3918), 5 the thin line around the two paper panels,
-// 7/8 outer margin and ring, 9-12 the footer panel from its top highlight (9)
-// to its darkest edges (12), 10 the panel itself (12764), 6 picture box rim.
-// 1 (picture box fill) is not themed: pictures are drawn for a light backdrop
-// in both modes (menu_dark.pal keeps it light). The footer text is white, so
-// the panel stays a dark mix of FRAME_DARK and FRAME.
-static const struct UiThemeEntry sQuestThemeEntries[] =
-{
-    UI_THEME_ENTRY(2, SELECT),
-    UI_THEME_ENTRY(3, SHADOW),
-    UI_THEME_MIX(4, SELECT, FRAME, 3),
-    UI_THEME_ENTRY(5, FRAME),
-    UI_THEME_ENTRY(6, FRAME),
-    UI_THEME_MIX(7, FRAME_DARK, FRAME, 3),
-    UI_THEME_ENTRY(8, FRAME_DARK),
-    UI_THEME_MIX(9, FRAME_DARK, FRAME, 5),
-    UI_THEME_MIX(10, FRAME_DARK, FRAME, 3),
-    UI_THEME_MIX(11, FRAME_DARK, FRAME, 2),
-    UI_THEME_MIX(12, FRAME_DARK, FRAME, 1),
-};
-
-// The palette the book loaded into BG palette 0, kept for SetPictureBoxVisible.
-static EWRAM_DATA u16 sBookPalette[PLTT_SIZE_4BPP / sizeof(u16)] = {0};
-
-// Text colours for the dark theme, on palette 15. The standard menu palette
-// has dark grey text for a light page; the page here is near black. The light
-// text goes on its own entry and 2 stays dark grey: the A and R button glyphs
-// are a white pill with a letter in entry 2, and a light letter on the white
-// pill can't be read. The red/green/blue state tags get brighter versions.
-#define DARK_THEME_TEXT 10
-
-static const u16 sDarkTextPalette[PLTT_SIZE_4BPP / sizeof(u16)] =
-{
-    [0] = RGB_WHITE,
-    [1] = RGB_WHITE,
-    [2] = RGB(12, 12, 12),
-    [3] = RGB(26, 26, 25),
-    [4] = RGB(31, 12, 12),  // red: NEW, reward
-    [5] = RGB(31, 23, 14),
-    [6] = RGB(11, 27, 10),  // green: done, favourites
-    [7] = RGB(18, 30, 18),
-    [8] = RGB(14, 21, 31),  // blue: active
-    [9] = RGB(20, 24, 30),
-    [DARK_THEME_TEXT] = RGB(28, 27, 22),
-};
 
 static const u8 sText_AllHeader[] = _("All Quests");
 static const u8 sText_UnlockedHeader[] = _("Not Started");
@@ -190,82 +141,58 @@ static const u8 sText_CompletedHeader[] = _("Completed Quests");
 static const u8 sText_AlphaSuffix[] = _(" A-Z");
 static const u8 sText_Count[] = _("{STR_VAR_1}/{STR_VAR_2}");
 static const u8 sText_Locked[] = _("??????");
-static const u8 sText_Active[] = _("Active");
-static const u8 sText_Reward[] = _("Reward");
-static const u8 sText_Done[] = _("Done");
-static const u8 sText_Location[] = _("Location: {STR_VAR_2}");
-static const u8 sText_NothingYet[] = _("Nothing to do yet.");
-static const u8 sText_ReturnForReward[] = _("Your reward is waiting.\nReturn to {STR_VAR_2}!");
-static const u8 sText_TypeButton[] = _("{R_BUTTON}Type");
 static const u8 sText_Close[] = _("Close");
 static const u8 sText_Back[] = _("Back");
-static const u8 sText_ColorGreen[] = _("{COLOR GREEN}");
-static const u8 sText_ColorRed[] = _("{COLOR RED} NEW");
-static const u8 sText_SubquestButton[] = _(" {A_BUTTON}");
 static const u8 sText_DotSpace[] = _(". ");
+const u8 gText_QuestBookNew[] = _("New");
+const u8 gText_QuestBookActive[] = _("Active");
+const u8 gText_QuestBookReward[] = _("Reward");
+const u8 gText_QuestBookDone[] = _("Done");
+const u8 gText_QuestBookSubquestButton[] = _(" {A_BUTTON}");
+const u8 gText_QuestBookNothingYet[] = _("Nothing to do yet.");
+const u8 gText_QuestBookReturnForReward[] = _("Your reward is waiting.\nGo to {STR_VAR_2}!");
+const u8 gText_QuestBookHints[] = _("{A_BUTTON}Steps {R_BUTTON}Type {START_BUTTON}A-Z {SELECT_BUTTON}Favorite {B_BUTTON}Back");
+const u8 gText_QuestBookHintsSubquests[] = _("{B_BUTTON}Back");
 
 static const struct BgTemplate sBgTemplates[] =
 {
-    {
-        // all text
-        .bg = 0,
-        .charBaseIndex = 0,
-        .mapBaseIndex = 31,
-        .priority = 1
-    },
-    {
-        // the panel behind it
-        .bg = 1,
-        .charBaseIndex = 3,
-        .mapBaseIndex = 30,
-        .priority = 2
-    },
+    { .bg = BG_ROWS, .charBaseIndex = 1, .mapBaseIndex = 29, .priority = 2 },
+    { .bg = BG_BARS, .charBaseIndex = 1, .mapBaseIndex = 30, .priority = 1 },
 };
 
 static const struct WindowTemplate sWindowTemplates[] =
 {
-    [WIN_LIST] =
-    {
-        .bg = 0,
-        .tilemapLeft = 0,
-        .tilemapTop = 2,
-        .width = 30,
-        .height = 8,
-        .paletteNum = 15,
-        .baseBlock = 1
-    },
-    [WIN_FOOTER] =
-    {
-        .bg = 0,
-        .tilemapLeft = 0,
-        .tilemapTop = 12,
-        .width = 30,
-        .height = FOOTER_WIN_HEIGHT,
-        .paletteNum = 15,
-        .baseBlock = 241
-    },
     [WIN_HEADER] =
     {
-        .bg = 0,
+        .bg = BG_BARS,
         .tilemapLeft = 0,
         .tilemapTop = 0,
         .width = 30,
         .height = 2,
-        .paletteNum = 15,
-        .baseBlock = 481
+        .paletteNum = PAL_KIT,
+        .baseBlock = TILE_HEADER
+    },
+    [WIN_ROWS] =
+    {
+        .bg = BG_ROWS,
+        .tilemapLeft = 0,
+        .tilemapTop = 2,
+        .width = 30,
+        .height = 10,
+        .paletteNum = PAL_ROWS,
+        .baseBlock = TILE_ROWS
+    },
+    [WIN_BOTTOM] =
+    {
+        .bg = BG_BARS,
+        .tilemapLeft = 0,
+        .tilemapTop = 12,
+        .width = 30,
+        .height = 8,
+        .paletteNum = PAL_KIT,
+        .baseBlock = TILE_BOTTOM
     },
     DUMMY_WIN_TEMPLATE
-};
-
-// Background, foreground, shadow.
-static const u8 sFontColors[][3] =
-{
-    [COLOR_HEADER] = { TEXT_COLOR_TRANSPARENT, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_TRANSPARENT },
-    [COLOR_HEADER_DARK] = { TEXT_COLOR_TRANSPARENT, DARK_THEME_TEXT, TEXT_COLOR_TRANSPARENT },
-    [COLOR_REWARD] = { TEXT_COLOR_TRANSPARENT, TEXT_COLOR_RED,       TEXT_COLOR_TRANSPARENT },
-    [COLOR_DONE]   = { TEXT_COLOR_TRANSPARENT, TEXT_COLOR_GREEN,     TEXT_COLOR_TRANSPARENT },
-    [COLOR_ACTIVE] = { TEXT_COLOR_TRANSPARENT, TEXT_COLOR_BLUE,      TEXT_COLOR_TRANSPARENT },
-    [COLOR_FOOTER] = { TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,     TEXT_COLOR_TRANSPARENT },
 };
 
 static const u8 *const sFilterHeaders[FILTER_COUNT] =
@@ -285,6 +212,15 @@ static const u8 sFilterStates[FILTER_COUNT] =
     [FILTER_REWARD] = QUEST_STATE_REWARD,
     [FILTER_COMPLETED] = QUEST_STATE_COMPLETED,
 };
+
+void QuestBook_GetRowPalette(u16 *palette)
+{
+    bool32 dark = IsDarkUiEnabled();
+
+    UiKit_GetPalette(palette);
+    palette[QUEST_COLOR_GREEN] = dark ? RGB(15, 28, 16) : RGB(3, 15, 6);
+    palette[QUEST_COLOR_GREEN_BAND] = RGB(24, 31, 22);
+}
 
 // ---- Entry points ----
 
@@ -337,13 +273,12 @@ static void FreeBook(void)
 {
     if (sBook == NULL)
         return;
-    Free(sBook->tilemap);
-    Free(sBook->items);
+    FreeAllWindowBuffers();
     Free(sBook->rowNames);
+    Free(sBook->rowNew);
     Free(sBook->order);
     Free(sBook);
     sBook = NULL;
-    FreeAllWindowBuffers();
 }
 
 static u32 GetMaxRows(void)
@@ -365,10 +300,10 @@ static bool32 AllocRows(void)
     // One more for "Close". Never zero-sized, so a book with no quests
     // (QUEST_COUNT 0) still allocates.
     sBook->maxRows = rows + 1;
-    sBook->items = Alloc(sizeof(struct ListMenuItem) * sBook->maxRows);
     sBook->rowNames = Alloc(ROW_NAME_LEN * sBook->maxRows);
+    sBook->rowNew = Alloc(sBook->maxRows);
     sBook->order = Alloc(sBook->maxRows);
-    return sBook->items != NULL && sBook->rowNames != NULL && sBook->order != NULL;
+    return sBook->rowNames != NULL && sBook->rowNew != NULL && sBook->order != NULL;
 }
 
 static void BailOut(void)
@@ -382,69 +317,52 @@ static void BailOut(void)
 
 static void QuestBook_Setup(void)
 {
+    u32 i;
+    u16 rowPalette[UI_KIT_COLOR_COUNT];
+
     switch (gMain.state)
     {
     case 0:
         SetVBlankHBlankCallbacksToNull();
         ClearScheduledBgCopiesToVram();
         ScanlineEffect_Stop();
+        // The empty cells of the bars' BG draw tile 0 of the field's graphics.
+        DmaClearLarge16(3, (void *)VRAM, VRAM_SIZE, 0x1000);
+        DmaClear32(3, OAM, OAM_SIZE);
         FreeAllSpritePalettes();
         ResetPaletteFade();
         ResetSpriteData();
         ResetTasks();
         ResetAllBgsCoordinates();
         ResetBgsAndClearDma3BusyFlags(0);
-        sBook->tilemap = Alloc(BG_SCREEN_SIZE);
-        if (sBook->tilemap == NULL || !AllocRows())
+        if (!AllocRows())
         {
             BailOut();
             return;
         }
-        memset(sBook->tilemap, 0, BG_SCREEN_SIZE);
         InitBgsFromTemplates(0, sBgTemplates, ARRAY_COUNT(sBgTemplates));
-        SetBgTilemapBuffer(1, sBook->tilemap);
-        ResetTempTileDataBuffers();
-        DecompressAndCopyTileDataToVram(1, sQuestBookTiles, 0, 0, 0);
         gMain.state++;
         break;
     case 1:
-        if (FreeTempTileDataBuffersIfPossible())
-            return;
-        CopyToBgTilemapBuffer(1, sQuestBookTilemap, 0, 0);
-        // The windows print on palette 15; it holds the text colours.
-        CpuCopy16(IsDarkUiEnabled() ? sQuestBookPaletteDark : sQuestBookPalette, sBookPalette, PLTT_SIZE_4BPP);
-        if (GetUiThemeColors() != NULL)
-            ApplyUiThemeEntries(sBookPalette, GetUiThemeColors(), sQuestThemeEntries, ARRAY_COUNT(sQuestThemeEntries));
-        if (IsDarkUiEnabled())
-        {
-            LoadPalette(sBookPalette, BG_PLTT_ID(0), PLTT_SIZE_4BPP);
-            LoadPalette(sDarkTextPalette, BG_PLTT_ID(15), PLTT_SIZE_4BPP);
-        }
-        else
-        {
-            LoadPalette(sBookPalette, BG_PLTT_ID(0), PLTT_SIZE_4BPP);
-            LoadPalette(gStandardMenuPalette, BG_PLTT_ID(15), PLTT_SIZE_4BPP);
-        }
-        SetPictureBoxVisible(FALSE);
         InitWindows(sWindowTemplates);
         DeactivateAllTextPrinters();
-        FillWindowPixelBuffer(WIN_LIST, PIXEL_FILL(0));
-        FillWindowPixelBuffer(WIN_FOOTER, PIXEL_FILL(0));
-        FillWindowPixelBuffer(WIN_HEADER, PIXEL_FILL(0));
-        PutWindowTilemap(WIN_LIST);
-        PutWindowTilemap(WIN_FOOTER);
-        PutWindowTilemap(WIN_HEADER);
+        UiKit_LoadPalette(PAL_KIT);
+        QuestBook_GetRowPalette(rowPalette);
+        LoadPalette(rowPalette, BG_PLTT_ID(PAL_ROWS), sizeof(rowPalette));
+        for (i = WIN_HEADER; i <= WIN_BOTTOM; i++)
+        {
+            FillWindowPixelBuffer(i, PIXEL_FILL(UI_KIT_PAGE));
+            PutWindowTilemap(i);
+        }
         SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_1D_MAP | DISPCNT_OBJ_ON);
         SetGpuReg(REG_OFFSET_BLDCNT, 0);
-        ShowBg(0);
-        ShowBg(1);
-        ScheduleBgCopyTilemapToVram(0);
-        ScheduleBgCopyTilemapToVram(1);
+        ShowBg(BG_ROWS);
+        ShowBg(BG_BARS);
+        ScheduleBgCopyTilemapToVram(BG_ROWS);
+        ScheduleBgCopyTilemapToVram(BG_BARS);
         gMain.state++;
         break;
     case 2:
-        sBook->listTaskId = TASK_NONE;
-        sBook->arrowTaskId = TASK_NONE;
         CreateTask(Task_QuestBookWaitFadeIn, 0);
         QuestLog_SyncSeen();
         RebuildList(FALSE);
@@ -562,21 +480,15 @@ static u8 *GetRowName(u32 row)
 
 static void BuildQuestRowName(u8 *dst, u32 quest)
 {
-    u32 state = sBook->states[quest];
-
     dst[0] = EOS;
-    if (state == QUEST_STATE_LOCKED)
+    if (sBook->states[quest] == QUEST_STATE_LOCKED)
     {
         AppendBounded(dst, sText_Locked);
         return;
     }
-    if (QuestLog_IsFavorite(quest))
-        AppendBounded(dst, sText_ColorGreen);
     AppendBounded(dst, QuestLog_GetName(quest));
     if (HasSubquestList(quest))
-        AppendBounded(dst, sText_SubquestButton);
-    if (QuestLog_IsNew(quest, state))
-        AppendBounded(dst, sText_ColorRed);
+        AppendBounded(dst, gText_QuestBookSubquestButton);
 }
 
 static void BuildSubquestRowName(u8 *dst, u32 quest, u32 subquest)
@@ -598,8 +510,7 @@ static void BuildItems(void)
         for (i = 0; i < count; i++)
         {
             BuildSubquestRowName(GetRowName(i), sBook->parentQuest, i);
-            sBook->items[i].name = GetRowName(i);
-            sBook->items[i].id = i;
+            sBook->rowNew[i] = FALSE;
         }
     }
     else
@@ -607,15 +518,33 @@ static void BuildItems(void)
         count = CollectQuests();
         for (i = 0; i < count; i++)
         {
-            BuildQuestRowName(GetRowName(i), sBook->order[i]);
-            sBook->items[i].name = GetRowName(i);
-            sBook->items[i].id = sBook->order[i];
+            u32 quest = sBook->order[i];
+
+            BuildQuestRowName(GetRowName(i), quest);
+            // Read once here: the cursor marks the quest seen, the row keeps
+            // its "New" until the list is built again.
+            sBook->rowNew[i] = sBook->states[quest] != QUEST_STATE_LOCKED && QuestLog_IsNew(quest, sBook->states[quest]);
         }
     }
-    sBook->items[count].name = sBook->inSubquests ? sText_Back : sText_Close;
-    sBook->items[count].id = LIST_CANCEL;
+    StringCopy(GetRowName(count), sBook->inSubquests ? sText_Back : sText_Close);
+    sBook->rowNew[count] = FALSE;
     sBook->numRows = count + 1;
 }
+
+// The quest or subquest of a row, LIST_CANCEL for the last one.
+static s32 GetRowId(u32 row)
+{
+    if (row == sBook->numRows - 1)
+        return LIST_CANCEL;
+    return sBook->inSubquests ? (s32)row : sBook->order[row];
+}
+
+static s32 GetSelectedId(void)
+{
+    return GetRowId(UiKitList_GetSelected(&sBook->list));
+}
+
+// ---- Drawing ----
 
 static void PrintHeader(void)
 {
@@ -645,51 +574,132 @@ static void PrintHeader(void)
         context = sFilterHeaders[sBook->filter];
     }
 
-    FillWindowPixelBuffer(WIN_HEADER, PIXEL_FILL(0));
     StringCopy(gStringVar3, context);
     if (!sBook->inSubquests && sBook->alpha)
         StringAppend(gStringVar3, sText_AlphaSuffix);
-    AddTextPrinterParameterized4(WIN_HEADER, FONT_SMALL, 10, 1, 0, 1, GetHeaderColors(), 0, gStringVar3);
-
     ConvertIntToDecimalStringN(gStringVar1, shown, STR_CONV_MODE_LEFT_ALIGN, 3);
     ConvertIntToDecimalStringN(gStringVar2, total, STR_CONV_MODE_LEFT_ALIGN, 3);
     StringExpandPlaceholders(gStringVar4, sText_Count);
-    AddTextPrinterParameterized4(WIN_HEADER, FONT_SMALL, 167, 1, 0, 1, GetHeaderColors(), 0, gStringVar4);
-
-    if (!sBook->inSubquests)
-        AddTextPrinterParameterized4(WIN_HEADER, FONT_SMALL, 198, 1, 0, 1, GetHeaderColors(), 0, sText_TypeButton);
-    CopyWindowToVram(WIN_HEADER, COPYWIN_FULL);
+    UiKit_DrawHeader(WIN_HEADER, gStringVar3, 0, 1, gStringVar4);
+    CopyWindowToVram(WIN_HEADER, COPYWIN_GFX);
 }
 
-static void RemoveArrows(void)
+// The right-hand tag of a row: the state of a quest, what a done subquest was.
+static const u8 *GetRowTag(s32 id, u32 *color)
 {
-    if (sBook->arrowTaskId != TASK_NONE)
+    if (id == LIST_CANCEL)
+        return NULL;
+    if (sBook->inSubquests)
     {
-        RemoveScrollIndicatorArrowPair(sBook->arrowTaskId);
-        sBook->arrowTaskId = TASK_NONE;
+        const struct QuestInfo *info = QuestLog_GetInfo(sBook->parentQuest);
+
+        *color = QUEST_COLOR_GREEN;
+        if (QuestLog_IsSubquestDone(sBook->parentQuest, id) && info->subquestInfo != NULL)
+            return info->subquestInfo[id].type;
+        return NULL;
+    }
+    switch (sBook->states[id])
+    {
+    case QUEST_STATE_COMPLETED:
+        *color = QUEST_COLOR_GREEN;
+        return gText_QuestBookDone;
+    case QUEST_STATE_REWARD:
+        *color = UI_KIT_ACCENT;
+        return gText_QuestBookReward;
+    case QUEST_STATE_ACTIVE:
+        *color = UI_KIT_TEXT;
+        return gText_QuestBookActive;
+    }
+    return NULL;
+}
+
+static void DrawRow(u32 slot)
+{
+    bool32 selected = slot == sBook->list.row;
+    u32 row = sBook->list.scroll + slot;
+    s32 y = ROW_Y + slot * ROW_STEP;
+    s32 x = QUEST_TAG_RIGHT, id;
+    u32 color, shadow, tagColor = UI_KIT_TEXT;
+    const u8 *tag;
+
+    UiKit_FillRect(WIN_ROWS, 0, y, ROW_RIGHT, y + ROW_HEIGHT - 1, UI_KIT_PAGE);
+    if (slot >= sBook->list.shown)
+        return;
+    id = GetRowId(row);
+
+    if (selected)
+        UiKit_DrawBand(WIN_ROWS, ROW_LEFT, y, ROW_RIGHT, y + ROW_HEIGHT - 1);
+
+    shadow = selected ? UI_KIT_BAND_LOW : UI_KIT_SHADOW;
+    color = selected ? UI_KIT_WHITE : UI_KIT_TEXT;
+    if (!sBook->inSubquests && id != LIST_CANCEL)
+    {
+        if (sBook->states[id] == QUEST_STATE_LOCKED)
+            color = selected ? UI_KIT_BAND_DIM : UI_KIT_DIM;
+        else if (QuestLog_IsFavorite(id))
+            color = selected ? QUEST_COLOR_GREEN_BAND : QUEST_COLOR_GREEN;
+    }
+    UiKit_Print(WIN_ROWS, QUEST_FONT, QUEST_NAME_X, y - 1, color, shadow, GetRowName(row));
+
+    tag = GetRowTag(id, &tagColor);
+    if (tag != NULL)
+    {
+        x -= GetStringWidth(QUEST_FONT, tag, 0);
+        UiKit_Print(WIN_ROWS, QUEST_FONT, x, y - 1, selected ? UI_KIT_WHITE : tagColor, shadow, tag);
+        x -= QUEST_TAG_GAP;
+    }
+    if (sBook->rowNew[row])
+    {
+        x -= GetStringWidth(QUEST_FONT, gText_QuestBookNew, 0);
+        UiKit_Print(WIN_ROWS, QUEST_FONT, x, y - 1, selected ? UI_KIT_WHITE : UI_KIT_ACCENT, shadow, gText_QuestBookNew);
     }
 }
 
-static void DestroyList(void)
+static void DrawScrollbar(void)
 {
-    RemoveArrows();
-    if (sBook->listTaskId != TASK_NONE)
-    {
-        DestroyListMenuTask(sBook->listTaskId, &sBook->scroll, &sBook->row);
-        sBook->listTaskId = TASK_NONE;
-    }
+    s32 height = QUEST_ROWS_SHOWN * ROW_STEP - 2;
+    s32 thumb, top;
+
+    UiKit_FillRect(WIN_ROWS, SCROLLBAR_X, ROW_Y, SCROLLBAR_X + 2, ROW_Y + height - 1, UI_KIT_PAGE);
+    if (sBook->list.count <= sBook->list.shown)
+        return;
+    thumb = max(height * sBook->list.shown / sBook->list.count, 4);
+    top = ROW_Y + (height - thumb) * sBook->list.scroll / (sBook->list.count - sBook->list.shown);
+    UiKit_FillRect(WIN_ROWS, SCROLLBAR_X, ROW_Y, SCROLLBAR_X + 2, ROW_Y + height - 1, UI_KIT_SHADOW);
+    UiKit_FillRect(WIN_ROWS, SCROLLBAR_X, top, SCROLLBAR_X + 2, top + thumb - 1, UI_KIT_BAND_LIT);
 }
 
-// The cursor of a list that has shrunk, or of a different list, has to land
-// on a row that exists.
-static void ClampCursor(void)
+static void DrawRows(void)
 {
-    u32 maxShowed = min(sBook->numRows, ROWS_SHOWN);
+    u32 i;
 
-    if (sBook->scroll + maxShowed > sBook->numRows)
-        sBook->scroll = sBook->numRows - maxShowed;
-    if (sBook->row >= maxShowed)
-        sBook->row = maxShowed - 1;
+    for (i = 0; i < QUEST_ROWS_SHOWN; i++)
+        DrawRow(i);
+    DrawScrollbar();
+    CopyWindowToVram(WIN_ROWS, COPYWIN_GFX);
+}
+
+// One step of the list under a still cursor, as in settings_screen.c: the
+// pixels move and only the rows that change are drawn.
+static void ScrollRows(bool32 down)
+{
+    const u32 step = sWindowTemplates[WIN_ROWS].width * TILE_SIZE_4BPP * ROW_STEP / 8;
+    const u32 size = sWindowTemplates[WIN_ROWS].width * TILE_SIZE_4BPP * sWindowTemplates[WIN_ROWS].height - step;
+    u8 *pixels = gWindows[WIN_ROWS].tileData;
+    u32 row = sBook->list.row, before = down ? row - 1 : row + 1, incoming = down ? QUEST_ROWS_SHOWN - 1 : 0;
+    u32 i;
+
+    if (down)
+        memmove(pixels, pixels + step, size);
+    else
+        memmove(pixels + step, pixels, size);
+    for (i = 0; i < QUEST_ROWS_SHOWN; i++)
+    {
+        if (i == row || i == before || i == incoming)
+            DrawRow(i);
+    }
+    DrawScrollbar();
+    CopyWindowToVram(WIN_ROWS, COPYWIN_GFX);
 }
 
 static void RebuildList(bool32 restoreCursor)
@@ -701,99 +711,38 @@ static void RebuildList(bool32 restoreCursor)
 // moved, favourites go first), scrolling as little as possible.
 static void RebuildListOn(bool32 restoreCursor, s32 focusId)
 {
-    u32 i, maxShowed;
+    u32 i, shown;
+    struct UiKitList *list = &sBook->list;
 
-    DestroyList();
     ReadQuestStates();
     BuildItems();
-    maxShowed = min(sBook->numRows, ROWS_SHOWN);
+    shown = min(sBook->numRows, QUEST_ROWS_SHOWN);
 
     if (restoreCursor)
-    {
-        sBook->scroll = sBook->parentScroll;
-        sBook->row = sBook->parentRow;
-    }
+        *list = sBook->parentList;
     else
-    {
-        sBook->scroll = 0;
-        sBook->row = 0;
-    }
+        list->scroll = list->row = 0;
+    list->count = sBook->numRows;
+    list->shown = shown;
     for (i = 0; focusId != LIST_NOTHING_CHOSEN && i < sBook->numRows; i++)
     {
-        if (sBook->items[i].id == focusId)
+        if (GetRowId(i) == focusId)
         {
-            sBook->scroll = i < maxShowed ? 0 : i - (maxShowed - 1);
-            sBook->row = i - sBook->scroll;
+            list->scroll = i < shown ? 0 : i - (shown - 1);
+            list->row = i - list->scroll;
             break;
         }
     }
-    ClampCursor();
+    // The cursor of a list that has shrunk, or of a different one, has to
+    // land on a row that exists.
+    if (list->scroll + shown > sBook->numRows)
+        list->scroll = sBook->numRows - shown;
+    if (list->row >= shown)
+        list->row = shown - 1;
 
-    gMultiuseListMenuTemplate.items = sBook->items;
-    gMultiuseListMenuTemplate.totalItems = sBook->numRows;
-    gMultiuseListMenuTemplate.maxShowed = maxShowed;
-    gMultiuseListMenuTemplate.windowId = WIN_LIST;
-    gMultiuseListMenuTemplate.header_X = 0;
-    gMultiuseListMenuTemplate.item_X = 23;
-    gMultiuseListMenuTemplate.cursor_X = 15;
-    gMultiuseListMenuTemplate.upText_Y = 1;
-    gMultiuseListMenuTemplate.cursorPal = GetHeaderColors()[1];
-    gMultiuseListMenuTemplate.fillValue = 0;
-    gMultiuseListMenuTemplate.cursorShadowPal = TEXT_COLOR_TRANSPARENT;
-    gMultiuseListMenuTemplate.lettersSpacing = 1;
-    gMultiuseListMenuTemplate.itemVerticalPadding = 0;
-    gMultiuseListMenuTemplate.scrollMultiple = LIST_MULTIPLE_SCROLL_DPAD;
-    gMultiuseListMenuTemplate.fontId = FONT_NARROW;
-    gMultiuseListMenuTemplate.cursorKind = CURSOR_BLACK_ARROW;
-    gMultiuseListMenuTemplate.moveCursorFunc = MoveCursorFunc;
-    gMultiuseListMenuTemplate.itemPrintFunc = PrintStateTag;
-
-    FillWindowPixelBuffer(WIN_LIST, PIXEL_FILL(0));
     PrintHeader();
-    sBook->listTaskId = ListMenuInit(&gMultiuseListMenuTemplate, sBook->scroll, sBook->row);
-    sBook->arrowTaskId = AddScrollIndicatorArrowPairParameterized(SCROLL_ARROW_UP, 228, 19, 77,
-                                                                  sBook->numRows - maxShowed,
-                                                                  SCROLL_ARROW_TAG, SCROLL_ARROW_TAG,
-                                                                  &sBook->scroll);
-}
-
-// The right-hand tag of a row: the state of a quest, what a done subquest was.
-static void PrintStateTag(u8 windowId, u32 id, u8 y)
-{
-    const u8 *text = NULL;
-    u32 color = IsDarkUiEnabled() ? COLOR_HEADER_DARK : COLOR_HEADER;
-
-    if (id == (u32)LIST_CANCEL)
-        return;
-
-    if (sBook->inSubquests)
-    {
-        const struct QuestInfo *info = QuestLog_GetInfo(sBook->parentQuest);
-
-        if (QuestLog_IsSubquestDone(sBook->parentQuest, id) && info->subquestInfo != NULL)
-            text = info->subquestInfo[id].type;
-        color = COLOR_DONE;
-    }
-    else
-    {
-        switch (sBook->states[id])
-        {
-        case QUEST_STATE_COMPLETED:
-            text = sText_Done;
-            color = COLOR_DONE;
-            break;
-        case QUEST_STATE_REWARD:
-            text = sText_Reward;
-            color = COLOR_REWARD;
-            break;
-        case QUEST_STATE_ACTIVE:
-            text = sText_Active;
-            color = COLOR_ACTIVE;
-            break;
-        }
-    }
-    if (text != NULL)
-        AddTextPrinterParameterized4(windowId, FONT_SMALL, 200, y, 0, 0, sFontColors[color], TEXT_SKIP_DRAW, text);
+    DrawRows();
+    ShowDetails(GetSelectedId());
 }
 
 // ---- The picture and the text under the list ----
@@ -856,8 +805,9 @@ static void ShowPicture(u32 sprite, u32 type)
         spriteId = AddItemIconSprite(ITEM_ICON_TAG + slot, ITEM_ICON_TAG + slot, sprite);
         if (spriteId != MAX_SPRITES)
         {
+            // The icon is 24x24 in the corner of its 32x32 sprite.
             gSprites[spriteId].x = SPRITE_X + 4;
-            gSprites[spriteId].y = SPRITE_Y + 8;
+            gSprites[spriteId].y = SPRITE_Y + 4;
         }
         break;
     case QUEST_SPRITE_MON:
@@ -876,44 +826,39 @@ static void ShowPicture(u32 sprite, u32 type)
     if (slot != sBook->spriteSlot)
         DestroyPicture(sBook->spriteSlot);
     sBook->spriteSlot = slot;
-    SetPictureBoxVisible(sBook->spriteId[slot] != SPRITE_NONE);
 }
 
-static const u8 *GetHeaderColors(void)
+// The place where to go, two lines of what to do, the picture's ball and the
+// buttons.
+static void DrawFooter(const u8 *map, const u8 *desc, void (*bufferText)(void), bool32 withPicture)
 {
-    return sFontColors[IsDarkUiEnabled() ? COLOR_HEADER_DARK : COLOR_HEADER];
-}
+    bool32 dark = IsDarkUiEnabled();
+    u8 colors[3] = {TEXT_COLOR_TRANSPARENT, UI_KIT_WHITE, UI_KIT_GREY};
+    u32 lineSpacing = DESC_LINE_STEP - GetFontAttribute(QUEST_FONT, FONTATTR_MAX_LETTER_HEIGHT);
 
-static void SetPictureBoxVisible(bool32 visible)
-{
-    const u16 *pal = sBookPalette;
-    u16 colors[2];
-
-    colors[0] = pal[visible ? PICTURE_BOX_FILL : FOOTER_FILL];
-    colors[1] = pal[visible ? PICTURE_BOX_BORDER : FOOTER_FILL];
-    // Two entries written one by one: they are not next to each other.
-    LoadPalette(&colors[0], BG_PLTT_ID(0) + PICTURE_BOX_FILL, sizeof(u16));
-    LoadPalette(&colors[1], BG_PLTT_ID(0) + PICTURE_BOX_BORDER, sizeof(u16));
-}
-
-static void PrintFooter(const u8 *map, const u8 *desc, void (*bufferText)(void))
-{
-    FillWindowPixelBuffer(WIN_FOOTER, PIXEL_FILL(0));
+    UiKit_FillRect(WIN_BOTTOM, 0, 0, DISPLAY_WIDTH - 1, BAR_Y - 1, UI_KIT_PAGE);
+    UiKit_FillRect(WIN_BOTTOM, 0, BAR_Y, DISPLAY_WIDTH - 1, BAR_BOTTOM, UI_KIT_BASE);
+    UiKit_FillLean(WIN_BOTTOM, 0, BAR_Y, TAB_RIGHT, BAR_BOTTOM, UI_KIT_TAB, UI_KIT_LEAN_RIGHT);
+    if (withPicture)
+        UiKit_DrawBall(WIN_BOTTOM, SPRITE_X, BALL_Y, BALL_RADIUS, TRUE, dark ? UI_KIT_BASE : UI_KIT_WHITE);
     if (bufferText != NULL)
         bufferText();
     if (map != NULL)
-    {
-        StringCopy(gStringVar2, map);
-        StringExpandPlaceholders(gStringVar4, sText_Location);
-        AddTextPrinterParameterized4(WIN_FOOTER, FONT_NARROW, 2, 3, 2, 0, sFontColors[COLOR_FOOTER], TEXT_SKIP_DRAW, gStringVar4);
-    }
+        UiKit_Print(WIN_BOTTOM, QUEST_FONT, QUEST_TEXT_X, PLACE_Y, UI_KIT_GLOW, UI_KIT_GREY, map);
     if (desc != NULL)
     {
         StringCopy(gStringVar2, map != NULL ? map : gText_EmptyString2);
         StringExpandPlaceholders(gStringVar4, desc);
-        AddTextPrinterParameterized4(WIN_FOOTER, FONT_NARROW, 40, 19, 1, 0, sFontColors[COLOR_FOOTER], TEXT_SKIP_DRAW, gStringVar4);
+        AddTextPrinterParameterized4(WIN_BOTTOM, QUEST_FONT, QUEST_TEXT_X, DESC_Y, 0, lineSpacing, colors, TEXT_SKIP_DRAW, gStringVar4);
     }
-    CopyWindowToVram(WIN_FOOTER, COPYWIN_GFX);
+    UiKit_DrawHints(WIN_BOTTOM, HINTS_Y, sBook->inSubquests ? gText_QuestBookHintsSubquests : gText_QuestBookHints);
+    CopyWindowToVram(WIN_BOTTOM, COPYWIN_GFX);
+}
+
+static void ShowFooter(const u8 *map, const u8 *desc, void (*bufferText)(void), u32 sprite, u32 type)
+{
+    DrawFooter(map, desc, bufferText, type != QUEST_SPRITE_NONE);
+    ShowPicture(sprite, type);
 }
 
 static void ShowSubquestDetails(u32 subquest)
@@ -930,8 +875,7 @@ static void ShowSubquestDetails(u32 subquest)
     {
         const struct QuestSubquestInfo *sub = &info->subquestInfo[subquest];
 
-        PrintFooter(map, sub->desc, info->bufferText);
-        ShowPicture(sub->sprite, sub->spriteType);
+        ShowFooter(map, sub->desc, info->bufferText, sub->sprite, sub->spriteType);
     }
     else if (info->subquestInfo != NULL && info->subquestInfo[subquest].hint != NULL)
     {
@@ -941,13 +885,11 @@ static void ShowSubquestDetails(u32 subquest)
 
         if (info->getSubquestMap != NULL && map != NULL)
             hint = NULL;
-        PrintFooter(map, hint, info->bufferText);
-        ShowPicture(0, QUEST_SPRITE_NONE);
+        ShowFooter(map, hint, info->bufferText, 0, QUEST_SPRITE_NONE);
     }
     else
     {
-        PrintFooter(NULL, NULL, NULL);
-        ShowPicture(0, QUEST_SPRITE_NONE);
+        ShowFooter(NULL, NULL, NULL, 0, QUEST_SPRITE_NONE);
     }
 }
 
@@ -961,8 +903,7 @@ static void ShowQuestDetails(u32 quest)
     if (state == QUEST_STATE_LOCKED)
     {
         // Far enough in the story, where it starts, and nothing else.
-        PrintFooter(QuestLog_GetStartPlace(quest), NULL, NULL);
-        ShowPicture(0, QUEST_SPRITE_NONE);
+        ShowFooter(QuestLog_GetStartPlace(quest), NULL, NULL, 0, QUEST_SPRITE_NONE);
         return;
     }
     // A quest with no texts yet is shown, just empty.
@@ -982,25 +923,21 @@ static void ShowQuestDetails(u32 quest)
     case QUEST_STATE_REWARD:
         // The step's own text if it has one: where to collect may not be a
         // place ("any TcloneR scientist").
-        desc = step != NULL && step->desc != NULL ? step->desc : sText_ReturnForReward;
+        desc = step != NULL && step->desc != NULL ? step->desc : gText_QuestBookReturnForReward;
         break;
     default:
-        desc = step != NULL ? step->desc : sText_NothingYet;
+        desc = step != NULL ? step->desc : gText_QuestBookNothingYet;
         break;
     }
-    PrintFooter(map, desc, info->bufferText);
-    if (step != NULL)
-        ShowPicture(step->sprite, step->spriteType);
-    else
-        ShowPicture(0, QUEST_SPRITE_NONE);
+    ShowFooter(map, desc, info->bufferText,
+               step != NULL ? step->sprite : 0, step != NULL ? step->spriteType : QUEST_SPRITE_NONE);
 }
 
 static void ShowDetails(s32 id)
 {
     if (id == LIST_CANCEL)
     {
-        PrintFooter(NULL, NULL, NULL);
-        ShowPicture(0, QUEST_SPRITE_NONE);
+        ShowFooter(NULL, NULL, NULL, 0, QUEST_SPRITE_NONE);
     }
     else if (sBook->inSubquests)
     {
@@ -1013,85 +950,123 @@ static void ShowDetails(s32 id)
     }
 }
 
-static void MoveCursorFunc(s32 id, bool8 onInit, struct ListMenu *list)
-{
-    if (!onInit)
-        PlaySE(SE_RG_BAG_CURSOR);
-    ShowDetails(id);
-}
-
 // ---- Input ----
 
-static s32 GetSelectedId(void)
+// Up and down a row, left and right a screen, as list_menu.c's lists did: no
+// going round from one end to the other.
+static void MoveCursor(bool32 down, u32 steps)
 {
-    ListMenuGetScrollAndRow(sBook->listTaskId, &sBook->scroll, &sBook->row);
-    return sBook->items[sBook->scroll + sBook->row].id;
+    struct UiKitList *list = &sBook->list;
+    struct UiKitList before = *list;
+    bool32 moved = FALSE;
+
+    while (steps-- > 0 && UiKitList_Move(list, down, FALSE))
+        moved = TRUE;
+    if (!moved)
+        return;
+
+    PlaySE(SE_RG_BAG_CURSOR);
+    if (list->scroll == before.scroll)
+    {
+        DrawRow(before.row);
+        DrawRow(list->row);
+        CopyWindowToVram(WIN_ROWS, COPYWIN_GFX);
+    }
+    else if (abs(list->scroll - before.scroll) == 1 && abs(list->row - before.row) == 0)
+    {
+        ScrollRows(list->scroll > before.scroll);
+    }
+    else
+    {
+        DrawRows();
+    }
+    ShowDetails(GetSelectedId());
+}
+
+static void CloseList(u8 taskId)
+{
+    PlaySE(SE_SELECT);
+    if (sBook->inSubquests)
+    {
+        sBook->inSubquests = FALSE;
+        RebuildList(TRUE);
+    }
+    else
+    {
+        BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
+        gTasks[taskId].func = Task_QuestBookClose;
+    }
 }
 
 static void Task_QuestBookMain(u8 taskId)
 {
-    s32 input;
-
     if (gPaletteFade.active)
         return;
 
-    input = ListMenu_ProcessInput(sBook->listTaskId);
-    ListMenuGetScrollAndRow(sBook->listTaskId, &sBook->scroll, &sBook->row);
-
-    switch (input)
+    if (JOY_NEW(A_BUTTON))
     {
-    case LIST_NOTHING_CHOSEN:
-        if (sBook->inSubquests)
-            break;
-        if (JOY_NEW(R_BUTTON))
-        {
-            PlaySE(SE_SELECT);
-            sBook->filter = (sBook->filter + 1) % FILTER_COUNT;
-            RebuildList(FALSE);
-        }
-        else if (JOY_NEW(START_BUTTON))
-        {
-            PlaySE(SE_SELECT);
-            sBook->alpha ^= TRUE;
-            RebuildList(FALSE);
-        }
-        else if (JOY_NEW(SELECT_BUTTON))
-        {
-            s32 id = GetSelectedId();
+        s32 id = GetSelectedId();
 
-            if (id != LIST_CANCEL)
-            {
-                PlaySE(SE_SELECT);
-                QuestLog_SetFavorite(id, !QuestLog_IsFavorite(id));
-                RebuildListOn(FALSE, id);
-            }
-        }
-        break;
-    case LIST_CANCEL:
-        PlaySE(SE_SELECT);
-        if (sBook->inSubquests)
+        if (id == LIST_CANCEL)
         {
-            sBook->inSubquests = FALSE;
-            RebuildList(TRUE);
+            CloseList(taskId);
         }
-        else
+        else if (!sBook->inSubquests && HasSubquestList(id))
         {
-            BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
-            gTasks[taskId].func = Task_QuestBookClose;
-        }
-        break;
-    default:
-        // A on a quest with a subquest list opens it.
-        if (!sBook->inSubquests && HasSubquestList(input))
-        {
+            // A on a quest with a subquest list opens it.
             PlaySE(SE_SELECT);
-            sBook->parentScroll = sBook->scroll;
-            sBook->parentRow = sBook->row;
-            sBook->parentQuest = input;
+            sBook->parentList = sBook->list;
+            sBook->parentQuest = id;
             sBook->inSubquests = TRUE;
             RebuildList(FALSE);
         }
-        break;
+    }
+    else if (JOY_NEW(B_BUTTON))
+    {
+        CloseList(taskId);
+    }
+    else if (JOY_REPEAT(DPAD_UP))
+    {
+        MoveCursor(FALSE, 1);
+    }
+    else if (JOY_REPEAT(DPAD_DOWN))
+    {
+        MoveCursor(TRUE, 1);
+    }
+    else if (JOY_REPEAT(DPAD_LEFT))
+    {
+        MoveCursor(FALSE, sBook->list.shown);
+    }
+    else if (JOY_REPEAT(DPAD_RIGHT))
+    {
+        MoveCursor(TRUE, sBook->list.shown);
+    }
+    else if (sBook->inSubquests)
+    {
+        return;
+    }
+    else if (JOY_NEW(R_BUTTON))
+    {
+        PlaySE(SE_SELECT);
+        sBook->filter = (sBook->filter + 1) % FILTER_COUNT;
+        RebuildList(FALSE);
+    }
+    else if (JOY_NEW(START_BUTTON))
+    {
+        PlaySE(SE_SELECT);
+        sBook->alpha ^= TRUE;
+        RebuildList(FALSE);
+    }
+    else if (JOY_NEW(SELECT_BUTTON))
+    {
+        s32 id = GetSelectedId();
+
+        if (id != LIST_CANCEL)
+        {
+            PlaySE(SE_SELECT);
+            QuestLog_SetFavorite(id, !QuestLog_IsFavorite(id));
+            RebuildListOn(FALSE, id);
+        }
     }
 }
 
@@ -1102,7 +1077,6 @@ static void Task_QuestBookClose(u8 taskId)
     if (gPaletteFade.active)
         return;
 
-    DestroyList();
     DestroyPicture(0);
     DestroyPicture(1);
     callback = sBook->savedCallback;

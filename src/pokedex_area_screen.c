@@ -24,9 +24,9 @@
 #include "pokedex_area_region_map.h"
 #include "wild_encounter.h"
 #include "option_menu.h"
-#include "ui_theme.h"
 #include "window.h"
 #include "constants/region_map_sections.h"
+#include "ui_kit.h"
 #include "constants/rgb.h"
 #include "constants/songs.h"
 #include "config/pokedex_plus_hgss.h"
@@ -64,7 +64,6 @@
 #define GLOW_CORNER_BR (1 << 7)
 
 #define GLOW_PALETTE 10
-#define AREA_LABEL_THEME_PALETTE 11
 
 #define TAG_AREA_MARKER 2
 #define TAG_AREA_UNKNOWN 3
@@ -143,14 +142,13 @@ static void ShowEncounterInfoLabel(void);
 static void ShowAreaUnknownLabel(void);
 static void PrintAreaLabelText(const u8 *text, enum PokedexAreaLabels labelId, int textXPos);
 static void ClearAreaWindowLabel(enum PokedexAreaLabels labelId);
-static void LoadAreaLabelThemePalette(void);
 
 bool32 ShouldShowAreaUnknownLabel(void);
 
 static const u32 sAreaGlow_Pal[] = INCBIN_U32("graphics/pokedex/area_glow.gbapal");
 static const u32 sAreaGlow_Gfx[] = INCBIN_U32("graphics/pokedex/area_glow.4bpp.smol");
 
-static const u32 sPokedexPlusHGSS_ScreenSelectBarSubmenu_Tilemap[] = INCBIN_U32("graphics/pokedex/hgss/SelectBar.bin.smolTM");
+static const u32 sPokedexPlusHGSS_ScreenSelectBarSubmenu_Tilemap[] = INCBIN_U32("graphics/pokedex/kit/SelectBar.bin.smolTM");
 static void LoadHGSSScreenSelectBarSubmenu(void);
 
 static const u16 sSpeciesHiddenFromAreaScreen[] = { SPECIES_WYNAUT };
@@ -237,7 +235,7 @@ static const struct SpriteTemplate sAreaUnknownSpriteTemplate =
     .oam = &sAreaUnknownOamData,
 };
 
-static const u8 sFontColor_AreaInfo[3] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, 5};
+static const u8 sFontColor_AreaInfo[3] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, TEXT_COLOR_DARK_GRAY};
 static const struct WindowTemplate sTimeOfDayWindowLabelTemplates[] =
 {
     [DEX_AREA_LABEL_TIME_OF_DAY] =
@@ -683,38 +681,11 @@ static void AddTimeOfDayLabels(void)
     // clear the background before adding any more windows
     RemoveAllWindowsOnBg(LABEL_WINDOW_BG);
 
-    LoadAreaLabelThemePalette();
     for (i = 0; i < NUM_LABEL_WINDOWS; i ++)
     {
-        struct WindowTemplate template = sTimeOfDayWindowLabelTemplates[i];
-
-        if (GetUiThemeColors() != NULL)
-            template.paletteNum = AREA_LABEL_THEME_PALETTE;
-        sPokedexAreaScreen->areaScreenLabelIds[i] = AddWindow(&template);
+        sPokedexAreaScreen->areaScreenLabelIds[i] = AddWindow(&sTimeOfDayWindowLabelTemplates[i]);
         FillWindowPixelBuffer(sPokedexAreaScreen->areaScreenLabelIds[i], PIXEL_FILL(0));
     }
-}
-
-// COLOR (docs/plans/ui-theme.md): the labels print on pal 0, the Pokedex's,
-// which the theme recolors. {DPAD_UPDOWN} is copied with its own pixels:
-// body 1, shadow 2, arrows 4 (graphics/fonts/keypad_icons.png). On pal 0 the
-// three are the theme's BG and two shades next to it, so the D-pad was a flat
-// blob; with a dark theme entry 1, the text too, was dark on the bar. With a
-// theme the labels use a copy of pal 0 in a free slot (7-9 region map, 10
-// glow, 13 tab bar, 15 text) with those entries apart. DEFAULT keeps pal 0.
-static void LoadAreaLabelThemePalette(void)
-{
-    const u16 *theme = GetUiThemeColors();
-    u16 pal[16];
-
-    if (theme == NULL)
-        return;
-    CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(0)], pal, sizeof(pal));
-    if (IsDarkUiEnabled())
-        pal[1] = theme[UI_COLOR_TEXT];
-    pal[2] = theme[UI_COLOR_FRAME_DARK];
-    pal[4] = theme[UI_COLOR_FRAME_DARK];
-    LoadPalette(pal + 1, BG_PLTT_ID(AREA_LABEL_THEME_PALETTE) + 1, sizeof(pal) - PLTT_SIZEOF(1));
 }
 
 static void ShowEncounterInfoLabel(void)
@@ -745,7 +716,8 @@ static void PrintAreaLabelText(const u8 *text, enum PokedexAreaLabels labelId, i
     ClearAreaWindowLabel(labelId);
 
     PutWindowTilemap(sPokedexAreaScreen->areaScreenLabelIds[labelId]);
-    FillWindowPixelBuffer(sPokedexAreaScreen->areaScreenLabelIds[labelId], PIXEL_FILL(7));
+    // A tab of the header's color (pal 0 is the Pokedex's, from the kit).
+    FillWindowPixelBuffer(sPokedexAreaScreen->areaScreenLabelIds[labelId], PIXEL_FILL(UI_KIT_BASE));
 
     AddTextPrinterParameterized4(sPokedexAreaScreen->areaScreenLabelIds[labelId], FONT_NORMAL, textXPos, 0, 0, 0, sFontColor_AreaInfo, TEXT_SKIP_DRAW, text);
     CopyWindowToVram(sPokedexAreaScreen->areaScreenLabelIds[labelId], COPYWIN_FULL);

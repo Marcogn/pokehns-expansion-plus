@@ -9,6 +9,21 @@ feature; [`README.md`](README.md) is the short tour for players.
 ## 2.0.6.PLUS.21
 
 ### Changed
+- **Options and challenges have the look of the START menu**: slanted tabs, a colored
+  band on the selected row, six rows at a time with every choice in sight, a bar that
+  shows how far down you are and the buttons written at the bottom. They now follow
+  **DARK UI** also with COLOR on DEFAULT. FRAME shows a sample of the frame beside its
+  description. Same options, same buttons.
+- **The SWSH party menu has the same look**: slanted slots, the selected Pokémon in a
+  large ball on the right with its level and item, and the buttons written at the
+  bottom. A fainted Pokémon is dark red, the one you are moving is white. The follower
+  toggle shows if it is on, long lists of actions no longer run off the screen, and
+  the background stands still. Same buttons, and CLASSIC is as it was.
+- **FRAME TYPE 22: dialogues have the same look.** Message box, name plate, signs and
+  windows are slanted, in the colors of COLOR and DARK UI, and the choices on the map
+  (Yes/No, shop, PC, lists) are strips without a box; long lists that scroll keep their
+  window. New games start with it. **Your save keeps the frame it has**: TYPE 22 is in
+  OPTIONS, under FRAME, and the other 21 have not changed.
 - **Legends & Mysteries keeps its secrets longer.** Every line is `??????` until
   you catch that Pokémon, and the places show by region: Johto's once you are the
   **Champion**, Kanto's with the **16 Badges**, the rest after you beat **Red**.
@@ -18,8 +33,38 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **Al, Cody and Cara hand over every waiting prize at once.** Al tells each item
   once, with how many you got; Cody and Cara list everything in a single message.
   With a full Bag, the prizes of the areas and routes that do not fit wait for you.
+- **The quest book has the same look**: rows with the state on the right, the picture
+  in a large ball at the bottom, COLOR and DARK UI in every combination. Same buttons.
+- **DexNav and its search box have the same look**, with the buttons written at the
+  bottom. Same buttons.
+- **The bag and the shop have the same look**: six rows with the chosen one on a band,
+  the pocket in the header, the item's picture in a ball and its description at the
+  bottom. Their menus (use, sort, Yes/No) are slanted strips, and their messages and
+  the money, quantity and register boxes are slanted too, whatever FRAME you chose.
+  The shop now follows COLOR as well as DARK UI. Item descriptions are no longer cut
+  in the middle of a word.
+- **The summary is in the style of Black and White**, from RavePossum's screen, in the
+  colors of COLOR and DARK UI. The Pokémon is on the right with its shadow and moves
+  now and then; the held item is on the first page, the ability on SKILLS, and there is
+  a bar for the HP. **A** on a moves page opens power, accuracy and description beside
+  the list. IVs, EVs, the Pokédex, the relearner, contest moves and the alpha mark work
+  as before, with the same buttons.
+- **The move relearner looks like the summary's moves page**, with the category in the
+  header, one dot for each category that has moves and SELECT for contest data. Same
+  buttons.
+- **The IV/EV editor has the same look**: the Pokémon in a ball, the six stats in a
+  table with the chosen row on a band, and dots for the party. Same buttons.
+- **The main menu and the name keyboard have the same look**, in the COLOR and DARK UI of
+  your save. CONTINUE shows name, time, Pokédex and badges in one block; the question and
+  the keys are on the keyboard screen. Same buttons.
+- **The Pokédex has the same look**: flat pages without the grid, slanted titles, the
+  page tabs in the same header as the other menus, in every COLOR and DARK UI. The
+  list, the search and the entry pages keep their layout and buttons.
 
 ### Fixed
+- **Long contest descriptions in the summary** ran out of their box and were cut.
+- **Sacred Ash in the SWSH party menu:** the large picture, the name and the item
+  stayed on the first Pokémon healed. They now follow the one that is recovering.
 - **Fog on the water at night:** the Pokémon you surf on, the wild ones in the water
   and the reflections were almost white when the fog was already there. They now
   look like the rest of the scene, and splashes and grass shine less at night.
