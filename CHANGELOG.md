@@ -102,6 +102,10 @@ feature; [`README.md`](README.md) is the short tour for players.
   list, the search and the entry pages keep their layout and buttons.
 
 ### Fixed
+- **NICKNAMES off: no question at all after a catch.** It was written on screen for a
+  moment before going away by itself. Compulsory nicknames of the Nuzlocke still ask.
+- **After a catch with a full party, the Yes/No box goes away with each answer**: it
+  stayed over the battle while you read where the Pokémon had gone.
 - **Long contest descriptions in the summary** ran out of their box and were cut.
 - **Sacred Ash in the SWSH party menu:** the large picture, the name and the item
   stayed on the first Pokémon healed. They now follow the one that is recovering.

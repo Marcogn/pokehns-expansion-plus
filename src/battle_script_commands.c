@@ -325,16 +325,6 @@ static const s32 sExperienceScalingFactors[] =
 
 static const u16 sWhiteOutBadgeMoney[9] = { 8, 16, 24, 36, 48, 64, 80, 100, 120 };
 
-enum GiveCaughtMonStates
-{
-    GIVECAUGHTMON_CHECK_PARTY_SIZE,
-    GIVECAUGHTMON_ASK_ADD_TO_PARTY,
-    GIVECAUGHTMON_HANDLE_INPUT,
-    GIVECAUGHTMON_DO_CHOOSE_MON,
-    GIVECAUGHTMON_HANDLE_CHOSEN_MON,
-    GIVECAUGHTMON_GIVE_AND_SHOW_MSG,
-};
-
 #define STAT_CHANGE_WORKED      0
 #define STAT_CHANGE_DIDNT_WORK  1
 
@@ -11388,6 +11378,7 @@ static void Cmd_givecaughtmon(void)
         if (JOY_NEW(A_BUTTON))
         {
             PlaySE(SE_SELECT);
+            BattlePanel_ClearYesNo();
             if (gBattleCommunication[CURSOR_POSITION] == 0)
             {
                 gBattleCommunication[MULTIUSE_STATE] = GIVECAUGHTMON_DO_CHOOSE_MON;
@@ -11400,6 +11391,7 @@ static void Cmd_givecaughtmon(void)
         else if (JOY_NEW(B_BUTTON))
         {
             PlaySE(SE_SELECT);
+            BattlePanel_ClearYesNo();
             gBattleCommunication[MULTIUSE_STATE] = GIVECAUGHTMON_GIVE_AND_SHOW_MSG;
         }
         break;
@@ -11659,13 +11651,6 @@ static void Cmd_trygivecaughtmonnick(void)
     switch (gBattleCommunication[MULTIUSE_STATE])
     {
     case 0:
-        // State 4 is the "declined" exit, so with NICKNAMES off the yes/no box is
-        // never even opened.
-        if (ShouldSkipNicknamePrompt())
-        {
-            gBattleCommunication[MULTIUSE_STATE] = 4;
-            break;
-        }
         if (IsNuzlockeNicknamingActive())
         {
             gBattleCommunication[MULTIUSE_STATE]++;
@@ -11699,6 +11684,7 @@ static void Cmd_trygivecaughtmonnick(void)
         if (JOY_NEW(A_BUTTON))
         {
             PlaySE(SE_SELECT);
+            BattlePanel_ClearYesNo();
             if (gBattleCommunication[CURSOR_POSITION] == 0)
             {
                 gBattleCommunication[MULTIUSE_STATE]++;
@@ -11712,6 +11698,7 @@ static void Cmd_trygivecaughtmonnick(void)
         else if (JOY_NEW(B_BUTTON))
         {
             PlaySE(SE_SELECT);
+            BattlePanel_ClearYesNo();
             gBattleCommunication[MULTIUSE_STATE] = 4;
         }
         break;
@@ -15151,6 +15138,16 @@ void BS_DestroyAbilityPopup(void)
     for (enum BattlerId battler = 0; battler < gBattlersCount; battler++)
         DestroyAbilityPopUp(battler);
     gBattlescriptCurrInstr = cmd->nextInstr;
+}
+
+void BS_JumpIfSkipNicknamePrompt(void)
+{
+    NATIVE_ARGS(const u8 *jumpInstr);
+
+    if (ShouldSkipNicknamePrompt())
+        gBattlescriptCurrInstr = cmd->jumpInstr;
+    else
+        gBattlescriptCurrInstr = cmd->nextInstr;
 }
 
 // TcloneR against two Trainers (issue #177): a catch that ends the battle

@@ -13,6 +13,7 @@ Tre livelli:
 | --- | --- | --- |
 | ARCEUS FORMULAS: statistiche, danno, cure | `arceus_formulas.c`, `battle/arceus_formulas.c` | stime dell'IA (`battle_ai_items.c`, `battle_ai_switch.c`) |
 | Cattura Arceus, EASY CATCH, Quick Ball, altezze del lancio | `overworld_catch.c`, `battle/plus_features.c` | volo della Ball, mira, palla a terra (§3) |
+| Domande dopo una cattura: soprannome mai scritto con NICKNAMES spento, riquadro Sì/No tolto a ogni risposta | `caught_mon_questions.c` | giro completo fino al PC o alla squadra (a mano in mGBA) |
 | Cattura critica e Catching Charm | `battle/plus_features.c` | |
 | Lotta automatica nel campo | `overworld_auto_battle.c` | movimento dei due (§3) |
 | LEVEL SCALING, LEVEL CAP, EXP MULTIPLIER | `level_scaling.c`, `challenges.c`, `battle/plus_features.c` | |
