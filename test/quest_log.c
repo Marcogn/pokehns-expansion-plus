@@ -296,3 +296,34 @@ TEST("Quest book: Forest Creatures does not send to Kurt without the GS Ball")
     EXPECT(kurt != there);
     EXPECT(league != there);
 }
+
+TEST("Quest book: Dojo Leaders gives away one Leader at a time, the first still to be found")
+{
+    static const u16 sFlags[] =
+    {
+        FLAG_HIDE_DOJO_FALKNER, FLAG_HIDE_DOJO_BUGSY, FLAG_HIDE_DOJO_WHITNEY, FLAG_HIDE_DOJO_MORTY,
+        FLAG_HIDE_DOJO_CHUCK, FLAG_HIDE_DOJO_JASMINE, FLAG_HIDE_DOJO_PRYCE, FLAG_HIDE_DOJO_CLAIR,
+        FLAG_HIDE_DOJO_BROCK, FLAG_HIDE_DOJO_MISTY, FLAG_HIDE_DOJO_SURGE, FLAG_HIDE_DOJO_ERIKA,
+        FLAG_HIDE_DOJO_JANINE, FLAG_HIDE_DOJO_SABRINA, FLAG_HIDE_DOJO_BLAINE, FLAG_HIDE_DOJO_BLUE,
+    };
+    u32 last = ARRAY_COUNT(sFlags) - 1;
+
+    EXPECT_EQ(QuestLog_GetSubquestCount(QUEST_DOJO_LEADERS), ARRAY_COUNT(sFlags));
+    for (u32 i = 0; i <= last; i++)
+        FlagSet(sFlags[i]);
+    // The last one is found out of order: named, and it does not count as the next.
+    FlagClear(sFlags[last]);
+    for (u32 found = 0; found < last; found++)
+    {
+        for (u32 i = 0; i < last; i++)
+        {
+            EXPECT_EQ(QuestLog_GetSubquestName(QUEST_DOJO_LEADERS, i) != NULL, i <= found);
+            if (i >= found)
+                EXPECT_EQ(QuestLog_IsSubquestHintShown(QUEST_DOJO_LEADERS, i), i == found);
+        }
+        EXPECT(QuestLog_GetSubquestName(QUEST_DOJO_LEADERS, last) != NULL);
+        FlagClear(sFlags[found]);
+    }
+    // The others with a hint still show it from the start.
+    EXPECT(QuestLog_IsSubquestHintShown(QUEST_ROCKET_INFILTRATORS, 14));
+}

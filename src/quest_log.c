@@ -341,6 +341,21 @@ const u8 *QuestLog_GetName(u32 quest)
     return info->name;
 }
 
+bool32 QuestLog_IsSubquestHintShown(u32 quest, u32 subquest)
+{
+    const struct QuestInfo *info = GetQuest(quest);
+
+    if (info == NULL || info->subquestInfo == NULL || subquest >= info->numSubquests
+     || info->subquestInfo[subquest].hint == NULL)
+        return FALSE;
+    for (u32 i = 0; info->oneHintAtATime && i < subquest; i++)
+    {
+        if (!QuestLog_IsSubquestDone(quest, i))
+            return FALSE;
+    }
+    return TRUE;
+}
+
 const u8 *QuestLog_GetSubquestName(u32 quest, u32 subquest)
 {
     const struct QuestInfo *info = GetQuest(quest);
@@ -348,7 +363,7 @@ const u8 *QuestLog_GetSubquestName(u32 quest, u32 subquest)
     if (info == NULL || info->subquestInfo == NULL || subquest >= info->numSubquests)
         return NULL;
     if (QuestLog_IsSubquestDone(quest, subquest)
-     || (info->subquestInfo[subquest].hint != NULL && !info->hideSubquestNames))
+     || (QuestLog_IsSubquestHintShown(quest, subquest) && !info->hideSubquestNames))
         return info->subquestInfo[subquest].name;
     return NULL;
 }

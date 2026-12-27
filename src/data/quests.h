@@ -1875,6 +1875,7 @@ static void BufferRocketText(void)
 // FLAG_HIDE_DOJO_*: before it a clear flag means nothing). A subquest is done when
 // the Leader is at the Dojo, not when beaten there: Kanto's rematches share the
 // trainer id of the Gym battle, so the save cannot tell the two wins apart.
+// Only the first Leader still to be found has a hint, a vague one (#337).
 
 static const u8 sText_DojoName[] = _("Dojo Leaders");
 static const u8 sText_DojoActive[] = _("Invite the Gym Leaders of Johto\nand Kanto: {STR_VAR_1} of 16 found.");
@@ -1882,42 +1883,41 @@ static const u8 sText_DojoDone[] = _("All sixteen are at the Dojo, ready\nfor a 
 static const u8 sText_DojoThere[] = _("Dojo");
 static const u8 sText_DojoInvited[] = _("Found here. Now at the Fighting\nDojo in Saffron City.");
 static const u8 sText_DojoViridianForest[] = _("Viridian Forest");
-static const u8 sText_DojoBellchime[] = _("Bellchime Trail");
 static const u8 sText_DojoDiglettsCave[] = _("Diglett's Cave");
-static const u8 sText_DojoReceptionGate[] = _("Reception Gate");
+static const u8 sText_DojoKanto[] = _("Kanto");
 
 static const u8 sText_DojoLeader0[] = _("Falkner");
-static const u8 sText_DojoHint0[] = _("He is shopping on the fifth\nfloor of the Dept. Store.");
+static const u8 sText_DojoHint0[] = _("He is taking a break from the\nsky, and doing some shopping.");
 static const u8 sText_DojoLeader1[] = _("Bugsy");
-static const u8 sText_DojoHint1[] = _("He is looking for Bug Pokémon\namong the trees.");
+static const u8 sText_DojoHint1[] = _("Where there are trees, there\nare Bug Pokémon.");
 static const u8 sText_DojoLeader2[] = _("Whitney");
-static const u8 sText_DojoHint2[] = _("She is on the sixth floor of\nthe Dept. Store.");
+static const u8 sText_DojoHint2[] = _("She is out having fun in\nher own city.");
 static const u8 sText_DojoLeader3[] = _("Morty");
-static const u8 sText_DojoHint3[] = _("He is walking the trail that\nleads to the Tin Tower.");
+static const u8 sText_DojoHint3[] = _("He likes to walk among the\nautumn leaves.");
 static const u8 sText_DojoLeader4[] = _("Chuck");
-static const u8 sText_DojoHint4[] = _("He never left his Gym.\nTalk to him there.");
+static const u8 sText_DojoHint4[] = _("He is not the type to take\na day off.");
 static const u8 sText_DojoLeader5[] = _("Jasmine");
-static const u8 sText_DojoHint5[] = _("She is having a meal at\nthe Café.");
+static const u8 sText_DojoHint5[] = _("Even a Gym Leader has to\neat something.");
 static const u8 sText_DojoLeader6[] = _("Pryce");
-static const u8 sText_DojoHint6[] = _("He is by the water, thinking\nof the old days.");
+static const u8 sText_DojoHint6[] = _("He is thinking of the\nold days.");
 static const u8 sText_DojoLeader7[] = _("Clair");
-static const u8 sText_DojoHint7[] = _("She is training in the cavern\nbehind her Gym.");
+static const u8 sText_DojoHint7[] = _("She never stops training.");
 static const u8 sText_DojoLeader8[] = _("Brock");
-static const u8 sText_DojoHint8[] = _("Beat his Gym, then look at\nthe north entrance.");
+static const u8 sText_DojoHint8[] = _("Beat his Gym first. Then he\ngoes looking at rocks.");
 static const u8 sText_DojoLeader9[] = _("Misty");
-static const u8 sText_DojoHint9[] = _("Beat her Gym, then walk to\nthe cape.");
+static const u8 sText_DojoHint9[] = _("Beat her Gym first. Then she\ngoes for a walk by the sea.");
 static const u8 sText_DojoLeader10[] = _("Lt. Surge");
-static const u8 sText_DojoHint10[] = _("Beat his Gym, then look near\nthe Power Plant.");
+static const u8 sText_DojoHint10[] = _("Beat his Gym first. Then he\ngoes where the power is.");
 static const u8 sText_DojoLeader11[] = _("Erika");
-static const u8 sText_DojoHint11[] = _("Beat her Gym, then look by\nthe fountain.");
+static const u8 sText_DojoHint11[] = _("Beat her Gym first. Then she\nenjoys the open air.");
 static const u8 sText_DojoLeader12[] = _("Janine");
-static const u8 sText_DojoHint12[] = _("Beat her Gym, then look at the\nLeague's Reception Gate.");
+static const u8 sText_DojoHint12[] = _("Beat her Gym first. Then she\ndreams of the League.");
 static const u8 sText_DojoLeader13[] = _("Sabrina");
-static const u8 sText_DojoHint13[] = _("Beat her Gym, then look\noutside the port.");
+static const u8 sText_DojoHint13[] = _("Beat her Gym first. Then she\ncrosses the sea.");
 static const u8 sText_DojoLeader14[] = _("Blaine");
-static const u8 sText_DojoHint14[] = _("Beat Blue's Gym, then go back\nto the island.");
+static const u8 sText_DojoHint14[] = _("Beat Blue's Gym first. Then\nhe misses his old home.");
 static const u8 sText_DojoLeader15[] = _("Blue");
-static const u8 sText_DojoHint15[] = _("Beat his Gym, then talk to\nhim there again.");
+static const u8 sText_DojoHint15[] = _("Beat his Gym first. He does\nnot go far.");
 
 static const struct QuestStep sDojoStep = { sText_DojoActive, sText_Saffron, OBJ_EVENT_GFX_BLACK_BELT_HNS, QUEST_SPRITE_OBJECT };
 static const struct QuestStep sDojoDoneStep = { sText_DojoDone, sText_Saffron, OBJ_EVENT_GFX_BLACK_BELT_HNS, QUEST_SPRITE_OBJECT };
@@ -1942,23 +1942,24 @@ static const u16 sDojoLeaderFlags[] =
     FLAG_HIDE_DOJO_BLUE,
 };
 
-// In the order of the Badges. The place is where the Leader waits to be found.
+// In the order of the Badges. The place is where the Leader waits to be found, or
+// the city around it where the exact one would say it all.
 #define DOJO_SUB(i, place, gfx) { sText_DojoLeader##i, sText_DojoInvited, place, gfx, QUEST_SPRITE_OBJECT, sText_DojoThere, sText_DojoHint##i }
 static const struct QuestSubquestInfo sDojoSubquests[] =
 {
     DOJO_SUB(0, sText_Celadon, OBJ_EVENT_GFX_FALKNER_HNS),
     DOJO_SUB(1, sText_DojoViridianForest, OBJ_EVENT_GFX_BUGSY_HNS),
     DOJO_SUB(2, sText_Goldenrod, OBJ_EVENT_GFX_WHITNEY_HNS),
-    DOJO_SUB(3, sText_DojoBellchime, OBJ_EVENT_GFX_MORTY_HNS),
+    DOJO_SUB(3, sText_Ecruteak, OBJ_EVENT_GFX_MORTY_HNS),
     DOJO_SUB(4, sText_Cianwood, OBJ_EVENT_GFX_CHUCK_HNS),
     DOJO_SUB(5, sText_Olivine, OBJ_EVENT_GFX_JASMINE_HNS),
     DOJO_SUB(6, sText_PlaceLakeOfRage, OBJ_EVENT_GFX_PRYCE_HNS),
-    DOJO_SUB(7, sText_DragonsDen, OBJ_EVENT_GFX_CLAIR_HNS),
+    DOJO_SUB(7, sText_Blackthorn, OBJ_EVENT_GFX_CLAIR_HNS),
     DOJO_SUB(8, sText_DojoDiglettsCave, OBJ_EVENT_GFX_BROCK_HNS),
     DOJO_SUB(9, sText_PlaceRoute25, OBJ_EVENT_GFX_MISTY_HNS),
     DOJO_SUB(10, sText_PlaceRoute10, OBJ_EVENT_GFX_SURGE_HNS),
     DOJO_SUB(11, sText_Celadon, OBJ_EVENT_GFX_ERIKA_HNS),
-    DOJO_SUB(12, sText_DojoReceptionGate, OBJ_EVENT_GFX_JANINE_HNS),
+    DOJO_SUB(12, sText_DojoKanto, OBJ_EVENT_GFX_JANINE_HNS),
     DOJO_SUB(13, sText_Olivine, OBJ_EVENT_GFX_SABRINA_HNS),
     DOJO_SUB(14, sText_Cinnabar, OBJ_EVENT_GFX_BLAINE_HNS),
     DOJO_SUB(15, sText_Viridian, OBJ_EVENT_GFX_BLUE_HNS),
@@ -3503,6 +3504,7 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .steps = &sDojoStep,
         .done = &sDojoDoneStep,
         .subquestInfo = sDojoSubquests,
+        .oneHintAtATime = TRUE,
         .bufferText = BufferDojoText,
     },
     [QUEST_E4_LORELEI] =
