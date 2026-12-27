@@ -6,6 +6,16 @@ tag `v2.0.6.PLUS.3`) as the release notes, and refuses to run without one:
 add the section before releasing. This file has the full detail of every
 feature; [`README.md`](README.md) is the short tour for players.
 
+## 2.0.6.PLUS.22
+
+### Fixed
+- **Maps that looked broken after crossing into them**: between some neighbours (Ecruteak
+  and its routes, Route 34 and Ilex Forest, Routes 32 and 33, the Ruins of Alph, Routes 40
+  and 41, the border of Kanto on Routes 22, 26 and 28...) the new map was drawn with the
+  tiles and colors of the old one until you went through a door. You saw it above all with
+  PokeDaisy's FREE FLIGHT, which flies over borders you cannot walk across; on foot, the
+  sea of Route 41 now has its own color as soon as you surf into it.
+
 ## 2.0.6.PLUS.21
 
 ### Changed
