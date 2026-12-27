@@ -30,7 +30,8 @@ feature; [`README.md`](README.md) is the short tour for players.
 
 ### Fixed
 - **A battle no longer says that a Pokémon went to the same box that was full**: it
-  happened when the box had changed with a catch on the map.
+  happened when the box had changed with a catch on the map. And when you send one of
+  your party to the PC to keep the Pokémon you caught, the box named is the one it went to.
 - **The runner of the National Park and the Tauros of Route 39 no longer run through the
   Pokémon that follows you**: they wait for it as they do for you.
 - **The compulsory nickname of a Nuzlocke can no longer be skipped** by pressing A or B at

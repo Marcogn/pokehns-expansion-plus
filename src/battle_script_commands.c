@@ -11420,7 +11420,9 @@ static void Cmd_givecaughtmon(void)
                 if (CopyMonToPC(&gPlayerParty[gSelectedMonPartyId]) == MON_GIVEN_TO_PC)
                 {
                     GetMonNickname(&gPlayerParty[gSelectedMonPartyId], gStringVar2);
-                    StringCopy(gStringVar1, GetBoxNamePtr(GetPCBoxToSendMon()));
+                    // Where it went: GetPCBoxToSendMon is the box used before,
+                    // which may have been full.
+                    StringCopy(gStringVar1, GetBoxNamePtr(VarGet(VAR_PC_BOX_TO_SEND_MON)));
                     ZeroMonData(&gPlayerParty[gSelectedMonPartyId]);
                     gLeveledUpInBattle &= ~(1u << gSelectedMonPartyId);
                     gBattleStruct->itemLost[B_SIDE_PLAYER][gSelectedMonPartyId].originalItem = ITEM_NONE;

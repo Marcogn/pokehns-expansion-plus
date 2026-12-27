@@ -7,10 +7,17 @@
 #include "bg.h"
 #include "event_data.h"
 #include "main.h"
+#include "malloc.h"
 #include "palette.h"
+#include "party_menu.h"
+#include "pokemon.h"
+#include "pokemon_storage_system.h"
+#include "string_util.h"
 #include "window.h"
 #include "test/test.h"
 #include "constants/battle_script_commands.h"
+#include "constants/species.h"
+#include "constants/vars.h"
 
 // The two questions after a catch. The runner's battles are recorded ones,
 // which skip them: the commands are run by hand here.
@@ -114,4 +121,38 @@ TEST("Caught Pokémon: the Yes/No box goes away with every answer (#322)")
 
     ResetPaletteFade();
     FreeAllWindowBuffers();
+}
+
+TEST("Caught Pokémon: the one sent away to make room is said to go to the box it went to")
+{
+    static const u8 sParty[] = { B_SCR_OP_GIVECAUGHTMON, 0, 0, 0, 0 };
+    struct Pokemon *mon = &gPlayerParty[0];
+    u32 inCurrent = 0;
+    bool32 rightBox, inBox;
+
+    PARAMETRIZE { inCurrent = IN_BOX_COUNT; } // full: it goes to the next one
+    PARAMETRIZE { inCurrent = 0; }
+
+    gBattleStruct = AllocZeroed(sizeof(*gBattleStruct));
+    ResetPokemonStorageSystem();
+    gPokemonStoragePtr->currentBox = 8;
+    VarSet(VAR_PC_BOX_TO_SEND_MON, 8);
+    ZeroPlayerPartyMons();
+    CreateMon(mon, SPECIES_WOBBUFFET, 5, 0, OTID_STRUCT_PLAYER_ID);
+    for (u32 i = 0; i < inCurrent; i++)
+        *GetBoxedMonPtr(8, i) = mon->box;
+
+    gSelectedMonPartyId = 0;
+    gBattlescriptCurrInstr = sParty;
+    gBattleCommunication[MULTIUSE_STATE] = GIVECAUGHTMON_HANDLE_CHOSEN_MON;
+    RunCommand();
+    rightBox = StringCompare(gStringVar1, GetBoxNamePtr(inCurrent == 0 ? 8 : 9)) == 0;
+    inBox = GetBoxMonData(GetBoxedMonPtr(inCurrent == 0 ? 8 : 9, 0), MON_DATA_SPECIES) == SPECIES_WOBBUFFET;
+
+    FREE_AND_SET_NULL(gBattleStruct);
+    ResetPokemonStorageSystem();
+
+    EXPECT(inBox);
+    EXPECT(rightBox);
+    EXPECT_EQ(gBattleCommunication[MULTISTRING_CHOOSER], B_MSG_SWAPPED_INTO_PARTY);
 }
