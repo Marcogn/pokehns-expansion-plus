@@ -11666,7 +11666,12 @@ static void Cmd_trygivecaughtmonnick(void)
         break;
     case 1:
         if (IsNuzlockeNicknamingActive())
+        {
+            // No question on screen, so no button to read: A or B on this frame
+            // skipped the naming screen (#327).
             gBattleCommunication[MULTIUSE_STATE]++;
+            break;
+        }
         if (JOY_NEW(DPAD_UP) && gBattleCommunication[CURSOR_POSITION] != 0)
         {
             PlaySE(SE_SELECT);

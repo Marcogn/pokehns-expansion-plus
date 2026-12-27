@@ -43,6 +43,37 @@ TEST("Caught Pokémon: with NICKNAMES off the question is never printed (#311)")
     EXPECT_EQ(gBattleCommunication[0], 0);
 }
 
+TEST("Caught Pokémon: no button skips the compulsory nickname of a Nuzlocke (#327)")
+{
+    static const u8 sNickname[] = { B_SCR_OP_TRYGIVECAUGHTMONNICK };
+    u32 keys = 0, cursor = 0;
+
+    PARAMETRIZE { keys = 0; cursor = 0; }
+    PARAMETRIZE { keys = A_BUTTON; cursor = 0; }
+    PARAMETRIZE { keys = A_BUTTON; cursor = 1; } // an earlier question's No
+    PARAMETRIZE { keys = B_BUTTON; cursor = 0; }
+
+    FlagClear(FLAG_END_NUZLOCKE);
+    gSaveBlock3Ptr->challengeSettings.tx_Challenges_Nuzlocke = TRUE;
+    gSaveBlock3Ptr->challengeSettings.tx_Nuzlocke_Nicknaming = TRUE;
+
+    BattleInitBgsAndWindows();
+    gBattlescriptCurrInstr = sNickname;
+    gBattleCommunication[MULTIUSE_STATE] = 0;
+    gBattleCommunication[CURSOR_POSITION] = cursor;
+    gMain.newKeys = 0;
+    RunCommand(); // the fade
+    gMain.newKeys = keys;
+    RunCommand();
+    gMain.newKeys = 0;
+
+    EXPECT_EQ(gBattleCommunication[MULTIUSE_STATE], 2); // the naming screen, after the fade
+    EXPECT_EQ(gBattlescriptCurrInstr, sNickname);
+
+    ResetPaletteFade();
+    FreeAllWindowBuffers();
+}
+
 static bool32 IsYesNoOnScreen(void)
 {
     const struct WindowTemplate *window = &gWindows[B_WIN_YESNO].window;

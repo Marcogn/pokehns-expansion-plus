@@ -33,6 +33,8 @@ feature; [`README.md`](README.md) is the short tour for players.
   happened when the box had changed with a catch on the map.
 - **The runner of the National Park and the Tauros of Route 39 no longer run through the
   Pokémon that follows you**: they wait for it as they do for you.
+- **The compulsory nickname of a Nuzlocke can no longer be skipped** by pressing A or B at
+  the right moment after a catch.
 - **Changing Pokémon in the summary no longer flashes four marks** over the stats and the
   moves.
 
