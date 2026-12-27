@@ -4129,6 +4129,9 @@ static void CreateMonMarkingsSprite(struct Pokemon *mon)
         sMonSummaryScreen->markingsSprite->x = 24;
         sMonSummaryScreen->markingsSprite->y = 103;
         sMonSummaryScreen->markingsSprite->oam.priority = 1;
+        // Made again with each Pokémon, and SetInfoPageIcons only comes some
+        // frames later: on the other pages it flashed (#331).
+        sMonSummaryScreen->markingsSprite->invisible = (sMonSummaryScreen->currPageIndex != PSS_PAGE_INFO);
     }
 }
 
@@ -4296,6 +4299,7 @@ bool32 SummaryScreen_TestGetState(struct SummaryScreenTestState *state)
     bar = &sMonSummaryScreen->pageTilemaps[PSS_PAGE_SKILLS][HP_BAR_TILEMAP_START];
     for (u32 i = 0; i < BAR_TILES; i++)
         state->hpBarPixels += bar[i] - TILE_HP_BAR_TOP;
+    state->markingsShown = sMonSummaryScreen->markingsSprite != NULL && !sMonSummaryScreen->markingsSprite->invisible;
     state->detailsInVram = FALSE;
     template = &sPageMovesTemplate[PSS_DATA_WINDOW_MOVE_DETAILS];
     tiles = (const u32 *)(BG_CHAR_ADDR(GetBgAttribute(template->bg, BG_ATTR_CHARBASEINDEX)) + template->baseBlock * TILE_SIZE_4BPP);

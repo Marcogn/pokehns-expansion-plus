@@ -133,6 +133,7 @@ struct SummaryScreenTestState
     u32 cursorRow; // 0xFF if there is none
     const u8 *hint;
     bool32 detailsInVram; // something is drawn in the details of a move
+    bool32 markingsShown;
 };
 bool32 SummaryScreen_TestIsFreed(void);
 bool32 SummaryScreen_TestGetState(struct SummaryScreenTestState *state);

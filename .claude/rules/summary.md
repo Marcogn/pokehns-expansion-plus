@@ -33,6 +33,8 @@ Nessuna opzione: il vecchio non c'è più (i suoi file grafici restano, senza `I
   Prima lo riaccendeva il lampeggio, che non c'è più.
 - **Il ricorda mosse usa questa grafica** (`SummaryScreen_GetMovesGfx`,
   `_LoadPalettes`, `_DrawContestHearts`): chi la cambia guarda anche lui.
+- **Cambio Pokémon**: gli sprite rifatti a metà (`Task_ChangeSummaryMon`) nascono già
+  nascosti fuori dalla loro pagina: `SetInfoPageIcons` arriva due fotogrammi dopo (#331).
 - **Testata**: `GetHeaderHint` dice solo un tasto che lì funziona adesso; con lo
   stesso controllo di `Task_HandleInput`. Chi cambia un tasto cambia entrambi.
 - **Descrizioni**: `SummaryScreen_BreakText` le rispezza in `FONT_SMALL`.
