@@ -57,6 +57,8 @@ ridisegnare lo decide `battle_interface.c`. Geometria: `gHealthboxLayouts`.
 - Il printer degli sprite **perde la prima lettera** di un testo che comincia oltre
   il primo sprite: `PrintText` lo fa partire dal secondo.
 - Cambi forma a uno sprite già creato? Richiama `CalcCenterToCornerVec`, o sta 16 px più giù.
+- **Larghezza**: al massimo 105 px a metà bordo, come le vecchie (#334, test). Targhette, gimmick e
+  barra ESP seguono `edge` da sole; ESP e nome del giocatore vogliono `edge` + 4.
 - "Lv" è `CHAR_LV`: `CHAR_LV_2` in FONT_SMALL di HnS è vuoto.
 - Entry 5 (`HEALTHBOX_BASE`) è anche l'ombra sotto l'avversario e la barra delle Ball della
   squadra (`battle_sprites.py`); 10 e 11 sono i DYNAMIC_COLOR dei segni ♂♀ (`strings.c`);

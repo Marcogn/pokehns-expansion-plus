@@ -86,6 +86,23 @@ TEST("Battle HP boxes: the pages stay on their sprites and off each other")
     EXPECT_LT(gHealthboxLayouts[HEALTHBOX_KIND_OPPONENT_LEFT].y + gHealthboxLayouts[HEALTHBOX_KIND_OPPONENT_LEFT].rows + 1, gHealthboxLayouts[HEALTHBOX_KIND_OPPONENT_RIGHT].y);
 }
 
+TEST("Battle HP boxes: no longer than they were before the new look, with room for the bar beside every sign")
+{
+    // The sheets of the old skins were opaque on 100 to 103 columns, tail included.
+    for (u32 kind = 0; kind < HEALTHBOX_KIND_COUNT; kind++)
+    {
+        const struct HealthboxLayout *layout = &gHealthboxLayouts[kind];
+        u32 middle = layout->edge - layout->rows / 4;
+        u32 width = (layout->ownSide ? HEALTHBOX_WIDTH - middle : middle + 1) + HEALTHBOX_OUTLINE;
+
+        EXPECT_LE(width, 105);
+        // Ball, star and status: 41 pixels (Healthbox_DrawMarks).
+        if (!layout->ownSide)
+            EXPECT_GE(layout->levelRight - layout->nameX - 41, 40);
+    }
+    EXPECT_LE(GetStringWidth(FONT_SMALL, gText_SafariBalls, 0), gHealthboxLayouts[HEALTHBOX_KIND_SAFARI].levelRight - gHealthboxLayouts[HEALTHBOX_KIND_SAFARI].nameX);
+}
+
 TEST("Battle HP boxes: texts, signs and statuses are readable with every theme")
 {
     u32 theme, shiny;
