@@ -3553,7 +3553,11 @@ bool8 ShouldShowBoxWasFullMessage(void)
 {
     if (!FlagGet(FLAG_SHOWN_BOX_WAS_FULL_MESSAGE))
     {
-        if (StorageGetCurrentBox() != VarGet(VAR_PC_BOX_TO_SEND_MON))
+        // The last Pokémon must also have been the one that changed box: after a
+        // catch on the map, which has no such message, the next one said that
+        // BOX 10 was full and that it went to BOX 10 (#333).
+        if (StorageGetCurrentBox() != VarGet(VAR_PC_BOX_TO_SEND_MON)
+         && GetPCBoxToSendMon() != VarGet(VAR_PC_BOX_TO_SEND_MON))
         {
             FlagSet(FLAG_SHOWN_BOX_WAS_FULL_MESSAGE);
             return TRUE;

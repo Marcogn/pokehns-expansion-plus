@@ -12,6 +12,32 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **Every place in Kanto has its own picture on its sign**: a piece of the place itself with
   a Pokémon on it, instead of the same few for all (25 places shared one). Routes 26 to 28
   and Victory Road have theirs too. Johto and the other regions are as they were.
+- **The HP bars are shorter**, about as long as they were before the new look: the boxes
+  of single battles and of the Safari Zone lose 13 or 14 pixels, those of double
+  battles 3 or 6. Names, levels and the experience bar still fit.
+- **The mark of a species you already caught is a round Ball again**, halfway between the
+  colored band and the HP bar.
+- **The Ball you throw with R stands in the middle of its tab**, a little wider, instead of
+  over the red band.
+- **Dojo Leaders gives away one Leader at a time**: only the first one still to be found has
+  a name, a place and a hint in the Quest Book, and the hints say less. The others are
+  `??????`; a Leader you find out of order is named all the same.
+- **The Raging Bull starts after you beat Jasmine.** Once the sick Miltank is well the farm
+  sells its Moomoo Milk; after Jasmine's Badge something scares the herd, and the farmer
+  has no milk and sends you to the barn until the Tauros is gone. If you had already said
+  yes to the farmhand, nothing changes.
+- **The note of a catch on the map names the box** the Pokémon went to.
+
+### Fixed
+- **A battle no longer says that a Pokémon went to the same box that was full**: it
+  happened when the box had changed with a catch on the map. And when you send one of
+  your party to the PC to keep the Pokémon you caught, the box named is the one it went to.
+- **The runner of the National Park and the Tauros of Route 39 no longer run through the
+  Pokémon that follows you**: they wait for it as they do for you.
+- **The compulsory nickname of a Nuzlocke can no longer be skipped** by pressing A or B at
+  the right moment after a catch.
+- **Changing Pokémon in the summary no longer flashes four marks** over the stats and the
+  moves.
 
 ### Fixed
 - **Maps that looked broken after crossing into them**: between some neighbours (Ecruteak

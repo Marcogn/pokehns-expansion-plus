@@ -111,6 +111,8 @@ OWE in generale: `overworld_encounters.md`.
   ridisegnati; il popup del nome mappa li cancella; in ricerca DexNav la pila
   scende. **Pal 14 caricata da noi** (`LoadCatchFrameGfx`): dopo il Continue
   c'è quella del titolo. Soprannome solo con la Nuzlocke.
+  Il foglietto dice il box; `ShouldShowBoxWasFullMessage` (#333) vale solo se il box è cambiato
+  con l'ultimo Pokémon.
 - Roamer e sciami: la Ball fa partire la lotta. Spento in Safari, Gara, Pike,
   Piramide, Trainer Hill.
 

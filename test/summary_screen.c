@@ -291,3 +291,50 @@ TEST("Summary: a word broken by a hyphen at the end of a line is one word again"
     StripLineBreaks(gStringVar4);
     EXPECT_EQ(StringCompare(gStringVar4, COMPOUND_STRING("Charges with a full-body tackle. It hurts.")), 0);
 }
+
+TEST("Summary: the markings show on INFO only, on every frame of a change of Pokémon too")
+{
+    MainCallback testCallback = gMain.callback2, testVBlank = gMain.vblankCallback;
+    u32 testState = gMain.state;
+    struct SummaryScreenTestState state = {0};
+    bool32 onInfo, closed;
+    u32 shown[PSS_PAGE_COUNT] = {0};
+
+    StringCopy(gSaveBlock2Ptr->playerName, COMPOUND_STRING("TEST"));
+    ZeroPlayerPartyMons();
+    for (u32 i = 0; i < 2; i++)
+    {
+        CreateMonWithIVs(&gPlayerParty[i], SPECIES_WOBBUFFET, 50, 0, OTID_STRUCT_PLAYER_ID, 7);
+        CalculateMonStats(&gPlayerParty[i]);
+    }
+    CalculatePlayerPartyCount();
+
+    ShowPokemonSummaryScreen(SUMMARY_MODE_NORMAL, gPlayerParty, 0, 1, CB2_SummaryClosed);
+    PressOnSummary(0, 60);
+    PressOnSummary(DPAD_DOWN, 60);
+    SummaryScreen_TestGetState(&state);
+    onInfo = state.markingsShown;
+    for (u32 page = PSS_PAGE_SKILLS; page < PSS_PAGE_COUNT; page++)
+    {
+        PressOnSummary(DPAD_RIGHT, 25);
+        for (u32 frame = 0; frame < 60; frame++)
+        {
+            PressOnSummary(frame == 0 ? (page % 2 ? DPAD_UP : DPAD_DOWN) : 0, 1);
+            SummaryScreen_TestGetState(&state);
+            shown[state.page] += state.markingsShown;
+        }
+    }
+    PressOnSummary(B_BUTTON, 60);
+    closed = gMain.callback2 == CB2_SummaryClosed;
+
+    SetVBlankCallback(testVBlank);
+    gMain.callback2 = testCallback;
+    gMain.state = testState;
+    gMain.newKeys = 0;
+
+    EXPECT(closed);
+    EXPECT(onInfo);
+    EXPECT_EQ(state.page, PSS_PAGE_CONTEST_MOVES);
+    for (u32 page = PSS_PAGE_SKILLS; page < PSS_PAGE_COUNT; page++)
+        EXPECT_EQ(shown[page], 0);
+}

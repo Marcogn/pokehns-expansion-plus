@@ -11,13 +11,13 @@ OUT = "graphics/battle_interface/kit/healthbox_icons.png"
 WHITE, BASE, RED, GOLD, STATUS = 1, 5, 7, 9, 12
 
 BALL = """
-..#####.
-.#rrrrr#
+...###..
+..#wrr#.
 .#rrrrr#
 .###w###
-.#ww#ww#
 .#wwwww#
-..#####.
+..#www#.
+...###..
 ........"""
 STAR = """
 ....#...

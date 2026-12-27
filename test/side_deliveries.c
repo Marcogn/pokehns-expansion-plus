@@ -280,7 +280,7 @@ TEST("Side quests that wait for more than one thing open with the last of them")
     static const struct { u16 quest; u16 flags[2]; struct { u16 var, value; } vars[3]; } sGates[] =
     {
         { QUEST_TOWER_SHADOW,  { FLAG_BADGE01_GET, FLAG_RECEIVED_HM_FLASH }, { { VAR_SPROUT_TOWER, 1 } } },
-        { QUEST_RAGING_BULL,   { 0 }, { { VAR_ROUTE39_BARN, 5 } } },
+        { QUEST_RAGING_BULL,   { FLAG_BADGE06_GET }, { { VAR_ROUTE39_BARN, 5 } } },
         { QUEST_GUIDING_LIGHT, { 0 }, { { VAR_OLIVINE_CITY_STATE, 5 } } },
         { QUEST_FOG_SHADOW,    { 0 }, { { VAR_BILLS_GRANDPA, 6 }, { VAR_SUICUNE_ENCOUNTERS, 8 }, { VAR_CERULEAN_CITY_STATE, 3 } } },
     };
@@ -289,7 +289,7 @@ TEST("Side quests that wait for more than one thing open with the last of them")
     {
         u32 quest = sGates[i].quest;
 
-        for (u32 j = 0; j < 2; j++)
+        for (u32 j = 0; j < 2 && sGates[i].flags[j] != 0; j++)
             FlagSet(sGates[i].flags[j]);
         for (u32 j = 0; j < 3 && sGates[i].vars[j].var != 0; j++)
             VarSet(sGates[i].vars[j].var, sGates[i].vars[j].value);

@@ -189,12 +189,12 @@ void UiKit_DrawHeader(u32 windowId, const u8 *title, u32 page, u32 pageCount, co
 {
     const s32 bottom = UI_KIT_HEADER_HEIGHT - 1;
     s32 end = WindowWidthPx(windowId);
-    s32 width = GetStringWidth(FONT_SMALL, title, 0) + 24;
+    s32 width = GetStringWidth(FONT_SMALL, title, 0) + UI_KIT_HEADER_TAB_EXTRA;
     u32 i;
 
     UiKit_FillRect(windowId, 0, 0, end - 1, bottom, UI_KIT_BASE);
     UiKit_FillLean(windowId, 0, 0, width, bottom, UI_KIT_TAB, UI_KIT_LEAN_RIGHT);
-    UiKit_FillLean(windowId, width + 2, 0, width + 5, bottom, UI_KIT_BAND_LIT, UI_KIT_LEAN_BOTH);
+    UiKit_FillLean(windowId, width + 2, 0, width + UI_KIT_HEADER_BAND_EXTRA, bottom, UI_KIT_BAND_LIT, UI_KIT_LEAN_BOTH);
     UiKit_Print(windowId, FONT_SMALL, 8, 1, UI_KIT_WHITE, UI_KIT_GREY, title);
     for (i = 0; pageCount > 1 && i < pageCount; i++)
     {

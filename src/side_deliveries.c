@@ -283,7 +283,8 @@ static bool32 IsOpen(u32 quest)
         return FlagGet(FLAG_IS_CHAMPION) && VarGet(VAR_KANTO_ROCKET_STORY_STATE) >= 7;
     case QUEST_RAGING_BULL:
         // The farm's own Miltank first: until she is well there is no milk to miss.
-        return VarGet(VAR_ROUTE39_BARN) >= 5;
+        // Then Jasmine: between the two the farm sells its milk (#335).
+        return VarGet(VAR_ROUTE39_BARN) >= 5 && FlagGet(FLAG_BADGE06_GET);
     case QUEST_GUIDING_LIGHT:
         // Amphy is well again: before that the sailor only talks of the Trainers.
         return VarGet(VAR_OLIVINE_CITY_STATE) >= 5;

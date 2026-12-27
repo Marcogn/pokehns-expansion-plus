@@ -4,7 +4,9 @@
 #include "battle_interface.h"
 #include "caps.h"
 #include "event_data.h"
+#include "decompress.h"
 #include "item.h"
+#include "item_icon.h"
 #include "malloc.h"
 #include "pokedex.h"
 #include "pokemon.h"
@@ -84,6 +86,23 @@ TEST("Battle HP boxes: the pages stay on their sprites and off each other")
     }
     EXPECT_LT(gHealthboxLayouts[HEALTHBOX_KIND_PLAYER_LEFT].y + gHealthboxLayouts[HEALTHBOX_KIND_PLAYER_LEFT].rows + 1, gHealthboxLayouts[HEALTHBOX_KIND_PLAYER_RIGHT].y);
     EXPECT_LT(gHealthboxLayouts[HEALTHBOX_KIND_OPPONENT_LEFT].y + gHealthboxLayouts[HEALTHBOX_KIND_OPPONENT_LEFT].rows + 1, gHealthboxLayouts[HEALTHBOX_KIND_OPPONENT_RIGHT].y);
+}
+
+TEST("Battle HP boxes: no longer than they were before the new look, with room for the bar beside every sign")
+{
+    // The sheets of the old skins were opaque on 100 to 103 columns, tail included.
+    for (u32 kind = 0; kind < HEALTHBOX_KIND_COUNT; kind++)
+    {
+        const struct HealthboxLayout *layout = &gHealthboxLayouts[kind];
+        u32 middle = layout->edge - layout->rows / 4;
+        u32 width = (layout->ownSide ? HEALTHBOX_WIDTH - middle : middle + 1) + HEALTHBOX_OUTLINE;
+
+        EXPECT_LE(width, 105);
+        // Ball, star and status: 41 pixels (Healthbox_DrawMarks).
+        if (!layout->ownSide)
+            EXPECT_GE(layout->levelRight - layout->nameX - 41, 40);
+    }
+    EXPECT_LE(GetStringWidth(FONT_SMALL, gText_SafariBalls, 0), gHealthboxLayouts[HEALTHBOX_KIND_SAFARI].levelRight - gHealthboxLayouts[HEALTHBOX_KIND_SAFARI].nameX);
 }
 
 TEST("Battle HP boxes: texts, signs and statuses are readable with every theme")
@@ -278,6 +297,91 @@ TEST("Battle HP boxes: the last Ball's tab has its arrows only while R is held")
     ShowLastBallArrows(TRUE);
     EXPECT_EQ(gSprites[spriteId].oam.tileNum + 0, plain);
     FREE_AND_SET_NULL(gBattleStruct);
+}
+
+static u32 GetPixel(const u8 *tiles, u32 tilesWide, u32 x, u32 y)
+{
+    u32 pair = tiles[(y / 8 * tilesWide + x / 8) * TILE_SIZE_4BPP + (y % 8) * 4 + (x % 8) / 2];
+
+    return (x & 1) ? pair >> 4 : pair & 0xF;
+}
+
+TEST("Battle HP boxes: the mark of a caught species stands halfway between the band and the bar")
+{
+    u32 kind = 0;
+    u32 first, second, bar, y, x = 0, before = 0, after = 0;
+    const u8 *box = (u8 *)OBJ_VRAM0 + 64 * TILE_SIZE_4BPP;
+
+    PARAMETRIZE { kind = HEALTHBOX_KIND_OPPONENT; }
+    PARAMETRIZE { kind = HEALTHBOX_KIND_OPPONENT_LEFT; }
+    PARAMETRIZE { kind = HEALTHBOX_KIND_OPPONENT_RIGHT; }
+
+    ResetSpriteData();
+    first = CreateSprite(&gDummySpriteTemplate, 0, 0, 0);
+    second = CreateSprite(&gDummySpriteTemplate, 0, 0, 0);
+    gSprites[first].oam.affineParam = second;
+    gSprites[first].oam.tileNum = 64;
+    gSprites[second].oam.tileNum = 96;
+    Healthbox_DrawPage(first, kind);
+    bar = Healthbox_DrawMarks(first, kind, HEALTHBOX_MARK_CAUGHT, HEALTHBOX_STATUS_NONE, 0);
+    Healthbox_DrawHpBar(first, kind, bar, 10, HEALTHBOX_GREEN);
+
+    // The middle row of the bar and of the Ball.
+    y = HEALTHBOX_PAGE_TOP + 16;
+    while (GetPixel(box, 8, x, y) != HEALTHBOX_PAGE)
+        x++;
+    for (; GetPixel(box, 8, x, y) == HEALTHBOX_PAGE; x++)
+        before++;
+    for (x = bar - 1; GetPixel(box, 8, x, y) == HEALTHBOX_PAGE; x--)
+        after++;
+    EXPECT_GT(before, 1);
+    EXPECT_EQ(before, after);
+}
+
+TEST("Battle HP boxes: every Ball stands in the middle of the last Ball's tab, on the page alone")
+{
+    static const u8 sTab[] = INCBIN_U8("graphics/battle_interface/kit/last_ball_tab.4bpp");
+    // From the icon's corner to the tab's.
+    s32 dx = LAST_USED_BALL_X_F - 32 / 2 - (LAST_BALL_WIN_X_F - 32 / 2);
+    s32 dy = LAST_USED_BALL_Y - 32 / 2 - (LAST_USED_WIN_Y - 64 / 2);
+    u8 *icon = Alloc(0x400);
+    u32 outside = 0, arrows = 0, uneven = 0;
+
+    for (enum Item item = ITEM_NONE + 1; item < ITEMS_COUNT; item++)
+    {
+        if (GetItemPocket(item) != POCKET_POKE_BALLS)
+            continue;
+        DecompressDataWithHeaderWram(GetItemIconPic(item), icon);
+        for (u32 y = 0; y < 24; y++)
+        {
+            u32 left = 24, right = 0;
+
+            for (u32 x = 0; x < 24; x++)
+            {
+                if (GetPixel(icon, 3, x, y) == 0)
+                    continue;
+                left = min(left, x);
+                right = x;
+                outside += GetPixel(sTab, 4, x + dx, y + dy) != HEALTHBOX_PAGE;
+                // Among the arrows only the Beast Ball's wings reach one, by a few pixels.
+                arrows += GetPixel(sTab, 4, x + dx, y + dy + 64) != HEALTHBOX_PAGE && item != ITEM_BEAST_BALL;
+            }
+            if (y == 12) // the widest row
+            {
+                u32 before = 0, after = 0;
+
+                while (GetPixel(sTab, 4, left + dx - before - 1, y + dy) == HEALTHBOX_PAGE)
+                    before++;
+                while (GetPixel(sTab, 4, right + dx + after + 1, y + dy) == HEALTHBOX_PAGE)
+                    after++;
+                uneven += before != after;
+            }
+        }
+    }
+    Free(icon);
+    EXPECT_EQ(outside, 0);
+    EXPECT_EQ(arrows, 0);
+    EXPECT_EQ(uneven, 0);
 }
 
 TEST("Battle HP boxes: the types' tags touch the oblique edge on every row")

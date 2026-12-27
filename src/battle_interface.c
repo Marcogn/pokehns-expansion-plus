@@ -1756,15 +1756,6 @@ static const struct SpriteSheet sSpriteSheet_MoveInfoWindow =
 STATIC_ASSERT(B_LAST_USED_BALL_BUTTON == R_BUTTON && B_LAST_USED_BALL_CYCLE == TRUE, LastBallTabShowsR);
 STATIC_ASSERT(B_MOVE_DESCRIPTION_BUTTON == START_BUTTON, MoveInfoTabShowsStart);
 
-#define LAST_USED_BALL_X_F    14
-#define LAST_USED_BALL_X_0    -14
-#define LAST_USED_BALL_Y      ((IsDoubleBattle()) ? 78 : 68)
-#define LAST_USED_BALL_Y_BNC  ((IsDoubleBattle()) ? 76 : 66)
-
-#define LAST_BALL_WIN_X_F       (LAST_USED_BALL_X_F + 1)
-#define LAST_BALL_WIN_X_0       (LAST_USED_BALL_X_0 - 0)
-#define LAST_USED_WIN_Y         (LAST_USED_BALL_Y - 8)
-
 #define sHide  data[0]
 #define sTimer  data[1]
 #define sMoving data[2]

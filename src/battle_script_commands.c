@@ -11420,7 +11420,9 @@ static void Cmd_givecaughtmon(void)
                 if (CopyMonToPC(&gPlayerParty[gSelectedMonPartyId]) == MON_GIVEN_TO_PC)
                 {
                     GetMonNickname(&gPlayerParty[gSelectedMonPartyId], gStringVar2);
-                    StringCopy(gStringVar1, GetBoxNamePtr(GetPCBoxToSendMon()));
+                    // Where it went: GetPCBoxToSendMon is the box used before,
+                    // which may have been full.
+                    StringCopy(gStringVar1, GetBoxNamePtr(VarGet(VAR_PC_BOX_TO_SEND_MON)));
                     ZeroMonData(&gPlayerParty[gSelectedMonPartyId]);
                     gLeveledUpInBattle &= ~(1u << gSelectedMonPartyId);
                     gBattleStruct->itemLost[B_SIDE_PLAYER][gSelectedMonPartyId].originalItem = ITEM_NONE;
@@ -11666,7 +11668,12 @@ static void Cmd_trygivecaughtmonnick(void)
         break;
     case 1:
         if (IsNuzlockeNicknamingActive())
+        {
+            // No question on screen, so no button to read: A or B on this frame
+            // skipped the naming screen (#327).
             gBattleCommunication[MULTIUSE_STATE]++;
+            break;
+        }
         if (JOY_NEW(DPAD_UP) && gBattleCommunication[CURSOR_POSITION] != 0)
         {
             PlaySE(SE_SELECT);

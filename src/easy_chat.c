@@ -171,6 +171,7 @@ enum {
     MSG_CANT_DELETE_LYRICS,
     MSG_COMBINE_TWO_WORDS,
     MSG_CANT_QUIT,
+    MSG_COUNT
 };
 
 // IDs for supplementary Easy Chat functions
@@ -2554,12 +2555,12 @@ static void DrawMessage(u32 msgId)
 
     GetEasyChatStdMessage(msgId, &text1, &text2);
     UiKit_FillRect(WIN_SCREEN, 0, MESSAGE_TOP, DISPLAY_WIDTH - 1, DISPLAY_HEIGHT - 1, UI_KIT_BASE);
-    UiKit_FillLeanBy(WIN_SCREEN, 9, 114, 238, 157, UI_KIT_PAGE, UI_KIT_LEAN_BOTH, 7);
+    UiKit_FillLeanBy(WIN_SCREEN, 9, 114, EASY_CHAT_MESSAGE_X + EASY_CHAT_MESSAGE_WIDTH + 10, 157, UI_KIT_PAGE, UI_KIT_LEAN_BOTH, 7);
     UiKit_FillLeanBy(WIN_SCREEN, 0, 114, 6, 157, UI_KIT_BAND_LIT, UI_KIT_LEAN_RIGHT, 7);
     if (text1 != NULL)
-        UiKit_Print(WIN_SCREEN, FONT_NORMAL, 16, 117, UI_KIT_TEXT, UI_KIT_SHADOW, text1);
+        UiKit_Print(WIN_SCREEN, FONT_NORMAL, EASY_CHAT_MESSAGE_X, 117, UI_KIT_TEXT, UI_KIT_SHADOW, text1);
     if (text2 != NULL)
-        UiKit_Print(WIN_SCREEN, FONT_NORMAL, 16, 133, UI_KIT_TEXT, UI_KIT_SHADOW, text2);
+        UiKit_Print(WIN_SCREEN, FONT_NORMAL, EASY_CHAT_MESSAGE_X, 133, UI_KIT_TEXT, UI_KIT_SHADOW, text2);
     CopyRows(MESSAGE_TOP, DISPLAY_HEIGHT - 1);
 }
 
@@ -3770,3 +3771,28 @@ bool32 IsEasyChatAnswerUnlocked(int easyChatWord)
     else
         return IsEasyChatIndexAndGroupUnlocked(index, groupId & mask);
 }
+
+#if TESTING
+STATIC_ASSERT(EASY_CHAT_TEST_LINES == MSG_COUNT * 2, EasyChatTestLinesHoldEveryMessage);
+
+void EasyChat_TestGetTexts(u32 type, u8 *title, const u8 *lines[EASY_CHAT_TEST_LINES])
+{
+    title[0] = EOS;
+    if (!InitEasyChatScreenWordData())
+        return;
+    if (InitEasyChatScreenStruct(type, NULL, EASY_CHAT_PERSON_DISPLAY_NONE))
+    {
+        if (sEasyChatScreen->titleText != NULL)
+            StringCopy(title, sEasyChatScreen->titleText);
+        for (u32 i = 0; i < MSG_COUNT; i++)
+            GetEasyChatStdMessage(i, &lines[i * 2], &lines[i * 2 + 1]);
+        FreeEasyChatScreenStruct();
+    }
+    FreeEasyChatScreenWordData();
+}
+
+const u8 *EasyChat_TestGetGroupName(u32 group)
+{
+    return GetEasyChatWordGroupName(group);
+}
+#endif

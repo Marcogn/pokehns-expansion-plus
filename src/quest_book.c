@@ -877,7 +877,7 @@ static void ShowSubquestDetails(u32 subquest)
 
         ShowFooter(map, sub->desc, info->bufferText, sub->sprite, sub->spriteType);
     }
-    else if (info->subquestInfo != NULL && info->subquestInfo[subquest].hint != NULL)
+    else if (QuestLog_IsSubquestHintShown(sBook->parentQuest, subquest))
     {
         // Not done, but the place is the clue (Rocket infiltrators): no picture,
         // it would show the disguise.

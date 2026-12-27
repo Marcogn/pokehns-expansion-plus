@@ -152,6 +152,7 @@ struct PendingThrow
     u8 caughtToParty:1;
     u8 thrownFromLand:1; // the player was not surfing at the throw (side quests)
     u8 distance;         // tiles from the player to the Pokémon, or to where a miss ends (side quests)
+    u8 caughtBoxId;     // where it went, if not to the party
     u16 caughtSpecies;  // a catch: what its banner shows
     u32 caughtPersonality;
 };
@@ -187,6 +188,7 @@ struct CatchBanner
     u16 species;
     u16 timer;
     u8 kind;
+    u8 boxId;           // a catch sent to the PC
     u8 toParty:1;
     u8 unseen:1;        // never drawn: a map name pop-up does not take it away
     // The fight's notes. The name is kept: the party can be reordered before
@@ -260,7 +262,7 @@ static const u8 *const sBlockTexts[] =
 
 static const u8 sText_YouCaught[] = _("You caught {STR_VAR_1}");
 static const u8 sText_AddedToParty[] = _("It was added to your party.");
-static const u8 sText_SentToPC[] = _("It was sent to the PC.");
+static const u8 sText_SentToPC[] = _("It was sent to {STR_VAR_2}.");
 static const u8 sText_Exclamation[] = _("!");
 // FONT_SMALL, 184 px from BANNER_TEXT_X: at most 156 with the widest roster
 // name (KANGASKHAN), 166 with twelve of the widest letters; the second line 155.
@@ -426,7 +428,7 @@ bool32 OverworldCatch_HandleLButton(u16 newKeys, u16 heldKeys)
 static void FinishThrow(struct PendingThrow *throw);
 static void ShowCatchBanner(struct PendingThrow *throw);
 static void AddBanner(const struct CatchBanner *note);
-static void AddCatchNote(u32 species, u32 personality, bool32 toParty, u32 kind);
+static void AddCatchNote(u32 species, u32 personality, bool32 toParty, u32 boxId, u32 kind);
 static void HideCatchBanners(void);
 static void UpdateBanners(void);
 
@@ -1237,6 +1239,7 @@ static bool32 GiveCaughtMon(struct PendingThrow *throw, struct Pokemon *mon, str
     throw->caughtSpecies = species;
     throw->caughtPersonality = personality;
     throw->caughtToParty = (givenTo == MON_GIVEN_TO_PARTY);
+    throw->caughtBoxId = gSpecialVar_MonBoxId;
 
     // The Ball leaves the bag now that it holds the Pokémon.
     RemoveBagItem(ball, 1);
@@ -1311,7 +1314,7 @@ static void ResolveImpact(struct PendingThrow *throw, struct ObjectEvent *owe)
     {
         PlaySE(SE_BALL_BOUNCE_1);
         ForceOWEToNoticePlayer(owe);
-        AddCatchNote(GetMonData(&mon, MON_DATA_SPECIES), GetMonData(&mon, MON_DATA_PERSONALITY), FALSE, BANNER_ALPHA_REFUSED);
+        AddCatchNote(GetMonData(&mon, MON_DATA_SPECIES), GetMonData(&mon, MON_DATA_PERSONALITY), FALSE, 0, BANNER_ALPHA_REFUSED);
         StartBallFall(throw);
         return;
     }
@@ -1815,7 +1818,7 @@ static void DrawFightNote(const struct CatchBanner *banner, u32 windowId)
 }
 
 // "You caught XXX♂!" and "It was added to your party." or "It was sent to
-// the PC.", on the note at the given tile row.
+// BOX 10.", on the note at the given tile row.
 static void DrawTopNote(const struct CatchBanner *banner, u32 row)
 {
     static const u8 sGenderColors[][3] =
@@ -1889,7 +1892,10 @@ static void DrawTopNote(const struct CatchBanner *banner, u32 row)
         x += 1 + GetStringWidth(FONT_NORMAL, symbol, 0);
     }
     AddTextPrinterParameterized(windowId, FONT_SMALL, sText_Exclamation, x, 0, TEXT_SKIP_DRAW, NULL);
-    AddTextPrinterParameterized(windowId, FONT_SMALL, banner->toParty ? sText_AddedToParty : sText_SentToPC, BANNER_TEXT_X, 12, TEXT_SKIP_DRAW, NULL);
+    if (!banner->toParty)
+        StringCopy(gStringVar2, GetBoxNamePtr(banner->boxId));
+    StringExpandPlaceholders(gStringVar4, banner->toParty ? sText_AddedToParty : sText_SentToPC);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, gStringVar4, BANNER_TEXT_X, 12, TEXT_SKIP_DRAW, NULL);
     CopyWindowToVram(windowId, COPYWIN_FULL);
 }
 
@@ -2054,13 +2060,14 @@ static void AddBanner(const struct CatchBanner *note)
     PlayNoteSound(banner->kind);
 }
 
-static void AddCatchNote(u32 species, u32 personality, bool32 toParty, u32 kind)
+static void AddCatchNote(u32 species, u32 personality, bool32 toParty, u32 boxId, u32 kind)
 {
     struct CatchBanner note = {0};
 
     note.species = species;
     note.personality = personality;
     note.toParty = toParty;
+    note.boxId = boxId;
     note.kind = kind;
     AddBanner(&note);
 }
@@ -2068,7 +2075,7 @@ static void AddCatchNote(u32 species, u32 personality, bool32 toParty, u32 kind)
 static void ShowCatchBanner(struct PendingThrow *throw)
 {
     throw->bannerShown = TRUE;
-    AddCatchNote(throw->caughtSpecies, throw->caughtPersonality, throw->caughtToParty, BANNER_CAUGHT);
+    AddCatchNote(throw->caughtSpecies, throw->caughtPersonality, throw->caughtToParty, throw->caughtBoxId, BANNER_CAUGHT);
 }
 
 // The outcome of a fight on the map has just been given to mon. level: the

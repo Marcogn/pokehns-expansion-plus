@@ -19,7 +19,6 @@
 #define MARKS_Y         (HEALTHBOX_PAGE_TOP + 13)
 #define EXP_Y           (HEALTHBOX_PAGE_TOP + 30)
 #define EXP_HEIGHT      2
-#define EXP_LEFT        12
 
 #define TILES_32        32      // 64x32
 #define TILES_64        64      // 64x64
@@ -30,13 +29,13 @@
 
 const struct HealthboxLayout gHealthboxLayouts[HEALTHBOX_KIND_COUNT] =
 {
-    [HEALTHBOX_KIND_PLAYER]         = {OWN_X, PAGE_AT(74, 64), TILES_64, 19, 34, 23, 122, TRUE},
-    [HEALTHBOX_KIND_OPPONENT]       = {FOE_X, PAGE_AT(16, 32), TILES_32, 117, 22, 7, 105, FALSE},
-    [HEALTHBOX_KIND_PLAYER_LEFT]    = {OWN_X, PAGE_AT(61, 32), TILES_32, 27, 22, 31, 122, TRUE},
-    [HEALTHBOX_KIND_PLAYER_RIGHT]   = {OWN_X, PAGE_AT(86, 32), TILES_32, 33, 22, 37, 122, TRUE},
-    [HEALTHBOX_KIND_OPPONENT_LEFT]  = {FOE_X, PAGE_AT(5, 32), TILES_32, 113, 22, 7, 101, FALSE},
-    [HEALTHBOX_KIND_OPPONENT_RIGHT] = {FOE_X, PAGE_AT(30, 32), TILES_32, 107, 22, 7, 95, FALSE},
-    [HEALTHBOX_KIND_SAFARI]         = {OWN_X, PAGE_AT(82, 32), TILES_32, 27, 26, 31, 122, TRUE},
+    [HEALTHBOX_KIND_PLAYER]         = {OWN_X, PAGE_AT(74, 64), TILES_64, 33, 34, 37, 122, TRUE},
+    [HEALTHBOX_KIND_OPPONENT]       = {FOE_X, PAGE_AT(16, 32), TILES_32, 104, 22, 7, 92, FALSE},
+    [HEALTHBOX_KIND_PLAYER_LEFT]    = {OWN_X, PAGE_AT(61, 32), TILES_32, 30, 22, 34, 122, TRUE},
+    [HEALTHBOX_KIND_PLAYER_RIGHT]   = {OWN_X, PAGE_AT(86, 32), TILES_32, 36, 22, 40, 122, TRUE},
+    [HEALTHBOX_KIND_OPPONENT_LEFT]  = {FOE_X, PAGE_AT(5, 32), TILES_32, 107, 22, 7, 95, FALSE},
+    [HEALTHBOX_KIND_OPPONENT_RIGHT] = {FOE_X, PAGE_AT(30, 32), TILES_32, 101, 22, 7, 89, FALSE},
+    [HEALTHBOX_KIND_SAFARI]         = {OWN_X, PAGE_AT(82, 32), TILES_32, 41, 26, 45, 122, TRUE},
 };
 
 // Pictures in rows of tiles, one after the other: caught Ball, star, first
@@ -296,17 +295,19 @@ u32 Healthbox_DrawMarks(u32 spriteId, enum HealthboxKind kind, u32 marks, enum H
 {
     const struct HealthboxLayout *layout = &gHealthboxLayouts[kind];
     u32 x = layout->ownSide ? layout->nameX - 4 : layout->nameX;
+    // Halfway between the band on the screen's edge and the bar.
+    u32 markX = layout->ownSide ? x : x - 2;
 
     // In doubles the numbers can be here, and they are taller.
-    FillRect(spriteId, x, MARKS_Y - 1, layout->levelRight - x, kind == HEALTHBOX_KIND_PLAYER ? 8 : 10, HEALTHBOX_PAGE);
+    FillRect(spriteId, markX, MARKS_Y - 1, layout->levelRight - markX, kind == HEALTHBOX_KIND_PLAYER ? 8 : 10, HEALTHBOX_PAGE);
     if (marks & (HEALTHBOX_MARK_CAUGHT | HEALTHBOX_MARK_CAUGHT_DIM))
     {
-        DrawIcon(spriteId, x, MARKS_Y, ICON_BALL, 1, 0, (marks & HEALTHBOX_MARK_CAUGHT_DIM) != 0);
+        DrawIcon(spriteId, markX, MARKS_Y, ICON_BALL, 1, 0, (marks & HEALTHBOX_MARK_CAUGHT_DIM) != 0);
         x += 9;
     }
     else if (marks & HEALTHBOX_MARK_FIRST)
     {
-        DrawIcon(spriteId, x, MARKS_Y, ICON_FIRST, 1, 0, FALSE);
+        DrawIcon(spriteId, markX, MARKS_Y, ICON_FIRST, 1, 0, FALSE);
         x += 8;
     }
     if (marks & HEALTHBOX_MARK_SHINY)
@@ -346,15 +347,21 @@ void Healthbox_DrawHpNumbers(u32 spriteId, enum HealthboxKind kind, u32 left, s3
     PrintText(spriteId, FONT_SMALL, layout->levelRight - width, top - 2, text);
 }
 
+// Eight pixels from the oblique edge, on the bar's row.
+static u32 GetExpBarLeft(enum HealthboxKind kind)
+{
+    return gHealthboxLayouts[kind].edge - (EXP_Y - HEALTHBOX_PAGE_TOP) / 2 + 8;
+}
+
 u32 Healthbox_GetExpBarWidth(enum HealthboxKind kind)
 {
-    return gHealthboxLayouts[kind].levelRight - EXP_LEFT;
+    return gHealthboxLayouts[kind].levelRight - GetExpBarLeft(kind);
 }
 
 void Healthbox_DrawExpBar(u32 spriteId, enum HealthboxKind kind, u32 pixels)
 {
-    FillRect(spriteId, EXP_LEFT, EXP_Y, Healthbox_GetExpBarWidth(kind), EXP_HEIGHT, HEALTHBOX_SHADOW);
-    FillRect(spriteId, EXP_LEFT, EXP_Y, pixels, EXP_HEIGHT, HEALTHBOX_BLUE);
+    FillRect(spriteId, GetExpBarLeft(kind), EXP_Y, Healthbox_GetExpBarWidth(kind), EXP_HEIGHT, HEALTHBOX_SHADOW);
+    FillRect(spriteId, GetExpBarLeft(kind), EXP_Y, pixels, EXP_HEIGHT, HEALTHBOX_BLUE);
 }
 
 void Healthbox_DrawSafari(u32 spriteId, const u8 *title, const u8 *left)

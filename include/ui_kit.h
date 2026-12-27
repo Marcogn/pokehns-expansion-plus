@@ -57,6 +57,11 @@ void UiKit_DrawBand(u32 windowId, s32 x0, s32 y0, s32 x1, s32 y1);
 void UiKit_DrawBall(u32 windowId, s32 centerX, s32 centerY, s32 radius, bool32 on, u32 insideColor);
 
 void UiKit_Print(u32 windowId, u32 fontId, s32 x, s32 y, u32 color, u32 shadow, const u8 *text);
+// Room for the title in the bar of a window as wide as the screen: after it
+// come the rest of its tab and the band.
+#define UI_KIT_HEADER_TAB_EXTRA    24
+#define UI_KIT_HEADER_BAND_EXTRA   5
+#define UI_KIT_HEADER_TITLE_WIDTH  (DISPLAY_WIDTH - 1 - UI_KIT_HEADER_TAB_EXTRA - UI_KIT_HEADER_BAND_EXTRA)
 // The bar at the top of the window: name of the screen or page, one pip per
 // page (none with a single one) and a light tab on the right (NULL: none).
 void UiKit_DrawHeader(u32 windowId, const u8 *title, u32 page, u32 pageCount, const u8 *right);

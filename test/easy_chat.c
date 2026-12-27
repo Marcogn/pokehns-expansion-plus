@@ -92,6 +92,37 @@ TEST("Easy chat: every word fits in the phrase and in the list")
     }
 }
 
+TEST("Easy chat: the title and the messages of every type of screen fit, and the groups' names")
+{
+    const u8 *lines[EASY_CHAT_TEST_LINES];
+    u8 title[64];
+    u32 titles = 0;
+
+    // The quiz is named after its author.
+    StringCopy(gSaveBlock1Ptr->lilycoveLady.quiz.playerName, COMPOUND_STRING("WWWWWWW"));
+    gSaveBlock1Ptr->lilycoveLady.quiz.language = GAME_LANGUAGE;
+    for (u32 type = 0; type <= EASY_CHAT_TYPE_QUESTIONNAIRE; type++)
+    {
+        EasyChat_TestGetTexts(type, title, lines);
+        titles += title[0] != EOS;
+        EXPECT_LE(GetStringWidth(FONT_SMALL, title, 0), UI_KIT_HEADER_TITLE_WIDTH);
+        EXPECT(lines[0] != NULL); // the instructions
+        for (u32 i = 0; i < ARRAY_COUNT(lines); i++)
+        {
+            if (lines[i] != NULL)
+                EXPECT_LE(GetStringWidth(FONT_NORMAL, lines[i], 0), EASY_CHAT_MESSAGE_WIDTH);
+        }
+    }
+    EXPECT_EQ(titles, EASY_CHAT_TYPE_QUESTIONNAIRE); // all but the quiz being written
+
+    for (u32 group = 0; group < EC_NUM_GROUPS; group++)
+    {
+        const u8 *name = EasyChat_TestGetGroupName(group);
+
+        EXPECT_LE(GetStringWidth(GetFontIdToFit(name, FONT_SMALL, 0, EASY_CHAT_LIST_GROUP_WIDTH), name, 0), EASY_CHAT_LIST_GROUP_WIDTH);
+    }
+}
+
 TEST("Easy chat: it wears COLOR and DARK UI, letters sit in the middle of the cursor, the phrase is saved")
 {
     MainCallback testCallback = gMain.callback2, testVBlank = gMain.vblankCallback;

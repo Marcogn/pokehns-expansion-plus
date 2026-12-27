@@ -92,15 +92,17 @@ def plate(out, y0, y1, left, right):
 
 frames = []
 for arrows in (False, True):
-    out = tab(64, 17, 34, 24)
-    plate(out, 18, 27, 9, 21)
+    # The Ball, 18 pixels each way, stands in the middle of what is under the
+    # plate (LAST_USED_BALL_X_F, _Y); the arrows at its feet, one on each side.
+    out = tab(64, 17, 35, 28)
+    plate(out, 18, 27, 10, 22)
     for x, y in letters("gen4/last_used_ball_r_cycle.png", (9, 19, 15, 24), 5):
-        out[y][x + 3] = WHITE
+        out[y][x + 4] = WHITE
     if arrows:
         for y in range(5):
             for d in range(3 - abs(y - 2)):
-                out[45 + y][7 - d] = TEXT
-                out[45 + y][16 + d] = TEXT
+                out[46 + y][8 - d] = TEXT
+                out[46 + y][21 + d] = TEXT
     frames.append(out)
 write("last_ball_tab.png", frames[0] + frames[1])
 

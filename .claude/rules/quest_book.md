@@ -115,6 +115,7 @@ Tabelle dei premi in `side_quests.c` = `quests.h`: CI `tools/check_quest_prizes.
 - **Tag a destra: ≤ 6 caratteri.**
 - **Dojo Leaders** (id 22): riga = `FLAG_HIDE_DOJO_*` **spento** (invitato); il
   battuto non si legge (Kanto: stesso id della palestra). Vale solo dopo lo sbarco.
+  `oneHintAtATime`: nome, luogo e indizio solo della prima riga non fatta (#337).
 
 ### Consegne, "mostra un Pokémon", lotte: `side_deliveries.md`
 ### Legends & Mysteries, storie di HnS, The Journey: `quest_stories.md`
