@@ -2081,6 +2081,12 @@
 	.4byte \jumpInstr
 	.endm
 
+	@ With NICKNAMES off the question must not even be printed (#311).
+	.macro jumpifskipnicknameprompt jumpInstr:req
+	callnative BS_JumpIfSkipNicknamePrompt
+	.4byte \jumpInstr
+	.endm
+
 	.macro gettotemboost jumpInstr:req
 	callnative BS_GetTotemBoost
 	.4byte \jumpInstr

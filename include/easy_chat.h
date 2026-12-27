@@ -47,41 +47,17 @@ struct EasyChatScreen
 
 struct EasyChatScreenControl
 {
-    u16 funcState;
-    u16 windowId;
-    u16 currentFuncId;
-    u8 curWindowAnimState;
-    u8 destWindowAnimState;
-    s8 windowAnimStateDir;
-    u8 modeWindowState;
-    bool8 fourFooterOptions; // Never read (template is used directly instead)
-    u8 phrasePrintBuffer[193];
-    u8 wordSelectPrintBuffer[514];
-    u16 scrollOffset;
-    int scrollDest;
-    int scrollSpeed;
-    struct Sprite *mainCursorSprite;
-    struct Sprite *rectangleCursorSpriteRight;
-    struct Sprite *rectangleCursorSpriteLeft;
-    struct Sprite *wordSelectCursorSprite;
-    struct Sprite *buttonWindowSprite;
-    struct Sprite *modeWindowSprite;
-    struct Sprite *scrollIndicatorUpSprite;
-    struct Sprite *scrollIndicatorDownSprite;
-    struct Sprite *startButtonSprite;
-    struct Sprite *selectButtonSprite;
-    u16 bg1TilemapBuffer[BG_SCREEN_SIZE / 2];
-    u16 bg3TilemapBuffer[BG_SCREEN_SIZE / 2];
+    u16 funcState;      // of LoadEasyChatScreen
+    u8 phraseCursor;    // where the two cursors are drawn
+    u8 listCursor;
+    u8 yesNoCursor;
+    u8 textBuffer[64];
 };
 
-struct EasyChatPhraseFrameDimensions
-{
-    u8 left:5;
-    u8 top:3;
-    u8 width;
-    u8 height;
-    u8 footerId;
-};
+// Room for the text in a slot of the phrase and in the two kinds of list
+#define EASY_CHAT_SLOT_TEXT_WIDTH   84
+#define EASY_CHAT_LIST_GROUP_WIDTH  64
+#define EASY_CHAT_LIST_WORD_WIDTH   90
 
 struct EasyChatWordInfo
 {

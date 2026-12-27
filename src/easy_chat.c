@@ -27,6 +27,7 @@
 #include "strings.h"
 #include "task.h"
 #include "text_window.h"
+#include "ui_kit.h"
 #include "window.h"
 #include "constants/event_objects.h"
 #include "constants/lilycove_lady.h"
@@ -66,10 +67,10 @@ static u8 GetEachChatScreenTemplateId(u8);
 static void GetQuizTitle(u8 *);
 static void ClearUnusedField(void);
 static bool8 InitEasyChatScreenControl(void);
+static s32 ProcessYesNoInput(void);
 static bool8 LoadEasyChatScreen(void);
 static void FreeEasyChatScreenControl(void);
 static void StartEasyChatFunction(u16);
-static bool8 RunEasyChatFunction(void);
 static bool8 InitEasyChatScreenWordData(void);
 static void FreeEasyChatScreenWordData(void);
 static u8 GetNumUnlockedEasyChatGroups(void);
@@ -115,103 +116,8 @@ static void ReduceToValidWordSelectColumn(void);
 static bool8 IsSelectedWordIndexInvalid(void);
 static int DidPlayerInputMysteryGiftPhrase(void);
 static u16 DidPlayerInputABerryMasterWifePhrase(void);
-static bool8 InitEasyChatScreenControl_(void);
-static void LoadEasyChatPalettes(void);
-static void InitEasyChatBgs(void);
-static void AdjustBgTilemapForFooter(void);
-static void BufferFrameTilemap(u16 *);
-static void AddPhraseWindow(void);
-static void AddMainScreenButtonWindow(void);
-static void PrintTitle(void);
-static void PrintInitialInstructions(void);
-static void PrintCurrentPhrase(void);
-static void DrawLowerWindow(void);
-static void LoadEasyChatGfx(void);
-static void CreateMainCursorSprite(void);
-static void SpriteCB_Cursor(struct Sprite *);
-static void SetWindowDimensions(u8, u8, u8, u8);
-static void CreateScrollIndicatorSprites(void);
-static void CreateStartSelectButtonSprites(void);
 static void TryAddInterviewObjectEvents(void);
-static bool8 ReprintPhrase(void);
-static bool8 UpdateMainCursor(void);
-static bool8 UpdateMainCursorOnButtons(void);
-static bool8 ShowConfirmDeleteAllPrompt(void);
-static bool8 ShowConfirmExitPrompt(void);
-static bool8 ShowConfirmPrompt(void);
-static bool8 ClosePrompt(void);
-static bool8 ClosePromptAfterDeleteAll(void);
-static bool8 OpenKeyboard(void);
-static bool8 CloseKeyboard(void);
-static bool8 OpenWordSelect(void);
-static bool8 CloseWordSelect(void);
-static bool8 ShowConfirmLyricsPrompt(void);
-static bool8 ReturnToKeyboard(void);
-static bool8 UpdateKeyboardCursor(void);
-static bool8 GroupNamesScrollDown(void);
-static bool8 GroupNamesScrollUp(void);
-static bool8 UpdateWordSelectCursor(void);
-static bool8 WordSelectScrollUp(void);
-static bool8 WordSelectScrollDown(void);
-static bool8 WordSelectPageScrollUp(void);
-static bool8 WordSelectPageScrollDown(void);
-static bool8 SwitchKeyboardMode(void);
-static bool8 ShowCreateQuizMsg(void);
-static bool8 ShowSelectAnswerMsg(void);
-static bool8 ShowSongTooShortMsg(void);
-static bool8 ShowCantDeleteLyricsMsg(void);
-static bool8 ShowCombineTwoWordsMsg(void);
-static bool8 ShowCantExitMsg(void);
-static void SetMainCursorPos(u8, u8);
-static int GetFooterOptionXOffset(int);
-static void StopMainCursorAnim(void);
-static void PrintEasyChatStdMessage(u8);
-static void CreateEasyChatYesNoMenu(u8);
-static void StartMainCursorAnim(void);
-static void PrintKeyboardText(void);
-static void InitLowerWindowAnim(int);
-static void CreateSideWindowSprites(void);
-static bool8 ShowSideWindow(void);
-static void CreateRectangleCursorSprites(void);
-static void SetScrollIndicatorXPos(bool32);
-static bool8 UpdateLowerWindowAnim(void);
-static void UpdateScrollIndicatorsVisibility(void);
-static void DestroyRectangleCursorSprites(void);
-static void HideModeWindow(void);
-static void HideScrollIndicators(void);
-static void SetModeWindowToTransition(void);
-static bool8 DestroySideWindowSprites(void);
-static bool8 IsModeWindowAnimActive(void);
-static void UpdateModeWindowAnim(void);
-static void UpdateRectangleCursorPos(void);
-static void InitLowerWindowScroll(s16, u8);
-static bool8 UpdateLowerWindowScroll(void);
-static void ClearWordSelectWindow(void);
-static void InitLowerWindowText(u32);
-static void CreateWordSelectCursorSprite(void);
-static void UpdateStartSelectButtonsVisibility(void);
-static void DestroyWordSelectCursorSprite(void);
-static void HideStartSelectButtons(void);
-static void UpdateWordSelectCursorPos(void);
-static void PrintWordSelectNextRowDown(void);
-static void PrintWordSelectNextRowUp(void);
-static int GetLowerWindowScrollOffset(void);
-static void PrintWordSelectRowsPageDown(void);
-static void PrintWordSelectRowsPageUp(void);
-static void PrintEasyChatTextWithColors(u8, u8, const u8 *, u8, u8, u8, u8, u8, u8);
-static void ResetLowerWindowScroll(void);
-static void PrintKeyboardGroupNames(void);
-static void PrintKeyboardAlphabet(void);
-static void PrintInitialWordSelectText(void);
 static const u8 *GetEasyChatWordGroupName(u8);
-static void PrintWordSelectText(u8, u8);
-static void EraseWordSelectRows(u8, u8);
-static void DrawLowerWindowFrame(u8);
-static void BufferLowerWindowFrame(int, int, int, int);
-static void SetRectangleCursorPos_GroupMode(s8, s8);
-static void SetRectangleCursorPos_AlphabetMode(s8, s8);
-static void SpriteCB_WordSelectCursor(struct Sprite *);
-static void SetWordSelectCursorPos(u8, u8);
 static bool8 EasyChatIsNationalPokedexEnabled(void);
 static u16 GetRandomUnlockedEasyChatPokemon(void);
 static void SetUnlockedEasyChatGroups(void);
@@ -226,24 +132,6 @@ static void DoQuizAnswerEasyChatScreen(void);
 static void DoQuizQuestionEasyChatScreen(void);
 static void DoQuizSetAnswerEasyChatScreen(void);
 static void DoQuizSetQuestionEasyChatScreen(void);
-
-enum {
-    PALTAG_TRIANGLE_CURSOR,
-    PALTAG_RECTANGLE_CURSOR,
-    PALTAG_MISC_UI,
-    PALTAG_RS_INTERVIEW_FRAME,
-};
-
-enum {
-    GFXTAG_TRIANGLE_CURSOR,
-    GFXTAG_RECTANGLE_CURSOR,
-    GFXTAG_SCROLL_INDICATOR,
-    GFXTAG_START_SELECT_BUTTONS,
-    GFXTAG_MODE_WINDOW,
-    GFXTAG_RS_INTERVIEW_FRAME,
-    GFXTAG_BUTTON_WINDOW,
-};
-
 
 // State values for sEasyChatScreen->inputState
 // Control which input handler to use in HandleEasyChatInput
@@ -326,13 +214,6 @@ enum {
     ECFUNC_MSG_CANT_EXIT,
 };
 
-// IDs for InitLowerWindowText
-enum {
-    TEXT_GROUPS,
-    TEXT_ALPHABET,
-    TEXT_WORD_SELECT,
-};
-
 #define NUM_ALPHABET_ROWS    4
 #define NUM_GROUP_NAME_ROWS  4
 #define NUM_WORD_SELECT_ROWS 4
@@ -354,14 +235,6 @@ enum {
     FRAMEID_QUIZ_SET_QUESTION,
 };
 
-// IDs for the footer row of buttons on the main screen
-enum {
-    FOOTER_NORMAL,
-    FOOTER_QUIZ,
-    FOOTER_ANSWER,
-    NUM_FOOTER_TYPES
-};
-
 enum {
     INPUT_RIGHT,
     INPUT_LEFT,
@@ -371,37 +244,10 @@ enum {
     INPUT_SELECT,
 };
 
-// Types of animations for the lower window (keyboard/word select), given to InitLowerWindowAnim
-enum {
-    WINANIM_OPEN_KEYBOARD,
-    WINANIM_CLOSE_KEYBOARD,
-    WINANIM_OPEN_WORD_SELECT,
-    WINANIM_CLOSE_WORD_SELECT,
-    WINANIM_RETURN_TO_KEYBOARD,
-    WINANIM_KEYBOARD_SWITCH_OUT,
-    WINANIM_KEYBOARD_SWITCH_IN,
-};
-
 // Window IDs
 enum {
-    WIN_TITLE,
-    WIN_MSG,
-    WIN_INPUT_SELECT, // Word groups, word list, and keyboard
+    WIN_SCREEN,
 };
-
-// Values for text frame tilemap
-#define FRAME_OFFSET_ORANGE 0x1000 // Orange frame, for phrase text
-#define FRAME_OFFSET_GREEN  0x4000 // Green frame, for keyboard/word select
-
-#define FRAME_TILE_TRANSPARENT     0x0
-#define FRAME_TILE_TOP_L_CORNER    0x1
-#define FRAME_TILE_TOP_EDGE        0x2
-#define FRAME_TILE_TOP_R_CORNER    0x3
-#define FRAME_TILE_L_EDGE          0x5
-#define FRAME_TILE_R_EDGE          0x7
-#define FRAME_TILE_BOTTOM_L_CORNER 0x9
-#define FRAME_TILE_BOTTOM_EDGE     0xA
-#define FRAME_TILE_BOTTOM_R_CORNER 0xB
 
 struct
 {
@@ -481,7 +327,7 @@ static const struct EasyChatScreenTemplate sEasyChatScreenTemplates[] = {
         .numRows = 5,
         .frameId = FRAMEID_MAIL,
         .fourFooterOptions = FALSE,
-        .titleText = NULL,
+        .titleText = COMPOUND_STRING("Letter"),
         .instructionsText1 = gText_CombineNineWordsOrPhrases,
         .instructionsText2 = gText_AndMakeAMessage2,
         .confirmText1 = gText_TheMailMessage,
@@ -706,492 +552,6 @@ static const u16 sBerryMasterWifePhrases[][2] = {
     [PHRASE_SUPER_HUSTLE - 1]        = {EC_WORD_SUPER, EC_WORD_HUSTLE},
 };
 
-static const u16 sTriangleCursor_Pal[] = INCBIN_U16("graphics/easy_chat/triangle_cursor.gbapal");
-static const u32 sTriangleCursor_Gfx[] = INCBIN_U32("graphics/easy_chat/triangle_cursor.4bpp");
-static const u32 sScrollIndicator_Gfx[] = INCBIN_U32("graphics/easy_chat/scroll_indicator.4bpp");
-static const u32 sStartSelectButtons_Gfx[] = INCBIN_U32("graphics/easy_chat/start_select_buttons.4bpp");
-// In Ruby/Sapphire Easy Chat screens had a black background, and when the player & interviewer were present
-// on screen the interview_frame gfx was shown behind them.
-// In Emerald all Easy Chat screens have a filled background, so these gfx go unused
-static const u16 sRSInterviewFrame_Pal[] = INCBIN_U16("graphics/easy_chat/interview_frame.gbapal");
-static const u32 sRSInterviewFrame_Gfx[] = INCBIN_U32("graphics/easy_chat/interview_frame.4bpp.smol");
-static const u16 sTextInputFrameOrange_Pal[] = INCBIN_U16("graphics/easy_chat/text_input_frame_orange.gbapal");
-static const u16 sTextInputFrameGreen_Pal[] = INCBIN_U16("graphics/easy_chat/text_input_frame_green.gbapal");
-static const u32 sTextInputFrame_Gfx[] = INCBIN_U32("graphics/easy_chat/text_input_frame.4bpp.smol");
-static const u16 sTitleText_Pal[] = INCBIN_U16("graphics/easy_chat/title_text.gbapal");
-static const u16 sText_Pal[] = INCBIN_U16("graphics/easy_chat/text.gbapal");
-
-static const struct EasyChatPhraseFrameDimensions sPhraseFrameDimensions[] = {
-    [FRAMEID_GENERAL_2x2] = {
-        .left = 3,
-        .top = 4,
-        .width = 24,
-        .height = 4,
-        .footerId = FOOTER_NORMAL,
-    },
-    [FRAMEID_GENERAL_2x3] = {
-        .left = 3,
-        .top = 3,
-        .width = 24,
-        .height = 6,
-        .footerId = FOOTER_NORMAL,
-    },
-    [FRAMEID_MAIL] = {
-        .left = 3,
-        .top = 0,
-        .width = 24,
-        .height = 10,
-        .footerId = FOOTER_NORMAL,
-    },
-    [FRAMEID_COMBINE_TWO_WORDS] = {
-        .left = 3,
-        .top = 5,
-        .width = 24,
-        .height = 2,
-        .footerId = FOOTER_NORMAL,
-    },
-    [FRAMEID_INTERVIEW_SHOW_PERSON] = {
-        .left = 16,
-        .top = 5,
-        .width = 12,
-        .height = 2,
-        .footerId = FOOTER_NORMAL,
-    },
-    [FRAMEID_INTERVIEW] = {
-        .left = 3,
-        .top = 4,
-        .width = 24,
-        .height = 4,
-        .footerId = FOOTER_NORMAL,
-    },
-    [FRAMEID_QUIZ_ANSWER] = {
-        .left = 9,
-        .top = 4,
-        .width = 12,
-        .height = 2,
-        .footerId = FOOTER_QUIZ,
-    },
-    [FRAMEID_QUIZ_QUESTION] = {
-        .left = 5,
-        .top = 3,
-        .width = 20,
-        .height = 10,
-        .footerId = NUM_FOOTER_TYPES,
-    },
-    [FRAMEID_QUIZ_SET_QUESTION] = {
-        .left = 3,
-        .top = 0,
-        .width = 24,
-        .height = 10,
-        .footerId = FOOTER_ANSWER,
-    },
-};
-
-static const struct BgTemplate sEasyChatBgTemplates[] = {
-    {
-        .bg = 0,
-        .charBaseIndex = 0,
-        .mapBaseIndex = 28,
-        .screenSize = 0,
-        .paletteMode = 0,
-        .priority = 0,
-        .baseTile = 0,
-    },
-    {
-        .bg = 1,
-        .charBaseIndex = 3,
-        .mapBaseIndex = 29,
-        .screenSize = 0,
-        .paletteMode = 0,
-        .priority = 1,
-        .baseTile = 0,
-    },
-    {
-        .bg = 2,
-        .charBaseIndex = 0,
-        .mapBaseIndex = 30,
-        .screenSize = 0,
-        .paletteMode = 0,
-        .priority = 2,
-        .baseTile = 0x80,
-    },
-    {
-        .bg = 3,
-        .charBaseIndex = 2,
-        .mapBaseIndex = 31,
-        .screenSize = 0,
-        .paletteMode = 0,
-        .priority = 3,
-        .baseTile = 0,
-    },
-};
-
-static const struct WindowTemplate sEasyChatWindowTemplates[] = {
-    [WIN_TITLE] = {
-        .bg = 1,
-        .tilemapLeft = 6,
-        .tilemapTop = 0,
-        .width = 18,
-        .height = 2,
-        .paletteNum = 10,
-        .baseBlock = 0x10,
-    },
-    [WIN_MSG] = {
-        .bg = 0,
-        .tilemapLeft = 3,
-        .tilemapTop = 15,
-        .width = 24,
-        .height = 4,
-        .paletteNum = 15,
-        .baseBlock = 0xA,
-    },
-    [WIN_INPUT_SELECT] = {
-        .bg = 2,
-        .tilemapLeft = 1,
-        .tilemapTop = 0,
-        .width = 28,
-        .height = 32,
-        .paletteNum = 3,
-        .baseBlock = 0,
-    },
-    DUMMY_WIN_TEMPLATE,
-};
-
-static const struct WindowTemplate sEasyChatYesNoWindowTemplate = {
-    .bg = 0,
-    .tilemapLeft = 22,
-    .tilemapTop = 9,
-    .width = 5,
-    .height = 4,
-    .paletteNum = 15,
-    .baseBlock = 0x6A,
-};
-
-static const u8 sText_Clear17[] = _("{CLEAR 17}");
-
-static const u8 *const sEasyChatKeyboardAlphabet[NUM_ALPHABET_ROWS] =
-{
-    gText_EasyChatKeyboard_ABCDEFothers,
-    gText_EasyChatKeyboard_GHIJKL,
-    gText_EasyChatKeyboard_MNOPQRS,
-    gText_EasyChatKeyboard_TUVWXYZ,
-};
-
-static const struct SpriteSheet sSpriteSheets[] = {
-    {
-        .data = sTriangleCursor_Gfx,
-        .size = sizeof(sTriangleCursor_Gfx),
-        .tag = GFXTAG_TRIANGLE_CURSOR
-    },
-    {
-        .data = sScrollIndicator_Gfx,
-        .size = sizeof(sScrollIndicator_Gfx),
-        .tag = GFXTAG_SCROLL_INDICATOR
-    },
-    {
-        .data = sStartSelectButtons_Gfx,
-        .size = sizeof(sStartSelectButtons_Gfx),
-        .tag = GFXTAG_START_SELECT_BUTTONS
-    },
-    {0}
-};
-
-static const struct SpritePalette sSpritePalettes[] = {
-    {
-        .data = sTriangleCursor_Pal,
-        .tag = PALTAG_TRIANGLE_CURSOR,
-    },
-    {
-        .data = gEasyChatRectangleCursor_Pal,
-        .tag = PALTAG_RECTANGLE_CURSOR,
-    },
-    {
-        .data = gEasyChatButtonWindow_Pal,
-        .tag = PALTAG_MISC_UI, // The palette is generated from the button window but used for various parts of the UI
-    },
-    {
-        .data = sRSInterviewFrame_Pal,
-        .tag = PALTAG_RS_INTERVIEW_FRAME,
-    },
-    {0}
-};
-
-static const struct CompressedSpriteSheet sCompressedSpriteSheets[] = {
-    {
-        .data = sRSInterviewFrame_Gfx,
-        .size = 0x800,
-        .tag = GFXTAG_RS_INTERVIEW_FRAME,
-    },
-    {
-        .data = gEasyChatRectangleCursor_Gfx,
-        .size = 0x1000,
-        .tag = GFXTAG_RECTANGLE_CURSOR,
-    },
-    {
-        .data = gEasyChatButtonWindow_Gfx,
-        .size = 0x800,
-        .tag = GFXTAG_BUTTON_WINDOW,
-    },
-    {
-        .data = gEasyChatMode_Gfx,
-        .size = 0x1000,
-        .tag = GFXTAG_MODE_WINDOW,
-    },
-};
-
-static const u8 sAlphabetKeyboardColumnOffsets[NUM_ALPHABET_COLUMNS] = {0, 12, 24, 56, 68, 80, 92};
-
-static const struct OamData sOamData_TriangleCursor = {
-    .y = 0,
-    .affineMode = ST_OAM_AFFINE_OFF,
-    .objMode = ST_OAM_OBJ_NORMAL,
-    .mosaic = FALSE,
-    .bpp = ST_OAM_4BPP,
-    .shape = SPRITE_SHAPE(8x8),
-    .x = 0,
-    .matrixNum = 0,
-    .size = SPRITE_SIZE(8x8),
-    .tileNum = 0,
-    .priority = 3,
-    .paletteNum = 0,
-    .affineParam = 0,
-};
-
-static const struct SpriteTemplate sSpriteTemplate_TriangleCursor =
-{
-    .tileTag = PALTAG_TRIANGLE_CURSOR,
-    .paletteTag = GFXTAG_TRIANGLE_CURSOR,
-    .oam = &sOamData_TriangleCursor,
-    .callback = SpriteCB_Cursor,
-};
-
-static const struct OamData sOamData_RectangleCursor = {
-    .y = 0,
-    .affineMode = ST_OAM_AFFINE_OFF,
-    .objMode = ST_OAM_OBJ_NORMAL,
-    .mosaic = FALSE,
-    .bpp = ST_OAM_4BPP,
-    .shape = SPRITE_SHAPE(64x32),
-    .x = 0,
-    .matrixNum = 0,
-    .size = SPRITE_SIZE(64x32),
-    .tileNum = 0,
-    .priority = 1,
-    .paletteNum = 0,
-    .affineParam = 0,
-};
-
-static const union AnimCmd sAnim_RectangleCursor_OnGroup[] = {
-    ANIMCMD_FRAME(0, 0),
-    ANIMCMD_END,
-};
-
-static const union AnimCmd sAnim_RectangleCursor_OnButton[] = {
-    ANIMCMD_FRAME(32, 0),
-    ANIMCMD_END,
-};
-
-static const union AnimCmd sAnim_RectangleCursor_OnOthers[] = {
-    ANIMCMD_FRAME(64, 0),
-    ANIMCMD_END,
-};
-
-static const union AnimCmd sAnim_RectangleCursor_OnLetter[] = {
-    ANIMCMD_FRAME(96, 0),
-    ANIMCMD_END,
-};
-
-// Each anim changes the width of the rectangle cursor to fit what it should be selecting
-enum {
-    RECTCURSOR_ANIM_ON_GROUP,
-    RECTCURSOR_ANIM_ON_BUTTON,
-    RECTCURSOR_ANIM_ON_OTHERS,
-    RECTCURSOR_ANIM_ON_LETTER,
-};
-
-static const union AnimCmd *const sAnims_RectangleCursor[] = {
-    [RECTCURSOR_ANIM_ON_GROUP]  = sAnim_RectangleCursor_OnGroup,
-    [RECTCURSOR_ANIM_ON_BUTTON] = sAnim_RectangleCursor_OnButton,
-    [RECTCURSOR_ANIM_ON_OTHERS] = sAnim_RectangleCursor_OnOthers,
-    [RECTCURSOR_ANIM_ON_LETTER] = sAnim_RectangleCursor_OnLetter,
-};
-
-static const struct SpriteTemplate sSpriteTemplate_RectangleCursor =
-{
-    .tileTag = GFXTAG_RECTANGLE_CURSOR,
-    .paletteTag = PALTAG_RECTANGLE_CURSOR,
-    .oam = &sOamData_RectangleCursor,
-    .anims = sAnims_RectangleCursor,
-    .callback = SpriteCB_Cursor,
-};
-
-static const struct OamData sOamData_ModeWindow = {
-    .y = 0,
-    .affineMode = ST_OAM_AFFINE_OFF,
-    .objMode = ST_OAM_OBJ_NORMAL,
-    .mosaic = FALSE,
-    .bpp = ST_OAM_4BPP,
-    .shape = SPRITE_SHAPE(64x32),
-    .x = 0,
-    .matrixNum = 0,
-    .size = SPRITE_SIZE(64x32),
-    .tileNum = 0,
-    .priority = 1,
-    .paletteNum = 0,
-    .affineParam = 0,
-};
-
-static const union AnimCmd sAnim_ModeWindow_Hidden[] = {
-    ANIMCMD_FRAME(96, 0),
-    ANIMCMD_END,
-};
-
-static const union AnimCmd sAnim_ModeWindow_ToGroup[] = {
-    ANIMCMD_FRAME(64, 4), // Transition frame
-    ANIMCMD_FRAME(32, 4), // 'Group' frame
-    ANIMCMD_END,
-};
-
-static const union AnimCmd sAnim_ModeWindow_ToAlphabet[] = {
-    ANIMCMD_FRAME(64, 4), // Transition frame
-    ANIMCMD_FRAME(0, 4),  // 'A-Z' frame
-    ANIMCMD_END,
-};
-
-static const union AnimCmd sAnim_ModeWindow_ToHidden[] = {
-    ANIMCMD_FRAME(64, 4), // Transition frame
-    ANIMCMD_FRAME(96, 0), // Hidden frame
-    ANIMCMD_END,
-};
-
-static const union AnimCmd sAnim_ModeWindow_Transition[] = {
-    ANIMCMD_FRAME(64, 4),
-    ANIMCMD_END,
-};
-
-enum {
-    MODEWINDOW_ANIM_HIDDEN,
-    MODEWINDOW_ANIM_TO_GROUP,
-    MODEWINDOW_ANIM_TO_ALPHABET,
-    MODEWINDOW_ANIM_TO_HIDDEN,
-    MODEWINDOW_ANIM_TRANSITION,
-};
-
-static const union AnimCmd *const sAnims_ModeWindow[] = {
-    [MODEWINDOW_ANIM_HIDDEN]      = sAnim_ModeWindow_Hidden,
-    [MODEWINDOW_ANIM_TO_GROUP]    = sAnim_ModeWindow_ToGroup,
-    [MODEWINDOW_ANIM_TO_ALPHABET] = sAnim_ModeWindow_ToAlphabet,
-    [MODEWINDOW_ANIM_TO_HIDDEN]   = sAnim_ModeWindow_ToHidden,
-    [MODEWINDOW_ANIM_TRANSITION]  = sAnim_ModeWindow_Transition,
-};
-
-static const struct SpriteTemplate sSpriteTemplate_ModeWindow =
-{
-    .tileTag = GFXTAG_MODE_WINDOW,
-    .paletteTag = PALTAG_MISC_UI,
-    .oam = &sOamData_ModeWindow,
-    .anims = sAnims_ModeWindow,
-};
-
-static const struct OamData sOamData_ButtonWindow = {
-    .y = 0,
-    .affineMode = ST_OAM_AFFINE_OFF,
-    .objMode = ST_OAM_OBJ_NORMAL,
-    .mosaic = FALSE,
-    .bpp = ST_OAM_4BPP,
-    .shape = SPRITE_SHAPE(64x64),
-    .x = 0,
-    .matrixNum = 0,
-    .size = SPRITE_SIZE(64x64),
-    .tileNum = 0,
-    .priority = 3,
-    .paletteNum = 0,
-    .affineParam = 0,
-};
-
-static const struct SpriteTemplate sSpriteTemplate_ButtonWindow =
-{
-    .tileTag = GFXTAG_BUTTON_WINDOW,
-    .paletteTag = PALTAG_MISC_UI,
-    .oam = &sOamData_ButtonWindow,
-};
-
-static const struct OamData sOamData_StartSelectButton = {
-    .y = 0,
-    .affineMode = ST_OAM_AFFINE_OFF,
-    .objMode = ST_OAM_OBJ_NORMAL,
-    .mosaic = FALSE,
-    .bpp = ST_OAM_4BPP,
-    .shape = SPRITE_SHAPE(32x8),
-    .x = 0,
-    .matrixNum = 0,
-    .size = SPRITE_SIZE(32x8),
-    .tileNum = 0,
-    .priority = 1,
-    .paletteNum = 0,
-    .affineParam = 0,
-};
-
-static const struct OamData sOamData_ScrollIndicator = {
-    .y = 0,
-    .affineMode = ST_OAM_AFFINE_OFF,
-    .objMode = ST_OAM_OBJ_NORMAL,
-    .mosaic = FALSE,
-    .bpp = ST_OAM_4BPP,
-    .shape = SPRITE_SHAPE(16x16),
-    .x = 0,
-    .matrixNum = 0,
-    .size = SPRITE_SIZE(16x16),
-    .tileNum = 0,
-    .priority = 1,
-    .paletteNum = 0,
-    .affineParam = 0,
-};
-
-static const union AnimCmd sAnim_Frame0[] = {
-    ANIMCMD_FRAME(0, 0),
-    ANIMCMD_END,
-};
-
-static const union AnimCmd sAnim_Frame1[] = {
-    ANIMCMD_FRAME(4, 0),
-    ANIMCMD_END,
-};
-
-// Frame0 is Start button, Frame1 is Select button, both are identical for the scroll indicators
-static const union AnimCmd *const sAnims_TwoFrame[] = {
-    sAnim_Frame0,
-    sAnim_Frame1,
-};
-
-static const struct SpriteTemplate sSpriteTemplate_StartSelectButton =
-{
-    .tileTag = GFXTAG_START_SELECT_BUTTONS,
-    .paletteTag = PALTAG_MISC_UI,
-    .oam = &sOamData_StartSelectButton,
-    .anims = sAnims_TwoFrame,
-};
-
-static const struct SpriteTemplate sSpriteTemplate_ScrollIndicator =
-{
-    .tileTag = GFXTAG_SCROLL_INDICATOR,
-    .paletteTag = PALTAG_MISC_UI,
-    .oam = &sOamData_ScrollIndicator,
-    .anims = sAnims_TwoFrame,
-};
-
-static const u8 sFooterOptionXOffsets[NUM_FOOTER_TYPES][4] = {
-    [FOOTER_NORMAL] = {16, 111, 196,   0},
-    [FOOTER_QUIZ]   = {16,  78, 130, 160},
-    [FOOTER_ANSWER] = {16,  80, 134, 170},
-};
-
-static const u8 *const sFooterTextOptions[NUM_FOOTER_TYPES][4] = {
-    [FOOTER_NORMAL] = {gText_DelAll, gText_Cancel5, gText_Ok2, NULL},
-    [FOOTER_QUIZ]   = {gText_DelAll, gText_Cancel5, gText_Ok2, gText_Quiz},
-    [FOOTER_ANSWER] = {gText_DelAll, gText_Cancel5, gText_Ok2, gText_Answer},
-};
-
 #include "data/easy_chat/easy_chat_groups.h"
 #include "data/easy_chat/easy_chat_words_by_letter.h"
 
@@ -1232,7 +592,6 @@ static const u16 sDefaultBattleLostWords[EASY_CHAT_BATTLE_WORDS_COUNT] = {
 static const u16 sRestrictedWordSpecies[] = {
     SPECIES_DEOXYS,
 };
-
 
 // In addition to the task defines below, these two elements
 // have their indexes used explicitly because they are 4-byte
@@ -1335,7 +694,7 @@ static void Task_EasyChatScreen(u8 taskId)
         }
         break;
     case MAINSTATE_RUN_FUNC:
-        if (!RunEasyChatFunction())
+        if (!IsDma3ManagerBusyWithBgCopy())
             tState = MAINSTATE_HANDLE_INPUT;
         break;
     case MAINSTATE_TO_QUIZ_LADY:
@@ -1949,7 +1308,7 @@ static u16 HandleEasyChatInput_WordSelect(void)
 
 static u16 HandleEasyChatInput_ExitPrompt(void)
 {
-    switch (Menu_ProcessInputNoWrapClearOnChoose())
+    switch (ProcessYesNoInput())
     {
     case MENU_B_PRESSED:
     case 1: // No (Continue)
@@ -1969,7 +1328,7 @@ static u16 HandleEasyChatInput_ExitPrompt(void)
 
 static u16 HandleEasyChatInput_ConfirmWordsYesNo(void)
 {
-    switch (Menu_ProcessInputNoWrapClearOnChoose())
+    switch (ProcessYesNoInput())
     {
     case MENU_B_PRESSED:
     case 1: // No
@@ -1989,7 +1348,7 @@ static u16 HandleEasyChatInput_ConfirmWordsYesNo(void)
 
 static u16 HandleEasyChatInput_DeleteAllYesNo(void)
 {
-    switch (Menu_ProcessInputNoWrapClearOnChoose())
+    switch (ProcessYesNoInput())
     {
     case MENU_B_PRESSED:
     case 1: // No
@@ -2037,7 +1396,7 @@ static u16 HandleEasyChatInput_StartConfirmLyrics(void)
 
 static u16 HandleEasyChatInput_ConfirmLyricsYesNo(void)
 {
-    switch (Menu_ProcessInputNoWrapClearOnChoose())
+    switch (ProcessYesNoInput())
     {
     case MENU_B_PRESSED:
     case 1: // No
@@ -2666,11 +2025,6 @@ static int FooterHasFourOptions(void)
     return sEasyChatScreenTemplates[sEasyChatScreen->templateId].fourFooterOptions;
 }
 
-static u8 GetEasyChatScreenType(void)
-{
-    return sEasyChatScreen->type;
-}
-
 static u8 GetEasyChatScreenFrameId(void)
 {
     return sEasyChatScreenTemplates[sEasyChatScreen->templateId].frameId;
@@ -2679,31 +2033,6 @@ static u8 GetEasyChatScreenFrameId(void)
 const u8 *GetTitleText(void)
 {
     return sEasyChatScreen->titleText;
-}
-
-static u16 *GetCurrentPhrase(void)
-{
-    return sEasyChatScreen->currentPhrase;
-}
-
-static u8 GetNumRows(void)
-{
-    return sEasyChatScreen->numRows;
-}
-
-static u8 GetNumColumns(void)
-{
-    return sEasyChatScreen->numColumns;
-}
-
-static u8 GetMainCursorColumn(void)
-{
-    return sEasyChatScreen->mainCursorColumn;
-}
-
-static u8 GetMainCursorRow(void)
-{
-    return sEasyChatScreen->mainCursorRow;
 }
 
 static void GetEasyChatInstructionsText(const u8 **str1, const u8 **str2)
@@ -2745,80 +2074,9 @@ static void GetEasyChatConfirmDeletionText(const u8 **str1, const u8 **str2)
     *str2 = gText_BeDeletedThatOkay;
 }
 
-static void GetKeyboardCursorColAndRow(s8 *column, s8 *row)
-{
-    *column = sEasyChatScreen->keyboardColumn;
-    *row = sEasyChatScreen->keyboardRow;
-}
-
-static bool8 GetInAlphabetMode(void)
-{
-    return sEasyChatScreen->inAlphabetMode;
-}
-
-static u8 GetKeyboardScrollOffset(void)
-{
-    return sEasyChatScreen->keyboardScrollOffset;
-}
-
-static void GetWordSelectColAndRow(s8 *column, s8 *row)
-{
-    *column = sEasyChatScreen->wordSelectColumn;
-    *row = sEasyChatScreen->wordSelectRow;
-}
-
-static u8 GetWordSelectScrollOffset(void)
-{
-    return sEasyChatScreen->wordSelectScrollOffset;
-}
-
-static u8 GetWordSelectLastRow(void)
-{
-    return sEasyChatScreen->wordSelectLastRow;
-}
-
 static u8 UNUSED UnusedDummy(void)
 {
     return FALSE;
-}
-
-static bool32 CanScrollUp(void)
-{
-    switch (sEasyChatScreen->inputState)
-    {
-    case INPUTSTATE_KEYBOARD:
-        if (!sEasyChatScreen->inAlphabetMode && sEasyChatScreen->keyboardScrollOffset)
-            return TRUE;
-        break;
-    case INPUTSTATE_WORD_SELECT:
-        if (sEasyChatScreen->wordSelectScrollOffset)
-            return TRUE;
-        break;
-    }
-
-    return FALSE;
-}
-
-static bool32 CanScrollDown(void)
-{
-    switch (sEasyChatScreen->inputState)
-    {
-    case INPUTSTATE_KEYBOARD:
-        if (!sEasyChatScreen->inAlphabetMode && sEasyChatScreen->keyboardScrollOffset + NUM_GROUP_NAME_ROWS <= sEasyChatScreen->keyboardLastRow - 1)
-            return TRUE;
-        break;
-    case INPUTSTATE_WORD_SELECT:
-        if (sEasyChatScreen->wordSelectScrollOffset + NUM_WORD_SELECT_ROWS <= sEasyChatScreen->wordSelectLastRow)
-            return TRUE;
-        break;
-    }
-
-    return FALSE;
-}
-
-static int FooterHasFourOptions_(void)
-{
-    return FooterHasFourOptions();
 }
 
 static bool8 IsPhraseDifferentThanPlayerInput(const u16 *phrase, u8 phraseLength)
@@ -3002,14 +2260,577 @@ static bool32 DummyWordCheck(int easyChatWord)
     return FALSE;
 }
 
-static bool8 InitEasyChatScreenControl(void)
+// =============================================================================
+// Display, in the look of the UI kit: one window for the whole screen, on which
+// only what changed is drawn again
+// =============================================================================
+
+#define SCREEN_TILES_WIDE   30
+
+// The phrase: slanted slots, two to a row
+#define SLOT_X              16
+#define SLOT_X_SINGLE       71
+#define SLOT_COLUMN_STEP    110
+#define SLOT_WIDTH          98
+#define SLOT_HEIGHT         12
+#define SLOT_ROW_STEP       14
+#define PHRASE_TOP          19
+#define PHRASE_HEIGHT       72
+#define PHRASE_BOTTOM       93  // last row of its area
+#define PHRASE_BELOW_PERSON 66
+#define PHRASE_ROWS_ABOVE_LIST 4 // the list covers the fifth
+
+#define FOOTER_TOP          94
+#define MESSAGE_TOP         111
+
+// The list of groups, letters or words
+#define LIST_TOP            78
+#define LIST_ROWS_TOP       92
+#define LIST_ROW_STEP       14
+#define LIST_ROWS           4
+#define LIST_ROWS_BOTTOM    (LIST_ROWS_TOP + LIST_ROWS * LIST_ROW_STEP - 1)
+#define HINTS_TOP           148
+
+STATIC_ASSERT(LIST_ROWS == NUM_GROUP_NAME_ROWS && LIST_ROWS == NUM_WORD_SELECT_ROWS && LIST_ROWS == NUM_ALPHABET_ROWS, EasyChatListRows);
+
+// What a cursor is on. Up: a word of the phrase, by its index, or a button of
+// the footer. Down: a cell of the list, or a button beside it.
+#define CURSOR_BUTTONS      0x80
+#define CURSOR_NONE         0xFF
+
+static const struct BgTemplate sEasyChatBgTemplates[] =
 {
-    if (!InitEasyChatScreenControl_())
-        return FALSE;
-    else
-        return TRUE;
+    {
+        .bg = 0,
+        .charBaseIndex = 0,
+        .mapBaseIndex = 31,
+        .priority = 0,
+    },
+};
+
+static const struct WindowTemplate sEasyChatWindowTemplates[] =
+{
+    [WIN_SCREEN] = {
+        .bg = 0,
+        .tilemapLeft = 0,
+        .tilemapTop = 0,
+        .width = SCREEN_TILES_WIDE,
+        .height = 20,
+        .paletteNum = 0, // its entry 0, the page, is the backdrop too
+        .baseBlock = 1,
+    },
+    DUMMY_WIN_TEMPLATE,
+};
+
+static const u8 *const sFooterTextOptions[] = {gText_DelAll, gText_Cancel5, gText_Ok2};
+
+static const u8 sText_EmptySlot[] = _("---");
+static const u8 sText_Yes[] = _("Yes");
+static const u8 sText_No[] = _("No");
+static const u8 sText_Groups[] = _("Groups");
+static const u8 sText_ModeAlphabet[] = _("A-Z");
+static const u8 sText_ModeGroups[] = _("GROUPS");
+static const u8 sText_Delete[] = _("DELETE");
+static const u8 sText_Others[] = _("others");
+static const u8 sText_HintsGroups[] = _("{A_BUTTON}Open {SELECT_BUTTON}A-Z {B_BUTTON}Back");
+static const u8 sText_HintsAlphabet[] = _("{A_BUTTON}Open {SELECT_BUTTON}Groups {B_BUTTON}Back");
+static const u8 sText_HintsWords[] = _("{A_BUTTON}Choose {START_BUTTON}Up {SELECT_BUTTON}Down {B_BUTTON}Back");
+
+struct Strip
+{
+    s16 x0, x1; // at the top row
+    s16 y0, y1;
+};
+
+static void CopyRows(s32 y0, s32 y1)
+{
+    CopyWindowRectToVram(WIN_SCREEN, COPYWIN_GFX, 0, y0 / 8, SCREEN_TILES_WIDE, y1 / 8 - y0 / 8 + 1);
 }
 
+static void DrawStrip(const struct Strip *strip, bool32 chosen, u32 color)
+{
+    if (chosen)
+        UiKit_DrawBand(WIN_SCREEN, strip->x0, strip->y0, strip->x1, strip->y1);
+    else
+        UiKit_FillLean(WIN_SCREEN, strip->x0, strip->y0, strip->x1, strip->y1, color, UI_KIT_LEAN_BOTH);
+}
+
+// In the middle of the strip as it is seen: halfway down, its ends have
+// already moved to the left.
+static void PrintCentered(const struct Strip *strip, u32 color, u32 shadow, const u8 *text)
+{
+    s32 lean = (strip->y1 - strip->y0) / 4;
+    s32 width = GetStringWidth(FONT_SMALL, text, 0) - 1; // without the gap after the last letter
+    s32 x = (strip->x0 + strip->x1 + 1 - width) / 2 - lean;
+
+    UiKit_Print(WIN_SCREEN, FONT_SMALL, x, (strip->y0 + strip->y1 + 1) / 2 - 8, color, shadow, text);
+}
+
+// The phrase and the buttons under it
+
+static u32 GetPhraseCursor(void)
+{
+    u32 state = sEasyChatScreen->inputState;
+
+    switch (state)
+    {
+    case INPUTSTATE_EXIT_PROMPT:
+    case INPUTSTATE_DELETE_ALL_YES_NO:
+    case INPUTSTATE_CONFIRM_WORDS_YES_NO:
+    case INPUTSTATE_WAIT_FOR_MSG:
+        state = GetEasyChatBackupState();
+        break;
+    }
+    if (state == INPUTSTATE_QUIZ_QUESTION)
+        return CURSOR_NONE;
+    if (state == INPUTSTATE_MAIN_SCREEN_BUTTONS)
+        return CURSOR_BUTTONS + sEasyChatScreen->mainCursorColumn;
+    return GetWordIndexToReplace();
+}
+
+static bool32 IsListOpen(void)
+{
+    return sEasyChatScreen->inputState == INPUTSTATE_KEYBOARD || sEasyChatScreen->inputState == INPUTSTATE_WORD_SELECT;
+}
+
+// With the list open the fifth row is under it: when the word to replace is
+// there, the phrase goes up by a row.
+static u32 GetFirstPhraseRow(void)
+{
+    return IsListOpen() && sEasyChatScreen->mainCursorRow >= PHRASE_ROWS_ABOVE_LIST;
+}
+
+static bool32 GetSlotStrip(u32 index, struct Strip *strip)
+{
+    u32 column = index % sEasyChatScreen->numColumns;
+    s32 row = index / sEasyChatScreen->numColumns - GetFirstPhraseRow();
+    s32 top = PHRASE_TOP + (PHRASE_HEIGHT - sEasyChatScreen->numRows * SLOT_ROW_STEP) / 2;
+
+    if (index >= sEasyChatScreen->maxWords || row < 0 || (IsListOpen() && row >= PHRASE_ROWS_ABOVE_LIST))
+        return FALSE;
+    if (GetEasyChatScreenFrameId() == FRAMEID_INTERVIEW_SHOW_PERSON)
+        top = PHRASE_BELOW_PERSON;
+    strip->x0 = (sEasyChatScreen->numColumns == 1 ? SLOT_X_SINGLE : SLOT_X + column * SLOT_COLUMN_STEP) - row * 2;
+    strip->x1 = strip->x0 + SLOT_WIDTH;
+    strip->y0 = top + row * SLOT_ROW_STEP;
+    strip->y1 = strip->y0 + SLOT_HEIGHT;
+    return TRUE;
+}
+
+static void DrawSlot(u32 index)
+{
+    bool32 chosen = GetPhraseCursor() == index;
+    u16 word = sEasyChatScreen->currentPhrase[index];
+    u8 *text = sScreenControl->textBuffer;
+    struct Strip strip;
+
+    if (!GetSlotStrip(index, &strip))
+        return;
+    if (word == EC_EMPTY_WORD)
+    {
+        if (sEasyChatScreen->type == EASY_CHAT_TYPE_QUIZ_QUESTION)
+            return; // only read
+        StringCopy(text, chosen ? sText_EmptySlot : gText_EmptyString2);
+    }
+    else
+    {
+        CopyEasyChatWord(text, word);
+    }
+    DrawStrip(&strip, chosen, word == EC_EMPTY_WORD ? UI_KIT_TAB_LIGHT : UI_KIT_TAB);
+    UiKit_Print(WIN_SCREEN, GetFontIdToFit(text, FONT_SMALL, 0, EASY_CHAT_SLOT_TEXT_WIDTH), strip.x0 + 7, strip.y0 - 2,
+                UI_KIT_WHITE, chosen ? UI_KIT_BAND_LOW : UI_KIT_GREY, text);
+}
+
+static void DrawPhrase(void)
+{
+    s32 bottom = IsListOpen() ? LIST_TOP - 1 : PHRASE_BOTTOM;
+
+    UiKit_FillRect(WIN_SCREEN, 0, UI_KIT_HEADER_HEIGHT, DISPLAY_WIDTH - 1, bottom, UI_KIT_PAGE);
+    for (u32 i = 0; i < sEasyChatScreen->maxWords; i++)
+        DrawSlot(i);
+    CopyRows(UI_KIT_HEADER_HEIGHT, bottom);
+}
+
+static void DrawFooterButton(u32 option)
+{
+    u32 count = FooterHasFourOptions() ? 4 : 3;
+    bool32 chosen = GetPhraseCursor() == CURSOR_BUTTONS + option;
+    const u8 *text;
+    struct Strip strip;
+
+    if (option < ARRAY_COUNT(sFooterTextOptions))
+        text = sFooterTextOptions[option];
+    else
+        text = sEasyChatScreen->type == EASY_CHAT_TYPE_QUIZ_SET_QUESTION ? gText_Answer : gText_Quiz;
+    strip.x0 = 12 + option * (228 / count);
+    strip.x1 = strip.x0 + 228 / count - 10;
+    strip.y0 = FOOTER_TOP + 2;
+    strip.y1 = FOOTER_TOP + 14;
+    DrawStrip(&strip, chosen, UI_KIT_TAB);
+    PrintCentered(&strip, UI_KIT_WHITE, chosen ? UI_KIT_BAND_LOW : UI_KIT_GREY, text);
+}
+
+static void DrawFooter(void)
+{
+    UiKit_FillRect(WIN_SCREEN, 0, FOOTER_TOP, DISPLAY_WIDTH - 1, MESSAGE_TOP - 1, UI_KIT_BASE);
+    if (sEasyChatScreen->type != EASY_CHAT_TYPE_QUIZ_QUESTION)
+    {
+        for (u32 i = 0; i < (FooterHasFourOptions() ? 4 : 3); i++)
+            DrawFooterButton(i);
+    }
+    CopyRows(FOOTER_TOP, MESSAGE_TOP - 1);
+}
+
+static void UpdatePhraseCursor(void)
+{
+    u32 cursors[2] = {sScreenControl->phraseCursor, GetPhraseCursor()};
+
+    sScreenControl->phraseCursor = cursors[1];
+    for (u32 i = 0; i < ARRAY_COUNT(cursors); i++)
+    {
+        struct Strip strip;
+
+        if (cursors[i] == CURSOR_NONE)
+            continue;
+        if (cursors[i] >= CURSOR_BUTTONS)
+        {
+            DrawFooterButton(cursors[i] - CURSOR_BUTTONS);
+            CopyRows(FOOTER_TOP, MESSAGE_TOP - 1);
+        }
+        else if (GetSlotStrip(cursors[i], &strip))
+        {
+            DrawSlot(cursors[i]);
+            CopyRows(strip.y0, strip.y1);
+        }
+    }
+}
+
+// Messages
+
+static void GetEasyChatStdMessage(u32 msgId, const u8 **text1, const u8 **text2)
+{
+    *text1 = NULL;
+    *text2 = NULL;
+    switch (msgId)
+    {
+    case MSG_INSTRUCTIONS:
+        GetEasyChatInstructionsText(text1, text2);
+        break;
+    case MSG_CONFIRM_EXIT:
+        GetEasyChatConfirmExitText(text1, text2);
+        break;
+    case MSG_CONFIRM:
+        GetEasyChatConfirmText(text1, text2);
+        break;
+    case MSG_CONFIRM_DELETE:
+        GetEasyChatConfirmDeletionText(text1, text2);
+        break;
+    case MSG_CREATE_QUIZ:
+        *text1 = gText_CreateAQuiz;
+        break;
+    case MSG_SELECT_ANSWER:
+        *text1 = gText_SelectTheAnswer;
+        break;
+    case MSG_SONG_TOO_SHORT:
+        *text1 = gText_OnlyOnePhrase;
+        *text2 = gText_OriginalSongWillBeUsed;
+        break;
+    case MSG_CANT_DELETE_LYRICS:
+        *text1 = gText_LyricsCantBeDeleted;
+        break;
+    case MSG_COMBINE_TWO_WORDS:
+        *text1 = gText_CombineTwoWordsOrPhrases3;
+        break;
+    case MSG_CANT_QUIT:
+        *text1 = gText_YouCannotQuitHere;
+        *text2 = gText_SectionMustBeCompleted;
+        break;
+    }
+}
+
+static void DrawMessage(u32 msgId)
+{
+    const u8 *text1, *text2;
+
+    GetEasyChatStdMessage(msgId, &text1, &text2);
+    UiKit_FillRect(WIN_SCREEN, 0, MESSAGE_TOP, DISPLAY_WIDTH - 1, DISPLAY_HEIGHT - 1, UI_KIT_BASE);
+    UiKit_FillLeanBy(WIN_SCREEN, 9, 114, 238, 157, UI_KIT_PAGE, UI_KIT_LEAN_BOTH, 7);
+    UiKit_FillLeanBy(WIN_SCREEN, 0, 114, 6, 157, UI_KIT_BAND_LIT, UI_KIT_LEAN_RIGHT, 7);
+    if (text1 != NULL)
+        UiKit_Print(WIN_SCREEN, FONT_NORMAL, 16, 117, UI_KIT_TEXT, UI_KIT_SHADOW, text1);
+    if (text2 != NULL)
+        UiKit_Print(WIN_SCREEN, FONT_NORMAL, 16, 133, UI_KIT_TEXT, UI_KIT_SHADOW, text2);
+    CopyRows(MESSAGE_TOP, DISPLAY_HEIGHT - 1);
+}
+
+static void DrawYesNo(u32 cursor)
+{
+    sScreenControl->yesNoCursor = cursor;
+    for (u32 i = 0; i < 2; i++)
+    {
+        struct Strip strip = {.x0 = 184 - i * 6, .x1 = 230 - i * 6, .y0 = 74 + i * 18, .y1 = 89 + i * 18};
+
+        UiKit_FillLean(WIN_SCREEN, strip.x0 - 1, strip.y0 - 1, strip.x1 + 1, strip.y1 + 1, UI_KIT_BASE, UI_KIT_LEAN_BOTH);
+        DrawStrip(&strip, i == cursor, UI_KIT_TAB);
+        PrintCentered(&strip, UI_KIT_WHITE, i == cursor ? UI_KIT_BAND_LOW : UI_KIT_GREY, i == 0 ? sText_Yes : sText_No);
+    }
+    CopyRows(73, 108);
+}
+
+// 0 for Yes, 1 for No, MENU_B_PRESSED or MENU_NOTHING_CHOSEN. The box goes
+// away with what is drawn next.
+static s32 ProcessYesNoInput(void)
+{
+    if (JOY_NEW(A_BUTTON))
+    {
+        PlaySE(SE_SELECT);
+        return sScreenControl->yesNoCursor;
+    }
+    if (JOY_NEW(B_BUTTON))
+        return MENU_B_PRESSED;
+    if ((JOY_NEW(DPAD_UP) && sScreenControl->yesNoCursor != 0) || (JOY_NEW(DPAD_DOWN) && sScreenControl->yesNoCursor == 0))
+    {
+        PlaySE(SE_SELECT);
+        DrawYesNo(!sScreenControl->yesNoCursor);
+    }
+    return MENU_NOTHING_CHOSEN;
+}
+
+// The list
+
+static u32 GetListCursor(void)
+{
+    if (sEasyChatScreen->inputState == INPUTSTATE_WORD_SELECT)
+        return sEasyChatScreen->wordSelectRow * NUM_WORD_SELECT_COLUMNS + sEasyChatScreen->wordSelectColumn;
+    if (sEasyChatScreen->keyboardColumn < 0)
+        return CURSOR_BUTTONS + sEasyChatScreen->keyboardRow;
+    if (sEasyChatScreen->inAlphabetMode)
+        return sEasyChatScreen->keyboardRow * NUM_ALPHABET_COLUMNS + sEasyChatScreen->keyboardColumn;
+    return sEasyChatScreen->keyboardRow * NUM_GROUP_NAME_COLUMNS + sEasyChatScreen->keyboardColumn;
+}
+
+static void PrintLetterName(u8 *text, u32 row, u32 column)
+{
+    if (sAlphabetGroupIdMap[row][column] == 0)
+    {
+        StringCopy(text, sText_Others);
+    }
+    else
+    {
+        text[0] = CHAR_A + sAlphabetGroupIdMap[row][column] - 1;
+        text[1] = EOS;
+    }
+}
+
+static void DrawLetter(u32 cell)
+{
+    u32 row = cell / NUM_ALPHABET_COLUMNS, column = cell % NUM_ALPHABET_COLUMNS;
+    bool32 chosen = GetListCursor() == cell;
+    struct Strip strip;
+
+    if (column > GetLastAlphabetColumn(row))
+        return;
+    PrintLetterName(sScreenControl->textBuffer, row, column);
+    strip.x0 = column < 3 ? 11 + column * 15 : 69 + (column - 3) * 15;
+    strip.x1 = strip.x0 + 14;
+    if (sAlphabetGroupIdMap[row][column] == 0)
+    {
+        strip.x0 = 130;
+        strip.x1 = 172;
+    }
+    strip.y0 = LIST_ROWS_TOP + row * LIST_ROW_STEP;
+    strip.y1 = strip.y0 + LIST_ROW_STEP - 1;
+    DrawStrip(&strip, chosen, UI_KIT_PAGE);
+    PrintCentered(&strip, chosen ? UI_KIT_WHITE : UI_KIT_TEXT, chosen ? UI_KIT_BAND_LOW : UI_KIT_SHADOW, sScreenControl->textBuffer);
+}
+
+// A group or a word; past the last one the cell is only cleared.
+static void DrawListItem(u32 cell)
+{
+    bool32 inWords = sEasyChatScreen->inputState == INPUTSTATE_WORD_SELECT;
+    bool32 chosen = GetListCursor() == cell;
+    u32 x = 14 + (cell % 2) * (inWords ? 110 : 82), width = inWords ? EASY_CHAT_LIST_WORD_WIDTH : EASY_CHAT_LIST_GROUP_WIDTH;
+    struct Strip strip = {.x0 = x - 6, .x1 = x + width + 8, .y0 = LIST_ROWS_TOP + cell / 2 * LIST_ROW_STEP};
+    u8 *text = sScreenControl->textBuffer;
+
+    text[0] = EOS;
+    if (inWords)
+    {
+        CopyEasyChatWord(text, GetWordFromSelectedGroup(cell + sEasyChatScreen->wordSelectScrollOffset * 2));
+    }
+    else
+    {
+        u32 groupId = GetUnlockedEasyChatGroupId(cell + sEasyChatScreen->keyboardScrollOffset * 2);
+
+        if (groupId != EC_NUM_GROUPS)
+            StringCopy(text, GetEasyChatWordGroupName(groupId));
+    }
+    strip.y1 = strip.y0 + LIST_ROW_STEP - 1;
+    DrawStrip(&strip, chosen, UI_KIT_PAGE);
+    UiKit_Print(WIN_SCREEN, GetFontIdToFit(text, FONT_SMALL, 0, width), x, strip.y0 - 1,
+                chosen ? UI_KIT_WHITE : UI_KIT_TEXT, chosen ? UI_KIT_BAND_LOW : UI_KIT_SHADOW, text);
+}
+
+static void DrawListButton(u32 button)
+{
+    bool32 chosen = GetListCursor() == CURSOR_BUTTONS + button;
+    struct Strip strip = {.x0 = 188, .x1 = 234, .y0 = 94 + button * 18, .y1 = 109 + button * 18};
+    const u8 *text;
+
+    if (button == 0)
+        text = sEasyChatScreen->inAlphabetMode ? sText_ModeGroups : sText_ModeAlphabet;
+    else
+        text = button == 1 ? sText_Delete : gText_Cancel5;
+    DrawStrip(&strip, chosen, UI_KIT_TAB);
+    PrintCentered(&strip, UI_KIT_WHITE, chosen ? UI_KIT_BAND_LOW : UI_KIT_GREY, text);
+}
+
+static void DrawListCursor(u32 cursor)
+{
+    if (cursor >= CURSOR_BUTTONS)
+        DrawListButton(cursor - CURSOR_BUTTONS);
+    else if (sEasyChatScreen->inputState == INPUTSTATE_KEYBOARD && sEasyChatScreen->inAlphabetMode)
+        DrawLetter(cursor);
+    else
+        DrawListItem(cursor);
+}
+
+static void DrawListBar(void)
+{
+    const s32 top = LIST_ROWS_TOP + 1, height = LIST_ROWS_BOTTOM - LIST_ROWS_TOP - 1;
+    bool32 inWords = sEasyChatScreen->inputState == INPUTSTATE_WORD_SELECT;
+    s32 x = inWords ? 236 : 174;
+    s32 rows = inWords ? sEasyChatScreen->wordSelectLastRow + 1 : sEasyChatScreen->keyboardLastRow;
+    s32 scroll = inWords ? sEasyChatScreen->wordSelectScrollOffset : sEasyChatScreen->keyboardScrollOffset;
+
+    if (rows <= LIST_ROWS)
+        return;
+    UiKit_FillRect(WIN_SCREEN, x, top, x + 1, top + height - 1, UI_KIT_LINE);
+    UiKit_FillRect(WIN_SCREEN, x, top + height * scroll / rows, x + 1, top + height * (scroll + LIST_ROWS) / rows - 1, UI_KIT_BAND_LIT);
+}
+
+static void DrawList(void)
+{
+    const u8 *title, *hints;
+    u32 cells = LIST_ROWS * 2;
+    u8 letter[8];
+
+    if (sEasyChatScreen->inputState == INPUTSTATE_WORD_SELECT)
+    {
+        hints = sText_HintsWords;
+        if (sEasyChatScreen->inAlphabetMode)
+        {
+            PrintLetterName(letter, sEasyChatScreen->keyboardRow, sEasyChatScreen->keyboardColumn);
+            title = letter;
+        }
+        else
+        {
+            title = GetEasyChatWordGroupName(GetUnlockedEasyChatGroupId(GetSelectedGroupIndex()));
+        }
+    }
+    else if (sEasyChatScreen->inAlphabetMode)
+    {
+        title = sText_ModeAlphabet;
+        hints = sText_HintsAlphabet;
+        cells = LIST_ROWS * NUM_ALPHABET_COLUMNS;
+    }
+    else
+    {
+        title = sText_Groups;
+        hints = sText_HintsGroups;
+    }
+
+    UiKit_FillRect(WIN_SCREEN, 0, LIST_TOP, DISPLAY_WIDTH - 1, LIST_ROWS_TOP - 2, UI_KIT_BASE);
+    UiKit_FillLean(WIN_SCREEN, 0, LIST_TOP, GetStringWidth(FONT_SMALL, title, 0) + 20, LIST_ROWS_TOP - 2, UI_KIT_BAND_LIT, UI_KIT_LEAN_RIGHT);
+    UiKit_Print(WIN_SCREEN, FONT_SMALL, 8, LIST_TOP - 2, UI_KIT_WHITE, UI_KIT_BAND_LOW, title);
+    UiKit_FillRect(WIN_SCREEN, 0, LIST_ROWS_TOP - 1, DISPLAY_WIDTH - 1, HINTS_TOP - 1, UI_KIT_PAGE);
+    for (u32 i = 0; i < cells; i++)
+        DrawListCursor(i);
+    if (sEasyChatScreen->inputState == INPUTSTATE_KEYBOARD)
+    {
+        for (u32 i = 0; i < NUM_BUTTON_ROWS; i++)
+            DrawListButton(i);
+    }
+    if (sEasyChatScreen->inputState == INPUTSTATE_WORD_SELECT || !sEasyChatScreen->inAlphabetMode)
+        DrawListBar();
+    UiKit_DrawHints(WIN_SCREEN, HINTS_TOP, hints);
+    sScreenControl->listCursor = GetListCursor();
+    CopyRows(LIST_TOP, DISPLAY_HEIGHT - 1);
+}
+
+static void UpdateListCursor(void)
+{
+    u32 before = sScreenControl->listCursor;
+
+    sScreenControl->listCursor = GetListCursor();
+    DrawListCursor(before);
+    DrawListCursor(sScreenControl->listCursor);
+    CopyRows(LIST_ROWS_TOP, LIST_ROWS_BOTTOM);
+}
+
+// By one row: the pixels move, and only the row that comes in and the one that
+// had the cursor are drawn again, since the text is what takes time.
+static void ScrollList(bool32 down)
+{
+    const s32 count = LIST_ROW_STEP * (LIST_ROWS - 1);
+    // Not the buttons beside the groups.
+    u32 tiles = sEasyChatScreen->inputState == INPUTSTATE_WORD_SELECT ? SCREEN_TILES_WIDE : 22;
+    u32 first = down ? (LIST_ROWS - 2) * 2 : 0;
+
+    for (s32 i = 0; i < count; i++)
+    {
+        s32 to = down ? LIST_ROWS_TOP + i : LIST_ROWS_BOTTOM - i;
+        s32 from = down ? to + LIST_ROW_STEP : to - LIST_ROW_STEP;
+        u32 *pixels = (u32 *)gWindows[WIN_SCREEN].tileData;
+        u32 *dest = &pixels[to / 8 * SCREEN_TILES_WIDE * 8 + to % 8];
+        const u32 *src = &pixels[from / 8 * SCREEN_TILES_WIDE * 8 + from % 8];
+
+        for (u32 tile = 0; tile < tiles; tile++)
+            dest[tile * 8] = src[tile * 8];
+    }
+    for (u32 i = first; i < first + 4; i++)
+        DrawListItem(i);
+    DrawListBar();
+    sScreenControl->listCursor = GetListCursor();
+    CopyRows(LIST_ROWS_TOP, LIST_ROWS_BOTTOM);
+}
+
+static void DrawMainScreen(u32 msgId)
+{
+    DrawPhrase();
+    DrawFooter();
+    DrawMessage(msgId);
+    sScreenControl->phraseCursor = GetPhraseCursor();
+}
+
+// What the Yes/No box covered, and the message.
+static void DrawClosedPrompt(void)
+{
+    struct Strip strip;
+
+    UiKit_FillRect(WIN_SCREEN, 168, 73, DISPLAY_WIDTH - 1, PHRASE_BOTTOM, UI_KIT_PAGE);
+    for (u32 i = 0; i < sEasyChatScreen->maxWords; i++)
+    {
+        if (GetSlotStrip(i, &strip) && strip.y1 >= 73 && strip.x1 >= 168)
+            DrawSlot(i);
+    }
+    CopyRows(72, PHRASE_BOTTOM);
+    DrawFooter();
+    DrawMessage(MSG_INSTRUCTIONS);
+}
+
+static bool8 InitEasyChatScreenControl(void)
+{
+    sScreenControl = AllocZeroed(sizeof(*sScreenControl));
+    return sScreenControl != NULL;
+}
+
+static void FreeEasyChatScreenControl(void)
+{
+    TRY_FREE_AND_SET_NULL(sScreenControl);
+}
+
+// Returns TRUE until the screen is ready
 static bool8 LoadEasyChatScreen(void)
 {
     switch (sScreenControl->funcState)
@@ -3017,60 +2838,29 @@ static bool8 LoadEasyChatScreen(void)
     case 0:
         ResetBgsAndClearDma3BusyFlags(0);
         InitBgsFromTemplates(0, sEasyChatBgTemplates, ARRAY_COUNT(sEasyChatBgTemplates));
-        SetBgTilemapBuffer(3, sScreenControl->bg3TilemapBuffer);
-        SetBgTilemapBuffer(1, sScreenControl->bg1TilemapBuffer);
+        ChangeBgX(0, 0, BG_COORD_SET);
+        ChangeBgY(0, 0, BG_COORD_SET);
         InitWindows(sEasyChatWindowTemplates);
         DeactivateAllTextPrinters();
-        LoadEasyChatPalettes();
-        InitEasyChatBgs();
+        ResetPaletteFade();
+        UiKit_LoadPalette(0);
         CpuFastFill(0, (void *)OAM, OAM_SIZE);
+        // The field leaves its weather's blending behind.
+        SetGpuReg(REG_OFFSET_BLDCNT, 0);
+        SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_MODE_0 | DISPCNT_OBJ_1D_MAP | DISPCNT_OBJ_ON);
         break;
     case 1:
-        DecompressAndLoadBgGfxUsingHeap(3, gEasyChatWindow_Gfx, 0, 0, 0);
-        CopyToBgTilemapBuffer(3, gEasyChatWindow_Tilemap, 0, 0);
-        AdjustBgTilemapForFooter();
-        BufferFrameTilemap(sScreenControl->bg1TilemapBuffer);
-        AddPhraseWindow();
-        AddMainScreenButtonWindow();
-        CopyBgTilemapBufferToVram(3);
+        UiKit_DrawHeader(WIN_SCREEN, sEasyChatScreen->titleText, 0, 0, NULL);
+        DrawMainScreen(MSG_INSTRUCTIONS);
+        FillBgTilemapBufferRect_Palette0(0, 0, 0, 0, 32, 32);
+        PutWindowTilemap(WIN_SCREEN);
+        CopyWindowToVram(WIN_SCREEN, COPYWIN_FULL);
         break;
     case 2:
-        DecompressAndLoadBgGfxUsingHeap(1, sTextInputFrame_Gfx, 0, 0, 0);
-        CopyBgTilemapBufferToVram(1);
-        break;
-    case 3:
-        PrintTitle();
-        PrintInitialInstructions();
-        PrintCurrentPhrase();
-        DrawLowerWindow();
-        break;
-    case 4:
-        LoadEasyChatGfx();
-        if (GetEasyChatScreenType() != EASY_CHAT_TYPE_QUIZ_QUESTION)
-            CreateMainCursorSprite();
-        break;
-    case 5:
         if (IsDma3ManagerBusyWithBgCopy())
-        {
             return TRUE;
-        }
-        else
-        {
-            SetWindowDimensions(0, 0, 0, 0);
-            SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_BG_ALL | WININ_WIN0_OBJ | WININ_WIN0_CLR);
-            SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WIN01_BG0
-                                       | WINOUT_WIN01_BG1
-                                       | WINOUT_WIN01_BG3
-                                       | WINOUT_WIN01_OBJ
-                                       | WINOUT_WIN01_CLR);
-            ShowBg(3);
-            ShowBg(1);
-            ShowBg(2);
-            ShowBg(0);
-            CreateScrollIndicatorSprites();
-            CreateStartSelectButtonSprites();
-            TryAddInterviewObjectEvents();
-        }
+        ShowBg(0);
+        TryAddInterviewObjectEvents();
         break;
     default:
         return FALSE;
@@ -3080,1916 +2870,83 @@ static bool8 LoadEasyChatScreen(void)
     return TRUE;
 }
 
-static void FreeEasyChatScreenControl(void)
-{
-    TRY_FREE_AND_SET_NULL(sScreenControl);
-}
-
 static void StartEasyChatFunction(u16 funcId)
 {
-    sScreenControl->currentFuncId = funcId;
-    sScreenControl->funcState = 0;
-    RunEasyChatFunction();
-}
-
-// Returns FALSE when called function has finished
-static bool8 RunEasyChatFunction(void)
-{
-    switch (sScreenControl->currentFuncId)
+    switch (funcId)
     {
-    case ECFUNC_NONE: return FALSE;
-    case ECFUNC_REPRINT_PHRASE: return ReprintPhrase();
-    case ECFUNC_UPDATE_MAIN_CURSOR: return UpdateMainCursor();
-    case ECFUNC_UPDATE_MAIN_CURSOR_ON_BUTTONS: return UpdateMainCursorOnButtons();
-    case ECFUNC_PROMPT_DELETE_ALL: return ShowConfirmDeleteAllPrompt();
-    case ECFUNC_PROMPT_EXIT: return ShowConfirmExitPrompt();
-    case ECFUNC_PROMPT_CONFIRM: return ShowConfirmPrompt();
-    case ECFUNC_CLOSE_PROMPT: return ClosePrompt();
-    case ECFUNC_CLOSE_PROMPT_AFTER_DELETE: return ClosePromptAfterDeleteAll();
-    case ECFUNC_OPEN_KEYBOARD: return OpenKeyboard();
-    case ECFUNC_CLOSE_KEYBOARD: return CloseKeyboard();
-    case ECFUNC_OPEN_WORD_SELECT: return OpenWordSelect();
-    case ECFUNC_CLOSE_WORD_SELECT: return CloseWordSelect();
-    case ECFUNC_PROMPT_CONFIRM_LYRICS: return ShowConfirmLyricsPrompt();
-    case ECFUNC_RETURN_TO_KEYBOARD: return ReturnToKeyboard();
-    case ECFUNC_UPDATE_KEYBOARD_CURSOR: return UpdateKeyboardCursor();
-    case ECFUNC_GROUP_NAMES_SCROLL_DOWN: return GroupNamesScrollDown();
-    case ECFUNC_GROUP_NAMES_SCROLL_UP: return GroupNamesScrollUp();
-    case ECFUNC_UPDATE_WORD_SELECT_CURSOR: return UpdateWordSelectCursor();
-    case ECFUNC_WORD_SELECT_SCROLL_UP: return WordSelectScrollUp();
-    case ECFUNC_WORD_SELECT_SCROLL_DOWN: return WordSelectScrollDown();
-    case ECFUNC_WORD_SELECT_PAGE_UP: return WordSelectPageScrollUp();
-    case ECFUNC_WORD_SELECT_PAGE_DOWN: return WordSelectPageScrollDown();
-    case ECFUNC_SWITCH_KEYBOARD_MODE: return SwitchKeyboardMode();
-    case ECFUNC_EXIT: return FALSE;
-    case ECFUNC_QUIZ_QUESTION: return FALSE;     // The 4 quiz functions
-    case ECFUNC_QUIZ_ANSWER: return FALSE;       // 'finish' automatically
-    case ECFUNC_SET_QUIZ_QUESTION: return FALSE; // because they switch to a
-    case ECFUNC_SET_QUIZ_ANSWER: return FALSE;   // callback in sQuizLadyEasyChatScreens
-    case ECFUNC_MSG_CREATE_QUIZ: return ShowCreateQuizMsg();
-    case ECFUNC_MSG_SELECT_ANSWER: return ShowSelectAnswerMsg();
-    case ECFUNC_MSG_SONG_TOO_SHORT: return ShowSongTooShortMsg();
-    case ECFUNC_MSG_CANT_DELETE_LYRICS: return ShowCantDeleteLyricsMsg();
-    case ECFUNC_MSG_COMBINE_TWO_WORDS: return ShowCombineTwoWordsMsg();
-    case ECFUNC_MSG_CANT_EXIT: return ShowCantExitMsg();
-    default:        return FALSE;
-    }
-}
-
-// Only used to update the current phrase after a word deletion
-static bool8 ReprintPhrase(void)
-{
-    switch (sScreenControl->funcState)
-    {
-    case 0:
-        PrintCurrentPhrase();
-        sScreenControl->funcState++;
+    case ECFUNC_REPRINT_PHRASE:
+        DrawPhrase();
         break;
-    case 1:
-        return IsDma3ManagerBusyWithBgCopy();
-    }
-
-    return TRUE;
-}
-
-static bool8 UpdateMainCursor(void)
-{
-    u8 i;
-    u16 *currentPhrase;
-    u16 *ecWord;
-    u8 frameId;
-    u8 cursorColumn, cursorRow, numColumns;
-    s16 x;
-    int stringWidth;
-    int trueStringWidth;
-    u8 y;
-    u8 str[64];
-
-    currentPhrase = GetCurrentPhrase();
-    frameId = GetEasyChatScreenFrameId();
-    cursorColumn = GetMainCursorColumn();
-    cursorRow = GetMainCursorRow();
-    numColumns = GetNumColumns();
-    ecWord = &currentPhrase[cursorRow * numColumns];
-    x = 8 * sPhraseFrameDimensions[frameId].left + 13;
-    for (i = 0; i < cursorColumn; i++)
-    {
-        if (*ecWord == EC_EMPTY_WORD)
-        {
-            stringWidth = 72;
-        }
-        else
-        {
-            CopyEasyChatWord(str, *ecWord);
-            stringWidth = GetStringWidth(FONT_NORMAL, str, 0);
-        }
-
-        trueStringWidth = stringWidth + 17;
-        x += trueStringWidth;
-        ecWord++;
-    }
-
-    y = 8 * (sPhraseFrameDimensions[frameId].top + cursorRow * 2);
-    SetMainCursorPos(x, y + 8);
-    return FALSE;
-}
-
-static bool8 UpdateMainCursorOnButtons(void)
-{
-    u8 xOffset = GetFooterOptionXOffset(GetMainCursorColumn());
-    SetMainCursorPos(xOffset, 96);
-    return FALSE;
-}
-
-static bool8 ShowConfirmExitPrompt(void)
-{
-    switch (sScreenControl->funcState)
-    {
-    case 0:
-        StopMainCursorAnim();
-        PrintEasyChatStdMessage(MSG_CONFIRM_EXIT);
-        CreateEasyChatYesNoMenu(1);
-        sScreenControl->funcState++;
+    case ECFUNC_UPDATE_MAIN_CURSOR:
+    case ECFUNC_UPDATE_MAIN_CURSOR_ON_BUTTONS:
+        UpdatePhraseCursor();
         break;
-    case 1:
-        return IsDma3ManagerBusyWithBgCopy();
-    }
-
-    return TRUE;
-}
-
-static bool8 ShowConfirmPrompt(void)
-{
-    switch (sScreenControl->funcState)
-    {
-    case 0:
-        StopMainCursorAnim();
-        PrintEasyChatStdMessage(MSG_CONFIRM);
-        CreateEasyChatYesNoMenu(0);
-        sScreenControl->funcState++;
+    case ECFUNC_PROMPT_DELETE_ALL:
+        DrawMessage(MSG_CONFIRM_DELETE);
+        DrawYesNo(1);
         break;
-    case 1:
-        return IsDma3ManagerBusyWithBgCopy();
-    }
-
-    return TRUE;
-}
-
-static bool8 ShowConfirmDeleteAllPrompt(void)
-{
-    switch (sScreenControl->funcState)
-    {
-    case 0:
-        StopMainCursorAnim();
-        PrintEasyChatStdMessage(MSG_CONFIRM_DELETE);
-        CreateEasyChatYesNoMenu(1);
-        sScreenControl->funcState++;
+    case ECFUNC_PROMPT_EXIT:
+        DrawMessage(MSG_CONFIRM_EXIT);
+        DrawYesNo(1);
         break;
-    case 1:
-        return IsDma3ManagerBusyWithBgCopy();
-    }
-
-    return TRUE;
-}
-
-static bool8 ClosePrompt(void)
-{
-    switch (sScreenControl->funcState)
-    {
-    case 0:
-        StartMainCursorAnim();
-        PrintEasyChatStdMessage(MSG_INSTRUCTIONS);
-        PrintCurrentPhrase();
-        ShowBg(0);
-        sScreenControl->funcState++;
+    case ECFUNC_PROMPT_CONFIRM:
+        DrawMessage(MSG_CONFIRM);
+        DrawYesNo(0);
         break;
-    case 1:
-        return IsDma3ManagerBusyWithBgCopy();
-    }
-
-    return TRUE;
-}
-
-static bool8 ClosePromptAfterDeleteAll(void)
-{
-    switch (sScreenControl->funcState)
-    {
-    case 0:
-        StartMainCursorAnim();
-        PrintEasyChatStdMessage(MSG_INSTRUCTIONS);
-        PrintCurrentPhrase();
-        sScreenControl->funcState++;
-        // Fall through
-    case 1:
-        return IsDma3ManagerBusyWithBgCopy();
-    }
-
-    return TRUE;
-}
-
-static bool8 OpenKeyboard(void)
-{
-    switch (sScreenControl->funcState)
-    {
-    case 0:
-        StopMainCursorAnim();
-        HideBg(0);
-        SetWindowDimensions(0, 0, 0, 0);
-        PrintKeyboardText();
-        sScreenControl->funcState++;
+    case ECFUNC_CLOSE_PROMPT:
+        DrawClosedPrompt();
         break;
-    case 1:
-        if (!IsDma3ManagerBusyWithBgCopy())
-        {
-            InitLowerWindowAnim(WINANIM_OPEN_KEYBOARD);
-            sScreenControl->funcState++;
-        }
+    case ECFUNC_CLOSE_PROMPT_AFTER_DELETE:
+    case ECFUNC_CLOSE_KEYBOARD:
+    case ECFUNC_CLOSE_WORD_SELECT:
+        DrawMainScreen(MSG_INSTRUCTIONS);
         break;
-    case 2:
-        if (!IsDma3ManagerBusyWithBgCopy() && !UpdateLowerWindowAnim())
-            sScreenControl->funcState++;
+    case ECFUNC_PROMPT_CONFIRM_LYRICS:
+        DrawMainScreen(MSG_CONFIRM);
         break;
-    case 3:
-        if (!IsDma3ManagerBusyWithBgCopy())
-        {
-            CreateSideWindowSprites();
-            sScreenControl->funcState++;
-        }
+    case ECFUNC_OPEN_KEYBOARD:
+        if (sEasyChatScreen->numRows > PHRASE_ROWS_ABOVE_LIST)
+            DrawPhrase();
+        DrawList();
         break;
-    case 4:
-        if (!ShowSideWindow())
-        {
-            CreateRectangleCursorSprites();
-            SetScrollIndicatorXPos(FALSE);
-            UpdateScrollIndicatorsVisibility();
-            sScreenControl->funcState++;
-            return FALSE;
-        }
+    case ECFUNC_OPEN_WORD_SELECT:
+    case ECFUNC_RETURN_TO_KEYBOARD:
+    case ECFUNC_SWITCH_KEYBOARD_MODE:
+    case ECFUNC_WORD_SELECT_PAGE_UP:
+    case ECFUNC_WORD_SELECT_PAGE_DOWN:
+        DrawList();
         break;
-    default:
-        return FALSE;
-    }
-
-    return TRUE;
-}
-
-static bool8 CloseKeyboard(void)
-{
-    switch (sScreenControl->funcState)
-    {
-    case 0:
-        DestroyRectangleCursorSprites();
-        HideModeWindow();
-        HideScrollIndicators();
-        sScreenControl->funcState++;
+    case ECFUNC_UPDATE_KEYBOARD_CURSOR:
+    case ECFUNC_UPDATE_WORD_SELECT_CURSOR:
+        UpdateListCursor();
         break;
-    case 1:
-        if (DestroySideWindowSprites() == TRUE)
-            break;
-
-        InitLowerWindowAnim(WINANIM_CLOSE_KEYBOARD);
-        sScreenControl->funcState++;
-        // Fall through
-    case 2:
-        if (!UpdateLowerWindowAnim())
-            sScreenControl->funcState++;
+    case ECFUNC_GROUP_NAMES_SCROLL_DOWN:
+    case ECFUNC_WORD_SELECT_SCROLL_DOWN:
+        ScrollList(TRUE);
         break;
-    case 3:
-        if (!IsDma3ManagerBusyWithBgCopy())
-        {
-            StartMainCursorAnim();
-            ShowBg(0);
-            sScreenControl->funcState++;
-        }
+    case ECFUNC_GROUP_NAMES_SCROLL_UP:
+    case ECFUNC_WORD_SELECT_SCROLL_UP:
+        ScrollList(FALSE);
         break;
-    case 4:
-        return FALSE;
-    }
-
-    return TRUE;
-}
-
-static bool8 SwitchKeyboardMode(void)
-{
-    switch (sScreenControl->funcState)
-    {
-    case 0:
-        DestroyRectangleCursorSprites();
-        HideScrollIndicators();
-        SetModeWindowToTransition();
-        InitLowerWindowAnim(WINANIM_KEYBOARD_SWITCH_OUT);
-        sScreenControl->funcState++;
+    case ECFUNC_MSG_CREATE_QUIZ:
+        DrawMessage(MSG_CREATE_QUIZ);
         break;
-    case 1:
-        if (!UpdateLowerWindowAnim() && !IsModeWindowAnimActive())
-        {
-            PrintKeyboardText();
-            sScreenControl->funcState++;
-        }
+    case ECFUNC_MSG_SELECT_ANSWER:
+        DrawMessage(MSG_SELECT_ANSWER);
         break;
-    case 2:
-        if (!IsDma3ManagerBusyWithBgCopy())
-        {
-            InitLowerWindowAnim(WINANIM_KEYBOARD_SWITCH_IN);
-            UpdateModeWindowAnim();
-            sScreenControl->funcState++;
-        }
+    case ECFUNC_MSG_SONG_TOO_SHORT:
+        DrawMainScreen(MSG_SONG_TOO_SHORT); // the song is the old one again
         break;
-    case 3:
-        if (!UpdateLowerWindowAnim() && !IsModeWindowAnimActive())
-        {
-            UpdateScrollIndicatorsVisibility();
-            CreateRectangleCursorSprites();
-            sScreenControl->funcState++;
-            return FALSE;
-        }
+    case ECFUNC_MSG_CANT_DELETE_LYRICS:
+        DrawMessage(MSG_CANT_DELETE_LYRICS);
         break;
-    case 4:
-        return FALSE;
-    }
-
-    return TRUE;
-}
-
-static bool8 UpdateKeyboardCursor(void)
-{
-    UpdateRectangleCursorPos();
-    return FALSE;
-}
-
-static bool8 GroupNamesScrollDown(void)
-{
-    switch (sScreenControl->funcState)
-    {
-    case 0:
-        InitLowerWindowScroll(1, 4);
-        sScreenControl->funcState++;
-        // Fall through
-    case 1:
-        if (!UpdateLowerWindowScroll())
-        {
-            UpdateRectangleCursorPos();
-            UpdateScrollIndicatorsVisibility();
-            return FALSE;
-        }
+    case ECFUNC_MSG_COMBINE_TWO_WORDS:
+        DrawMessage(MSG_COMBINE_TWO_WORDS);
+        break;
+    case ECFUNC_MSG_CANT_EXIT:
+        DrawMessage(MSG_CANT_QUIT);
         break;
     }
-
-    return TRUE;
-}
-
-static bool8 GroupNamesScrollUp(void)
-{
-    switch (sScreenControl->funcState)
-    {
-    case 0:
-        InitLowerWindowScroll(-1, 4);
-        sScreenControl->funcState++;
-        // Fall through
-    case 1:
-        if (!UpdateLowerWindowScroll())
-        {
-            UpdateScrollIndicatorsVisibility();
-            sScreenControl->funcState++;
-            return FALSE;
-        }
-        break;
-    case 2:
-        return FALSE;
-    }
-
-    return TRUE;
-}
-
-static bool8 OpenWordSelect(void)
-{
-    switch (sScreenControl->funcState)
-    {
-    case 0:
-        DestroyRectangleCursorSprites();
-        HideModeWindow();
-        HideScrollIndicators();
-        sScreenControl->funcState++;
-        break;
-    case 1:
-        if (!DestroySideWindowSprites())
-        {
-            ClearWordSelectWindow();
-            sScreenControl->funcState++;
-        }
-        break;
-    case 2:
-        if (!IsDma3ManagerBusyWithBgCopy())
-        {
-            InitLowerWindowAnim(WINANIM_OPEN_WORD_SELECT);
-            sScreenControl->funcState++;
-        }
-        break;
-    case 3:
-        if (!UpdateLowerWindowAnim())
-        {
-            InitLowerWindowText(TEXT_WORD_SELECT);
-            sScreenControl->funcState++;
-        }
-        break;
-    case 4:
-        if (!IsDma3ManagerBusyWithBgCopy())
-        {
-            CreateWordSelectCursorSprite();
-            SetScrollIndicatorXPos(TRUE);
-            UpdateScrollIndicatorsVisibility();
-            UpdateStartSelectButtonsVisibility();
-            sScreenControl->funcState++;
-            return FALSE;
-        }
-        break;
-    case 5:
-        return FALSE;
-    }
-
-    return TRUE;
-}
-
-static bool8 CloseWordSelect(void)
-{
-    switch (sScreenControl->funcState)
-    {
-    case 0:
-        PrintCurrentPhrase();
-        sScreenControl->funcState++;
-        break;
-    case 1:
-        DestroyWordSelectCursorSprite();
-        HideScrollIndicators();
-        HideStartSelectButtons();
-        ClearWordSelectWindow();
-        sScreenControl->funcState++;
-        break;
-    case 2:
-        if (!IsDma3ManagerBusyWithBgCopy())
-        {
-            InitLowerWindowAnim(WINANIM_CLOSE_WORD_SELECT);
-            sScreenControl->funcState++;
-        }
-        break;
-    case 3:
-        if (!UpdateLowerWindowAnim())
-        {
-            ShowBg(0);
-            sScreenControl->funcState++;
-        }
-        break;
-    case 4:
-        if (!IsDma3ManagerBusyWithBgCopy())
-        {
-            StartMainCursorAnim();
-            sScreenControl->funcState++;
-            return FALSE;
-        }
-        break;
-    case 5:
-        return FALSE;
-    }
-
-    return TRUE;
-}
-
-static bool8 ShowConfirmLyricsPrompt(void)
-{
-    switch (sScreenControl->funcState)
-    {
-    case 0:
-        PrintCurrentPhrase();
-        sScreenControl->funcState++;
-        break;
-    case 1:
-        DestroyWordSelectCursorSprite();
-        HideScrollIndicators();
-        HideStartSelectButtons();
-        ClearWordSelectWindow();
-        sScreenControl->funcState++;
-        break;
-    case 2:
-        if (!IsDma3ManagerBusyWithBgCopy())
-        {
-            InitLowerWindowAnim(WINANIM_CLOSE_WORD_SELECT);
-            sScreenControl->funcState++;
-        }
-        break;
-    case 3:
-        if (!UpdateLowerWindowAnim())
-        {
-            PrintEasyChatStdMessage(MSG_CONFIRM);
-            sScreenControl->funcState++;
-        }
-        break;
-    case 4:
-        if (!IsDma3ManagerBusyWithBgCopy())
-        {
-            ShowBg(0);
-            sScreenControl->funcState++;
-        }
-        break;
-    case 5:
-        if (!IsDma3ManagerBusyWithBgCopy())
-        {
-            StartMainCursorAnim();
-            sScreenControl->funcState++;
-            return FALSE;
-        }
-        break;
-    case 6:
-        return FALSE;
-    }
-
-    return TRUE;
-}
-
-static bool8 ReturnToKeyboard(void)
-{
-    switch (sScreenControl->funcState)
-    {
-    case 0:
-        DestroyWordSelectCursorSprite();
-        HideScrollIndicators();
-        HideStartSelectButtons();
-        ClearWordSelectWindow();
-        sScreenControl->funcState++;
-        break;
-    case 1:
-        if (!IsDma3ManagerBusyWithBgCopy())
-        {
-            InitLowerWindowAnim(WINANIM_RETURN_TO_KEYBOARD);
-            sScreenControl->funcState++;
-        }
-        break;
-    case 2:
-        if (!UpdateLowerWindowAnim())
-        {
-            PrintKeyboardText();
-            sScreenControl->funcState++;
-        }
-        break;
-    case 3:
-        if (!IsDma3ManagerBusyWithBgCopy())
-        {
-            CreateSideWindowSprites();
-            sScreenControl->funcState++;
-        }
-        break;
-    case 4:
-        if (!ShowSideWindow())
-        {
-            CreateRectangleCursorSprites();
-            SetScrollIndicatorXPos(FALSE);
-            UpdateScrollIndicatorsVisibility();
-            sScreenControl->funcState++;
-            return FALSE;
-        }
-        break;
-    }
-
-    return TRUE;
-}
-
-static bool8 UpdateWordSelectCursor(void)
-{
-    UpdateWordSelectCursorPos();
-    return FALSE;
-}
-
-static bool8 WordSelectScrollDown(void)
-{
-    switch (sScreenControl->funcState)
-    {
-    case 0:
-        PrintWordSelectNextRowDown();
-        sScreenControl->funcState++;
-        break;
-    case 1:
-        if (!IsDma3ManagerBusyWithBgCopy())
-        {
-            InitLowerWindowScroll(1, 4);
-            sScreenControl->funcState++;
-        }
-        break;
-    case 2:
-        if (!UpdateLowerWindowScroll())
-        {
-            UpdateWordSelectCursorPos();
-            UpdateScrollIndicatorsVisibility();
-            UpdateStartSelectButtonsVisibility();
-            sScreenControl->funcState++;
-            return FALSE;
-        }
-        break;
-    case 3:
-        return FALSE;
-    }
-
-    return TRUE;
-}
-
-static bool8 WordSelectScrollUp(void)
-{
-    switch (sScreenControl->funcState)
-    {
-    case 0:
-        PrintWordSelectNextRowUp();
-        sScreenControl->funcState++;
-        break;
-    case 1:
-        if (!IsDma3ManagerBusyWithBgCopy())
-        {
-            InitLowerWindowScroll(-1, 4);
-            sScreenControl->funcState++;
-        }
-        break;
-    case 2:
-        if (!UpdateLowerWindowScroll())
-        {
-            UpdateScrollIndicatorsVisibility();
-            UpdateStartSelectButtonsVisibility();
-            sScreenControl->funcState++;
-            return FALSE;
-        }
-        break;
-    case 3:
-        return FALSE;
-    }
-
-    return TRUE;
-}
-
-static bool8 WordSelectPageScrollDown(void)
-{
-    switch (sScreenControl->funcState)
-    {
-    case 0:
-        PrintWordSelectRowsPageDown();
-        sScreenControl->funcState++;
-        break;
-    case 1:
-        if (!IsDma3ManagerBusyWithBgCopy())
-        {
-            s16 scrollChange = GetWordSelectScrollOffset() - GetLowerWindowScrollOffset();
-            InitLowerWindowScroll(scrollChange, 8);
-            sScreenControl->funcState++;
-        }
-        break;
-    case 2:
-        if (!UpdateLowerWindowScroll())
-        {
-            UpdateWordSelectCursorPos();
-            UpdateScrollIndicatorsVisibility();
-            UpdateStartSelectButtonsVisibility();
-            sScreenControl->funcState++;
-            return FALSE;
-        }
-        break;
-    case 3:
-        return FALSE;
-    }
-
-    return TRUE;
-}
-
-static bool8 WordSelectPageScrollUp(void)
-{
-    switch (sScreenControl->funcState)
-    {
-    case 0:
-        PrintWordSelectRowsPageUp();
-        sScreenControl->funcState++;
-        break;
-    case 1:
-        if (!IsDma3ManagerBusyWithBgCopy())
-        {
-            s16 scrollChange = GetWordSelectScrollOffset() - GetLowerWindowScrollOffset();
-            InitLowerWindowScroll(scrollChange, 8);
-            sScreenControl->funcState++;
-        }
-        break;
-    case 2:
-        if (!UpdateLowerWindowScroll())
-        {
-            UpdateScrollIndicatorsVisibility();
-            UpdateStartSelectButtonsVisibility();
-            sScreenControl->funcState++;
-            return FALSE;
-        }
-        break;
-    case 3:
-        return FALSE;
-    }
-
-    return TRUE;
-}
-
-static bool8 ShowCreateQuizMsg(void)
-{
-    switch (sScreenControl->funcState)
-    {
-    case 0:
-        StopMainCursorAnim();
-        PrintEasyChatStdMessage(MSG_CREATE_QUIZ);
-        sScreenControl->funcState++;
-        break;
-    case 1:
-        return IsDma3ManagerBusyWithBgCopy();
-    }
-
-    return TRUE;
-}
-
-static bool8 ShowSelectAnswerMsg(void)
-{
-    switch (sScreenControl->funcState)
-    {
-    case 0:
-        StopMainCursorAnim();
-        PrintEasyChatStdMessage(MSG_SELECT_ANSWER);
-        sScreenControl->funcState++;
-        break;
-    case 1:
-        return IsDma3ManagerBusyWithBgCopy();
-    }
-
-    return TRUE;
-}
-
-static bool8 ShowSongTooShortMsg(void)
-{
-    switch (sScreenControl->funcState)
-    {
-    case 0:
-        StopMainCursorAnim();
-        PrintEasyChatStdMessage(MSG_SONG_TOO_SHORT);
-        sScreenControl->funcState++;
-        break;
-    case 1:
-        return IsDma3ManagerBusyWithBgCopy();
-    }
-
-    return TRUE;
-}
-
-static bool8 ShowCantDeleteLyricsMsg(void)
-{
-    switch (sScreenControl->funcState)
-    {
-    case 0:
-        StopMainCursorAnim();
-        PrintEasyChatStdMessage(MSG_CANT_DELETE_LYRICS);
-        sScreenControl->funcState++;
-        break;
-    case 1:
-        return IsDma3ManagerBusyWithBgCopy();
-    }
-
-    return TRUE;
-}
-
-static bool8 ShowCombineTwoWordsMsg(void)
-{
-    switch (sScreenControl->funcState)
-    {
-    case 0:
-        StopMainCursorAnim();
-        PrintEasyChatStdMessage(MSG_COMBINE_TWO_WORDS);
-        sScreenControl->funcState++;
-        break;
-    case 1:
-        return IsDma3ManagerBusyWithBgCopy();
-    }
-
-    return TRUE;
-}
-
-static bool8 ShowCantExitMsg(void)
-{
-    switch (sScreenControl->funcState)
-    {
-    case 0:
-        StopMainCursorAnim();
-        PrintEasyChatStdMessage(MSG_CANT_QUIT);
-        sScreenControl->funcState++;
-        break;
-    case 1:
-        return IsDma3ManagerBusyWithBgCopy();
-    }
-
-    return TRUE;
-}
-
-static bool8 InitEasyChatScreenControl_(void)
-{
-    sScreenControl = Alloc(sizeof(*sScreenControl));
-    if (!sScreenControl)
-        return FALSE;
-
-    sScreenControl->funcState = 0;
-    sScreenControl->mainCursorSprite = NULL;
-    sScreenControl->rectangleCursorSpriteRight = NULL;
-    sScreenControl->rectangleCursorSpriteLeft = NULL;
-    sScreenControl->wordSelectCursorSprite = NULL;
-    sScreenControl->buttonWindowSprite = NULL;
-    sScreenControl->modeWindowSprite = NULL;
-    sScreenControl->scrollIndicatorUpSprite = NULL;
-    sScreenControl->scrollIndicatorDownSprite = NULL;
-    sScreenControl->startButtonSprite = NULL;
-    sScreenControl->selectButtonSprite = NULL;
-    sScreenControl->fourFooterOptions = FooterHasFourOptions_();
-    return TRUE;
-}
-
-static void InitEasyChatBgs(void)
-{
-    ChangeBgX(3, 0, BG_COORD_SET);
-    ChangeBgY(3, 0, BG_COORD_SET);
-    ChangeBgX(1, 0, BG_COORD_SET);
-    ChangeBgY(1, 0, BG_COORD_SET);
-    ChangeBgX(2, 0, BG_COORD_SET);
-    ChangeBgY(2, 0, BG_COORD_SET);
-    ChangeBgX(0, 0, BG_COORD_SET);
-    ChangeBgY(0, 0, BG_COORD_SET);
-    SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_MODE_0 | DISPCNT_OBJ_1D_MAP | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON);
-}
-
-static void LoadEasyChatPalettes(void)
-{
-    ResetPaletteFade();
-    LoadPalette(gEasyChatMode_Pal, BG_PLTT_ID(0), PLTT_SIZE_4BPP);
-    LoadPalette(sTextInputFrameOrange_Pal, BG_PLTT_ID(1), sizeof(sTextInputFrameOrange_Pal));
-    LoadPalette(sTextInputFrameGreen_Pal, BG_PLTT_ID(4), sizeof(sTextInputFrameGreen_Pal));
-    LoadPalette(sTitleText_Pal, BG_PLTT_ID(10), sizeof(sTitleText_Pal));
-    LoadPalette(sText_Pal, BG_PLTT_ID(11), sizeof(sText_Pal));
-    LoadPalette(sText_Pal, BG_PLTT_ID(15), sizeof(sText_Pal));
-    LoadPalette(sText_Pal, BG_PLTT_ID(3), sizeof(sText_Pal));
-}
-
-static void PrintTitle(void)
-{
-    int xOffset;
-    const u8 *titleText = GetTitleText();
-    if (!titleText)
-        return;
-
-    xOffset = GetStringCenterAlignXOffset(FONT_NORMAL, titleText, 144);
-    FillWindowPixelBuffer(WIN_TITLE, PIXEL_FILL(0));
-    PrintEasyChatTextWithColors(WIN_TITLE, FONT_NORMAL, titleText, xOffset, 1, TEXT_SKIP_DRAW, TEXT_COLOR_TRANSPARENT, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_LIGHT_GRAY);
-    PutWindowTilemap(WIN_TITLE);
-    CopyWindowToVram(WIN_TITLE, COPYWIN_FULL);
-}
-
-static void PrintEasyChatText(u8 windowId, u8 fontId, const u8 *str, u8 x, u8 y, u8 speed, void (*callback)(struct TextPrinterTemplate *, u16))
-{
-    AddTextPrinterParameterized(windowId, fontId, str, x, y, speed, callback);
-}
-
-static void PrintEasyChatTextWithColors(u8 windowId, u8 fontId, const u8 *str, u8 left, u8 top, u8 speed, u8 bg, u8 fg, u8 shadow)
-{
-    u8 color[3];
-    color[0] = bg;
-    color[1] = fg;
-    color[2] = shadow;
-    AddTextPrinterParameterized3(windowId, fontId, left, top, color, speed, str);
-}
-
-static void PrintInitialInstructions(void)
-{
-    FillBgTilemapBufferRect(0, 0, 0, 0, 32, 20, 17);
-    LoadUserWindowBorderGfx(WIN_MSG, 1, BG_PLTT_ID(14));
-    DrawTextBorderOuter(WIN_MSG, 1, 14);
-    PrintEasyChatStdMessage(MSG_INSTRUCTIONS);
-    PutWindowTilemap(WIN_MSG);
-    CopyBgTilemapBufferToVram(0);
-}
-
-static void PrintEasyChatStdMessage(u8 msgId)
-{
-    const u8 *text2 = NULL;
-    const u8 *text1 = NULL;
-    switch (msgId)
-    {
-    case MSG_INSTRUCTIONS:
-        GetEasyChatInstructionsText(&text1, &text2);
-        break;
-    case MSG_CONFIRM_EXIT:
-        GetEasyChatConfirmExitText(&text1, &text2);
-        break;
-    case MSG_CONFIRM:
-        GetEasyChatConfirmText(&text1, &text2);
-        break;
-    case MSG_CONFIRM_DELETE:
-        GetEasyChatConfirmDeletionText(&text1, &text2);
-        break;
-    case MSG_CREATE_QUIZ:
-        text1 = gText_CreateAQuiz;
-        break;
-    case MSG_SELECT_ANSWER:
-        text1 = gText_SelectTheAnswer;
-        break;
-    case MSG_SONG_TOO_SHORT:
-        text1 = gText_OnlyOnePhrase;
-        text2 = gText_OriginalSongWillBeUsed;
-        break;
-    case MSG_CANT_DELETE_LYRICS:
-        text1 = gText_LyricsCantBeDeleted;
-        break;
-    case MSG_COMBINE_TWO_WORDS:
-        text1 = gText_CombineTwoWordsOrPhrases3;
-        break;
-    case MSG_CANT_QUIT:
-        text1 = gText_YouCannotQuitHere;
-        text2 = gText_SectionMustBeCompleted;
-        break;
-    }
-
-    FillWindowPixelBuffer(WIN_MSG, PIXEL_FILL(1));
-    if (text1)
-        PrintEasyChatText(WIN_MSG, FONT_NORMAL, text1, 0, 1, TEXT_SKIP_DRAW, 0);
-
-    if (text2)
-        PrintEasyChatText(WIN_MSG, FONT_NORMAL, text2, 0, 17, TEXT_SKIP_DRAW, 0);
-
-    CopyWindowToVram(WIN_MSG, COPYWIN_FULL);
-}
-
-static void CreateEasyChatYesNoMenu(u8 initialCursorPos)
-{
-    CreateYesNoMenu(&sEasyChatYesNoWindowTemplate, 1, 14, initialCursorPos);
-}
-
-static void AddPhraseWindow(void)
-{
-    u8 frameId;
-    struct WindowTemplate template;
-
-    frameId = GetEasyChatScreenFrameId();
-    template.bg = 3;
-    template.tilemapLeft = sPhraseFrameDimensions[frameId].left;
-    template.tilemapTop = sPhraseFrameDimensions[frameId].top;
-    template.width = sPhraseFrameDimensions[frameId].width;
-    template.height = sPhraseFrameDimensions[frameId].height;
-    template.paletteNum = 11;
-    template.baseBlock = 0x6C;
-    sScreenControl->windowId = AddWindow(&template);
-    PutWindowTilemap(sScreenControl->windowId);
-}
-
-static void PrintCurrentPhrase(void)
-{
-    u8 strClear[4];
-    u16 *currentPhrase;
-    u8 numColumns, numRows;
-    u8 *str;
-    int frameId;
-    bool32 isQuizQuestion;
-    int i, j, k;
-
-    currentPhrase = GetCurrentPhrase();
-    numColumns = GetNumColumns();
-    numRows = GetNumRows();
-    frameId = GetEasyChatScreenFrameId();
-
-    isQuizQuestion = FALSE;
-    if (frameId == FRAMEID_QUIZ_QUESTION)
-        isQuizQuestion = TRUE;
-
-    FillWindowPixelBuffer(sScreenControl->windowId, PIXEL_FILL(1));
-    for (i = 0; i < numRows; i++)
-    {
-        memcpy(strClear, sText_Clear17, sizeof(sText_Clear17));
-        if (isQuizQuestion)
-            strClear[2] = 6;
-
-        str = sScreenControl->phrasePrintBuffer;
-        sScreenControl->phrasePrintBuffer[0] = EOS;
-        str = StringAppend(str, strClear);
-        for (j = 0; j < numColumns; j++)
-        {
-            if (*currentPhrase != EC_EMPTY_WORD)
-            {
-                str = CopyEasyChatWord(str, *currentPhrase);
-                currentPhrase++;
-            }
-            else
-            {
-                currentPhrase++;
-                if (!isQuizQuestion)
-                {
-                    str = WriteColorChangeControlCode(str, 0, 4);
-                    for (k = 0; k < 12; k++)
-                    {
-                        *str = CHAR_HYPHEN;
-                        str++;
-                    }
-
-                    str = WriteColorChangeControlCode(str, 0, 2);
-                }
-            }
-
-            if (isQuizQuestion)
-                strClear[2] = 3;
-
-            str = StringAppend(str, strClear);
-
-            if (frameId == FRAMEID_MAIL || frameId == FRAMEID_QUIZ_QUESTION || frameId == FRAMEID_QUIZ_SET_QUESTION)
-            {
-                // Is 2x5 frame, end on 9th word
-                if (j == 0 && i == 4)
-                    break;
-            }
-        }
-
-        *str = EOS;
-        PrintEasyChatText(sScreenControl->windowId, FONT_NORMAL, sScreenControl->phrasePrintBuffer, 0, i * 16 + 1, TEXT_SKIP_DRAW, 0);
-    }
-
-    CopyWindowToVram(sScreenControl->windowId, COPYWIN_FULL);
-}
-
-static void BufferFrameTilemap(u16 *tilemap)
-{
-    u8 frameId;
-    int right, bottom;
-    int x, y;
-
-    frameId = GetEasyChatScreenFrameId();
-    CpuFastFill(0, tilemap, BG_SCREEN_SIZE);
-    if (frameId == FRAMEID_MAIL || frameId == FRAMEID_QUIZ_SET_QUESTION)
-    {
-        // These frames fill the screen, no need to draw top/bottom edges
-        right = sPhraseFrameDimensions[frameId].left + sPhraseFrameDimensions[frameId].width;
-        bottom = sPhraseFrameDimensions[frameId].top + sPhraseFrameDimensions[frameId].height;
-
-        // Draw middle section
-        for (y = sPhraseFrameDimensions[frameId].top; y < bottom; y++)
-        {
-            x = sPhraseFrameDimensions[frameId].left - 1;
-            tilemap[y * 32 + x] = FRAME_OFFSET_ORANGE + FRAME_TILE_L_EDGE;
-            x++;
-            for (; x < right; x++)
-                tilemap[y * 32 + x] = FRAME_OFFSET_ORANGE + FRAME_TILE_TRANSPARENT;
-
-            tilemap[y* 32 + x] = FRAME_OFFSET_ORANGE + FRAME_TILE_R_EDGE;
-        }
-    }
-    else
-    {
-        y = sPhraseFrameDimensions[frameId].top - 1;
-        x = sPhraseFrameDimensions[frameId].left - 1;
-        right = sPhraseFrameDimensions[frameId].left + sPhraseFrameDimensions[frameId].width;
-        bottom = sPhraseFrameDimensions[frameId].top + sPhraseFrameDimensions[frameId].height;
-
-        // Draw top edge
-        tilemap[y * 32 + x] = FRAME_OFFSET_ORANGE + FRAME_TILE_TOP_L_CORNER;
-        x++;
-        for (; x < right; x++)
-            tilemap[y * 32 + x] = FRAME_OFFSET_ORANGE + FRAME_TILE_TOP_EDGE;
-
-        tilemap[y * 32 + x] = FRAME_OFFSET_ORANGE + FRAME_TILE_TOP_R_CORNER;
-        y++;
-
-        // Draw middle section
-        for (; y < bottom; y++)
-        {
-            x = sPhraseFrameDimensions[frameId].left - 1;
-            tilemap[y * 32 + x] = FRAME_OFFSET_ORANGE + FRAME_TILE_L_EDGE;
-            x++;
-            for (; x < right; x++)
-                tilemap[y * 32 + x] = FRAME_OFFSET_ORANGE + FRAME_TILE_TRANSPARENT;
-
-            tilemap[y* 32 + x] = FRAME_OFFSET_ORANGE + FRAME_TILE_R_EDGE;
-        }
-
-        // Draw bottom edge
-        x = sPhraseFrameDimensions[frameId].left - 1;
-        tilemap[y * 32 + x] = FRAME_OFFSET_ORANGE + FRAME_TILE_BOTTOM_L_CORNER;
-        x++;
-        for (; x < right; x++)
-            tilemap[y * 32 + x] = FRAME_OFFSET_ORANGE + FRAME_TILE_BOTTOM_EDGE;
-
-        tilemap[y * 32 + x] = FRAME_OFFSET_ORANGE + FRAME_TILE_BOTTOM_R_CORNER;
-    }
-}
-
-static void AdjustBgTilemapForFooter(void)
-{
-    u8 frameId;
-    u16 *tilemap;
-
-    tilemap = GetBgTilemapBuffer(3);
-    frameId = GetEasyChatScreenFrameId();
-    switch (sPhraseFrameDimensions[frameId].footerId)
-    {
-    case FOOTER_ANSWER:
-        tilemap += 0x2A0;
-        CopyToBgTilemapBufferRect(3, tilemap, 0, 11, 32, 2);
-        break;
-    case FOOTER_QUIZ:
-        tilemap += 0x300;
-        CopyToBgTilemapBufferRect(3, tilemap, 0, 11, 32, 2);
-        break;
-    case NUM_FOOTER_TYPES:
-        CopyToBgTilemapBufferRect(3, tilemap, 0, 10, 32, 4);
-        break;
-    }
-}
-
-static void DrawLowerWindow(void)
-{
-    PutWindowTilemap(WIN_INPUT_SELECT);
-    CopyBgTilemapBufferToVram(WIN_INPUT_SELECT);
-}
-
-static void InitLowerWindowText(u32 whichText)
-{
-    ResetLowerWindowScroll();
-    FillWindowPixelBuffer(WIN_INPUT_SELECT, PIXEL_FILL(1));
-    switch (whichText)
-    {
-    case TEXT_GROUPS:
-        PrintKeyboardGroupNames();
-        break;
-    case TEXT_ALPHABET:
-        PrintKeyboardAlphabet();
-        break;
-    case TEXT_WORD_SELECT:
-        PrintInitialWordSelectText();
-        break;
-    }
-
-    CopyWindowToVram(WIN_INPUT_SELECT, COPYWIN_GFX);
-}
-
-static void PrintKeyboardText(void)
-{
-    if (!GetInAlphabetMode())
-        InitLowerWindowText(TEXT_GROUPS);
-    else
-        InitLowerWindowText(TEXT_ALPHABET);
-}
-
-static void PrintKeyboardGroupNames(void)
-{
-    int i;
-    int x, y;
-
-    i = 0;
-    y = 97;
-    while (1)
-    {
-        for (x = 0; x < 2; x++)
-        {
-            u8 groupId = GetUnlockedEasyChatGroupId(i++);
-            if (groupId == EC_NUM_GROUPS)
-            {
-                InitLowerWindowScroll(GetKeyboardScrollOffset(), 0);
-                return;
-            }
-
-            PrintEasyChatText(WIN_INPUT_SELECT, FONT_NORMAL, GetEasyChatWordGroupName(groupId), x * 84 + 10, y, TEXT_SKIP_DRAW, NULL);
-        }
-
-        y += 16;
-    }
-}
-
-static void PrintKeyboardAlphabet(void)
-{
-    u32 i;
-
-    for (i = 0; i < ARRAY_COUNT(sEasyChatKeyboardAlphabet); i++)
-        PrintEasyChatText(WIN_INPUT_SELECT, FONT_NORMAL, sEasyChatKeyboardAlphabet[i], 10, 97 + i * 16, TEXT_SKIP_DRAW, NULL);
-}
-
-static void PrintInitialWordSelectText(void)
-{
-    PrintWordSelectText(0, NUM_WORD_SELECT_ROWS);
-}
-
-static void PrintWordSelectNextRowDown(void)
-{
-    u8 wordScroll = GetWordSelectScrollOffset() + NUM_WORD_SELECT_ROWS - 1;
-    EraseWordSelectRows(wordScroll, 1);
-    PrintWordSelectText(wordScroll, 1);
-}
-
-static void PrintWordSelectNextRowUp(void)
-{
-    u8 wordScroll = GetWordSelectScrollOffset();
-    EraseWordSelectRows(wordScroll, 1);
-    PrintWordSelectText(wordScroll, 1);
-}
-
-static void PrintWordSelectRowsPageDown(void)
-{
-    u8 wordScroll = GetWordSelectScrollOffset();
-    u8 maxScroll = wordScroll + NUM_WORD_SELECT_ROWS;
-    u8 maxRows = GetWordSelectLastRow() + 1;
-    if (maxScroll > maxRows)
-        maxScroll = maxRows;
-
-    if (wordScroll < maxScroll)
-    {
-        u8 numRows = maxScroll - wordScroll;
-        EraseWordSelectRows(wordScroll, numRows);
-        PrintWordSelectText(wordScroll, numRows);
-    }
-}
-
-static void PrintWordSelectRowsPageUp(void)
-{
-    u8 wordScroll = GetWordSelectScrollOffset();
-    u8 windowScroll = GetLowerWindowScrollOffset();
-    if (wordScroll < windowScroll)
-    {
-        u8 numRows = windowScroll - wordScroll;
-        EraseWordSelectRows(wordScroll, numRows);
-        PrintWordSelectText(wordScroll, numRows);
-    }
-}
-
-// Print the easy chat words available for selection in
-// the currently selected group and at the given offset and row
-static void PrintWordSelectText(u8 scrollOffset, u8 numRows)
-{
-    int i, j;
-    u16 easyChatWord;
-    int y;
-    int wordIndex;
-
-    wordIndex = scrollOffset * NUM_WORD_SELECT_COLUMNS;
-    y = (scrollOffset * 16 + 96) & 0xFF;
-    y++;
-    for (i = 0; i < numRows; i++)
-    {
-        for (j = 0; j < 2; j++)
-        {
-            easyChatWord = GetWordFromSelectedGroup(wordIndex++);
-            if (easyChatWord != EC_EMPTY_WORD)
-            {
-                CopyEasyChatWordPadded(sScreenControl->wordSelectPrintBuffer, easyChatWord, 0);
-                if (!DummyWordCheck(easyChatWord))
-                    PrintEasyChatText(WIN_INPUT_SELECT, FONT_NORMAL, sScreenControl->wordSelectPrintBuffer, (j * 13 + 3) * 8, y, TEXT_SKIP_DRAW, NULL);
-                else // Never reached
-                    PrintEasyChatTextWithColors(WIN_INPUT_SELECT, FONT_NORMAL, sScreenControl->wordSelectPrintBuffer, (j * 13 + 3) * 8, y, TEXT_SKIP_DRAW, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_RED, TEXT_COLOR_LIGHT_GRAY);
-            }
-        }
-
-        y += 16;
-    }
-
-    CopyWindowToVram(WIN_INPUT_SELECT, COPYWIN_GFX);
-}
-
-static void EraseWordSelectRows(u8 scrollOffset, u8 numRows)
-{
-    int y;
-    int var0;
-    int var1;
-    int var2;
-
-    y = (scrollOffset * 16 + 96) & 0xFF;
-    var2 = numRows * 16;
-    var0 = y + var2;
-
-    if (var0 > 255)
-    {
-        var1 = var0 - 256;
-        var2 = 256 - y;
-    }
-    else
-    {
-        var1 = 0;
-    }
-
-    FillWindowPixelRect(WIN_INPUT_SELECT, PIXEL_FILL(1), 0, y, 224, var2);
-    if (var1)
-        FillWindowPixelRect(WIN_INPUT_SELECT, PIXEL_FILL(1), 0, 0, 224, var1);
-}
-
-static void ClearWordSelectWindow(void)
-{
-    FillWindowPixelBuffer(WIN_INPUT_SELECT, PIXEL_FILL(1));
-    CopyWindowToVram(WIN_INPUT_SELECT, COPYWIN_GFX);
-}
-
-static void InitLowerWindowAnim(int winAnimType)
-{
-    switch (winAnimType)
-    {
-    case WINANIM_OPEN_KEYBOARD:
-        sScreenControl->curWindowAnimState = 0;
-        sScreenControl->destWindowAnimState = 10;
-        break;
-    case WINANIM_CLOSE_KEYBOARD:
-        sScreenControl->curWindowAnimState = 9;
-        sScreenControl->destWindowAnimState = 0;
-        break;
-    case WINANIM_OPEN_WORD_SELECT:
-        sScreenControl->curWindowAnimState = 11;
-        sScreenControl->destWindowAnimState = 17;
-        break;
-    case WINANIM_CLOSE_WORD_SELECT:
-        sScreenControl->curWindowAnimState = 17;
-        sScreenControl->destWindowAnimState = 0;
-        break;
-    case WINANIM_RETURN_TO_KEYBOARD:
-        sScreenControl->curWindowAnimState = 17;
-        sScreenControl->destWindowAnimState = 10;
-        break;
-    case WINANIM_KEYBOARD_SWITCH_OUT:
-        sScreenControl->curWindowAnimState = 18;
-        sScreenControl->destWindowAnimState = 22;
-        break;
-    case WINANIM_KEYBOARD_SWITCH_IN:
-        sScreenControl->curWindowAnimState = 22;
-        sScreenControl->destWindowAnimState = 18;
-        break;
-    }
-
-    sScreenControl->windowAnimStateDir = sScreenControl->curWindowAnimState < sScreenControl->destWindowAnimState ? 1 : -1;
-}
-
-// Returns FALSE if the anim is finished
-static bool8 UpdateLowerWindowAnim(void)
-{
-    u8 curState, destState;
-    if (sScreenControl->curWindowAnimState == sScreenControl->destWindowAnimState)
-        return FALSE;
-
-    sScreenControl->curWindowAnimState += sScreenControl->windowAnimStateDir;
-    DrawLowerWindowFrame(sScreenControl->curWindowAnimState);
-    curState = sScreenControl->curWindowAnimState;
-    destState = sScreenControl->destWindowAnimState;
-    return (curState ^ destState) > 0;
-}
-
-// States in this function are used incrementally with differing start/end cases
-// to draw the lower window and create the appearance that it's opening/closing/animating.
-// See InitLowerWindowAnim
-static void DrawLowerWindowFrame(u8 type)
-{
-    FillBgTilemapBufferRect_Palette0(1, 0, 0, 10, 30, 10);
-    switch (type)
-    {
-    case 0: // Closed
-        break;
-    case 1:
-        BufferLowerWindowFrame(11, 14, 3, 2);
-        break;
-    case 2:
-        BufferLowerWindowFrame(9, 14, 7, 2);
-        break;
-    case 3:
-        BufferLowerWindowFrame(7, 14, 11, 2);
-        break;
-    case 4:
-        BufferLowerWindowFrame(5, 14, 15, 2);
-        break;
-    case 5:
-        BufferLowerWindowFrame(3, 14, 19, 2);
-        break;
-    case 6:
-        BufferLowerWindowFrame(1, 14, 23, 2);
-        break;
-    case 7:
-        BufferLowerWindowFrame(1, 13, 23, 4);
-        break;
-    case 8:
-        BufferLowerWindowFrame(1, 12, 23, 6);
-        break;
-    case 9:
-        BufferLowerWindowFrame(1, 11, 23, 8);
-        break;
-    case 10:
-        BufferLowerWindowFrame(1, 10, 23, 10);
-        break;
-    case 11:
-        BufferLowerWindowFrame(1, 10, 24, 10);
-        break;
-    case 12:
-        BufferLowerWindowFrame(1, 10, 25, 10);
-        break;
-    case 13:
-        BufferLowerWindowFrame(1, 10, 26, 10);
-        break;
-    case 14:
-        BufferLowerWindowFrame(1, 10, 27, 10);
-        break;
-    case 15:
-        BufferLowerWindowFrame(1, 10, 28, 10);
-        break;
-    case 16:
-        BufferLowerWindowFrame(1, 10, 29, 10);
-        break;
-    case 17:
-        BufferLowerWindowFrame(0, 10, 30, 10);
-        break;
-    case 18:
-        BufferLowerWindowFrame(1, 10, 23, 10);
-        break;
-    case 19:
-        BufferLowerWindowFrame(1, 11, 23, 8);
-        break;
-    case 20:
-        BufferLowerWindowFrame(1, 12, 23, 6);
-        break;
-    case 21:
-        BufferLowerWindowFrame(1, 13, 23, 4);
-        break;
-    case 22:
-        BufferLowerWindowFrame(1, 14, 23, 2);
-        break;
-    }
-
-    CopyBgTilemapBufferToVram(1);
-}
-
-static void BufferLowerWindowFrame(int left, int top, int width, int height)
-{
-    u16 *tilemap;
-    int right;
-    int bottom;
-    int x, y;
-
-    tilemap = sScreenControl->bg1TilemapBuffer;
-    right = left + width - 1;
-    bottom = top + height - 1;
-    x = left;
-    y = top;
-
-    // Draw top edge
-    tilemap[y * 32 + x] = FRAME_OFFSET_GREEN + FRAME_TILE_TOP_L_CORNER;
-    x++;
-    for (; x < right; x++)
-        tilemap[y * 32 + x] = FRAME_OFFSET_GREEN + FRAME_TILE_TOP_EDGE;
-
-    tilemap[y * 32 + x] = FRAME_OFFSET_GREEN + FRAME_TILE_TOP_R_CORNER;
-    y++;
-
-    // Draw middle section
-    for (; y < bottom; y++)
-    {
-        tilemap[y * 32 + left] = FRAME_OFFSET_GREEN + FRAME_TILE_L_EDGE;
-        x = left + 1;
-        for (; x < right; x++)
-            tilemap[y * 32 + x] = FRAME_OFFSET_GREEN + FRAME_TILE_TRANSPARENT;
-
-        tilemap[y * 32 + x] = FRAME_OFFSET_GREEN + FRAME_TILE_R_EDGE;
-    }
-
-    // Draw bottom edge
-    tilemap[y * 32 + left] = FRAME_OFFSET_GREEN + FRAME_TILE_BOTTOM_L_CORNER;
-    x = left + 1;
-    for (; x < right; x++)
-        tilemap[y * 32 + x] = FRAME_OFFSET_GREEN + FRAME_TILE_BOTTOM_EDGE;
-
-    tilemap[y * 32 + x] = FRAME_OFFSET_GREEN + FRAME_TILE_BOTTOM_R_CORNER;
-
-    SetWindowDimensions((left + 1) * 8, (top + 1) * 8, (width - 2) * 8, (height - 2) * 8);
-}
-
-static void ResetLowerWindowScroll(void)
-{
-    ChangeBgY(2, 0x800, BG_COORD_SET);
-    sScreenControl->scrollOffset = 0;
-}
-
-static void InitLowerWindowScroll(s16 scrollChange, u8 speed)
-{
-    int bgY;
-    s16 yChange;
-
-    bgY = GetBgY(2);
-    sScreenControl->scrollOffset += scrollChange;
-    yChange = scrollChange * 16;
-    bgY += yChange * 256;
-    if (speed)
-    {
-        sScreenControl->scrollDest = bgY;
-        sScreenControl->scrollSpeed = speed * 256;
-        if (yChange < 0)
-            sScreenControl->scrollSpeed = -sScreenControl->scrollSpeed;
-    }
-    else
-    {
-        ChangeBgY(2, bgY, BG_COORD_SET);
-    }
-}
-
-static bool8 UpdateLowerWindowScroll(void)
-{
-    int bgY;
-
-    bgY = GetBgY(2);
-    if (bgY == sScreenControl->scrollDest)
-    {
-        return FALSE;
-    }
-    else
-    {
-        ChangeBgY(2, sScreenControl->scrollSpeed, BG_COORD_ADD);
-        return TRUE;
-    }
-}
-
-static int GetLowerWindowScrollOffset(void)
-{
-    return sScreenControl->scrollOffset;
-}
-
-static void SetWindowDimensions(u8 left, u8 top, u8 width, u8 height)
-{
-    u16 horizontalDimensions = WIN_RANGE(left, left + width);
-    u16 verticalDimensions = WIN_RANGE(top, top + height);
-    SetGpuReg(REG_OFFSET_WIN0H, horizontalDimensions);
-    SetGpuReg(REG_OFFSET_WIN0V, verticalDimensions);
-}
-
-static void LoadEasyChatGfx(void)
-{
-    u32 i;
-
-    LoadSpriteSheets(sSpriteSheets);
-    LoadSpritePalettes(sSpritePalettes);
-    for (i = 0; i < ARRAY_COUNT(sCompressedSpriteSheets); i++)
-        LoadCompressedSpriteSheet(&sCompressedSpriteSheets[i]);
-}
-
-#define sDelayTimer    data[0]
-#define sAnimateCursor data[1]
-
-static void CreateMainCursorSprite(void)
-{
-    u8 frameId = GetEasyChatScreenFrameId();
-    int x = sPhraseFrameDimensions[frameId].left * 8 + 13;
-    int y = sPhraseFrameDimensions[frameId].top * 8 + 8;
-    u8 spriteId = CreateSprite(&sSpriteTemplate_TriangleCursor, x, y, 2);
-    sScreenControl->mainCursorSprite = &gSprites[spriteId];
-    gSprites[spriteId].sAnimateCursor = TRUE;
-}
-
-static void SpriteCB_Cursor(struct Sprite *sprite)
-{
-    if (sprite->sAnimateCursor)
-    {
-        if (++sprite->sDelayTimer > 2)
-        {
-            sprite->sDelayTimer = 0;
-            if (++sprite->x2 > 0)
-                sprite->x2 = -6;
-        }
-    }
-}
-
-static void SetMainCursorPos(u8 x, u8 y)
-{
-    sScreenControl->mainCursorSprite->x = x;
-    sScreenControl->mainCursorSprite->y = y;
-    sScreenControl->mainCursorSprite->x2 = 0;
-    sScreenControl->mainCursorSprite->sDelayTimer = 0;
-}
-
-static void StopMainCursorAnim(void)
-{
-    sScreenControl->mainCursorSprite->sDelayTimer = 0;
-    sScreenControl->mainCursorSprite->sAnimateCursor = FALSE;
-    sScreenControl->mainCursorSprite->x2 = 0;
-}
-
-static void StartMainCursorAnim(void)
-{
-    sScreenControl->mainCursorSprite->sAnimateCursor = TRUE;
-}
-
-static void CreateRectangleCursorSprites(void)
-{
-    u8 spriteId = CreateSprite(&sSpriteTemplate_RectangleCursor, 0, 0, 3);
-    sScreenControl->rectangleCursorSpriteRight = &gSprites[spriteId];
-    sScreenControl->rectangleCursorSpriteRight->x2 = 32;
-
-    spriteId = CreateSprite(&sSpriteTemplate_RectangleCursor, 0, 0, 3);
-    sScreenControl->rectangleCursorSpriteLeft = &gSprites[spriteId];
-    sScreenControl->rectangleCursorSpriteLeft->x2 = -32;
-
-    sScreenControl->rectangleCursorSpriteRight->hFlip = TRUE;
-    UpdateRectangleCursorPos();
-}
-
-static void DestroyRectangleCursorSprites(void)
-{
-    DestroySprite(sScreenControl->rectangleCursorSpriteRight);
-    sScreenControl->rectangleCursorSpriteRight = NULL;
-    DestroySprite(sScreenControl->rectangleCursorSpriteLeft);
-    sScreenControl->rectangleCursorSpriteLeft = NULL;
-}
-
-static void UpdateRectangleCursorPos(void)
-{
-    s8 column;
-    s8 row;
-
-    if (sScreenControl->rectangleCursorSpriteRight
-     && sScreenControl->rectangleCursorSpriteLeft)
-    {
-        GetKeyboardCursorColAndRow(&column, &row);
-        if (!GetInAlphabetMode())
-            SetRectangleCursorPos_GroupMode(column, row);
-        else
-            SetRectangleCursorPos_AlphabetMode(column, row);
-    }
-}
-
-static void SetRectangleCursorPos_GroupMode(s8 column, s8 row)
-{
-    if (column != -1)
-    {
-        // In group name window
-        StartSpriteAnim(sScreenControl->rectangleCursorSpriteRight, RECTCURSOR_ANIM_ON_GROUP);
-        sScreenControl->rectangleCursorSpriteRight->x = column * 84 + 58;
-        sScreenControl->rectangleCursorSpriteRight->y = row * 16 + 96;
-
-        StartSpriteAnim(sScreenControl->rectangleCursorSpriteLeft, RECTCURSOR_ANIM_ON_GROUP);
-        sScreenControl->rectangleCursorSpriteLeft->x = column * 84 + 58;
-        sScreenControl->rectangleCursorSpriteLeft->y = row * 16 + 96;
-    }
-    else
-    {
-        // In button window
-        StartSpriteAnim(sScreenControl->rectangleCursorSpriteRight, RECTCURSOR_ANIM_ON_BUTTON);
-        sScreenControl->rectangleCursorSpriteRight->x = 216;
-        sScreenControl->rectangleCursorSpriteRight->y = row * 16 + 112;
-
-        StartSpriteAnim(sScreenControl->rectangleCursorSpriteLeft, RECTCURSOR_ANIM_ON_BUTTON);
-        sScreenControl->rectangleCursorSpriteLeft->x = 216;
-        sScreenControl->rectangleCursorSpriteLeft->y = row * 16 + 112;
-    }
-}
-
-static void SetRectangleCursorPos_AlphabetMode(s8 column, s8 row)
-{
-    int anim;
-    int x, y;
-
-    if (column != -1)
-    {
-        y = row * 16 + 96;
-        x = 32;
-        if (column == NUM_ALPHABET_COLUMNS - 1 && row == 0)
-        {
-            // Cursor is on 'Others'
-            x = 158;
-            anim = RECTCURSOR_ANIM_ON_OTHERS;
-        }
-        else
-        {
-            // Cursor is on a letter
-            x += sAlphabetKeyboardColumnOffsets[(u8)column < NUM_ALPHABET_COLUMNS ? column : 0];
-            anim = RECTCURSOR_ANIM_ON_LETTER;
-        }
-
-        StartSpriteAnim(sScreenControl->rectangleCursorSpriteRight, anim);
-        sScreenControl->rectangleCursorSpriteRight->x = x;
-        sScreenControl->rectangleCursorSpriteRight->y = y;
-
-        StartSpriteAnim(sScreenControl->rectangleCursorSpriteLeft, anim);
-        sScreenControl->rectangleCursorSpriteLeft->x = x;
-        sScreenControl->rectangleCursorSpriteLeft->y = y;
-    }
-    else
-    {
-        // In button window
-        StartSpriteAnim(sScreenControl->rectangleCursorSpriteRight, RECTCURSOR_ANIM_ON_BUTTON);
-        sScreenControl->rectangleCursorSpriteRight->x = 216;
-        sScreenControl->rectangleCursorSpriteRight->y = row * 16 + 112;
-
-        StartSpriteAnim(sScreenControl->rectangleCursorSpriteLeft, RECTCURSOR_ANIM_ON_BUTTON);
-        sScreenControl->rectangleCursorSpriteLeft->x = 216;
-        sScreenControl->rectangleCursorSpriteLeft->y = row * 16 + 112;
-    }
-}
-
-// Cursor for selecting a new word
-// Identical in appearance to the 'main' cursor
-static void CreateWordSelectCursorSprite(void)
-{
-    u8 spriteId = CreateSprite(&sSpriteTemplate_TriangleCursor, 0, 0, 4);
-    sScreenControl->wordSelectCursorSprite = &gSprites[spriteId];
-    sScreenControl->wordSelectCursorSprite->callback = SpriteCB_WordSelectCursor;
-    sScreenControl->wordSelectCursorSprite->oam.priority = 2;
-    UpdateWordSelectCursorPos();
-}
-
-static void SpriteCB_WordSelectCursor(struct Sprite *sprite)
-{
-    if (++sprite->sDelayTimer > 2)
-    {
-        sprite->sDelayTimer = 0;
-        if (++sprite->x2 > 0)
-            sprite->x2 = -6;
-    }
-}
-
-static void UpdateWordSelectCursorPos(void)
-{
-    s8 column, row, x, y;
-
-    GetWordSelectColAndRow(&column, &row);
-    x = column * 13;
-    x = x * 8 + 28;
-    y = row * 16 + 96;
-    SetWordSelectCursorPos(x, y);
-}
-
-static void SetWordSelectCursorPos(u8 x, u8 y)
-{
-    if (sScreenControl->wordSelectCursorSprite)
-    {
-        sScreenControl->wordSelectCursorSprite->x = x;
-        sScreenControl->wordSelectCursorSprite->y = y;
-        sScreenControl->wordSelectCursorSprite->x2 = 0;
-        sScreenControl->wordSelectCursorSprite->sDelayTimer = 0;
-    }
-}
-
-static void DestroyWordSelectCursorSprite(void)
-{
-    if (sScreenControl->wordSelectCursorSprite)
-    {
-        DestroySprite(sScreenControl->wordSelectCursorSprite);
-        sScreenControl->wordSelectCursorSprite = NULL;
-    }
-}
-
-static void CreateSideWindowSprites(void)
-{
-    u8 spriteId = CreateSprite(&sSpriteTemplate_ButtonWindow, 208, 128, 6);
-    sScreenControl->buttonWindowSprite = &gSprites[spriteId];
-    sScreenControl->buttonWindowSprite->x2 = -64;
-
-    spriteId = CreateSprite(&sSpriteTemplate_ModeWindow, 208, 80, 5);
-    sScreenControl->modeWindowSprite = &gSprites[spriteId];
-    sScreenControl->modeWindowState = 0;
-}
-
-static bool8 ShowSideWindow(void)
-{
-    switch (sScreenControl->modeWindowState)
-    {
-    default:
-        return FALSE;
-    case 0:
-        // Slide button window on
-        sScreenControl->buttonWindowSprite->x2 += 8;
-        if (sScreenControl->buttonWindowSprite->x2 >= 0)
-        {
-            sScreenControl->buttonWindowSprite->x2 = 0;
-
-            // Set mode window anim
-            if (!GetInAlphabetMode())
-                StartSpriteAnim(sScreenControl->modeWindowSprite, MODEWINDOW_ANIM_TO_GROUP);
-            else
-                StartSpriteAnim(sScreenControl->modeWindowSprite, MODEWINDOW_ANIM_TO_ALPHABET);
-
-            sScreenControl->modeWindowState++;
-        }
-        break;
-    case 1:
-        if (sScreenControl->modeWindowSprite->animEnded)
-        {
-            sScreenControl->modeWindowState = 2;
-            return FALSE;
-        }
-    }
-
-    return TRUE;
-}
-
-static void HideModeWindow(void)
-{
-    sScreenControl->modeWindowState = 0;
-    StartSpriteAnim(sScreenControl->modeWindowSprite, MODEWINDOW_ANIM_TO_HIDDEN);
-}
-
-static bool8 DestroySideWindowSprites(void)
-{
-    switch (sScreenControl->modeWindowState)
-    {
-    default:
-        return FALSE;
-    case 0:
-        if (sScreenControl->modeWindowSprite->animEnded)
-            sScreenControl->modeWindowState = 1;
-        break;
-    case 1:
-        sScreenControl->buttonWindowSprite->x2 -= 8;
-        if (sScreenControl->buttonWindowSprite->x2 <= -64)
-        {
-            DestroySprite(sScreenControl->modeWindowSprite);
-            DestroySprite(sScreenControl->buttonWindowSprite);
-            sScreenControl->modeWindowSprite = NULL;
-            sScreenControl->buttonWindowSprite = NULL;
-            sScreenControl->modeWindowState++;
-            return FALSE;
-        }
-    }
-
-    return TRUE;
-}
-
-static void SetModeWindowToTransition(void)
-{
-    StartSpriteAnim(sScreenControl->modeWindowSprite, MODEWINDOW_ANIM_TRANSITION);
-}
-
-static void UpdateModeWindowAnim(void)
-{
-    if (!GetInAlphabetMode())
-        StartSpriteAnim(sScreenControl->modeWindowSprite, MODEWINDOW_ANIM_TO_GROUP);
-    else
-        StartSpriteAnim(sScreenControl->modeWindowSprite, MODEWINDOW_ANIM_TO_ALPHABET);
-}
-
-static bool8 IsModeWindowAnimActive(void)
-{
-    return !sScreenControl->modeWindowSprite->animEnded;
-}
-
-static void CreateScrollIndicatorSprites(void)
-{
-    u8 spriteId = CreateSprite(&sSpriteTemplate_ScrollIndicator, 96, 80, 0);
-    if (spriteId != MAX_SPRITES)
-        sScreenControl->scrollIndicatorUpSprite = &gSprites[spriteId];
-
-    spriteId = CreateSprite(&sSpriteTemplate_ScrollIndicator, 96, 156, 0);
-    if (spriteId != MAX_SPRITES)
-    {
-        sScreenControl->scrollIndicatorDownSprite = &gSprites[spriteId];
-        sScreenControl->scrollIndicatorDownSprite->vFlip = TRUE;
-    }
-
-    HideScrollIndicators();
-}
-
-static void UpdateScrollIndicatorsVisibility(void)
-{
-    sScreenControl->scrollIndicatorUpSprite->invisible = !CanScrollUp();
-    sScreenControl->scrollIndicatorDownSprite->invisible = !CanScrollDown();
-}
-
-static void HideScrollIndicators(void)
-{
-    sScreenControl->scrollIndicatorUpSprite->invisible = TRUE;
-    sScreenControl->scrollIndicatorDownSprite->invisible = TRUE;
-}
-
-static void SetScrollIndicatorXPos(bool32 inWordSelect)
-{
-    if (!inWordSelect)
-    {
-        // Keyboard (only relevant for group mode, can't scroll in alphabet mode)
-        sScreenControl->scrollIndicatorUpSprite->x = 96;
-        sScreenControl->scrollIndicatorDownSprite->x = 96;
-    }
-    else
-    {
-        // Word select
-        sScreenControl->scrollIndicatorUpSprite->x = 120;
-        sScreenControl->scrollIndicatorDownSprite->x = 120;
-    }
-}
-
-// The Start/Select buttons are used as page scroll indicators
-static void CreateStartSelectButtonSprites(void)
-{
-    u8 spriteId = CreateSprite(&sSpriteTemplate_StartSelectButton, 220, 84, 1);
-    if (spriteId != MAX_SPRITES)
-        sScreenControl->startButtonSprite = &gSprites[spriteId];
-
-    spriteId = CreateSprite(&sSpriteTemplate_StartSelectButton, 220, 156, 1);
-    if (spriteId != MAX_SPRITES)
-    {
-        sScreenControl->selectButtonSprite = &gSprites[spriteId];
-        StartSpriteAnim(sScreenControl->selectButtonSprite, 1);
-    }
-
-    HideStartSelectButtons();
-}
-
-static void UpdateStartSelectButtonsVisibility(void)
-{
-    sScreenControl->startButtonSprite->invisible = !CanScrollUp();
-    sScreenControl->selectButtonSprite->invisible = !CanScrollDown();
-}
-
-static void HideStartSelectButtons(void)
-{
-    sScreenControl->startButtonSprite->invisible = TRUE;
-    sScreenControl->selectButtonSprite->invisible = TRUE;
 }
 
 static void TryAddInterviewObjectEvents(void)
@@ -5016,7 +2973,7 @@ static void TryAddInterviewObjectEvents(void)
         return;
 
     // Add object for reporter/interviewing fan (facing left)
-    spriteId = CreateObjectGraphicsSprite(graphicsId, SpriteCallbackDummy, 76, 40, 0);
+    spriteId = CreateObjectGraphicsSprite(graphicsId, SpriteCallbackDummy, 136, 40, 0);
     if (spriteId != MAX_SPRITES)
     {
         gSprites[spriteId].oam.priority = 0;
@@ -5027,7 +2984,7 @@ static void TryAddInterviewObjectEvents(void)
     spriteId = CreateObjectGraphicsSprite(
         gSaveBlock2Ptr->playerGender == MALE ? OBJ_EVENT_GFX_RIVAL_BRENDAN_NORMAL : OBJ_EVENT_GFX_RIVAL_MAY_NORMAL,
         SpriteCallbackDummy,
-        52,
+        104,
         40,
         0);
 
@@ -5036,62 +2993,6 @@ static void TryAddInterviewObjectEvents(void)
         gSprites[spriteId].oam.priority = 0;
         StartSpriteAnim(&gSprites[spriteId], 3);
     }
-}
-
-int GetFooterIndex(void)
-{
-    u8 frameId = GetEasyChatScreenFrameId();
-    switch (sPhraseFrameDimensions[frameId].footerId)
-    {
-    case FOOTER_QUIZ:
-        return FOOTER_QUIZ;
-    case FOOTER_ANSWER:
-        return FOOTER_ANSWER;
-    case FOOTER_NORMAL:
-        return FOOTER_NORMAL;
-    default:
-        return NUM_FOOTER_TYPES;
-    }
-}
-
-static int GetFooterOptionXOffset(int option)
-{
-    int footerIndex = GetFooterIndex();
-    if (footerIndex < NUM_FOOTER_TYPES)
-        return sFooterOptionXOffsets[footerIndex][option] + 4;
-    else
-        return 0;
-}
-
-static void AddMainScreenButtonWindow(void)
-{
-    int i;
-    u16 windowId;
-    struct WindowTemplate template;
-    int footerIndex = GetFooterIndex();
-    if (footerIndex == NUM_FOOTER_TYPES)
-        return;
-
-    template.bg = 3;
-    template.tilemapLeft = 1;
-    template.tilemapTop = 11;
-    template.width = 28;
-    template.height = 2;
-    template.paletteNum = 11;
-    template.baseBlock = 0x34;
-    windowId = AddWindow(&template);
-    FillWindowPixelBuffer(windowId, PIXEL_FILL(1));
-    for (i = 0; i < (int)ARRAY_COUNT(sFooterTextOptions[0]); i++)
-    {
-        const u8 *str = sFooterTextOptions[footerIndex][i];
-        if (str)
-        {
-            int x = sFooterOptionXOffsets[footerIndex][i];
-            PrintEasyChatText(windowId, FONT_NORMAL, str, x, 1, 0, NULL);
-        }
-    }
-
-    PutWindowTilemap(windowId);
 }
 
 static bool8 IsEasyChatGroupUnlocked(u8 groupId)

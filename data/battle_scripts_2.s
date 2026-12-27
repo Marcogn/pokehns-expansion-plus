@@ -205,10 +205,14 @@ BattleScript_TryPrintCaughtMonInfo:
 	setbyte gBattleCommunication, 0
 	displaydexinfo
 BattleScript_TryNicknameCaughtMon::
+	@ displaydexinfo leaves its last state here, and givecaughtmon starts from 0.
+	setbyte gBattleCommunication, 0
+	jumpifskipnicknameprompt BattleScript_GiveCaughtMon
 	printstring STRINGID_GIVENICKNAMECAPTURED
 	waitstate
 	setbyte gBattleCommunication, 0
 	trygivecaughtmonnick
+BattleScript_GiveCaughtMon::
 	givecaughtmon BattleScript_SuccessBallThrowEnd
 	printfromtable gCaughtMonStringIds
 	waitmessage B_WAIT_TIME_LONG
