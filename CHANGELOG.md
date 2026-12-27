@@ -6,6 +6,30 @@ tag `v2.0.6.PLUS.3`) as the release notes, and refuses to run without one:
 add the section before releasing. This file has the full detail of every
 feature; [`README.md`](README.md) is the short tour for players.
 
+## 2.0.6.PLUS.22
+
+### Changed
+- **The HP bars are shorter**, about as long as they were before the new look: the boxes
+  of single battles and of the Safari Zone lose 13 or 14 pixels, those of double
+  battles 3 or 6. Names, levels and the experience bar still fit.
+- **The mark of a species you already caught is a round Ball again.**
+- **Dojo Leaders gives away one Leader at a time**: only the first one still to be found has
+  a name, a place and a hint in the Quest Book, and the hints say less. The others are
+  `??????`; a Leader you find out of order is named all the same.
+- **The Raging Bull starts after you beat Jasmine.** Once the sick Miltank is well the farm
+  sells its Moomoo Milk; after Jasmine's Badge something scares the herd, and the farmer
+  has no milk and sends you to the barn until the Tauros is gone. If you had already said
+  yes to the farmhand, nothing changes.
+- **The note of a catch on the map names the box** the Pokémon went to.
+
+### Fixed
+- **A battle no longer says that a Pokémon went to the same box that was full**: it
+  happened when the box had changed with a catch on the map.
+- **The runner of the National Park and the Tauros of Route 39 no longer run through the
+  Pokémon that follows you**: they wait for it as they do for you.
+- **Changing Pokémon in the summary no longer flashes four marks** over the stats and the
+  moves.
+
 ## 2.0.6.PLUS.21
 
 ### Changed

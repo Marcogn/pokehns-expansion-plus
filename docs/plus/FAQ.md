@@ -547,7 +547,7 @@ In the story order of the Quest Book.
 | [The Deadly Buzz](#the-deadly-buzz-and-the-raging-bull) | a Camper on the run | **National Park** | from the start |
 | [A Shining Memory](#a-shining-memory-stubborn-magikarp-a-mighty-flash-contest-star) | a photographer | **National Park**, the square in the south | from the start |
 | [Throw Master](#throw-master) | a Camper | **Route 36**, east end, next to Violet City | from the start |
-| [The Raging Bull](#the-deadly-buzz-and-the-raging-bull) | a farmhand | **Route 39**, the barn | once the farm's sick Miltank is well |
+| [The Raging Bull](#the-deadly-buzz-and-the-raging-bull) | a farmhand | **Route 39**, the barn | once the farm's sick Miltank is well and you beat Jasmine |
 | [A Sea of Milk](#deliveries) | the owner | **Olivine City**, the Cafe | from the start |
 | [A Mighty Flash](#a-shining-memory-stubborn-magikarp-a-mighty-flash-contest-star) | a Sailor | **Olivine City**, the Lighthouse, ground floor | once Amphy is well again |
 | [The Delivery](#show-me-a-pokémon) | a little boy | **Mahogany Town**, a house | from the start |
@@ -955,8 +955,9 @@ you as Original Trainer and its friendship already high.
 <details><summary><b>Where do I fight the Gym Leaders again?</b></summary>
 
 At the **Fighting Dojo in Saffron City**, but each Leader has to be invited
-first: after your voyage to Kanto they are out and about, and the quest book says
-where to look for each one. Talk to them and they move to the Dojo, where you can
+first: after your voyage to Kanto they are out and about, and the quest book has a
+hint for one at a time, in the order of the Badges. You can find the others before their
+turn, too. Talk to them and they move to the Dojo, where you can
 battle them as often as you like for **10 Battle Points** each time.
 
 The Leaders of Johto can be found as soon as you land; those of Kanto after you
@@ -1178,8 +1179,9 @@ then go back to the barn: the prize is **3 Moomoo Milk**. If you run or lose, it
 the next time you come to Route 39.
 
 - You can catch both alphas **with any number of Badges**, unlike those you meet around.
-- While the Tauros is there the farm sells **no Moomoo Milk**, and the Miltank are in the
-  barn. Get your bottles for *A Sea of Milk* before saying yes, or send the Tauros away.
+- The farm sells **Moomoo Milk** once its sick Miltank is well. After you beat **Jasmine** it
+  has none, and the Miltank are in the barn, until you send the Tauros away: get your
+  bottles for *A Sea of Milk* before that, or solve this one first.
 - In a **Nuzlocke**, the first two Beedrill do not use up the National Park's encounter.
 </details>
 
