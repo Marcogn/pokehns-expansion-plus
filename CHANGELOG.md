@@ -8,6 +8,11 @@ feature; [`README.md`](README.md) is the short tour for players.
 
 ## 2.0.6.PLUS.22
 
+### Changed
+- **Every place in Kanto has its own picture on its sign**: a piece of the place itself with
+  a Pokémon on it, instead of the same few for all (25 places shared one). Routes 26 to 28
+  and Victory Road have theirs too. Johto and the other regions are as they were.
+
 ### Fixed
 - **Maps that looked broken after crossing into them**: between some neighbours (Ecruteak
   and its routes, Route 34 and Ilex Forest, Routes 32 and 33, the Ruins of Alph, Routes 40

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "malloc.h"
 #include "map_name_popup.h"
 #include "overworld.h"
 #include "region_map.h"
@@ -80,7 +81,34 @@ TEST("Place sign: a place has its own picture, or that of its kind")
     art = MapSign_GetArt(MAPSEC_ROUTE_30);
     EXPECT_EQ(art->y, -6);
     EXPECT(!art->flip);
-    EXPECT(MapSign_GetArt(MAPSEC_ROUTE_1) == MapSign_GetArt(MAPSEC_ROUTE_25));
+    EXPECT(MapSign_GetArt(MAPSEC_ROUTE_30) == MapSign_GetArt(MAPSEC_ROUTE_31));
+}
+
+TEST("Place sign: no two places of Kanto share a picture")
+{
+    u16 *colors = AllocZeroed(MAPSEC_NONE * UI_KIT_COLOR_COUNT * sizeof(u16));
+    u8 entries[16];
+    u32 i, j, count = 0;
+
+    for (i = 0; i < MAPSEC_NONE; i++)
+    {
+        u16 *palette = &colors[count * UI_KIT_COLOR_COUNT];
+
+        if (!MapSign_HasOwnPicture(i))
+            continue;
+        // Every color kept, and different from those of all the others.
+        EXPECT_EQ(MapSign_BuildPalette(i, palette, entries), 0);
+        for (j = 0; j < count; j++)
+            EXPECT_NE(memcmp(palette, &colors[j * UI_KIT_COLOR_COUNT], UI_KIT_COLOR_COUNT * sizeof(u16)), 0);
+        count++;
+    }
+    // 41 of Kanto, Routes 26 to 28 and Victory Road.
+    EXPECT_EQ(count, 45);
+    for (i = MAPSEC_ROUTE_1; i <= MAPSEC_ROUTE_22; i++)
+        EXPECT(MapSign_HasOwnPicture(i));
+    EXPECT(MapSign_HasOwnPicture(MAPSEC_VICTORY_ROAD_HNS));
+    EXPECT(!MapSign_HasOwnPicture(MAPSEC_ROUTE_29));
+    Free(colors);
 }
 
 TEST("Place sign: name and region can be read in every color and mode")

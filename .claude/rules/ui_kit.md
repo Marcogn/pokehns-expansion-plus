@@ -132,6 +132,10 @@ schermata a tutto schermo. Riferimento visivo: `ui-restyle/mockup.py`.
 - **Si disegna a pezzi**, uno per frame alla fine dell'attesa (`DrawSignPart`): in una volta
   sola il giocatore, che cammina, restava fermo per tre frame.
   Posizioni scelte a mano dall'utente: non ritoccarle.
+- **Kanto, Route 26-28 e Victory Road** hanno un disegno ciascuno (`sPlacePictures`, 48x24, già
+  in posizione): si rigenera con `sign_editor/kanto_art.py --game` da `kanto_places.json`
+  (posizioni dell'utente); mai più di nove colori, il colore 0 è il buco. Gli altri luoghi
+  usano `sThemeSignArt`/`sPlaceSignArt`.
 - La regione viene dal **luogo** (`GetRegionForSectionId`), mai dal disegno.
 - Il nome sta a y -1, che una stampante non sa fare: si stampa a 7 e si sposta su di una
   riga di tile.
