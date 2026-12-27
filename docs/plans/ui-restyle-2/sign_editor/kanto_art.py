@@ -1,6 +1,8 @@
 """Kanto place pictures, 96x40: a crop of the place's own map with the overworld
 sprite of a Pokemon on it, in nine colors (what the sign has free).
-Stand-ins for issue #318. usage: kanto_art.py OUT.png, a sheet of all of them"""
+(#318). usage: kanto_art.py OUT.png, a sheet of all of them
+       kanto_art.py --game, writes graphics/map_popup/places/: the 48x24 pixels
+       of each that its sign can show, where the user put it (kanto_places.json)"""
 import os,re,struct,sys,warnings
 warnings.simplefilter("ignore")
 import numpy as np
@@ -99,4 +101,13 @@ def sheet(keys,out,cols=6,z=3):
         # what the sign shows with the picture at -4,-8
         d.line([(x+(4+42)*z,y+(12+8)*z),(x+(4+31)*z,y+(12+32)*z),(x+4*z,y+(12+32)*z),(x+4*z,y+20*z),(x+46*z,y+20*z)],fill=(255,0,0))
     W.save(out)
-if __name__=="__main__": sheet(list(P),sys.argv[1])
+def game():
+    import json
+    out=R+"graphics/map_popup/places/";os.makedirs(out,exist_ok=True)
+    for k,p in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"kanto_places.json"))).items():
+        im=make(k)[0].crop((-p["x"],-p["y"],48-p["x"],24-p["y"]))
+        # color 0 is the hole that shows the tab: no pixel has it
+        colors=[c for _,c in sorted(im.getcolors(),reverse=True)];assert len(colors)<=9
+        o=Image.new("P",im.size);o.putpalette(sum(((0,0,0),*colors),())+(0,)*3*(15-len(colors)))
+        o.putdata([colors.index(c)+1 for c in im.getdata()]);o.save(out+k.removesuffix("_hns")+".png",bits=4)
+if __name__=="__main__": game() if sys.argv[1]=="--game" else sheet(list(P),sys.argv[1])
