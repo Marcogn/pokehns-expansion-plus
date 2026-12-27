@@ -218,6 +218,10 @@ RagingBull_EventScript_Done::
 	goto SideDelivery_EventScript_End
 
 @ The farmer in the house, who sells the milk.
+RagingBull_EventScript_SeeTheBarn::
+	msgbox RagingBull_Text_SeeTheBarn, MSGBOX_DEFAULT
+	goto SideDelivery_EventScript_End
+
 RagingBull_EventScript_NoMilk::
 	msgbox RagingBull_Text_NoMilk, MSGBOX_DEFAULT
 	goto SideDelivery_EventScript_End
@@ -318,6 +322,13 @@ RagingBull_Text_Done:
 	.string "they're givin' even more milk!$"
 
 @ Added.
+RagingBull_Text_SeeTheBarn:
+	.string "No milk for sale today.\p"
+	.string "Somethin' scared my MILTANK, and\n"
+	.string "they ain't givin' a drop.\p"
+	.string "Go have a look in the barn, will\n"
+	.string "ya? Maybe you can lend a hand.$"
+
 RagingBull_Text_NoMilk:
 	.string "No milk for sale today.\p"
 	.string "That there TAUROS scared my\n"

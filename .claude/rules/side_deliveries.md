@@ -31,7 +31,8 @@ paths:
   niente `setrespawn`, ritorno vecchio spostato in Continua; ONE TYPE lo lascia aperto.
 - **Corridore e Tauros** (`src/run_loop.c`, `MOVEMENT_TYPE_RUN_LOOP`): percorsi in una tabella, chiusi e solo
   su caselle libere. Fuori schermo avanza il **template** (l'oggetto non esiste). La carica parte da
-  `RunLoop_Update`, non da un trigger.
+  `RunLoop_Update`, non da un trigger. Aspettano il giocatore e chi lo segue, nessun altro.
+- **Latte della fattoria**: malata no; guarita sì; con la medaglia di Jasmine no, finché il Tauros c'è (#335).
 - **Alfa da script**: `setwildbattle`, `SideBattle_MakeAlpha`, `dowildbattle`; presa a ogni livello
   (`SideBattle_IsQuestAlpha`); sprite grande = riga in `SideBattle_IsAlphaObject`. Si ferma a 2 caselle:
   a una copre il giocatore. Non catturabile = `FLAG_NO_WILD_CATCHING` **dopo** `setwildbattle`
