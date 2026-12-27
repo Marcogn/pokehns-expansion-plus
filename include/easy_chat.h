@@ -58,6 +58,10 @@ struct EasyChatScreenControl
 #define EASY_CHAT_SLOT_TEXT_WIDTH   84
 #define EASY_CHAT_LIST_GROUP_WIDTH  64
 #define EASY_CHAT_LIST_WORD_WIDTH   90
+// The two lines of a message. Its page leans: on the last row of the second line
+// the right edge is 4 pixels further left, and 6 are left empty.
+#define EASY_CHAT_MESSAGE_X         16
+#define EASY_CHAT_MESSAGE_WIDTH     212
 
 struct EasyChatWordInfo
 {
@@ -111,5 +115,12 @@ u16 GetRandomEasyChatWordFromUnlockedGroup(u16 groupId);
 void DoEasyChatScreen(u8 type, u16 *words, MainCallback exitCallback, u8 displayedPersonType);
 void InitQuestionnaireWords(void);
 void UnlockTrendySaying(u8 wordIndex);
+#if TESTING
+// Every text of a type of screen, as the screen itself picks it: the title
+// (empty if it has none) and the lines of each message (NULL: no such line).
+#define EASY_CHAT_TEST_LINES 20
+void EasyChat_TestGetTexts(u32 type, u8 *title, const u8 *lines[EASY_CHAT_TEST_LINES]);
+const u8 *EasyChat_TestGetGroupName(u32 group);
+#endif
 
 #endif // GUARD_EASYCHAT_H
