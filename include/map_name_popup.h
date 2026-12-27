@@ -20,6 +20,7 @@ void HideMapNamePopUpWindow(void);
 bool32 IsMapNamePopupShown(void);
 void ShowMapNamePopup(void);
 const struct MapSignArt *MapSign_GetArt(u32 mapSec);
+bool32 MapSign_HasOwnPicture(u32 mapSec);
 const u8 *MapSign_GetRegionName(u32 mapSec);
 u32 MapSign_GetEnd(const u8 *name);
 u32 MapSign_GetNameFont(const u8 *name);

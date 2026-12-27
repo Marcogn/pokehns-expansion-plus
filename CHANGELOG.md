@@ -6,6 +6,13 @@ tag `v2.0.6.PLUS.3`) as the release notes, and refuses to run without one:
 add the section before releasing. This file has the full detail of every
 feature; [`README.md`](README.md) is the short tour for players.
 
+## 2.0.6.PLUS.22
+
+### Changed
+- **Every place in Kanto has its own picture on its sign**: a piece of the place itself with
+  a Pokémon on it, instead of the same few for all (25 places shared one). Routes 26 to 28
+  and Victory Road have theirs too. Johto and the other regions are as they were.
+
 ## 2.0.6.PLUS.21
 
 ### Changed
