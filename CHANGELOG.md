@@ -12,7 +12,10 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **The HP bars are shorter**, about as long as they were before the new look: the boxes
   of single battles and of the Safari Zone lose 13 or 14 pixels, those of double
   battles 3 or 6. Names, levels and the experience bar still fit.
-- **The mark of a species you already caught is a round Ball again.**
+- **The mark of a species you already caught is a round Ball again**, halfway between the
+  colored band and the HP bar.
+- **The Ball you throw with R stands in the middle of its tab**, a little wider, instead of
+  over the red band.
 - **Dojo Leaders gives away one Leader at a time**: only the first one still to be found has
   a name, a place and a hint in the Quest Book, and the hints say less. The others are
   `??????`; a Leader you find out of order is named all the same.

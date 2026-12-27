@@ -81,6 +81,7 @@ mai la palette** (`DestroySpriteAndFreeResources` la toglierebbe ai riquadri).
   `oam.affineParam`.
 - Tab R: due disegni nello stesso foglio, senza e con le frecce (`ShowLastBallArrows`). R e
   START sono disegnati: cambiando i tasti in `config/battle.h` si ferma la build.
+  Ball al centro della pagina: misure in `battle_interface.h`, disegno nello script, test.
 - I `.png` di `kit/` li genera `docs/plans/ui-restyle-2/battle_sprites.py`.
 - Pulsante delle gimmick: `GetGimmickTriggerRest`, dalla geometria del riquadro. La entry 1
   della sua palette (la targhetta) è `HEALTHBOX_BASE`.

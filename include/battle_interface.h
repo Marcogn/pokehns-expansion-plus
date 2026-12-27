@@ -138,4 +138,14 @@ u32 GetHealthboxMarks(enum BattlerId battler);
 void UpdateHealthboxMarks(u32 healthboxSpriteId);
 void UpdateNickInHealthbox(u8 healthboxSpriteId, struct Pokemon *mon);
 
+// The tab of the Ball R throws: the middles of its two sprites, out and in.
+// The Ball stands in the middle of the page under the R (battle_sprites.py).
+#define LAST_BALL_WIN_X_F     15
+#define LAST_BALL_WIN_X_0     -17
+#define LAST_USED_BALL_X_F    (LAST_BALL_WIN_X_F + 3)
+#define LAST_USED_BALL_X_0    (LAST_BALL_WIN_X_0 + 3)
+#define LAST_USED_BALL_Y      ((IsDoubleBattle()) ? 81 : 71)
+#define LAST_USED_BALL_Y_BNC  (LAST_USED_BALL_Y - 2)
+#define LAST_USED_WIN_Y       (LAST_USED_BALL_Y - 11)
+
 #endif // GUARD_BATTLE_INTERFACE_H

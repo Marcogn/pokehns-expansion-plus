@@ -295,17 +295,19 @@ u32 Healthbox_DrawMarks(u32 spriteId, enum HealthboxKind kind, u32 marks, enum H
 {
     const struct HealthboxLayout *layout = &gHealthboxLayouts[kind];
     u32 x = layout->ownSide ? layout->nameX - 4 : layout->nameX;
+    // Halfway between the band on the screen's edge and the bar.
+    u32 markX = layout->ownSide ? x : x - 2;
 
     // In doubles the numbers can be here, and they are taller.
-    FillRect(spriteId, x, MARKS_Y - 1, layout->levelRight - x, kind == HEALTHBOX_KIND_PLAYER ? 8 : 10, HEALTHBOX_PAGE);
+    FillRect(spriteId, markX, MARKS_Y - 1, layout->levelRight - markX, kind == HEALTHBOX_KIND_PLAYER ? 8 : 10, HEALTHBOX_PAGE);
     if (marks & (HEALTHBOX_MARK_CAUGHT | HEALTHBOX_MARK_CAUGHT_DIM))
     {
-        DrawIcon(spriteId, x, MARKS_Y, ICON_BALL, 1, 0, (marks & HEALTHBOX_MARK_CAUGHT_DIM) != 0);
+        DrawIcon(spriteId, markX, MARKS_Y, ICON_BALL, 1, 0, (marks & HEALTHBOX_MARK_CAUGHT_DIM) != 0);
         x += 9;
     }
     else if (marks & HEALTHBOX_MARK_FIRST)
     {
-        DrawIcon(spriteId, x, MARKS_Y, ICON_FIRST, 1, 0, FALSE);
+        DrawIcon(spriteId, markX, MARKS_Y, ICON_FIRST, 1, 0, FALSE);
         x += 8;
     }
     if (marks & HEALTHBOX_MARK_SHINY)
