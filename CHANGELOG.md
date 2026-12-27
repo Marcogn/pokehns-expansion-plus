@@ -9,6 +9,9 @@ feature; [`README.md`](README.md) is the short tour for players.
 ## 2.0.6.PLUS.22
 
 ### Changed
+- **Every place in Kanto has its own picture on its sign**: a piece of the place itself with
+  a Pokémon on it, instead of the same few for all (25 places shared one). Routes 26 to 28
+  and Victory Road have theirs too. Johto and the other regions are as they were.
 - **The HP bars are shorter**, about as long as they were before the new look: the boxes
   of single battles and of the Safari Zone lose 13 or 14 pixels, those of double
   battles 3 or 6. Names, levels and the experience bar still fit.

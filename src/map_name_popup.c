@@ -568,12 +568,10 @@ static const struct
     struct MapSignArt art;
 } sPlaceSignArt[] =
 {
-    {MAPSEC_VICTORY_ROAD_HNS, {-44, -9, FALSE}},
     {MAPSEC_NEW_BARK_TOWN, {-2, -3, FALSE}},
     {MAPSEC_CHERRYGROVE_CITY, {-3, -9, TRUE}},
     {MAPSEC_VIOLET_CITY, {-2, -9, FALSE}},
     {MAPSEC_GOLDENROD_CITY, {-2, -9, FALSE}},
-    {MAPSEC_ROUTE_26, {-53, -9, FALSE}},
     {MAPSEC_ROUTE_29, {-26, -9, FALSE}},
     {MAPSEC_ROUTE_32, {-2, -9, FALSE}},
     {MAPSEC_ROUTE_33, {-2, -8, FALSE}},
@@ -584,6 +582,67 @@ static const struct
     {MAPSEC_SLOWPOKE_WELL, {-12, -9, FALSE}},
     {MAPSEC_UNION_CAVE, {-12, -9, FALSE}},
     {MAPSEC_WHIRL_ISLANDS, {-12, -9, FALSE}},
+};
+
+// The places with a picture of their own (#318): the 48x24 pixels the sign can
+// show, already where the user put them. From kanto_art.py --game, in
+// docs/plans/ui-restyle-2/sign_editor.
+#define PLACE_PICTURE_TILES_WIDE 6
+
+struct PlacePicture
+{
+    mapsec_u16_t mapSec;
+    u16 palette[16];
+    u32 tiles[PLACE_PICTURE_TILES_WIDE * SIGN_HEIGHT];
+};
+
+static const struct PlacePicture sPlacePictures[] =
+{
+    {MAPSEC_PALLET_TOWN, INCBIN_U16("graphics/map_popup/places/pallet_town.gbapal"), INCBIN_U32("graphics/map_popup/places/pallet_town.4bpp")},
+    {MAPSEC_VIRIDIAN_CITY, INCBIN_U16("graphics/map_popup/places/viridian_city.gbapal"), INCBIN_U32("graphics/map_popup/places/viridian_city.4bpp")},
+    {MAPSEC_PEWTER_CITY, INCBIN_U16("graphics/map_popup/places/pewter_city.gbapal"), INCBIN_U32("graphics/map_popup/places/pewter_city.4bpp")},
+    {MAPSEC_CERULEAN_CITY, INCBIN_U16("graphics/map_popup/places/cerulean_city.gbapal"), INCBIN_U32("graphics/map_popup/places/cerulean_city.4bpp")},
+    {MAPSEC_LAVENDER_TOWN, INCBIN_U16("graphics/map_popup/places/lavender_town.gbapal"), INCBIN_U32("graphics/map_popup/places/lavender_town.4bpp")},
+    {MAPSEC_VERMILION_CITY, INCBIN_U16("graphics/map_popup/places/vermilion_city.gbapal"), INCBIN_U32("graphics/map_popup/places/vermilion_city.4bpp")},
+    {MAPSEC_CELADON_CITY, INCBIN_U16("graphics/map_popup/places/celadon_city.gbapal"), INCBIN_U32("graphics/map_popup/places/celadon_city.4bpp")},
+    {MAPSEC_FUCHSIA_CITY, INCBIN_U16("graphics/map_popup/places/fuchsia_city.gbapal"), INCBIN_U32("graphics/map_popup/places/fuchsia_city.4bpp")},
+    {MAPSEC_CINNABAR_ISLAND, INCBIN_U16("graphics/map_popup/places/cinnabar_island.gbapal"), INCBIN_U32("graphics/map_popup/places/cinnabar_island.4bpp")},
+    {MAPSEC_INDIGO_PLATEAU, INCBIN_U16("graphics/map_popup/places/indigo_plateau.gbapal"), INCBIN_U32("graphics/map_popup/places/indigo_plateau.4bpp")},
+    {MAPSEC_SAFFRON_CITY, INCBIN_U16("graphics/map_popup/places/saffron_city.gbapal"), INCBIN_U32("graphics/map_popup/places/saffron_city.4bpp")},
+    {MAPSEC_ROUTE_1, INCBIN_U16("graphics/map_popup/places/route_1.gbapal"), INCBIN_U32("graphics/map_popup/places/route_1.4bpp")},
+    {MAPSEC_ROUTE_2, INCBIN_U16("graphics/map_popup/places/route_2.gbapal"), INCBIN_U32("graphics/map_popup/places/route_2.4bpp")},
+    {MAPSEC_ROUTE_3, INCBIN_U16("graphics/map_popup/places/route_3.gbapal"), INCBIN_U32("graphics/map_popup/places/route_3.4bpp")},
+    {MAPSEC_ROUTE_4, INCBIN_U16("graphics/map_popup/places/route_4.gbapal"), INCBIN_U32("graphics/map_popup/places/route_4.4bpp")},
+    {MAPSEC_ROUTE_5, INCBIN_U16("graphics/map_popup/places/route_5.gbapal"), INCBIN_U32("graphics/map_popup/places/route_5.4bpp")},
+    {MAPSEC_ROUTE_6, INCBIN_U16("graphics/map_popup/places/route_6.gbapal"), INCBIN_U32("graphics/map_popup/places/route_6.4bpp")},
+    {MAPSEC_ROUTE_7, INCBIN_U16("graphics/map_popup/places/route_7.gbapal"), INCBIN_U32("graphics/map_popup/places/route_7.4bpp")},
+    {MAPSEC_ROUTE_8, INCBIN_U16("graphics/map_popup/places/route_8.gbapal"), INCBIN_U32("graphics/map_popup/places/route_8.4bpp")},
+    {MAPSEC_ROUTE_9, INCBIN_U16("graphics/map_popup/places/route_9.gbapal"), INCBIN_U32("graphics/map_popup/places/route_9.4bpp")},
+    {MAPSEC_ROUTE_10, INCBIN_U16("graphics/map_popup/places/route_10.gbapal"), INCBIN_U32("graphics/map_popup/places/route_10.4bpp")},
+    {MAPSEC_ROUTE_11, INCBIN_U16("graphics/map_popup/places/route_11.gbapal"), INCBIN_U32("graphics/map_popup/places/route_11.4bpp")},
+    {MAPSEC_ROUTE_12, INCBIN_U16("graphics/map_popup/places/route_12.gbapal"), INCBIN_U32("graphics/map_popup/places/route_12.4bpp")},
+    {MAPSEC_ROUTE_13, INCBIN_U16("graphics/map_popup/places/route_13.gbapal"), INCBIN_U32("graphics/map_popup/places/route_13.4bpp")},
+    {MAPSEC_ROUTE_14, INCBIN_U16("graphics/map_popup/places/route_14.gbapal"), INCBIN_U32("graphics/map_popup/places/route_14.4bpp")},
+    {MAPSEC_ROUTE_15, INCBIN_U16("graphics/map_popup/places/route_15.gbapal"), INCBIN_U32("graphics/map_popup/places/route_15.4bpp")},
+    {MAPSEC_ROUTE_16, INCBIN_U16("graphics/map_popup/places/route_16.gbapal"), INCBIN_U32("graphics/map_popup/places/route_16.4bpp")},
+    {MAPSEC_ROUTE_17, INCBIN_U16("graphics/map_popup/places/route_17.gbapal"), INCBIN_U32("graphics/map_popup/places/route_17.4bpp")},
+    {MAPSEC_ROUTE_18, INCBIN_U16("graphics/map_popup/places/route_18.gbapal"), INCBIN_U32("graphics/map_popup/places/route_18.4bpp")},
+    {MAPSEC_ROUTE_19, INCBIN_U16("graphics/map_popup/places/route_19.gbapal"), INCBIN_U32("graphics/map_popup/places/route_19.4bpp")},
+    {MAPSEC_ROUTE_20, INCBIN_U16("graphics/map_popup/places/route_20.gbapal"), INCBIN_U32("graphics/map_popup/places/route_20.4bpp")},
+    {MAPSEC_ROUTE_21, INCBIN_U16("graphics/map_popup/places/route_21.gbapal"), INCBIN_U32("graphics/map_popup/places/route_21.4bpp")},
+    {MAPSEC_ROUTE_22, INCBIN_U16("graphics/map_popup/places/route_22.gbapal"), INCBIN_U32("graphics/map_popup/places/route_22.4bpp")},
+    {MAPSEC_ROUTE_24, INCBIN_U16("graphics/map_popup/places/route_24.gbapal"), INCBIN_U32("graphics/map_popup/places/route_24.4bpp")},
+    {MAPSEC_ROUTE_25, INCBIN_U16("graphics/map_popup/places/route_25.gbapal"), INCBIN_U32("graphics/map_popup/places/route_25.4bpp")},
+    {MAPSEC_VIRIDIAN_FOREST, INCBIN_U16("graphics/map_popup/places/viridian_forest.gbapal"), INCBIN_U32("graphics/map_popup/places/viridian_forest.4bpp")},
+    {MAPSEC_MT_MOON, INCBIN_U16("graphics/map_popup/places/mt_moon.gbapal"), INCBIN_U32("graphics/map_popup/places/mt_moon.4bpp")},
+    {MAPSEC_DIGLETTS_CAVE, INCBIN_U16("graphics/map_popup/places/digletts_cave.gbapal"), INCBIN_U32("graphics/map_popup/places/digletts_cave.4bpp")},
+    {MAPSEC_ROCK_TUNNEL, INCBIN_U16("graphics/map_popup/places/rock_tunnel.gbapal"), INCBIN_U32("graphics/map_popup/places/rock_tunnel.4bpp")},
+    {MAPSEC_SEAFOAM_ISLANDS, INCBIN_U16("graphics/map_popup/places/seafoam_islands.gbapal"), INCBIN_U32("graphics/map_popup/places/seafoam_islands.4bpp")},
+    {MAPSEC_CERULEAN_CAVE, INCBIN_U16("graphics/map_popup/places/cerulean_cave.gbapal"), INCBIN_U32("graphics/map_popup/places/cerulean_cave.4bpp")},
+    {MAPSEC_ROUTE_26, INCBIN_U16("graphics/map_popup/places/route_26.gbapal"), INCBIN_U32("graphics/map_popup/places/route_26.4bpp")},
+    {MAPSEC_ROUTE_27, INCBIN_U16("graphics/map_popup/places/route_27.gbapal"), INCBIN_U32("graphics/map_popup/places/route_27.4bpp")},
+    {MAPSEC_ROUTE_28, INCBIN_U16("graphics/map_popup/places/route_28.gbapal"), INCBIN_U32("graphics/map_popup/places/route_28.4bpp")},
+    {MAPSEC_VICTORY_ROAD_HNS, INCBIN_U16("graphics/map_popup/places/victory_road.gbapal"), INCBIN_U32("graphics/map_popup/places/victory_road.4bpp")},
 };
 #endif
 
@@ -976,8 +1035,35 @@ u32 MapSign_GetNameFont(const u8 *name)
     return GetFontIdToFit(name, FONT_SMALL, 0, MapSign_GetEnd(name) - SIGN_NAME_X - 5);
 }
 
-static const u16 *GetSignArtPalette(u32 theme)
+#if IS_HNS
+static const struct PlacePicture *GetPlacePicture(u32 mapSec)
 {
+    for (u32 i = 0; i < ARRAY_COUNT(sPlacePictures); i++)
+    {
+        if (sPlacePictures[i].mapSec == mapSec)
+            return &sPlacePictures[i];
+    }
+    return NULL;
+}
+#endif
+
+bool32 MapSign_HasOwnPicture(u32 mapSec)
+{
+#if IS_HNS
+    return GetPlacePicture(mapSec) != NULL;
+#else
+    return FALSE;
+#endif
+}
+
+static const u16 *GetSignArtPalette(u32 mapSec, u32 theme)
+{
+#if IS_HNS
+    const struct PlacePicture *picture = GetPlacePicture(mapSec);
+
+    if (picture != NULL)
+        return picture->palette;
+#endif
     if (gMapHeader.weather == WEATHER_UNDERWATER_BUBBLES)
         return sMapPopUp_Palette_Underwater;
     return sMapPopUp_PaletteTable[theme];
@@ -1013,11 +1099,27 @@ static u32 GetSignArtTileRow(u32 theme, u32 column, u32 y)
 
 // A whole row at a time, a tile's eight pixels from one read: the sign is
 // drawn in one go while the player walks, and pixel by pixel it took 4 frames.
-static void ReadPictureRow(u32 theme, const struct MapSignArt *art, s32 y, u32 width, u8 *pixels)
+static void ReadPictureRow(u32 mapSec, s32 y, u32 width, u8 *pixels)
 {
+    u32 theme = GetSignTheme(mapSec);
+    const struct MapSignArt *art = MapSign_GetArt(mapSec);
     s32 column = -1;
     u32 tileRow = 0;
 
+#if IS_HNS
+    const struct PlacePicture *picture = GetPlacePicture(mapSec);
+
+    if (picture != NULL)
+    {
+        for (u32 x = 0; x < width; x++)
+        {
+            if (x % 8 == 0)
+                tileRow = picture->tiles[(y / 8 * PLACE_PICTURE_TILES_WIDE + x / 8) * 8 + y % 8];
+            pixels[x] = (tileRow >> (x % 8 * 4)) & 0xF;
+        }
+        return;
+    }
+#endif
     y -= art->y;
     for (s32 x = 0; x < (s32)width; x++)
     {
@@ -1055,16 +1157,14 @@ u32 MapSign_BuildPalette(u32 mapSec, u16 *palette, u8 *entries)
         UI_KIT_SHADOW, UI_KIT_ACCENT, UI_KIT_GLOW, UI_KIT_TEXT, UI_KIT_DIM, UI_KIT_BAND_DIM, UI_KIT_LINE,
         UI_KIT_BAND_LOW, UI_KIT_TAB_LIGHT,
     };
-    u32 theme = GetSignTheme(mapSec);
-    const u16 *colors = GetSignArtPalette(theme);
-    const struct MapSignArt *art = MapSign_GetArt(mapSec);
+    const u16 *colors = GetSignArtPalette(mapSec, GetSignTheme(mapSec));
     u16 counts[16] = {0};
     u32 used = 0, changed = 0;
     u8 row[SIGN_PICTURE_WIDTH];
 
     for (u32 y = 0; y < SIGN_HEIGHT; y++)
     {
-        ReadPictureRow(theme, art, y, SIGN_PICTURE_WIDTH - y / 2, row);
+        ReadPictureRow(mapSec, y, SIGN_PICTURE_WIDTH - y / 2, row);
         for (u32 x = 0; x < SIGN_PICTURE_WIDTH - y / 2; x++)
             counts[row[x]]++;
     }
@@ -1137,15 +1237,13 @@ static void DrawSignTabBottom(u32 windowId)
 static void DrawSignPicture(u32 windowId, u32 firstRow)
 {
     u32 mapSec = gMapHeader.regionMapSectionId;
-    u32 theme = GetSignTheme(mapSec);
-    const struct MapSignArt *art = MapSign_GetArt(mapSec);
     u8 *tiles = gWindows[windowId].tileData;
     u32 rowSize = MAP_SIGN_TILES_WIDE * TILE_SIZE_4BPP;
     u8 row[SIGN_PICTURE_WIDTH];
 
     for (u32 y = firstRow; y < firstRow + SIGN_HEIGHT / SIGN_PICTURE_FRAMES; y++)
     {
-        ReadPictureRow(theme, art, y, SIGN_PICTURE_WIDTH - y / 2, row);
+        ReadPictureRow(mapSec, y, SIGN_PICTURE_WIDTH - y / 2, row);
         for (u32 x = 0; x < SIGN_PICTURE_WIDTH - y / 2; x++)
         {
             u8 *pair = &tiles[(y / 8) * rowSize + (x / 8) * TILE_SIZE_4BPP + (y % 8) * 4 + (x % 8) / 2];
