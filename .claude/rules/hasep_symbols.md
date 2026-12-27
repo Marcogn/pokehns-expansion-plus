@@ -63,6 +63,8 @@ coincide con la release in tutta la EWRAM, Hasep no (party +0x58, borsa +0xC...)
 - **Il volo attraversa confini che a piedi non si passano**: 29 collegamenti `_hns` su 219 uniscono mappe con tileset
   primario diverso, e `LoadMapFromCameraTransition` caricava solo il secondario (mappa illeggibile fino a un warp).
   Lo fa `LoadConnectedMapTilesets` (`fieldmap.c`); `CameraUpdate` ridisegna la vista. Non togliere nessuno dei due.
+  Limite che resta: in VRAM c'è un solo primario, quindi la striscia della mappa lasciata, finché è a schermo, ha i
+  metatile del nuovo (un riquadro d'acqua fra Amarantopoli e il Percorso 38). Con un warp sullo stesso punto è uguale.
 - **ARCEUS FORMULAS, da PLUS.12**: con l'opzione accesa `CalculateMonStats` non è la formula classica, e il fork
   calcola da sé le statistiche dei box del PC (`readPcBoxes` → `gen3Stats`; quelle della squadra le legge dalla
   RAM). Esportati `gSaveBlock3Ptr`, `SAVEBLOCK3_EXTRA_OPTIONS_OFFSET` (0x60, `STATIC_ASSERT`) e

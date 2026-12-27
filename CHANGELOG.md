@@ -15,6 +15,7 @@ feature; [`README.md`](README.md) is the short tour for players.
   tiles and colors of the old one until you went through a door. You saw it above all with
   PokeDaisy's FREE FLIGHT, which flies over borders you cannot walk across; on foot, the
   sea of Route 41 now has its own color as soon as you surf into it.
+  The edge of the map you just left can still show a few wrong tiles until it scrolls away.
 
 ## 2.0.6.PLUS.21
 
