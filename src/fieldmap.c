@@ -1,6 +1,7 @@
 #include "global.h"
 #include "battle_pyramid.h"
 #include "bg.h"
+#include "field_weather.h"
 #include "fieldmap.h"
 #include "fldeff.h"
 #include "fldeff_misc.h"
@@ -1080,6 +1081,28 @@ static void LoadPrimaryTilesetPalette(struct MapLayout const *mapLayout)
 void LoadSecondaryTilesetPalette(struct MapLayout const *mapLayout, bool8 skipFaded)
 {
     LoadTilesetPalette(mapLayout->secondaryTileset, GetNumPalsInPrimary(mapLayout) * 16, (NUM_PALS_TOTAL - GetNumPalsInPrimary(mapLayout)) * PLTT_SIZE_4BPP, skipFaded, GetNumPalsInPrimary(mapLayout));
+}
+
+// For a map entered over a connection, with shownPrimary still in VRAM. The game
+// loads only the secondary tileset there, which is right while the two maps
+// share the primary one: 29 connections of HnS do not (Ecruteak, Ruins of Alph,
+// Routes 32-33, 40-41, 22-26), and the new map stayed garbled until a warp.
+// Returns if the primary tileset has changed too.
+bool32 LoadConnectedMapTilesets(struct Tileset const *shownPrimary, struct MapLayout const *mapLayout)
+{
+    bool32 newPrimary = mapLayout->primaryTileset != shownPrimary;
+    u32 firstPal = newPrimary ? 0 : GetNumPalsInPrimary(mapLayout);
+
+    // skip copying to Faded, gamma shift will take care of it
+    if (newPrimary)
+    {
+        CopyTilesetToVramUsingHeap(mapLayout->primaryTileset, GetNumTilesInPrimary(mapLayout), 0);
+        LoadTilesetPalette(mapLayout->primaryTileset, 0, GetNumPalsInPrimary(mapLayout) * PLTT_SIZE_4BPP, TRUE, GetNumPalsInPrimary(mapLayout));
+    }
+    CopySecondaryTilesetToVramUsingHeap(mapLayout);
+    LoadSecondaryTilesetPalette(mapLayout, TRUE);
+    ApplyWeatherColorMapToPals(firstPal, NUM_PALS_TOTAL - firstPal);
+    return newPrimary;
 }
 
 void CopyMapTilesetsToVram(struct MapLayout const *mapLayout)

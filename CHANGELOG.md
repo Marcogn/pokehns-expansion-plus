@@ -13,6 +13,15 @@ feature; [`README.md`](README.md) is the short tour for players.
   a Pokémon on it, instead of the same few for all (25 places shared one). Routes 26 to 28
   and Victory Road have theirs too. Johto and the other regions are as they were.
 
+### Fixed
+- **Maps that looked broken after crossing into them**: between some neighbours (Ecruteak
+  and its routes, Route 34 and Ilex Forest, Routes 32 and 33, the Ruins of Alph, Routes 40
+  and 41, the border of Kanto on Routes 22, 26 and 28...) the new map was drawn with the
+  tiles and colors of the old one until you went through a door. You saw it above all with
+  PokeDaisy's FREE FLIGHT, which flies over borders you cannot walk across; on foot, the
+  sea of Route 41 now has its own color as soon as you surf into it.
+  The edge of the map you just left can still show a few wrong tiles until it scrolls away.
+
 ## 2.0.6.PLUS.21
 
 ### Changed
