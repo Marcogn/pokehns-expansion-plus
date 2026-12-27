@@ -4,6 +4,7 @@
 #include "field_control_avatar.h"
 #include "field_player_avatar.h"
 #include "fieldmap.h"
+#include "follower_npc.h"
 #include "overworld.h"
 #include "quest_log.h"
 #include "run_loop.h"
@@ -115,17 +116,27 @@ enum Direction RunLoop_GetNextDirection(const struct ObjectEvent *objectEvent)
     return GetLoopDirection(loop, objectEvent->currentCoords.x - MAP_OFFSET, objectEvent->currentCoords.y - MAP_OFFSET);
 }
 
-// Only the player stops a runner: a wild Pokémon asleep on the path would do it
-// for good.
+static bool32 IsOnTile(const struct ObjectEvent *objectEvent, s32 x, s32 y)
+{
+    return (objectEvent->currentCoords.x == x && objectEvent->currentCoords.y == y)
+        || (objectEvent->previousCoords.x == x && objectEvent->previousCoords.y == y);
+}
+
+// Only the player and who follows them stop a runner: a wild Pokémon asleep on
+// the path would do it for good.
 bool32 RunLoop_IsPlayerInTheWay(const struct ObjectEvent *objectEvent, enum Direction direction)
 {
-    const struct ObjectEvent *player = &gObjectEvents[gPlayerAvatar.objectEventId];
+    const struct ObjectEvent *follower = GetFollowerObject();
     s16 x = objectEvent->currentCoords.x;
     s16 y = objectEvent->currentCoords.y;
 
     MoveCoords(direction, &x, &y);
-    return (player->currentCoords.x == x && player->currentCoords.y == y)
-        || (player->previousCoords.x == x && player->previousCoords.y == y);
+    if (IsOnTile(&gObjectEvents[gPlayerAvatar.objectEventId], x, y))
+        return TRUE;
+    if (PlayerHasFollowerNPC() && IsOnTile(&gObjectEvents[GetFollowerNPCObjectId()], x, y))
+        return TRUE;
+    // In its Ball it is still an object, on the player's tile.
+    return follower != NULL && !follower->invisible && IsOnTile(follower, x, y);
 }
 
 void RunLoop_OnStepDone(struct ObjectEvent *objectEvent)

@@ -5604,7 +5604,7 @@ bool8 MovementType_WalkSequence_Step2(struct ObjectEvent *objectEvent, struct Sp
     return FALSE;
 }
 
-// Hasep: round and round a map (src/run_loop.c). Stops only for the player.
+// Hasep: round and round a map (src/run_loop.c). Stops only for the player and the follower.
 static u8 MovementType_RunLoop_Step0(struct ObjectEvent *objectEvent, struct Sprite *sprite)
 {
     ClearObjectEventMovement(objectEvent, sprite);
