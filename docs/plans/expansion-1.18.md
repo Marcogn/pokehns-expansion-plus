@@ -36,8 +36,8 @@ correzioni: le funzioni nuove restano spente finché non hanno un loro piano.
 - **`GEN_LATEST` resta `GEN_9`** anche nella 1.18.0 (`GEN_CHAMPIONS` è
   `GEN_9 + 1`): le regole di Champions non si accendono da sole.
 - **`gPlayerParty` / `gEnemyParty`** diventano `gParties[...]` con il commit
-  `70340c113`; da noi sono 1606 usi in `src` e `include`. Nella 1.16 i nomi vecchi funzionano
-  ancora, deprecati; upstream annuncia che `gEnemyParty` sparisce nella 1.17.
+  `70340c113`; da noi sono 1606 usi in `src` e `include`. I nomi vecchi restano,
+  deprecati, fino alla 1.17.3; nella 1.18.0 `gEnemyParty` non c'è più.
 - **Script di migrazione** di upstream: 1.16 `consolidate_decorations.py`,
   `migrate_regional_dexes.py`, `remove_loadspritegfx.py`,
   `trainer_pic_migration`; 1.17 `update_moneybox_and_coinbox_commands.py`.
