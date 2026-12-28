@@ -1,4 +1,5 @@
 #include "global.h"
+#include "hasep_symbols.h"
 #include "main.h"
 #include "battle.h"
 #include "battle_anim.h"
@@ -4308,3 +4309,14 @@ bool32 SummaryScreen_TestGetState(struct SummaryScreenTestState *state)
     return TRUE;
 }
 #endif // TESTING
+
+// The companion app lists the moves and the new one while the player picks
+// which to forget (include/hasep_symbols.h). MainCB2 is a name many files have.
+HASEP_EXPORT(sMonSummaryScreen);
+HASEP_EXPORT_VALUE(SummaryScreen_MainCB2, "SummaryScreen_MainCB2", MainCB2);
+// Offsets into it, exported and not pinned: Heart and Soul's are others, and
+// this struct is Hasep's to change.
+HASEP_EXPORT_VALUE(SUMMARY_MODE_OFFSET, "SUMMARY_MODE_OFFSET", offsetof(struct PokemonSummaryScreenData, mode));
+HASEP_EXPORT_VALUE(SUMMARY_MON_INDEX_OFFSET, "SUMMARY_MON_INDEX_OFFSET", offsetof(struct PokemonSummaryScreenData, curMonIndex));
+HASEP_EXPORT_VALUE(SUMMARY_NEW_MOVE_OFFSET, "SUMMARY_NEW_MOVE_OFFSET", offsetof(struct PokemonSummaryScreenData, newMove));
+STATIC_ASSERT(SUMMARY_MODE_SELECT_MOVE == 4, HasepSummaryModeSelectMove);

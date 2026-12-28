@@ -38,6 +38,14 @@ struct QuestSubquestInfo
     const u8 *hint;    // NULL: the line stays "??????" until done
 };
 
+// What the book shows of a subquest line (QuestLog_GetSubquestText).
+enum
+{
+    SUBQUEST_SHOWN_NOTHING, // "??????"
+    SUBQUEST_SHOWN_HINT,    // the place and the hint
+    SUBQUEST_SHOWN_DONE,    // everything
+};
+
 typedef void (*QuestProgressFunc)(struct QuestProgress *progress);
 typedef bool32 (*SubquestDoneFunc)(u32 subquest);
 typedef const u8 *(*SubquestMapFunc)(u32 subquest);
@@ -77,6 +85,8 @@ struct QuestInfo
     void (*bufferText)(void);
 };
 
+bool32 QuestLog_PreparePiece(u32 quest, u32 piece);
+void QuestLog_UsePrepared(bool32 use);
 void QuestLog_GetProgress(u32 quest, struct QuestProgress *progress);
 u32 QuestLog_GetState(u32 quest);
 u32 QuestLog_GetStep(u32 quest);
@@ -97,5 +107,7 @@ bool32 QuestLog_IsSubquestHintShown(u32 quest, u32 subquest); // of a line not d
 const u8 *QuestLog_GetSubquestName(u32 quest, u32 subquest); // NULL while it is a secret
 const u8 *QuestLog_GetStartPlace(u32 quest); // of a locked quest, NULL until it is revealed
 const struct QuestInfo *QuestLog_GetInfo(u32 quest);
+const struct QuestStep *QuestLog_GetText(u32 quest, const struct QuestProgress *progress, const u8 **map, const u8 **desc);
+u32 QuestLog_GetSubquestText(u32 quest, u32 subquest, const u8 **map, const u8 **desc);
 
 #endif // GUARD_QUEST_LOG_H

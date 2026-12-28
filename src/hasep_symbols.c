@@ -11,9 +11,13 @@
 #include "field_effect.h"
 #include "field_weather.h"
 #include "fldeff.h"
+#include "hasep_app.h"
 #include "hasep_symbols.h"
 #include "heal_location.h"
+#include "evolution_scene.h"
 #include "item.h"
+#include "item_use.h"
+#include "load_save.h"
 #include "main.h"
 #include "move.h"
 #include "overworld.h"
@@ -22,7 +26,9 @@
 #include "pokemon.h"
 #include "pokemon_icon.h"
 #include "pokemon_storage_system.h"
+#include "quest_log.h"
 #include "region_map.h"
+#include "rtc.h"
 #include "script.h"
 #include "sound.h"
 #include "sprite.h"
@@ -37,13 +43,16 @@
 #include "constants/event_object_movement.h"
 #include "constants/songs.h"
 #include "constants/pokemon.h"
+#include "constants/quests.h"
 #include "constants/region_map_sections.h"
+#include "constants/rtc.h"
 #include "constants/vars.h"
 
 // See include/hasep_symbols.h. The statics the app needs are exported from
 // their own files: battle_controller_player.c, event_object_movement.c,
 // field_camera.c, field_move.c, fieldmap.c, fldeff_flash.c, heal_location.c,
-// pokemon.c, region_map.c, script.c and sprite.c.
+// pokemon.c, pokemon_summary_screen.c, quest_log.c, region_map.c, script.c and
+// sprite.c.
 
 extern const struct MapHeader *const *const gMapGroups[];
 typedef u16 (*SpecialFunc)(void);
@@ -199,6 +208,46 @@ HASEP_EXPORT(gSaveBlock3Ptr);
 HASEP_EXPORT_VALUE(SAVEBLOCK3_EXTRA_OPTIONS_OFFSET, "SAVEBLOCK3_EXTRA_OPTIONS_OFFSET", offsetof(struct SaveBlock3, extraOptions));
 HASEP_EXPORT_VALUE(ARCEUS_FORMULAS_MASK, "ARCEUS_FORMULAS_MASK", 1);
 
+// The clock: the wild tables of the hour (its `hours`, pinned below).
+HASEP_EXPORT(gLocalTime);
+
+// USE, GIVE and TAKE from the app's bag. It calls HasepApp_UseItemOnMon, which keeps the party menu's rules; the
+// fieldUseFunc of an item, against these four, says which kind of item it is.
+HASEP_EXPORT(HasepApp_UseItemOnMon);
+HASEP_EXPORT(ExecuteTableBasedItemEffect);
+HASEP_EXPORT(ItemUseOutOfBattle_Medicine);
+HASEP_EXPORT(ItemUseOutOfBattle_PPRecovery);
+HASEP_EXPORT(ItemUseOutOfBattle_PPUp);
+HASEP_EXPORT(ItemUseOutOfBattle_Repel);
+
+// The move being learned, in battle and in the summary (sMonSummaryScreen is exported from its file).
+HASEP_EXPORT(gMoveToLearn);
+
+// QUICK HATCH: the Day Care's step counter, from *gSaveBlock1Ptr. Exported, so the app stays off on older tables.
+HASEP_EXPORT_VALUE(SAVEBLOCK1_DAYCARE_STEPS_OFFSET, "SAVEBLOCK1_DAYCARE_STEPS_OFFSET", offsetof(struct SaveBlock1, daycare.stepCounter));
+
+// BOXES.
+HASEP_EXPORT(gPokemonStoragePtr);
+HASEP_EXPORT(gHasepEqualizedBaseStat);
+
+// TRADE EVOLUTIONS without a trade.
+HASEP_EXPORT(GetEvolutionTargetSpecies);
+HASEP_EXPORT(BeginEvolutionScene);
+HASEP_EXPORT(gCB2_AfterEvolution);
+HASEP_EXPORT(CB2_ReturnToField);
+
+// MISSIONS: the quest book as src/hasep_app.c keeps it (sQuests is exported from quest_log.c).
+HASEP_EXPORT(gHasepQuests);
+HASEP_EXPORT(gHasepQuestRows);
+HASEP_EXPORT(gHasepQuestPlaces);
+HASEP_EXPORT(gHasepQuestTexts);
+HASEP_EXPORT(gHasepQuestsReady);
+HASEP_EXPORT_VALUE(QUEST_COUNT, "QUEST_COUNT", QUEST_COUNT);
+HASEP_EXPORT_VALUE(HASEP_QUEST_ROWS, "HASEP_QUEST_ROWS", HASEP_QUEST_ROWS);
+HASEP_EXPORT_VALUE(HASEP_QUEST_PLACES, "HASEP_QUEST_PLACES", HASEP_QUEST_PLACES);
+HASEP_EXPORT_VALUE(HASEP_QUEST_TEXTS, "HASEP_QUEST_TEXTS", HASEP_QUEST_TEXTS);
+HASEP_EXPORT_VALUE(HASEP_QUEST_TEXT_SIZE, "HASEP_QUEST_TEXT_SIZE", HASEP_QUEST_TEXT_SIZE);
+
 // The layouts the app reads, as Heart and Soul 2.0.6 has them (measured on
 // both builds). A change here means the app reads garbage: bump
 // HASEP_SYMBOLS_LAYOUT_VERSION and update the app with the new values.
@@ -266,3 +315,44 @@ STATIC_ASSERT(offsetof(struct HealLocation, x) == 2 && offsetof(struct HealLocat
 STATIC_ASSERT(MAPGRID_UNDEFINED == 0x3FF, HasepFlightMapGridUndefined);
 STATIC_ASSERT(MOVEMENT_ACTION_WALK_FAST_UP == 0x16 && MOVEMENT_ACTION_WALK_FAST_LEFT == 0x17
            && MOVEMENT_ACTION_WALK_FAST_RIGHT == 0x18 && MOVEMENT_ACTION_WALK_FASTER_RIGHT == 0x30, HasepFlightWalkDirections);
+
+// The clock and the hours the app splits the day at (its TimeOfDayWild for Heart and Soul).
+STATIC_ASSERT(offsetof(struct Time, hours) == 2, HasepLayoutTimeHours);
+STATIC_ASSERT(MORNING_HOUR_BEGIN == 6 && MORNING_HOUR_END == 10 && DAY_HOUR_BEGIN == 10 && DAY_HOUR_END == 18, HasepHoursOfDay);
+STATIC_ASSERT(EVENING_HOUR_BEGIN == 18 && EVENING_HOUR_END == 19 && NIGHT_HOUR_BEGIN == 19 && NIGHT_HOUR_END == 6, HasepHoursOfNight);
+// QUICK HATCH leaves the counter one step short of the check in TryProduceOrHatchEgg.
+STATIC_ASSERT(P_EGG_CYCLE_LENGTH <= GEN_3, HasepEggCycleOf256Steps);
+STATIC_ASSERT(sizeof(((struct DayCare *)0)->stepCounter) == 4, HasepLayoutDaycareSteps);
+// The PC: the boxes from +4 (the compiler aligns them after currentBox, whatever the struct's comments say).
+STATIC_ASSERT(offsetof(struct PokemonStorage, boxes) == 0x4, HasepLayoutStorageBoxes);
+STATIC_ASSERT(offsetof(struct PokemonStorage, boxNames) == 0x8344, HasepLayoutStorageNames);
+STATIC_ASSERT(offsetof(struct PokemonStorage, boxWallpapers) == 0x83C2, HasepLayoutStorageWallpapers);
+STATIC_ASSERT(TOTAL_BOXES_COUNT == 14 && IN_BOX_COUNT == 30 && BOX_NAME_LENGTH == 8, HasepLayoutStorageSize);
+STATIC_ASSERT(sizeof(struct BoxPokemon) == 0x50, HasepLayoutBoxPokemon);
+STATIC_ASSERT(offsetof(struct BoxPokemon, otName) == 0x14, HasepLayoutBoxMonOtName);
+STATIC_ASSERT(offsetof(struct BoxPokemon, secure) == 0x20, HasepLayoutBoxMonSecure);
+STATIC_ASSERT(sizeof(struct PokemonSubstruct0) == 12 && sizeof(struct PokemonSubstruct1) == 12
+           && sizeof(struct PokemonSubstruct2) == 12 && sizeof(struct PokemonSubstruct3) == 12, HasepLayoutSubstructs);
+// The rest of what the app works out a boxed Pokémon's stats from (its decodeBoxMon, expansionBox): CalculateMonStats
+// has no other term, and the record keeps these where a cast can check them.
+STATIC_ASSERT(B_FRIENDSHIP_BOOST == FALSE, HasepStatsNoFriendship);
+STATIC_ASSERT(SPECIES_SHEDINJA == 292, HasepShedinja);
+STATIC_ASSERT(offsetof(struct SpeciesInfo, baseHP) == 0 && offsetof(struct SpeciesInfo, baseSpDefense) == 5
+           && offsetof(struct SpeciesInfo, growthRate) == 0x15, HasepLayoutSpeciesStats);
+// The bag. GetMonData's ids from MON_DATA_MOVE1 (exported) as vanilla counts them; the item's routine and pocket.
+STATIC_ASSERT(MON_DATA_SPECIES == MON_DATA_MOVE1 - 2 && MON_DATA_HELD_ITEM == MON_DATA_MOVE1 - 1
+           && MON_DATA_PP1 == MON_DATA_MOVE1 + 4 && MON_DATA_PP_BONUSES == MON_DATA_MOVE1 + 8
+           && MON_DATA_FRIENDSHIP == MON_DATA_MOVE1 + 19 && MON_DATA_MAIL == MON_DATA_MOVE1 + 51, HasepMonDataOrder);
+STATIC_ASSERT(offsetof(struct ItemInfo, fieldUseFunc) == 0x08, HasepLayoutItemFieldUse);
+STATIC_ASSERT(POCKET_TM_HM == 3 && POCKET_KEY_ITEMS == 5, HasepPocketsNoneHolds);
+STATIC_ASSERT(ITEM_POTION == 28 && ITEM_ETHER == 49 && ITEM_PP_MAX == 72 && ITEM_LEPPA_BERRY == 519
+           && ITEM_ORANGE_MAIL == 199 && ITEM_RETRO_MAIL == 210 && ITEM_HP_UP == 65, HasepBagItemIds);
+// The evolution modes and the player's slot the app passes.
+STATIC_ASSERT(EVO_MODE_TRADE == 1 && DO_EVO == 1 && CHECK_EVO == 0, HasepEvolutionModes);
+// src/hasep_app.c's copy of the quest book.
+STATIC_ASSERT(sizeof(struct HasepQuest) == 0x10, HasepLayoutQuest);
+STATIC_ASSERT(offsetof(struct HasepQuest, map) == 0x04 && offsetof(struct HasepQuest, desc) == 0x08, HasepLayoutQuestTexts);
+STATIC_ASSERT(offsetof(struct HasepQuest, firstRow) == 0x0C && offsetof(struct HasepQuest, firstPlace) == 0x0E
+           && offsetof(struct HasepQuest, text) == 0x0F, HasepLayoutQuestLists);
+STATIC_ASSERT(QUEST_STATE_LOCKED == 0 && QUEST_STATE_UNLOCKED == 1 && QUEST_STATE_ACTIVE == 2 && QUEST_STATE_REWARD == 3
+           && QUEST_STATE_COMPLETED == 4, HasepQuestStates);

@@ -8,6 +8,12 @@ feature; [`README.md`](README.md) is the short tour for players.
 
 ## 2.0.6.PLUS.22
 
+### Added
+- **More of the game in the companion app** (the Hasep build of PokeDaisy, from its next version): the
+  Pokémon met at night while it is night, USE / GIVE / TAKE from the bag, the move you are
+  learning, QUICK HATCH, your PC boxes, the evolutions by trade, and the Quest Book. The app shows no
+  more of a quest than the book does, and items your challenges forbid stay forbidden.
+
 ### Changed
 - **Every place in Kanto has its own picture on its sign**: a piece of the place itself with
   a Pokémon on it, instead of the same few for all (25 places shared one). Routes 26 to 28

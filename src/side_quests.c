@@ -754,8 +754,26 @@ static const struct {
     { JOHTO_DEX_COUNT - 1, ITEM_SHINY_CHARM, 1 },
 };
 
+// Some states are worked out from the whole Pokédex, and take longer than a
+// frame. A script or a menu can wait; the companion app's copy is made while
+// the player walks (hasep_app.c), so for it the answers are prepared a piece a
+// frame, and used only while a quest is copied. Every change to what they are
+// made from starts the copy over (HasepQuests_SetDirty).
+#define TYPE_COLLECTOR_PIECE 48 // Pokédex entries a frame
+#define CENSUS_PIECE         12 // wild slots a frame, or one table
+#define CENSUS_HEADER_PIECE  8  // wild headers a frame, once per boot
+
+static EWRAM_DATA struct
+{
+    bool8 inUse;
+    u8 typeCounts[TYPE_COLLECTOR_TYPE_COUNT];
+    u16 johtoCaught;
+} sPrepared = {0};
+
 u32 JohtoDex_GetCaught(void)
 {
+    if (sPrepared.inUse)
+        return sPrepared.johtoCaught;
     return GetJohtoPokedexCount(FLAG_GET_CAUGHT);
 }
 
@@ -812,6 +830,7 @@ void JohtoDex_MarkStepGiven(void)
 // ---- G: Type Collector (layout in constants/side_quests.h) ----
 
 static void CountCaughtPerType(u8 *counts);
+static void AddCaughtPerType(u8 *counts, u32 first, u32 last);
 
 // The order of the prize bits, and of the quest book's subquests.
 static const u8 sTypeCollectorTypes[TYPE_COLLECTOR_TYPE_COUNT] =
@@ -845,6 +864,11 @@ static bool8 sTypeCollectorCountValid;
 
 void TypeCollector_CountCaught(u8 *counts)
 {
+    if (sPrepared.inUse)
+    {
+        memcpy(counts, sPrepared.typeCounts, sizeof(sPrepared.typeCounts));
+        return;
+    }
     if (!sTypeCollectorCountValid || sTypeCollectorCountFrame != gMain.vblankCounter1)
     {
         CountCaughtPerType(sTypeCollectorCounts);
@@ -859,7 +883,12 @@ static void CountCaughtPerType(u8 *counts)
 {
     for (u32 i = 0; i < TYPE_COLLECTOR_TYPE_COUNT; i++)
         counts[i] = 0;
-    for (u32 dexNum = 1; dexNum <= NATIONAL_DEX_COUNT; dexNum++)
+    AddCaughtPerType(counts, 1, NATIONAL_DEX_COUNT);
+}
+
+static void AddCaughtPerType(u8 *counts, u32 first, u32 last)
+{
+    for (u32 dexNum = first; dexNum <= last; dexNum++)
     {
         u32 species, type1, type2;
 
@@ -1435,24 +1464,34 @@ STATIC_ASSERT(ARRAY_COUNT(sCensusMaps) <= 0xFF, CensusFirstMapFitsU8);
 static EWRAM_DATA u16 sCensusHeaderIds[ARRAY_COUNT(sCensusMaps)] = {0};
 static EWRAM_DATA u8 sCensusFirstMap[CENSUS_AREA_COUNT] = {0};
 static EWRAM_DATA bool8 sCensusHeadersFound = FALSE;
+static EWRAM_DATA u16 sCensusNextHeader = 0;
 
 // The wild header of every map, found once. The species are read from it
 // every time, so the census follows the encounter tables, not a list kept here.
-static void FindCensusHeaders(void)
+// `count`: how many headers to look at, for whoever cannot take a few frames.
+static void FindSomeCensusHeaders(u32 count)
 {
-    u32 first = 0;
+    u32 first = 0, h;
 
     if (sCensusHeadersFound)
         return;
-    for (u32 i = 0; i < CENSUS_AREA_COUNT; i++)
+    if (sCensusNextHeader == 0)
     {
-        sCensusFirstMap[i] = first;
-        first += sCensusAreas[i].mapCount;
+        for (u32 i = 0; i < CENSUS_AREA_COUNT; i++)
+        {
+            sCensusFirstMap[i] = first;
+            first += sCensusAreas[i].mapCount;
+        }
+        for (u32 i = 0; i < ARRAY_COUNT(sCensusMaps); i++)
+            sCensusHeaderIds[i] = CENSUS_NO_HEADER;
     }
-    for (u32 i = 0; i < ARRAY_COUNT(sCensusMaps); i++)
-        sCensusHeaderIds[i] = CENSUS_NO_HEADER;
-    for (u32 h = 0; gWildMonHeaders[h].mapGroup != MAP_GROUP(MAP_UNDEFINED); h++)
+    for (h = sCensusNextHeader; gWildMonHeaders[h].mapGroup != MAP_GROUP(MAP_UNDEFINED); h++)
     {
+        if (count-- == 0)
+        {
+            sCensusNextHeader = h;
+            return;
+        }
         for (u32 i = 0; i < ARRAY_COUNT(sCensusMaps); i++)
         {
             if (gWildMonHeaders[h].mapGroup == MAP_GROUP(sCensusMaps[i]) && gWildMonHeaders[h].mapNum == MAP_NUM(sCensusMaps[i]))
@@ -1460,6 +1499,11 @@ static void FindCensusHeaders(void)
         }
     }
     sCensusHeadersFound = TRUE;
+}
+
+static void FindCensusHeaders(void)
+{
+    FindSomeCensusHeaders(0xFFFF);
 }
 
 // The wild randomizer (an option) changes what each slot gives. MAP BASED
@@ -1485,41 +1529,48 @@ static bool32 Census_IsBlockedByRandomizer(void)
 #endif
 }
 
-// Looks through every wild species of a map that the DexNav lists (grass and
+// Looks through every wild species of one of a map's tables that the DexNav lists (grass and
 // water, all times of day; fishing, Rock Smash and the hidden ones left out)
 // and stops at the first that answers: with `dexNum` the one with that number,
 // without it (NATIONAL_DEX_NONE) one that is not caught yet. Dex numbers, as
 // completion counts them: a first catch of another form of a listed species
-// still finishes the area. `any` is set if the map lists something.
-static bool32 CensusFindInMap(u32 mapIndex, u32 dexNum, bool32 *any)
+// still finishes the area. `any` is set if the table lists something.
+#define CENSUS_TABLES_PER_MAP (TIMES_OF_DAY_COUNT * 2) // grass, then water, of each time of day
+
+static bool32 CensusFindInTable(u32 mapIndex, u32 table, u32 dexNum, bool32 *any)
 {
     const struct WildPokemonHeader *header;
+    const struct WildPokemonInfo *info;
+    bool32 land = table % 2 == 0;
+    u32 count = land ? LAND_WILD_COUNT : WATER_WILD_COUNT;
 
     if (sCensusHeaderIds[mapIndex] == CENSUS_NO_HEADER)
         return FALSE;
     header = &gWildMonHeaders[sCensusHeaderIds[mapIndex]];
-    for (u32 t = 0; t < TIMES_OF_DAY_COUNT; t++)
+    info = land ? header->encounterTypes[table / 2].landMonsInfo : header->encounterTypes[table / 2].waterMonsInfo;
+    if (info == NULL)
+        return FALSE;
+    for (u32 i = 0; i < count; i++)
     {
-        for (u32 area = 0; area < 2; area++)
-        {
-            const struct WildPokemonInfo *info = area == 0 ? header->encounterTypes[t].landMonsInfo : header->encounterTypes[t].waterMonsInfo;
-            u32 count = area == 0 ? LAND_WILD_COUNT : WATER_WILD_COUNT;
+        u32 mon = GetCensusWildSpecies(info->wildPokemon[i].species, sCensusMaps[mapIndex], land ? WILD_AREA_LAND : WILD_AREA_WATER, i);
+        u32 monDexNum;
 
-            if (info == NULL)
-                continue;
-            for (u32 i = 0; i < count; i++)
-            {
-                u32 mon = GetCensusWildSpecies(info->wildPokemon[i].species, sCensusMaps[mapIndex], area == 0 ? WILD_AREA_LAND : WILD_AREA_WATER, i);
-                u32 monDexNum;
+        if (mon == SPECIES_NONE)
+            continue;
+        *any = TRUE;
+        monDexNum = SpeciesToNationalPokedexNum(mon);
+        if (dexNum != NATIONAL_DEX_NONE ? monDexNum == dexNum : !GetSetPokedexFlag(monDexNum, FLAG_GET_CAUGHT))
+            return TRUE;
+    }
+    return FALSE;
+}
 
-                if (mon == SPECIES_NONE)
-                    continue;
-                *any = TRUE;
-                monDexNum = SpeciesToNationalPokedexNum(mon);
-                if (dexNum != NATIONAL_DEX_NONE ? monDexNum == dexNum : !GetSetPokedexFlag(monDexNum, FLAG_GET_CAUGHT))
-                    return TRUE;
-            }
-        }
+static bool32 CensusFindInMap(u32 mapIndex, u32 dexNum, bool32 *any)
+{
+    for (u32 table = 0; table < CENSUS_TABLES_PER_MAP; table++)
+    {
+        if (CensusFindInTable(mapIndex, table, dexNum, any))
+            return TRUE;
     }
     return FALSE;
 }
@@ -1573,6 +1624,16 @@ static EWRAM_DATA struct CensusScanKey sCensusScanKey = {0};
 static EWRAM_DATA u32 sCensusDoneMask[CENSUS_MASK_WORDS] = {0};
 static EWRAM_DATA u8 sCensusScanned = 0; // regions whose bits are up to date
 
+// How far ScanCensusPiece is with a region.
+static EWRAM_DATA struct
+{
+    u8 region;
+    u8 area; // in the region
+    u8 map;  // in the area
+    u8 table;
+    bool8 any;
+} sCensusCursor = {0};
+
 static void UpdateCensusScanKey(void)
 {
     struct CensusScanKey *key = &sCensusScanKey;
@@ -1597,6 +1658,7 @@ static void UpdateCensusScanKey(void)
     if (!sameSpecies)
         memset(sCensusDoneMask, 0, sizeof(sCensusDoneMask));
     sCensusScanned = 0;
+    memset(&sCensusCursor, 0, sizeof(sCensusCursor));
     key->randomized = randomized;
     key->randomizerSeed = seed;
     key->settings = gSaveBlock3Ptr->challengeSettings;
@@ -1613,6 +1675,9 @@ static void RefreshCensusDone(u32 region)
 {
     const struct CensusRegion *info = &sCensusRegions[region];
 
+    // Just scanned: comparing the key again for each row adds up to a frame.
+    if (sPrepared.inUse && (sCensusScanned & (1 << region)))
+        return;
     UpdateCensusScanKey();
     if (sCensusScanned & (1 << region))
         return;
@@ -1622,6 +1687,66 @@ static void RefreshCensusDone(u32 region)
             sCensusDoneMask[area / 32] |= 1u << (area % 32);
     }
     sCensusScanned |= 1 << region;
+}
+
+// RefreshCensusDone a few tables at a time. TRUE while the region is not done.
+static bool32 ScanCensusPiece(u32 region)
+{
+    const struct CensusRegion *info = &sCensusRegions[region];
+    s32 left = CENSUS_PIECE;
+
+    if (!sCensusHeadersFound)
+    {
+        FindSomeCensusHeaders(CENSUS_HEADER_PIECE);
+        return TRUE;
+    }
+    UpdateCensusScanKey();
+    if (sCensusScanned & (1 << region))
+        return FALSE;
+    if (sCensusCursor.region != region)
+    {
+        memset(&sCensusCursor, 0, sizeof(sCensusCursor));
+        sCensusCursor.region = region;
+    }
+    while (left > 0)
+    {
+        u32 area = info->first + sCensusCursor.area;
+        bool32 any = sCensusCursor.any, areaOver = TRUE;
+
+        if (sCensusCursor.area >= info->count)
+        {
+            sCensusScanned |= 1 << region;
+            memset(&sCensusCursor, 0, sizeof(sCensusCursor));
+            break;
+        }
+        if (IsCensusAreaDone(area))
+        {
+            left--;
+        }
+        else if (sCensusCursor.map >= sCensusAreas[area].mapCount)
+        {
+            if (any)
+                sCensusDoneMask[area / 32] |= 1u << (area % 32);
+        }
+        else
+        {
+            left -= sCensusCursor.table % 2 == 0 ? LAND_WILD_COUNT : WATER_WILD_COUNT;
+            areaOver = CensusFindInTable(sCensusFirstMap[area] + sCensusCursor.map, sCensusCursor.table, NATIONAL_DEX_NONE, &any);
+            sCensusCursor.any = any;
+            if (++sCensusCursor.table == CENSUS_TABLES_PER_MAP)
+            {
+                sCensusCursor.table = 0;
+                sCensusCursor.map++;
+            }
+        }
+        if (areaOver)
+        {
+            sCensusCursor.area++;
+            sCensusCursor.map = sCensusCursor.table = 0;
+            sCensusCursor.any = FALSE;
+        }
+    }
+    return TRUE;
 }
 
 static bool32 IsCensusAreaCollected(u32 area)
@@ -1739,6 +1864,47 @@ u32 Census_GetState(u32 region)
     // Whoever closed the census of 18 routes has the final prize already: the
     // areas added since pay their own prizes, not that one again (user 22/12).
     return finished ? CENSUS_STATE_DONE : CENSUS_STATE_FINAL;
+}
+
+// The next piece of what a quest's state takes, from 0 on (see sPrepared).
+// FALSE when there is none left: the quest can be read.
+bool32 SideQuests_PreparePiece(u32 quest, u32 piece)
+{
+    u32 region = CENSUS_JOHTO, first;
+
+    switch (quest)
+    {
+    case QUEST_JOHTO_DEX:
+        if (piece != 0)
+            return FALSE;
+        sPrepared.johtoCaught = JohtoDex_GetCaught();
+        return TRUE;
+    case QUEST_TYPE_COLLECTOR:
+        first = 1 + piece * TYPE_COLLECTOR_PIECE;
+        if (first > NATIONAL_DEX_COUNT)
+            return FALSE;
+        if (piece == 0)
+            memset(sPrepared.typeCounts, 0, sizeof(sPrepared.typeCounts));
+        AddCaughtPerType(sPrepared.typeCounts, first, min(first + TYPE_COLLECTOR_PIECE - 1, NATIONAL_DEX_COUNT));
+        return TRUE;
+    case QUEST_DEXNAV_KANTO:
+        region = CENSUS_KANTO;
+        // fallthrough
+    case QUEST_DEXNAV_CENSUS:
+        // Where Census_GetState reads the areas too.
+        if (!IsCensusRegionOpen(region) || Census_IsBlockedByRandomizer() || !FlagGet(sCensusRegions[region].acceptedFlag))
+        {
+            UpdateCensusScanKey(); // RefreshCensusDone skips this while the quest is copied
+            return FALSE;
+        }
+        return ScanCensusPiece(region);
+    }
+    return FALSE;
+}
+
+void SideQuests_UsePrepared(bool32 use)
+{
+    sPrepared.inUse = use;
 }
 
 // The census Al's script is about. Zero is Johto.

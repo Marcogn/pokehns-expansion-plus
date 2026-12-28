@@ -16,6 +16,10 @@ paths:
   - "src/sprite.c"
   - "src/fieldmap.c"
   - "src/heal_location.c"
+  - "src/hasep_app.c"
+  - "include/hasep_app.h"
+  - "src/pokemon_summary_screen.c"
+  - "src/quest_log.c"
 ---
 
 # Tabella dei simboli per le app companion (`HASEPSYM`)
@@ -35,7 +39,7 @@ coincide con la release in tutta la EWRAM, Hasep no (party +0x58, borsa +0xC...)
   funzione o tabella `static` si esporta **dal suo file** (così non cambia
   linkage): oggi `battle_controller_player.c`, `event_object_movement.c`,
   `field_camera.c`, `field_move.c`, `fieldmap.c`, `fldeff_flash.c`, `heal_location.c`, `pokemon.c`,
-  `region_map.c`, `script.c`, `sprite.c`. Quelli di EXPAND (camera, ordine
+  `pokemon_summary_screen.c`, `quest_log.c`, `region_map.c`, `script.c`, `sprite.c`. Quelli di EXPAND (camera, ordine
   degli sprite, controlli bloccati, palette e grafica degli oggetti) servono
   alla riga nativa `pk_wide` che il fork costruisce dalla tabella. `HASEP_EXPORT_VALUE` per
   espressioni (`gTrainers[DIFFICULTY_NORMAL]`) e costanti.
@@ -72,6 +76,23 @@ coincide con la release in tutta la EWRAM, Hasep no (party +0x58, borsa +0xC...)
   `GetArceusMaxHP`/`GetArceusStat` (float a 32 bit compresi), con test sui valori del nostro C. **Una modifica alla
   formula delle statistiche va portata anche lì.** L'editor del salvataggio del fork non apre ROM sopra i 16 MB:
   Hasep non ci passa.
+- **Da PLUS.22 (issue #330)**, tutto facoltativo per l'app (nome assente = come prima):
+  - `gLocalTime` (ore a +2); `SAVEBLOCK1_DAYCARE_STEPS_OFFSET`; `gPokemonStoragePtr`; evoluzioni per scambio.
+  - **Oggetti: l'app chiama `HasepApp_UseItemOnMon`**, non `ExecuteTableBasedItemEffect` (che ha 6 argomenti, e
+    l'app ne passa 4): tiene le regole del menu (sfida senza EV, Shedinja). Una sfida nuova che blocca un oggetto
+    dal menu va aggiunta lì. Restituisce TRUE = nessun effetto.
+  - Riepilogo: `SUMMARY_*_OFFSET` sono **valori** perché la struct è 0x800 byte più corta di quella di HnS 2.0.6
+    (0x38C0, non 0x40C0). La `MainCB2` statica si esporta come `SummaryScreen_MainCB2` (`ALIASES` nello script).
+  - Box: l'app rifà `BoxMonToMon` + `CalculateMonStats` (natura delle mente, allenamento speciale, PS persi, stato).
+    `gHasepEqualizedBaseStat` = sfida delle statistiche uguali. **Un termine nuovo nelle statistiche va anche lì.**
+  - **Libro delle missioni: `gHasepQuests*`, una copia in EWRAM tenuta da `hasep_app.c`** (l'app non può chiamare le
+    ~50 funzioni di stato). Contiene solo ciò che il libro mostra: segreti e indizi si decidono qui, con
+    `QuestLog_GetText` / `QuestLog_GetSubquestText`, le stesse del libro. Una missione per frame, dopo
+    `SideQuestMarks_SetDirty`. **Quelle lente (tipi, censimenti, box) si preparano a pezzi** (`QuestLog_PreparePiece`):
+    intere costano fino a 7 frame, e solo su un salvataggio avanzato; a pezzi, al massimo 84k cicli su 281k. Una
+    missione nuova che scorre Pokédex o box va aggiunta lì. `gHasepQuestsReady` = tutte lette. Un segreto nuovo del
+    libro va messo in quelle due funzioni, non in `quest_book.c`. Spazio finito per righe, luoghi o testi:
+    lo dicono i test "Companion app: ..." (`test/hasep_app.c`).
 - `gHasepAppScratch[32]` (EWRAM) è la RAM dove l'app scrive argomenti e lo
   script del PC; HnS usava la coda inutilizzata della EWRAM.
 - **Verifica**: `tools/hasep_symbols.py pokehns.gba --elf pokehns.elf`

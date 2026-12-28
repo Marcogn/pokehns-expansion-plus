@@ -63,6 +63,8 @@ u32 JohtoDex_GetGoal(void);
 u32 JohtoDex_GetStepsGiven(void);
 u32 TypeCollector_GetState(void);
 u32 TypeCollector_GetType(u32 index);
+bool32 SideQuests_PreparePiece(u32 quest, u32 piece);
+void SideQuests_UsePrepared(bool32 use);
 u32 TypeCollector_CountTypesDone(void);
 void TypeCollector_CountCaught(u8 *counts); // TYPE_COLLECTOR_TYPE_COUNT entries
 

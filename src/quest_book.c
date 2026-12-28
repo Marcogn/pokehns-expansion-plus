@@ -864,72 +864,25 @@ static void ShowFooter(const u8 *map, const u8 *desc, void (*bufferText)(void), 
 static void ShowSubquestDetails(u32 subquest)
 {
     const struct QuestInfo *info = QuestLog_GetInfo(sBook->parentQuest);
-    const u8 *map = NULL;
+    const struct QuestSubquestInfo *sub = NULL;
+    const u8 *map, *desc;
+    u32 shown = QuestLog_GetSubquestText(sBook->parentQuest, subquest, &map, &desc);
 
-    if (info->getSubquestMap != NULL)
-        map = info->getSubquestMap(subquest);
-    else if (info->subquestInfo != NULL)
-        map = info->subquestInfo[subquest].map;
-
-    if (QuestLog_IsSubquestDone(sBook->parentQuest, subquest) && info->subquestInfo != NULL)
-    {
-        const struct QuestSubquestInfo *sub = &info->subquestInfo[subquest];
-
-        ShowFooter(map, sub->desc, info->bufferText, sub->sprite, sub->spriteType);
-    }
-    else if (QuestLog_IsSubquestHintShown(sBook->parentQuest, subquest))
-    {
-        // Not done, but the place is the clue (Rocket infiltrators): no picture,
-        // it would show the disguise.
-        const u8 *hint = info->subquestInfo[subquest].hint;
-
-        if (info->getSubquestMap != NULL && map != NULL)
-            hint = NULL;
-        ShowFooter(map, hint, info->bufferText, 0, QUEST_SPRITE_NONE);
-    }
-    else
-    {
-        ShowFooter(NULL, NULL, NULL, 0, QUEST_SPRITE_NONE);
-    }
+    // No picture before it is done: it would show the infiltrator's disguise.
+    if (shown == SUBQUEST_SHOWN_DONE)
+        sub = &info->subquestInfo[subquest];
+    ShowFooter(map, desc, shown != SUBQUEST_SHOWN_NOTHING ? info->bufferText : NULL,
+               sub != NULL ? sub->sprite : 0, sub != NULL ? sub->spriteType : QUEST_SPRITE_NONE);
 }
 
 static void ShowQuestDetails(u32 quest)
 {
     const struct QuestInfo *info = QuestLog_GetInfo(quest);
-    u32 state = sBook->states[quest];
-    const struct QuestStep *step = NULL;
+    struct QuestProgress progress = {.state = sBook->states[quest], .step = QuestLog_GetStep(quest)};
     const u8 *map, *desc;
+    const struct QuestStep *step = QuestLog_GetText(quest, &progress, &map, &desc);
 
-    if (state == QUEST_STATE_LOCKED)
-    {
-        // Far enough in the story, where it starts, and nothing else.
-        ShowFooter(QuestLog_GetStartPlace(quest), NULL, NULL, 0, QUEST_SPRITE_NONE);
-        return;
-    }
-    // A quest with no texts yet is shown, just empty.
-    if (state == QUEST_STATE_COMPLETED && info->done != NULL)
-        step = info->done;
-    else if (info->steps != NULL && info->numSteps != 0)
-        step = &info->steps[QuestLog_GetStep(quest)];
-    map = step != NULL ? step->map : NULL;
-    if (map == NULL && step != info->done && info->steps != NULL)
-        map = info->steps[0].map;
-
-    switch (state)
-    {
-    case QUEST_STATE_COMPLETED:
-        desc = step != NULL ? step->desc : NULL;
-        break;
-    case QUEST_STATE_REWARD:
-        // The step's own text if it has one: where to collect may not be a
-        // place ("any TcloneR scientist").
-        desc = step != NULL && step->desc != NULL ? step->desc : gText_QuestBookReturnForReward;
-        break;
-    default:
-        desc = step != NULL ? step->desc : gText_QuestBookNothingYet;
-        break;
-    }
-    ShowFooter(map, desc, info->bufferText,
+    ShowFooter(map, desc, progress.state != QUEST_STATE_LOCKED ? info->bufferText : NULL,
                step != NULL ? step->sprite : 0, step != NULL ? step->spriteType : QUEST_SPRITE_NONE);
 }
 
