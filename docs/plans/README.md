@@ -16,6 +16,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 
 | Piano | Cosa resta | Fermo dal |
 | --- | --- | --- |
+| [`expansion-1.18.md`](expansion-1.18.md) | motore fino a expansion 1.18.0, 8 fasi: fatta la 1 (1.15.3, #340), prossima la 2; branch `plan/expansion-1.18` | 28/12 |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in

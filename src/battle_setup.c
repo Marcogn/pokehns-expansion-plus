@@ -2007,6 +2007,9 @@ void BattleSetup_StartRematchBattle(void)
     sTrainerBeatenOnCatch = BEATEN_ON_CATCH_NONE;
     sTrainerMonCaughtFrom = TRAINER_NONE;
     gBattleTypeFlags = BATTLE_TYPE_TRAINER;
+    if (GetTrainerBattleType(TRAINER_BATTLE_PARAM.opponentA) == TRAINER_BATTLE_TYPE_DOUBLES)
+        gBattleTypeFlags |= BATTLE_TYPE_DOUBLE;
+    
     gMain.savedCallback = CB2_EndRematchBattle;
     DoTrainerBattle();
     ScriptContext_Stop();

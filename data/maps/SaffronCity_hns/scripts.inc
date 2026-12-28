@@ -230,7 +230,6 @@ SaffronCity_EventScript_HyperEditorLateNoEvs::
 	msgbox SaffronCity_Text_HyperEditorWhoLateNoEvs, MSGBOX_DEFAULT
 SaffronCity_EventScript_HyperEditorChoose::
 	special ChoosePartyMon
-	waitstate
 	goto_if_eq VAR_0x8004, PARTY_NOTHING_CHOSEN, SaffronCity_EventScript_HyperLeave
 	special Hyper_TryUnlockIvs
 	goto_if_eq VAR_RESULT, FALSE, SaffronCity_EventScript_HyperEditorOpen
@@ -339,7 +338,6 @@ SaffronCity_EventScript_HyperDeclined::
 SaffronCity_EventScript_HyperReminder::
 	msgbox SaffronCity_Text_HyperReminder, MSGBOX_DEFAULT
 	special ChoosePartyMon
-	waitstate
 	goto_if_eq VAR_0x8004, PARTY_NOTHING_CHOSEN, SaffronCity_EventScript_HyperLeave
 	special Hyper_IsLevel100Chosen
 	goto_if_eq VAR_RESULT, FALSE, SaffronCity_EventScript_HyperNotLevel100
@@ -368,7 +366,6 @@ SaffronCity_EventScript_HyperLeave::
 SaffronCity_EventScript_HyperService::
 	msgbox SaffronCity_Text_HyperWho, MSGBOX_DEFAULT
 	special ChoosePartyMon
-	waitstate
 	goto_if_eq VAR_0x8004, PARTY_NOTHING_CHOSEN, SaffronCity_EventScript_HyperLeave
 	special Hyper_IsLevel100Chosen
 	goto_if_eq VAR_RESULT, FALSE, SaffronCity_EventScript_HyperNotLevel100

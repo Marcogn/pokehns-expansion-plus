@@ -42,7 +42,6 @@ OverworldCatch_EventScript_NextNickname:
 OverworldCatch_EventScript_Nickname:
 	fadescreen FADE_TO_BLACK
 	special ChangePokemonNickname
-	waitstate
 	goto OverworldCatch_EventScript_NextNickname
 OverworldCatch_EventScript_ResultsEnd:
 	release

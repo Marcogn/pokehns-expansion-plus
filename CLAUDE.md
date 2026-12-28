@@ -1,6 +1,6 @@
 # Note per Claude — `pokehns-expansion-plus`
 
-Fork personale di `pokemonHnS-expansion` (base: pokeemerald-expansion 1.15.2) in cui
+Fork personale di `pokemonHnS-expansion` (base: pokeemerald-expansion 1.15.3) in cui
 si portano feature da **Soulgold** (`/home/user/soulgold`, se presente).
 
 **Come sono organizzate queste note.** Qui solo ciò che serve in ogni sessione.
@@ -121,6 +121,7 @@ cui una feature è spenta senza che nessun flag lo dica.
 
 | Regola | Area |
 | --- | --- |
+| `expansion_sync` | salire di versione di expansion: base vera, `INCGFX`, `waitstate` impliciti, confronto della grafica |
 | `release`, `title_screen` | patch BPS, base Emerald, note; pillola PLUS, centratura e versione |
 | `save` | layout, polarità, migrazioni |
 | `battle_ui`, `dark_ui` | palette in lotta, icone dei tipi; tema scuro fuori dalla lotta |

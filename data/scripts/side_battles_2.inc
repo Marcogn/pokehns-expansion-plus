@@ -531,7 +531,6 @@ FromZero_EventScript_Wait::
 	closemessage
 	fadescreen FADE_TO_BLACK
 	special ChoosePartyMon
-	waitstate
 	lock
 	setspeaker FromZero_Text_VeteranName
 	special FromZero_CheckChosen

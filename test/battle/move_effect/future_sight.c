@@ -123,7 +123,21 @@ SINGLE_BATTLE_TEST("Future Sight is affected by type effectiveness (Gen 5+)")
 }
 
 TO_DO_BATTLE_TEST("Future Sight ignores Wonder Guard (Gen 2-4)")
-TO_DO_BATTLE_TEST("Future Sight doesn't ignore Wonder Guard (Gen 5+)")
+SINGLE_BATTLE_TEST("Future Sight doesn't ignore Wonder Guard (Gen 5+)")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_SHEDINJA) { Ability(ABILITY_WONDER_GUARD); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_FUTURE_SIGHT); }
+        TURN {}
+        TURN {}
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_FUTURE_SIGHT, player);
+        ABILITY_POPUP(opponent, ABILITY_WONDER_GUARD);
+        NOT HP_BAR(opponent);
+    }
+}
 
 SINGLE_BATTLE_TEST("Future Sight will miss timing if target faints before it is about to get hit")
 {
@@ -184,5 +198,135 @@ SINGLE_BATTLE_TEST("Future Sight breaks Focus Sash and doesn't make the holder e
         MESSAGE("The opposing Pidgey hung on using its Focus Sash!");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_PSYCHIC, player);
         MESSAGE("The opposing Pidgey fainted!");
+    }
+}
+
+SINGLE_BATTLE_TEST("Future Sight does not trigger Protean")
+{
+    GIVEN {
+        PLAYER(SPECIES_KECLEON) { Ability(ABILITY_PROTEAN); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_FUTURE_SIGHT); }
+    } SCENE {
+        NOT ABILITY_POPUP(opponent, ABILITY_PROTEAN);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_FUTURE_SIGHT, player);
+    }
+}
+
+SINGLE_BATTLE_TEST("Future Sight set up is not blocked by Protect")
+{
+    GIVEN {
+        ASSUME(GetMoveEffect(MOVE_PROTECT) == EFFECT_PROTECT);
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_PROTECT); MOVE(player, MOVE_FUTURE_SIGHT); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_PROTECT, opponent);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_FUTURE_SIGHT, player);
+    }
+}
+
+SINGLE_BATTLE_TEST("Future Sight does not trigger Red Card")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WOBBUFFET) { Item(ITEM_RED_CARD); }
+        OPPONENT(SPECIES_WYNAUT);
+    } WHEN {
+        TURN { MOVE(player, MOVE_FUTURE_SIGHT); }
+        TURN {}
+        TURN {}
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_FUTURE_SIGHT, player);
+        NOT ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_EFFECT, opponent);
+    } THEN {
+        EXPECT_EQ(opponent->item, ITEM_RED_CARD);
+    }
+}
+
+SINGLE_BATTLE_TEST("Future Sight flying type attacker in party receives no boost from Psychic Terrain", s16 damage)
+{
+    bool32 terrain;
+    u32 species;
+
+    PARAMETRIZE { species = SPECIES_PIDGEY; terrain = FALSE; }
+    PARAMETRIZE { species = SPECIES_PIDGEY; terrain = TRUE; }
+    PARAMETRIZE { species = SPECIES_WOBBUFFET; terrain = FALSE; }
+    PARAMETRIZE { species = SPECIES_WOBBUFFET; terrain = TRUE; }
+
+    GIVEN {
+        ASSUME(GetMoveEffect(MOVE_PSYCHIC_TERRAIN) == EFFECT_PSYCHIC_TERRAIN);
+        ASSUME(gSpeciesInfo[SPECIES_PIDGEY].types[0] == TYPE_FLYING || gSpeciesInfo[SPECIES_PIDGEY].types[1] == TYPE_FLYING);
+        PLAYER(species);
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        enum Move move = terrain ? MOVE_PSYCHIC_TERRAIN : MOVE_CELEBRATE;
+        TURN { MOVE(opponent, move); MOVE(player, MOVE_FUTURE_SIGHT); }
+        TURN { SWITCH(player, 1); }
+        TURN {}
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_FUTURE_SIGHT, player);
+        HP_BAR(opponent, captureDamage: &results[i].damage);
+    } FINALLY {
+        EXPECT_EQ(results[0].damage, results[1].damage);
+        if (B_TERRAIN_TYPE_BOOST >= GEN_8) {
+            EXPECT_MUL_EQ(results[2].damage, Q_4_12(1.3), results[3].damage);
+        } else {
+            EXPECT_MUL_EQ(results[2].damage, Q_4_12(1.5), results[3].damage);
+        }
+    }
+}
+
+SINGLE_BATTLE_TEST("Future Sight is affected by Beads of Ruin on the original slot")
+{
+    s16 damage[2];
+
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_CHI_YU) { Ability(ABILITY_BEADS_OF_RUIN); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_FUTURE_SIGHT); }
+        TURN {}
+        TURN {}
+        TURN { MOVE(player, MOVE_FUTURE_SIGHT); }
+        TURN { SWITCH(player, 1); }
+        TURN {}
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_FUTURE_SIGHT, player);
+        HP_BAR(opponent, captureDamage: &damage[0]);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_FUTURE_SIGHT, player);
+        HP_BAR(opponent, captureDamage: &damage[1]);
+    } THEN {
+        EXPECT_MUL_EQ(damage[0], Q_4_12(1.33), damage[1]);
+    }
+}
+
+// After "It doesn't affect" the TV show code (battle_tv.c) works out the damage of
+// every move the attacker knows. With no Future Sight pending the slot it reads is
+// 0: with another Pokémon on the field, the first of the party took its place and
+// stayed. That code skips recorded battles, as these are: the call is made here.
+SINGLE_BATTLE_TEST("Future Sight's damage against an immune target leaves the Pokémon on the field as it was")
+{
+    GIVEN {
+        ASSUME(GetMoveType(MOVE_FUTURE_SIGHT) == TYPE_PSYCHIC);
+        ASSUME(GetSpeciesType(SPECIES_UMBREON, 0) == TYPE_DARK);
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WYNAUT);
+        OPPONENT(SPECIES_UMBREON);
+    } WHEN {
+        TURN { SWITCH(player, 1); }
+    } THEN {
+        struct BattleContext ctx = {0};
+        ctx.battlerAtk = B_BATTLER_0;
+        ctx.battlerDef = B_BATTLER_1;
+        ctx.move = ctx.chosenMove = MOVE_FUTURE_SIGHT;
+        ctx.moveType = TYPE_PSYCHIC;
+        EXPECT_EQ(player->species, SPECIES_WYNAUT);
+        CalculateMoveDamage(&ctx);
+        EXPECT_EQ(player->species, SPECIES_WYNAUT);
     }
 }

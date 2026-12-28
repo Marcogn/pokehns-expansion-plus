@@ -78,7 +78,6 @@ HelpWanted_EventScript_Choose::
 	closemessage
 	fadescreen FADE_TO_BLACK
 	special ChoosePartyMon
-	waitstate
 	lock
 	return
 
