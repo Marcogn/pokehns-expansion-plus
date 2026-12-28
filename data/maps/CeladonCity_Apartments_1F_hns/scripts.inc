@@ -27,7 +27,6 @@ CeladonCity_Apartments_1F_EventScript_EeveeStory::
 CeladonCity_Apartments_1F_EventScript_EeveeReminder::
 	msgbox CeladonMansion_Text_EeveeReminder, MSGBOX_DEFAULT
 	special ChoosePartyMon
-	waitstate
 	goto_if_eq VAR_0x8004, PARTY_NOTHING_CHOSEN, CeladonCity_Apartments_1F_EventScript_EeveeLeave
 	special Eevee_IsUmbreonChosen
 	goto_if_eq VAR_RESULT, FALSE, CeladonCity_Apartments_1F_EventScript_EeveeNotUmbreon

@@ -132,6 +132,11 @@ jobs:
         # and the player never sees it. Also lines too wide and doubled words.
         run: python3 tools/check_texts.py
 
+      - name: No script waits twice for the same special
+        # A special that waits by itself, another command, then a waitstate:
+        # the script never ends and the player stays locked.
+        run: python3 tools/check_waitstates.py
+
       - name: ROM (HnS)
         run: make hns -j$(nproc) -O
 

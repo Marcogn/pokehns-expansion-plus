@@ -21,6 +21,7 @@ Tre livelli:
 | PARTY LIMIT, BASE STAT EQUALIZER, IV/EV degli allenatori e del giocatore | `challenges.c`, `plus_features.c` | |
 | Modalità spente (Folletto, Vigore, Sincronismo, mosse moderne, abilità leggendarie, Baccacedro) | `game_modes.c`, `battle/game_modes.c` | |
 | Randomizer: voci, seme, Gen 1-3, tipi, strumenti, mosse | `challenges.c`, `plus_features.c` | evoluzioni, starter e uova scelti |
+| Divinazione dopo che chi l'ha usata è uscito, contro un bersaglio immune | `battle/move_effect/future_sight.c` | |
 | POISON SURVIVE, FAST WEATHER | `plus_features.c`, `battle/plus_features.c` | |
 | TcloneR | `tcloner.c` | |
 | Missioni secondarie: conteggi, stati, quando si aprono, migrazione | `side_quests.c`, `side_deliveries.c` | script delle mappe, scene, lotte da script; Deadly Buzz, Raging Bull, Tower Shadow e Fog Shadow oltre l'apertura (il resto è nello script) |
@@ -80,4 +81,4 @@ Tre livelli:
 | Schermate (borsa, squadra, Pokédex, menu a striscia, libro, editor delle statistiche, targhette) e tema scuro | disegnano pixel: il runner non ha un occhio | smoke per l'apertura, screenshot a mano |
 | Sfondi di lotta, pannello della palla, titolo, musiche | come sopra | a mano |
 | Pokémon visibili nel campo: andature, percezione, comparsa; lancio della Ball; lotta nel campo mentre si gioca | servono mappa, sprite e tempo che scorre: nel runner non c'è una mappa caricata | smoke per una cattura; il resto a mano |
-| Script delle mappe (dialoghi, cutscene, lotte da script) | servono mappa e tasti | smoke per il caricamento; il resto a mano |
+| Script delle mappe (dialoghi, cutscene, lotte da script) | servono mappa e tasti | smoke per il caricamento; `tools/check_waitstates.py` in CI per le attese doppie; il resto a mano |

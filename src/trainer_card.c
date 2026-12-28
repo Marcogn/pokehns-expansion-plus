@@ -146,8 +146,8 @@ static const u16 sHnsTrainerCardCopper_Pal[] = INCBIN_U16("graphics/trainer_card
 static const u16 sHnsTrainerCardSilver_Pal[] = INCBIN_U16("graphics/trainer_card/hns/silver.gbapal");
 static const u16 sHnsTrainerCardGold_Pal[]   = INCBIN_U16("graphics/trainer_card/hns/gold.gbapal");
 static const u32 sHnsTrainerCardBadgesCombined_Gfx[] = INCBIN_U32("graphics/trainer_card/hns/combined_badges.4bpp.smol");
-static const u16 sHnsTrainerCardBadges_Pal[] = INCBIN_U16("graphics/trainer_card/badges.gbapal");
-static const u16 sKantoTrainerCardBadges_Pal[] = INCBIN_U16("graphics/trainer_card/frlg/badges.gbapal");
+static const u16 sHnsTrainerCardBadges_Pal[] = INCGFX_U16("graphics/trainer_card/badges.png", ".gbapal");
+static const u16 sKantoTrainerCardBadges_Pal[] = INCGFX_U16("graphics/trainer_card/frlg/badges.png", ".gbapal");
 
 // The tier of the card, by the stars: entry 13 of the palette of the art it had.
 static const u16 *const sCardTierPals[] =

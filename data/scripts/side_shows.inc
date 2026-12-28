@@ -7,7 +7,6 @@ SideShow_EventScript_Choose::
 	closemessage
 	fadescreen FADE_TO_BLACK
 	special ChoosePartyMon
-	waitstate
 	lock
 	special SideShow_CheckChosen
 	goto_if_ne VAR_RESULT, SIDE_SHOW_OK, SideShow_EventScript_ChooseEnd

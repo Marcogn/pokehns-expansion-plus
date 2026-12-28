@@ -81,7 +81,7 @@ static const u8 sText_SetTitle[] = _("Set the clock");
 static const u8 sText_SetKeys[] = _("{DPAD_LEFTRIGHT} Turn  {A_BUTTON} Confirm");
 static const u8 sText_ViewKeys[] = _("{R_BUTTON} Set  {A_BUTTON} Close");
 
-static const u32 sHand_Gfx[] = INCBIN_U32("graphics/wallclock/hand.4bpp.smol");
+static const u32 sHand_Gfx[] = INCGFX_U32("graphics/wallclock/hand.png", ".4bpp.smol");
 
 static const struct WindowTemplate sWindowTemplates[] =
 {

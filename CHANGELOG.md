@@ -6,6 +6,26 @@ tag `v2.0.6.PLUS.3`) as the release notes, and refuses to run without one:
 add the section before releasing. This file has the full detail of every
 feature; [`README.md`](README.md) is the short tour for players.
 
+## 2.0.6.PLUS.23
+
+### Changed
+- **New battle animations for the Alola starters and other Pokémon of that region**: the
+  Litten and Popplio families, Yungoos, Gumshoos, Mareanie, Toxapex, Minior, Mimikyu and
+  Wishiwashi now move with two frames when they enter the battle.
+- **Some Pokémon that walk on the map are drawn better**: the Tirtouga, Minccino, Scraggy,
+  Gothita, Vanillite and Zorua families, Krokorok, Scolipede, Garbodor, Maractus and Jellicent.
+
+### Fixed
+- **Dozens of corrections from the engine**, most of them in battle: Future Sight after
+  its user has left the field, Encore on a Pokémon that flinched, Poison Puppeteer, Symbiosis,
+  Toxic Debris, Red Card, Air Balloon, Eject Pack, Strength Sap on a miss, Weather Ball with
+  Utility Umbrella, Innards Out, the Ruin abilities, Guard Dog, King's Rock with Serene Grace,
+  Illusion, and Loaded Dice with Skill Link.
+- **The name plate no longer flickers** between two messages of the same conversation.
+
+### Upstream
+- pokeemerald-expansion 1.15.3 (Heart & Soul 2.0.6 was on a version between 1.15.1 and 1.15.2).
+
 ## 2.0.6.PLUS.22
 
 ### Added
