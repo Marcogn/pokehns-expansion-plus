@@ -1,4 +1,5 @@
 #include "global.h"
+#include "hasep_symbols.h"
 #include "battle_setup.h"
 #include "event_data.h"
 #include "menu.h"
@@ -383,6 +384,69 @@ const struct QuestInfo *QuestLog_GetInfo(u32 quest)
     return GetQuest(quest);
 }
 
+// The place and the text the book shows for a quest, and the step they come
+// from (its picture), NULL for none. The rule of the screen and of the copy
+// the companion app reads (src/hasep_app.c): neither may say more of a
+// quest than the other.
+const struct QuestStep *QuestLog_GetText(u32 quest, const struct QuestProgress *progress, const u8 **map, const u8 **desc)
+{
+    const struct QuestInfo *info = GetQuest(quest);
+    const struct QuestStep *step = NULL;
+
+    *map = *desc = NULL;
+    if (info == NULL)
+        return NULL;
+    if (progress->state == QUEST_STATE_LOCKED)
+    {
+        // Far enough in the story, where it starts, and nothing else.
+        *map = QuestLog_GetStartPlace(quest);
+        return NULL;
+    }
+    // A quest with no texts yet is shown, just empty.
+    if (progress->state == QUEST_STATE_COMPLETED && info->done != NULL)
+        step = info->done;
+    else if (info->steps != NULL && progress->step < info->numSteps)
+        step = &info->steps[progress->step];
+    *map = step != NULL ? step->map : NULL;
+    if (*map == NULL && step != info->done && info->steps != NULL)
+        *map = info->steps[0].map;
+
+    *desc = step != NULL ? step->desc : NULL;
+    // The step's own text if it has one: where to collect may not be a
+    // place ("any TcloneR scientist").
+    if (progress->state == QUEST_STATE_REWARD && *desc == NULL)
+        *desc = gText_QuestBookReturnForReward;
+    else if (progress->state != QUEST_STATE_COMPLETED && step == NULL)
+        *desc = gText_QuestBookNothingYet;
+    return step;
+}
+
+// The same for a line of its list: SUBQUEST_SHOWN_*.
+u32 QuestLog_GetSubquestText(u32 quest, u32 subquest, const u8 **map, const u8 **desc)
+{
+    const struct QuestInfo *info = GetQuest(quest);
+    const struct QuestSubquestInfo *sub;
+
+    *map = *desc = NULL;
+    if (info == NULL || info->subquestInfo == NULL || subquest >= info->numSubquests)
+        return SUBQUEST_SHOWN_NOTHING;
+    sub = &info->subquestInfo[subquest];
+
+    if (QuestLog_IsSubquestDone(quest, subquest))
+    {
+        *map = info->getSubquestMap != NULL ? info->getSubquestMap(subquest) : sub->map;
+        *desc = sub->desc;
+        return SUBQUEST_SHOWN_DONE;
+    }
+    if (!QuestLog_IsSubquestHintShown(quest, subquest))
+        return SUBQUEST_SHOWN_NOTHING;
+    // Not done, but the place is the clue (Rocket infiltrators).
+    *map = info->getSubquestMap != NULL ? info->getSubquestMap(subquest) : sub->map;
+    if (info->getSubquestMap == NULL || *map == NULL)
+        *desc = sub->hint;
+    return SUBQUEST_SHOWN_HINT;
+}
+
 // questlog action, quest, arg (asm/macros/event.inc). Quest and arg may be vars.
 bool8 ScrCmd_questlog(struct ScriptContext *ctx)
 {
@@ -469,3 +533,17 @@ void QuestLog_HideAddedBanner(struct ScriptContext *ctx)
     RemoveWindow(sQuestAddedWindowId);
     sQuestAddedWindowId = WINDOW_NONE;
 }
+
+// The companion app's MISSIONS: the names and the subquests' texts, by offset
+// (include/hasep_symbols.h). What of them may be shown is in src/hasep_app.c.
+HASEP_EXPORT(sQuests);
+STATIC_ASSERT(sizeof(struct QuestInfo) == 0x34, HasepLayoutQuestInfo);
+STATIC_ASSERT(offsetof(struct QuestInfo, name) == 0x00, HasepLayoutQuestInfoName);
+STATIC_ASSERT(offsetof(struct QuestInfo, numSubquests) == 0x11, HasepLayoutQuestInfoNumSubquests);
+STATIC_ASSERT(offsetof(struct QuestInfo, subquestInfo) == 0x20, HasepLayoutQuestInfoSubquests);
+STATIC_ASSERT(offsetof(struct QuestInfo, getSubquestMap) == 0x24, HasepLayoutQuestInfoSubquestMap);
+STATIC_ASSERT(sizeof(struct QuestSubquestInfo) == 0x18, HasepLayoutQuestSubquestInfo);
+STATIC_ASSERT(offsetof(struct QuestSubquestInfo, name) == 0x00, HasepLayoutQuestSubquestName);
+STATIC_ASSERT(offsetof(struct QuestSubquestInfo, desc) == 0x04, HasepLayoutQuestSubquestDesc);
+STATIC_ASSERT(offsetof(struct QuestSubquestInfo, map) == 0x08, HasepLayoutQuestSubquestMap);
+STATIC_ASSERT(offsetof(struct QuestSubquestInfo, hint) == 0x14, HasepLayoutQuestSubquestHint);

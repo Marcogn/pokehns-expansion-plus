@@ -23,6 +23,8 @@ HEADER_SEARCH = 0x1000  # the table sits right after the GF and RHH headers
 REQUIRED = ("gPlayerParty", "gPlayerPartyCount", "gSaveBlock1Ptr", "gSaveBlock2Ptr", "gMain", "gSpeciesInfo")
 # UPPER_CASE names that are addresses, not constants: checked against nm like the rest.
 ADDRESSES = ("MAP_GROUP_COUNT",)
+# Statics whose name many files share go under a label of their own: the ELF only says that one of them is there.
+ALIASES = {"SummaryScreen_MainCB2": "MainCB2"}
 TRAINER_SIZE = 0x34  # sizeof(struct Trainer), asserted in src/hasep_symbols.c
 
 
@@ -79,6 +81,7 @@ def main():
             note = "ZERO ADDRESS"
         if not note and syms is not None and (not name.isupper() or name in ADDRESSES):
             base = name.split("[", 1)[0]
+            base = ALIASES.get(base, base)
             want = syms.get(base, set())
             if base == "gTrainers":  # gTrainers[DIFFICULTY_NORMAL]: that row's start, exactly
                 row = table.get("DIFFICULTY_NORMAL", 0) * table.get("TRAINERS_COUNT", 0) * TRAINER_SIZE

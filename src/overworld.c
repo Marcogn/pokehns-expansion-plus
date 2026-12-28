@@ -34,6 +34,7 @@
 #include "fldeff.h"
 #include "follower_npc.h"
 #include "gpu_regs.h"
+#include "hasep_app.h"
 #include "heal_location.h"
 #include "io_reg.h"
 #include "item.h"
@@ -2010,6 +2011,7 @@ static void OverworldBasic(void)
     UpdateOverworldWildEncounter();
     OverworldCatch_Update();
     SideQuestMarks_Update();
+    HasepQuests_Update();
     RunLoop_Update();
 }
 

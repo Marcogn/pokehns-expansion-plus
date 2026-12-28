@@ -675,8 +675,6 @@ static void FieldCallback_Dive(void);
 static void UpdateHPBar(u8 spriteId, u16 hp, u16 maxhp);
 static bool32 IsHPRecoveryItem(enum Item item);
 static void GetMedicineItemEffectMessage(enum Item item, u32 statusCured);
-static bool32 NotUsingHPEVItemOnShedinja(struct Pokemon *mon, enum Item item);
-static bool32 IsEVItemBlockedByChallenge(enum Item item);
 static bool32 IsItemFlute(enum Item item);
 static void DisplayLearnMoveMessage(const u8 *str);
 static void UNUSED DisplayExpPoints(u8 taskId, TaskFunc task, u8 holdEffectParam);

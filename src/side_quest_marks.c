@@ -4,6 +4,7 @@
 #include "event_object_movement.h"
 #include "field_effect.h"
 #include "field_weather.h"
+#include "hasep_app.h"
 #include "main.h"
 #include "palette.h"
 #include "pokemon.h"
@@ -541,6 +542,7 @@ static void ReadMarks(void)
 void SideQuestMarks_SetDirty(void)
 {
     sMarksDirty = TRUE;
+    HasepQuests_SetDirty(); // the companion app's copy of the book follows the same moments
 }
 
 // callnative from a scene that shows a balloon over an NPC with a mark: they
