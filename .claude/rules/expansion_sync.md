@@ -9,7 +9,8 @@ paths:
 
 # Salire di versione di pokeemerald-expansion
 
-Siamo alla **1.15.3** (merge vero del 28/12/2026: le prossime partono da lì).
+Siamo alla **1.15.3** (merge vero del 28/12/2026). Le tappe fino alla 1.18.0:
+`docs/plans/expansion-1.18.md`; ogni PR si unisce con un **merge commit**.
 Prima, HnS era su un commit del 29/04/2026 (`3efb836f`), **prima** del tag
 1.15.2 pur dichiarandola: la base giusta la dice `git merge-base`, non
 `expansion.h`. Il clone della sessione è shallow: prima `git fetch --unshallow
