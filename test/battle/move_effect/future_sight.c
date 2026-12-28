@@ -305,9 +305,11 @@ SINGLE_BATTLE_TEST("Future Sight is affected by Beads of Ruin on the original sl
     }
 }
 
-// The user's party data stands in for the Pokémon on the field while the damage
-// is worked out: an immune target must not leave it there.
-SINGLE_BATTLE_TEST("Future Sight on an immune target leaves the Pokémon that replaced its user as it was")
+// After "It doesn't affect" the TV show code (battle_tv.c) works out the damage of
+// every move the attacker knows. With no Future Sight pending the slot it reads is
+// 0: with another Pokémon on the field, the first of the party took its place and
+// stayed. That code skips recorded battles, as these are: the call is made here.
+SINGLE_BATTLE_TEST("Future Sight's damage against an immune target leaves the Pokémon on the field as it was")
 {
     GIVEN {
         ASSUME(GetMoveType(MOVE_FUTURE_SIGHT) == TYPE_PSYCHIC);
@@ -316,13 +318,15 @@ SINGLE_BATTLE_TEST("Future Sight on an immune target leaves the Pokémon that re
         PLAYER(SPECIES_WYNAUT);
         OPPONENT(SPECIES_UMBREON);
     } WHEN {
-        TURN { MOVE(player, MOVE_FUTURE_SIGHT); }
         TURN { SWITCH(player, 1); }
-        TURN {}
-    } SCENE {
-        ANIMATION(ANIM_TYPE_MOVE, MOVE_FUTURE_SIGHT, player);
-        NOT HP_BAR(opponent);
     } THEN {
+        struct BattleContext ctx = {0};
+        ctx.battlerAtk = B_BATTLER_0;
+        ctx.battlerDef = B_BATTLER_1;
+        ctx.move = ctx.chosenMove = MOVE_FUTURE_SIGHT;
+        ctx.moveType = TYPE_PSYCHIC;
+        EXPECT_EQ(player->species, SPECIES_WYNAUT);
+        CalculateMoveDamage(&ctx);
         EXPECT_EQ(player->species, SPECIES_WYNAUT);
     }
 }

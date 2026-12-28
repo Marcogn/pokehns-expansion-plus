@@ -33,6 +33,8 @@ Prima, HnS era su un commit del 29/04/2026 (`3efb836f`), **prima** del tag
   nostri file dopo il merge (`delete_implicit_waitstates.py hns`).
 - **Targhetta del nome**: `TrySpawnNamebox` vuole il testo già espanso;
   `SpeakerName_ResolveForMessage()` va prima (`ExpandStringAndStartDrawFieldMessage`).
-- **Divinazione** ora passa da `DoMoveDamageCalc` con l'attaccante messo al
-  posto di chi è in campo: la 1.15.3 non lo rimette a posto se il bersaglio è
-  immune (corretto qui come nella 1.18.0).
+- **Divinazione** passa da `DoMoveDamageCalc` con i dati di un altro Pokémon al
+  posto di chi è in campo, e la 1.15.3 non li rimetteva a posto se il bersaglio
+  è immune (corretto qui come nella 1.18.0). Bastava **conoscerla**: dopo "non
+  ha effetto" `battle_tv.c` ricalcola tutte le mosse. Nei test quel codice non
+  gira (sono lotte `RECORDED_LINK`): si prova in emulatore.

@@ -8044,7 +8044,7 @@ static inline s32 DoFutureSightAttackDamageCalc(struct BattleContext *ctx)
 
     if (ctx->typeEffectivenessModifier == UQ_4_12(0.0))
     {
-        FreeRestoreBattleMons(savedBattleMons); // from expansion 1.18.0: 1.15.3 leaks the save and leaves the attacker replaced
+        FreeRestoreBattleMons(savedBattleMons); // from expansion 1.18.0: without it the attacker stays replaced (reached from battle_tv.c)
         return 0;
     }
 
