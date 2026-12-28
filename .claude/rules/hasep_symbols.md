@@ -88,7 +88,9 @@ coincide con la release in tutta la EWRAM, Hasep no (party +0x58, borsa +0xC...)
   - **Libro delle missioni: `gHasepQuests*`, una copia in EWRAM tenuta da `hasep_app.c`** (l'app non può chiamare le
     ~50 funzioni di stato). Contiene solo ciò che il libro mostra: segreti e indizi si decidono qui, con
     `QuestLog_GetText` / `QuestLog_GetSubquestText`, le stesse del libro. Una missione per frame, dopo
-    `SideQuestMarks_SetDirty`: la più cara costa 67k cicli su 281k. `gHasepQuestsReady` = tutte lette. Un segreto nuovo del
+    `SideQuestMarks_SetDirty`. **Quelle lente (tipi, censimenti, box) si preparano a pezzi** (`QuestLog_PreparePiece`):
+    intere costano fino a 7 frame, e solo su un salvataggio avanzato; a pezzi, al massimo 84k cicli su 281k. Una
+    missione nuova che scorre Pokédex o box va aggiunta lì. `gHasepQuestsReady` = tutte lette. Un segreto nuovo del
     libro va messo in quelle due funzioni, non in `quest_book.c`. Spazio finito per righe, luoghi o testi:
     lo dicono i test "Companion app: ..." (`test/hasep_app.c`).
 - `gHasepAppScratch[32]` (EWRAM) è la RAM dove l'app scrive argomenti e lo

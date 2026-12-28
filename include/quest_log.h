@@ -85,6 +85,8 @@ struct QuestInfo
     void (*bufferText)(void);
 };
 
+bool32 QuestLog_PreparePiece(u32 quest, u32 piece);
+void QuestLog_UsePrepared(bool32 use);
 void QuestLog_GetProgress(u32 quest, struct QuestProgress *progress);
 u32 QuestLog_GetState(u32 quest);
 u32 QuestLog_GetStep(u32 quest);

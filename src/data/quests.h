@@ -2795,9 +2795,19 @@ static const struct QuestStep sForestSteps[FOREST_STEP_COUNT] =
 };
 static const struct QuestStep sForestDone = { sText_ForestDone, sText_StoryViridianForest, SPECIES_PICHU_SPIKY_EARED, QUEST_SPRITE_MON };
 
-static bool32 OwnsSpikyEaredPichu(void)
+static bool32 IsSpikyEaredPichuInBox(u32 box)
 {
-    u32 box, pos;
+    for (u32 pos = 0; pos < IN_BOX_COUNT; pos++)
+    {
+        if (GetBoxMonDataAt(box, pos, MON_DATA_SPECIES) == SPECIES_PICHU_SPIKY_EARED)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+static bool32 IsSpikyEaredPichuOutOfBoxes(void)
+{
+    u32 pos;
 
     // Not the Route 5 Day Care's slot: only FireRed's map has a script for it.
     for (pos = 0; pos < DAYCARE_MON_COUNT; pos++)
@@ -2811,15 +2821,30 @@ static bool32 OwnsSpikyEaredPichu(void)
         if (GetMonData(&gPlayerParty[pos], MON_DATA_SPECIES) == SPECIES_PICHU_SPIKY_EARED)
             return TRUE;
     }
-    for (box = 0; box < TOTAL_BOXES_COUNT; box++)
+    return FALSE;
+}
+
+static bool32 OwnsSpikyEaredPichu(void)
+{
+    if (IsSpikyEaredPichuOutOfBoxes())
+        return TRUE;
+    for (u32 box = 0; box < TOTAL_BOXES_COUNT; box++)
     {
-        for (pos = 0; pos < IN_BOX_COUNT; pos++)
-        {
-            if (GetBoxMonDataAt(box, pos, MON_DATA_SPECIES) == SPECIES_PICHU_SPIKY_EARED)
-                return TRUE;
-        }
+        if (IsSpikyEaredPichuInBox(box))
+            return TRUE;
     }
     return FALSE;
+}
+
+// The same search a piece a frame, for QuestLog_PreparePiece: every box
+// decrypted at once takes more than a frame.
+static bool32 SearchSpikyEaredPichu(u32 piece)
+{
+    if (piece > TOTAL_BOXES_COUNT || VarGet(VAR_VIRIDIAN_FOREST_PICHU) < 4 || FlagGet(FLAG_CAUGHT_SPIKY_EARED_PICHU))
+        return FALSE;
+    if (piece == 0 ? IsSpikyEaredPichuOutOfBoxes() : IsSpikyEaredPichuInBox(piece - 1))
+        FlagSet(FLAG_CAUGHT_SPIKY_EARED_PICHU);
+    return TRUE;
 }
 
 static void GetForestProgress(struct QuestProgress *progress)
@@ -2833,7 +2858,7 @@ static void GetForestProgress(struct QuestProgress *progress)
 
     // Caught in a save from before the flag: the Pokémon itself is the only proof.
     // Not only while the Pichu is gone: winning at the League brings it back anyway.
-    if (pichu >= 4 && !FlagGet(FLAG_CAUGHT_SPIKY_EARED_PICHU) && OwnsSpikyEaredPichu())
+    if (pichu >= 4 && !FlagGet(FLAG_CAUGHT_SPIKY_EARED_PICHU) && !sUsePrepared && OwnsSpikyEaredPichu())
         FlagSet(FLAG_CAUGHT_SPIKY_EARED_PICHU);
 
     progress->state = QUEST_STATE_ACTIVE;

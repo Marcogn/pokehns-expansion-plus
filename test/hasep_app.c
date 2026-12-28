@@ -5,12 +5,14 @@
 #include "main.h"
 #include "pokedex.h"
 #include "pokemon.h"
+#include "pokemon_storage_system.h"
 #include "quest_log.h"
 #include "side_quests.h"
 #include "string_util.h"
 #include "text.h"
 #include "test/test.h"
 #include "constants/items.h"
+#include "constants/pokedex.h"
 #include "constants/reds_path.h"
 #include "constants/tcloner.h"
 
@@ -18,17 +20,67 @@
 // (src/hasep_app.c). The addresses and the layouts are checked by the build:
 // tools/hasep_symbols.py and the STATIC_ASSERTs of src/hasep_symbols.c.
 
-// A pass over the whole book, as the field makes it: a quest a frame.
-static void ReadBook(void)
+// A pass over the whole book, as the field makes it: a quest a frame, more
+// for the slow ones. The most a frame took, in cycles.
+static u32 ReadBook(void)
 {
+    u32 worst = 0;
+
     SideQuestMarks_SetDirty();
-    for (u32 i = 0; i < QUEST_COUNT; i++)
+    gHasepQuestsReady = FALSE;
+    for (u32 i = 0; i < 2000 && !gHasepQuestsReady; i++)
+    {
+        u32 cycles;
+
+        CycleCountStart();
         HasepQuests_Update();
+        cycles = CycleCountEnd();
+        worst = max(worst, cycles);
+    }
+    EXPECT(gHasepQuestsReady);
+    return worst;
+}
+
+// A save at its end: the whole Pokédex, full boxes and party, a full bag.
+static void FillSave(void)
+{
+    struct Pokemon *mon = &gPlayerParty[0];
+
+    CreateMonWithIVs(mon, SPECIES_RATTATA, 50, 0, OTID_STRUCT_PRESET(0), 0);
+    for (u32 i = 1; i < PARTY_SIZE; i++)
+        gPlayerParty[i] = *mon;
+    for (u32 box = 0; box < TOTAL_BOXES_COUNT; box++)
+    {
+        for (u32 pos = 0; pos < IN_BOX_COUNT; pos++)
+            *GetBoxedMonPtr(box, pos) = mon->box;
+    }
+    for (u32 dexNum = 1; dexNum <= NATIONAL_DEX_COUNT; dexNum++)
+    {
+        GetSetPokedexFlag(dexNum, FLAG_SET_SEEN);
+        GetSetPokedexFlag(dexNum, FLAG_SET_CAUGHT);
+    }
+    for (u32 item = ITEM_NONE + 1; item < ITEMS_COUNT; item++)
+        AddBagItem(item, 1);
+}
+
+// The quests whose state is worked out from the Pokédex and the boxes, taken on.
+static void OpenSlowQuests(void)
+{
+    FlagSet(FLAG_SYS_POKEDEX_GET);
+    FlagSet(FLAG_IS_CHAMPION);
+    VarSet(VAR_NEWBARKTOWN_LABSTATE, JOHTO_DEX_LAB_STATE);
+    FlagSet(FLAG_SQ_TYPES_TOLD);
+    FlagSet(FLAG_SQ_CENSUS_ACCEPTED);
+    FlagSet(FLAG_SQ_CENSUS_KANTO_ACCEPTED);
+    VarSet(VAR_VIRIDIAN_FOREST_PICHU, 4);
 }
 
 TEST("Companion app: the copy says of every quest what the quest book shows")
 {
     PARAMETRIZE { FlagClear(FLAG_SYS_GAME_CLEAR); }
+    PARAMETRIZE { OpenSlowQuests(); }
+    PARAMETRIZE { FillSave(); OpenSlowQuests(); }
+    PARAMETRIZE { FillSave(); OpenSlowQuests(); GetSetPokedexFlag(SpeciesToNationalPokedexNum(SPECIES_PIDGEY), FLAG_SET_SEEN); gSaveBlock1Ptr->dexCaught[1] = 0; }
     PARAMETRIZE { FlagSet(FLAG_SYS_GAME_CLEAR); FlagSet(FLAG_DEFEATED_RED); for (u32 i = 0; i < 16; i++) FlagSet(FLAG_BADGE01_GET + i); }
 
     u32 rows = 0;
@@ -159,27 +211,130 @@ TEST("Companion app: a favorite follows, and a pass in progress starts over")
     EXPECT_EQ(gHasepQuests[0].firstRow, 0);
 }
 
-TEST("Companion app: no quest of the copy costs the field a frame")
+// The empty save says little: what is slow is the Pokédex, the boxes and the
+// maps' wild tables, and only once their quests are open. Before the pieces, 1.9
+// million cycles (seven frames) for the census.
+TEST("Companion app: no frame of the copy costs the field a frame, on a save at its end too")
 {
-    u32 worst = 0, worstQuest = 0;
+    u32 worst, vars = 0;
+    bool32 full = FALSE, flags = FALSE;
+
+    for (u32 i = 0; i < 24; i++)
+        PARAMETRIZE { full = i % 2; flags = i % 4 >= 2; vars = i / 4; }
+
+    if (flags)
+        memset(gSaveBlock1Ptr->flags, 0xFF, sizeof(gSaveBlock1Ptr->flags));
+    for (u32 var = VAR_REPEL_STEP_COUNT; var <= VARS_END; var++)
+        VarSet(var, vars * 3);
+    if (full)
+        FillSave();
+    OpenSlowQuests();
+    FlagClear(FLAG_CAUGHT_SPIKY_EARED_PICHU);
+    FlagClear(FLAG_SQ_TYPES_DONE);
+    worst = ReadBook();
+    Test_MgbaPrintf("worst frame: %d cycles", worst);
+    EXPECT_LT(worst, 280896 / 3); // a third of a frame
+}
+
+static void PrepareQuest(u32 quest)
+{
+    for (u32 piece = 0; QuestLog_PreparePiece(quest, piece); piece++)
+        EXPECT_LT(piece, 1000);
+}
+
+// The pieces miss nothing at their edges: one species in `step` is missing, or
+// is the only one, so every number is on both sides.
+TEST("Companion app: what is counted in pieces is what the game counts at once")
+{
+    u8 pieces[TYPE_COLLECTOR_TYPE_COUNT], whole[TYPE_COLLECTOR_TYPE_COUNT];
+    u32 step = 0, johto;
+    bool32 missing = FALSE;
+
+    for (u32 i = 0; i < 12; i++)
+        PARAMETRIZE { missing = i % 2; step = i / 2; }
+
+    OpenSlowQuests();
+    for (u32 dexNum = 1; dexNum <= NATIONAL_DEX_COUNT; dexNum++)
+    {
+        bool32 one = step == 5 ? dexNum % 97 == 0 : dexNum % 6 == step;
+
+        if (one != missing)
+            GetSetPokedexFlag(dexNum, FLAG_SET_CAUGHT);
+    }
+
+    PrepareQuest(QUEST_TYPE_COLLECTOR);
+    PrepareQuest(QUEST_JOHTO_DEX);
+    QuestLog_UsePrepared(TRUE);
+    TypeCollector_CountCaught(pieces);
+    johto = JohtoDex_GetCaught();
+    QuestLog_UsePrepared(FALSE);
+    TypeCollector_CountCaught(whole);
+    EXPECT_EQ(johto, JohtoDex_GetCaught());
+    for (u32 i = 0; i < TYPE_COLLECTOR_TYPE_COUNT; i++)
+        EXPECT_EQ(pieces[i], whole[i]);
+}
+
+// With one species in 31 missing, most areas are done and the others lack a
+// species or two: each table left out is an area done too early.
+TEST("Companion app: a census scanned in pieces finds the areas the game finds at once")
+{
+    u8 done[CENSUS_REGION_COUNT][64], caught[NUM_DEX_FLAG_BYTES];
+    u32 missing = 0, areas = 0;
+
+    for (u32 i = 0; i < 31; i++)
+        PARAMETRIZE { missing = i; }
+
+    OpenSlowQuests();
+    for (u32 dexNum = 1; dexNum <= NATIONAL_DEX_COUNT; dexNum++)
+    {
+        if (dexNum % 31 != missing)
+            GetSetPokedexFlag(dexNum, FLAG_SET_CAUGHT);
+    }
+
+    PrepareQuest(QUEST_DEXNAV_CENSUS);
+    PrepareQuest(QUEST_DEXNAV_KANTO);
+    for (u32 region = 0; region < CENSUS_REGION_COUNT; region++)
+    {
+        EXPECT_LE(Census_GetAreaCount(region), ARRAY_COUNT(done[region]));
+        for (u32 i = 0; i < Census_GetAreaCount(region); i++)
+            areas += done[region][i] = Census_IsAreaDone(region, i);
+    }
+    // With a Pokédex that lost species the game forgets every area, and then looks at all at once.
+    memcpy(caught, gSaveBlock1Ptr->dexCaught, sizeof(caught));
+    memset(gSaveBlock1Ptr->dexCaught, 0, sizeof(caught));
+    Census_IsAreaDone(CENSUS_JOHTO, 0);
+    memcpy(gSaveBlock1Ptr->dexCaught, caught, sizeof(caught));
+    for (u32 region = 0; region < CENSUS_REGION_COUNT; region++)
+    {
+        for (u32 i = 0; i < Census_GetAreaCount(region); i++)
+            EXPECT_EQ(done[region][i], Census_IsAreaDone(region, i));
+    }
+    EXPECT_GT(areas, 0);
+}
+
+TEST("Companion app: the Pichu of an older save is found, wherever it is")
+{
+    struct Pokemon *mon = &gPlayerParty[0];
+    u32 box = 0;
+
+    PARAMETRIZE { box = 0; }
+    PARAMETRIZE { box = TOTAL_BOXES_COUNT - 1; }
+    PARAMETRIZE { box = TOTAL_BOXES_COUNT; } // the party
 
     ZeroPlayerPartyMons();
-    SideQuestMarks_SetDirty();
-    for (u32 i = 0; i < QUEST_COUNT; i++)
+    ResetPokemonStorageSystem();
+    FlagClear(FLAG_CAUGHT_SPIKY_EARED_PICHU);
+    VarSet(VAR_VIRIDIAN_FOREST_PICHU, 4);
+    ReadBook();
+    EXPECT_EQ(gHasepQuests[QUEST_FOREST].state, QUEST_STATE_ACTIVE);
+    CreateMonWithIVs(mon, SPECIES_PICHU_SPIKY_EARED, 30, 0, OTID_STRUCT_PRESET(0), 0);
+    if (box < TOTAL_BOXES_COUNT)
     {
-        u32 cycles;
-
-        CycleCountStart();
-        HasepQuests_Update();
-        cycles = CycleCountEnd();
-        if (cycles > worst)
-        {
-            worst = cycles;
-            worstQuest = i;
-        }
+        *GetBoxedMonPtr(box, IN_BOX_COUNT - 1) = mon->box;
+        ZeroPlayerPartyMons();
     }
-    Test_MgbaPrintf("worst quest %d: %d cycles", worstQuest, worst);
-    EXPECT_LT(worst, 280896 / 4); // a quarter of a frame
+    ReadBook();
+    EXPECT_EQ(gHasepQuests[QUEST_FOREST].state, QUEST_STATE_COMPLETED);
 }
 
 TEST("Companion app: the base stat challenge, for the stats in the boxes")

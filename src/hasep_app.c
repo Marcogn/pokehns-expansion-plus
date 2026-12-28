@@ -36,6 +36,7 @@ EWRAM_DATA u8 gHasepQuestsReady = FALSE;
 EWRAM_DATA u16 gHasepEqualizedBaseStat = 0;
 
 static EWRAM_DATA u8 sQuestsLeft = 0;
+static EWRAM_DATA u8 sNextPiece = 0;
 static EWRAM_DATA u16 sNextRow = 0;
 static EWRAM_DATA u8 sNextPlace = 0;
 static EWRAM_DATA u8 sNextText = 0;
@@ -137,17 +138,30 @@ static void CopyQuest(u32 quest)
 void HasepQuests_SetDirty(void)
 {
     sQuestsLeft = QUEST_COUNT;
-    sNextRow = sNextPlace = sNextText = 0;
+    sNextPiece = sNextRow = sNextPlace = sNextText = 0;
     gHasepEqualizedBaseStat = GetBaseStatEqualizerValue();
 }
 
 // OverworldBasic, every frame in the field: one quest at a time, because all of
 // them together count the Pokedex, the bag and the boxes and would skip frames.
+// A few would by themselves: those first take as many frames as they need.
 void HasepQuests_Update(void)
 {
+    u32 quest = QUEST_COUNT - sQuestsLeft;
+
     if (sQuestsLeft == 0)
         return;
-    CopyQuest(QUEST_COUNT - sQuestsLeft);
+    if (QuestLog_PreparePiece(quest, sNextPiece))
+    {
+        // The census keeps its own place, and can take more pieces than fit here.
+        if (sNextPiece < 0xFF)
+            sNextPiece++;
+        return;
+    }
+    sNextPiece = 0;
+    QuestLog_UsePrepared(TRUE);
+    CopyQuest(quest);
+    QuestLog_UsePrepared(FALSE);
     if (--sQuestsLeft == 0)
         gHasepQuestsReady = TRUE;
 }

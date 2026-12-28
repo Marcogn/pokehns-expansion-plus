@@ -19,6 +19,9 @@
 // past QUEST_SAVE_BASE_QUESTS and the slots past QUEST_SAVE_BASE_OWN_SLOTS are in
 // gSaveBlock2Ptr->pokedex.questLogMore, and only the helpers below know it.
 
+// While the companion app's copy of a quest is made (QuestLog_PreparePiece).
+static EWRAM_DATA bool8 sUsePrepared = FALSE;
+
 #include "data/quests.h"
 
 STATIC_ASSERT(QUEST_COUNT <= QUEST_SAVE_MAX_QUESTS, QuestLogQuestsFitSave);
@@ -109,6 +112,22 @@ static u32 GetOwnSubquestBit(const struct QuestInfo *info, u32 subquest)
         return QUEST_OWN_SUBQUEST_COUNT;
     bit = info->subquestBitStart + subquest;
     return bit < QUEST_OWN_SUBQUEST_COUNT ? bit : QUEST_OWN_SUBQUEST_COUNT;
+}
+
+// Some quests cannot be read within a frame: whoever reads them while the
+// player walks calls this once a frame, piece 0, 1..., until it is FALSE, then
+// reads the quest between the two QuestLog_UsePrepared.
+bool32 QuestLog_PreparePiece(u32 quest, u32 piece)
+{
+    if (quest == QUEST_FOREST)
+        return SearchSpikyEaredPichu(piece);
+    return SideQuests_PreparePiece(quest, piece);
+}
+
+void QuestLog_UsePrepared(bool32 use)
+{
+    sUsePrepared = use;
+    SideQuests_UsePrepared(use);
 }
 
 void QuestLog_GetProgress(u32 quest, struct QuestProgress *progress)
