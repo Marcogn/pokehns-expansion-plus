@@ -13,6 +13,7 @@ paths:
   - "data/maps/GoldenrodCity_hns/**"
   - "data/maps/CeruleanCity_hns/**"
   - "data/maps/PalletTown_Lab_hns/**"
+  - "data/maps/SaffronCity_SilphCo_hns/**"
 ---
 
 # Cattura dei Pokémon degli allenatori (TcloneR, ex `TRAINER CATCH`)
@@ -48,20 +49,22 @@ fatti.
   scaglioni; tabella `sRewards` (`tcloner.c`). `EventScript_TClonerRewards`
   controlla `checkitemspace` prima di `giveitem` **e il risultato dopo**
   (col randomizer l'oggetto può cambiare). Gli shiny vanno sempre nel PC.
-- `VAR_TCLONER_STAGE` (0x40C2) = ultima tappa dello scienziato, 0-5. **0x40FA e
+- `VAR_TCLONER_STAGE` (0x40C2) = ultima tappa dello scienziato, 0-5; la
+  **Silph** (29/12, fra Cerulean 4 e Pallet 5) è `FLAG_TCLONER_MET_SILPH` (0x4F7), non una tappa: nei
+  salvataggi vecchi 5 vuol già dire Pallet. Condizione unica `TClonerIsAtSilph()`. **0x40FA e
   0x40FB non sono liberi**: li usa il randomizer.
 - Nuzlocke: con un allenatore `SetNuzlockeChecks` non gira, il clone non
   consuma l'incontro della zona. Level cap: nessuno.
 
 ## Lo scienziato
 
-Sei oggetti `OBJ_EVENT_GFX_SCIENTIST_M_HNS`, uno per mappa, ognuno col suo
-flag `FLAG_HIDE_TCLONER_*` (`FLAG_UNUSED_EXTENDED_80..85`). Le mappe chiamano
+Sette oggetti `OBJ_EVENT_GFX_SCIENTIST_M_HNS`, uno per mappa, ognuno col suo
+flag `FLAG_HIDE_TCLONER_*` (`FLAG_UNUSED_EXTENDED_80..85`; alla Silph `FLAG_TEMP_1`). Le mappe chiamano
 solo `TCloner_EventScript_UpdateNpcs` da `ON_TRANSITION`. **La visibilità si
 ricalcola a ogni ingresso** (tappa *s* visibile se `STAGE < s` più la
 condizione di mappa), quindi nessuna migrazione. Condizioni: covo se
 `VAR_MAHOGANY_TOWN_STATE < 14`, negozio se `>= 14`; Goldenrod da
-`VAR_GOLDENROD_CITY_STATE >= 6`; Pallet da tappa `>= 4`, per sempre. Il font
+`VAR_GOLDENROD_CITY_STATE >= 6`; Pallet da tappa 4 con la Silph fatta, per sempre. Il font
 non ha la lineetta lunga ("stea… ahem"). **Uscita di scena con
 `fadescreenswapbuffers`** (issue #84): `fadescreen FADE_TO_BLACK` salva le
 palette già tinte dall'ora e il `FADE_FROM_BLACK` le tingeva di nuovo (di notte

@@ -715,6 +715,7 @@ gSpecials::
 	def_special TClonerGetNextReward
 	def_special TClonerClaimItemReward
 	def_special TClonerGiveRewardMon
+	def_special TClonerCheckAtSilph
 	def_special RedsPath_LoadRedsParty
 	def_special RedsPath_RestorePlayerParty
 	def_special RedsPath_IsGymLeaderBeaten, requests_effects=TRUE

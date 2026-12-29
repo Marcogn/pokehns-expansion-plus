@@ -8,6 +8,8 @@
 #include "pokemon_storage_system.h"
 #include "quest_log.h"
 #include "save.h"
+#include "string_util.h"
+#include "tcloner.h"
 #include "constants/items.h"
 #include "constants/quests.h"
 #include "constants/species.h"
@@ -132,6 +134,44 @@ TEST("Quest book: the next reward is NEW again once the last one was collected")
     QuestLog_SyncSeen();            // the book was opened in between
     VarSet(VAR_TCLONER_COUNT, 20);
     EXPECT(QuestLog_IsNew(QUEST_TCLONER, QuestLog_GetState(QUEST_TCLONER)));
+}
+
+static const u8 sSaffron[] = _("Saffron City");
+static const u8 sPallet[] = _("Pallet Town");
+
+TEST("Quest book: the TcloneR's scientist is at Silph Co. between Cerulean and Oak's lab")
+{
+    static const struct { u8 stage; bool8 metSilph; const u8 *place; } sStops[] =
+    {
+        { 4, FALSE, sSaffron },
+        { 4, TRUE,  sPallet },
+        { 5, FALSE, sPallet }, // a save from before Silph Co.
+        { 5, TRUE,  sPallet },
+    };
+
+    for (u32 i = 0; i < 2 * ARRAY_COUNT(sStops); i++)
+    {
+        u32 stop = i / 2;
+        struct QuestProgress progress;
+        const struct QuestInfo *info = QuestLog_GetInfo(QUEST_TCLONER);
+
+        VarSet(VAR_TCLONER_STAGE, sStops[stop].stage);
+        if (sStops[stop].metSilph)
+            FlagSet(FLAG_TCLONER_MET_SILPH);
+        else
+            FlagClear(FLAG_TCLONER_MET_SILPH);
+        VarSet(VAR_TCLONER_COUNT, i % 2 == 0 ? 0 : 10); // without and with a prize waiting
+        info->getProgress(&progress);
+        EXPECT_EQ(progress.state, i % 2 == 0 ? QUEST_STATE_ACTIVE : QUEST_STATE_REWARD);
+        EXPECT_EQ(StringCompare(info->steps[progress.step].map, sStops[stop].place), 0);
+        EXPECT_EQ(TClonerIsAtSilph(), stop == 0);
+    }
+    for (u32 stage = 0; stage < 4; stage++)
+    {
+        FlagClear(FLAG_TCLONER_MET_SILPH);
+        VarSet(VAR_TCLONER_STAGE, stage);
+        EXPECT(!TClonerIsAtSilph());
+    }
 }
 
 enum { STORY_START, STORY_CHAMPION, STORY_KANTO_BADGES, STORY_RED };

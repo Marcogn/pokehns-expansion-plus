@@ -564,13 +564,13 @@ In the story order of the Quest Book.
 | [Alola Tour](#side-stories) | a captain | **Route 13**, by the sea | in Kanto, with or without the strange souvenir |
 | [Baoba's Business](#side-stories) | Baoba, on the phone | **Fuchsia City** | when he calls you there |
 | [Help Wanted](#help-wanted) | the nurse | **Fuchsia City**, Pokémon Center | in Kanto |
-| [Ninja School](#ninja-school) | a student of Janine's | **Fuchsia City**, outside the Gym | in Kanto |
+| [Ninja School](#ninja-school) | a student of Janine's | **Fuchsia City**, outside the Gym | after the Soul Badge (Janine) |
 | [Safari Challenge](#safari-challenge) | a warden | **Fuchsia City**, Safari Zone entrance | after the Soul Badge (Janine) |
-| [Living Fossils](#living-fossils) | a scientist | **Pewter City**, the Museum, ground floor | in Kanto |
+| [Living Fossils](#living-fossils) | a scientist | **Pewter City**, the Museum, ground floor | after the Boulder Badge (Brock) |
 | [The Moon Dance](#deliveries) | Amy, a scientist | **Mt. Moon Square**, at the east end of the lawn, on the way to a hidden clearing | in Kanto, at night |
 | [Friends in the Woods](#deliveries) | a Bug Catcher | **Route 2**, south gate of Viridian Forest | in Kanto |
 | [A New Contestant](#show-me-a-pokémon) | a lady | **Viridian City**, the Contest lobby | in Kanto |
-| [Contest Star](#a-shining-memory-stubborn-magikarp-a-mighty-flash-contest-star) | the judge | **Viridian City**, the Contest lobby | in Kanto |
+| [Contest Star](#a-shining-memory-stubborn-magikarp-a-mighty-flash-contest-star) | the judge | **Viridian City**, the Contest lobby | after *A New Contestant* |
 | [Red's Path](#reds-path) | the guide of each Kanto Gym | at the entrance of each **Kanto Gym** (Blaine's is in the **Seafoam Islands**) | once that Gym's Leader is beaten |
 | [Oak's Starters](#oaks-starters) | Prof. Oak | **Pallet Town**, Oak's lab | after 3 *Red's Path* challenges |
 | [Eevee in the Sun](#eevee-in-the-sun) | the old lady managing the mansion | **Celadon City**, Celadon Mansion 1F | after the whole *Red's Path* |
@@ -645,7 +645,7 @@ on top in both.
 <details><summary><b>How does the TcloneR quest work?</b></summary>
 
 One of Prof. Elm's former assistants went over to Team Rocket and built a
-device that clones a Trainer's Pokémon. You meet him five times along Team
+device that clones a Trainer's Pokémon. You meet him six times along Team
 Rocket's plot and learn why he did it:
 
 1. **Azalea Town**, by the Slowpoke Well entrance;
@@ -653,7 +653,8 @@ Rocket's plot and learn why he did it:
    there, then outside the souvenir shop;
 3. **Goldenrod City**, by the Radio Tower, from the takeover on;
 4. **Cerulean City**, by the Pokémon Center;
-5. **Pallet Town**, in **Oak's lab**, where he stays for good.
+5. **Saffron City**, in the lobby of **Silph Co.**;
+6. **Pallet Town**, in **Oak's lab**, where he stays for good.
 
 From the second meeting on, he hands out every prize you have earned each time
 you talk to him.

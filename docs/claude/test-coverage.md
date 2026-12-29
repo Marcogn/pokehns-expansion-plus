@@ -22,7 +22,7 @@ Tre livelli:
 | Modalità spente (Folletto, Vigore, Sincronismo, mosse moderne, abilità leggendarie, Baccacedro) | `game_modes.c`, `battle/game_modes.c` | |
 | Randomizer: voci, seme, Gen 1-3, tipi, strumenti, mosse | `challenges.c`, `plus_features.c` | evoluzioni, starter e uova scelti |
 | POISON SURVIVE, FAST WEATHER | `plus_features.c`, `battle/plus_features.c` | |
-| TcloneR | `tcloner.c` | |
+| TcloneR | `tcloner.c`, `quest_log.c` (tappa della Silph Co.) | dialoghi e comparsa dello scienziato nelle mappe (a mano) |
 | Missioni secondarie: conteggi, stati, quando si aprono, migrazione | `side_quests.c`, `side_deliveries.c` | script delle mappe, scene, lotte da script; Deadly Buzz, Raging Bull, Tower Shadow e Fog Shadow oltre l'apertura (il resto è nello script) |
 | Percorso di Rosso, Superquattro, Rocket infiltrati | `story_quests.c` | scene, posizione degli NPC |
 | Libro delle missioni: stati, NEW, preferiti, testi presenti; nomi e luoghi rivelati per regione; Forest Creatures con la Pensione e senza GS Ball; Dojo Leaders un indizio alla volta | `quest_log.c` | schermata; condizioni di The Journey passo per passo |

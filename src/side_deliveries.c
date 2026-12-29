@@ -293,6 +293,13 @@ static bool32 IsOpen(u32 quest)
         // battle happen on the same tiles.
         return VarGet(VAR_BILLS_GRANDPA) >= 6 && VarGet(VAR_SUICUNE_ENCOUNTERS) >= 8
             && VarGet(VAR_CERULEAN_CITY_STATE) >= 3;
+    case QUEST_LIVING_FOSSILS:
+        return FlagGet(FLAG_DEFEATED_PEWTER_GYM);
+    case QUEST_CONTEST_STAR:
+        // One request at a time in the same lobby. A One Type challenge that
+        // can't have what the lady asks for must not close the judge's too.
+        return QuestLog_GetState(QUEST_CONTESTANT) == QUEST_STATE_COMPLETED
+            || !DoesSpeciesPassOneTypeChallenge(GetShowSpecies(QUEST_CONTESTANT));
     }
     return TRUE;
 }

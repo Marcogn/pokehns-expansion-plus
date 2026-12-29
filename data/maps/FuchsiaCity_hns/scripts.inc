@@ -152,6 +152,7 @@ FuchsiaCity_EventScript_NinjaStudent::
 	special Ninja_GetScriptState
 	switch VAR_RESULT
 	case NINJA_STATE_NEW, FuchsiaCity_EventScript_NinjaIntro
+	case NINJA_STATE_LOCKED, FuchsiaCity_EventScript_NinjaLocked
 	case NINJA_STATE_REWARD, FuchsiaCity_EventScript_NinjaPrize
 	case NINJA_STATE_DONE, FuchsiaCity_EventScript_NinjaAfter
 	special Ninja_BufferCount
@@ -166,6 +167,12 @@ FuchsiaCity_EventScript_NinjaIntro::
 	special Ninja_Accept
 	msgbox FuchsiaCity_Text_NinjaAccepted, MSGBOX_DEFAULT
 	questadded QUEST_NINJA
+	closemessage
+	release
+	end
+
+FuchsiaCity_EventScript_NinjaLocked::
+	msgbox FuchsiaCity_Text_NinjaLocked, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
@@ -190,6 +197,12 @@ FuchsiaCity_EventScript_NinjaAfter::
 	closemessage
 	release
 	end
+
+@ Added.
+FuchsiaCity_Text_NinjaLocked:
+	.string "I have a challenge for TRAINERS, but\n"
+	.string "JANINE is strict: only for those who\l"
+	.string "have the SOULBADGE.$"
 
 FuchsiaCity_Text_NinjaIntro:
 	.string "Hey, TRAINER! Want to take part in\n"

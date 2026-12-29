@@ -332,8 +332,9 @@ u32 Ninja_GetState(void)
 {
     u32 value = VarGet(VAR_SQ_NINJA);
 
+    // Asked only of who has not accepted yet: a quest already started goes on.
     if (!(value & NINJA_ACCEPTED))
-        return NINJA_STATE_NEW;
+        return FlagGet(FLAG_DEFEATED_FUCHSIA_GYM) ? NINJA_STATE_NEW : NINJA_STATE_LOCKED;
     if (value & NINJA_REWARD)
         return NINJA_STATE_DONE;
     if (Ninja_GetCount() >= NINJA_GOAL)
