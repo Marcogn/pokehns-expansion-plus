@@ -376,10 +376,15 @@ ContestStar_EventScript_Judge::
 	deliverygoto QUEST_CONTEST_STAR, DELIVERY_STATE_ACTIVE, ContestStar_EventScript_Wait
 	deliverygoto QUEST_CONTEST_STAR, DELIVERY_STATE_READY, ContestStar_EventScript_Wait
 	deliverygoto QUEST_CONTEST_STAR, DELIVERY_STATE_DONE, ContestStar_EventScript_Done
+	deliverygoto QUEST_CONTEST_STAR, DELIVERY_STATE_LOCKED, ContestStar_EventScript_Locked
 	msgbox ContestStar_Text_Ask, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, ContestStar_EventScript_Refused
 	questlog QUEST_LOG_SET_STATE, QUEST_CONTEST_STAR, QUEST_STATE_ACTIVE
 	questadded QUEST_CONTEST_STAR
+	goto SideDelivery_EventScript_End
+
+ContestStar_EventScript_Locked::
+	msgbox ContestStar_Text_Locked, MSGBOX_DEFAULT
 	goto SideDelivery_EventScript_End
 
 ContestStar_EventScript_Refused::
@@ -412,6 +417,14 @@ ContestStar_EventScript_Done::
 @ Added.
 ContestStar_Text_Name:
 	.string "JUDGE$"
+
+@ Added.
+ContestStar_Text_Locked:
+	.string "Good day. I judge the CONTESTS held\n"
+	.string "in this hall.\p"
+	.string "There's a lady here who doesn't know\n"
+	.string "how to start. Lend her a hand, then\l"
+	.string "we'll talk about stars.$"
 
 @ Added.
 ContestStar_Text_Ask:

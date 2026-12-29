@@ -5,6 +5,7 @@
 #include "pokedex.h"
 #include "pokemon.h"
 #include "pokemon_storage_system.h"
+#include "quest_log.h"
 #include "side_quests.h"
 #include "string_util.h"
 #include "text.h"
@@ -14,6 +15,7 @@
 #include "constants/characters.h"
 #include "constants/maps.h"
 #include "constants/opponents.h"
+#include "constants/quests.h"
 #include "constants/side_quests.h"
 
 // Specials: only the scripts call them, so side_quests.h does not list them.
@@ -155,8 +157,12 @@ TEST("Throw Master: a catch in battle counts only with OVERWORLD CATCH off")
 
 TEST("Ninja School: only a touch the Pokémon did not notice counts")
 {
+    EXPECT_EQ(Ninja_GetState(), NINJA_STATE_LOCKED);
+    EXPECT_EQ(QuestLog_GetState(QUEST_NINJA), QUEST_STATE_LOCKED); // the book does not take it for one started
+    FlagSet(FLAG_DEFEATED_FUCHSIA_GYM);
     EXPECT_EQ(Ninja_GetState(), NINJA_STATE_NEW);
-    Ninja_Accept();
+    FlagClear(FLAG_DEFEATED_FUCHSIA_GYM);
+    Ninja_Accept(); // as in a save where it was accepted before the Badge: it goes on
     SideQuests_OnWildBattleStart(); // no touch before it
     EXPECT_EQ(Ninja_GetCount(), 0);
 

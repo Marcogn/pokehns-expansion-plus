@@ -9,6 +9,10 @@ feature; [`README.md`](README.md) is the short tour for players.
 ## 2.0.6.PLUS.22
 
 ### Added
+- **The TcloneR has a sixth meeting**: between Cerulean City and Prof. Oak's lab the
+  scientist tries for a job in the lobby of Silph Co., in Saffron City. He pays the prizes
+  you have earned, then moves on to Pallet Town. If you had already met him at Oak's lab,
+  nothing changes.
 - **More of the game in the companion app** (the Hasep build of PokeDaisy, from its next version): the
   Pokémon met at night while it is night, USE / GIVE / TAKE from the bag, the move you are
   learning, QUICK HATCH, your PC boxes, the evolutions by trade, and the Quest Book. The app shows no
@@ -33,6 +37,10 @@ feature; [`README.md`](README.md) is the short tour for players.
   has no milk and sends you to the barn until the Tauros is gone. If you had already said
   yes to the farmhand, nothing changes.
 - **The note of a catch on the map names the box** the Pokémon went to.
+- **Three quests of Kanto open later**, so that fewer start all at once when you land:
+  *Living Fossils* after Brock, *Ninja School* after Janine, *Contest Star* once you have
+  completed *A New Contestant* (at once, if your One Type challenge rules out the
+  Pokémon that one asks for; in a Nuzlocke, once you have accepted it). If you had already accepted them, nothing changes.
 
 ### Fixed
 - **A battle no longer says that a Pokémon went to the same box that was full**: it

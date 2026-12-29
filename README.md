@@ -191,7 +191,7 @@ character means a quest to take on; a blue one, a prize waiting for you. The
 quest book keeps track of where each one stands. What follows says what kind
 of quest each is, not who gives it, where or what it pays.
 
-- **The TcloneR**: an original story, told in five meetings along Team
+- **The TcloneR**: an original story, told in six meetings along Team
   Rocket's plot, about a device that clones a Trainer's Pokémon in battle.
 - **Red's Path**: once a Kanto Gym is beaten, replay that battle as Red did,
   with his team of the time.

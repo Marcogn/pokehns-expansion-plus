@@ -52,7 +52,13 @@ static bool32 Cross(u16 from, u16 to)
     CpuFill16(RGB_RED, gPlttBufferUnfaded, PLTT_SIZE_4BPP * NUM_PALS_TOTAL);
     changed = LoadConnectedMapTilesets(LayoutOf(from)->primaryTileset, LayoutOf(to));
     for (i = 0; i < 4; i++)
+    {
+        // As in the game, at the start of the v-blank: past line 224 it does
+        // nothing, and the buffer still to be copied counted as a leak.
+        while (REG_VCOUNT != 160)
+            ;
         ProcessDma3Requests();
+    }
     for (i = 0; i < 4; i++)
         RunTasks();
     ResetTasks();

@@ -81,3 +81,7 @@ l'utilizzatore compreso: non fissare il bersaglio in un pareggio.
 lasciato dagli altri, e l'ordine in CI è diverso: `ResetPaletteFade()` prima di un task che
 aspetta la dissolvenza (se no "task not freed"), un nome al giocatore, `VBlankIntrWait()` a
 ogni fotogramma.
+
+**`ProcessDma3Requests` non fa niente oltre la riga 224**: chiamata a mano in un test, prima
+si aspetta `REG_VCOUNT == 160`. Se no, a seconda dell'ordine dei test, il buffer resta allocato
+("menu.c: N bytes not freed", rosso in CI e verde in locale, #341).

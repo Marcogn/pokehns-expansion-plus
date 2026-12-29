@@ -1,5 +1,17 @@
 SaffronCity_SilphCo_hns_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, SaffronCity_SilphCo_OnTransition
 	.byte 0
+
+@ The TcloneR's scientist, looking for a job (data/scripts/tcloner.inc).
+SaffronCity_SilphCo_OnTransition:
+	setflag FLAG_TEMP_1
+	special TClonerCheckAtSilph
+	call_if_eq VAR_RESULT, TRUE, SaffronCity_SilphCo_EventScript_ShowTCloner
+	end
+
+SaffronCity_SilphCo_EventScript_ShowTCloner:
+	clearflag FLAG_TEMP_1
+	return
 
 SaffronCity_SilphCo_EventScript_Steven::
 	lock 

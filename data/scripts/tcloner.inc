@@ -70,9 +70,10 @@ Text_TClonerMonSentToPC:
 
 @ ---------------------------------------------------------------------------
 @ The scientist (session B of docs/plans/tcloner.md). Elm's former assistant
-@ shows up in five places, in story order: Azalea (stage 1), the Mahogany
+@ shows up in six places, in story order: Azalea (stage 1), the Mahogany
 @ hideout or, once it is cleared, outside the Mahogany shop (2), outside the
-@ Radio Tower (3), outside the Cerulean Pokemon Center (4), Oak's lab (5).
+@ Radio Tower (3), outside the Cerulean Pokemon Center (4), the lobby of Silph
+@ Co. (still 4: FLAG_TCLONER_MET_SILPH, see TClonerIsAtSilph), Oak's lab (5).
 @ VAR_TCLONER_STAGE is the last stage met and only goes up: meeting him at
 @ stage s hides every earlier one, so no line can arrive out of order. The
 @ first meeting, wherever it is, hands over the TcloneR with the introduction;
@@ -99,8 +100,10 @@ TCloner_EventScript_UpdateGoldenrod:
 	call_if_ge VAR_GOLDENROD_CITY_STATE, 6, TCloner_EventScript_ShowGoldenrod
 TCloner_EventScript_UpdateCerulean:
 	call_if_lt VAR_TCLONER_STAGE, 4, TCloner_EventScript_ShowCerulean
-	@ He stays at Pallet for good once Cerulean is behind him.
-	call_if_ge VAR_TCLONER_STAGE, 4, TCloner_EventScript_ShowPallet
+	@ He stays at Pallet for good once Cerulean and Silph Co. are behind him.
+	goto_if_lt VAR_TCLONER_STAGE, 4, Common_EventScript_NopReturn
+	special TClonerCheckAtSilph
+	call_if_eq VAR_RESULT, FALSE, TCloner_EventScript_ShowPallet
 	return
 
 TCloner_EventScript_ShowAzalea:
@@ -303,8 +306,19 @@ TCloner_EventScript_CeruleanWasRocket:
 	msgbox TCloner_Text_CeruleanWasRocket, MSGBOX_DEFAULT
 	return
 
+@ The lobby of Silph Co., between Cerulean and Oak's lab: never a first meeting.
+@ He leaves with prizes pending too, and pays them at Oak's lab.
+TCloner_EventScript_Silph::
+	lock
+	faceplayer
+	msgbox TCloner_Text_SilphGreeting, MSGBOX_DEFAULT
+	call EventScript_TClonerRewards
+	msgbox TCloner_Text_SilphLeaving, MSGBOX_DEFAULT
+	setflag FLAG_TCLONER_MET_SILPH
+	goto TCloner_EventScript_Leave
+
 @ Stage 5: Oak's lab, for good. Never a first meeting (he only gets here after
-@ Cerulean), and he does not leave.
+@ Silph Co.), and he does not leave.
 TCloner_EventScript_Pallet::
 	lock
 	faceplayer
@@ -471,6 +485,17 @@ TCloner_Text_CeruleanParticles:
 	.string "I have to go. Looks like someone\n"
 	.string "still has it in for TEAM ROCKET.\p"
 	.string "Clone 'em all!$"
+
+TCloner_Text_SilphGreeting:
+	.string "Oh, it's you. I tried to get a job\n"
+	.string "here.\p"
+	.string "But they said my fake résumé is…\n"
+	.string "overqualified.\p"
+	.string "I'll try another lab.\n"
+	.string "How about you?$"
+
+TCloner_Text_SilphLeaving:
+	.string "Well, I'm off. Wish me luck!$"
 
 TCloner_Text_PalletGreeting:
 	.string "I came to visit an old friend, and\n"

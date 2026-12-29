@@ -98,6 +98,20 @@ bool32 TClonerAllRewardsClaimed(void)
     return VarGet(VAR_TCLONER_REWARDS) >= TCLONER_REWARD_STEPS;
 }
 
+// Between Cerulean (stage 4) and Oak's lab (stage 5) the scientist looks for a
+// job at Silph Co. A flag and not a stage of its own: in the saves written
+// before this stop, 5 already means that he was met at Oak's lab.
+bool32 TClonerIsAtSilph(void)
+{
+    return VarGet(VAR_TCLONER_STAGE) == 4 && !FlagGet(FLAG_TCLONER_MET_SILPH);
+}
+
+// special: the same, in VAR_RESULT.
+void TClonerCheckAtSilph(void)
+{
+    gSpecialVar_Result = TClonerIsAtSilph();
+}
+
 // The clone count the next reward wants, 0 once every reward is claimed (the
 // quest book's TcloneR text).
 u32 TClonerGetNextRewardClones(void)

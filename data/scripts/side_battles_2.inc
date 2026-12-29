@@ -13,6 +13,7 @@ LivingFossils_EventScript_Scientist::
 	deliverygoto QUEST_LIVING_FOSSILS, DELIVERY_STATE_READY, LivingFossils_EventScript_ShowAll
 	deliverygoto QUEST_LIVING_FOSSILS, DELIVERY_STATE_REWARD, LivingFossils_EventScript_Prize
 	deliverygoto QUEST_LIVING_FOSSILS, DELIVERY_STATE_DONE, LivingFossils_EventScript_Done
+	deliverygoto QUEST_LIVING_FOSSILS, DELIVERY_STATE_LOCKED, LivingFossils_EventScript_Locked
 	msgbox LivingFossils_Text_Ask, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, LivingFossils_EventScript_Refused
 	questlog QUEST_LOG_SET_STATE, QUEST_LIVING_FOSSILS, QUEST_STATE_ACTIVE
@@ -30,6 +31,10 @@ LivingFossils_EventScript_WaitRandom::
 	speakeroff
 	msgbox LivingFossils_Text_RandomizerHint, MSGBOX_DEFAULT
 	speakeron
+	goto SideDelivery_EventScript_End
+
+LivingFossils_EventScript_Locked::
+	msgbox LivingFossils_Text_Locked, MSGBOX_DEFAULT
 	goto SideDelivery_EventScript_End
 
 LivingFossils_EventScript_Refused::
@@ -87,6 +92,13 @@ LivingFossils_EventScript_Prize::
 LivingFossils_EventScript_Done::
 	msgbox LivingFossils_Text_Done, MSGBOX_DEFAULT
 	goto SideDelivery_EventScript_End
+
+LivingFossils_Text_Locked:
+	.string "To understand fossils, you have to\n"
+	.string "understand rocks first.\p"
+	.string "Nobody here knows them better than\n"
+	.string "BROCK. Take on his GYM, then come\l"
+	.string "and talk to me!$"
 
 LivingFossils_Text_Ask:
 	.string "Forty years I've spent with these\n"

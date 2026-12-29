@@ -4,6 +4,7 @@
 #include "field_player_avatar.h"
 #include "fieldmap.h"
 #include "item.h"
+#include "nuzlocke.h"
 #include "pokemon.h"
 #include "quest_log.h"
 #include "randomizer.h"
@@ -141,6 +142,7 @@ static const metloc_u8_t sShinyGiftPlaces[] =
     MAPSEC_ROCKET_HIDEOUT_HNS,
     MAPSEC_GOLDENROD_CITY,
     MAPSEC_CERULEAN_CITY,
+    MAPSEC_SAFFRON_CITY,
     MAPSEC_PALLET_TOWN,
 };
 
@@ -293,6 +295,15 @@ static bool32 IsOpen(u32 quest)
         // battle happen on the same tiles.
         return VarGet(VAR_BILLS_GRANDPA) >= 6 && VarGet(VAR_SUICUNE_ENCOUNTERS) >= 8
             && VarGet(VAR_CERULEAN_CITY_STATE) >= 3;
+    case QUEST_LIVING_FOSSILS:
+        return FlagGet(FLAG_DEFEATED_PEWTER_GYM);
+    case QUEST_CONTEST_STAR:
+        // One request at a time in the same lobby. A One Type challenge that
+        // can't have what the lady asks for must not close the judge's too. In a
+        // Nuzlocke the areas where it lives may be used up: having said yes is enough.
+        return QuestLog_GetState(QUEST_CONTESTANT) == QUEST_STATE_COMPLETED
+            || !DoesSpeciesPassOneTypeChallenge(GetShowSpecies(QUEST_CONTESTANT))
+            || (IsNuzlockeActive() && QuestLog_GetState(QUEST_CONTESTANT) >= QUEST_STATE_ACTIVE);
     }
     return TRUE;
 }

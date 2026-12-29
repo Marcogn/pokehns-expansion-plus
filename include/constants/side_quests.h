@@ -44,6 +44,7 @@
 #define NINJA_STATE_ACTIVE 1
 #define NINJA_STATE_REWARD 2 // the count is reached, the Focus Sash is due
 #define NINJA_STATE_DONE   3
+#define NINJA_STATE_LOCKED 4 // before the Soul Badge
 
 // ---- C: Eevee in the Sun (old lady, Celadon Mansion) ----
 // Flags FLAG_SQ_EEVEE_ACCEPTED / _DONE. The quest starts once Red's Path is complete.

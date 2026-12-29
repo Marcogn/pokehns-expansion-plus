@@ -14,7 +14,7 @@ paths:
 
 - Nuova = riga in `sDeliveries` o `sShows`, slot proprio (usati 0-20; **libero 21**, bit di `subquests` 5-31), script con
   `deliverygoto`, riga nei punti esclamativi. REWARD = **ultimo** step.
-- Più giri = più righe con `doneFlag` (liberi 0x4F7-0x4FE); l'ultima ha 0.
+- Più giri = più righe con `doneFlag` (liberi 0x4F8-0x4FE); l'ultima ha 0.
 - Oggetti tolti **prima** del premio: a borsa piena si ridà solo il premio.
 - Pokémon in premio: `SideQuest_GiveStoryMon`/`GiveStoryEgg` (`givemon` lo randomizza).
 - **Mostra con una condizione** (`side_shows_2.inc`): caso in `CheckShownMon`, che serve sia al dialogo sia al `!` blu.
@@ -51,3 +51,8 @@ paths:
 - Infermiera: `call Common_EventScript_PkmnCenterNurse`, mai `goto`: la spiegazione della Pokérus fa `return` col messaggio aperto.
 - Una missione che **toglie** un Pokémon va provata con squadra massima di 1 e col Randomizer (scelta sempre al giocatore).
 - Livello d'incontro da solo non dice "allevato": scaling (+15), alfa (+10) e DexNav lo alzano. `WasRaisedToAmpharos` guarda anche il luogo.
+- **Aperture spostate (29/12)** in `IsOpen`: *Living Fossils* dopo Brock, *Contest Star* dopo
+  *A New Contestant* completata (o subito, se One Type esclude lo Snubbull; in Nuzlocke basta averla
+  accettata, le zone possono essere finite: se no resterebbe chiusa per sempre); *Ninja School* dopo Janine (`Ninja_GetState`, `NINJA_STATE_LOCKED`). Si legge
+  `FLAG_DEFEATED_*_GYM`, **non** `FLAG_BADGE09..16_GET`: lo sbarco dalla M/N Acqua azzera le medaglie.
+  L'apertura vale solo per chi non ha ancora accettato.

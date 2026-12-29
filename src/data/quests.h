@@ -578,7 +578,8 @@ static const u8 sText_KantoName[] = _("Kanto Badges");
 // ---- TcloneR ----
 //
 // Hidden until the first scientist has been met (VAR_TCLONER_STAGE, set by
-// the scientist's script). The step is that stage. Each prize of the reward
+// the scientist's script). The step is that stage,
+// but for Silph Co. (TClonerIsAtSilph). Each prize of the reward
 // table (sRewards in tcloner.c) is a subquest, done once collected
 // (VAR_TCLONER_REWARDS counts them in order): keep the two lists in step.
 
@@ -587,6 +588,7 @@ static const u8 sText_TcloneMap[] = _("Johto and Kanto");
 static const u8 sText_TcloneDone[] = _("Every prize collected.\nThe TcloneR has no more to give.");
 static const u8 sText_TcloneStep0[] = _("Nothing to do yet.");
 static const u8 sText_TcloneStep1[] = _("Find the scientist again in\nMahogany, Goldenrod, Cerulean.");
+static const u8 sText_TcloneSilph[] = _("The scientist tried for a job at\nSilph Co. Look for him there.");
 static const u8 sText_TcloneStep4[] = _("A scientist now works at Oak's\nLab. Clone Pokémon for prizes.");
 static const u8 sText_TcloneStep5[] = _("Clones so far: {STR_VAR_1}.\nNext prize at {STR_VAR_3} clones.");
 static const u8 sText_TcloneReward[] = _("A prize is waiting: show your\nclones to the scientist!");
@@ -604,11 +606,16 @@ static const struct QuestStep sTcloneSteps[] =
     // stage 4 in any of the cities of step 1, after it at Oak's Lab.
     [6] = { sText_TcloneReward, sText_TcloneMap,  OBJ_EVENT_GFX_SCIENTIST_M_HNS, QUEST_SPRITE_OBJECT },
     [7] = { sText_TcloneReward, sText_PalletTown, OBJ_EVENT_GFX_SCIENTIST_M_HNS, QUEST_SPRITE_OBJECT },
+    // Between Cerulean and Oak's Lab, without and with a prize waiting.
+    [8] = { sText_TcloneSilph,  sText_Saffron,    OBJ_EVENT_GFX_SCIENTIST_M_HNS, QUEST_SPRITE_OBJECT },
+    [9] = { sText_TcloneReward, sText_Saffron,    OBJ_EVENT_GFX_SCIENTIST_M_HNS, QUEST_SPRITE_OBJECT },
 };
 
 #define TCLONE_STEP_LAB          4
 #define TCLONE_STEP_REWARD       6
 #define TCLONE_STEP_REWARD_LAB   7
+#define TCLONE_STEP_SILPH        8
+#define TCLONE_STEP_REWARD_SILPH 9
 
 static const struct QuestStep sTcloneDone = { sText_TcloneDone, sText_PalletTown, OBJ_EVENT_GFX_SCIENTIST_M_HNS, QUEST_SPRITE_OBJECT };
 
@@ -672,11 +679,14 @@ static void GetTclonerProgress(struct QuestProgress *progress)
     if (TClonerIsRewardDue())
     {
         progress->state = QUEST_STATE_REWARD;
-        progress->step = stage >= TCLONE_STEP_LAB ? TCLONE_STEP_REWARD_LAB : TCLONE_STEP_REWARD;
+        if (TClonerIsAtSilph())
+            progress->step = TCLONE_STEP_REWARD_SILPH;
+        else
+            progress->step = stage >= TCLONE_STEP_LAB ? TCLONE_STEP_REWARD_LAB : TCLONE_STEP_REWARD;
         return;
     }
     progress->state = QUEST_STATE_ACTIVE;
-    progress->step = stage;
+    progress->step = TClonerIsAtSilph() ? TCLONE_STEP_SILPH : stage;
 }
 
 static bool32 IsTclonePrizeCollected(u32 subquest)
@@ -900,6 +910,7 @@ static void GetNinjaProgress(struct QuestProgress *progress)
 {
     switch (Ninja_GetState())
     {
+    case NINJA_STATE_LOCKED:
     case NINJA_STATE_NEW:
         progress->state = QUEST_STATE_LOCKED;
         break;

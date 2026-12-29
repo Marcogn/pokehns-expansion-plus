@@ -3,6 +3,8 @@
 **Stato (23/10): sessioni A e B fatte, nella stessa PR (#22).** Quello che è
 venuto diverso dal piano è annotato sotto "Sessione A" e "Sessione B"; il
 riferimento per il codice è `.claude/rules/trainer_catch.md`.
+**Aggiunta del 29/12 (utente)**: sesta tappa nella hall della Silph Co., fra
+Cerulean e il laboratorio di Oak (sotto, "Sesta tappa").
 
 ## Contesto
 
@@ -713,3 +715,20 @@ combatti con una copia della squadra avversaria, e "thief" te la lascia dopo.
   **Lezione di verifica**: nel primo giro di test avevo controllato Pokédex,
   ball consumata e medaglia, ma **non avevo aperto la squadra** dopo la
   cattura. Il Pokémon catturato è il prodotto della feature: va guardato.
+
+## Sesta tappa: Silph Co. (29/12)
+
+Testo dell'utente: "ho provato a cercare lavoro qua ma il CV falsificato è troppo
+qualificato, proverò con un altro laboratorio. Tu come va?" Poi dà i premi
+maturati, sparisce e ricompare a Biancavilla, dove resta. "Well, I'm off. Wish me
+luck!" è aggiunta di Claude. Chi ha la tappa 5 non la vede; chi è alla 4 la trova
+prima di Oak. A borsa piena se ne va lo stesso: i premi li dà a Biancavilla.
+
+Provato in emulatore: hall vuota prima di Cerulean; con tappa 4 lo scienziato è
+al banco, Pallet vuota; dialogo, due premi (25 cloni), dissolvenza; poi Pallet lo
+mostra e la hall no.
+
+### Prove spostate dalla regola `trainer_catch.md` (29/12)
+
+- Per provarlo: script di debug che imposta tappa e stato della storia e teletrasporta; per Cerulean e Pallet una build con lo scienziato fermo (vagando non si pilota).
+- Due allenatori insieme (#177): Provato sulla Route 43 (Ron A derubato, Brent B battuto): "Registered POKéMANIAC BRENT".
