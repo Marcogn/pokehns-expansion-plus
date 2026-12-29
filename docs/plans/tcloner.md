@@ -727,3 +727,8 @@ prima di Oak. A borsa piena se ne va lo stesso: i premi li dà a Biancavilla.
 Provato in emulatore: hall vuota prima di Cerulean; con tappa 4 lo scienziato è
 al banco, Pallet vuota; dialogo, due premi (25 cloni), dissolvenza; poi Pallet lo
 mostra e la hall no.
+
+### Prove spostate dalla regola `trainer_catch.md` (29/12)
+
+- Per provarlo: script di debug che imposta tappa e stato della storia e teletrasporta; per Cerulean e Pallet una build con lo scienziato fermo (vagando non si pilota).
+- Due allenatori insieme (#177): Provato sulla Route 43 (Ron A derubato, Brent B battuto): "Registered POKéMANIAC BRENT".

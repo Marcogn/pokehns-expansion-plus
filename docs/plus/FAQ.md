@@ -570,7 +570,7 @@ In the story order of the Quest Book.
 | [The Moon Dance](#deliveries) | Amy, a scientist | **Mt. Moon Square**, at the east end of the lawn, on the way to a hidden clearing | in Kanto, at night |
 | [Friends in the Woods](#deliveries) | a Bug Catcher | **Route 2**, south gate of Viridian Forest | in Kanto |
 | [A New Contestant](#show-me-a-pokémon) | a lady | **Viridian City**, the Contest lobby | in Kanto |
-| [Contest Star](#a-shining-memory-stubborn-magikarp-a-mighty-flash-contest-star) | the judge | **Viridian City**, the Contest lobby | after *A New Contestant* |
+| [Contest Star](#a-shining-memory-stubborn-magikarp-a-mighty-flash-contest-star) | the judge | **Viridian City**, the Contest lobby | after *A New Contestant* (in a Nuzlocke, once you accept it) |
 | [Red's Path](#reds-path) | the guide of each Kanto Gym | at the entrance of each **Kanto Gym** (Blaine's is in the **Seafoam Islands**) | once that Gym's Leader is beaten |
 | [Oak's Starters](#oaks-starters) | Prof. Oak | **Pallet Town**, Oak's lab | after 3 *Red's Path* challenges |
 | [Eevee in the Sun](#eevee-in-the-sun) | the old lady managing the mansion | **Celadon City**, Celadon Mansion 1F | after the whole *Red's Path* |

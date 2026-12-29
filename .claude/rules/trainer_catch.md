@@ -51,7 +51,7 @@ fatti.
   (col randomizer l'oggetto può cambiare). Gli shiny vanno sempre nel PC.
 - `VAR_TCLONER_STAGE` (0x40C2) = ultima tappa dello scienziato, 0-5; la
   **Silph** (29/12, fra Cerulean 4 e Pallet 5) è `FLAG_TCLONER_MET_SILPH` (0x4F7), non una tappa: nei
-  salvataggi vecchi 5 vuol già dire Pallet. Condizione unica `TClonerIsAtSilph()`. **0x40FA e
+  salvataggi vecchi 5 vuol già dire Pallet. Condizione unica `TClonerIsAtSilph()`. Un posto nuovo che dà premi va in `sShinyGiftPlaces` (`side_deliveries.c`). **0x40FA e
   0x40FB non sono liberi**: li usa il randomizer.
 - Nuzlocke: con un allenatore `SetNuzlockeChecks` non gira, il clone non
   consuma l'incontro della zona. Level cap: nessuno.
@@ -69,9 +69,7 @@ non ha la lineetta lunga ("stea… ahem"). **Uscita di scena con
 `fadescreenswapbuffers`** (issue #84): `fadescreen FADE_TO_BLACK` salva le
 palette già tinte dall'ora e il `FADE_FROM_BLACK` le tingeva di nuovo (di notte
 luminosità media 79 → 36 fino al cambio mappa). Vale per ogni script che
-ri-schiarisce senza cambiare mappa. Per provarlo: script di debug che
-imposta tappa e stato della storia e teletrasporta; per Cerulean e Pallet una
-build con lo scienziato fermo (vagando non si pilota).
+ri-schiarisce senza cambiare mappa.
 
 ## Motore della cattura
 
@@ -109,9 +107,7 @@ una copia della squadra, "thief" te la lascia).
   (A o B) letto da `GetTrainerPostBattleScript` (`gotobeatenscript`), l'unico
   momento in cui gira anche dopo una vittoria; parlandogli poi si passa da
   `gotopostbattlescript`, che dà solo `sTrainerBattleEndScript`. Non
-  confondere i due comandi (errore della prima versione di #186). Provato
-  sulla Route 43 (Ron A derubato, Brent B battuto): "Registered POKéMANIAC
-  BRENT". Se subito dopo Brent risfida è la **rivincita** (`TRAINER_BRENT_2`,
+  confondere i due comandi (errore della prima versione di #186). Se subito dopo il battuto (Brent, Route 43) risfida è la **rivincita** (`TRAINER_BRENT_2`,
   stesso testo della sfida), pronta nel salvataggio, non un flag perso. **I suoi soldi si pagano in lotta**
   (utente 11/12): `trypaybeatentraineroncatch` in coda a
   `BattleScript_SuccessBallThrow`, stessa `GetTrainerMoneyToGive` (e

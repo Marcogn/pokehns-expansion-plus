@@ -39,8 +39,8 @@ feature; [`README.md`](README.md) is the short tour for players.
 - **The note of a catch on the map names the box** the Pokémon went to.
 - **Three quests of Kanto open later**, so that fewer start all at once when you land:
   *Living Fossils* after Brock, *Ninja School* after Janine, *Contest Star* once you have
-  completed *A New Contestant* (or at once, if your One Type challenge rules out the
-  Pokémon that one asks for). If you had already accepted them, nothing changes.
+  completed *A New Contestant* (at once, if your One Type challenge rules out the
+  Pokémon that one asks for; in a Nuzlocke, once you have accepted it). If you had already accepted them, nothing changes.
 
 ### Fixed
 - **A battle no longer says that a Pokémon went to the same box that was full**: it

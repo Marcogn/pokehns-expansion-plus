@@ -52,7 +52,7 @@ paths:
 - Una missione che **toglie** un Pokémon va provata con squadra massima di 1 e col Randomizer (scelta sempre al giocatore).
 - Livello d'incontro da solo non dice "allevato": scaling (+15), alfa (+10) e DexNav lo alzano. `WasRaisedToAmpharos` guarda anche il luogo.
 - **Aperture spostate (29/12)** in `IsOpen`: *Living Fossils* dopo Brock, *Contest Star* dopo
-  *A New Contestant* completata (o subito, se One Type esclude lo Snubbull: se no resterebbe chiusa per
-  sempre); *Ninja School* dopo Janine (`Ninja_GetState`, `NINJA_STATE_LOCKED`). Si legge
+  *A New Contestant* completata (o subito, se One Type esclude lo Snubbull; in Nuzlocke basta averla
+  accettata, le zone possono essere finite: se no resterebbe chiusa per sempre); *Ninja School* dopo Janine (`Ninja_GetState`, `NINJA_STATE_LOCKED`). Si legge
   `FLAG_DEFEATED_*_GYM`, **non** `FLAG_BADGE09..16_GET`: lo sbarco dalla M/N Acqua azzera le medaglie.
   L'apertura vale solo per chi non ha ancora accettato.

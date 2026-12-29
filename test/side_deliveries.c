@@ -142,6 +142,8 @@ TEST("A Shining Memory: a shiny the player caught, not a gift, an Egg's or a Gya
     PARAMETRIZE { species = SPECIES_GYARADOS; expected = SIDE_SHOW_GYARADOS; }
     PARAMETRIZE { metLevel = 0; expected = SIDE_SHOW_NOT_CAUGHT; }                                   // hatched
     PARAMETRIZE { metLevel = 5; metLocation = MAPSEC_NEW_BARK_TOWN; expected = SIDE_SHOW_NOT_CAUGHT; } // the starter
+    PARAMETRIZE { metLevel = 5; metLocation = MAPSEC_SAFFRON_CITY; expected = SIDE_SHOW_NOT_CAUGHT; }  // the TcloneR's, at Silph Co.
+    PARAMETRIZE { species = SPECIES_MEOWTH; metLevel = 50; metLocation = MAPSEC_SAFFRON_CITY; expected = SIDE_SHOW_NOT_CAUGHT; }
     PARAMETRIZE { metLevel = 5; expected = SIDE_SHOW_OK; }
     PARAMETRIZE { ownOt = FALSE; expected = SIDE_SHOW_NOT_CAUGHT; }
 
@@ -322,6 +324,19 @@ TEST("Contest Star waits for A New Contestant, unless ONE TYPE rules that out")
     EXPECT_EQ(SideDelivery_GetState(QUEST_CONTEST_STAR), DELIVERY_STATE_LOCKED);
     gSaveBlock3Ptr->challengeSettings.tx_Challenges_OneTypeChallenge = TYPE_WATER; // no Snubbull possible
     EXPECT_EQ(SideDelivery_GetState(QUEST_CONTEST_STAR), DELIVERY_STATE_NEW);
+}
+
+TEST("Contest Star: in a Nuzlocke it is enough to have accepted A New Contestant")
+{
+    FlagSet(FLAG_SYS_POKEMON_GET);
+    FlagSet(FLAG_START_NUZLOCKE);
+    FlagClear(FLAG_END_NUZLOCKE);
+    gSaveBlock3Ptr->challengeSettings.tx_Challenges_Nuzlocke = 1;
+    EXPECT_EQ(SideDelivery_GetState(QUEST_CONTEST_STAR), DELIVERY_STATE_LOCKED);
+    QuestLog_SetState(QUEST_CONTESTANT, QUEST_STATE_ACTIVE);
+    EXPECT_EQ(SideDelivery_GetState(QUEST_CONTEST_STAR), DELIVERY_STATE_NEW);
+    gSaveBlock3Ptr->challengeSettings.tx_Challenges_Nuzlocke = 0;
+    EXPECT_EQ(SideDelivery_GetState(QUEST_CONTEST_STAR), DELIVERY_STATE_LOCKED);
 }
 
 TEST("Quests accepted before they had something to wait for go on")
