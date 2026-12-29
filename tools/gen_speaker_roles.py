@@ -153,7 +153,7 @@ NO_PLATE = {
     "BERRY_TREE": "scenery", "BREAKABLE_ROCK_HNS": "scenery",
     "CUTTABLE_TREE_HNS": "scenery", "PUSHABLE_BOULDER_HNS": "scenery",
     "ITEM_BALL": "item", "ITEM_BALL_HNS": "item", "POKE_BALL": "item",
-    "FOSSIL_HNS": "prop", "WHIRLPOOL_HNS": "scenery",
+    "FOSSIL_HNS": "prop", "LOOT_HNS": "prop", "WHIRLPOOL_HNS": "scenery",
     "CLEFAIRY_DOLL": "prop", "CYNDAQUIL_DOLL": "prop", "DITTO_DOLL": "prop",
     # Pokemon drawn with their own sprite.
     "DEOXYS_TRIANGLE": "pokemon", "MEW": "pokemon",
