@@ -2498,6 +2498,39 @@ static const struct QuestSubquestInfo sBurglarsSubquests[QUEST_BURGLARS_SUBQUEST
     { COMPOUND_STRING("The Hiker"), COMPOUND_STRING("The thieves ran south."), sText_Cerulean, OBJ_EVENT_GFX_HIKER_HNS, QUEST_SPRITE_OBJECT, sText_BurglarsHeard, COMPOUND_STRING("He likes Kanto's Badges") },
 };
 
+static const u8 sText_MarowakName[] = _("Mourning Marowak");
+static const u8 sText_MarowakBox[] = _("Marowak won't eat, and always looks\ntoward the Radio Tower.");
+static const u8 sText_MarowakFuji[] = _("A bone and a photo of a Marowak. Who\nknows about them? Mr. Fuji, maybe.");
+static const u8 sText_MarowakShow[] = _("The bone was its mother's. Show it to\nMarowak.");
+static const u8 sText_MarowakReward[] = _("Marowak has something for you.");
+static const u8 sText_MarowakDone[] = _("Marowak has found its voice again.");
+static const u8 sText_PlaceFujiHouse[] = _("Lavender Town, Mr. Fuji's");
+static const u8 sText_PlaceLavenderRadio[] = _("Lavender Radio Tower");
+static const u8 sText_PlaceSoulHouse[] = _("Lavender Town, Soul House");
+
+static const struct QuestStep sMarowakSteps[] =
+{
+    [MAROWAK_BOOK_BOX]    = { sText_MarowakBox, sText_PlaceLavenderRadio, SPECIES_MAROWAK, QUEST_SPRITE_MON },
+    [MAROWAK_BOOK_FUJI]   = { sText_MarowakFuji, sText_PlaceSoulHouse, ITEM_GREEN_BOX, QUEST_SPRITE_ITEM },
+    [MAROWAK_BOOK_SHOW]   = { sText_MarowakShow, sText_PlaceFujiHouse, SPECIES_MAROWAK, QUEST_SPRITE_MON },
+    [MAROWAK_BOOK_REWARD] = { sText_MarowakReward, sText_PlaceFujiHouse, ITEM_THICK_CLUB, QUEST_SPRITE_ITEM },
+};
+
+static const struct QuestStep sMarowakDone = { sText_MarowakDone, sText_PlaceFujiHouse, SPECIES_MAROWAK, QUEST_SPRITE_MON };
+
+static void GetMarowakProgress(struct QuestProgress *progress)
+{
+    switch (Marowak_GetStage())
+    {
+    case MAROWAK_STAGE_FUJI:
+        progress->step = MAROWAK_BOOK_FUJI;
+        break;
+    case MAROWAK_STAGE_SHOW:
+        progress->step = MAROWAK_BOOK_SHOW;
+        break;
+    }
+}
+
 static void GetBurglarsProgress(struct QuestProgress *progress)
 {
     switch (CatBurglars_GetStage())
@@ -3271,7 +3304,7 @@ static const struct QuestStep sGrandpaDone = GRANDPA_STEP(sText_GrandpaDone);
     X(QUEST_GUIDING_LIGHT) X(QUEST_PRESENTS) X(QUEST_MAGIKARP) X(QUEST_FROM_ZERO) \
     /* Kanto, east side: the ship, the Power Plant, Saffron and Cerulean, Route 13, Fuchsia. */ \
     X(QUEST_DOJO_LEADERS) X(QUEST_ROCKET_INFILTRATORS) X(QUEST_FLICKERING_LIGHTS) \
-    X(QUEST_REAL_CLEFAIRY) X(QUEST_ORIGINAL_COPY) X(QUEST_HYPER) X(QUEST_CAT_BURGLARS) X(QUEST_BILLS_GRANDPA) X(QUEST_FOG_SHADOW) X(QUEST_ALOLA) \
+    X(QUEST_REAL_CLEFAIRY) X(QUEST_ORIGINAL_COPY) X(QUEST_HYPER) X(QUEST_CAT_BURGLARS) X(QUEST_MAROWAK) X(QUEST_BILLS_GRANDPA) X(QUEST_FOG_SHADOW) X(QUEST_ALOLA) \
     X(QUEST_BAOBA) X(QUEST_HELP_WANTED) X(QUEST_NINJA) X(QUEST_SAFARI) \
     /* West side, once the Snorlax of Vermilion is gone. */ \
     X(QUEST_GARBAGE) X(QUEST_LIVING_FOSSILS) X(QUEST_MOON_DANCE) X(QUEST_FOREST_FRIENDS) X(QUEST_CONTESTANT) X(QUEST_CONTEST_STAR) \
@@ -4001,6 +4034,18 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .steps = sBurglarsSteps,
         .done = &sBurglarsDone,
         .subquestInfo = sBurglarsSubquests,
+    },
+    [QUEST_MAROWAK] =
+    {
+        .name = sText_MarowakName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_PlaceFujiHouse,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sMarowakSteps),
+        .getProgress = GetMarowakProgress,
+        .ownSlot = QUEST_OWN_SLOT_MAROWAK,
+        .steps = sMarowakSteps,
+        .done = &sMarowakDone,
     },
 #if QUEST_BOOK_TEST_QUESTS
     [QUEST_TEST_STEPS] =

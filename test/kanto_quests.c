@@ -1,6 +1,7 @@
 #include "global.h"
 #include "battle_setup.h"
 #include "event_data.h"
+#include "item.h"
 #include "kanto_quests.h"
 #include "load_save.h"
 #include "new_game.h"
@@ -8,11 +9,12 @@
 #include "save.h"
 #include "side_deliveries.h"
 #include "test/test.h"
+#include "constants/items.h"
 #include "constants/opponents.h"
 #include "constants/quests.h"
 #include "constants/side_quests.h"
 
-// Garbage Disposal and The Cat Burglars (src/kanto_quests.c).
+// Garbage Disposal, The Cat Burglars and Mourning Marowak (src/kanto_quests.c).
 
 TEST("Garbage Disposal opens with two Badges of Kanto, not with those of Johto")
 {
@@ -31,9 +33,9 @@ TEST("Garbage Disposal opens with two Badges of Kanto, not with those of Johto")
 TEST("Garbage Disposal: the scene of the lawn is for one visit")
 {
     gSpecialVar_0x8004 = GARBAGE_SCENE_NIGHT;
-    Garbage_ArmScene();
-    EXPECT_EQ(Garbage_TakeScene(), GARBAGE_SCENE_NIGHT);
-    EXPECT_EQ(Garbage_TakeScene(), GARBAGE_SCENE_NONE);
+    KantoQuest_ArmScene();
+    EXPECT_EQ(KantoQuest_TakeScene(), GARBAGE_SCENE_NIGHT);
+    EXPECT_EQ(KantoQuest_TakeScene(), KANTO_SCENE_NONE);
 }
 
 TEST("Garbage Disposal: it is night only while the quest is on and the grunt is there")
@@ -62,12 +64,17 @@ static bool32 Hear(u32 witness)
     return gSpecialVar_Result;
 }
 
-static u32 GetBookStep(void)
+static u32 GetBookStepOf(u32 quest)
 {
     struct QuestProgress progress;
 
-    QuestLog_GetProgress(QUEST_CAT_BURGLARS, &progress);
+    QuestLog_GetProgress(quest, &progress);
     return progress.step;
+}
+
+static u32 GetBookStep(void)
+{
+    return GetBookStepOf(QUEST_CAT_BURGLARS);
 }
 
 TEST("The Cat Burglars: from the three who were robbed to the loot, in the scripts and in the book")
@@ -99,6 +106,44 @@ TEST("The Cat Burglars: from the three who were robbed to the loot, in the scrip
     EXPECT_EQ(GetBookStep(), BURGLARS_BOOK_REWARD);
 }
 
+TEST("Mourning Marowak opens with four Badges of Kanto and the machine part")
+{
+    FlagSet(FLAG_RETURNED_MACHINE_PART);
+    for (u32 i = 0; i < MAROWAK_BADGES; i++)
+    {
+        EXPECT_EQ(SideDelivery_GetState(QUEST_MAROWAK), DELIVERY_STATE_LOCKED);
+        FlagSet(FLAG_DEFEATED_PEWTER_GYM + i);
+    }
+    EXPECT_EQ(SideDelivery_GetState(QUEST_MAROWAK), DELIVERY_STATE_NEW);
+    FlagClear(FLAG_RETURNED_MACHINE_PART);
+    EXPECT_EQ(SideDelivery_GetState(QUEST_MAROWAK), DELIVERY_STATE_LOCKED);
+}
+
+static u32 GetMarowakScriptStage(void)
+{
+    Marowak_GetScriptStage();
+    return gSpecialVar_Result;
+}
+
+TEST("Mourning Marowak: the box, the story and the bone, in the scripts and in the book")
+{
+    EXPECT_EQ(GetMarowakScriptStage(), MAROWAK_STAGE_NONE);
+    QuestLog_SetState(QUEST_MAROWAK, QUEST_STATE_ACTIVE);
+    EXPECT_EQ(GetMarowakScriptStage(), MAROWAK_STAGE_BOX);
+    EXPECT_EQ(GetBookStepOf(QUEST_MAROWAK), MAROWAK_BOOK_BOX);
+    EXPECT(AddBagItem(ITEM_GREEN_BOX, 1));
+    EXPECT_EQ(GetMarowakScriptStage(), MAROWAK_STAGE_FUJI);
+    EXPECT_EQ(GetBookStepOf(QUEST_MAROWAK), MAROWAK_BOOK_FUJI);
+    FlagSet(FLAG_SQ_MAROWAK_STORY);
+    EXPECT_EQ(GetMarowakScriptStage(), MAROWAK_STAGE_SHOW);
+    EXPECT_EQ(GetBookStepOf(QUEST_MAROWAK), MAROWAK_BOOK_SHOW);
+
+    RemoveBagItem(ITEM_GREEN_BOX, 1); // the choice is made, the prize did not fit in the Bag
+    QuestLog_SetState(QUEST_MAROWAK, QUEST_STATE_REWARD);
+    EXPECT_EQ(GetMarowakScriptStage(), MAROWAK_STAGE_NONE);
+    EXPECT_EQ(GetBookStepOf(QUEST_MAROWAK), MAROWAK_BOOK_REWARD);
+}
+
 TEST("Quest book: the own slots past the 22nd are in a var, saved, and leave the others alone")
 {
     CheckForFlashMemory();
@@ -113,6 +158,8 @@ TEST("Quest book: the own slots past the 22nd are in a var, saved, and leave the
     QuestLog_SetState(QUEST_GARBAGE, QUEST_STATE_ACTIVE);
     QuestLog_SetState(QUEST_CAT_BURGLARS, QUEST_STATE_REWARD);
     EXPECT_EQ(VarGet(VAR_SQ_OWN_STATES), QUEST_STATE_REWARD);
+    QuestLog_SetState(QUEST_MAROWAK, QUEST_STATE_ACTIVE); // the other half of the same byte
+    EXPECT_EQ(QuestLog_GetState(QUEST_CAT_BURGLARS), QUEST_STATE_REWARD);
     EXPECT_EQ(QuestLog_GetState(QUEST_GARBAGE), QUEST_STATE_ACTIVE);
 
     ASSUME(TrySavingData(SAVE_NORMAL) == SAVE_STATUS_OK);
@@ -121,5 +168,6 @@ TEST("Quest book: the own slots past the 22nd are in a var, saved, and leave the
     ClearSav3();
     EXPECT_EQ(LoadGameSave(SAVE_NORMAL), SAVE_STATUS_OK);
     EXPECT_EQ(QuestLog_GetState(QUEST_CAT_BURGLARS), QUEST_STATE_REWARD);
+    EXPECT_EQ(QuestLog_GetState(QUEST_MAROWAK), QUEST_STATE_ACTIVE);
     EXPECT_EQ(QuestLog_GetState(QUEST_GARBAGE), QUEST_STATE_ACTIVE);
 }

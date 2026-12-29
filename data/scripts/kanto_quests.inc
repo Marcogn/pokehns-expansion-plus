@@ -1,5 +1,5 @@
 @ Side quests of Kanto (docs/plans/side-quests-3.md): Garbage Disposal in Celadon
-@ City, The Cat Burglars in Cerulean City. What the scripts can't do: src/kanto_quests.c.
+@ City, The Cat Burglars in Cerulean City, Mourning Marowak in Lavender Town. What the scripts can't do: src/kanto_quests.c.
 @ State: src/side_deliveries.c. Dialogues: written by the owner of the project, in
 @ Italian; those marked "added" are not.
 
@@ -8,7 +8,7 @@
 @ From Celadon City's OnTransition. The night is this visit's only.
 Garbage_EventScript_PreparePond::
 	setflag FLAG_TEMP_6
-	specialvar VAR_RESULT, Garbage_TakeScene
+	specialvar VAR_RESULT, KantoQuest_TakeScene
 	copyvar VAR_TEMP_7, VAR_RESULT
 	goto_if_ne VAR_TEMP_7, GARBAGE_SCENE_NIGHT, Garbage_EventScript_Return
 	special FogShadow_SetNight
@@ -46,7 +46,7 @@ Garbage_EventScript_NightFalls::
 Garbage_EventScript_ToTheLawn::
 	fadescreen FADE_TO_BLACK
 	delay 40
-	special Garbage_ArmScene
+	special KantoQuest_ArmScene
 	warpsilent MAP_CELADON_CITY_HNS, 25, 19
 	waitstate
 	releaseall
@@ -78,7 +78,7 @@ Garbage_EventScript_Give::
 @ The player and the old man on the lawn, the grunt on the road beyond the pond.
 Garbage_EventScript_Night::
 	lockall
-	setvar VAR_TEMP_7, GARBAGE_SCENE_NONE
+	setvar VAR_TEMP_7, KANTO_SCENE_NONE
 	setspeaker Garbage_Text_OldManName
 	delay 40
 	special SpawnCameraObject
@@ -138,7 +138,7 @@ Garbage_EventScript_Fled::
 @ At the real time again.
 Garbage_EventScript_Thanks::
 	lockall
-	setvar VAR_TEMP_7, GARBAGE_SCENE_NONE
+	setvar VAR_TEMP_7, KANTO_SCENE_NONE
 	setspeaker Garbage_Text_OldManName
 	delay 30
 	applymovement LOCALID_CELADON_POND_OLD_MAN, Common_Movement_FaceLeft
@@ -789,3 +789,387 @@ CatBurglars_Text_After:
 	.string "eh!\p"
 	.string "Look who we found! I hope it's\n"
 	.string "happier here…$"
+
+@ ==== Mourning Marowak ====
+
+@ ---- Mr. Fuji's house ----
+
+@ In mourning it does not wander: it looks toward the Radio Tower, east of the house.
+Marowak_EventScript_PrepareHouse::
+	deliverygoto QUEST_MAROWAK, DELIVERY_STATE_NEW, Marowak_EventScript_Mourns
+	deliverygoto QUEST_MAROWAK, DELIVERY_STATE_ACTIVE, Marowak_EventScript_Mourns
+	end
+
+Marowak_EventScript_Mourns::
+	setobjectxyperm LOCALID_LAVENDER_FUJI_MAROWAK, 10, 2
+	setobjectmovementtype LOCALID_LAVENDER_FUJI_MAROWAK, MOVEMENT_TYPE_FACE_RIGHT
+	end
+
+@ After lock and faceplayer. Also the one who comes along to the Soul House.
+Marowak_EventScript_Boy::
+	deliverygoto QUEST_MAROWAK, DELIVERY_STATE_LOCKED, Marowak_EventScript_TooEarly
+	deliverygoto QUEST_MAROWAK, DELIVERY_STATE_REWARD, Marowak_EventScript_Give
+	deliverygoto QUEST_MAROWAK, DELIVERY_STATE_DONE, Marowak_EventScript_Done
+	special Marowak_GetScriptStage
+	goto_if_eq VAR_RESULT, MAROWAK_STAGE_BOX, Marowak_EventScript_Back
+	goto_if_eq VAR_RESULT, MAROWAK_STAGE_FUJI, Marowak_EventScript_AskFuji
+	goto_if_eq VAR_RESULT, MAROWAK_STAGE_SHOW, Marowak_EventScript_ShowIt
+	msgbox Marowak_Text_Ask, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Marowak_EventScript_Refused
+	questlog QUEST_LOG_SET_STATE, QUEST_MAROWAK, QUEST_STATE_ACTIVE
+	questadded QUEST_MAROWAK
+Marowak_EventScript_Back::
+	msgbox Marowak_Text_Back, MSGBOX_DEFAULT
+	goto SideDelivery_EventScript_End
+
+Marowak_EventScript_TooEarly::
+	msgbox LavenderTown_House1_Text_Guy, MSGBOX_DEFAULT
+	goto SideDelivery_EventScript_End
+
+Marowak_EventScript_Refused::
+	msgbox Marowak_Text_Refused, MSGBOX_DEFAULT
+	goto SideDelivery_EventScript_End
+
+Marowak_EventScript_AskFuji::
+	msgbox Marowak_Text_AskFuji, MSGBOX_DEFAULT
+	goto SideDelivery_EventScript_End
+
+Marowak_EventScript_ShowIt::
+	msgbox Marowak_Text_ShowIt, MSGBOX_DEFAULT
+	goto SideDelivery_EventScript_End
+
+Marowak_EventScript_Done::
+	msgbox Marowak_Text_After, MSGBOX_DEFAULT
+	goto SideDelivery_EventScript_End
+
+@ After lock, from the first Badge that opens the quest on.
+Marowak_EventScript_Marowak::
+	deliverygoto QUEST_MAROWAK, DELIVERY_STATE_REWARD, Marowak_EventScript_Give
+	deliverygoto QUEST_MAROWAK, DELIVERY_STATE_DONE, Marowak_EventScript_Chatty
+	special Marowak_GetScriptStage
+	goto_if_eq VAR_RESULT, MAROWAK_STAGE_SHOW, Marowak_EventScript_Bone
+	msgbox LavenderTown_House1_Text_Marowak, MSGBOX_DEFAULT
+	msgbox Marowak_Text_Silent, MSGBOX_DEFAULT
+	goto SideDelivery_EventScript_End
+
+Marowak_EventScript_Chatty::
+	faceplayer
+	callnative SideQuestMarks_Hide
+	playmoncry SPECIES_MAROWAK, CRY_MODE_NORMAL
+	waitmoncry
+	playmoncry SPECIES_MAROWAK, CRY_MODE_ENCOUNTER
+	msgbox Marowak_Text_Chatty, MSGBOX_DEFAULT
+	waitmoncry
+	goto SideDelivery_EventScript_End
+
+@ The prize that did not fit in the Bag.
+Marowak_EventScript_Give::
+	call Marowak_EventScript_GiveClub
+	goto SideDelivery_EventScript_End
+
+Marowak_EventScript_GiveClub::
+	speakeroff
+	playmoncry SPECIES_MAROWAK, CRY_MODE_NORMAL
+	msgbox Marowak_Text_Give, MSGBOX_DEFAULT
+	waitmoncry
+	giveitem ITEM_THICK_CLUB
+	goto_if_eq VAR_RESULT, FALSE, SideDelivery_EventScript_SayBagFull
+	questlog QUEST_LOG_SET_STATE, QUEST_MAROWAK, QUEST_STATE_COMPLETED
+	return
+
+@ ---- The bone ----
+
+Marowak_EventScript_Bone::
+	faceplayer
+	callnative SideQuestMarks_Hide
+	delay 30
+	speakeroff
+	msgbox Marowak_Text_Look, MSGBOX_DEFAULT
+	closemessage
+	setvar VAR_0x8005, LOCALID_LAVENDER_FUJI_MAROWAK
+	setvar VAR_0x8006, SIDE_EMOTE_SAD
+	special SideQuest_Emote
+	waitfieldeffect FLDEFF_EMOTE
+	playmoncry SPECIES_MAROWAK, CRY_MODE_WEAK
+	waitmoncry
+	delay 20
+	@ The boy, from the kitchen to the end of the fence.
+	applymovement LOCALID_LAVENDER_FUJI_BOY, Common_Movement_ExclamationMark
+	waitmovement LOCALID_LAVENDER_FUJI_BOY
+	applymovement LOCALID_LAVENDER_FUJI_BOY, Marowak_Movement_BoyComes
+	waitmovement LOCALID_LAVENDER_FUJI_BOY
+	getplayerxy VAR_0x8008, VAR_0x8009
+	call_if_eq VAR_0x8008, 9, Marowak_EventScript_FaceBoyBelow
+	call_if_ne VAR_0x8008, 9, Marowak_EventScript_FaceBoyAside
+	waitmovement 0
+	waitmovement LOCALID_LAVENDER_FUJI_BOY
+	speakeron
+	setspeaker Marowak_Text_BoyName
+	msgbox Marowak_Text_Pick, MSGBOX_DEFAULT
+	dynmultichoice 18, 7, TRUE, 2, 0, DYN_MULTICHOICE_CB_NONE, Marowak_Text_OptMarowak, Marowak_Text_OptSoulHouse
+	copyvar VAR_0x8008, VAR_RESULT
+	removeitem ITEM_GREEN_BOX
+	questlog QUEST_LOG_SET_STATE, QUEST_MAROWAK, QUEST_STATE_REWARD
+	goto_if_eq VAR_0x8008, 1, Marowak_EventScript_ToTheGrave
+	msgbox Marowak_Text_Stays, MSGBOX_DEFAULT
+	closemessage
+	call Marowak_EventScript_FaceMarowak
+	waitmovement 0
+	setvar VAR_0x8005, LOCALID_LAVENDER_FUJI_MAROWAK
+	setvar VAR_0x8006, SIDE_EMOTE_LOVE
+	special SideQuest_Emote
+	waitfieldeffect FLDEFF_EMOTE
+	call Marowak_EventScript_GiveClub
+	closemessage
+	@ Out of the way: next to the fence there is no other way out.
+	applymovement LOCALID_LAVENDER_FUJI_BOY, Marowak_Movement_BoyGoesBack
+	waitmovement LOCALID_LAVENDER_FUJI_BOY
+	goto SideDelivery_EventScript_End
+
+Marowak_EventScript_FaceBoyBelow::
+	applymovement LOCALID_LAVENDER_FUJI_BOY, Common_Movement_FaceUp
+	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_FaceDown
+	return
+
+Marowak_EventScript_FaceBoyAside::
+	applymovement LOCALID_LAVENDER_FUJI_BOY, Common_Movement_FaceRight
+	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_FaceLeft
+	return
+
+Marowak_EventScript_FaceMarowak::
+	getplayerxy VAR_0x8008, VAR_0x8009
+	switch VAR_0x8008
+	case 9, Marowak_EventScript_PlayerRight
+	case 11, Marowak_EventScript_PlayerLeft
+	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_FaceUp
+	return
+Marowak_EventScript_PlayerRight::
+	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_FaceRight
+	return
+Marowak_EventScript_PlayerLeft::
+	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_FaceLeft
+	return
+
+Marowak_EventScript_ToTheGrave::
+	closemessage
+	fadescreen FADE_TO_BLACK
+	delay 40
+	setvar VAR_0x8004, MAROWAK_SCENE_GRAVE
+	special KantoQuest_ArmScene
+	warpsilent MAP_LAVENDER_TOWN_SOUL_HOUSE_HNS, 10, 9
+	waitstate
+	releaseall
+	end
+
+@ ---- The Radio Tower ----
+
+Marowak_EventScript_Director::
+	msgbox Marowak_Text_Found, MSGBOX_DEFAULT
+	giveitem ITEM_GREEN_BOX
+	goto_if_eq VAR_RESULT, FALSE, SideDelivery_EventScript_BagFull
+	msgbox Marowak_Text_BackToWork, MSGBOX_DEFAULT
+	goto SideDelivery_EventScript_End
+
+@ ---- The Soul House ----
+
+@ The boy and the Marowak come along for this visit only.
+Marowak_EventScript_PrepareSoulHouse::
+	setflag FLAG_TEMP_1
+	specialvar VAR_RESULT, KantoQuest_TakeScene
+	copyvar VAR_TEMP_7, VAR_RESULT
+	goto_if_ne VAR_TEMP_7, MAROWAK_SCENE_GRAVE, Marowak_EventScript_Return
+	clearflag FLAG_TEMP_1
+	setobjectxyperm LOCALID_SOUL_HOUSE_FUJI, 8, 9
+	setobjectmovementtype LOCALID_SOUL_HOUSE_FUJI, MOVEMENT_TYPE_FACE_RIGHT
+Marowak_EventScript_Return::
+	return
+
+Marowak_EventScript_FujiStory::
+	msgbox Marowak_Text_Story, MSGBOX_DEFAULT
+	setflag FLAG_SQ_MAROWAK_STORY
+	msgbox Marowak_Text_Errand, MSGBOX_DEFAULT
+	goto SideDelivery_EventScript_End
+
+@ In front of one of the two golden graves of the last row, all on the same line: a
+@ step below, the statue hides whoever is there.
+Marowak_EventScript_AtTheGrave::
+	lockall
+	setvar VAR_TEMP_7, KANTO_SCENE_NONE
+	callnative SideQuestMarks_Hide
+	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_FaceLeft
+	waitmovement 0
+	delay 40
+	applymovement LOCALID_SOUL_HOUSE_FUJI, Marowak_Movement_FujiLaysIt
+	waitmovement LOCALID_SOUL_HOUSE_FUJI
+	delay 30
+	setspeaker SP_NAME_FUJI
+	msgbox Marowak_Text_Grave, MSGBOX_DEFAULT
+	closemessage
+	setvar VAR_0x8005, LOCALID_SOUL_HOUSE_MAROWAK
+	setvar VAR_0x8006, SIDE_EMOTE_LOVE
+	special SideQuest_Emote
+	waitfieldeffect FLDEFF_EMOTE
+	applymovement LOCALID_SOUL_HOUSE_MAROWAK, Common_Movement_FaceRight
+	waitmovement LOCALID_SOUL_HOUSE_MAROWAK
+	call Marowak_EventScript_GiveClub
+	closemessage
+	applymovement LOCALID_SOUL_HOUSE_MAROWAK, Common_Movement_FaceUp
+	waitmovement LOCALID_SOUL_HOUSE_MAROWAK
+	speakeron
+	releaseall
+	end
+
+Marowak_Movement_FujiLaysIt:
+	face_up
+	delay_16
+	delay_16
+	delay_16
+	face_right
+	step_end
+
+@ (6, 2) to (9, 3), around the table and the fence.
+Marowak_Movement_BoyComes:
+	walk_down
+	walk_right
+	walk_down
+	walk_right
+	walk_right
+	walk_up
+	step_end
+
+Marowak_Movement_BoyGoesBack:
+	walk_down
+	walk_left
+	walk_left
+	walk_up
+	walk_left
+	walk_up
+	face_down
+	step_end
+
+Marowak_Text_BoyName:
+	.string "BOY$"
+
+Marowak_Text_OptMarowak:
+	.string "MAROWAK$"
+
+Marowak_Text_OptSoulHouse:
+	.string "SOUL HOUSE$"
+
+Marowak_Text_Ask:
+	.string "Hey, TRAINER, you seem good with\n"
+	.string "POKéMON. Could we ask you for help?\p"
+	.string "This MAROWAK hasn't eaten for days,\n"
+	.string "and it's been silent for weeks.\p"
+	.string "We don't know how to help it. Not\n"
+	.string "even NURSE JOY could tell us\l"
+	.string "anything.\p"
+	.string "Would you look into it with us?$"
+
+Marowak_Text_Refused:
+	.string "Okay, never mind. Thanks!$"
+
+Marowak_Text_Back:
+	.string "MAROWAK seems to look toward the\n"
+	.string "RADIO TOWER a lot lately.\p"
+	.string "It couldn't be because of…\p"
+	.string "No, it must be a coincidence…$"
+
+@ Added.
+Marowak_Text_AskFuji:
+	.string "A box with a bone, and a photo of a\n"
+	.string "MAROWAK?\p"
+	.string "MR. FUJI may know something. He's at\n"
+	.string "the SOUL HOUSE.$"
+
+@ Added.
+Marowak_Text_ShowIt:
+	.string "So that's what happened…\p"
+	.string "Go on, show the bone to MAROWAK.$"
+
+@ Added.
+Marowak_Text_Silent:
+	.string "MAROWAK doesn't make a sound. It\n"
+	.string "keeps looking toward the RADIO\l"
+	.string "TOWER.$"
+
+@ Added.
+Marowak_Text_Chatty:
+	.string "MAROWAK has a lot to tell you!$"
+
+Marowak_Text_Found:
+	.string "Hey, TRAINER! I heard you're trying\n"
+	.string "to help that MAROWAK!\p"
+	.string "Everybody in town knows. It's a small\n"
+	.string "place, and rumors fly here. So do the\l"
+	.string "spirits…\p"
+	.string "I have something that might interest\n"
+	.string "you.\p"
+	.string "My workers found it. It's a box with\n"
+	.string "a bone inside, and a photo…\p"
+	.string "There's a little CUBONE and a\n"
+	.string "grown-up MAROWAK.\p"
+	.string "I don't know what it is, but it could\n"
+	.string "help you… couldn't it?$"
+
+Marowak_Text_BackToWork:
+	.string "Well, I have to get back to work.\n"
+	.string "Have a good day!$"
+
+Marowak_Text_Story:
+	.string "Oh, this box… Could it be…?\p"
+	.string "I thought it was lost… And yet…\p"
+	.string "Let me tell you a story…\p"
+	.string "Some years ago, TEAM ROCKET stormed\n"
+	.string "what is now the RADIO TOWER.\p"
+	.string "Once, as you know, it was a cemetery\n"
+	.string "for POKéMON.\p"
+	.string "In those days the mother of a little\n"
+	.string "CUBONE lost her life. A good TRAINER\l"
+	.string "gave her peace again.\p"
+	.string "That little CUBONE became the MAROWAK\n"
+	.string "you have seen.\p"
+	.string "When they tore down the POKéMON\n"
+	.string "TOWER, it was terrible for it. All\l"
+	.string "those memories…\p"
+	.string "And you say they found this box?\p"
+	.string "This is the bone CUBONE's mother used\n"
+	.string "to hold.\p"
+	.string "I had put it in her grave, because we\n"
+	.string "never found her body.\p"
+	.string "Maybe this is why MAROWAK is like\n"
+	.string "that. It can feel that this is her\l"
+	.string "bone, and that it has been found.$"
+
+Marowak_Text_Errand:
+	.string "Show it to MAROWAK. Let's see what\n"
+	.string "happens.$"
+
+Marowak_Text_Look:
+	.string "MAROWAK holds the bone tight in its\n"
+	.string "hands, with its eyes closed.\p"
+	.string "You see a tear run down.$"
+
+Marowak_Text_Pick:
+	.string "So it really is its mother's bone.\p"
+	.string "We should take it back to the SOUL\n"
+	.string "HOUSE, though…\p"
+	.string "It's your choice. What do we do?$"
+
+Marowak_Text_Stays:
+	.string "Yes, I agree. It's better if it stays\n"
+	.string "with MAROWAK.$"
+
+Marowak_Text_Grave:
+	.string "I agree. Now MAROWAK has a place where\n"
+	.string "it can visit its mother.$"
+
+Marowak_Text_Give:
+	.string "MAROWAK leaves you its old bone.\p"
+	.string "It's its way to thank you, and to\n"
+	.string "wish you to always win.$"
+
+Marowak_Text_After:
+	.string "Since you helped us, MAROWAK has\n"
+	.string "become a real chatterbox!\p"
+	.string "It's a joy to have it here!$"

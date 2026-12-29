@@ -25,7 +25,7 @@ gioco: `/next-phase` non la propone da sola.
 
 | File | Cosa |
 | --- | --- |
-| [`side-quests-3.md`](side-quests-3.md) | cinque missioni di Kanto (Azzurropoli, Celestopoli, Lavandonia, Cannella, Biancavilla): le prime due fatte, per le altre l'utente scrive i dialoghi |
+| [`side-quests-3.md`](side-quests-3.md) | cinque missioni di Kanto (Azzurropoli, Celestopoli, Lavandonia, Cannella, Biancavilla): le prime tre fatte, per le altre l'utente scrive i dialoghi |
 | [`new_quests.md`](new_quests.md) | §1 **Il giardino segreto di Bill** (mappa nuova); §2 e §3 sono diventate D e C di `side-quests.md`; §4 **Snowveil** (al posto della 23 di `side-quests-2`); §5 **Lettere sul mare** (la 24, in standby) |
 
 ## Chiusi (archivio)

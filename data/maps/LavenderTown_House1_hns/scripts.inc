@@ -1,4 +1,5 @@
 LavenderTown_House1_hns_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, Marowak_EventScript_PrepareHouse
 	.byte 0
 
 LavenderTown_House1_EventScript_Girl::
@@ -6,11 +7,16 @@ LavenderTown_House1_EventScript_Girl::
 	end
 
 LavenderTown_House1_EventScript_Guy::
-	msgbox LavenderTown_House1_Text_Guy, MSGBOX_NPC
-	end
+	lock
+	faceplayer
+	goto Marowak_EventScript_Boy
 
 LavenderTown_House1_EventScript_Marowak::
 	lock
+	deliverygoto QUEST_MAROWAK, DELIVERY_STATE_LOCKED, LavenderTown_House1_EventScript_MarowakQuiet
+	goto Marowak_EventScript_Marowak
+
+LavenderTown_House1_EventScript_MarowakQuiet::
 	faceplayer
 	waitse
 	playmoncry SPECIES_MAROWAK, CRY_MODE_NORMAL

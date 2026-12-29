@@ -347,6 +347,7 @@ static u8 GetMark_ContestStar(void)   { return GetDeliveryMark(QUEST_CONTEST_STA
 
 static u8 GetMark_Garbage(void)       { return GetDeliveryMark(QUEST_GARBAGE); }
 static u8 GetMark_CatBurglars(void)   { return GetDeliveryMark(QUEST_CAT_BURGLARS); }
+static u8 GetMark_Marowak(void)       { return GetDeliveryMark(QUEST_MAROWAK); }
 
 // He runs with the "!" over his head until the swarm is gone (owner's choice).
 static u8 GetMark_DeadlyBuzz(void)
@@ -408,6 +409,7 @@ static const struct QuestMarkNpc sQuestMarkNpcs[] =
     // docs/plans/side-quests-3.md
     {MAP_CELADON_CITY_HNS,                       LOCALID_CELADON_POND_OLD_MAN,       GetMark_Garbage},
     {MAP_CERULEAN_CITY_HOUSE2_HNS,               LOCALID_CERULEAN_ROBBED_MAN,        GetMark_CatBurglars},
+    {MAP_LAVENDER_TOWN_HOUSE1_HNS,               LOCALID_LAVENDER_FUJI_BOY,          GetMark_Marowak},
 };
 
 // ---- The sprites ----

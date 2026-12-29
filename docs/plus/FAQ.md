@@ -568,6 +568,7 @@ In the story order of the Quest Book.
 | [Safari Challenge](#safari-challenge) | a warden | **Fuchsia City**, Safari Zone entrance | after the Soul Badge (Janine) |
 | [Living Fossils](#living-fossils) | a scientist | **Pewter City**, the Museum, ground floor | after the Boulder Badge (Brock) |
 | [The Cat Burglars](#the-cat-burglars) | a robbed man | **Cerulean City**, his house | after the Cascade Badge (Misty), once the Machine Part is back and the Underground Path open |
+| [Mourning Marowak](#mourning-marowak) | a boy | **Lavender Town**, Mr. Fuji's house | after four Kanto Badges, once the Machine Part is back |
 | [Garbage Disposal](#garbage-disposal) | the old man by the pond | **Celadon City**, the lawn north of the pond (you need Surf) | after two Kanto Badges |
 | [The Moon Dance](#deliveries) | Amy, a scientist | **Mt. Moon Square**, at the east end of the lawn, on the way to a hidden clearing | in Kanto, at night |
 | [Friends in the Woods](#deliveries) | a Bug Catcher | **Route 2**, south gate of Viridian Forest | in Kanto |
@@ -1213,6 +1214,18 @@ the next time you come to Route 39.
 4. **Pick up the loot**: it stays there until you do. Then take it back to the man.
 
 The prize is a **Big Nugget**. Visit the house again later.
+</details>
+
+### Mourning Marowak
+
+<details><summary><b>Why is the Marowak silent, and what do I choose?</b></summary>
+
+1. It keeps looking toward the **Radio Tower**: talk to the director, on the ground floor. If
+   he still owes you the radio upgrade, he gives you that first. You get the **Green Box**.
+2. Take it to **Mr. Fuji**, in the Soul House, and listen to his story.
+3. Go back to the house and talk to the **Marowak**.
+4. The bone can stay with the Marowak or go back to the Soul House. The scene that follows
+   changes, the prize does not: a **Thick Club**.
 </details>
 
 ### Living Fossils

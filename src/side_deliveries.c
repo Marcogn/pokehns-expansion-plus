@@ -303,6 +303,9 @@ static bool32 IsOpen(u32 quest)
     case QUEST_CAT_BURGLARS:
         // The Underground Path too: the chase ends in it.
         return FlagGet(FLAG_DEFEATED_CERULEAN_GYM) && FlagGet(FLAG_RETURNED_MACHINE_PART);
+    case QUEST_MAROWAK:
+        // The machine part too: until then the director of the radio only despairs.
+        return CountKantoGymsBeaten() >= MAROWAK_BADGES && FlagGet(FLAG_RETURNED_MACHINE_PART);
     case QUEST_CONTEST_STAR:
         // One request at a time in the same lobby. A One Type challenge that
         // can't have what the lady asks for must not close the judge's too. In a

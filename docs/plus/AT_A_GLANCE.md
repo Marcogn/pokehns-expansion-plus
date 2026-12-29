@@ -117,7 +117,7 @@ starts and what it asks; prizes are in the [FAQ](FAQ.md#side-quests).
 
 | Kind | Quests |
 | --- | --- |
-| A story | **The TcloneR** (six meetings, along Team Rocket's plot), **Rocket Infiltrators** (15 grunts hidden in Kanto), **Garbage Disposal** (Celadon City, a night by the pond), **The Cat Burglars** (Cerulean City, three robbed houses), **Lorelei's Watch**, **The Nameless Grave**, **The Hundredth Defeat**, **The First Scale** (the first Elite Four, with their Red and Blue teams) |
+| A story | **The TcloneR** (six meetings, along Team Rocket's plot), **Rocket Infiltrators** (15 grunts hidden in Kanto), **Garbage Disposal** (Celadon City, a night by the pond), **The Cat Burglars** (Cerulean City, three robbed houses), **Mourning Marowak** (Lavender Town, an old bone), **Lorelei's Watch**, **The Nameless Grave**, **The Hundredth Defeat**, **The First Scale** (the first Elite Four, with their Red and Blue teams) |
 | A new fight | **The Deadly Buzz** (National Park, three Beedrill in a row), **The Raging Bull** (Route 39, an alpha Tauros), **Shadow on the Tower** (Sprout Tower, at night), **Flickering Lights** (Power Plant, as Champion), **A Shadow in the Fog** (Route 25, a night on the cape), **Dojo Leaders** (find the 16 Gym Leaders, then rematches), **Red's Path** (replay each Kanto Gym as Red, with his team of the time), **The Strongest in Johto** and **in Kanto** (every Trainer of the region) |
 | Stealth and skill | **Throw Master**, **Ninja School** (catch or battle before they notice you) |
 | Collections | **The Johto Pokédex**, **Type Collector**, **Kurt's Balls**, **Unown Report**, **Egg Survey**, **Safari Challenge**, **Catch'em all**, **Alpha Hunter**, **Legends & Mysteries** |

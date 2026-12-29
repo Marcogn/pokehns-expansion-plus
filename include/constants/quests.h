@@ -83,13 +83,14 @@
 // docs/plans/side-quests-3.md (src/kanto_quests.c).
 #define QUEST_GARBAGE        54
 #define QUEST_CAT_BURGLARS   55
+#define QUEST_MAROWAK        56
 
 #if QUEST_BOOK_TEST_QUESTS
-#define QUEST_TEST_STEPS  56
-#define QUEST_TEST_BADGES 57
-#define QUEST_COUNT       58
+#define QUEST_TEST_STEPS  57
+#define QUEST_TEST_BADGES 58
+#define QUEST_COUNT       59
 #else
-#define QUEST_COUNT       56
+#define QUEST_COUNT       57
 #endif
 
 // Quests that keep their state in the quest book because the game has it
@@ -117,7 +118,8 @@
 #define QUEST_OWN_SLOT_FOG_SHADOW     20
 #define QUEST_OWN_SLOT_GARBAGE        21
 #define QUEST_OWN_SLOT_CAT_BURGLARS   22 // from here on in VAR_SQ_OWN_STATES
-#define QUEST_OWN_SLOT_COUNT          23
+#define QUEST_OWN_SLOT_MAROWAK        23
+#define QUEST_OWN_SLOT_COUNT          24
 
 // Subquests that keep their own done bit (QUEST_SOURCE_OWN subquests): each
 // quest that has them takes a run of bits starting at its subquestBitStart.

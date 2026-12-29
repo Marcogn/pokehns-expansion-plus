@@ -5,6 +5,7 @@
 #include "field_effect.h"
 #include "field_weather.h"
 #include "fieldmap.h"
+#include "item.h"
 #include "kanto_quests.h"
 #include "overworld.h"
 #include "quest_log.h"
@@ -14,13 +15,14 @@
 #include "task.h"
 #include "trig.h"
 #include "constants/field_effects.h"
+#include "constants/items.h"
 #include "constants/map_event_ids.h"
 #include "constants/maps.h"
 #include "constants/side_quests.h"
 #include "constants/songs.h"
 
-// Garbage Disposal (Celadon City) and The Cat Burglars (Cerulean City), side
-// quests of docs/plans/side-quests-3.md. The scenes and the dialogues are in
+// Garbage Disposal (Celadon City), The Cat Burglars (Cerulean City) and Mourning
+// Marowak (Lavender Town), side quests of docs/plans/side-quests-3.md. The scenes and the dialogues are in
 // data/scripts/kanto_quests.inc; what opens them is IsOpen in side_deliveries.c.
 
 // The Gyms and not VAR_NUM_BADGES, which starts again from zero in Kanto.
@@ -34,6 +36,25 @@ u32 CountKantoGymsBeaten(void)
 }
 
 STATIC_ASSERT(FLAG_DEFEATED_VIRIDIAN_GYM - FLAG_DEFEATED_PEWTER_GYM == 7, KantoGymFlagsAreARun);
+
+// Set right before a scene's own warp: the VAR_TEMPs are cleared by it, so the map has
+// to know why the player lands there. Not saved: the player has no controls in between.
+static EWRAM_DATA u8 sArmedScene = KANTO_SCENE_NONE;
+
+// VAR_0x8004: a *_SCENE_*.
+void KantoQuest_ArmScene(void)
+{
+    sArmedScene = gSpecialVar_0x8004;
+}
+
+// For the map's OnTransition, which uses it up.
+u16 KantoQuest_TakeScene(void)
+{
+    u32 scene = sArmedScene;
+
+    sArmedScene = KANTO_SCENE_NONE;
+    return scene;
+}
 
 // ---- What is thrown or carried ----
 
@@ -124,26 +145,6 @@ static struct Sprite *GetObjectSprite(u32 localId)
 }
 
 // ---- Garbage Disposal ----
-
-// Set right before the two warps to the old man's lawn: the VAR_TEMPs are cleared by
-// them, so the map has to know why the player lands there. Not saved: the
-// player has no controls in between.
-static EWRAM_DATA u8 sGarbageScene = GARBAGE_SCENE_NONE;
-
-// VAR_0x8004: GARBAGE_SCENE_*.
-void Garbage_ArmScene(void)
-{
-    sGarbageScene = gSpecialVar_0x8004;
-}
-
-// For the map's OnTransition, which uses it up.
-u16 Garbage_TakeScene(void)
-{
-    u32 scene = sGarbageScene;
-
-    sGarbageScene = GARBAGE_SCENE_NONE;
-    return scene;
-}
 
 // The night lasts as long as the grunt is by the pond: his flag is saved with the
 // map, so a game saved in the middle of it goes on by night. The quest's state too:
@@ -324,4 +325,19 @@ static void SpriteCB_Glint(struct Sprite *sprite)
 void CatBurglars_ShowGlint(void)
 {
     CreateThrownSprite(THROWN_GLINT, SpriteCB_Glint);
+}
+
+// ---- Mourning Marowak ----
+
+u32 Marowak_GetStage(void)
+{
+    if (!CheckBagHasItem(ITEM_GREEN_BOX, 1))
+        return MAROWAK_STAGE_BOX;
+    return FlagGet(FLAG_SQ_MAROWAK_STORY) ? MAROWAK_STAGE_SHOW : MAROWAK_STAGE_FUJI;
+}
+
+// VAR_RESULT: MAROWAK_STAGE_*.
+void Marowak_GetScriptStage(void)
+{
+    gSpecialVar_Result = QuestLog_GetState(QUEST_MAROWAK) == QUEST_STATE_ACTIVE ? Marowak_GetStage() : MAROWAK_STAGE_NONE;
 }

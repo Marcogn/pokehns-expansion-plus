@@ -829,8 +829,9 @@ gSpecials::
 	def_special FogShadow_Emerge
 	def_special FogShadow_CloseEyes
 	def_special Fossils_ShowNext
-	def_special Garbage_ArmScene
-	def_special Garbage_TakeScene
+	def_special KantoQuest_ArmScene
+	def_special KantoQuest_TakeScene
+	def_special Marowak_GetScriptStage
 	def_special Garbage_IsNight
 	def_special Garbage_ResumeNight
 	def_special Garbage_ThrowSack
