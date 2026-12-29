@@ -566,7 +566,7 @@ CatBurglars_EventScript_FollowsUp::
 @ The Meowth watches them go, does not understand, then does.
 CatBurglars_EventScript_ThievesGone::
 	delay 16
-	applymovement LOCALID_TUNNEL_MEOWTH, CatBurglars_Movement_MeowthTurnsAround
+	applymovement LOCALID_TUNNEL_MEOWTH, CatBurglars_Movement_MeowthTurnsToThieves
 	waitmovement 0
 	waitmovement LOCALID_TUNNEL_BURGLAR_2
 	waitmovement LOCALID_TUNNEL_BURGLAR_1
@@ -650,8 +650,9 @@ CatBurglars_Movement_RunsUp:
 	walk_fast_up
 	step_end
 
-CatBurglars_Movement_MeowthTurnsAround:
-	face_away_player
+@ Toward the two who run past, on its right: away from the player could be the wall.
+CatBurglars_Movement_MeowthTurnsToThieves:
+	face_right
 	step_end
 
 CatBurglars_Movement_MeowthWonders:

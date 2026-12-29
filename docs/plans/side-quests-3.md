@@ -1,6 +1,6 @@
 # Missioni di Kanto (side-quests-3)
 
-**Stato (29/12): in corso.** Fatte, in attesa del parere dell'utente sui video: *Garbage
+**Stato (29/12): in corso.** Fatte e approvate dall'utente (video): *Garbage
 Disposal* (Azzurropoli) e *The Cat Burglars* (Celestopoli); regola `kanto_quests.md`. Per
 Lavandonia, Cannella e Biancavilla l'utente sta ancora scrivendo i dialoghi nella pagina
 "Dialoghi di Kanto". Branch di integrazione: `plan/side-quests-3`.

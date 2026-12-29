@@ -35,4 +35,6 @@ in `side_deliveries.c`, segni in `side_quest_marks.c`, libro in `quests.h`.
 - Galleria: si cammina su **x 1-4** (la 5 è muro). Il complice sta dal lato da cui si entra
   (y del giocatore nell'`OnTransition`) e si mette davanti a lui; a ladro battuto aspetta in (4,19).
 - `FLAG_TEMP_1` ladri, `2` Meowth, `3` refurtiva: tre flag perché spariscono in momenti diversi.
+- Refurtiva in x 1, Meowth in x 2: scambiati, il sacco (32x32) gli copre il muso. Quando i ladri
+  fuggono guarda **a destra** (`face_right`): `face_away_player` lo girava verso il muro.
 - Il Meowth compare in casa dalla visita dopo il premio.

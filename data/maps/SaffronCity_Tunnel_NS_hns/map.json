@@ -59,7 +59,7 @@
     {
       "local_id": "LOCALID_TUNNEL_MEOWTH",
       "graphics_id": "OBJ_EVENT_GFX_MON_BASE+SPECIES_MEOWTH",
-      "x": 1,
+      "x": 2,
       "y": 19,
       "elevation": 0,
       "movement_type": "MOVEMENT_TYPE_FACE_UP",
@@ -73,7 +73,7 @@
     {
       "local_id": "LOCALID_TUNNEL_LOOT",
       "graphics_id": "OBJ_EVENT_GFX_LOOT_HNS",
-      "x": 2,
+      "x": 1,
       "y": 19,
       "elevation": 0,
       "movement_type": "MOVEMENT_TYPE_NONE",
