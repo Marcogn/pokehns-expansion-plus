@@ -59,7 +59,7 @@ struct QuestInfo
     // between is active with that value as the step.
     u16 var;
     u16 doneValue;
-    QuestProgressFunc getProgress; // QUEST_SOURCE_FUNC
+    QuestProgressFunc getProgress; // QUEST_SOURCE_FUNC; QUEST_SOURCE_OWN: only the step, while active
     u8 ownSlot;                    // QUEST_SOURCE_OWN
     u8 numSubquests;
     u8 subquestSource;             // QUEST_SOURCE_FUNC or QUEST_SOURCE_OWN

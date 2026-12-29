@@ -54,7 +54,7 @@ sorting and searching the PC, a pause menu with shortcuts, name plates), better
 to look at (new battle backgrounds, a dark theme, Gold, Silver and Crystal
 colors), kinder on the hard parts (level scaling, easy catching, a Candy Jar)
 and bigger: wild Pokémon you can see and catch on the map, alphas, a quest book
-and fifty-one side quests. It draws on the work of many projects, among them
+and fifty-three side quests. It draws on the work of many projects, among them
 [**Soulgold**](https://eemeliri.github.io/soulgold/), credited
 [below](#credits). The one-page tour is [At a glance](docs/plus/AT_A_GLANCE.md).
 
@@ -185,7 +185,7 @@ shows it too: quote it when you report a bug.
 
 ### Side quests
 
-Forty-six side quests written for this fork, and five stories of Heart & Soul that
+Forty-eight side quests written for this fork, and five stories of Heart & Soul that
 now have their page in the book. A red **!** bubble over a
 character means a quest to take on; a blue one, a prize waiting for you. The
 quest book keeps track of where each one stands. What follows says what kind
@@ -230,6 +230,8 @@ of quest each is, not who gives it, where or what it pays.
 - **A Shining Memory**, **Stubborn Magikarp**, **A Mighty Flash**, **Contest Star**: a
   photographer, a fisherman, a sailor and a judge, each looking for one special Pokémon.
 - **A Shadow in the Fog**: Bill's grandpa, a song from the sea and a night on the cape.
+- **Garbage Disposal**, **The Cat Burglars**: a night by the pond of Celadon City, and
+  three robbed houses in Cerulean City.
 - **Rocket Infiltrators**: fifteen Team Rocket grunts hidden in Kanto, unmasked one by one.
 
 Where each quest starts, what it asks and **every prize, in tables**: see the

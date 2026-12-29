@@ -14,6 +14,7 @@
 #include "elite_four_quests.h"
 #include "side_deliveries.h"
 #include "item.h"
+#include "kanto_quests.h"
 #include "option_menu.h"
 #include "pokedex.h"
 #include "pokemon.h"
@@ -2455,6 +2456,65 @@ static const struct QuestStep sFogShadowSteps[] =
 
 static const struct QuestStep sFogShadowDone = { sText_FogShadowDone, sText_PlaceRoute25, SPECIES_DRAGONITE, QUEST_SPRITE_MON };
 
+// ---- docs/plans/side-quests-3.md ----
+
+static const u8 sText_GarbageName[] = _("Garbage Disposal");
+static const u8 sText_Garbage[] = _("Someone dumps garbage in the pond at\nnight. Wait there with the old man.");
+static const u8 sText_GarbageDone[] = _("Nobody throws garbage in the pond\nanymore.");
+
+static const struct QuestStep sGarbageSteps[] =
+{
+    { sText_Garbage, sText_Celadon, OBJ_EVENT_GFX_OLD_MAN_2_HNS, QUEST_SPRITE_OBJECT },
+    { NULL, sText_Celadon, ITEM_BLACK_SLUDGE, QUEST_SPRITE_ITEM },
+};
+
+static const struct QuestStep sGarbageDone = { sText_GarbageDone, sText_Celadon, SPECIES_GRIMER, QUEST_SPRITE_MON };
+
+static const u8 sText_BurglarsName[] = _("The Cat Burglars");
+static const u8 sText_BurglarsWitnesses[] = _("Ask the people who were robbed what\nthey saw or heard.");
+static const u8 sText_BurglarsChase[] = _("The thieves ran south, toward Saffron\nCity. Go after them!");
+static const u8 sText_BurglarsLoot[] = _("The thieves got away without the\nloot. Pick it up!");
+static const u8 sText_BurglarsReward[] = _("Take everything back to the man who\nasked for your help.");
+static const u8 sText_BurglarsDone[] = _("The stolen things are home again, and\nso is the Meowth.");
+static const u8 sText_PlaceRoute5[] = _("Route 5");
+static const u8 sText_PlaceUnderground[] = _("Underground Path");
+static const u8 sText_BurglarsHeard[] = _("Heard");
+
+static const struct QuestStep sBurglarsSteps[] =
+{
+    [BURGLARS_BOOK_WITNESSES] = { sText_BurglarsWitnesses, sText_Cerulean, OBJ_EVENT_GFX_BALDING_MAN_HNS, QUEST_SPRITE_OBJECT },
+    [BURGLARS_BOOK_CHASE]     = { sText_BurglarsChase, sText_PlaceRoute5, SPECIES_MEOWTH, QUEST_SPRITE_MON },
+    [BURGLARS_BOOK_LOOT]      = { sText_BurglarsLoot, sText_PlaceUnderground, OBJ_EVENT_GFX_BURGLAR_HNS, QUEST_SPRITE_OBJECT },
+    [BURGLARS_BOOK_REWARD]    = { sText_BurglarsReward, sText_Cerulean, ITEM_BIG_NUGGET, QUEST_SPRITE_ITEM },
+};
+
+static const struct QuestStep sBurglarsDone = { sText_BurglarsDone, sText_Cerulean, SPECIES_MEOWTH, QUEST_SPRITE_MON };
+
+// BURGLARS_WITNESS_* order.
+static const struct QuestSubquestInfo sBurglarsSubquests[QUEST_BURGLARS_SUBQUEST_COUNT] =
+{
+    { COMPOUND_STRING("The robbed woman"), COMPOUND_STRING("Only things that shine are gone."), sText_Cerulean, OBJ_EVENT_GFX_WOMAN_3_HNS, QUEST_SPRITE_OBJECT, sText_BurglarsHeard, COMPOUND_STRING("At home, with the man") },
+    { COMPOUND_STRING("The old lady"), COMPOUND_STRING("Light footsteps on the roof."), sText_Cerulean, OBJ_EVENT_GFX_OLD_WOMAN_HNS, QUEST_SPRITE_OBJECT, sText_BurglarsHeard, COMPOUND_STRING("She has a Kangaskhan") },
+    { COMPOUND_STRING("The Hiker"), COMPOUND_STRING("The thieves ran south."), sText_Cerulean, OBJ_EVENT_GFX_HIKER_HNS, QUEST_SPRITE_OBJECT, sText_BurglarsHeard, COMPOUND_STRING("He likes Kanto's Badges") },
+};
+
+static void GetBurglarsProgress(struct QuestProgress *progress)
+{
+    switch (CatBurglars_GetStage())
+    {
+    case BURGLARS_STAGE_CHASE:
+    case BURGLARS_STAGE_BOSS:
+        progress->step = BURGLARS_BOOK_CHASE;
+        break;
+    case BURGLARS_STAGE_LOOT:
+        progress->step = BURGLARS_BOOK_LOOT;
+        break;
+    default:
+        progress->step = BURGLARS_BOOK_WITNESSES;
+        break;
+    }
+}
+
 #if QUEST_BOOK_TEST_QUESTS
 #include "constants/event_objects.h"
 #include "constants/flags.h"
@@ -3211,10 +3271,10 @@ static const struct QuestStep sGrandpaDone = GRANDPA_STEP(sText_GrandpaDone);
     X(QUEST_GUIDING_LIGHT) X(QUEST_PRESENTS) X(QUEST_MAGIKARP) X(QUEST_FROM_ZERO) \
     /* Kanto, east side: the ship, the Power Plant, Saffron and Cerulean, Route 13, Fuchsia. */ \
     X(QUEST_DOJO_LEADERS) X(QUEST_ROCKET_INFILTRATORS) X(QUEST_FLICKERING_LIGHTS) \
-    X(QUEST_REAL_CLEFAIRY) X(QUEST_ORIGINAL_COPY) X(QUEST_HYPER) X(QUEST_BILLS_GRANDPA) X(QUEST_FOG_SHADOW) X(QUEST_ALOLA) \
+    X(QUEST_REAL_CLEFAIRY) X(QUEST_ORIGINAL_COPY) X(QUEST_HYPER) X(QUEST_CAT_BURGLARS) X(QUEST_BILLS_GRANDPA) X(QUEST_FOG_SHADOW) X(QUEST_ALOLA) \
     X(QUEST_BAOBA) X(QUEST_HELP_WANTED) X(QUEST_NINJA) X(QUEST_SAFARI) \
     /* West side, once the Snorlax of Vermilion is gone. */ \
-    X(QUEST_LIVING_FOSSILS) X(QUEST_MOON_DANCE) X(QUEST_FOREST_FRIENDS) X(QUEST_CONTESTANT) X(QUEST_CONTEST_STAR) \
+    X(QUEST_GARBAGE) X(QUEST_LIVING_FOSSILS) X(QUEST_MOON_DANCE) X(QUEST_FOREST_FRIENDS) X(QUEST_CONTESTANT) X(QUEST_CONTEST_STAR) \
     X(QUEST_REDS_PATH) X(QUEST_OAK_STARTERS) X(QUEST_EEVEE) \
     /* After the 16th Badge. */ \
     X(QUEST_CINNABAR) X(QUEST_E4_LORELEI) X(QUEST_E4_AGATHA) X(QUEST_E4_BRUNO) X(QUEST_E4_LANCE) \
@@ -3914,6 +3974,33 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .ownSlot = QUEST_OWN_SLOT_FOG_SHADOW,
         .steps = sFogShadowSteps,
         .done = &sFogShadowDone,
+    },
+    [QUEST_GARBAGE] =
+    {
+        .name = sText_GarbageName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_Celadon,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sGarbageSteps),
+        .ownSlot = QUEST_OWN_SLOT_GARBAGE,
+        .steps = sGarbageSteps,
+        .done = &sGarbageDone,
+    },
+    [QUEST_CAT_BURGLARS] =
+    {
+        .name = sText_BurglarsName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_Cerulean,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sBurglarsSteps),
+        .getProgress = GetBurglarsProgress,
+        .ownSlot = QUEST_OWN_SLOT_CAT_BURGLARS,
+        .numSubquests = QUEST_BURGLARS_SUBQUEST_COUNT,
+        .subquestSource = QUEST_SOURCE_OWN,
+        .subquestBitStart = QUEST_BURGLARS_SUBQUEST_START,
+        .steps = sBurglarsSteps,
+        .done = &sBurglarsDone,
+        .subquestInfo = sBurglarsSubquests,
     },
 #if QUEST_BOOK_TEST_QUESTS
     [QUEST_TEST_STEPS] =

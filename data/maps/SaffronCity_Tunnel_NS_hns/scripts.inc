@@ -1,4 +1,5 @@
 SaffronCity_Tunnel_NS_hns_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, CatBurglars_EventScript_PrepareTunnel
 	.byte 0
 
 SaffronCity_Tunnel_NS_EventScript_BaldingMan::

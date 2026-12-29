@@ -713,7 +713,13 @@
 #define TRAINER_BRUNO_QUEST_HNS               678
 #define TRAINER_LANCE_QUEST_HNS               679
 
-#define TRAINERS_COUNT_HNS                       680
+// docs/plans/side-quests-3.md. Not catchable, and at the end, as those above
+// (IsKantoQuestTrainer).
+#define TRAINER_POND_GRUNT_HNS                680
+#define TRAINER_CAT_BURGLAR_1_HNS             681
+#define TRAINER_CAT_BURGLAR_2_HNS             682
+
+#define TRAINERS_COUNT_HNS                       683
 #define MAX_TRAINERS_COUNT_HNS                   864
 
 #endif  // GUARD_CONSTANTS_OPPONENTS_HNS_H

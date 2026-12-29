@@ -25,7 +25,7 @@ static EWRAM_DATA bool8 sUsePrepared = FALSE;
 #include "data/quests.h"
 
 STATIC_ASSERT(QUEST_COUNT <= QUEST_SAVE_MAX_QUESTS, QuestLogQuestsFitSave);
-STATIC_ASSERT(QUEST_OWN_SLOT_COUNT <= QUEST_SAVE_MAX_OWN_SLOTS, QuestLogOwnSlotsFitSave);
+STATIC_ASSERT(QUEST_OWN_SLOT_COUNT <= QUEST_SAVE_MAX_OWN_SLOTS + QUEST_SAVE_VAR_OWN_SLOTS, QuestLogOwnSlotsFitSave);
 STATIC_ASSERT(QUEST_OWN_SUBQUEST_COUNT <= QUEST_SAVE_MAX_SUBQUESTS, QuestLogSubquestsFitSave);
 // An own slot is a nibble.
 STATIC_ASSERT(QUEST_STATE_COUNT <= 16, QuestLogStateFitsNibble);
@@ -81,6 +81,8 @@ static u8 *GetOwnStateByte(u32 slot)
 {
     if (slot < QUEST_SAVE_BASE_OWN_SLOTS)
         return &gSaveBlock3Ptr->questLog.ownStates[slot / 2];
+    if (slot >= QUEST_SAVE_MAX_OWN_SLOTS)
+        return (u8 *)GetVarPointer(VAR_SQ_OWN_STATES) + (slot - QUEST_SAVE_MAX_OWN_SLOTS) / 2;
     return &gSaveBlock2Ptr->pokedex.questLogMore.ownStates[(slot - QUEST_SAVE_BASE_OWN_SLOTS) / 2];
 }
 
@@ -158,6 +160,9 @@ void QuestLog_GetProgress(u32 quest, struct QuestProgress *progress)
         break;
     case QUEST_SOURCE_OWN:
         progress->state = GetOwnState(info->ownSlot);
+        // The step of an active one, for those that have more than one.
+        if (progress->state == QUEST_STATE_ACTIVE && info->getProgress != NULL)
+            info->getProgress(progress);
         // Their last step is the one to show while the prize is waiting.
         if (progress->state == QUEST_STATE_REWARD && info->numSteps != 0)
             progress->step = info->numSteps - 1;

@@ -1,10 +1,23 @@
 CeladonCity_hns_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, CeladonCity_EventScript_CityEnter
+	map_script MAP_SCRIPT_ON_RESUME, CeladonCity_OnResume
+	map_script MAP_SCRIPT_ON_FRAME_TABLE, CeladonCity_OnFrame
 	.byte 0
+
+@ Garbage Disposal (data/scripts/kanto_quests.inc).
+CeladonCity_OnResume:
+	special Garbage_ResumeNight
+	end
+
+CeladonCity_OnFrame:
+	map_script_2 VAR_TEMP_7, GARBAGE_SCENE_NIGHT, Garbage_EventScript_Night
+	map_script_2 VAR_TEMP_7, GARBAGE_SCENE_THANKS, Garbage_EventScript_Thanks
+	.2byte 0
 
 CeladonCity_EventScript_CityEnter::
 	setflag FLAG_VISITED_CELADON_CITY
 	rocket_infiltrator_transition TRAINER_ROCKET_INFILTRATOR_7_HNS
+	call Garbage_EventScript_PreparePond
 	end
 
 CeladonCity_EventScript_Erika::
@@ -44,8 +57,9 @@ CeladonCity_EventScript_Teacher1::
 	end
 
 CeladonCity_EventScript_GrimerGramps::
-	msgbox CeladonCity_Text_Gramps1, MSGBOX_NPC
-	end
+	lock
+	faceplayer
+	goto Garbage_EventScript_OldMan
 
 CeladonCity_EventScript_CreepGramps::
 	msgbox CeladonCity_Text_Gramps2, MSGBOX_NPC
@@ -84,7 +98,7 @@ CeladonCity_Text_Teacher1:
 	.string "We girls also play the slots now.\p"
 	.string "You should check them out too.$"
 
-CeladonCity_Text_Gramps1:
+CeladonCity_Text_Gramps1::
 	.string "GRIMER have been appearing lately.\p"
 	.string "See that pond out in front of the\n"
 	.string "house? GRIMER live there now.\p"

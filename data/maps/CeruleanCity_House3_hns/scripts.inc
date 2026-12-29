@@ -2,7 +2,12 @@ CeruleanCity_House3_hns_MapScripts::
 	.byte 0
 
 CeruleanCity_House3_EventScript_Granny::
-	msgbox CeruleanHouse_Text_Granny, MSGBOX_NPC
+	lock
+	faceplayer
+	catburglars_witness BURGLARS_WITNESS_GRANNY, CatBurglars_Text_Granny
+	msgbox CeruleanHouse_Text_Granny, MSGBOX_DEFAULT
+	closemessage
+	release
 	end
 CeruleanCity_House3_EventScript_Gramps::
 	msgbox CeruleanHouse_Text_Gramps, MSGBOX_NPC

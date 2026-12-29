@@ -329,6 +329,7 @@
 // SideQuest_Emote (FOLLOWER_EMOTION_* is an enum scripts cannot see).
 #define SIDE_EMOTE_THINKING 0
 #define SIDE_EMOTE_LOVE     1
+#define SIDE_EMOTE_SAD      2
 
 // Fossils_ShowNext: which one is seen now, or that there is no new one.
 #define FOSSIL_OMANYTE    0
@@ -343,5 +344,23 @@
 
 #define MAGIKARP_QUEST_LEVEL       50
 #define GUIDING_LIGHT_MET_BELOW    30 // Flaaffy evolves here; from here up the place decides (WasRaisedToAmpharos)
+
+// Garbage Disposal (src/kanto_quests.c): why the player lands on the old man's lawn.
+#define GARBAGE_BADGES       2 // of Kanto
+#define GARBAGE_SCENE_NONE   0
+#define GARBAGE_SCENE_NIGHT  1
+#define GARBAGE_SCENE_THANKS 2
+
+// The Cat Burglars: who was robbed, in the order of the book.
+#define BURGLARS_WITNESS_WOMAN  0
+#define BURGLARS_WITNESS_GRANNY 1
+#define BURGLARS_WITNESS_HIKER  2
+
+// CatBurglars_GetScriptStage (VAR_RESULT)
+#define BURGLARS_STAGE_NONE      0 // not accepted, or the loot is already in the player's hands
+#define BURGLARS_STAGE_WITNESSES 1
+#define BURGLARS_STAGE_CHASE     2 // everybody heard: the Meowth, then the hideout
+#define BURGLARS_STAGE_BOSS      3 // the accomplice is beaten
+#define BURGLARS_STAGE_LOOT      4 // both are: what they left behind
 
 #endif // GUARD_CONSTANTS_SIDE_QUESTS_H

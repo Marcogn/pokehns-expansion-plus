@@ -4390,6 +4390,10 @@ static const struct SpriteFrameImage sPicTable_Looker_hns[] = {
     overworld_frame(gObjectEventPic_Looker_hns, 4, 4, 8),
 };
 
+static const struct SpriteFrameImage sPicTable_Loot_hns[] = {
+    obj_frame_tiles(gObjectEventPic_Loot_hns),
+};
+
 static const struct SpriteFrameImage sPicTable_BirthIslandStone_hns[] = {
     obj_frame_tiles(gObjectEventPic_BirthIslandStone_hns),
 };

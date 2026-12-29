@@ -9,6 +9,10 @@ feature; [`README.md`](README.md) is the short tour for players.
 ## 2.0.6.PLUS.22
 
 ### Added
+- **Two new side quests in Kanto.** *Garbage Disposal*: from your second Kanto Badge, the old
+  man by the pond of Celadon City asks you to wait for the night with him and stop whoever
+  dumps garbage in it. *The Cat Burglars*: after Misty, once the Underground Path is open
+  again, three houses of Cerulean City have been robbed; ask around, and follow the trail.
 - **The TcloneR has a sixth meeting**: between Cerulean City and Prof. Oak's lab the
   scientist tries for a job in the lobby of Silph Co., in Saffron City. He pays the prizes
   you have earned, then moves on to Pallet Town. If you had already met him at Oak's lab,

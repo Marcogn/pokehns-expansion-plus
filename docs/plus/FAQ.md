@@ -567,6 +567,8 @@ In the story order of the Quest Book.
 | [Ninja School](#ninja-school) | a student of Janine's | **Fuchsia City**, outside the Gym | after the Soul Badge (Janine) |
 | [Safari Challenge](#safari-challenge) | a warden | **Fuchsia City**, Safari Zone entrance | after the Soul Badge (Janine) |
 | [Living Fossils](#living-fossils) | a scientist | **Pewter City**, the Museum, ground floor | after the Boulder Badge (Brock) |
+| [The Cat Burglars](#the-cat-burglars) | a robbed man | **Cerulean City**, his house | after the Cascade Badge (Misty), once the Machine Part is back and the Underground Path open |
+| [Garbage Disposal](#garbage-disposal) | the old man by the pond | **Celadon City**, the lawn north of the pond (you need Surf) | after two Kanto Badges |
 | [The Moon Dance](#deliveries) | Amy, a scientist | **Mt. Moon Square**, at the east end of the lawn, on the way to a hidden clearing | in Kanto, at night |
 | [Friends in the Woods](#deliveries) | a Bug Catcher | **Route 2**, south gate of Viridian Forest | in Kanto |
 | [A New Contestant](#show-me-a-pokémon) | a lady | **Viridian City**, the Contest lobby | in Kanto |
@@ -1184,6 +1186,33 @@ the next time you come to Route 39.
   has none, and the Miltank are in the barn, until you send the Tauros away: get your
   bottles for *A Sea of Milk* before that, or solve this one first.
 - In a **Nuzlocke**, the first two Beedrill do not use up the National Park's encounter.
+</details>
+
+### Garbage Disposal
+
+<details><summary><b>How does the night by the pond work?</b></summary>
+
+- Say yes to the old man and it is night, whatever the time. A Team Rocket grunt comes
+  along the road south of the pond and throws a sack into it every few seconds.
+- Cross the pond with **Surf** and talk to him: he battles you with a Weezing, a Golbat
+  (Lv. 56) and a Muk (Lv. 57). He is not one of the fifteen of *Rocket Infiltrators*.
+- If you lose, or leave the city, the real time is back: ask the old man to wait again.
+- The prize is a **Black Sludge**. The Grimer and the Muk stay in the pond.
+</details>
+
+### The Cat Burglars
+
+<details><summary><b>Who was robbed, and where are the thieves?</b></summary>
+
+1. Talk to the **woman** in the same house, to the **old lady** with the Kangaskhan and to
+   the **Hiker** who asks about Kanto's Badges, in any order. The quest book keeps what they said.
+2. The thieves ran south. On **Route 5**, by the entrance of the Underground Path, a Meowth
+   with something shiny in its mouth sees you and runs in.
+3. Halfway through the **Underground Path** there are two battles in a row, Lv. 57-58 and
+   Lv. 58-60. If you lose the second one, the first thief does not battle you again.
+4. **Pick up the loot**: it stays there until you do. Then take it back to the man.
+
+The prize is a **Big Nugget**. Visit the house again later.
 </details>
 
 ### Living Fossils

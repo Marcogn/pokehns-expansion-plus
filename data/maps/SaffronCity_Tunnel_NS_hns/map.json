@@ -27,6 +27,62 @@
       "trainer_sight_or_berry_tree_id": "0",
       "script": "SaffronCity_Tunnel_NS_EventScript_BaldingMan",
       "flag": "0"
+    },
+    {
+      "local_id": "LOCALID_TUNNEL_BURGLAR_1",
+      "graphics_id": "OBJ_EVENT_GFX_BURGLAR_HNS",
+      "x": 2,
+      "y": 18,
+      "elevation": 0,
+      "movement_type": "MOVEMENT_TYPE_FACE_UP",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "0x0",
+      "flag": "FLAG_TEMP_1"
+    },
+    {
+      "local_id": "LOCALID_TUNNEL_BURGLAR_2",
+      "graphics_id": "OBJ_EVENT_GFX_BURGLAR_HNS",
+      "x": 3,
+      "y": 19,
+      "elevation": 0,
+      "movement_type": "MOVEMENT_TYPE_FACE_UP",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "0x0",
+      "flag": "FLAG_TEMP_1"
+    },
+    {
+      "local_id": "LOCALID_TUNNEL_MEOWTH",
+      "graphics_id": "OBJ_EVENT_GFX_MON_BASE+SPECIES_MEOWTH",
+      "x": 1,
+      "y": 19,
+      "elevation": 0,
+      "movement_type": "MOVEMENT_TYPE_FACE_UP",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "0x0",
+      "flag": "FLAG_TEMP_2"
+    },
+    {
+      "local_id": "LOCALID_TUNNEL_LOOT",
+      "graphics_id": "OBJ_EVENT_GFX_LOOT_HNS",
+      "x": 2,
+      "y": 19,
+      "elevation": 0,
+      "movement_type": "MOVEMENT_TYPE_NONE",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "CatBurglars_EventScript_Loot",
+      "flag": "FLAG_TEMP_3"
     }
   ],
   "warp_events": [
@@ -45,7 +101,152 @@
       "dest_warp_id": "1"
     }
   ],
-  "coord_events": [],
+  "coord_events": [
+    {
+      "type": "trigger",
+      "x": 1,
+      "y": 17,
+      "elevation": 0,
+      "var": "VAR_TEMP_7",
+      "var_value": "1",
+      "script": "CatBurglars_EventScript_HideoutNorth"
+    },
+    {
+      "type": "trigger",
+      "x": 1,
+      "y": 21,
+      "elevation": 0,
+      "var": "VAR_TEMP_7",
+      "var_value": "1",
+      "script": "CatBurglars_EventScript_HideoutSouth"
+    },
+    {
+      "type": "trigger",
+      "x": 1,
+      "y": 9,
+      "elevation": 0,
+      "var": "VAR_TEMP_8",
+      "var_value": "1",
+      "script": "CatBurglars_EventScript_Warning"
+    },
+    {
+      "type": "trigger",
+      "x": 1,
+      "y": 34,
+      "elevation": 0,
+      "var": "VAR_TEMP_8",
+      "var_value": "1",
+      "script": "CatBurglars_EventScript_Warning"
+    },
+    {
+      "type": "trigger",
+      "x": 2,
+      "y": 17,
+      "elevation": 0,
+      "var": "VAR_TEMP_7",
+      "var_value": "1",
+      "script": "CatBurglars_EventScript_HideoutNorth"
+    },
+    {
+      "type": "trigger",
+      "x": 2,
+      "y": 21,
+      "elevation": 0,
+      "var": "VAR_TEMP_7",
+      "var_value": "1",
+      "script": "CatBurglars_EventScript_HideoutSouth"
+    },
+    {
+      "type": "trigger",
+      "x": 2,
+      "y": 9,
+      "elevation": 0,
+      "var": "VAR_TEMP_8",
+      "var_value": "1",
+      "script": "CatBurglars_EventScript_Warning"
+    },
+    {
+      "type": "trigger",
+      "x": 2,
+      "y": 34,
+      "elevation": 0,
+      "var": "VAR_TEMP_8",
+      "var_value": "1",
+      "script": "CatBurglars_EventScript_Warning"
+    },
+    {
+      "type": "trigger",
+      "x": 3,
+      "y": 17,
+      "elevation": 0,
+      "var": "VAR_TEMP_7",
+      "var_value": "1",
+      "script": "CatBurglars_EventScript_HideoutNorth"
+    },
+    {
+      "type": "trigger",
+      "x": 3,
+      "y": 21,
+      "elevation": 0,
+      "var": "VAR_TEMP_7",
+      "var_value": "1",
+      "script": "CatBurglars_EventScript_HideoutSouth"
+    },
+    {
+      "type": "trigger",
+      "x": 3,
+      "y": 9,
+      "elevation": 0,
+      "var": "VAR_TEMP_8",
+      "var_value": "1",
+      "script": "CatBurglars_EventScript_Warning"
+    },
+    {
+      "type": "trigger",
+      "x": 3,
+      "y": 34,
+      "elevation": 0,
+      "var": "VAR_TEMP_8",
+      "var_value": "1",
+      "script": "CatBurglars_EventScript_Warning"
+    },
+    {
+      "type": "trigger",
+      "x": 4,
+      "y": 17,
+      "elevation": 0,
+      "var": "VAR_TEMP_7",
+      "var_value": "1",
+      "script": "CatBurglars_EventScript_HideoutNorth"
+    },
+    {
+      "type": "trigger",
+      "x": 4,
+      "y": 21,
+      "elevation": 0,
+      "var": "VAR_TEMP_7",
+      "var_value": "1",
+      "script": "CatBurglars_EventScript_HideoutSouth"
+    },
+    {
+      "type": "trigger",
+      "x": 4,
+      "y": 9,
+      "elevation": 0,
+      "var": "VAR_TEMP_8",
+      "var_value": "1",
+      "script": "CatBurglars_EventScript_Warning"
+    },
+    {
+      "type": "trigger",
+      "x": 4,
+      "y": 34,
+      "elevation": 0,
+      "var": "VAR_TEMP_8",
+      "var_value": "1",
+      "script": "CatBurglars_EventScript_Warning"
+    }
+  ],
   "bg_events": [],
   "game_version": "hns",
   "region": "REGION_KANTO"

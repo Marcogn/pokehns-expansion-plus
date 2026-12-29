@@ -65,6 +65,7 @@ Tre livelli:
 | Libro missioni: testi nel loro spazio, contrasto di preferite e completate | `quest_book.c` | schermata |
 | Copia per l'app companion: uguale al libro, segreti tenuti, contatori, spazio, cicli per frame (anche con Pokédex, box e borsa pieni), Pichu cercato a pezzi; oggetti con le regole delle sfide; statistiche uguali | `hasep_app.c` | lettura dall'app (nel suo repo, `HasepTest` / `QuestBookTest`) |
 | DexNav: nomi stretti, riga dei tasti | `dexnav.c` | schermata, riquadro di ricerca |
+| Missioni di Kanto: aperture (medaglie di Kanto, non di Johto), scena armata per una visita, quando è notte, tappe dei ladri negli script e nel libro, testimoni; slot propri nella var, salvati | `kanto_quests.c`, `side_deliveries.c`, `tcloner.c` | scene, lanci, sacco e Meowth, notte che finisce uscendo a piedi (a mano in mGBA) |
 | Salvataggi e migrazioni, velocità nel campo | `save.c`, `overworld_speedup.c` | |
 
 ## 2. Controllato da un altro strumento
