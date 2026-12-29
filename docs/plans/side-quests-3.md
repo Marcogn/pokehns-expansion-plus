@@ -1,8 +1,7 @@
 # Missioni di Kanto (side-quests-3)
 
 **Stato (29/12): in corso.** Fatte e approvate dall'utente (video): *Garbage
-Disposal* (Azzurropoli) e *The Cat Burglars* (Celestopoli). *Mourning Marowak* (Lavandonia) fatta, in attesa del parere
-sul video. Regola `kanto_quests.md`. Per Cannella e Biancavilla l'utente sta ancora scrivendo i dialoghi nella pagina
+Disposal* (Azzurropoli), *The Cat Burglars* (Celestopoli) e *Mourning Marowak* (Lavandonia). Regola `kanto_quests.md`. Per Cannella e Biancavilla l'utente sta ancora scrivendo i dialoghi nella pagina
 "Dialoghi di Kanto". Branch di integrazione: `plan/side-quests-3`.
 
 **Pagina**: artifact `d7a663aa-cebe-4fa2-aef6-ef3265ee4d34`, collezione `dialoghi`, un
@@ -27,7 +26,7 @@ Azzurropoli e Cannella sono le città più scoperte. Le tre aperture spostate il
 - **Celestopoli**: furti in casa, covo nella Via Sotterranea "se aperta" (lo è, §3).
 - **Lavandonia**: Marowak non parla; un oggetto ritrovato (scatola verde chiusa) fa raccontare
   Fuji. Nella pagina la scelta dice "Sempre a Marowak", ma i dialoghi scritti dopo hanno la domanda e
-  i due finali: sceglie il giocatore (da confermare).
+  i due finali: sceglie il giocatore (approvato il 29/12).
 - **Cannella**: Pokémon Fuoco da seguire; come, è una scelta della pagina.
 - **Biancavilla** (Daisy): approvata.
 
