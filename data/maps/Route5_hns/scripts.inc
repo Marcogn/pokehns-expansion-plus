@@ -6,6 +6,7 @@ Route5_hns_MapScripts::
 Route5_OnTransition: 
 	callnative SetTimeBasedEncounters
 	rocket_infiltrator_transition TRAINER_ROCKET_INFILTRATOR_12_HNS
+	call CatBurglars_EventScript_PrepareRoute5
 	end
 
 Route5_EventScript_UndergroundPathSign::

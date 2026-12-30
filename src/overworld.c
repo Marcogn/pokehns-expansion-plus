@@ -948,6 +948,7 @@ bool8 SetDiveWarpDive(u16 x, u16 y)
 void LoadMapFromCameraTransition(u8 mapGroup, u8 mapNum)
 {
     const struct Tileset *shownPrimary = gMapHeader.mapLayout->primaryTileset;
+    bool32 hadHoursOverride;
 
     SetWarpDestination(mapGroup, mapNum, WARP_ID_NONE, -1, -1);
 
@@ -961,6 +962,8 @@ void LoadMapFromCameraTransition(u8 mapGroup, u8 mapNum)
     TrySetMapSaveWarpStatus();
     ClearTempFieldEventData();
     ResetDexNavSearch();
+    // A night of a script ends with its map here too, not only with a warp.
+    hadHoursOverride = SetTimeOfDay(0) != 0;
     ResetCyclingRoadChallengeData();
     RestartWildEncounterImmunitySteps();
 #if FREE_MATCH_CALL == FALSE
@@ -1000,6 +1003,11 @@ void LoadMapFromCameraTransition(u8 mapGroup, u8 mapNum)
             ShowMapNamePopup();
     }
     SetMinimumOWESpawnTimer();
+
+    // DoTimeBasedEvents has already worked out the blend of the real time: without
+    // this OverworldBasic finds nothing changed, and the new map stays dark.
+    if (hadHoursOverride)
+        memset(&gTimeBlend, 0, sizeof(gTimeBlend));
 }
 
 static void LoadMapFromWarp(bool32 a1)

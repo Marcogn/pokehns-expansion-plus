@@ -25,13 +25,13 @@ gioco: `/next-phase` non la propone da sola.
 
 | File | Cosa |
 | --- | --- |
-| [`side-quests-3.md`](side-quests-3.md) | cinque missioni di Kanto (Azzurropoli, Celestopoli, Lavandonia, Cannella, Biancavilla): bozza, l'utente scrive i dialoghi; poi `/new-plan` |
 | [`new_quests.md`](new_quests.md) | §1 **Il giardino segreto di Bill** (mappa nuova); §2 e §3 sono diventate D e C di `side-quests.md`; §4 **Snowveil** (al posto della 23 di `side-quests-2`); §5 **Lettere sul mare** (la 24, in standby) |
 
 ## Chiusi (archivio)
 
 | Piano | Chiuso | Regola dell'area |
 | --- | --- | --- |
+| [`side-quests-3.md`](side-quests-3.md) (cinque missioni di Kanto) | 30/12 | `kanto_quests.md` |
 | [`ui-restyle-2.md`](ui-restyle-2.md) | 26/12, 11 fasi: lotta, PC dei box, Pokégear e mappe, scheda allenatore, cartello della zona, Voltorb Flip e orologio nello stile nuovo; GEN 4 tolto; #316, #317, chiusura #319. La schermata per scrivere le lettere è venuta dopo (#323); restano i cartelli di Kanto (#318). Non provato: hardware vero, collegamento | `ui_kit.md`, `battle_ui.md`, `pc_box.md`, `pokegear.md` |
 | [`ui-restyle.md`](ui-restyle.md) | 26/12, 12 fasi: un solo stile per tutti i menu (kit, opzioni, squadra, dialoghi con FRAME TYPE 22, libro, DexNav, borsa, negozio, ricorda mosse, editor, Pokédex, menu iniziale, tastiera) e summary Bianco/Nero (#302); #305-#310, #312, chiusura #314. Lotta, PC e Pokégear sono un secondo piano. Non provato: hardware vero, scambio in collegamento | `ui_kit.md`, `summary.md`, `bag.md`, `dark_ui.md` |
 | [`item-wheel-weather.md`](item-wheel-weather.md) | 24/12, 5 fasi: quattro strumenti su SELECT e la ruota, DYNAMIC WEATHER con 11 climi in 73 zone di Johto e Kanto; fase 5 #294, test e unione di `master` #296, chiusura #295; uscito in 2.0.6.PLUS.20. Non provato: hardware vero | `item_wheel.md`, `dynamic_weather.md` |

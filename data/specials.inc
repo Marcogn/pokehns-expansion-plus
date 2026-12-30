@@ -829,6 +829,16 @@ gSpecials::
 	def_special FogShadow_Emerge
 	def_special FogShadow_CloseEyes
 	def_special Fossils_ShowNext
+	def_special KantoQuest_ArmScene
+	def_special KantoQuest_TakeScene
+	def_special Marowak_GetScriptStage
+	def_special HotTracks_GetScriptStage
+	def_special Garbage_IsNight
+	def_special Garbage_ResumeNight
+	def_special Garbage_ThrowSack
+	def_special CatBurglars_GetScriptStage
+	def_special CatBurglars_HearWitness
+	def_special CatBurglars_ShowGlint
 	def_special Fossils_BufferMissing
 	def_special FromZero_CheckChosen
 	def_special RocketInfiltrator_BufferCounts

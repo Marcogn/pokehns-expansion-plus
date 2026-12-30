@@ -3044,6 +3044,20 @@
 	goto_if_eq VAR_RESULT, \state, \dest
 	.endm
 
+	@ The Cat Burglars (data/scripts/kanto_quests.inc): while the quest is on, one
+	@ of the three who were robbed (BURGLARS_WITNESS_*) says what they know instead
+	@ of what follows. After lock and faceplayer.
+	.macro catburglars_witness witness:req, text:req
+	setvar VAR_0x8004, \witness
+	special CatBurglars_HearWitness
+	goto_if_eq VAR_RESULT, FALSE, 1f
+	msgbox \text, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+1:
+	.endm
+
 	@ Quests of the old Elite Four (data/scripts/elite_four_quests.inc): goes to
 	@ dest if the quest (E4_*) is in that state (E4_STATE_*).
 	.macro e4questgoto quest:req, state:req, dest:req

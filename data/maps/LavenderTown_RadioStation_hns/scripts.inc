@@ -30,9 +30,13 @@ LavenderTown_RadioStation_EventScript_DirectorReturnedMachinePart::
 	msgbox LavenderTown_RadioStation_Text_Gentleman_GotExpnCard, MSGBOX_DEFAULT
 	closemessage
 	setflag FLAG_KANTO_RADIO_GOT
+	special Marowak_GetScriptStage
+	goto_if_eq VAR_RESULT, MAROWAK_STAGE_BOX, Marowak_EventScript_Director
 	release
 	end
-LavenderTown_RadioStation_EventScript_DirectorGotRadio::	
+LavenderTown_RadioStation_EventScript_DirectorGotRadio::
+	special Marowak_GetScriptStage
+	goto_if_eq VAR_RESULT, MAROWAK_STAGE_BOX, Marowak_EventScript_Director
 	msgbox LavenderTown_RadioStation_Text_Gentleman_GotExpnCard, MSGBOX_NPC
 	end
 

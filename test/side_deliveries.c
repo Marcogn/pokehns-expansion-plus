@@ -285,6 +285,7 @@ TEST("Side quests that wait for more than one thing open with the last of them")
         { QUEST_RAGING_BULL,   { FLAG_BADGE06_GET }, { { VAR_ROUTE39_BARN, 5 } } },
         { QUEST_GUIDING_LIGHT, { 0 }, { { VAR_OLIVINE_CITY_STATE, 5 } } },
         { QUEST_LIVING_FOSSILS, { FLAG_DEFEATED_PEWTER_GYM } },
+        { QUEST_CAT_BURGLARS,  { FLAG_DEFEATED_CERULEAN_GYM, FLAG_RETURNED_MACHINE_PART } },
         { QUEST_FOG_SHADOW,    { 0 }, { { VAR_BILLS_GRANDPA, 6 }, { VAR_SUICUNE_ENCOUNTERS, 8 }, { VAR_CERULEAN_CITY_STATE, 3 } } },
     };
 

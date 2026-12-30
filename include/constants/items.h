@@ -1096,6 +1096,7 @@ enum __attribute__((packed)) Item
     ITEM_GRAVE_TAG,
     ITEM_WORN_BELT,
     ITEM_ELDERS_SCALE,
+    ITEM_GREEN_BOX, // Mourning Marowak (docs/plans/side-quests-3.md), the same
 
     ITEMS_COUNT,
     ITEM_FIELD_ARROW = ITEMS_COUNT,

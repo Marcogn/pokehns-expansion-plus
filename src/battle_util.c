@@ -58,6 +58,7 @@
 #include "option_menu.h"
 #include "rocket_infiltrators.h"
 #include "elite_four_quests.h"
+#include "kanto_quests.h"
 #include "constants/pokemon.h"
 
 static bool32 TryRemoveScreens(enum BattlerId battler);
@@ -11003,6 +11004,9 @@ bool32 CanCatchTrainerMon(void)
         return FALSE;
     // The old Elite Four give an Egg instead (elite-four-quests.md, D7).
     if (IsEliteFourQuestTrainer(TRAINER_BATTLE_PARAM.opponentA))
+        return FALSE;
+    // No bit left to count them (src/tcloner.c).
+    if (IsKantoQuestTrainer(TRAINER_BATTLE_PARAM.opponentA))
         return FALSE;
     if (IsCutsceneTrainerBattle())
         return FALSE;

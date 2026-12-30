@@ -856,7 +856,7 @@
 #define HNS_CONTENT_FLAGS_END                       0x308
 
 // Extended content flags (0x36A – 0x495)
-// 300 slots for new content; only 0x4F8–0x4FE still free (not 0x4FF: the debug menu's Try Battle sets it)
+// 300 slots for new content; only 0x4F9–0x4FE still free (not 0x4FF: the debug menu's Try Battle sets it)
 // (0x496-0x497 DexNav, 0x498-0x4CE side quests, 0x4CF PokeRide, 0x4D0-0x4D3 Rocket infiltrators).
 //
 // WARNING: this block butts directly against the trainer registered (match call)
@@ -868,7 +868,7 @@
 // while decorations are touched via FLAG_DECORATION_1 + gSpecialVar_0x8004 in
 // secret_base.c. The saveblock has no room for a 91st either: MAX_REMATCH_ENTRIES
 // is 90 since SAVE_VERSION 20, and the item wheel sits right after it.
-// If the rematch table needs to grow, this whole block has to move first: 0x4F8-0x4FE
+// If the rematch table needs to grow, this whole block has to move first: 0x4F9-0x4FE
 // is all that is free above it, so it takes new flag room. Do not extend downward.
 #define HNS_EXTENDED_CONTENT_START                  0x36A
 #define FLAG_DECORATION_1                           (HNS_EXTENDED_CONTENT_START + 0)
@@ -1295,7 +1295,17 @@
 // The TcloneR's scientist met in the lobby of Silph Co. (TClonerIsAtSilph).
 #define FLAG_TCLONER_MET_SILPH                      0x4F7
 
-// 0x4F8–0x4FE remaining reserved for future expansion (cleared by step 17). Not 0x4FF:
+// Mourning Marowak: Mr. Fuji told the story of the bone (Marowak_GetStage).
+#define FLAG_SQ_MAROWAK_STORY                       0x4F8
+
+// Hot Tracks: how far up the volcano the Slugma was followed (HotTracks_GetStage), and
+// whether its Magmar was met.
+#define FLAG_SQ_HOT_TRACKS_STAIRS                   0x4F9
+#define FLAG_SQ_HOT_TRACKS_GRASS                    0x4FA
+#define FLAG_SQ_HOT_TRACKS_RIM                      0x4FB
+#define FLAG_SQ_HOT_TRACKS_MAGMAR                   0x4FC
+
+// 0x4FD–0x4FE remaining reserved for future expansion (cleared by step 17). Not 0x4FF:
 // Try Battle of the debug menu sets it.
 
 // Trainer registered (match call) flags — one per rematchable trainer

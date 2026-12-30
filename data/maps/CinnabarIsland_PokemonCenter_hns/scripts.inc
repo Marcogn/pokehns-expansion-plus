@@ -7,8 +7,9 @@ CinnabarIsland_PokemonCenter_OnTransition::
 	end
 
 CinnabarIsland_PokemonCenter_EventScript_Cooltrainer::
-	msgbox CinnabarIsland_PokemonCenter1F_Text_CooltrainerF, MSGBOX_NPC
-	end
+	lock
+	faceplayer
+	goto HotTracks_EventScript_Trainer
 
 CinnabarIsland_PokemonCenter_EventScript_Fisher::
 	msgbox CinnabarIsland_PokemonCenter1F_Text_Fisher, MSGBOX_NPC

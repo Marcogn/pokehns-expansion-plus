@@ -29,6 +29,12 @@ the picture of each step (`QUEST_SPRITE_OBJECT/ITEM/MON`). If it is in the
 `new_quests.md` backlog, start from what is written there; if `quest-log.md`
 §7 lists it as discarded, say so.
 
+**When the user writes the dialogues** (Italian, usually in an artifact page), review
+them while translating (user's request, 29/12): with each translation, say what works
+and what to change, honestly and with a rewritten line to compare: too much explained,
+details never picked up again, voices that sound alike, endings that weigh the same.
+Propose before changing what they wrote; the last word is theirs.
+
 ## 2. Find the real conditions
 
 - `grep` the `_hns` scripts (`data/maps/*_hns/`, `data/scripts/`) and

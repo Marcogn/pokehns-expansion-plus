@@ -80,12 +80,19 @@
 #define QUEST_CONTEST_STAR   52
 #define QUEST_FOG_SHADOW     53
 
+// docs/plans/side-quests-3.md (src/kanto_quests.c).
+#define QUEST_GARBAGE        54
+#define QUEST_CAT_BURGLARS   55
+#define QUEST_MAROWAK        56
+#define QUEST_HOT_TRACKS     57
+#define QUEST_BLUE_TEA       58
+
 #if QUEST_BOOK_TEST_QUESTS
-#define QUEST_TEST_STEPS  54
-#define QUEST_TEST_BADGES 55
-#define QUEST_COUNT       56
+#define QUEST_TEST_STEPS  59
+#define QUEST_TEST_BADGES 60
+#define QUEST_COUNT       61
 #else
-#define QUEST_COUNT       54
+#define QUEST_COUNT       59
 #endif
 
 // Quests that keep their state in the quest book because the game has it
@@ -111,14 +118,21 @@
 #define QUEST_OWN_SLOT_GUIDING_LIGHT  18
 #define QUEST_OWN_SLOT_CONTEST_STAR   19
 #define QUEST_OWN_SLOT_FOG_SHADOW     20
-#define QUEST_OWN_SLOT_COUNT          21
+#define QUEST_OWN_SLOT_GARBAGE        21
+#define QUEST_OWN_SLOT_CAT_BURGLARS   22 // from here on in VAR_SQ_OWN_STATES
+#define QUEST_OWN_SLOT_MAROWAK        23
+#define QUEST_OWN_SLOT_HOT_TRACKS     24
+#define QUEST_OWN_SLOT_BLUE_TEA       25
+#define QUEST_OWN_SLOT_COUNT          26
 
 // Subquests that keep their own done bit (QUEST_SOURCE_OWN subquests): each
 // quest that has them takes a run of bits starting at its subquestBitStart.
 // Same rule: append.
 #define QUEST_FOSSILS_SUBQUEST_START 0
 #define QUEST_FOSSILS_SUBQUEST_COUNT 5 // Living Fossils: seen, in sFossils' order (side_deliveries.c)
-#define QUEST_OWN_SUBQUEST_COUNT     5
+#define QUEST_BURGLARS_SUBQUEST_START 5
+#define QUEST_BURGLARS_SUBQUEST_COUNT 3 // The Cat Burglars: heard, BURGLARS_WITNESS_*
+#define QUEST_OWN_SUBQUEST_COUNT     8
 
 // What the save has room for. The BASE part is struct QuestLogSaveData, in
 // SaveBlock3, which is full; what goes past it is struct QuestLogMoreSaveData,
@@ -128,6 +142,9 @@
 #define QUEST_SAVE_MAX_QUESTS     72
 #define QUEST_SAVE_BASE_OWN_SLOTS 16
 #define QUEST_SAVE_MAX_OWN_SLOTS  22
+// The four own slots past MAX are the nibbles of VAR_SQ_OWN_STATES, a var no
+// build ever wrote: zero in every save, so no migration.
+#define QUEST_SAVE_VAR_OWN_SLOTS  4
 #define QUEST_SAVE_MAX_SUBQUESTS  32
 
 // Where a quest reads its progress from.

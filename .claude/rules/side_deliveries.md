@@ -12,9 +12,9 @@ paths:
 
 # Missioni del secondo blocco: consegne, "mostra un Pokémon", lotte
 
-- Nuova = riga in `sDeliveries` o `sShows`, slot proprio (usati 0-20; **libero 21**, bit di `subquests` 5-31), script con
+- Nuova = riga in `sDeliveries` o `sShows`, slot proprio (usati 0-23; **liberi 24-25**, bit di `subquests` 8-31), script con
   `deliverygoto`, riga nei punti esclamativi. REWARD = **ultimo** step.
-- Più giri = più righe con `doneFlag` (liberi 0x4F8-0x4FE); l'ultima ha 0.
+- Più giri = più righe con `doneFlag` (liberi 0x4F9-0x4FE); l'ultima ha 0.
 - Oggetti tolti **prima** del premio: a borsa piena si ridà solo il premio.
 - Pokémon in premio: `SideQuest_GiveStoryMon`/`GiveStoryEgg` (`givemon` lo randomizza).
 - **Mostra con una condizione** (`side_shows_2.inc`): caso in `CheckShownMon`, che serve sia al dialogo sia al `!` blu.

@@ -109,6 +109,8 @@ TEST("TcloneR: whose Pokémon can be caught")
     PARAMETRIZE { mirror = TRUE; }
     PARAMETRIZE { trainer = TRAINER_ROCKET_INFILTRATOR_1_HNS; }
     PARAMETRIZE { trainer = TRAINER_LANCE_QUEST_HNS; }
+    PARAMETRIZE { trainer = TRAINER_POND_GRUNT_HNS; }
+    PARAMETRIZE { trainer = TRAINER_CAT_BURGLAR_2_HNS; }
 
     if (hasTcloner)
         AddBagItem(ITEM_TCLONER, 1);

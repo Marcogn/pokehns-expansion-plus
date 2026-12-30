@@ -1,16 +1,25 @@
 LavenderTown_SoulHouse_hns_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, LavenderTown_SoulHouse_OnTransition
+	map_script MAP_SCRIPT_ON_FRAME_TABLE, LavenderTown_SoulHouse_OnFrame
 	.byte 0
 
 LavenderTown_SoulHouse_OnTransition::
 	setvar VAR_0x8004, E4_AGATHA
 	special EliteFour_UpdateNpc
+	call Marowak_EventScript_PrepareSoulHouse
 	end
+
+LavenderTown_SoulHouse_OnFrame:
+	map_script_2 VAR_TEMP_7, MAROWAK_SCENE_GRAVE, Marowak_EventScript_AtTheGrave
+	.2byte 0
 
 LavenderTownSoulHouse_EventScript_MrFuji::
 	lock
 	faceplayer
 	setspeaker SP_NAME_FUJI
+	@ Before Agatha's: this is told once, hers can wait on the player for long.
+	special Marowak_GetScriptStage
+	goto_if_eq VAR_RESULT, MAROWAK_STAGE_FUJI, Marowak_EventScript_FujiStory
 	e4questgoto E4_AGATHA, E4_STATE_STARTED, EliteFour_EventScript_FujiStory
 	e4questgoto E4_AGATHA, E4_STATE_ASKED, EliteFour_EventScript_FujiWait
 	e4questgoto E4_AGATHA, E4_STATE_ITEM, EliteFour_EventScript_FujiItem

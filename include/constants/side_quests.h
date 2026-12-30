@@ -329,6 +329,9 @@
 // SideQuest_Emote (FOLLOWER_EMOTION_* is an enum scripts cannot see).
 #define SIDE_EMOTE_THINKING 0
 #define SIDE_EMOTE_LOVE     1
+#define SIDE_EMOTE_SAD      2
+#define SIDE_EMOTE_HAPPY    3
+#define SIDE_EMOTE_ANGRY    4
 
 // Fossils_ShowNext: which one is seen now, or that there is no new one.
 #define FOSSIL_OMANYTE    0
@@ -343,5 +346,50 @@
 
 #define MAGIKARP_QUEST_LEVEL       50
 #define GUIDING_LIGHT_MET_BELOW    30 // Flaaffy evolves here; from here up the place decides (WasRaisedToAmpharos)
+
+// KantoQuest_ArmScene, KantoQuest_TakeScene (src/kanto_quests.c): why a warp of these
+// quests lands the player on a map.
+#define KANTO_SCENE_NONE     0
+#define GARBAGE_SCENE_NIGHT  1 // Celadon City, the old man's lawn
+#define GARBAGE_SCENE_THANKS 2
+#define MAROWAK_SCENE_GRAVE  3 // the Soul House
+
+// Garbage Disposal
+#define GARBAGE_BADGES 2 // of Kanto
+
+// The Cat Burglars: who was robbed, in the order of the book.
+#define BURGLARS_WITNESS_WOMAN  0
+#define BURGLARS_WITNESS_GRANNY 1
+#define BURGLARS_WITNESS_HIKER  2
+
+// CatBurglars_GetScriptStage (VAR_RESULT)
+#define BURGLARS_STAGE_NONE      0 // not accepted, or the loot is already in the player's hands
+#define BURGLARS_STAGE_WITNESSES 1
+#define BURGLARS_STAGE_CHASE     2 // everybody heard: the Meowth, then the hideout
+#define BURGLARS_STAGE_BOSS      3 // the accomplice is beaten
+#define BURGLARS_STAGE_LOOT      4 // both are: what they left behind
+
+// Mourning Marowak
+#define MAROWAK_BADGES 4 // of Kanto
+
+// Marowak_GetScriptStage (VAR_RESULT)
+#define MAROWAK_STAGE_NONE 0 // not accepted, or the bone is already where it belongs
+#define MAROWAK_STAGE_BOX  1 // something about the Radio Tower
+#define MAROWAK_STAGE_FUJI 2 // the box is in the Bag: who knows what it is?
+#define MAROWAK_STAGE_SHOW 3 // Mr. Fuji told the story
+
+// Hot Tracks
+#define HOT_TRACKS_BADGES 5 // of Kanto
+
+// HotTracks_GetScriptStage (VAR_RESULT): where the Slugma is seen next. It is the value
+// of VAR_TEMP_7 on the triggers of Cinnabar Island, so the order is that of the climb.
+#define HOT_TRACKS_STAGE_NONE   0 // not accepted, or the egg has hatched
+#define HOT_TRACKS_STAGE_STAIRS 1
+#define HOT_TRACKS_STAGE_GRASS  2
+#define HOT_TRACKS_STAGE_RIM    3
+#define HOT_TRACKS_STAGE_EGG    4 // all around it, with the Magmar
+
+// Blue Tea
+#define BLUE_TEA_BADGES 6 // of Kanto
 
 #endif // GUARD_CONSTANTS_SIDE_QUESTS_H

@@ -4390,6 +4390,24 @@ static const struct SpriteFrameImage sPicTable_Looker_hns[] = {
     overworld_frame(gObjectEventPic_Looker_hns, 4, 4, 8),
 };
 
+static const struct SpriteFrameImage sPicTable_Loot_hns[] = {
+    obj_frame_tiles(gObjectEventPic_Loot_hns),
+};
+
+// One under the other in the .png, or the tiles of the three get mixed. The states are
+// the facings: the frames of the steps, which it needs to hop on the spot, are the same.
+static const struct SpriteFrameImage sPicTable_SlugmaEgg_hns[] = {
+    overworld_frame(gObjectEventPic_SlugmaEgg_hns, 2, 2, 0),
+    overworld_frame(gObjectEventPic_SlugmaEgg_hns, 2, 2, 1),
+    overworld_frame(gObjectEventPic_SlugmaEgg_hns, 2, 2, 2),
+    overworld_frame(gObjectEventPic_SlugmaEgg_hns, 2, 2, 0),
+    overworld_frame(gObjectEventPic_SlugmaEgg_hns, 2, 2, 0),
+    overworld_frame(gObjectEventPic_SlugmaEgg_hns, 2, 2, 1),
+    overworld_frame(gObjectEventPic_SlugmaEgg_hns, 2, 2, 1),
+    overworld_frame(gObjectEventPic_SlugmaEgg_hns, 2, 2, 2),
+    overworld_frame(gObjectEventPic_SlugmaEgg_hns, 2, 2, 2),
+};
+
 static const struct SpriteFrameImage sPicTable_BirthIslandStone_hns[] = {
     obj_frame_tiles(gObjectEventPic_BirthIslandStone_hns),
 };

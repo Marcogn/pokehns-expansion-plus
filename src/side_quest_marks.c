@@ -345,6 +345,12 @@ static u8 GetMark_GuidingLight(void)  { return GetDeliveryMark(QUEST_GUIDING_LIG
 static u8 GetMark_FogShadow(void)     { return GetDeliveryMark(QUEST_FOG_SHADOW); }
 static u8 GetMark_ContestStar(void)   { return GetDeliveryMark(QUEST_CONTEST_STAR); }
 
+static u8 GetMark_Garbage(void)       { return GetDeliveryMark(QUEST_GARBAGE); }
+static u8 GetMark_CatBurglars(void)   { return GetDeliveryMark(QUEST_CAT_BURGLARS); }
+static u8 GetMark_Marowak(void)       { return GetDeliveryMark(QUEST_MAROWAK); }
+static u8 GetMark_HotTracks(void)     { return GetDeliveryMark(QUEST_HOT_TRACKS); }
+static u8 GetMark_BlueTea(void)       { return GetDeliveryMark(QUEST_BLUE_TEA); }
+
 // He runs with the "!" over his head until the swarm is gone (owner's choice).
 static u8 GetMark_DeadlyBuzz(void)
 {
@@ -402,6 +408,12 @@ static const struct QuestMarkNpc sQuestMarkNpcs[] =
     {MAP_OLIVINE_CITY_LIGHTHOUSE_HNS,             LOCALID_LIGHTHOUSE_SAILOR,          GetMark_GuidingLight},
     {MAP_LILYCOVE_CITY_CONTEST_LOBBY_HNS,         LOCALID_CONTEST_LOBBY_JUDGE,        GetMark_ContestStar},
     {MAP_ROUTE25_BILLS_HOUSE_HNS,                LOCALID_BILLS_GRANDPA,              GetMark_FogShadow},
+    // docs/plans/side-quests-3.md
+    {MAP_CELADON_CITY_HNS,                       LOCALID_CELADON_POND_OLD_MAN,       GetMark_Garbage},
+    {MAP_CERULEAN_CITY_HOUSE2_HNS,               LOCALID_CERULEAN_ROBBED_MAN,        GetMark_CatBurglars},
+    {MAP_LAVENDER_TOWN_HOUSE1_HNS,               LOCALID_LAVENDER_FUJI_BOY,          GetMark_Marowak},
+    {MAP_CINNABAR_ISLAND_POKEMON_CENTER_HNS,     LOCALID_CINNABAR_RELIEF_TRAINER,    GetMark_HotTracks},
+    {MAP_PALLET_TOWN_HOUSE2_HNS,                 LOCALID_PALLET_DAISY,               GetMark_BlueTea},
 };
 
 // ---- The sprites ----

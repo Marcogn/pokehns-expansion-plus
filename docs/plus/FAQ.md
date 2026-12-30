@@ -567,10 +567,15 @@ In the story order of the Quest Book.
 | [Ninja School](#ninja-school) | a student of Janine's | **Fuchsia City**, outside the Gym | after the Soul Badge (Janine) |
 | [Safari Challenge](#safari-challenge) | a warden | **Fuchsia City**, Safari Zone entrance | after the Soul Badge (Janine) |
 | [Living Fossils](#living-fossils) | a scientist | **Pewter City**, the Museum, ground floor | after the Boulder Badge (Brock) |
+| [The Cat Burglars](#the-cat-burglars) | a robbed man | **Cerulean City**, his house | after the Cascade Badge (Misty), once the Machine Part is back and the Underground Path open |
+| [Mourning Marowak](#mourning-marowak) | a boy | **Lavender Town**, Mr. Fuji's house | after four Kanto Badges, once the Machine Part is back |
+| [Garbage Disposal](#garbage-disposal) | the old man by the pond | **Celadon City**, the lawn north of the pond (you need Surf) | after two Kanto Badges |
 | [The Moon Dance](#deliveries) | Amy, a scientist | **Mt. Moon Square**, at the east end of the lawn, on the way to a hidden clearing | in Kanto, at night |
 | [Friends in the Woods](#deliveries) | a Bug Catcher | **Route 2**, south gate of Viridian Forest | in Kanto |
 | [A New Contestant](#show-me-a-pokémon) | a lady | **Viridian City**, the Contest lobby | in Kanto |
 | [Contest Star](#a-shining-memory-stubborn-magikarp-a-mighty-flash-contest-star) | the judge | **Viridian City**, the Contest lobby | after *A New Contestant* (in a Nuzlocke, once you accept it) |
+| [Hot Tracks](#hot-tracks) | a Trainer | **Cinnabar Island**, Pokémon Center | after five Kanto Badges |
+| [Blue Tea](#blue-tea) | Daisy | **Pallet Town**, Blue's house | after six Kanto Badges |
 | [Red's Path](#reds-path) | the guide of each Kanto Gym | at the entrance of each **Kanto Gym** (Blaine's is in the **Seafoam Islands**) | once that Gym's Leader is beaten |
 | [Oak's Starters](#oaks-starters) | Prof. Oak | **Pallet Town**, Oak's lab | after 3 *Red's Path* challenges |
 | [Eevee in the Sun](#eevee-in-the-sun) | the old lady managing the mansion | **Celadon City**, Celadon Mansion 1F | after the whole *Red's Path* |
@@ -1184,6 +1189,72 @@ the next time you come to Route 39.
   has none, and the Miltank are in the barn, until you send the Tauros away: get your
   bottles for *A Sea of Milk* before that, or solve this one first.
 - In a **Nuzlocke**, the first two Beedrill do not use up the National Park's encounter.
+</details>
+
+### Garbage Disposal
+
+<details><summary><b>How does the night by the pond work?</b></summary>
+
+- Say yes to the old man and it is night, whatever the time. A Team Rocket grunt comes
+  along the road south of the pond and throws a sack into it every few seconds.
+- Cross the pond with **Surf** and talk to him: he battles you with a Weezing, a Golbat
+  (Lv. 56) and a Muk (Lv. 57). He is not one of the fifteen of *Rocket Infiltrators*.
+- If you lose, or leave the city, the real time is back: ask the old man to wait again.
+- The prize is a **Black Sludge**. The Grimer and the Muk stay in the pond.
+</details>
+
+### The Cat Burglars
+
+<details><summary><b>Who was robbed, and where are the thieves?</b></summary>
+
+1. Talk to the **woman** in the same house, to the **old lady** with the Kangaskhan and to
+   the **Hiker** who asks about Kanto's Badges, in any order. The quest book keeps what they said.
+2. The thieves ran south. On **Route 5**, by the entrance of the Underground Path, a Meowth
+   with something shiny in its mouth sees you and runs in.
+3. Halfway through the **Underground Path** there are two battles in a row, Lv. 57-58 and
+   Lv. 58-60. If you lose the second one, the first thief does not battle you again.
+4. **Pick up the loot**: it stays there until you do. Then take it back to the man.
+
+The prize is a **Big Nugget**. Visit the house again later.
+</details>
+
+### Mourning Marowak
+
+<details><summary><b>Why is the Marowak silent, and what do I choose?</b></summary>
+
+1. It keeps looking toward the **Radio Tower**: talk to the director, on the ground floor. If
+   he still owes you the radio upgrade, he gives you that first. You get the **Green Box**.
+2. Take it to **Mr. Fuji**, in the Soul House, and listen to his story.
+3. Go back to the house and talk to the **Marowak**.
+4. The bone can stay with the Marowak or go back to the Soul House. The scene that follows
+   changes, the prize does not: a **Thick Club**.
+</details>
+
+### Hot Tracks
+
+<details><summary><b>Where are the Fire-type Pokémon going?</b></summary>
+
+1. From the Pokémon Center take the stairs up the volcano: a Slugma goes by. Follow it
+   through the grass on the east side, up to the edge of the crater. There is only one path.
+2. A **Magmar** (Lv. 52) guards what they have gathered around. Beat it: no Ball
+   works on it. If you run away or lose, go back up: it is still there. In a **Nuzlocke** it
+   does not use up the encounter of the island.
+3. Tell the Trainer at the Pokémon Center.
+
+The prize is a **Heat Rock**.
+</details>
+
+### Blue Tea
+
+<details><summary><b>Where is Blue, and what does Daisy give me?</b></summary>
+
+1. Daisy gives you the **Tea**. Until you have talked to Blue with fifteen Badges he is on
+   **Cinnabar Island**, in front of the volcano; from then on, in the **Viridian City Gym**.
+2. Give him the tea: there is no battle, and when you can challenge him does not change.
+3. Take his message back to Daisy.
+
+From then on Daisy **grooms a Pokémon whenever you like**, not once a day: it makes them
+more friendly.
 </details>
 
 ### Living Fossils
