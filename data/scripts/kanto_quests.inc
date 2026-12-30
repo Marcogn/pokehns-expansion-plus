@@ -1,5 +1,6 @@
 @ Side quests of Kanto (docs/plans/side-quests-3.md): Garbage Disposal in Celadon
-@ City, The Cat Burglars in Cerulean City, Mourning Marowak in Lavender Town. What the scripts can't do: src/kanto_quests.c.
+@ City, The Cat Burglars in Cerulean City; Mourning Marowak in
+@ Lavender Town, Hot Tracks on Cinnabar Island, Blue Tea in Pallet Town. What the scripts can't do: src/kanto_quests.c.
 @ State: src/side_deliveries.c. Dialogues: written by the owner of the project, in
 @ Italian; those marked "added" are not.
 
@@ -1165,3 +1166,682 @@ Marowak_Text_After:
 	.string "Since you helped us, MAROWAK has\n"
 	.string "become a real chatterbox!\p"
 	.string "It's a joy to have it here!$"
+
+@ ==== Hot Tracks ====
+
+@ ---- The Cinnabar Pokémon Center ----
+
+@ After lock and faceplayer.
+HotTracks_EventScript_Trainer::
+	deliverygoto QUEST_HOT_TRACKS, DELIVERY_STATE_LOCKED, HotTracks_EventScript_TooEarly
+	deliverygoto QUEST_HOT_TRACKS, DELIVERY_STATE_ACTIVE, HotTracks_EventScript_Active
+	deliverygoto QUEST_HOT_TRACKS, DELIVERY_STATE_REWARD, HotTracks_EventScript_Give
+	deliverygoto QUEST_HOT_TRACKS, DELIVERY_STATE_DONE, HotTracks_EventScript_Done
+	msgbox HotTracks_Text_Ask, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, HotTracks_EventScript_Refused
+	questlog QUEST_LOG_SET_STATE, QUEST_HOT_TRACKS, QUEST_STATE_ACTIVE
+	questadded QUEST_HOT_TRACKS
+HotTracks_EventScript_Active::
+	goto_if_set FLAG_SQ_HOT_TRACKS_MAGMAR, HotTracks_EventScript_Fled
+	msgbox HotTracks_Text_Back, MSGBOX_DEFAULT
+	goto SideDelivery_EventScript_End
+
+HotTracks_EventScript_TooEarly::
+	msgbox CinnabarIsland_PokemonCenter1F_Text_CooltrainerF, MSGBOX_DEFAULT
+	goto SideDelivery_EventScript_End
+
+HotTracks_EventScript_Refused::
+	msgbox HotTracks_Text_Refused, MSGBOX_DEFAULT
+	goto SideDelivery_EventScript_End
+
+HotTracks_EventScript_Fled::
+	msgbox HotTracks_Text_Fled, MSGBOX_DEFAULT
+	goto SideDelivery_EventScript_End
+
+HotTracks_EventScript_Done::
+	msgbox HotTracks_Text_After, MSGBOX_DEFAULT
+	goto SideDelivery_EventScript_End
+
+HotTracks_EventScript_Give::
+	msgbox HotTracks_Text_Give, MSGBOX_DEFAULT
+	giveitem ITEM_HEAT_ROCK
+	goto_if_eq VAR_RESULT, FALSE, SideDelivery_EventScript_BagFull
+	questlog QUEST_LOG_SET_STATE, QUEST_HOT_TRACKS, QUEST_STATE_COMPLETED
+	goto SideDelivery_EventScript_End
+
+@ ---- The volcano ----
+
+@ From Cinnabar Island's OnTransition. FLAG_TEMP_6 is the Slugma to follow, 7 the egg and
+@ the two that are already there, 8 the Magmar.
+HotTracks_EventScript_PrepareIsland::
+	setflag FLAG_TEMP_6
+	setflag FLAG_TEMP_7
+	setflag FLAG_TEMP_8
+	special HotTracks_GetScriptStage
+	copyvar VAR_TEMP_7, VAR_RESULT
+	call_if_ge VAR_TEMP_7, HOT_TRACKS_STAGE_RIM, HotTracks_EventScript_ShowNest
+	goto_if_ne VAR_TEMP_7, HOT_TRACKS_STAGE_EGG, HotTracks_EventScript_Return
+	call HotTracks_EventScript_SlugmaIsThere
+	clearflag FLAG_TEMP_6
+HotTracks_EventScript_Return::
+	return
+
+HotTracks_EventScript_ShowNest::
+	clearflag FLAG_TEMP_7
+	clearflag FLAG_TEMP_8
+	return
+
+HotTracks_EventScript_SlugmaIsThere::
+	setobjectxyperm LOCALID_CINNABAR_TRACKED_SLUGMA, 39, 13
+	setobjectmovementtype LOCALID_CINNABAR_TRACKED_SLUGMA, MOVEMENT_TYPE_FACE_LEFT
+	return
+
+@ No words up here: only what they do. The egg is on the front row, or whoever is below
+@ covers it.
+HotTracks_EventScript_Stairs::
+	lockall
+	setvar VAR_TEMP_7, HOT_TRACKS_STAGE_GRASS
+	setflag FLAG_SQ_HOT_TRACKS_STAIRS
+	setobjectxyperm LOCALID_CINNABAR_TRACKED_SLUGMA, 39, 22
+	addobject LOCALID_CINNABAR_TRACKED_SLUGMA
+	delay 20
+	applymovement LOCALID_CINNABAR_TRACKED_SLUGMA, HotTracks_Movement_LooksAround
+	waitmovement LOCALID_CINNABAR_TRACKED_SLUGMA
+	setvar VAR_0x8005, LOCALID_CINNABAR_TRACKED_SLUGMA
+	setvar VAR_0x8006, SIDE_EMOTE_THINKING
+	special SideQuest_Emote
+	waitfieldeffect FLDEFF_EMOTE
+	applymovement LOCALID_CINNABAR_TRACKED_SLUGMA, HotTracks_Movement_GoesEast
+	waitmovement LOCALID_CINNABAR_TRACKED_SLUGMA
+	removeobject LOCALID_CINNABAR_TRACKED_SLUGMA
+	releaseall
+	end
+
+HotTracks_EventScript_Grass::
+	lockall
+	setvar VAR_TEMP_7, HOT_TRACKS_STAGE_RIM
+	setflag FLAG_SQ_HOT_TRACKS_GRASS
+	setobjectxyperm LOCALID_CINNABAR_TRACKED_SLUGMA, 46, 18
+	addobject LOCALID_CINNABAR_TRACKED_SLUGMA
+	applymovement LOCALID_CINNABAR_TRACKED_SLUGMA, HotTracks_Movement_StopsUphill
+	waitmovement LOCALID_CINNABAR_TRACKED_SLUGMA
+	playmoncry SPECIES_SLUGMA, CRY_MODE_NORMAL
+	setvar VAR_0x8005, LOCALID_CINNABAR_TRACKED_SLUGMA
+	setvar VAR_0x8006, SIDE_EMOTE_LOVE
+	special SideQuest_Emote
+	waitfieldeffect FLDEFF_EMOTE
+	waitmoncry
+	applymovement LOCALID_CINNABAR_TRACKED_SLUGMA, HotTracks_Movement_GoesUphill
+	waitmovement LOCALID_CINNABAR_TRACKED_SLUGMA
+	removeobject LOCALID_CINNABAR_TRACKED_SLUGMA
+	call HotTracks_EventScript_ShowNest
+	releaseall
+	end
+
+@ The last stretch: it takes its place next to the others.
+HotTracks_EventScript_Rim::
+	lockall
+	setvar VAR_TEMP_7, HOT_TRACKS_STAGE_EGG
+	setflag FLAG_SQ_HOT_TRACKS_RIM
+	setobjectxyperm LOCALID_CINNABAR_TRACKED_SLUGMA, 44, 13
+	addobject LOCALID_CINNABAR_TRACKED_SLUGMA
+	applymovement LOCALID_CINNABAR_TRACKED_SLUGMA, HotTracks_Movement_AlongTheRim
+	waitmovement LOCALID_CINNABAR_TRACKED_SLUGMA
+	call HotTracks_EventScript_SlugmaIsThere
+	releaseall
+	end
+
+HotTracks_EventScript_Egg::
+	lockall
+	delay 20
+	setvar VAR_0x8005, LOCALID_CINNABAR_NEST_SLUGMA_1
+	setvar VAR_0x8006, SIDE_EMOTE_SAD
+	special SideQuest_Emote
+	delay 24
+	setvar VAR_0x8005, LOCALID_CINNABAR_TRACKED_SLUGMA
+	setvar VAR_0x8006, SIDE_EMOTE_LOVE
+	special SideQuest_Emote
+	delay 24
+	setvar VAR_0x8005, LOCALID_CINNABAR_NEST_SLUGMA_2
+	setvar VAR_0x8006, SIDE_EMOTE_SAD
+	special SideQuest_Emote
+	waitfieldeffect FLDEFF_EMOTE
+	delay 40
+	@ The Magmar notices the player.
+	setflag FLAG_SQ_HOT_TRACKS_MAGMAR
+	setwildbattle SPECIES_MAGMAR, 52
+	special SideBattle_GetEnemy
+	applymovement LOCALID_CINNABAR_NEST_MAGMAR, HotTracks_Movement_Notices
+	waitmovement LOCALID_CINNABAR_NEST_MAGMAR
+	setvar VAR_0x8005, LOCALID_CINNABAR_NEST_MAGMAR
+	copyvar VAR_0x8007, VAR_0x8006
+	setvar VAR_0x8006, SIDE_EMOTE_ANGRY
+	special SideQuest_Emote
+	waitfieldeffect FLDEFF_EMOTE
+	getplayerxy VAR_0x8008, VAR_0x8009
+	call_if_eq VAR_0x8009, 12, HotTracks_EventScript_MagmarStraight
+	call_if_eq VAR_0x8009, 13, HotTracks_EventScript_MagmarDown
+	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_FaceLeft
+	waitmovement 0
+	playmoncry VAR_0x8007, CRY_MODE_ENCOUNTER
+	delay 40
+	waitmoncry
+	dowildbattle
+	specialvar VAR_RESULT, GetBattleOutcome
+	switch VAR_RESULT
+	case B_OUTCOME_CAUGHT, HotTracks_EventScript_MagmarCaught
+	case B_OUTCOME_WON, HotTracks_EventScript_MagmarBeaten
+	@ Ran away: back to its place, and the player a step away from it.
+	applymovement OBJ_EVENT_ID_PLAYER, HotTracks_Movement_PlayerBacksOff
+	call HotTracks_EventScript_MagmarGoesBack
+	releaseall
+	end
+
+HotTracks_EventScript_MagmarStraight::
+	applymovement LOCALID_CINNABAR_NEST_MAGMAR, HotTracks_Movement_MagmarStraight
+	waitmovement LOCALID_CINNABAR_NEST_MAGMAR
+	return
+
+HotTracks_EventScript_MagmarDown::
+	applymovement LOCALID_CINNABAR_NEST_MAGMAR, HotTracks_Movement_MagmarDown
+	waitmovement LOCALID_CINNABAR_NEST_MAGMAR
+	return
+
+HotTracks_EventScript_MagmarGoesBack::
+	getplayerxy VAR_0x8008, VAR_0x8009
+	call_if_eq VAR_0x8009, 12, HotTracks_EventScript_MagmarBackStraight
+	call_if_eq VAR_0x8009, 13, HotTracks_EventScript_MagmarBackUp
+	waitmovement 0
+	return
+
+HotTracks_EventScript_MagmarBackStraight::
+	applymovement LOCALID_CINNABAR_NEST_MAGMAR, HotTracks_Movement_MagmarBackStraight
+	waitmovement LOCALID_CINNABAR_NEST_MAGMAR
+	return
+
+HotTracks_EventScript_MagmarBackUp::
+	applymovement LOCALID_CINNABAR_NEST_MAGMAR, HotTracks_Movement_MagmarBackUp
+	waitmovement LOCALID_CINNABAR_NEST_MAGMAR
+	return
+
+HotTracks_EventScript_MagmarCaught::
+	removeobject LOCALID_CINNABAR_NEST_MAGMAR
+	goto HotTracks_EventScript_Hatches
+
+HotTracks_EventScript_MagmarBeaten::
+	call HotTracks_EventScript_MagmarGoesBack
+	goto HotTracks_EventScript_Hatches
+
+HotTracks_EventScript_Hatches::
+	questlog QUEST_LOG_SET_STATE, QUEST_HOT_TRACKS, QUEST_STATE_REWARD
+	setvar VAR_TEMP_7, HOT_TRACKS_STAGE_NONE
+	delay 40
+	applymovement LOCALID_CINNABAR_EGG, HotTracks_Movement_EggHops
+	waitmovement LOCALID_CINNABAR_EGG
+	applymovement LOCALID_CINNABAR_NEST_SLUGMA_1, HotTracks_Movement_Startled
+	applymovement LOCALID_CINNABAR_NEST_SLUGMA_2, HotTracks_Movement_Startled
+	applymovement LOCALID_CINNABAR_TRACKED_SLUGMA, HotTracks_Movement_Startled
+	waitmovement LOCALID_CINNABAR_TRACKED_SLUGMA
+	delay 20
+	playse SE_ICE_CRACK
+	applymovement LOCALID_CINNABAR_EGG, HotTracks_Movement_EggCracks
+	waitmovement LOCALID_CINNABAR_EGG
+	delay 30
+	playse SE_EGG_HATCH
+	fadescreen FADE_TO_WHITE
+	@ For good: it must not be whole again if it goes off the screen.
+	setobjectmovementtype LOCALID_CINNABAR_EGG, MOVEMENT_TYPE_FACE_LEFT
+	turnobject LOCALID_CINNABAR_EGG, DIR_WEST
+	delay 20
+	fadescreen FADE_FROM_WHITE
+	playmoncry SPECIES_SLUGMA, CRY_MODE_HIGH_PITCH
+	applymovement LOCALID_CINNABAR_EGG, HotTracks_Movement_BabyHops
+	waitmovement LOCALID_CINNABAR_EGG
+	waitmoncry
+	setvar VAR_0x8005, LOCALID_CINNABAR_NEST_SLUGMA_1
+	setvar VAR_0x8006, SIDE_EMOTE_LOVE
+	special SideQuest_Emote
+	applymovement LOCALID_CINNABAR_NEST_SLUGMA_1, HotTracks_Movement_HopsRight
+	delay 16
+	setvar VAR_0x8005, LOCALID_CINNABAR_TRACKED_SLUGMA
+	special SideQuest_Emote
+	applymovement LOCALID_CINNABAR_TRACKED_SLUGMA, HotTracks_Movement_HopsLeft
+	delay 16
+	setvar VAR_0x8005, LOCALID_CINNABAR_NEST_SLUGMA_2
+	setvar VAR_0x8006, SIDE_EMOTE_HAPPY
+	special SideQuest_Emote
+	applymovement LOCALID_CINNABAR_NEST_SLUGMA_2, HotTracks_Movement_HopsRight
+	playmoncry SPECIES_SLUGMA, CRY_MODE_NORMAL
+	waitfieldeffect FLDEFF_EMOTE
+	waitmovement LOCALID_CINNABAR_NEST_SLUGMA_2
+	waitmoncry
+	call_if_unset FLAG_TEMP_8, HotTracks_EventScript_MagmarIsHappy
+	setvar VAR_0x8005, LOCALID_CINNABAR_EGG
+	setvar VAR_0x8006, SIDE_EMOTE_LOVE
+	special SideQuest_Emote
+	waitfieldeffect FLDEFF_EMOTE
+	releaseall
+	end
+
+@ Only if it is still there.
+HotTracks_EventScript_MagmarIsHappy::
+	setvar VAR_0x8005, LOCALID_CINNABAR_NEST_MAGMAR
+	setvar VAR_0x8006, SIDE_EMOTE_HAPPY
+	special SideQuest_Emote
+	playmoncry SPECIES_MAGMAR, CRY_MODE_NORMAL
+	waitfieldeffect FLDEFF_EMOTE
+	waitmoncry
+	return
+
+@ For the rest of the visit. No faceplayer: the way they look is part of the scene, and
+@ the little one's is its picture.
+HotTracks_EventScript_Mon::
+	lock
+	copyvar VAR_0x8005, VAR_LAST_TALKED
+	setvar VAR_0x8006, SIDE_EMOTE_HAPPY
+	call_if_eq VAR_LAST_TALKED, LOCALID_CINNABAR_NEST_MAGMAR, HotTracks_EventScript_MagmarCry
+	call_if_ne VAR_LAST_TALKED, LOCALID_CINNABAR_NEST_MAGMAR, HotTracks_EventScript_SlugmaCry
+	special SideQuest_Emote
+	waitfieldeffect FLDEFF_EMOTE
+	waitmoncry
+	release
+	end
+
+HotTracks_EventScript_MagmarCry::
+	playmoncry SPECIES_MAGMAR, CRY_MODE_NORMAL
+	return
+
+HotTracks_EventScript_SlugmaCry::
+	playmoncry SPECIES_SLUGMA, CRY_MODE_NORMAL
+	return
+
+HotTracks_EventScript_Baby::
+	lock
+	setvar VAR_0x8005, LOCALID_CINNABAR_EGG
+	setvar VAR_0x8006, SIDE_EMOTE_LOVE
+	playmoncry SPECIES_SLUGMA, CRY_MODE_HIGH_PITCH
+	special SideQuest_Emote
+	waitfieldeffect FLDEFF_EMOTE
+	waitmoncry
+	release
+	end
+
+HotTracks_Movement_LooksAround:
+	walk_slow_right
+	walk_slow_right
+	delay_16
+	delay_16
+	face_up
+	delay_16
+	delay_16
+	face_down
+	delay_16
+	delay_16
+	emote_question_mark
+	delay_16
+	delay_16
+	delay_16
+	delay_16
+	delay_16
+	step_end
+
+HotTracks_Movement_GoesEast:
+	emote_exclamation_mark
+	face_right
+	delay_16
+	delay_16
+	delay_16
+	walk_slow_right
+	walk_slow_right
+	walk_slow_right
+	walk_slow_right
+	walk_slow_right
+	walk_slow_up
+	step_end
+
+HotTracks_Movement_StopsUphill:
+	walk_slow_up
+	walk_slow_up
+	emote_exclamation_mark
+	delay_16
+	delay_16
+	delay_16
+	step_end
+
+HotTracks_Movement_GoesUphill:
+	walk_slow_up
+	walk_slow_up
+	step_end
+
+HotTracks_Movement_AlongTheRim:
+	walk_slow_left
+	walk_slow_left
+	walk_slow_left
+	walk_slow_left
+	walk_slow_left
+	step_end
+
+HotTracks_Movement_Notices:
+	emote_exclamation_mark
+	delay_16
+	delay_16
+	face_right
+	delay_16
+	step_end
+
+HotTracks_Movement_MagmarStraight:
+	walk_right
+	walk_right
+	step_end
+
+HotTracks_Movement_MagmarDown:
+	walk_right
+	walk_right
+	walk_down
+	face_right
+	step_end
+
+HotTracks_Movement_MagmarBackStraight:
+	walk_left
+	walk_left
+	face_down
+	step_end
+
+HotTracks_Movement_MagmarBackUp:
+	walk_up
+	walk_left
+	walk_left
+	face_down
+	step_end
+
+HotTracks_Movement_PlayerBacksOff:
+	lock_facing_direction
+	walk_right
+	unlock_facing_direction
+	step_end
+
+HotTracks_Movement_EggHops:
+	jump_in_place_down
+	delay_16
+	delay_16
+	jump_in_place_down
+	jump_in_place_down
+	step_end
+
+HotTracks_Movement_Startled:
+	emote_exclamation_mark
+	delay_16
+	delay_16
+	step_end
+
+HotTracks_Movement_EggCracks:
+	face_up
+	delay_16
+	delay_16
+	jump_in_place_up
+	step_end
+
+HotTracks_Movement_BabyHops:
+	jump_in_place_left
+	jump_in_place_left
+	step_end
+
+HotTracks_Movement_HopsRight:
+	jump_in_place_right
+	jump_in_place_right
+	step_end
+
+HotTracks_Movement_HopsLeft:
+	jump_in_place_left
+	jump_in_place_left
+	step_end
+
+HotTracks_Text_Ask:
+	.string "Hey, are you here for the volcano\n"
+	.string "too?\p"
+	.string "Ever since the eruption, the FIRE-\n"
+	.string "type POKéMON have been restless. They\l"
+	.string "keep trying to climb to the crater.\p"
+	.string "Some even let themselves out of their\n"
+	.string "POKé BALLS!\p"
+	.string "I run the relief work here, and I\n"
+	.string "can't leave. Could you find out why?\l"
+	.string "We'll make it worth your while.$"
+
+HotTracks_Text_Refused:
+	.string "All right. We'll look for another\n"
+	.string "capable TRAINER.$"
+
+HotTracks_Text_Back:
+	.string "It's like the crater is calling them.\n"
+	.string "Try the path that leads up to it.$"
+
+@ Added.
+HotTracks_Text_Fled:
+	.string "Don't give up! That MAGMAR must be\n"
+	.string "guarding something up there.$"
+
+@ Added.
+HotTracks_Text_Give:
+	.string "An EGG? They were all going up there\n"
+	.string "to keep it warm…\p"
+	.string "I was ready to evacuate the island,\n"
+	.string "and it was a birth.\p"
+	.string "Here, take this. It's still warm,\n"
+	.string "too.$"
+
+@ Added.
+HotTracks_Text_After:
+	.string "The little SLUGMA came by today. It\n"
+	.string "has already burned my mat.$"
+
+@ ==== Blue Tea ====
+
+@ ---- Daisy's house ----
+
+@ After setspeaker, lock and faceplayer.
+BlueTea_EventScript_Daisy::
+	deliverygoto QUEST_BLUE_TEA, DELIVERY_STATE_LOCKED, PalletTown_House2_EventScript_DaisyUsual
+	deliverygoto QUEST_BLUE_TEA, DELIVERY_STATE_REWARD, BlueTea_EventScript_Give
+	deliverygoto QUEST_BLUE_TEA, DELIVERY_STATE_DONE, BlueTea_EventScript_Done
+	deliverygoto QUEST_BLUE_TEA, DELIVERY_STATE_ACTIVE, BlueTea_EventScript_Back
+	msgbox BlueTea_Text_Ask, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, BlueTea_EventScript_Refused
+	giveitem ITEM_TEA
+	goto_if_eq VAR_RESULT, FALSE, SideDelivery_EventScript_BagFull
+	questlog QUEST_LOG_SET_STATE, QUEST_BLUE_TEA, QUEST_STATE_ACTIVE
+	questadded QUEST_BLUE_TEA
+	msgbox BlueTea_Text_Back, MSGBOX_DEFAULT
+	goto SideDelivery_EventScript_End
+
+@ With Blue back in his Gym she also grooms a Pokémon a day: the quest must not take
+@ that away.
+BlueTea_EventScript_Refused::
+	msgbox BlueTea_Text_Refused, MSGBOX_DEFAULT
+	goto_if_set FLAG_HIDE_CINNABAR_BLUE, PalletTown_House2_EventScript_DaisyUsual
+	goto SideDelivery_EventScript_End
+
+BlueTea_EventScript_Back::
+	msgbox BlueTea_Text_Back, MSGBOX_DEFAULT
+	goto_if_set FLAG_HIDE_CINNABAR_BLUE, PalletTown_House2_EventScript_DaisyUsual
+	goto SideDelivery_EventScript_End
+
+BlueTea_EventScript_Give::
+	msgbox BlueTea_Text_Give, MSGBOX_DEFAULT
+	questlog QUEST_LOG_SET_STATE, QUEST_BLUE_TEA, QUEST_STATE_COMPLETED
+	goto SideDelivery_EventScript_End
+
+@ The prize: as often as the player likes.
+BlueTea_EventScript_Done::
+	msgbox BlueTea_Text_After, MSGBOX_DEFAULT
+	msgbox BlueTea_Text_Groom, MSGBOX_YESNO
+	goto PalletTown_House2_EventScript_DaisyGroomAnswer
+
+@ ---- The Viridian Gym ----
+
+@ After lock and faceplayer, while Blue is at Cinnabar Island.
+BlueTea_EventScript_GymGuy::
+	msgbox BlueTea_Text_Guide, MSGBOX_DEFAULT
+	goto SideDelivery_EventScript_End
+
+@ ---- Blue ----
+
+@ After lock and faceplayer. In front of what is left of the town, before the 15th Badge.
+BlueTea_EventScript_BlueCinnabar::
+	setvar VAR_TEMP_8, LOCALID_CINNABAR_BLUE
+	msgbox BlueTea_Text_Meet, MSGBOX_DEFAULT
+	call BlueTea_EventScript_ThePhoto
+	msgbox BlueTea_Text_Tired, MSGBOX_DEFAULT
+	goto BlueTea_EventScript_TheMessage
+
+@ In his Gym, from then on.
+BlueTea_EventScript_BlueGym::
+	setvar VAR_TEMP_8, LOCALID_VIRIDIAN_GYM_BLUE
+	msgbox BlueTea_Text_MeetGym, MSGBOX_DEFAULT
+	call BlueTea_EventScript_ThePhoto
+	msgbox BlueTea_Text_TiredGym, MSGBOX_DEFAULT
+	goto BlueTea_EventScript_TheMessage
+
+BlueTea_EventScript_ThePhoto::
+	closemessage
+	applymovement VAR_TEMP_8, Common_Movement_ExclamationMark
+	waitmovement VAR_TEMP_8
+	delay 40
+	msgbox BlueTea_Text_Smell, MSGBOX_DEFAULT
+	playbgm MUS_HG_ENCOUNTER_RIVAL, FALSE
+	msgbox BlueTea_Text_Fine, MSGBOX_DEFAULT
+	closemessage
+	removeitem ITEM_TEA
+	questlog QUEST_LOG_SET_STATE, QUEST_BLUE_TEA, QUEST_STATE_REWARD
+	delay 20
+	@ Not fadeoutbgm: it pauses the song, this one waits for it to stop, and the next warp
+	@ would wait for both, forever.
+	fadedefaultbgm
+	applymovement VAR_TEMP_8, Common_Movement_FaceUp
+	waitmovement VAR_TEMP_8
+	delay 50
+	msgbox BlueTea_Text_Photo, MSGBOX_DEFAULT
+	closemessage
+	setvar VAR_0x8006, SIDE_EMOTE_THINKING
+	copyvar VAR_0x8005, VAR_TEMP_8
+	special SideQuest_Emote
+	waitfieldeffect FLDEFF_EMOTE
+	delay 30
+	faceplayer
+	msgbox BlueTea_Text_NoMood, MSGBOX_DEFAULT
+	closemessage
+	delay 20
+	applymovement VAR_TEMP_8, Common_Movement_FaceUp
+	waitmovement VAR_TEMP_8
+	return
+
+BlueTea_EventScript_TheMessage::
+	closemessage
+	faceplayer
+	delay 20
+	msgbox BlueTea_Text_Red, MSGBOX_DEFAULT
+	closemessage
+	delay 30
+	msgbox BlueTea_Text_Message, MSGBOX_DEFAULT
+	goto SideDelivery_EventScript_End
+
+@ He has already met the player: what he says of the challenge, without the introductions.
+BlueTea_EventScript_BlueKnowsYou::
+	msgbox BlueTea_Text_Badges, MSGBOX_DEFAULT
+	goto SideDelivery_EventScript_End
+
+BlueTea_Text_Ask:
+	.string "Hi! Are you taking on the GYM\n"
+	.string "LEADERS? My kid brother is one of\l"
+	.string "them. Have you met him?\p"
+	.string "He never calls home, that rascal.\p"
+	.string "Could you do me a favor? If you find\n"
+	.string "him, would you give him some things\l"
+	.string "from me?$"
+
+BlueTea_Text_Refused:
+	.string "Oh, OK. No problem.$"
+
+BlueTea_Text_Back:
+	.string "You could try his GYM. They say he's\n"
+	.string "hardly ever there, though…$"
+
+BlueTea_Text_Guide:
+	.string "The LEADER? He said he was going to\n"
+	.string "CINNABAR ISLAND. That's all I know.$"
+
+BlueTea_Text_Meet:
+	.string "What do you want? A challenger? This\n"
+	.string "isn't my GYM. Get lost.\p"
+	.string "…A delivery? Wait.$"
+
+BlueTea_Text_MeetGym:
+	.string "What do you want? A challenger?\p"
+	.string "…A delivery? Wait.$"
+
+BlueTea_Text_Smell:
+	.string "That smell…\p"
+	.string "DAISY sent you.$"
+
+BlueTea_Text_Fine:
+	.string "Fine. Show me how you battle, and\n"
+	.string "then we'll talk about my sister!$"
+
+@ Added.
+BlueTea_Text_Photo:
+	.string "…She put a photo in here.$"
+
+@ Added.
+BlueTea_Text_NoMood:
+	.string "Put that POKé BALL away. I'm not in\n"
+	.string "the mood anymore.$"
+
+BlueTea_Text_Tired:
+	.string "When I'm tired, I come back here to\n"
+	.string "look at what nature can do.$"
+
+BlueTea_Text_TiredGym:
+	.string "When I'm tired, I go back to CINNABAR\n"
+	.string "to look at what nature can do.$"
+
+BlueTea_Text_Red:
+	.string "See the kid in the red cap? You've\n"
+	.string "got the same look in your eyes.\p"
+	.string "He never let me win when it mattered.\p"
+	.string "…I wonder where he is now.$"
+
+BlueTea_Text_Message:
+	.string "Tell DAISY she worries too much.\p"
+	.string "And tell her the tea was too sweet.\p"
+	.string "…The photo stays with me.$"
+
+@ Added.
+BlueTea_Text_Badges:
+	.string "You again? If you want to battle me,\n"
+	.string "you'll need 15 badges first.\p"
+	.string "I'll take you on then.$"
+
+@ Added.
+BlueTea_Text_ComeToGym:
+	.string "You again? So you have the badges.\p"
+	.string "If you want to battle me, come to the\n"
+	.string "VIRIDIAN GYM. I'll take you on.$"
+
+BlueTea_Text_Give:
+	.string "Too sweet? He's said that since he\n"
+	.string "was little, that rascal.\p"
+	.string "He always finishes the cup.\p"
+	.string "Thank you. I hope he wasn't too much\n"
+	.string "trouble.\p"
+	.string "Come by anytime you like. I'll always\n"
+	.string "have time to groom one of your\l"
+	.string "POKéMON.$"
+
+BlueTea_Text_After:
+	.string "You know, he finally calls me more\n"
+	.string "often!\p"
+	.string "Only to ask for more tea, though.$"
+
+@ Added.
+BlueTea_Text_Groom:
+	.string "Shall I groom one of your POKéMON?$"

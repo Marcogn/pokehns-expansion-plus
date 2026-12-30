@@ -3,7 +3,7 @@
 
 #include "constants/opponents.h"
 
-// Garbage Disposal, The Cat Burglars and Mourning Marowak (docs/plans/side-quests-3.md).
+// Garbage Disposal, The Cat Burglars, Mourning Marowak, Hot Tracks and Blue Tea (docs/plans/side-quests-3.md).
 
 // The steps of The Cat Burglars in the quest book.
 enum
@@ -23,6 +23,14 @@ enum
     MAROWAK_BOOK_REWARD,
 };
 
+// And for Hot Tracks.
+enum
+{
+    HOT_TRACKS_BOOK_CLIMB,
+    HOT_TRACKS_BOOK_EGG,
+    HOT_TRACKS_BOOK_REWARD, // the last, as above
+};
+
 // The TcloneR does not work on them: its save field has no bit left.
 static inline bool32 IsKantoQuestTrainer(u16 trainerId)
 {
@@ -36,6 +44,7 @@ static inline bool32 IsKantoQuestTrainer(u16 trainerId)
 u32 CountKantoGymsBeaten(void);
 u32 CatBurglars_GetStage(void);
 u32 Marowak_GetStage(void);
+u32 HotTracks_GetStage(void);
 
 // Specials (data/scripts/kanto_quests.inc).
 void KantoQuest_ArmScene(void);
@@ -47,5 +56,6 @@ void CatBurglars_GetScriptStage(void);
 void CatBurglars_HearWitness(void);
 void CatBurglars_ShowGlint(void);
 void Marowak_GetScriptStage(void);
+void HotTracks_GetScriptStage(void);
 
 #endif // GUARD_KANTO_QUESTS_H

@@ -42,6 +42,7 @@
       "flag": "0"
     },
     {
+      "local_id": "LOCALID_CINNABAR_RELIEF_TRAINER",
       "graphics_id": "OBJ_EVENT_GFX_COOLTRAINER_M_HNS",
       "x": 3,
       "y": 5,

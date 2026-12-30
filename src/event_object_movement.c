@@ -605,6 +605,7 @@ static const struct SpritePalette sObjectEventSpritePalettes[] = {
     {gObjectEventPal_AlolaOak_hns, OBJ_EVENT_PAL_TAG_ALOLA_OAK_HNS},
     {gObjectEventPal_Looker_hns, OBJ_EVENT_PAL_TAG_LOOKER_HNS},
     {gObjectEventPal_Loot_hns, OBJ_EVENT_PAL_TAG_LOOT_HNS},
+    {gObjectEventPal_SlugmaEgg_hns, OBJ_EVENT_PAL_TAG_SLUGMA_EGG_HNS},
 #endif // IS_HNS
 #if OW_FOLLOWERS_POKEBALLS
     {gObjectEventPal_MasterBall,            OBJ_EVENT_PAL_TAG_BALL_MASTER},

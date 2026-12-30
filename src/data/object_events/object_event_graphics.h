@@ -858,6 +858,8 @@ const u32 gObjectEventPic_NurseChansey_hns[] = INCBIN_U32("graphics/object_event
 const u16 gObjectEventPal_AlolaOak_hns[] = INCBIN_U16("graphics/object_events/palettes/alola_oak_hns.gbapal");
 const u32 gObjectEventPic_Loot_hns[] = INCBIN_U32("graphics/object_events/pics/misc/loot_hns.4bpp");
 const u16 gObjectEventPal_Loot_hns[] = INCBIN_U16("graphics/object_events/pics/misc/loot_hns.gbapal");
+const u32 gObjectEventPic_SlugmaEgg_hns[] = INCBIN_U32("graphics/object_events/pics/misc/slugma_egg_hns.4bpp");
+const u16 gObjectEventPal_SlugmaEgg_hns[] = INCBIN_U16("graphics/object_events/pics/misc/slugma_egg_hns.gbapal");
 const u16 gObjectEventPal_Looker_hns[] = INCBIN_U16("graphics/object_events/palettes/looker_hns.gbapal");
 // FireRed's sheets, 16x32 like the HnS people (docs/plans/elite-four-quests.md).
 const u16 gObjectEventPic_Lorelei[] = INCBIN_U16("graphics/object_events/pics/people/lorelei.4bpp");

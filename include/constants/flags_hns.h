@@ -1298,7 +1298,14 @@
 // Mourning Marowak: Mr. Fuji told the story of the bone (Marowak_GetStage).
 #define FLAG_SQ_MAROWAK_STORY                       0x4F8
 
-// 0x4F9–0x4FE remaining reserved for future expansion (cleared by step 17). Not 0x4FF:
+// Hot Tracks: how far up the volcano the Slugma was followed (HotTracks_GetStage), and
+// whether its Magmar was met.
+#define FLAG_SQ_HOT_TRACKS_STAIRS                   0x4F9
+#define FLAG_SQ_HOT_TRACKS_GRASS                    0x4FA
+#define FLAG_SQ_HOT_TRACKS_RIM                      0x4FB
+#define FLAG_SQ_HOT_TRACKS_MAGMAR                   0x4FC
+
+// 0x4FD–0x4FE remaining reserved for future expansion (cleared by step 17). Not 0x4FF:
 // Try Battle of the debug menu sets it.
 
 // Trainer registered (match call) flags — one per rematchable trainer

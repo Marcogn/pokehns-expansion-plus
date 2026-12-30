@@ -7489,6 +7489,7 @@ const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_AlolaOak_hns = {TA
 const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_Looker_hns = {TAG_NONE, OBJ_EVENT_PAL_TAG_LOOKER_HNS, OBJ_EVENT_PAL_TAG_NONE, 512, 32, 32, 5, SHADOW_SIZE_M, FALSE, FALSE, TRACKS_FOOT, &gObjectEventBaseOam_32x32, sOamTables_32x32, sAnimTable_Standard, sPicTable_Looker_hns, gDummySpriteAffineAnimTable};
 
 const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_Loot_hns = {TAG_NONE, OBJ_EVENT_PAL_TAG_LOOT_HNS, OBJ_EVENT_PAL_TAG_NONE, 512, 32, 32, 5, SHADOW_SIZE_NONE, TRUE, FALSE, TRACKS_NONE, &gObjectEventBaseOam_32x32, sOamTables_32x32, sAnimTable_Inanimate, sPicTable_Loot_hns, gDummySpriteAffineAnimTable};
+const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_SlugmaEgg_hns = {TAG_NONE, OBJ_EVENT_PAL_TAG_SLUGMA_EGG_HNS, OBJ_EVENT_PAL_TAG_NONE, 128, 16, 16, 5, SHADOW_SIZE_NONE, FALSE, FALSE, TRACKS_NONE, &gObjectEventBaseOam_16x16, sOamTables_16x16, sAnimTable_Standard, sPicTable_SlugmaEgg_hns, gDummySpriteAffineAnimTable};
 
 // HnS protagonist graphics info — Gold
 const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_GoldNormal_hns = {

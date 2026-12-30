@@ -11,6 +11,10 @@ paths:
   - "data/maps/LavenderTown_House1_hns/**"
   - "data/maps/LavenderTown_SoulHouse_hns/**"
   - "data/maps/LavenderTown_RadioStation_hns/**"
+  - "data/maps/CinnabarIsland_hns/**"
+  - "data/maps/CinnabarIsland_PokemonCenter_hns/**"
+  - "data/maps/PalletTown_House2_hns/**"
+  - "data/maps/ViridianCity_Gym_hns/**"
 ---
 
 # Missioni di Kanto (`side-quests-3`)
@@ -52,3 +56,29 @@ in `side_deliveries.c`, segni in `side_quest_marks.c`, libro in `quests.h`.
 - In lutto Marowak sta fermo in (10,2) e guarda a est, verso la torre: niente verso finché non
   vede l'osso. Il ragazzo torna al suo posto a fine scena, o chi è in (9,2) resta chiuso.
 - Casa delle Anime: tutti sulla riga 9. Sulla 10 la statua copre chi sta in x 9.
+
+## Hot Tracks (Cannella)
+
+- Tappe: `HotTracks_GetStage`, tre flag (0x4F9-0x4FB). Il valore va in `VAR_TEMP_7` ed è quello
+  dei trigger: scala (y 24), erba (y 20), bordo (y 15), uovo (x 41). Il sentiero per la cima è
+  **uno solo**, da est; non serve controllare che le tappe siano in ordine.
+- In cima non ci sono testi (decisione dell'utente): solo faccine e versi. `FLAG_TEMP_6` lo
+  Slugma seguito, `7` uovo e i due già lì, `8` Magmar (a parte: se è catturato sparisce lui solo).
+- L'uovo (`SLUGMA_EGG_HNS`) ha tre stati, uno per direzione: giù intero, su crepato, sinistra
+  nato. **Mai `faceplayer`**. Fotogrammi in verticale nel `.png`, o i tile si mescolano.
+- Uovo sulla riga davanti (13): chi sta una casella sotto lo copre.
+- 0x4FC = Magmar già incontrato, solo per la battuta "Don't give up!". Fuga: il giocatore
+  arretra a x 42, così il trigger scatta di nuovo.
+
+## Blue Tea (Biancavilla)
+
+- Nessun flag: ACTIVE = `ITEM_TEA` in borsa, consegnato = REWARD. `ITEM_TEA` è quello di Rosso
+  Fuoco, in HnS non usato altrove: cambia solo la descrizione.
+- Blu è a Cannella o in palestra (`FLAG_HIDE_CINNABAR_BLUE`): stessa scena, due testi diversi.
+  Niente lotta (decisione dell'utente): in palestra dice "I wasn't in the mood at CINNABAR".
+- Dopo il tè non si ripresenta più ("Who are you?"): `BlueKnowsYou`, prima e dopo le 15 medaglie.
+- Daisy: con Blu in palestra pulisce già un Pokémon al giorno; la missione rifiutata o a metà
+  non deve toglierglielo. Finita, non guarda più il flag del giorno.
+- **Mai `fadeoutbgm` seguito da `fadedefaultbgm`**: il primo mette in pausa, il secondo aspetta che la
+  musica si fermi e il cambio mappa dopo resta nero per sempre. Dopo una scena con musica, provare
+  sempre a uscire dalla mappa.

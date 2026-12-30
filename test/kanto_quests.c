@@ -14,7 +14,8 @@
 #include "constants/quests.h"
 #include "constants/side_quests.h"
 
-// Garbage Disposal, The Cat Burglars and Mourning Marowak (src/kanto_quests.c).
+// Garbage Disposal, The Cat Burglars, Mourning Marowak, Hot Tracks and Blue Tea
+// (src/kanto_quests.c).
 
 TEST("Garbage Disposal opens with two Badges of Kanto, not with those of Johto")
 {
@@ -144,6 +145,45 @@ TEST("Mourning Marowak: the box, the story and the bone, in the scripts and in t
     EXPECT_EQ(GetBookStepOf(QUEST_MAROWAK), MAROWAK_BOOK_REWARD);
 }
 
+TEST("Hot Tracks opens with five Badges of Kanto, Blue Tea with six")
+{
+    for (u32 i = 0; i < HOT_TRACKS_BADGES; i++)
+    {
+        EXPECT_EQ(SideDelivery_GetState(QUEST_HOT_TRACKS), DELIVERY_STATE_LOCKED);
+        FlagSet(FLAG_DEFEATED_PEWTER_GYM + i);
+    }
+    EXPECT_EQ(SideDelivery_GetState(QUEST_HOT_TRACKS), DELIVERY_STATE_NEW);
+    EXPECT_EQ(SideDelivery_GetState(QUEST_BLUE_TEA), DELIVERY_STATE_LOCKED);
+    FlagSet(FLAG_DEFEATED_PEWTER_GYM + HOT_TRACKS_BADGES);
+    EXPECT_EQ(CountKantoGymsBeaten(), BLUE_TEA_BADGES);
+    EXPECT_EQ(SideDelivery_GetState(QUEST_BLUE_TEA), DELIVERY_STATE_NEW);
+}
+
+static u32 GetHotTracksScriptStage(void)
+{
+    HotTracks_GetScriptStage();
+    return gSpecialVar_Result;
+}
+
+TEST("Hot Tracks: up the volcano a stretch at a time, for the triggers and for the book")
+{
+    EXPECT_EQ(GetHotTracksScriptStage(), HOT_TRACKS_STAGE_NONE); // nobody on the volcano
+    QuestLog_SetState(QUEST_HOT_TRACKS, QUEST_STATE_ACTIVE);
+    EXPECT_EQ(GetHotTracksScriptStage(), HOT_TRACKS_STAGE_STAIRS);
+    FlagSet(FLAG_SQ_HOT_TRACKS_STAIRS);
+    EXPECT_EQ(GetHotTracksScriptStage(), HOT_TRACKS_STAGE_GRASS);
+    FlagSet(FLAG_SQ_HOT_TRACKS_GRASS);
+    EXPECT_EQ(GetHotTracksScriptStage(), HOT_TRACKS_STAGE_RIM);
+    EXPECT_EQ(GetBookStepOf(QUEST_HOT_TRACKS), HOT_TRACKS_BOOK_CLIMB);
+    FlagSet(FLAG_SQ_HOT_TRACKS_RIM);
+    EXPECT_EQ(GetHotTracksScriptStage(), HOT_TRACKS_STAGE_EGG);
+    EXPECT_EQ(GetBookStepOf(QUEST_HOT_TRACKS), HOT_TRACKS_BOOK_EGG);
+
+    QuestLog_SetState(QUEST_HOT_TRACKS, QUEST_STATE_REWARD); // hatched: they are not there any more
+    EXPECT_EQ(GetHotTracksScriptStage(), HOT_TRACKS_STAGE_NONE);
+    EXPECT_EQ(GetBookStepOf(QUEST_HOT_TRACKS), HOT_TRACKS_BOOK_REWARD);
+}
+
 TEST("Quest book: the own slots past the 22nd are in a var, saved, and leave the others alone")
 {
     CheckForFlashMemory();
@@ -159,6 +199,8 @@ TEST("Quest book: the own slots past the 22nd are in a var, saved, and leave the
     QuestLog_SetState(QUEST_CAT_BURGLARS, QUEST_STATE_REWARD);
     EXPECT_EQ(VarGet(VAR_SQ_OWN_STATES), QUEST_STATE_REWARD);
     QuestLog_SetState(QUEST_MAROWAK, QUEST_STATE_ACTIVE); // the other half of the same byte
+    QuestLog_SetState(QUEST_HOT_TRACKS, QUEST_STATE_REWARD);
+    QuestLog_SetState(QUEST_BLUE_TEA, QUEST_STATE_ACTIVE); // the last of the var
     EXPECT_EQ(QuestLog_GetState(QUEST_CAT_BURGLARS), QUEST_STATE_REWARD);
     EXPECT_EQ(QuestLog_GetState(QUEST_GARBAGE), QUEST_STATE_ACTIVE);
 
@@ -170,4 +212,6 @@ TEST("Quest book: the own slots past the 22nd are in a var, saved, and leave the
     EXPECT_EQ(QuestLog_GetState(QUEST_CAT_BURGLARS), QUEST_STATE_REWARD);
     EXPECT_EQ(QuestLog_GetState(QUEST_MAROWAK), QUEST_STATE_ACTIVE);
     EXPECT_EQ(QuestLog_GetState(QUEST_GARBAGE), QUEST_STATE_ACTIVE);
+    EXPECT_EQ(QuestLog_GetState(QUEST_HOT_TRACKS), QUEST_STATE_REWARD);
+    EXPECT_EQ(QuestLog_GetState(QUEST_BLUE_TEA), QUEST_STATE_ACTIVE);
 }

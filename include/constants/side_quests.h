@@ -330,6 +330,8 @@
 #define SIDE_EMOTE_THINKING 0
 #define SIDE_EMOTE_LOVE     1
 #define SIDE_EMOTE_SAD      2
+#define SIDE_EMOTE_HAPPY    3
+#define SIDE_EMOTE_ANGRY    4
 
 // Fossils_ShowNext: which one is seen now, or that there is no new one.
 #define FOSSIL_OMANYTE    0
@@ -375,5 +377,19 @@
 #define MAROWAK_STAGE_BOX  1 // something about the Radio Tower
 #define MAROWAK_STAGE_FUJI 2 // the box is in the Bag: who knows what it is?
 #define MAROWAK_STAGE_SHOW 3 // Mr. Fuji told the story
+
+// Hot Tracks
+#define HOT_TRACKS_BADGES 5 // of Kanto
+
+// HotTracks_GetScriptStage (VAR_RESULT): where the Slugma is seen next. It is the value
+// of VAR_TEMP_7 on the triggers of Cinnabar Island, so the order is that of the climb.
+#define HOT_TRACKS_STAGE_NONE   0 // not accepted, or the egg has hatched
+#define HOT_TRACKS_STAGE_STAIRS 1
+#define HOT_TRACKS_STAGE_GRASS  2
+#define HOT_TRACKS_STAGE_RIM    3
+#define HOT_TRACKS_STAGE_EGG    4 // all around it, with the Magmar
+
+// Blue Tea
+#define BLUE_TEA_BADGES 6 // of Kanto
 
 #endif // GUARD_CONSTANTS_SIDE_QUESTS_H

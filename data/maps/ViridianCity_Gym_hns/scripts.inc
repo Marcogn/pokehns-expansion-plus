@@ -4,6 +4,7 @@ ViridianCity_Gym_hns_MapScripts::
 ViridianCity_Gym_EventScript_Blue::
 	lock
 	faceplayer
+	deliverygoto QUEST_BLUE_TEA, DELIVERY_STATE_ACTIVE, BlueTea_EventScript_BlueGym
 	goto_if_unset FLAG_HIDE_DOJO_BLUE, ViridianCity_Gym_EventScript_BlueAtDojo
 	goto_if_set FLAG_DEFEATED_VIRIDIAN_GYM, ViridianCity_Gym_EventScript_BlueGotoDojo
 	goto_if_set FLAG_DEFEATED_VIRIDIAN_GYM, ViridianCity_Gym_EventScript_Blue_Defeated
@@ -103,8 +104,17 @@ ViridianCity_Gym_Text_LeaderBlue_Epilogue:
 
 ViridianCity_Gym_EventScript_GymGuy::
 	goto_if_set FLAG_DEFEATED_VIRIDIAN_GYM, ViridianCity_Gym_EventScript_GymGuyAfter
-	msgbox ViridianCity_Gym_Text_Guide, MSGBOX_NPC
+	lock
+	faceplayer
+	goto_if_unset FLAG_HIDE_CINNABAR_BLUE, ViridianCity_Gym_EventScript_GymGuyAlone
+ViridianCity_Gym_EventScript_GymGuyUsual::
+	msgbox ViridianCity_Gym_Text_Guide, MSGBOX_DEFAULT
+	release
 	end
+
+ViridianCity_Gym_EventScript_GymGuyAlone::
+	deliverygoto QUEST_BLUE_TEA, DELIVERY_STATE_ACTIVE, BlueTea_EventScript_GymGuy
+	goto ViridianCity_Gym_EventScript_GymGuyUsual
 
 ViridianCity_Gym_EventScript_GymGuyAfter::
 	setvar VAR_0x8004, 7

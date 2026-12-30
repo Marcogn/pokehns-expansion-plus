@@ -574,6 +574,8 @@ In the story order of the Quest Book.
 | [Friends in the Woods](#deliveries) | a Bug Catcher | **Route 2**, south gate of Viridian Forest | in Kanto |
 | [A New Contestant](#show-me-a-pokémon) | a lady | **Viridian City**, the Contest lobby | in Kanto |
 | [Contest Star](#a-shining-memory-stubborn-magikarp-a-mighty-flash-contest-star) | the judge | **Viridian City**, the Contest lobby | after *A New Contestant* (in a Nuzlocke, once you accept it) |
+| [Hot Tracks](#hot-tracks) | a Trainer | **Cinnabar Island**, Pokémon Center | after five Kanto Badges |
+| [Blue Tea](#blue-tea) | Daisy | **Pallet Town**, Blue's house | after six Kanto Badges |
 | [Red's Path](#reds-path) | the guide of each Kanto Gym | at the entrance of each **Kanto Gym** (Blaine's is in the **Seafoam Islands**) | once that Gym's Leader is beaten |
 | [Oak's Starters](#oaks-starters) | Prof. Oak | **Pallet Town**, Oak's lab | after 3 *Red's Path* challenges |
 | [Eevee in the Sun](#eevee-in-the-sun) | the old lady managing the mansion | **Celadon City**, Celadon Mansion 1F | after the whole *Red's Path* |
@@ -1226,6 +1228,32 @@ The prize is a **Big Nugget**. Visit the house again later.
 3. Go back to the house and talk to the **Marowak**.
 4. The bone can stay with the Marowak or go back to the Soul House. The scene that follows
    changes, the prize does not: a **Thick Club**.
+</details>
+
+### Hot Tracks
+
+<details><summary><b>Where are the Fire-type Pokémon going?</b></summary>
+
+1. From the Pokémon Center take the stairs up the volcano: a Slugma goes by. Follow it
+   through the grass on the east side, up to the edge of the crater. There is only one path.
+2. A **Magmar** (Lv. 52) guards what they have gathered around. You can beat it or catch it.
+   If you run away or lose, go back up: it is still there.
+3. Tell the Trainer at the Pokémon Center.
+
+The prize is a **Heat Rock**.
+</details>
+
+### Blue Tea
+
+<details><summary><b>Where is Blue, and what does Daisy give me?</b></summary>
+
+1. Daisy gives you the **Tea**. Until you have talked to Blue with fifteen Badges he is on
+   **Cinnabar Island**, in front of the volcano; from then on, in the **Viridian City Gym**.
+2. Give him the tea: there is no battle, and when you can challenge him does not change.
+3. Take his message back to Daisy.
+
+From then on Daisy **grooms a Pokémon whenever you like**, not once a day: it makes them
+more friendly.
 </details>
 
 ### Living Fossils

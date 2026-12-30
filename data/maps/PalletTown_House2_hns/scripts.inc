@@ -5,6 +5,9 @@ PalletTown_House2_EventScript_Daisy::
 	setspeaker SP_NAME_DAISY
 	lock
 	faceplayer
+	goto BlueTea_EventScript_Daisy
+
+PalletTown_House2_EventScript_DaisyUsual::
 	goto_if_unset FLAG_HIDE_CINNABAR_BLUE, PalletTown_House2_EventScript_Blue
 	goto_if_unset FLAG_DAILY_DAISY_GROOMED, PalletTown_House2_EventScript_DaisyGrooming
 	msgbox PalletTown_House2_Text_AlreadyGroomed, MSGBOX_DEFAULT
@@ -31,6 +34,7 @@ PalletTown_House2_EventScript_Egg::
 
 PalletTown_House2_EventScript_DaisyGrooming::
 	msgbox PalletTown_House2_Text_OfferGrooming, MSGBOX_YESNO
+PalletTown_House2_EventScript_DaisyGroomAnswer::
 	goto_if_eq VAR_RESULT, FALSE, PalletTown_House2_EventScript_DaisyDeclineGrooming
 	msgbox PalletTown_House2_Text_WhichMon, MSGBOX_DEFAULT
 	special ChoosePartyMon

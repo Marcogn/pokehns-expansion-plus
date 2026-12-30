@@ -2531,6 +2531,44 @@ static void GetMarowakProgress(struct QuestProgress *progress)
     }
 }
 
+static const u8 sText_HotTracksName[] = _("Hot Tracks");
+static const u8 sText_HotTracksClimb[] = _("The Fire-type Pokémon climb to the\ncrater. Follow the path that leads up.");
+static const u8 sText_HotTracksEgg[] = _("They have gathered at the top, all\naround something.");
+static const u8 sText_HotTracksReward[] = _("The egg has hatched! Tell the Trainer\nat the Pokémon Center.");
+static const u8 sText_HotTracksDone[] = _("The Slugma were keeping an egg warm.");
+static const u8 sText_PlaceVolcano[] = _("Cinnabar Island, volcano");
+static const u8 sText_PlaceCinnabarCenter[] = _("Cinnabar Pokémon Center");
+
+static const struct QuestStep sHotTracksSteps[] =
+{
+    [HOT_TRACKS_BOOK_CLIMB]  = { sText_HotTracksClimb, sText_PlaceVolcano, SPECIES_SLUGMA, QUEST_SPRITE_MON },
+    [HOT_TRACKS_BOOK_EGG]    = { sText_HotTracksEgg, sText_PlaceVolcano, SPECIES_MAGMAR, QUEST_SPRITE_MON },
+    [HOT_TRACKS_BOOK_REWARD] = { sText_HotTracksReward, sText_PlaceCinnabarCenter, ITEM_HEAT_ROCK, QUEST_SPRITE_ITEM },
+};
+
+static const struct QuestStep sHotTracksDone = { sText_HotTracksDone, sText_PlaceCinnabarCenter, SPECIES_SLUGMA, QUEST_SPRITE_MON };
+
+static void GetHotTracksProgress(struct QuestProgress *progress)
+{
+    if (HotTracks_GetStage() == HOT_TRACKS_STAGE_EGG)
+        progress->step = HOT_TRACKS_BOOK_EGG;
+}
+
+static const u8 sText_BlueTeaName[] = _("Blue Tea");
+static const u8 sText_BlueTeaFind[] = _("Daisy's tea is for her brother Blue. He\nis seldom at his Gym in Viridian City.");
+static const u8 sText_BlueTeaReward[] = _("Tell Daisy what her brother said.");
+static const u8 sText_BlueTeaDone[] = _("Daisy grooms a Pokémon whenever you\nlike.");
+static const u8 sText_PlaceDaisyHouse[] = _("Pallet Town, Blue's house");
+static const u8 sText_PlaceWhereBlue[] = _("Somewhere in Kanto");
+
+static const struct QuestStep sBlueTeaSteps[] =
+{
+    { sText_BlueTeaFind, sText_PlaceWhereBlue, ITEM_TEA, QUEST_SPRITE_ITEM },
+    { sText_BlueTeaReward, sText_PlaceDaisyHouse, ITEM_TEA, QUEST_SPRITE_ITEM },
+};
+
+static const struct QuestStep sBlueTeaDone = { sText_BlueTeaDone, sText_PlaceDaisyHouse, ITEM_TEA, QUEST_SPRITE_ITEM };
+
 static void GetBurglarsProgress(struct QuestProgress *progress)
 {
     switch (CatBurglars_GetStage())
@@ -3308,6 +3346,7 @@ static const struct QuestStep sGrandpaDone = GRANDPA_STEP(sText_GrandpaDone);
     X(QUEST_BAOBA) X(QUEST_HELP_WANTED) X(QUEST_NINJA) X(QUEST_SAFARI) \
     /* West side, once the Snorlax of Vermilion is gone. */ \
     X(QUEST_GARBAGE) X(QUEST_LIVING_FOSSILS) X(QUEST_MOON_DANCE) X(QUEST_FOREST_FRIENDS) X(QUEST_CONTESTANT) X(QUEST_CONTEST_STAR) \
+    X(QUEST_HOT_TRACKS) X(QUEST_BLUE_TEA) \
     X(QUEST_REDS_PATH) X(QUEST_OAK_STARTERS) X(QUEST_EEVEE) \
     /* After the 16th Badge. */ \
     X(QUEST_CINNABAR) X(QUEST_E4_LORELEI) X(QUEST_E4_AGATHA) X(QUEST_E4_BRUNO) X(QUEST_E4_LANCE) \
@@ -4046,6 +4085,29 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .ownSlot = QUEST_OWN_SLOT_MAROWAK,
         .steps = sMarowakSteps,
         .done = &sMarowakDone,
+    },
+    [QUEST_HOT_TRACKS] =
+    {
+        .name = sText_HotTracksName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_PlaceCinnabarCenter,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sHotTracksSteps),
+        .getProgress = GetHotTracksProgress,
+        .ownSlot = QUEST_OWN_SLOT_HOT_TRACKS,
+        .steps = sHotTracksSteps,
+        .done = &sHotTracksDone,
+    },
+    [QUEST_BLUE_TEA] =
+    {
+        .name = sText_BlueTeaName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_PlaceDaisyHouse,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sBlueTeaSteps),
+        .ownSlot = QUEST_OWN_SLOT_BLUE_TEA,
+        .steps = sBlueTeaSteps,
+        .done = &sBlueTeaDone,
     },
 #if QUEST_BOOK_TEST_QUESTS
     [QUEST_TEST_STEPS] =

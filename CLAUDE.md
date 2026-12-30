@@ -127,7 +127,7 @@ cui una feature è spenta senza che nessun flag lo dica.
 | `battle_backgrounds` | sfondi di lotta Plus (CDRX73): tabella, ore del giorno, conversione |
 | `ui_theme` | opzione COLOR (Oro/Argento/Cristallo): accessori, mappa delle schermate, trappole |
 | `ui_kit` | kit dello stile nuovo dei menu (`ui_kit.c`): ruoli della palette, disegno, opzioni e sfide (`settings_screen.c`) |
-| `kanto_quests` | missioni di `side-quests-3`: Garbage Disposal, The Cat Burglars, Mourning Marowak |
+| `kanto_quests` | missioni di `side-quests-3`: Garbage Disposal, The Cat Burglars, Mourning Marowak, Hot Tracks, Blue Tea |
 | `side_deliveries` | missioni di `side-quests-2`: consegne, mostra un Pokémon, lotte da script, corridore |
 | `dexnav`, `relearner`, `candy_jar`, `pc_box`, `bag`, `music`, `megas`, `pokeride`, `ev_editor` | una per feature |
 | `party_menu`, `summary`, `pokedex`, `strip_menu`, `quest_book` | menu e schermate |

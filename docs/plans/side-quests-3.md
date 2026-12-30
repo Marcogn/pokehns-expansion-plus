@@ -1,8 +1,8 @@
 # Missioni di Kanto (side-quests-3)
 
-**Stato (29/12): in corso.** Fatte e approvate dall'utente (video): *Garbage
-Disposal* (Azzurropoli), *The Cat Burglars* (Celestopoli) e *Mourning Marowak* (Lavandonia). Regola `kanto_quests.md`. Per Cannella e Biancavilla l'utente sta ancora scrivendo i dialoghi nella pagina
-"Dialoghi di Kanto". Branch di integrazione: `plan/side-quests-3`.
+**Stato (30/12): in corso.** Fatte e approvate dall'utente (video): *Garbage Disposal* (Azzurropoli), *The Cat Burglars*
+(Celestopoli) e *Mourning Marowak* (Lavandonia). *Hot Tracks* (Cannella) e *Blue Tea* (Biancavilla):
+fatte, in attesa del parere sul video. Regola `kanto_quests.md`. Branch di integrazione: `plan/side-quests-3`.
 
 **Pagina**: artifact `d7a663aa-cebe-4fa2-aef6-ef3265ee4d34`, collezione `dialoghi`, un
 documento per voce: `<missione>-<battuta>`, `<missione>-nome`, `<missione>-scelta-<chiave>`,
@@ -27,8 +27,10 @@ Azzurropoli e Cannella sono le città più scoperte. Le tre aperture spostate il
 - **Lavandonia**: Marowak non parla; un oggetto ritrovato (scatola verde chiusa) fa raccontare
   Fuji. Nella pagina la scelta dice "Sempre a Marowak", ma i dialoghi scritti dopo hanno la domanda e
   i due finali: sceglie il giocatore (approvato il 29/12).
-- **Cannella**: Pokémon Fuoco da seguire; come, è una scelta della pagina.
-- **Biancavilla** (Daisy): approvata.
+- **Cannella**: inseguimento all'aperto; niente testi sul vulcano, solo faccine e versi. L'uovo si
+  schiude in scena (30/12). Premio Rocciacalda.
+- **Biancavilla**: tè e una foto di Blu, Rosso e Daisy; **niente lotta con Blu**, la foto gli fa
+  passare la voglia (30/12). Premio: Daisy pulisce un Pokémon quando si vuole.
 
 ## 3. Fatti verificati (codice ed emulatore, 29/12)
 
@@ -51,11 +53,11 @@ Azzurropoli e Cannella sono le città più scoperte. Le tre aperture spostate il
 - **Notte forzata**: precedente in `src/fog_shadow.c` (`FogShadow_Arm` prima del warp,
   `FogShadow_IsArmed` nell'`OnTransition`, vale solo per quella visita).
 
-## 4. Spazio misurato (dopo le prime tre)
+## 4. Spazio misurato (dopo tutte e cinque)
 
-15 id di missione liberi (57 su 72), **2 slot propri** (24-25, nella var 0x40FF: bastano per le
-due missioni che restano), 24 bit di sottomissioni (8-31), 6 flag (0x4F9-0x4FE), nessuna var.
-Allenatori nuovi in coda, dopo il 682. ROM al 96,37 % (avviso della CI al 98 %).
+13 id di missione liberi (59 su 72), ma **nessuno slot proprio** (26 su 26): la prossima missione
+con stato nel libro deve trovare altro posto. 24 bit di sottomissioni (8-31), 2 flag (0x4FD-0x4FE),
+nessuna var. Allenatori nuovi in coda, dopo il 682. ROM al 96,39 % (avviso della CI al 98 %).
 
 ## 5. Verifiche (29/12, mGBA)
 
@@ -70,3 +72,9 @@ Allenatori nuovi in coda, dopo il 682. ROM al 96,37 % (avviso della CI al 98 %).
 - **Trappola dello strumento**: scrivere i PS di un avversario già a 0 lo fa attaccare da
   esausto; l'animazione scrive fuori da `gSprites` e la lotta si chiude con una `Free`
   sbagliata. Non è un difetto del gioco: si scrive solo se i PS sono maggiori di 1.
+- *Hot Tracks*: dall'inizio al premio dalle due righe del bordo; Magmar battuto, catturato, fuga e
+  ritorno; ripasso sullo schermo dopo la schiusa.
+- *Blue Tea*: rifiuto, promemoria, guida, Blu a Cannella e in palestra, che cosa dice dopo il tè con
+  14 e 15 medaglie, premio due volte di seguito con il flag del giorno già acceso.
+- Tutte e due: sconfitta con Magmar e secondo tentativo, borsa piena alla Rocciacalda, uscita
+  dalla mappa dopo la scena di Blu (la prima versione restava nera: `kanto_quests.md`).

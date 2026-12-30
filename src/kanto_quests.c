@@ -21,9 +21,9 @@
 #include "constants/side_quests.h"
 #include "constants/songs.h"
 
-// Garbage Disposal (Celadon City), The Cat Burglars (Cerulean City) and Mourning
-// Marowak (Lavender Town), side quests of docs/plans/side-quests-3.md. The scenes and the dialogues are in
-// data/scripts/kanto_quests.inc; what opens them is IsOpen in side_deliveries.c.
+// Garbage Disposal (Celadon City), The Cat Burglars (Cerulean City), Mourning Marowak
+// (Lavender Town), Hot Tracks (Cinnabar Island) and Blue Tea (Pallet Town), side quests of
+// docs/plans/side-quests-3.md. The scenes and the dialogues are in data/scripts/kanto_quests.inc; what opens them is IsOpen in side_deliveries.c.
 
 // The Gyms and not VAR_NUM_BADGES, which starts again from zero in Kanto.
 u32 CountKantoGymsBeaten(void)
@@ -340,4 +340,23 @@ u32 Marowak_GetStage(void)
 void Marowak_GetScriptStage(void)
 {
     gSpecialVar_Result = QuestLog_GetState(QUEST_MAROWAK) == QUEST_STATE_ACTIVE ? Marowak_GetStage() : MAROWAK_STAGE_NONE;
+}
+
+// ---- Hot Tracks ----
+
+u32 HotTracks_GetStage(void)
+{
+    if (FlagGet(FLAG_SQ_HOT_TRACKS_RIM))
+        return HOT_TRACKS_STAGE_EGG;
+    if (FlagGet(FLAG_SQ_HOT_TRACKS_GRASS))
+        return HOT_TRACKS_STAGE_RIM;
+    if (FlagGet(FLAG_SQ_HOT_TRACKS_STAIRS))
+        return HOT_TRACKS_STAGE_GRASS;
+    return HOT_TRACKS_STAGE_STAIRS;
+}
+
+// VAR_RESULT: HOT_TRACKS_STAGE_*.
+void HotTracks_GetScriptStage(void)
+{
+    gSpecialVar_Result = QuestLog_GetState(QUEST_HOT_TRACKS) == QUEST_STATE_ACTIVE ? HotTracks_GetStage() : HOT_TRACKS_STAGE_NONE;
 }

@@ -306,6 +306,10 @@ static bool32 IsOpen(u32 quest)
     case QUEST_MAROWAK:
         // The machine part too: until then the director of the radio only despairs.
         return CountKantoGymsBeaten() >= MAROWAK_BADGES && FlagGet(FLAG_RETURNED_MACHINE_PART);
+    case QUEST_HOT_TRACKS:
+        return CountKantoGymsBeaten() >= HOT_TRACKS_BADGES;
+    case QUEST_BLUE_TEA:
+        return CountKantoGymsBeaten() >= BLUE_TEA_BADGES;
     case QUEST_CONTEST_STAR:
         // One request at a time in the same lobby. A One Type challenge that
         // can't have what the lady asks for must not close the judge's too. In a
@@ -667,6 +671,8 @@ void SideQuest_Emote(void)
         [SIDE_EMOTE_THINKING] = FOLLOWER_EMOTION_PENSIVE,
         [SIDE_EMOTE_LOVE]     = FOLLOWER_EMOTION_LOVE,
         [SIDE_EMOTE_SAD]      = FOLLOWER_EMOTION_SAD,
+        [SIDE_EMOTE_HAPPY]    = FOLLOWER_EMOTION_HAPPY,
+        [SIDE_EMOTE_ANGRY]    = FOLLOWER_EMOTION_ANGRY,
     };
 
     gFieldEffectArguments[0] = gSpecialVar_0x8005;

@@ -832,6 +832,7 @@ gSpecials::
 	def_special KantoQuest_ArmScene
 	def_special KantoQuest_TakeScene
 	def_special Marowak_GetScriptStage
+	def_special HotTracks_GetScriptStage
 	def_special Garbage_IsNight
 	def_special Garbage_ResumeNight
 	def_special Garbage_ThrowSack
