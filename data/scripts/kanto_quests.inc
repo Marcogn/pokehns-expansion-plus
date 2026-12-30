@@ -366,6 +366,11 @@ CatBurglars_EventScript_PrepareRoute5::
 	setflag FLAG_TEMP_1
 	special CatBurglars_GetScriptStage
 	goto_if_ne VAR_RESULT, BURGLARS_STAGE_CHASE, CatBurglars_EventScript_Return
+	@ Not for who comes out of that door (30, 34): it stands on the step in front of it.
+	getplayerxy VAR_0x8008, VAR_0x8009
+	goto_if_ne VAR_0x8008, 30, CatBurglars_EventScript_MeowthIsOut
+	goto_if_eq VAR_0x8009, 34, CatBurglars_EventScript_Return
+CatBurglars_EventScript_MeowthIsOut::
 	clearflag FLAG_TEMP_1
 	setvar VAR_TEMP_7, 1
 CatBurglars_EventScript_Return::
@@ -1221,7 +1226,6 @@ HotTracks_EventScript_PrepareIsland::
 	call_if_ge VAR_TEMP_7, HOT_TRACKS_STAGE_RIM, HotTracks_EventScript_ShowNest
 	goto_if_ne VAR_TEMP_7, HOT_TRACKS_STAGE_EGG, HotTracks_EventScript_Return
 	call HotTracks_EventScript_SlugmaIsThere
-	clearflag FLAG_TEMP_6
 HotTracks_EventScript_Return::
 	return
 
@@ -1229,7 +1233,9 @@ HotTracks_EventScript_ShowNest::
 	clearflag FLAG_TEMP_7
 	return
 
+@ With its flag off, or once off the screen it would not come back (removeobject sets it).
 HotTracks_EventScript_SlugmaIsThere::
+	clearflag FLAG_TEMP_6
 	setobjectxyperm LOCALID_CINNABAR_TRACKED_SLUGMA, 39, 13
 	setobjectmovementtype LOCALID_CINNABAR_TRACKED_SLUGMA, MOVEMENT_TYPE_FACE_LEFT
 	return

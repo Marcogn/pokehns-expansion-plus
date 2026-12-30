@@ -45,6 +45,7 @@ in `side_deliveries.c`, segni in `side_quest_marks.c`, libro in `quests.h`.
 - Refurtiva in x 1, Meowth in x 2: scambiati, il sacco (32x32) gli copre il muso. Quando i ladri
   fuggono guarda **a destra** (`face_right`): `face_away_player` lo girava verso il muro.
 - Il Meowth compare in casa dalla visita dopo il premio.
+- Percorso 5: chi esce dalla porta (30,34) arriva sulla casella di Meowth: per quella visita non c'è.
 
 ## Mourning Marowak (Lavandonia)
 
@@ -69,6 +70,8 @@ in `side_deliveries.c`, segni in `side_quest_marks.c`, libro in `quests.h`.
 - L'uovo (`SLUGMA_EGG_HNS`) ha tre stati, uno per direzione: giù intero, su crepato, sinistra
   nato. **Mai `faceplayer`**. Fotogrammi in verticale nel `.png`, o i tile si mescolano.
 - Uovo sulla riga davanti (13): chi sta una casella sotto lo copre.
+- **`removeobject` accende il flag dell'oggetto**: un `addobject` dopo lo mostra, ma fuori dallo
+  schermo sparisce per sempre se il flag non si spegne (`HotTracks_EventScript_SlugmaIsThere`).
 - 0x4FC = Magmar già incontrato, solo per la battuta "Don't give up!". Fuga: il giocatore
   arretra a x 42, così il trigger scatta di nuovo.
 
