@@ -63,7 +63,9 @@ in `side_deliveries.c`, segni in `side_quest_marks.c`, libro in `quests.h`.
   dei trigger: scala (y 24), erba (y 20), bordo (y 15), uovo (x 41). Il sentiero per la cima è
   **uno solo**, da est; non serve controllare che le tappe siano in ordine.
 - In cima non ci sono testi (decisione dell'utente): solo faccine e versi. `FLAG_TEMP_6` lo
-  Slugma seguito, `7` uovo e i due già lì, `8` Magmar (a parte: se è catturato sparisce lui solo).
+  Slugma seguito, `7` uovo e i tre già lì.
+- **Magmar non si cattura** (decisione dell'utente, 30/12: è il guardiano dell'uovo):
+  `FLAG_NO_WILD_CATCHING` dopo `setwildbattle`, come *The Deadly Buzz*.
 - L'uovo (`SLUGMA_EGG_HNS`) ha tre stati, uno per direzione: giù intero, su crepato, sinistra
   nato. **Mai `faceplayer`**. Fotogrammi in verticale nel `.png`, o i tile si mescolano.
 - Uovo sulla riga davanti (13): chi sta una casella sotto lo copre.

@@ -28,7 +28,7 @@ Azzurropoli e Cannella sono le città più scoperte. Le tre aperture spostate il
   Fuji. Nella pagina la scelta dice "Sempre a Marowak", ma i dialoghi scritti dopo hanno la domanda e
   i due finali: sceglie il giocatore (approvato il 29/12).
 - **Cannella**: inseguimento all'aperto; niente testi sul vulcano, solo faccine e versi. L'uovo si
-  schiude in scena (30/12). Premio Rocciacalda.
+  schiude in scena (30/12); Magmar **non si cattura**: è il guardiano dell'uovo. Premio Rocciacalda.
 - **Biancavilla**: tè e una foto di Blu, Rosso e Daisy; **niente lotta con Blu**, la foto gli fa
   passare la voglia (30/12). Premio: Daisy pulisce un Pokémon quando si vuole.
 
@@ -72,8 +72,8 @@ nessuna var. Allenatori nuovi in coda, dopo il 682. ROM al 96,39 % (avviso della
 - **Trappola dello strumento**: scrivere i PS di un avversario già a 0 lo fa attaccare da
   esausto; l'animazione scrive fuori da `gSprites` e la lotta si chiude con una `Free`
   sbagliata. Non è un difetto del gioco: si scrive solo se i PS sono maggiori di 1.
-- *Hot Tracks*: dall'inizio al premio dalle due righe del bordo; Magmar battuto, catturato, fuga e
-  ritorno; ripasso sullo schermo dopo la schiusa.
+- *Hot Tracks*: dall'inizio al premio dalle due righe del bordo; Magmar battuto, fuga e
+  ritorno; non catturabile (30/12: in lotta `CanThrowBall` dà 0, 1 senza il flag, che si spegne dopo); ripasso sullo schermo dopo la schiusa.
 - *Blue Tea*: rifiuto, promemoria, guida, Blu a Cannella e in palestra, che cosa dice dopo il tè con
   14 e 15 medaglie, premio due volte di seguito con il flag del giorno già acceso.
 - Tutte e due: sconfitta con Magmar e secondo tentativo, borsa piena alla Rocciacalda, uscita

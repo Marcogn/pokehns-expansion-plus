@@ -1212,11 +1212,10 @@ HotTracks_EventScript_Give::
 @ ---- The volcano ----
 
 @ From Cinnabar Island's OnTransition. FLAG_TEMP_6 is the Slugma to follow, 7 the egg and
-@ the two that are already there, 8 the Magmar.
+@ the three that are already there.
 HotTracks_EventScript_PrepareIsland::
 	setflag FLAG_TEMP_6
 	setflag FLAG_TEMP_7
-	setflag FLAG_TEMP_8
 	special HotTracks_GetScriptStage
 	copyvar VAR_TEMP_7, VAR_RESULT
 	call_if_ge VAR_TEMP_7, HOT_TRACKS_STAGE_RIM, HotTracks_EventScript_ShowNest
@@ -1228,7 +1227,6 @@ HotTracks_EventScript_Return::
 
 HotTracks_EventScript_ShowNest::
 	clearflag FLAG_TEMP_7
-	clearflag FLAG_TEMP_8
 	return
 
 HotTracks_EventScript_SlugmaIsThere::
@@ -1326,11 +1324,13 @@ HotTracks_EventScript_Egg::
 	playmoncry VAR_0x8007, CRY_MODE_ENCOUNTER
 	delay 40
 	waitmoncry
+	@ It guards the Egg: it can't be taken away from it. Set after setwildbattle, or level
+	@ scaling would leave it behind. A defeat clears it too (EventScript_WhiteOut).
+	setflag FLAG_NO_WILD_CATCHING
 	dowildbattle
+	clearflag FLAG_NO_WILD_CATCHING
 	specialvar VAR_RESULT, GetBattleOutcome
-	switch VAR_RESULT
-	case B_OUTCOME_CAUGHT, HotTracks_EventScript_MagmarCaught
-	case B_OUTCOME_WON, HotTracks_EventScript_MagmarBeaten
+	goto_if_eq VAR_RESULT, B_OUTCOME_WON, HotTracks_EventScript_MagmarBeaten
 	@ Ran away: back to its place, and the player a step away from it.
 	applymovement OBJ_EVENT_ID_PLAYER, HotTracks_Movement_PlayerBacksOff
 	call HotTracks_EventScript_MagmarGoesBack
@@ -1363,10 +1363,6 @@ HotTracks_EventScript_MagmarBackUp::
 	applymovement LOCALID_CINNABAR_NEST_MAGMAR, HotTracks_Movement_MagmarBackUp
 	waitmovement LOCALID_CINNABAR_NEST_MAGMAR
 	return
-
-HotTracks_EventScript_MagmarCaught::
-	removeobject LOCALID_CINNABAR_NEST_MAGMAR
-	goto HotTracks_EventScript_Hatches
 
 HotTracks_EventScript_MagmarBeaten::
 	call HotTracks_EventScript_MagmarGoesBack
@@ -1415,23 +1411,17 @@ HotTracks_EventScript_Hatches::
 	waitfieldeffect FLDEFF_EMOTE
 	waitmovement LOCALID_CINNABAR_NEST_SLUGMA_2
 	waitmoncry
-	call_if_unset FLAG_TEMP_8, HotTracks_EventScript_MagmarIsHappy
+	setvar VAR_0x8005, LOCALID_CINNABAR_NEST_MAGMAR
+	special SideQuest_Emote
+	playmoncry SPECIES_MAGMAR, CRY_MODE_NORMAL
+	waitfieldeffect FLDEFF_EMOTE
+	waitmoncry
 	setvar VAR_0x8005, LOCALID_CINNABAR_EGG
 	setvar VAR_0x8006, SIDE_EMOTE_LOVE
 	special SideQuest_Emote
 	waitfieldeffect FLDEFF_EMOTE
 	releaseall
 	end
-
-@ Only if it is still there.
-HotTracks_EventScript_MagmarIsHappy::
-	setvar VAR_0x8005, LOCALID_CINNABAR_NEST_MAGMAR
-	setvar VAR_0x8006, SIDE_EMOTE_HAPPY
-	special SideQuest_Emote
-	playmoncry SPECIES_MAGMAR, CRY_MODE_NORMAL
-	waitfieldeffect FLDEFF_EMOTE
-	waitmoncry
-	return
 
 @ For the rest of the visit. No faceplayer: the way they look is part of the scene, and
 @ the little one's is its picture.

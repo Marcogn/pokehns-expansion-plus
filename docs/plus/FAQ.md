@@ -1236,8 +1236,9 @@ The prize is a **Big Nugget**. Visit the house again later.
 
 1. From the Pokémon Center take the stairs up the volcano: a Slugma goes by. Follow it
    through the grass on the east side, up to the edge of the crater. There is only one path.
-2. A **Magmar** (Lv. 52) guards what they have gathered around. You can beat it or catch it.
-   If you run away or lose, go back up: it is still there.
+2. A **Magmar** (Lv. 52) guards what they have gathered around. Beat it: no Ball
+   works on it. If you run away or lose, go back up: it is still there. In a **Nuzlocke** it
+   does not use up the encounter of the island.
 3. Tell the Trainer at the Pokémon Center.
 
 The prize is a **Heat Rock**.
