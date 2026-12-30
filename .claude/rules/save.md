@@ -35,13 +35,20 @@ Cronaca di ogni `SAVE_VERSION`: `docs/claude/save-history.md`.
 | var / flag | missioni secondarie: `VAR_SQ_*` (0x40D8-0x40DA, 0x40DE-0x40E4) e `SIDE_QUEST_FLAGS_START` 0x498-0x4A7, azzerati dal passo 16 (`SideQuests_ClearVarsAndFlags`) | 16 |
 | var / flag | missione K: flag **0x4A7-0x4FF** e `VAR_SQ_ACE_CALL` (0x40CA) azzerati dal passo 17 (`SideQuests_ClearAceTrainerState`); usati 0x4A7-0x4CE, **0x4CF (`FLAG_POKERIDE_CAPSULE_GIVEN`)** e **0x4D0-0x4D3 Rocket infiltrati** (`ROCKET_INFILTRATOR_FLAGS_START`); 0x4D4-0x4D5 `HYPER`, 0x4D6-0x4D7 censimento di Kanto, 0x4D8-0x4DC Cara, finali di K, censimenti chiusi; 0x4DD-0x4ED Superquattro (`elite_four_quests.md`); 0x4EE-0x4F1 storie di HnS nel libro (`quest_stories.md`); 0x4F2-0x4F3 giri di Cannella; 0x4F4 `FLICKERING_CAUGHT`; 0x4F5-0x4F6 Tauros; 0x4F7 TcloneR alla Silph; 0x4F8 Marowak; 0x4F9-0x4FC Hot Tracks; **0x4FD-0x4FE liberi e già a zero** (0x4FF no: lo accende Try Battle del debug) | 17 |
 | var | missione N: `VAR_SQ_ALPHA_HUNT` (0x40B4, ex `VAR_SS_TIDAL_STATE`, mai scritta da Hasep) | — |
-| var | `VAR_SQ_OWN_STATES` (0x40FF): slot propri 22-25 del libro, un nibble l'uno, **tutti usati**. **Var libere finite**: i `VAR_UNUSED_*` di `vars.h` in HnS sono usati (TcloneR, DexNav, seme del randomizer): leggi `vars_hns.h` | — |
+| var | `VAR_SQ_OWN_STATES` (0x40FF): slot propri 22-25 del libro, un nibble l'uno, **tutti usati**. **Var libere finite** (posto nuovo: in coda a SB1, sotto): i `VAR_UNUSED_*` di `vars.h` in HnS sono usati (TcloneR, DexNav, seme del randomizer): leggi `vars_hns.h` | — |
 
 `soundAndFieldOptions`: `fastHms` 1 bit, `battleMusicTheme` 3 (0 = regionale),
 `noNightCenterMusic` 1 (**invertito**), `levelScaling` 1, più due bit ignorati
 (`unusedOverworldMonsBit`, `unusedLevelScalingBit`) che nei salvataggi di build
 passate possono valere 1: **il byte è pieno** finché una migrazione non li
 azzera. Una nuova opzione: il bit di `ExtraOptions.unused` (sotto).
+
+## Posto in coda ai blocchi
+
+Misurato il 30/12 (`nm -S` meno i 128 byte di ASLR): **SB1 112 byte liberi** (0x3D90 su 4 x 3968),
+SB2 76, scatole 1568. Un campo in fondo legge zero nei salvataggi vecchi: `HandleWriteSector`
+azzera il settore prima di scriverlo e la somma di zeri non cambia il checksum. **Letto nel codice,
+non ancora provato con un `.sav`.** SB1 si azzera da solo in una partita nuova, SB2 no.
 
 ## Bit liberi
 
