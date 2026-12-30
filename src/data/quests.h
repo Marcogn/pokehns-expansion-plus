@@ -14,6 +14,7 @@
 #include "elite_four_quests.h"
 #include "side_deliveries.h"
 #include "item.h"
+#include "kanto_quests.h"
 #include "option_menu.h"
 #include "pokedex.h"
 #include "pokemon.h"
@@ -2455,6 +2456,136 @@ static const struct QuestStep sFogShadowSteps[] =
 
 static const struct QuestStep sFogShadowDone = { sText_FogShadowDone, sText_PlaceRoute25, SPECIES_DRAGONITE, QUEST_SPRITE_MON };
 
+// ---- docs/plans/side-quests-3.md ----
+
+static const u8 sText_GarbageName[] = _("Garbage Disposal");
+static const u8 sText_Garbage[] = _("Someone dumps garbage in the pond at\nnight. Wait there with the old man.");
+static const u8 sText_GarbageDone[] = _("Nobody throws garbage in the pond\nanymore.");
+
+static const struct QuestStep sGarbageSteps[] =
+{
+    { sText_Garbage, sText_Celadon, OBJ_EVENT_GFX_OLD_MAN_2_HNS, QUEST_SPRITE_OBJECT },
+    { NULL, sText_Celadon, ITEM_BLACK_SLUDGE, QUEST_SPRITE_ITEM },
+};
+
+static const struct QuestStep sGarbageDone = { sText_GarbageDone, sText_Celadon, SPECIES_GRIMER, QUEST_SPRITE_MON };
+
+static const u8 sText_BurglarsName[] = _("The Cat Burglars");
+static const u8 sText_BurglarsWitnesses[] = _("Ask the people who were robbed what\nthey saw or heard.");
+static const u8 sText_BurglarsChase[] = _("The thieves ran south, toward Saffron\nCity. Go after them!");
+static const u8 sText_BurglarsLoot[] = _("The thieves got away without the\nloot. Pick it up!");
+static const u8 sText_BurglarsReward[] = _("Take everything back to the man who\nasked for your help.");
+static const u8 sText_BurglarsDone[] = _("The stolen things are home again, and\nso is the Meowth.");
+static const u8 sText_PlaceRoute5[] = _("Route 5");
+static const u8 sText_PlaceUnderground[] = _("Underground Path");
+static const u8 sText_BurglarsHeard[] = _("Heard");
+
+static const struct QuestStep sBurglarsSteps[] =
+{
+    [BURGLARS_BOOK_WITNESSES] = { sText_BurglarsWitnesses, sText_Cerulean, OBJ_EVENT_GFX_BALDING_MAN_HNS, QUEST_SPRITE_OBJECT },
+    [BURGLARS_BOOK_CHASE]     = { sText_BurglarsChase, sText_PlaceRoute5, SPECIES_MEOWTH, QUEST_SPRITE_MON },
+    [BURGLARS_BOOK_LOOT]      = { sText_BurglarsLoot, sText_PlaceUnderground, OBJ_EVENT_GFX_BURGLAR_HNS, QUEST_SPRITE_OBJECT },
+    [BURGLARS_BOOK_REWARD]    = { sText_BurglarsReward, sText_Cerulean, ITEM_BIG_NUGGET, QUEST_SPRITE_ITEM },
+};
+
+static const struct QuestStep sBurglarsDone = { sText_BurglarsDone, sText_Cerulean, SPECIES_MEOWTH, QUEST_SPRITE_MON };
+
+// BURGLARS_WITNESS_* order.
+static const struct QuestSubquestInfo sBurglarsSubquests[QUEST_BURGLARS_SUBQUEST_COUNT] =
+{
+    { COMPOUND_STRING("The robbed woman"), COMPOUND_STRING("Only things that shine are gone."), sText_Cerulean, OBJ_EVENT_GFX_WOMAN_3_HNS, QUEST_SPRITE_OBJECT, sText_BurglarsHeard, COMPOUND_STRING("At home, with the man") },
+    { COMPOUND_STRING("The old lady"), COMPOUND_STRING("Light footsteps on the roof."), sText_Cerulean, OBJ_EVENT_GFX_OLD_WOMAN_HNS, QUEST_SPRITE_OBJECT, sText_BurglarsHeard, COMPOUND_STRING("She has a Kangaskhan") },
+    { COMPOUND_STRING("The Hiker"), COMPOUND_STRING("The thieves ran south."), sText_Cerulean, OBJ_EVENT_GFX_HIKER_HNS, QUEST_SPRITE_OBJECT, sText_BurglarsHeard, COMPOUND_STRING("He likes Kanto's Badges") },
+};
+
+static const u8 sText_MarowakName[] = _("Mourning Marowak");
+static const u8 sText_MarowakBox[] = _("Marowak won't eat, and always looks\ntoward the Radio Tower.");
+static const u8 sText_MarowakFuji[] = _("A bone and a photo of a Marowak. Who\nknows about them? Mr. Fuji, maybe.");
+static const u8 sText_MarowakShow[] = _("The bone was its mother's. Show it to\nMarowak.");
+static const u8 sText_MarowakReward[] = _("Marowak has something for you.");
+static const u8 sText_MarowakDone[] = _("Marowak has found its voice again.");
+static const u8 sText_PlaceFujiHouse[] = _("Lavender Town, Mr. Fuji's");
+static const u8 sText_PlaceLavenderRadio[] = _("Lavender Radio Tower");
+static const u8 sText_PlaceSoulHouse[] = _("Lavender Town, Soul House");
+
+static const struct QuestStep sMarowakSteps[] =
+{
+    [MAROWAK_BOOK_BOX]    = { sText_MarowakBox, sText_PlaceLavenderRadio, SPECIES_MAROWAK, QUEST_SPRITE_MON },
+    [MAROWAK_BOOK_FUJI]   = { sText_MarowakFuji, sText_PlaceSoulHouse, ITEM_GREEN_BOX, QUEST_SPRITE_ITEM },
+    [MAROWAK_BOOK_SHOW]   = { sText_MarowakShow, sText_PlaceFujiHouse, SPECIES_MAROWAK, QUEST_SPRITE_MON },
+    [MAROWAK_BOOK_REWARD] = { sText_MarowakReward, sText_PlaceFujiHouse, ITEM_THICK_CLUB, QUEST_SPRITE_ITEM },
+};
+
+static const struct QuestStep sMarowakDone = { sText_MarowakDone, sText_PlaceFujiHouse, SPECIES_MAROWAK, QUEST_SPRITE_MON };
+
+static void GetMarowakProgress(struct QuestProgress *progress)
+{
+    switch (Marowak_GetStage())
+    {
+    case MAROWAK_STAGE_FUJI:
+        progress->step = MAROWAK_BOOK_FUJI;
+        break;
+    case MAROWAK_STAGE_SHOW:
+        progress->step = MAROWAK_BOOK_SHOW;
+        break;
+    }
+}
+
+static const u8 sText_HotTracksName[] = _("Hot Tracks");
+static const u8 sText_HotTracksClimb[] = _("The Fire-type Pokémon climb to the\ncrater. Follow the path that leads up.");
+static const u8 sText_HotTracksEgg[] = _("They have gathered at the top, all\naround something.");
+static const u8 sText_HotTracksReward[] = _("The egg has hatched! Tell the Trainer\nat the Pokémon Center.");
+static const u8 sText_HotTracksDone[] = _("The Slugma were keeping an egg warm.");
+static const u8 sText_PlaceVolcano[] = _("Cinnabar Island, volcano");
+static const u8 sText_PlaceCinnabarCenter[] = _("Cinnabar Pokémon Center");
+
+static const struct QuestStep sHotTracksSteps[] =
+{
+    [HOT_TRACKS_BOOK_CLIMB]  = { sText_HotTracksClimb, sText_PlaceVolcano, SPECIES_SLUGMA, QUEST_SPRITE_MON },
+    [HOT_TRACKS_BOOK_EGG]    = { sText_HotTracksEgg, sText_PlaceVolcano, SPECIES_MAGMAR, QUEST_SPRITE_MON },
+    [HOT_TRACKS_BOOK_REWARD] = { sText_HotTracksReward, sText_PlaceCinnabarCenter, ITEM_HEAT_ROCK, QUEST_SPRITE_ITEM },
+};
+
+static const struct QuestStep sHotTracksDone = { sText_HotTracksDone, sText_PlaceCinnabarCenter, SPECIES_SLUGMA, QUEST_SPRITE_MON };
+
+static void GetHotTracksProgress(struct QuestProgress *progress)
+{
+    if (HotTracks_GetStage() == HOT_TRACKS_STAGE_EGG)
+        progress->step = HOT_TRACKS_BOOK_EGG;
+}
+
+static const u8 sText_BlueTeaName[] = _("Blue Tea");
+static const u8 sText_BlueTeaFind[] = _("Daisy's tea is for her brother Blue. He\nis seldom at his Gym in Viridian City.");
+static const u8 sText_BlueTeaReward[] = _("Tell Daisy what her brother said.");
+static const u8 sText_BlueTeaDone[] = _("Daisy grooms a Pokémon whenever you\nlike.");
+static const u8 sText_PlaceDaisyHouse[] = _("Pallet Town, Blue's house");
+static const u8 sText_PlaceWhereBlue[] = _("Somewhere in Kanto");
+
+static const struct QuestStep sBlueTeaSteps[] =
+{
+    { sText_BlueTeaFind, sText_PlaceWhereBlue, ITEM_TEA, QUEST_SPRITE_ITEM },
+    { sText_BlueTeaReward, sText_PlaceDaisyHouse, ITEM_TEA, QUEST_SPRITE_ITEM },
+};
+
+static const struct QuestStep sBlueTeaDone = { sText_BlueTeaDone, sText_PlaceDaisyHouse, ITEM_TEA, QUEST_SPRITE_ITEM };
+
+static void GetBurglarsProgress(struct QuestProgress *progress)
+{
+    switch (CatBurglars_GetStage())
+    {
+    case BURGLARS_STAGE_CHASE:
+    case BURGLARS_STAGE_BOSS:
+        progress->step = BURGLARS_BOOK_CHASE;
+        break;
+    case BURGLARS_STAGE_LOOT:
+        progress->step = BURGLARS_BOOK_LOOT;
+        break;
+    default:
+        progress->step = BURGLARS_BOOK_WITNESSES;
+        break;
+    }
+}
+
 #if QUEST_BOOK_TEST_QUESTS
 #include "constants/event_objects.h"
 #include "constants/flags.h"
@@ -3211,10 +3342,11 @@ static const struct QuestStep sGrandpaDone = GRANDPA_STEP(sText_GrandpaDone);
     X(QUEST_GUIDING_LIGHT) X(QUEST_PRESENTS) X(QUEST_MAGIKARP) X(QUEST_FROM_ZERO) \
     /* Kanto, east side: the ship, the Power Plant, Saffron and Cerulean, Route 13, Fuchsia. */ \
     X(QUEST_DOJO_LEADERS) X(QUEST_ROCKET_INFILTRATORS) X(QUEST_FLICKERING_LIGHTS) \
-    X(QUEST_REAL_CLEFAIRY) X(QUEST_ORIGINAL_COPY) X(QUEST_HYPER) X(QUEST_BILLS_GRANDPA) X(QUEST_FOG_SHADOW) X(QUEST_ALOLA) \
+    X(QUEST_REAL_CLEFAIRY) X(QUEST_ORIGINAL_COPY) X(QUEST_HYPER) X(QUEST_CAT_BURGLARS) X(QUEST_MAROWAK) X(QUEST_BILLS_GRANDPA) X(QUEST_FOG_SHADOW) X(QUEST_ALOLA) \
     X(QUEST_BAOBA) X(QUEST_HELP_WANTED) X(QUEST_NINJA) X(QUEST_SAFARI) \
     /* West side, once the Snorlax of Vermilion is gone. */ \
-    X(QUEST_LIVING_FOSSILS) X(QUEST_MOON_DANCE) X(QUEST_FOREST_FRIENDS) X(QUEST_CONTESTANT) X(QUEST_CONTEST_STAR) \
+    X(QUEST_GARBAGE) X(QUEST_LIVING_FOSSILS) X(QUEST_MOON_DANCE) X(QUEST_FOREST_FRIENDS) X(QUEST_CONTESTANT) X(QUEST_CONTEST_STAR) \
+    X(QUEST_HOT_TRACKS) X(QUEST_BLUE_TEA) \
     X(QUEST_REDS_PATH) X(QUEST_OAK_STARTERS) X(QUEST_EEVEE) \
     /* After the 16th Badge. */ \
     X(QUEST_CINNABAR) X(QUEST_E4_LORELEI) X(QUEST_E4_AGATHA) X(QUEST_E4_BRUNO) X(QUEST_E4_LANCE) \
@@ -3914,6 +4046,68 @@ static const struct QuestInfo sQuests[QUEST_COUNT] =
         .ownSlot = QUEST_OWN_SLOT_FOG_SHADOW,
         .steps = sFogShadowSteps,
         .done = &sFogShadowDone,
+    },
+    [QUEST_GARBAGE] =
+    {
+        .name = sText_GarbageName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_Celadon,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sGarbageSteps),
+        .ownSlot = QUEST_OWN_SLOT_GARBAGE,
+        .steps = sGarbageSteps,
+        .done = &sGarbageDone,
+    },
+    [QUEST_CAT_BURGLARS] =
+    {
+        .name = sText_BurglarsName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_Cerulean,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sBurglarsSteps),
+        .getProgress = GetBurglarsProgress,
+        .ownSlot = QUEST_OWN_SLOT_CAT_BURGLARS,
+        .numSubquests = QUEST_BURGLARS_SUBQUEST_COUNT,
+        .subquestSource = QUEST_SOURCE_OWN,
+        .subquestBitStart = QUEST_BURGLARS_SUBQUEST_START,
+        .steps = sBurglarsSteps,
+        .done = &sBurglarsDone,
+        .subquestInfo = sBurglarsSubquests,
+    },
+    [QUEST_MAROWAK] =
+    {
+        .name = sText_MarowakName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_PlaceFujiHouse,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sMarowakSteps),
+        .getProgress = GetMarowakProgress,
+        .ownSlot = QUEST_OWN_SLOT_MAROWAK,
+        .steps = sMarowakSteps,
+        .done = &sMarowakDone,
+    },
+    [QUEST_HOT_TRACKS] =
+    {
+        .name = sText_HotTracksName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_PlaceCinnabarCenter,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sHotTracksSteps),
+        .getProgress = GetHotTracksProgress,
+        .ownSlot = QUEST_OWN_SLOT_HOT_TRACKS,
+        .steps = sHotTracksSteps,
+        .done = &sHotTracksDone,
+    },
+    [QUEST_BLUE_TEA] =
+    {
+        .name = sText_BlueTeaName,
+        .startTier = STORY_TIER_KANTO_BADGES,
+        .startPlace = sText_PlaceDaisyHouse,
+        .source = QUEST_SOURCE_OWN,
+        .numSteps = NELEMS(sBlueTeaSteps),
+        .ownSlot = QUEST_OWN_SLOT_BLUE_TEA,
+        .steps = sBlueTeaSteps,
+        .done = &sBlueTeaDone,
     },
 #if QUEST_BOOK_TEST_QUESTS
     [QUEST_TEST_STEPS] =

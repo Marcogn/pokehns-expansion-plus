@@ -28,6 +28,7 @@
       "flag": "0"
     },
     {
+      "local_id": "LOCALID_LAVENDER_FUJI_BOY",
       "graphics_id": "OBJ_EVENT_GFX_BOY_2_HNS",
       "x": 6,
       "y": 2,
@@ -41,6 +42,7 @@
       "flag": "0"
     },
     {
+      "local_id": "LOCALID_LAVENDER_FUJI_MAROWAK",
       "graphics_id": "OBJ_EVENT_GFX_MON_BASE+SPECIES_MAROWAK",
       "x": 10,
       "y": 2,

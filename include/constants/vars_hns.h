@@ -182,7 +182,7 @@
 #define VAR_UNUSED_HNS_0x40FD                            0x40FD // UNSAFE - VAR_SURF_MON_SLOT, src/field_effect.c, src/surfable.c, src/party_menu.c
 #define VAR_UNUSED_HNS_0x40FE                            0x40FE // UNSAFE - VAR_FREEZE_SURF_BLOB, src/field_effect.c, src/surfable.c
 
-#define VAR_UNUSED_HNS_0x40FF                            0x40FF // Emerald VAR_UNUSED_0x40FF - no references in any build
+#define VAR_SQ_OWN_STATES                                0x40FF // Quest book: own slots 22-25, a QUEST_STATE_* nibble each (src/quest_log.c). Emerald VAR_UNUSED_0x40FF - never written by an older build
 
 // Alola Vars
 #define VAR_ALOLA_TRAVEL                                 0x40AD // var for setting up mapscripts when traveling to and from alola.

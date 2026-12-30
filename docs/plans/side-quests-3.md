@@ -1,8 +1,8 @@
-# Bozza: missioni di Kanto (side-quests-3)
+# Missioni di Kanto (side-quests-3)
 
-**Stato (29/12): bozza, non ancora un piano.** L'utente sta scrivendo i dialoghi e
-facendo le scelte nella pagina "Dialoghi di Kanto"; quando ha finito si passa da
-`/new-plan` (fasi, modelli, branch `plan/side-quests-3`). Prima di allora niente codice.
+**Stato (30/12): in corso.** Fatte e approvate dall'utente (video): *Garbage Disposal* (Azzurropoli), *The Cat Burglars*
+(Celestopoli) e *Mourning Marowak* (Lavandonia). *Hot Tracks* (Cannella) e *Blue Tea* (Biancavilla):
+fatte, in attesa del parere sul video. Regola `kanto_quests.md`. Branch di integrazione: `plan/side-quests-3`.
 
 **Pagina**: artifact `d7a663aa-cebe-4fa2-aef6-ef3265ee4d34`, collezione `dialoghi`, un
 documento per voce: `<missione>-<battuta>`, `<missione>-nome`, `<missione>-scelta-<chiave>`,
@@ -24,9 +24,13 @@ Azzurropoli e Cannella sono le città più scoperte. Le tre aperture spostate il
   la notte, una recluta **in divisa** getta rifiuti a intervalli; si attraversa lo stagno e si
   lotta. Grimer e Muk restano lì e basta.
 - **Celestopoli**: furti in casa, covo nella Via Sotterranea "se aperta" (lo è, §3).
-- **Lavandonia**: Marowak non parla; un oggetto ritrovato fa raccontare Fuji.
-- **Cannella**: Pokémon Fuoco da seguire; come, è una scelta della pagina.
-- **Biancavilla** (Daisy): approvata.
+- **Lavandonia**: Marowak non parla; un oggetto ritrovato (scatola verde chiusa) fa raccontare
+  Fuji. Nella pagina la scelta dice "Sempre a Marowak", ma i dialoghi scritti dopo hanno la domanda e
+  i due finali: sceglie il giocatore (approvato il 29/12).
+- **Cannella**: inseguimento all'aperto; niente testi sul vulcano, solo faccine e versi. L'uovo si
+  schiude in scena (30/12); Magmar **non si cattura**: è il guardiano dell'uovo. Premio Rocciacalda.
+- **Biancavilla**: tè e una foto di Blu, Rosso e Daisy; **niente lotta con Blu**, la foto gli fa
+  passare la voglia (30/12). Premio: Daisy pulisce un Pokémon quando si vuole.
 
 ## 3. Fatti verificati (codice ed emulatore, 29/12)
 
@@ -49,9 +53,28 @@ Azzurropoli e Cannella sono le città più scoperte. Le tre aperture spostate il
 - **Notte forzata**: precedente in `src/fog_shadow.c` (`FogShadow_Arm` prima del warp,
   `FogShadow_IsArmed` nell'`OnTransition`, vale solo per quella visita).
 
-## 4. Spazio misurato
+## 4. Spazio misurato (dopo tutte e cinque)
 
-18 id di missione liberi (54 su 72), 1 slot proprio (21), 27 bit di sottomissioni (5-31), 7 flag
-(0x4F8-0x4FE), una var (0x40FF). Cinque missioni non stanno negli slot propri: da decidere nel
-piano (per esempio tre bit di stato a missione nella 0x40FF). Allenatori nuovi in coda, dopo il 679. ROM
-al 96,33 % (avviso della CI al 98 %).
+13 id di missione liberi (59 su 72), ma **nessuno slot proprio** (26 su 26): la prossima missione
+con stato nel libro deve trovare altro posto. 24 bit di sottomissioni (8-31), 2 flag (0x4FD-0x4FE),
+nessuna var. Allenatori nuovi in coda, dopo il 682. ROM al 96,39 % (avviso della CI al 98 %).
+
+## 5. Verifiche (29/12, mGBA)
+
+- *Garbage Disposal*: accettata, notte, lanci, Surf, lotta, premio; persa (di giorno, il vecchio
+  ripropone); salvata di notte e ripresa (ancora notte, lanci attivi); uscita a piedi verso il
+  Percorso 7 (torna l'ora vera, colori compresi); borsa piena (premio in attesa).
+- *The Cat Burglars*: da nord dalle colonne 1, 3 e 4, da sud dalle 1 e 3; persa contro il capo e
+  ripresa da nord e da sud; refurtiva lasciata lì e ritrovata; Meowth in casa alla visita dopo;
+  galleria normale senza missione.
+- *Mourning Marowak*: i due finali, da due posizioni accanto a Marowak; rifiuto; promemoria di ogni tappa;
+  borsa piena in entrambi i finali; Fuji con la missione di Agatha a metà.
+- **Trappola dello strumento**: scrivere i PS di un avversario già a 0 lo fa attaccare da
+  esausto; l'animazione scrive fuori da `gSprites` e la lotta si chiude con una `Free`
+  sbagliata. Non è un difetto del gioco: si scrive solo se i PS sono maggiori di 1.
+- *Hot Tracks*: dall'inizio al premio dalle due righe del bordo; Magmar battuto, fuga e
+  ritorno; non catturabile (30/12: in lotta `CanThrowBall` dà 0, 1 senza il flag, che si spegne dopo); ripasso sullo schermo dopo la schiusa.
+- *Blue Tea*: rifiuto, promemoria, guida, Blu a Cannella e in palestra, che cosa dice dopo il tè con
+  14 e 15 medaglie, premio due volte di seguito con il flag del giorno già acceso.
+- Tutte e due: sconfitta con Magmar e secondo tentativo, borsa piena alla Rocciacalda, uscita
+  dalla mappa dopo la scena di Blu (la prima versione restava nera: `kanto_quests.md`).

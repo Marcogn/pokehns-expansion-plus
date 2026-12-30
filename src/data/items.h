@@ -14408,6 +14408,22 @@ const struct ItemInfo gItemsInfo[] =
         .iconPalette = gItemIconPalette_DragonScale,
     },
 
+    [ITEM_GREEN_BOX] =
+    {
+        .name = ITEM_NAME("GREEN BOX"),
+        .price = 0,
+        .description = COMPOUND_STRING(
+            "Found under the\n"
+            "Radio Tower. A bone\n"
+            "and a photo inside."),
+        .importance = 1,
+        .pocket = POCKET_KEY_ITEMS,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .iconPic = gItemIcon_GreenBox,
+        .iconPalette = gItemIconPalette_GreenBox,
+    },
+
     [ITEM_WAILMER_PAIL] =
     {
         .name = ITEM_NAME("WAILMER PAIL"),
@@ -14994,10 +15010,17 @@ const struct ItemInfo gItemsInfo[] =
         .name = ITEM_NAME("TEA"),
         .pluralName = ITEM_PLURAL_NAME("Tea"),
         .price = 0,
+#if IS_HNS // Blue Tea (docs/plans/side-quests-3.md)
+        .description = COMPOUND_STRING(
+            "A flask of warm tea\n"
+            "from DAISY to her\n"
+            "brother BLUE."),
+#else
         .description = COMPOUND_STRING(
             "A thirst-quenching\n"
             "tea prepared by an\n"
             "old lady."),
+#endif
         .importance = 1,
         .pocket = POCKET_KEY_ITEMS,
         .type = ITEM_USE_BAG_MENU,

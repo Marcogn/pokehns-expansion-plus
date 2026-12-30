@@ -139,10 +139,11 @@ Ricetta: `add-quest`.
 - Entrate: icona della striscia (`strip_menu.md`); `questlog QUEST_LOG_OPEN`
   + `waitstate` da script (chiede `SCREFF_HARDWARE`).
 - `QUEST_BOOK_TEST_QUESTS` a 0 prima del commit.
+- Una missione propria con più passi dà il suo in `getProgress` (solo da attiva).
 - **Ordine di storia** = `QUEST_STORY_ORDER` (X-macro, `data/quests.h`), non gli id
   (bit salvati). **Missione nuova: una voce lì** (`STATIC_ASSERT`), dove il giocatore la
   incontra (tabella nel piano `side-quests-2`, §5.10; la FAQ segue lo stesso ordine); solo Legends resta in fondo.
-- **Id ≥ 48 e slot ≥ 16 stanno in SaveBlock2** (`pokedex.questLogMore`, 72 id e 22 slot):
+- **Id ≥ 48 e slot ≥ 16 stanno in SaveBlock2** (`pokedex.questLogMore`, 72 id e 22 slot; slot 22-25 in `VAR_SQ_OWN_STATES`):
   passare sempre da `GET_QUEST_BIT`/`SET_QUEST_BIT`/`GetOwnStateByte`, mai da `questLog`.
 
 ## Testi

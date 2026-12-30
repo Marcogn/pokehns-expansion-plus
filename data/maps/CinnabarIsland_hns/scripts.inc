@@ -8,6 +8,7 @@ CinnabarIsland_OnTransition:
 	call_if_unset FLAG_HIDE_DOJO_BLAINE, CinnabarIsland_EventScript_ShowBlaine
 	callnative SetTimeBasedEncounters
 	rocket_infiltrator_transition TRAINER_ROCKET_INFILTRATOR_10_HNS
+	call HotTracks_EventScript_PrepareIsland
 	end
 
 CinnabarIsland_EventScript_Blaine::
@@ -24,13 +25,23 @@ CinnabarIsland_EventScript_ShowBlaine:
 CinnabarIsland_EventScript_Blue::
 	lock
 	faceplayer
+	deliverygoto QUEST_BLUE_TEA, DELIVERY_STATE_ACTIVE, BlueTea_EventScript_BlueCinnabar
 	goto_if_eq VAR_NUM_BADGES, 15, CinnabarIsland_EventScript_BlueActive
+	deliverygoto QUEST_BLUE_TEA, DELIVERY_STATE_REWARD, BlueTea_EventScript_BlueKnowsYou
+	deliverygoto QUEST_BLUE_TEA, DELIVERY_STATE_DONE, BlueTea_EventScript_BlueKnowsYou
 	msgbox CinnabarIsland_Text_BlueBefore, MSGBOX_NPC
 	release
 	end
 
 CinnabarIsland_EventScript_BlueActive::
+	deliverygoto QUEST_BLUE_TEA, DELIVERY_STATE_REWARD, CinnabarIsland_EventScript_BlueKnowsYou
+	deliverygoto QUEST_BLUE_TEA, DELIVERY_STATE_DONE, CinnabarIsland_EventScript_BlueKnowsYou
 	msgbox CinnabarIsland_Text_Blue, MSGBOX_NPC
+	goto CinnabarIsland_EventScript_BlueLeaves
+
+CinnabarIsland_EventScript_BlueKnowsYou::
+	msgbox BlueTea_Text_ComeToGym, MSGBOX_NPC
+CinnabarIsland_EventScript_BlueLeaves::
 	fadescreenswapbuffers FADE_TO_BLACK
 	setflag FLAG_HIDE_CINNABAR_BLUE
 	removeobject LOCALID_CINNABAR_BLUE

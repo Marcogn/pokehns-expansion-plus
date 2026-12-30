@@ -591,7 +591,9 @@
 #define OBJ_EVENT_GFX_GOLD_RIDING_HNS            548
 #define OBJ_EVENT_GFX_KRIS_RIDING_HNS            549
 #define OBJ_EVENT_GFX_LOOKER_HNS                550
-#define NUM_OBJ_EVENT_GFX                        551
+#define OBJ_EVENT_GFX_LOOT_HNS                  551 // what The Cat Burglars stole
+#define OBJ_EVENT_GFX_SLUGMA_EGG_HNS            552 // Hot Tracks: whole, cracked (facing up), hatched (facing left)
+#define NUM_OBJ_EVENT_GFX                        553
 
 
 // These are dynamic object gfx ids.
@@ -792,6 +794,8 @@
 #define OBJ_EVENT_PAL_TAG_LOOKER_HNS              0x119D
 #define OBJ_EVENT_PAL_TAG_LORELEI_HNS             0x119E
 #define OBJ_EVENT_PAL_TAG_AGATHA_HNS              0x119F
+#define OBJ_EVENT_PAL_TAG_LOOT_HNS                0x11A0
+#define OBJ_EVENT_PAL_TAG_SLUGMA_EGG_HNS          0x11A1
 
 #if OW_FOLLOWERS_POKEBALLS
 // Vanilla

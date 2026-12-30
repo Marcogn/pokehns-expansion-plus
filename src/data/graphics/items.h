@@ -1925,6 +1925,9 @@ const u16 gItemIconPalette_Scanner[] = INCBIN_U16("graphics/items/icon_palettes/
 // outline and highlights keep their entries: the screen stays Celebi green.
 const u16 gItemIconPalette_TcloneR[] = INCBIN_U16("graphics/items/icon_palettes/tcloner.gbapal");
 
+const u32 gItemIcon_GreenBox[] = INCBIN_U32("graphics/items/icons/green_box.4bpp.smol");
+const u16 gItemIconPalette_GreenBox[] = INCBIN_U16("graphics/items/icon_palettes/green_box.gbapal");
+
 const u32 gItemIcon_StorageKey[] = INCBIN_U32("graphics/items/icons/storage_key.4bpp.smol");
 
 const u32 gItemIcon_KeyToRoom1[] = INCBIN_U32("graphics/items/icons/key_to_room_1.4bpp.smol");
