@@ -2,14 +2,14 @@
 
 **Stato (24/12):** la 2 e la 3 sono diventate D (*Oak's Starters*) e C (*Eevee in the Sun*) di [`side-quests.md`](side-quests.md). Restano la 1 (mappa nuova), la 4 (Snowveil) e la 5 (in standby): per farle serve prima un piano (`/new-plan`).
 
-**Capienza**: 72 id (`QUEST_SAVE_MAX_QUESTS`), usati 54 a `side-quests-2` finito. Oltre serve altro posto nel salvataggio. Ordine di storia rifatto il 23/12.
+**Capienza**: 72 id (`QUEST_SAVE_MAX_QUESTS`), usati 59 a `side-quests-3` finito. Oltre serve altro posto nel salvataggio. Ordine di storia rifatto il 23/12.
 
 | # | Missione | Cosa racconta | Dipende da | Note per il quest book |
 | --- | --- | --- | --- | --- |
 | 1 | **Il giardino segreto di Bill**: i Pokémon del viaggio di Red (le panchine di Red's Path), da vedere o da affrontare | dove finisce la squadra del viaggio | motore di lotta di Red's Path (sessione A) se c'è una lotta | flag propri (missione inventata) |
 | 2 | **Gli starter di Oak**: Red torna da Oak per Bulbasaur e Squirtle; il giocatore porta a Red un oggetto di Oak fino al Monte Argento | Venusaur e Blastoise | progressione verso il Monte Argento: va controllata | var a passi: bersaglio naturale di `complex_quests` |
 | 3 | **Eevee al sole**: la signora della Villa riceve la foto di un Espeon, o un indizio in Johto | Espeon | — | flag propri |
-| 4 | **Snowveil**: tutto il contenuto della hack omonima (repo a parte, un paio d'ore di gioco), con una catena di scambi. Sostituisce la 23 di `side-quests-2` (24/12) | da scrivere nel piano | **spazio**: ROM al 96,3 % il 23/12, avviso della CI al 98 % (circa 0,55 MB), errore al 99,5 % (circa 1 MB) | come inserirla è da decidere; serve un piano (`/new-plan`) dopo aver misurato la hack |
+| 4 | **Snowveil**: tutto il contenuto della hack omonima (repo a parte, un paio d'ore di gioco), con una catena di scambi. Sostituisce la 23 di `side-quests-2` (24/12) | da scrivere nel piano | **spazio**: ROM al 96,3 % il 23/12, avviso della CI al 98 % (circa 0,55 MB), errore al 99,5 % (circa 1 MB) | **misurata il 30/12** (versione 0.2.0 in lavorazione): circa 157 KB senza la schermata del titolo, forse 190 con gli sprite che qui mancano (ROM al 97 %); circa 40 flag e 2 var, da mettere in coda a SB1 (`save.md`); 4 allenatori; motore 1.17.2. Da adattare: ora ferma e neve per atto, soglia di PS e mosse fisse di Froslass, livelli. Da decidere: da dove si arriva e quando si apre; poi `/new-plan` |
 | 5 | **Lettere sul mare** (24 di `side-quests-2`): consegne fra Olivinopoli e Aranciopoli | — | in standby (24/12) | — |
 
 **1: Il giardino segreto di Bill.**

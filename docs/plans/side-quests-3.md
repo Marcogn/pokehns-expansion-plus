@@ -1,8 +1,8 @@
 # Missioni di Kanto (side-quests-3)
 
-**Stato (30/12): in corso.** Fatte e approvate dall'utente (video): *Garbage Disposal* (Azzurropoli), *The Cat Burglars*
-(Celestopoli) e *Mourning Marowak* (Lavandonia). *Hot Tracks* (Cannella) e *Blue Tea* (Biancavilla):
-fatte, in attesa del parere sul video. Regola `kanto_quests.md`. Branch di integrazione: `plan/side-quests-3`.
+**Stato: CHIUSO (30/12).** *Garbage Disposal* (Azzurropoli), *The Cat Burglars* (Celestopoli),
+*Mourning Marowak* (Lavandonia), *Hot Tracks* (Cannella) e *Blue Tea* (Biancavilla). Regola
+`kanto_quests.md`. Branch: `plan/side-quests-3`; PR #341, #342.
 
 **Pagina**: artifact `d7a663aa-cebe-4fa2-aef6-ef3265ee4d34`, collezione `dialoghi`, un
 documento per voce: `<missione>-<battuta>`, `<missione>-nome`, `<missione>-scelta-<chiave>`,
@@ -56,8 +56,12 @@ Azzurropoli e Cannella sono le città più scoperte. Le tre aperture spostate il
 ## 4. Spazio misurato (dopo tutte e cinque)
 
 13 id di missione liberi (59 su 72), ma **nessuno slot proprio** (26 su 26): la prossima missione
-con stato nel libro deve trovare altro posto. 24 bit di sottomissioni (8-31), 2 flag (0x4FD-0x4FE),
+con stato nel libro va nella coda libera di SaveBlock1 (`save.md`). 24 bit di sottomissioni (8-31), 2 flag (0x4FD-0x4FE),
 nessuna var. Allenatori nuovi in coda, dopo il 682. ROM al 96,39 % (avviso della CI al 98 %).
+
+Quando si aprono a Kanto, prima e dopo: sbarco 15 → 12, durante le 8 medaglie 4 → 11, in tutto
+28 → 33. Restano senza aperture certe il tratto fra 7ª e 8ª medaglia e, a Johto, quello dalla Torre
+Radio alla Lega (Fiorlisopoli non ha missioni).
 
 ## 5. Verifiche (29/12, mGBA)
 
