@@ -236,15 +236,6 @@ him as always.
 
 </details>
 
-<details><summary><b>Is there anything extra after the 16th Badge?</b></summary>
-
-An extra, after the 16th Badge, at **Bill's house on Route 25**. The six Pokémon of the journey
-that Red did not take up the mountain live there: Primeape, Butterfree, Vileplume, Dugtrio,
-Poliwrath and Lapras. You can battle them, not catch them. They are waiting for a friend. The
-prize is an Egg.
-
-</details>
-
 ## The whole story
 
 <details><summary><b>Read it from beginning to end</b> (spoils everything)</summary>

@@ -53,9 +53,8 @@ Per il resto del mondo Red è in viaggio: è uno che non parla e non scrive. Gli
 6. **Epilogo**: a casa sua, con la madre e Green. La foto si fa qui, tutti insieme, con la macchina
    della madre: la scatti tu, e finisce appesa.
 
-Intorno, senza che la storia ne dipenda: il **giardino di Bill** (i sei Pokémon del viaggio che lo
-aspettano), **Red's Path** raccontato come ricordo dei capipalestra, e la **vetrina** (README e *At a
-glance* aprono con la storia, le comodità dopo).
+Intorno, senza che la storia ne dipenda: **Red's Path** raccontato come ricordo dei capipalestra, e la
+**vetrina** (README e *At a glance* aprono con la storia, le comodità dopo).
 
 ## 2. Decisioni prese (utente, 30/12 e 31/12)
 
@@ -69,7 +68,7 @@ glance* aprono con la storia, le comodità dopo).
 | D6 | **Solo testo e libro**: nessuna schermata nuova, né per i ritagli né per la foto |
 | D7 | **I dialoghi li scrive l'utente** in italiano nella pagina; Claude traduce e rivede con franchezza (`/add-quest` §1) |
 | D8 | **Cinque testimoni** già presenti a Johto (§3) |
-| D9 | Giardino **dopo la 16ª medaglia**; i Pokémon di Red **restano** lì e si risfidano, premio un Uovo della loro progenie |
+| D9 | **Niente giardino di Bill** (31/12, annulla la prima scelta): vedi §6 |
 | D10 | Red's Path: **racconta il capopalestra**, l'aiutante **resta con il visore**, che è solo il mezzo per mostrare la lotta. Via i "great prizes" annunciati. Lotte, premi e salvataggi uguali |
 | D11 | A storia finita Red è **a casa di sera e di notte**, in vetta di mattina e di giorno. Chi non la finisce lo trova sempre in vetta |
 | D12 | Green si incontra **più volte durante la storia** mentre segue le sue tracce, senza dire chi cerca. Il giocatore unisce le due metà davanti al cappello, sul Percorso 26; Green le unisce a **Cannella** |
@@ -100,8 +99,6 @@ sola voce** del libro; il resto del gioco non si tocca.
 - *Prima della fase 3b*: **il finale di Blue**. È il terzo della storia e oggi non chiude. Consigliato: niente scena nuova;
   dopo l'epilogo vale la battuta che c'è già (*"He laughed so hard that he had to sit down"*) e lui, in palestra, smette
   di chiedersi dove sia Red.
-- *Prima della fase 4*: il giardino come **seconda voce** del libro (sei righe, una per Pokémon). È
-  facoltativo, e il finale deve reggere senza.
 
 ### Tono (utente, 31/12)
 
@@ -214,17 +211,6 @@ Azzurropoli (*Eevee in the Sun*: gliela mandò per ringraziarla, resta). Gli alt
 - Oak, *Oak's Starters* parte 1 (`PalletTown_Lab_hns/scripts.inc:160-163`): "quando diventò Campione"
   e poi "anni dopo, con solo la Lega da battere". Va tolto uno dei due.
 
-**Il giardino.** Idea dell'utente in `new_quests.md` §1: Primeape, Butterfree, Vileplume, Dugtrio,
-Poliwrath, Lapras, circa Lv 80. Coincidono con le riserve di Red's Path (`battle_partners.party`:
-Mankey, Butterfree, Oddish/Gloom, Diglett, Poliwrath, Lapras).
-- `Route25_BillsHouse_hns` è 15x11, un warp solo (7,9). Ci vive **il nonno di Bill**, con due missioni
-  sue (*Bill's Grandpa*, *A Shadow in the Fog*) che vengono prima. **Bill non c'è**: è a Fiordoropoli
-  (`FLAG_HIDE_GOLDENROD_BILL`) e nella sua casa va aggiunto.
-- `FLAG_TEMP_1..3` della casa sono presi, e `FogShadow_EventScript_PrepareHouse` gira all'ingresso.
-- Modello di lotta senza cattura: Magmar in `kanto_quests.inc:1316-1336` (`FLAG_NO_WILD_CATCHING`
-  **dopo** `setwildbattle`). Uovo che non si randomizza: `ScriptGiveStoryEgg`
-  (`src/script_pokemon_util.c:121`).
-
 **Red's Path**: gli aiutanti chiamano `RedsPath_EventScript_Aide`; tabella `sGyms` in
 `src/reds_path.c`. Koga e Giovanni non sono più in palestra: raccontano **Janine** e **Blue**. Un
 capopalestra invitato al Dojo può non esserci: allora racconta l'aiutante. **Nessun testo deve far
@@ -234,14 +220,14 @@ pensare a un viaggio nel tempo** (`reds-path.md` §4).
 
 | Cosa | Libero | Serve |
 | --- | --- | --- |
-| Id di missione | 13 (59 su 72) | 2 |
+| Id di missione | 13 (59 su 72) | 1 |
 | Slot propri del libro | **0** (26 su 26) | 0: vedi sotto |
-| Bit di sottomissione | 24 (8-31) | 22 (**ne restano 2**: 14 e 31) |
+| Bit di sottomissione | 24 (8-31) | 14 (ne restano 10: 14 e 23-31) |
 | Flag | 2 (0x4FD-0x4FE) | 0 |
 | Var | 0 | 0 |
-| ROM | 96,39 % (avviso della CI al 98 %) | una mappa piccola e testi |
+| ROM | 96,39 % (avviso della CI al 98 %) | solo testi e script |
 
-**Nessuna migrazione.** Le due missioni sono `QUEST_SOURCE_FUNC` con sottomissioni
+**Nessuna migrazione.** La missione è `QUEST_SOURCE_FUNC` con sottomissioni
 `QUEST_SOURCE_OWN`: lo stato si calcola dai bit, che nei salvataggi vecchi sono zero (missione mai
 iniziata). Bit in coda, mai rinumerati:
 
@@ -255,12 +241,9 @@ iniziata). Bit in coda, mai rinumerati:
 | 17 | Red ha ricevuto il cappello |
 | 18 | Red battuto dopo il cappello: è tornato a casa |
 | 19 | epilogo visto, foto scattata: missione finita |
-| 20 | Bill ha raccontato del giardino |
-| 21-26 | Pokémon 0-5 del giardino battuto |
-| 27 | Uovo del giardino ricevuto |
-| 28-30 | Green incontrata a Johto (porto, Ebanopoli, Percorso 26-27) |
+| 20-22 | Green incontrata a Johto (porto, Ebanopoli, Percorso 26-27) |
 
-`QuestLog_SetSubquestDone` scrive solo i bit entro `numSubquests`: per 13-20 e 27-30, che nel libro non
+`QuestLog_SetSubquestDone` scrive solo i bit entro `numSubquests`: per 13-22, che nel libro non
 sono righe, serve un accesso a parte in `quest_log.c`. **Non ancora provato**: è il primo lavoro della
 fase 1. Ripiego: la coda di SaveBlock1 (112 byte liberi, `save.md`).
 
@@ -270,17 +253,15 @@ Una fase, una sessione (3a e 3b sono due). Modelli per famiglia: mai sopra Opus,
 
 | # | Fase | Modello | Cancello per passare oltre |
 | --- | --- | --- | --- |
-| 0 | **Pagina dei dialoghi** (niente codice): una voce per battuta come in `side-quests-3`, con scena, limiti di riga e chi sa che cosa. Ritagli, madre, Green, vetta, epilogo; capipalestra dopo; giardino in una seconda parte. **La pagina fatta prima del 31/12 ha la storia vecchia (foto)**: vanno rifatte le voci di testimoni, madre, vetta ed epilogo, e aggiunta Green, salvando ciò che l'utente ha già scritto | Sonnet | l'utente ha scritto le battute delle fasi 2 e 3 (capipalestra compresi); ogni voce rivista e tradotta |
+| 0 | **Pagina dei dialoghi** (niente codice): una voce per battuta come in `side-quests-3`, con scena, limiti di riga e chi sa che cosa. Ritagli, madre, Green, vetta, epilogo; capipalestra dopo. **La sezione `giardino` della pagina va tolta** (D9). **La pagina fatta prima del 31/12 ha la storia vecchia (foto)**: vanno rifatte le voci di testimoni, madre, vetta ed epilogo, e aggiunta Green, salvando ciò che l'utente ha già scritto | Sonnet | l'utente ha scritto le battute delle fasi 2 e 3 (capipalestra compresi); ogni voce rivista e tradotta |
 | 1 | **Fondamenta**: id e voce del libro, bit, `WhatRedLeft_GetState` unico lettore (script, libro, punti esclamativi), tre strumenti chiave **in coda** (ritagli, cappello, cappello con la ricevuta) | Opus | build verde; test: ogni stato da bloccata a finita, ritagli in ordine sparso con l'indizio giusto a ogni combinazione, bit vecchi (0-7) intatti, e falliscono senza la modifica; `.sav` esistente: missione bloccata, *Living Fossils* e *Cat Burglars* invariate |
 | 2 | **I cinque testimoni** con i loro punti esclamativi, **e i tre incontri con Green a Johto** | Sonnet | in emulatore ogni ritaglio si riceve una volta sola; Green con la palette giusta, incontri in ordine sparso, saltati e ripresi, al massimo 16 oggetti vivi; la moglie di Furio dà ancora Volo, la donna del Percorso 26 cura ancora e parla solo con i quattro ritagli; ogni passo del libro in chiaro e scuro; test sui punti esclamativi |
 | 3a | **Madre e Green**, e l'abitante di Cannella che accenna alla ragazza prima delle 15 medaglie | Sonnet | in emulatore dalla madre alla ricevuta, anche senza averla mai incontrata a Johto; Green a Cannella solo dopo la madre e dopo la partenza di Blue; *Oak's Starters* e *Blue Tea* invariate, a metà e finite; Rocket di Biancavilla e Cannella invariati. Test sugli stati |
 | 3b | **Vetta ed epilogo**: titoli, casa, foto, Red fra casa e monte, battute di Biancavilla e di Blue | Opus | in emulatore: Red battuto **senza** missione come oggi; con il cappello, per tutte e due le sue squadre; sconfitta e secondo tentativo (la scena del cappello non si ripete); Red a casa e in vetta alle ore giuste; titoli, ricarica, epilogo; dopo, Red si trova e si risfida; Nuzlocke che si chiude ancora. Test sugli stati. **Serve il `.srm`** dell'utente vicino al Monte Argento |
 | 3c | **Red's Path** (D10) e la storia di Oak | Sonnet | le otto palestre in emulatore, prima e dopo la sfida; capopalestra al Dojo; premi e ordine invariati; test esistenti di Red's Path verdi |
-| — | **Sosta**: l'utente gioca le fasi 1-3c. Se l'effetto non c'è, si passa alla 6 e si chiude: la storia regge da sola | — | decisione dell'utente |
-| 4 | **Mappa del giardino**, Bill in casa, porta sul retro | Sonnet | screenshot giorno e notte; si entra e si esce da ogni casella dei warp; porta chiusa prima della 16ª medaglia; nonno, teletrasporto e *A Shadow in the Fog* invariati; ROM sotto il 98 % |
-| 5 | **I sei Pokémon**: lotte senza cattura, rivincita, Uovo, voce del libro | Opus | ognuno battuto, perso e fuggito; non si catturano (Ball in lotta e lancio sulla mappa); randomizer e level scaling non li cambiano; Uovo con squadra e box pieni; test su stati e premio dato una volta |
-| 6 | **Vetrina e documenti**: README, *At a glance*, FAQ, `RED_STORY.md` (testi veri al posto delle bozze, via gli avvisi "in the works" e "planned"), CHANGELOG, regola `what_red_left.md`, `test-coverage.md` | Haiku | l'utente approva l'apertura del README e il sottotitolo; `/doc-sync` senza mancanze |
-| 7 | **Revisione finale** e PR in `master` | Opus | `/pr-review` sull'intero diff, `make check BUILD=hns TEST_SCOPE=core`, `smoke.py --maps`, ROM consegnata |
+| — | **Sosta**: l'utente gioca le fasi 1-3c. Se l'effetto non c'è, si rivedono testi e scene prima della vetrina | — | decisione dell'utente |
+| 4 | **Vetrina e documenti**: README, *At a glance*, FAQ, `RED_STORY.md` (testi veri al posto delle bozze, via gli avvisi "in the works" e "planned"), CHANGELOG, regola `what_red_left.md`, `test-coverage.md` | Haiku | l'utente approva l'apertura del README e il sottotitolo; `/doc-sync` senza mancanze |
+| 5 | **Revisione finale** e PR in `master` | Opus | `/pr-review` sull'intero diff, `make check BUILD=hns TEST_SCOPE=core`, `smoke.py --maps`, ROM consegnata |
 
 ## 6. Scartato, e perché
 
@@ -294,6 +275,8 @@ Una fase, una sessione (3a e 3b sono due). Modelli per famiglia: mai sopra Opus,
   troppo cupa per il tono scelto.
 - **Red che resta sul monte** (prima versione): saputo di Green, non ha più motivo di starci.
 - **Red con le medaglie di Johto**: contraddice le targhe delle palestre e la Tana del Drago.
-- **Prendersi i Pokémon di Red** (prima idea del giardino): aspettano lui, non un altro allenatore.
+- **Il giardino di Bill** (31/12): i sei Pokémon del viaggio che aspettano Red. Tornato lui non aspettano più nessuno, e
+  aperto alla 16ª medaglia durerebbe un solo passo della storia. Scartato anche aprirlo prima, dopo la madre: la storia non
+  ne ha bisogno. L'idea di partenza resta in `new_quests.md` §1.
 - **Missione obbligatoria per sfidare Red**: bloccherebbe i salvataggi attuali e chi salta le missioni.
 - **Toccare TcloneR, censimenti e alfa**: restano com'erano, solo meno in vista nel README.

@@ -40,7 +40,6 @@ spoiler nascosti: [`docs/plus/RED_STORY.md`](../plus/RED_STORY.md).
 | Green a Cannella | 15 medaglie | nuovo |
 | La vetta | 16 medaglie | già nel gioco, con aggiunte |
 | Eevee in the Sun | 16 medaglie | già nel gioco |
-| Giardino di Bill | 16 medaglie | nuovo |
 | Red a casa | Dopo la vetta | nuovo |
 
 ## Le scene
@@ -191,14 +190,6 @@ Il giocatore pensa: *Torna a casa.*
 - **Green**: Ecco, vedi? Non sta zitto un attimo.
 
 Il giocatore pensa: *Fine.*
-
-#### In più: il giardino di Bill
-
-*Percorso 25, dopo la sedicesima medaglia (nuovo).* Facoltativo. I sei Pokémon del viaggio che Red non ha portato sul monte vivono qui. Li puoi sfidare, non catturare. Il premio è un Uovo.
-
-- **Bill**: Non sono miei. Aspettano un amico. Però se vuoi giocare con loro, fanno sul serio.
-
-Il giocatore pensa: *Non era solo nemmeno lui.*
 
 ## Gli indizi nel libro delle missioni
 
