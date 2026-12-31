@@ -27,12 +27,13 @@ Per il resto del mondo Red è in viaggio: è uno che non parla e non scrive. Gli
 - Tre anni fa Red batte il Team Rocket e diventa Campione. Lascia il posto e parte per Johto con
   **Green**. Lui non parla: ai giornalisti risponde lei.
 - Per circa due anni girano Johto. Red batte i capipalestra e se ne va **senza ritirare le medaglie**.
-- Un anno fa erutta il vulcano di Cannella. Corrono ad aiutare; il mare bolle, i Lapras fuggono tutti e uno porta via
+- Finita Johto, la prossima tappa è il **Monte Argento, da salire insieme**. Ci stanno andando quando, un anno fa,
+  erutta il vulcano di Cannella. Corrono ad aiutare; il mare bolle, i Lapras fuggono tutti e uno porta via
   Green. Red trova solo il suo cappello e la crede morta.
 - Red lascia a Oak un Charmander salvato dalle macerie, poi si ferma due giorni dalla donna del Percorso 26 e le
-  lascia il cappello. **Intanto Green, tornata, lo cerca per prima cosa sul Monte Argento: non c'è nessuno.** Lui ci
-  sale subito dopo.
-- Da allora Green lo cerca dappertutto, d'accordo con la madre, e sul monte non è più tornata. Sta benissimo.
+  lascia il cappello. **Intanto Green, tornata, lo cerca per prima cosa sul Monte Argento, dove dovevano andare: non c'è nessuno.** Lui ci
+  sale subito dopo, da solo, per finire il viaggio che avevano cominciato.
+- Da allora Green lo cerca dappertutto, d'accordo con la madre, e sul monte non è più tornata: "senza di me non ci va". Sta benissimo.
   **L'unico a non saperlo è lui.**
 
 **Come la scopre il giocatore:**
@@ -76,7 +77,7 @@ glance* aprono con la storia, le comodità dopo).
 | D17 | **La foto si fa a casa**, nell'epilogo, non in vetta (sostituisce la prima scelta) |
 | D18 | **Red's Path prima della sosta** (fase 3c): fra la madre e Cannella tiene viva la storia |
 | D19 | La foto di Espeon della signora di Azzurropoli **l'ha spedita Green**: una riga in più, nella fase 3c |
-| D20 | **Nessuno dice che Red è sul monte**. Green: "lassù ci sono già stata, non c'era nessuno". Per questo cerca altrove e non viene con te; il dubbio su *quando* ci sia stata viene al giocatore |
+| D20 | **Nessuno dice che Red è sul monte**. Green: "lassù ci sono già stata, non c'era nessuno". Ci era andata per prima cosa perché era la loro prossima tappa, e non ci torna perché "senza di me non ci va". Per questo cerca altrove e non viene con te; il dubbio su *quando* ci sia stata viene al giocatore |
 | D21 | **Un motore solo** (§1): via il giornale che lo dà per scomparso, Red che non vuole essere trovato, Green che tace |
 | D22 | **Il libro riporta un dubbio, non un ordine**: ogni dialogo contiene un indizio, e il libro lo ripete come pensiero del giocatore. Mai "vai lì e parla con quello" (§3, *Gli indizi*) |
 | D23 | **Lapras e Lorelei**: Green dice solo "scappavano tutti". La missione di Lorelei racconta già che il mare si scaldò e i Lapras se ne andarono (`elite_four_quests.inc`, `LoreleiStory`): li collega il giocatore, senza battute nuove da lei |
@@ -141,7 +142,7 @@ dice il nome fino a Cannella.
 | --- | --- | --- |
 | Porto di Olivinopoli | scende dalla nave dopo un altro giro a vuoto; chiede di un ragazzo che non risponde quando gli parli. "No? Tipico." | cerca qualcuno |
 | Ebanopoli | ha sfidato Sandra per farla parlare e ha pagato lei la multa: "mi deve dei soldi" | conosce il ragazzo dei ritagli |
-| Percorso 26-27 | guarda il Monte Argento: "lassù ci sono andata per prima cosa. Nessuno." L'unica volta che non scherza; il cappello nuovo | cerca da tanto |
+| Percorso 26-27 | guarda il Monte Argento: "dovevamo salirci insieme. Ci sono andata per prima cosa: nessuno." L'unica volta che non scherza; il cappello nuovo | cerca da tanto |
 | Cannella | torna sempre dove l'ha perso | l'amico, l'eruzione, i Lapras |
 
 - **Quando c'è**: ogni incontro di Johto vale da solo, in qualunque ordine, e sparisce dopo averle parlato. A Cannella
@@ -176,7 +177,7 @@ Azzurropoli (*Eevee in the Sun*: gliela mandò per ringraziarla, resta). Gli alt
 | Violapoli | "lei voleva vedere il mare" | Cercavano il mare. Ma quale porto? | Da qualche parte a Johto |
 | Olivinopoli | "chiese che isola fosse quella laggiù" | Guardavano un'isola, al largo. Ci saranno andati? | idem |
 | Fiorlisopoli | "lei parlava di aria fredda e di draghi" | Aria fredda e draghi. Dove si trovano insieme? | idem |
-| Ebanopoli | "tornavano a Kanto, a piedi" | Tornavano a Kanto a piedi. Li avrà visti qualcuno? | Verso Kanto |
+| Ebanopoli | "andavano verso Kanto, a piedi: lei parlava di una montagna" | Verso Kanto a piedi. Li avrà visti qualcuno? | Verso Kanto |
 | Percorso 26 | "portalo a sua madre, a Biancavilla" | Un cappello sporco di cenere. Sua madre saprà di chi è? | Biancavilla |
 | madre | "torna sempre dove l'ha perso" | Green torna sempre dove l'ha perso. Un posto pieno di cenere? | Da qualche parte a Kanto |
 | Green | "lassù ci sono già stata, nessuno" | Sul Monte Argento Green non ha trovato nessuno. Ma quando ci è andata? | ? |
