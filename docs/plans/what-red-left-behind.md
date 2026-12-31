@@ -10,43 +10,41 @@ aver perso un'amica. Lei è viva e lo cerca da un anno. Tu sei l'unico che può 
 già (Red's Path, *Oak's Starters*, *Eevee in the Sun*, *Blue Tea*, i vecchi Superquattro): mancano il
 filo e il finale.
 
-**Il motore è uno solo: nessuno dei due torna a casa senza l'altro.** Green ha promesso alla madre di badare a
-Red; Red crede di averla persa. Ogni motivazione viene da qui: se una scena ne chiede un'altra, si toglie la scena.
+**Il motore è uno solo: Red crede morta Green, e lassù nessuno può dirgli che è viva.** A casa lo sanno tutti: Green e la
+madre lo cercano insieme da un anno. Se una scena chiede un'altra motivazione, si toglie la scena.
 
 | | Vuole | Non sa |
 | --- | --- | --- |
 | Red | stare solo, si sente in colpa | che Green è viva |
 | Green | ritrovarlo e riportarlo a casa | dov'è, e che lui la crede morta |
-| Madre | sapere come sta | che cosa è successo a Cannella |
-| Oak | restituire il cappello | di chi è |
+| Madre | riaverlo a casa | perché non torna |
+| Donna del Percorso 26 | niente | chi era quel ragazzo, e di chi è il cappello |
 
-**Il mondo non sa che Red è sparito**: è uno che non parla e non scrive, e lo credono in viaggio. Chi l'ha visto non
-sa che la notizia serva a qualcuno. Tutti gli altri raccontano solo un ricordo.
+Per il resto del mondo Red è in viaggio: è uno che non parla e non scrive. Gli altri raccontano solo un ricordo.
 
 **La storia vera** (il giocatore la ricostruisce, nessuno la racconta tutta):
 
 - Tre anni fa Red batte il Team Rocket e diventa Campione. Lascia il posto e parte per Johto con
   **Green**. Lui non parla: ai giornalisti risponde lei.
 - Per circa due anni girano Johto. Red batte i capipalestra e se ne va **senza ritirare le medaglie**.
-- Un anno fa erutta il vulcano di Cannella. Corrono ad aiutare; un Lapras in fuga porta Green in
-  salvo, lontano. Red trova solo il suo cappello e la crede morta.
-- Lascia a Oak un Charmander salvato dalle macerie e il cappello, senza una parola. Poi sale sul monte e
-  nessuno sa dove sia.
-- Green torna e lo cerca, ripercorrendo il loro viaggio. Sta benissimo. **L'unico a non saperlo è lui.**
+- Un anno fa erutta il vulcano di Cannella. Corrono ad aiutare; il mare bolle, i Lapras fuggono tutti e uno porta via
+  Green. Red trova solo il suo cappello e la crede morta.
+- Red lascia a Oak un Charmander salvato dalle macerie, poi si ferma due giorni dalla donna del Percorso 26 e le
+  lascia il cappello. **Intanto Green, tornata, lo cerca per prima cosa sul Monte Argento: non c'è nessuno.** Lui ci
+  sale subito dopo.
+- Da allora Green lo cerca dappertutto, d'accordo con la madre, e sul monte non è più tornata. Sta benissimo.
+  **L'unico a non saperlo è lui.**
 
 **Come la scopre il giocatore:**
 
 1. **Cinque ritagli a Johto** (§3), buffi e su imprese vere. In quattro c'è "la ragazza che era con
    lui"; nel quinto, dopo l'eruzione, solo l'impronta di Pikachu. **Che sia Red non è un segreto**
    (a Kanto è famoso): a Johto qualcuno ha il dubbio e ci scherza. Il mistero è perché è sparito e chi è lei.
-2. **La donna del Percorso 26** riconosce Red nei ritagli e ti manda da sua madre (D16). **La madre** riconosce i
-   Pokémon uno per uno, scherza, poi **chiede aiuto**. Sa che dopo l'eruzione è passato da Oak e non da lei:
-   ti manda lì. Parla dell'amica senza farne il nome.
-3. **Green, lungo la strada.** Una ragazza senza nome cerca "un amico che non risponde mai". Il
-   giocatore la incrocia tre volte a Johto (§3): segue anche lei delle tracce, le stesse.
-4. **Le due metà.** Oak ha il cappello di una ragazza che Red crede perduta; Green, a Cannella, cerca un
-   amico perso nell'eruzione. **Nessuno dei due collega: lo fa il giocatore**, portandole il cappello.
-   Lei capisce tutto e glielo ridà per Red, con dentro la **ricevuta della multa** di Ebanopoli.
+2. **Green, lungo la strada**: una ragazza senza nome, incontrata tre volte a Johto (§3), segue le stesse tracce.
+3. **La donna del Percorso 26** riconosce il ragazzo nei ritagli e ti dà il **cappello** che lasciò (D16). Una ragazza
+   ne aveva uno uguale, nuovo: **il collegamento lo fa il giocatore**.
+4. **La madre** scherza sui ritagli, poi vede il cappello: è di Green, quindi lui la crede morta. Ti chiede di
+   portarglielo. **Green**, a Cannella, capisce e te lo ridà per Red, con dentro la **ricevuta della multa**.
 5. **La vetta**: Red riceve il cappello con la ricevuta, resta muto, lotta. Poi scende. Titoli di coda.
 6. **Epilogo**: a casa sua, con la madre e Green. La foto si fa qui, tutti insieme, con la macchina
    della madre: la scatti tu, e finisce appesa.
@@ -70,17 +68,21 @@ glance* aprono con la storia, le comodità dopo).
 | D9 | Giardino **dopo la 16ª medaglia**; i Pokémon di Red **restano** lì e si risfidano, premio un Uovo della loro progenie |
 | D10 | Red's Path: **racconta il capopalestra**, l'aiutante **resta con il visore**, che è solo il mezzo per mostrare la lotta. Via i "great prizes" annunciati. Lotte, premi e salvataggi uguali |
 | D11 | A storia finita Red è **a casa di sera e di notte**, in vetta di mattina e di giorno. Chi non la finisce lo trova sempre in vetta |
-| D12 | Green si incontra **più volte durante la storia** mentre segue le sue tracce, senza dire chi cerca. Le due ricerche convergono a **Cannella** e le due metà le unisce il giocatore |
-| D13 | **La ricevuta della multa** al posto di un biglietto: il cappello da solo non prova niente (Red l'ha lasciato lui a Oak), la ricevuta ha la data e la firma di lei |
-| D14 | **Blue e Green si conoscono ma non si incrociano**: lei arriva a Cannella dopo che Blue è partito (15 medaglie, `CinnabarIsland_EventScript_BlueLeaves`). Insieme, lui la chiamerebbe per nome e la sorpresa finirebbe prima del cappello |
-| D15 | **La madre chiede aiuto per ritrovarlo**, non una foto: una madre in pensiero non dà una macchina fotografica a uno sconosciuto |
-| D16 | **La donna del Percorso 26 parla solo se hai gli altri quattro ritagli**: senza, cura e basta, con le battute di oggi, e nessuno dice "torna quando li hai". Con i quattro li vede, riconosce Red ("però non era il ragazzo di questi ritagli: non ha toccato cibo"), dà la pagina e chiede di portarli a sua madre, a Biancavilla |
+| D12 | Green si incontra **più volte durante la storia** mentre segue le sue tracce, senza dire chi cerca. Il giocatore unisce le due metà davanti al cappello, sul Percorso 26; Green le unisce a **Cannella** |
+| D13 | **La ricevuta della multa** nel cappello: il cappello da solo non prova niente (l'ha lasciato lui), la ricevuta ha la data e la firma di lei |
+| D14 | **Green arriva a Cannella dopo che Blue è partito** (15 medaglie, `CinnabarIsland_EventScript_BlueLeaves`): si conoscono e parlerebbero di Red. Così la ricevuta non resta in tasca per tutta Kanto |
+| D15 | **La madre chiede aiuto per ritrovarlo**, non una foto. Sa che Green è viva e la aiuta; dal cappello capisce che Red non lo sa. Non glielo dice per telefono: lo porti tu |
+| D16 | **La donna del Percorso 26 parla solo se hai gli altri quattro ritagli**: senza, cura e basta, con le battute di oggi, e nessuno dice "torna quando li hai". Con i quattro riconosce il ragazzo, dà la pagina del libro e il **cappello sporco di cenere**, e chiede di portarli a sua madre, a Biancavilla. Green da lei si è solo curata i Pokémon: la donna non ha fatto due più due |
 | D17 | **La foto si fa a casa**, nell'epilogo, non in vetta (sostituisce la prima scelta) |
 | D18 | **Red's Path prima della sosta** (fase 3c): fra la madre e Cannella tiene viva la storia |
 | D19 | La foto di Espeon della signora di Azzurropoli **l'ha spedita Green**: una riga in più, nella fase 3c |
-| D20 | **Nessuno dice che Red è sul monte**. Green: "sarà dove nessuno può disturbarlo"; poi Oak parla di un monte vietato a tutti |
-| D21 | **Un motore solo** (§1): via il giornale che lo dà per scomparso e Red che non vuole essere trovato |
+| D20 | **Nessuno dice che Red è sul monte**. Green: "lassù ci sono già stata, non c'era nessuno". Per questo cerca altrove e non viene con te; il dubbio su *quando* ci sia stata viene al giocatore |
+| D21 | **Un motore solo** (§1): via il giornale che lo dà per scomparso, Red che non vuole essere trovato, Green che tace |
 | D22 | **Il libro riporta un dubbio, non un ordine**: ogni dialogo contiene un indizio, e il libro lo ripete come pensiero del giocatore. Mai "vai lì e parla con quello" (§3, *Gli indizi*) |
+| D23 | **Lapras e Lorelei**: Green dice solo "scappavano tutti". La missione di Lorelei racconta già che il mare si scaldò e i Lapras se ne andarono (`elite_four_quests.inc`, `LoreleiStory`): li collega il giocatore, senza battute nuove da lei |
+| D24 | Green **sfida i capipalestra per farli parlare**, ma non ritira le medaglie ("quando c'è anche lui"): le targhe di Johto portano solo il nome del giocatore |
+| D25 | **Oak non ha il cappello**: abita accanto alla madre, saprebbe che Green è viva. Tiene il racconto del Charmander e apre il monte |
+| D26 | **Il gancio**: il signore di Violapoli è curioso e chiede di tenergli da parte altre storie su quel ragazzo |
 
 Paletti: Red resta **battibile senza la missione**, come oggi; i ritagli sono sottomissioni di **una
 sola voce** del libro; il resto del gioco non si tocca.
@@ -88,10 +90,9 @@ sola voce** del libro; il resto del gioco non si tocca.
 **Proposte di Claude, da confermare con l'utente:**
 
 - *Prima di chiudere la fase 0*: **l'oggetto di Green**. È solo un mezzo (utente, 31/12): può essere una
-  borsa, un Pokémon, altro. Deve reggere tre cose: far collegare le due metà al giocatore, non far
-  capire a Oak di chi è, provare a Red che lei è viva. Consigliato il **cappello**: si vede sullo
-  sprite. Una borsa funziona ma non si nota; un Pokémon commuove di più, ma Oak potrebbe risalire
-  all'allenatrice, e a Red da solo non prova niente. Qui sotto "cappello" vale per l'oggetto scelto.
+  borsa, un Pokémon, altro. Deve reggere tre cose: far collegare la ragazza al giocatore, farsi riconoscere dalla
+  madre, non dire niente alla donna del Percorso 26. Consigliato il **cappello**: si vede sullo sprite. Qui sotto
+  "cappello" vale per l'oggetto scelto.
 - *Prima della fase 4*: il giardino come **seconda voce** del libro (sei righe, una per Pokémon). È
   facoltativo, e il finale deve reggere senza.
 
@@ -108,7 +109,7 @@ rivede e chi traduce; le battute tra virgolette sono esempi, non testi da usare.
 3. **La madre non piange, ma si vede che è in pensiero**: pratica e ironica sui ritagli ("Una multa.
    Questa mi mancava."), poi smette di scherzare e chiede aiuto. Una volta sola, in poche righe.
 4. **Al posto della paura, l'ironia**: davanti al cappello il giocatore pensa "ma io l'ho incontrata!".
-   Oak non dice "morta": dice che Red non ha voluto guardarlo. Green scherza sempre, tranne una volta.
+   La donna non dice "morta": dice che il ragazzo non ha voluto guardarlo. Green scherza sempre, tranne una volta.
 5. **Il finale è un sollievo**: la foto a casa riesce, la madre la appende e ha da ridire sui capelli.
 6. **Il resto del gioco resta leggero**: TcloneR, Bellocchio e i Rocket travestiti fanno da
    contrappeso, non vanno resi più seri.
@@ -138,21 +139,14 @@ dice il nome fino a Cannella.
 
 | Dove | Che cosa fa | Che cosa si capisce |
 | --- | --- | --- |
-| Porto di Olivinopoli | appena sbarcata, chiede di un ragazzo che non risponde quando gli parli. "No? Tipico." | cerca qualcuno |
-| Ebanopoli | ha pagato lei la multa: "mi deve dei soldi" | conosce il ragazzo dei ritagli |
-| Percorso 26-27 | ha visto il libro degli ospiti: "è passato di qui. Dopo." L'unica volta che non scherza; il cappello nuovo | dopo che cosa? |
-| Cannella | l'unico posto dove non aveva il coraggio di tornare | l'amico, l'eruzione |
+| Porto di Olivinopoli | scende dalla nave dopo un altro giro a vuoto; chiede di un ragazzo che non risponde quando gli parli. "No? Tipico." | cerca qualcuno |
+| Ebanopoli | ha sfidato Sandra per farla parlare e ha pagato lei la multa: "mi deve dei soldi" | conosce il ragazzo dei ritagli |
+| Percorso 26-27 | guarda il Monte Argento: "lassù ci sono andata per prima cosa. Nessuno." L'unica volta che non scherza; il cappello nuovo | cerca da tanto |
+| Cannella | torna sempre dove l'ha perso | l'amico, l'eruzione, i Lapras |
 
-- **Perché converge a Cannella**: non per caso puro. Segue le stesse tracce, e finito Johto le resta
-  solo il luogo che evitava. Il giocatore ci passa comunque per Blue.
-- **Perché non è andata da Oak o dalla madre** (altrimenti saprebbe del cappello): aveva promesso alla
-  madre di badare a lui, e non vuole presentarsi senza. La madre: "me l'aveva promesso, quella là".
-- **Perché non cerca sul monte**: è vietato, e Oak dà il permesso solo a chi ha tutte le medaglie
-  (`PalletTown_Lab_hns/scripts.inc:261-268`).
-- **Quando c'è**: ogni incontro di Johto vale da solo, in qualunque ordine, e sparisce dopo averle
-  parlato. A Cannella arriva quando la madre ha chiesto aiuto **e Blue è partito**, **non** quando parla Oak: Oak e Green
-  si possono sentire in qualunque ordine. Da lì gli incontri saltati a Johto spariscono, e la
-  scena di Cannella deve reggere anche senza.
+- **Quando c'è**: ogni incontro di Johto vale da solo, in qualunque ordine, e sparisce dopo averle parlato. A Cannella
+  arriva quando la madre ha visto il cappello **e Blue è partito**. Da lì gli incontri saltati a Johto spariscono, e la
+  scena di Cannella deve reggere anche senza; così pure quella della donna del Percorso 26, che accenna alla ragazza.
 - **Oggetti in `map.json`**: porto esterno 3, Percorso 26 16, Percorso 27 20, Ebanopoli 25, Cannella 20 (con
   Blaine e una recluta Rocket; Blue è già partito). Al massimo 16 vivi insieme: contare in emulatore, di notte.
 
@@ -166,7 +160,7 @@ Azzurropoli (*Eevee in the Sun*: gliela mandò per ringraziarla, resta). Gli alt
 | 9 | marinaio, Olivinopoli (11,44) | `OlivineCity_EventScript_Sailor1` (180) | registro del porto | Blastoise traina in porto una nave in panne. Nome: "......" |
 | 10 | donna, Fiorlisopoli (18,47) | `CianwoodCity_EventScript_ChucksWife` (65) | attestato | Snorlax vince la gara di mangiate |
 | 11 | allenatrice, Ebanopoli (44,31) | `BlackthornCity_EventScript_CoolTrainerF2` (117) | multa | Charizard scioglie un pezzo del Sentiero Gelato; Sandra dice che la sconfitta "non vale" |
-| 12 | donna che cura, Percorso 26 (4,4) | `Route26_House1_EventScript_HealWoman` (4) | libro degli ospiti | **dopo l'eruzione**: solo l'impronta di Pikachu, e nessuna ragazza |
+| 12 | donna che cura, Percorso 26 (4,4) | `Route26_House1_EventScript_HealWoman` (4) | libro degli ospiti | **dopo l'eruzione**: solo l'impronta di Pikachu, e nessuna ragazza. Con la pagina, il cappello |
 
 - **La donna di Fiorlisopoli è la moglie di Furio**, non una passante: dà la MN Volo. La sua scena
   viene prima; il ritaglio dopo. Il signore di Violapoli racconta già del *"young kid"*.
@@ -183,15 +177,14 @@ Azzurropoli (*Eevee in the Sun*: gliela mandò per ringraziarla, resta). Gli alt
 | Olivinopoli | "chiese che isola fosse quella laggiù" | Guardavano un'isola, al largo. Ci saranno andati? | idem |
 | Fiorlisopoli | "lei parlava di aria fredda e di draghi" | Aria fredda e draghi. Dove si trovano insieme? | idem |
 | Ebanopoli | "tornavano a Kanto, a piedi" | Tornavano a Kanto a piedi. Li avrà visti qualcuno? | Verso Kanto |
-| Percorso 26 | "portali a sua madre, a Biancavilla" | Red è di Biancavilla. Sua madre sa che è passato di qui? | Biancavilla |
-| madre | "è passato da Oak, e non da me" | È passato da Oak e non da casa. Perché? | Biancavilla |
-| Oak | "era sporco di cenere" | Un cappello da ragazza, sporco di cenere. Cenere di vulcano? | Da qualche parte a Kanto |
-| Green | "sarà dove nessuno può disturbarlo" | Un posto dove nessuno può disturbarlo. Esiste davvero? | ? |
+| Percorso 26 | "portalo a sua madre, a Biancavilla" | Un cappello sporco di cenere. Sua madre saprà di chi è? | Biancavilla |
+| madre | "torna sempre dove l'ha perso" | Green torna sempre dove l'ha perso. Un posto pieno di cenere? | Da qualche parte a Kanto |
+| Green | "lassù ci sono già stata, nessuno" | Sul Monte Argento Green non ha trovato nessuno. Ma quando ci è andata? | ? |
 | vetta | Red scende dal monte | Sarà arrivato a casa? | Biancavilla |
 
 - **Ordine sparso**: il libro mostra l'indizio che porta al **primo ritaglio mancante**. Se quel dialogo non è
   ancora stato sentito, un testo generico: "La storia ha un buco. Dove sono stati, prima?".
-- **Green non compare mai nel libro** prima di Cannella: collegare è compito del giocatore.
+- **La ragazza non compare mai nel libro** prima della madre: collegarla al cappello è compito del giocatore.
 - **Prima delle 15 medaglie** Green non è a Cannella: un abitante dice che ogni tanto una ragazza viene a guardare
   il vulcano. Così chi ci va presto sa che deve ripassare.
 - **L'epilogo**, la prima volta, funziona a qualunque ora; gli orari di D11 valgono dopo.
@@ -236,7 +229,7 @@ pensare a un viaggio nel tempo** (`reds-path.md` §4).
 | --- | --- | --- |
 | Id di missione | 13 (59 su 72) | 2 |
 | Slot propri del libro | **0** (26 su 26) | 0: vedi sotto |
-| Bit di sottomissione | 24 (8-31) | 23 (**ne resta 1**) |
+| Bit di sottomissione | 24 (8-31) | 22 (**ne restano 2**: 14 e 31) |
 | Flag | 2 (0x4FD-0x4FE) | 0 |
 | Var | 0 | 0 |
 | ROM | 96,39 % (avviso della CI al 98 %) | una mappa piccola e testi |
@@ -247,9 +240,9 @@ iniziata). Bit in coda, mai rinumerati:
 
 | Bit | Significato |
 | --- | --- |
-| 8-12 | ritaglio 0-4 ricevuto |
-| 13 | ritagli mostrati alla madre, che chiede aiuto |
-| 14 | Oak ha dato il cappello |
+| 8-12 | ritaglio 0-4 ricevuto (il 12 porta anche il cappello) |
+| 13 | ritagli e cappello mostrati alla madre, che chiede aiuto |
+| 14 | libero |
 | 15 | parlato con Green a Cannella |
 | 16 | cappello mostrato a Green, riavuto con la ricevuta |
 | 17 | Red ha ricevuto il cappello |
@@ -270,10 +263,10 @@ Una fase, una sessione (3a e 3b sono due). Modelli per famiglia: mai sopra Opus,
 
 | # | Fase | Modello | Cancello per passare oltre |
 | --- | --- | --- | --- |
-| 0 | **Pagina dei dialoghi** (niente codice): una voce per battuta come in `side-quests-3`, con scena, limiti di riga e chi sa che cosa. Ritagli, madre, Oak, Green, vetta, epilogo; capipalestra dopo; giardino in una seconda parte. **La pagina fatta prima del 31/12 ha la storia vecchia (foto)**: vanno rifatte le voci di testimoni, madre, vetta ed epilogo, e aggiunte Oak e Green, salvando ciò che l'utente ha già scritto | Sonnet | l'utente ha scritto le battute delle fasi 2 e 3 (capipalestra compresi); ogni voce rivista e tradotta |
+| 0 | **Pagina dei dialoghi** (niente codice): una voce per battuta come in `side-quests-3`, con scena, limiti di riga e chi sa che cosa. Ritagli, madre, Green, vetta, epilogo; capipalestra dopo; giardino in una seconda parte. **La pagina fatta prima del 31/12 ha la storia vecchia (foto)**: vanno rifatte le voci di testimoni, madre, vetta ed epilogo, e aggiunta Green, salvando ciò che l'utente ha già scritto | Sonnet | l'utente ha scritto le battute delle fasi 2 e 3 (capipalestra compresi); ogni voce rivista e tradotta |
 | 1 | **Fondamenta**: id e voce del libro, bit, `WhatRedLeft_GetState` unico lettore (script, libro, punti esclamativi), tre strumenti chiave **in coda** (ritagli, cappello, cappello con la ricevuta) | Opus | build verde; test: ogni stato da bloccata a finita, ritagli in ordine sparso con l'indizio giusto a ogni combinazione, bit vecchi (0-7) intatti, e falliscono senza la modifica; `.sav` esistente: missione bloccata, *Living Fossils* e *Cat Burglars* invariate |
 | 2 | **I cinque testimoni** con i loro punti esclamativi, **e i tre incontri con Green a Johto** | Sonnet | in emulatore ogni ritaglio si riceve una volta sola; Green con la palette giusta, incontri in ordine sparso, saltati e ripresi, al massimo 16 oggetti vivi; la moglie di Furio dà ancora Volo, la donna del Percorso 26 cura ancora e parla solo con i quattro ritagli; ogni passo del libro in chiaro e scuro; test sui punti esclamativi |
-| 3a | **Madre, Oak e Green** | Sonnet | in emulatore dalla madre alla ricevuta, **con Oak prima di Green e con Green prima di Oak**, e senza averla mai incontrata a Johto; Green a Cannella solo dopo la madre e dopo la partenza di Blue; *Oak's Starters* e *Blue Tea* invariate, a metà e finite; Rocket di Biancavilla e Cannella invariati. Test sugli stati |
+| 3a | **Madre e Green** | Sonnet | in emulatore dalla madre alla ricevuta, anche senza averla mai incontrata a Johto; Green a Cannella solo dopo la madre e dopo la partenza di Blue; *Oak's Starters* e *Blue Tea* invariate, a metà e finite; Rocket di Biancavilla e Cannella invariati. Test sugli stati |
 | 3b | **Vetta ed epilogo**: titoli, casa, foto, Red fra casa e monte, battute di Biancavilla e di Blue | Opus | in emulatore: Red battuto **senza** missione come oggi; con il cappello, per tutte e due le sue squadre; sconfitta e secondo tentativo (la scena del cappello non si ripete); Red a casa e in vetta alle ore giuste; titoli, ricarica, epilogo; dopo, Red si trova e si risfida; Nuzlocke che si chiude ancora. Test sugli stati. **Serve il `.srm`** dell'utente vicino al Monte Argento |
 | 3c | **Red's Path** (D10) e la storia di Oak | Sonnet | le otto palestre in emulatore, prima e dopo la sfida; capopalestra al Dojo; premi e ordine invariati; test esistenti di Red's Path verdi |
 | — | **Sosta**: l'utente gioca le fasi 1-3c. Se l'effetto non c'è, si passa alla 7 e si chiude: la storia regge da sola | — | decisione dell'utente |
@@ -284,6 +277,7 @@ Una fase, una sessione (3a e 3b sono due). Modelli per famiglia: mai sopra Opus,
 
 ## 6. Scartato, e perché
 
+- **Il cappello da Oak, e Green che tace per un anno** (31/12): bastava una frase tra vicini di casa per finire la storia (D25).
 - **Il giornale che dà Red per scomparso, e Red che non vuole essere trovato** (31/12): toppe che complicavano (D21).
 - **La macchina data dalla madre** (fino al 31/12): fuori posto per una madre in pensiero (D15).
 - **Le foto lasciate da Red** (prima versione, 30/12): estranei con foto private, e un Red in posa.
