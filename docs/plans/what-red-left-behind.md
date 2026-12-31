@@ -42,6 +42,26 @@ sottomissioni di **una sola voce** del libro; il resto del gioco non si tocca.
 righe, una per Pokémon) invece che come tappa della prima. Consigliata la voce a parte: è
 facoltativo, e il finale deve reggere senza.
 
+### Tono (utente, 31/12)
+
+**Deve far sorridere con un nodo in gola, non far piangere.** Il rischio non è tanto la tristezza
+quanto la monotonia: cinque persone che sospirano pensando a Red stancano alla terza. Il modello è
+*Blue Tea* (Blue: il tè era troppo dolce; Daisy: finisce sempre la tazza). Vale per chi scrive, chi
+rivede e chi traduce; le battute tra virgolette sono esempi, non testi da usare.
+
+1. **Foto buffe o tenere, mai tristi**: Snorlax che dorme e blocca la spiaggia, Charizard che si
+   scalda dopo il Sentiero Gelato, Pikachu troppo vicino all'obiettivo.
+2. **I testimoni lo ricordano con simpatia**, ognuno a modo suo: "non ha detto una parola in tre
+   giorni, ha mangiato per quattro".
+3. **La madre non piange**: pratica, ironica, un po' offesa. La risposta è cortissima.
+4. **L'impotenza resta sottotraccia**: chi collega Cannella capisce, nessuno la spiega.
+5. **Il finale è un sollievo**: la foto riesce, la madre la appende e ha da ridire sui capelli.
+6. **Il resto del gioco resta leggero**: TcloneR, Bellocchio e i Rocket travestiti fanno da
+   contrappeso, non vanno resi più seri.
+
+Niente morti, traumi o Red che si confida. **Nella revisione** (fine fase 0) si rileggono le cinque
+foto di fila: se due hanno lo stesso umore, una si cambia.
+
 ## 3. Fatti verificati (codice a `b55046b0`)
 
 **Cronologia.** Team Rocket sciolto **tre anni** fa (Giovanni, Kurt, Centro di Violapoli). Eruzione
