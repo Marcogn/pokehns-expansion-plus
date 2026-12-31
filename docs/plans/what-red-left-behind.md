@@ -5,6 +5,9 @@ dopo l'unione di questo file in `master`). Prossima: fase 0, la pagina dei dialo
 
 ## 1. Cosa si fa
 
+Scene in ordine con bozze di dialogo: [`what-red-left-behind-story.md`](what-red-left-behind-story.md). Versione per i
+giocatori, con spoiler nascosti: [`RED_STORY.md`](../plus/RED_STORY.md). Se non vanno d'accordo, vale questo piano.
+
 Dare alla hack un'identità che si racconti in una frase: **Red è sul Monte Argento perché crede di
 aver perso un'amica. Lei è viva e lo cerca da un anno. Tu sei l'unico che può dirglielo.** Molto c'è
 già (Red's Path, *Oak's Starters*, *Eevee in the Sun*, *Blue Tea*, i vecchi Superquattro): mancano il
@@ -94,6 +97,9 @@ sola voce** del libro; il resto del gioco non si tocca.
   borsa, un Pokémon, altro. Deve reggere tre cose: far collegare la ragazza al giocatore, farsi riconoscere dalla
   madre, non dire niente alla donna del Percorso 26. Consigliato il **cappello**: si vede sullo sprite. Qui sotto
   "cappello" vale per l'oggetto scelto.
+- *Prima della fase 3b*: **il finale di Blue**. È il terzo della storia e oggi non chiude. Consigliato: niente scena nuova;
+  dopo l'epilogo vale la battuta che c'è già (*"He laughed so hard that he had to sit down"*) e lui, in palestra, smette
+  di chiedersi dove sia Red.
 - *Prima della fase 4*: il giardino come **seconda voce** del libro (sei righe, una per Pokémon). È
   facoltativo, e il finale deve reggere senza.
 
@@ -166,7 +172,7 @@ Azzurropoli (*Eevee in the Sun*: gliela mandò per ringraziarla, resta). Gli alt
 - **La donna di Fiorlisopoli è la moglie di Furio**, non una passante: dà la MN Volo. La sua scena
   viene prima; il ritaglio dopo. Il signore di Violapoli racconta già del *"young kid"*.
 - I primi quattro ritagli si trovano **in qualunque ordine**: nessun testo può dare per visto un altro. Il quinto
-  arriva sempre per ultimo (D16). La ragazza assente nel quinto si nota solo leggendo; la madre lo fa notare.
+  arriva sempre per ultimo (D16). La ragazza assente nel quinto si nota solo leggendo.
 - I ritagli non scadono: i testimoni restano lì anche dopo la Lega. Chi ne ha saltato uno deve tornare a Johto.
 
 **Gli indizi** (D22; bozze di Claude, testi dell'utente). Il libro ha due righe e un luogo per passo
@@ -267,14 +273,14 @@ Una fase, una sessione (3a e 3b sono due). Modelli per famiglia: mai sopra Opus,
 | 0 | **Pagina dei dialoghi** (niente codice): una voce per battuta come in `side-quests-3`, con scena, limiti di riga e chi sa che cosa. Ritagli, madre, Green, vetta, epilogo; capipalestra dopo; giardino in una seconda parte. **La pagina fatta prima del 31/12 ha la storia vecchia (foto)**: vanno rifatte le voci di testimoni, madre, vetta ed epilogo, e aggiunta Green, salvando ciò che l'utente ha già scritto | Sonnet | l'utente ha scritto le battute delle fasi 2 e 3 (capipalestra compresi); ogni voce rivista e tradotta |
 | 1 | **Fondamenta**: id e voce del libro, bit, `WhatRedLeft_GetState` unico lettore (script, libro, punti esclamativi), tre strumenti chiave **in coda** (ritagli, cappello, cappello con la ricevuta) | Opus | build verde; test: ogni stato da bloccata a finita, ritagli in ordine sparso con l'indizio giusto a ogni combinazione, bit vecchi (0-7) intatti, e falliscono senza la modifica; `.sav` esistente: missione bloccata, *Living Fossils* e *Cat Burglars* invariate |
 | 2 | **I cinque testimoni** con i loro punti esclamativi, **e i tre incontri con Green a Johto** | Sonnet | in emulatore ogni ritaglio si riceve una volta sola; Green con la palette giusta, incontri in ordine sparso, saltati e ripresi, al massimo 16 oggetti vivi; la moglie di Furio dà ancora Volo, la donna del Percorso 26 cura ancora e parla solo con i quattro ritagli; ogni passo del libro in chiaro e scuro; test sui punti esclamativi |
-| 3a | **Madre e Green** | Sonnet | in emulatore dalla madre alla ricevuta, anche senza averla mai incontrata a Johto; Green a Cannella solo dopo la madre e dopo la partenza di Blue; *Oak's Starters* e *Blue Tea* invariate, a metà e finite; Rocket di Biancavilla e Cannella invariati. Test sugli stati |
+| 3a | **Madre e Green**, e l'abitante di Cannella che accenna alla ragazza prima delle 15 medaglie | Sonnet | in emulatore dalla madre alla ricevuta, anche senza averla mai incontrata a Johto; Green a Cannella solo dopo la madre e dopo la partenza di Blue; *Oak's Starters* e *Blue Tea* invariate, a metà e finite; Rocket di Biancavilla e Cannella invariati. Test sugli stati |
 | 3b | **Vetta ed epilogo**: titoli, casa, foto, Red fra casa e monte, battute di Biancavilla e di Blue | Opus | in emulatore: Red battuto **senza** missione come oggi; con il cappello, per tutte e due le sue squadre; sconfitta e secondo tentativo (la scena del cappello non si ripete); Red a casa e in vetta alle ore giuste; titoli, ricarica, epilogo; dopo, Red si trova e si risfida; Nuzlocke che si chiude ancora. Test sugli stati. **Serve il `.srm`** dell'utente vicino al Monte Argento |
 | 3c | **Red's Path** (D10) e la storia di Oak | Sonnet | le otto palestre in emulatore, prima e dopo la sfida; capopalestra al Dojo; premi e ordine invariati; test esistenti di Red's Path verdi |
-| — | **Sosta**: l'utente gioca le fasi 1-3c. Se l'effetto non c'è, si passa alla 7 e si chiude: la storia regge da sola | — | decisione dell'utente |
+| — | **Sosta**: l'utente gioca le fasi 1-3c. Se l'effetto non c'è, si passa alla 6 e si chiude: la storia regge da sola | — | decisione dell'utente |
 | 4 | **Mappa del giardino**, Bill in casa, porta sul retro | Sonnet | screenshot giorno e notte; si entra e si esce da ogni casella dei warp; porta chiusa prima della 16ª medaglia; nonno, teletrasporto e *A Shadow in the Fog* invariati; ROM sotto il 98 % |
 | 5 | **I sei Pokémon**: lotte senza cattura, rivincita, Uovo, voce del libro | Opus | ognuno battuto, perso e fuggito; non si catturano (Ball in lotta e lancio sulla mappa); randomizer e level scaling non li cambiano; Uovo con squadra e box pieni; test su stati e premio dato una volta |
-| 7 | **Vetrina e documenti**: README, *At a glance*, FAQ, CHANGELOG, regola `what_red_left.md`, `test-coverage.md` | Haiku | l'utente approva l'apertura del README e il sottotitolo; `/doc-sync` senza mancanze |
-| 8 | **Revisione finale** e PR in `master` | Opus | `/pr-review` sull'intero diff, `make check BUILD=hns TEST_SCOPE=core`, `smoke.py --maps`, ROM consegnata |
+| 6 | **Vetrina e documenti**: README, *At a glance*, FAQ, `RED_STORY.md` (testi veri al posto delle bozze, via gli avvisi "in the works" e "planned"), CHANGELOG, regola `what_red_left.md`, `test-coverage.md` | Haiku | l'utente approva l'apertura del README e il sottotitolo; `/doc-sync` senza mancanze |
+| 7 | **Revisione finale** e PR in `master` | Opus | `/pr-review` sull'intero diff, `make check BUILD=hns TEST_SCOPE=core`, `smoke.py --maps`, ROM consegnata |
 
 ## 6. Scartato, e perché
 
