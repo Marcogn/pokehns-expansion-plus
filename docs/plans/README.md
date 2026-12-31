@@ -16,7 +16,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 
 | Piano | Cosa resta | Fermo dal |
 | --- | --- | --- |
-| [`what-red-left-behind.md`](what-red-left-behind.md) | tutto: foto di Red a Johto, madre, finale in vetta, giardino di Bill, Red's Path come ricordo, README. Prossima la fase 0 (pagina dei dialoghi, li scrive l'utente) | 30/12 |
+| [`what-red-left-behind.md`](what-red-left-behind.md) | tutto: foto di Red a Johto, madre, finale in vetta, giardino di Bill, Red's Path come ricordo, README. Fase 0 in corso: pagina dei dialoghi pronta, **la compila l'utente** | 31/12 |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in

@@ -1,7 +1,16 @@
 # Piano: What Red Left Behind
 
-**Stato (30/12): scritto, nessuna fase fatta.** Branch: `plan/what-red-left-behind` (da creare
-dopo l'unione di questo file in `master`). Prossima: fase 0, la pagina dei dialoghi.
+**Stato (31/12): fase 0 in corso**, la pagina è pronta e l'utente deve scrivere. Branch:
+`plan/what-red-left-behind`. Alla fine della fase 0: revisione, traduzione e la sezione
+"Fase 0, com'è stata fatta".
+
+**Pagina**: artifact `de7fc4df-935a-4e82-bc47-9dd77b02fd5c`
+(<https://claude.ai/artifact/UUZMxnCUckFgHp1eW64Jfu>), collezione `dialoghi`, un documento per
+voce: `<sezione>-<battuta>`, `<sezione>-<nome>`, `<sezione>-scelta-<chiave>`, con `text`,
+`claude` ("la scrive Claude"), `note`. Sezioni: `base`, `violet`, `olivine`, `cianwood`,
+`blackthorn`, `route26`, `madre`, `vetta`, `epilogo` (parte 1, serve alle fasi 2 e 3);
+`giardino`, `path` (parte 2, fasi 4-6). Si legge con `db_list`. **Non ripubblicarla mentre
+l'utente scrive.**
 
 ## 1. Cosa si fa
 
