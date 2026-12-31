@@ -13,6 +13,8 @@
 | 5 | **Lettere sul mare** (24 di `side-quests-2`): consegne fra Olivinopoli e Aranciopoli | — | in standby (24/12) | — |
 
 **1: Il giardino segreto di Bill.**
+**Nel piano [`what-red-left-behind.md`](what-red-left-behind.md) dal 30/12**, che cambia due cose: si apre dopo la 16ª medaglia e i Pokémon restano nel giardino (premio: un Uovo). Sotto, l'idea di partenza.
+
 Si sblocca dopo la medaglia di Misty, se il giocatore entra nella casa di Bill.
 Verificare se Bill è presente, altrimenti mettercelo per raccontare questa storia.
 Modificare la casa di Bill per mettere una uscita dalla parte opposta della porta di ingresso.

@@ -16,6 +16,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 
 | Piano | Cosa resta | Fermo dal |
 | --- | --- | --- |
+| [`what-red-left-behind.md`](what-red-left-behind.md) | tutto: foto di Red a Johto, madre, finale in vetta, giardino di Bill, Red's Path come ricordo, README. Prossima la fase 0 (pagina dei dialoghi, li scrive l'utente) | 30/12 |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
@@ -25,7 +26,7 @@ gioco: `/next-phase` non la propone da sola.
 
 | File | Cosa |
 | --- | --- |
-| [`new_quests.md`](new_quests.md) | §1 **Il giardino segreto di Bill** (mappa nuova); §2 e §3 sono diventate D e C di `side-quests.md`; §4 **Snowveil** (al posto della 23 di `side-quests-2`); §5 **Lettere sul mare** (la 24, in standby) |
+| [`new_quests.md`](new_quests.md) | §1 **Il giardino segreto di Bill** è nel piano `what-red-left-behind.md`; §2 e §3 sono diventate D e C di `side-quests.md`; §4 **Snowveil** (al posto della 23 di `side-quests-2`); §5 **Lettere sul mare** (la 24, in standby) |
 
 ## Chiusi (archivio)
 
