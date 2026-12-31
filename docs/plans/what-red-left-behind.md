@@ -5,42 +5,65 @@ dopo l'unione di questo file in `master`). Prossima: fase 0, la pagina dei dialo
 
 ## 1. Cosa si fa
 
-Dare alla hack un'identità che si racconti in una frase: **tre anni fa Red salvò Kanto, poi
-sparì; il giocatore raccoglie quello che ha lasciato**. Gran parte c'è già (Red's Path, *Oak's
-Starters*, *Eevee in the Sun*, *Blue Tea*, i vecchi Superquattro): mancano il filo e il finale.
+Dare alla hack un'identità che si racconti in una frase: **Red è sul Monte Argento perché crede di
+aver perso un'amica. Lei è viva e lo cerca da un anno. Tu sei l'unico che può dirglielo.** Molto c'è
+già (Red's Path, *Oak's Starters*, *Eevee in the Sun*, *Blue Tea*, i vecchi Superquattro): mancano il
+filo e il finale.
 
-1. **Le foto.** Red non parla e non scrive: fotografa. Prima di salire sul monte ha attraversato
-   Johto e ha lasciato cinque foto mai spedite, per sua madre. In ognuna c'è un suo Pokémon, mai lui.
-2. **La madre** (Biancavilla) riceve le cinque foto e affida al giocatore una risposta.
-3. **La vetta.** Red legge, resta muto, lotta. Dopo la sconfitta porge la macchina: la foto la scatta
-   il giocatore, ed è la prima con Red dentro. Titoli di coda, poi la si porta alla madre.
-4. **Il giardino di Bill**: i sei Pokémon del viaggio di Red che lo aspettano ancora.
-5. **Red's Path** raccontato come ricordo dei capipalestra, non come attrazione.
-6. **La vetrina**: README e *At a glance* aprono con la storia, le comodità dopo.
+**La storia vera** (il giocatore la ricostruisce, nessuno la racconta tutta):
 
-**Perché Red è lassù** (non si spiega mai nel gioco; ognuno dà la sua versione): impotenza. Aveva
-battuto tutti, è corso ad aiutare Cannella dopo l'eruzione e lì vincere non serviva a niente. È
-partito, e non ha più saputo come tornare.
+- Tre anni fa Red batte il Team Rocket e diventa Campione. Lascia il posto e parte per Johto con
+  **Green**. Lui non parla: ai giornalisti risponde lei.
+- Per circa due anni girano Johto. Red batte i capipalestra e se ne va **senza ritirare le medaglie**.
+- Un anno fa erutta il vulcano di Cannella. Corrono ad aiutare; un Lapras in fuga porta Green in
+  salvo, lontano. Red trova solo il suo cappello e la crede morta.
+- Riporta a Oak un Charmander salvato dalle macerie, poi sale sul monte e nessuno sa dove sia.
+- Green torna e lo cerca. Sta benissimo. **L'unico a non saperlo è lui.**
 
-## 2. Decisioni prese (utente, 30/12)
+**Come la scopre il giocatore:**
+
+1. **Cinque ritagli a Johto** (§3), buffi e su imprese vere. In quattro c'è "la ragazza che era con
+   lui"; nel quinto, dopo l'eruzione, solo l'impronta di Pikachu. Nessuno dice i nomi.
+2. **La madre** (Biancavilla) riconosce i Pokémon uno per uno: "ho saputo tutto dai giornali". Vuole
+   una foto con lui dentro e dà la **macchina** al giocatore.
+3. **Oak** è l'ultimo ad averlo visto: il Charmander, e un cappello da ragazza stretto in mano. Il
+   giocatore teme il peggio.
+4. **Green** è viva: "Disperso è lui, mica io!". Quando sente del cappello capisce, e affida al
+   giocatore un **biglietto**.
+5. **La vetta**: Red legge, resta muto, lotta. Dopo si lascia fotografare. Titoli di coda.
+6. **Epilogo**: a casa sua, con la madre e Green. La foto finisce appesa.
+
+Intorno, senza che la storia ne dipenda: il **giardino di Bill** (i sei Pokémon del viaggio che lo
+aspettano), **Red's Path** raccontato come ricordo dei capipalestra, e la **vetrina** (README e *At a
+glance* aprono con la storia, le comodità dopo).
+
+## 2. Decisioni prese (utente, 30/12 e 31/12)
 
 | # | Decisione |
 | --- | --- |
-| D1 | Finale: dopo la lotta Red **dà la macchina** al giocatore. Resta sul monte e si risfida come oggi |
-| D2 | La prima foto si trova **da Violapoli, subito** |
-| D3 | Le foto sono **solo testo e libro**: nessuna schermata nuova |
-| D4 | **I dialoghi li scrive l'utente** in italiano nella pagina; Claude traduce e rivede con franchezza (`/add-quest` §1) |
-| D5 | **Cinque testimoni** già presenti a Johto (§3) |
-| D6 | Giardino **dopo la 16ª medaglia** |
-| D7 | I Pokémon di Red **restano** nel giardino e si risfidano; premio, un Uovo della loro progenie |
-| D8 | Red's Path: **racconta il capopalestra**, l'aiutante **resta con il visore**, che è solo il mezzo per mostrare la lotta. Via i "great prizes" annunciati. Lotte, premi e salvataggi uguali |
+| D1 | **Niente foto di Red in giro** (31/12, cambia la prima versione): non è uno che si mette in posa, e degli estranei non avrebbero sue foto private. Al loro posto **ritagli e documenti** scritti da altri, dati in copia |
+| D2 | I ritagli parlano di **imprese vere**, con ironia, e contengono una storia nella storia |
+| D3 | **Green è viva** e lo cerca; Red la crede morta. Niente prigionia sott'acqua |
+| D4 | Dopo il finale Red **torna a casa**; sul monte sale ad allenarsi, e la rivincita resta |
+| D5 | La storia si apre **da Violapoli, subito** |
+| D6 | **Solo testo e libro**: nessuna schermata nuova, né per i ritagli né per la foto |
+| D7 | **I dialoghi li scrive l'utente** in italiano nella pagina; Claude traduce e rivede con franchezza (`/add-quest` §1) |
+| D8 | **Cinque testimoni** già presenti a Johto (§3) |
+| D9 | Giardino **dopo la 16ª medaglia**; i Pokémon di Red **restano** lì e si risfidano, premio un Uovo della loro progenie |
+| D10 | Red's Path: **racconta il capopalestra**, l'aiutante **resta con il visore**, che è solo il mezzo per mostrare la lotta. Via i "great prizes" annunciati. Lotte, premi e salvataggi uguali |
 
-Paletti concordati prima delle decisioni: Red resta **battibile senza foto**; le foto sono
-sottomissioni di **una sola voce** del libro; il resto del gioco non si tocca.
+Paletti: Red resta **battibile senza la missione**, come oggi; i ritagli sono sottomissioni di **una
+sola voce** del libro; il resto del gioco non si tocca.
 
-**Da confermare con l'utente prima della fase 4**: il giardino come seconda voce del libro (sei
-righe, una per Pokémon) invece che come tappa della prima. Consigliata la voce a parte: è
-facoltativo, e il finale deve reggere senza.
+**Proposte di Claude, da confermare con l'utente:**
+
+- *Prima della fase 3*: **quando Red è a casa**. Consigliato: a storia finita, di sera e di notte a
+  Biancavilla, di mattina e di giorno in vetta. Chi non finisce la missione lo trova sempre in vetta.
+- *Prima della fase 3*: **dove sta Green**. Consigliata Cannella, fra i soccorsi, solo dopo il
+  racconto di Oak: è tornata dove l'ha perso. Blaine e Blue possono averla vista: nessuno sa che Red
+  la crede morta, quindi nessuno ci ha dato peso. È lo stesso equivoco, non un buco.
+- *Prima della fase 4*: il giardino come **seconda voce** del libro (sei righe, una per Pokémon). È
+  facoltativo, e il finale deve reggere senza.
 
 ### Tono (utente, 31/12)
 
@@ -49,46 +72,57 @@ quanto la monotonia: cinque persone che sospirano pensando a Red stancano alla t
 *Blue Tea* (Blue: il tè era troppo dolce; Daisy: finisce sempre la tazza). Vale per chi scrive, chi
 rivede e chi traduce; le battute tra virgolette sono esempi, non testi da usare.
 
-1. **Foto buffe o tenere, mai tristi**: Snorlax che dorme e blocca la spiaggia, Charizard che si
-   scalda dopo il Sentiero Gelato, Pikachu troppo vicino all'obiettivo.
+1. **Ritagli buffi, documenti tutti diversi**: mai cinque articoli su un eroe misterioso.
 2. **I testimoni lo ricordano con simpatia**, ognuno a modo suo: "non ha detto una parola in tre
    giorni, ha mangiato per quattro".
-3. **La madre non piange**: pratica, ironica, un po' offesa. La risposta è cortissima.
-4. **L'impotenza resta sottotraccia**: chi collega Cannella capisce, nessuno la spiega.
+3. **La madre non piange**: pratica, ironica, un po' offesa. "Una multa. È vivo, allora."
+4. **La paura per Green dura poco**: comincia con l'ultimo ritaglio e il cappello, e si scioglie appena
+   lei apre bocca. Nessuno pronuncia la parola "morta" prima.
 5. **Il finale è un sollievo**: la foto riesce, la madre la appende e ha da ridire sui capelli.
 6. **Il resto del gioco resta leggero**: TcloneR, Bellocchio e i Rocket travestiti fanno da
    contrappeso, non vanno resi più seri.
 
-Niente morti, traumi o Red che si confida. **Nella revisione** (fine fase 0) si rileggono le cinque
-foto di fila: se due hanno lo stesso umore, una si cambia.
+Niente morti vere e niente Red che si confida: resta muto anche alla fine. **Nella revisione** (fine
+fase 0) si rileggono i cinque ritagli di fila: se due hanno lo stesso umore, uno si cambia.
 
 ## 3. Fatti verificati (codice a `b55046b0`)
 
 **Cronologia.** Team Rocket sciolto **tre anni** fa (Giovanni, Kurt, Centro di Violapoli). Eruzione
-**un anno** fa (`CinnabarIsland_PokemonCenter_hns/scripts.inc:24`). Dopo la Lega Red va ad aiutare
-Cannella (`PalletTown_Lab_hns`, storia di Charmander). Quindi è passato da Johto **circa un anno fa**.
+**un anno** fa (`CinnabarIsland_PokemonCenter_hns/scripts.inc:24`). Red corre a Cannella e porta a Oak
+un Charmander delle macerie (`PalletTown_Lab_hns`, *Oak's Starters* parte 3). Restano **circa due anni
+vuoti** fra il titolo e l'eruzione: è lì che gira Johto (scelta nostra, nessun testo la contraddice).
 
-**Le foto.** La squadra di `TRAINER_RED_HNS` (`src/data/trainers_hns.party:10389`) è Pikachu 93,
-Snorlax 77, Charizard, Venusaur e Blastoise 79, Espeon 80. La foto di Espeon l'ha già la signora
-della Villa di Azzurropoli (*Eevee in the Sun*). Ne restano cinque:
+**Perché senza medaglie.** Le targhe delle otto palestre di Johto elencano solo `{PLAYER}`, mentre
+quelle di Kanto dicono "BLUE, RED". Nella Tana del Drago nessuno ha avuto l'approvazione del Maestro
+dopo Lance. Quindi Red può aver **vinto**, ma non essere **certificato**.
 
-| Bit | Testimone | Script (riga in `scripts.inc` della mappa) | Foto proposta |
-| --- | --- | --- | --- |
-| 0 | signore, Centro di Violapoli (12,5) | `VioletCity_PokemonCenter_EventScript_Gentleman` (85) | Venusaur |
-| 1 | marinaio, Olivinopoli (11,44) | `OlivineCity_EventScript_Sailor1` (180) | Blastoise |
-| 2 | donna, Fiorlisopoli (18,47) | `CianwoodCity_EventScript_ChucksWife` (65) | Snorlax |
-| 3 | allenatrice, Ebanopoli (44,31) | `BlackthornCity_EventScript_CoolTrainerF2` (117) | Charizard |
-| 4 | donna che cura, Percorso 26 (4,4) | `Route26_House1_EventScript_HealWoman` (4) | Pikachu |
+**Green** non è nominata in nessuno script di HnS (`LEAF` e `GREEN` cercati il 31/12). Lo sprite sulla
+mappa `OBJ_EVENT_GFX_LEAF` è fuori da ogni `#if`
+(`object_event_graphics_info_pointers.h:793`); `GREEN_NORMAL` è solo di Rosso Fuoco. **Da provare in
+emulatore** la palette. Nessuna lotta con lei prevista.
+
+**I ritagli.** La squadra di `TRAINER_RED_HNS` (`src/data/trainers_hns.party:10389`) è Pikachu 93,
+Snorlax 77, Charizard, Venusaur e Blastoise 79, Espeon 80. Espeon è già nella foto della signora di
+Azzurropoli (*Eevee in the Sun*: gliela mandò per ringraziarla, resta). Gli altri cinque, uno a testa:
+
+| Bit | Testimone | Script (riga in `scripts.inc` della mappa) | Documento | Impresa (spunti) |
+| --- | --- | --- | --- | --- |
+| 8 | signore, Centro di Violapoli (12,5) | `VioletCity_PokemonCenter_EventScript_Gentleman` (85) | trafiletto di giornale | Venusaur batte Valerio, che lo rincorre con la medaglia in mano |
+| 9 | marinaio, Olivinopoli (11,44) | `OlivineCity_EventScript_Sailor1` (180) | registro del porto | Blastoise traina in porto una nave in panne. Nome: "......" |
+| 10 | donna, Fiorlisopoli (18,47) | `CianwoodCity_EventScript_ChucksWife` (65) | attestato | Snorlax vince la gara di mangiate |
+| 11 | allenatrice, Ebanopoli (44,31) | `BlackthornCity_EventScript_CoolTrainerF2` (117) | multa | Charizard scioglie un pezzo del Sentiero Gelato; Sandra dice che la sconfitta "non vale" |
+| 12 | donna che cura, Percorso 26 (4,4) | `Route26_House1_EventScript_HealWoman` (4) | libro degli ospiti | **dopo l'eruzione**: solo l'impronta di Pikachu, e nessuna ragazza |
 
 - **La donna di Fiorlisopoli è la moglie di Furio**, non una passante: dà la MN Volo. La sua scena
-  viene prima; la foto dopo. Il signore di Violapoli racconta già del *"young kid"*.
-- Le foto si trovano **in qualunque ordine**: nessun testo può dare per vista un'altra foto.
+  viene prima; il ritaglio dopo. Il signore di Violapoli racconta già del *"young kid"*.
+- I ritagli si trovano **in qualunque ordine**: nessun testo può dare per visto un altro. La ragazza
+  assente nel quinto si nota solo leggendo: la madre lo fa notare, a ritagli completi.
 
 **La madre**: `PalletTown_RedsHouse_1F_EventScript_Mom`; oggi dice *"He hasn't called either"*.
 
 **La vetta**: `data/maps/MtSilver_SummitDay_hns/scripts.inc`.
 - Red parla (`.....`), poi `trainerbattle_no_intro` con `TRAINER_RED_HNS`, o `TRAINER_RED_POSTOBC_HNS`
-  dopo Sinjoh. **Le due strade finiscono in `RedOnDefeat`**: la scena della macchina va lì, prima
+  dopo Sinjoh. **Le due strade finiscono in `RedOnDefeat`**: la scena della foto va lì, prima
   della dissolvenza.
 - `RedOnDefeat` dà il fiocco, nasconde Red, accende `FLAG_DEFEATED_RED` e `FLAG_END_NUZLOCKE`, chiama
   `GameClear`. Lo stato nuovo e lo strumento vanno dati **prima di `GameClear`**, che salva.
@@ -96,7 +130,9 @@ della Villa di Azzurropoli (*Eevee in the Sun*). Ne restano cinque:
 
 **Contraddizioni da sistemare**
 - Biancavilla, dopo `FLAG_DEFEATED_RED`: *"Somebody climbed the mountain and told her that he's
-  well"*. Falsa se la foto non è ancora arrivata: va legata alla consegna.
+  well"*. Falsa se la missione non è finita: va legata all'epilogo.
+- *Blue Tea*, Blue: *"I wonder where he is now"*; la madre: *"He hasn't called either"*. Dopo il ritorno a
+  casa tutte e due vanno cambiate.
 - Oak, *Oak's Starters* parte 1 (`PalletTown_Lab_hns/scripts.inc:160-163`): "quando diventò Campione"
   e poi "anni dopo, con solo la Lega da battere". Va tolto uno dei due.
 
@@ -122,7 +158,7 @@ pensare a un viaggio nel tempo** (`reds-path.md` §4).
 | --- | --- | --- |
 | Id di missione | 13 (59 su 72) | 2 |
 | Slot propri del libro | **0** (26 su 26) | 0: vedi sotto |
-| Bit di sottomissione | 24 (8-31) | 17 |
+| Bit di sottomissione | 24 (8-31) | 19 |
 | Flag | 2 (0x4FD-0x4FE) | 0 |
 | Var | 0 | 0 |
 | ROM | 96,39 % (avviso della CI al 98 %) | una mappa piccola e testi |
@@ -133,41 +169,47 @@ iniziata). Bit in coda, mai rinumerati:
 
 | Bit | Significato |
 | --- | --- |
-| 8-12 | foto 0-4 ricevuta |
-| 13 | foto consegnate, risposta della madre ricevuta |
-| 14 | Red ha letto la risposta |
-| 15 | macchina ricevuta |
-| 16 | foto di Red consegnata: missione finita |
-| 17 | Bill ha raccontato del giardino |
-| 18-23 | Pokémon 0-5 del giardino battuto |
-| 24 | Uovo ricevuto |
+| 8-12 | ritaglio 0-4 ricevuto |
+| 13 | ritagli dati alla madre, macchina ricevuta |
+| 14 | Oak ha raccontato del cappello |
+| 15 | trovata Green, biglietto ricevuto |
+| 16 | Red ha letto il biglietto |
+| 17 | foto scattata (dopo la vittoria) |
+| 18 | epilogo visto: missione finita |
+| 19 | Bill ha raccontato del giardino |
+| 20-25 | Pokémon 0-5 del giardino battuto |
+| 26 | Uovo del giardino ricevuto |
 
-`QuestLog_SetSubquestDone` scrive solo i bit entro `numSubquests`: per 13-17 e 24, che nel libro non
+`QuestLog_SetSubquestDone` scrive solo i bit entro `numSubquests`: per 13-19 e 26, che nel libro non
 sono righe, serve un accesso a parte in `quest_log.c`. **Non ancora provato**: è il primo lavoro della
 fase 1. Ripiego: la coda di SaveBlock1 (112 byte liberi, `save.md`).
 
 ## 5. Fasi
 
-Una fase, una sessione. Modelli per famiglia: mai sopra Opus, sforzo medio.
+Una fase, una sessione (3a e 3b sono due). Modelli per famiglia: mai sopra Opus, sforzo medio.
 
 | # | Fase | Modello | Cancello per passare oltre |
 | --- | --- | --- | --- |
-| 0 | **Pagina dei dialoghi** (niente codice): una voce per battuta come in `side-quests-3`, con scena, limiti di riga e chi sa che cosa. Foto, madre, vetta, epilogo; giardino e capipalestra in una seconda parte | Sonnet | l'utente ha scritto le battute delle fasi 2 e 3; ogni voce rivista e tradotta |
-| 1 | **Fondamenta**: id e voce del libro, bit, `WhatRedLeft_GetState` unico lettore (script, libro, punti esclamativi), tre strumenti chiave **in coda** (foto, risposta, macchina) | Opus | build verde; test: ogni stato da bloccata a finita, foto in ordine sparso, bit vecchi (0-7) intatti, e falliscono senza la modifica; `.sav` esistente: missione bloccata, *Living Fossils* e *Cat Burglars* invariate |
-| 2 | **I cinque testimoni** e i loro punti esclamativi | Sonnet | in emulatore ogni foto si riceve una volta sola; la moglie di Furio dà ancora Volo, la donna del Percorso 26 cura ancora; ogni passo del libro in chiaro e scuro; test sui punti esclamativi |
-| 3 | **Madre, vetta, epilogo**, e la battuta di Biancavilla | Opus | in emulatore: Red battuto **senza** foto come oggi; con la risposta, per tutte e due le squadre di Red; sconfitta e secondo tentativo (la risposta non si rilegge); scena, titoli, ricarica con la macchina in borsa, consegna; Nuzlocke che si chiude ancora. Test sugli stati. **Serve il `.srm`** dell'utente vicino al Monte Argento |
-| — | **Sosta**: l'utente gioca le fasi 1-3. Se l'effetto non c'è, si passa alla 6 e si chiude: la storia regge da sola | — | decisione dell'utente |
+| 0 | **Pagina dei dialoghi** (niente codice): una voce per battuta come in `side-quests-3`, con scena, limiti di riga e chi sa che cosa. Ritagli, madre, Oak, Green, vetta, epilogo; giardino e capipalestra in una seconda parte. **La pagina fatta prima del 31/12 ha la storia vecchia (foto)**: vanno rifatte le voci di testimoni, madre, vetta ed epilogo, e aggiunte Oak e Green, salvando ciò che l'utente ha già scritto | Sonnet | l'utente ha scritto le battute delle fasi 2 e 3; ogni voce rivista e tradotta |
+| 1 | **Fondamenta**: id e voce del libro, bit, `WhatRedLeft_GetState` unico lettore (script, libro, punti esclamativi), tre strumenti chiave **in coda** (ritagli, macchina, biglietto) | Opus | build verde; test: ogni stato da bloccata a finita, ritagli in ordine sparso, bit vecchi (0-7) intatti, e falliscono senza la modifica; `.sav` esistente: missione bloccata, *Living Fossils* e *Cat Burglars* invariate |
+| 2 | **I cinque testimoni** e i loro punti esclamativi | Sonnet | in emulatore ogni ritaglio si riceve una volta sola; la moglie di Furio dà ancora Volo, la donna del Percorso 26 cura ancora; ogni passo del libro in chiaro e scuro; test sui punti esclamativi |
+| 3a | **Madre, Oak e Green** | Sonnet | in emulatore dalla madre al biglietto; Green con la palette giusta e assente prima del racconto di Oak; *Oak's Starters* e *Blue Tea* invariate, a metà e finite; Rocket di Biancavilla e Cannella invariati. Test sugli stati |
+| 3b | **Vetta ed epilogo**: foto, titoli, casa, Red fra casa e monte, battute di Biancavilla e di Blue | Opus | in emulatore: Red battuto **senza** missione come oggi; con il biglietto, per tutte e due le sue squadre; sconfitta e secondo tentativo (il biglietto non si rilegge); titoli, ricarica, epilogo; dopo, Red si trova e si risfida; Nuzlocke che si chiude ancora. Test sugli stati. **Serve il `.srm`** dell'utente vicino al Monte Argento |
+| — | **Sosta**: l'utente gioca le fasi 1-3b. Se l'effetto non c'è, si passa alla 6 e si chiude: la storia regge da sola | — | decisione dell'utente |
 | 4 | **Mappa del giardino**, Bill in casa, porta sul retro | Sonnet | screenshot giorno e notte; si entra e si esce da ogni casella dei warp; porta chiusa prima della 16ª medaglia; nonno, teletrasporto e *A Shadow in the Fog* invariati; ROM sotto il 98 % |
 | 5 | **I sei Pokémon**: lotte senza cattura, rivincita, Uovo, voce del libro | Opus | ognuno battuto, perso e fuggito; non si catturano (Ball in lotta e lancio sulla mappa); randomizer e level scaling non li cambiano; Uovo con squadra e box pieni; test su stati e premio dato una volta |
-| 6 | **Red's Path** (D8) e la storia di Oak | Sonnet | le otto palestre in emulatore, prima e dopo la sfida; capopalestra al Dojo; premi e ordine invariati; test esistenti di Red's Path verdi |
+| 6 | **Red's Path** (D10) e la storia di Oak | Sonnet | le otto palestre in emulatore, prima e dopo la sfida; capopalestra al Dojo; premi e ordine invariati; test esistenti di Red's Path verdi |
 | 7 | **Vetrina e documenti**: README, *At a glance*, FAQ, CHANGELOG, regola `what_red_left.md`, `test-coverage.md` | Haiku | l'utente approva l'apertura del README e il sottotitolo; `/doc-sync` senza mancanze |
 | 8 | **Revisione finale** e PR in `master` | Opus | `/pr-review` sull'intero diff, `make check BUILD=hns TEST_SCOPE=core`, `smoke.py --maps`, ROM consegnata |
 
 ## 6. Scartato, e perché
 
-- **Schermata delle foto**: scelta dall'utente (D3). Si può aggiungere dopo senza toccare i bit.
-- **Lettere al posto delle foto**: Red non parla; le foto esistono già in *Eevee in the Sun* e *Blue Tea*.
-- **Red che torna a casa**: chiude troppo, e bisognerebbe spostare la rivincita.
+- **Le foto lasciate da Red** (prima versione, 30/12): estranei con foto private, e un Red in posa.
+- **Schermata per i ritagli**: scelta dell'utente (D6). Si può aggiungere dopo senza toccare i bit.
+- **Green prigioniera sott'acqua**, tenuta in vita dai suoi Pokémon per un anno: difficile da credere, e
+  troppo cupa per il tono scelto.
+- **Red che resta sul monte** (prima versione): saputo di Green, non ha più motivo di starci.
+- **Red con le medaglie di Johto**: contraddice le targhe delle palestre e la Tana del Drago.
 - **Prendersi i Pokémon di Red** (prima idea del giardino): aspettano lui, non un altro allenatore.
-- **Red obbligatorio con le foto**: bloccherebbe i salvataggi attuali e chi salta le missioni.
+- **Missione obbligatoria per sfidare Red**: bloccherebbe i salvataggi attuali e chi salta le missioni.
 - **Toccare TcloneR, censimenti e alfa**: restano com'erano, solo meno in vista nel README.
