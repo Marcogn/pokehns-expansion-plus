@@ -25,7 +25,7 @@ filo e il finale.
 
 1. **Cinque ritagli a Johto** (§3), buffi e su imprese vere. In quattro c'è "la ragazza che era con
    lui"; nel quinto, dopo l'eruzione, solo l'impronta di Pikachu. Nessuno dice i nomi.
-2. **La madre** (Biancavilla) riconosce i Pokémon uno per uno: "ho saputo tutto dai giornali". Poi
+2. **La madre** (Biancavilla): ti ci manda la donna del Percorso 26, con una commissione (D16). Lei riconosce i Pokémon uno per uno: "ho saputo tutto dai giornali". Poi
    **chiede aiuto**: "aiutami a ritrovarlo, ecco quello che so". Sa che dopo l'eruzione è passato da Oak e
    non da lei: ti manda lì. Parla dell'amica senza farne il nome.
 3. **Green, lungo la strada.** Una ragazza senza nome cerca "un amico che non risponde mai". Il
@@ -60,6 +60,11 @@ glance* aprono con la storia, le comodità dopo).
 | D13 | **La ricevuta della multa** al posto di un biglietto: il cappello da solo non prova niente (Red l'ha lasciato lui a Oak), la ricevuta ha la data e la firma di lei |
 | D14 | **Blue e Green si conoscono ma non si incrociano**: lei arriva a Cannella dopo che Blue è partito (15 medaglie, `CinnabarIsland_EventScript_BlueLeaves`). Insieme, lui la chiamerebbe per nome e la sorpresa finirebbe prima del cappello |
 | D15 | **La madre chiede aiuto per ritrovarlo**, non una foto: una madre in pensiero non dà una macchina fotografica a uno sconosciuto |
+| D16 | **La commissione**: dalla madre non si arriva per caso. La donna del Percorso 26 ha ospitato Red dopo l'eruzione; quando gli chiese dove fosse casa, lui indicò **Biancavilla** sulla mappa. Ti dà la pagina del libro: "se passi di là, di' a chi lo aspetta che qui ha mangiato e dormito" |
+| D17 | **La foto si fa a casa**, nell'epilogo, non in vetta (sostituisce la prima scelta) |
+| D18 | **Red's Path prima della sosta** (fase 3c): fra la madre e Cannella tiene viva la storia |
+| D19 | La foto di Espeon della signora di Azzurropoli **l'ha spedita Green**: una riga in più, nella fase 3c |
+| D20 | **Nessuno dice che Red è sul monte**. Green: "sarà dove nessuno può disturbarlo"; poi Oak parla di un monte vietato a tutti |
 
 Paletti: Red resta **battibile senza la missione**, come oggi; i ritagli sono sottomissioni di **una
 sola voce** del libro; il resto del gioco non si tocca.
@@ -71,13 +76,8 @@ sola voce** del libro; il resto del gioco non si tocca.
   capire a Oak di chi è, provare a Red che lei è viva. Consigliato il **cappello**: si vede sullo
   sprite. Una borsa funziona ma non si nota; un Pokémon commuove di più, ma Oak potrebbe risalire
   all'allenatrice, e a Red da solo non prova niente. Qui sotto "cappello" vale per l'oggetto scelto.
-- *Prima di chiudere la fase 0*: **la foto si fa a casa**, nell'epilogo, non in vetta (conseguenza di D15;
-  la prima scelta dell'utente era la foto come finale in vetta).
-- *Prima della fase 2*: **anticipare Red's Path** (fase 6) prima della sosta: fra la madre e Cannella è
-  quasi l'unica cosa che tiene viva la storia.
-- *Prima della fase 6*: la foto di Espeon della signora di Azzurropoli **l'ha spedita Green** (una riga).
-- *Prima della fase 3a*: **nessuno dice che Red è sul monte**. Green: "sarà dove nessuno può disturbarlo";
-  poi Oak parla di un monte vietato a tutti.
+- *Prima della fase 1*: **alla madre basta la pagina del Percorso 26**; ogni altro ritaglio che hai aggiunge
+  una sua battuta. Consigliato: una madre in pensiero non ti rimanda indietro perché te ne mancano due.
 - *Prima della fase 4*: il giardino come **seconda voce** del libro (sei righe, una per Pokémon). È
   facoltativo, e il finale deve reggere senza.
 
@@ -136,7 +136,7 @@ dice il nome fino a Cannella.
 - **Perché non cerca sul monte**: è vietato, e Oak dà il permesso solo a chi ha tutte le medaglie
   (`PalletTown_Lab_hns/scripts.inc:261-268`).
 - **Quando c'è**: ogni incontro di Johto vale da solo, in qualunque ordine, e sparisce dopo averle
-  parlato. A Cannella arriva quando la madre ha avuto i ritagli **e Blue è partito**, **non** quando parla Oak: Oak e Green
+  parlato. A Cannella arriva quando la madre ha chiesto aiuto **e Blue è partito**, **non** quando parla Oak: Oak e Green
   si possono sentire in qualunque ordine. Da lì gli incontri saltati a Johto spariscono, e la
   scena di Cannella deve reggere anche senza.
 - **Oggetti in `map.json`**: porto esterno 3, Percorso 26 16, Percorso 27 20, Ebanopoli 25, Cannella 20 (con
@@ -157,7 +157,9 @@ Azzurropoli (*Eevee in the Sun*: gliela mandò per ringraziarla, resta). Gli alt
 - **La donna di Fiorlisopoli è la moglie di Furio**, non una passante: dà la MN Volo. La sua scena
   viene prima; il ritaglio dopo. Il signore di Violapoli racconta già del *"young kid"*.
 - I ritagli si trovano **in qualunque ordine**: nessun testo può dare per visto un altro. La ragazza
-  assente nel quinto si nota solo leggendo: la madre lo fa notare, a ritagli completi.
+  assente nel quinto si nota solo leggendo: la madre lo fa notare, guardando la pagina.
+- **Che cosa guida il giocatore**: dopo la pagina del Percorso 26 il libro dice "qualcuno a Biancavilla lo
+  aspetta", e resta scritto fino a Kanto. La casa si trova dal cartello "RED'S HOUSE", che c'è già.
 
 **La madre**: `PalletTown_RedsHouse_1F_EventScript_Mom`; oggi dice *"He hasn't called either"*.
 
@@ -211,7 +213,7 @@ iniziata). Bit in coda, mai rinumerati:
 | Bit | Significato |
 | --- | --- |
 | 8-12 | ritaglio 0-4 ricevuto |
-| 13 | ritagli mostrati alla madre, che chiede aiuto |
+| 13 | pagina mostrata alla madre, che chiede aiuto |
 | 14 | Oak ha dato il cappello |
 | 15 | parlato con Green a Cannella |
 | 16 | cappello mostrato a Green, riavuto con la ricevuta |
@@ -233,15 +235,15 @@ Una fase, una sessione (3a e 3b sono due). Modelli per famiglia: mai sopra Opus,
 
 | # | Fase | Modello | Cancello per passare oltre |
 | --- | --- | --- | --- |
-| 0 | **Pagina dei dialoghi** (niente codice): una voce per battuta come in `side-quests-3`, con scena, limiti di riga e chi sa che cosa. Ritagli, madre, Oak, Green, vetta, epilogo; giardino e capipalestra in una seconda parte. **La pagina fatta prima del 31/12 ha la storia vecchia (foto)**: vanno rifatte le voci di testimoni, madre, vetta ed epilogo, e aggiunte Oak e Green, salvando ciò che l'utente ha già scritto | Sonnet | l'utente ha scritto le battute delle fasi 2 e 3; ogni voce rivista e tradotta |
+| 0 | **Pagina dei dialoghi** (niente codice): una voce per battuta come in `side-quests-3`, con scena, limiti di riga e chi sa che cosa. Ritagli, madre, Oak, Green, vetta, epilogo; capipalestra dopo; giardino in una seconda parte. **La pagina fatta prima del 31/12 ha la storia vecchia (foto)**: vanno rifatte le voci di testimoni, madre, vetta ed epilogo, e aggiunte Oak e Green, salvando ciò che l'utente ha già scritto | Sonnet | l'utente ha scritto le battute delle fasi 2 e 3 (capipalestra compresi); ogni voce rivista e tradotta |
 | 1 | **Fondamenta**: id e voce del libro, bit, `WhatRedLeft_GetState` unico lettore (script, libro, punti esclamativi), tre strumenti chiave **in coda** (ritagli, cappello, cappello con la ricevuta) | Opus | build verde; test: ogni stato da bloccata a finita, ritagli in ordine sparso, bit vecchi (0-7) intatti, e falliscono senza la modifica; `.sav` esistente: missione bloccata, *Living Fossils* e *Cat Burglars* invariate |
 | 2 | **I cinque testimoni** con i loro punti esclamativi, **e i tre incontri con Green a Johto** | Sonnet | in emulatore ogni ritaglio si riceve una volta sola; Green con la palette giusta, incontri in ordine sparso, saltati e ripresi, al massimo 16 oggetti vivi; la moglie di Furio dà ancora Volo, la donna del Percorso 26 cura ancora; ogni passo del libro in chiaro e scuro; test sui punti esclamativi |
 | 3a | **Madre, Oak e Green** | Sonnet | in emulatore dalla madre alla ricevuta, **con Oak prima di Green e con Green prima di Oak**, e senza averla mai incontrata a Johto; Green a Cannella solo dopo la madre e dopo la partenza di Blue; *Oak's Starters* e *Blue Tea* invariate, a metà e finite; Rocket di Biancavilla e Cannella invariati. Test sugli stati |
 | 3b | **Vetta ed epilogo**: titoli, casa, foto, Red fra casa e monte, battute di Biancavilla e di Blue | Opus | in emulatore: Red battuto **senza** missione come oggi; con il cappello, per tutte e due le sue squadre; sconfitta e secondo tentativo (la scena del cappello non si ripete); Red a casa e in vetta alle ore giuste; titoli, ricarica, epilogo; dopo, Red si trova e si risfida; Nuzlocke che si chiude ancora. Test sugli stati. **Serve il `.srm`** dell'utente vicino al Monte Argento |
-| — | **Sosta**: l'utente gioca le fasi 1-3b. Se l'effetto non c'è, si passa alla 6 e si chiude: la storia regge da sola | — | decisione dell'utente |
+| 3c | **Red's Path** (D10) e la storia di Oak | Sonnet | le otto palestre in emulatore, prima e dopo la sfida; capopalestra al Dojo; premi e ordine invariati; test esistenti di Red's Path verdi |
+| — | **Sosta**: l'utente gioca le fasi 1-3c. Se l'effetto non c'è, si passa alla 7 e si chiude: la storia regge da sola | — | decisione dell'utente |
 | 4 | **Mappa del giardino**, Bill in casa, porta sul retro | Sonnet | screenshot giorno e notte; si entra e si esce da ogni casella dei warp; porta chiusa prima della 16ª medaglia; nonno, teletrasporto e *A Shadow in the Fog* invariati; ROM sotto il 98 % |
 | 5 | **I sei Pokémon**: lotte senza cattura, rivincita, Uovo, voce del libro | Opus | ognuno battuto, perso e fuggito; non si catturano (Ball in lotta e lancio sulla mappa); randomizer e level scaling non li cambiano; Uovo con squadra e box pieni; test su stati e premio dato una volta |
-| 6 | **Red's Path** (D10) e la storia di Oak | Sonnet | le otto palestre in emulatore, prima e dopo la sfida; capopalestra al Dojo; premi e ordine invariati; test esistenti di Red's Path verdi |
 | 7 | **Vetrina e documenti**: README, *At a glance*, FAQ, CHANGELOG, regola `what_red_left.md`, `test-coverage.md` | Haiku | l'utente approva l'apertura del README e il sottotitolo; `/doc-sync` senza mancanze |
 | 8 | **Revisione finale** e PR in `master` | Opus | `/pr-review` sull'intero diff, `make check BUILD=hns TEST_SCOPE=core`, `smoke.py --maps`, ROM consegnata |
 
