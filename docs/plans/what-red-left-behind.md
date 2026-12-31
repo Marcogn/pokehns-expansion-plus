@@ -61,6 +61,11 @@ sola voce** del libro; il resto del gioco non si tocca.
 
 **Proposte di Claude, da confermare con l'utente:**
 
+- *Prima di chiudere la fase 0*: **l'oggetto di Green**. È solo un mezzo (utente, 31/12): può essere una
+  borsa, un Pokémon, altro. Deve reggere tre cose: far collegare le due metà al giocatore, non far
+  capire a Oak di chi è, provare a Red che lei è viva. Consigliato il **cappello**: si vede sullo
+  sprite. Una borsa funziona ma non si nota; un Pokémon commuove di più, ma Oak potrebbe risalire
+  all'allenatrice, e a Red da solo non prova niente. Qui sotto "cappello" vale per l'oggetto scelto.
 - *Prima della fase 4*: il giardino come **seconda voce** del libro (sei righe, una per Pokémon). È
   facoltativo, e il finale deve reggere senza.
 
