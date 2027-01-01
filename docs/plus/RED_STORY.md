@@ -85,8 +85,21 @@ with the team he had back then. What each Leader told him when he won:
 | Blaine | "I've burnt out! Your fire burns brighter than mine!" |
 | Giovanni | "Ha! That was a truly intense fight. You have won, RED!" |
 
-*Planned:* the Leaders themselves will tell you what kind of boy he was. The headset stays, only
-to show the battle.
+*Planned:* no more yearly event. The headset is the League's archive of official battles, and it is the
+Leaders who bring Red up, because none of them ever worked out how they lost to him:
+
+- **Brock** told him to switch out that Charmander. He said no.
+- **Misty** saw him thank Pikachu first, and her second.
+- **Lt. Surge** watched him go through every trash can for hours. He never asked for help.
+- **Erika** fell asleep while talking to him. When she woke up he was still there, sitting, waiting.
+- **Janine** was hiding as a child. Only Red saw her, and he never told Koga.
+- **Sabrina** has tried to see where he is now. All she sees is white.
+- **Blaine** still can't believe that somebody brought a Lapras to a Fire Gym. After the League, Red set
+  it free at the Seafoam Islands.
+- **Blue** tells you about Giovanni. Red beat the boss of Team Rocket and never mentioned it: Blue read
+  it in the newspaper.
+
+The prizes stay the same, but now they are gifts, and each one has a reason.
 
 Rules and prizes: [FAQ](FAQ.md#reds-path).
 
@@ -207,7 +220,7 @@ So Green is collecting them. His mother asks you to help her.
 <details><summary><b>And after the 15th Badge?</b></summary>
 
 Green is on **Cinnabar Island**, once Blue has gone back to his Gym. When the volcano erupted she climbed
-on a frightened Lapras to calm it down, and it dived. It left her on an island that is on no map, with no
+on a frightened Lapras to calm it down, one that she knew, and it dived. It left her on an island that is on no map, with no
 phone and a boat twice a year. She had a fever when the first one came. The islanders sent a letter to the
 only place she named in her sleep: Cinnabar. There was no Cinnabar left to deliver it to.
 
@@ -236,44 +249,47 @@ him as always.
 
 <details><summary><b>Read it from beginning to end</b> (spoils everything)</summary>
 
-**Blue** got there first. He beat the Elite Four and was the Champion, for about as long as it takes
-to enjoy it. Then the door opened and **Red** walked in: the boy from the same town, the one who had
-just broken up Team Rocket. He never let Blue win when it mattered. That day it mattered.
+**Blue** got there first. He beat the Elite Four and was the Champion, for about as long as it takes to
+enjoy it. Then the door opened and **Red** walked in: the boy from the same town, the one who had just
+broken up Team Rocket. He never let Blue win when it mattered. That day it mattered.
 
-Red did not want the throne. What he liked was the road, and **Green**, who had grown up in his house,
-liked it even more. They left for Johto together. He beat the Gym Leaders, said thank you and walked away
-without the Badges, while Falkner ran after him and Green talked to the press. His Blastoise towed a
-ship into Olivine, and his Snorlax won an eating contest in Cianwood. His Charizard melted a piece of the
-Ice Path, and they left Blackthorn owing money. There was one stop left, and she had chosen it: the top
-of Mt. Silver.
+Red did not want the throne. He went to the Seafoam Islands with the girl who had grown up in his house,
+and set his Lapras free among the others. What he liked was the road, and **Green** liked it even more.
+They left for Johto together. He beat the Gym Leaders, said thank you and walked away without the
+Badges, while Falkner ran after him and Green talked to the press. His Blastoise towed a ship into
+Olivine, and his Snorlax won an eating contest in Cianwood. His Charizard melted a piece of the Ice
+Path, and they left Blackthorn owing money. There was one stop left, and she had chosen it: the top of
+Mt. Silver.
 
 Then the volcano of Cinnabar Island erupted, and they ran to help instead.
 
 Charizard pulled a Charmander out of the rubble. Down on the shore the sea had grown hot, and the Lapras
-had gone mad with fear. Green dropped her bag, climbed on the back of one and talked to it. It dived. Red
-and Blastoise were in the water a moment later, and they looked until dark. Everybody on the beach said
-that she was dead.
+had gone mad with fear. One of them Green knew. She dropped her bag, climbed on its back and talked to
+it, as she had done the day they let it go. It bolted with the others, and it dived. Red and Blastoise
+were in the water a moment later, and they looked until dark. Everybody on the beach said that she was
+dead.
 
-Red said that Lapras carry people. They don't drown them. He went to the Seafoam Islands, where they
-lived. They had all fled, but in the last cave, on the ice, there was her hat. So he went to the one
-person who knew them better than anybody: **Lorelei**, of the Elite Four. "Find them," she told him, "and
-you'll find her." Then she left the League, went down into that cave and started calling them home. She has
-done it every night since, for the Lapras and for the girl.
+Red had crossed the sea to Cinnabar on that Lapras once, and he knew that it would never let her drown.
+He went to the Seafoam Islands, where it lived. They had all fled, but in the last cave, on the ice,
+there was her hat. So he went to the one person who knew them better than anybody: **Lorelei**, of the
+Elite Four. "Find it," she told him, "and you'll find her." Then she left the League, went down into
+that cave and started calling them home. She has done it every night since, for the Lapras and for the
+girl.
 
 Red took the Charmander to Prof. Oak and Green's bag to his mother. "I'm not coming back until I find
 her," he said. He asked the sailors where the currents go. He asked everyone who had met the two of them
 whether she had written. Every week he called home, and every week the answer was the same.
 
 The currents go to an island that is on no map. That is where the Lapras had left her, half drowned,
-with a fever that took months to pass. Nobody there knew who she was. There was no phone, and the boat came
-twice a year. When it came the first time she was still asleep. All she ever said in her sleep was
-"Cinnabar", so the islanders wrote a kind letter, *we have found a girl*, and sent it to Cinnabar. There was
-nobody left to open it. When she could walk she built a raft. It lasted eleven minutes. She went back to
-waiting for the boat.
+with a fever that took months to pass. Nobody there knew who she was. There was no phone, and the boat
+came twice a year. When it came the first time she was still asleep. All she ever said in her sleep was
+"Cinnabar", so the islanders wrote a kind letter, *we have found a girl*, and sent it to Cinnabar. There
+was nobody left to open it. When she could walk she built a raft. It lasted eleven minutes. She went
+back to waiting for the boat.
 
-After ten months Red had looked everywhere but in one place. He knocked at a house on Route 26, asked for a
-bed and for the phone, and called his mother. "One last stop to go," he said. "I'll wait for her there."
-Before dawn he climbed on Charizard and flew into the blizzard.
+After ten months Red had looked everywhere but in one place. He knocked at a house on Route 26, asked
+for a bed and for the phone, and called his mother. "One last stop to go," he said. "I'll wait for her
+there." Before dawn he climbed on Charizard and flew into the blizzard.
 
 Green was not at the top. But she had chosen that place, and if she was alive, sooner or later she would
 come. So he stayed. There is no signal up there.
@@ -283,26 +299,30 @@ met what month it was.
 
 That person was you.
 
-She ran to the phone, and then she ran home. Red's mother hugged her for a long time and told her about the
-last call, and Green knew. *The last stop.* Prof. Oak listened to her. He called the guard, and he called
-the Pokémon Center at the foot of the mountain. Nobody had seen a thing, and no one could fly in that
-storm. He had almost lost one of them already. Sixteen Badges, he said, like everybody else. He was being
-careful, and he was wrong. Green had never collected a Badge in her life. She picked up her bag and started.
+She ran to the phone, and then she ran home. Red's mother hugged her for a long time and told her about
+the last call, and Green knew. *The last stop.* Prof. Oak listened to her. He called the guard, and he
+called the Pokémon Center at the foot of the mountain. Nobody had seen a thing, and no one could fly in
+that storm. He had almost lost one of them already. Sixteen Badges, he said, like everybody else. He was
+being careful, and he was wrong. Green had never collected a Badge in her life. She picked up her bag
+and started.
 
-You were on the same road, collecting other things: a clipping, a harbor log, a certificate, a fine, a page
-from a guest book. Nobody else had talked to all those people. By the time you reached the volcano and she
-told you her half, you had the other one. But the mountain does not open for a good story. It opens for
-sixteen Badges, and you got there one Gym ahead of her.
+You were on the same road, collecting other things: a clipping, a harbor log, a certificate, a fine, a
+page from a guest book. Nobody else had talked to all those people. By the time you reached the volcano
+and she told you her half, you had the other one. The Gym Leaders had told you the rest: a boy who never
+switches out, who looks in every corner, who sits down and waits. But the mountain does not open for a
+good story. It opens for sixteen Badges, and you got there one Gym ahead of her.
 
-At the top there was a boy with an old white hat in his hands. He looked up. When two Trainers' eyes meet
-they battle, and there was no time to say anything.
+At the top there was a boy with an old white hat in his hands. He looked up. When two Trainers' eyes
+meet they battle, and there was no time to say anything.
 
 Then there were steps in the snow. Somebody was running.
 
 "That's mine!"
 
+Lorelei says that the first Lapras to come home swam straight to Green, before anybody could say a word.
+
 There is a photo on the wall in Pallet Town. Green moved. His mother has something to say about the
-hair. Red is not smiling, but he is standing very close to the other two. As for Blue, somebody
-told him that Red had finally lost a battle. He laughed so hard that he had to sit down.
+hair. Red is not smiling, but he is standing very close to the other two. As for Blue, somebody told him
+that Red had finally lost a battle. He laughed so hard that he had to sit down.
 
 </details>

@@ -16,15 +16,15 @@ spoiler nascosti: [`docs/plus/RED_STORY.md`](../plus/RED_STORY.md).
 | --- | --- | --- |
 | Tre anni fa | **Red batte il Team Rocket e diventa Campione.** A Kanto lo ricordano tutti. È la storia che rivivi con Red's Path. | già nel gioco |
 | I due anni dopo | **Red e Green girano Johto.** Lui vince e se ne va senza medaglia, lei parla con i giornalisti. Da qui vengono i ritagli. Manca una tappa sola, scelta da lei: il Monte Argento. | nuovo |
-| Un anno fa | **Erutta il vulcano di Cannella.** Corrono ad aiutare. Green sale su un Lapras spaventato per calmarlo, e lui si immerge. Red e Blastoise si tuffano subito, ma niente: a Cannella la danno tutti per morta. | già nel gioco, con aggiunte |
-| Subito dopo | **Red non ci crede.** Alle Spumarine trova il suo cappello. Lorelei gli dice: "Trova i Lapras e trovi lei". Lui parte, lei lascia la Lega per richiamarli. Red telefona a casa ogni settimana. | nuovo |
+| Un anno fa | **Erutta il vulcano di Cannella.** Corrono ad aiutare. Green riconosce il Lapras che Red aveva liberato, sale per calmarlo, e lui si immerge. Red e Blastoise si tuffano subito, ma niente: a Cannella la danno tutti per morta. | già nel gioco, con aggiunte |
+| Subito dopo | **Red non ci crede.** Alle Spumarine trova il suo cappello. Lorelei gli dice: "Trova lui e trovi lei". Lui parte, lei lascia la Lega per richiamarli. Red telefona a casa ogni settimana. | nuovo |
 | Dieci mesi | **Green è su un'isola che sulle carte non c'è.** Curata da chi non la conosce. Niente telefono, e una nave due volte l'anno: la prima la perde per la febbre. Prova con una zattera: undici minuti. | nuovo |
 | Poche settimane fa | **Si mancano per pochi giorni.** Red telefona: "Mi resta l'ultima tappa. La aspetto lì". Vola sul Monte Argento, dove il telefono non prende. Pochi giorni dopo arriva la seconda nave. | nuovo |
 | | *Comincia il viaggio del giocatore* | |
 | Johto | **Trovi i ritagli, e vedi tornare una ragazza.** Quattro documenti su un viaggio in due. Poi, al porto di Olivinopoli: "Scusa, che mese è?" | nuovo |
 | Fine di Johto, Percorso 26 | **L'ultima traccia.** Una donna gli ha dato un letto e il telefono. È ripartito in volo, prima dell'alba. | nuovo |
 | Arrivo a Kanto | **La madre ti racconta la telefonata.** Green è sicura di sapere dov'è. Oak ha controllato, e dice che è impossibile. | nuovo |
-| Palestre di Kanto | **Kanto ti racconta chi era Red.** Red's Path, gli starter di Oak, il tè di Blue. Ognuno ne ricorda un pezzo. | già nel gioco, con aggiunte |
+| Palestre di Kanto | **Kanto ti racconta chi era Red.** Ogni capopalestra ne ricorda un pezzo, e per otto lotte sei lui. Poi gli starter di Oak e il tè di Blue. | già nel gioco, con aggiunte |
 | 15 medaglie, Cannella | **Green ti dice il resto.** Il Lapras, l'isola, la lettera arrivata a una città che non c'era più. Le manca una medaglia. | nuovo |
 | 16 medaglie, Monte Argento | **Si ritrovano.** Red ha in mano un vecchio cappello bianco. Lottate. Poi, dalla neve, arriva lei: "Quello è mio!" | già nel gioco, con aggiunte |
 | Dopo i titoli di coda | **Tutti a casa.** Biancavilla, la sera. La madre, Green, Red e tu. E una foto tutti insieme. | nuovo |
@@ -92,7 +92,7 @@ Il giocatore pensa: *Di nuovo quella ragazza.*
 *Vicino alla palestra (nuovo).* Charizard ha sciolto un pezzo del Sentiero Gelato. Sandra sostiene che la sua sconfitta non conti.
 
 - **Multa**: "Per danneggiamento di ghiaccio secolare."
-- **Allenatrice**: Mai pagata. Fino a ieri: è passata la ragazza che era con lui e ha saldato tutto. Brontolando.
+- **Allenatrice**: Mai pagata. Poi è passata la ragazza che era con lui e ha saldato tutto. Brontolando.
 - **Allenatrice**: Quella volta andavano verso Kanto, a piedi. Lei parlava di una montagna.
 
 Il giocatore pensa: *Allora lei sta bene!*
@@ -144,12 +144,21 @@ Il giocatore pensa: *È ripartito in volo. E se con quella tormenta avesse volat
 
 #### Red's Path e Oak's Starters
 
-*Nelle palestre di Kanto, dopo ogni capopalestra (già nel gioco, con aggiunte).* Oggi un aiutante ti dà un visore e rivivi le lotte di Red. Con il piano è il capopalestra a raccontare che ragazzo era; il visore resta il mezzo. Dopo 3, 5 e 7 vittorie Oak ti racconta uno starter: nel terzo racconto entra l'eruzione.
+*Nelle palestre di Kanto, dopo ogni capopalestra (già nel gioco, con aggiunte).* Oggi un addetto ti propone una festa a premi. Con il piano è il capopalestra a parlarti di Red: non ha mai capito come ha perso, e vuole vedere te. Il visore è l'archivio delle lotte della Lega. Il premio diventa un regalo. Otto volte sei Red: la nona ce l'avrai davanti.
 
-- **Brock**: Ha guardato la medaglia, poi il suo Pikachu. E ha ringraziato prima lui.
+- **Brock**: Un Charmander, contro la roccia. Gli ho detto: cambia Pokémon. Mi ha guardato e ha detto no. L'ho riguardata cento volte e non so ancora come ho perso. Prova tu.
+- **Misty**: Ha ringraziato prima Pikachu. Poi me. Giusto così.
+- **Surge**: Gli interruttori nei bidoni! Li ha girati tutti, uno per uno, per ore. Mai chiesto aiuto.
+- **Erika**: Mi sono addormentata mentre parlavo... Al risveglio era ancora lì. Seduto. Aspettava.
+- **Janine**: Ero nascosta, da bambina. Mi ha vista solo lui. Non ha detto niente a mio padre.
+- **Sabrina**: Ho provato a vedere dov'è. Vedo solo bianco. Sarò stanca.
+- **Blaine**: Un Lapras! Nella mia palestra di fuoco! Dopo la Lega l'ha liberato qui, dove ce n'erano altri. Gli ha detto qualcosa all'orecchio.
+- **Blue *(ti dà il Rhydon di Giovanni)***: Era qui quando ho preso la palestra. Nessuno è tornato a prenderlo. Red ha battuto il capo del Team Rocket e non me l'ha detto: l'ho letto sul giornale.
+- **Blue**: Se lo trovi, digli che il tè era troppo dolce.
 - **Oak *(già nel gioco)***: Dopo l'eruzione Red andò a Cannella ad aiutare. Il suo Charizard trovò un Charmander tra le macerie.
+- **Oak *(nuovo)***: Non si è fermato nemmeno per il tè. Doveva trovare qualcuno.
 
-Il giocatore pensa: *Non lascia mai indietro nessuno.*
+Il giocatore pensa: *Testardo. Paziente. Se aspettasse qualcuno, non si muoverebbe di un passo.*
 
 #### Blue Tea: il rivale che ci pensa ancora
 
@@ -164,15 +173,15 @@ Il giocatore pensa: *Manca a tutti.*
 *Dopo la partenza di Blue, a 15 medaglie (nuovo).* Prima di allora un abitante ti racconta della ragazza sparita in mare un anno fa, che l'altro giorno gli ha bussato alla porta. Adesso lei è qui, davanti al vulcano.
 
 - **Abitante**: L'ho vista andare giù con i miei occhi! Poi apro la porta. Mi è preso un colpo.
-- **Green**: C'era un Lapras spaventato. Volevo calmarlo. Ha avuto un'idea diversa: giù, con me sopra. E le mie Ball erano nello zaino, sulla riva.
+- **Green**: C'era un Lapras spaventato. Lo conoscevo: ero con Red quando l'ha liberato. Sono salita per calmarlo, e lui è scappato col branco. Giù, con me sopra. E le mie Ball erano nello zaino, sulla riva.
 - **Green**: Mi sono svegliata su un'isola che sulle carte non c'è. Niente telefono. La nave passa due volte l'anno: la prima volta avevo la febbre.
 - **Green**: Hanno scritto una lettera per avvisare. Nel sonno dicevo solo "Cannella", e l'hanno spedita qui. ...Guardati intorno.
 - **Green**: Ho costruito una zattera! È durata undici minuti.
-- **Green**: Mi davano tutti per morta. Lui no, e nemmeno Lorelei: chiama i Lapras ogni notte, anche per me. Quando sono andata a dirle che stavo bene mi ha sgridata per un'ora.
+- **Green**: Mi davano tutti per morta. Lui no: sapeva che quel Lapras non mi avrebbe lasciata annegare. E Lorelei li chiama ogni notte, anche per me. Quando sono andata a dirle che stavo bene mi ha sgridata per un'ora.
 - **Green**: Lassù dovevamo andarci insieme. Lui mi aspetta lì. Oak non ha mai volato su quel Charizard: io sì.
 - **Green**: Mi manca solo Blue. Se ci arrivi prima tu, non farlo scappare!
 
-Il giocatore pensa: *È lassù. Ormai ci credo anch'io.*
+Il giocatore pensa: *Il Lapras di Blaine... È lassù. Ormai ci credo anch'io.*
 
 ### Il finale
 
@@ -201,6 +210,7 @@ Il giocatore pensa: *Finalmente.*
 - **Green**: Un anno, una zattera, sedici medaglie. E sai qual è la prima cosa che mi ha detto? "Hai perso questo."
 - **Red**: ...
 - **Green**: Ecco, vedi? Non sta zitto un attimo.
+- **Lorelei *(alle Spumarine, dopo)***: Green è passata. Il Lapras è andato da lei prima che potessi dire una parola.
 
 Il giocatore pensa: *Fine.*
 

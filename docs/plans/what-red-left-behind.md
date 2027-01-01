@@ -32,10 +32,11 @@ precedente:
 1. Tre anni fa Red batte il Team Rocket e diventa Campione. Poi gira Johto per circa due anni con **Green**. Batte i
    capipalestra e se ne va **senza ritirare le medaglie**. Resta una tappa sola, scelta da lei: il **Monte Argento**.
 2. Un anno fa erutta il vulcano di Cannella, e invece di salire corrono ad aiutare. Il mare si scalda e i Lapras impazziscono.
-   Green lascia lo zaino con le Ball sulla riva e sale su un Lapras spaventato per calmarlo, e quello si immerge con lei. Red e Blastoise si
-   tuffano subito, ma non li trovano. **A Cannella la danno tutti per morta.**
-3. **Red no.** I Lapras delle Spumarine portano la gente, non la annegano. Va a cercarli lì: sono già fuggiti, ma c'è **il suo
-   cappello**. Allora va da **Lorelei**, che li studia: "Trova loro e trovi lei". Lui parte; lei lascia la Lega per
+   Green ne **riconosce** uno: è quello che Red aveva liberato alle Spumarine dopo la Lega, e c'era anche lei. Lascia lo zaino con
+   le Ball sulla riva e gli sale in groppa per calmarlo, ma lui scappa col branco e si immerge. Red e Blastoise si tuffano subito,
+   e non li trovano. **A Cannella la danno tutti per morta.**
+3. **Red no.** Quel Lapras è stato suo: non la lascerebbe annegare. Va alle Spumarine: il branco è già fuggito, ma c'è **il suo
+   cappello**. Allora va da **Lorelei**, che li studia: "Trova lui e trovi lei". Lui parte; lei lascia la Lega per
    richiamarli, e da allora li chiama ogni notte.
 4. Prima di partire porta a Oak il Charmander delle macerie, lascia lo zaino di Green alla madre e le dice: **"Non torno finché non la
    trovo"**. Chiede nei porti dove portano le correnti, e agli amici del viaggio se lei si sia fatta viva. **Telefona a casa ogni settimana.**
@@ -80,6 +81,9 @@ Passata critica del 01/01. **Chi scrive i dialoghi deve mantenere queste rispost
 | Perché Green non telefona per dieci mesi? | Isola senza telefono, nave due volte l'anno, prima febbre e poi attesa | Green |
 | E chi l'ha curata? | Ha scritto a Cannella, l'unica parola che lei diceva. Cannella era sepolta | Green |
 | Perché i suoi Pokémon non la aiutano? | Le Ball erano nello zaino, sulla riva | Green |
+| Perché Green sale su un Lapras impazzito? | Lo conosceva, e lui conosceva lei | Green |
+| Red ha un Lapras: perché non lo usa per cercarla? | L'aveva liberato, ed è proprio quello | Blaine, Green |
+| Una sensitiva non poteva trovarlo? | Ci ha provato: vede solo bianco | Sabrina |
 | Lorelei conosce Red: perché non glielo dice? | Non l'ha salvata lei: la sta cercando anche lei | Green |
 | Dov'è la famiglia di Green? | È cresciuta in casa di Red | madre |
 | Perché Oak non manda nessuno, nemmeno Lance? | Ha controllato e non c'è traccia. Nella tormenta non manda gente per un'impressione | madre, Green |
@@ -108,7 +112,7 @@ Red e il ritorno di Green. **Nessuna risolve niente**: Green arriva in vetta per
 | D7 | **I dialoghi li scrive l'utente** in italiano nella pagina; Claude traduce e rivede con franchezza (`/add-quest` §1) |
 | D8 | **Cinque testimoni** già presenti a Johto (§3) |
 | D9 | **Niente giardino di Bill** (31/12, annulla la prima scelta): vedi §6 |
-| D10 | Red's Path: **racconta il capopalestra**, l'aiutante **resta con il visore**, che è solo il mezzo per mostrare la lotta. Via i "great prizes" annunciati. Lotte, premi e salvataggi uguali |
+| D10 | Red's Path: **racconta il capopalestra**, l'aiutante **resta con il visore** e consegna il regalo. Via la festa annuale e i "great prizes" (D32). Lotte, squadre, ordine, premi e salvataggi uguali |
 | D11 | A storia finita Red è **a casa di sera e di notte**, in vetta di mattina e di giorno. Chi non la finisce lo trova sempre in vetta |
 | D12 | Green si incontra **più volte durante la storia**, senza dire il suo nome. Il nome lo dice la madre |
 | D13 | **Niente oggetti da consegnare**: il giocatore porta solo i ritagli. Il cappello **ce l'ha Red**. La multa resta come battuta |
@@ -130,16 +134,25 @@ Red e il ritorno di Green. **Nessuna risolve niente**: Green arriva in vetta per
 | D29 | **Il ricovero è sull'isola**: mesi di cure, poi l'attesa della nave. Green torna **durante** il viaggio del giocatore, così nessuno ha avuto mesi per avvisare Red |
 | D30 | **Red non è muto**: è come Link, parla ma non lo si legge. I personaggi riferiscono che cosa ha detto; è di poche parole, non silenzioso. In vetta restano i suoi puntini di oggi |
 | D31 | **La macchina fotografica Green ce l'ha già** (proposta di Claude): gliel'ha data la madre il giorno del ritorno. Dopo mesi di ricerca non farebbe una deviazione prima di salire. In vetta è gelata |
+| D32 | **Red's Path non è un evento** (01/01). Il visore è l'**archivio delle lotte ufficiali** della Lega, che le palestre usano per allenarsi. Il capopalestra ha un motivo suo: non sa ancora come ha perso contro quel ragazzo, e vuole vedere te. L'ordine è quello del viaggio, perché la squadra di Red cresce a ogni tappa. **Otto volte sei Red, la nona ce l'hai davanti.** Ricordi in §3 |
+| D33 | **Il Lapras di Green è quello di Red** (01/01): in Red's Path ce l'ha da Blaine in poi, in vetta no. L'ha liberato alle Spumarine dopo la Lega. Blaine dice solo che l'ha liberato, Green solo che lo conosceva: **il collegamento lo fa il giocatore** |
 
 Paletti: Red resta **battibile senza la missione**, come oggi; i ritagli sono sottomissioni di **una
 sola voce** del libro; il resto del gioco non si tocca.
 
-**Proposte di Claude, da confermare con l'utente:**
+**Dalla revisione di tutte le missioni collegate (01/01), adottate salvo veto dell'utente** (ognuna è una o due battute):
 
-- *Prima della fase 3b*: **una riga in più per Lorelei** a storia finita, quando la sua missione è chiusa: Green è andata a dirle che è viva, e lei l'ha sgridata per un'ora. Facoltativa.
-- *Prima della fase 3b*: **il finale di Blue**. È il terzo della storia e oggi non chiude. Consigliato: niente scena nuova;
-  dopo l'epilogo vale la battuta che c'è già (*"He laughed so hard that he had to sit down"*) e lui, in palestra, smette
-  di chiedersi dove sia Red.
+- **La madre prima della missione** (3a). Oggi dice *"He hasn't called either, so I have no idea where he is or what he's been
+  doing"*, e poi che lui *"is doing what he wants to do"*: con la storia nuova non torna, perché chiamava ogni settimana. Diventa
+  "Chiamava ogni settimana. Adesso non più", senza nominare Green.
+- **Oak chiude il racconto del Charmander** (3c): "Non si è fermato nemmeno per il tè. Doveva trovare qualcuno." È sempre vera,
+  prima e dopo il finale, e dà a Oak un posto nella storia senza scene nuove.
+- **La battuta di Lorelei** (3b), a epilogo visto e missione sua finita: "GREEN è passata. Il LAPRAS è andato da lei prima che
+  potessi dire una parola." È il primo che ha risposto al richiamo: chiude anche il Lapras, e fa sorridere chi ha il suo uovo.
+- **Blue chiude il triangolo** (3b e 3c). Giovanni è l'ultima sfida, a 16 medaglie, quindi è lui a mandarti in vetta: "Se lo trovi,
+  digli che il tè era troppo dolce". Dopo l'epilogo vale la battuta che c'è già (*"He laughed so hard that he had to sit down"*).
+- **Madre e Green non fanno comizi** (3a): la prima volta **al massimo 5 caselle di testo** ciascuna, quelle che servono alla
+  trama. Il resto (lettera, zattera, Lorelei, Oak) arriva **parlandoci di nuovo**. Nella scaletta sono tutte di fila solo per leggerle.
 
 ### Tono (utente, 31/12)
 
@@ -187,7 +200,7 @@ dice il nome finché non l'ha detto la madre.
 | Porto di Olivinopoli (esterno, piove già oggi) | scende da una navetta postale, scottata dal sole e senza bagagli: "Scusa, **che mese è?**" Poi cerca un telefono e corre via | è stata lontana a lungo, e non per scelta |
 | Ebanopoli | ha battuto Sandra e ha pagato lei la multa: "mi deve dei soldi". Ha otto medaglie, come te: "La targa? La stanno ancora incidendo" | è la ragazza dei ritagli, e le servono medaglie |
 | Percorso 26-27 | guarda il Monte Argento: "Lo so che è lassù. Non mi crede nessuno. Otto fatte, otto da fare." L'unica volta che non scherza; il cappello regalato | sa dov'è, e non può andarci |
-| Cannella | è tornata dove è successo. Racconta il Lapras, l'isola, la lettera. Le manca solo Blue | tutta la sua metà |
+| Cannella | è tornata dove è successo. Il Lapras che conosceva, l'isola, la lettera. Le manca solo Blue | tutta la sua metà |
 
 - **Quando c'è**: a Johto vale l'ordine della tabella. Ogni incontro sparisce dopo averle parlato, e **uno successivo cancella
   quelli prima**: non può chiedere che mese è dopo aver battuto Sandra. Saltarli non blocca niente, ma
@@ -195,7 +208,7 @@ dice il nome finché non l'ha detto la madre.
 - **Il protagonista può essere maschio o femmina**: nessuna battuta deve deciderlo.
 - A Cannella arriva quando la madre ha raccontato **e Blue è partito**. Da lì gli incontri di Johto spariscono, e la scena deve
   reggere anche per chi non l'ha mai vista.
-- **Con la 16ª medaglia già presa** la scena ha una variante: Blue le ha dato appuntamento per domani. In tutti e due i casi vai
+- **Con la 16ª medaglia già presa** la scena ha una variante: "BLUE mi aspetta, adesso tocca a me". In tutti e due i casi vai
   avanti tu: "se ci arrivi prima, non farlo scappare!".
 - **Oggetti in `map.json`**: porto esterno 3, Percorso 26 16, Percorso 27 20, Ebanopoli 25, Cannella 20 (con
   Blaine e una recluta Rocket; Blue è già partito). Al massimo 16 vivi insieme: contare in emulatore, di notte.
@@ -217,7 +230,8 @@ Azzurropoli (*Eevee in the Sun*: ricevuta poco dopo averle affidato l'Eevee: l'h
 - I primi quattro ritagli si trovano **in qualunque ordine**: nessun testo può dare per visto un altro. La pagina del
   Percorso 26 arriva sempre per ultima (D16).
 - **Il ritorno di Red da solo** lo dicono in due, in modo diverso: a Violapoli ha chiesto se lei si fosse fatta viva, a Olivinopoli
-  ha chiesto delle correnti. A Ebanopoli l'allenatrice ha invece visto **lei**, ieri, che pagava la multa.
+  ha chiesto delle correnti. A Ebanopoli l'allenatrice ha invece visto **lei**, che pagava la multa.
+  Mai "ieri": il ritaglio si può trovare anche molto dopo.
 - I ritagli non scadono: i testimoni restano lì anche dopo la Lega. Chi ne ha saltato uno deve tornare a Johto.
 
 **Gli indizi** (D22; bozze di Claude, testi dell'utente). Il libro ha due righe e un luogo per passo
@@ -265,10 +279,29 @@ limits. But we can make an exception in your case"*).
 - Oak, *Oak's Starters* parte 1 (`PalletTown_Lab_hns/scripts.inc:160-163`): "quando diventò Campione"
   e poi "anni dopo, con solo la Lega da battere". Va tolto uno dei due.
 
-**Red's Path**: gli aiutanti chiamano `RedsPath_EventScript_Aide`; tabella `sGyms` in
-`src/reds_path.c`. Koga e Giovanni non sono più in palestra: raccontano **Janine** e **Blue**. Un
-capopalestra invitato al Dojo può non esserci: allora racconta l'aiutante. **Nessun testo deve far
-pensare a un viaggio nel tempo** (`reds-path.md` §4).
+**Red's Path** (D10, D32). Gli aiutanti chiamano `RedsPath_EventScript_Aide`; tabella `sGyms` in `src/reds_path.c`. La squadra di
+Red ha Lapras nelle sfide 7 e 8 (`battle_partners.party`), quella della vetta no: D33 parte da qui.
+
+| Sfida | Racconta | Ricordo (spunti) | A che cosa serve |
+| --- | --- | --- | --- |
+| Brock | Brock | un Charmander contro la roccia: gli ha detto di cambiare Pokémon, e lui no | è testardo |
+| Misty | Misty | ha ringraziato prima Pikachu, poi lei | di poche parole, non freddo |
+| Surge | Surge | ha frugato in tutti i bidoni, per ore, senza chiedere aiuto (i bidoni ci sono ancora) | cerca finché non trova |
+| Erika | Erika | "Mi sono addormentata mentre parlavo. Al risveglio era ancora lì, seduto" (oggi dice già *"I may doze off"*) | **sa aspettare** |
+| Koga | Janine | era nascosta: l'ha vista solo lui, e non l'ha detto a suo padre | nota gli altri |
+| Sabrina | Sabrina | "Ho provato a vedere dov'è. Vedo solo bianco. Sarò stanca" | è la neve; e spiega perché la sensitiva non l'ha trovato |
+| Blaine | Blaine | un Lapras, in una palestra di fuoco! Dopo la Lega l'ha liberato qui, dove ce n'erano altri | D33 |
+| Giovanni | Blue | "Ha battuto il capo del TEAM ROCKET e non me l'ha detto. L'ho letto sul giornale" | ti manda in vetta |
+
+- **Niente flag nuovi**: il ricordo esce quando `RedsPath_GetAideState` vale `REDS_PATH_AIDE_OFFER`, poi il capopalestra rimanda
+  all'aiutante. Negli altri stati valgono le battute di oggi (Dojo e Campione di Kanto compresi).
+- **Capopalestra assente** (invitato al Dojo): il ricordo lo racconta l'aiutante, in terza persona.
+- **Il premio è un regalo**: "figlio del mio ONIX di allora". Per Koga: l'ha lasciato alla figlia. Per Giovanni: "Era qui quando ho
+  preso la PALESTRA. Nessuno è tornato a prenderlo". Specie, Lv. 70, Allenatore originale e consegna invariati.
+- **Due battute dipendono dalla storia**: Sabrina dice "bianco" solo finché Red non è a casa (bit 16); Blue nomina Green solo dopo
+  Cannella (bit 14). Le altre sono ricordi di tre anni fa e valgono sempre, **anche per chi non fa la missione**.
+- **Nessun testo deve far pensare a un viaggio nel tempo** (`reds-path.md` §4). Nessuno dice "sta aspettando sul monte": Erika e
+  Sabrina sono indizi, non risposte.
 
 ## 4. Spazio misurato (30/12, `side-quests-3.md` §4 e `save.md`)
 
@@ -304,18 +337,20 @@ Una fase, una sessione (3a e 3b sono due). Modelli per famiglia: mai sopra Opus,
 
 | # | Fase | Modello | Cancello per passare oltre |
 | --- | --- | --- | --- |
-| 0 | **Pagina dei dialoghi** (niente codice): una voce per battuta come in `side-quests-3`, con scena, limiti di riga e chi sa che cosa. Ritagli, madre, Green, vetta, epilogo; capipalestra dopo. **La sezione `giardino` della pagina va tolta** (D9). **La pagina fatta prima dell'01/01 ha la storia vecchia**: vanno rifatte le voci di testimoni, madre, vetta ed epilogo, e aggiunta Green, salvando ciò che l'utente ha già scritto | Sonnet | l'utente ha scritto le battute delle fasi 2 e 3 (capipalestra compresi); ogni voce rivista e tradotta |
+| 0 | **Pagina dei dialoghi** (niente codice): una voce per battuta come in `side-quests-3`, con scena, limiti di riga e chi sa che cosa. Ritagli, madre, Green, vetta, epilogo; capipalestra dopo. **La sezione `giardino` della pagina va tolta** (D9). **La pagina fatta prima dell'01/01 ha la storia vecchia**: vanno rifatte le voci di testimoni, madre, vetta, epilogo e capipalestra (D32), e aggiunti Green, l'abitante di Cannella e le battute della revisione (§2), salvando ciò che l'utente ha già scritto | Sonnet | l'utente ha scritto le battute delle fasi 2 e 3 (capipalestra compresi); ogni voce rivista e tradotta |
 | 1 | **Fondamenta**: id e voce del libro, bit, `WhatRedLeft_GetState` unico lettore (script, libro, punti esclamativi), uno strumento chiave **in coda** (i ritagli) | Opus | build verde; test: ogni stato da bloccata a finita, ritagli in ordine sparso con l'indizio giusto a ogni combinazione, bit vecchi (0-7) intatti, e falliscono senza la modifica; `.sav` esistente: missione bloccata, *Living Fossils* e *Cat Burglars* invariate |
 | 2 | **I cinque testimoni** con i loro punti esclamativi, **e i tre incontri con Green a Johto** | Sonnet | in emulatore ogni ritaglio si riceve una volta sola; Green con la palette giusta, incontri nell'ordine della §3, con quelli saltati che spariscono, al massimo 16 oggetti vivi; la moglie di Furio dà ancora Volo, la donna del Percorso 26 cura ancora e parla solo con i quattro ritagli; ogni passo del libro in chiaro e scuro; test sui punti esclamativi |
-| 3a | **Madre e Green**, e l'abitante di Cannella che accenna alla ragazza prima delle 15 medaglie | Sonnet | in emulatore dalla madre a Cannella, anche senza averla mai incontrata a Johto, con 15 e con 16 medaglie; Green a Cannella solo dopo la madre e dopo la partenza di Blue; *Oak's Starters* e *Blue Tea* invariate, a metà e finite; Rocket di Biancavilla e Cannella invariati. Test sugli stati |
-| 3b | **Vetta ed epilogo**: arrivo di Green, titoli, casa, foto, Red fra casa e monte, battute di Biancavilla e di Blue | Opus | in emulatore: Red battuto **senza** missione come oggi; con la missione, per tutte e due le sue squadre, e l'arrivo di Green; sconfitta e secondo tentativo; Red già battuto prima della missione; Red a casa e in vetta alle ore giuste; titoli, ricarica, epilogo; dopo, Red si trova e si risfida; Nuzlocke che si chiude ancora. Test sugli stati. **Serve il `.srm`** dell'utente vicino al Monte Argento |
-| 3c | **Red's Path** (D10) e la storia di Oak | Sonnet | le otto palestre in emulatore, prima e dopo la sfida; capopalestra al Dojo; premi e ordine invariati; test esistenti di Red's Path verdi |
+| 3a | **Madre e Green**, la madre prima della missione, e l'abitante di Cannella che accenna alla ragazza prima delle 15 medaglie | Sonnet | in emulatore dalla madre a Cannella, anche senza averla mai incontrata a Johto, con 15 e con 16 medaglie; Green a Cannella solo dopo la madre e dopo la partenza di Blue; *Oak's Starters* e *Blue Tea* invariate, a metà e finite; Rocket di Biancavilla e Cannella invariati. Test sugli stati |
+| 3b | **Vetta ed epilogo**: arrivo di Green, titoli, casa, foto, Red fra casa e monte, battute di Biancavilla, Blue e Lorelei | Opus | in emulatore: Red battuto **senza** missione come oggi; con la missione, per tutte e due le sue squadre, e l'arrivo di Green; sconfitta e secondo tentativo; Red già battuto prima della missione; Red a casa e in vetta alle ore giuste; titoli, ricarica, epilogo; dopo, Red si trova e si risfida; Nuzlocke che si chiude ancora. Test sugli stati. **Serve il `.srm`** dell'utente vicino al Monte Argento |
+| 3c | **Red's Path** (D10, D32, tabella in §3), la chiusa di Oak, la foto della signora di Azzurropoli | Sonnet | le otto palestre in emulatore: ricordo prima della sfida, battute di oggi dopo, fuori ordine e con il capopalestra al Dojo; Sabrina e Blue nelle due varianti; introduzione mostrata una volta sola; premi, Allenatore originale, squadra piena e ordine invariati; test esistenti di Red's Path verdi, test sulla scelta del ricordo. In pari: `reds_path.md`, FAQ |
 | — | **Sosta**: l'utente gioca le fasi 1-3c. Se l'effetto non c'è, si rivedono testi e scene prima della vetrina | — | decisione dell'utente |
 | 4 | **Vetrina e documenti**: README, *At a glance*, FAQ, `RED_STORY.md` (testi veri al posto delle bozze, via gli avvisi "in the works" e "planned"), CHANGELOG, regola `what_red_left.md`, `test-coverage.md` | Haiku | l'utente approva l'apertura del README e il sottotitolo; `/doc-sync` senza mancanze |
 | 5 | **Revisione finale** e PR in `master` | Opus | `/pr-review` sull'intero diff, `make check BUILD=hns TEST_SCOPE=core`, `smoke.py --maps`, ROM consegnata |
 
 ## 6. Scartato, e perché
 
+- **Red's Path come festa annuale con premi** (01/01): un luna park, e una festa per un ragazzo che nessuno cerca (D32).
+- **Green che sale su un Lapras qualunque** (01/01): imprudente lei, fortunata la storia (D33).
 - **Lorelei che salva Green** (01/01): conosce Red, le sarebbe bastato dirglielo (D23).
 - **Green sveglia da mesi mentre Red è ancora in viaggio** (01/01): madre, Oak, Blue e Lorelei l'avrebbero trovato.
 - **Una prova che convince Oak** (01/01): arriverebbe a inizio Kanto, e tutti aspetterebbero sette palestre senza motivo (D20).
