@@ -7,10 +7,11 @@
 **Pagina**: artifact `de7fc4df-935a-4e82-bc47-9dd77b02fd5c`
 (<https://claude.ai/artifact/UUZMxnCUckFgHp1eW64Jfu>), collezione `dialoghi`, un documento per
 voce: `<sezione>-<battuta>`, `<sezione>-<nome>`, `<sezione>-scelta-<chiave>`, con `text`,
-`claude` ("la scrive Claude"), `note`. Sezioni: `base`, `violet`, `olivine`, `cianwood`,
-`blackthorn`, `route26`, `madre`, `vetta`, `epilogo` (parte 1, serve alle fasi 2 e 3);
-`giardino`, `path` (parte 2, fasi 4-6). Si legge con `db_list`. **Non ripubblicarla mentre
-l'utente scrive.**
+`claude` ("la scrive Claude"), `note`. Sezioni: `base`, `ritagli`, `testimoni`, `green`,
+`libro` (fase 2), `madre`, `cannella`, `vetta`, `epilogo` (3a, 3b), `palestre`, `revisione`
+(3b, 3c), `missioni` (3d). Una voce con un id non più in pagina compare in "Da ricollocare".
+Si legge con `db_list`. **Non ripubblicarla mentre l'utente scrive.** Rifatta l'01/01 per la
+storia di Red e Green: prima il database era vuoto.
 
 ## 1. Cosa si fa
 
