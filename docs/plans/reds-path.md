@@ -42,7 +42,7 @@ Wild* in cui si rigioca una sfida con gli strumenti dei campioni di allora.)
 | Sconfitta | **nessuna perdita di soldi**, la lotta si chiude normalmente e si torna dall'aiutante |
 | Versione di Red | **FireRed** (Oddish, Ekans; niente Bellsprout e Sandshrew) |
 | Premi | l'**asso** di ogni capo, **Lv70**, mosse di livello al 70, **non shiny ma nemmeno bloccato**: probabilità normali, così si può cacciare lo shiny resettando |
-| Storia | tre anni dopo il viaggio di Red, la Lega organizza ogni anno l'evento "Red's Path": **un visore VR interattivo** (che in gioco non si vede) fa rivivere al giocatore le lotte di Red in prima persona, con la sua squadra. Niente viaggio nel tempo (decisione dell'utente, 25/10; dialoghi in sezione 4) |
+| Storia | **Cornice superata il 01/01**: niente evento annuale, vedi `what-red-left-behind.md` D32 (testi cambiati nella sua fase 3c). Decisione di allora: tre anni dopo il viaggio di Red, la Lega organizza ogni anno l'evento "Red's Path": **un visore VR interattivo** (che in gioco non si vede) fa rivivere al giocatore le lotte di Red in prima persona, con la sua squadra. Niente viaggio nel tempo (decisione dell'utente, 25/10; dialoghi in sezione 4) |
 
 ## 1. Gli avversari
 

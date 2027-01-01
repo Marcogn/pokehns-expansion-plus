@@ -26,7 +26,7 @@ gioco: `/next-phase` non la propone da sola.
 
 | File | Cosa |
 | --- | --- |
-| [`new_quests.md`](new_quests.md) | §1 **Il giardino segreto di Bill** è nel piano `what-red-left-behind.md`; §2 e §3 sono diventate D e C di `side-quests.md`; §4 **Snowveil** (al posto della 23 di `side-quests-2`); §5 **Lettere sul mare** (la 24, in standby) |
+| [`new_quests.md`](new_quests.md) | §1 **Il giardino segreto di Bill** è scartata (31/12, `what-red-left-behind.md` §6); §2 e §3 sono diventate D e C di `side-quests.md`; §4 **Snowveil** (al posto della 23 di `side-quests-2`); §5 **Lettere sul mare** (la 24, in standby) |
 
 ## Chiusi (archivio)
 

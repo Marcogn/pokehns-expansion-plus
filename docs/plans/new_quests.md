@@ -1,19 +1,19 @@
 # Backlog: missioni nuove (idee dell'utente)
 
-**Stato (24/12):** la 2 e la 3 sono diventate D (*Oak's Starters*) e C (*Eevee in the Sun*) di [`side-quests.md`](side-quests.md). Restano la 1 (mappa nuova), la 4 (Snowveil) e la 5 (in standby): per farle serve prima un piano (`/new-plan`).
+**Stato (24/12):** la 2 e la 3 sono diventate D (*Oak's Starters*) e C (*Eevee in the Sun*) di [`side-quests.md`](side-quests.md). La 1 è scartata (31/12). Restano la 4 (Snowveil) e la 5 (in standby): per farle serve prima un piano (`/new-plan`).
 
 **Capienza**: 72 id (`QUEST_SAVE_MAX_QUESTS`), usati 59 a `side-quests-3` finito. Oltre serve altro posto nel salvataggio. Ordine di storia rifatto il 23/12.
 
 | # | Missione | Cosa racconta | Dipende da | Note per il quest book |
 | --- | --- | --- | --- | --- |
-| 1 | **Il giardino segreto di Bill**: i Pokémon del viaggio di Red (le panchine di Red's Path), da vedere o da affrontare | dove finisce la squadra del viaggio | motore di lotta di Red's Path (sessione A) se c'è una lotta | flag propri (missione inventata) |
+| 1 | **Scartata (31/12)**. **Il giardino segreto di Bill**: i Pokémon del viaggio di Red (le panchine di Red's Path), da vedere o da affrontare | dove finisce la squadra del viaggio | motore di lotta di Red's Path (sessione A) se c'è una lotta | flag propri (missione inventata) |
 | 2 | **Gli starter di Oak**: Red torna da Oak per Bulbasaur e Squirtle; il giocatore porta a Red un oggetto di Oak fino al Monte Argento | Venusaur e Blastoise | progressione verso il Monte Argento: va controllata | var a passi: bersaglio naturale di `complex_quests` |
 | 3 | **Eevee al sole**: la signora della Villa riceve la foto di un Espeon, o un indizio in Johto | Espeon | — | flag propri |
 | 4 | **Snowveil**: tutto il contenuto della hack omonima (repo a parte, un paio d'ore di gioco), con una catena di scambi. Sostituisce la 23 di `side-quests-2` (24/12) | da scrivere nel piano | **spazio**: ROM al 96,3 % il 23/12, avviso della CI al 98 % (circa 0,55 MB), errore al 99,5 % (circa 1 MB) | **misurata il 30/12** (versione 0.2.0 in lavorazione): circa 157 KB senza la schermata del titolo, forse 190 con gli sprite che qui mancano (ROM al 97 %); circa 40 flag e 2 var, da mettere in coda a SB1 (`save.md`); 4 allenatori; motore 1.17.2. Da adattare: ora ferma e neve per atto, soglia di PS e mosse fisse di Froslass, livelli. Da decidere: da dove si arriva e quando si apre; poi `/new-plan` |
 | 5 | **Lettere sul mare** (24 di `side-quests-2`): consegne fra Olivinopoli e Aranciopoli | — | in standby (24/12) | — |
 
 **1: Il giardino segreto di Bill.**
-**Nel piano [`what-red-left-behind.md`](what-red-left-behind.md) dal 30/12**, che cambia due cose: si apre dopo la 16ª medaglia e i Pokémon restano nel giardino (premio: un Uovo). Sotto, l'idea di partenza.
+**Scartata il 31/12**: era nel piano [`what-red-left-behind.md`](what-red-left-behind.md), che spiega perché (§6). Sotto, l'idea di partenza.
 
 Si sblocca dopo la medaglia di Misty, se il giocatore entra nella casa di Bill.
 Verificare se Bill è presente, altrimenti mettercelo per raccontare questa storia.
@@ -77,3 +77,13 @@ La signora racconta che ha ricevuto da RED una foto di un Espeon, evoluto dal su
 perché vuole capire quale sia il suo preferito.
 Una volta che il giocatore ha catturato un Umbreon, può tornare dalla signora della Villa e mostrarlo.
 La ricompensa sarà un Eevee a livello 5 con OT del giocatore e amicizia vicina alla soglia (Espeon si ottiene con l'amicizia di giorno, non con la Pietra Splendore: `docs/plans/side-quests.md` D6).
+
+
+**6: La faccia di Petrel** (idea del 01/01, non approvata)
+Il vero finale di *Rocket Infiltrators*. Presi i cinquanta agenti, Bellocchio dice che li ha addestrati PETREL (fase 3d di
+`what-red-left-behind.md`), e qui lo si trova: due contro due, il giocatore e Bellocchio contro Petrel e l'ultima recluta, travestiti
+anche loro. Lo smascheri da un dettaglio sbagliato, come le reclute.
+
+Da sapere prima di farne un piano: la lotta a squadre c'è già al covo di Mogania (`RocketHideout_B2F_hns`); le squadre di Petrel sono al
+Lv. 30 e 38 (`TRAINER_PETREL_1_HNS`, `_2_HNS`), quindi ne serve una nuova; Bellocchio ha solo lo sprite sulla mappa, quindi
+mancano la schiena e una squadra. Alternativa più semplice: uno contro uno con Petrel, e Bellocchio che arriva a prenderlo.
