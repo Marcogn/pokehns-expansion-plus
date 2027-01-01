@@ -351,7 +351,7 @@ detto che la scuola era chiusa. **Rivuole i suoi allievi**: è affezionato a lor
 
 *Fatti verificati (01/01).*
 - **Precedente**: la lotta con Lance al covo di Mogania (`RocketHideout_B2F_hns/scripts.inc:293-329`): `SavePlayerParty`,
-  `ChooseHalfPartyForBattle`, `multi_2_vs_2`. Da copiare e poi provare: squadra rimessa a posto dopo vittoria **e** sconfitta (PS,
+  `ChooseHalfPartyForBattle`, `multi_2_vs_2` (che salva e rimette la squadra da sola: `battle_tower.inc:101-119`). Da copiare e poi provare: squadra rimessa a posto dopo vittoria **e** sconfitta (PS,
   esperienza e strumenti usati compresi), annullamento della scelta, meno di tre Pokémon sani.
 - **Sconfitta**: a Mogania è uno svenimento scritto a mano (`SetCB2WhiteOut`). Qui uguale; Petrel resta a Lavandonia e si riprova.
 - **Id in coda**: allenatori 683 (Petrel) e 684 (ultima recluta), `TRAINERS_COUNT_HNS` a 685 su 864; alleato
@@ -365,7 +365,9 @@ detto che la scuola era chiusa. **Rivuole i suoi allievi**: è affezionato a lor
 - **Squadre**: Petrel oggi è a Lv. 30 e 38, le reclute a 55-60. Proposta: Petrel 62-64 con le evoluzioni dei suoi (Forretress,
   Tyranitar, Cloyster), recluta 60, tre Pokémon ciascuno. Le decide l'utente.
 - **Quando**: 15 reclute battute, **nessun premio arretrato** (`RocketInfiltrator_IsPrizeOwed`, che ha la precedenza) e Petrel non battuto.
-  Lo stato è il flag di allenatore di Petrel: zero nei salvataggi vecchi, da verificare come per gli altri id.
+  Lo stato è il flag di allenatore di Petrel: zero nei salvataggi vecchi, da verificare come per gli altri id. **La lotta a squadre non
+  lo accende da sola** (`HandleSpecialTrainerBattleEnd`, `battle_special.c:30`): dopo la vittoria serve `settrainerflag` nello script, o
+  Petrel torna ogni volta.
 - **Libro**: con Petrel da battere la missione è **ancora aperta**. Chi l'aveva finita la ritrova con un passo in più, e i premi presi
   restano presi. Le quindici righe non cambiano.
 - **Premio**: un flag dei due liberi (`0x4FD`), come quarta fascia di `sTiers` e di `PayPrizes` (vanno cambiate insieme): così la borsa
@@ -428,7 +430,7 @@ Una fase, una sessione (3a e 3b sono due). Modelli per famiglia: mai sopra Opus,
 | 3b | **Vetta ed epilogo**: arrivo di Green, titoli, casa, foto, Red fra casa e monte, battute di Biancavilla, Blue e Lorelei | Opus | in emulatore: Red battuto **senza** missione come oggi; con la missione, per tutte e due le sue squadre, e l'arrivo di Green; sconfitta e secondo tentativo; Red già battuto prima della missione; Red a casa e in vetta alle ore giuste; titoli, ricarica, epilogo; dopo, Red si trova e si risfida; Nuzlocke che si chiude ancora. Test sugli stati. **Serve il `.srm`** dell'utente vicino al Monte Argento |
 | 3c | **Red's Path** (D10, D32, tabella in §3), la chiusa di Oak, la foto della signora di Azzurropoli | Sonnet | le otto palestre in emulatore: ricordo prima della sfida, battute di oggi dopo, fuori ordine, con il capopalestra già invitato al Dojo e **senza Blaine** (sfida 7 dopo la 16ª medaglia); Sabrina e Blue nelle due varianti; introduzione mostrata una volta sola; premi, Allenatore originale, squadra piena e ordine invariati; test esistenti di Red's Path verdi, test sulla scelta del ricordo. In pari: `reds_path.md`, FAQ |
 | 3d | **Ritocchi alle altre missioni** (D34, tabella in §3) | Sonnet | in emulatore: Oak e Sandra con la missione aperta e finita, e Oak che valuta ancora il Pokédex e apre il monte; ultimo agente preso; terza consegna a Blaine a Cannella e al Dojo; il racconto di Fuji; uovo di Lorelei, anche senza posto. Nessuno stato, premio o flag cambiato; `quest_log` e smoke verdi. Solo testi e agganci negli script: nella PR si dice che cosa il runner non prova (§9 di `CLAUDE.md`) |
-| 3e | **Il finale dei Rocket** (D35, §3): scena a Lavandonia, lotta due contro due, passo nel libro, premio | Opus | test: stato (14 e 15 reclute, premio arretrato, Petrel battuto), libro riaperto e poi chiuso, conteggio dei cinquanta invariato, e falliscono senza la modifica. In emulatore: vittoria, sconfitta e secondo tentativo, con la squadra del giocatore identica a prima; scelta dei Pokémon annullata; meno di tre sani; borsa piena; due coppie di Bellocchio e Abra con le palette giuste, di giorno e di notte; level scaling, Nuzlocke e randomizer accesi; un `.sav` con la missione già finita. **Serve il `.srm`** dell'utente con i Rocket finiti o quasi |
+| 3e | **Il finale dei Rocket** (D35, §3): scena a Lavandonia, lotta due contro due, passo nel libro, premio | Opus | test: stato (14 e 15 reclute, premio arretrato, Petrel battuto), libro riaperto e poi chiuso, conteggio dei cinquanta invariato, e falliscono senza la modifica. In emulatore: vittoria (e Petrel non torna più), sconfitta e secondo tentativo, con la squadra del giocatore identica a prima; scelta dei Pokémon annullata; meno di tre sani; borsa piena; due coppie di Bellocchio e Abra con le palette giuste, di giorno e di notte; level scaling, Nuzlocke e randomizer accesi; un `.sav` con la missione già finita. **Serve il `.srm`** dell'utente con i Rocket finiti o quasi |
 | — | **Sosta**: l'utente gioca le fasi 1-3e. Se l'effetto non c'è, si rivedono testi e scene prima della vetrina | — | decisione dell'utente |
 | 4 | **Vetrina e documenti**: README, *At a glance*, FAQ, `RED_STORY.md` (testi veri al posto delle bozze, via gli avvisi "in the works" e "planned"), CHANGELOG, regola `what_red_left.md`, `test-coverage.md` | Haiku | l'utente approva l'apertura del README e il sottotitolo; `/doc-sync` senza mancanze |
 | 5 | **Revisione finale** e PR in `master` | Opus | `/pr-review` sull'intero diff, `make check BUILD=hns TEST_SCOPE=core`, `smoke.py --maps`, ROM consegnata |
