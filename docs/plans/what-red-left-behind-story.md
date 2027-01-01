@@ -7,23 +7,25 @@ succede, quando, e una bozza di ogni scena. **Se i due file non vanno d'accordo,
 dialoghi (D7). Dove c'è scritto "già nel gioco" il testo di oggi è riassunto. Per i giocatori, con gli
 spoiler nascosti: [`docs/plus/RED_STORY.md`](../plus/RED_STORY.md).
 
-> **Si cercano da un anno, e si mancano sempre.** Lui è sempre avanti di mesi; poi è salito su un monte che hanno chiuso.
+> **Red ha cercato Green per mesi, e si è fermato ad aspettarla nell'unico posto dove nessuno crede che sia. Lei è tornata, e
+> sta venendo a prenderlo.** Le obiezioni più ovvie, con la risposta, sono nel §1 del piano.
 
 ## La linea del tempo
 
 | Quando | Che cosa succede | Stato |
 | --- | --- | --- |
 | Tre anni fa | **Red batte il Team Rocket e diventa Campione.** A Kanto lo ricordano tutti. È la storia che rivivi con Red's Path. | già nel gioco |
-| I due anni dopo | **Red e Green girano Johto.** Lui vince e se ne va senza medaglia, lei parla con i giornalisti. Da qui vengono i ritagli. Ultima tappa: il Monte Argento. | nuovo |
-| Un anno fa | **Erutta il vulcano di Cannella.** Corrono ad aiutare. Green cerca di salvare un Lapras impazzito, che si immerge con lei. Nessuno li vede riemergere: la danno tutti per morta. Red no. Alle Spumarine trova il suo cappello. | già nel gioco, con aggiunte |
-| I mesi dopo | **Red la cerca, lei è ricoverata.** Lorelei l'ha trovata quasi annegata e l'ha fatta curare. Resta incosciente per settimane. Red dice alla madre: "Non torno finché non la trovo". Cerca ovunque, poi sale sul Monte Argento e ci resta. | nuovo |
-| Da allora a oggi | **Green guarisce e cerca lui.** Rifà la stessa strada, con mesi di ritardo. Il monte intanto è stato chiuso: servono sedici medaglie. Va a prendersele. | nuovo |
+| I due anni dopo | **Red e Green girano Johto.** Lui vince e se ne va senza medaglia, lei parla con i giornalisti. Da qui vengono i ritagli. Manca una tappa sola, scelta da lei: il Monte Argento. | nuovo |
+| Un anno fa | **Erutta il vulcano di Cannella.** Corrono ad aiutare. Green sale su un Lapras spaventato per calmarlo, e lui si immerge. Red e Blastoise si tuffano subito, ma niente: a Cannella la danno tutti per morta. | già nel gioco, con aggiunte |
+| Subito dopo | **Red non ci crede.** Alle Spumarine trova il suo cappello. Lorelei gli dice: "Trova i Lapras e trovi lei". Lui parte, lei lascia la Lega per richiamarli. Red telefona a casa ogni settimana. | nuovo |
+| Dieci mesi | **Green è su un'isola che sulle carte non c'è.** Curata da chi non la conosce. Niente telefono, e una nave due volte l'anno: la prima la perde per la febbre. Prova con una zattera: undici minuti. | nuovo |
+| Poche settimane fa | **Si mancano per pochi giorni.** Red telefona: "Mi resta l'ultima tappa. La aspetto lì". Vola sul Monte Argento, dove il telefono non prende. Pochi giorni dopo arriva la seconda nave. | nuovo |
 | | *Comincia il viaggio del giocatore* | |
-| Johto | **Trovi i ritagli, e incroci una ragazza.** Quattro documenti su un ragazzo di poche parole, che poi è ripassato da solo. Tre incontri con una ragazza che cerca qualcuno. | nuovo |
-| Fine di Johto, Percorso 26 | **L'ultima traccia.** Una donna gli ha curato i Pokémon. Sul libro degli ospiti: "Cerco una ragazza". Poi è andato verso il casello. | nuovo |
-| Arrivo a Kanto | **La madre ti racconta tutto.** Si cercano da un anno. Ti chiede di aiutarli a ritrovarsi. | nuovo |
+| Johto | **Trovi i ritagli, e vedi tornare una ragazza.** Quattro documenti su un viaggio in due. Poi, al porto di Olivinopoli: "Scusa, che mese è?" | nuovo |
+| Fine di Johto, Percorso 26 | **L'ultima traccia.** Una donna gli ha dato un letto e il telefono. È ripartito in volo, prima dell'alba. | nuovo |
+| Arrivo a Kanto | **La madre ti racconta la telefonata.** Green è sicura di sapere dov'è. Oak ha controllato, e dice che è impossibile. | nuovo |
 | Palestre di Kanto | **Kanto ti racconta chi era Red.** Red's Path, gli starter di Oak, il tè di Blue. Ognuno ne ricorda un pezzo. | già nel gioco, con aggiunte |
-| 15 medaglie, Cannella | **Green ti dice il resto.** Il Lapras, Lorelei, l'ospedale. Le manca una medaglia, e un solo posto dove guardare. | nuovo |
+| 15 medaglie, Cannella | **Green ti dice il resto.** Il Lapras, l'isola, la lettera arrivata a una città che non c'era più. Le manca una medaglia. | nuovo |
 | 16 medaglie, Monte Argento | **Si ritrovano.** Red ha in mano un vecchio cappello bianco. Lottate. Poi, dalla neve, arriva lei: "Quello è mio!" | già nel gioco, con aggiunte |
 | Dopo i titoli di coda | **Tutti a casa.** Biancavilla, la sera. La madre, Green, Red e tu. E una foto tutti insieme. | nuovo |
 
@@ -52,29 +54,29 @@ spoiler nascosti: [`docs/plus/RED_STORY.md`](../plus/RED_STORY.md).
 
 - **Signore**: Lo tengo per ridere. Valerio che rincorre qualcuno a piedi, capisci?
 - **Signore**: Somigliava a quel Campione di Kanto. Ma figurati: un Campione la medaglia se la prende! Lei voleva vedere il mare.
-- **Signore**: È ripassato mesi fa, sai? Da solo. Strano. Se ti capita qualche altra storia su di lui, tienimela da parte!
+- **Signore**: È ripassato il mese scorso. Da solo. Mi ha chiesto se lei si fosse fatta viva. Strano, no? Se ti capita qualche altra storia su quei due, tienimela da parte!
 - **Ritaglio**: "Il vincitore ha rilasciato una dichiarazione: 'Grazie'. La ragazza che era con lui ne ha rilasciate undici."
 
-Il giocatore pensa: *Chi rifiuta una medaglia? E perché è tornato da solo?*
+Il giocatore pensa: *Chi rifiuta una medaglia? E dov'è finita lei?*
 
 #### Olivinopoli: il registro del porto
 
 *Vicino alla palestra (nuovo).* Una nave in avaria, e un Blastoise che la traina fino al molo.
 
 - **Registro**: "Nave in panne trainata in porto da un Blastoise. L'Allenatore non vuole niente. La sua amica vuole un gelato."
-- **Marinaio**: Lei ha chiesto che isola fosse quella laggiù. Poi è tornato lui, da solo, e chiedeva del mare: le correnti, dove portano, quanto ci mettono.
+- **Marinaio**: Lei ha chiesto che isola fosse quella laggiù. Poi è tornato lui, da solo, e chiedeva delle correnti: dove portano, e quanto ci mettono.
 
-Il giocatore pensa: *Le correnti? Chi sta cercando?*
+Il giocatore pensa: *Le correnti? Lei è finita in mare?*
 
 #### Primo incontro: il porto di Olivinopoli
 
-*Quando arrivi al porto (nuovo).* Una ragazza con un cappello bianco scende dalla nave e ferma chiunque passi.
+*Quando arrivi al porto (nuovo).* Piove. Da una piccola nave postale scende una ragazza scottata dal sole, con un cappello bianco e nessun bagaglio. È il giorno del suo ritorno, ma tu non lo sai.
 
-- **Ragazza**: Scusa! Hai visto un ragazzo di poche parole, con un Pikachu?
-- **Tu**: *No.*
-- **Ragazza**: È passato mesi fa, vero? Uffa. È sempre passato mesi fa!
+- **Ragazza**: Scusa! Domanda strana. Che mese è?
+- **Tu**: *Glielo dici.*
+- **Ragazza**: ...Di già?! Un telefono. Mi serve un telefono. Grazie! Ciao!
 
-Il giocatore pensa: *Sembra simpatica. Chissà chi cerca.*
+Il giocatore pensa: *Ma da dove arriva?*
 
 #### Fiorlisopoli: l'attestato
 
@@ -90,54 +92,55 @@ Il giocatore pensa: *Di nuovo quella ragazza.*
 *Vicino alla palestra (nuovo).* Charizard ha sciolto un pezzo del Sentiero Gelato. Sandra sostiene che la sua sconfitta non conti.
 
 - **Multa**: "Per danneggiamento di ghiaccio secolare."
-- **Allenatrice**: Mai pagata. Fino a ieri: è passata la ragazza e ha saldato tutto. Quando le ho detto che lui era tornato a cercarla, è corsa via!
+- **Allenatrice**: Mai pagata. Fino a ieri: è passata la ragazza che era con lui e ha saldato tutto. Brontolando.
 - **Allenatrice**: Quella volta andavano verso Kanto, a piedi. Lei parlava di una montagna.
 
-Il giocatore pensa: *Lui cerca lei. E lei cerca lui!*
+Il giocatore pensa: *Allora lei sta bene!*
 
 #### Secondo incontro: Ebanopoli
 
-*Ultima palestra di Johto (nuovo).* La ragazza esce dalla palestra contando gli spiccioli. Ha otto medaglie, come te.
+*Ultima palestra di Johto (nuovo).* La ragazza esce dalla palestra contando gli spiccioli. Adesso ha uno zaino e otto medaglie, come te.
 
-- **Ragazza**: Ancora tu! Sai quanto costa il ghiaccio, qui?
-- **Ragazza**: Quando lo trovo, prima lo abbraccio e poi gli presento il conto. La targa? La stanno ancora incidendo.
+- **Ragazza**: Ehi, sei tu, quella volta del mese! Hai idea di quanto costa il ghiaccio, qui?
+- **Ragazza**: Quando lo riprendo, prima lo abbraccio e poi gli presento il conto.
+- **Ragazza**: Otto medaglie, sì. La targa? La stanno ancora incidendo.
 
-Il giocatore pensa: *Perché le servono le medaglie?*
+Il giocatore pensa: *È la ragazza dei ritagli. Ma perché ha tanta fretta?*
 
 #### Percorso 26: l'ultima traccia
 
-*La casa della donna che cura (nuovo).* Senza gli altri quattro ritagli ti cura e basta, come oggi. Se li hai, riconosce il ragazzo. Si era fermato per il motivo di tutti: far riposare i Pokémon.
+*La casa della donna che cura (nuovo).* Senza gli altri quattro ritagli ti cura e basta, come oggi. Se li hai, li riconosce. Sa benissimo chi era: non sa che qualcuno lo cerca.
 
-- **Donna**: Ma io questo ragazzo me lo ricordo! Ha passato qui una notte. Era educato, e stanco. I suoi Pokémon più di lui.
-- **Libro degli ospiti**: "Grazie. Cerco una ragazza." *E sotto, l'impronta di un Pikachu.*
-- **Donna**: È andato verso il casello della Lega. Da lì partono tre strade, e non so quale abbia preso.
-- **Donna**: Era Red? QUEL Red? La sua famiglia sarà in pensiero. Portale questa pagina.
+- **Donna**: Ma questo è Red! Ha dormito qui, qualche settimana fa. Educato, e stanchissimo. Ha chiesto solo di usare il telefono.
+- **Donna**: Ha chiamato sua madre. Poi è ripartito in volo, prima dell'alba. Non ho visto da che parte.
+- **Libro degli ospiti**: "Grazie per il letto e per il telefono. Mi resta l'ultima tappa. Red." *E sotto, l'impronta di un Pikachu.*
+- **Donna**: Come, non è tornato a casa? Nessuno mi ha chiesto niente! Porta questa pagina a sua madre, a Biancavilla.
 
-Il giocatore pensa: *Poi non l'ha più visto nessuno.*
+Il giocatore pensa: *L'ultima tappa di che cosa?*
 
 #### Terzo incontro: Percorso 26-27
 
-*Sulla strada per la Lega (nuovo).* Guarda il Monte Argento. È l'unica volta in cui non scherza.
+*Sulla strada per la Lega (nuovo).* Guarda il Monte Argento, in mezzo alle nuvole. È l'unica volta in cui non scherza.
 
-- **Ragazza**: Dovevamo salirci insieme, lassù. È l'unico posto dove non ho ancora guardato.
-- **Ragazza**: L'hanno chiuso. Troppo pericoloso: servono sedici medaglie. Ne ho otto.
-- **Ragazza**: ...Bello il cappello, vero? È nuovo. Il vecchio l'ho perso in mare.
+- **Ragazza**: Lo so che è lassù. Non mi crede nessuno.
+- **Ragazza**: Ho provato a passare. Il guardiano è grosso. Servono sedici medaglie: otto fatte, otto da fare.
+- **Ragazza**: ...Ti piace il cappello? È un regalo. Il mio l'ho perso in mare.
 
-Il giocatore pensa: *Anche a me ne mancano otto.*
+Il giocatore pensa: *In mare. Allora le correnti...*
 
 ### Kanto
 
-#### La madre: "Si cercano da un anno"
+#### La madre: "La aspetto lì"
 
 *Biancavilla, con i ritagli (nuovo).* Sfoglia i ritagli uno a uno, riconosce i Pokémon al volo e scherza. Poi arriva alla pagina del Percorso 26, e smette.
 
 - **Madre**: Venusaur. Blastoise. Snorlax, figurati. ...Una multa. Questa mi mancava.
-- **Madre**: "Cerco una ragazza." ...Questa è la sua scrittura.
-- **Madre**: Mi disse: "Non torno finché non la trovo". Poi Green si è svegliata. È viva, sta benissimo! E lui era già lontano.
-- **Madre**: È testardo. E il telefono l'ha perso in mare. Da allora lei cerca lui, e io aspetto tutti e due.
-- **Madre**: Green torna spesso dov'è successo. Aiutaci a ritrovarlo. Ti prego.
+- **Madre**: Questa è la notte in cui ha chiamato. "Mi resta l'ultima tappa. La aspetto lì." Chiamava ogni settimana, mentre la cercava. Poi più niente.
+- **Madre**: Pochi giorni dopo suona il telefono. Era Green. Viva! È cresciuta in questa casa, e per dieci mesi io... Lasciamo stare.
+- **Madre**: Lei dice che è sul Monte Argento. Oak ha chiamato il guardiano e il Centro Pokémon: non l'ha visto nessuno. E con quella tormenta non si vola.
+- **Madre**: È testardo. Starà aspettando, ovunque sia. Green sta prendendo le medaglie per salire, e ogni tanto torna a Cannella. Se puoi, aiutala. Ti prego.
 
-Il giocatore pensa: *Si stanno cercando a vicenda, e si mancano sempre.*
+Il giocatore pensa: *È ripartito in volo. E se con quella tormenta avesse volato lo stesso?*
 
 #### Red's Path e Oak's Starters
 
@@ -158,15 +161,18 @@ Il giocatore pensa: *Manca a tutti.*
 
 #### Cannella: la metà di Green
 
-*Dopo la partenza di Blue, a 15 medaglie (nuovo).* Prima di allora un abitante ti racconta della ragazza annegata un anno fa, che l'altro giorno è tornata a salutare. Adesso c'è lei, davanti al vulcano.
+*Dopo la partenza di Blue, a 15 medaglie (nuovo).* Prima di allora un abitante ti racconta della ragazza sparita in mare un anno fa, che l'altro giorno gli ha bussato alla porta. Adesso lei è qui, davanti al vulcano.
 
-- **Abitante**: L'ho vista andare giù con i miei occhi! Poi mi bussa alla porta. Mi è preso un colpo.
-- **Green**: C'era un Lapras spaventato. Volevo calmarlo. Ha avuto un'idea diversa: giù, sott'acqua, con me sopra.
-- **Green**: Mi ha trovata Lorelei alle Spumarine. Mi sono svegliata settimane dopo, e ci ho messo mesi a rimettermi in piedi.
-- **Green**: Mi davano tutti per morta. Lui no. Lui mi cercava. E io dormivo!
-- **Green**: Mi manca solo Blue, e poi apro quel monte. Se ci arrivi prima tu, non farlo scappare! Io passo un attimo da sua madre.
+- **Abitante**: L'ho vista andare giù con i miei occhi! Poi apro la porta. Mi è preso un colpo.
+- **Green**: C'era un Lapras spaventato. Volevo calmarlo. Ha avuto un'idea diversa: giù, con me sopra. E le mie Ball erano nello zaino, sulla riva.
+- **Green**: Mi sono svegliata su un'isola che sulle carte non c'è. Niente telefono. La nave passa due volte l'anno: la prima volta avevo la febbre.
+- **Green**: Hanno scritto una lettera per avvisare. Nel sonno dicevo solo "Cannella", e l'hanno spedita qui. ...Guardati intorno.
+- **Green**: Ho costruito una zattera! È durata undici minuti.
+- **Green**: Mi davano tutti per morta. Lui no, e nemmeno Lorelei: chiama i Lapras ogni notte, anche per me. Quando sono andata a dirle che stavo bene mi ha sgridata per un'ora.
+- **Green**: Lassù dovevamo andarci insieme. Lui mi aspetta lì. Oak non ha mai volato su quel Charizard: io sì.
+- **Green**: Mi manca solo Blue. Se ci arrivi prima tu, non farlo scappare!
 
-Il giocatore pensa: *È lassù. Dev'essere lassù.*
+Il giocatore pensa: *È lassù. Ormai ci credo anch'io.*
 
 ### Il finale
 
@@ -178,9 +184,11 @@ Il giocatore pensa: *È lassù. Dev'essere lassù.*
 - *La lotta. Poi dei passi, di corsa, nella neve.*
 - **Green**: Quello è mio!
 - **Red**: ...!
-- **Green**: Un anno che ti cerco! E tu cercavi me! Ma vi sembra il modo?! ...Mi devi dei soldi, lo sai?
-- *Tira fuori la macchina fotografica della madre. È gelata.*
-- **Green**: Va bene. La facciamo a casa. Andiamo, che tua madre ci aspetta.
+- **Green**: Ciao. Scusa il ritardo. C'era un Lapras, e un'isola, e una zattera. E Oak che mi ha fatto dieci minuti di complimenti prima di farmi passare!
+- **Green**: Tu invece sei salito su un monte e hai aspettato. ...Lo sapevo.
+- **Green**: Mi devi dei soldi, comunque.
+- *Tira fuori la macchina fotografica che le ha dato la madre di lui. È gelata.*
+- **Green**: Va bene. La facciamo a casa. Andiamo.
 - *Scendono insieme. Titoli di coda.*
 
 Il giocatore pensa: *Finalmente.*
@@ -190,7 +198,7 @@ Il giocatore pensa: *Finalmente.*
 *Biancavilla, dopo i titoli di coda (nuovo).* La madre dà a te la macchina fotografica: tutti in posa, Red compreso. Click. Da qui in poi Red è a casa di sera e di notte, e sul monte di mattina e di giorno, dove puoi sfidarlo ancora.
 
 - **Madre**: Guarda che capelli. ...La appendo lo stesso.
-- **Green**: Mesi a girare Johto, sedici medaglie, e sai qual è la prima cosa che mi ha detto? "Hai perso questo."
+- **Green**: Un anno, una zattera, sedici medaglie. E sai qual è la prima cosa che mi ha detto? "Hai perso questo."
 - **Red**: ...
 - **Green**: Ecco, vedi? Non sta zitto un attimo.
 
@@ -206,9 +214,9 @@ Il dialogo contiene l'indizio, il libro lo riporta come un dubbio (D22).
 | Olivinopoli | Ha chiesto che isola fosse quella laggiù. | Guardavano un'isola, al largo. Ci saranno andati? |
 | Fiorlisopoli | Lei parlava di aria fredda e di draghi. | Aria fredda e draghi. Dove si trovano insieme? |
 | Ebanopoli | Andavano verso Kanto, a piedi. Lei parlava di una montagna. | Verso Kanto a piedi. Li avrà visti qualcuno? |
-| Percorso 26 | È andato verso il casello. La sua famiglia sarà in pensiero. | È passato dal casello, mesi fa. A casa sua sapranno dov'è? |
-| La madre | Green torna spesso dov'è successo. | Green torna dov'è successo. Un posto pieno di cenere? |
-| Green | È l'unico posto dove non ho ancora guardato. | Un solo posto dove nessuno ha guardato. Ma è chiuso a quasi tutti. |
+| Percorso 26 | Ha telefonato a casa, poi è ripartito prima dell'alba. | Ha telefonato a casa, prima di ripartire. Che cosa avrà detto? |
+| La madre | Green dice di sapere dov'è. Torna spesso a Cannella. | Green dice di sapere dov'è. E torna sempre dove si sono persi. |
+| Green | È lassù. E mi manca una medaglia. | Lei sa dov'è, e nessuno le crede. Il monte si apre con sedici medaglie. |
 | La vetta | Scendono insieme. | Saranno arrivati a casa? |
 
 ## L'ultima immagine

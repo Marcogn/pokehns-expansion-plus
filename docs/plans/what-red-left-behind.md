@@ -8,52 +8,92 @@ dopo l'unione di questo file in `master`). Prossima: fase 0, la pagina dei dialo
 Scene in ordine con bozze di dialogo: [`what-red-left-behind-story.md`](what-red-left-behind-story.md). Versione per i
 giocatori, con spoiler nascosti: [`RED_STORY.md`](../plus/RED_STORY.md). Se non vanno d'accordo, vale questo piano.
 
-Dare alla hack un'identità che si racconti in una frase: **Red e Green si cercano da un anno, e si mancano sempre.
-Tu incontri le tracce di tutti e due.** Molto c'è già (Red's Path, *Oak's Starters*, *Eevee in the Sun*, *Blue Tea*,
-i vecchi Superquattro): mancano il filo e il finale.
+Dare alla hack un'identità che si racconti in una frase: **Red ha cercato Green per mesi, e si è fermato ad aspettarla nell'unico
+posto dove nessuno crede che sia. Lei è tornata, e sta venendo a prenderlo.** Molto c'è già (Red's Path, *Oak's Starters*,
+*Eevee in the Sun*, *Blue Tea*, i vecchi Superquattro): mancano il filo e il finale.
 
-**Il motore è uno solo: si cercano.** Lui è sempre avanti di mesi, perché lei è stata ricoverata a lungo; poi lui sale su
-un monte chiuso e le tracce finiscono. Se una scena chiede un'altra motivazione, si toglie la scena.
+**Il motore è uno solo: vogliono ritrovarsi.** L'ostacolo è uno solo: il monte, chiuso e in piena tormenta. Se una scena chiede
+un'altra motivazione, si toglie la scena.
 
-| | Vuole | Non sa |
-| --- | --- | --- |
-| Red | ritrovare Green | se è viva |
-| Green | ritrovare Red | dov'è: le resta un posto solo dove guardare |
-| Madre | riaverli a casa tutti e due | dov'è Red |
-| Donna del Percorso 26 | niente | chi era quel ragazzo |
+| | Vuole | Fa | Sa | Non sa |
+| --- | --- | --- | --- | --- |
+| Red | ritrovare Green | cerca per mesi, poi aspetta nel posto giusto | che un Lapras può averla salvata | che è tornata |
+| Green | riprenderselo | torna, chiede a Oak, e al suo no si guadagna il passaggio | dov'è lui | come convincere gli altri |
+| Madre | riaverli a casa | tiene insieme le notizie di tutti | "mi resta l'ultima tappa, la aspetto lì" | se Green ha ragione |
+| Oak | non perdere nessun altro | controlla, e non trova tracce | che né il guardiano né il Centro Pokémon l'hanno visto | che Red è salito in volo, con la tormenta |
+| Lorelei | riportare i Lapras a casa | lascia la Lega e li chiama ogni notte | che Red cerca Green | dove l'abbiano portata |
+| Blue | far finta di niente | sta davanti al vulcano | che Red manca | dove sia |
+| Donna del Percorso 26 | niente | dà un letto e il telefono | che Red è ripartito in volo | che qualcuno lo cerchi |
+| Il giocatore | sapere com'è finita | raccoglie i pezzi e arriva in vetta per primo | | |
 
-**La storia vera** (versione dell'utente, 01/01; il giocatore la ricostruisce a pezzi):
+**La storia vera** (base dell'utente, rivista il 01/01; il giocatore la ricostruisce a pezzi). Ogni passo è la conseguenza del
+precedente:
 
-- Tre anni fa Red batte il Team Rocket e diventa Campione. Poi gira Johto per circa due anni con **Green**. Batte i
-  capipalestra e se ne va **senza ritirare le medaglie**. L'ultima tappa doveva essere il **Monte Argento**.
-- Un anno fa erutta il vulcano di Cannella e corrono ad aiutare. I Lapras sono impazziti per il mare caldo. Green cerca di
-  salvarne uno, che si immerge con lei: nessuno li vede riemergere e **a Cannella la danno tutti per morta**.
-- **Red no**: conosce i Lapras e sa che tornano su a respirare. Cerca alle Spumarine e trova **solo il suo cappello**: per
-  lui è la prova che è riemersa.
-- Lì Green c'era davvero. L'ha trovata **Lorelei**, che studiava i Lapras, e l'ha portata via per farla curare: era quasi
-  annegata. Resta **incosciente per settimane e ricoverata per mesi**. Dopo quel giorno Lorelei comincia a preoccuparsi dei Lapras.
-- Red porta a Oak il Charmander delle macerie e passa dalla madre: **"Non torno finché non la trovo"**. Il telefono l'ha perso
-  in mare. Cerca per mesi dove erano già stati, lotta, chiede. Per ultimo sale sul Monte Argento: non c'è. **Ci resta**, ad
-  allenarsi, sperando sempre meno.
-- Quando Green si sveglia avvisa la madre, ma lui è già lontano. Guarita, rifà la stessa strada con mesi di ritardo. Il monte
-  intanto è stato **chiuso**: si passa solo con sedici medaglie, e lei se le va a prendere.
+1. Tre anni fa Red batte il Team Rocket e diventa Campione. Poi gira Johto per circa due anni con **Green**. Batte i
+   capipalestra e se ne va **senza ritirare le medaglie**. Resta una tappa sola, scelta da lei: il **Monte Argento**.
+2. Un anno fa erutta il vulcano di Cannella, e invece di salire corrono ad aiutare. Il mare si scalda e i Lapras impazziscono.
+   Green lascia lo zaino con le Ball sulla riva e sale su un Lapras spaventato per calmarlo, e quello si immerge con lei. Red e Blastoise si
+   tuffano subito, ma non li trovano. **A Cannella la danno tutti per morta.**
+3. **Red no.** I Lapras delle Spumarine portano la gente, non la annegano. Va a cercarli lì: sono già fuggiti, ma c'è **il suo
+   cappello**. Allora va da **Lorelei**, che li studia: "Trova loro e trovi lei". Lui parte; lei lascia la Lega per
+   richiamarli, e da allora li chiama ogni notte.
+4. Prima di partire porta a Oak il Charmander delle macerie, lascia lo zaino di Green alla madre e le dice: **"Non torno finché non la
+   trovo"**. Chiede nei porti dove portano le correnti, e agli amici del viaggio se lei si sia fatta viva. **Telefona a casa ogni settimana.**
+5. Il Lapras ha lasciato Green su **un'isola che sulle carte non c'è**. La curano lì, per mesi. Non c'è telefono, e la nave passa
+   **due volte l'anno**. La prima la perde: ha ancora la febbre. Nel sonno diceva solo "Cannella", quindi gli abitanti affidano a
+   quella nave una lettera per Cannella. Che non c'è più. Guarita, prova con una zattera: dura undici minuti.
+6. Dopo dieci mesi Red chiama dal Percorso 26: **"Mi resta l'ultima tappa. La aspetto lì"**. La madre non sa quale sia. Lui vola sul
+   Monte Argento con Charizard, in mezzo alla tormenta. Lei non c'è, ma è il posto che aveva scelto: se sta bene, prima o poi ci
+   va. **Resta ad aspettarla.** Lassù il telefono non prende.
+7. **Pochi giorni dopo** arriva la seconda nave, a Olivinopoli, e ne scende Green. Il giocatore è lì.
+8. Green corre a casa. La madre le ripete la telefonata e lei capisce subito. Oak chiama il guardiano e il Centro Pokémon ai
+   piedi del monte: nessuno ha visto Red, e con quella tormenta non si vola. "Ne ho già quasi persa una." Sale solo chi ha
+   **sedici medaglie**. Green riprende le sue Ball e va a prendersele.
+9. Il giocatore arriva alla sedicesima **un passo prima di lei**.
 
-**Tempi, da rispettare nei testi** (sono loro a impedire che si incrocino): eruzione 12 mesi fa; Red cerca fino a circa 8 mesi
-fa, poi sale; il monte chiude subito dopo; Green esce dal ricovero circa 7 mesi fa e parte. I testimoni dicono "mesi fa".
+**Tempi, da rispettare nei testi:** eruzione un anno fa; Red in viaggio fino a **poche settimane fa**; Green tornata **durante** il
+viaggio del giocatore, quando lui è già a Olivinopoli. Quindi Violapoli dice "il mese scorso", la donna del Percorso 26 "qualche
+settimana fa", e prima di Olivinopoli **nessuno** può aver visto Green di recente.
 
 **Come la scopre il giocatore:**
 
-1. **Quattro ritagli a Johto** (§3), buffi e su imprese vere, del viaggio felice. Chi li ha aggiunge un ricordo più recente:
-   lui è ripassato **da solo** e cercava lei. **Che sia Red non è un segreto**: la domanda è che cosa sia successo ai due.
-2. **Green, lungo la strada**: una ragazza che cerca un ragazzo e raccoglie medaglie, tre volte a Johto (§3).
-3. **La donna del Percorso 26** ha curato i Pokémon di Red: la pagina del libro degli ospiti è la sua **ultima traccia**.
-4. **La madre** scherza sui ritagli, poi davanti alla pagina smette: racconta che si cercano e ti chiede aiuto.
-   **Green**, a Cannella, racconta l'eruzione e Lorelei. Le manca solo Blue, e un solo posto dove guardare.
+1. **Quattro ritagli a Johto** (§3), buffi e su imprese vere, del viaggio in due. Chi li ha aggiunge che lui è ripassato **da solo**.
+   **Che sia Red non è un segreto**: la domanda è dove sia finita lei.
+2. **Green, lungo la strada**: una ragazza senza nome scende da una nave e chiede che mese è. Poi la ritrovi che colleziona medaglie.
+3. **La donna del Percorso 26** ha dato a Red un letto e il telefono. Ti dà la pagina del libro degli ospiti: l'**ultima traccia**.
+4. **La madre** scherza sui ritagli, poi davanti alla pagina smette e ti racconta la telefonata. **Green**, a Cannella, racconta
+   il Lapras e l'isola. Sa dov'è Red, nessuno le crede, e le manca una medaglia.
 5. **La vetta**: Red ha in mano il cappello. Vi guardate e si lotta, come oggi. **Poi arriva Green: "Quello è mio!"** Titoli di coda.
 6. **Epilogo**: a casa sua, con la madre e Green. La foto si fa qui, tutti insieme: la scatti tu, e finisce appesa.
 
 Intorno, senza che la storia ne dipenda: **Red's Path** raccontato come ricordo dei capipalestra, e la
 **vetrina** (README e *At a glance* aprono con la storia, le comodità dopo).
+
+### Obiezioni, e la risposta che sta nei testi
+
+Passata critica del 01/01. **Chi scrive i dialoghi deve mantenere queste risposte**: se una battuta ne cancella una, il buco torna.
+
+| Obiezione | Risposta | Chi la dice |
+| --- | --- | --- |
+| Perché Red non avvisa nessuno? | Lo fa: parla con la madre e chiama ogni settimana | madre |
+| Perché nessuno avvisa Red che lei è viva? | Quando lei torna, lui è già lassù, e non c'è segnale | madre |
+| Perché Green non telefona per dieci mesi? | Isola senza telefono, nave due volte l'anno, prima febbre e poi attesa | Green |
+| E chi l'ha curata? | Ha scritto a Cannella, l'unica parola che lei diceva. Cannella era sepolta | Green |
+| Perché i suoi Pokémon non la aiutano? | Le Ball erano nello zaino, sulla riva | Green |
+| Lorelei conosce Red: perché non glielo dice? | Non l'ha salvata lei: la sta cercando anche lei | Green |
+| Dov'è la famiglia di Green? | È cresciuta in casa di Red | madre |
+| Perché Oak non manda nessuno, nemmeno Lance? | Ha controllato e non c'è traccia. Nella tormenta non manda gente per un'impressione | madre, Green |
+| Perché Green non sale di nascosto, o in volo? | Il guardiano, e lei non ha un Charizard | Green |
+| Al Centro Pokémon ai piedi del monte non l'hanno visto? | È atterrato in cima e non è mai sceso | madre |
+| Perché Red non scende a telefonare? | Sono settimane, non mesi, e teme che lei arrivi proprio quel giorno | madre: "è testardo" |
+| Perché la donna non ha detto niente? | Nessuno gliel'ha chiesto. Green passa di fretta: il posto lo sa già | donna, Green |
+| La madre sapeva tutto: a che serve il giocatore? | Porta l'ultima notizia di Red, ed è il primo che **può** salire | madre |
+| Perché lottare invece di dirgli che è viva? | Due Allenatori si guardano e si lotta. Lei arriva subito dopo | — |
+| Otto medaglie in poche settimane? | La sua squadra ha due anni di viaggio con Red: le mancavano solo le medaglie | Green, di passaggio |
+| Perché Green non sale per prima? | Le manca Blue. Oak poi la trattiene dieci minuti con i complimenti | Green |
+
+**Le coincidenze sono due, e tutte e due creano guai**: la lettera spedita a una città sepolta, e i pochi giorni fra la partenza di
+Red e il ritorno di Green. **Nessuna risolve niente**: Green arriva in vetta perché se l'è guadagnato. Non aggiungerne altre.
 
 ## 2. Decisioni prese (utente, 30/12 - 01/01)
 
@@ -61,7 +101,7 @@ Intorno, senza che la storia ne dipenda: **Red's Path** raccontato come ricordo 
 | --- | --- |
 | D1 | **Niente foto di Red in giro** (31/12, cambia la prima versione): non è uno che si mette in posa, e degli estranei non avrebbero sue foto private. Al loro posto **ritagli e documenti** scritti da altri, dati in copia |
 | D2 | I ritagli parlano di **imprese vere**, con ironia, e contengono una storia nella storia |
-| D3 | **Green è viva** e lo cerca; Red **non sa se lo sia, ma spera** e la cerca (01/01, sostituisce "la crede morta"). Niente prigionia sott'acqua |
+| D3 | **Green è viva** e vuole riprenderselo; Red **non sa se lo sia, ma spera**. Niente prigionia sott'acqua |
 | D4 | Dopo il finale Red **torna a casa**; sul monte sale ad allenarsi, e la rivincita resta |
 | D5 | La storia si apre **da Violapoli, subito** |
 | D6 | **Solo testo e libro**: nessuna schermata nuova, né per i ritagli né per la foto |
@@ -70,34 +110,33 @@ Intorno, senza che la storia ne dipenda: **Red's Path** raccontato come ricordo 
 | D9 | **Niente giardino di Bill** (31/12, annulla la prima scelta): vedi §6 |
 | D10 | Red's Path: **racconta il capopalestra**, l'aiutante **resta con il visore**, che è solo il mezzo per mostrare la lotta. Via i "great prizes" annunciati. Lotte, premi e salvataggi uguali |
 | D11 | A storia finita Red è **a casa di sera e di notte**, in vetta di mattina e di giorno. Chi non la finisce lo trova sempre in vetta |
-| D12 | Green si incontra **più volte durante la storia** mentre segue le sue tracce, senza dire il suo nome. Il nome lo dice la madre |
-| D13 | **Niente oggetti da consegnare** (01/01): via la ricevuta e il cappello portato dal giocatore. Il cappello **ce l'ha Red**. La multa resta come battuta |
-| D14 | **Green arriva a Cannella dopo che Blue è partito** (15 medaglie, `CinnabarIsland_EventScript_BlueLeaves`): lui non sa niente, e vicini si parlerebbero |
-| D15 | **La madre chiede aiuto per ritrovarlo**, non una foto. Sa tutto ed è d'accordo con Green |
-| D16 | **La donna del Percorso 26 parla solo se hai gli altri quattro ritagli**: senza, cura e basta, con le battute di oggi, e nessuno dice "torna quando li hai". Red si è fermato da lei per il motivo di tutti: **curare i Pokémon**. Poi l'ha visto andare verso il casello della Lega. Nessun cappello, nessun segreto |
+| D12 | Green si incontra **più volte durante la storia**, senza dire il suo nome. Il nome lo dice la madre |
+| D13 | **Niente oggetti da consegnare**: il giocatore porta solo i ritagli. Il cappello **ce l'ha Red**. La multa resta come battuta |
+| D14 | **Green arriva a Cannella dopo che Blue è partito** (15 medaglie, `CinnabarIsland_EventScript_BlueLeaves`): due scene insieme si tolgono forza |
+| D15 | **La madre racconta la telefonata e chiede aiuto**. Sa di Green e le crede a metà: "Oak dice che è impossibile" |
+| D16 | **La donna del Percorso 26 parla solo se hai gli altri quattro ritagli**: senza, cura e basta, con le battute di oggi, e nessuno dice "torna quando li hai". Sa benissimo che era Red: **non sa che lo cercano**. Gli ha dato un letto e il telefono; è ripartito in volo prima dell'alba, e non ha visto da che parte |
 | D17 | **La foto si fa a casa**, nell'epilogo, non in vetta |
 | D18 | **Red's Path prima della sosta** (fase 3c): fra la madre e Cannella tiene viva la storia |
 | D19 | La foto di Espeon della signora di Azzurropoli **l'ha spedita Green** durante il viaggio: una riga in più, nella fase 3c |
-| D20 | **Il monte è il sospetto, non una certezza** (01/01): per Green è "l'unico posto dove non ho ancora guardato". L'hanno chiuso **dopo** che Red era salito. Dal casello partono tre strade, e la donna non sa quale abbia preso |
-| D21 | **Un motore solo** (§1): via il giornale che lo dà per scomparso, Red che non vuole essere trovato, il lutto e l'equivoco della tappa |
+| D20 | **Green dice dov'è Red, e nessuno può confermarlo**. Oak ha buone ragioni per non crederle, e non cambia idea: il monte lo apre al giocatore per le sedici medaglie, come oggi. **Nessuna prova a metà Kanto**: se ci fosse, aspettare sette palestre sarebbe assurdo |
+| D21 | **Un motore solo** (§1): via il lutto, il giornale che lo dà per scomparso, Red che non vuole essere trovato, l'appuntamento capito male |
 | D22 | **Il libro riporta un dubbio, non un ordine**: ogni dialogo contiene un indizio, e il libro lo ripete come pensiero del giocatore. Mai "vai lì e parla con quello" (§3, *Gli indizi*) |
-| D23 | **Lorelei ha salvato Green** (01/01). I suoi testi di oggi reggono: i Lapras sono **fuggiti** dalle Spumarine, non ci si sono rintanati, e lei li richiama da allora. A raccontarlo è Green |
-| D24 | Green **raccoglie le medaglie** insieme al giocatore, perché aprono il monte (01/01, annulla "non le ritira"). Le targhe di Johto restano com'erano: "La targa? La stanno ancora incidendo" |
-| D25 | **Oak** tiene il racconto del Charmander e apre il monte. Non fa salire Green prima: "non vuole perderne due" |
+| D23 | **Lorelei non ha salvato Green** (01/01, corregge la versione precedente): conosce Red e l'avrebbe avvisato. È lei a dargli la pista dei Lapras, e li richiama **anche per Green**. I suoi testi di oggi restano identici |
+| D24 | Green **raccoglie le medaglie** perché aprono il monte. Le targhe di Johto restano com'erano: "La targa? La stanno ancora incidendo" |
+| D25 | **Oak sbaglia in buona fede**: tiene il racconto del Charmander e apre il monte solo a chi ha sedici medaglie. La sua posizione la riferiscono la madre e Green: non ha scene nuove |
 | D26 | **Il gancio**: il signore di Violapoli è curioso e chiede di tenergli da parte altre storie su quel ragazzo |
-| D27 | **Red sale una volta sola e resta** (01/01): con le visite mensili, scendendo, avrebbe saputo di Green |
-| D28 | **Prima la lotta, poi Green** (01/01): se sapesse che è viva non lotterebbe, correrebbe giù. Il giocatore non fa in tempo a dirglielo |
-| D29 | **Il ricovero** (01/01): spiega perché Red è sempre avanti di mesi e perché la madre non ha potuto avvisarlo |
-| D30 | **Red non è muto**: è come Link, parla ma non lo si legge. I personaggi possono riferire che cosa ha detto; è di poche parole, non silenzioso. In vetta restano i suoi puntini di oggi |
+| D27 | **Red sale una volta sola e resta** ad aspettare: niente visite mensili |
+| D28 | **Prima la lotta, poi Green**: se sapesse che è viva non lotterebbe, correrebbe giù |
+| D29 | **Il ricovero è sull'isola**: mesi di cure, poi l'attesa della nave. Green torna **durante** il viaggio del giocatore, così nessuno ha avuto mesi per avvisare Red |
+| D30 | **Red non è muto**: è come Link, parla ma non lo si legge. I personaggi riferiscono che cosa ha detto; è di poche parole, non silenzioso. In vetta restano i suoi puntini di oggi |
+| D31 | **La macchina fotografica Green ce l'ha già** (proposta di Claude): gliel'ha data la madre il giorno del ritorno. Dopo mesi di ricerca non farebbe una deviazione prima di salire. In vetta è gelata |
 
 Paletti: Red resta **battibile senza la missione**, come oggi; i ritagli sono sottomissioni di **una
 sola voce** del libro; il resto del gioco non si tocca.
 
 **Proposte di Claude, da confermare con l'utente:**
 
-- *Prima della fase 3b*: **che cosa va a prendere Green dalla madre** prima di salire. Consigliata la **macchina fotografica**:
-  in vetta prova a usarla ed è gelata, quindi la foto si fa a casa.
-- *Prima della fase 3b*: **una riga in più per Lorelei** a storia finita, quando la sua missione è chiusa. Facoltativa.
+- *Prima della fase 3b*: **una riga in più per Lorelei** a storia finita, quando la sua missione è chiusa: Green è andata a dirle che è viva, e lei l'ha sgridata per un'ora. Facoltativa.
 - *Prima della fase 3b*: **il finale di Blue**. È il terzo della storia e oggi non chiude. Consigliato: niente scena nuova;
   dopo l'epilogo vale la battuta che c'è già (*"He laughed so hard that he had to sit down"*) e lui, in palestra, smette
   di chiedersi dove sia Red.
@@ -137,24 +176,27 @@ dopo Lance. Quindi Red può aver **vinto**, ma non essere **certificato**.
 **Green** non è nominata in nessuno script di HnS (`LEAF` e `GREEN` cercati il 31/12). Lo sprite sulla
 mappa `OBJ_EVENT_GFX_LEAF` è fuori da ogni `#if`
 (`object_event_graphics_info_pointers.h:793`); `GREEN_NORMAL` è solo di Rosso Fuoco. **Da provare in
-emulatore** la palette. Nessuna lotta con lei prevista. **Porta un cappello bianco**: è quello nuovo,
-"il vecchio l'ho perso in mare". Va detto una volta sola, di passaggio: torna in vetta.
+emulatore** la palette. Nessuna lotta con lei prevista. **Porta un cappello bianco** in ogni scena: è un regalo
+dell'isola, "il mio l'ho perso in mare". Va detto una volta sola, di passaggio: torna in vetta.
 
 **Gli incontri con Green** (luoghi e spunti proposti da Claude, battute dell'utente). La targhetta non
-dice il nome fino a Cannella.
+dice il nome finché non l'ha detto la madre.
 
 | Dove | Che cosa fa | Che cosa si capisce |
 | --- | --- | --- |
-| Porto di Olivinopoli | scende dalla nave; chiede di un ragazzo di poche parole. "È passato di qui? Mesi fa? Uffa, sempre mesi fa!" | cerca qualcuno che è avanti |
+| Porto di Olivinopoli (esterno, piove già oggi) | scende da una navetta postale, scottata dal sole e senza bagagli: "Scusa, **che mese è?**" Poi cerca un telefono e corre via | è stata lontana a lungo, e non per scelta |
 | Ebanopoli | ha battuto Sandra e ha pagato lei la multa: "mi deve dei soldi". Ha otto medaglie, come te: "La targa? La stanno ancora incidendo" | è la ragazza dei ritagli, e le servono medaglie |
-| Percorso 26-27 | guarda il Monte Argento, chiuso: "dovevamo salirci insieme. È l'unico posto dove non ho ancora guardato. Me ne servono altre otto." L'unica volta che non scherza; il cappello nuovo | cerca da tanto, e dove vuole arrivare |
-| Cannella | è tornata dove è successo. Racconta l'eruzione, il Lapras, Lorelei, il ricovero. Le manca solo Blue | tutta la sua metà |
+| Percorso 26-27 | guarda il Monte Argento: "Lo so che è lassù. Non mi crede nessuno. Otto fatte, otto da fare." L'unica volta che non scherza; il cappello regalato | sa dov'è, e non può andarci |
+| Cannella | è tornata dove è successo. Racconta il Lapras, l'isola, la lettera. Le manca solo Blue | tutta la sua metà |
 
-- **Quando c'è**: ogni incontro di Johto vale da solo, in qualunque ordine, e sparisce dopo averle parlato. A Cannella
-  arriva quando la madre ha raccontato **e Blue è partito**. Da lì gli incontri saltati a Johto spariscono, e la scena di
-  Cannella deve reggere anche senza.
-- **Con la 16ª medaglia già presa** la scena di Cannella ha la sua variante: anche lei ha appena battuto Blue. In tutti e due i
-  casi ti manda avanti ("se c'è, non farlo scappare!") e passa prima dalla madre.
+- **Quando c'è**: a Johto vale l'ordine della tabella. Ogni incontro sparisce dopo averle parlato, e **uno successivo cancella
+  quelli prima**: non può chiedere che mese è dopo aver battuto Sandra. Saltarli non blocca niente, ma
+  una battuta che ricorda il porto ("sei tu, quella volta del mese!") serve in due versioni.
+- **Il protagonista può essere maschio o femmina**: nessuna battuta deve deciderlo.
+- A Cannella arriva quando la madre ha raccontato **e Blue è partito**. Da lì gli incontri di Johto spariscono, e la scena deve
+  reggere anche per chi non l'ha mai vista.
+- **Con la 16ª medaglia già presa** la scena ha una variante: Blue le ha dato appuntamento per domani. In tutti e due i casi vai
+  avanti tu: "se ci arrivi prima, non farlo scappare!".
 - **Oggetti in `map.json`**: porto esterno 3, Percorso 26 16, Percorso 27 20, Ebanopoli 25, Cannella 20 (con
   Blaine e una recluta Rocket; Blue è già partito). Al massimo 16 vivi insieme: contare in emulatore, di notte.
 
@@ -168,14 +210,14 @@ Azzurropoli (*Eevee in the Sun*: ricevuta poco dopo averle affidato l'Eevee: l'h
 | 9 | marinaio, Olivinopoli (11,44) | `OlivineCity_EventScript_Sailor1` (180) | registro del porto | Blastoise traina in porto una nave in panne. Lui non vuole niente, lei un gelato |
 | 10 | donna, Fiorlisopoli (18,47) | `CianwoodCity_EventScript_ChucksWife` (65) | attestato | Snorlax vince la gara di mangiate |
 | 11 | allenatrice, Ebanopoli (44,31) | `BlackthornCity_EventScript_CoolTrainerF2` (117) | multa | Charizard scioglie un pezzo del Sentiero Gelato; Sandra dice che la sconfitta "non vale" |
-| 12 | donna che cura, Percorso 26 (4,4) | `Route26_House1_EventScript_HealWoman` (4) | libro degli ospiti | **dopo l'eruzione**: la firma di Red, l'impronta di Pikachu e una riga, "Cerco una ragazza". Ultima traccia |
+| 12 | donna che cura, Percorso 26 (4,4) | `Route26_House1_EventScript_HealWoman` (4) | libro degli ospiti | **qualche settimana fa**: "Grazie per il letto e per il telefono. Mi resta l'ultima tappa. Red", con l'impronta di Pikachu. Ultima traccia |
 
 - **La donna di Fiorlisopoli è la moglie di Furio**, non una passante: dà la MN Volo. La sua scena
   viene prima; il ritaglio dopo. Il signore di Violapoli racconta già del *"young kid"*.
 - I primi quattro ritagli si trovano **in qualunque ordine**: nessun testo può dare per visto un altro. La pagina del
   Percorso 26 arriva sempre per ultima (D16).
-- **Il ritorno di Red da solo** lo dicono i testimoni, e a Green l'hanno già detto: per questo lei sa che lui la cerca. Nessuno
-  dei due l'ha saputo in tempo: lui è passato prima che lei uscisse dal ricovero.
+- **Il ritorno di Red da solo** lo dicono in due, in modo diverso: a Violapoli ha chiesto se lei si fosse fatta viva, a Olivinopoli
+  ha chiesto delle correnti. A Ebanopoli l'allenatrice ha invece visto **lei**, ieri, che pagava la multa.
 - I ritagli non scadono: i testimoni restano lì anche dopo la Lega. Chi ne ha saltato uno deve tornare a Johto.
 
 **Gli indizi** (D22; bozze di Claude, testi dell'utente). Il libro ha due righe e un luogo per passo
@@ -187,19 +229,24 @@ Azzurropoli (*Eevee in the Sun*: ricevuta poco dopo averle affidato l'Eevee: l'h
 | Olivinopoli | "chiese che isola fosse quella laggiù" | Guardavano un'isola, al largo. Ci saranno andati? | idem |
 | Fiorlisopoli | "lei parlava di aria fredda e di draghi" | Aria fredda e draghi. Dove si trovano insieme? | idem |
 | Ebanopoli | "andavano verso Kanto, a piedi: lei parlava di una montagna" | Verso Kanto a piedi. Li avrà visti qualcuno? | Verso Kanto |
-| Percorso 26 | "È andato verso il casello. La sua famiglia sarà in pensiero" | È passato dal casello, mesi fa. A casa sua sapranno dov'è? | Biancavilla |
-| madre | "Green torna spesso dov'è successo" | Green torna dov'è successo. Un posto pieno di cenere? | Da qualche parte a Kanto |
-| Green | "è l'unico posto dove non ho guardato" | Un solo posto dove nessuno ha guardato. Ma è chiuso a quasi tutti. | ? |
+| Percorso 26 | "Ha telefonato a casa, poi è ripartito prima dell'alba" | Ha telefonato a casa, prima di ripartire. Che cosa avrà detto? | Biancavilla |
+| madre | "Green dice di sapere dov'è. Torna spesso a Cannella" | Green dice di sapere dov'è. E torna sempre dove si sono persi. | Da qualche parte a Kanto |
+| Green | "lassù, e mi manca una medaglia" | Lei sa dov'è, e nessuno le crede. Il monte si apre con sedici medaglie. | ? |
 | vetta | scendono insieme | Saranno arrivati a casa? | Biancavilla |
 
 - **Ordine sparso**: il libro mostra l'indizio che porta al **primo ritaglio mancante**. Se quel dialogo non è
   ancora stato sentito, un testo generico: "La storia ha un buco. Dove sono stati, prima?".
 - **La ragazza non compare mai nel libro** prima della madre: collegarla ai ritagli è compito del giocatore.
-- **Prima delle 15 medaglie** Green non è a Cannella. Un abitante dice che un anno fa una ragazza è annegata lì davanti, e che
-  l'altro giorno è tornata a salutare: "Mi è preso un colpo". Così chi ci va presto sa che deve ripassare.
+- **Prima delle 15 medaglie** Green non è a Cannella. Un abitante dice che un anno fa ha visto una ragazza sparire in mare, e che
+  l'altro giorno gli ha bussato alla porta: "Mi è preso un colpo". Così chi ci va presto sa che deve ripassare.
 - **L'epilogo**, la prima volta, funziona a qualunque ora; gli orari di D11 valgono dopo.
 
 **La madre**: `PalletTown_RedsHouse_1F_EventScript_Mom`; oggi dice *"He hasn't called either"*.
+
+**Il monte**: la tormenta c'è già (`WEATHER_SNOW`, `SE_M_BLIZZARD`). Ai piedi c'è un Centro Pokémon
+(`MtSilver_PokemonCenter_hns`, con un'infermiera): per questo Oak dice di averlo chiamato. Il guardiano sta nel casello
+(`ReceptionGate_EventScript_SilverGuard`), e Oak apre il passaggio a 16 medaglie (`PalletTown_Lab_Text_OakOpenMtSilver`: *"it's off
+limits. But we can make an exception in your case"*).
 
 **La vetta**: `data/maps/MtSilver_SummitDay_hns/scripts.inc`.
 - Red parla (`.....`), poi `trainerbattle_no_intro` con `TRAINER_RED_HNS`, o `TRAINER_RED_POSTOBC_HNS`
@@ -259,7 +306,7 @@ Una fase, una sessione (3a e 3b sono due). Modelli per famiglia: mai sopra Opus,
 | --- | --- | --- | --- |
 | 0 | **Pagina dei dialoghi** (niente codice): una voce per battuta come in `side-quests-3`, con scena, limiti di riga e chi sa che cosa. Ritagli, madre, Green, vetta, epilogo; capipalestra dopo. **La sezione `giardino` della pagina va tolta** (D9). **La pagina fatta prima dell'01/01 ha la storia vecchia**: vanno rifatte le voci di testimoni, madre, vetta ed epilogo, e aggiunta Green, salvando ciò che l'utente ha già scritto | Sonnet | l'utente ha scritto le battute delle fasi 2 e 3 (capipalestra compresi); ogni voce rivista e tradotta |
 | 1 | **Fondamenta**: id e voce del libro, bit, `WhatRedLeft_GetState` unico lettore (script, libro, punti esclamativi), uno strumento chiave **in coda** (i ritagli) | Opus | build verde; test: ogni stato da bloccata a finita, ritagli in ordine sparso con l'indizio giusto a ogni combinazione, bit vecchi (0-7) intatti, e falliscono senza la modifica; `.sav` esistente: missione bloccata, *Living Fossils* e *Cat Burglars* invariate |
-| 2 | **I cinque testimoni** con i loro punti esclamativi, **e i tre incontri con Green a Johto** | Sonnet | in emulatore ogni ritaglio si riceve una volta sola; Green con la palette giusta, incontri in ordine sparso, saltati e ripresi, al massimo 16 oggetti vivi; la moglie di Furio dà ancora Volo, la donna del Percorso 26 cura ancora e parla solo con i quattro ritagli; ogni passo del libro in chiaro e scuro; test sui punti esclamativi |
+| 2 | **I cinque testimoni** con i loro punti esclamativi, **e i tre incontri con Green a Johto** | Sonnet | in emulatore ogni ritaglio si riceve una volta sola; Green con la palette giusta, incontri nell'ordine della §3, con quelli saltati che spariscono, al massimo 16 oggetti vivi; la moglie di Furio dà ancora Volo, la donna del Percorso 26 cura ancora e parla solo con i quattro ritagli; ogni passo del libro in chiaro e scuro; test sui punti esclamativi |
 | 3a | **Madre e Green**, e l'abitante di Cannella che accenna alla ragazza prima delle 15 medaglie | Sonnet | in emulatore dalla madre a Cannella, anche senza averla mai incontrata a Johto, con 15 e con 16 medaglie; Green a Cannella solo dopo la madre e dopo la partenza di Blue; *Oak's Starters* e *Blue Tea* invariate, a metà e finite; Rocket di Biancavilla e Cannella invariati. Test sugli stati |
 | 3b | **Vetta ed epilogo**: arrivo di Green, titoli, casa, foto, Red fra casa e monte, battute di Biancavilla e di Blue | Opus | in emulatore: Red battuto **senza** missione come oggi; con la missione, per tutte e due le sue squadre, e l'arrivo di Green; sconfitta e secondo tentativo; Red già battuto prima della missione; Red a casa e in vetta alle ore giuste; titoli, ricarica, epilogo; dopo, Red si trova e si risfida; Nuzlocke che si chiude ancora. Test sugli stati. **Serve il `.srm`** dell'utente vicino al Monte Argento |
 | 3c | **Red's Path** (D10) e la storia di Oak | Sonnet | le otto palestre in emulatore, prima e dopo la sfida; capopalestra al Dojo; premi e ordine invariati; test esistenti di Red's Path verdi |
@@ -269,6 +316,9 @@ Una fase, una sessione (3a e 3b sono due). Modelli per famiglia: mai sopra Opus,
 
 ## 6. Scartato, e perché
 
+- **Lorelei che salva Green** (01/01): conosce Red, le sarebbe bastato dirglielo (D23).
+- **Green sveglia da mesi mentre Red è ancora in viaggio** (01/01): madre, Oak, Blue e Lorelei l'avrebbero trovato.
+- **Una prova che convince Oak** (01/01): arriverebbe a inizio Kanto, e tutti aspetterebbero sette palestre senza motivo (D20).
 - **Red che la crede morta e si isola** (fino all'01/01): un eroe che sventa il Team Rocket non tace con la madre e con Oak per
   senso di colpa. Con lei: il cappello lasciato sul Percorso 26, la ricevuta come prova, i due giorni a letto.
 - **L'equivoco della "prossima tappa"** (01/01): Red che aspetta un anno a un appuntamento capito male. Non convinceva.

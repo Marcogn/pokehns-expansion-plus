@@ -158,8 +158,9 @@ sit down".
 <details><summary><b>How does it begin?</b></summary>
 
 The gentleman in the Violet City Pokémon Center keeps a newspaper clipping about a boy of few words
-who beat Falkner and left without his Badge. If you hear any other story about him, he would love
-to know. The quest book then follows the trail with a doubt of your own, never with an order.
+who beat Falkner and left without his Badge. He was travelling with a girl. Last month he came by
+again, alone. If you hear any other story about those two, the gentleman would love to know. The quest
+book then follows the trail with a doubt of your own, never with an order.
 
 </details>
 
@@ -167,27 +168,23 @@ to know. The quest book then follows the trail with a doubt of your own, never w
 
 | Where | Who | What it is | What happened |
 | --- | --- | --- | --- |
-| Violet City, Pokémon Center | a gentleman | a newspaper clipping | Falkner chases the winner through town, Badge in hand. The boy's only statement is "Thank you"; the girl who was with him gave eleven |
-| Olivine City | a Sailor | the harbor log | a Blastoise tows a ship into port |
+| Violet City, Pokémon Center | a gentleman | a newspaper clipping | Falkner chases the winner through town, Badge in hand. The boy's only statement is "Thank you"; the girl gave eleven |
+| Olivine City | a Sailor | the harbor log | a Blastoise tows a ship into port. Later the boy came back alone, asking about the currents |
 | Cianwood City | Chuck's wife, after she has given you Fly | a certificate | Snorlax wins the eating contest. His friend collects the prize |
-| Blackthorn City | a Trainer | a fine | Charizard melted a piece of the Ice Path. The girl has just paid it |
-| Route 26, the house where you can rest | the woman who heals you | a page of her guest book | "Thank you. I'm looking for a girl", and a Pikachu's footprint |
+| Blackthorn City | a Trainer | a fine | Charizard melted a piece of the Ice Path. The girl paid it yesterday |
+| Route 26, the house where you can rest | the woman who heals you | a page of her guest book | "Thank you for the bed and the phone. One last stop to go. Red" |
 
-The first four can be found in any order, and they tell of a happy trip. But some of these people
-saw the boy again, months ago. He was alone.
-
-The woman on Route 26 only speaks up once you have the other four; until then she heals your
-Pokémon, as always. She did the same for him. He left toward the gate of the Pokémon League, and
-nobody has seen him since.
+The first four can be found in any order. The woman on Route 26 only speaks up once you have them all;
+until then she heals your Pokémon, as always. Red slept there a few weeks ago, called his mother and
+flew away before dawn. She had no idea that anybody was looking for him.
 
 </details>
 
 <details><summary><b>Who do I keep running into in Johto?</b></summary>
 
-A girl with a white hat, at the port of **Olivine City**, in **Blackthorn City** and on
-**Routes 26-27**. She is looking for a boy with a Pikachu, and she is always a few months late. She
-is collecting Badges, just like you: Mt. Silver is the one place where she has not looked, and it is
-closed to anyone with fewer than sixteen.
+A girl with a white hat. At the port of **Olivine City** she gets off a small mail boat with no luggage
+and asks you what month it is. In **Blackthorn City** she already has eight Badges. On **Routes 26-27**
+she is staring at Mt. Silver: she knows that someone is up there, and nobody believes her.
 
 Miss her, and the story still makes sense.
 
@@ -196,24 +193,28 @@ Miss her, and the story still makes sense.
 <details><summary><b>Where do I go when I reach Kanto?</b></summary>
 
 To Red's mother, in **Pallet Town**. She jokes about the clippings until she gets to the page from
-Route 26. Then she tells you: the girl is **Green**, and the two of them have been looking for each
-other for a year. He left saying that he would not come back without her. By the time she woke up in
-a hospital bed, he was already far away.
+Route 26. That was the night of his last call: "One last stop to go. I'll wait for her there." He had
+called every week. Then nothing.
 
-She asks for your help.
+A few days later the phone rang. It was **Green**, the girl everybody thought had drowned. She says that
+Red is on Mt. Silver. Prof. Oak called the guard and the Pokémon Center at the foot of the mountain:
+nobody has seen him, and nobody can fly in that blizzard. Only Trainers with sixteen Badges may go up.
+
+So Green is collecting them. His mother asks you to help her.
 
 </details>
 
 <details><summary><b>And after the 15th Badge?</b></summary>
 
-Green is on **Cinnabar Island**, once Blue has gone back to his Gym. When the volcano erupted she
-tried to calm a frightened Lapras, and it dived with her on its back. Everybody there gave her up
-for dead. *Lorelei* found her in the Seafoam Islands and had her looked after: she was unconscious
-for weeks, and it took her months to recover.
+Green is on **Cinnabar Island**, once Blue has gone back to his Gym. When the volcano erupted she climbed
+on a frightened Lapras to calm it down, and it dived. It left her on an island that is on no map, with no
+phone and a boat twice a year. She had a fever when the first one came. The islanders sent a letter to the
+only place she named in her sleep: Cinnabar. There was no Cinnabar left to deliver it to.
 
-She only needs Blue's Badge now. If you get to Mt. Silver first, do not let him run away.
+She is one Badge short. If you get up there first, do not let him run away.
 
-What happened to the Lapras is told in [Lorelei's own quest](FAQ.md#the-old-elite-four).
+*Lorelei* has been calling the Lapras back every night, and Green with them:
+[her own quest](FAQ.md#the-old-elite-four) tells you about it.
 
 </details>
 
@@ -239,48 +240,62 @@ him as always.
 to enjoy it. Then the door opened and **Red** walked in: the boy from the same town, the one who had
 just broken up Team Rocket. He never let Blue win when it mattered. That day it mattered.
 
-Red did not want the throne. What he liked was the road, and **Green** liked it too. They left for
-Johto together. He beat the Gym Leaders, said thank you and walked away without the Badges, while
-Falkner ran after him and Green talked to the press. His Blastoise towed a ship into Olivine, and
-his Snorlax won an eating contest in Cianwood. His Charizard melted a piece of the Ice Path, and they
-left Blackthorn owing money. There was one place still on the list, to be climbed together: Mt. Silver.
+Red did not want the throne. What he liked was the road, and **Green**, who had grown up in his house,
+liked it even more. They left for Johto together. He beat the Gym Leaders, said thank you and walked away
+without the Badges, while Falkner ran after him and Green talked to the press. His Blastoise towed a
+ship into Olivine, and his Snorlax won an eating contest in Cianwood. His Charizard melted a piece of the
+Ice Path, and they left Blackthorn owing money. There was one stop left, and she had chosen it: the top
+of Mt. Silver.
 
-Then the volcano of Cinnabar Island erupted, and they ran to help.
+Then the volcano of Cinnabar Island erupted, and they ran to help instead.
 
-Red dug people out of the rubble. Green was on the shore. The sea had grown hot, the Lapras had gone
-mad with fear, and she climbed on the back of one to calm it down. It dived. People waited for a long
-time, looking at the water. Neither of them came up.
+Charizard pulled a Charmander out of the rubble. Down on the shore the sea had grown hot, and the Lapras
+had gone mad with fear. Green dropped her bag, climbed on the back of one and talked to it. It dived. Red
+and Blastoise were in the water a moment later, and they looked until dark. Everybody on the beach said
+that she was dead.
 
-Everybody said that she was dead. Red said that Lapras have to come up to breathe. He searched the
-Seafoam Islands cave by cave, and on a shelf of ice he found her hat. Just the hat. But a hat does not
-get there on its own: somebody had come out of that water.
+Red said that Lapras carry people. They don't drown them. He went to the Seafoam Islands, where they
+lived. They had all fled, but in the last cave, on the ice, there was her hat. So he went to the one
+person who knew them better than anybody: **Lorelei**, of the Elite Four. "Find them," she told him, "and
+you'll find her." Then she left the League, went down into that cave and started calling them home. She has
+done it every night since, for the Lapras and for the girl.
 
-He was right, and he was late. **Lorelei**, who studied the Lapras, had found Green there, half
-drowned, and had taken her away to be looked after. Nobody knew who the girl was. She slept for weeks.
+Red took the Charmander to Prof. Oak and Green's bag to his mother. "I'm not coming back until I find
+her," he said. He asked the sailors where the currents go. He asked everyone who had met the two of them
+whether she had written. Every week he called home, and every week the answer was the same.
 
-Red had taken a little Charmander to Prof. Oak and had stopped at home. "I'm not coming back until I
-find her," he told his mother, and she knew him well enough not to argue. His phone was at the bottom
-of the sea. He went back to every place where they had been happy. He asked the sailors of Olivine
-about the currents. He battled, he asked again, he moved on. On Route 26 he let his Pokémon rest for a
-night. Only Mt. Silver was left, the last stop, the one she had chosen. She was not there either.
+The currents go to an island that is on no map. That is where the Lapras had left her, half drowned,
+with a fever that took months to pass. Nobody there knew who she was. There was no phone, and the boat came
+twice a year. When it came the first time she was still asleep. All she ever said in her sleep was
+"Cinnabar", so the islanders wrote a kind letter, *we have found a girl*, and sent it to Cinnabar. There was
+nobody left to open it. When she could walk she built a raft. It lasted eleven minutes. She went back to
+waiting for the boat.
 
-He decided to wait a little. He trained. It snowed. Each day he hoped a little less, and each day he
-stayed. Behind him they closed the mountain: too dangerous, sixteen Badges or nothing.
+After ten months Red had looked everywhere but in one place. He knocked at a house on Route 26, asked for a
+bed and for the phone, and called his mother. "One last stop to go," he said. "I'll wait for her there."
+Before dawn he climbed on Charizard and flew into the blizzard.
 
-When Green opened her eyes, she asked for him. His mother cried on the phone, and then she had to tell
-her that he had left. It took Green months to get back on her feet, and the minute she could walk
-she was on a ship. *He came by months ago*, they told her in Olivine. *He came by months ago*, they
-told her everywhere. She paid his fine. At the end of the road there was a mountain with a guard in
-front, and she had never collected a Badge in her life. So she started.
+Green was not at the top. But she had chosen that place, and if she was alive, sooner or later she would
+come. So he stayed. There is no signal up there.
 
-That is when a Trainer from New Bark Town comes in, with the same Badges, on the same road, and a
-gentleman in Violet City who loves a good story. A clipping, a harbor log, a certificate, a fine, a
-page from a guest book. A mother who stopped joking. A girl in front of a volcano, one Badge short,
-who said: if you get there first, don't let him run away.
+A few days later a mail boat reached Olivine in the rain, and a sunburnt girl asked the first person she
+met what month it was.
 
-The Trainer got there first. At the top there was a boy with an old white hat in his hands. He looked
-up. They battled, because when two Trainers' eyes meet, that is what happens, and there was no time
-to say anything.
+That person was you.
+
+She ran to the phone, and then she ran home. Red's mother hugged her for a long time and told her about the
+last call, and Green knew. *The last stop.* Prof. Oak listened to her. He called the guard, and he called
+the Pokémon Center at the foot of the mountain. Nobody had seen a thing, and no one could fly in that
+storm. He had almost lost one of them already. Sixteen Badges, he said, like everybody else. He was being
+careful, and he was wrong. Green had never collected a Badge in her life. She picked up her bag and started.
+
+You were on the same road, collecting other things: a clipping, a harbor log, a certificate, a fine, a page
+from a guest book. Nobody else had talked to all those people. By the time you reached the volcano and she
+told you her half, you had the other one. But the mountain does not open for a good story. It opens for
+sixteen Badges, and you got there one Gym ahead of her.
+
+At the top there was a boy with an old white hat in his hands. He looked up. When two Trainers' eyes meet
+they battle, and there was no time to say anything.
 
 Then there were steps in the snow. Somebody was running.
 
