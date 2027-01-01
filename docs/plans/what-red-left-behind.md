@@ -137,9 +137,11 @@ Red e il ritorno di Green. **Nessuna risolve niente**: Green arriva in vetta per
 | D32 | **Red's Path non è un evento** (01/01). Il visore è l'**archivio delle lotte ufficiali** della Lega, che le palestre usano per allenarsi. Il capopalestra ha un motivo suo: non sa ancora come ha perso contro quel ragazzo, e vuole vedere te. L'ordine è quello del viaggio, perché la squadra di Red cresce a ogni tappa. **Otto volte sei Red, la nona ce l'hai davanti.** Ricordi in §3 |
 | D33 | **Il Lapras di Green è quello di Red** (01/01): in Red's Path ce l'ha da Blaine in poi, in vetta no. L'ha liberato alle Spumarine dopo la Lega. Blaine dice solo che l'ha liberato, Green solo che lo conosceva: **il collegamento lo fa il giocatore** |
 | D34 | **Ritocchi alle altre missioni** (01/01, fase 3d): battute e piccoli agganci, nessuna lotta nuova. Tabella in §3, *Le altre missioni* |
+| D35 | **La lotta con Petrel chiude *Rocket Infiltrators*** (01/01, fase 3e): due contro due con Bellocchio. Sta in questo piano per non aprirne un altro, ma **con la storia di Red non c'entra**: nessun testo li collega. Scena e fatti in §3, *Il finale dei Rocket* |
+| D36 | **Ogni dialogo passa dalla skill `story-check`** (01/01): la crea la fase 0, le fasi 2-3e la usano su ogni testo prima della traduzione. Com'è fatta: §3, *La skill dei dialoghi* |
 
 Paletti: Red resta **battibile senza la missione**, come oggi; i ritagli sono sottomissioni di **una
-sola voce** del libro; il resto del gioco non si tocca, tranne le battute della fase 3d.
+sola voce** del libro; il resto del gioco non si tocca, tranne le battute della fase 3d e la scena della 3e.
 
 **Dalla revisione di tutte le missioni collegate (01/01), adottate salvo veto dell'utente** (ognuna è una o due battute):
 
@@ -325,7 +327,64 @@ Red ha Lapras nelle sfide 7 e 8 (`battle_partners.party`), quella della vetta no
   non si rivede, come oggi.
 - **Nel libro** la voce di questo piano viene **prima** dei quattro vecchi Superquattro, che si aprono tutti insieme alla 16ª
   medaglia: l'ordine lo decide la fase 1 (`quest_book.md`).
-- **Una lotta contro Petrel** non è in questo piano: idea in `new_quests.md`.
+- La battuta su Petrel prepara la fase 3e, ma deve reggere anche da sola.
+
+**Il finale dei Rocket** (D35, fase 3e). Scena proposta da Claude, battute dell'utente.
+
+*Chi è Petrel e che cosa vuole.* Ha passato tre anni a insegnare a cinquanta reclute a travestirsi, e non si accorge di essere
+pessimo: a Mogania si finge Giovanni, a Fiordoropoli il direttore della radio. Poi il Team Rocket si è sciolto, e a lui nessuno ha
+detto che la scuola era chiusa. **Rivuole i suoi allievi**: è affezionato a loro, e vuole sapere da te dove li tengono.
+
+1. Preso il cinquantesimo, il libro dice: "LOOKER aspetta a LAVANDONIA. È arrivato a piedi?"
+2. A Lavandonia c'è Bellocchio con Abra, fermi. **Gli si parla quando si vuole**: nessuna lotta a sorpresa.
+3. "Ottimo lavoro! Ricordami una cosa: gli agenti... dove li abbiamo messi?" Bellocchio non lo chiederebbe: è il dettaglio sbagliato,
+   come per ogni recluta.
+4. Scoperto, prova a scappare: "ABRA, TELETRASPORTO!" L'Abra dice "...ABRA?" **e se ne va a piedi**: è l'ultima recluta. Il giocatore
+   ha sentito quella battuta quindici volte, e qui si rovescia.
+5. Arriva il vero Bellocchio, con il vero Abra. Guarda il finto: "...Io non sto così." Due contro due.
+6. Battuto, Petrel vuole solo sapere com'erano: "Almeno uno... era bravo?" Bellocchio, dopo una pausa: "Quello di {una città} mi ha quasi
+   fregato". Premio, e TELETRASPORTO, stavolta vero.
+
+*Obiezioni già chiuse.* **Cinquantuno agenti?** Il rapporto diceva "circa cinquanta", e l'ultimo non c'era: Petrel ha contato male.
+**Perché Petrel è libero?** Battuto due volte, nessuno l'ha mai arrestato. **Perché serve Bellocchio?** Sono in due, e l'arresto è suo.
+**Perché non lo arresta e basta?** È Pokémon: prima si lotta.
+
+*Fatti verificati (01/01).*
+- **Precedente**: la lotta con Lance al covo di Mogania (`RocketHideout_B2F_hns/scripts.inc:293-329`): `SavePlayerParty`,
+  `ChooseHalfPartyForBattle`, `multi_2_vs_2`. Da copiare e poi provare: squadra rimessa a posto dopo vittoria **e** sconfitta (PS,
+  esperienza e strumenti usati compresi), annullamento della scelta, meno di tre Pokémon sani.
+- **Sconfitta**: a Mogania è uno svenimento scritto a mano (`SetCB2WhiteOut`). Qui uguale; Petrel resta a Lavandonia e si riprova.
+- **Id in coda**: allenatori 683 (Petrel) e 684 (ultima recluta), `TRAINERS_COUNT_HNS` a 685 su 864; alleato
+  `PARTNER_LOOKER_HNS` prima di `PARTNER_DUMMY`. Restano fuori dal TcloneR e dal conteggio dei cinquanta
+  (`ROCKET_INFILTRATOR_COUNT` e i test di `story_quests.c:124` non cambiano).
+- **Oggetti**: Bellocchio e Abra a Lavandonia ci sono già (`LOCALID_LAVENDER_TOWN_LOOKER`, `_ABRA`), ma servono **due coppie** insieme.
+  Petrel smascherato ha il suo sprite (`OBJ_EVENT_GFX_PETREL_HNS`). Oggi la mappa ha 21 oggetti: al massimo 16 vivi.
+- **Grafica che manca**: Bellocchio ha solo lo sprite sulla mappa. Servono il ritratto (64x64) e la **schiena** (64x256, come
+  `lance_hns.png`). **Ripiego senza grafica nuova**: l'alleato è **Lance**, che ha già schiena e ritratto, e ha mandato lui
+  Bellocchio da te. Serve comunque una squadra più alta del suo Lv. 42.
+- **Squadre**: Petrel oggi è a Lv. 30 e 38, le reclute a 55-60. Proposta: Petrel 62-64 con le evoluzioni dei suoi (Forretress,
+  Tyranitar, Cloyster), recluta 60, tre Pokémon ciascuno. Le decide l'utente.
+- **Quando**: 15 reclute battute, **nessun premio arretrato** (`RocketInfiltrator_IsPrizeOwed`, che ha la precedenza) e Petrel non battuto.
+  Lo stato è il flag di allenatore di Petrel: zero nei salvataggi vecchi, da verificare come per gli altri id.
+- **Libro**: con Petrel da battere la missione è **ancora aperta**. Chi l'aveva finita la ritrova con un passo in più, e i premi presi
+  restano presi. Le quindici righe non cambiano.
+- **Premio**: un flag dei due liberi (`0x4FD`), come quarta fascia di `sTiers` e di `PayPrizes` (vanno cambiate insieme): così la borsa
+  piena è già gestita. **Che cosa sia lo sceglie l'utente.**
+
+**La skill dei dialoghi** (D36). `.claude/skills/story-check/`, in inglese come le altre. Fonte: `danjdewhurst/story-skills`, licenza MIT,
+commit `4ad98b718e5788496a62898fcc2ddf3cc2742de0`. Quella raccolta serve a scrivere romanzi con un programma suo (`story`): **si copiano
+solo le guide**, niente programma e niente script.
+
+- `SKILL.md`, scritto da noi: quando si usa e che cosa si controlla. `LICENSE` originale, e in testa a ogni guida da dove viene.
+- `references/`: `dialogue-subtext`, `exposition`, `try-fail` (da `scene-craft`), `supporting-characters` (`character-management`), `comedy` e
+  `mystery-fair-play` (`genre-craft`), `prose-continuity` (`revision-continuity`), `translation` (`adaptation`). I comandi `story ...` citati lì dentro
+  non esistono da noi: si tolgono.
+- **Che cosa controlla, per ogni scena**: che cosa vuole chi parla; che cosa sa e che cosa non può sapere; se la battuta si riconosce
+  senza il nome; se una coincidenza risolve qualcosa; se l'indizio è stato dato prima; se due scene vicine hanno lo stesso umore; se una
+  risposta alle obiezioni del §1 è andata persa; se sta nelle caselle e regge in inglese.
+- **Come risponde**: battuta per battuta, "va bene" oppure che cosa non va, perché, e una proposta. **Non riscrive al posto
+  dell'utente** e non approva per cortesia.
+- Si richiama anche da `/add-quest` §1, e si aggiunge all'elenco delle skill di `CLAUDE.md` §7.
 
 ## 4. Spazio misurato (30/12, `side-quests-3.md` §4 e `save.md`)
 
@@ -334,7 +393,8 @@ Red ha Lapras nelle sfide 7 e 8 (`battle_partners.party`), quella della vetta no
 | Id di missione | 13 (59 su 72) | 1 |
 | Slot propri del libro | **0** (26 su 26) | 0: vedi sotto |
 | Bit di sottomissione | 24 (8-31) | 12 (ne restano 12: 20-31) |
-| Flag | 2 (0x4FD-0x4FE) | 0 |
+| Flag | 2 (0x4FD-0x4FE) | 1, il premio della fase 3e |
+| Id di allenatore | 181 (683 su 864) | 2, fase 3e |
 | Var | 0 | 0 |
 | ROM | 96,39 % (avviso della CI al 98 %) | solo testi e script |
 
@@ -361,14 +421,15 @@ Una fase, una sessione (3a e 3b sono due). Modelli per famiglia: mai sopra Opus,
 
 | # | Fase | Modello | Cancello per passare oltre |
 | --- | --- | --- | --- |
-| 0 | **Pagina dei dialoghi** (niente codice): una voce per battuta come in `side-quests-3`, con scena, limiti di riga e chi sa che cosa. Ritagli, madre, Green, vetta, epilogo; capipalestra dopo. **La sezione `giardino` della pagina va tolta** (D9). **La pagina fatta prima dell'01/01 ha la storia vecchia**: vanno rifatte le voci di testimoni, madre, vetta, epilogo e capipalestra (D32), e aggiunti Green, l'abitante di Cannella e le battute della revisione (§2) e quelle delle altre missioni (§3, D34), salvando ciò che l'utente ha già scritto | Sonnet | l'utente ha scritto le battute delle fasi 2 e 3 (capipalestra compresi); ogni voce rivista e tradotta |
+| 0 | **La skill `story-check`** (D36), poi la **pagina dei dialoghi** (niente codice): una voce per battuta come in `side-quests-3`, con scena, limiti di riga e chi sa che cosa. Ritagli, madre, Green, vetta, epilogo; capipalestra dopo. **La sezione `giardino` della pagina va tolta** (D9). **La pagina fatta prima dell'01/01 ha la storia vecchia**: vanno rifatte le voci di testimoni, madre, vetta, epilogo e capipalestra (D32), e aggiunti Green, l'abitante di Cannella e le battute della revisione (§2) quelle delle altre missioni (§3, D34) e la scena di Petrel (§3, D35), salvando ciò che l'utente ha già scritto | Sonnet | l'utente ha scritto le battute delle fasi 2 e 3 (capipalestra compresi); ogni voce passata da `story-check`, rivista e tradotta; scelti premio, squadre e grafica della fase 3e |
 | 1 | **Fondamenta**: id e voce del libro (prima dei vecchi Superquattro), bit, `WhatRedLeft_GetState` unico lettore (script, libro, punti esclamativi), uno strumento chiave **in coda** (i ritagli) | Opus | build verde; test: ogni stato da bloccata a finita, ritagli in ordine sparso con l'indizio giusto a ogni combinazione, bit vecchi (0-7) intatti, e falliscono senza la modifica; `.sav` esistente: missione bloccata, *Living Fossils* e *Cat Burglars* invariate |
 | 2 | **I cinque testimoni** con i loro punti esclamativi, **e i tre incontri con Green a Johto** | Sonnet | in emulatore ogni ritaglio si riceve una volta sola; Green con la palette giusta, incontri nell'ordine della §3, con quelli saltati che spariscono, al massimo 16 oggetti vivi; la moglie di Furio dà ancora Volo, la donna del Percorso 26 cura ancora e parla solo con i quattro ritagli; ogni passo del libro in chiaro e scuro; test sui punti esclamativi |
 | 3a | **Madre e Green**, la madre prima della missione, e l'abitante di Cannella che accenna alla ragazza prima delle 15 medaglie | Sonnet | in emulatore dalla madre a Cannella, anche senza averla mai incontrata a Johto, con 15 e con 16 medaglie; Green a Cannella solo dopo la madre e dopo la partenza di Blue; *Oak's Starters* e *Blue Tea* invariate, a metà e finite; Rocket di Biancavilla e Cannella invariati. Test sugli stati |
 | 3b | **Vetta ed epilogo**: arrivo di Green, titoli, casa, foto, Red fra casa e monte, battute di Biancavilla, Blue e Lorelei | Opus | in emulatore: Red battuto **senza** missione come oggi; con la missione, per tutte e due le sue squadre, e l'arrivo di Green; sconfitta e secondo tentativo; Red già battuto prima della missione; Red a casa e in vetta alle ore giuste; titoli, ricarica, epilogo; dopo, Red si trova e si risfida; Nuzlocke che si chiude ancora. Test sugli stati. **Serve il `.srm`** dell'utente vicino al Monte Argento |
 | 3c | **Red's Path** (D10, D32, tabella in §3), la chiusa di Oak, la foto della signora di Azzurropoli | Sonnet | le otto palestre in emulatore: ricordo prima della sfida, battute di oggi dopo, fuori ordine, con il capopalestra già invitato al Dojo e **senza Blaine** (sfida 7 dopo la 16ª medaglia); Sabrina e Blue nelle due varianti; introduzione mostrata una volta sola; premi, Allenatore originale, squadra piena e ordine invariati; test esistenti di Red's Path verdi, test sulla scelta del ricordo. In pari: `reds_path.md`, FAQ |
 | 3d | **Ritocchi alle altre missioni** (D34, tabella in §3) | Sonnet | in emulatore: Oak e Sandra con la missione aperta e finita, e Oak che valuta ancora il Pokédex e apre il monte; ultimo agente preso; terza consegna a Blaine a Cannella e al Dojo; il racconto di Fuji; uovo di Lorelei, anche senza posto. Nessuno stato, premio o flag cambiato; `quest_log` e smoke verdi. Solo testi e agganci negli script: nella PR si dice che cosa il runner non prova (§9 di `CLAUDE.md`) |
-| — | **Sosta**: l'utente gioca le fasi 1-3d. Se l'effetto non c'è, si rivedono testi e scene prima della vetrina | — | decisione dell'utente |
+| 3e | **Il finale dei Rocket** (D35, §3): scena a Lavandonia, lotta due contro due, passo nel libro, premio | Opus | test: stato (14 e 15 reclute, premio arretrato, Petrel battuto), libro riaperto e poi chiuso, conteggio dei cinquanta invariato, e falliscono senza la modifica. In emulatore: vittoria, sconfitta e secondo tentativo, con la squadra del giocatore identica a prima; scelta dei Pokémon annullata; meno di tre sani; borsa piena; due coppie di Bellocchio e Abra con le palette giuste, di giorno e di notte; level scaling, Nuzlocke e randomizer accesi; un `.sav` con la missione già finita. **Serve il `.srm`** dell'utente con i Rocket finiti o quasi |
+| — | **Sosta**: l'utente gioca le fasi 1-3e. Se l'effetto non c'è, si rivedono testi e scene prima della vetrina | — | decisione dell'utente |
 | 4 | **Vetrina e documenti**: README, *At a glance*, FAQ, `RED_STORY.md` (testi veri al posto delle bozze, via gli avvisi "in the works" e "planned"), CHANGELOG, regola `what_red_left.md`, `test-coverage.md` | Haiku | l'utente approva l'apertura del README e il sottotitolo; `/doc-sync` senza mancanze |
 | 5 | **Revisione finale** e PR in `master` | Opus | `/pr-review` sull'intero diff, `make check BUILD=hns TEST_SCOPE=core`, `smoke.py --maps`, ROM consegnata |
 
