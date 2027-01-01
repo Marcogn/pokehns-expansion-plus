@@ -77,3 +77,13 @@ La signora racconta che ha ricevuto da RED una foto di un Espeon, evoluto dal su
 perché vuole capire quale sia il suo preferito.
 Una volta che il giocatore ha catturato un Umbreon, può tornare dalla signora della Villa e mostrarlo.
 La ricompensa sarà un Eevee a livello 5 con OT del giocatore e amicizia vicina alla soglia (Espeon si ottiene con l'amicizia di giorno, non con la Pietra Splendore: `docs/plans/side-quests.md` D6).
+
+
+**6: La faccia di Petrel** (idea del 01/01, non approvata)
+Il vero finale di *Rocket Infiltrators*. Presi i cinquanta agenti, Bellocchio dice che li ha addestrati PETREL (fase 3d di
+`what-red-left-behind.md`), e qui lo si trova: due contro due, il giocatore e Bellocchio contro Petrel e l'ultima recluta, travestiti
+anche loro. Lo smascheri da un dettaglio sbagliato, come le reclute.
+
+Da sapere prima di farne un piano: la lotta a squadre c'è già al covo di Mogania (`RocketHideout_B2F_hns`); le squadre di Petrel sono al
+Lv. 30 e 38 (`TRAINER_PETREL_1_HNS`, `_2_HNS`), quindi ne serve una nuova; Bellocchio ha solo lo sprite sulla mappa, quindi
+mancano la schiena e una squadra. Alternativa più semplice: uno contro uno con Petrel, e Bellocchio che arriva a prenderlo.

@@ -50,6 +50,9 @@ Back to the [README](../../README.md) · [FAQ](FAQ.md) · [All documents](../IND
 | the Gym guide | Viridian City Gym | The Leader "is a guy who battled the CHAMPION three years ago." |
 | a Trainer, once you are the Kanto Champion | Pewter City | "BROCK said something funny. Battling you reminded him of a boy from PALLET TOWN, years ago." |
 
+In *Mourning Marowak*, Mr. Fuji says that "a good TRAINER gave her peace again" when Team Rocket held the
+Pokémon Tower. *Planned:* he will remember the red cap.
+
 The statues in the Kanto Gyms list him too, right after Blue. The ones in Johto do not.
 
 </details>
@@ -223,6 +226,8 @@ Green is on **Cinnabar Island**, once Blue has gone back to his Gym. When the vo
 on a frightened Lapras to calm it down, one that she knew, and it dived. It left her on an island that is on no map, with no
 phone and a boat twice a year. She had a fever when the first one came. The islanders sent a letter to the
 only place she named in her sleep: Cinnabar. There was no Cinnabar left to deliver it to.
+
+*Planned:* help Blaine rebuild, and that letter turns up: the postman had nobody else to give it to.
 
 She is one Badge short. If you get up there first, do not let him run away.
 

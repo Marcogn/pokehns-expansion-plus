@@ -183,6 +183,14 @@ Il giocatore pensa: *Manca a tutti.*
 
 Il giocatore pensa: *Il Lapras di Blaine... È lassù. Ormai ci credo anch'io.*
 
+#### Rebuilding Cinnabar: la posta di un anno
+
+*Cannella o il Dojo, dopo la 16ª medaglia (già nel gioco, con aggiunte).* Missione facoltativa. Dopo la terza consegna Blaine ha un sacco di lettere arrivate quando Cannella non c'era già più.
+
+- **Blaine**: Il postino non sapeva più a chi lasciarle, e le ha date tutte a me! Una viene da un'isola che non conosco. Dice: "Abbiamo trovato una ragazza". Chissà chi è.
+
+Il giocatore pensa: *Io lo so.*
+
 ### Il finale
 
 #### La vetta

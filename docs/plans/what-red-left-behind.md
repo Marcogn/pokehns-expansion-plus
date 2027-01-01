@@ -125,7 +125,7 @@ Red e il ritorno di Green. **Nessuna risolve niente**: Green arriva in vetta per
 | D20 | **Green dice dov'è Red, e nessuno può confermarlo**. Oak ha buone ragioni per non crederle, e non cambia idea: il monte lo apre al giocatore per le sedici medaglie, come oggi. **Nessuna prova a metà Kanto**: se ci fosse, aspettare sette palestre sarebbe assurdo |
 | D21 | **Un motore solo** (§1): via il lutto, il giornale che lo dà per scomparso, Red che non vuole essere trovato, l'appuntamento capito male |
 | D22 | **Il libro riporta un dubbio, non un ordine**: ogni dialogo contiene un indizio, e il libro lo ripete come pensiero del giocatore. Mai "vai lì e parla con quello" (§3, *Gli indizi*) |
-| D23 | **Lorelei non ha salvato Green** (01/01, corregge la versione precedente): conosce Red e l'avrebbe avvisato. È lei a dargli la pista dei Lapras, e li richiama **anche per Green**. I suoi testi di oggi restano identici |
+| D23 | **Lorelei non ha salvato Green** (01/01, corregge la versione precedente): conosce Red e l'avrebbe avvisato. È lei a dargli la pista dei Lapras, e li richiama **anche per Green**. I suoi testi di oggi restano identici, tranne la battuta dell'uovo (fase 3d) |
 | D24 | Green **raccoglie le medaglie** perché aprono il monte. Le targhe di Johto restano com'erano: "La targa? La stanno ancora incidendo" |
 | D25 | **Oak sbaglia in buona fede**: tiene il racconto del Charmander e apre il monte solo a chi ha sedici medaglie. La sua posizione la riferiscono la madre e Green: non ha scene nuove |
 | D26 | **Il gancio**: il signore di Violapoli è curioso e chiede di tenergli da parte altre storie su quel ragazzo |
@@ -136,9 +136,10 @@ Red e il ritorno di Green. **Nessuna risolve niente**: Green arriva in vetta per
 | D31 | **La macchina fotografica Green ce l'ha già** (proposta di Claude): gliel'ha data la madre il giorno del ritorno. Dopo mesi di ricerca non farebbe una deviazione prima di salire. In vetta è gelata |
 | D32 | **Red's Path non è un evento** (01/01). Il visore è l'**archivio delle lotte ufficiali** della Lega, che le palestre usano per allenarsi. Il capopalestra ha un motivo suo: non sa ancora come ha perso contro quel ragazzo, e vuole vedere te. L'ordine è quello del viaggio, perché la squadra di Red cresce a ogni tappa. **Otto volte sei Red, la nona ce l'hai davanti.** Ricordi in §3 |
 | D33 | **Il Lapras di Green è quello di Red** (01/01): in Red's Path ce l'ha da Blaine in poi, in vetta no. L'ha liberato alle Spumarine dopo la Lega. Blaine dice solo che l'ha liberato, Green solo che lo conosceva: **il collegamento lo fa il giocatore** |
+| D34 | **Ritocchi alle altre missioni** (01/01, fase 3d): battute e piccoli agganci, nessuna lotta nuova. Tabella in §3, *Le altre missioni* |
 
 Paletti: Red resta **battibile senza la missione**, come oggi; i ritagli sono sottomissioni di **una
-sola voce** del libro; il resto del gioco non si tocca.
+sola voce** del libro; il resto del gioco non si tocca, tranne le battute della fase 3d.
 
 **Dalla revisione di tutte le missioni collegate (01/01), adottate salvo veto dell'utente** (ognuna è una o due battute):
 
@@ -305,6 +306,27 @@ Red ha Lapras nelle sfide 7 e 8 (`battle_partners.party`), quella della vetta no
 - **Nessun testo deve far pensare a un viaggio nel tempo** (`reds-path.md` §4). Nessuno dice "sta aspettando sul monte": Erika e
   Sabrina sono indizi, non risposte.
 
+**Le altre missioni** (D34, fase 3d). Revisione della storia di tutte quelle con più passaggi, approvata dall'utente. Spunti:
+
+| Missione | Che cosa non va | Battuta | Dove |
+| --- | --- | --- | --- |
+| *The Nameless Grave* | Agatha gli manda a dire che è più tosta, e Oak non reagisce mai | Oak: "Ha detto così? ...A che ora chiude la CASA DELLE ANIME?" | `PalletTown_Lab_hns`, stato `E4_STATE_DONE` (oggi c'è solo `NEW`) |
+| *Lorelei's Watch* | "il primo uovo da quando sono tornati", ma lei sa già come sono "quelli nati dopo" | parla solo di questo: "Il guscio ha un altro colore. Sarà stato il mare caldo" | `EliteFour_Text_LoreleiEgg` |
+| *The First Scale* | Sandra ti manda e poi non chiede niente | "Non dirmelo. ...Sembrava contento?" | `BlackthornCity_Gym_hns`, `E4_STATE_DONE` |
+| *Mourning Marowak* | corpo mai trovato, ma nella tomba c'è il suo osso | "Abbiamo trovato solo l'osso che portava sempre" | `Marowak_Text_Story` |
+| *Mourning Marowak* | "a good TRAINER" è Red, e nessuno lo dice | "un Allenatore col cappello rosso". **Mai il nome**: *Blue Tea* usa la stessa immagine | idem |
+| *Rocket Infiltrators* | cinquanta agenti e nessuno dietro | Bellocchio, all'ultimo: "Li ha addestrati PETREL. Ecco perché sbagliavano tutti un dettaglio." A Mogania Petrel si finge Giovanni, malissimo | `RocketInfiltrator_Text_CountLast` |
+| *The TcloneR* | era l'assistente di Elm, e dice "torno da Oak" | "vado a trovare OAK" | `tcloner.inc`, **due testi** (righe 458 e 464) |
+| *Rebuilding Cinnabar* | tre consegne e nessun momento | dopo la terza, la posta di un anno: "Il postino non sapeva più a chi lasciarla. Una viene da un'isola che non conosco. Dice: abbiamo trovato una ragazza. Chissà chi è." | dopo `RebuildingCinnabar_Text_Given3` |
+
+- **Oak e Sandra non hanno flag**: la battuta si **aggiunge** al dialogo di oggi quando la missione è finita, non lo sostituisce. Oak
+  deve continuare a valutare il Pokédex e ad aprire il monte, Sandra a dire le sue battute da dopo la Lega.
+- **La lettera** è arrivata **dopo** l'eruzione: la porta il postino, non si trova tra le macerie. Vale prima e dopo il finale, e per chi non conosce Green: Blaine non sa di chi parli. Se la missione è già finita
+  non si rivede, come oggi.
+- **Nel libro** la voce di questo piano viene **prima** dei quattro vecchi Superquattro, che si aprono tutti insieme alla 16ª
+  medaglia: l'ordine lo decide la fase 1 (`quest_book.md`).
+- **Una lotta contro Petrel** non è in questo piano: idea in `new_quests.md`.
+
 ## 4. Spazio misurato (30/12, `side-quests-3.md` §4 e `save.md`)
 
 | Cosa | Libero | Serve |
@@ -339,13 +361,14 @@ Una fase, una sessione (3a e 3b sono due). Modelli per famiglia: mai sopra Opus,
 
 | # | Fase | Modello | Cancello per passare oltre |
 | --- | --- | --- | --- |
-| 0 | **Pagina dei dialoghi** (niente codice): una voce per battuta come in `side-quests-3`, con scena, limiti di riga e chi sa che cosa. Ritagli, madre, Green, vetta, epilogo; capipalestra dopo. **La sezione `giardino` della pagina va tolta** (D9). **La pagina fatta prima dell'01/01 ha la storia vecchia**: vanno rifatte le voci di testimoni, madre, vetta, epilogo e capipalestra (D32), e aggiunti Green, l'abitante di Cannella e le battute della revisione (§2), salvando ciò che l'utente ha già scritto | Sonnet | l'utente ha scritto le battute delle fasi 2 e 3 (capipalestra compresi); ogni voce rivista e tradotta |
-| 1 | **Fondamenta**: id e voce del libro, bit, `WhatRedLeft_GetState` unico lettore (script, libro, punti esclamativi), uno strumento chiave **in coda** (i ritagli) | Opus | build verde; test: ogni stato da bloccata a finita, ritagli in ordine sparso con l'indizio giusto a ogni combinazione, bit vecchi (0-7) intatti, e falliscono senza la modifica; `.sav` esistente: missione bloccata, *Living Fossils* e *Cat Burglars* invariate |
+| 0 | **Pagina dei dialoghi** (niente codice): una voce per battuta come in `side-quests-3`, con scena, limiti di riga e chi sa che cosa. Ritagli, madre, Green, vetta, epilogo; capipalestra dopo. **La sezione `giardino` della pagina va tolta** (D9). **La pagina fatta prima dell'01/01 ha la storia vecchia**: vanno rifatte le voci di testimoni, madre, vetta, epilogo e capipalestra (D32), e aggiunti Green, l'abitante di Cannella e le battute della revisione (§2) e quelle delle altre missioni (§3, D34), salvando ciò che l'utente ha già scritto | Sonnet | l'utente ha scritto le battute delle fasi 2 e 3 (capipalestra compresi); ogni voce rivista e tradotta |
+| 1 | **Fondamenta**: id e voce del libro (prima dei vecchi Superquattro), bit, `WhatRedLeft_GetState` unico lettore (script, libro, punti esclamativi), uno strumento chiave **in coda** (i ritagli) | Opus | build verde; test: ogni stato da bloccata a finita, ritagli in ordine sparso con l'indizio giusto a ogni combinazione, bit vecchi (0-7) intatti, e falliscono senza la modifica; `.sav` esistente: missione bloccata, *Living Fossils* e *Cat Burglars* invariate |
 | 2 | **I cinque testimoni** con i loro punti esclamativi, **e i tre incontri con Green a Johto** | Sonnet | in emulatore ogni ritaglio si riceve una volta sola; Green con la palette giusta, incontri nell'ordine della §3, con quelli saltati che spariscono, al massimo 16 oggetti vivi; la moglie di Furio dà ancora Volo, la donna del Percorso 26 cura ancora e parla solo con i quattro ritagli; ogni passo del libro in chiaro e scuro; test sui punti esclamativi |
 | 3a | **Madre e Green**, la madre prima della missione, e l'abitante di Cannella che accenna alla ragazza prima delle 15 medaglie | Sonnet | in emulatore dalla madre a Cannella, anche senza averla mai incontrata a Johto, con 15 e con 16 medaglie; Green a Cannella solo dopo la madre e dopo la partenza di Blue; *Oak's Starters* e *Blue Tea* invariate, a metà e finite; Rocket di Biancavilla e Cannella invariati. Test sugli stati |
 | 3b | **Vetta ed epilogo**: arrivo di Green, titoli, casa, foto, Red fra casa e monte, battute di Biancavilla, Blue e Lorelei | Opus | in emulatore: Red battuto **senza** missione come oggi; con la missione, per tutte e due le sue squadre, e l'arrivo di Green; sconfitta e secondo tentativo; Red già battuto prima della missione; Red a casa e in vetta alle ore giuste; titoli, ricarica, epilogo; dopo, Red si trova e si risfida; Nuzlocke che si chiude ancora. Test sugli stati. **Serve il `.srm`** dell'utente vicino al Monte Argento |
 | 3c | **Red's Path** (D10, D32, tabella in §3), la chiusa di Oak, la foto della signora di Azzurropoli | Sonnet | le otto palestre in emulatore: ricordo prima della sfida, battute di oggi dopo, fuori ordine, con il capopalestra già invitato al Dojo e **senza Blaine** (sfida 7 dopo la 16ª medaglia); Sabrina e Blue nelle due varianti; introduzione mostrata una volta sola; premi, Allenatore originale, squadra piena e ordine invariati; test esistenti di Red's Path verdi, test sulla scelta del ricordo. In pari: `reds_path.md`, FAQ |
-| — | **Sosta**: l'utente gioca le fasi 1-3c. Se l'effetto non c'è, si rivedono testi e scene prima della vetrina | — | decisione dell'utente |
+| 3d | **Ritocchi alle altre missioni** (D34, tabella in §3) | Sonnet | in emulatore: Oak e Sandra con la missione aperta e finita, e Oak che valuta ancora il Pokédex e apre il monte; ultimo agente preso; terza consegna a Blaine a Cannella e al Dojo; il racconto di Fuji; uovo di Lorelei, anche senza posto. Nessuno stato, premio o flag cambiato; `quest_log` e smoke verdi. Solo testi e agganci negli script: nella PR si dice che cosa il runner non prova (§9 di `CLAUDE.md`) |
+| — | **Sosta**: l'utente gioca le fasi 1-3d. Se l'effetto non c'è, si rivedono testi e scene prima della vetrina | — | decisione dell'utente |
 | 4 | **Vetrina e documenti**: README, *At a glance*, FAQ, `RED_STORY.md` (testi veri al posto delle bozze, via gli avvisi "in the works" e "planned"), CHANGELOG, regola `what_red_left.md`, `test-coverage.md` | Haiku | l'utente approva l'apertura del README e il sottotitolo; `/doc-sync` senza mancanze |
 | 5 | **Revisione finale** e PR in `master` | Opus | `/pr-review` sull'intero diff, `make check BUILD=hns TEST_SCOPE=core`, `smoke.py --maps`, ROM consegnata |
 
