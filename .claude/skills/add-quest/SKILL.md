@@ -34,6 +34,8 @@ them while translating (user's request, 29/12): with each translation, say what 
 and what to change, honestly and with a rewritten line to compare: too much explained,
 details never picked up again, voices that sound alike, endings that weigh the same.
 Propose before changing what they wrote; the last word is theirs.
+Every dialogue and quest text, theirs or yours, goes through **`/story-check`**: once in
+Italian before translating, once in English before it enters a script.
 
 ## 2. Find the real conditions
 
