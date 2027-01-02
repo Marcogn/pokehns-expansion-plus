@@ -149,7 +149,7 @@ cui una feature è spenta senza che nessun flag lo dica.
 | `hasep_symbols` | tabella `HASEPSYM` per il fork di PokeDaisy |
 
 **Skill** (`/<nome>`): `upstream-sync`, `next-phase`, `new-plan`, `add-quest`,
-`doc-sync`, `new-issue`, `pr-review`. A mano: `docs/claude/emulator.md`,
+`story-check` (ogni dialogo, prima e dopo la traduzione), `doc-sync`, `new-issue`, `pr-review`. A mano: `docs/claude/emulator.md`,
 `docs/claude/*-history.md`. I piani in `docs/plans/` hanno decisioni e verifiche
 (quali sono aperti: `docs/plans/README.md`);
 **`docs/analysis/` è l'archivio delle ricerche**, non serve per implementare.

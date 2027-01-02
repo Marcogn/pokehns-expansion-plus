@@ -1,6 +1,6 @@
 # Piano: What Red Left Behind
 
-**Stato (31/12): fase 0 in corso**, la pagina è pronta e l'utente deve scrivere. Branch:
+**Stato (02/01): fase 0 in corso**. Skill `story-check` fatta, pagina pronta: l'utente deve scrivere. Branch:
 `plan/what-red-left-behind`. Alla fine della fase 0: revisione, traduzione e la sezione
 "Fase 0, com'è stata fatta".
 
@@ -9,9 +9,10 @@
 voce: `<sezione>-<battuta>`, `<sezione>-<nome>`, `<sezione>-scelta-<chiave>`, con `text`,
 `claude` ("la scrive Claude"), `note`. Sezioni: `base`, `ritagli`, `testimoni`, `green`,
 `libro` (fase 2), `madre`, `cannella`, `vetta`, `epilogo` (3a, 3b), `palestre`, `revisione`
-(3b, 3c), `missioni` (3d). Una voce con un id non più in pagina compare in "Da ricollocare".
-Si legge con `db_list`. **Non ripubblicarla mentre l'utente scrive.** Rifatta l'01/01 per la
-storia di Red e Green: prima il database era vuoto.
+(3b, 3c), `missioni` (3d), `petrel` (3e). Una voce con un id non più in pagina compare in "Da ricollocare".
+Si legge con `db_list`. **Non ripubblicarla mentre l'utente scrive.** Rifatta l'01/01 e il 02/01
+(Petrel, "che cosa vuole"): tutte e due le volte il database era vuoto. Le bozze sono passate da
+`story-check`: i 27 punti, con le proposte, sono nella pagina ("Controllo delle bozze"), **non ancora decisi**.
 
 ## 1. Cosa si fa
 

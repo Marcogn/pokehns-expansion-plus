@@ -16,7 +16,7 @@ di `.claude/rules/`, i diari lunghi in `docs/claude/*-history.md`.
 
 | Piano | Cosa resta | Fermo dal |
 | --- | --- | --- |
-| [`what-red-left-behind.md`](what-red-left-behind.md) | tutto: ritagli a Johto, Green, la madre, vetta ed epilogo, Red's Path come ricordo, ritocchi ad altre missioni, README. Fase 0 in corso: pagina dei dialoghi rifatta, **la compila l'utente** | 01/01 |
+| [`what-red-left-behind.md`](what-red-left-behind.md) | tutto: ritagli a Johto, Green, la madre, vetta ed epilogo, Red's Path come ricordo, ritocchi ad altre missioni, la lotta con Petrel, README. Fase 0 in corso: skill `story-check` fatta, pagina dei dialoghi rifatta, **la compila l'utente** | 02/01 |
 | [`reds-path.md`](reds-path.md) | sessione C: taratura delle otto lotte, **la gioca l'utente** quando ci arriva (non da `/next-phase`) | 25/10 |
 
 La sessione C di `reds-path` (taratura) la fa l'utente quando ci arriva in
