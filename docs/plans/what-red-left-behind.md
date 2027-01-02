@@ -150,6 +150,7 @@ Red e il ritorno di Green. **Nessuna risolve niente**: Green arriva in vetta per
 | D34 | **Ritocchi alle altre missioni** (01/01, fase 3d): battute e piccoli agganci, nessuna lotta nuova. Tabella in §3, *Le altre missioni* |
 | D35 | **La lotta con Petrel chiude *Rocket Infiltrators*** (01/01, fase 3e): due contro due con Bellocchio. Sta in questo piano per non aprirne un altro, ma **con la storia di Red non c'entra**: nessun testo li collega. Scena e fatti in §3, *Il finale dei Rocket* |
 | D36 | **Ogni dialogo passa dalla skill `story-check`** (01/01): la crea la fase 0, le fasi 2-3e la usano su ogni testo prima della traduzione. Com'è fatta: §3, *La skill dei dialoghi* |
+| D37 | **Scelte della fase 3e** (utente, 02/01): alleato **Bellocchio**, con la schiena disegnata da zero (ripiego: Lance, se non convince); Petrel Lv. 62-64 con **Forretress, Tyranitar e Magcargo**, la sua squadra di sempre cresciuta; recluta Lv. 60, tre Pokémon ancora da proporre; premio **una Master Ball** |
 
 Paletti: Red resta **battibile senza la missione**, come oggi; i ritagli sono sottomissioni di **una
 sola voce** del libro; il resto del gioco non si tocca, tranne le battute della fase 3d e la scena della 3e.
@@ -371,10 +372,12 @@ detto che la scuola era chiusa. **Rivuole i suoi allievi**: è affezionato a lor
 - **Oggetti**: Bellocchio e Abra a Lavandonia ci sono già (`LOCALID_LAVENDER_TOWN_LOOKER`, `_ABRA`), ma servono **due coppie** insieme.
   Petrel smascherato ha il suo sprite (`OBJ_EVENT_GFX_PETREL_HNS`). Oggi la mappa ha 21 oggetti: al massimo 16 vivi.
 - **Grafica che manca**: Bellocchio ha solo lo sprite sulla mappa. Servono il ritratto (64x64) e la **schiena** (64x256, come
-  `lance_hns.png`). **Ripiego senza grafica nuova**: l'alleato è **Lance**, che ha già schiena e ritratto, e ha mandato lui
+  `lance_hns.png`). Ritratto trovato: "Looker Trainer Sprite" di DStar99-Sprites
+  (<https://www.deviantart.com/dstar99-sprites/art/Looker-Trainer-Sprite-729058913>); **permessi da confermare** aprendo la pagina
+  (da qui dà 403: il solo estratto di ricerca dice "credito se usato"). Nessuna schiena trovata: si disegna e **la approva l'utente**. **Ripiego senza grafica nuova**: l'alleato è **Lance**, che ha già schiena e ritratto, e ha mandato lui
   Bellocchio da te. Serve comunque una squadra più alta del suo Lv. 42.
-- **Squadre**: Petrel oggi è a Lv. 30 e 38, le reclute a 55-60. Proposta: Petrel 62-64 con le evoluzioni dei suoi (Forretress,
-  Tyranitar, Cloyster), recluta 60, tre Pokémon ciascuno. Le decide l'utente.
+- **Squadre**: Petrel oggi è a Lv. 30 e 38, le reclute a 55-60. Deciso (D37): Petrel 62-64 con Forretress,
+  Tyranitar e Magcargo, recluta 60, tre Pokémon ciascuno.
 - **Quando**: 15 reclute battute, **nessun premio arretrato** (`RocketInfiltrator_IsPrizeOwed`, che ha la precedenza) e Petrel non battuto.
   Lo stato è il flag di allenatore di Petrel: zero nei salvataggi vecchi, da verificare come per gli altri id. **La lotta a squadre non
   lo accende da sola** (`HandleSpecialTrainerBattleEnd`, `battle_special.c:30`): dopo la vittoria serve `settrainerflag` nello script, o
@@ -382,7 +385,7 @@ detto che la scuola era chiusa. **Rivuole i suoi allievi**: è affezionato a lor
 - **Libro**: con Petrel da battere la missione è **ancora aperta**. Chi l'aveva finita la ritrova con un passo in più, e i premi presi
   restano presi. Le quindici righe non cambiano.
 - **Premio**: un flag dei due liberi (`0x4FD`), come quarta fascia di `sTiers` e di `PayPrizes` (vanno cambiate insieme): così la borsa
-  piena è già gestita. **Che cosa sia lo sceglie l'utente.**
+  piena è già gestita. È una **Master Ball** (D37).
 
 **La skill dei dialoghi** (D36). `.claude/skills/story-check/`, in inglese come le altre. Fonte: `danjdewhurst/story-skills`, licenza MIT,
 commit `4ad98b718e5788496a62898fcc2ddf3cc2742de0`. Quella raccolta serve a scrivere romanzi con un programma suo (`story`): **si copiano
